@@ -34,37 +34,64 @@ import { IStoredWorkspace, IStoredWorkspaceFolder, IWorkspaceFolderCreationData,
 import { WorkspacesManagementMainService } from '../../electron-main/workspacesManagementMainService.js';
 
 flakySuite('WorkspacesManagementMainService', () => {
-
 	class TestDialogMainService implements IDialogMainService {
-
 		declare readonly _serviceBrand: undefined;
 
-		pickFileFolder(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> { throw new Error('Method not implemented.'); }
-		pickFolder(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> { throw new Error('Method not implemented.'); }
-		pickFile(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> { throw new Error('Method not implemented.'); }
-		pickWorkspace(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> { throw new Error('Method not implemented.'); }
-		showMessageBox(options: Electron.MessageBoxOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.MessageBoxReturnValue> { throw new Error('Method not implemented.'); }
-		showSaveDialog(options: Electron.SaveDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.SaveDialogReturnValue> { throw new Error('Method not implemented.'); }
-		showOpenDialog(options: Electron.OpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.OpenDialogReturnValue> { throw new Error('Method not implemented.'); }
-		hasOpenDialogs(): boolean { throw new Error('Method not implemented.'); }
+		pickFileFolder(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> {
+			throw new Error('Method not implemented.');
+		}
+		pickFolder(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> {
+			throw new Error('Method not implemented.');
+		}
+		pickFile(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> {
+			throw new Error('Method not implemented.');
+		}
+		pickWorkspace(options: INativeOpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<string[] | undefined> {
+			throw new Error('Method not implemented.');
+		}
+		showMessageBox(options: Electron.MessageBoxOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.MessageBoxReturnValue> {
+			throw new Error('Method not implemented.');
+		}
+		showSaveDialog(options: Electron.SaveDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.SaveDialogReturnValue> {
+			throw new Error('Method not implemented.');
+		}
+		showOpenDialog(options: Electron.OpenDialogOptions, window?: Electron.BrowserWindow | undefined): Promise<Electron.OpenDialogReturnValue> {
+			throw new Error('Method not implemented.');
+		}
+		hasOpenDialogs(): boolean {
+			throw new Error('Method not implemented.');
+		}
 	}
 
 	class TestBackupMainService implements IBackupMainService {
-
 		declare readonly _serviceBrand: undefined;
 
-		isHotExitEnabled(): boolean { throw new Error('Method not implemented.'); }
-		getEmptyWindowBackups(): IEmptyWindowBackupInfo[] { throw new Error('Method not implemented.'); }
+		isHotExitEnabled(): boolean {
+			throw new Error('Method not implemented.');
+		}
+		getEmptyWindowBackups(): IEmptyWindowBackupInfo[] {
+			throw new Error('Method not implemented.');
+		}
 		registerWorkspaceBackup(workspaceInfo: IWorkspaceBackupInfo): string;
 		registerWorkspaceBackup(workspaceInfo: IWorkspaceBackupInfo, migrateFrom: string): Promise<string>;
-		registerWorkspaceBackup(workspaceInfo: unknown, migrateFrom?: unknown): string | Promise<string> { throw new Error('Method not implemented.'); }
-		registerFolderBackup(folder: IFolderBackupInfo): string { throw new Error('Method not implemented.'); }
-		registerEmptyWindowBackup(empty: IEmptyWindowBackupInfo): string { throw new Error('Method not implemented.'); }
-		async getDirtyWorkspaces(): Promise<(IWorkspaceBackupInfo | IFolderBackupInfo)[]> { return []; }
+		registerWorkspaceBackup(workspaceInfo: unknown, migrateFrom?: unknown): string | Promise<string> {
+			throw new Error('Method not implemented.');
+		}
+		registerFolderBackup(folder: IFolderBackupInfo): string {
+			throw new Error('Method not implemented.');
+		}
+		registerEmptyWindowBackup(empty: IEmptyWindowBackupInfo): string {
+			throw new Error('Method not implemented.');
+		}
+		async getDirtyWorkspaces(): Promise<(IWorkspaceBackupInfo | IFolderBackupInfo)[]> {
+			return [];
+		}
 	}
 
 	function createUntitledWorkspace(folders: string[], names?: string[]) {
-		return service.createUntitledWorkspace(folders.map((folder, index) => ({ uri: URI.file(folder), name: names ? names[index] : undefined } as IWorkspaceFolderCreationData)));
+		return service.createUntitledWorkspace(
+			folders.map((folder, index) => ({ uri: URI.file(folder), name: names ? names[index] : undefined }) as IWorkspaceFolderCreationData)
+		);
 	}
 
 	function createWorkspace(workspaceConfigPath: string, folders: (string | URI)[], names?: string[]): void {
@@ -98,8 +125,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 
 		const productService: IProductService = { _serviceBrand: undefined, ...product };
 
-		environmentMainService = new class TestEnvironmentService extends EnvironmentMainService {
-
+		environmentMainService = new (class TestEnvironmentService extends EnvironmentMainService {
 			constructor() {
 				super(parseArgs(process.argv, OPTIONS), productService);
 			}
@@ -107,11 +133,24 @@ flakySuite('WorkspacesManagementMainService', () => {
 			override get untitledWorkspacesHome(): URI {
 				return URI.file(untitledWorkspacesHomePath);
 			}
-		};
+		})();
 
 		const logService = new NullLogService();
 		const fileService = new FileService(logService);
-		service = new WorkspacesManagementMainService(environmentMainService, logService, new UserDataProfilesMainService(new StateService(SaveStrategy.DELAYED, environmentMainService, logService, fileService), new UriIdentityService(fileService), environmentMainService, fileService, logService, productService), new TestBackupMainService(), new TestDialogMainService());
+		service = new WorkspacesManagementMainService(
+			environmentMainService,
+			logService,
+			new UserDataProfilesMainService(
+				new StateService(SaveStrategy.DELAYED, environmentMainService, logService, fileService),
+				new UriIdentityService(fileService),
+				environmentMainService,
+				fileService,
+				logService,
+				productService
+			),
+			new TestBackupMainService(),
+			new TestDialogMainService()
+		);
 
 		return fs.promises.mkdir(untitledWorkspacesHomePath, { recursive: true });
 	});
@@ -144,7 +183,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		assert.ok(fs.existsSync(workspace.configPath.fsPath));
 		assert.ok(service.isUntitledWorkspace(workspace));
 
-		const ws = (JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace);
+		const ws = JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 2);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, cwd);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, tmpDir);
@@ -158,7 +197,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		assert.ok(fs.existsSync(workspace.configPath.fsPath));
 		assert.ok(service.isUntitledWorkspace(workspace));
 
-		const ws = (JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace);
+		const ws = JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 2);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, cwd);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, tmpDir);
@@ -175,7 +214,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		assert.ok(fs.existsSync(workspace.configPath.fsPath));
 		assert.ok(service.isUntitledWorkspace(workspace));
 
-		const ws = (JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace);
+		const ws = JSON.parse(fs.readFileSync(workspace.configPath.fsPath).toString()) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 2);
 		assert.strictEqual((<IRawUriWorkspaceFolder>ws.folders[0]).uri, folder1URI.toString(true));
 		assert.strictEqual((<IRawUriWorkspaceFolder>ws.folders[1]).uri, folder2URI.toString(true));
@@ -240,7 +279,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 	});
 
 	test('rewriteWorkspaceFileForNewLocation', async () => {
-		const folder1 = cwd;  // absolute path because outside of tmpDir
+		const folder1 = cwd; // absolute path because outside of tmpDir
 		const tmpInsideDir = path.join(tmpDir, 'inside');
 
 		const firstConfigPath = path.join(tmpDir, 'myworkspace0.code-workspace');
@@ -250,7 +289,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		let origConfigPath = URI.file(firstConfigPath);
 		let workspaceConfigPath = URI.file(path.join(tmpDir, 'inside', 'myworkspace1.code-workspace'));
 		let newContent = rewriteWorkspaceFileForNewLocation(origContent, origConfigPath, false, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		let ws = (JSON.parse(newContent) as IStoredWorkspace);
+		let ws = JSON.parse(newContent) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 3);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, folder1); // absolute path because outside of tmpdir
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, '.');
@@ -259,7 +298,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		origConfigPath = workspaceConfigPath;
 		workspaceConfigPath = URI.file(path.join(tmpDir, 'myworkspace2.code-workspace'));
 		newContent = rewriteWorkspaceFileForNewLocation(newContent, origConfigPath, false, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		ws = (JSON.parse(newContent) as IStoredWorkspace);
+		ws = JSON.parse(newContent) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 3);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, folder1);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, 'inside');
@@ -268,7 +307,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		origConfigPath = workspaceConfigPath;
 		workspaceConfigPath = URI.file(path.join(tmpDir, 'other', 'myworkspace2.code-workspace'));
 		newContent = rewriteWorkspaceFileForNewLocation(newContent, origConfigPath, false, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		ws = (JSON.parse(newContent) as IStoredWorkspace);
+		ws = JSON.parse(newContent) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 3);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, folder1);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, '../inside');
@@ -277,7 +316,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		origConfigPath = workspaceConfigPath;
 		workspaceConfigPath = URI.parse('foo://foo/bar/myworkspace2.code-workspace');
 		newContent = rewriteWorkspaceFileForNewLocation(newContent, origConfigPath, false, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		ws = (JSON.parse(newContent) as IStoredWorkspace);
+		ws = JSON.parse(newContent) as IStoredWorkspace;
 		assert.strictEqual(ws.folders.length, 3);
 		assert.strictEqual((<IRawUriWorkspaceFolder>ws.folders[0]).uri, URI.file(folder1).toString(true));
 		assert.strictEqual((<IRawUriWorkspaceFolder>ws.folders[1]).uri, URI.file(tmpInsideDir).toString(true));
@@ -306,7 +345,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		origContent = origContent.replace(/[\\]/g, '/'); // convert backslash to slash
 
 		const newContent = rewriteWorkspaceFileForNewLocation(origContent, workspace.configPath, false, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		const ws = (JSON.parse(newContent) as IStoredWorkspace);
+		const ws = JSON.parse(newContent) as IStoredWorkspace;
 		assert.ok(ws.folders.every(f => (<IRawFileWorkspaceFolder>f).path.indexOf('\\') < 0));
 		await service.deleteUntitledWorkspace(workspace);
 	});
@@ -321,7 +360,7 @@ flakySuite('WorkspacesManagementMainService', () => {
 		const workspaceConfigPath = URI.file(path.join(workspaceLocation, `myworkspace.${Date.now()}.${WORKSPACE_EXTENSION}`));
 		const origContent = fs.readFileSync(workspace.configPath.fsPath).toString();
 		const newContent = rewriteWorkspaceFileForNewLocation(origContent, workspace.configPath, true, workspaceConfigPath, extUriBiasedIgnorePathCase);
-		const ws = (JSON.parse(newContent) as IStoredWorkspace);
+		const ws = JSON.parse(newContent) as IStoredWorkspace;
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[0]).path, folder1Location);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[1]).path, folder2Location);
 		assertPathEquals((<IRawFileWorkspaceFolder>ws.folders[2]).path, 'inner/more');

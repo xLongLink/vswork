@@ -37,7 +37,6 @@ export interface IRectangle extends IPoint {
 }
 
 export interface IBaseOpenWindowsOptions {
-
 	/**
 	 * Whether to reuse the window or open a new one.
 	 */
@@ -104,7 +103,7 @@ export function isOpenedAuxiliaryWindow(candidate: IOpenedMainWindow | IOpenedAu
 	return typeof (candidate as IOpenedAuxiliaryWindow).parentId === 'number';
 }
 
-export interface IOpenEmptyWindowOptions extends IBaseOpenWindowsOptions { }
+export interface IOpenEmptyWindowOptions extends IBaseOpenWindowsOptions {}
 
 /** A multi-root workspace of an editor window. */
 export interface IAgentsWindowWorkspace {
@@ -146,7 +145,7 @@ export function parseExternalAgentsWindowNewSessionLinkUri(uri: URI | string, pr
 	try {
 		return {
 			workspaceUri: workspace === null ? undefined : URI.parse(workspace, true),
-			draft: { inputText: prompt, attachments: '[]' },
+			draft: { inputText: prompt, attachments: '[]' }
 		};
 	} catch {
 		return undefined;
@@ -170,9 +169,7 @@ export const COPILOT_CLI_SESSION_LINK_QUERY_PARAM = 'copilotCliSession';
 /**
  * A chat session to open in the window that a product protocol link opens.
  */
-export type ChatSessionToOpen =
-	| { readonly kind: 'resource'; readonly resource: string }
-	| { readonly kind: 'copilotCli'; readonly sessionId: string };
+export type ChatSessionToOpen = { readonly kind: 'resource'; readonly resource: string } | { readonly kind: 'copilotCli'; readonly sessionId: string };
 
 /**
  * Whether `sessionId` is a valid Copilot CLI session id. Mirrors the Copilot CLI
@@ -234,7 +231,7 @@ export const enum AgentsWindowOpenSource {
 	CommandLine = 'commandLine',
 	Link = 'link',
 	AgentsLauncher = 'agentsLauncher',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 /** The IPC channel on which the main process asks the Agents window to show the Agents Launcher, with its {@link IAgentsLauncherOptions}. */
@@ -313,7 +310,7 @@ export const enum MenuSettings {
 export const enum MenuStyleConfiguration {
 	CUSTOM = 'custom',
 	NATIVE = 'native',
-	INHERIT = 'inherit',
+	INHERIT = 'inherit'
 }
 
 export function hasNativeContextMenu(configurationService: IConfigurationService, titleBarStyle?: TitlebarStyle): boolean {
@@ -398,12 +395,12 @@ export interface IDensitySettings {
 
 export const enum TitleBarSetting {
 	TITLE_BAR_STYLE = 'window.titleBarStyle',
-	CUSTOM_TITLE_BAR_VISIBILITY = 'window.customTitleBarVisibility',
+	CUSTOM_TITLE_BAR_VISIBILITY = 'window.customTitleBarVisibility'
 }
 
 export const enum TitlebarStyle {
 	NATIVE = 'native',
-	CUSTOM = 'custom',
+	CUSTOM = 'custom'
 }
 
 export const enum WindowControlsStyle {
@@ -415,7 +412,7 @@ export const enum WindowControlsStyle {
 export const enum CustomTitleBarVisibility {
 	AUTO = 'auto',
 	WINDOWED = 'windowed',
-	NEVER = 'never',
+	NEVER = 'never'
 }
 
 export function hasCustomTitlebar(configurationService: IConfigurationService, titleBarStyle?: TitlebarStyle): boolean {
@@ -512,9 +509,7 @@ export function useNativeFullScreen(configurationService: IConfigurationService)
 	return windowConfig.nativeFullScreen !== false;
 }
 
-
 export interface IPath<T = IEditorOptions> extends IPathData<T> {
-
 	/**
 	 * The file path to open within the instance
 	 */
@@ -522,7 +517,6 @@ export interface IPath<T = IEditorOptions> extends IPathData<T> {
 }
 
 export interface IPathData<T = IEditorOptions> {
-
 	/**
 	 * The file path to open within the instance
 	 */
@@ -611,7 +605,6 @@ export interface IOSConfiguration {
  * the window can start at it again after a reload or restart.
  */
 export interface IWindowFolderLocation {
-
 	/** The resource of the alternate location. */
 	readonly uri: string;
 

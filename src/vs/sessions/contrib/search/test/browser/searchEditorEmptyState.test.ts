@@ -50,16 +50,30 @@ suite('Sessions - Search editor empty state', () => {
 		container.style.setProperty('--vscode-spacing-size200', '20px');
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		const editor = store.add(instantiationService.createInstance(CodeEditorWidget, container, {
-			dimension: { width: 600, height: 300 },
-			minimap: { enabled: false },
-		}, {
-			contributions: EditorExtensionsRegistry.getEditorContributions().filter(contribution => contribution.id === SearchEditorEmptyStateContribution.ID),
-		}));
+		const editor = store.add(
+			instantiationService.createInstance(
+				CodeEditorWidget,
+				container,
+				{
+					dimension: { width: 600, height: 300 },
+					minimap: { enabled: false }
+				},
+				{
+					contributions: EditorExtensionsRegistry.getEditorContributions().filter(
+						contribution => contribution.id === SearchEditorEmptyStateContribution.ID
+					)
+				}
+			)
+		);
 		editor.getContribution(SearchEditorEmptyStateContribution.ID);
 		return { editor, container };
 	}
@@ -75,20 +89,26 @@ suite('Sessions - Search editor empty state', () => {
 		editor.setModel(searchModel());
 		const emptyState = container.querySelector('.sessions-search-empty-state');
 		assert.ok(emptyState);
-		assert.deepStrictEqual({
-			title: emptyState.querySelector('h2')?.textContent,
-			description: emptyState.querySelector('.sessions-empty-state-description')?.textContent,
-			actions: [...emptyState.querySelectorAll('.sessions-add-tab-watermark-entry')].map(row => ({
-				label: row.textContent,
-				role: row.getAttribute('role'),
-			})),
-			focusPreserved: getActiveElement() === input,
-		}, {
-			title: undefined,
-			description: undefined,
-			actions: [{ label: 'Run Search', role: 'button' }, { label: 'Open Files', role: 'button' }],
-			focusPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				title: emptyState.querySelector('h2')?.textContent,
+				description: emptyState.querySelector('.sessions-empty-state-description')?.textContent,
+				actions: [...emptyState.querySelectorAll('.sessions-add-tab-watermark-entry')].map(row => ({
+					label: row.textContent,
+					role: row.getAttribute('role')
+				})),
+				focusPreserved: getActiveElement() === input
+			},
+			{
+				title: undefined,
+				description: undefined,
+				actions: [
+					{ label: 'Run Search', role: 'button' },
+					{ label: 'Open Files', role: 'button' }
+				],
+				focusPreserved: true
+			}
+		);
 	});
 
 	test('tracks results and restores the empty state when content is cleared', () => {
@@ -129,7 +149,10 @@ suite('Sessions - Search editor empty state', () => {
 		const { editor, container } = createEditor();
 		editor.setModel(searchModel());
 		const dimensions = [];
-		for (const size of [{ width: 600, height: 300 }, { width: 240, height: 400 }]) {
+		for (const size of [
+			{ width: 600, height: 300 },
+			{ width: 240, height: 400 }
+		]) {
 			editor.layout(size);
 			const overlay = container.querySelector<HTMLElement>('.sessions-search-empty-state');
 			const content = overlay?.querySelector<HTMLElement>('.sessions-empty-state-content');
@@ -144,12 +167,12 @@ suite('Sessions - Search editor empty state', () => {
 				height: overlayRect.height,
 				horizontalOffset: Math.round(Math.abs((contentRect.left + contentRect.right - overlayRect.left - overlayRect.right) / 2)),
 				verticalOffset: Math.round(Math.abs((contentRect.top + contentRect.bottom - overlayRect.top - overlayRect.bottom) / 2)),
-				pointerEvents: getWindow(overlay).getComputedStyle(overlay).pointerEvents,
+				pointerEvents: getWindow(overlay).getComputedStyle(overlay).pointerEvents
 			});
 		}
 		assert.deepStrictEqual(dimensions, [
 			{ width: 600, height: 300, horizontalOffset: 0, verticalOffset: 0, pointerEvents: 'none' },
-			{ width: 240, height: 400, horizontalOffset: 0, verticalOffset: 0, pointerEvents: 'none' },
+			{ width: 240, height: 400, horizontalOffset: 0, verticalOffset: 0, pointerEvents: 'none' }
 		]);
 	});
 
@@ -169,40 +192,53 @@ suite('Sessions - Search editor empty state', () => {
 	test('centers blank Search controls without minimap overlap and restores the results layout', async () => {
 		const configurationService = new TestConfigurationService({
 			editor: { minimap: { enabled: true } },
-			search: { searchOnType: false, searchEditor: { defaultNumberOfContextLines: 1 } },
+			search: { searchOnType: false, searchEditor: { defaultNumberOfContextLines: 1 } }
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, store);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override lookupKeybinding(commandId: string) {
-				const keyCode = commandId === RUN_EMPTY_SEARCH_COMMAND_ID ? KeyCode.KeyR : commandId === NEW_FILE_TAB_COMMAND_ID ? KeyCode.KeyE : undefined;
-				const keybinding = keyCode === undefined ? null : decodeKeybinding(KeyMod.CtrlCmd | KeyMod.Shift | keyCode, OS);
-				return keybinding ? USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS)[0] : undefined;
-			}
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override lookupKeybinding(commandId: string) {
+					const keyCode = commandId === RUN_EMPTY_SEARCH_COMMAND_ID ? KeyCode.KeyR : commandId === NEW_FILE_TAB_COMMAND_ID ? KeyCode.KeyE : undefined;
+					const keybinding = keyCode === undefined ? null : decodeKeybinding(KeyMod.CtrlCmd | KeyMod.Shift | keyCode, OS);
+					return keybinding ? USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS)[0] : undefined;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		instantiationService.stub(IReplaceService, new class extends mock<IReplaceService>() { }());
-		instantiationService.stub(INotebookSearchService, new class extends mock<INotebookSearchService>() { }());
-		instantiationService.stub(INotebookEditorService, new class extends mock<INotebookEditorService>() {
-			override onDidAddNotebookEditor = Event.None;
-		}());
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() { }());
+		instantiationService.stub(IReplaceService, new (class extends mock<IReplaceService>() {})());
+		instantiationService.stub(INotebookSearchService, new (class extends mock<INotebookSearchService>() {})());
+		instantiationService.stub(
+			INotebookEditorService,
+			new (class extends mock<INotebookEditorService>() {
+				override onDidAddNotebookEditor = Event.None;
+			})()
+		);
+		instantiationService.stub(IEditorProgressService, new (class extends mock<IEditorProgressService>() {})());
 		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.dock-detail-panel'));
 		root.style.cssText = '--vscode-spacing-size240: 24px; --vscode-spacing-size160: 16px; --vscode-spacing-size280: 28px; --vscode-spacing-size80: 8px;';
 		store.add(toDisposable(() => root.remove()));
 		const host = append(root, $('.part.editor'));
 		const pane = store.add(instantiationService.createInstance(SearchEditor, new TestEditorGroupView(1)));
 		pane.create(host);
-		const input = store.add(instantiationService.invokeFunction(getOrMakeSearchEditorInput, {
-			from: 'rawData',
-			resultsContents: '',
-			config: { query: '' },
-			modelUri: URI.from({ scheme: SearchEditorScheme, fragment: 'centered-search-test' }),
-		}));
+		const input = store.add(
+			instantiationService.invokeFunction(getOrMakeSearchEditorInput, {
+				from: 'rawData',
+				resultsContents: '',
+				config: { query: '' },
+				modelUri: URI.from({ scheme: SearchEditorScheme, fragment: 'centered-search-test' })
+			})
+		);
 		await pane.setInput(input, { preserveFocus: true }, { newInGroup: true }, CancellationToken.None);
 		pane.getControl().getContribution(SearchEditorEmptyStateContribution.ID);
 		pane.layout(new Dimension(600, 400));
@@ -214,30 +250,41 @@ suite('Sessions - Search editor empty state', () => {
 		const field = query.querySelector<HTMLElement>('.monaco-findInput .input');
 		const inputBox = field?.closest<HTMLElement>('.monaco-inputbox');
 		assert.ok(model && minimap && field && inputBox);
-		const advancedControls = [...query.querySelectorAll<HTMLElement>('.search-widget > .search-container > .monaco-findInput > .controls, .search-widget > .search-container > .context-lines-input, .search-widget > .search-container > .monaco-custom-toggle, :scope > .includes-excludes')];
+		const advancedControls = [
+			...query.querySelectorAll<HTMLElement>(
+				'.search-widget > .search-container > .monaco-findInput > .controls, .search-widget > .search-container > .context-lines-input, .search-widget > .search-container > .monaco-custom-toggle, :scope > .includes-excludes'
+			)
+		];
 		const chips = [...container.querySelectorAll<HTMLElement>('.sessions-search-empty-state .monaco-keybinding-key')];
 		const firstButton = container.querySelector<HTMLElement>('.sessions-search-empty-state .sessions-add-tab-watermark-entry');
 		assert.ok(firstButton);
 		const panelBounds = container.getBoundingClientRect();
 		const firstButtonTop = firstButton.getBoundingClientRect().top;
-		assert.deepStrictEqual({
-			minimapConfigured: pane.getControl().getLayoutInfo().minimap.minimapWidth > 0,
-			shortcutCount: chips.length,
-			advancedControlCount: advancedControls.length,
-			firstButtonAligned: Math.abs(firstButtonTop - (panelBounds.top + panelBounds.bottom) / 2 + 42) < 1,
-			searchAboveButtons: query.getBoundingClientRect().bottom < firstButtonTop,
-			shortcutsUnobstructed: chips.every(chip => {
-				const bounds = chip.getBoundingClientRect();
-				return mainWindow.document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)?.closest('.sessions-add-tab-watermark-entry') === chip.closest('.sessions-add-tab-watermark-entry');
-			}),
-		}, {
-			minimapConfigured: true,
-			shortcutCount: 6,
-			advancedControlCount: 4,
-			firstButtonAligned: true,
-			searchAboveButtons: true,
-			shortcutsUnobstructed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				minimapConfigured: pane.getControl().getLayoutInfo().minimap.minimapWidth > 0,
+				shortcutCount: chips.length,
+				advancedControlCount: advancedControls.length,
+				firstButtonAligned: Math.abs(firstButtonTop - (panelBounds.top + panelBounds.bottom) / 2 + 42) < 1,
+				searchAboveButtons: query.getBoundingClientRect().bottom < firstButtonTop,
+				shortcutsUnobstructed: chips.every(chip => {
+					const bounds = chip.getBoundingClientRect();
+					return (
+						mainWindow.document
+							.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)
+							?.closest('.sessions-add-tab-watermark-entry') === chip.closest('.sessions-add-tab-watermark-entry')
+					);
+				})
+			},
+			{
+				minimapConfigured: true,
+				shortcutCount: 6,
+				advancedControlCount: 4,
+				firstButtonAligned: true,
+				searchAboveButtons: true,
+				shortcutsUnobstructed: true
+			}
+		);
 		const states = [];
 		for (const text of ['', '1 result - 1 file\n\napp.ts:\n  1: hello', 'No Results\n', '']) {
 			model.setValue(text);
@@ -252,30 +299,73 @@ suite('Sessions - Search editor empty state', () => {
 				visibleAdvancedControls: advancedControls.filter(control => control.getClientRects().length > 0).length,
 				inputUsesFullWidth: Math.abs(field.getBoundingClientRect().width - inputBox.clientWidth) < 1,
 				tabDefaultPrevented: tab.defaultPrevented,
-				resultsTabIndex: pane.getControl().getOption(EditorOption.tabIndex),
+				resultsTabIndex: pane.getControl().getOption(EditorOption.tabIndex)
 			});
 		}
 		assert.deepStrictEqual(states, [
-			{ centered: true, queryBelowHeader: true, queryConstrained: true, actionRows: 2, minimapVisible: false, visibleAdvancedControls: 0, inputUsesFullWidth: true, tabDefaultPrevented: false, resultsTabIndex: -1 },
-			{ centered: false, queryBelowHeader: false, queryConstrained: false, actionRows: 0, minimapVisible: true, visibleAdvancedControls: 4, inputUsesFullWidth: false, tabDefaultPrevented: true, resultsTabIndex: 0 },
-			{ centered: false, queryBelowHeader: false, queryConstrained: false, actionRows: 0, minimapVisible: true, visibleAdvancedControls: 4, inputUsesFullWidth: false, tabDefaultPrevented: true, resultsTabIndex: 0 },
-			{ centered: true, queryBelowHeader: true, queryConstrained: true, actionRows: 2, minimapVisible: false, visibleAdvancedControls: 0, inputUsesFullWidth: true, tabDefaultPrevented: false, resultsTabIndex: -1 },
+			{
+				centered: true,
+				queryBelowHeader: true,
+				queryConstrained: true,
+				actionRows: 2,
+				minimapVisible: false,
+				visibleAdvancedControls: 0,
+				inputUsesFullWidth: true,
+				tabDefaultPrevented: false,
+				resultsTabIndex: -1
+			},
+			{
+				centered: false,
+				queryBelowHeader: false,
+				queryConstrained: false,
+				actionRows: 0,
+				minimapVisible: true,
+				visibleAdvancedControls: 4,
+				inputUsesFullWidth: false,
+				tabDefaultPrevented: true,
+				resultsTabIndex: 0
+			},
+			{
+				centered: false,
+				queryBelowHeader: false,
+				queryConstrained: false,
+				actionRows: 0,
+				minimapVisible: true,
+				visibleAdvancedControls: 4,
+				inputUsesFullWidth: false,
+				tabDefaultPrevented: true,
+				resultsTabIndex: 0
+			},
+			{
+				centered: true,
+				queryBelowHeader: true,
+				queryConstrained: true,
+				actionRows: 2,
+				minimapVisible: false,
+				visibleAdvancedControls: 0,
+				inputUsesFullWidth: true,
+				tabDefaultPrevented: false,
+				resultsTabIndex: -1
+			}
 		]);
 		pane.layout(new Dimension(240, 400));
 		const queryInput = container.querySelector<HTMLElement>('.search-widget .monaco-findInput');
 		const overviewRuler = container.querySelector<HTMLElement>('.decorationsOverviewRuler');
 		assert.ok(queryInput && overviewRuler);
-		assert.deepStrictEqual({
-			readableQuery: queryInput.getBoundingClientRect().width >= 150,
-			searchBarFillsControl: Math.abs(queryInput.getBoundingClientRect().width - query.getBoundingClientRect().width) < 1,
-			controlsFit: query.getBoundingClientRect().right <= container.getBoundingClientRect().right,
-			overviewRulerHidden: getWindow(overviewRuler).getComputedStyle(overviewRuler).visibility === 'hidden',
-		}, {
-			readableQuery: true,
-			searchBarFillsControl: true,
-			controlsFit: true,
-			overviewRulerHidden: true,
-		});
+		assert.deepStrictEqual(
+			{
+				readableQuery: queryInput.getBoundingClientRect().width >= 150,
+				searchBarFillsControl: Math.abs(queryInput.getBoundingClientRect().width - query.getBoundingClientRect().width) < 1,
+				controlsFit: query.getBoundingClientRect().right <= container.getBoundingClientRect().right,
+				overviewRulerHidden: getWindow(overviewRuler).getComputedStyle(overviewRuler).visibility === 'hidden'
+			},
+			{
+				readableQuery: true,
+				searchBarFillsControl: true,
+				controlsFit: true,
+				overviewRulerHidden: true
+			}
+		);
 
 		model.setValue('1 result - 1 file\n\napp.ts:\n  1: hello');
 		const resultsContainer = container.querySelector<HTMLElement>('.search-results');
@@ -303,17 +393,20 @@ suite('Sessions - Search editor empty state', () => {
 				shrinksForDetails: expandedHeight < shortHeight,
 				resizedResultsFit: resizedBottom <= container.getBoundingClientRect().bottom + 1,
 				expandedResultsFit: expandedBottom <= container.getBoundingClientRect().bottom + 1,
-				editorMatchesAvailableHeight: expandedHeight === resultsContainer.clientHeight,
+				editorMatchesAvailableHeight: expandedHeight === resultsContainer.clientHeight
 			});
 			detailsToggle.click();
 		}
-		assert.deepStrictEqual(populatedLayouts, [true, false].map(agentsWindow => ({
-			agentsWindow,
-			shrinksWithPane: true,
-			shrinksForDetails: true,
-			resizedResultsFit: true,
-			expandedResultsFit: true,
-			editorMatchesAvailableHeight: true,
-		})));
+		assert.deepStrictEqual(
+			populatedLayouts,
+			[true, false].map(agentsWindow => ({
+				agentsWindow,
+				shrinksWithPane: true,
+				shrinksForDetails: true,
+				resizedResultsFit: true,
+				expandedResultsFit: true,
+				editorMatchesAvailableHeight: true
+			}))
+		);
 	});
 });

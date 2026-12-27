@@ -26,22 +26,22 @@ export async function isExecutableUnix(filePath: string): Promise<boolean> {
 }
 
 export const windowsDefaultExecutableExtensions: string[] = [
-	'.exe',   // Executable file
-	'.bat',   // Batch file
-	'.cmd',   // Command script
-	'.com',   // Command file
+	'.exe', // Executable file
+	'.bat', // Batch file
+	'.cmd', // Command script
+	'.com', // Command file
 
-	'.msi',   // Windows Installer package
+	'.msi', // Windows Installer package
 
-	'.ps1',   // PowerShell script
+	'.ps1', // PowerShell script
 
-	'.vbs',   // VBScript file
-	'.js',    // JScript file
-	'.jar',   // Java Archive (requires Java runtime)
-	'.py',    // Python script (requires Python interpreter)
-	'.rb',    // Ruby script (requires Ruby interpreter)
-	'.pl',    // Perl script (requires Perl interpreter)
-	'.sh',    // Shell script (via WSL or third-party tools)
+	'.vbs', // VBScript file
+	'.js', // JScript file
+	'.jar', // Java Archive (requires Java runtime)
+	'.py', // Python script (requires Python interpreter)
+	'.rb', // Ruby script (requires Ruby interpreter)
+	'.pl', // Perl script (requires Perl interpreter)
+	'.sh' // Shell script (via WSL or third-party tools)
 ];
 
 const defaultWindowsExecutableExtensionsSet = new Set<string>();

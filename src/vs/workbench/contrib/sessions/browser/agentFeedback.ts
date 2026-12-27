@@ -149,7 +149,19 @@ export interface IAgentFeedbackService {
 	 * to {@link AgentFeedbackState.Accepted}) sets the initial lifecycle state
 	 * and selects which lifecycle event is fired.
 	 */
-	addFeedback(sessionResource: URI, resourceUri: URI, range: IRange, text: string, suggestion?: ICodeReviewSuggestion, context?: IAgentFeedbackContext, sourcePRReviewCommentId?: string, kind?: AgentFeedbackKind, state?: AgentFeedbackState, sourcePullRequest?: IFeedbackPullRequest, sourcePRReviewCommentAuthor?: string): IAgentFeedback;
+	addFeedback(
+		sessionResource: URI,
+		resourceUri: URI,
+		range: IRange,
+		text: string,
+		suggestion?: ICodeReviewSuggestion,
+		context?: IAgentFeedbackContext,
+		sourcePRReviewCommentId?: string,
+		kind?: AgentFeedbackKind,
+		state?: AgentFeedbackState,
+		sourcePullRequest?: IFeedbackPullRequest,
+		sourcePRReviewCommentAuthor?: string
+	): IAgentFeedback;
 
 	/**
 	 * Accept a feedback item that is currently in the
@@ -174,7 +186,12 @@ export interface IAgentFeedbackService {
 	 */
 	updateFeedback(sessionResource: URI, feedbackId: string, newText: string): void;
 	/** Backfill missing PR-review source details without replacing known values. */
-	updateFeedbackSourcePullRequest(sessionResource: URI, feedbackId: string, sourcePullRequest: IFeedbackPullRequest, sourcePRReviewCommentAuthor?: string): void;
+	updateFeedbackSourcePullRequest(
+		sessionResource: URI,
+		feedbackId: string,
+		sourcePullRequest: IFeedbackPullRequest,
+		sourcePRReviewCommentAuthor?: string
+	): void;
 
 	/**
 	 * Mark an existing feedback item as resolved. Resolving moves the item to
@@ -297,7 +314,16 @@ export interface IAgentFeedbackService {
 	 * Add a feedback item and then submit the feedback. Waits for the
 	 * attachment to be updated in the chat widget before submitting.
 	 */
-	addFeedbackAndSubmit(sessionResource: URI, resourceUri: URI, range: IRange, text: string, suggestion?: ICodeReviewSuggestion, context?: IAgentFeedbackContext, sourcePRReviewCommentId?: string, kind?: AgentFeedbackKind): Promise<void>;
+	addFeedbackAndSubmit(
+		sessionResource: URI,
+		resourceUri: URI,
+		range: IRange,
+		text: string,
+		suggestion?: ICodeReviewSuggestion,
+		context?: IAgentFeedbackContext,
+		sourcePRReviewCommentId?: string,
+		kind?: AgentFeedbackKind
+	): Promise<void>;
 }
 
 export interface IAgentFeedbackContext {

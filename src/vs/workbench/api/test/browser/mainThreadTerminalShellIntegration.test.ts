@@ -9,7 +9,12 @@ import { DynamicListEventMultiplexer, Emitter, Event } from '../../../../base/co
 import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ICommandDetectionCapability, ITerminalCapabilityImplMap, ITerminalCommand, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import {
+	ICommandDetectionCapability,
+	ITerminalCapabilityImplMap,
+	ITerminalCommand,
+	TerminalCapability
+} from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import { TerminalCapabilityStore } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
 import { ITerminalInstance, ITerminalService } from '../../../contrib/terminal/browser/terminal.js';
 import { createInstanceCapabilityEventMultiplexer } from '../../../contrib/terminal/browser/terminalEvents.js';
@@ -20,7 +25,6 @@ import { ExtHostTerminalShellIntegrationShape } from '../../common/extHost.proto
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadTerminalShellIntegration', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createTerminal(instanceId: number) {
@@ -28,56 +32,73 @@ suite('MainThreadTerminalShellIntegration', () => {
 		const executed = store.add(new Emitter<ITerminalCommand>());
 		const finished = store.add(new Emitter<ITerminalCommand>());
 		const capabilities = store.add(new TerminalCapabilityStore());
-		capabilities.add(TerminalCapability.CommandDetection, new class extends mock<ICommandDetectionCapability>() {
-			override onCommandExecuted = executed.event;
-			override onCommandFinished = finished.event;
-		});
-		const instance = new class extends mock<ITerminalInstance>() {
+		capabilities.add(
+			TerminalCapability.CommandDetection,
+			new (class extends mock<ICommandDetectionCapability>() {
+				override onCommandExecuted = executed.event;
+				override onCommandFinished = finished.event;
+			})()
+		);
+		const instance = new (class extends mock<ITerminalInstance>() {
 			override instanceId = instanceId;
 			override capabilities = capabilities;
 			override onData = data.event;
 			override shellLaunchConfig = {};
-		};
+		})();
 		return { instance, data, executed, finished };
 	}
 
 	function createIntegration(instances: ITerminalInstance[]) {
 		const disposed = store.add(new Emitter<ITerminalInstance>());
 		const events: string[] = [];
-		const terminalService = new class extends mock<ITerminalService>() {
+		const terminalService = new (class extends mock<ITerminalService>() {
 			override instances = instances;
 			override onDidDisposeInstance = disposed.event;
 			override createOnInstanceEvent<T>(getEvent: (instance: ITerminalInstance) => Event<T>) {
 				return new DynamicListEventMultiplexer(instances, Event.None, disposed.event, getEvent);
 			}
-			override createOnInstanceCapabilityEvent<T extends TerminalCapability, K>(capability: T, getEvent: (value: ITerminalCapabilityImplMap[T]) => Event<K>) {
+			override createOnInstanceCapabilityEvent<T extends TerminalCapability, K>(
+				capability: T,
+				getEvent: (value: ITerminalCapabilityImplMap[T]) => Event<K>
+			) {
 				return createInstanceCapabilityEventMultiplexer(instances, Event.None, disposed.event, capability, getEvent);
 			}
-		};
-		const proxy = new class extends mock<ExtHostTerminalShellIntegrationShape>() {
-			override $shellIntegrationChange() { }
-			override $shellExecutionStart(id: number) { events.push(`${id}:start`); }
-			override $shellExecutionData(id: number, data: string) { events.push(`${id}:data:${data}`); }
-			override $shellExecutionEnd(id: number) { events.push(`${id}:end`); }
-			override $closeTerminal(id: number) { events.push(`${id}:close`); }
-		};
-		const integration = store.add(new MainThreadTerminalShellIntegration(
-			SingleProxyRPCProtocol(proxy), terminalService,
-			new class extends mock<IWorkbenchEnvironmentService>() { },
-			new class extends mock<IExtensionService>() {
-				override async activateByEvent() { }
+		})();
+		const proxy = new (class extends mock<ExtHostTerminalShellIntegrationShape>() {
+			override $shellIntegrationChange() {}
+			override $shellExecutionStart(id: number) {
+				events.push(`${id}:start`);
 			}
-		));
+			override $shellExecutionData(id: number, data: string) {
+				events.push(`${id}:data:${data}`);
+			}
+			override $shellExecutionEnd(id: number) {
+				events.push(`${id}:end`);
+			}
+			override $closeTerminal(id: number) {
+				events.push(`${id}:close`);
+			}
+		})();
+		const integration = store.add(
+			new MainThreadTerminalShellIntegration(
+				SingleProxyRPCProtocol(proxy),
+				terminalService,
+				new (class extends mock<IWorkbenchEnvironmentService>() {})(),
+				new (class extends mock<IExtensionService>() {
+					override async activateByEvent() {}
+				})()
+			)
+		);
 		return { integration, disposed, events };
 	}
 
 	function command(): ITerminalCommand {
-		return new class extends mock<ITerminalCommand>() {
+		return new (class extends mock<ITerminalCommand>() {
 			override command = 'echo test';
 			override commandLineConfidence = 'high' as const;
 			override isTrusted = true;
 			override exitCode = 0;
-		};
+		})();
 	}
 
 	test('finished commands flush data and release their resources while the service stays alive', () => {
@@ -92,18 +113,26 @@ suite('MainThreadTerminalShellIntegration', () => {
 		} finally {
 			added.restore();
 		}
-		const emitters = added.getCalls().map(call => call.args[0]).filter(value => value instanceof Emitter);
+		const emitters = added
+			.getCalls()
+			.map(call => call.args[0])
+			.filter(value => value instanceof Emitter);
 		const disposal = emitters.map(emitter => spy(emitter, 'dispose'));
-		store.add(toDisposable(() => {
-			for (const call of disposal) {
-				call.restore();
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				for (const call of disposal) {
+					call.restore();
+				}
+			})
+		);
 		terminal.data.fire('first');
 		terminal.data.fire('second');
 		terminal.finished.fire(current);
 		assert.deepStrictEqual(events, ['1:start', '1:data:firstsecond', '1:end']);
-		assert.ok(disposal.every(call => call.calledOnce), 'Command-scoped emitters must be disposed at command end');
+		assert.ok(
+			disposal.every(call => call.calledOnce),
+			'Command-scoped emitters must be disposed at command end'
+		);
 	});
 
 	test('terminal disposal flushes pending data before closing the extension stream', () => {
@@ -141,7 +170,10 @@ suite('MainThreadTerminalShellIntegration', () => {
 		terminal.executed.fire(current);
 		terminal.data.fire('new');
 		terminal.finished.fire(current);
-		assert.deepStrictEqual(events.filter(event => event.startsWith('1:data:')), ['1:data:old', '1:data:new']);
+		assert.deepStrictEqual(
+			events.filter(event => event.startsWith('1:data:')),
+			['1:data:old', '1:data:new']
+		);
 		assert.strictEqual(terminal.data.hasListeners(), false);
 	});
 

@@ -28,24 +28,38 @@ suite('Reveal in Explorer command', () => {
 		const calls: object[] = [];
 		const view = upcastPartial<ExplorerView>({
 			autoReveal: true,
-			setExpanded: expanded => { calls.push({ expanded }); return true; },
-			focus: () => { calls.push({ focus: true }); },
+			setExpanded: expanded => {
+				calls.push({ expanded });
+				return true;
+			},
+			focus: () => {
+				calls.push({ focus: true });
+			}
 		});
 		instantiation.stub(IWorkspaceContextService, upcastPartial<IWorkspaceContextService>({ isInsideWorkspace: () => true }));
 		instantiation.stub(IEditorService, upcastPartial<IEditorService>({}));
 		instantiation.stub(IListService, upcastPartial<IListService>({}));
-		instantiation.stub(IViewsService, upcastPartial<IViewsService>({
-			openView: async <T>(id: string, focus?: boolean) => { calls.push({ view: id, focus }); return view as T; },
-		}));
-		instantiation.stub(IExplorerService, upcastPartial<IExplorerService>({
-			getViewId: () => viewId,
-			select: async (uri, reveal) => {
-				calls.push({ select: uri.toString(), reveal, autoReveal: view.autoReveal });
-				if (selectError) {
-					throw selectError;
+		instantiation.stub(
+			IViewsService,
+			upcastPartial<IViewsService>({
+				openView: async <T>(id: string, focus?: boolean) => {
+					calls.push({ view: id, focus });
+					return view as T;
 				}
-			},
-		}));
+			})
+		);
+		instantiation.stub(
+			IExplorerService,
+			upcastPartial<IExplorerService>({
+				getViewId: () => viewId,
+				select: async (uri, reveal) => {
+					calls.push({ select: uri.toString(), reveal, autoReveal: view.autoReveal });
+					if (selectError) {
+						throw selectError;
+					}
+				}
+			})
+		);
 		return { instantiation, calls, view };
 	}
 
@@ -53,15 +67,18 @@ suite('Reveal in Explorer command', () => {
 		test(`reveals in the application's Explorer: ${viewId}`, async () => {
 			const { instantiation, calls, view } = createServices(viewId);
 			await instantiation.invokeFunction(CommandsRegistry.getCommand(REVEAL_IN_EXPLORER_COMMAND_ID)!.handler, resource);
-			assert.deepStrictEqual({ calls, autoReveal: view.autoReveal }, {
-				calls: [
-					{ view: viewId, focus: false },
-					{ expanded: true },
-					{ select: resource.toString(), reveal: 'force', autoReveal: false },
-					{ focus: true },
-				],
-				autoReveal: true,
-			});
+			assert.deepStrictEqual(
+				{ calls, autoReveal: view.autoReveal },
+				{
+					calls: [
+						{ view: viewId, focus: false },
+						{ expanded: true },
+						{ select: resource.toString(), reveal: 'force', autoReveal: false },
+						{ focus: true }
+					],
+					autoReveal: true
+				}
+			);
 		});
 	}
 

@@ -60,8 +60,5 @@ type IntegratedBrowserOpenClassification = {
 };
 
 export function logBrowserOpen(telemetryService: ITelemetryService, source: IntegratedBrowserOpenSource): void {
-	telemetryService.publicLog2<IntegratedBrowserOpenEvent, IntegratedBrowserOpenClassification>(
-		'integratedBrowser.open',
-		{ source }
-	);
+	telemetryService.publicLog2<IntegratedBrowserOpenEvent, IntegratedBrowserOpenClassification>('integratedBrowser.open', { source });
 }

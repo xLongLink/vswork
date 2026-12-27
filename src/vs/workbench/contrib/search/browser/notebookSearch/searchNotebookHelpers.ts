@@ -6,7 +6,12 @@
 import { FindMatch } from '../../../../../editor/common/model.js';
 import { IFileMatch, ITextSearchMatch, TextSearchMatch } from '../../../../services/search/common/search.js';
 import { Range } from '../../../../../editor/common/core/range.js';
-import { INotebookCellMatchNoModel, INotebookFileMatchNoModel, genericCellMatchesToTextSearchMatches, rawCellPrefix } from '../../common/searchNotebookHelpers.js';
+import {
+	INotebookCellMatchNoModel,
+	INotebookFileMatchNoModel,
+	genericCellMatchesToTextSearchMatches,
+	rawCellPrefix
+} from '../../common/searchNotebookHelpers.js';
 import { CellWebviewFindMatch, ICellViewModel } from '../../../notebook/browser/notebookBrowser.js';
 import { URI } from '../../../../../base/common/uri.js';
 
@@ -37,20 +42,20 @@ export function isINotebookCellMatchWithModel(object: any): object is INotebookC
 }
 
 export function contentMatchesToTextSearchMatches(contentMatches: FindMatch[], cell: ICellViewModel): ITextSearchMatch[] {
-	return genericCellMatchesToTextSearchMatches(
-		contentMatches,
-		cell.textBuffer
-	);
+	return genericCellMatchesToTextSearchMatches(contentMatches, cell.textBuffer);
 }
 
 export function webviewMatchesToTextSearchMatches(webviewMatches: CellWebviewFindMatch[]): ITextSearchMatch[] {
 	return webviewMatches
 		.map(rawMatch =>
-			(rawMatch.searchPreviewInfo) ?
-				new TextSearchMatch(
-					rawMatch.searchPreviewInfo.line,
-					new Range(0, rawMatch.searchPreviewInfo.range.start, 0, rawMatch.searchPreviewInfo.range.end),
-					undefined,
-					rawMatch.index) : undefined
-		).filter((e): e is TextSearchMatch => !!e);
+			rawMatch.searchPreviewInfo
+				? new TextSearchMatch(
+						rawMatch.searchPreviewInfo.line,
+						new Range(0, rawMatch.searchPreviewInfo.range.start, 0, rawMatch.searchPreviewInfo.range.end),
+						undefined,
+						rawMatch.index
+					)
+				: undefined
+		)
+		.filter((e): e is TextSearchMatch => !!e);
 }

@@ -7,7 +7,14 @@ import * as nls from '../../../../nls.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
 import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
-import { fontWeightRegex, fontStyleRegex, fontSizeRegex, fontIdRegex, fontColorRegex, fontIdErrorMessage } from '../../../../platform/theme/common/iconRegistry.js';
+import {
+	fontWeightRegex,
+	fontStyleRegex,
+	fontSizeRegex,
+	fontIdRegex,
+	fontColorRegex,
+	fontIdErrorMessage
+} from '../../../../platform/theme/common/iconRegistry.js';
 
 const schemaId = 'vscode://schemas/icon-theme';
 const schema: IJSONSchema = {
@@ -17,29 +24,39 @@ const schema: IJSONSchema = {
 	definitions: {
 		folderExpanded: {
 			type: 'string',
-			description: nls.localize('schema.folderExpanded', 'The folder icon for expanded folders. The expanded folder icon is optional. If not set, the icon defined for folder will be shown.')
+			description: nls.localize(
+				'schema.folderExpanded',
+				'The folder icon for expanded folders. The expanded folder icon is optional. If not set, the icon defined for folder will be shown.'
+			)
 		},
 		folder: {
 			type: 'string',
 			description: nls.localize('schema.folder', 'The folder icon for collapsed folders, and if folderExpanded is not set, also for expanded folders.')
-
 		},
 		file: {
 			type: 'string',
-			description: nls.localize('schema.file', 'The default file icon, shown for all files that don\'t match any extension, filename or language id.')
-
+			description: nls.localize('schema.file', "The default file icon, shown for all files that don't match any extension, filename or language id.")
 		},
 		rootFolder: {
 			type: 'string',
-			description: nls.localize('schema.rootFolder', 'The folder icon for collapsed root folders, and if rootFolderExpanded is not set, also for expanded root folders.')
+			description: nls.localize(
+				'schema.rootFolder',
+				'The folder icon for collapsed root folders, and if rootFolderExpanded is not set, also for expanded root folders.'
+			)
 		},
 		rootFolderExpanded: {
 			type: 'string',
-			description: nls.localize('schema.rootFolderExpanded', 'The folder icon for expanded root folders. The expanded root folder icon is optional. If not set, the icon defined for root folder will be shown.')
+			description: nls.localize(
+				'schema.rootFolderExpanded',
+				'The folder icon for expanded root folders. The expanded root folder icon is optional. If not set, the icon defined for root folder will be shown.'
+			)
 		},
 		rootFolderNames: {
 			type: 'object',
-			description: nls.localize('schema.rootFolderNames', 'Associates root folder names to icons. The object key is the root folder name. No patterns or wildcards are allowed. Root folder name matching is case insensitive.'),
+			description: nls.localize(
+				'schema.rootFolderNames',
+				'Associates root folder names to icons. The object key is the root folder name. No patterns or wildcards are allowed. Root folder name matching is case insensitive.'
+			),
 			additionalProperties: {
 				type: 'string',
 				description: nls.localize('schema.folderName', 'The ID of the icon definition for the association.')
@@ -47,7 +64,10 @@ const schema: IJSONSchema = {
 		},
 		rootFolderNamesExpanded: {
 			type: 'object',
-			description: nls.localize('schema.rootFolderNamesExpanded', 'Associates root folder names to icons for expanded root folders. The object key is the root folder name. No patterns or wildcards are allowed. Root folder name matching is case insensitive.'),
+			description: nls.localize(
+				'schema.rootFolderNamesExpanded',
+				'Associates root folder names to icons for expanded root folders. The object key is the root folder name. No patterns or wildcards are allowed. Root folder name matching is case insensitive.'
+			),
 			additionalProperties: {
 				type: 'string',
 				description: nls.localize('schema.rootFolderNameExpanded', 'The ID of the icon definition for the association.')
@@ -55,7 +75,10 @@ const schema: IJSONSchema = {
 		},
 		folderNames: {
 			type: 'object',
-			description: nls.localize('schema.folderNames', 'Associates folder names to icons. The object key is the folder name, not including any path segments. No patterns or wildcards are allowed. Folder name matching is case insensitive.'),
+			description: nls.localize(
+				'schema.folderNames',
+				'Associates folder names to icons. The object key is the folder name, not including any path segments. No patterns or wildcards are allowed. Folder name matching is case insensitive.'
+			),
 			additionalProperties: {
 				type: 'string',
 				description: nls.localize('schema.folderName', 'The ID of the icon definition for the association.')
@@ -63,7 +86,10 @@ const schema: IJSONSchema = {
 		},
 		folderNamesExpanded: {
 			type: 'object',
-			description: nls.localize('schema.folderNamesExpanded', 'Associates folder names to icons for expanded folders. The object key is the folder name, not including any path segments. No patterns or wildcards are allowed. Folder name matching is case insensitive.'),
+			description: nls.localize(
+				'schema.folderNamesExpanded',
+				'Associates folder names to icons for expanded folders. The object key is the folder name, not including any path segments. No patterns or wildcards are allowed. Folder name matching is case insensitive.'
+			),
 			additionalProperties: {
 				type: 'string',
 				description: nls.localize('schema.folderNameExpanded', 'The ID of the icon definition for the association.')
@@ -71,7 +97,10 @@ const schema: IJSONSchema = {
 		},
 		fileExtensions: {
 			type: 'object',
-			description: nls.localize('schema.fileExtensions', 'Associates file extensions to icons. The object key is the file extension name. The extension name is the last segment of a file name after the last dot (not including the dot). Extensions are compared case insensitive.'),
+			description: nls.localize(
+				'schema.fileExtensions',
+				'Associates file extensions to icons. The object key is the file extension name. The extension name is the last segment of a file name after the last dot (not including the dot). Extensions are compared case insensitive.'
+			),
 
 			additionalProperties: {
 				type: 'string',
@@ -80,7 +109,10 @@ const schema: IJSONSchema = {
 		},
 		fileNames: {
 			type: 'object',
-			description: nls.localize('schema.fileNames', 'Associates file names to icons. The object key is the full file name, but not including any path segments. File name can include dots and a possible file extension. No patterns or wildcards are allowed. File name matching is case insensitive.'),
+			description: nls.localize(
+				'schema.fileNames',
+				'Associates file names to icons. The object key is the full file name, but not including any path segments. File name can include dots and a possible file extension. No patterns or wildcards are allowed. File name matching is case insensitive.'
+			),
 
 			additionalProperties: {
 				type: 'string',
@@ -89,7 +121,10 @@ const schema: IJSONSchema = {
 		},
 		languageIds: {
 			type: 'object',
-			description: nls.localize('schema.languageIds', 'Associates languages to icons. The object key is the language id as defined in the language contribution point.'),
+			description: nls.localize(
+				'schema.languageIds',
+				'Associates languages to icons. The object key is the language id as defined in the language contribution point.'
+			),
 
 			additionalProperties: {
 				type: 'string',
@@ -159,7 +194,7 @@ const schema: IJSONSchema = {
 							properties: {
 								path: {
 									type: 'string',
-									description: nls.localize('schema.font-path', 'The font path, relative to the current file icon theme file.'),
+									description: nls.localize('schema.font-path', 'The font path, relative to the current file icon theme file.')
 								},
 								format: {
 									type: 'string',
@@ -167,32 +202,35 @@ const schema: IJSONSchema = {
 									enum: ['woff', 'woff2', 'truetype', 'opentype', 'embedded-opentype', 'svg']
 								}
 							},
-							required: [
-								'path',
-								'format'
-							]
+							required: ['path', 'format']
 						}
 					},
 					weight: {
 						type: 'string',
-						description: nls.localize('schema.font-weight', 'The weight of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight for valid values.'),
+						description: nls.localize(
+							'schema.font-weight',
+							'The weight of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight for valid values.'
+						),
 						pattern: fontWeightRegex.source
 					},
 					style: {
 						type: 'string',
-						description: nls.localize('schema.font-style', 'The style of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-style for valid values.'),
+						description: nls.localize(
+							'schema.font-style',
+							'The style of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-style for valid values.'
+						),
 						pattern: fontStyleRegex.source
 					},
 					size: {
 						type: 'string',
-						description: nls.localize('schema.font-size', 'The default size of the font. We strongly recommend using a percentage value, for example: 125%.'),
+						description: nls.localize(
+							'schema.font-size',
+							'The default size of the font. We strongly recommend using a percentage value, for example: 125%.'
+						),
 						pattern: fontSizeRegex.source
 					}
 				},
-				required: [
-					'id',
-					'src'
-				]
+				required: ['id', 'src']
 			}
 		},
 		iconDefinitions: {
@@ -204,11 +242,17 @@ const schema: IJSONSchema = {
 				properties: {
 					iconPath: {
 						type: 'string',
-						description: nls.localize('schema.iconPath', 'When using a SVG or PNG: The path to the image. The path is relative to the icon set file.')
+						description: nls.localize(
+							'schema.iconPath',
+							'When using a SVG or PNG: The path to the image. The path is relative to the icon set file.'
+						)
 					},
 					iconMaskPath: {
 						type: 'string',
-						description: nls.localize('schema.iconMaskPath', 'The path to an image whose alpha channel is drawn over iconPath in the current text color. The path is relative to the icon set file. Can also be used without iconPath for a foreground-colored icon. When usesCurrentColor is enabled, iconPath is used as the full icon mask instead.')
+						description: nls.localize(
+							'schema.iconMaskPath',
+							'The path to an image whose alpha channel is drawn over iconPath in the current text color. The path is relative to the icon set file. Can also be used without iconPath for a foreground-colored icon. When usesCurrentColor is enabled, iconPath is used as the full icon mask instead.'
+						)
 					},
 					fontCharacter: {
 						type: 'string',
@@ -222,7 +266,10 @@ const schema: IJSONSchema = {
 					},
 					fontSize: {
 						type: 'string',
-						description: nls.localize('schema.fontSize', 'When using a font: The font size in percentage to the text font. If not set, defaults to the size in the font definition.'),
+						description: nls.localize(
+							'schema.fontSize',
+							'When using a font: The font size in percentage to the text font. If not set, defaults to the size in the font definition.'
+						),
 						pattern: fontSizeRegex.source
 					},
 					fontId: {
@@ -236,7 +283,10 @@ const schema: IJSONSchema = {
 		},
 		usesCurrentColor: {
 			type: 'boolean',
-			description: nls.localize('schema.usesCurrentColor', 'Whether image icons use their alpha channel as a mask filled with the current text color. When enabled, only the shape of an image icon is used, so any colors defined in the icon (including light and high contrast variants) are ignored.')
+			description: nls.localize(
+				'schema.usesCurrentColor',
+				'Whether image icons use their alpha channel as a mask filled with the current text color. When enabled, only the shape of an image icon is used, so any colors defined in the icon (including light and high contrast variants) are ignored.'
+			)
 		},
 		folderExpanded: {
 			$ref: '#/definitions/folderExpanded'
@@ -284,11 +334,14 @@ const schema: IJSONSchema = {
 		},
 		hidesExplorerArrows: {
 			type: 'boolean',
-			description: nls.localize('schema.hidesExplorerArrows', 'Configures whether the file explorer\'s arrows should be hidden when this theme is active.')
+			description: nls.localize('schema.hidesExplorerArrows', "Configures whether the file explorer's arrows should be hidden when this theme is active.")
 		},
 		showLanguageModeIcons: {
 			type: 'boolean',
-			description: nls.localize('schema.showLanguageModeIcons', 'Configures whether the default language icons should be used if the theme does not define an icon for a language.')
+			description: nls.localize(
+				'schema.showLanguageModeIcons',
+				'Configures whether the default language icons should be used if the theme does not define an icon for a language.'
+			)
 		}
 	}
 };

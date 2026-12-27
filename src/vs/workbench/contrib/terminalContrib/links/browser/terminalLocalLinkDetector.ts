@@ -31,7 +31,7 @@ const enum Constants {
 	 * The maximum length of a link to resolve against the file system. This limit is put in place
 	 * to avoid sending excessive data when remote connections are in place.
 	 */
-	MaxResolvedLinkLength = 1024,
+	MaxResolvedLinkLength = 1024
 }
 
 const fallbackMatchers: RegExp[] = [
@@ -70,13 +70,14 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 	constructor(
 		readonly xterm: Terminal,
 		private readonly _capabilities: ITerminalCapabilityStore,
-		private readonly _processManager: Pick<ITerminalProcessManager, 'initialCwd' | 'os' | 'remoteAuthority' | 'userHome'> & { backend?: Pick<ITerminalBackend, 'getWslPath'> },
+		private readonly _processManager: Pick<ITerminalProcessManager, 'initialCwd' | 'os' | 'remoteAuthority' | 'userHome'> & {
+			backend?: Pick<ITerminalBackend, 'getWslPath'>;
+		},
 		private readonly _linkResolver: ITerminalLinkResolver,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
-	) {
-	}
+	) {}
 
 	async detect(lines: IBufferLine[], startLine: number, endLine: number): Promise<ITerminalSimpleLink[]> {
 		const links: ITerminalSimpleLink[] = [];
@@ -95,7 +96,6 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 		this._logService.trace('terminalLocalLinkDetector#detect text', text);
 		this._logService.trace('terminalLocalLinkDetector#detect parsedLinks', parsedLinks);
 		for (const parsedLink of parsedLinks) {
-
 			// Don't try resolve any links of excessive length
 			if (parsedLink.path.text.length > Constants.MaxResolvedLinkLength) {
 				continue;
@@ -164,7 +164,9 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 				simpleLink.parsedLink = parsedLink;
 				simpleLink.text = text.substring(
 					parsedLink.prefix?.index ?? parsedLink.path.index,
-					parsedLink.suffix ? parsedLink.suffix.suffix.index + parsedLink.suffix.suffix.text.length : parsedLink.path.index + parsedLink.path.text.length
+					parsedLink.suffix
+						? parsedLink.suffix.suffix.index + parsedLink.suffix.suffix.text.length
+						: parsedLink.path.index + parsedLink.path.text.length
 				);
 				this._logService.trace('terminalLocalLinkDetector#detect verified link', simpleLink);
 				links.push(simpleLink);
@@ -213,7 +215,6 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 				if (simpleLink) {
 					links.push(simpleLink);
 				}
-
 			}
 		}
 
@@ -272,7 +273,12 @@ export class TerminalLocalLinkDetector implements ITerminalLinkDetector {
 	 * @param linkText The link text, this should be undefined to use the link stat value
 	 * @param trimRangeMap A map of link candidates to the amount of buffer range they need trimmed.
 	 */
-	private async _validateAndGetLink(linkText: string | undefined, bufferRange: IBufferRange, linkCandidates: string[], trimRangeMap?: Map<string, number>): Promise<ITerminalSimpleLink | undefined> {
+	private async _validateAndGetLink(
+		linkText: string | undefined,
+		bufferRange: IBufferRange,
+		linkCandidates: string[],
+		trimRangeMap?: Map<string, number>
+	): Promise<ITerminalSimpleLink | undefined> {
 		const linkStat = await this._validateLinkCandidates(linkCandidates);
 		if (linkStat) {
 			const type = getTerminalLinkType(linkStat.uri, linkStat.isDirectory, this._uriIdentityService, this._workspaceContextService);

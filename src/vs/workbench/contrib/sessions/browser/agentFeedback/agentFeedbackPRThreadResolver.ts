@@ -46,7 +46,6 @@ interface ISeenPRComment {
  * Each thread is resolved at most once per session.
  */
 export class AgentFeedbackPRThreadResolverContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentFeedbackPRThreadResolver';
 
 	/** Per session: last-seen PR-review comments by feedback id. */
@@ -57,7 +56,7 @@ export class AgentFeedbackPRThreadResolverContribution extends Disposable implem
 	constructor(
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -115,7 +114,8 @@ export class AgentFeedbackPRThreadResolverContribution extends Disposable implem
 	}
 
 	private _resolveThread(sessionResource: URI, threadId: string, pullRequest: IFeedbackPullRequest | undefined): void {
-		this._codeReviewService.resolvePRReviewThread(sessionResource, threadId, pullRequest)
+		this._codeReviewService
+			.resolvePRReviewThread(sessionResource, threadId, pullRequest)
 			.catch(err => this._logService.warn('[AgentFeedback] Failed to resolve PR review thread on GitHub', threadId, err));
 	}
 }

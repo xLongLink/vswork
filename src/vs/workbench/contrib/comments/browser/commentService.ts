@@ -3,7 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CommentThreadChangedEvent, CommentInfo, Comment, CommentReaction, CommentingRanges, CommentThread, CommentOptions, PendingCommentThread, CommentingRangeResourceHint } from '../../../../editor/common/languages.js';
+import {
+	CommentThreadChangedEvent,
+	CommentInfo,
+	Comment,
+	CommentReaction,
+	CommentingRanges,
+	CommentThread,
+	CommentOptions,
+	PendingCommentThread,
+	CommentingRangeResourceHint
+} from '../../../../editor/common/languages.js';
 import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
@@ -43,10 +53,23 @@ type CommentActionEvent = {
 type CommentActionClassification = {
 	owner: 'alexr00';
 	comment: 'A user action on comments, such as submitting a comment or a reply, to measure engagement with comments and compare it between comment thread styles.';
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What the user did: startThread (started a new thread), submit (submitted a comment or reply), react (toggled a reaction) or threadAction (ran an additional action of a thread, such as resolving it).' };
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What the user did: startThread (started a new thread), submit (submitted a comment or reply), react (toggled a reaction) or threadAction (ran an additional action of a thread, such as resolving it).';
+	};
 	threadStyle: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How comment threads are shown in the editor: inline or floating.' };
-	commentCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of comments in the thread before the action. 0 when submitting starts a new thread.' };
-	extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension that provides the comments, or empty when VS Code provides them.' };
+	commentCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of comments in the thread before the action. 0 when submitting starts a new thread.';
+	};
+	extensionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The extension that provides the comments, or empty when VS Code provides them.';
+	};
 };
 
 interface IResourceCommentThreadEvent {
@@ -174,7 +197,9 @@ export class CommentService extends Disposable implements ICommentService {
 	private readonly _onDidUpdateCommentThreads: Emitter<ICommentThreadChangedEvent> = this._register(new Emitter<ICommentThreadChangedEvent>());
 	readonly onDidUpdateCommentThreads: Event<ICommentThreadChangedEvent> = this._onDidUpdateCommentThreads.event;
 
-	private readonly _onDidUpdateNotebookCommentThreads: Emitter<INotebookCommentThreadChangedEvent> = this._register(new Emitter<INotebookCommentThreadChangedEvent>());
+	private readonly _onDidUpdateNotebookCommentThreads: Emitter<INotebookCommentThreadChangedEvent> = this._register(
+		new Emitter<INotebookCommentThreadChangedEvent>()
+	);
 	readonly onDidUpdateNotebookCommentThreads: Event<INotebookCommentThreadChangedEvent> = this._onDidUpdateNotebookCommentThreads.event;
 
 	private readonly _onDidUpdateCommentingRanges: Emitter<{ uniqueOwner: string }> = this._register(new Emitter<{ uniqueOwner: string }>());
@@ -193,12 +218,14 @@ export class CommentService extends Disposable implements ICommentService {
 	readonly onResourceHasCommentingRanges = this._onResourceHasCommentingRanges.event;
 
 	private readonly _onDidChangeActiveCommentingRange: Emitter<{
-		range: Range; commentingRangesInfo:
-		CommentingRanges;
-	}> = this._register(new Emitter<{
-		range: Range; commentingRangesInfo:
-		CommentingRanges;
-	}>());
+		range: Range;
+		commentingRangesInfo: CommentingRanges;
+	}> = this._register(
+		new Emitter<{
+			range: Range;
+			commentingRangesInfo: CommentingRanges;
+		}>()
+	);
 	readonly onDidChangeActiveCommentingRange: Event<{ range: Range; commentingRangesInfo: CommentingRanges }> = this._onDidChangeActiveCommentingRange.event;
 
 	private _commentControls = new Map<string, ICommentController>();
@@ -233,53 +260,65 @@ export class CommentService extends Disposable implements ICommentService {
 		this._commentingEnabled = CommentContextKeys.commentingEnabled.bindTo(contextKeyService);
 		const storageListener = this._register(new DisposableStore());
 
-		const storageEvent = Event.debounce(this.storageService.onDidChangeValue(StorageScope.WORKSPACE, CONTINUE_ON_COMMENTS, storageListener), (last, event) => last?.external ? last : event, 500);
-		storageListener.add(storageEvent(v => {
-			if (!v.external) {
-				return;
-			}
-			const commentsToRestore: PendingCommentThread[] | undefined = this.storageService.getObject(CONTINUE_ON_COMMENTS, StorageScope.WORKSPACE);
-			if (!commentsToRestore) {
-				return;
-			}
-			this.logService.debug(`Comments: URIs of continue on comments from storage ${commentsToRestore.map(thread => thread.uri.toString()).join(', ')}.`);
-			const changedOwners = this._addContinueOnComments(commentsToRestore, this._continueOnComments);
-			for (const uniqueOwner of changedOwners) {
-				const control = this._commentControls.get(uniqueOwner);
-				if (!control) {
-					continue;
+		const storageEvent = Event.debounce(
+			this.storageService.onDidChangeValue(StorageScope.WORKSPACE, CONTINUE_ON_COMMENTS, storageListener),
+			(last, event) => (last?.external ? last : event),
+			500
+		);
+		storageListener.add(
+			storageEvent(v => {
+				if (!v.external) {
+					return;
 				}
-				const evt: ICommentThreadChangedEvent = {
-					uniqueOwner: uniqueOwner,
-					owner: control.owner,
-					ownerLabel: control.label,
-					pending: this._continueOnComments.get(uniqueOwner) || [],
-					added: [],
-					removed: [],
-					changed: []
-				};
-				this.updateModelThreads(evt);
-			}
-		}));
-		this._register(storageService.onWillSaveState(() => {
-			const map: Map<string, PendingCommentThread[]> = new Map();
-			for (const provider of this._continueOnCommentProviders) {
-				const pendingComments = provider.provideContinueOnComments();
-				this._addContinueOnComments(pendingComments, map);
-			}
-			this._saveContinueOnComments(map);
-		}));
+				const commentsToRestore: PendingCommentThread[] | undefined = this.storageService.getObject(CONTINUE_ON_COMMENTS, StorageScope.WORKSPACE);
+				if (!commentsToRestore) {
+					return;
+				}
+				this.logService.debug(
+					`Comments: URIs of continue on comments from storage ${commentsToRestore.map(thread => thread.uri.toString()).join(', ')}.`
+				);
+				const changedOwners = this._addContinueOnComments(commentsToRestore, this._continueOnComments);
+				for (const uniqueOwner of changedOwners) {
+					const control = this._commentControls.get(uniqueOwner);
+					if (!control) {
+						continue;
+					}
+					const evt: ICommentThreadChangedEvent = {
+						uniqueOwner: uniqueOwner,
+						owner: control.owner,
+						ownerLabel: control.label,
+						pending: this._continueOnComments.get(uniqueOwner) || [],
+						added: [],
+						removed: [],
+						changed: []
+					};
+					this.updateModelThreads(evt);
+				}
+			})
+		);
+		this._register(
+			storageService.onWillSaveState(() => {
+				const map: Map<string, PendingCommentThread[]> = new Map();
+				for (const provider of this._continueOnCommentProviders) {
+					const pendingComments = provider.provideContinueOnComments();
+					this._addContinueOnComments(pendingComments, map);
+				}
+				this._saveContinueOnComments(map);
+			})
+		);
 
-		this._register(this.modelService.onModelAdded(model => {
-			// Excluded schemes
-			if (model.uri.scheme === Schemas.vscodeSourceControl || model.uri.scheme === Schemas.commentsInput) {
-				return;
-			}
-			// Allows comment providers to cause their commenting ranges to be prefetched by opening text documents in the background.
-			if (!this._commentingRangeResources.has(model.uri.toString())) {
-				this.getDocumentComments(model.uri);
-			}
-		}));
+		this._register(
+			this.modelService.onModelAdded(model => {
+				// Excluded schemes
+				if (model.uri.scheme === Schemas.vscodeSourceControl || model.uri.scheme === Schemas.commentsInput) {
+					return;
+				}
+				// Allows comment providers to cause their commenting ranges to be prefetched by opening text documents in the background.
+				if (!this._commentingRangeResources.has(model.uri.toString())) {
+					this.getDocumentComments(model.uri);
+				}
+			})
+		);
 	}
 
 	private _updateResourcesWithCommentingRanges(resource: URI, commentInfos: (ICommentInfo | null)[]) {
@@ -297,23 +336,27 @@ export class CommentService extends Disposable implements ICommentService {
 
 	private _handleConfiguration() {
 		this._isCommentingEnabled = this._defaultCommentingEnablement;
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('comments.visible')) {
-				this.enableCommenting(this._defaultCommentingEnablement);
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('comments.visible')) {
+					this.enableCommenting(this._defaultCommentingEnablement);
+				}
+			})
+		);
 	}
 
 	private _handleZenMode() {
 		let preZenModeValue: boolean = this._isCommentingEnabled;
-		this._register(this.layoutService.onDidChangeZenMode(e => {
-			if (e) {
-				preZenModeValue = this._isCommentingEnabled;
-				this.enableCommenting(false);
-			} else {
-				this.enableCommenting(preZenModeValue);
-			}
-		}));
+		this._register(
+			this.layoutService.onDidChangeZenMode(e => {
+				if (e) {
+					preZenModeValue = this._isCommentingEnabled;
+					this.enableCommenting(false);
+				} else {
+					this.enableCommenting(preZenModeValue);
+				}
+			})
+		);
 	}
 
 	private get _defaultCommentingEnablement(): boolean {
@@ -382,7 +425,6 @@ export class CommentService extends Disposable implements ICommentService {
 	}
 
 	setWorkspaceComments(uniqueOwner: string, commentsByResource: CommentThread[]): void {
-
 		if (commentsByResource.length) {
 			this._workspaceHasCommenting.set(true);
 		}
@@ -493,9 +535,10 @@ export class CommentService extends Disposable implements ICommentService {
 		this.telemetryService.publicLog2<CommentActionEvent, CommentActionClassification>('comments/action', {
 			action,
 			// Threads are shown inline for any value other than floating, which the setting can hold when it was edited by hand.
-			threadStyle: this.configurationService.getValue<CommentThreadStyle>(COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING) === 'floating' ? 'floating' : 'inline',
+			threadStyle:
+				this.configurationService.getValue<CommentThreadStyle>(COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING) === 'floating' ? 'floating' : 'inline',
 			commentCount,
-			extensionId: controller?.extensionId ?? '',
+			extensionId: controller?.extensionId ?? ''
 		});
 	}
 
@@ -513,22 +556,27 @@ export class CommentService extends Disposable implements ICommentService {
 		const commentControlResult: Promise<ICommentInfo | null>[] = [];
 
 		for (const control of this._commentControls.values()) {
-			commentControlResult.push(control.getDocumentComments(resource, CancellationToken.None)
-				.then(documentComments => {
-					// Check that there aren't any continue on comments in the provided comments
-					// This can happen because continue on comments are stored separately from local un-submitted comments.
-					for (const documentCommentThread of documentComments.threads) {
-						if (documentCommentThread.comments?.length === 0 && documentCommentThread.range) {
-							this.removeContinueOnComment({ range: documentCommentThread.range, uri: resource, uniqueOwner: documentComments.uniqueOwner });
+			commentControlResult.push(
+				control
+					.getDocumentComments(resource, CancellationToken.None)
+					.then(documentComments => {
+						// Check that there aren't any continue on comments in the provided comments
+						// This can happen because continue on comments are stored separately from local un-submitted comments.
+						for (const documentCommentThread of documentComments.threads) {
+							if (documentCommentThread.comments?.length === 0 && documentCommentThread.range) {
+								this.removeContinueOnComment({ range: documentCommentThread.range, uri: resource, uniqueOwner: documentComments.uniqueOwner });
+							}
 						}
-					}
-					const pendingComments = this._continueOnComments.get(documentComments.uniqueOwner);
-					documentComments.pendingCommentThreads = pendingComments?.filter(pendingComment => pendingComment.uri.toString() === resource.toString());
-					return documentComments;
-				})
-				.catch(_ => {
-					return null;
-				}));
+						const pendingComments = this._continueOnComments.get(documentComments.uniqueOwner);
+						documentComments.pendingCommentThreads = pendingComments?.filter(
+							pendingComment => pendingComment.uri.toString() === resource.toString()
+						);
+						return documentComments;
+					})
+					.catch(_ => {
+						return null;
+					})
+			);
 		}
 
 		const commentInfos = await Promise.all(commentControlResult);
@@ -540,10 +588,11 @@ export class CommentService extends Disposable implements ICommentService {
 		const commentControlResult: Promise<INotebookCommentInfo | null>[] = [];
 
 		this._commentControls.forEach(control => {
-			commentControlResult.push(control.getNotebookComments(resource, CancellationToken.None)
-				.catch(_ => {
+			commentControlResult.push(
+				control.getNotebookComments(resource, CancellationToken.None).catch(_ => {
 					return null;
-				}));
+				})
+			);
 		});
 
 		return Promise.all(commentControlResult);
@@ -570,7 +619,12 @@ export class CommentService extends Disposable implements ICommentService {
 	removeContinueOnComment(pendingComment: { range: IRange; uri: URI; uniqueOwner: string; isReply?: boolean }): PendingCommentThread | undefined {
 		const pendingComments = this._continueOnComments.get(pendingComment.uniqueOwner);
 		if (pendingComments) {
-			const commentIndex = pendingComments.findIndex(comment => comment.uri.toString() === pendingComment.uri.toString() && Range.equalsRange(comment.range, pendingComment.range) && (pendingComment.isReply === undefined || comment.isReply === pendingComment.isReply));
+			const commentIndex = pendingComments.findIndex(
+				comment =>
+					comment.uri.toString() === pendingComment.uri.toString() &&
+					Range.equalsRange(comment.range, pendingComment.range) &&
+					(pendingComment.isReply === undefined || comment.isReply === pendingComment.isReply)
+			);
 			if (commentIndex > -1) {
 				return pendingComments.splice(commentIndex, 1)[0];
 			}
@@ -586,7 +640,11 @@ export class CommentService extends Disposable implements ICommentService {
 				changedOwners.add(pendingComment.uniqueOwner);
 			} else {
 				const commentsForOwner = map.get(pendingComment.uniqueOwner)!;
-				if (commentsForOwner.every(comment => (comment.uri.toString() !== pendingComment.uri.toString()) || !Range.equalsRange(comment.range, pendingComment.range))) {
+				if (
+					commentsForOwner.every(
+						comment => comment.uri.toString() !== pendingComment.uri.toString() || !Range.equalsRange(comment.range, pendingComment.range)
+					)
+				) {
 					commentsForOwner.push(pendingComment);
 					changedOwners.add(pendingComment.uniqueOwner);
 				}

@@ -66,8 +66,8 @@ class CICheckListRenderer implements IListRenderer<ICICheckListItem, ICICheckTem
 	constructor(
 		private readonly _labels: ResourceLabels,
 		private readonly _openerService: IOpenerService,
-		private readonly _getModel: () => GitHubPullRequestCIModel | undefined,
-	) { }
+		private readonly _getModel: () => GitHubPullRequestCIModel | undefined
+	) {}
 
 	renderTemplate(container: HTMLElement): ICICheckTemplateData {
 		const templateDisposables = new DisposableStore();
@@ -84,7 +84,7 @@ class CICheckListRenderer implements IListRenderer<ICICheckListItem, ICICheckTem
 			label,
 			actionBar,
 			templateDisposables,
-			elementDisposables: templateDisposables.add(new DisposableStore()),
+			elementDisposables: templateDisposables.add(new DisposableStore())
 		};
 	}
 
@@ -94,39 +94,44 @@ class CICheckListRenderer implements IListRenderer<ICICheckListItem, ICICheckTem
 
 		templateData.row.className = `ci-status-widget-check ${getCheckStatusClass(element.check)}`;
 
-		const title = localize('ci.checkTitle', "{0}: {1}", element.check.name, getCheckStateLabel(element.check));
-		templateData.label.setResource({
-			name: element.check.name,
-			resource: URI.from({ scheme: 'github-check', path: `/${element.check.id}/${element.check.name}` }),
-		}, {
-			icon: getCheckIcon(element.check),
-			title,
-		});
+		const title = localize('ci.checkTitle', '{0}: {1}', element.check.name, getCheckStateLabel(element.check));
+		templateData.label.setResource(
+			{
+				name: element.check.name,
+				resource: URI.from({ scheme: 'github-check', path: `/${element.check.id}/${element.check.name}` })
+			},
+			{
+				icon: getCheckIcon(element.check),
+				title
+			}
+		);
 
 		const actions: Action[] = [];
 
 		if (element.group === CICheckGroup.Failed && parseWorkflowRunId(element.check.detailsUrl) !== undefined) {
-			actions.push(templateData.elementDisposables.add(new Action(
-				'ci.rerunCheck',
-				localize('ci.rerunCheck', "Rerun Check"),
-				ThemeIcon.asClassName(Codicon.debugRerun),
-				true,
-				async () => {
-					await this._getModel()?.rerunFailedCheck(element.check);
-				},
-			)));
+			actions.push(
+				templateData.elementDisposables.add(
+					new Action('ci.rerunCheck', localize('ci.rerunCheck', 'Rerun Check'), ThemeIcon.asClassName(Codicon.debugRerun), true, async () => {
+						await this._getModel()?.rerunFailedCheck(element.check);
+					})
+				)
+			);
 		}
 
 		if (element.check.detailsUrl) {
-			actions.push(templateData.elementDisposables.add(new Action(
-				'ci.openOnGitHub',
-				localize('ci.openOnGitHub', "Open on GitHub"),
-				ThemeIcon.asClassName(Codicon.linkExternal),
-				true,
-				async () => {
-					await this._openerService.open(URI.parse(element.check.detailsUrl!));
-				},
-			)));
+			actions.push(
+				templateData.elementDisposables.add(
+					new Action(
+						'ci.openOnGitHub',
+						localize('ci.openOnGitHub', 'Open on GitHub'),
+						ThemeIcon.asClassName(Codicon.linkExternal),
+						true,
+						async () => {
+							await this._openerService.open(URI.parse(element.check.detailsUrl!));
+						}
+					)
+				)
+			);
 		}
 
 		templateData.actionBar.push(actions, { icon: true, label: false });
@@ -147,7 +152,6 @@ class CICheckListRenderer implements IListRenderer<ICICheckListItem, ICICheckTem
  * Rendered beneath the changes tree in the changes view as a SplitView pane.
  */
 export class CIStatusWidget extends Disposable {
-
 	static readonly HEADER_HEIGHT = 34; // 6px header margin-top + 8px header padding + 20px header min-height
 	static readonly MIN_BODY_HEIGHT = 5 * CICheckListDelegate.ITEM_HEIGHT;
 	static readonly PREFERRED_BODY_HEIGHT = 5 * CICheckListDelegate.ITEM_HEIGHT;
@@ -201,7 +205,7 @@ export class CIStatusWidget extends Disposable {
 	constructor(
 		container: HTMLElement,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 		this._labels = this._register(this._instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
@@ -213,25 +217,29 @@ export class CIStatusWidget extends Disposable {
 		this._headerNode = dom.append(this._domNode, $('.ci-status-widget-header'));
 		this._titleNode = dom.append(this._headerNode, $('.ci-status-widget-title'));
 		this._titleLabelNode = dom.append(this._titleNode, $('.ci-status-widget-title-label'));
-		this._titleLabelNode.textContent = localize('ci.checksLabel', "Checks");
+		this._titleLabelNode.textContent = localize('ci.checksLabel', 'Checks');
 		this._countsNode = dom.append(this._titleNode, $('.ci-status-widget-counts'));
 		this._chevronNode = dom.append(this._headerNode, $('.group-chevron'));
 		this._chevronNode.classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronDown));
 
 		this._headerNode.setAttribute('role', 'button');
-		this._headerNode.setAttribute('aria-label', localize('ci.toggleChecks', "Toggle Checks"));
+		this._headerNode.setAttribute('aria-label', localize('ci.toggleChecks', 'Toggle Checks'));
 		this._headerNode.setAttribute('aria-expanded', 'true');
 		this._headerNode.tabIndex = 0;
 
-		this._register(dom.addDisposableListener(this._headerNode, dom.EventType.CLICK, () => {
-			this._toggleCollapsed();
-		}));
-		this._register(dom.addDisposableListener(this._headerNode, dom.EventType.KEY_DOWN, e => {
-			if ((e.key === 'Enter' || e.key === ' ') && e.target === this._headerNode) {
-				e.preventDefault();
+		this._register(
+			dom.addDisposableListener(this._headerNode, dom.EventType.CLICK, () => {
 				this._toggleCollapsed();
-			}
-		}));
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._headerNode, dom.EventType.KEY_DOWN, e => {
+				if ((e.key === 'Enter' || e.key === ' ') && e.target === this._headerNode) {
+					e.preventDefault();
+					this._toggleCollapsed();
+				}
+			})
+		);
 
 		// Body (list of checks)
 		const bodyId = 'ci-status-widget-body';
@@ -240,24 +248,26 @@ export class CIStatusWidget extends Disposable {
 		this._headerNode.setAttribute('aria-controls', bodyId);
 
 		const listContainer = $('.ci-status-widget-list');
-		this._list = this._register(this._instantiationService.createInstance(
-			WorkbenchList<ICICheckListItem>,
-			'CIStatusWidget',
-			listContainer,
-			new CICheckListDelegate(),
-			[new CICheckListRenderer(this._labels, this._openerService, () => this._model)],
-			{
-				multipleSelectionSupport: false,
-				openOnSingleClick: false,
-				accessibilityProvider: {
-					getWidgetAriaLabel: () => localize('ci.checksListAriaLabel', "Checks"),
-					getAriaLabel: item => localize('ci.checkAriaLabel', "{0}, {1}", item.check.name, getCheckStateLabel(item.check)),
-				},
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel: item => item.check.name,
-				},
-			},
-		));
+		this._list = this._register(
+			this._instantiationService.createInstance(
+				WorkbenchList<ICICheckListItem>,
+				'CIStatusWidget',
+				listContainer,
+				new CICheckListDelegate(),
+				[new CICheckListRenderer(this._labels, this._openerService, () => this._model)],
+				{
+					multipleSelectionSupport: false,
+					openOnSingleClick: false,
+					accessibilityProvider: {
+						getWidgetAriaLabel: () => localize('ci.checksListAriaLabel', 'Checks'),
+						getAriaLabel: item => localize('ci.checkAriaLabel', '{0}, {1}', item.check.name, getCheckStateLabel(item.check))
+					},
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: item => item.check.name
+					}
+				}
+			)
+		);
 		this._bodyNode.appendChild(listContainer);
 	}
 
@@ -387,11 +397,7 @@ export class CIStatusWidget extends Disposable {
 
 	private _updateChevron(): void {
 		this._chevronNode.className = 'group-chevron';
-		this._chevronNode.classList.add(
-			...ThemeIcon.asClassNameArray(
-				this._collapsed ? Codicon.chevronRight : Codicon.chevronDown
-			)
-		);
+		this._chevronNode.classList.add(...ThemeIcon.asClassNameArray(this._collapsed ? Codicon.chevronRight : Codicon.chevronDown));
 	}
 
 	private _renderBody(checks: readonly ICICheckListItem[]): void {
@@ -400,9 +406,7 @@ export class CIStatusWidget extends Disposable {
 }
 
 function sortChecks(checks: readonly IGitHubCICheck[]): ICICheckListItem[] {
-	return [...checks]
-		.sort(compareChecks)
-		.map(check => ({ check, group: getCheckGroup(check) }));
+	return [...checks].sort(compareChecks).map(check => ({ check, group: getCheckGroup(check) }));
 }
 
 function compareChecks(a: IGitHubCICheck, b: IGitHubCICheck): number {

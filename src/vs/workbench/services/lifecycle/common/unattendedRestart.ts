@@ -17,7 +17,6 @@ export const IUnattendedRestartService = createDecorator<IUnattendedRestartServi
  * A condition that prevents the restart, with what exactly blocks.
  */
 export interface IUnattendedRestartBlocker {
-
 	/**
 	 * A stable, non-localized blocker identifier (e.g. `workbench.editorNotRestorable`).
 	 */
@@ -41,7 +40,6 @@ export type UnattendedRestartCheckResult = string | IUnattendedRestartBlocker | 
  * Checks must be quick and must not have side effects.
  */
 export interface IUnattendedRestartParticipant {
-
 	/**
 	 * @returns a blocker when restarting would lose or change state, or `undefined` otherwise.
 	 */
@@ -53,7 +51,6 @@ export interface IUnattendedRestartParticipant {
  * is away) and restored exactly as it was. Anything that cannot be proven safe blocks.
  */
 export interface IUnattendedRestartService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -66,7 +63,6 @@ export interface IUnattendedRestartService {
 }
 
 export class UnattendedRestartService implements IUnattendedRestartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	static readonly PARTICIPANT_TIMEOUT = 5000;
@@ -75,9 +71,7 @@ export class UnattendedRestartService implements IUnattendedRestartService {
 
 	private lastLoggedBlockers = '';
 
-	constructor(
-		@ILogService private readonly logService: ILogService
-	) { }
+	constructor(@ILogService private readonly logService: ILogService) {}
 
 	registerParticipant(participant: IUnattendedRestartParticipant): IDisposable {
 		this.participants.add(participant);
@@ -113,7 +107,10 @@ export class UnattendedRestartService implements IUnattendedRestartService {
 	private async check(participant: IUnattendedRestartParticipant, token: CancellationToken): Promise<UnattendedRestartCheckResult> {
 		const cts = new CancellationTokenSource(token);
 		try {
-			const result = await raceTimeout(Promise.resolve(participant.check(cts.token)).then(blocker => ({ blocker })), UnattendedRestartService.PARTICIPANT_TIMEOUT);
+			const result = await raceTimeout(
+				Promise.resolve(participant.check(cts.token)).then(blocker => ({ blocker })),
+				UnattendedRestartService.PARTICIPANT_TIMEOUT
+			);
 
 			return result ? result.blocker : 'participant.timeout';
 		} catch (error) {

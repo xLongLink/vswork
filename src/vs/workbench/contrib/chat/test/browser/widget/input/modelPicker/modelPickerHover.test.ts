@@ -22,13 +22,12 @@ function createModel(id: string, name: string): ILanguageModelChatMetadataAndIde
 			family: 'copilot',
 			maxInputTokens: 128000,
 			maxOutputTokens: 4096,
-			isDefaultForLocation: {},
-		} as ILanguageModelChatMetadata,
+			isDefaultForLocation: {}
+		} as ILanguageModelChatMetadata
 	};
 }
 
 suite('ModelPickerHover', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('non-positive promo models have no promo hover presentation', () => {
@@ -38,7 +37,7 @@ suite('ModelPickerHover', () => {
 				...model.metadata,
 				category: 'powerful',
 				priceCategory: 'high',
-				promo: { id: `test-promo-${discountPercent}`, discountPercent, endsAt: '2026-07-20T23:59:59Z', message: 'Do not render this text' },
+				promo: { id: `test-promo-${discountPercent}`, discountPercent, endsAt: '2026-07-20T23:59:59Z', message: 'Do not render this text' }
 			} as ILanguageModelChatMetadata;
 			const hover = getModelHoverContent(model, false, undefined, NullOpenerService);
 			assert.ok(hover);
@@ -47,13 +46,13 @@ suite('ModelPickerHover', () => {
 				discountPercent,
 				category: hover.element.querySelector('.chat-model-hover-category')?.textContent,
 				badges: Array.from(hover.element.querySelectorAll('.chat-model-hover-price-badge'), element => element.textContent),
-				promoText: hover.element.querySelector('.chat-model-hover-promo-text')?.textContent,
+				promoText: hover.element.querySelector('.chat-model-hover-promo-text')?.textContent
 			};
 		});
 
 		assert.deepStrictEqual(results, [
 			{ discountPercent: 0, category: 'Powerful', badges: ['High cost'], promoText: undefined },
-			{ discountPercent: -10, category: 'Powerful', badges: ['High cost'], promoText: undefined },
+			{ discountPercent: -10, category: 'Powerful', badges: ['High cost'], promoText: undefined }
 		]);
 	});
 
@@ -62,7 +61,7 @@ suite('ModelPickerHover', () => {
 			const model = createModel(`promo-${endsAt}`, `Promo ${endsAt}`);
 			model.metadata = {
 				...model.metadata,
-				promo: { id: `test-promo-${endsAt}`, discountPercent: 20, endsAt, message: 'Limited time offer' },
+				promo: { id: `test-promo-${endsAt}`, discountPercent: 20, endsAt, message: 'Limited time offer' }
 			} as ILanguageModelChatMetadata;
 			const hover = getModelHoverContent(model, false, undefined, NullOpenerService);
 			assert.ok(hover);
@@ -72,11 +71,7 @@ suite('ModelPickerHover', () => {
 			return promoText?.replace(/Ends .+\.$/, 'Ends <date>.');
 		});
 
-		assert.deepStrictEqual(results, [
-			'Limited time offer Ends <date>.',
-			'Limited time offer',
-			'Limited time offer',
-		]);
+		assert.deepStrictEqual(results, ['Limited time offer Ends <date>.', 'Limited time offer', 'Limited time offer']);
 	});
 
 	test('HydraFusion presents like Auto: its detail as the badge and its description instead of a category', () => {
@@ -87,38 +82,43 @@ suite('ModelPickerHover', () => {
 			open: async (resource, options) => {
 				opened.push({ url: resource.toString(), options });
 				return true;
-			},
+			}
 		});
 		model.metadata = {
 			...model.metadata,
 			category: 'powerful',
 			detail: 'Research preview',
-			tooltip: 'HydraFusion routes the first eligible turn and may use multiple models.',
+			tooltip: 'HydraFusion routes the first eligible turn and may use multiple models.'
 		} as ILanguageModelChatMetadata;
 		const hover = getModelHoverContent(model, true, undefined, openerService);
 		assert.ok(hover);
 		disposables.add(hover.disposable);
 		hover.element.querySelector<HTMLAnchorElement>('a')?.click();
 
-		assert.deepStrictEqual({
-			category: hover.element.querySelector('.chat-model-hover-category')?.textContent,
-			badges: Array.from(hover.element.querySelectorAll('.chat-model-hover-price-badge'), element => element.textContent),
-			description: hover.element.querySelector('.chat-model-hover-description p')?.textContent?.trim(),
-			paragraphCount: hover.element.querySelectorAll('.chat-model-hover-description p').length,
-			linkInline: hover.element.querySelector('.chat-model-hover-description a')?.parentElement === hover.element.querySelector('.chat-model-hover-description p'),
-			learnMore: hover.element.querySelector<HTMLAnchorElement>('.chat-model-hover-description a')?.getAttribute('href'),
-			opened,
-			context: hover.element.querySelector('.chat-model-hover-context') !== null,
-		}, {
-			category: undefined,
-			badges: ['Research preview'],
-			description: 'HydraFusion routes the first eligible turn and may use multiple models. Learn more',
-			paragraphCount: 1,
-			linkInline: true,
-			learnMore: 'https://aka.ms/hydrafusion-blog',
-			opened: [{ url: 'https://aka.ms/hydrafusion-blog', options: { allowCommands: false, fromUserGesture: true } }],
-			context: false,
-		});
+		assert.deepStrictEqual(
+			{
+				category: hover.element.querySelector('.chat-model-hover-category')?.textContent,
+				badges: Array.from(hover.element.querySelectorAll('.chat-model-hover-price-badge'), element => element.textContent),
+				description: hover.element.querySelector('.chat-model-hover-description p')?.textContent?.trim(),
+				paragraphCount: hover.element.querySelectorAll('.chat-model-hover-description p').length,
+				linkInline:
+					hover.element.querySelector('.chat-model-hover-description a')?.parentElement ===
+					hover.element.querySelector('.chat-model-hover-description p'),
+				learnMore: hover.element.querySelector<HTMLAnchorElement>('.chat-model-hover-description a')?.getAttribute('href'),
+				opened,
+				context: hover.element.querySelector('.chat-model-hover-context') !== null
+			},
+			{
+				category: undefined,
+				badges: ['Research preview'],
+				description: 'HydraFusion routes the first eligible turn and may use multiple models. Learn more',
+				paragraphCount: 1,
+				linkInline: true,
+				learnMore: 'https://aka.ms/hydrafusion-blog',
+				opened: [{ url: 'https://aka.ms/hydrafusion-blog', options: { allowCommands: false, fromUserGesture: true } }],
+				context: false
+			}
+		);
 	});
 
 	test('info text renders as its own banner alongside warnings', () => {
@@ -126,42 +126,48 @@ suite('ModelPickerHover', () => {
 		model.metadata = {
 			...model.metadata,
 			warningText: { degradation: 'Currently degraded' },
-			infoText: { model_relocated: 'GPT-4.1 now serves from a new region.' },
+			infoText: { model_relocated: 'GPT-4.1 now serves from a new region.' }
 		} as ILanguageModelChatMetadata;
 
 		const hover = getModelHoverContent(model, false, undefined, NullOpenerService);
 		assert.ok(hover);
 		disposables.add(hover.disposable);
 
-		assert.deepStrictEqual({
-			warnings: Array.from(hover.element.querySelectorAll('.chat-model-hover-warning-text'), element => element.textContent?.trim()),
-			infos: Array.from(hover.element.querySelectorAll('.chat-model-hover-info-text'), element => element.textContent?.trim()),
-		}, {
-			warnings: ['Currently degraded'],
-			infos: ['GPT-4.1 now serves from a new region.'],
-		});
+		assert.deepStrictEqual(
+			{
+				warnings: Array.from(hover.element.querySelectorAll('.chat-model-hover-warning-text'), element => element.textContent?.trim()),
+				infos: Array.from(hover.element.querySelectorAll('.chat-model-hover-info-text'), element => element.textContent?.trim())
+			},
+			{
+				warnings: ['Currently degraded'],
+				infos: ['GPT-4.1 now serves from a new region.']
+			}
+		);
 	});
 
-	test('a warning given as the model\'s tooltip is shown once, as its banner', () => {
+	test(`a warning given as the model's tooltip is shown once, as its banner`, () => {
 		const deprecation = 'Gemini 3.8 Flash has a planned deprecation date of 2026-12-14.';
 		const model = createModel('gemini-3.8-flash', 'Gemini 3.8 Flash');
 		model.metadata = {
 			...model.metadata,
 			tooltip: deprecation,
-			warningText: { model_pending_deprecation: deprecation },
+			warningText: { model_pending_deprecation: deprecation }
 		} as ILanguageModelChatMetadata;
 
 		const hover = getModelHoverContent(model, false, undefined, NullOpenerService);
 		assert.ok(hover);
 		disposables.add(hover.disposable);
 
-		assert.deepStrictEqual({
-			descriptions: Array.from(hover.element.querySelectorAll('.chat-model-hover-description'), element => element.textContent?.trim()),
-			warnings: Array.from(hover.element.querySelectorAll('.chat-model-hover-warning-text'), element => element.textContent?.trim()),
-		}, {
-			descriptions: [],
-			warnings: [deprecation],
-		});
+		assert.deepStrictEqual(
+			{
+				descriptions: Array.from(hover.element.querySelectorAll('.chat-model-hover-description'), element => element.textContent?.trim()),
+				warnings: Array.from(hover.element.querySelectorAll('.chat-model-hover-warning-text'), element => element.textContent?.trim())
+			},
+			{
+				descriptions: [],
+				warnings: [deprecation]
+			}
+		);
 	});
 
 	test('auto names its navigation option Optimize for, while Fusion and other models keep the schema title', () => {
@@ -176,19 +182,19 @@ suite('ModelPickerHover', () => {
 							type: 'string',
 							title: id === 'auto' ? undefined : id === 'fusion' ? 'Effort Level' : 'Effort Level',
 							enum: ['efficiency', 'intelligence'],
-							group: 'navigation',
+							group: 'navigation'
 						},
 						contextSize: {
 							type: 'string',
 							title: 'Context Size',
 							enum: ['128000', '256000'],
-							group: 'tokens',
-						},
-					},
-				},
+							group: 'tokens'
+						}
+					}
+				}
 			} as ILanguageModelChatMetadata;
 
-			const hover = getModelHoverContent(model, false, () => { }, NullOpenerService);
+			const hover = getModelHoverContent(model, false, () => {}, NullOpenerService);
 			assert.ok(hover);
 			disposables.add(hover.disposable);
 			return Array.from(hover.element.querySelectorAll('.chat-model-hover-configurable-buttons .monaco-button'), element => element.textContent?.trim());
@@ -197,7 +203,7 @@ suite('ModelPickerHover', () => {
 		assert.deepStrictEqual(results, [
 			['Optimize for', 'Context Size'],
 			['Effort Level', 'Context Size'],
-			['Effort Level', 'Context Size'],
+			['Effort Level', 'Context Size']
 		]);
 	});
 });

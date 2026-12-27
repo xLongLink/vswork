@@ -15,7 +15,14 @@ import { URI, UriComponents } from '../../../../../base/common/uri.js';
 import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
 import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
 import { IRange, Range } from '../../../../../editor/common/core/range.js';
-import { Comment, CommentMode, CommentReaction, CommentThread, CommentThreadCollapsibleState, CommentThreadState } from '../../../../../editor/common/languages.js';
+import {
+	Comment,
+	CommentMode,
+	CommentReaction,
+	CommentThread,
+	CommentThreadCollapsibleState,
+	CommentThreadState
+} from '../../../../../editor/common/languages.js';
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
 import { localize, localize2 } from '../../../../../nls.js';
@@ -39,13 +46,17 @@ import { IAgentFeedbackService } from '../agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../agentFeedbackModel.js';
 import { ICodeReviewService } from '../codeReviewService.js';
 import { IGitHubPullRequestRef } from '../../../../services/sessions/common/session.js';
-import { AGENTS_WINDOW_PR_COMMENTS_SETTING, createAgentFeedbackContext, getDraftFeedbackSessionResource, getPRCommentPullRequests } from './agentFeedbackEditorUtils.js';
+import {
+	AGENTS_WINDOW_PR_COMMENTS_SETTING,
+	createAgentFeedbackContext,
+	getDraftFeedbackSessionResource,
+	getPRCommentPullRequests
+} from './agentFeedbackEditorUtils.js';
 import { acceptIcon, deleteIcon, editIcon, hideIcon } from './agentFeedbackEditorWidget.js';
 import { shouldIncludeRawPRReviewComments } from './agentFeedbackService.js';
 import { getSessionEditorComments, ISessionEditorComment, SessionEditorCommentSource, toSessionEditorCommentId } from './sessionEditorComments.js';
 
 const AGENT_FEEDBACK_COMMENT_CONTROLLER_ID = 'vscode.agentFeedback';
-
 
 function getThreadKey(sessionResource: URI, commentId: string): string {
 	return `${sessionResource.toString()}\n${commentId}`;
@@ -63,7 +74,7 @@ const enum CommentCapability {
 	Reply = 'reply',
 	Delete = 'delete',
 	ResolvePullRequestComment = 'resolvePR',
-	Hide = 'hide',
+	Hide = 'hide'
 }
 
 /**
@@ -85,12 +96,11 @@ function getCommentCapabilities(comment: ISessionEditorComment): readonly Commen
 		...(needsSharing ? [CommentCapability.Share] : comment.kind === AgentFeedbackKind.UserReview ? [CommentCapability.EditInline] : []),
 		CommentCapability.Edit,
 		CommentCapability.Reply,
-		comment.source === SessionEditorCommentSource.PRReview ? CommentCapability.ResolvePullRequestComment : CommentCapability.Delete,
+		comment.source === SessionEditorCommentSource.PRReview ? CommentCapability.ResolvePullRequestComment : CommentCapability.Delete
 	];
 }
 
 class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRange> {
-
 	readonly controllerHandle = 0;
 	readonly resource: string;
 	readonly onDidChangeInput = Event.None;
@@ -134,7 +144,7 @@ class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRa
 		label: string,
 		contextValue: string,
 		readonly isTemplate: boolean,
-		collapsibleState: CommentThreadCollapsibleState,
+		collapsibleState: CommentThreadCollapsibleState
 	) {
 		super();
 		this.resource = resourceUri.toString();
@@ -148,15 +158,53 @@ class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRa
 
 	static forComment(handle: number, comment: ISessionEditorComment, collapsibleState: CommentThreadCollapsibleState): AgentFeedbackCommentThread {
 		// An Agent Host mirrors pull request comments as agent feedback, so they are told apart by their kind rather than their source.
-		const thread = comment.kind === AgentFeedbackKind.PRReview
-			? new AgentFeedbackCommentThread(handle, comment.id, comment.sessionResource, comment.resourceUri, comment.range, localize('agentFeedback.prReviewThreadLabel', "Pull Request Review"), 'prReviewComment', false, collapsibleState)
-			: new AgentFeedbackCommentThread(handle, comment.id, comment.sessionResource, comment.resourceUri, comment.range, localize('agentFeedback.commentThreadLabel', "Agent Feedback"), 'agentFeedback', false, collapsibleState);
+		const thread =
+			comment.kind === AgentFeedbackKind.PRReview
+				? new AgentFeedbackCommentThread(
+						handle,
+						comment.id,
+						comment.sessionResource,
+						comment.resourceUri,
+						comment.range,
+						localize('agentFeedback.prReviewThreadLabel', 'Pull Request Review'),
+						'prReviewComment',
+						false,
+						collapsibleState
+					)
+				: new AgentFeedbackCommentThread(
+						handle,
+						comment.id,
+						comment.sessionResource,
+						comment.resourceUri,
+						comment.range,
+						localize('agentFeedback.commentThreadLabel', 'Agent Feedback'),
+						'agentFeedback',
+						false,
+						collapsibleState
+					);
 		thread.update(comment);
 		return thread;
 	}
 
-	static forTemplate(handle: number, threadId: string, sessionResource: URI | undefined, resource: URI, range: IRange, editorId: string | undefined): AgentFeedbackCommentThread {
-		const thread = new AgentFeedbackCommentThread(handle, threadId, sessionResource, resource, range, localize('agentFeedback.commentThreadLabel', "Agent Feedback"), 'agentFeedback', true, CommentThreadCollapsibleState.Expanded);
+	static forTemplate(
+		handle: number,
+		threadId: string,
+		sessionResource: URI | undefined,
+		resource: URI,
+		range: IRange,
+		editorId: string | undefined
+	): AgentFeedbackCommentThread {
+		const thread = new AgentFeedbackCommentThread(
+			handle,
+			threadId,
+			sessionResource,
+			resource,
+			range,
+			localize('agentFeedback.commentThreadLabel', 'Agent Feedback'),
+			'agentFeedback',
+			true,
+			CommentThreadCollapsibleState.Expanded
+		);
 		thread.editorId = editorId;
 		return thread;
 	}
@@ -168,8 +216,8 @@ class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRa
 	setPullRequests(pullRequests: readonly IGitHubPullRequestRef[]): void {
 		this.pullRequests = pullRequests;
 		this.label = pullRequests.length
-			? localize('agentFeedback.newCommentThreadLabel', "New Comment")
-			: localize('agentFeedback.commentThreadLabel', "Agent Feedback");
+			? localize('agentFeedback.newCommentThreadLabel', 'New Comment')
+			: localize('agentFeedback.commentThreadLabel', 'Agent Feedback');
 		this.contextValue = pullRequests.length ? `agentFeedback ${CAN_ADD_PULL_REQUEST_COMMENT}` : 'agentFeedback';
 	}
 
@@ -229,11 +277,17 @@ class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRa
 		}
 		this.comments = [
 			{
-				...AgentFeedbackCommentThread._toComment(1, comment.text, comment.author ?? AgentFeedbackCommentThread._authorLabel(authorForFeedbackKind(comment.kind))),
+				...AgentFeedbackCommentThread._toComment(
+					1,
+					comment.text,
+					comment.author ?? AgentFeedbackCommentThread._authorLabel(authorForFeedbackKind(comment.kind))
+				),
 				contextValue: ['agentFeedbackComment', ...this.capabilities].join(' '),
-				mode: this._isEditing ? CommentMode.Editing : CommentMode.Preview,
+				mode: this._isEditing ? CommentMode.Editing : CommentMode.Preview
 			},
-			...(comment.replies ?? []).map((reply, index) => AgentFeedbackCommentThread._toComment(index + 2, reply.text, AgentFeedbackCommentThread._authorLabel(reply.author))),
+			...(comment.replies ?? []).map((reply, index) =>
+				AgentFeedbackCommentThread._toComment(index + 2, reply.text, AgentFeedbackCommentThread._authorLabel(reply.author))
+			)
 		];
 	}
 
@@ -242,30 +296,29 @@ class AgentFeedbackCommentThread extends Disposable implements CommentThread<IRa
 			uniqueIdInThread,
 			// Comments can be written by agents and pull request reviewers, so their Markdown is not trusted.
 			body: new MarkdownString(body),
-			userName,
+			userName
 		};
 	}
 
 	private static _authorLabel(author: AgentFeedbackAuthorValue): string {
 		switch (author) {
 			case 'agent':
-				return localize('agentFeedback.commentAuthor.agent', "Agent");
+				return localize('agentFeedback.commentAuthor.agent', 'Agent');
 			case 'prReviewer':
-				return localize('agentFeedback.commentAuthor.prReviewer', "Pull Request Reviewer");
+				return localize('agentFeedback.commentAuthor.prReviewer', 'Pull Request Reviewer');
 			case 'user':
-				return localize('agentFeedback.commentAuthor.user', "You");
+				return localize('agentFeedback.commentAuthor.user', 'You');
 			default:
-				return localize('agentFeedback.commentAuthor.unknown', "Unknown");
+				return localize('agentFeedback.commentAuthor.unknown', 'Unknown');
 		}
 	}
 }
 
 export class AgentFeedbackWorkbenchCommentsContribution extends Disposable implements IWorkbenchContribution, ICommentController {
-
 	static readonly ID = 'workbench.contrib.agentFeedbackWorkbenchComments';
 
 	readonly id = AGENT_FEEDBACK_COMMENT_CONTROLLER_ID;
-	readonly label = localize('agentFeedback.commentControllerLabel', "Agent Feedback");
+	readonly label = localize('agentFeedback.commentControllerLabel', 'Agent Feedback');
 	readonly owner = AGENT_FEEDBACK_COMMENT_CONTROLLER_ID;
 	readonly features = {};
 	readonly contextValue = AGENT_FEEDBACK_COMMENT_CONTROLLER_ID;
@@ -282,7 +335,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 	private _nextThreadHandle = 1;
 	private _nextTemplateId = 1;
 	/** A revealed comment whose thread has not been created yet. */
-	private _pendingRevealThreadKey: string | undefined;
+	private _pendingRevealThreadKey: string | undefined;
 
 	constructor(
 		@ICommentService private readonly _commentService: ICommentService,
@@ -290,47 +343,59 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		@ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
 		@IModelService private readonly _modelService: IModelService,
 		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
 		const enabled = observableConfigValue(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING, false, _configurationService);
-		this._register(runOnChange(observableConfigValue(AGENTS_WINDOW_PR_COMMENTS_SETTING, false, _configurationService), () => {
-			for (const template of this._templates.values()) {
-				void this._updatePullRequests(template);
-			}
-		}));
-		this._register(autorun(reader => {
-			if (enabled.read(reader)) {
-				this._registerController();
-			} else {
-				this._controllerRegistration.clear();
-			}
-		}));
-		this._register(this._commentService.onDidDeleteDataProvider(owner => {
-			if (owner === undefined && this._controllerRegistration.value) {
-				this._registerController();
-			}
-		}));
-		this._register(this._agentFeedbackService.onDidChangeFeedback(({ sessionResource }) => {
-			if (this._prReviewStateListeners.has(sessionResource.toString())) {
-				this._pruneCommentThreads(sessionResource, this._getSessionComments(sessionResource));
-			}
-		}));
-		this._register(this._agentFeedbackService.onDidRevealSessionComment(({ sessionResource, commentId }) => {
-			if (this._controllerRegistration.value && commentId) {
-				this._revealCommentThread(getThreadKey(sessionResource, commentId));
-			}
-		}));
-		this._register(Event.any(
-			this._agentFeedbackService.onDidChangeFeedback,
-			this._agentFeedbackService.onDidChangeFeedbackVisibility,
-			this._agentFeedbackService.onDidChangeFeedbackScope,
-		)(() => {
-			if (this._controllerRegistration.value) {
-				this._commentService.updateCommentingRanges(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID);
-			}
-		}));
+		this._register(
+			runOnChange(observableConfigValue(AGENTS_WINDOW_PR_COMMENTS_SETTING, false, _configurationService), () => {
+				for (const template of this._templates.values()) {
+					void this._updatePullRequests(template);
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (enabled.read(reader)) {
+					this._registerController();
+				} else {
+					this._controllerRegistration.clear();
+				}
+			})
+		);
+		this._register(
+			this._commentService.onDidDeleteDataProvider(owner => {
+				if (owner === undefined && this._controllerRegistration.value) {
+					this._registerController();
+				}
+			})
+		);
+		this._register(
+			this._agentFeedbackService.onDidChangeFeedback(({ sessionResource }) => {
+				if (this._prReviewStateListeners.has(sessionResource.toString())) {
+					this._pruneCommentThreads(sessionResource, this._getSessionComments(sessionResource));
+				}
+			})
+		);
+		this._register(
+			this._agentFeedbackService.onDidRevealSessionComment(({ sessionResource, commentId }) => {
+				if (this._controllerRegistration.value && commentId) {
+					this._revealCommentThread(getThreadKey(sessionResource, commentId));
+				}
+			})
+		);
+		this._register(
+			Event.any(
+				this._agentFeedbackService.onDidChangeFeedback,
+				this._agentFeedbackService.onDidChangeFeedbackVisibility,
+				this._agentFeedbackService.onDidChangeFeedbackScope
+			)(() => {
+				if (this._controllerRegistration.value) {
+					this._commentService.updateCommentingRanges(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID);
+				}
+			})
+		);
 	}
 
 	getDocumentComments(resource: URI): Promise<ICommentInfo> {
@@ -350,8 +415,8 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 				resource,
 				ranges: sessionResource && model ? [model.getFullModelRange()] : [],
 				fileComments: false,
-				showRangeBar: false,
-			},
+				showRangeBar: false
+			}
 		});
 	}
 
@@ -359,7 +424,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		return {
 			uniqueOwner: AGENT_FEEDBACK_COMMENT_CONTROLLER_ID,
 			label: this.label,
-			threads: [],
+			threads: []
 		};
 	}
 
@@ -369,7 +434,14 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		}
 		const revivedResource = URI.revive(resource);
 		const threadId = `agentFeedback-template-${this._nextTemplateId++}`;
-		const thread = AgentFeedbackCommentThread.forTemplate(this._nextThreadHandle++, threadId, this._agentFeedbackService.getFeedbackSessionResource(revivedResource), revivedResource, range, editorId);
+		const thread = AgentFeedbackCommentThread.forTemplate(
+			this._nextThreadHandle++,
+			threadId,
+			this._agentFeedbackService.getFeedbackSessionResource(revivedResource),
+			revivedResource,
+			range,
+			editorId
+		);
 		this._templates.set(threadId, thread);
 		const pullRequests = this._peekPullRequestsForNewComment(thread);
 		if (pullRequests.length) {
@@ -379,7 +451,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			added: [thread],
 			removed: [],
 			changed: [],
-			pending: [],
+			pending: []
 		});
 		if (!pullRequests.length) {
 			void this._updatePullRequests(thread, pullRequests);
@@ -397,7 +469,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 				added: [],
 				removed: [],
 				changed: [thread],
-				pending: [],
+				pending: []
 			});
 			if (isMoved) {
 				void this._updatePullRequests(thread);
@@ -415,7 +487,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			added: [],
 			removed: [thread],
 			changed: [],
-			pending: [],
+			pending: []
 		});
 		thread.dispose();
 	}
@@ -431,8 +503,8 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 
 	getSubmitCommentThreadLabel(thread: CommentThread<IRange | ICellRange>): string {
 		return thread.isTemplate
-			? localize('agentFeedback.commentThread.submit', "Add Feedback")
-			: localize('agentFeedback.commentThread.addToComment', "Add to Comment");
+			? localize('agentFeedback.commentThread.submit', 'Add Feedback')
+			: localize('agentFeedback.commentThread.addToComment', 'Add to Comment');
 	}
 
 	submitCommentThread(thread: CommentThread, body: string): Promise<void> {
@@ -452,7 +524,14 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		const { template, sessionResource, range } = newComment;
 		const resource = template.resourceUri;
 		const editor = this._getEditor(resource, template.editorId);
-		this._agentFeedbackService.addFeedback(sessionResource, resource, range, text, undefined, editor ? createAgentFeedbackContext(editor, this._codeEditorService, resource, range) : undefined);
+		this._agentFeedbackService.addFeedback(
+			sessionResource,
+			resource,
+			range,
+			text,
+			undefined,
+			editor ? createAgentFeedbackContext(editor, this._codeEditorService, resource, range) : undefined
+		);
 		this.deleteCommentThreadMain(template.threadId);
 		return Promise.resolve();
 	}
@@ -489,7 +568,9 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 	}
 
 	/** The new thread that a comment is being written in, and the session and code that the comment is about. */
-	private _getNewComment(thread: CommentThread): { template: AgentFeedbackCommentThread; sessionResource: URI; range: IRange; model: ITextModel | null } | undefined {
+	private _getNewComment(
+		thread: CommentThread
+	): { template: AgentFeedbackCommentThread; sessionResource: URI; range: IRange; model: ITextModel | null } | undefined {
 		const template = this._templates.get(thread.threadId);
 		if (!template || !Range.isIRange(template.range)) {
 			return undefined;
@@ -501,9 +582,10 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 
 		// A comment added without a selection is about its whole line, like one added with the agent feedback input.
 		const model = this._modelService.getModel(template.resourceUri);
-		const range = Range.isEmpty(template.range) && model
-			? new Range(template.range.startLineNumber, 1, template.range.startLineNumber, model.getLineMaxColumn(template.range.startLineNumber))
-			: template.range;
+		const range =
+			Range.isEmpty(template.range) && model
+				? new Range(template.range.startLineNumber, 1, template.range.startLineNumber, model.getLineMaxColumn(template.range.startLineNumber))
+				: template.range;
 		return { template, sessionResource, range, model };
 	}
 
@@ -591,9 +673,12 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			AgentFeedbackKind.PRReview,
 			undefined,
 			comment.sourcePullRequest,
-			comment.author,
+			comment.author
 		);
-		this._agentFeedbackService.setNavigationAnchor(comment.sessionResource, toSessionEditorCommentId(SessionEditorCommentSource.AgentFeedback, feedback.id));
+		this._agentFeedbackService.setNavigationAnchor(
+			comment.sessionResource,
+			toSessionEditorCommentId(SessionEditorCommentSource.AgentFeedback, feedback.id)
+		);
 		this._codeReviewService.markPRReviewCommentConverted(comment.sessionResource, comment.sourceId);
 		return feedback;
 	}
@@ -616,7 +701,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			added: [],
 			removed: [],
 			changed: [template],
-			pending: [],
+			pending: []
 		});
 	}
 
@@ -660,8 +745,11 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		if (!newComment) {
 			return [];
 		}
-		return this._codeReviewService.peekPRReviewCommentTargets(newComment.sessionResource, template.resourceUri, newComment.range, newComment.model.getValue())
-			?.map(target => target.pullRequest) ?? [];
+		return (
+			this._codeReviewService
+				.peekPRReviewCommentTargets(newComment.sessionResource, template.resourceUri, newComment.range, newComment.model.getValue())
+				?.map(target => target.pullRequest) ?? []
+		);
 	}
 
 	/**
@@ -673,7 +761,12 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			return [];
 		}
 		try {
-			const targets = await this._codeReviewService.getPRReviewCommentTargets(newComment.sessionResource, template.resourceUri, newComment.range, newComment.model.getValue());
+			const targets = await this._codeReviewService.getPRReviewCommentTargets(
+				newComment.sessionResource,
+				template.resourceUri,
+				newComment.range,
+				newComment.model.getValue()
+			);
 			return targets.map(target => target.pullRequest);
 		} catch {
 			// The comment is only offered to the pull requests that GitHub confirms can take it.
@@ -688,9 +781,11 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 	 */
 	private _getNewPRComment(template: AgentFeedbackCommentThread): { sessionResource: URI; range: IRange; model: ITextModel } | undefined {
 		const sessionResource = this._getTemplateSessionResource(template);
-		if (!sessionResource
-			|| !getPRCommentPullRequests(this._configurationService, this._codeReviewService, sessionResource, template.resourceUri).length
-			|| this._isCommentableByOthers(template.resourceUri, template.range, template.editorId)) {
+		if (
+			!sessionResource ||
+			!getPRCommentPullRequests(this._configurationService, this._codeReviewService, sessionResource, template.resourceUri).length ||
+			this._isCommentableByOthers(template.resourceUri, template.range, template.editorId)
+		) {
 			return undefined;
 		}
 		const newComment = this._getNewComment(template);
@@ -714,9 +809,7 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 	private _getEditor(resource: URI, editorId?: string): ICodeEditor | undefined {
 		const editors = this._codeEditorService.listCodeEditors().filter(editor => isEqual(editor.getModel()?.uri, resource));
 		const focusedEditor = this._codeEditorService.getFocusedCodeEditor();
-		return editors.find(editor => editor.getId() === editorId)
-			?? editors.find(editor => editor === focusedEditor)
-			?? editors[0];
+		return editors.find(editor => editor.getId() === editorId) ?? editors.find(editor => editor === focusedEditor) ?? editors[0];
 	}
 
 	private _registerController(): void {
@@ -743,24 +836,27 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 			this._agentFeedbackService.getFeedback(sessionResource),
 			this._codeReviewService.getPRReviewState(sessionResource).get(),
 			this._agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
-			shouldIncludeRawPRReviewComments(this._agentFeedbackService, sessionResource),
+			shouldIncludeRawPRReviewComments(this._agentFeedbackService, sessionResource)
 		);
 	}
 
 	private _getCommentThreads(sessionResource: URI, resource: URI): AgentFeedbackCommentThread[] {
 		const sessionKey = sessionResource.toString();
 		if (!this._prReviewStateListeners.has(sessionKey)) {
-			this._prReviewStateListeners.set(sessionKey, runOnChange(this._codeReviewService.getPRReviewState(sessionResource), () => {
-				// An Agent Host mirrors the review comments as agent feedback, which shows them instead once it has loaded.
-				if (shouldIncludeRawPRReviewComments(this._agentFeedbackService, sessionResource)) {
-					this._commentService.updateCommentingRanges(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID);
-				}
-				// The review state changes when the session's pull requests become known, and loads again once GitHub
-				// answers after its client was replaced, such as when the user signs in, which cancels the checks it was
-				// asked for.
-				this._updatePullRequestsOfNewComments(sessionResource);
-				this._prefetchPullRequestsOfOpenFiles(sessionResource);
-			}));
+			this._prReviewStateListeners.set(
+				sessionKey,
+				runOnChange(this._codeReviewService.getPRReviewState(sessionResource), () => {
+					// An Agent Host mirrors the review comments as agent feedback, which shows them instead once it has loaded.
+					if (shouldIncludeRawPRReviewComments(this._agentFeedbackService, sessionResource)) {
+						this._commentService.updateCommentingRanges(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID);
+					}
+					// The review state changes when the session's pull requests become known, and loads again once GitHub
+					// answers after its client was replaced, such as when the user signs in, which cancels the checks it was
+					// asked for.
+					this._updatePullRequestsOfNewComments(sessionResource);
+					this._prefetchPullRequestsOfOpenFiles(sessionResource);
+				})
+			);
 		}
 
 		const comments = this._getSessionComments(sessionResource);
@@ -782,7 +878,8 @@ export class AgentFeedbackWorkbenchCommentsContribution extends Disposable imple
 		if (isRevealed) {
 			this._pendingRevealThreadKey = undefined;
 		}
-		const collapsibleState = isRevealed || comment.state !== AgentFeedbackState.Resolved ? CommentThreadCollapsibleState.Expanded : CommentThreadCollapsibleState.Collapsed;
+		const collapsibleState =
+			isRevealed || comment.state !== AgentFeedbackState.Resolved ? CommentThreadCollapsibleState.Expanded : CommentThreadCollapsibleState.Collapsed;
 		thread = AgentFeedbackCommentThread.forComment(this._nextThreadHandle++, comment, collapsibleState);
 		this._commentThreads.set(key, thread);
 		return thread;
@@ -814,7 +911,7 @@ const enum AgentFeedbackCommentAction {
 	Share,
 	Edit,
 	Remove,
-	Hide,
+	Hide
 }
 
 interface ICommentActionContext {
@@ -835,7 +932,7 @@ function whenAgentFeedbackComment(capability: CommentCapability): ContextKeyExpr
 	return ContextKeyExpr.and(
 		ChatContextKeys.enabled,
 		CommentContextKeys.commentControllerContext.isEqualTo(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID),
-		ContextKeyExpr.regex(CommentContextKeys.commentContext.key, new RegExp(`(^| )${capability}( |$)`)),
+		ContextKeyExpr.regex(CommentContextKeys.commentContext.key, new RegExp(`(^| )${capability}( |$)`))
 	);
 }
 
@@ -857,51 +954,51 @@ interface IAgentFeedbackCommentActionDescriptor {
 const commentActions: readonly IAgentFeedbackCommentActionDescriptor[] = [
 	{
 		id: 'agentFeedback.comment.share',
-		title: localize2('agentFeedback.comment.share', "Share Comment with Agent"),
+		title: localize2('agentFeedback.comment.share', 'Share Comment with Agent'),
 		icon: acceptIcon,
 		action: AgentFeedbackCommentAction.Share,
 		menus: [
 			{ capability: CommentCapability.Share, group: 'inline', order: 1 },
-			{ capability: CommentCapability.Share, group: '2_share', order: 1 },
-		],
+			{ capability: CommentCapability.Share, group: '2_share', order: 1 }
+		]
 	},
 	{
 		id: 'agentFeedback.comment.edit',
-		title: localize2('agentFeedback.comment.edit', "Edit"),
+		title: localize2('agentFeedback.comment.edit', 'Edit'),
 		icon: editIcon,
 		action: AgentFeedbackCommentAction.Edit,
 		menus: [
 			{ capability: CommentCapability.EditInline, group: 'inline', order: 2 },
-			{ capability: CommentCapability.Edit, group: '1_modify', order: 1 },
-		],
+			{ capability: CommentCapability.Edit, group: '1_modify', order: 1 }
+		]
 	},
 	{
 		id: 'agentFeedback.comment.hide',
-		title: localize2('agentFeedback.comment.hide', "Hide"),
+		title: localize2('agentFeedback.comment.hide', 'Hide'),
 		icon: hideIcon,
 		action: AgentFeedbackCommentAction.Hide,
-		menus: [{ capability: CommentCapability.Hide, group: 'inline', order: 3 }],
+		menus: [{ capability: CommentCapability.Hide, group: 'inline', order: 3 }]
 	},
 	{
 		id: 'agentFeedback.comment.delete',
-		title: localize2('agentFeedback.comment.delete', "Delete"),
+		title: localize2('agentFeedback.comment.delete', 'Delete'),
 		icon: deleteIcon,
 		action: AgentFeedbackCommentAction.Remove,
 		menus: [
 			{ capability: CommentCapability.Delete, group: 'inline', order: 4 },
-			{ capability: CommentCapability.Delete, group: '2_share', order: 2 },
-		],
+			{ capability: CommentCapability.Delete, group: '2_share', order: 2 }
+		]
 	},
 	{
 		id: 'agentFeedback.comment.resolvePullRequestComment',
-		title: localize2('agentFeedback.comment.resolvePullRequestComment', "Resolve PR Comment"),
+		title: localize2('agentFeedback.comment.resolvePullRequestComment', 'Resolve PR Comment'),
 		icon: deleteIcon,
 		action: AgentFeedbackCommentAction.Remove,
 		menus: [
 			{ capability: CommentCapability.ResolvePullRequestComment, group: 'inline', order: 4 },
-			{ capability: CommentCapability.ResolvePullRequestComment, group: '2_share', order: 2 },
-		],
-	},
+			{ capability: CommentCapability.ResolvePullRequestComment, group: '2_share', order: 2 }
+		]
+	}
 ];
 
 /**
@@ -911,88 +1008,109 @@ const commentActions: readonly IAgentFeedbackCommentActionDescriptor[] = [
 export function registerAgentFeedbackWorkbenchCommentActions(): IDisposable {
 	const store = new DisposableStore();
 	for (const { id, title, icon, action, menus } of commentActions) {
-		store.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id,
-					title,
-					icon,
-					menu: menus.map(({ capability, group, order }) => ({ id: MenuId.CommentTitle, group, order, when: whenAgentFeedbackComment(capability) })),
-				});
-			}
+		store.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id,
+							title,
+							icon,
+							menu: menus.map(({ capability, group, order }) => ({
+								id: MenuId.CommentTitle,
+								group,
+								order,
+								when: whenAgentFeedbackComment(capability)
+							}))
+						});
+					}
 
-			run(accessor: ServicesAccessor, context: unknown): void | Promise<void> {
-				if (isCommentActionContext(context)) {
-					return getContribution(accessor)?.runCommentAction(context.thread, action);
+					run(accessor: ServicesAccessor, context: unknown): void | Promise<void> {
+						if (isCommentActionContext(context)) {
+							return getContribution(accessor)?.runCommentAction(context.thread, action);
+						}
+					}
 				}
-			}
-		}));
+			)
+		);
 	}
 	for (const [id, title, order, save] of [
-		['agentFeedback.comment.saveEdit', localize2('agentFeedback.comment.saveEdit', "Save"), 1, true],
-		['agentFeedback.comment.cancelEdit', localize2('agentFeedback.comment.cancelEdit', "Cancel"), 2, false],
+		['agentFeedback.comment.saveEdit', localize2('agentFeedback.comment.saveEdit', 'Save'), 1, true],
+		['agentFeedback.comment.cancelEdit', localize2('agentFeedback.comment.cancelEdit', 'Cancel'), 2, false]
 	] as const) {
-		store.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id,
-					title,
-					menu: { id: MenuId.CommentActions, group: 'inline', order, when: whenAgentFeedbackComment(CommentCapability.Edit) },
-				});
-			}
-
-			run(accessor: ServicesAccessor, context: unknown): void {
-				if (isCommentActionContext(context)) {
-					getContribution(accessor)?.finishEditing(context.thread, save ? context.text : undefined);
-				}
-			}
-		}));
-	}
-	store.add(registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'agentFeedback.commentThread.addPullRequestComment',
-				title: localize2('agentFeedback.commentThread.addPullRequestComment', "Add PR Comment"),
-				precondition: CommentContextKeys.commentIsEmpty.negate(),
-				menu: {
-					id: MenuId.CommentThreadActions,
-					group: 'inline',
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						CommentContextKeys.commentControllerContext.isEqualTo(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID),
-						ContextKeyExpr.regex(CommentContextKeys.commentThreadContext.key, new RegExp(`(^| )${CAN_ADD_PULL_REQUEST_COMMENT}( |$)`)),
-					),
-				},
-			});
-		}
-
-		async run(accessor: ServicesAccessor, context: unknown): Promise<void> {
-			const contribution = getContribution(accessor);
-			const quickInputService = accessor.get(IQuickInputService);
-			const notificationService = accessor.get(INotificationService);
-			if (!contribution || !isCommentActionContext(context) || !context.text) {
-				return;
-			}
-
-			let isAdded = false;
-			const pullRequest = await pickPullRequest(quickInputService, contribution.getPRCommentPullRequests(context.thread));
-			if (pullRequest) {
-				try {
-					isAdded = await contribution.addPRComment(context.thread, context.text, pullRequest);
-					if (!isAdded) {
-						notificationService.warn(localize('agentFeedback.prCommentUnavailableForLine', "A pull request comment cannot be added to this line."));
+		store.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id,
+							title,
+							menu: { id: MenuId.CommentActions, group: 'inline', order, when: whenAgentFeedbackComment(CommentCapability.Edit) }
+						});
 					}
-				} catch (error) {
-					notificationService.error(localize('agentFeedback.addPRCommentFailed', "Failed to add pull request comment: {0}", getErrorMessage(error)));
+
+					run(accessor: ServicesAccessor, context: unknown): void {
+						if (isCommentActionContext(context)) {
+							getContribution(accessor)?.finishEditing(context.thread, save ? context.text : undefined);
+						}
+					}
+				}
+			)
+		);
+	}
+	store.add(
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: 'agentFeedback.commentThread.addPullRequestComment',
+						title: localize2('agentFeedback.commentThread.addPullRequestComment', 'Add PR Comment'),
+						precondition: CommentContextKeys.commentIsEmpty.negate(),
+						menu: {
+							id: MenuId.CommentThreadActions,
+							group: 'inline',
+							when: ContextKeyExpr.and(
+								ChatContextKeys.enabled,
+								CommentContextKeys.commentControllerContext.isEqualTo(AGENT_FEEDBACK_COMMENT_CONTROLLER_ID),
+								ContextKeyExpr.regex(CommentContextKeys.commentThreadContext.key, new RegExp(`(^| )${CAN_ADD_PULL_REQUEST_COMMENT}( |$)`))
+							)
+						}
+					});
+				}
+
+				async run(accessor: ServicesAccessor, context: unknown): Promise<void> {
+					const contribution = getContribution(accessor);
+					const quickInputService = accessor.get(IQuickInputService);
+					const notificationService = accessor.get(INotificationService);
+					if (!contribution || !isCommentActionContext(context) || !context.text) {
+						return;
+					}
+
+					let isAdded = false;
+					const pullRequest = await pickPullRequest(quickInputService, contribution.getPRCommentPullRequests(context.thread));
+					if (pullRequest) {
+						try {
+							isAdded = await contribution.addPRComment(context.thread, context.text, pullRequest);
+							if (!isAdded) {
+								notificationService.warn(
+									localize('agentFeedback.prCommentUnavailableForLine', 'A pull request comment cannot be added to this line.')
+								);
+							}
+						} catch (error) {
+							notificationService.error(
+								localize('agentFeedback.addPRCommentFailed', 'Failed to add pull request comment: {0}', getErrorMessage(error))
+							);
+						}
+					}
+					if (!isAdded) {
+						// The comment widget clears what was written once an action finishes, unless the action fails. A
+						// cancellation keeps it without being reported as an unexpected error.
+						throw new CancellationError();
+					}
 				}
 			}
-			if (!isAdded) {
-				// The comment widget clears what was written once an action finishes, unless the action fails. A
-				// cancellation keeps it without being reported as an unexpected error.
-				throw new CancellationError();
-			}
-		}
-	}));
+		)
+	);
 	return store;
 }
 
@@ -1000,14 +1118,20 @@ export function registerAgentFeedbackWorkbenchCommentActions(): IDisposable {
  * The pull request to add a comment to: the only one there is, or the one that the user picks when there are several.
  * `undefined` when there is none, or when the user cancels.
  */
-async function pickPullRequest(quickInputService: IQuickInputService, pullRequests: readonly IGitHubPullRequestRef[]): Promise<IGitHubPullRequestRef | undefined> {
+async function pickPullRequest(
+	quickInputService: IQuickInputService,
+	pullRequests: readonly IGitHubPullRequestRef[]
+): Promise<IGitHubPullRequestRef | undefined> {
 	if (pullRequests.length <= 1) {
 		return pullRequests[0];
 	}
-	const picked = await quickInputService.pick(pullRequests.map(pullRequest => ({
-		label: `${pullRequest.owner}/${pullRequest.repo}#${pullRequest.number}`,
-		description: pullRequest.title,
-		pullRequest,
-	})), { placeHolder: localize('agentFeedback.pickPullRequestForComment', "Select the pull request to add the comment to") });
+	const picked = await quickInputService.pick(
+		pullRequests.map(pullRequest => ({
+			label: `${pullRequest.owner}/${pullRequest.repo}#${pullRequest.number}`,
+			description: pullRequest.title,
+			pullRequest
+		})),
+		{ placeHolder: localize('agentFeedback.pickPullRequestForComment', 'Select the pull request to add the comment to') }
+	);
 	return picked?.pullRequest;
 }

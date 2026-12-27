@@ -21,12 +21,12 @@ suite('List commands', () => {
 	const renderer: IListRenderer<number, HTMLElement> & ITreeRenderer<number, void, HTMLElement> = {
 		templateId: 'number',
 		renderTemplate: container => container,
-		renderElement: () => { },
-		disposeTemplate: () => { },
+		renderElement: () => {},
+		disposeTemplate: () => {}
 	};
 	const accessibilityProvider: IListAccessibilityProvider<number> = {
 		getAriaLabel: element => String(element),
-		getWidgetAriaLabel: () => 'test',
+		getWidgetAriaLabel: () => 'test'
 	};
 
 	function createServices() {
@@ -39,7 +39,9 @@ suite('List commands', () => {
 
 	test('Shift+Arrow starts a new tree selection when the focus moved away from the selection', () => {
 		const { instantiationService, listService, runCommand } = createServices();
-		const tree = listService.lastFocusedList = store.add(instantiationService.createInstance(WorkbenchObjectTree<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider }));
+		const tree = (listService.lastFocusedList = store.add(
+			instantiationService.createInstance(WorkbenchObjectTree<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider })
+		));
 		tree.layout(200);
 		tree.setChildren(null, [{ element: 0, children: [{ element: 1 }, { element: 2 }, { element: 3 }] }]);
 
@@ -53,16 +55,21 @@ suite('List commands', () => {
 		const afterSecond = tree.getSelection();
 		runCommand('list.expandSelectionUp');
 
-		assert.deepStrictEqual({ afterFirst, afterSecond, afterShrink: tree.getSelection() }, {
-			afterFirst: [1, 2],
-			afterSecond: [1, 2, 3],
-			afterShrink: [1, 2],
-		});
+		assert.deepStrictEqual(
+			{ afterFirst, afterSecond, afterShrink: tree.getSelection() },
+			{
+				afterFirst: [1, 2],
+				afterSecond: [1, 2, 3],
+				afterShrink: [1, 2]
+			}
+		);
 	});
 
 	test('Shift+Arrow starts a new list selection when the focus moved away from the selection', () => {
 		const { instantiationService, listService, runCommand } = createServices();
-		const list = listService.lastFocusedList = store.add(instantiationService.createInstance(WorkbenchList<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider }));
+		const list = (listService.lastFocusedList = store.add(
+			instantiationService.createInstance(WorkbenchList<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider })
+		));
 		list.layout(200);
 		list.splice(0, 0, [0, 1, 2, 3]);
 		list.setSelection([0]);
@@ -76,12 +83,17 @@ suite('List commands', () => {
 	// Items that are multiples of 10 are headers that can't be selected
 	const identityProvider: IIdentityProvider<number> = {
 		getId: element => String(element),
-		getGroupId: element => element % 10 === 0 ? NotSelectableGroupId : 1,
+		getGroupId: element => (element % 10 === 0 ? NotSelectableGroupId : 1)
 	};
 
 	test('Shift+Arrow from a tree header does not select the header', () => {
 		const { instantiationService, listService, runCommand } = createServices();
-		const tree = listService.lastFocusedList = store.add(instantiationService.createInstance(WorkbenchObjectTree<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider, identityProvider }));
+		const tree = (listService.lastFocusedList = store.add(
+			instantiationService.createInstance(WorkbenchObjectTree<number>, 'test', $('div'), delegate, [renderer], {
+				accessibilityProvider,
+				identityProvider
+			})
+		));
 		tree.layout(200);
 		tree.setChildren(null, [{ element: 10 }, { element: 11 }, { element: 12 }]);
 		tree.setFocus([10]);
@@ -93,7 +105,9 @@ suite('List commands', () => {
 
 	test('Shift+Arrow keeps the list selection when it crosses a header', () => {
 		const { instantiationService, listService, runCommand } = createServices();
-		const list = listService.lastFocusedList = store.add(instantiationService.createInstance(WorkbenchList<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider, identityProvider }));
+		const list = (listService.lastFocusedList = store.add(
+			instantiationService.createInstance(WorkbenchList<number>, 'test', $('div'), delegate, [renderer], { accessibilityProvider, identityProvider })
+		));
 		list.layout(200);
 		list.splice(0, 0, [11, 20, 21]);
 		list.setSelection([0]);

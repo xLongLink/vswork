@@ -13,7 +13,7 @@ export const enum SessionRowIndent {
 	/** A row within a section or group, which `sessions.list.indentItems` steps in by one more level. */
 	Item,
 	/** A comparison's header, attempts and their chats, which `sessions.list.indentItems` steps in by at least one level. */
-	Comparison,
+	Comparison
 }
 
 /** How many custom groups deep a Sessions list row is nested, and how it steps in below its header. */
@@ -61,7 +61,7 @@ const GUIDE_COLOR_PROPERTY = '--session-indent-guide-color';
 function getGuideCounts({ depth, indent }: ISessionRowIndent): IGuideCounts {
 	return {
 		guides: depth,
-		indented: indent === SessionRowIndent.Item ? depth + 1 : indent === SessionRowIndent.Comparison ? Math.max(depth, 1) : depth,
+		indented: indent === SessionRowIndent.Item ? depth + 1 : indent === SessionRowIndent.Comparison ? Math.max(depth, 1) : depth
 	};
 }
 
@@ -89,7 +89,6 @@ function setRowProperty(row: HTMLElement, name: string, value: number): void {
  * without rendering the row again, so call {@link refresh} then too.
  */
 export class SessionsListIndentGuides<T> {
-
 	/** The rendered rows, including sticky rows, and the element that each shows. */
 	private readonly renderedRows = new Map<HTMLElement, IRenderedRow<T>>();
 
@@ -99,20 +98,26 @@ export class SessionsListIndentGuides<T> {
 	constructor(
 		private readonly getRowIndent: (element: T) => ISessionRowIndent,
 		private readonly getTree: () => ISessionsListIndentGuidesTree<T>,
-		private readonly getHeaderGuideColor: (header: T) => string | undefined,
-	) { }
+		private readonly getHeaderGuideColor: (header: T) => string | undefined
+	) {}
 
 	getElement(row: HTMLElement): T | undefined {
 		return this.renderedRows.get(row)?.element;
 	}
 
 	/** Wraps a renderer of the tree so that the rows it renders draw their indent guides. */
-	wrapRenderer<TFilterData, TTemplateData>(renderer: ITreeRenderer<T, TFilterData, TTemplateData>): ITreeRenderer<T, TFilterData, IIndentGuidesTemplate<TTemplateData>> {
+	wrapRenderer<TFilterData, TTemplateData>(
+		renderer: ITreeRenderer<T, TFilterData, TTemplateData>
+	): ITreeRenderer<T, TFilterData, IIndentGuidesTemplate<TTemplateData>> {
 		return {
 			templateId: renderer.templateId,
 			rowClassName: renderer.rowClassName,
 			onDidChangeTwistieState: renderer.onDidChangeTwistieState,
-			renderTemplate: container => ({ row: container.closest<HTMLElement>('.monaco-list-row'), indent: getIndentElement(container), templateData: renderer.renderTemplate(container) }),
+			renderTemplate: container => ({
+				row: container.closest<HTMLElement>('.monaco-list-row'),
+				indent: getIndentElement(container),
+				templateData: renderer.renderTemplate(container)
+			}),
 			renderElement: (node, index, template, details) => {
 				if (template.row) {
 					const rendered = { element: node.element, indent: template.indent };
@@ -128,7 +133,7 @@ export class SessionsListIndentGuides<T> {
 				renderer.disposeElement?.(node, index, template.templateData, details);
 			},
 			disposeTemplate: template => renderer.disposeTemplate(template.templateData),
-			renderTwistie: renderer.renderTwistie && ((element, twistieElement) => renderer.renderTwistie?.(element, twistieElement) ?? false),
+			renderTwistie: renderer.renderTwistie && ((element, twistieElement) => renderer.renderTwistie?.(element, twistieElement) ?? false)
 		};
 	}
 

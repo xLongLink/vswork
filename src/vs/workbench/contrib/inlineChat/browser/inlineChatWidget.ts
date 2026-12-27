@@ -54,7 +54,6 @@ export interface InlineChatWidgetViewState {
 }
 
 export interface IInlineChatWidgetConstructionOptions {
-
 	/**
 	 * The menu that rendered as button bar, use for accept, discard etc
 	 */
@@ -71,21 +70,17 @@ export interface IInlineChatWidgetConstructionOptions {
 }
 
 export abstract class InlineChatWidget {
-
-	protected readonly _elements = h(
-		'div.inline-chat@root',
-		[
-			h('div.chat-widget@chatWidget'),
-			h('div.accessibleViewer@accessibleViewer'),
-			h('div.status@status', [
-				h('div.label.info.hidden@infoLabel'),
-				h('div.actions.hidden@toolbar1'),
-				h('div.label.status.hidden@statusLabel'),
-				h('div.actions.secondary.hidden@toolbar2'),
-				h('div.label.disclaimer.hidden@disclaimerLabel'),
-			]),
-		]
-	);
+	protected readonly _elements = h('div.inline-chat@root', [
+		h('div.chat-widget@chatWidget'),
+		h('div.accessibleViewer@accessibleViewer'),
+		h('div.status@status', [
+			h('div.label.info.hidden@infoLabel'),
+			h('div.actions.hidden@toolbar1'),
+			h('div.label.status.hidden@statusLabel'),
+			h('div.actions.secondary.hidden@toolbar2'),
+			h('div.label.disclaimer.hidden@disclaimerLabel')
+		])
+	]);
 
 	protected readonly _store = new DisposableStore();
 
@@ -126,7 +121,7 @@ export abstract class InlineChatWidget {
 		@IChatService chatService: IChatService,
 		@IHoverService hoverService: IHoverService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService
 	) {
 		this.#options = options;
 		this.#keybindingService = keybindingService;
@@ -138,13 +133,7 @@ export abstract class InlineChatWidget {
 		this.#markdownRendererService = markdownRendererService;
 
 		this.scopedContextKeyService = this._store.add(contextKeyService.createScoped(this._elements.chatWidget));
-		const scopedInstaService = _instantiationService.createChild(
-			new ServiceCollection([
-				IContextKeyService,
-				this.scopedContextKeyService
-			]),
-			this._store
-		);
+		const scopedInstaService = _instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService]), this._store);
 
 		this.chatWidget = scopedInstaService.createInstance(
 			ChatWidget,
@@ -166,7 +155,11 @@ export abstract class InlineChatWidget {
 					if (emptyResponse) {
 						return false;
 					}
-					if (item.response.value.every(item => item.kind === 'textEditGroup' && options.chatWidgetViewOptions?.rendererOptions?.renderTextEditsAsSummary?.(item.uri))) {
+					if (
+						item.response.value.every(
+							item => item.kind === 'textEditGroup' && options.chatWidgetViewOptions?.rendererOptions?.renderTextEditsAsSummary?.(item.uri)
+						)
+					) {
 						return false;
 					}
 					return true;
@@ -196,44 +189,53 @@ export abstract class InlineChatWidget {
 		const ctxResponseErrorFiltered = ChatContextKeys.responseIsFiltered.bindTo(this.scopedContextKeyService);
 
 		const viewModelStore = this._store.add(new DisposableStore());
-		this._store.add(this.chatWidget.onDidChangeViewModel(() => {
-			viewModelStore.clear();
+		this._store.add(
+			this.chatWidget.onDidChangeViewModel(() => {
+				viewModelStore.clear();
 
-			const viewModel = this.chatWidget.viewModel;
-			if (!viewModel) {
-				return;
-			}
+				const viewModel = this.chatWidget.viewModel;
+				if (!viewModel) {
+					return;
+				}
 
-			viewModelStore.add(toDisposable(() => {
-				toolbar2.context = undefined;
-				ctxResponse.reset();
-				ctxResponseVote.reset();
-				ctxResponseError.reset();
-				ctxResponseErrorFiltered.reset();
-				ctxResponseSupportIssues.reset();
-			}));
+				viewModelStore.add(
+					toDisposable(() => {
+						toolbar2.context = undefined;
+						ctxResponse.reset();
+						ctxResponseVote.reset();
+						ctxResponseError.reset();
+						ctxResponseErrorFiltered.reset();
+						ctxResponseSupportIssues.reset();
+					})
+				);
 
-			viewModelStore.add(viewModel.onDidChange(() => {
+				viewModelStore.add(
+					viewModel.onDidChange(() => {
+						this.#requestInProgress.set(viewModel.model.requestInProgress.get(), undefined);
 
-				this.#requestInProgress.set(viewModel.model.requestInProgress.get(), undefined);
+						const last = viewModel.getItems().at(-1);
+						toolbar2.context = last;
 
-				const last = viewModel.getItems().at(-1);
-				toolbar2.context = last;
+						ctxResponse.set(isResponseVM(last));
+						ctxResponseVote.set(
+							isResponseVM(last) ? (last.vote === ChatAgentVoteDirection.Down ? 'down' : last.vote === ChatAgentVoteDirection.Up ? 'up' : '') : ''
+						);
+						ctxResponseError.set(isResponseVM(last) && last.errorDetails !== undefined);
+						ctxResponseErrorFiltered.set(!!(isResponseVM(last) && last.errorDetails?.responseIsFiltered));
+						ctxResponseSupportIssues.set(isResponseVM(last) && (last.agent?.metadata.supportIssueReporting ?? false));
 
-				ctxResponse.set(isResponseVM(last));
-				ctxResponseVote.set(isResponseVM(last) ? last.vote === ChatAgentVoteDirection.Down ? 'down' : last.vote === ChatAgentVoteDirection.Up ? 'up' : '' : '');
-				ctxResponseError.set(isResponseVM(last) && last.errorDetails !== undefined);
-				ctxResponseErrorFiltered.set((!!(isResponseVM(last) && last.errorDetails?.responseIsFiltered)));
-				ctxResponseSupportIssues.set(isResponseVM(last) && (last.agent?.metadata.supportIssueReporting ?? false));
-
+						this._onDidChangeHeight.fire();
+					})
+				);
 				this._onDidChangeHeight.fire();
-			}));
-			this._onDidChangeHeight.fire();
-		}));
+			})
+		);
 
-		this._store.add(this.chatWidget.onDidChangeContentHeight(() => {
-			this._onDidChangeHeight.fire();
-		}));
+		this._store.add(
+			this.chatWidget.onDidChangeContentHeight(() => {
+				this._onDidChangeHeight.fire();
+			})
+		);
 
 		// context keys
 		this.#ctxResponseFocused = CTX_INLINE_CHAT_RESPONSE_FOCUSED.bindTo(contextKeyService);
@@ -245,7 +247,6 @@ export abstract class InlineChatWidget {
 		this._store.add(this.chatWidget.inputEditor.onDidFocusEditorWidget(() => this.#ctxInputEditorFocused.set(true)));
 		this._store.add(this.chatWidget.inputEditor.onDidBlurEditorWidget(() => this.#ctxInputEditorFocused.set(false)));
 
-
 		// BUTTON bar
 		if (options.statusMenuId) {
 			const statusMenuOptions = options.statusMenuId.options;
@@ -253,7 +254,7 @@ export abstract class InlineChatWidget {
 				toolbarOptions: { primaryGroup: '0_main' },
 				telemetrySource: options.chatWidgetViewOptions?.menus?.telemetrySource,
 				menuOptions: { renderShortTitle: true },
-				...statusMenuOptions,
+				...statusMenuOptions
 			});
 			this._store.add(statusButtonBar.onDidChange(() => this._onDidChangeHeight.fire()));
 			this._store.add(statusButtonBar);
@@ -270,31 +271,35 @@ export abstract class InlineChatWidget {
 		this._store.add(toolbar2.onDidChangeMenuItems(() => this._onDidChangeHeight.fire()));
 		this._store.add(toolbar2);
 
-
-		this._store.add(this.#configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AccessibilityVerbositySettingId.InlineChat)) {
-				this.#updateAriaLabel();
-			}
-		}));
+		this._store.add(
+			this.#configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AccessibilityVerbositySettingId.InlineChat)) {
+					this.#updateAriaLabel();
+				}
+			})
+		);
 
 		this._elements.root.tabIndex = 0;
 		this._elements.statusLabel.tabIndex = 0;
 		this.#updateAriaLabel();
 		this.#setupDisclaimer();
 
-		this._store.add(hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._elements.statusLabel, () => {
-			return this._elements.statusLabel.dataset.title;
-		}));
+		this._store.add(
+			hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._elements.statusLabel, () => {
+				return this._elements.statusLabel.dataset.title;
+			})
+		);
 
-		this._store.add(this.#chatService.onDidPerformUserAction(e => {
-			if (isEqual(e.sessionResource, this.chatWidget.viewModel?.model.sessionResource) && e.action.kind === 'vote') {
-				this.updateStatus(localize('feedbackThanks', "Thank you for your feedback!"), { resetAfter: 1250 });
-			}
-		}));
+		this._store.add(
+			this.#chatService.onDidPerformUserAction(e => {
+				if (isEqual(e.sessionResource, this.chatWidget.viewModel?.model.sessionResource) && e.action.kind === 'vote') {
+					this.updateStatus(localize('feedbackThanks', 'Thank you for your feedback!'), { resetAfter: 1250 });
+				}
+			})
+		);
 	}
 
 	#updateAriaLabel(): void {
-
 		this._elements.root.ariaLabel = this.#accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.InlineChat);
 
 		if (this.#accessibilityService.isScreenReaderOptimized()) {
@@ -302,8 +307,8 @@ export abstract class InlineChatWidget {
 			if (this.#configurationService.getValue<boolean>(AccessibilityVerbositySettingId.InlineChat)) {
 				const kbLabel = this.#keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getLabel();
 				label = kbLabel
-					? localize('inlineChat.accessibilityHelp', "Inline Chat Input, Use {0} for Inline Chat Accessibility Help.", kbLabel)
-					: localize('inlineChat.accessibilityHelpNoKb', "Inline Chat Input, Run the Inline Chat Accessibility Help command for more information.");
+					? localize('inlineChat.accessibilityHelp', 'Inline Chat Input, Use {0} for Inline Chat Accessibility Help.', kbLabel)
+					: localize('inlineChat.accessibilityHelpNoKb', 'Inline Chat Input, Run the Inline Chat Accessibility Help command for more information.');
 			}
 			this.chatWidget.inputEditor.updateOptions({ ariaLabel: label });
 		}
@@ -312,24 +317,40 @@ export abstract class InlineChatWidget {
 	#setupDisclaimer(): void {
 		const disposables = this._store.add(new DisposableStore());
 
-		this._store.add(autorun(reader => {
-			disposables.clear();
-			reset(this._elements.disclaimerLabel);
+		this._store.add(
+			autorun(reader => {
+				disposables.clear();
+				reset(this._elements.disclaimerLabel);
 
-			const sentiment = this.#chatEntitlementService.sentimentObs.read(reader);
-			const anonymous = this.#chatEntitlementService.anonymousObs.read(reader);
-			const requestInProgress = this.#chatService.requestInProgressObs.read(reader);
+				const sentiment = this.#chatEntitlementService.sentimentObs.read(reader);
+				const anonymous = this.#chatEntitlementService.anonymousObs.read(reader);
+				const requestInProgress = this.#chatService.requestInProgressObs.read(reader);
 
-			const showDisclaimer = !sentiment.completed && anonymous && !requestInProgress;
-			this._elements.disclaimerLabel.classList.toggle('hidden', !showDisclaimer);
+				const showDisclaimer = !sentiment.completed && anonymous && !requestInProgress;
+				this._elements.disclaimerLabel.classList.toggle('hidden', !showDisclaimer);
 
-			if (showDisclaimer) {
-				const renderedMarkdown = disposables.add(this.#markdownRendererService.render(new MarkdownString(localize({ key: 'termsDisclaimer', comment: ['{Locked="]({2})"}', '{Locked="]({3})"}'] }, "By continuing with {0} Copilot, you agree to {1}'s [Terms]({2}) and [Privacy Statement]({3})", product.defaultChatAgent?.provider?.default?.name ?? '', product.defaultChatAgent?.provider?.default?.name ?? '', product.defaultChatAgent?.termsStatementUrl ?? '', product.defaultChatAgent?.privacyStatementUrl ?? ''), { isTrusted: true })));
-				this._elements.disclaimerLabel.appendChild(renderedMarkdown.element);
-			}
+				if (showDisclaimer) {
+					const renderedMarkdown = disposables.add(
+						this.#markdownRendererService.render(
+							new MarkdownString(
+								localize(
+									{ key: 'termsDisclaimer', comment: ['{Locked="]({2})"}', '{Locked="]({3})"}'] },
+									"By continuing with {0} Copilot, you agree to {1}'s [Terms]({2}) and [Privacy Statement]({3})",
+									product.defaultChatAgent?.provider?.default?.name ?? '',
+									product.defaultChatAgent?.provider?.default?.name ?? '',
+									product.defaultChatAgent?.termsStatementUrl ?? '',
+									product.defaultChatAgent?.privacyStatementUrl ?? ''
+								),
+								{ isTrusted: true }
+							)
+						)
+					);
+					this._elements.disclaimerLabel.appendChild(renderedMarkdown.element);
+				}
 
-			this._onDidChangeHeight.fire();
-		}));
+				this._onDidChangeHeight.fire();
+			})
+		);
 	}
 
 	dispose(): void {
@@ -363,10 +384,7 @@ export abstract class InlineChatWidget {
 		this._elements.root.style.height = `${dimension.height - extraHeight}px`;
 		this._elements.root.style.width = `${dimension.width}px`;
 
-		this.chatWidget.layout(
-			dimension.height - statusHeight - extraHeight,
-			dimension.width
-		);
+		this.chatWidget.layout(dimension.height - statusHeight - extraHeight, dimension.width);
 	}
 
 	/**
@@ -401,7 +419,7 @@ export abstract class InlineChatWidget {
 	}
 
 	protected _getExtraHeight(): number {
-		return this.#options.inZoneWidget ? 1 : (2 /*border*/ + 4 /*shadow*/);
+		return this.#options.inZoneWidget ? 1 : 2 /*border*/ + 4; /*shadow*/
 	}
 
 	updateInfo(message: string): void {
@@ -460,13 +478,11 @@ export abstract class InlineChatWidget {
 	hasFocus() {
 		return this.domNode.contains(getActiveElement());
 	}
-
 }
 
-const defaultAriaLabel = localize('aria-label', "Inline Chat Input");
+const defaultAriaLabel = localize('aria-label', 'Inline Chat Input');
 
 export class EditorBasedInlineChatWidget extends InlineChatWidget {
-
 	constructor(
 		location: IChatWidgetLocationOptions,
 		parentEditor: ICodeEditor,
@@ -482,27 +498,43 @@ export class EditorBasedInlineChatWidget extends InlineChatWidget {
 		@IHoverService hoverService: IHoverService,
 		@ILayoutService layoutService: ILayoutService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService
 	) {
-		const overflowWidgetsNode = layoutService.getContainer(getWindow(parentEditor.getContainerDomNode())).appendChild($('.inline-chat-overflow.monaco-editor'));
-		super(location, {
-			...options,
-			chatWidgetViewOptions: {
-				...options.chatWidgetViewOptions,
-				editorOverflowWidgetsDomNode: overflowWidgetsNode
-			}
-		}, instantiationService, contextKeyService, keybindingService, accessibilityService, configurationService, accessibleViewService, textModelResolverService, chatService, hoverService, chatEntitlementService, markdownRendererService);
+		const overflowWidgetsNode = layoutService
+			.getContainer(getWindow(parentEditor.getContainerDomNode()))
+			.appendChild($('.inline-chat-overflow.monaco-editor'));
+		super(
+			location,
+			{
+				...options,
+				chatWidgetViewOptions: {
+					...options.chatWidgetViewOptions,
+					editorOverflowWidgetsDomNode: overflowWidgetsNode
+				}
+			},
+			instantiationService,
+			contextKeyService,
+			keybindingService,
+			accessibilityService,
+			configurationService,
+			accessibleViewService,
+			textModelResolverService,
+			chatService,
+			hoverService,
+			chatEntitlementService,
+			markdownRendererService
+		);
 
-		this._store.add(toDisposable(() => {
-			overflowWidgetsNode.remove();
-		}));
+		this._store.add(
+			toDisposable(() => {
+				overflowWidgetsNode.remove();
+			})
+		);
 	}
 
 	// --- layout
 
-
 	protected override _doLayout(dimension: Dimension): void {
-
 		const newHeight = dimension.height;
 
 		super._doLayout(dimension.with(undefined, newHeight));
@@ -515,5 +547,4 @@ export class EditorBasedInlineChatWidget extends InlineChatWidget {
 		this.chatWidget.setInput();
 		super.reset();
 	}
-
 }

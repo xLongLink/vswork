@@ -28,18 +28,21 @@ suite('BrowserViewFavicon', () => {
 		favicon.didNavigate(url);
 		const reloaded = favicon.value;
 
-		assert.deepStrictEqual({ original, failed, errorPageUpdate, recovered, reloaded, changes }, {
-			original: originalFavicon,
-			failed: undefined,
-			errorPageUpdate: false,
-			recovered: originalFavicon,
-			reloaded: originalFavicon,
-			changes: [originalFavicon, undefined, originalFavicon],
-		});
+		assert.deepStrictEqual(
+			{ original, failed, errorPageUpdate, recovered, reloaded, changes },
+			{
+				original: originalFavicon,
+				failed: undefined,
+				errorPageUpdate: false,
+				recovered: originalFavicon,
+				reloaded: originalFavicon,
+				changes: [originalFavicon, undefined, originalFavicon]
+			}
+		);
 	});
 
 	test('retains the document favicon across repeated failed loads', () => {
-		const favicon = new BrowserViewFavicon(url, () => { });
+		const favicon = new BrowserViewFavicon(url, () => {});
 		favicon.update(originalFavicon);
 		favicon.didFailLoad(failedUrl);
 		favicon.didFailLoad('http://another-failed-host.invalid/');
@@ -61,12 +64,15 @@ suite('BrowserViewFavicon', () => {
 		const updated = favicon.value;
 		favicon.didNavigate(url);
 
-		assert.deepStrictEqual({ otherHost, updated, returned: favicon.value, changes }, {
-			otherHost: undefined,
-			updated: 'other favicon',
-			returned: undefined,
-			changes: [originalFavicon, undefined, 'other favicon', undefined],
-		});
+		assert.deepStrictEqual(
+			{ otherHost, updated, returned: favicon.value, changes },
+			{
+				otherHost: undefined,
+				updated: 'other favicon',
+				returned: undefined,
+				changes: [originalFavicon, undefined, 'other favicon', undefined]
+			}
+		);
 	});
 
 	test('clears the displayed icon on direct successful cross-host navigation', () => {
@@ -75,10 +81,13 @@ suite('BrowserViewFavicon', () => {
 		favicon.update(originalFavicon);
 		favicon.didNavigate('https://example.com/');
 
-		assert.deepStrictEqual({ value: favicon.value, changes }, {
-			value: undefined,
-			changes: [originalFavicon, undefined],
-		});
+		assert.deepStrictEqual(
+			{ value: favicon.value, changes },
+			{
+				value: undefined,
+				changes: [originalFavicon, undefined]
+			}
+		);
 	});
 
 	test('preserves same-host favicons across navigation and load failures', () => {
@@ -91,16 +100,19 @@ suite('BrowserViewFavicon', () => {
 		const failed = favicon.value;
 		favicon.didNavigate(url);
 
-		assert.deepStrictEqual({ navigated, failed, recovered: favicon.value, changes }, {
-			navigated: originalFavicon,
-			failed: originalFavicon,
-			recovered: originalFavicon,
-			changes: [originalFavicon],
-		});
+		assert.deepStrictEqual(
+			{ navigated, failed, recovered: favicon.value, changes },
+			{
+				navigated: originalFavicon,
+				failed: originalFavicon,
+				recovered: originalFavicon,
+				changes: [originalFavicon]
+			}
+		);
 	});
 
 	test('preserves the document favicon across a same-document URL change', () => {
-		const favicon = new BrowserViewFavicon(url, () => { });
+		const favicon = new BrowserViewFavicon(url, () => {});
 		favicon.update(originalFavicon);
 		favicon.didNavigate(url + '#section');
 

@@ -49,17 +49,28 @@ const _defaultOptions: ISnippetInsertOptions = {
 };
 
 export class SnippetController2 implements IEditorContribution {
-
 	public static readonly ID = 'snippetController2';
 
 	static get(editor: ICodeEditor): SnippetController2 | null {
 		return editor.getContribution<SnippetController2>(SnippetController2.ID);
 	}
 
-	static readonly InSnippetMode = new RawContextKey('inSnippetMode', false, localize('inSnippetMode', "Whether the editor in current in snippet mode"));
-	static readonly HasNextTabstop = new RawContextKey('hasNextTabstop', false, localize('hasNextTabstop', "Whether there is a next tab stop when in snippet mode"));
-	static readonly HasPrevTabstop = new RawContextKey('hasPrevTabstop', false, localize('hasPrevTabstop', "Whether there is a previous tab stop when in snippet mode"));
-	static readonly InSnippetChoice = new RawContextKey('inSnippetChoice', false, localize('inSnippetChoice', "Whether the current snippet tab stop is a choice"));
+	static readonly InSnippetMode = new RawContextKey('inSnippetMode', false, localize('inSnippetMode', 'Whether the editor in current in snippet mode'));
+	static readonly HasNextTabstop = new RawContextKey(
+		'hasNextTabstop',
+		false,
+		localize('hasNextTabstop', 'Whether there is a next tab stop when in snippet mode')
+	);
+	static readonly HasPrevTabstop = new RawContextKey(
+		'hasPrevTabstop',
+		false,
+		localize('hasPrevTabstop', 'Whether there is a previous tab stop when in snippet mode')
+	);
+	static readonly InSnippetChoice = new RawContextKey(
+		'inSnippetChoice',
+		false,
+		localize('inSnippetChoice', 'Whether the current snippet tab stop is a choice')
+	);
 
 	private readonly _inSnippet: IContextKey<boolean>;
 	private readonly _inSnippetObservable = observableValue(this, false);
@@ -79,7 +90,7 @@ export class SnippetController2 implements IEditorContribution {
 		@ILogService private readonly _logService: ILogService,
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService,
+		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService
 	) {
 		this._inSnippet = SnippetController2.InSnippetMode.bindTo(contextKeyService);
 		this._hasNextTabstop = SnippetController2.HasNextTabstop.bindTo(contextKeyService);
@@ -100,7 +111,6 @@ export class SnippetController2 implements IEditorContribution {
 	apply(edits: ISnippetEdit[], opts?: Partial<ISnippetInsertOptions>) {
 		try {
 			this._doInsert(edits, typeof opts === 'undefined' ? _defaultOptions : { ..._defaultOptions, ...opts });
-
 		} catch (e) {
 			this.cancel();
 			this._logService.error(e);
@@ -110,16 +120,12 @@ export class SnippetController2 implements IEditorContribution {
 		}
 	}
 
-	insert(
-		template: string,
-		opts?: Partial<ISnippetInsertOptions>
-	): void {
+	insert(template: string, opts?: Partial<ISnippetInsertOptions>): void {
 		// this is here to find out more about the yet-not-understood
 		// error that sometimes happens when we fail to inserted a nested
 		// snippet
 		try {
 			this._doInsert(template, typeof opts === 'undefined' ? _defaultOptions : { ..._defaultOptions, ...opts });
-
 		} catch (e) {
 			this.cancel();
 			this._logService.error(e);
@@ -129,10 +135,7 @@ export class SnippetController2 implements IEditorContribution {
 		}
 	}
 
-	private _doInsert(
-		template: string | ISnippetEdit[],
-		opts: ISnippetInsertOptions,
-	): void {
+	private _doInsert(template: string | ISnippetEdit[], opts: ISnippetInsertOptions): void {
 		if (!this._editor.hasModel()) {
 			return;
 		}
@@ -206,12 +209,15 @@ export class SnippetController2 implements IEditorContribution {
 
 			const enable = () => {
 				if (!isRegistered) {
-					registration = this._languageFeaturesService.completionProvider.register({
-						language: model.getLanguageId(),
-						pattern: model.uri.fsPath,
-						scheme: model.uri.scheme,
-						exclusive: true
-					}, provider);
+					registration = this._languageFeaturesService.completionProvider.register(
+						{
+							language: model.getLanguageId(),
+							pattern: model.uri.fsPath,
+							scheme: model.uri.scheme,
+							exclusive: true
+						},
+						provider
+					);
 					this._snippetListener.add(registration);
 					isRegistered = true;
 				}
@@ -340,32 +346,35 @@ export class SnippetController2 implements IEditorContribution {
 	}
 }
 
-
 registerEditorContribution(SnippetController2.ID, SnippetController2, EditorContributionInstantiation.Lazy);
 
 const CommandCtor = EditorCommand.bindToContribution<SnippetController2>(SnippetController2.get);
 
-registerEditorCommand(new CommandCtor({
-	id: 'jumpToNextSnippetPlaceholder',
-	precondition: ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasNextTabstop),
-	handler: ctrl => ctrl.next(),
-	kbOpts: {
-		weight: KeybindingWeight.EditorContrib + 30,
-		kbExpr: EditorContextKeys.textInputFocus,
-		primary: KeyCode.Tab
-	}
-}));
+registerEditorCommand(
+	new CommandCtor({
+		id: 'jumpToNextSnippetPlaceholder',
+		precondition: ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasNextTabstop),
+		handler: ctrl => ctrl.next(),
+		kbOpts: {
+			weight: KeybindingWeight.EditorContrib + 30,
+			kbExpr: EditorContextKeys.textInputFocus,
+			primary: KeyCode.Tab
+		}
+	})
+);
 
-registerEditorCommand(new CommandCtor({
-	id: 'jumpToPrevSnippetPlaceholder',
-	precondition: ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasPrevTabstop),
-	handler: ctrl => ctrl.prev(),
-	kbOpts: {
-		weight: KeybindingWeight.EditorContrib + 30,
-		kbExpr: EditorContextKeys.textInputFocus,
-		primary: KeyMod.Shift | KeyCode.Tab
-	}
-}));
+registerEditorCommand(
+	new CommandCtor({
+		id: 'jumpToPrevSnippetPlaceholder',
+		precondition: ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasPrevTabstop),
+		handler: ctrl => ctrl.prev(),
+		kbOpts: {
+			weight: KeybindingWeight.EditorContrib + 30,
+			kbExpr: EditorContextKeys.textInputFocus,
+			primary: KeyMod.Shift | KeyCode.Tab
+		}
+	})
+);
 
 // When a snippet choice is active, the suggest widget is shown and would normally
 // claim Shift+Tab for `acceptAlternativeSelectedSuggestion`. Register a higher-weight
@@ -373,29 +382,38 @@ registerEditorCommand(new CommandCtor({
 KeybindingsRegistry.registerKeybindingRule({
 	id: 'jumpToPrevSnippetPlaceholder',
 	weight: KeybindingWeight.EditorContrib + 91,
-	when: ContextKeyExpr.and(SnippetController2.InSnippetMode, SnippetController2.HasPrevTabstop, SnippetController2.InSnippetChoice, EditorContextKeys.textInputFocus),
+	when: ContextKeyExpr.and(
+		SnippetController2.InSnippetMode,
+		SnippetController2.HasPrevTabstop,
+		SnippetController2.InSnippetChoice,
+		EditorContextKeys.textInputFocus
+	),
 	primary: KeyMod.Shift | KeyCode.Tab
 });
 
-registerEditorCommand(new CommandCtor({
-	id: 'leaveSnippet',
-	precondition: SnippetController2.InSnippetMode,
-	handler: ctrl => ctrl.cancel(true),
-	kbOpts: {
-		weight: KeybindingWeight.EditorContrib + 30,
-		kbExpr: EditorContextKeys.textInputFocus,
-		primary: KeyCode.Escape,
-		secondary: [KeyMod.Shift | KeyCode.Escape]
-	}
-}));
+registerEditorCommand(
+	new CommandCtor({
+		id: 'leaveSnippet',
+		precondition: SnippetController2.InSnippetMode,
+		handler: ctrl => ctrl.cancel(true),
+		kbOpts: {
+			weight: KeybindingWeight.EditorContrib + 30,
+			kbExpr: EditorContextKeys.textInputFocus,
+			primary: KeyCode.Escape,
+			secondary: [KeyMod.Shift | KeyCode.Escape]
+		}
+	})
+);
 
-registerEditorCommand(new CommandCtor({
-	id: 'acceptSnippet',
-	precondition: SnippetController2.InSnippetMode,
-	handler: ctrl => ctrl.finish(),
-	// kbOpts: {
-	// 	weight: KeybindingWeight.EditorContrib + 30,
-	// 	kbExpr: EditorContextKeys.textFocus,
-	// 	primary: KeyCode.Enter,
-	// }
-}));
+registerEditorCommand(
+	new CommandCtor({
+		id: 'acceptSnippet',
+		precondition: SnippetController2.InSnippetMode,
+		handler: ctrl => ctrl.finish()
+		// kbOpts: {
+		// 	weight: KeybindingWeight.EditorContrib + 30,
+		// 	kbExpr: EditorContextKeys.textFocus,
+		// 	primary: KeyCode.Enter,
+		// }
+	})
+);

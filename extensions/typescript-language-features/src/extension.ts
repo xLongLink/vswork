@@ -29,9 +29,7 @@ import * as temp from './utils/temp.electron';
 import { conditionalRegistration, requireGlobalUnifiedConfig, requireHasVsCodeExtension } from './languageFeatures/util/dependentRegistration';
 import { DisposableStore } from './utils/dispose';
 
-export function activate(
-	context: vscode.ExtensionContext
-): Api {
+export function activate(context: vscode.ExtensionContext): Api {
 	const pluginManager = new PluginManager();
 	context.subscriptions.push(pluginManager);
 
@@ -59,52 +57,60 @@ export function activate(
 	});
 
 	// Conditionally register features based on whether TSGO is enabled
-	context.subscriptions.push(conditionalRegistration([
-		requireGlobalUnifiedConfig('experimental.useTsgo', { fallbackSection: 'typescript' }),
-		requireHasVsCodeExtension(tsNativeExtensionIds),
-	], () => {
-		// TSGO. Only register a small set of features that don't use TS Server
-		const disposables = new DisposableStore();
+	context.subscriptions.push(
+		conditionalRegistration(
+			[requireGlobalUnifiedConfig('experimental.useTsgo', { fallbackSection: 'typescript' }), requireHasVsCodeExtension(tsNativeExtensionIds)],
+			() => {
+				// TSGO. Only register a small set of features that don't use TS Server
+				const disposables = new DisposableStore();
 
-		const commandManager = disposables.add(new CommandManager());
-		commandManager.register(new DisableTsgoCommand());
+				const commandManager = disposables.add(new CommandManager());
+				commandManager.register(new DisableTsgoCommand());
 
-		return disposables;
-	}, () => {
-		// Normal registration path
-		const disposables = new DisposableStore();
+				return disposables;
+			},
+			() => {
+				// Normal registration path
+				const disposables = new DisposableStore();
 
-		const commandManager = disposables.add(new CommandManager());
-		const activeJsTsEditorTracker = disposables.add(new ActiveJsTsEditorTracker());
+				const commandManager = disposables.add(new CommandManager());
+				const activeJsTsEditorTracker = disposables.add(new ActiveJsTsEditorTracker());
 
-		const lazyClientHost = createLazyClientHost(context, onCaseInsensitiveFileSystem(), {
-			pluginManager,
-			commandManager,
-			logDirectoryProvider,
-			cancellerFactory: nodeRequestCancellerFactory,
-			versionProvider,
-			processFactory: new ElectronServiceProcessFactory(),
-			activeJsTsEditorTracker,
-			serviceConfigurationProvider: new ElectronServiceConfigurationProvider(),
-			experimentTelemetryReporter,
-			logger: new Logger(),
-		}, item => {
-			onCompletionAccepted.fire(item);
-		}).map(clientHost => {
-			return disposables.add(clientHost);
-		});
+				const lazyClientHost = createLazyClientHost(
+					context,
+					onCaseInsensitiveFileSystem(),
+					{
+						pluginManager,
+						commandManager,
+						logDirectoryProvider,
+						cancellerFactory: nodeRequestCancellerFactory,
+						versionProvider,
+						processFactory: new ElectronServiceProcessFactory(),
+						activeJsTsEditorTracker,
+						serviceConfigurationProvider: new ElectronServiceConfigurationProvider(),
+						experimentTelemetryReporter,
+						logger: new Logger()
+					},
+					item => {
+						onCompletionAccepted.fire(item);
+					}
+				).map(clientHost => {
+					return disposables.add(clientHost);
+				});
 
-		// Register features
-		registerBaseCommands(commandManager, lazyClientHost, pluginManager, activeJsTsEditorTracker);
+				// Register features
+				registerBaseCommands(commandManager, lazyClientHost, pluginManager, activeJsTsEditorTracker);
 
-		import('./task/taskProvider').then(module => {
-			disposables.add(module.register(new Lazy(() => lazyClientHost.value.serviceClient)));
-		});
+				import('./task/taskProvider').then(module => {
+					disposables.add(module.register(new Lazy(() => lazyClientHost.value.serviceClient)));
+				});
 
-		disposables.add(lazilyActivateClient(lazyClientHost, pluginManager, activeJsTsEditorTracker));
+				disposables.add(lazilyActivateClient(lazyClientHost, pluginManager, activeJsTsEditorTracker));
 
-		return disposables;
-	},));
+				return disposables;
+			}
+		)
+	);
 
 	return getExtensionApi(onCompletionAccepted.event, pluginManager);
 }

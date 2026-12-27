@@ -8,7 +8,6 @@ import { flakySuite } from '../common/testUtils.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
 flakySuite('IndexedDB', () => {
-
 	let indexedDB: IndexedDB;
 
 	setup(async () => {
@@ -58,7 +57,7 @@ flakySuite('IndexedDB', () => {
 		try {
 			await promise;
 			assert.fail('Transaction should be aborted');
-		} catch (error) { }
+		} catch (error) {}
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

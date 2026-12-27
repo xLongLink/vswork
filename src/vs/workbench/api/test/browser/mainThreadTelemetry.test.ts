@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { isValidCapiAssignmentContext } from '../../browser/mainThreadTelemetry.js';
 
 suite('MainThreadTelemetry - CAPI assignment context', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('accepts well-formed assignment contexts', () => {

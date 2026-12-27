@@ -23,7 +23,7 @@ export namespace ChatMemoryFileResource {
 		return URI.from({
 			scheme: CHAT_MEMORY_FILE_SCHEME,
 			path: memoryPath,
-			query: sessionResource.toString(),
+			query: sessionResource.toString()
 		});
 	}
 
@@ -34,7 +34,7 @@ export namespace ChatMemoryFileResource {
 	export function parse(uri: URI): { memoryPath: string; sessionResource: string } {
 		return {
 			memoryPath: uri.path,
-			sessionResource: uri.query,
+			sessionResource: uri.query
 		};
 	}
 }
@@ -55,10 +55,7 @@ function matchMimeType(pattern: string, mimeType: string): boolean {
 /**
  * Finds the first matching rule for a file path from byFilePath rules.
  */
-function findFilePathRule(
-	filePath: string,
-	byFilePath: Record<string, IArtifactGroupConfig>
-): IArtifactGroupConfig | undefined {
+function findFilePathRule(filePath: string, byFilePath: Record<string, IArtifactGroupConfig>): IArtifactGroupConfig | undefined {
 	const fileBasename = pathBasename(filePath);
 	for (const [pattern, config] of Object.entries(byFilePath)) {
 		if (globMatch(pattern, filePath) || globMatch(pattern, fileBasename)) {
@@ -71,10 +68,7 @@ function findFilePathRule(
 /**
  * Finds the first matching rule for a MIME type from byMimeType rules.
  */
-function findMimeTypeRule(
-	mimeType: string,
-	byMimeType: Record<string, IArtifactGroupConfig>
-): IArtifactGroupConfig | undefined {
+function findMimeTypeRule(mimeType: string, byMimeType: Record<string, IArtifactGroupConfig>): IArtifactGroupConfig | undefined {
 	for (const [pattern, config] of Object.entries(byMimeType)) {
 		if (matchMimeType(pattern, mimeType)) {
 			return config;
@@ -84,10 +78,14 @@ function findMimeTypeRule(
 }
 
 function isToolResultOutputDetailsSerialized(obj: unknown): obj is IToolResultOutputDetailsSerialized {
-	return typeof obj === 'object' && obj !== null
-		&& 'output' in obj && typeof (obj as IToolResultOutputDetailsSerialized).output === 'object'
-		&& (obj as IToolResultOutputDetailsSerialized).output?.type === 'data'
-		&& typeof (obj as IToolResultOutputDetailsSerialized).output?.mimeType === 'string';
+	return (
+		typeof obj === 'object' &&
+		obj !== null &&
+		'output' in obj &&
+		typeof (obj as IToolResultOutputDetailsSerialized).output === 'object' &&
+		(obj as IToolResultOutputDetailsSerialized).output?.type === 'data' &&
+		typeof (obj as IToolResultOutputDetailsSerialized).output?.mimeType === 'string'
+	);
 }
 
 function getMemoryPathFromParams(params: unknown): string | undefined {
@@ -117,7 +115,7 @@ export function extractArtifactsFromResponse(
 	sessionResource: URI,
 	byMimeType: Record<string, IArtifactGroupConfig>,
 	byFilePath: Record<string, IArtifactGroupConfig>,
-	byMemoryFilePath: Record<string, IArtifactGroupConfig> = {},
+	byMemoryFilePath: Record<string, IArtifactGroupConfig> = {}
 ): IChatArtifact[] {
 	const artifacts: IChatArtifact[] = [];
 	const seenUris = new Set<string>();
@@ -136,7 +134,7 @@ export function extractArtifactsFromResponse(
 			toolCallId: image.toolCallId,
 			dataPartIndex: image.index,
 			type: 'screenshot',
-			groupName: localize('chat.artifacts.generatedImages', "Generated Images"),
+			groupName: localize('chat.artifacts.generatedImages', 'Generated Images')
 		});
 	}
 
@@ -156,7 +154,7 @@ export function extractArtifactsFromResponse(
 					uri: uriStr,
 					type: 'plan',
 					groupName: rule.groupName,
-					onlyShowGroup: rule.onlyShowGroup,
+					onlyShowGroup: rule.onlyShowGroup
 				});
 			}
 		}
@@ -176,7 +174,7 @@ export function extractArtifactsFromResponse(
 					uri: uriStr,
 					type: 'plan',
 					groupName: rule.groupName,
-					onlyShowGroup: rule.onlyShowGroup,
+					onlyShowGroup: rule.onlyShowGroup
 				});
 			}
 		}
@@ -200,7 +198,7 @@ export function extractArtifactsFromResponse(
 						uri: uriStr,
 						type: 'plan',
 						groupName: rule.groupName,
-						onlyShowGroup: rule.onlyShowGroup,
+						onlyShowGroup: rule.onlyShowGroup
 					});
 				}
 			}
@@ -221,7 +219,7 @@ export function extractArtifactsFromResponse(
 					uri: uriStr,
 					type: 'plan',
 					groupName: rule.groupName,
-					onlyShowGroup: rule.onlyShowGroup,
+					onlyShowGroup: rule.onlyShowGroup
 				});
 			}
 		}
@@ -241,7 +239,7 @@ export function extractArtifactsFromResponse(
 							uri: ChatMemoryFileResource.createUri(memoryPath, sessionResource).toString(),
 							type: 'plan',
 							groupName: rule.groupName,
-							onlyShowGroup: rule.onlyShowGroup,
+							onlyShowGroup: rule.onlyShowGroup
 						});
 					}
 				}
@@ -275,7 +273,7 @@ export function extractArtifactsFromResponse(
 									dataPartIndex: i,
 									type: 'screenshot',
 									groupName: rule.groupName,
-									onlyShowGroup: rule.onlyShowGroup,
+									onlyShowGroup: rule.onlyShowGroup
 								});
 							}
 						}
@@ -300,7 +298,7 @@ export function extractArtifactsFromResponse(
 							dataPartIndex: 0,
 							type: 'screenshot',
 							groupName: rule.groupName,
-							onlyShowGroup: rule.onlyShowGroup,
+							onlyShowGroup: rule.onlyShowGroup
 						});
 					}
 				}

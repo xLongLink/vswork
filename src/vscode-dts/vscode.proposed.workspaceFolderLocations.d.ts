@@ -4,14 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * A location of a {@link WorkspaceFolder}. A workspace folder keeps its identity
 	 * while it is shown at one of its locations, for example a git worktree of the
 	 * same repository.
 	 */
 	export interface WorkspaceFolderLocation {
-
 		/**
 		 * The uri of this location.
 		 */
@@ -24,7 +22,6 @@ declare module 'vscode' {
 	}
 
 	export interface WorkspaceFolder {
-
 		/**
 		 * The locations of this workspace folder, the primary location first, or
 		 * `undefined` until they are known or when they are not supported.
@@ -42,7 +39,6 @@ declare module 'vscode' {
 	 * An event describing a change to the locations of workspace folders.
 	 */
 	export interface WorkspaceFolderLocationsChangeEvent {
-
 		/**
 		 * The workspace folders whose set of known {@link WorkspaceFolder.locations locations}
 		 * changed.
@@ -51,7 +47,6 @@ declare module 'vscode' {
 	}
 
 	export namespace workspace {
-
 		/**
 		 * An event that is emitted when the {@link WorkspaceFolder.locations locations}
 		 * of workspace folders change.

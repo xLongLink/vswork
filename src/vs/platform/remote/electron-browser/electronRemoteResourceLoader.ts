@@ -22,7 +22,7 @@ export class ElectronRemoteResourceLoader extends Disposable {
 		private readonly windowId: number,
 		@IMainProcessService mainProcessService: IMainProcessService,
 		@IFileService private readonly fileService: IFileService,
-		@IBrowserResourceService private readonly browserResourceService: IBrowserResourceService,
+		@IBrowserResourceService private readonly browserResourceService: IBrowserResourceService
 	) {
 		super();
 
@@ -33,7 +33,8 @@ export class ElectronRemoteResourceLoader extends Disposable {
 
 			call: (_: unknown, command: string, arg?: any): Promise<any> => {
 				switch (command) {
-					case NODE_REMOTE_RESOURCE_IPC_METHOD_NAME: return this.doRequest(URI.revive(arg[0]));
+					case NODE_REMOTE_RESOURCE_IPC_METHOD_NAME:
+						return this.doRequest(URI.revive(arg[0]));
 				}
 
 				throw new Error(`Call not found: ${command}`);
@@ -56,7 +57,7 @@ export class ElectronRemoteResourceLoader extends Disposable {
 			} catch (error) {
 				return {
 					statusCode: error instanceof FileOperationError && error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND ? 404 : 500,
-					body: encodeBase64(VSBuffer.fromString(toErrorMessage(error))),
+					body: encodeBase64(VSBuffer.fromString(toErrorMessage(error)))
 				};
 			}
 		}
@@ -67,13 +68,14 @@ export class ElectronRemoteResourceLoader extends Disposable {
 
 		let content: IFileContent;
 		try {
-			const actual = params.get('scheme') === AGENT_HOST_SCHEME
-				? toAgentHostUri(URI.from({ scheme: Schemas.file, path: uri.path }), authority)
-				: uri.with({
-					scheme: Schemas.vscodeRemote,
-					authority,
-					query: '',
-				});
+			const actual =
+				params.get('scheme') === AGENT_HOST_SCHEME
+					? toAgentHostUri(URI.from({ scheme: Schemas.file, path: uri.path }), authority)
+					: uri.with({
+							scheme: Schemas.vscodeRemote,
+							authority,
+							query: ''
+						});
 			content = await this.fileService.readFile(actual);
 		} catch (e) {
 			const str = encodeBase64(VSBuffer.fromString(e.message));
@@ -89,18 +91,20 @@ export class ElectronRemoteResourceLoader extends Disposable {
 	}
 
 	public getResourceUriProvider() {
-		return (uri: URI) => uri.with({
-			scheme: Schemas.vscodeManagedRemoteResource,
-			authority: `window:${this.windowId}`,
-			query: new URLSearchParams({ authority: uri.authority, scheme: uri.scheme }).toString(),
-		});
+		return (uri: URI) =>
+			uri.with({
+				scheme: Schemas.vscodeManagedRemoteResource,
+				authority: `window:${this.windowId}`,
+				query: new URLSearchParams({ authority: uri.authority, scheme: uri.scheme }).toString()
+			});
 	}
 }
 
 export function createBrowserResourceUriProvider(windowId: number): (resourceId: string, resource: URI) => URI {
-	return (resourceId, resource) => resource.with({
-		scheme: Schemas.vscodeManagedRemoteResource,
-		authority: `window:${windowId}`,
-		query: new URLSearchParams({ resourceId }).toString(),
-	});
+	return (resourceId, resource) =>
+		resource.with({
+			scheme: Schemas.vscodeManagedRemoteResource,
+			authority: `window:${windowId}`,
+			query: new URLSearchParams({ resourceId }).toString()
+		});
 }

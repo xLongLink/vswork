@@ -40,7 +40,6 @@ import { IHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDel
  * it falls through to the inherited action-widget popup.
  */
 export class MobileSessionTypePicker extends SessionTypePicker {
-
 	constructor(
 		session: IObservable<ISession | undefined>,
 		options: ISessionTypePickerOptions | undefined,
@@ -58,9 +57,26 @@ export class MobileSessionTypePicker extends SessionTypePicker {
 		@IHoverService hoverService: IHoverService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
-		super(session, options, actionWidgetService, sessionsManagementService, _sessionsProvidersService, storageService, telemetryService, chatSessionsService, chatEntitlementService, languageModelsService, configurationService, commandService, contextMenuService, hoverService, keybindingService, instantiationService);
+		super(
+			session,
+			options,
+			actionWidgetService,
+			sessionsManagementService,
+			_sessionsProvidersService,
+			storageService,
+			telemetryService,
+			chatSessionsService,
+			chatEntitlementService,
+			languageModelsService,
+			configurationService,
+			commandService,
+			contextMenuService,
+			hoverService,
+			keybindingService,
+			instantiationService
+		);
 	}
 
 	override render(container: HTMLElement, options?: { className?: string; hoverDelegate?: IHoverDelegate }): void {
@@ -116,7 +132,7 @@ export class MobileSessionTypePicker extends SessionTypePicker {
 					checked: providerId === this._picked?.providerId && sessionType.id === this._picked?.sessionTypeId,
 					disabled: availability !== SessionTypeAvailability.Available,
 					description: getSessionTypeUnavailableLabel(availability),
-					sectionTitle: showSectionHeaders && isFirstInGroup ? groupTitle : undefined,
+					sectionTitle: showSectionHeaders && isFirstInGroup ? groupTitle : undefined
 				});
 				isFirstInGroup = false;
 			}
@@ -128,7 +144,7 @@ export class MobileSessionTypePicker extends SessionTypePicker {
 				description: additionalAction.description,
 				icon: additionalAction.icon,
 				navigates: true,
-				sectionTitle: '',
+				sectionTitle: ''
 			});
 		}
 
@@ -144,8 +160,10 @@ export class MobileSessionTypePicker extends SessionTypePicker {
 		try {
 			const id = await showMobilePickerSheet(
 				this.layoutService.mainContainer,
-				this._options?.peerChat ? localize('mobileSessionTypePicker.peerChatTitle', "Harness for New Chat") : localize('mobileSessionTypePicker.title', "Session Type"),
-				sheetItems,
+				this._options?.peerChat
+					? localize('mobileSessionTypePicker.peerChatTitle', 'Harness for New Chat')
+					: localize('mobileSessionTypePicker.title', 'Session Type'),
+				sheetItems
 			);
 			trigger.setAttribute('aria-expanded', 'false');
 			trigger.focus();

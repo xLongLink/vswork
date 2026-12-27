@@ -10,7 +10,15 @@ import { matchesSomeScheme, Schemas } from '../../../../base/common/network.js';
 import { registerModelAndPositionCommand } from '../../../browser/editorExtensions.js';
 import { Position } from '../../../common/core/position.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';
-import { DeclarationProvider, DefinitionProvider, ImplementationProvider, LocationLink, ProviderResult, ReferenceProvider, TypeDefinitionProvider } from '../../../common/languages.js';
+import {
+	DeclarationProvider,
+	DefinitionProvider,
+	ImplementationProvider,
+	LocationLink,
+	ProviderResult,
+	ReferenceProvider,
+	TypeDefinitionProvider
+} from '../../../common/languages.js';
 import { ITextModel } from '../../../common/model.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { ReferencesModel } from './referencesModel.js';
@@ -50,37 +58,72 @@ async function getLocationLinks<T>(
 	return coalesce(values.flat()).filter(loc => shouldIncludeLocationLink(model, loc));
 }
 
-export function getDefinitionsAtPosition(registry: LanguageFeatureRegistry<DefinitionProvider>, model: ITextModel, position: Position, recursive: boolean, token: CancellationToken): Promise<LocationLink[]> {
+export function getDefinitionsAtPosition(
+	registry: LanguageFeatureRegistry<DefinitionProvider>,
+	model: ITextModel,
+	position: Position,
+	recursive: boolean,
+	token: CancellationToken
+): Promise<LocationLink[]> {
 	return getLocationLinks(model, position, registry, recursive, (provider, model, position) => {
 		return provider.provideDefinition(model, position, token);
 	});
 }
 
-export function getDeclarationsAtPosition(registry: LanguageFeatureRegistry<DeclarationProvider>, model: ITextModel, position: Position, recursive: boolean, token: CancellationToken): Promise<LocationLink[]> {
+export function getDeclarationsAtPosition(
+	registry: LanguageFeatureRegistry<DeclarationProvider>,
+	model: ITextModel,
+	position: Position,
+	recursive: boolean,
+	token: CancellationToken
+): Promise<LocationLink[]> {
 	return getLocationLinks(model, position, registry, recursive, (provider, model, position) => {
 		return provider.provideDeclaration(model, position, token);
 	});
 }
 
-export function getImplementationsAtPosition(registry: LanguageFeatureRegistry<ImplementationProvider>, model: ITextModel, position: Position, recursive: boolean, token: CancellationToken): Promise<LocationLink[]> {
+export function getImplementationsAtPosition(
+	registry: LanguageFeatureRegistry<ImplementationProvider>,
+	model: ITextModel,
+	position: Position,
+	recursive: boolean,
+	token: CancellationToken
+): Promise<LocationLink[]> {
 	return getLocationLinks(model, position, registry, recursive, (provider, model, position) => {
 		return provider.provideImplementation(model, position, token);
 	});
 }
 
-export function getTypeDefinitionsAtPosition(registry: LanguageFeatureRegistry<TypeDefinitionProvider>, model: ITextModel, position: Position, recursive: boolean, token: CancellationToken): Promise<LocationLink[]> {
+export function getTypeDefinitionsAtPosition(
+	registry: LanguageFeatureRegistry<TypeDefinitionProvider>,
+	model: ITextModel,
+	position: Position,
+	recursive: boolean,
+	token: CancellationToken
+): Promise<LocationLink[]> {
 	return getLocationLinks(model, position, registry, recursive, (provider, model, position) => {
 		return provider.provideTypeDefinition(model, position, token);
 	});
 }
 
-export function getReferencesAtPosition(registry: LanguageFeatureRegistry<ReferenceProvider>, model: ITextModel, position: Position, compact: boolean, recursive: boolean, token: CancellationToken): Promise<LocationLink[]> {
+export function getReferencesAtPosition(
+	registry: LanguageFeatureRegistry<ReferenceProvider>,
+	model: ITextModel,
+	position: Position,
+	compact: boolean,
+	recursive: boolean,
+	token: CancellationToken
+): Promise<LocationLink[]> {
 	return getLocationLinks(model, position, registry, recursive, async (provider, model, position) => {
-		const result = (await provider.provideReferences(model, position, { includeDeclaration: true }, token))?.filter(ref => shouldIncludeLocationLink(model, ref));
+		const result = (await provider.provideReferences(model, position, { includeDeclaration: true }, token))?.filter(ref =>
+			shouldIncludeLocationLink(model, ref)
+		);
 		if (!compact || !result || result.length !== 2) {
 			return result;
 		}
-		const resultWithoutDeclaration = (await provider.provideReferences(model, position, { includeDeclaration: false }, token))?.filter(ref => shouldIncludeLocationLink(model, ref));
+		const resultWithoutDeclaration = (await provider.provideReferences(model, position, { includeDeclaration: false }, token))?.filter(ref =>
+			shouldIncludeLocationLink(model, ref)
+		);
 		if (resultWithoutDeclaration && resultWithoutDeclaration.length === 1) {
 			return resultWithoutDeclaration;
 		}

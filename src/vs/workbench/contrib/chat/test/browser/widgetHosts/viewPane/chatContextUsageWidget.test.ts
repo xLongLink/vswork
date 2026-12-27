@@ -18,7 +18,11 @@ import { MockContextKeyService } from '../../../../../../../platform/keybinding/
 import { InMemoryStorageService } from '../../../../../../../platform/storage/common/storage.js';
 import { AgentHostLanguageModelProvider } from '../../../../browser/agentSessions/agentHost/agentHostLanguageModelProvider.js';
 import { usageInfoToChatUsage } from '../../../../browser/agentSessions/agentHost/stateToProgressAdapter.js';
-import { ChatContextUsageWidget, isSameContextUsageData, resolveContextWindowInputTokens } from '../../../../browser/widgetHosts/viewPane/chatContextUsageWidget.js';
+import {
+	ChatContextUsageWidget,
+	isSameContextUsageData,
+	resolveContextWindowInputTokens
+} from '../../../../browser/widgetHosts/viewPane/chatContextUsageWidget.js';
 import { ChatContextUsageDetails, IChatContextUsageData } from '../../../../browser/widgetHosts/viewPane/chatContextUsageDetails.js';
 import { IChatUsage } from '../../../../common/chatService/chatService.js';
 import { ILanguageModelChatMetadata, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../../common/languageModels.js';
@@ -30,14 +34,14 @@ const DEFAULT_TIER = 200_000;
 const schemaWithContextSize: ILanguageModelConfigurationSchema = {
 	properties: {
 		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' },
-		contextSize: { type: 'number', default: DEFAULT_TIER },
+		contextSize: { type: 'number', default: DEFAULT_TIER }
 	}
 };
 
 // A model that exposes no context-size picker (e.g. no tiered pricing).
 const schemaWithoutContextSize: ILanguageModelConfigurationSchema = {
 	properties: {
-		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' },
+		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' }
 	}
 };
 
@@ -45,44 +49,26 @@ suite('resolveContextWindowInputTokens', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('uses an explicit configured contextSize over everything else', () => {
-		assert.strictEqual(
-			resolveContextWindowInputTokens({ contextSize: 500_000 }, schemaWithContextSize, FULL_WINDOW),
-			500_000,
-		);
+		assert.strictEqual(resolveContextWindowInputTokens({ contextSize: 500_000 }, schemaWithContextSize, FULL_WINDOW), 500_000);
 	});
 
 	test('falls back to the schema default tier when contextSize is absent (regression for #320393)', () => {
 		// The exact bug: a resolved configuration missing `contextSize` must NOT
 		// make the gauge jump to the model's full native window. It must match the
 		// default tier the request uses.
-		assert.strictEqual(
-			resolveContextWindowInputTokens({ thinkingEffort: 'high' }, schemaWithContextSize, FULL_WINDOW),
-			DEFAULT_TIER,
-		);
-		assert.strictEqual(
-			resolveContextWindowInputTokens(undefined, schemaWithContextSize, FULL_WINDOW),
-			DEFAULT_TIER,
-		);
+		assert.strictEqual(resolveContextWindowInputTokens({ thinkingEffort: 'high' }, schemaWithContextSize, FULL_WINDOW), DEFAULT_TIER);
+		assert.strictEqual(resolveContextWindowInputTokens(undefined, schemaWithContextSize, FULL_WINDOW), DEFAULT_TIER);
 	});
 
 	test('ignores a non-numeric configured contextSize and uses the schema default', () => {
-		assert.strictEqual(
-			resolveContextWindowInputTokens({ contextSize: 'big' }, schemaWithContextSize, FULL_WINDOW),
-			DEFAULT_TIER,
-		);
+		assert.strictEqual(resolveContextWindowInputTokens({ contextSize: 'big' }, schemaWithContextSize, FULL_WINDOW), DEFAULT_TIER);
 	});
 
 	test('falls through to the full window when the schema has no contextSize default', () => {
 		// Models without a context-size picker have no schema default, so default
 		// and max are the same value and the full window is correct.
-		assert.strictEqual(
-			resolveContextWindowInputTokens({ thinkingEffort: 'high' }, schemaWithoutContextSize, FULL_WINDOW),
-			FULL_WINDOW,
-		);
-		assert.strictEqual(
-			resolveContextWindowInputTokens(undefined, undefined, FULL_WINDOW),
-			FULL_WINDOW,
-		);
+		assert.strictEqual(resolveContextWindowInputTokens({ thinkingEffort: 'high' }, schemaWithoutContextSize, FULL_WINDOW), FULL_WINDOW);
+		assert.strictEqual(resolveContextWindowInputTokens(undefined, undefined, FULL_WINDOW), FULL_WINDOW);
 	});
 
 	test('returns undefined when neither a configured value, schema default, nor max window is available', () => {
@@ -100,7 +86,7 @@ suite('isSameContextUsageData', () => {
 		percentage: 50,
 		outputBufferPercentage: 8,
 		sessionCost: 2,
-		promptTokenDetails: [{ category: 'files', label: 'a', percentageOfPrompt: 40 }],
+		promptTokenDetails: [{ category: 'files', label: 'a', percentageOfPrompt: 40 }]
 	};
 
 	test('treats fresh objects with identical fields as equal (avoids redundant popover repaints)', () => {
@@ -139,48 +125,68 @@ suite('ChatContextUsageWidget', () => {
 			maxInputTokens: 100_000,
 			maxOutputTokens: 20_000,
 			maxContextWindowTokens: 100_000,
-			configurationSchema: { properties: { contextSize: { type: 'number', default: 40_000 } } },
-		},
+			configurationSchema: { properties: { contextSize: { type: 'number', default: 40_000 } } }
+		}
 	};
 
 	function createLanguageModelsService(): ILanguageModelsService {
 		return {
 			onDidChangeLanguageModels: Event.None,
 			lookupLanguageModel: (id: string) => models[id] as ILanguageModelChatMetadata | undefined,
-			getModelConfiguration: (_id: string) => undefined,
+			getModelConfiguration: (_id: string) => undefined
 		} as unknown as ILanguageModelsService;
 	}
 
-	function createWidget(instantiationService: IInstantiationService = {} as IInstantiationService, languageModelsService: ILanguageModelsService = createLanguageModelsService()): ChatContextUsageWidget {
+	function createWidget(
+		instantiationService: IInstantiationService = {} as IInstantiationService,
+		languageModelsService: ILanguageModelsService = createLanguageModelsService()
+	): ChatContextUsageWidget {
 		const hoverService = { ...NullHoverService };
-		return store.add(new ChatContextUsageWidget(
-			hoverService,
-			instantiationService,
-			languageModelsService,
-			new MockContextKeyService(),
-			store.add(new InMemoryStorageService()),
-			new TestConfigurationService(),
-		));
+		return store.add(
+			new ChatContextUsageWidget(
+				hoverService,
+				instantiationService,
+				languageModelsService,
+				new MockContextKeyService(),
+				store.add(new InMemoryStorageService()),
+				new TestConfigurationService()
+			)
+		);
 	}
 
-	function createWidgetWithData(languageModelsService?: ILanguageModelsService): { widget: ChatContextUsageWidget; getData: () => IChatContextUsageData | undefined } {
+	function createWidgetWithData(languageModelsService?: ILanguageModelsService): {
+		widget: ChatContextUsageWidget;
+		getData: () => IChatContextUsageData | undefined;
+	} {
 		let currentData: IObservable<IChatContextUsageData | undefined> | undefined;
 		const details = {
 			domNode: document.createElement('div'),
-			setChatWidget: () => { },
-			dispose: () => { },
+			setChatWidget: () => {},
+			dispose: () => {}
 		} as unknown as ChatContextUsageDetails;
-		const widget = createWidget({
-			createInstance: (_ctor: unknown, _chatWidget: unknown, data: IObservable<IChatContextUsageData | undefined>) => {
-				currentData = data;
-				return details;
-			},
-		} as unknown as IInstantiationService, languageModelsService);
+		const widget = createWidget(
+			{
+				createInstance: (_ctor: unknown, _chatWidget: unknown, data: IObservable<IChatContextUsageData | undefined>) => {
+					currentData = data;
+					return details;
+				}
+			} as unknown as IInstantiationService,
+			languageModelsService
+		);
 		return { widget, getData: () => currentData?.get() };
 	}
 
-	function createRequest(modelId: string, usage: IChatUsage | undefined, onDidChange: Event<void> = Event.None, sessionCost: () => number = () => 0): IChatRequestModel {
-		const session = { get sessionCost() { return sessionCost(); } } as IChatRequestModel['session'];
+	function createRequest(
+		modelId: string,
+		usage: IChatUsage | undefined,
+		onDidChange: Event<void> = Event.None,
+		sessionCost: () => number = () => 0
+	): IChatRequestModel {
+		const session = {
+			get sessionCost() {
+				return sessionCost();
+			}
+		} as IChatRequestModel['session'];
 		const response = { usage, onDidChange, session } as unknown as IChatResponseModel;
 		return { modelId, response, session } as unknown as IChatRequestModel;
 	}
@@ -193,7 +199,7 @@ suite('ChatContextUsageWidget', () => {
 		const widget = createWidget();
 		const changed = store.add(new Emitter<void>());
 		widget.update(createRequest(CONCRETE_MODEL, usage(), changed.event));
-		const observer = new mainWindow.MutationObserver(() => { });
+		const observer = new mainWindow.MutationObserver(() => {});
 		store.add(toDisposable(() => observer.disconnect()));
 		observer.observe(widget.domNode, { attributes: true, childList: true, characterData: true, subtree: true });
 
@@ -203,19 +209,22 @@ suite('ChatContextUsageWidget', () => {
 		const unchangedMutations = observer.takeRecords().length;
 		widget.update(createRequest(CONCRETE_MODEL, { kind: 'usage', promptTokens: 80_000, completionTokens: 10_000 }));
 
-		assert.deepStrictEqual({
-			unchangedMutations,
-			label: widget.domNode.querySelector('.percentage-label')?.textContent,
-			ariaLabel: widget.domNode.getAttribute('aria-label'),
-			warning: widget.domNode.classList.contains('warning'),
-			visible: widget.isVisible.get(),
-		}, {
-			unchangedMutations: 0,
-			label: '83%',
-			ariaLabel: 'Context window usage: 83%',
-			warning: true,
-			visible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				unchangedMutations,
+				label: widget.domNode.querySelector('.percentage-label')?.textContent,
+				ariaLabel: widget.domNode.getAttribute('aria-label'),
+				warning: widget.domNode.classList.contains('warning'),
+				visible: widget.isVisible.get()
+			},
+			{
+				unchangedMutations: 0,
+				label: '83%',
+				ariaLabel: 'Context window usage: 83%',
+				warning: true,
+				visible: true
+			}
+		);
 	});
 
 	test('stays hidden when the session has a cost but no context usage', () => {
@@ -227,48 +236,60 @@ suite('ChatContextUsageWidget', () => {
 
 	test('uses reported Copilot context usage instead of cumulative turn consumption', () => {
 		const { widget, getData } = createWidgetWithData();
-		const reported = usageInfoToChatUsage({ inputTokens: 70_000, outputTokens: 10_000 }, undefined, { currentTokens: 25_000, tokenLimit: 100_000, messagesLength: 3 });
+		const reported = usageInfoToChatUsage({ inputTokens: 70_000, outputTokens: 10_000 }, undefined, {
+			currentTokens: 25_000,
+			tokenLimit: 100_000,
+			messagesLength: 3
+		});
 		widget.update(createRequest(CONCRETE_MODEL, reported));
 		widget.showDetails();
-		assert.deepStrictEqual({
-			used: getData()?.usedTokens,
-			limit: getData()?.totalContextWindow,
-			label: widget.domNode.querySelector('.percentage-label')?.textContent,
-		}, { used: 25_000, limit: 100_000, label: '25%' });
+		assert.deepStrictEqual(
+			{
+				used: getData()?.usedTokens,
+				limit: getData()?.totalContextWindow,
+				label: widget.domNode.querySelector('.percentage-label')?.textContent
+			},
+			{ used: 25_000, limit: 100_000, label: '25%' }
+		);
 	});
 
 	for (const { name, limits } of [
 		{ name: 'only a total context window', limits: { maxContextWindow: 108_000 } },
 		{ name: 'a total context window and output limit', limits: { maxContextWindow: 108_000, maxOutputTokens: 8_000 } },
-		{ name: 'separate input and output limits', limits: { maxPromptTokens: 100_000, maxOutputTokens: 8_000 } },
+		{ name: 'separate input and output limits', limits: { maxPromptTokens: 100_000, maxOutputTokens: 8_000 } }
 	]) {
 		test(`renders BYOK usage without a Copilot catalogue when the host reports ${name}`, async () => {
 			const provider = store.add(new AgentHostLanguageModelProvider('agent-host-copilotcli', 'agent-host-copilotcli'));
 			provider.updateModels([{ provider: 'copilotcli', id: 'custom/model', name: 'Custom Model', ...limits }]);
 			const [model] = await provider.provideLanguageModelChatInfo(undefined, CancellationToken.None);
-			const { widget, getData } = createWidgetWithData(upcastPartial<ILanguageModelsService>({
-				lookupLanguageModel: id => id === model.identifier ? model.metadata : undefined,
-				getModelConfiguration: () => undefined,
-			}));
+			const { widget, getData } = createWidgetWithData(
+				upcastPartial<ILanguageModelsService>({
+					lookupLanguageModel: id => (id === model.identifier ? model.metadata : undefined),
+					getModelConfiguration: () => undefined
+				})
+			);
 
 			widget.setSelectedModel(model.identifier);
 			widget.update(createRequest(model.identifier, usageInfoToChatUsage({ inputTokens: 50_000, outputTokens: 4_000 })));
 
-			assert.deepStrictEqual({
-				visible: widget.isVisible.get(),
-				detailsShown: widget.showDetails(),
-				usedTokens: getData()?.usedTokens,
-				totalContextWindow: getData()?.totalContextWindow,
-				percentage: widget.domNode.querySelector('.percentage-label')?.textContent,
-				ariaLabel: widget.domNode.getAttribute('aria-label'),
-			}, {
-				visible: true,
-				detailsShown: true,
-				usedTokens: 54_000,
-				totalContextWindow: 108_000,
-				percentage: '50%',
-				ariaLabel: 'Context window usage: 50%',
-			});
+			assert.deepStrictEqual(
+				{
+					visible: widget.isVisible.get(),
+					detailsShown: widget.showDetails(),
+					usedTokens: getData()?.usedTokens,
+					totalContextWindow: getData()?.totalContextWindow,
+					percentage: widget.domNode.querySelector('.percentage-label')?.textContent,
+					ariaLabel: widget.domNode.getAttribute('aria-label')
+				},
+				{
+					visible: true,
+					detailsShown: true,
+					usedTokens: 54_000,
+					totalContextWindow: 108_000,
+					percentage: '50%',
+					ariaLabel: 'Context window usage: 50%'
+				}
+			);
 		});
 	}
 
@@ -278,25 +299,28 @@ suite('ChatContextUsageWidget', () => {
 		widget.setSelectedModel(DECLARED_WINDOW_MODEL);
 		widget.showDetails();
 
-		assert.deepStrictEqual({
-			data: getData(),
-			label: widget.domNode.querySelector('.percentage-label')?.textContent,
-			ariaLabel: widget.domNode.getAttribute('aria-label'),
-			error: widget.domNode.classList.contains('error'),
-		}, {
-			data: {
-				usedTokens: 90_000,
-				completionTokens: 10_000,
-				totalContextWindow: 100_000,
-				percentage: 90,
-				outputBufferPercentage: 10,
-				promptTokenDetails: undefined,
-				sessionCost: 0,
+		assert.deepStrictEqual(
+			{
+				data: getData(),
+				label: widget.domNode.querySelector('.percentage-label')?.textContent,
+				ariaLabel: widget.domNode.getAttribute('aria-label'),
+				error: widget.domNode.classList.contains('error')
 			},
-			label: '90%',
-			ariaLabel: 'Context window usage: 90%',
-			error: true,
-		});
+			{
+				data: {
+					usedTokens: 90_000,
+					completionTokens: 10_000,
+					totalContextWindow: 100_000,
+					percentage: 90,
+					outputBufferPercentage: 10,
+					promptTokenDetails: undefined,
+					sessionCost: 0
+				},
+				label: '90%',
+				ariaLabel: 'Context window usage: 90%',
+				error: true
+			}
+		);
 	});
 
 	test('respects configured and default input tiers without exceeding a declared context window', () => {
@@ -305,10 +329,10 @@ suite('ChatContextUsageWidget', () => {
 			{ modelId: TIERED_WINDOW_MODEL, contextSize: 40_000 },
 			{ modelId: TIERED_WINDOW_MODEL, contextSize: 100_000 },
 			{ modelId: TIERED_WINDOW_MODEL, contextSize: 150_000 },
-			{ modelId: CONCRETE_MODEL, contextSize: 40_000 },
+			{ modelId: CONCRETE_MODEL, contextSize: 40_000 }
 		].map(({ modelId, contextSize }) => {
 			const { widget, getData } = createWidgetWithData();
-			widget.setModelConfigurationResolver(() => contextSize === undefined ? undefined : { contextSize }, Event.None);
+			widget.setModelConfigurationResolver(() => (contextSize === undefined ? undefined : { contextSize }), Event.None);
 			widget.update(createRequest(modelId, usage()));
 			widget.showDetails();
 			return getData()?.totalContextWindow;
@@ -373,5 +397,4 @@ suite('ChatContextUsageWidget', () => {
 
 		assert.deepStrictEqual(getData(), { ...before, sessionCost: 7 });
 	});
-
 });

@@ -25,25 +25,30 @@ import { URITransformerService } from '../../common/extHostUriTransformerService
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('ExtHostNotebookSerializer', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createNotebooks() {
 		const rpc = new TestRPCProtocol();
 		const handles: number[] = [];
-		rpc.set(MainContext.MainThreadCommands, new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand(): void { }
-		});
-		rpc.set(MainContext.MainThreadNotebook, new class extends mock<MainThreadNotebookShape>() {
-			override $registerNotebookSerializer(handle: number): void {
-				handles.push(handle);
-			}
-			override $unregisterNotebookSerializer(): void { }
-		});
+		rpc.set(
+			MainContext.MainThreadCommands,
+			new (class extends mock<MainThreadCommandsShape>() {
+				override $registerCommand(): void {}
+			})()
+		);
+		rpc.set(
+			MainContext.MainThreadNotebook,
+			new (class extends mock<MainThreadNotebookShape>() {
+				override $registerNotebookSerializer(handle: number): void {
+					handles.push(handle);
+				}
+				override $unregisterNotebookSerializer(): void {}
+			})()
+		);
 		const logService = new NullLogService();
 		const documentsAndEditors = new ExtHostDocumentsAndEditors(rpc, logService);
 		const documents = store.add(new ExtHostDocuments(rpc, documentsAndEditors));
-		const commands = new ExtHostCommands(rpc, logService, new class extends mock<IExtHostTelemetry>() { });
+		const commands = new ExtHostCommands(rpc, logService, new (class extends mock<IExtHostTelemetry>() {})());
 		const fileSystem = new ExtHostConsumerFileSystem(rpc, new ExtHostFileSystemInfo());
 		const search = new ExtHostSearch(rpc, new URITransformerService(null), logService);
 		const notebooks = new ExtHostNotebookController(rpc, commands, documentsAndEditors, documents, fileSystem, search, logService);
@@ -52,10 +57,12 @@ suite('ExtHostNotebookSerializer', () => {
 
 	test('disposed serializers cannot deserialize subsequent requests', async () => {
 		const { rpc, notebooks, handles } = createNotebooks();
-		const registration = store.add(notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
-			deserializeNotebook: () => new NotebookData([]),
-			serializeNotebook: () => new Uint8Array()
-		}));
+		const registration = store.add(
+			notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
+				deserializeNotebook: () => new NotebookData([]),
+				serializeNotebook: () => new Uint8Array()
+			})
+		);
 		await rpc.sync();
 		assert.deepStrictEqual((await notebooks.$dataToNotebook(handles[0], VSBuffer.alloc(0), CancellationToken.None)).value.cells, []);
 		registration.dispose();
@@ -64,10 +71,12 @@ suite('ExtHostNotebookSerializer', () => {
 
 	test('disposed serializers cannot serialize subsequent requests', async () => {
 		const { rpc, notebooks, handles } = createNotebooks();
-		const registration = store.add(notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
-			deserializeNotebook: () => new NotebookData([]),
-			serializeNotebook: () => new Uint8Array([42])
-		}));
+		const registration = store.add(
+			notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
+				deserializeNotebook: () => new NotebookData([]),
+				serializeNotebook: () => new Uint8Array([42])
+			})
+		);
 		await rpc.sync();
 		const data = await notebooks.$dataToNotebook(handles[0], VSBuffer.alloc(0), CancellationToken.None);
 		assert.deepStrictEqual(Array.from((await notebooks.$notebookToData(handles[0], data, CancellationToken.None)).buffer), [42]);
@@ -93,10 +102,12 @@ suite('ExtHostNotebookSerializer', () => {
 	test('an in-flight deserialization can finish without reviving a disposed serializer', async () => {
 		const { rpc, notebooks, handles } = createNotebooks();
 		const result = new DeferredPromise<NotebookData>();
-		const registration = store.add(notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
-			deserializeNotebook: () => result.p,
-			serializeNotebook: () => new Uint8Array()
-		}));
+		const registration = store.add(
+			notebooks.registerNotebookSerializer(nullExtensionDescription, 'test.notebook', {
+				deserializeNotebook: () => result.p,
+				serializeNotebook: () => new Uint8Array()
+			})
+		);
 		await rpc.sync();
 		const pending = notebooks.$dataToNotebook(handles[0], VSBuffer.alloc(0), CancellationToken.None);
 		registration.dispose();

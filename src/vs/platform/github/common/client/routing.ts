@@ -35,7 +35,10 @@ export function pathSegments(path: string | null | undefined): string {
 }
 
 /** Appends query parameters, repeating array values and omitting undefined entries. */
-export function withQuery(path: string, parameters: Readonly<Record<string, string | number | boolean | readonly string[] | readonly number[] | undefined>>): string {
+export function withQuery(
+	path: string,
+	parameters: Readonly<Record<string, string | number | boolean | readonly string[] | readonly number[] | undefined>>
+): string {
 	const query = new URLSearchParams();
 	for (const key of Object.keys(parameters)) {
 		const value = parameters[key];

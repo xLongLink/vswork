@@ -21,7 +21,7 @@ const profileSettings = [
 	{ settingId: TerminalSettingId.AutomationProfileWindows, profileType: 'automation', os: 'windows', value: { path: 'pwsh.exe' } },
 	{ settingId: TerminalSettingId.DefaultProfileLinux, profileType: 'default', os: 'linux', value: 'bash' },
 	{ settingId: TerminalSettingId.DefaultProfileMacOs, profileType: 'default', os: 'osx', value: 'zsh' },
-	{ settingId: TerminalSettingId.DefaultProfileWindows, profileType: 'default', os: 'windows', value: 'PowerShell' },
+	{ settingId: TerminalSettingId.DefaultProfileWindows, profileType: 'default', os: 'windows', value: 'PowerShell' }
 ] as const;
 
 suite('TerminalProfileConfigurationTelemetry', () => {
@@ -42,7 +42,7 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 			affectsConfiguration: (key, overrides) => key === settingId && overrides !== undefined,
 			affectedKeys: new Set([settingId]),
 			change: { keys: [settingId], overrides: [] },
-			source,
+			source
 		});
 	}
 
@@ -51,15 +51,18 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 			await changeSetting(setting.settingId, setting.value);
 		}
 
-		assert.deepStrictEqual(telemetryService.events, profileSettings.map(({ value, ...setting }) => ({
-			name: 'terminal/profileSettingChanged',
-			data: {
-				...setting,
-				configured: true,
-				changeType: 'added',
-				source: 'USER',
-			},
-		})));
+		assert.deepStrictEqual(
+			telemetryService.events,
+			profileSettings.map(({ value, ...setting }) => ({
+				name: 'terminal/profileSettingChanged',
+				data: {
+					...setting,
+					configured: true,
+					changeType: 'added',
+					source: 'USER'
+				}
+			}))
+		);
 	});
 
 	test('reports settings that already have configured values', () => {
@@ -68,13 +71,16 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 		const telemetryService = new TestTelemetryService();
 		store.add(new TerminalProfileConfigurationTelemetry(configurationService, telemetryService));
 
-		assert.deepStrictEqual(telemetryService.events, configuredSettings.map(({ value, ...setting }) => ({
-			name: 'terminal/profileSettingState',
-			data: {
-				...setting,
-				configured: true,
-			},
-		})));
+		assert.deepStrictEqual(
+			telemetryService.events,
+			configuredSettings.map(({ value, ...setting }) => ({
+				name: 'terminal/profileSettingState',
+				data: {
+					...setting,
+					configured: true
+				}
+			}))
+		);
 	});
 
 	test('reports added, changed, and removed settings and ignores unrelated settings', async () => {
@@ -92,8 +98,8 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 					os: 'linux',
 					configured: true,
 					changeType: 'added',
-					source: 'USER',
-				},
+					source: 'USER'
+				}
 			},
 			{
 				name: 'terminal/profileSettingChanged',
@@ -103,8 +109,8 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 					os: 'linux',
 					configured: true,
 					changeType: 'changed',
-					source: 'WORKSPACE',
-				},
+					source: 'WORKSPACE'
+				}
 			},
 			{
 				name: 'terminal/profileSettingChanged',
@@ -114,9 +120,9 @@ suite('TerminalProfileConfigurationTelemetry', () => {
 					os: 'linux',
 					configured: false,
 					changeType: 'removed',
-					source: 'USER',
-				},
-			},
+					source: 'USER'
+				}
+			}
 		]);
 	});
 });

@@ -78,7 +78,7 @@ export class CellOutputViewModel extends Disposable implements ICellOutputViewMo
 
 	toRawJSON() {
 		return {
-			outputs: this._outputRawData.outputs,
+			outputs: this._outputRawData.outputs
 			// TODO@rebronix, no id, right?
 		};
 	}

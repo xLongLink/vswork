@@ -37,7 +37,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 	let configurationService: TestConfigurationService;
 
 	let accessibilityActions: IDisposable;
-	suiteSetup(() => accessibilityActions = registerChatAccessibilityActions());
+	suiteSetup(() => (accessibilityActions = registerChatAccessibilityActions()));
 	suiteTeardown(() => accessibilityActions.dispose());
 
 	setup(() => {
@@ -47,40 +47,53 @@ suite('ChatMcpAuthenticationContentPart', () => {
 	});
 
 	function server(id: string, name: string, status: McpServerStatus, enabled = true, displayName?: string): McpServer {
-		return new class extends mock<McpServer>() {
+		return new (class extends mock<McpServer>() {
 			override readonly id = id;
 			override readonly name = name;
 			override readonly displayName = displayName;
 			override readonly status = status;
 			override readonly enabled = enabled;
-		}();
+		})();
 	}
 
-	function createPart(dataServers: readonly IChatMcpAuthenticationRequiredServer[], liveServers: readonly McpServer[], authenticate = async (_serverId: string) => true, onDidAuthenticate = () => { }, onDidRemoveFocusedAction = () => { }) {
+	function createPart(
+		dataServers: readonly IChatMcpAuthenticationRequiredServer[],
+		liveServers: readonly McpServer[],
+		authenticate = async (_serverId: string) => true,
+		onDidAuthenticate = () => {},
+		onDidRemoveFocusedAction = () => {}
+	) {
 		const changed = disposables.add(new Emitter<void>());
 		let currentServers = liveServers;
 		const authenticated: string[] = [];
-		instantiationService.stub(IAgentHostCustomizationService, new class extends mock<IAgentHostCustomizationService>() {
-			override readonly onDidChangeCustomizations = changed.event;
-			override getMcpServers() { return currentServers; }
-			override async authenticateMcpServer(_sessionResource: URI, serverId: string) {
-				authenticated.push(serverId);
-				return authenticate(serverId);
-			}
-		}());
+		instantiationService.stub(
+			IAgentHostCustomizationService,
+			new (class extends mock<IAgentHostCustomizationService>() {
+				override readonly onDidChangeCustomizations = changed.event;
+				override getMcpServers() {
+					return currentServers;
+				}
+				override async authenticateMcpServer(_sessionResource: URI, serverId: string) {
+					authenticated.push(serverId);
+					return authenticate(serverId);
+				}
+			})()
+		);
 		const servers = observableValue('servers', dataServers);
 		const data: IChatMcpAuthenticationRequired = {
 			kind: 'mcpAuthenticationRequired',
 			sessionResource: URI.parse('chat-session://test/session1'),
 			servers,
-			isUsed: false,
+			isUsed: false
 		};
 		const context = upcastPartial<IChatContentPartRenderContext>({
 			content: [],
 			contentIndex: -1,
-			element: upcastPartial<IChatResponseViewModel>({ sessionResource: URI.revive(data.sessionResource) }),
+			element: upcastPartial<IChatResponseViewModel>({ sessionResource: URI.revive(data.sessionResource) })
 		});
-		const part = disposables.add(instantiationService.createInstance(ChatMcpAuthenticationContentPart, data, context, { onDidAuthenticate, onDidRemoveFocusedAction }));
+		const part = disposables.add(
+			instantiationService.createInstance(ChatMcpAuthenticationContentPart, data, context, { onDidAuthenticate, onDidRemoveFocusedAction })
+		);
 		return {
 			part,
 			data,
@@ -89,7 +102,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			setLiveServers: (servers: readonly McpServer[]) => {
 				currentServers = servers;
 				changed.fire();
-			},
+			}
 		};
 	}
 
@@ -102,7 +115,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		test(`Focus Chat Confirmation ${resolved ? 'ignores a resolved' : 'reveals and toggles focus for a non-blocking'} MCP authentication prompt in an earlier response`, async () => {
 			const { part, data } = createPart(
 				[{ id: 'mcp', name: 'MCP', resource: 'https://example.com/mcp' }],
-				[server('mcp', 'MCP', McpServerStatus.AuthRequired)],
+				[server('mcp', 'MCP', McpServerStatus.AuthRequired)]
 			);
 			attach(part);
 			data.isUsed = resolved;
@@ -110,25 +123,25 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			document.body.appendChild(input);
 			disposables.add(toDisposable(() => input.remove()));
 			const response = upcastPartial<IChatResponseViewModel>({
-				setVote: () => { },
-				response: upcastPartial<IChatResponseViewModel['response']>({ value: [data] }),
+				setVote: () => {},
+				response: upcastPartial<IChatResponseViewModel['response']>({ value: [data] })
 			});
 			const laterResponse = upcastPartial<IChatResponseViewModel>({
-				setVote: () => { },
-				response: upcastPartial<IChatResponseViewModel['response']>({ value: [] }),
+				setVote: () => {},
+				response: upcastPartial<IChatResponseViewModel['response']>({ value: [] })
 			});
 			const revealed: IChatResponseViewModel[] = [];
 			const widget = upcastPartial<IChatWidget>({
 				domNode: part.domNode,
 				viewModel: upcastPartial<IChatViewModel>({
 					model: upcastPartial<IChatModel>({ requestNeedsInput: observableValue('needsInput', undefined) }),
-					getItems: () => [response, laterResponse],
+					getItems: () => [response, laterResponse]
 				}),
 				reveal: item => {
 					assert.strictEqual(item, response);
 					revealed.push(response);
 				},
-				focusInput: () => input.focus(),
+				focusInput: () => input.focus()
 			});
 			instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ getAllWidgets: () => [widget] }));
 			const command = CommandsRegistry.getCommand(ACTION_ID_FOCUS_CHAT_CONFIRMATION);
@@ -138,19 +151,25 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			const focusedConfirmation = document.activeElement === part.domNode.querySelector('.chat-confirmation-widget-container');
 			await instantiationService.invokeFunction(command.handler);
 
-			assert.deepStrictEqual({
-				focusedConfirmation,
-				focusedInput: document.activeElement === input,
-				reveals: revealed.length,
-			}, {
-				focusedConfirmation: !resolved,
-				focusedInput: true,
-				reveals: resolved ? 0 : 2,
-			});
+			assert.deepStrictEqual(
+				{
+					focusedConfirmation,
+					focusedInput: document.activeElement === input,
+					reveals: revealed.length
+				},
+				{
+					focusedConfirmation: !resolved,
+					focusedInput: true,
+					reveals: resolved ? 0 : 2
+				}
+			);
 		});
 	}
 
-	for (const [key, keyCode] of [['Enter', 13], [' ', 32]] as const) {
+	for (const [key, keyCode] of [
+		['Enter', 13],
+		[' ', 32]
+	] as const) {
 		test(`${key === ' ' ? 'Space' : key} activates the confirmation button once and permits retry after unsuccessful authentication`, async () => {
 			const authentication = new DeferredPromise<boolean>();
 			let fallbackCount = 0;
@@ -159,7 +178,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 				[server('mcp', 'MCP', McpServerStatus.AuthRequired)],
 				() => authentication.p,
 				undefined,
-				() => fallbackCount++,
+				() => fallbackCount++
 			);
 			attach(part);
 			const button = part.domNode.querySelector<HTMLElement>('.chat-confirmation-widget2 .monaco-button');
@@ -173,7 +192,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 				text: part.domNode.textContent,
 				hasButton: !!part.domNode.querySelector('[role="button"]'),
 				defaultPrevented: event.defaultPrevented,
-				fallbackCount,
+				fallbackCount
 			};
 			authentication.complete(false);
 			await timeout(0);
@@ -182,16 +201,19 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			retry.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true }));
 			await timeout(0);
 
-			assert.deepStrictEqual({ pending, authenticated }, {
-				pending: {
-					authenticated: ['mcp'],
-					text: 'Authenticating MCP...',
-					hasButton: false,
-					defaultPrevented: true,
-					fallbackCount: 1,
-				},
-				authenticated: ['mcp', 'mcp'],
-			});
+			assert.deepStrictEqual(
+				{ pending, authenticated },
+				{
+					pending: {
+						authenticated: ['mcp'],
+						text: 'Authenticating MCP...',
+						hasButton: false,
+						defaultPrevented: true,
+						fallbackCount: 1
+					},
+					authenticated: ['mcp', 'mcp']
+				}
+			);
 		});
 	}
 
@@ -205,9 +227,9 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			[
 				{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' },
 				{ id: 'slack', name: 'Slack', resource: 'https://slack.example.com' },
-				{ id: 'github', name: 'GitHub', resource: 'https://github.example.com' },
+				{ id: 'github', name: 'GitHub', resource: 'https://github.example.com' }
 			],
-			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired)],
+			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired)]
 		);
 		const announcement = () => [...ariaHost.querySelectorAll('.monaco-alert')].map(element => element.textContent).find(Boolean);
 		const initial = announcement();
@@ -217,17 +239,20 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		await configurationService.setUserConfiguration(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates, true);
 		setLiveServers([server('github', 'GitHub', McpServerStatus.AuthRequired)]);
 
-		assert.deepStrictEqual({
-			initial,
-			muted,
-			updated: announcement(),
-			visible: part.domNode.textContent?.trim(),
-		}, {
-			initial: 'The MCP server Azure ExP requires authentication. Use the Authenticate button to continue.',
-			muted: 'The MCP server Azure ExP requires authentication. Use the Authenticate button to continue.',
-			updated: 'The MCP server GitHub requires authentication. Use the Authenticate button to continue.',
-			visible: 'MCP authentication requiredThe MCP server GitHub requires authentication.Authenticate',
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				muted,
+				updated: announcement(),
+				visible: part.domNode.textContent?.trim()
+			},
+			{
+				initial: 'The MCP server Azure ExP requires authentication. Use the Authenticate button to continue.',
+				muted: 'The MCP server Azure ExP requires authentication. Use the Authenticate button to continue.',
+				updated: 'The MCP server GitHub requires authentication. Use the Authenticate button to continue.',
+				visible: 'MCP authentication requiredThe MCP server GitHub requires authentication.Authenticate'
+			}
+		);
 	});
 
 	test('does not replace the authentication outcome announcement when restoring the retry button', async () => {
@@ -241,30 +266,33 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			async () => {
 				alert('Unable to sign in to MCP.');
 				return false;
-			},
+			}
 		);
 		const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
 		assert.ok(action);
 		action.click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			announcement: [...ariaHost.querySelectorAll('.monaco-alert')].map(element => element.textContent).join(''),
-			retryAvailable: !!part.domNode.querySelector('[role="button"]'),
-		}, { announcement: 'Unable to sign in to MCP.', retryAvailable: true });
+		assert.deepStrictEqual(
+			{
+				announcement: [...ariaHost.querySelectorAll('.monaco-alert')].map(element => element.textContent).join(''),
+				retryAvailable: !!part.domNode.querySelector('[role="button"]')
+			},
+			{ announcement: 'Unable to sign in to MCP.', retryAvailable: true }
+		);
 	});
 
 	test('updates stale server names and authentication targets from live pending servers', async () => {
 		const { part, data, authenticated, setLiveServers } = createPart(
 			[
 				{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' },
-				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' },
+				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' }
 			],
 			[
 				server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
 				server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired),
-				server('slack', 'Slack', McpServerStatus.Ready),
-			],
+				server('slack', 'Slack', McpServerStatus.Ready)
+			]
 		);
 
 		const initialText = part.domNode.textContent?.trim();
@@ -273,13 +301,13 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		setLiveServers([
 			server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
 			server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired),
-			server('slack', 'Slack', McpServerStatus.Ready),
+			server('slack', 'Slack', McpServerStatus.Ready)
 		]);
 		const actionAfterNoEffectiveChange = part.domNode.querySelector<HTMLElement>('[role="button"]');
 		setLiveServers([
 			server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
 			server('slack-gh', 'Slack GitHub', McpServerStatus.Ready),
-			server('slack', 'Slack', McpServerStatus.Ready),
+			server('slack', 'Slack', McpServerStatus.Ready)
 		]);
 		const singularText = part.domNode.textContent?.trim();
 		const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
@@ -288,43 +316,49 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		await timeout(0);
 		setLiveServers([]);
 
-		assert.deepStrictEqual({
-			initialText,
-			singularText,
-			initialActionIsRetained: initialAction === actionAfterNoEffectiveChange,
-			text: part.domNode.textContent,
-			authenticated,
-			hidden: part.domNode.style.display === 'none',
-			isUsed: data.isUsed,
-		}, {
-			initialText: 'MCP authentication requiredThe MCP servers Azure ExP, Slack GitHub require authentication.Authenticate',
-			singularText: 'MCP authentication requiredThe MCP server Azure ExP requires authentication.Authenticate',
-			initialActionIsRetained: true,
-			text: '',
-			authenticated: ['azure-exp'],
-			hidden: true,
-			isUsed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initialText,
+				singularText,
+				initialActionIsRetained: initialAction === actionAfterNoEffectiveChange,
+				text: part.domNode.textContent,
+				authenticated,
+				hidden: part.domNode.style.display === 'none',
+				isUsed: data.isUsed
+			},
+			{
+				initialText: 'MCP authentication requiredThe MCP servers Azure ExP, Slack GitHub require authentication.Authenticate',
+				singularText: 'MCP authentication requiredThe MCP server Azure ExP requires authentication.Authenticate',
+				initialActionIsRetained: true,
+				text: '',
+				authenticated: ['azure-exp'],
+				hidden: true,
+				isUsed: true
+			}
+		);
 	});
 
 	test('uses the presentation name without changing the authentication target', async () => {
 		const runtimeServerId = 'github-copilot-connector-94d26095770df60673dd';
 		const { part, authenticated } = createPart(
 			[{ id: runtimeServerId, name: runtimeServerId, resource: 'https://api.github.com' }],
-			[server(runtimeServerId, runtimeServerId, McpServerStatus.AuthRequired, true, 'GitHub')],
+			[server(runtimeServerId, runtimeServerId, McpServerStatus.AuthRequired, true, 'GitHub')]
 		);
 
 		const text = part.domNode.textContent?.trim();
 		part.domNode.querySelector<HTMLElement>('[role="button"]')?.click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			text,
-			authenticated,
-		}, {
-			text: 'MCP authentication requiredThe MCP server GitHub (Connector) requires authentication.Authenticate',
-			authenticated: [runtimeServerId],
-		});
+		assert.deepStrictEqual(
+			{
+				text,
+				authenticated
+			},
+			{
+				text: 'MCP authentication requiredThe MCP server GitHub (Connector) requires authentication.Authenticate',
+				authenticated: [runtimeServerId]
+			}
+		);
 	});
 
 	test('remains unused initially and completes once when servers are populated then resolved', () => {
@@ -332,43 +366,49 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		const { part, data, servers, setLiveServers } = createPart([], [], undefined, () => completionCount++);
 		const initial = {
 			hidden: part.domNode.style.display === 'none',
-			isUsed: data.isUsed,
+			isUsed: data.isUsed
 		};
 		servers.set([{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' }], undefined);
 		setLiveServers([server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired)]);
 		setLiveServers([]);
 		setLiveServers([]);
 
-		assert.deepStrictEqual({
-			initial,
-			text: part.domNode.textContent,
-			hidden: part.domNode.style.display === 'none',
-			isUsed: data.isUsed,
-			completionCount,
-		}, {
-			initial: { hidden: true, isUsed: false },
-			text: '',
-			hidden: true,
-			isUsed: true,
-			completionCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				text: part.domNode.textContent,
+				hidden: part.domNode.style.display === 'none',
+				isUsed: data.isUsed,
+				completionCount
+			},
+			{
+				initial: { hidden: true, isUsed: false },
+				text: '',
+				hidden: true,
+				isUsed: true,
+				completionCount: 1
+			}
+		);
 	});
 
 	test('does not render a disabled server that retains an authentication-required status', () => {
 		const { part, data } = createPart(
 			[{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' }],
-			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired, false)],
+			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired, false)]
 		);
 
-		assert.deepStrictEqual({
-			hasAction: !!part.domNode.querySelector('[role="button"]'),
-			hidden: part.domNode.style.display === 'none',
-			isUsed: data.isUsed,
-		}, {
-			hasAction: false,
-			hidden: true,
-			isUsed: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasAction: !!part.domNode.querySelector('[role="button"]'),
+				hidden: part.domNode.style.display === 'none',
+				isUsed: data.isUsed
+			},
+			{
+				hasAction: false,
+				hidden: true,
+				isUsed: false
+			}
+		);
 	});
 
 	for (const state of ['disabled', 'ready'] as const) {
@@ -376,21 +416,18 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			const { part, authenticated, setLiveServers } = createPart(
 				[
 					{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' },
-					{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' },
+					{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' }
 				],
-				[
-					server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
-					server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired),
-				],
+				[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired), server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired)],
 				async serverId => {
 					if (serverId === 'azure-exp') {
 						setLiveServers([
 							server('azure-exp', 'Azure ExP', McpServerStatus.Ready),
-							server('slack-gh', 'Slack GitHub', state === 'ready' ? McpServerStatus.Ready : McpServerStatus.AuthRequired, state !== 'disabled'),
+							server('slack-gh', 'Slack GitHub', state === 'ready' ? McpServerStatus.Ready : McpServerStatus.AuthRequired, state !== 'disabled')
 						]);
 					}
 					return true;
-				},
+				}
 			);
 			const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
 			assert.ok(action);
@@ -405,12 +442,9 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		const { part, setLiveServers } = createPart(
 			[
 				{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' },
-				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' },
+				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' }
 			],
-			[
-				server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
-				server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired),
-			],
+			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired), server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired)]
 		);
 		attach(part);
 		const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
@@ -435,7 +469,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 			() => {
 				fallbackCount++;
 				fallback.focus();
-			},
+			}
 		);
 		attach(part);
 		const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
@@ -444,13 +478,16 @@ suite('ChatMcpAuthenticationContentPart', () => {
 
 		setLiveServers([]);
 
-		assert.deepStrictEqual({
-			activeElement: document.activeElement === fallback,
-			fallbackCount,
-		}, {
-			activeElement: true,
-			fallbackCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				activeElement: document.activeElement === fallback,
+				fallbackCount
+			},
+			{
+				activeElement: true,
+				fallbackCount: 1
+			}
+		);
 	});
 
 	test('does not move focus when a server update occurs while focus is outside the part', () => {
@@ -461,28 +498,28 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		const { part, setLiveServers } = createPart(
 			[
 				{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' },
-				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' },
+				{ id: 'slack-gh', name: 'Slack GitHub', resource: 'https://slack.example.com' }
 			],
-			[
-				server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired),
-				server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired),
-			],
+			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired), server('slack-gh', 'Slack GitHub', McpServerStatus.AuthRequired)],
 			undefined,
 			undefined,
-			() => fallbackCount++,
+			() => fallbackCount++
 		);
 		attach(part);
 		outside.focus();
 
 		setLiveServers([server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired)]);
 
-		assert.deepStrictEqual({
-			activeElement: document.activeElement === outside,
-			fallbackCount,
-		}, {
-			activeElement: true,
-			fallbackCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				activeElement: document.activeElement === outside,
+				fallbackCount
+			},
+			{
+				activeElement: true,
+				fallbackCount: 0
+			}
+		);
 	});
 
 	test('keeps the authenticating progress message while live state changes', async () => {
@@ -490,7 +527,7 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		const { part, data, setLiveServers } = createPart(
 			[{ id: 'azure-exp', name: 'Azure Experimental', resource: 'https://azure.example.com' }],
 			[server('azure-exp', 'Azure ExP', McpServerStatus.AuthRequired)],
-			() => authentication.p,
+			() => authentication.p
 		);
 
 		const action = part.domNode.querySelector<HTMLElement>('[role="button"]');
@@ -501,30 +538,33 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		const duringAuthentication = {
 			text: part.domNode.textContent,
 			hidden: part.domNode.style.display === 'none',
-			isUsed: data.isUsed,
+			isUsed: data.isUsed
 		};
 		authentication.complete(true);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			duringAuthentication,
-			afterAuthentication: {
-				text: part.domNode.textContent,
-				hidden: part.domNode.style.display === 'none',
-				isUsed: data.isUsed,
+		assert.deepStrictEqual(
+			{
+				duringAuthentication,
+				afterAuthentication: {
+					text: part.domNode.textContent,
+					hidden: part.domNode.style.display === 'none',
+					isUsed: data.isUsed
+				}
 			},
-		}, {
-			duringAuthentication: {
-				text: 'Authenticating Azure ExP...',
-				hidden: false,
-				isUsed: false,
-			},
-			afterAuthentication: {
-				text: '',
-				hidden: true,
-				isUsed: true,
-			},
-		});
+			{
+				duringAuthentication: {
+					text: 'Authenticating Azure ExP...',
+					hidden: false,
+					isUsed: false
+				},
+				afterAuthentication: {
+					text: '',
+					hidden: true,
+					isUsed: true
+				}
+			}
+		);
 	});
 
 	test('hasSameContent matches only the same kind', () => {
@@ -533,9 +573,9 @@ suite('ChatMcpAuthenticationContentPart', () => {
 		assert.deepStrictEqual(
 			[
 				part.hasSameContent({ kind: 'mcpAuthenticationRequired' } as IChatRendererContent, [], null!),
-				part.hasSameContent({ kind: 'mcpServersStartingSlow' } as IChatRendererContent, [], null!),
+				part.hasSameContent({ kind: 'mcpServersStartingSlow' } as IChatRendererContent, [], null!)
 			],
-			[true, false],
+			[true, false]
 		);
 	});
 });

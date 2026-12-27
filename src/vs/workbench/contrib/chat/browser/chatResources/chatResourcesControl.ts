@@ -10,7 +10,16 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { isCancellationError } from '../../../../../base/common/errors.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, ISettableObservable, mapObservableArrayCached, observableFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	mapObservableArrayCached,
+	observableFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
@@ -25,7 +34,13 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IChatInputOwnPillContext } from '../chatInputPills.js';
 import { createChatResourceContent, IChatResourceTarget } from './chatResourceContent.js';
 import { observeChatResourceExists } from './chatResourceExistence.js';
-import { defaultChatEmbeddedResourceSize, getChatEmbeddedResourceAutomaticHeight, getChatEmbeddedResourceHeight, IChatEmbeddedResourceSize, resizeChatEmbeddedResource } from './chatResourceSizing.js';
+import {
+	defaultChatEmbeddedResourceSize,
+	getChatEmbeddedResourceAutomaticHeight,
+	getChatEmbeddedResourceHeight,
+	IChatEmbeddedResourceSize,
+	resizeChatEmbeddedResource
+} from './chatResourceSizing.js';
 
 /** A file the chat can show above its input, such as one its agent recorded as an artifact. */
 export interface IChatResource extends IChatResourceTarget {
@@ -57,7 +72,6 @@ const APPLIED_REQUESTS_STORAGE_KEY = 'chat.resources.appliedRequests';
  * is recorded with another request.
  */
 export class ChatResourcesControl extends Disposable {
-
 	/** The height the resource above the chat input takes up, including its spacing. */
 	readonly height: IObservable<number>;
 
@@ -92,7 +106,7 @@ export class ChatResourcesControl extends Disposable {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@INotificationService private readonly _notificationService: INotificationService,
+		@INotificationService private readonly _notificationService: INotificationService
 	) {
 		super();
 		const element = dom.$('.chat-embedded-resources');
@@ -100,35 +114,50 @@ export class ChatResourcesControl extends Disposable {
 		this._register(toDisposable(() => element.remove()));
 
 		// Every chat widget stores its choices under the same key, so each follows the stored value rather than its own copy.
-		this._opensInChat = observableFromEvent(this, this._storageService.onDidChangeValue(StorageScope.WORKSPACE, OPENS_IN_CHAT_STORAGE_KEY, this._store), () => this._readOpensInChat());
+		this._opensInChat = observableFromEvent(
+			this,
+			this._storageService.onDidChangeValue(StorageScope.WORKSPACE, OPENS_IN_CHAT_STORAGE_KEY, this._store),
+			() => this._readOpensInChat()
+		);
 		this._chatKey = derived(this, reader => sessionResource.read(reader)?.toString());
 		// A recorded file can be missing: the agent can record it before writing it, or delete it later.
 		const recordedTargets = derived(this, reader => [...new Set(recorded.read(reader).map(resource => resource.resource.toString()))]);
-		const recordedExistence = mapObservableArrayCached(this, recordedTargets, (target, store) => [target, observeChatResourceExists(this._fileService, URI.parse(target), store)] as const);
+		const recordedExistence = mapObservableArrayCached(
+			this,
+			recordedTargets,
+			(target, store) => [target, observeChatResourceExists(this._fileService, URI.parse(target), store)] as const
+		);
 		this._resources = derived(this, reader => {
 			if (this._chatKey.read(reader) === undefined) {
 				return new Map();
 			}
 			const existence = new Map(recordedExistence.read(reader));
-			return new Map(recorded.read(reader)
-				.filter(resource => existence.get(resource.resource.toString())?.read(reader) ?? false)
-				.map(resource => [resource.id, resource]));
+			return new Map(
+				recorded
+					.read(reader)
+					.filter(resource => existence.get(resource.resource.toString())?.read(reader) ?? false)
+					.map(resource => [resource.id, resource])
+			);
 		});
 		this._shown = derived(this, reader => {
 			const chat = this._chatKey.read(reader);
-			const inChat = [...this._resources.read(reader).values()].filter(resource => isPinned(resource.id, reader) && this._opensInChatFor(resource.id, reader));
+			const inChat = [...this._resources.read(reader).values()].filter(
+				resource => isPinned(resource.id, reader) && this._opensInChatFor(resource.id, reader)
+			);
 			return getShownChatResource(inChat, chat === undefined ? undefined : this._selection.read(reader).get(chat));
 		});
-		this._register(autorun(reader => {
-			const chat = this._chatKey.read(reader);
-			if (chat === undefined) {
-				return;
-			}
-			const resources = [...this._resources.read(reader).values()];
-			// Pinning can become possible only later, such as once the chat's pills exist: reading the pins runs this again then.
-			resources.forEach(resource => resource.requested && isPinned(resource.id, reader));
-			this._applyRequests(chat, resources);
-		}));
+		this._register(
+			autorun(reader => {
+				const chat = this._chatKey.read(reader);
+				if (chat === undefined) {
+					return;
+				}
+				const resources = [...this._resources.read(reader).values()];
+				// Pinning can become possible only later, such as once the chat's pills exist: reading the pins runs this again then.
+				resources.forEach(resource => resource.requested && isPinned(resource.id, reader));
+				this._applyRequests(chat, resources);
+			})
+		);
 
 		// The resource floats upwards from the pills, over the transcript and whatever else the chat's container shows above the
 		// input (such as the sessions list of an empty chat), so that container's top bounds it. It is looked up when measuring,
@@ -141,7 +170,10 @@ export class ChatResourcesControl extends Disposable {
 			// While nothing is shown, the element is not laid out; it is measured once it shows a resource.
 			if (element.offsetHeight > 0) {
 				// The bottom edge stays put when the resource resizes, and moves with the chat input, which resizes then.
-				availableSpace.set(Math.max(0, element.getBoundingClientRect().bottom - getBoundary().getBoundingClientRect().top - MIN_TRANSCRIPT_HEIGHT), undefined);
+				availableSpace.set(
+					Math.max(0, element.getBoundingClientRect().bottom - getBoundary().getBoundingClientRect().top - MIN_TRANSCRIPT_HEIGHT),
+					undefined
+				);
 			}
 		};
 		// The measured height resizes the chat, which resizes the observed elements: measuring in the next frame keeps
@@ -166,15 +198,32 @@ export class ChatResourcesControl extends Disposable {
 			const shown = this._shown.read(reader);
 			return shown ? [shown] : [];
 		});
-		const frames = mapObservableArrayCached(this, shownList, (resource, store) =>
-			store.add(this._instantiationService.createInstance(ChatShownResourceFrame, resource, this._getSize(resource), this._getContentHeight(resource), availableHeight, getBoundary, {
-				openInEditor: () => this._openInEditor(resource),
-				// Closing hides the resource; its pill shows it again, like a tab.
-				close: () => this._select(null),
-			})), resource => `${resource.id}\u0000${resource.resource.toString()}`);
-		this._register(autorun(reader => {
-			dom.reset(element, ...frames.read(reader).map(frame => frame.element));
-		}));
+		const frames = mapObservableArrayCached(
+			this,
+			shownList,
+			(resource, store) =>
+				store.add(
+					this._instantiationService.createInstance(
+						ChatShownResourceFrame,
+						resource,
+						this._getSize(resource),
+						this._getContentHeight(resource),
+						availableHeight,
+						getBoundary,
+						{
+							openInEditor: () => this._openInEditor(resource),
+							// Closing hides the resource; its pill shows it again, like a tab.
+							close: () => this._select(null)
+						}
+					)
+				),
+			resource => `${resource.id}\u0000${resource.resource.toString()}`
+		);
+		this._register(
+			autorun(reader => {
+				dom.reset(element, ...frames.read(reader).map(frame => frame.element));
+			})
+		);
 	}
 
 	/**
@@ -190,32 +239,39 @@ export class ChatResourcesControl extends Disposable {
 		const inChat = context.pinned && this._opensInChatFor(entry.id, reader);
 		const shown = inChat && this._shown.read(reader)?.id === entry.id;
 		const actions = [
-			withChatPillHoverLabel(toAction({
-				id: 'chatResources.showAboveInput',
-				label: localize('chatResources.showAboveInput', "Show Above Chat Input"),
-				class: ThemeIcon.asClassName(Codicon.layoutPanel),
-				checked: inChat,
-				run: () => {
-					if (inChat) {
-						// Unchecking it lets the pill open the file in an editor again.
-						this._setOpensInChat(entry.id, false);
-						return;
+			withChatPillHoverLabel(
+				toAction({
+					id: 'chatResources.showAboveInput',
+					label: localize('chatResources.showAboveInput', 'Show Above Chat Input'),
+					class: ThemeIcon.asClassName(Codicon.layoutPanel),
+					checked: inChat,
+					run: () => {
+						if (inChat) {
+							// Unchecking it lets the pill open the file in an editor again.
+							this._setOpensInChat(entry.id, false);
+							return;
+						}
+						// Only pinned entries open in the chat, so that the file keeps its pill when the chat records more.
+						context.pin();
+						this._setOpensInChat(entry.id, true);
+						this._select(entry.id);
 					}
-					// Only pinned entries open in the chat, so that the file keeps its pill when the chat records more.
-					context.pin();
-					this._setOpensInChat(entry.id, true);
-					this._select(entry.id);
-				},
-			}), localize('chatResources.showAboveInputHoverLabel', "Chat")),
+				}),
+				localize('chatResources.showAboveInputHoverLabel', 'Chat')
+			)
 		];
 		return {
 			...entry,
-			hoverActions: [...entry.hoverActions ?? [], ...actions],
-			...(inChat ? {
-				checked: shown,
-				tooltip: shown ? localize('chatResources.hide', "Hide {0}", resource.label) : localize('chatResources.show', "Show {0}", resource.label),
-				open: () => this._select(this._shown.get()?.id === entry.id ? null : entry.id),
-			} : {}),
+			hoverActions: [...(entry.hoverActions ?? []), ...actions],
+			...(inChat
+				? {
+						checked: shown,
+						tooltip: shown
+							? localize('chatResources.hide', 'Hide {0}', resource.label)
+							: localize('chatResources.show', 'Show {0}', resource.label),
+						open: () => this._select(this._shown.get()?.id === entry.id ? null : entry.id)
+					}
+				: {})
 		};
 	}
 
@@ -287,7 +343,12 @@ export class ChatResourcesControl extends Disposable {
 			changed = true;
 		}
 		if (changed) {
-			this._storageService.store(APPLIED_REQUESTS_STORAGE_KEY, JSON.stringify({ ...all, [chat]: applied }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this._storageService.store(
+				APPLIED_REQUESTS_STORAGE_KEY,
+				JSON.stringify({ ...all, [chat]: applied }),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		}
 	}
 
@@ -296,7 +357,11 @@ export class ChatResourcesControl extends Disposable {
 			const value: unknown = JSON.parse(this._storageService.get(APPLIED_REQUESTS_STORAGE_KEY, StorageScope.WORKSPACE, '{}'));
 			const result: Record<string, Record<string, string>> = {};
 			for (const [chat, requests] of Object.entries(value && typeof value === 'object' ? value : {})) {
-				result[chat] = Object.fromEntries(Object.entries(requests && typeof requests === 'object' ? requests : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+				result[chat] = Object.fromEntries(
+					Object.entries(requests && typeof requests === 'object' ? requests : {}).filter(
+						(entry): entry is [string, string] => typeof entry[1] === 'string'
+					)
+				);
 			}
 			return result;
 		} catch {
@@ -331,7 +396,6 @@ export class ChatResourcesControl extends Disposable {
 		}
 		return contentHeight;
 	}
-
 }
 
 /**
@@ -374,7 +438,6 @@ interface IChatShownResourceFrameActions {
  * The resource is anchored to the pills below it, so its top edge resizes it.
  */
 class ChatShownResourceFrame extends Disposable {
-
 	readonly element: HTMLElement;
 	private readonly _body: HTMLElement;
 	constructor(
@@ -385,22 +448,22 @@ class ChatShownResourceFrame extends Disposable {
 		private readonly _getClippingContainer: () => HTMLElement,
 		actions: IChatShownResourceFrameActions,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		const elements = dom.h('.chat-embedded-resource@root', [
 			dom.h('.chat-embedded-resource-header@header', [
 				dom.h('span.chat-embedded-resource-title@title'),
-				dom.h('.chat-embedded-resource-actions@actions'),
+				dom.h('.chat-embedded-resource-actions@actions')
 			]),
-			dom.h('.chat-embedded-resource-body@body'),
+			dom.h('.chat-embedded-resource-body@body')
 		]);
 		// The resize edge is the edge that moves: the top one.
 		const resizeHandle = dom.$('.chat-embedded-resource-sash', {
 			role: 'separator',
 			tabindex: '0',
 			'aria-orientation': 'horizontal',
-			'aria-label': localize('chatResources.resizeLabel', "Resize {0}", _resource.label),
+			'aria-label': localize('chatResources.resizeLabel', 'Resize {0}', _resource.label)
 		});
 		elements.root.prepend(resizeHandle);
 		this.element = elements.root;
@@ -408,34 +471,54 @@ class ChatShownResourceFrame extends Disposable {
 		elements.title.textContent = _resource.label;
 		this.element.setAttribute('aria-label', _resource.label);
 		const addButton = (label: string, icon: ThemeIcon, run: () => void) => {
-			const button = dom.append(elements.actions, dom.$(`a.action-label${ThemeIcon.asCSSSelector(icon)}`, { role: 'button', tabindex: '0', title: label, 'aria-label': label }));
+			const button = dom.append(
+				elements.actions,
+				dom.$(`a.action-label${ThemeIcon.asCSSSelector(icon)}`, { role: 'button', tabindex: '0', title: label, 'aria-label': label })
+			);
 			this._register(dom.addDisposableListener(button, dom.EventType.POINTER_DOWN, e => e.stopPropagation()));
 			this._register(dom.addDisposableListener(button, dom.EventType.CLICK, () => run()));
-			this._register(dom.addDisposableListener(button, dom.EventType.KEY_DOWN, e => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					run();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(button, dom.EventType.KEY_DOWN, e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						run();
+					}
+				})
+			);
 			return button;
 		};
-		addButton(localize('chatResources.openInEditorButton', "Open in Editor"), Codicon.goToFile, actions.openInEditor);
-		addButton(localize('chatResources.close', "Close"), Codicon.close, actions.close);
+		addButton(localize('chatResources.openInEditorButton', 'Open in Editor'), Codicon.goToFile, actions.openInEditor);
+		addButton(localize('chatResources.close', 'Close'), Codicon.close, actions.close);
 
-
-		const height = derived(this, reader => getChatEmbeddedResourceHeight(this._size.read(reader), this._contentHeight.read(reader), availableHeight.read(reader)));
-		this._register(autorun(reader => {
-			const size = this._size.read(reader);
-			this._body.style.height = `${height.read(reader)}px`;
-			this.element.classList.toggle('automatic-height', size.fixedHeight === undefined);
-			resizeHandle.setAttribute('aria-valuenow', String(Math.round(height.read(reader))));
-			resizeHandle.setAttribute('aria-valuetext', size.fixedHeight === undefined
-				? localize('chatResources.resizeValueAutomatic', "Follows its content, {0} pixels", Math.round(height.read(reader)))
-				: localize('chatResources.resizeValueFixed', "{0} pixels", Math.round(height.read(reader))));
-			resizeHandle.title = size.fixedHeight === undefined
-				? localize('chatResources.resizeAutomatic', "Follows its content up to {0}px. Drag or use the Up and Down Arrow keys to resize, double-click or press Home to reset.", size.maxAutomaticHeight)
-				: localize('chatResources.resizeFixed', "Fixed at {0}px. Resize to its content height to follow the content again; double-click or press Home to reset.", Math.round(size.fixedHeight));
-		}));
+		const height = derived(this, reader =>
+			getChatEmbeddedResourceHeight(this._size.read(reader), this._contentHeight.read(reader), availableHeight.read(reader))
+		);
+		this._register(
+			autorun(reader => {
+				const size = this._size.read(reader);
+				this._body.style.height = `${height.read(reader)}px`;
+				this.element.classList.toggle('automatic-height', size.fixedHeight === undefined);
+				resizeHandle.setAttribute('aria-valuenow', String(Math.round(height.read(reader))));
+				resizeHandle.setAttribute(
+					'aria-valuetext',
+					size.fixedHeight === undefined
+						? localize('chatResources.resizeValueAutomatic', 'Follows its content, {0} pixels', Math.round(height.read(reader)))
+						: localize('chatResources.resizeValueFixed', '{0} pixels', Math.round(height.read(reader)))
+				);
+				resizeHandle.title =
+					size.fixedHeight === undefined
+						? localize(
+								'chatResources.resizeAutomatic',
+								'Follows its content up to {0}px. Drag or use the Up and Down Arrow keys to resize, double-click or press Home to reset.',
+								size.maxAutomaticHeight
+							)
+						: localize(
+								'chatResources.resizeFixed',
+								'Fixed at {0}px. Resize to its content height to follow the content again; double-click or press Home to reset.',
+								Math.round(size.fixedHeight)
+							);
+			})
+		);
 		// Dragging the top edge up grows the resource.
 		this._register(this._registerResizing(resizeHandle, height, -1));
 		void this._render();
@@ -443,53 +526,77 @@ class ChatShownResourceFrame extends Disposable {
 
 	private _registerResizing(handle: HTMLElement, height: IObservable<number>, direction: 1 | -1): DisposableStore {
 		const store = new DisposableStore();
-		store.add(dom.addDisposableListener(handle, dom.EventType.POINTER_DOWN, (e: PointerEvent) => {
-			if (e.button !== 0) {
-				return;
-			}
-			e.preventDefault();
-			handle.setPointerCapture(e.pointerId);
-			handle.classList.add('active');
-			const drag = new DisposableStore();
-			// Like the workbench sash: webview iframes would otherwise swallow the pointer while it passes over them.
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			const iframes = [...handle.ownerDocument.getElementsByTagName('iframe')];
-			for (const iframe of iframes) {
-				iframe.classList.add('pointer-events-disabled');
-			}
-			drag.add(toDisposable(() => {
-				handle.classList.remove('active');
-				for (const iframe of iframes) {
-					iframe.classList.remove('pointer-events-disabled');
+		store.add(
+			dom.addDisposableListener(handle, dom.EventType.POINTER_DOWN, (e: PointerEvent) => {
+				if (e.button !== 0) {
+					return;
 				}
-			}));
-			const startY = e.clientY;
-			const startHeight = height.get();
-			const startSize = this._size.get();
-			const startAutomaticHeight = getChatEmbeddedResourceAutomaticHeight(startSize, this._contentHeight.get());
-			drag.add(dom.addDisposableListener(handle, dom.EventType.POINTER_MOVE, (move: PointerEvent) => {
-				this._size.set(resizeChatEmbeddedResource(startSize, startAutomaticHeight, startHeight + direction * (move.clientY - startY), this._contentHeight.get()), undefined);
-			}));
-			drag.add(dom.addDisposableListener(handle, dom.EventType.POINTER_UP, () => drag.dispose()));
-			drag.add(dom.addDisposableListener(handle, 'lostpointercapture', () => drag.dispose()));
-			store.add(drag);
-		}));
+				e.preventDefault();
+				handle.setPointerCapture(e.pointerId);
+				handle.classList.add('active');
+				const drag = new DisposableStore();
+				// Like the workbench sash: webview iframes would otherwise swallow the pointer while it passes over them.
+				// eslint-disable-next-line eslint-js/no-restricted-syntax
+				const iframes = [...handle.ownerDocument.getElementsByTagName('iframe')];
+				for (const iframe of iframes) {
+					iframe.classList.add('pointer-events-disabled');
+				}
+				drag.add(
+					toDisposable(() => {
+						handle.classList.remove('active');
+						for (const iframe of iframes) {
+							iframe.classList.remove('pointer-events-disabled');
+						}
+					})
+				);
+				const startY = e.clientY;
+				const startHeight = height.get();
+				const startSize = this._size.get();
+				const startAutomaticHeight = getChatEmbeddedResourceAutomaticHeight(startSize, this._contentHeight.get());
+				drag.add(
+					dom.addDisposableListener(handle, dom.EventType.POINTER_MOVE, (move: PointerEvent) => {
+						this._size.set(
+							resizeChatEmbeddedResource(
+								startSize,
+								startAutomaticHeight,
+								startHeight + direction * (move.clientY - startY),
+								this._contentHeight.get()
+							),
+							undefined
+						);
+					})
+				);
+				drag.add(dom.addDisposableListener(handle, dom.EventType.POINTER_UP, () => drag.dispose()));
+				drag.add(dom.addDisposableListener(handle, 'lostpointercapture', () => drag.dispose()));
+				store.add(drag);
+			})
+		);
 		store.add(dom.addDisposableListener(handle, dom.EventType.DBLCLICK, () => this._size.set(defaultChatEmbeddedResourceSize, undefined)));
-		store.add(dom.addDisposableListener(handle, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Home') {
-				e.preventDefault();
-				this._size.set(defaultChatEmbeddedResourceSize, undefined);
-				return;
-			}
-			// The arrow moves the handle, like dragging it.
-			const movement = e.key === 'ArrowUp' ? -KEYBOARD_RESIZE_STEP : e.key === 'ArrowDown' ? KEYBOARD_RESIZE_STEP : 0;
-			if (movement) {
-				e.preventDefault();
-				const size = this._size.get();
-				const contentHeight = this._contentHeight.get();
-				this._size.set(resizeChatEmbeddedResource(size, getChatEmbeddedResourceAutomaticHeight(size, contentHeight), height.get() + direction * movement, contentHeight), undefined);
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(handle, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Home') {
+					e.preventDefault();
+					this._size.set(defaultChatEmbeddedResourceSize, undefined);
+					return;
+				}
+				// The arrow moves the handle, like dragging it.
+				const movement = e.key === 'ArrowUp' ? -KEYBOARD_RESIZE_STEP : e.key === 'ArrowDown' ? KEYBOARD_RESIZE_STEP : 0;
+				if (movement) {
+					e.preventDefault();
+					const size = this._size.get();
+					const contentHeight = this._contentHeight.get();
+					this._size.set(
+						resizeChatEmbeddedResource(
+							size,
+							getChatEmbeddedResourceAutomaticHeight(size, contentHeight),
+							height.get() + direction * movement,
+							contentHeight
+						),
+						undefined
+					);
+				}
+			})
+		);
 		return store;
 	}
 
@@ -510,21 +617,23 @@ class ChatShownResourceFrame extends Disposable {
 		const settleTimer = store.add(new MutableDisposable());
 		const deadline = setTimeout(settle, CONTENT_HEIGHT_SETTLE_DEADLINE);
 		store.add(toDisposable(() => clearTimeout(deadline)));
-		store.add(autorun(reader => {
-			const height = contentHeight.read(reader);
-			if (height === undefined) {
-				return;
-			}
-			if (settled) {
-				this._contentHeight.set(height, undefined);
-				return;
-			}
-			const timer = setTimeout(() => {
-				clearTimeout(deadline);
-				settle();
-			}, CONTENT_HEIGHT_SETTLE_DELAY);
-			settleTimer.value = toDisposable(() => clearTimeout(timer));
-		}));
+		store.add(
+			autorun(reader => {
+				const height = contentHeight.read(reader);
+				if (height === undefined) {
+					return;
+				}
+				if (settled) {
+					this._contentHeight.set(height, undefined);
+					return;
+				}
+				const timer = setTimeout(() => {
+					clearTimeout(deadline);
+					settle();
+				}, CONTENT_HEIGHT_SETTLE_DELAY);
+				settleTimer.value = toDisposable(() => clearTimeout(timer));
+			})
+		);
 		return store;
 	}
 

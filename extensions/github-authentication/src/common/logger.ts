@@ -9,7 +9,10 @@ import { AuthProviderType } from '../github';
 export class Log implements vscode.Disposable {
 	private output: vscode.LogOutputChannel | undefined;
 
-	constructor(private readonly type: AuthProviderType, instance?: vscode.Uri) {
+	constructor(
+		private readonly type: AuthProviderType,
+		instance?: vscode.Uri
+	) {
 		const friendlyName = this.type === AuthProviderType.github ? 'GitHub' : 'GitHub Enterprise';
 		this.output = vscode.window.createOutputChannel(`${friendlyName} Authentication${instance ? ` (${instance.toString(true)})` : ''}`, { log: true });
 	}

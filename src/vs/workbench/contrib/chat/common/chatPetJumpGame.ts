@@ -82,7 +82,7 @@ export class ChatPetJumpGameModel {
 		width: number,
 		readonly petSize: number,
 		startX: number,
-		private readonly random: () => number = Math.random,
+		private readonly random: () => number = Math.random
 	) {
 		if (!Number.isFinite(width) || !Number.isFinite(petSize) || !Number.isFinite(startX) || petSize <= 0 || width < petSize * 2) {
 			throw new RangeError('The jump game needs a finite playfield at least twice the pet width.');
@@ -93,20 +93,53 @@ export class ChatPetJumpGameModel {
 		this._player = { x, height: 0, velocityX: 0, velocityY: 0, platform: 0 };
 		const platformWidth = Math.min(petSize * 3, width);
 		const left = clamp(x - platformWidth / 2, 0, width - platformWidth);
-		this._platforms = [{ id: 0, left, originLeft: left, width: platformWidth, height: 0, kind: 'static', approachDirection: 0, collapseProgress: 0, fallDistance: 0, collapseDelay: 0 }];
+		this._platforms = [
+			{
+				id: 0,
+				left,
+				originLeft: left,
+				width: platformWidth,
+				height: 0,
+				kind: 'static',
+				approachDirection: 0,
+				collapseProgress: 0,
+				fallDistance: 0,
+				collapseDelay: 0
+			}
+		];
 		this.checkpoint = this.createCheckpoint();
 	}
 
-	get width(): number { return this._width; }
-	get platforms(): readonly IChatPetJumpPlatform[] { return this._platforms; }
-	get walls(): readonly IChatPetJumpWall[] { return this._walls; }
-	get player(): Readonly<IChatPetJumpPlayer> { return this._player; }
-	get charge(): number { return Math.min(1, this.chargeSteps * STEP * 1000 / CHARGE_DURATION); }
-	get direction(): ChatPetJumpDirection { return this._direction; }
-	get bestHeight(): number { return this._bestHeight; }
-	get hops(): number { return this._hops; }
-	get charging(): boolean { return this.chargeHeld && this._player.platform !== undefined; }
-	get hasFallen(): boolean { return this._player.height < 0; }
+	get width(): number {
+		return this._width;
+	}
+	get platforms(): readonly IChatPetJumpPlatform[] {
+		return this._platforms;
+	}
+	get walls(): readonly IChatPetJumpWall[] {
+		return this._walls;
+	}
+	get player(): Readonly<IChatPetJumpPlayer> {
+		return this._player;
+	}
+	get charge(): number {
+		return Math.min(1, (this.chargeSteps * STEP * 1000) / CHARGE_DURATION);
+	}
+	get direction(): ChatPetJumpDirection {
+		return this._direction;
+	}
+	get bestHeight(): number {
+		return this._bestHeight;
+	}
+	get hops(): number {
+		return this._hops;
+	}
+	get charging(): boolean {
+		return this.chargeHeld && this._player.platform !== undefined;
+	}
+	get hasFallen(): boolean {
+		return this._player.height < 0;
+	}
 
 	setChargeHeld(held: boolean): void {
 		if (held === this.chargeHeld) {
@@ -149,7 +182,7 @@ export class ChatPetJumpGameModel {
 			direction: this._direction,
 			bestHeight: this._bestHeight,
 			highestPlatform: this.highestPlatform,
-			hops: this._hops,
+			hops: this._hops
 		});
 	}
 
@@ -192,7 +225,7 @@ export class ChatPetJumpGameModel {
 	private reflectX(x: number): number {
 		const minimum = this.petSize / 2;
 		const range = this._width - this.petSize;
-		const offset = ((x - minimum) % (range * 2) + range * 2) % (range * 2);
+		const offset = (((x - minimum) % (range * 2)) + range * 2) % (range * 2);
 		return minimum + (offset <= range ? offset : range * 2 - offset);
 	}
 
@@ -218,21 +251,28 @@ export class ChatPetJumpGameModel {
 			const gravity = GRAVITY * this.scale;
 			const landingTime = (speed + Math.sqrt(speed * speed - 2 * gravity * rise)) / gravity;
 			const center = previous.originLeft + previous.width / 2;
-			const direction = center < this._width / 4 ? 1 : center > this._width * 3 / 4 ? -1 : this.random() < 0.5 ? -1 : 1;
+			const direction = center < this._width / 4 ? 1 : center > (this._width * 3) / 4 ? -1 : this.random() < 0.5 ? -1 : 1;
 			// Place the next platform on a real charged-jump trajectory, including wall rebounds.
 			const projectedX = center + direction * this.horizontalSpeed(charge) * landingTime;
 			const landingX = this.reflectX(projectedX);
 			const range = this._width - this.petSize;
-			const reflectedOffset = ((projectedX - this.petSize / 2) % (range * 2) + range * 2) % (range * 2);
+			const reflectedOffset = (((projectedX - this.petSize / 2) % (range * 2)) + range * 2) % (range * 2);
 			const width = Math.min(Math.max(1.1, 1.5 + this.random() * 0.75 - difficulty * 0.12) * this.petSize, this._width);
 			const kind = id >= 9 && id % 8 === 1 ? 'crumbling' : id >= 5 && id % 8 === 5 ? 'moving' : 'static';
 			const amplitude = Math.min(this.petSize * (0.45 + difficulty * 0.08), (this._width - width) / 2);
 			const left = clamp(landingX - width / 2, kind === 'moving' ? amplitude : 0, this._width - width - (kind === 'moving' ? amplitude : 0));
 			previous = {
-				id, left, originLeft: left, width, height: previous.height + rise, kind,
+				id,
+				left,
+				originLeft: left,
+				width,
+				height: previous.height + rise,
+				kind,
 				approachDirection: reflectedOffset <= range ? direction : direction === 1 ? -1 : 1,
 				movement: kind === 'moving' ? { amplitude, speed: 1.2 + difficulty * 0.25, delta: 0 } : undefined,
-				collapseProgress: 0, fallDistance: 0, collapseDelay: Math.round((1.6 - difficulty * 0.09) / STEP),
+				collapseProgress: 0,
+				fallDistance: 0,
+				collapseDelay: Math.round((1.6 - difficulty * 0.09) / STEP)
 			};
 			if (previous.movement) {
 				previous.left += Math.sin(this.steps * STEP * previous.movement.speed) * previous.movement.amplitude;
@@ -258,16 +298,37 @@ export class ChatPetJumpGameModel {
 		const direction = previous.approachDirection || (center < this._width / 2 ? 1 : -1);
 		const landingX = center - direction * offset;
 		const wallLeft = center + direction * (distance + this.petSize / 2) - (direction < 0 ? wallWidth : 0);
-		if (landingX - width / 2 < this.petSize / 2 || landingX + width / 2 > this._width - this.petSize / 2 ||
-			wallLeft < this.petSize / 2 || wallLeft + wallWidth > this._width - this.petSize / 2) {
+		if (
+			landingX - width / 2 < this.petSize / 2 ||
+			landingX + width / 2 > this._width - this.petSize / 2 ||
+			wallLeft < this.petSize / 2 ||
+			wallLeft + wallWidth > this._width - this.petSize / 2
+		) {
 			return undefined;
 		}
 		const height = previous.height + rise;
 		const left = landingX - width / 2;
 		// A full-charge bank reaches this ledge; a direct jump at this rise overshoots it.
 		return {
-			platform: { id, left, originLeft: left, width, height, kind: 'static', approachDirection: direction === 1 ? -1 : 1, collapseProgress: 0, fallDistance: 0, collapseDelay: 0 },
-			wall: { id, left: wallLeft, width: wallWidth, bottom: previous.height + this.petSize * 0.35, top: previous.height + speed * speed / (2 * GRAVITY * this.scale) + this.petSize * 0.25 },
+			platform: {
+				id,
+				left,
+				originLeft: left,
+				width,
+				height,
+				kind: 'static',
+				approachDirection: direction === 1 ? -1 : 1,
+				collapseProgress: 0,
+				fallDistance: 0,
+				collapseDelay: 0
+			},
+			wall: {
+				id,
+				left: wallLeft,
+				width: wallWidth,
+				bottom: previous.height + this.petSize * 0.35,
+				top: previous.height + (speed * speed) / (2 * GRAVITY * this.scale) + this.petSize * 0.25
+			}
 		};
 	}
 
@@ -301,7 +362,11 @@ export class ChatPetJumpGameModel {
 		}
 		const platform = this._platforms.find(platform => platform.id === this._player.platform);
 		if (platform) {
-			this._player.x = clamp(this._player.x, Math.max(this.petSize / 2, platform.left), Math.min(width - this.petSize / 2, platform.left + platform.width));
+			this._player.x = clamp(
+				this._player.x,
+				Math.max(this.petSize / 2, platform.left),
+				Math.min(width - this.petSize / 2, platform.left + platform.width)
+			);
 		} else if (this._player.platform !== undefined) {
 			const wall = this._walls.find(wall => -wall.id === this._player.platform);
 			if (wall) {
@@ -340,7 +405,7 @@ export class ChatPetJumpGameModel {
 				const elapsed = this.steps - platform.collapseStep;
 				platform.collapseProgress = Math.min(1, elapsed / platform.collapseDelay);
 				const fallTime = Math.max(0, elapsed - platform.collapseDelay) * STEP;
-				platform.fallDistance = GRAVITY * this.scale * fallTime * fallTime / 2;
+				platform.fallDistance = (GRAVITY * this.scale * fallTime * fallTime) / 2;
 				if (platform.collapseProgress === 1 && player.platform === platform.id) {
 					player.platform = undefined;
 					this.cancelCharge();
@@ -362,7 +427,7 @@ export class ChatPetJumpGameModel {
 			let collisionTime = remaining;
 			let collision: 'horizontal' | 'vertical' | IChatPetJumpPlatformState | undefined;
 			let wallLanding: IChatPetJumpWall | undefined;
-			const heightAt = (time: number) => player.height + player.velocityY * time - gravity * time * time / 2;
+			const heightAt = (time: number) => player.height + player.velocityY * time - (gravity * time * time) / 2;
 			const crossingTime = (height: number, rising: boolean) => {
 				const discriminant = player.velocityY * player.velocityY + 2 * gravity * (player.height - height);
 				return discriminant < 0 ? Infinity : (player.velocityY + (rising ? -1 : 1) * Math.sqrt(discriminant)) / gravity;
@@ -411,7 +476,7 @@ export class ChatPetJumpGameModel {
 					continue;
 				}
 				const x = player.x + player.velocityX * time;
-				const left = platform.left - (platform.movement?.delta ?? 0) * (remaining - time) / STEP;
+				const left = platform.left - ((platform.movement?.delta ?? 0) * (remaining - time)) / STEP;
 				if (x >= left && x <= left + platform.width) {
 					collisionTime = time;
 					collision = platform;
@@ -436,7 +501,7 @@ export class ChatPetJumpGameModel {
 			} else if (collision === 'vertical') {
 				player.velocityY *= -1;
 			} else if (collision) {
-				player.x = clamp(player.x + (collision.movement?.delta ?? 0) * remaining / STEP, this.petSize / 2, this._width - this.petSize / 2);
+				player.x = clamp(player.x + ((collision.movement?.delta ?? 0) * remaining) / STEP, this.petSize / 2, this._width - this.petSize / 2);
 				player.height = collision.height;
 				player.velocityX = 0;
 				player.velocityY = 0;

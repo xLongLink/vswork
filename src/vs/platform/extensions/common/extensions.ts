@@ -153,10 +153,17 @@ export interface IWalkthroughStep {
 	readonly title: string;
 	readonly description: string | undefined;
 	readonly media:
-	| { image: string | { dark: string; light: string; hc: string }; altText: string; markdown?: never; svg?: never; video?: never }
-	| { markdown: string; image?: never; svg?: never; video?: never }
-	| { svg: string; altText: string; markdown?: never; image?: never; video?: never }
-	| { video: string | { dark: string; light: string; hc: string }; poster: string | { dark: string; light: string; hc: string }; altText: string; markdown?: never; image?: never; svg?: never };
+		| { image: string | { dark: string; light: string; hc: string }; altText: string; markdown?: never; svg?: never; video?: never }
+		| { markdown: string; image?: never; svg?: never; video?: never }
+		| { svg: string; altText: string; markdown?: never; image?: never; video?: never }
+		| {
+				video: string | { dark: string; light: string; hc: string };
+				poster: string | { dark: string; light: string; hc: string };
+				altText: string;
+				markdown?: never;
+				image?: never;
+				svg?: never;
+		  };
 	readonly completionEvents?: string[];
 	/** @deprecated use `completionEvents: 'onCommand:...'` */
 	readonly doneOn?: { command: string };
@@ -324,12 +331,17 @@ export const ALL_EXTENSION_KINDS: readonly ExtensionKind[] = ['ui', 'workspace',
 
 export type LimitedWorkspaceSupportType = 'limited';
 export type ExtensionUntrustedWorkspaceSupportType = boolean | LimitedWorkspaceSupportType;
-export type ExtensionUntrustedWorkspaceSupport = { supported: true } | { supported: false; description: string } | { supported: LimitedWorkspaceSupportType; description: string; restrictedConfigurations?: string[] };
+export type ExtensionUntrustedWorkspaceSupport =
+	| { supported: true }
+	| { supported: false; description: string }
+	| { supported: LimitedWorkspaceSupportType; description: string; restrictedConfigurations?: string[] };
 
 export type ExtensionVirtualWorkspaceSupportType = boolean | LimitedWorkspaceSupportType;
 export type ExtensionVirtualWorkspaceSupport = boolean | { supported: true } | { supported: false | LimitedWorkspaceSupportType; description: string };
 
-export function getWorkspaceSupportTypeMessage(supportType: ExtensionUntrustedWorkspaceSupport | ExtensionVirtualWorkspaceSupport | undefined): string | undefined {
+export function getWorkspaceSupportTypeMessage(
+	supportType: ExtensionUntrustedWorkspaceSupport | ExtensionVirtualWorkspaceSupport | undefined
+): string | undefined {
 	if (typeof supportType === 'object' && supportType !== null) {
 		if (supportType.supported !== true) {
 			return supportType.description;
@@ -337,7 +349,6 @@ export function getWorkspaceSupportTypeMessage(supportType: ExtensionUntrustedWo
 	}
 	return undefined;
 }
-
 
 export interface IExtensionIdentifier {
 	id: string;
@@ -364,7 +375,7 @@ export const EXTENSION_CATEGORIES = [
 	'Testing',
 	'Themes',
 	'Visualization',
-	'Other',
+	'Other'
 ];
 
 export interface IRelaxedExtensionManifest {
@@ -424,7 +435,7 @@ export const enum TargetPlatform {
 
 	UNIVERSAL = 'universal',
 	UNKNOWN = 'unknown',
-	UNDEFINED = 'undefined',
+	UNDEFINED = 'undefined'
 }
 
 export interface IExtension {
@@ -474,7 +485,7 @@ export class ExtensionIdentifier {
 
 	public static equals(a: ExtensionIdentifier | string | null | undefined, b: ExtensionIdentifier | string | null | undefined) {
 		if (typeof a === 'undefined' || a === null) {
-			return (typeof b === 'undefined' || b === null);
+			return typeof b === 'undefined' || b === null;
 		}
 		if (typeof b === 'undefined' || b === null) {
 			return false;
@@ -482,13 +493,13 @@ export class ExtensionIdentifier {
 		if (typeof a === 'string' || typeof b === 'string') {
 			// At least one of the arguments is an extension id in string form,
 			// so we have to use the string comparison which ignores case.
-			const aValue = (typeof a === 'string' ? a : a.value);
-			const bValue = (typeof b === 'string' ? b : b.value);
+			const aValue = typeof a === 'string' ? a : a.value;
+			const bValue = typeof b === 'string' ? b : b.value;
 			return strings.equalsIgnoreCase(aValue, bValue);
 		}
 
 		// Now we know both arguments are ExtensionIdentifier
-		return (a._lower === b._lower);
+		return a._lower === b._lower;
 	}
 
 	/**
@@ -503,7 +514,6 @@ export class ExtensionIdentifier {
 }
 
 export class ExtensionIdentifierSet {
-
 	private readonly _set = new Set<string>();
 
 	public get size(): number {
@@ -532,7 +542,6 @@ export class ExtensionIdentifierSet {
 }
 
 export class ExtensionIdentifierMap<T> {
-
 	private readonly _map = new Map<string, T>();
 
 	public clear(): void {
@@ -572,7 +581,6 @@ export class ExtensionIdentifierMap<T> {
  * An error that is clearly from an extension, identified by the `ExtensionIdentifier`
  */
 export class ExtensionError extends Error {
-
 	readonly extension: ExtensionIdentifier;
 
 	constructor(extensionIdentifier: ExtensionIdentifier, cause: Error, message?: string) {

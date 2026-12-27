@@ -26,7 +26,16 @@ export class MonospaceLineBreaksComputerFactory implements ILineBreaksComputerFa
 		this.classifier = new WrappingCharacterClassifier(breakBeforeChars, breakAfterChars);
 	}
 
-	public createLineBreaksComputer(context: ILineBreaksComputerContext, fontInfo: FontInfo, tabSize: number, wrappingColumn: number, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', wrapOnEscapedLineFeeds: boolean, useTwoCellFullwidthCharacters: boolean): ILineBreaksComputer {
+	public createLineBreaksComputer(
+		context: ILineBreaksComputerContext,
+		fontInfo: FontInfo,
+		tabSize: number,
+		wrappingColumn: number,
+		wrappingIndent: WrappingIndent,
+		wordBreak: 'normal' | 'keepAll',
+		wrapOnEscapedLineFeeds: boolean,
+		useTwoCellFullwidthCharacters: boolean
+	): ILineBreaksComputer {
 		const lineNumbers: number[] = [];
 		const previousBreakingData: (ModelLineProjectionData | null)[] = [];
 		return {
@@ -44,9 +53,31 @@ export class MonospaceLineBreaksComputerFactory implements ILineBreaksComputerFa
 					const previousLineBreakData = previousBreakingData[i];
 					const isLineFeedWrappingEnabled = wrapOnEscapedLineFeeds && lineText.includes('"') && lineText.includes('\\n');
 					if (previousLineBreakData && !previousLineBreakData.injectionOptions && !injectedText && !isLineFeedWrappingEnabled) {
-						result[i] = createLineBreaksFromPreviousLineBreaks(this.classifier, previousLineBreakData, lineText, tabSize, wrappingColumn, columnsForFullWidthChar, wrappingIndent, wordBreak, useTwoCellFullwidthCharacters);
+						result[i] = createLineBreaksFromPreviousLineBreaks(
+							this.classifier,
+							previousLineBreakData,
+							lineText,
+							tabSize,
+							wrappingColumn,
+							columnsForFullWidthChar,
+							wrappingIndent,
+							wordBreak,
+							useTwoCellFullwidthCharacters
+						);
 					} else {
-						result[i] = createLineBreaks(this.classifier, lineText, injectedText, tabSize, wrappingColumn, columnsForFullWidthChar, fontInfo, wrappingIndent, wordBreak, isLineFeedWrappingEnabled, useTwoCellFullwidthCharacters);
+						result[i] = createLineBreaks(
+							this.classifier,
+							lineText,
+							injectedText,
+							tabSize,
+							wrappingColumn,
+							columnsForFullWidthChar,
+							fontInfo,
+							wrappingIndent,
+							wordBreak,
+							isLineFeedWrappingEnabled,
+							useTwoCellFullwidthCharacters
+						);
 					}
 				}
 				arrPool1.length = 0;
@@ -65,7 +96,6 @@ const enum CharacterClass {
 }
 
 class WrappingCharacterClassifier extends CharacterClassifier<CharacterClass> {
-
 	constructor(BREAK_BEFORE: string, BREAK_AFTER: string) {
 		super(CharacterClass.NONE);
 
@@ -86,11 +116,7 @@ class WrappingCharacterClassifier extends CharacterClassifier<CharacterClass> {
 			// 1. CJK Unified Ideographs (0x4E00 -- 0x9FFF)
 			// 2. CJK Unified Ideographs Extension A (0x3400 -- 0x4DBF)
 			// 3. Hiragana and Katakana (0x3040 -- 0x30FF)
-			if (
-				(charCode >= 0x3040 && charCode <= 0x30FF)
-				|| (charCode >= 0x3400 && charCode <= 0x4DBF)
-				|| (charCode >= 0x4E00 && charCode <= 0x9FFF)
-			) {
+			if ((charCode >= 0x3040 && charCode <= 0x30ff) || (charCode >= 0x3400 && charCode <= 0x4dbf) || (charCode >= 0x4e00 && charCode <= 0x9fff)) {
 				return CharacterClass.BREAK_IDEOGRAPHIC;
 			}
 
@@ -102,7 +128,17 @@ class WrappingCharacterClassifier extends CharacterClassifier<CharacterClass> {
 let arrPool1: number[] = [];
 let arrPool2: number[] = [];
 
-function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterClassifier, previousBreakingData: ModelLineProjectionData, lineText: string, tabSize: number, firstLineBreakColumn: number, columnsForFullWidthChar: number, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', useTwoCellFullwidthCharacters: boolean): ModelLineProjectionData | null {
+function createLineBreaksFromPreviousLineBreaks(
+	classifier: WrappingCharacterClassifier,
+	previousBreakingData: ModelLineProjectionData,
+	lineText: string,
+	tabSize: number,
+	firstLineBreakColumn: number,
+	columnsForFullWidthChar: number,
+	wrappingIndent: WrappingIndent,
+	wordBreak: 'normal' | 'keepAll',
+	useTwoCellFullwidthCharacters: boolean
+): ModelLineProjectionData | null {
 	if (firstLineBreakColumn === -1) {
 		return null;
 	}
@@ -112,12 +148,18 @@ function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterCla
 		return null;
 	}
 
-	const isKeepAll = (wordBreak === 'keepAll');
+	const isKeepAll = wordBreak === 'keepAll';
 
 	const prevBreakingOffsets = previousBreakingData.breakOffsets;
 	const prevBreakingOffsetsVisibleColumn = previousBreakingData.breakOffsetsVisibleColumn;
 
-	const wrappedTextIndentLength = computeWrappedTextIndentLength(lineText, tabSize, firstLineBreakColumn, fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters), wrappingIndent);
+	const wrappedTextIndentLength = computeWrappedTextIndentLength(
+		lineText,
+		tabSize,
+		firstLineBreakColumn,
+		fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters),
+		wrappingIndent
+	);
 	const wrappedLineBreakColumn = firstLineBreakColumn - wrappedTextIndentLength;
 
 	const breakingOffsets: number[] = arrPool1;
@@ -249,7 +291,9 @@ function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterCla
 					prevCharWidth = 2;
 				} else {
 					prevCharCodeClass = classifier.get(prevCharCode);
-					prevCharWidth = (strings.isFullWidthCharacter(prevCharCode) ? fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters) : 1);
+					prevCharWidth = strings.isFullWidthCharacter(prevCharCode)
+						? fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters)
+						: 1;
 				}
 
 				if (visibleColumn <= breakingColumn) {
@@ -284,7 +328,13 @@ function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterCla
 						// A surrogate pair must always be considered as a single unit, so it is never to be broken
 						charWidth = 2;
 					} else {
-						charWidth = computeCharWidth(charCodeAtForcedBreakOffset, forcedBreakOffsetVisibleColumn, tabSize, columnsForFullWidthChar, useTwoCellFullwidthCharacters);
+						charWidth = computeCharWidth(
+							charCodeAtForcedBreakOffset,
+							forcedBreakOffsetVisibleColumn,
+							tabSize,
+							columnsForFullWidthChar,
+							useTwoCellFullwidthCharacters
+						);
 					}
 					if (remainingWidthOfNextLine - charWidth < 0) {
 						// it is not worth it to break at breakOffset, it just introduces an extra needless line!
@@ -315,7 +365,9 @@ function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterCla
 				breakOffsetVisibleColumn = lastBreakingOffsetVisibleColumn + 2;
 			} else {
 				breakOffset = lastBreakingOffset + 1;
-				breakOffsetVisibleColumn = lastBreakingOffsetVisibleColumn + computeCharWidth(charCode, lastBreakingOffsetVisibleColumn, tabSize, columnsForFullWidthChar, useTwoCellFullwidthCharacters);
+				breakOffsetVisibleColumn =
+					lastBreakingOffsetVisibleColumn +
+					computeCharWidth(charCode, lastBreakingOffsetVisibleColumn, tabSize, columnsForFullWidthChar, useTwoCellFullwidthCharacters);
 			}
 		}
 
@@ -356,7 +408,19 @@ function createLineBreaksFromPreviousLineBreaks(classifier: WrappingCharacterCla
 	return previousBreakingData;
 }
 
-function createLineBreaks(classifier: WrappingCharacterClassifier, _lineText: string, injectedTexts: LineInjectedText[] | null, tabSize: number, firstLineBreakColumn: number, columnsForFullWidthChar: number, fontInfo: FontInfo, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', wrapOnEscapedLineFeeds: boolean, useTwoCellFullwidthCharacters: boolean): ModelLineProjectionData | null {
+function createLineBreaks(
+	classifier: WrappingCharacterClassifier,
+	_lineText: string,
+	injectedTexts: LineInjectedText[] | null,
+	tabSize: number,
+	firstLineBreakColumn: number,
+	columnsForFullWidthChar: number,
+	fontInfo: FontInfo,
+	wrappingIndent: WrappingIndent,
+	wordBreak: 'normal' | 'keepAll',
+	wrapOnEscapedLineFeeds: boolean,
+	useTwoCellFullwidthCharacters: boolean
+): ModelLineProjectionData | null {
 	const lineText = LineInjectedText.applyInjectedText(_lineText, injectedTexts);
 	const fixedWidthRanges = LineInjectedText.getFixedWidthInjectedTextRanges(injectedTexts);
 
@@ -389,8 +453,15 @@ function createLineBreaks(classifier: WrappingCharacterClassifier, _lineText: st
 		return new ModelLineProjectionData(injectionOffsets, injectionOptions, [lineText.length], [], 0);
 	}
 
-	const isKeepAll = (wordBreak === 'keepAll');
-	const wrappedTextIndentLength = computeWrappedTextIndentLength(lineText, tabSize, firstLineBreakColumn, fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters), wrappingIndent, fixedWidthRanges);
+	const isKeepAll = wordBreak === 'keepAll';
+	const wrappedTextIndentLength = computeWrappedTextIndentLength(
+		lineText,
+		tabSize,
+		firstLineBreakColumn,
+		fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters),
+		wrappingIndent,
+		fixedWidthRanges
+	);
 
 	// The wrapping decision is taken in pixels, because injected text can request an arbitrary
 	// width via `widthInEm` which does not map to a whole number of columns.
@@ -448,7 +519,14 @@ function createLineBreaks(classifier: WrappingCharacterClassifier, _lineText: st
 		if (fixedWidthRange && fixedWidthRange.startOffset === i) {
 			charCode = CharCode.Null;
 			charCodeClass = CharacterClass.NONE;
-			charWidth = computeFixedWidthRangeColumnWidth(lineText, fixedWidthRange, visibleColumn, tabSize, columnsForFullWidthChar, useTwoCellFullwidthCharacters);
+			charWidth = computeFixedWidthRangeColumnWidth(
+				lineText,
+				fixedWidthRange,
+				visibleColumn,
+				tabSize,
+				columnsForFullWidthChar,
+				useTwoCellFullwidthCharacters
+			);
 			charPixelWidth = fixedWidthRange.widthInEm * fontInfo.fontSize;
 			i = fixedWidthRange.endOffset - 1;
 			fixedWidthRangeIndex++;
@@ -518,9 +596,15 @@ function createLineBreaks(classifier: WrappingCharacterClassifier, _lineText: st
 	return new ModelLineProjectionData(injectionOffsets, injectionOptions, breakingOffsets, breakingOffsetsVisibleColumn, wrappedTextIndentLength);
 }
 
-function computeCharWidth(charCode: number, visibleColumn: number, tabSize: number, columnsForFullWidthChar: number, useTwoCellFullwidthCharacters: boolean): number {
+function computeCharWidth(
+	charCode: number,
+	visibleColumn: number,
+	tabSize: number,
+	columnsForFullWidthChar: number,
+	useTwoCellFullwidthCharacters: boolean
+): number {
 	if (charCode === CharCode.Tab) {
-		return (tabSize - (visibleColumn % tabSize));
+		return tabSize - (visibleColumn % tabSize);
 	}
 	if (strings.isFullWidthCharacter(charCode)) {
 		return fullWidthCharacterColumns(columnsForFullWidthChar, useTwoCellFullwidthCharacters);
@@ -541,7 +625,7 @@ function fullWidthCharacterColumns(columnsForFullWidthChar: number, useTwoCellFu
 }
 
 function tabCharacterWidth(visibleColumn: number, tabSize: number): number {
-	return (tabSize - (visibleColumn % tabSize));
+	return tabSize - (visibleColumn % tabSize);
 }
 
 /**
@@ -568,7 +652,14 @@ function computeCharPixelWidth(charCode: number, visibleColumn: number, tabSize:
  * expansion, which must stay in sync with the line rendering, and the rendering does not know about
  * `widthInEm`.
  */
-function computeFixedWidthRangeColumnWidth(lineText: string, range: FixedWidthInjectedTextRange, visibleColumn: number, tabSize: number, columnsForFullWidthChar: number, useTwoCellFullwidthCharacters: boolean): number {
+function computeFixedWidthRangeColumnWidth(
+	lineText: string,
+	range: FixedWidthInjectedTextRange,
+	visibleColumn: number,
+	tabSize: number,
+	columnsForFullWidthChar: number,
+	useTwoCellFullwidthCharacters: boolean
+): number {
 	let width = 0;
 	for (let i = range.startOffset; i < range.endOffset; i++) {
 		width += computeCharWidth(lineText.charCodeAt(i), visibleColumn + width, tabSize, columnsForFullWidthChar, useTwoCellFullwidthCharacters);
@@ -601,17 +692,22 @@ function isEscapedLineBreakAtPosition(lineText: string, i: number): boolean {
  */
 function canBreak(prevCharCode: number, prevCharCodeClass: CharacterClass, charCode: number, charCodeClass: CharacterClass, isKeepAll: boolean): boolean {
 	return (
-		charCode !== CharCode.Space
-		&& (
-			(prevCharCodeClass === CharacterClass.BREAK_AFTER && charCodeClass !== CharacterClass.BREAK_AFTER) // break at the end of multiple BREAK_AFTER
-			|| (prevCharCodeClass !== CharacterClass.BREAK_BEFORE && charCodeClass === CharacterClass.BREAK_BEFORE) // break at the start of multiple BREAK_BEFORE
-			|| (!isKeepAll && prevCharCodeClass === CharacterClass.BREAK_IDEOGRAPHIC && charCodeClass !== CharacterClass.BREAK_AFTER)
-			|| (!isKeepAll && charCodeClass === CharacterClass.BREAK_IDEOGRAPHIC && prevCharCodeClass !== CharacterClass.BREAK_BEFORE)
-		)
+		charCode !== CharCode.Space &&
+		((prevCharCodeClass === CharacterClass.BREAK_AFTER && charCodeClass !== CharacterClass.BREAK_AFTER) || // break at the end of multiple BREAK_AFTER
+			(prevCharCodeClass !== CharacterClass.BREAK_BEFORE && charCodeClass === CharacterClass.BREAK_BEFORE) || // break at the start of multiple BREAK_BEFORE
+			(!isKeepAll && prevCharCodeClass === CharacterClass.BREAK_IDEOGRAPHIC && charCodeClass !== CharacterClass.BREAK_AFTER) ||
+			(!isKeepAll && charCodeClass === CharacterClass.BREAK_IDEOGRAPHIC && prevCharCodeClass !== CharacterClass.BREAK_BEFORE))
 	);
 }
 
-function computeWrappedTextIndentLength(lineText: string, tabSize: number, firstLineBreakColumn: number, columnsForFullWidthChar: number, wrappingIndent: WrappingIndent, fixedWidthRanges?: readonly FixedWidthInjectedTextRange[]): number {
+function computeWrappedTextIndentLength(
+	lineText: string,
+	tabSize: number,
+	firstLineBreakColumn: number,
+	columnsForFullWidthChar: number,
+	wrappingIndent: WrappingIndent,
+	fixedWidthRanges?: readonly FixedWidthInjectedTextRange[]
+): number {
 	let wrappedTextIndentLength = 0;
 	if (wrappingIndent !== WrappingIndent.None) {
 		const firstNonWhitespaceIndex = strings.firstNonWhitespaceIndex(lineText);
@@ -622,12 +718,12 @@ function computeWrappedTextIndentLength(lineText: string, tabSize: number, first
 				if (fixedWidthRanges?.[0]?.startOffset === i) {
 					break;
 				}
-				const charWidth = (lineText.charCodeAt(i) === CharCode.Tab ? tabCharacterWidth(wrappedTextIndentLength, tabSize) : 1);
+				const charWidth = lineText.charCodeAt(i) === CharCode.Tab ? tabCharacterWidth(wrappedTextIndentLength, tabSize) : 1;
 				wrappedTextIndentLength += charWidth;
 			}
 
 			// Increase indent of continuation lines, if desired
-			const numberOfAdditionalTabs = (wrappingIndent === WrappingIndent.DeepIndent ? 2 : wrappingIndent === WrappingIndent.Indent ? 1 : 0);
+			const numberOfAdditionalTabs = wrappingIndent === WrappingIndent.DeepIndent ? 2 : wrappingIndent === WrappingIndent.Indent ? 1 : 0;
 			for (let i = 0; i < numberOfAdditionalTabs; i++) {
 				const charWidth = tabCharacterWidth(wrappedTextIndentLength, tabSize);
 				wrappedTextIndentLength += charWidth;

@@ -15,7 +15,6 @@ import { WorkspaceFolder } from '../../../workspace/common/workspace.js';
 import { Workspace } from '../../../workspace/test/common/testWorkspace.js';
 
 suite('ConfigurationModelParser', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suiteSetup(() => {
@@ -25,7 +24,7 @@ suite('ConfigurationModelParser', () => {
 			'properties': {
 				'ConfigurationModelParserTest.windowSetting': {
 					'type': 'string',
-					'default': 'isSet',
+					'default': 'isSet'
 				}
 			}
 		});
@@ -36,7 +35,10 @@ suite('ConfigurationModelParser', () => {
 
 		testObject.parse(JSON.stringify({ '[x]': { 'a': 1 } }));
 
-		assert.deepStrictEqual(JSON.stringify(testObject.configurationModel.overrides), JSON.stringify([{ identifiers: ['x'], keys: ['a'], contents: { 'a': 1 } }]));
+		assert.deepStrictEqual(
+			JSON.stringify(testObject.configurationModel.overrides),
+			JSON.stringify([{ identifiers: ['x'], keys: ['a'], contents: { 'a': 1 } }])
+		);
 	});
 
 	test('parse configuration model with multiple override identifiers', () => {
@@ -44,7 +46,10 @@ suite('ConfigurationModelParser', () => {
 
 		testObject.parse(JSON.stringify({ '[x][y]': { 'a': 1 } }));
 
-		assert.deepStrictEqual(JSON.stringify(testObject.configurationModel.overrides), JSON.stringify([{ identifiers: ['x', 'y'], keys: ['a'], contents: { 'a': 1 } }]));
+		assert.deepStrictEqual(
+			JSON.stringify(testObject.configurationModel.overrides),
+			JSON.stringify([{ identifiers: ['x', 'y'], keys: ['a'], contents: { 'a': 1 } }])
+		);
 	});
 
 	test('parse configuration model with multiple duplicate override identifiers', () => {
@@ -52,7 +57,10 @@ suite('ConfigurationModelParser', () => {
 
 		testObject.parse(JSON.stringify({ '[x][y][x][z]': { 'a': 1 } }));
 
-		assert.deepStrictEqual(JSON.stringify(testObject.configurationModel.overrides), JSON.stringify([{ identifiers: ['x', 'y', 'z'], keys: ['a'], contents: { 'a': 1 } }]));
+		assert.deepStrictEqual(
+			JSON.stringify(testObject.configurationModel.overrides),
+			JSON.stringify([{ identifiers: ['x', 'y', 'z'], keys: ['a'], contents: { 'a': 1 } }])
+		);
 	});
 
 	test('parse configuration model with exclude option', () => {
@@ -84,7 +92,10 @@ suite('ConfigurationModelParser', () => {
 	test('parse configuration model with include option', () => {
 		const testObject = new ConfigurationModelParser('', new NullLogService());
 
-		testObject.parse(JSON.stringify({ 'ConfigurationModelParserTest.windowSetting': '1' }), { include: ['ConfigurationModelParserTest.windowSetting'], scopes: [ConfigurationScope.APPLICATION] });
+		testObject.parse(JSON.stringify({ 'ConfigurationModelParserTest.windowSetting': '1' }), {
+			include: ['ConfigurationModelParserTest.windowSetting'],
+			scopes: [ConfigurationScope.APPLICATION]
+		});
 
 		assert.strictEqual(testObject.configurationModel.getValue('ConfigurationModelParserTest.windowSetting'), '1');
 	});
@@ -105,17 +116,20 @@ suite('ConfigurationModelParser', () => {
 		testObject.parse('{ "__proto__": { "editor.fontSize": 100 }, "excluded": true }', { exclude: ['excluded'] });
 
 		const raw = testObject.configurationModel.getValue('__proto__') as Record<string, unknown>;
-		assert.deepStrictEqual({
-			prototype: Object.getPrototypeOf(raw),
-			fontSize: raw['editor.fontSize'],
-			promotedFontSize: testObject.configurationModel.getValue('editor.fontSize'),
-			objectPrototypeFontSize: (Object.prototype as Record<string, unknown>)['editor.fontSize'],
-		}, {
-			prototype: Object.prototype,
-			fontSize: 100,
-			promotedFontSize: undefined,
-			objectPrototypeFontSize: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				prototype: Object.getPrototypeOf(raw),
+				fontSize: raw['editor.fontSize'],
+				promotedFontSize: testObject.configurationModel.getValue('editor.fontSize'),
+				objectPrototypeFontSize: (Object.prototype as Record<string, unknown>)['editor.fontSize']
+			},
+			{
+				prototype: Object.prototype,
+				fontSize: 100,
+				promotedFontSize: undefined,
+				objectPrototypeFontSize: undefined
+			}
+		);
 	});
 
 	test('parse configuration model ignores inherited configuration schema fields', () => {
@@ -123,19 +137,20 @@ suite('ConfigurationModelParser', () => {
 
 		testObject.parse('{ "constructor": true, "toString": true }', { skipUnregistered: true });
 
-		assert.deepStrictEqual({
-			constructor: testObject.configurationModel.getValue('constructor'),
-			toString: testObject.configurationModel.getValue('toString'),
-		}, {
-			constructor: undefined,
-			toString: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				constructor: testObject.configurationModel.getValue('constructor'),
+				toString: testObject.configurationModel.getValue('toString')
+			},
+			{
+				constructor: undefined,
+				toString: undefined
+			}
+		);
 	});
-
 });
 
 suite('ConfigurationModelParser - Excluded Properties', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
@@ -335,9 +350,12 @@ suite('ConfigurationModelParser - Excluded Properties', () => {
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
 
-		testObject.parse(JSON.stringify({
-			'unregisteredProperty': 'value3'
-		}), { skipUnregistered: true });
+		testObject.parse(
+			JSON.stringify({
+				'unregisteredProperty': 'value3'
+			}),
+			{ skipUnregistered: true }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('unregisteredProperty'), undefined);
 	});
@@ -347,11 +365,14 @@ suite('ConfigurationModelParser - Excluded Properties', () => {
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
 
-		testObject.parse(JSON.stringify({
-			'regularProperty': 'value1',
-			'excludedProperty': 'value2',
-			'unregisteredProperty': 'value3'
-		}), { skipUnregistered: true });
+		testObject.parse(
+			JSON.stringify({
+				'regularProperty': 'value1',
+				'excludedProperty': 'value2',
+				'unregisteredProperty': 'value3'
+			}),
+			{ skipUnregistered: true }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('regularProperty'), 'value1');
 		assert.strictEqual(testObject.configurationModel.getValue('excludedProperty'), undefined);
@@ -369,7 +390,11 @@ suite('ConfigurationModelParser - Excluded Properties', () => {
 
 		const regularProperties = registry.getConfigurationProperties();
 		assert.strictEqual(regularProperties.excludedProperty, undefined, 'Excluded property should not be in regular properties map');
-		assert.strictEqual(regularProperties.excludedNonRestrictedProperty, undefined, 'Excluded non-restricted property should not be in regular properties map');
+		assert.strictEqual(
+			regularProperties.excludedNonRestrictedProperty,
+			undefined,
+			'Excluded non-restricted property should not be in regular properties map'
+		);
 
 		assert.ok(regularProperties.regularProperty, 'Regular property should be in regular properties map');
 		assert.ok(regularProperties.restrictedProperty, 'Restricted property should be in regular properties map');
@@ -400,7 +425,6 @@ suite('ConfigurationModelParser - Excluded Properties', () => {
 });
 
 suite('ConfigurationModelParser - Nested Restricted Properties', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
@@ -489,11 +513,10 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows'), undefined);
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.defaultProfile.windows'), undefined);
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
-		assert.deepStrictEqual(new Set(testObject.restrictedConfigurations), new Set([
-			'terminal.integrated.allowInUntrustedWorkspace',
-			'terminal.integrated.profiles.windows',
-			'terminal.integrated.defaultProfile.windows'
-		]));
+		assert.deepStrictEqual(
+			new Set(testObject.restrictedConfigurations),
+			new Set(['terminal.integrated.allowInUntrustedWorkspace', 'terminal.integrated.profiles.windows', 'terminal.integrated.defaultProfile.windows'])
+		);
 	});
 
 	test('nested restricted settings remain when trusted (no skipRestricted)', () => {
@@ -520,20 +543,26 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		registerTerminalLikeConfiguration();
 
 		const dottedObject = new ConfigurationModelParser('dotted', new NullLogService());
-		dottedObject.parse(JSON.stringify({
-			'terminal.integrated.allowInUntrustedWorkspace': true,
-			'terminal.integrated.cwd': '/safe'
-		}), { skipRestricted: true });
+		dottedObject.parse(
+			JSON.stringify({
+				'terminal.integrated.allowInUntrustedWorkspace': true,
+				'terminal.integrated.cwd': '/safe'
+			}),
+			{ skipRestricted: true }
+		);
 
 		const nestedObject = new ConfigurationModelParser('nested', new NullLogService());
-		nestedObject.parse(JSON.stringify({
-			'terminal': {
-				'integrated': {
-					'allowInUntrustedWorkspace': true,
-					'cwd': '/safe'
+		nestedObject.parse(
+			JSON.stringify({
+				'terminal': {
+					'integrated': {
+						'allowInUntrustedWorkspace': true,
+						'cwd': '/safe'
+					}
 				}
-			}
-		}), { skipRestricted: true });
+			}),
+			{ skipRestricted: true }
+		);
 
 		assert.strictEqual(JSON.stringify(dottedObject.configurationModel.contents), JSON.stringify(nestedObject.configurationModel.contents));
 		assert.deepStrictEqual(new Set(dottedObject.restrictedConfigurations), new Set(nestedObject.restrictedConfigurations));
@@ -543,16 +572,19 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		registerTerminalLikeConfiguration();
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
-		testObject.parse(JSON.stringify({
-			'terminal.integrated.profiles.windows.Pwn.path': 'cmd.exe',
-			'terminal.integrated.profiles.windows.Pwn2': { 'path': 'cmd.exe' },
-			'terminal': {
-				'integrated.profiles.windows.Pwn3.path': 'cmd.exe',
-				'integrated': { 'profiles': { 'windows.Pwn4': { 'path': 'cmd.exe' } } }
-			},
-			'[typescript]': { 'terminal.integrated.profiles.windows.Pwn5.path': 'cmd.exe' },
-			'terminal.integrated.cwd': '/safe'
-		}), { skipRestricted: true });
+		testObject.parse(
+			JSON.stringify({
+				'terminal.integrated.profiles.windows.Pwn.path': 'cmd.exe',
+				'terminal.integrated.profiles.windows.Pwn2': { 'path': 'cmd.exe' },
+				'terminal': {
+					'integrated.profiles.windows.Pwn3.path': 'cmd.exe',
+					'integrated': { 'profiles': { 'windows.Pwn4': { 'path': 'cmd.exe' } } }
+				},
+				'[typescript]': { 'terminal.integrated.profiles.windows.Pwn5.path': 'cmd.exe' },
+				'terminal.integrated.cwd': '/safe'
+			}),
+			{ skipRestricted: true }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows'), undefined);
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
@@ -565,9 +597,12 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		registerTerminalLikeConfiguration();
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
-		testObject.parse(JSON.stringify({
-			'terminal.integrated.profiles.windows.Mine.path': 'cmd.exe'
-		}), { skipRestricted: false, scopes: [ConfigurationScope.WINDOW] });
+		testObject.parse(
+			JSON.stringify({
+				'terminal.integrated.profiles.windows.Mine.path': 'cmd.exe'
+			}),
+			{ skipRestricted: false, scopes: [ConfigurationScope.WINDOW] }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.profiles.windows.Mine.path'), 'cmd.exe');
 	});
@@ -576,9 +611,12 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		registerTerminalLikeConfiguration();
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
-		testObject.parse(JSON.stringify({
-			'terminal.integrated.env.osx.MY_VAR': 'value'
-		}), { skipRestricted: true, scopes: [ConfigurationScope.WINDOW] });
+		testObject.parse(
+			JSON.stringify({
+				'terminal.integrated.env.osx.MY_VAR': 'value'
+			}),
+			{ skipRestricted: true, scopes: [ConfigurationScope.WINDOW] }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.env.osx.MY_VAR'), 'value');
 		assert.deepStrictEqual(testObject.restrictedConfigurations, []);
@@ -588,10 +626,13 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		registerTerminalLikeConfiguration();
 
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
-		testObject.parse(JSON.stringify({
-			'terminal.integrated.machineProfiles.a.path': 'x',
-			'terminal.integrated.cwd': '/safe'
-		}), { scopes: [ConfigurationScope.WINDOW] });
+		testObject.parse(
+			JSON.stringify({
+				'terminal.integrated.machineProfiles.a.path': 'x',
+				'terminal.integrated.cwd': '/safe'
+			}),
+			{ scopes: [ConfigurationScope.WINDOW] }
+		);
 
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.machineProfiles'), undefined);
 		assert.strictEqual(testObject.configurationModel.getValue('terminal.integrated.cwd'), '/safe');
@@ -612,7 +653,14 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
 		testObject.parse(JSON.stringify({ 'descendant.parent.child': { 'secret': 'x', 'other': 'y' } }), { skipRestricted: true });
 
-		assert.deepStrictEqual({ secret: testObject.configurationModel.getValue('descendant.parent.child.secret'), other: testObject.configurationModel.getValue('descendant.parent.child.other'), restricted: testObject.restrictedConfigurations }, { secret: undefined, other: 'y', restricted: ['descendant.parent.child.secret'] });
+		assert.deepStrictEqual(
+			{
+				secret: testObject.configurationModel.getValue('descendant.parent.child.secret'),
+				other: testObject.configurationModel.getValue('descendant.parent.child.other'),
+				restricted: testObject.restrictedConfigurations
+			},
+			{ secret: undefined, other: 'y', restricted: ['descendant.parent.child.secret'] }
+		);
 	});
 
 	test('nested machine-scoped settings respect scope filtering', () => {
@@ -700,7 +748,6 @@ suite('ConfigurationModelParser - Nested Restricted Properties', () => {
 });
 
 suite('ConfigurationModel', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('setValue for a key that has no sections and not defined', () => {
@@ -800,56 +847,84 @@ suite('ConfigurationModel', () => {
 
 	test('get overriding configuration model for an existing identifier', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': 1 }, [],
-			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': 1 },
+			[],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1, 'd': 1 }, 'f': 1 });
 	});
 
 	test('get overriding configuration model for an identifier that does not exist', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': 1 }, [],
-			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': 1 },
+			[],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('xyz').contents, { 'a': { 'b': 1 }, 'f': 1 });
 	});
 
 	test('get overriding configuration when one of the keys does not exist in base', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': 1 }, [],
-			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'g': 1 }, keys: ['a', 'g'] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': 1 },
+			[],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'g': 1 }, keys: ['a', 'g'] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1, 'd': 1 }, 'f': 1, 'g': 1 });
 	});
 
 	test('get overriding configuration when one of the key in base is not of object type', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': 1 }, [],
-			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'f': { 'g': 1 } }, keys: ['a', 'f'] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': 1 },
+			[],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'f': { 'g': 1 } }, keys: ['a', 'f'] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1, 'd': 1 }, 'f': { 'g': 1 } });
 	});
 
 	test('get overriding configuration when one of the key in overriding contents is not of object type', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } }, [],
-			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'f': 1 }, keys: ['a', 'f'] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } },
+			[],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 }, 'f': 1 }, keys: ['a', 'f'] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1, 'd': 1 }, 'f': 1 });
 	});
 
 	test('get overriding configuration if the value of overriding identifier is not object', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } }, [],
-			[{ identifiers: ['c'], contents: 'abc' as unknown as Record<string, unknown>, keys: [] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } },
+			[],
+			[{ identifiers: ['c'], contents: 'abc' as unknown as Record<string, unknown>, keys: [] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1 }, 'f': { 'g': 1 } });
 	});
 
 	test('get overriding configuration if the value of overriding identifier is an empty object', () => {
 		const testObject = new ConfigurationModel(
-			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } }, [],
-			[{ identifiers: ['c'], contents: {}, keys: [] }], [], new NullLogService());
+			{ 'a': { 'b': 1 }, 'f': { 'g': 1 } },
+			[],
+			[{ identifiers: ['c'], contents: {}, keys: [] }],
+			[],
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('c').contents, { 'a': { 'b': 1 }, 'f': { 'g': 1 } });
 	});
@@ -875,22 +950,31 @@ suite('ConfigurationModel', () => {
 
 	test('merge does not recurse into inherited __proto__ of configuration contents', () => {
 		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [], undefined, new NullLogService());
-		const add = new ConfigurationModel(JSON.parse('{ "a": { "__proto__": { "pollutedByMerge": true } } }'), ['a.__proto__'], [], undefined, new NullLogService());
+		const add = new ConfigurationModel(
+			JSON.parse('{ "a": { "__proto__": { "pollutedByMerge": true } } }'),
+			['a.__proto__'],
+			[],
+			undefined,
+			new NullLogService()
+		);
 
 		try {
 			const result = base.merge(add);
 
-			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByMerge,
-				pollutedObject: ({} as Record<string, unknown>).pollutedByMerge,
-				prototype: Object.getPrototypeOf(result.getValue('a')),
-				b: result.getValue('a.b'),
-			}, {
-				pollutedPrototype: undefined,
-				pollutedObject: undefined,
-				prototype: Object.prototype,
-				b: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByMerge,
+					pollutedObject: ({} as Record<string, unknown>).pollutedByMerge,
+					prototype: Object.getPrototypeOf(result.getValue('a')),
+					b: result.getValue('a.b')
+				},
+				{
+					pollutedPrototype: undefined,
+					pollutedObject: undefined,
+					prototype: Object.prototype,
+					b: 1
+				}
+			);
 		} finally {
 			delete (Object.prototype as Record<string, unknown>).pollutedByMerge;
 		}
@@ -898,18 +982,27 @@ suite('ConfigurationModel', () => {
 
 	test('merge does not pollute Object.prototype when overriding contents contain __proto__', () => {
 		const base = new ConfigurationModel({}, [], [{ identifiers: ['c'], contents: { 'a': { 'b': 1 } }, keys: ['a.b'] }], undefined, new NullLogService());
-		const add = new ConfigurationModel({}, [], [{ identifiers: ['c'], contents: JSON.parse('{ "a": { "__proto__": { "pollutedByOverrideMerge": true } } }'), keys: [] }], undefined, new NullLogService());
+		const add = new ConfigurationModel(
+			{},
+			[],
+			[{ identifiers: ['c'], contents: JSON.parse('{ "a": { "__proto__": { "pollutedByOverrideMerge": true } } }'), keys: [] }],
+			undefined,
+			new NullLogService()
+		);
 
 		try {
 			const result = base.merge(add);
 
-			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByOverrideMerge,
-				b: result.override('c').getValue('a.b'),
-			}, {
-				pollutedPrototype: undefined,
-				b: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByOverrideMerge,
+					b: result.override('c').getValue('a.b')
+				},
+				{
+					pollutedPrototype: undefined,
+					b: 1
+				}
+			);
 		} finally {
 			delete (Object.prototype as Record<string, unknown>).pollutedByOverrideMerge;
 		}
@@ -917,23 +1010,32 @@ suite('ConfigurationModel', () => {
 
 	test('chained merges with __proto__ contents do not pollute Object.prototype', () => {
 		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [], undefined, new NullLogService());
-		const hostile = new ConfigurationModel(JSON.parse('{ "__proto__": { "pollutedByChain": { "v": true } }, "a": { "__proto__": { "pollutedByChainNested": true } } }'), [], [], undefined, new NullLogService());
+		const hostile = new ConfigurationModel(
+			JSON.parse('{ "__proto__": { "pollutedByChain": { "v": true } }, "a": { "__proto__": { "pollutedByChainNested": true } } }'),
+			[],
+			[],
+			undefined,
+			new NullLogService()
+		);
 		const other = new ConfigurationModel({ 'c': 1 }, ['c'], [], undefined, new NullLogService());
 
 		try {
 			const result = base.merge(hostile).merge(other).merge(other);
 
-			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChain,
-				pollutedNestedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChainNested,
-				b: result.getValue('a.b'),
-				c: result.getValue('c'),
-			}, {
-				pollutedPrototype: undefined,
-				pollutedNestedPrototype: undefined,
-				b: 1,
-				c: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChain,
+					pollutedNestedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChainNested,
+					b: result.getValue('a.b'),
+					c: result.getValue('c')
+				},
+				{
+					pollutedPrototype: undefined,
+					pollutedNestedPrototype: undefined,
+					b: 1,
+					c: 1
+				}
+			);
 		} finally {
 			delete (Object.prototype as Record<string, unknown>).pollutedByChain;
 			delete (Object.prototype as Record<string, unknown>).pollutedByChainNested;
@@ -941,24 +1043,45 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('override does not set prototype from __proto__ contents', () => {
-		const testObject = new ConfigurationModel(JSON.parse('{ "__proto__": { "inherited": 1 }, "a": 1 }'), [], [{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			JSON.parse('{ "__proto__": { "inherited": 1 }, "a": 1 }'),
+			[],
+			[{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 
 		const override = testObject.override('c');
 
-		assert.deepStrictEqual({
-			prototype: Object.getPrototypeOf(override.contents),
-			inherited: (override.contents as Record<string, unknown>).inherited,
-			a: override.getValue('a'),
-		}, {
-			prototype: Object.prototype,
-			inherited: undefined,
-			a: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				prototype: Object.getPrototypeOf(override.contents),
+				inherited: (override.contents as Record<string, unknown>).inherited,
+				a: override.getValue('a')
+			},
+			{
+				prototype: Object.prototype,
+				inherited: undefined,
+				a: 2
+			}
+		);
 	});
 
 	test('simple merge overrides', () => {
-		const base = new ConfigurationModel({ 'a': { 'b': 1 } }, ['a.b'], [{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
-		const add = new ConfigurationModel({ 'a': { 'b': 2 } }, ['a.b'], [{ identifiers: ['c'], contents: { 'b': 2 }, keys: ['b'] }], undefined, new NullLogService());
+		const base = new ConfigurationModel(
+			{ 'a': { 'b': 1 } },
+			['a.b'],
+			[{ identifiers: ['c'], contents: { 'a': 2 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
+		const add = new ConfigurationModel(
+			{ 'a': { 'b': 2 } },
+			['a.b'],
+			[{ identifiers: ['c'], contents: { 'b': 2 }, keys: ['b'] }],
+			undefined,
+			new NullLogService()
+		);
 		const result = base.merge(add);
 
 		assert.deepStrictEqual(result.contents, { 'a': { 'b': 2 } });
@@ -968,8 +1091,20 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('recursive merge overrides', () => {
-		const base = new ConfigurationModel({ 'a': { 'b': 1 }, 'f': 1 }, ['a.b', 'f'], [{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }], undefined, new NullLogService());
-		const add = new ConfigurationModel({ 'a': { 'b': 2 } }, ['a.b'], [{ identifiers: ['c'], contents: { 'a': { 'e': 2 } }, keys: ['a'] }], undefined, new NullLogService());
+		const base = new ConfigurationModel(
+			{ 'a': { 'b': 1 }, 'f': 1 },
+			['a.b', 'f'],
+			[{ identifiers: ['c'], contents: { 'a': { 'd': 1 } }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
+		const add = new ConfigurationModel(
+			{ 'a': { 'b': 2 } },
+			['a.b'],
+			[{ identifiers: ['c'], contents: { 'a': { 'e': 2 } }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 		const result = base.merge(add);
 
 		assert.deepStrictEqual(result.contents, { 'a': { 'b': 2 }, 'f': 1 });
@@ -993,13 +1128,25 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('Test override gives all content merged with overrides', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, [], [{ identifiers: ['b'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			[],
+			[{ identifiers: ['b'], contents: { 'a': 2 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.override('b').contents, { 'a': 2, 'c': 1 });
 	});
 
 	test('Test override when an override has multiple identifiers', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 
 		let actual = testObject.override('x');
 		assert.deepStrictEqual(actual.contents, { 'a': 2, 'c': 1 });
@@ -1013,7 +1160,16 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('Test override when an identifier is defined in multiple overrides', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x'], contents: { 'a': 3, 'b': 1 }, keys: ['a', 'b'] }, { identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[
+				{ identifiers: ['x'], contents: { 'a': 3, 'b': 1 }, keys: ['a', 'b'] },
+				{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }
+			],
+			undefined,
+			new NullLogService()
+		);
 
 		const actual = testObject.override('x');
 		assert.deepStrictEqual(actual.contents, { 'a': 3, 'c': 1, 'b': 1 });
@@ -1023,8 +1179,26 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('Test merge when configuration models have multiple identifiers', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['y'], contents: { 'c': 1 }, keys: ['c'] }, { identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }], undefined, new NullLogService());
-		const target = new ConfigurationModel({ 'a': 2, 'b': 1 }, ['a', 'b'], [{ identifiers: ['x'], contents: { 'a': 3, 'b': 2 }, keys: ['a', 'b'] }, { identifiers: ['x', 'y'], contents: { 'b': 3 }, keys: ['b'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[
+				{ identifiers: ['y'], contents: { 'c': 1 }, keys: ['c'] },
+				{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }
+			],
+			undefined,
+			new NullLogService()
+		);
+		const target = new ConfigurationModel(
+			{ 'a': 2, 'b': 1 },
+			['a', 'b'],
+			[
+				{ identifiers: ['x'], contents: { 'a': 3, 'b': 2 }, keys: ['a', 'b'] },
+				{ identifiers: ['x', 'y'], contents: { 'b': 3 }, keys: ['b'] }
+			],
+			undefined,
+			new NullLogService()
+		);
 
 		const actual = testObject.merge(target);
 
@@ -1033,12 +1207,18 @@ suite('ConfigurationModel', () => {
 		assert.deepStrictEqual(actual.overrides, [
 			{ identifiers: ['y'], contents: { 'c': 1 }, keys: ['c'] },
 			{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 3 }, keys: ['a', 'b'] },
-			{ identifiers: ['x'], contents: { 'a': 3, 'b': 2 }, keys: ['a', 'b'] },
+			{ identifiers: ['x'], contents: { 'a': 3, 'b': 2 }, keys: ['a', 'b'] }
 		]);
 	});
 
 	test('inspect when raw is same', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a'] }], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.inspect('a'), { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
 		assert.deepStrictEqual(testObject.inspect('a', 'x'), { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
@@ -1047,16 +1227,22 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('inspect when raw is not same', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-			'a': 1,
-			'b': 2,
-			'c': 1,
-			'd': 3,
-			'[x][y]': {
-				'a': 2,
-				'b': 1
-			}
-		}, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+			{
+				'a': 1,
+				'b': 2,
+				'c': 1,
+				'd': 3,
+				'[x][y]': {
+					'a': 2,
+					'b': 1
+				}
+			},
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.inspect('a'), { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
 		assert.deepStrictEqual(testObject.inspect('a', 'x'), { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
@@ -1066,7 +1252,13 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('inspect in merged configuration when raw is same', () => {
-		const target1 = new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], undefined, new NullLogService());
+		const target1 = new ConfigurationModel(
+			{ 'a': 1 },
+			['a'],
+			[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+			undefined,
+			new NullLogService()
+		);
 		const target2 = new ConfigurationModel({ 'b': 3 }, ['b'], [], undefined, new NullLogService());
 		const testObject = target1.merge(target2);
 
@@ -1078,15 +1270,21 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('inspect in merged configuration when raw is not same for one model', () => {
-		const target1 = new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-			'a': 1,
-			'b': 2,
-			'c': 3,
-			'[x][y]': {
-				'a': 2,
-				'b': 4,
-			}
-		}, new NullLogService());
+		const target1 = new ConfigurationModel(
+			{ 'a': 1 },
+			['a'],
+			[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+			{
+				'a': 1,
+				'b': 2,
+				'c': 3,
+				'[x][y]': {
+					'a': 2,
+					'b': 4
+				}
+			},
+			new NullLogService()
+		);
 		const target2 = new ConfigurationModel({ 'b': 3 }, ['b'], [], undefined, new NullLogService());
 		const testObject = target1.merge(target2);
 
@@ -1098,11 +1296,17 @@ suite('ConfigurationModel', () => {
 	});
 
 	test('inspect: return all overrides', () => {
-		const testObject = new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [
-			{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a', 'b'] },
-			{ identifiers: ['x'], contents: { 'a': 3 }, keys: ['a'] },
-			{ identifiers: ['y'], contents: { 'b': 3 }, keys: ['b'] }
-		], undefined, new NullLogService());
+		const testObject = new ConfigurationModel(
+			{ 'a': 1, 'c': 1 },
+			['a', 'c'],
+			[
+				{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a', 'b'] },
+				{ identifiers: ['x'], contents: { 'a': 3 }, keys: ['a'] },
+				{ identifiers: ['y'], contents: { 'b': 3 }, keys: ['b'] }
+			],
+			undefined,
+			new NullLogService()
+		);
 
 		assert.deepStrictEqual(testObject.inspect('a').overrides, [
 			{ identifiers: ['x', 'y'], value: 2 },
@@ -1115,11 +1319,9 @@ suite('ConfigurationModel', () => {
 
 		assert.strictEqual(testObject.inspect('a').overrides, undefined);
 	});
-
 });
 
 suite('CustomConfigurationModel', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('simple merge using models', () => {
@@ -1172,9 +1374,11 @@ suite('CustomConfigurationModel', () => {
 
 	test('Test contents are undefined for non existing properties', () => {
 		const testObject = new ConfigurationModelParser('test', new NullLogService());
-		testObject.parse(JSON.stringify({
-			awesome: true
-		}));
+		testObject.parse(
+			JSON.stringify({
+				awesome: true
+			})
+		);
 
 		assert.deepStrictEqual(testObject.configurationModel.getValue('unknownproperty'), undefined);
 	});
@@ -1225,17 +1429,15 @@ suite('CustomConfigurationModel', () => {
 		assert.strictEqual(JSON.stringify(testObject.configurationModel.contents), JSON.stringify({ '': 1 }));
 		assert.deepStrictEqual(testObject.configurationModel.keys, ['']);
 	});
-
 });
 
 export class TestConfiguration extends Configuration {
-
 	constructor(
 		defaultConfiguration: ConfigurationModel,
 		policyConfiguration: ConfigurationModel,
 		applicationConfiguration: ConfigurationModel,
 		localUserConfiguration: ConfigurationModel,
-		remoteUserConfiguration?: ConfigurationModel,
+		remoteUserConfiguration?: ConfigurationModel
 	) {
 		super(
 			defaultConfiguration,
@@ -1250,18 +1452,21 @@ export class TestConfiguration extends Configuration {
 			new NullLogService()
 		);
 	}
-
 }
 
 suite('Configuration', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Test inspect for overrideIdentifiers', () => {
 		const defaultConfigurationModel = parseConfigurationModel({ '[l1]': { 'a': 1 }, '[l2]': { 'b': 1 } });
 		const userConfigurationModel = parseConfigurationModel({ '[l3]': { 'a': 2 } });
 		const workspaceConfigurationModel = parseConfigurationModel({ '[l1]': { 'a': 3 }, '[l4]': { 'a': 3 } });
-		const testObject: Configuration = new TestConfiguration(defaultConfigurationModel, ConfigurationModel.createEmptyModel(new NullLogService()), userConfigurationModel, workspaceConfigurationModel);
+		const testObject: Configuration = new TestConfiguration(
+			defaultConfigurationModel,
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			userConfigurationModel,
+			workspaceConfigurationModel
+		);
 
 		const { overrideIdentifiers } = testObject.inspect('a', {}, undefined);
 
@@ -1271,7 +1476,12 @@ suite('Configuration', () => {
 	test('Test update value', () => {
 		const parser = new ConfigurationModelParser('test', new NullLogService());
 		parser.parse(JSON.stringify({ 'a': 1 }));
-		const testObject: Configuration = new TestConfiguration(parser.configurationModel, ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const testObject: Configuration = new TestConfiguration(
+			parser.configurationModel,
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 
 		testObject.updateValue('a', 2);
 
@@ -1281,7 +1491,12 @@ suite('Configuration', () => {
 	test('Test update value after inspect', () => {
 		const parser = new ConfigurationModelParser('test', new NullLogService());
 		parser.parse(JSON.stringify({ 'a': 1 }));
-		const testObject: Configuration = new TestConfiguration(parser.configurationModel, ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const testObject: Configuration = new TestConfiguration(
+			parser.configurationModel,
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 
 		testObject.inspect('a', {}, undefined);
 		testObject.updateValue('a', 2);
@@ -1290,7 +1505,12 @@ suite('Configuration', () => {
 	});
 
 	test('Test update value for a resource in a folder after reading it', () => {
-		const testObject = new TestConfiguration(toConfigurationModel({ 'a': 1 }), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const testObject = new TestConfiguration(
+			toConfigurationModel({ 'a': 1 }),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		const folder = URI.file('folder');
 		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: folder })]);
 		testObject.updateFolderConfiguration(folder, toConfigurationModel({ 'b': 2 }));
@@ -1299,11 +1519,19 @@ suite('Configuration', () => {
 		const valueBeforeUpdate = testObject.getValue('a', { resource }, workspace);
 		testObject.updateValue('a', 3);
 
-		assert.deepStrictEqual({ valueBeforeUpdate, valueAfterUpdate: testObject.getValue('a', { resource }, workspace) }, { valueBeforeUpdate: 1, valueAfterUpdate: 3 });
+		assert.deepStrictEqual(
+			{ valueBeforeUpdate, valueAfterUpdate: testObject.getValue('a', { resource }, workspace) },
+			{ valueBeforeUpdate: 1, valueAfterUpdate: 3 }
+		);
 	});
 
 	test('Test policy-applied configuration is reused and refreshed after configuration and policy updates', () => {
-		const testObject = new TestConfiguration(toConfigurationModel({ 'a': 1, 'b': 1 }), toConfigurationModel({ 'a': 10 }), ConfigurationModel.createEmptyModel(new NullLogService()), toConfigurationModel({ 'a': 2, 'b': 2 }));
+		const testObject = new TestConfiguration(
+			toConfigurationModel({ 'a': 1, 'b': 1 }),
+			toConfigurationModel({ 'a': 10 }),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			toConfigurationModel({ 'a': 2, 'b': 2 })
+		);
 		// Reading the whole configuration goes through the policy-applied model, including non-policy keys.
 		const read = () => testObject.getValue(undefined, {}, undefined);
 
@@ -1316,159 +1544,234 @@ suite('Configuration', () => {
 		testObject.compareAndUpdatePolicyConfiguration(toConfigurationModel({ 'a': 20, 'b': 30 }));
 		const afterPolicyUpdate = read();
 
-		assert.deepStrictEqual({ initial, reused, afterUserUpdate, afterMemoryUpdate, afterPolicyUpdate, policyValue: testObject.inspect('a', {}, undefined).policyValue }, {
-			initial: { a: 10, b: 2 },
-			reused: true,
-			afterUserUpdate: { a: 10, b: 3 },
-			afterMemoryUpdate: { a: 10, b: 4 },
-			afterPolicyUpdate: { a: 20, b: 30 },
-			policyValue: 20,
-		});
+		assert.deepStrictEqual(
+			{ initial, reused, afterUserUpdate, afterMemoryUpdate, afterPolicyUpdate, policyValue: testObject.inspect('a', {}, undefined).policyValue },
+			{
+				initial: { a: 10, b: 2 },
+				reused: true,
+				afterUserUpdate: { a: 10, b: 3 },
+				afterMemoryUpdate: { a: 10, b: 4 },
+				afterPolicyUpdate: { a: 20, b: 30 },
+				policyValue: 20
+			}
+		);
 	});
 
 	test('Test compare and update default configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateDefaultConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'on',
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateDefaultConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'on'
+			})
+		);
 
-		const actual = testObject.compareAndUpdateDefaultConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'off',
-			'[markdown]': {
-				'editor.wordWrap': 'off'
-			}
-		}), ['editor.lineNumbers', '[markdown]']);
+		const actual = testObject.compareAndUpdateDefaultConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'off',
+				'[markdown]': {
+					'editor.wordWrap': 'off'
+				}
+			}),
+			['editor.lineNumbers', '[markdown]']
+		);
 
 		assert.deepStrictEqual(actual, { keys: ['editor.lineNumbers', '[markdown]'], overrides: [['markdown', ['editor.wordWrap']]] });
-
 	});
 
 	test('Test compare and update application configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateApplicationConfiguration(toConfigurationModel({
-			'update.mode': 'on',
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateApplicationConfiguration(
+			toConfigurationModel({
+				'update.mode': 'on'
+			})
+		);
 
-		const actual = testObject.compareAndUpdateApplicationConfiguration(toConfigurationModel({
-			'update.mode': 'none',
-			'[typescript]': {
-				'editor.wordWrap': 'off'
-			}
-		}));
+		const actual = testObject.compareAndUpdateApplicationConfiguration(
+			toConfigurationModel({
+				'update.mode': 'none',
+				'[typescript]': {
+					'editor.wordWrap': 'off'
+				}
+			})
+		);
 
-		assert.deepStrictEqual(actual, { keys: ['[typescript]', 'update.mode',], overrides: [['typescript', ['editor.wordWrap']]] });
-
+		assert.deepStrictEqual(actual, { keys: ['[typescript]', 'update.mode'], overrides: [['typescript', ['editor.wordWrap']]] });
 	});
 
 	test('Test compare and update user configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateLocalUserConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'off',
-			'editor.fontSize': 12,
-			'[typescript]': {
-				'editor.wordWrap': 'off'
-			}
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateLocalUserConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'off',
+				'editor.fontSize': 12,
+				'[typescript]': {
+					'editor.wordWrap': 'off'
+				}
+			})
+		);
 
-		const actual = testObject.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'on',
-			'window.zoomLevel': 1,
-			'[typescript]': {
-				'editor.wordWrap': 'on',
-				'editor.insertSpaces': false
-			}
-		}));
+		const actual = testObject.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'on',
+				'window.zoomLevel': 1,
+				'[typescript]': {
+					'editor.wordWrap': 'on',
+					'editor.insertSpaces': false
+				}
+			})
+		);
 
-		assert.deepStrictEqual(actual, { keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'], overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]] });
-
+		assert.deepStrictEqual(actual, {
+			keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'],
+			overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]]
+		});
 	});
 
 	test('Test compare and update workspace configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateWorkspaceConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'off',
-			'editor.fontSize': 12,
-			'[typescript]': {
-				'editor.wordWrap': 'off'
-			}
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateWorkspaceConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'off',
+				'editor.fontSize': 12,
+				'[typescript]': {
+					'editor.wordWrap': 'off'
+				}
+			})
+		);
 
-		const actual = testObject.compareAndUpdateWorkspaceConfiguration(toConfigurationModel({
-			'editor.lineNumbers': 'on',
-			'window.zoomLevel': 1,
-			'[typescript]': {
-				'editor.wordWrap': 'on',
-				'editor.insertSpaces': false
-			}
-		}));
+		const actual = testObject.compareAndUpdateWorkspaceConfiguration(
+			toConfigurationModel({
+				'editor.lineNumbers': 'on',
+				'window.zoomLevel': 1,
+				'[typescript]': {
+					'editor.wordWrap': 'on',
+					'editor.insertSpaces': false
+				}
+			})
+		);
 
-		assert.deepStrictEqual(actual, { keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'], overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]] });
-
+		assert.deepStrictEqual(actual, {
+			keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'],
+			overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]]
+		});
 	});
 
 	test('Test compare and update workspace folder configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateFolderConfiguration(URI.file('file1'), toConfigurationModel({
-			'editor.lineNumbers': 'off',
-			'editor.fontSize': 12,
-			'[typescript]': {
-				'editor.wordWrap': 'off'
-			}
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateFolderConfiguration(
+			URI.file('file1'),
+			toConfigurationModel({
+				'editor.lineNumbers': 'off',
+				'editor.fontSize': 12,
+				'[typescript]': {
+					'editor.wordWrap': 'off'
+				}
+			})
+		);
 
-		const actual = testObject.compareAndUpdateFolderConfiguration(URI.file('file1'), toConfigurationModel({
-			'editor.lineNumbers': 'on',
-			'window.zoomLevel': 1,
-			'[typescript]': {
-				'editor.wordWrap': 'on',
-				'editor.insertSpaces': false
-			}
-		}));
+		const actual = testObject.compareAndUpdateFolderConfiguration(
+			URI.file('file1'),
+			toConfigurationModel({
+				'editor.lineNumbers': 'on',
+				'window.zoomLevel': 1,
+				'[typescript]': {
+					'editor.wordWrap': 'on',
+					'editor.insertSpaces': false
+				}
+			})
+		);
 
-		assert.deepStrictEqual(actual, { keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'], overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]] });
-
+		assert.deepStrictEqual(actual, {
+			keys: ['window.zoomLevel', 'editor.lineNumbers', '[typescript]', 'editor.fontSize'],
+			overrides: [['typescript', ['editor.insertSpaces', 'editor.wordWrap']]]
+		});
 	});
 
 	test('Test compare and delete workspace folder configuration', () => {
-		const testObject = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		testObject.updateFolderConfiguration(URI.file('file1'), toConfigurationModel({
-			'editor.lineNumbers': 'off',
-			'editor.fontSize': 12,
-			'[typescript]': {
-				'editor.wordWrap': 'off'
-			}
-		}));
+		const testObject = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		testObject.updateFolderConfiguration(
+			URI.file('file1'),
+			toConfigurationModel({
+				'editor.lineNumbers': 'off',
+				'editor.fontSize': 12,
+				'[typescript]': {
+					'editor.wordWrap': 'off'
+				}
+			})
+		);
 
 		const actual = testObject.compareAndDeleteFolderConfiguration(URI.file('file1'));
 
 		assert.deepStrictEqual(actual, { keys: ['editor.lineNumbers', 'editor.fontSize', '[typescript]'], overrides: [['typescript', ['editor.wordWrap']]] });
-
 	});
 
 	test('Test layout configuration takes precedence over user and workspace configuration and survives parsing', () => {
-		const testObject = new TestConfiguration(toConfigurationModel({ 'a': 1, 'b': 1 }), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), toConfigurationModel({ 'a': 2, 'b': 2 }));
+		const testObject = new TestConfiguration(
+			toConfigurationModel({ 'a': 1, 'b': 1 }),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			toConfigurationModel({ 'a': 2, 'b': 2 })
+		);
 		testObject.updateWorkspaceConfiguration(toConfigurationModel({ 'a': 3 }));
 
 		const change = testObject.compareAndUpdateLayoutConfiguration(toConfigurationModel({ 'a': 4 }));
 		const parsed = Configuration.parse(testObject.toData(), new NullLogService());
 
-		assert.deepStrictEqual({
-			change,
-			a: testObject.getValue('a', {}, undefined),
-			layoutValue: testObject.inspect('a', {}, undefined).layoutValue,
-			b: testObject.getValue('b', {}, undefined),
-			parsedA: parsed.getValue('a', {}, undefined),
-		}, {
-			change: { keys: ['a'], overrides: [] },
-			a: 4,
-			layoutValue: 4,
-			b: 2,
-			parsedA: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				change,
+				a: testObject.getValue('a', {}, undefined),
+				layoutValue: testObject.inspect('a', {}, undefined).layoutValue,
+				b: testObject.getValue('b', {}, undefined),
+				parsedA: parsed.getValue('a', {}, undefined)
+			},
+			{
+				change: { keys: ['a'], overrides: [] },
+				a: 4,
+				layoutValue: 4,
+				b: 2,
+				parsedA: 4
+			}
+		);
 	});
 
 	test('Test layout configuration takes precedence over folder configuration', () => {
-		const testObject = new TestConfiguration(toConfigurationModel({ 'a': 1 }), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const testObject = new TestConfiguration(
+			toConfigurationModel({ 'a': 1 }),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		const folder = URI.file('folder1');
 		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: folder })]);
 		// In a single folder workspace, the folder settings are also the workspace settings
@@ -1477,19 +1780,27 @@ suite('Configuration', () => {
 		testObject.updateLayoutConfiguration(toConfigurationModel({ 'a': 3 }));
 
 		const resource = URI.joinPath(folder, 'file.txt');
-		assert.deepStrictEqual({
-			value: testObject.getValue('a', {}, workspace),
-			resourceValue: testObject.getValue('a', { resource }, workspace),
-			inspectedResourceValue: testObject.inspect('a', { resource }, workspace).value,
-		}, {
-			value: 3,
-			resourceValue: 3,
-			inspectedResourceValue: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				value: testObject.getValue('a', {}, workspace),
+				resourceValue: testObject.getValue('a', { resource }, workspace),
+				inspectedResourceValue: testObject.inspect('a', { resource }, workspace).value
+			},
+			{
+				value: 3,
+				resourceValue: 3,
+				inspectedResourceValue: 3
+			}
+		);
 	});
 
 	test('Test memory configuration takes precedence over layout configuration for resources in folders', () => {
-		const testObject = new TestConfiguration(toConfigurationModel({ 'a': 1, 'b': 1 }), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const testObject = new TestConfiguration(
+			toConfigurationModel({ 'a': 1, 'b': 1 }),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		const folder = URI.file('folder1');
 		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: folder })]);
 		testObject.updateFolderConfiguration(folder, toConfigurationModel({ 'b': 2 }));
@@ -1499,18 +1810,21 @@ suite('Configuration', () => {
 		testObject.updateValue('a', 4);
 		testObject.updateValue('b', 5);
 
-		assert.deepStrictEqual({
-			resourceValueBeforeMemory,
-			value: testObject.getValue('a', {}, workspace),
-			resourceValue: testObject.getValue('a', { resource }, workspace),
-			// Folder settings keep winning over the memory configuration for keys that the layout does not define
-			resourceValueNotInLayout: testObject.getValue('b', { resource }, workspace),
-		}, {
-			resourceValueBeforeMemory: 3,
-			value: 4,
-			resourceValue: 4,
-			resourceValueNotInLayout: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				resourceValueBeforeMemory,
+				value: testObject.getValue('a', {}, workspace),
+				resourceValue: testObject.getValue('a', { resource }, workspace),
+				// Folder settings keep winning over the memory configuration for keys that the layout does not define
+				resourceValueNotInLayout: testObject.getValue('b', { resource }, workspace)
+			},
+			{
+				resourceValueBeforeMemory: 3,
+				value: 4,
+				resourceValue: 4,
+				resourceValueNotInLayout: 2
+			}
+		);
 	});
 
 	function parseConfigurationModel(content: Record<string, unknown>): ConfigurationModel {
@@ -1518,20 +1832,25 @@ suite('Configuration', () => {
 		parser.parse(JSON.stringify(content));
 		return parser.configurationModel;
 	}
-
 });
 
 suite('ConfigurationChangeEvent', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('changeEvent affecting keys with new configuration', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'window.zoomLevel': 1,
-			'workbench.editor.enablePreview': false,
-			'files.autoSave': 'off',
-		}));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		const change = configuration.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'window.zoomLevel': 1,
+				'workbench.editor.enablePreview': false,
+				'files.autoSave': 'off'
+			})
+		);
 		const testObject = new ConfigurationChangeEvent(change, undefined, configuration, undefined, new NullLogService());
 
 		assert.deepStrictEqual([...testObject.affectedKeys], ['window.zoomLevel', 'workbench.editor.enablePreview', 'files.autoSave']);
@@ -1552,18 +1871,27 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent affecting keys when configuration changed', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		configuration.updateLocalUserConfiguration(toConfigurationModel({
-			'window.zoomLevel': 2,
-			'workbench.editor.enablePreview': true,
-			'files.autoSave': 'off',
-		}));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		configuration.updateLocalUserConfiguration(
+			toConfigurationModel({
+				'window.zoomLevel': 2,
+				'workbench.editor.enablePreview': true,
+				'files.autoSave': 'off'
+			})
+		);
 		const data = configuration.toData();
-		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'window.zoomLevel': 1,
-			'workbench.editor.enablePreview': false,
-			'files.autoSave': 'off',
-		}));
+		const change = configuration.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'window.zoomLevel': 1,
+				'workbench.editor.enablePreview': false,
+				'files.autoSave': 'off'
+			})
+		);
 		const testObject = new ConfigurationChangeEvent(change, { data }, configuration, undefined, new NullLogService());
 
 		assert.deepStrictEqual([...testObject.affectedKeys], ['window.zoomLevel', 'workbench.editor.enablePreview']);
@@ -1581,16 +1909,23 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent affecting overrides with new configuration', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'files.autoSave': 'off',
-			'[markdown]': {
-				'editor.wordWrap': 'off'
-			},
-			'[typescript][jsonc]': {
-				'editor.lineNumbers': 'off'
-			}
-		}));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		const change = configuration.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'files.autoSave': 'off',
+				'[markdown]': {
+					'editor.wordWrap': 'off'
+				},
+				'[typescript][jsonc]': {
+					'editor.lineNumbers': 'off'
+				}
+			})
+		);
 		const testObject = new ConfigurationChangeEvent(change, undefined, configuration, undefined, new NullLogService());
 
 		assert.deepStrictEqual([...testObject.affectedKeys], ['files.autoSave', '[markdown]', '[typescript][jsonc]', 'editor.wordWrap', 'editor.lineNumbers']);
@@ -1623,35 +1958,47 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent affecting overrides when configuration changed', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		configuration.updateLocalUserConfiguration(toConfigurationModel({
-			'workbench.editor.enablePreview': true,
-			'[markdown]': {
-				'editor.fontSize': 12,
-				'editor.wordWrap': 'off'
-			},
-			'[css][scss]': {
-				'editor.lineNumbers': 'off',
-				'css.lint.emptyRules': 'error'
-			},
-			'files.autoSave': 'off',
-		}));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		configuration.updateLocalUserConfiguration(
+			toConfigurationModel({
+				'workbench.editor.enablePreview': true,
+				'[markdown]': {
+					'editor.fontSize': 12,
+					'editor.wordWrap': 'off'
+				},
+				'[css][scss]': {
+					'editor.lineNumbers': 'off',
+					'css.lint.emptyRules': 'error'
+				},
+				'files.autoSave': 'off'
+			})
+		);
 		const data = configuration.toData();
-		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'files.autoSave': 'off',
-			'[markdown]': {
-				'editor.fontSize': 13,
-				'editor.wordWrap': 'off'
-			},
-			'[css][scss]': {
-				'editor.lineNumbers': 'relative',
-				'css.lint.emptyRules': 'error'
-			},
-			'window.zoomLevel': 1,
-		}));
+		const change = configuration.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'files.autoSave': 'off',
+				'[markdown]': {
+					'editor.fontSize': 13,
+					'editor.wordWrap': 'off'
+				},
+				'[css][scss]': {
+					'editor.lineNumbers': 'relative',
+					'css.lint.emptyRules': 'error'
+				},
+				'window.zoomLevel': 1
+			})
+		);
 		const testObject = new ConfigurationChangeEvent(change, { data }, configuration, undefined, new NullLogService());
 
-		assert.deepStrictEqual([...testObject.affectedKeys], ['window.zoomLevel', '[markdown]', '[css][scss]', 'workbench.editor.enablePreview', 'editor.fontSize', 'editor.lineNumbers']);
+		assert.deepStrictEqual(
+			[...testObject.affectedKeys],
+			['window.zoomLevel', '[markdown]', '[css][scss]', 'workbench.editor.enablePreview', 'editor.fontSize', 'editor.lineNumbers']
+		);
 
 		assert.ok(!testObject.affectsConfiguration('files'));
 
@@ -1690,20 +2037,41 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent affecting workspace folders', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		configuration.updateWorkspaceConfiguration(toConfigurationModel({ 'window.title': 'custom' }));
 		configuration.updateFolderConfiguration(URI.file('folder1'), toConfigurationModel({ 'window.zoomLevel': 2, 'window.restoreFullscreen': true }));
-		configuration.updateFolderConfiguration(URI.file('folder2'), toConfigurationModel({ 'workbench.editor.enablePreview': true, 'window.restoreWindows': true }));
+		configuration.updateFolderConfiguration(
+			URI.file('folder2'),
+			toConfigurationModel({ 'workbench.editor.enablePreview': true, 'window.restoreWindows': true })
+		);
 		const data = configuration.toData();
-		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }), new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }), new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })]);
+		const workspace = new Workspace('a', [
+			new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }),
+			new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }),
+			new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })
+		]);
 		const change = mergeChanges(
 			configuration.compareAndUpdateWorkspaceConfiguration(toConfigurationModel({ 'window.title': 'native' })),
-			configuration.compareAndUpdateFolderConfiguration(URI.file('folder1'), toConfigurationModel({ 'window.zoomLevel': 1, 'window.restoreFullscreen': false })),
-			configuration.compareAndUpdateFolderConfiguration(URI.file('folder2'), toConfigurationModel({ 'workbench.editor.enablePreview': false, 'window.restoreWindows': false }))
+			configuration.compareAndUpdateFolderConfiguration(
+				URI.file('folder1'),
+				toConfigurationModel({ 'window.zoomLevel': 1, 'window.restoreFullscreen': false })
+			),
+			configuration.compareAndUpdateFolderConfiguration(
+				URI.file('folder2'),
+				toConfigurationModel({ 'workbench.editor.enablePreview': false, 'window.restoreWindows': false })
+			)
 		);
 		const testObject = new ConfigurationChangeEvent(change, { data, workspace }, configuration, workspace, new NullLogService());
 
-		assert.deepStrictEqual([...testObject.affectedKeys], ['window.title', 'window.zoomLevel', 'window.restoreFullscreen', 'workbench.editor.enablePreview', 'window.restoreWindows']);
+		assert.deepStrictEqual(
+			[...testObject.affectedKeys],
+			['window.title', 'window.zoomLevel', 'window.restoreFullscreen', 'workbench.editor.enablePreview', 'window.restoreWindows']
+		);
 
 		assert.ok(testObject.affectsConfiguration('window.zoomLevel'));
 		assert.ok(testObject.affectsConfiguration('window.zoomLevel', { resource: URI.file('folder1') }));
@@ -1780,28 +2148,59 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent - all', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		configuration.updateFolderConfiguration(URI.file('file1'), toConfigurationModel({ 'window.zoomLevel': 2, 'window.restoreFullscreen': true }));
 		const data = configuration.toData();
 		const change = mergeChanges(
-			configuration.compareAndUpdateDefaultConfiguration(toConfigurationModel({
-				'editor.lineNumbers': 'off',
-				'[markdown]': {
-					'editor.wordWrap': 'off'
-				}
-			}), ['editor.lineNumbers', '[markdown]']),
-			configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-				'[json]': {
-					'editor.lineNumbers': 'relative'
-				}
-			})),
+			configuration.compareAndUpdateDefaultConfiguration(
+				toConfigurationModel({
+					'editor.lineNumbers': 'off',
+					'[markdown]': {
+						'editor.wordWrap': 'off'
+					}
+				}),
+				['editor.lineNumbers', '[markdown]']
+			),
+			configuration.compareAndUpdateLocalUserConfiguration(
+				toConfigurationModel({
+					'[json]': {
+						'editor.lineNumbers': 'relative'
+					}
+				})
+			),
 			configuration.compareAndUpdateWorkspaceConfiguration(toConfigurationModel({ 'window.title': 'custom' })),
 			configuration.compareAndDeleteFolderConfiguration(URI.file('file1')),
-			configuration.compareAndUpdateFolderConfiguration(URI.file('file2'), toConfigurationModel({ 'workbench.editor.enablePreview': true, 'window.restoreWindows': true })));
-		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('file1') }), new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('file2') }), new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })]);
+			configuration.compareAndUpdateFolderConfiguration(
+				URI.file('file2'),
+				toConfigurationModel({ 'workbench.editor.enablePreview': true, 'window.restoreWindows': true })
+			)
+		);
+		const workspace = new Workspace('a', [
+			new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('file1') }),
+			new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('file2') }),
+			new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })
+		]);
 		const testObject = new ConfigurationChangeEvent(change, { data, workspace }, configuration, workspace, new NullLogService());
 
-		assert.deepStrictEqual([...testObject.affectedKeys], ['editor.lineNumbers', '[markdown]', '[json]', 'window.title', 'window.zoomLevel', 'window.restoreFullscreen', 'workbench.editor.enablePreview', 'window.restoreWindows', 'editor.wordWrap']);
+		assert.deepStrictEqual(
+			[...testObject.affectedKeys],
+			[
+				'editor.lineNumbers',
+				'[markdown]',
+				'[json]',
+				'window.title',
+				'window.zoomLevel',
+				'window.restoreFullscreen',
+				'workbench.editor.enablePreview',
+				'window.restoreWindows',
+				'editor.wordWrap'
+			]
+		);
 
 		assert.ok(testObject.affectsConfiguration('window.title'));
 		assert.ok(testObject.affectsConfiguration('window.title', { resource: URI.file('file1') }));
@@ -1875,16 +2274,23 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('changeEvent affecting tasks and launches', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
-		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({
-			'launch': {
-				'configuraiton': {}
-			},
-			'launch.version': 1,
-			'tasks': {
-				'version': 2
-			}
-		}));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
+		const change = configuration.compareAndUpdateLocalUserConfiguration(
+			toConfigurationModel({
+				'launch': {
+					'configuraiton': {}
+				},
+				'launch.version': 1,
+				'tasks': {
+					'version': 2
+				}
+			})
+		);
 		const testObject = new ConfigurationChangeEvent(change, undefined, configuration, undefined, new NullLogService());
 
 		assert.deepStrictEqual([...testObject.affectedKeys], ['launch', 'launch.version', 'tasks']);
@@ -1894,17 +2300,20 @@ suite('ConfigurationChangeEvent', () => {
 	});
 
 	test('affectsConfiguration returns false for empty string', () => {
-		const configuration = new TestConfiguration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()));
+		const configuration = new TestConfiguration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService())
+		);
 		const change = configuration.compareAndUpdateLocalUserConfiguration(toConfigurationModel({ 'window.zoomLevel': 1 }));
 		const testObject = new ConfigurationChangeEvent(change, undefined, configuration, undefined, new NullLogService());
 
 		assert.strictEqual(false, testObject.affectsConfiguration(''));
 	});
-
 });
 
 suite('Configuration.Parse', () => {
-
 	const logService = new NullLogService();
 	ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -1913,14 +2322,35 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
-			new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a'] }], undefined, logService)
+			new ConfigurationModel(
+				{ 'a': 1, 'c': 1 },
+				['a', 'c'],
+				[{ identifiers: ['x', 'y'], contents: { 'a': 2, 'b': 1 }, keys: ['a'] }],
+				undefined,
+				logService
+			)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).userLocal, { value: undefined, override: 1, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 1 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: undefined,
+			override: 1,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 1 }]
+		});
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).userLocal, undefined);
 
 		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, undefined);
@@ -1928,9 +2358,24 @@ suite('Configuration.Parse', () => {
 		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).userRemote, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).user, { value: undefined, override: 1, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 1 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).user, {
+			value: undefined,
+			override: 1,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 1 }]
+		});
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).user, undefined);
 	});
 
@@ -1939,23 +2384,44 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
-			new ConfigurationModel({ 'a': 1, 'c': 1 }, ['a', 'c'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-				'a': 1,
-				'b': 2,
-				'c': 1,
-				'd': 3,
-				'[x][y]': {
-					'a': 2,
-					'b': 1
-				}
-			}, logService)
+			new ConfigurationModel(
+				{ 'a': 1, 'c': 1 },
+				['a', 'c'],
+				[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+				{
+					'a': 1,
+					'b': 2,
+					'c': 1,
+					'd': 3,
+					'[x][y]': {
+						'a': 2,
+						'b': 1
+					}
+				},
+				logService
+			)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 2, override: 1, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 1 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 2,
+			override: 1,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 1 }]
+		});
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
 		assert.deepStrictEqual(actual.inspect('e', {}, undefined).userLocal, undefined);
 
@@ -1965,9 +2431,24 @@ suite('Configuration.Parse', () => {
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('e', {}, undefined).userRemote, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).user, { value: 2, override: 1, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 1 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 2,
+			override: 1,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 1 }]
+		});
 		assert.deepStrictEqual(actual.inspect('d', {}, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
 		assert.deepStrictEqual(actual.inspect('e', {}, undefined).user, undefined);
 	});
@@ -1977,14 +2458,24 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
-			new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], undefined, logService),
+			new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }], undefined, logService),
 			new ConfigurationModel({ 'b': 3 }, ['b'], [], undefined, logService)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userLocal, undefined);
 		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, undefined);
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userLocal, undefined);
@@ -1992,13 +2483,33 @@ suite('Configuration.Parse', () => {
 		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userRemote, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).user, undefined);
 	});
 
@@ -2007,36 +2518,82 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
-			new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-				'a': 1,
-				'b': 2,
-				'c': 3,
-				'[x][y]': {
-					'a': 2,
-					'b': 4,
-				}
-			}, logService),
+			new ConfigurationModel(
+				{ 'a': 1 },
+				['a'],
+				[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+				{
+					'a': 1,
+					'b': 2,
+					'c': 3,
+					'[x][y]': {
+						'a': 2,
+						'b': 4
+					}
+				},
+				logService
+			),
 			new ConfigurationModel({ 'b': 3 }, ['b'], [], undefined, logService)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userLocal, { value: 2, override: undefined, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, { value: 2, override: 4, merged: 4, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userLocal, {
+			value: 2,
+			override: undefined,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, {
+			value: 2,
+			override: 4,
+			merged: 4,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
 
 		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, undefined);
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userRemote, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).user, { value: 3, merged: 3, override: undefined, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).user, undefined);
 	});
 
@@ -2046,15 +2603,21 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			new ConfigurationModel({ 'b': 3 }, ['b'], [], undefined, logService),
-			new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-				'a': 1,
-				'b': 2,
-				'c': 3,
-				'[x][y]': {
-					'a': 2,
-					'b': 4,
-				}
-			}, logService),
+			new ConfigurationModel(
+				{ 'a': 1 },
+				['a'],
+				[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+				{
+					'a': 1,
+					'b': 2,
+					'c': 3,
+					'[x][y]': {
+						'a': 2,
+						'b': 4
+					}
+				},
+				logService
+			)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
@@ -2062,19 +2625,59 @@ suite('Configuration.Parse', () => {
 		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, undefined);
 		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, undefined);
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userLocal, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, { value: 2, override: undefined, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, { value: 2, override: 4, merged: 4, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, {
+			value: 2,
+			override: undefined,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, {
+			value: 2,
+			override: 4,
+			merged: 4,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).user, undefined);
 	});
 
@@ -2083,43 +2686,98 @@ suite('Configuration.Parse', () => {
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
 			ConfigurationModel.createEmptyModel(logService),
-			new ConfigurationModel({ 'b': 3 }, ['b'], [], {
-				'a': 4,
-				'b': 3
-			}, logService),
-			new ConfigurationModel({ 'a': 1 }, ['a'], [{ identifiers: ['x', 'y'], contents: { 'a': 2, }, keys: ['a'] }], {
-				'a': 1,
-				'b': 2,
-				'c': 3,
-				'[x][y]': {
-					'a': 2,
-					'b': 4,
-				}
-			}, logService),
+			new ConfigurationModel(
+				{ 'b': 3 },
+				['b'],
+				[],
+				{
+					'a': 4,
+					'b': 3
+				},
+				logService
+			),
+			new ConfigurationModel(
+				{ 'a': 1 },
+				['a'],
+				[{ identifiers: ['x', 'y'], contents: { 'a': 2 }, keys: ['a'] }],
+				{
+					'a': 1,
+					'b': 2,
+					'c': 3,
+					'[x][y]': {
+						'a': 2,
+						'b': 4
+					}
+				},
+				logService
+			)
 		);
 
 		const actual = Configuration.parse(configuration.toData(), logService);
 
 		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userLocal, { value: 4, override: undefined, merged: 4, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, { value: 4, override: undefined, merged: 4, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userLocal, {
+			value: 4,
+			override: undefined,
+			merged: 4,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userLocal, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userLocal, undefined);
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, { value: 2, override: undefined, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, { value: 2, override: 4, merged: 4, overrides: [{ identifiers: ['x', 'y'], value: 4 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).userRemote, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).userRemote, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', {}, undefined).userRemote, {
+			value: 2,
+			override: undefined,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).userRemote, {
+			value: 2,
+			override: 4,
+			merged: 4,
+			overrides: [{ identifiers: ['x', 'y'], value: 4 }]
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).userRemote, { value: 3, override: undefined, merged: 3, overrides: undefined });
 
-		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, { value: 1, override: undefined, merged: 1, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
-		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, { value: 1, override: 2, merged: 2, overrides: [{ identifiers: ['x', 'y'], value: 2 }] });
+		assert.deepStrictEqual(actual.inspect('a', {}, undefined).user, {
+			value: 1,
+			override: undefined,
+			merged: 1,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
+		assert.deepStrictEqual(actual.inspect('a', { overrideIdentifier: 'x' }, undefined).user, {
+			value: 1,
+			override: 2,
+			merged: 2,
+			overrides: [{ identifiers: ['x', 'y'], value: 2 }]
+		});
 		assert.deepStrictEqual(actual.inspect('b', {}, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
-		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, { value: 3, override: undefined, merged: 3, overrides: undefined });
+		assert.deepStrictEqual(actual.inspect('b', { overrideIdentifier: 'y' }, undefined).user, {
+			value: 3,
+			override: undefined,
+			merged: 3,
+			overrides: undefined
+		});
 		assert.deepStrictEqual(actual.inspect('c', {}, undefined).user, undefined);
 	});
-
-
 });
 
 function toConfigurationModel(obj: Record<string, unknown>): ConfigurationModel {

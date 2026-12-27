@@ -17,13 +17,7 @@ suite('FolderQuerySearchTree', () => {
 	const fq4 = { folder: URI.parse('file:///folder3?query3') };
 	const fq5 = { folder: URI.parse('file:///folder3') };
 
-	const folderQueries: IFolderQuery<URI>[] = [
-		fq1,
-		fq2,
-		fq3,
-		fq4,
-		fq5,
-	];
+	const folderQueries: IFolderQuery<URI>[] = [fq1, fq2, fq3, fq4, fq5];
 
 	const getFolderQueryInfo = (fq: IFolderQuery<URI>, i: number) => ({ folder: fq.folder, index: i });
 
@@ -68,9 +62,11 @@ suite('FolderQuerySearchTree', () => {
 		const results: any[] = [];
 		tree.forEachFolderQueryInfo(info => results.push(info));
 		assert.equal(results.length, 5);
-		assert.deepStrictEqual(results, folderQueries.map((fq, i) => getFolderQueryInfo(fq, i)));
+		assert.deepStrictEqual(
+			results,
+			folderQueries.map((fq, i) => getFolderQueryInfo(fq, i))
+		);
 	});
-
 
 	test('`/` as a path', () => {
 		const trie = new FolderQuerySearchTree([{ folder: URI.parse('memfs:/?q=1') }], getFolderQueryInfo);

@@ -16,7 +16,6 @@ export interface ICustomizationToggleOptions {
 }
 
 export class CustomizationToggle extends Disposable {
-
 	readonly domNode = DOM.$('span.customization-toggle');
 
 	private readonly control: Switch;

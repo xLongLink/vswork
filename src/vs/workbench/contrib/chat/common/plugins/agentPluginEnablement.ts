@@ -9,10 +9,21 @@ import { observableMemento } from '../../../../../platform/observable/common/obs
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
 import { AgentPluginDiscoveryPriority, IAgentPlugin, IAgentPluginEnablementService } from './agentPluginService.js';
-import { IGitHubPluginSource, IGitUrlPluginSource, IMarketplacePlugin, INpmPluginSource, IPipPluginSource, PluginSourceKind } from './pluginMarketplaceService.js';
+import {
+	IGitHubPluginSource,
+	IGitUrlPluginSource,
+	IMarketplacePlugin,
+	INpmPluginSource,
+	IPipPluginSource,
+	PluginSourceKind
+} from './pluginMarketplaceService.js';
 import { type IMarketplaceReference } from './marketplaceReference.js';
 import { CollisionEnablementModel, ContributionEnablementState, EnablementModel, IEnablementModel, isContributionEnabled } from '../enablement.js';
-import { AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY, AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, migrateCustomizationEnablementToApplicationStorage } from '../customizationEnablementStorage.js';
+import {
+	AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
+	AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY,
+	migrateCustomizationEnablementToApplicationStorage
+} from '../customizationEnablementStorage.js';
 
 export { IAgentPluginEnablementService } from './agentPluginService.js';
 
@@ -21,18 +32,17 @@ export class AgentPluginEnablementService extends EnablementModel implements IAg
 	private readonly _identities;
 	private readonly _copiedIdentities = new Map<string, string>();
 
-	constructor(
-		@IStorageService storageService: IStorageService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
-	) {
+	constructor(@IStorageService storageService: IStorageService, @IUserDataProfileService userDataProfileService: IUserDataProfileService) {
 		migrateCustomizationEnablementToApplicationStorage(storageService, userDataProfileService.currentProfile);
 		super(AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, storageService);
-		this._identities = this._register(observableMemento<ReadonlyMap<string, string>>({
-			key: AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
-			defaultValue: new Map(),
-			toStorage: value => JSON.stringify([...value]),
-			fromStorage: value => new Map(JSON.parse(value)),
-		})(StorageScope.APPLICATION, StorageTarget.MACHINE, storageService));
+		this._identities = this._register(
+			observableMemento<ReadonlyMap<string, string>>({
+				key: AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
+				defaultValue: new Map(),
+				toStorage: value => JSON.stringify([...value]),
+				fromStorage: value => new Map(JSON.parse(value))
+			})(StorageScope.APPLICATION, StorageTarget.MACHINE, storageService)
+		);
 	}
 
 	override readEnabled(key: string, reader?: IReader): ContributionEnablementState {
@@ -112,8 +122,8 @@ const COPILOT_CLI_INSTALL_PATH_FRAGMENT = '/.copilot/installed-plugins/';
 class AgentPluginPolicyEnablementModel implements IEnablementModel {
 	constructor(
 		private readonly base: IEnablementModel,
-		private readonly policyEnablement?: IObservable<ReadonlyMap<string, boolean>>,
-	) { }
+		private readonly policyEnablement?: IObservable<ReadonlyMap<string, boolean>>
+	) {}
 
 	readEnabled(key: string, reader?: IReader): ContributionEnablementState {
 		const policyValue = this.policyEnablement?.read(reader).get(key);
@@ -171,7 +181,7 @@ export class AgentPluginCollisionEnablementModel extends CollisionEnablementMode
 	constructor(
 		base: IEnablementModel,
 		private readonly collisionGroups: IObservable<ReadonlyMap<string, readonly string[]>>,
-		private readonly policyEnablement?: IObservable<ReadonlyMap<string, boolean>>,
+		private readonly policyEnablement?: IObservable<ReadonlyMap<string, boolean>>
 	) {
 		super(new AgentPluginPolicyEnablementModel(base, policyEnablement), collisionGroups);
 	}
@@ -197,7 +207,7 @@ export function getSortedAgentPlugins(discoveries: readonly IDiscoveredAgentPlug
 export function getCanonicalAgentPluginCollisionGroups(
 	discoveries: readonly IDiscoveredAgentPlugins[],
 	isBlocked?: (plugin: IAgentPlugin) => boolean,
-	isForceEnabled?: (plugin: IAgentPlugin) => boolean,
+	isForceEnabled?: (plugin: IAgentPlugin) => boolean
 ): ReadonlyMap<string, readonly string[]> {
 	const candidates = getUniqueAgentPluginCandidates(discoveries);
 	const byCanonicalKey = new Map<string, { forced: string[]; others: string[] }>();
@@ -235,24 +245,15 @@ export function getCanonicalAgentPluginCollisionGroups(
  * policy never mentions is left to the user's own enablement. This keeps a customer's existing
  * plugins working when their enterprise deploys `enabledPlugins` for a different plugin.
  */
-export function isAgentPluginBlockedByPolicy(
-	plugin: IAgentPlugin,
-	enabledPluginsPolicy: Record<string, boolean> | undefined,
-): boolean {
+export function isAgentPluginBlockedByPolicy(plugin: IAgentPlugin, enabledPluginsPolicy: Record<string, boolean> | undefined): boolean {
 	return getAgentPluginPolicyEnablement(plugin, enabledPluginsPolicy) === false;
 }
 
-export function isAgentPluginForceEnabledByPolicy(
-	plugin: IAgentPlugin,
-	enabledPluginsPolicy: Record<string, boolean> | undefined,
-): boolean {
+export function isAgentPluginForceEnabledByPolicy(plugin: IAgentPlugin, enabledPluginsPolicy: Record<string, boolean> | undefined): boolean {
 	return getAgentPluginPolicyEnablement(plugin, enabledPluginsPolicy) === true;
 }
 
-export function getAgentPluginPolicyEnablement(
-	plugin: IAgentPlugin,
-	enabledPluginsPolicy: Record<string, boolean> | undefined,
-): boolean | undefined {
+export function getAgentPluginPolicyEnablement(plugin: IAgentPlugin, enabledPluginsPolicy: Record<string, boolean> | undefined): boolean | undefined {
 	const pluginId = getAgentPluginPolicyId(plugin);
 	return pluginId === undefined ? undefined : enabledPluginsPolicy?.[pluginId];
 }
@@ -272,16 +273,14 @@ function getAgentPluginCandidates(discoveries: readonly IDiscoveredAgentPlugins[
 				priority: discovery.priority,
 				order: discovery.order,
 				pluginOrder,
-				canonicalKey: getCanonicalPluginIdentity(plugin),
+				canonicalKey: getCanonicalPluginIdentity(plugin)
 			});
 		}
 	}
 
-	return candidates.sort((a, b) =>
-		a.priority - b.priority
-		|| a.order - b.order
-		|| a.pluginOrder - b.pluginOrder
-		|| a.plugin.uri.toString().localeCompare(b.plugin.uri.toString())
+	return candidates.sort(
+		(a, b) =>
+			a.priority - b.priority || a.order - b.order || a.pluginOrder - b.pluginOrder || a.plugin.uri.toString().localeCompare(b.plugin.uri.toString())
 	);
 }
 
@@ -300,9 +299,7 @@ function getUniqueAgentPluginCandidates(discoveries: readonly IDiscoveredAgentPl
 }
 
 function getCanonicalPluginIdentity(plugin: IAgentPlugin): string {
-	return getMarketplaceCanonicalIdentity(plugin.fromMarketplace)
-		?? getCopilotCliInstallCanonicalIdentity(plugin)
-		?? `uri:${plugin.uri.toString()}`;
+	return getMarketplaceCanonicalIdentity(plugin.fromMarketplace) ?? getCopilotCliInstallCanonicalIdentity(plugin) ?? `uri:${plugin.uri.toString()}`;
 }
 
 function getMarketplaceCanonicalIdentity(plugin: IMarketplacePlugin | undefined): string | undefined {
@@ -350,7 +347,10 @@ function getCopilotCliInstallCanonicalIdentity(plugin: IAgentPlugin): string | u
 		return undefined;
 	}
 
-	const segments = plugin.uri.path.slice(idx + COPILOT_CLI_INSTALL_PATH_FRAGMENT.length).split('/').filter(s => s.length > 0);
+	const segments = plugin.uri.path
+		.slice(idx + COPILOT_CLI_INSTALL_PATH_FRAGMENT.length)
+		.split('/')
+		.filter(s => s.length > 0);
 	if (segments.length !== 2) {
 		return undefined;
 	}
@@ -398,7 +398,10 @@ function getPolicyIdentity(plugin: IAgentPlugin): IPolicyIdentity | undefined {
 	if (idx === -1) {
 		return undefined;
 	}
-	const segments = plugin.uri.path.slice(idx + COPILOT_CLI_INSTALL_PATH_FRAGMENT.length).split('/').filter(s => s.length > 0);
+	const segments = plugin.uri.path
+		.slice(idx + COPILOT_CLI_INSTALL_PATH_FRAGMENT.length)
+		.split('/')
+		.filter(s => s.length > 0);
 	if (segments.length !== 2) {
 		return undefined;
 	}

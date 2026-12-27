@@ -8,7 +8,6 @@ import { Edit, FormattingOptions } from '../../common/jsonFormatter.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('JSON - edits', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function assertEdit(content: string, edits: Edit[], expected: string) {
@@ -212,5 +211,4 @@ suite('JSON - edits', () => {
 		const edits = setProperty(content, [1], undefined, formatterOptions);
 		assertEdit(content, edits, '[\n  1\n]');
 	});
-
 });

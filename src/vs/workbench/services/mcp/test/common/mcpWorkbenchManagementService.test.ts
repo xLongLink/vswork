@@ -21,7 +21,13 @@ import { InMemoryFileSystemProvider } from '../../../../../platform/files/common
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IAllowedMcpServersService, IGalleryMcpServer, IMcpGalleryService, IMcpManagementService, IInstallableMcpServer } from '../../../../../platform/mcp/common/mcpManagement.js';
+import {
+	IAllowedMcpServersService,
+	IGalleryMcpServer,
+	IMcpGalleryService,
+	IMcpManagementService,
+	IInstallableMcpServer
+} from '../../../../../platform/mcp/common/mcpManagement.js';
 import { McpManagementChannel, McpManagementChannelClient } from '../../../../../platform/mcp/common/mcpManagementIpc.js';
 import { McpManagementService } from '../../../../../platform/mcp/common/mcpManagementService.js';
 import { IMcpServerConfiguration, McpServerType, McpServerVariableType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
@@ -30,7 +36,14 @@ import { McpResourceFormat } from '../../../../../platform/mcp/common/mcpWorkspa
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 import { IUserDataProfilesService } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, WorkbenchMode, WorkbenchState, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	IWorkspaceFoldersChangeEvent,
+	toWorkspaceFolder,
+	WorkbenchMode,
+	WorkbenchState,
+	WorkspaceFolder
+} from '../../../../../platform/workspace/common/workspace.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
 import { IRemoteAgentConnection, IRemoteAgentService } from '../../../remote/common/remoteAgentService.js';
@@ -51,14 +64,31 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 	const remoteProfileResource = URI.from({ scheme: Schemas.inMemory, path: '/remote-user/profiles/other/mcp.json' });
 	const server: IInstallableMcpServer = { name: 'same', config: { type: McpServerType.LOCAL, command: 'node' } };
 
-	async function createFixture(options: { initialScan?: Promise<void>; beforeScan?: (resource: URI) => Promise<void>; allowed?: boolean; rootContent?: string; legacyContent?: string; userContent?: string; remoteUserContent?: string; nonDefaultProfile?: boolean; workspaceConfiguration?: URI; folderTargetsOnly?: boolean } = {}) {
+	async function createFixture(
+		options: {
+			initialScan?: Promise<void>;
+			beforeScan?: (resource: URI) => Promise<void>;
+			allowed?: boolean;
+			rootContent?: string;
+			legacyContent?: string;
+			userContent?: string;
+			remoteUserContent?: string;
+			nonDefaultProfile?: boolean;
+			workspaceConfiguration?: URI;
+			folderTargetsOnly?: boolean;
+		} = {}
+	) {
 		const logService = store.add(new NullLogService());
 		const fileService = store.add(new FileService(logService));
 		store.add(fileService.registerProvider(Schemas.inMemory, store.add(new InMemoryFileSystemProvider())));
 		const defaultProfile = { ...new TestUserDataProfileService().currentProfile, isDefault: true, mcpResource: userResource };
-		const profileService = store.add(new UserDataProfileService(options.nonDefaultProfile
-			? { ...defaultProfile, id: 'other', isDefault: false, mcpResource: URI.joinPath(userResource, '..', 'profiles', 'other', 'mcp.json') }
-			: defaultProfile));
+		const profileService = store.add(
+			new UserDataProfileService(
+				options.nonDefaultProfile
+					? { ...defaultProfile, id: 'other', isDefault: false, mcpResource: URI.joinPath(userResource, '..', 'profiles', 'other', 'mcp.json') }
+					: defaultProfile
+			)
+		);
 		await fileService.createFolder(folder.uri);
 		if (options.rootContent) {
 			await fileService.writeFile(rootResource, VSBuffer.fromString(options.rootContent));
@@ -73,24 +103,29 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			await fileService.writeFile(remoteUserResource, VSBuffer.fromString(options.remoteUserContent));
 		}
 		const uriIdentityService = store.add(new UriIdentityService(fileService));
-		const scanner = store.add(new class extends McpResourceScannerService {
-			override async scanMcpServers(...args: Parameters<McpResourceScannerService['scanMcpServers']>) {
-				await options.initialScan;
-				await options.beforeScan?.(args[0]);
-				return super.scanMcpServers(...args);
-			}
-		}(fileService, uriIdentityService));
+		const scanner = store.add(
+			new (class extends McpResourceScannerService {
+				override async scanMcpServers(...args: Parameters<McpResourceScannerService['scanMcpServers']>) {
+					await options.initialScan;
+					await options.beforeScan?.(args[0]);
+					return super.scanMcpServers(...args);
+				}
+			})(fileService, uriIdentityService)
+		);
 		const foldersChanged = store.add(new Emitter<IWorkspaceFoldersChangeEvent>());
 		const modeChanged = store.add(new Emitter<WorkbenchMode>());
 		let workspace = new Workspace('test', [folder], options.workspaceConfiguration);
 		let remoteConnection: IRemoteAgentConnection | null = null;
 		const services = new ServiceCollection(
-			[IAllowedMcpServersService, upcastPartial<IAllowedMcpServersService>({
-				onDidChangeAllowedMcpServers: Event.None,
-				isAllowed: () => options.allowed === false ? new MarkdownString('Blocked by policy') : true,
-				isServerAllowedBeforeResolution: () => true,
-				isServerAllowed: () => true,
-			})],
+			[
+				IAllowedMcpServersService,
+				upcastPartial<IAllowedMcpServersService>({
+					onDidChangeAllowedMcpServers: Event.None,
+					isAllowed: () => (options.allowed === false ? new MarkdownString('Blocked by policy') : true),
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true
+				})
+			],
 			[ILogService, logService],
 			[IFileService, fileService],
 			[IUriIdentityService, uriIdentityService],
@@ -98,33 +133,52 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			[IEnvironmentService, upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.joinPath(userResource, '..') })],
 			[IMcpGalleryService, upcastPartial<IMcpGalleryService>({ getMcpServersFromGallery: async () => [] })],
 			[IUserDataProfileService, profileService],
-			[IUserDataProfilesService, upcastPartial<IUserDataProfilesService>({ profiles: options.nonDefaultProfile ? [defaultProfile, profileService.currentProfile] : [defaultProfile], defaultProfile })],
-			[IRemoteUserDataProfilesService, upcastPartial<IRemoteUserDataProfilesService>({ getRemoteProfile: async profile => ({ ...profile, mcpResource: profile.isDefault ? remoteUserResource : remoteProfileResource }) })],
+			[
+				IUserDataProfilesService,
+				upcastPartial<IUserDataProfilesService>({
+					profiles: options.nonDefaultProfile ? [defaultProfile, profileService.currentProfile] : [defaultProfile],
+					defaultProfile
+				})
+			],
+			[
+				IRemoteUserDataProfilesService,
+				upcastPartial<IRemoteUserDataProfilesService>({
+					getRemoteProfile: async profile => ({ ...profile, mcpResource: profile.isDefault ? remoteUserResource : remoteProfileResource })
+				})
+			],
 			[IRemoteAgentService, upcastPartial<IRemoteAgentService>({ getConnection: () => remoteConnection })],
-			[IWorkspaceContextService, upcastPartial<IWorkspaceContextService>({
-				getWorkspace: () => workspace,
-				getWorkbenchState: () => workspace.configuration ? WorkbenchState.WORKSPACE : WorkbenchState.FOLDER,
-				getWorkbenchMode: () => WorkbenchMode.Editor,
-				onDidChangeWorkspaceFolders: foldersChanged.event,
-				onDidChangeWorkbenchState: Event.None,
-				onDidChangeWorkbenchMode: modeChanged.event,
-			})],
-			[IAgentsModeService, new NullAgentsModeService()],
+			[
+				IWorkspaceContextService,
+				upcastPartial<IWorkspaceContextService>({
+					getWorkspace: () => workspace,
+					getWorkbenchState: () => (workspace.configuration ? WorkbenchState.WORKSPACE : WorkbenchState.FOLDER),
+					getWorkbenchMode: () => WorkbenchMode.Editor,
+					onDidChangeWorkspaceFolders: foldersChanged.event,
+					onDidChangeWorkbenchState: Event.None,
+					onDidChangeWorkbenchMode: modeChanged.event
+				})
+			],
+			[IAgentsModeService, new NullAgentsModeService()]
 		);
 		const instantiationService = store.add(new TestInstantiationService(services));
 		const createChannel = (managementService: IMcpManagementService): IChannel => {
 			const channel = new McpManagementChannel<void>(managementService, () => null);
 			return {
 				listen: event => channel.listen(undefined, event),
-				call: (command, args) => channel.call(undefined, command, args),
+				call: (command, args) => channel.call(undefined, command, args)
 			};
 		};
 		const userManagement = store.add(instantiationService.createInstance(McpManagementService));
 		const userManagementClient = store.add(instantiationService.createInstance(McpManagementChannelClient, createChannel(userManagement)));
 		if (options.remoteUserContent !== undefined) {
-			const remoteInstantiationService = store.add(instantiationService.createChild(new ServiceCollection(
-				[IUserDataProfilesService, upcastPartial<IUserDataProfilesService>({ defaultProfile: { ...defaultProfile, mcpResource: remoteUserResource } })],
-			)));
+			const remoteInstantiationService = store.add(
+				instantiationService.createChild(
+					new ServiceCollection([
+						IUserDataProfilesService,
+						upcastPartial<IUserDataProfilesService>({ defaultProfile: { ...defaultProfile, mcpResource: remoteUserResource } })
+					])
+				)
+			);
 			const remoteManagement = store.add(remoteInstantiationService.createInstance(McpManagementService));
 			const remoteChannel = createChannel(remoteManagement);
 			remoteConnection = upcastPartial<IRemoteAgentConnection>({ getChannel: <T extends IChannel>() => remoteChannel as T });
@@ -132,22 +186,26 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const workspaceInstallTargetService = options.folderTargetsOnly
 			? upcastPartial<IMcpWorkspaceInstallTargetService>({ getTargets: () => workspace.folders })
 			: instantiationService.createInstance(McpWorkspaceInstallTargetService);
-		const service = store.add(new WorkbenchMcpManagementService(
-			userManagementClient,
-			instantiationService.get(IAllowedMcpServersService),
-			logService,
-			profileService,
-			uriIdentityService,
-			instantiationService.get(IWorkspaceContextService),
-			instantiationService.get(IRemoteAgentService),
-			instantiationService.get(IUserDataProfilesService),
-			instantiationService.get(IRemoteUserDataProfilesService),
-			instantiationService,
-			workspaceInstallTargetService,
-			scanner,
-		));
+		const service = store.add(
+			new WorkbenchMcpManagementService(
+				userManagementClient,
+				instantiationService.get(IAllowedMcpServersService),
+				logService,
+				profileService,
+				uriIdentityService,
+				instantiationService.get(IWorkspaceContextService),
+				instantiationService.get(IRemoteAgentService),
+				instantiationService.get(IUserDataProfilesService),
+				instantiationService.get(IRemoteUserDataProfilesService),
+				instantiationService,
+				workspaceInstallTargetService,
+				scanner
+			)
+		);
 		return {
-			service, fileService, profileService,
+			service,
+			fileService,
+			profileService,
 			changeWorkspace(next: Workspace, event: IWorkspaceFoldersChangeEvent) {
 				workspace = next;
 				foldersChanged.fire(event);
@@ -156,7 +214,7 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			changeWorkspaceFile(next: Workspace) {
 				workspace = next;
 				modeChanged.fire(WorkbenchMode.Editor);
-			},
+			}
 		};
 	}
 
@@ -172,16 +230,19 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 				const consumer = { servers: { kept } };
 				const { service, fileService } = await createFixture({
 					userContent: JSON.stringify(removeFromUser ? source : consumer),
-					legacyContent: JSON.stringify(removeFromUser ? consumer : source),
+					legacyContent: JSON.stringify(removeFromUser ? consumer : source)
 				});
 				const local = (await service.getInstalled()).find(server => server.name === 'removed')!;
 
 				await service.uninstall(local);
 
-				assert.deepStrictEqual({
-					source: JSON.parse((await fileService.readFile(removeFromUser ? userResource : legacyResource)).value.toString()),
-					consumer: JSON.parse((await fileService.readFile(removeFromUser ? legacyResource : userResource)).value.toString()),
-				}, { source: { servers: {}, inputs: [shared] }, consumer });
+				assert.deepStrictEqual(
+					{
+						source: JSON.parse((await fileService.readFile(removeFromUser ? userResource : legacyResource)).value.toString()),
+						consumer: JSON.parse((await fileService.readFile(removeFromUser ? legacyResource : userResource)).value.toString())
+					},
+					{ source: { servers: {}, inputs: [shared] }, consumer }
+				);
 			});
 		}
 
@@ -189,15 +250,25 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			const workspaceResource = URI.from({ scheme: Schemas.inMemory, path: '/test.code-workspace' });
 			const { service, fileService, changeWorkspace } = await createFixture({
 				workspaceConfiguration: workspaceResource,
-				userContent: JSON.stringify({ servers: { removed }, inputs: [shared, exclusive] }),
+				userContent: JSON.stringify({ servers: { removed }, inputs: [shared, exclusive] })
 			});
 			const second = new WorkspaceFolder({ uri: URI.from({ scheme: Schemas.inMemory, path: '/second' }), name: 'second', index: 1 });
-			await fileService.writeFile(second.toResource('.vscode/mcp.json'), VSBuffer.fromString(JSON.stringify({
-				servers: { kept },
-			})));
-			await fileService.writeFile(workspaceResource, VSBuffer.fromString(JSON.stringify({
-				settings: { mcp: { sandbox: { filesystem: { allowWrite: ['${input:exclusive}'] } } } },
-			})));
+			await fileService.writeFile(
+				second.toResource('.vscode/mcp.json'),
+				VSBuffer.fromString(
+					JSON.stringify({
+						servers: { kept }
+					})
+				)
+			);
+			await fileService.writeFile(
+				workspaceResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						settings: { mcp: { sandbox: { filesystem: { allowWrite: ['${input:exclusive}'] } } } }
+					})
+				)
+			);
 			changeWorkspace(new Workspace('test', [folder, second], workspaceResource), { added: [second], removed: [], changed: [] });
 			const local = (await service.getInstalled()).find(server => server.name === 'removed')!;
 
@@ -221,16 +292,19 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 				const consumer = { servers: { kept } };
 				const { service, fileService } = await createFixture({
 					userContent: JSON.stringify(removeFromRemote ? consumer : source),
-					remoteUserContent: JSON.stringify(removeFromRemote ? source : consumer),
+					remoteUserContent: JSON.stringify(removeFromRemote ? source : consumer)
 				});
 				const local = (await service.getInstalled()).find(server => server.name === 'removed')!;
 
 				await service.uninstall(local);
 
-				assert.deepStrictEqual({
-					source: JSON.parse((await fileService.readFile(removeFromRemote ? remoteUserResource : userResource)).value.toString()),
-					consumer: JSON.parse((await fileService.readFile(removeFromRemote ? userResource : remoteUserResource)).value.toString()),
-				}, { source: { servers: {}, inputs: [shared] }, consumer });
+				assert.deepStrictEqual(
+					{
+						source: JSON.parse((await fileService.readFile(removeFromRemote ? remoteUserResource : userResource)).value.toString()),
+						consumer: JSON.parse((await fileService.readFile(removeFromRemote ? userResource : remoteUserResource)).value.toString())
+					},
+					{ source: { servers: {}, inputs: [shared] }, consumer }
+				);
 			});
 		}
 
@@ -239,39 +313,49 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			const { service, fileService } = await createFixture({
 				nonDefaultProfile: true,
 				remoteUserContent: original,
-				legacyContent: JSON.stringify({ servers: { kept } }),
+				legacyContent: JSON.stringify({ servers: { kept } })
 			});
 			await fileService.writeFile(remoteProfileResource, VSBuffer.fromString(original));
 			const local = (await service.getInstalled()).find(server => server.name === 'removed')!;
 
 			await service.uninstall(local);
 
-			assert.deepStrictEqual({
-				resource: local.mcpResource.toString(),
-				profile: JSON.parse((await fileService.readFile(remoteProfileResource)).value.toString()),
-				defaultProfile: (await fileService.readFile(remoteUserResource)).value.toString(),
-			}, {
-				resource: remoteProfileResource.toString(),
-				profile: { servers: {}, inputs: [shared] },
-				defaultProfile: original,
-			});
+			assert.deepStrictEqual(
+				{
+					resource: local.mcpResource.toString(),
+					profile: JSON.parse((await fileService.readFile(remoteProfileResource)).value.toString()),
+					defaultProfile: (await fileService.readFile(remoteUserResource)).value.toString()
+				},
+				{
+					resource: remoteProfileResource.toString(),
+					profile: { servers: {}, inputs: [shared] },
+					defaultProfile: original
+				}
+			);
 		});
 
 		test('preserves workspace inputs inherited by a workspace folder', async () => {
 			const workspaceResource = URI.from({ scheme: Schemas.inMemory, path: '/test.code-workspace' });
 			const { service, fileService } = await createFixture({
 				workspaceConfiguration: workspaceResource,
-				legacyContent: JSON.stringify({ servers: { kept } }),
+				legacyContent: JSON.stringify({ servers: { kept } })
 			});
-			await fileService.writeFile(workspaceResource, VSBuffer.fromString(JSON.stringify({
-				folders: [], settings: { mcp: { servers: { removed }, inputs: [shared, exclusive] }, 'editor.fontSize': 14 },
-			})));
+			await fileService.writeFile(
+				workspaceResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						folders: [],
+						settings: { mcp: { servers: { removed }, inputs: [shared, exclusive] }, 'editor.fontSize': 14 }
+					})
+				)
+			);
 			const local = await service.install({ name: 'removed', config: removed }, { target: ConfigurationTarget.WORKSPACE });
 
 			await service.uninstall(local);
 
 			assert.deepStrictEqual(JSON.parse((await fileService.readFile(workspaceResource)).value.toString()), {
-				folders: [], settings: { mcp: { servers: {}, inputs: [shared] }, 'editor.fontSize': 14 },
+				folders: [],
+				settings: { mcp: { servers: {}, inputs: [shared] }, 'editor.fontSize': 14 }
 			});
 		});
 
@@ -287,7 +371,7 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 						await scanning.complete();
 						await resumeScan.p;
 					}
-				},
+				}
 			});
 			const otherResource = URI.from({ scheme: Schemas.inMemory, path: '/other-profile/mcp.json' });
 			await fileService.writeFile(otherResource, VSBuffer.fromString(original));
@@ -303,10 +387,13 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 			}
 			await uninstall;
 
-			assert.deepStrictEqual({
-				originalProfileExists: await fileService.exists(userResource),
-				otherProfile: (await fileService.readFile(otherResource)).value.toString(),
-			}, { originalProfileExists: false, otherProfile: original });
+			assert.deepStrictEqual(
+				{
+					originalProfileExists: await fileService.exists(userResource),
+					otherProfile: (await fileService.readFile(otherResource)).value.toString()
+				},
+				{ originalProfileExists: false, otherProfile: original }
+			);
 		});
 
 		const workspaceResource = URI.from({ scheme: Schemas.inMemory, path: '/test.code-workspace' });
@@ -316,16 +403,19 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 				const { service, fileService } = await createFixture({
 					userContent: original,
 					workspaceConfiguration: resource === workspaceResource ? workspaceResource : undefined,
-					remoteUserContent: resource === remoteUserResource ? '{}' : undefined,
+					remoteUserContent: resource === remoteUserResource ? '{}' : undefined
 				});
 				const [local] = await service.getInstalled();
 				await fileService.writeFile(resource, VSBuffer.fromString('{'));
 
-				await assert.rejects(service.uninstall(local), error =>
-					error instanceof Error
-					&& error.message.includes(resource.toString())
-					&& error.cause instanceof Error
-					&& error.cause.message.includes('Failed to parse scanned MCP servers'));
+				await assert.rejects(
+					service.uninstall(local),
+					error =>
+						error instanceof Error &&
+						error.message.includes(resource.toString()) &&
+						error.cause instanceof Error &&
+						error.cause.message.includes('Failed to parse scanned MCP servers')
+				);
 
 				assert.strictEqual((await fileService.readFile(userResource)).value.toString(), original);
 			});
@@ -336,13 +426,16 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const resource = URI.from({ scheme: Schemas.inMemory, path: '/test.code-workspace' });
 		const { service, fileService } = await createFixture({ workspaceConfiguration: resource });
 		const local = await service.install(server, { target: ConfigurationTarget.WORKSPACE });
-		assert.deepStrictEqual({
-			resource: local.mcpResource.toString(),
-			servers: JSON.parse((await fileService.readFile(resource)).value.toString()).settings.mcp.servers,
-		}, {
-			resource: resource.toString(),
-			servers: { same: server.config },
-		});
+		assert.deepStrictEqual(
+			{
+				resource: local.mcpResource.toString(),
+				servers: JSON.parse((await fileService.readFile(resource)).value.toString()).settings.mcp.servers
+			},
+			{
+				resource: resource.toString(),
+				servers: { same: server.config }
+			}
+		);
 	});
 
 	test('installs in the current workspace file after it changes without a workbench state change, and in the previous one after changing back', async () => {
@@ -372,15 +465,18 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 				await assert.rejects(service.install(server, options), /does not support MCP server installation/);
 				await assert.rejects(service.installFromGallery(gallery, options), /does not support MCP server installation/);
 			}
-			assert.deepStrictEqual({
-				installed: await service.getInstalled(),
-				content: await fileService.exists(resource) ? (await fileService.readFile(resource)).value.toString() : undefined,
-				folderFiles: [await fileService.exists(rootResource), await fileService.exists(legacyResource)],
-			}, {
-				installed: [],
-				content: existing ? content : undefined,
-				folderFiles: [false, false],
-			});
+			assert.deepStrictEqual(
+				{
+					installed: await service.getInstalled(),
+					content: (await fileService.exists(resource)) ? (await fileService.readFile(resource)).value.toString() : undefined,
+					folderFiles: [await fileService.exists(rootResource), await fileService.exists(legacyResource)]
+				},
+				{
+					installed: [],
+					content: existing ? content : undefined,
+					folderFiles: [false, false]
+				}
+			);
 		});
 	}
 
@@ -391,11 +487,14 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const unavailable = toWorkspaceFolder(URI.from({ scheme: Schemas.inMemory, path: '/removed' }));
 		await assert.rejects(service.install(server, { target: unavailable }), /no longer available/);
 		await assert.rejects(service.installFromGallery(upcastPartial<IGalleryMcpServer>({ name: 'gallery' }), { target: unavailable }), /no longer available/);
-		assert.deepStrictEqual({
-			resource: local.mcpResource.toString(),
-			rootExists: await fileService.exists(rootResource),
-			unavailableExists: await fileService.exists(unavailable.uri),
-		}, { resource: rootResource.toString(), rootExists: true, unavailableExists: false });
+		assert.deepStrictEqual(
+			{
+				resource: local.mcpResource.toString(),
+				rootExists: await fileService.exists(rootResource),
+				unavailableExists: await fileService.exists(unavailable.uri)
+			},
+			{ resource: rootResource.toString(), rootExists: true, unavailableExists: false }
+		);
 	});
 
 	test('waits for initial root management readiness before installing', async () => {
@@ -410,19 +509,22 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const settledBeforeScan = settled;
 		await initialScan.complete();
 		const local = await installing;
-		assert.deepStrictEqual({
-			settledBeforeScan,
-			id: local.id,
-			format: local.format,
-			rootExists: await fileService.exists(rootResource),
-			legacyExists: await fileService.exists(legacyResource),
-		}, {
-			settledBeforeScan: false,
-			id: 'workspace-dot-mcp.0.same',
-			format: McpResourceFormat.WorkspaceRoot,
-			rootExists: true,
-			legacyExists: false,
-		});
+		assert.deepStrictEqual(
+			{
+				settledBeforeScan,
+				id: local.id,
+				format: local.format,
+				rootExists: await fileService.exists(rootResource),
+				legacyExists: await fileService.exists(legacyResource)
+			},
+			{
+				settledBeforeScan: false,
+				id: 'workspace-dot-mcp.0.same',
+				format: McpResourceFormat.WorkspaceRoot,
+				rootExists: true,
+				legacyExists: false
+			}
+		);
 	});
 
 	test('defaults to legacy while managing and removing same-name root entries independently', async () => {
@@ -431,42 +533,66 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const root = await service.install(server, { target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root });
 		const installed = (await service.getInstalled()).map(local => ({ id: local.id, format: local.format })).sort((a, b) => a.id.localeCompare(b.id));
 		await service.uninstall(root);
-		assert.deepStrictEqual({
-			installed,
-			remaining: (await service.getInstalled()).map(local => local.id),
-			legacy: JSON.parse((await fileService.readFile(legacyResource)).value.toString()).servers,
-			root: JSON.parse((await fileService.readFile(rootResource)).value.toString()).mcpServers,
-		}, {
-			installed: [{ id: legacy.id, format: McpResourceFormat.Vscode }, { id: root.id, format: McpResourceFormat.WorkspaceRoot }],
-			remaining: [legacy.id],
-			legacy: { same: server.config },
-			root: {},
-		});
+		assert.deepStrictEqual(
+			{
+				installed,
+				remaining: (await service.getInstalled()).map(local => local.id),
+				legacy: JSON.parse((await fileService.readFile(legacyResource)).value.toString()).servers,
+				root: JSON.parse((await fileService.readFile(rootResource)).value.toString()).mcpServers
+			},
+			{
+				installed: [
+					{ id: legacy.id, format: McpResourceFormat.Vscode },
+					{ id: root.id, format: McpResourceFormat.WorkspaceRoot }
+				],
+				remaining: [legacy.id],
+				legacy: { same: server.config },
+				root: {}
+			}
+		);
 	});
 
 	test('scans both existing formats and watches root edits without updating legacy entries', async () => {
 		const { service, fileService } = await createFixture({
 			rootContent: '{"mcpServers":{"same":{"command":"root"}}}',
-			legacyContent: '{"servers":{"same":{"type":"stdio","command":"legacy"}}}',
+			legacyContent: '{"servers":{"same":{"type":"stdio","command":"legacy"}}}'
 		});
 		await service.getInstalled();
-		const updated = Event.toPromise(Event.filter(service.onDidUpdateMcpServersInCurrentProfile, results => results.some(result => result.local?.config.type === McpServerType.LOCAL && result.local.config.command === 'changed')));
+		const updated = Event.toPromise(
+			Event.filter(service.onDidUpdateMcpServersInCurrentProfile, results =>
+				results.some(result => result.local?.config.type === McpServerType.LOCAL && result.local.config.command === 'changed')
+			)
+		);
 		await fileService.writeFile(rootResource, VSBuffer.fromString('{"mcpServers":{"same":{"command":"changed"}}}'));
 		await updated;
-		assert.deepStrictEqual((await service.getInstalled()).map(local => ({
-			id: local.id,
-			command: local.config.type === McpServerType.LOCAL ? local.config.command : undefined,
-		})).sort((a, b) => a.id.localeCompare(b.id)), [
-			{ id: 'mcp.config.ws0.same', command: 'legacy' },
-			{ id: 'workspace-dot-mcp.0.same', command: 'changed' },
-		]);
+		assert.deepStrictEqual(
+			(await service.getInstalled())
+				.map(local => ({
+					id: local.id,
+					command: local.config.type === McpServerType.LOCAL ? local.config.command : undefined
+				}))
+				.sort((a, b) => a.id.localeCompare(b.id)),
+			[
+				{ id: 'mcp.config.ws0.same', command: 'legacy' },
+				{ id: 'workspace-dot-mcp.0.same', command: 'changed' }
+			]
+		);
 	});
 
 	test('rejects root gallery and unsupported manual configurations without changing either file', async () => {
 		const { service, fileService } = await createFixture();
-		await assert.rejects(service.installFromGallery(upcastPartial<IGalleryMcpServer>({ name: 'gallery' }), { target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root }), /Gallery MCP/);
+		await assert.rejects(
+			service.installFromGallery(upcastPartial<IGalleryMcpServer>({ name: 'gallery' }), { target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root }),
+			/Gallery MCP/
+		);
 		await assert.rejects(service.installFromGallery(upcastPartial<IGalleryMcpServer>({ name: 'gallery' }), { mcpResource: rootResource }), /Gallery MCP/);
-		await assert.rejects(service.install({ ...server, config: { ...server.config, dev: { watch: '**/*.ts' } } }, { target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root }), /not supported/);
+		await assert.rejects(
+			service.install(
+				{ ...server, config: { ...server.config, dev: { watch: '**/*.ts' } } },
+				{ target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root }
+			),
+			/not supported/
+		);
 		await assert.rejects(service.install(server, { target: ConfigurationTarget.USER, workspaceConfig: WorkspaceMcpConfigKind.Root }), /workspace folder/);
 		assert.deepStrictEqual([await fileService.exists(rootResource), await fileService.exists(legacyResource)], [false, false]);
 	});
@@ -474,10 +600,13 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 	test('preserves persistence policy enforcement for root installs', async () => {
 		const { service, fileService } = await createFixture({ allowed: false });
 		await assert.rejects(service.install(server, { target: folder, workspaceConfig: WorkspaceMcpConfigKind.Root }), /Blocked by policy/);
-		assert.deepStrictEqual({
-			installed: await service.getInstalled(),
-			exists: await fileService.exists(rootResource),
-		}, { installed: [], exists: false });
+		assert.deepStrictEqual(
+			{
+				installed: await service.getInstalled(),
+				exists: await fileService.exists(rootResource)
+			},
+			{ installed: [], exists: false }
+		);
 	});
 
 	test('waits for newly added folder management before its first root install', async () => {
@@ -487,11 +616,14 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		await fileService.createFolder(added.uri);
 		changeWorkspace(new Workspace('test', [folder, added]), { added: [added], removed: [], changed: [] });
 		const local = await service.install(server, { target: added, workspaceConfig: WorkspaceMcpConfigKind.Root });
-		assert.deepStrictEqual({
-			resource: local.mcpResource.toString(),
-			id: local.id,
-			exists: await fileService.exists(added.toResource('.mcp.json')),
-		}, { resource: added.toResource('.mcp.json').toString(), id: 'workspace-dot-mcp.1.same', exists: true });
+		assert.deepStrictEqual(
+			{
+				resource: local.mcpResource.toString(),
+				id: local.id,
+				exists: await fileService.exists(added.toResource('.mcp.json'))
+			},
+			{ resource: added.toResource('.mcp.json').toString(), id: 'workspace-dot-mcp.1.same', exists: true }
+		);
 	});
 
 	test('updates root identities when a retained workspace folder index changes', async () => {
@@ -505,9 +637,12 @@ suite('WorkbenchMcpManagementService - workspace configurations', () => {
 		const updated = Event.toPromise(service.onDidUpdateMcpServersInCurrentProfile);
 		changeWorkspace(new Workspace('test', [changed]), { added: [], removed: [folder], changed: [changed] });
 		const results = await updated;
-		assert.deepStrictEqual({
-			updated: results.map(result => result.local?.id),
-			installed: (await service.getInstalled()).map(local => local.id),
-		}, { updated: ['workspace-dot-mcp.0.same'], installed: ['workspace-dot-mcp.0.same'] });
+		assert.deepStrictEqual(
+			{
+				updated: results.map(result => result.local?.id),
+				installed: (await service.getInstalled()).map(local => local.id)
+			},
+			{ updated: ['workspace-dot-mcp.0.same'], installed: ['workspace-dot-mcp.0.same'] }
+		);
 	});
 });

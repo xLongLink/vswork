@@ -49,7 +49,7 @@ export function createManageTodoListToolData(): IToolData {
 							type: 'string',
 							enum: ['not-started', 'in-progress', 'completed'],
 							description: 'not-started: Not begun | in-progress: Currently working (max 1) | completed: Fully finished with no blockers'
-						},
+						}
 					},
 					required: ['id', 'title', 'status']
 				}
@@ -66,7 +66,8 @@ export function createManageTodoListToolData(): IToolData {
 		icon: ThemeIcon.fromId(Codicon.checklist.id),
 		displayName: localize('tool.manageTodoList.displayName', 'Manage and track todo items for task planning'),
 		userDescription: localize('tool.manageTodoList.userDescription', 'Manage and track todo items for task planning'),
-		modelDescription: 'Manage a structured todo list to track progress and plan tasks throughout your coding session. Use this tool VERY frequently to ensure task visibility and proper planning.\n\nWhen to use this tool:\n- Complex multi-step work requiring planning and tracking\n- When user provides multiple tasks or requests (numbered/comma-separated)\n- After receiving new instructions that require multiple steps\n- BEFORE starting work on any todo (mark as in-progress)\n- IMMEDIATELY after completing each todo (mark completed individually)\n- When breaking down larger tasks into smaller actionable steps\n- To give users visibility into your progress and planning\n\nWhen NOT to use:\n- Single, trivial tasks that can be completed in one step\n- Purely conversational/informational requests\n- When just reading files or performing simple searches\n\nCRITICAL workflow:\n1. Plan tasks by writing todo list with specific, actionable items\n2. Mark ONE todo as in-progress before starting work\n3. Complete the work for that specific todo\n4. Mark that todo as completed IMMEDIATELY\n5. Move to next todo and repeat\n\nTodo states:\n- not-started: Todo not yet begun\n- in-progress: Currently working (limit ONE at a time)\n- completed: Finished successfully\n\nIMPORTANT: Mark todos completed as soon as they are done. Do not batch completions.',
+		modelDescription:
+			'Manage a structured todo list to track progress and plan tasks throughout your coding session. Use this tool VERY frequently to ensure task visibility and proper planning.\n\nWhen to use this tool:\n- Complex multi-step work requiring planning and tracking\n- When user provides multiple tasks or requests (numbered/comma-separated)\n- After receiving new instructions that require multiple steps\n- BEFORE starting work on any todo (mark as in-progress)\n- IMMEDIATELY after completing each todo (mark completed individually)\n- When breaking down larger tasks into smaller actionable steps\n- To give users visibility into your progress and planning\n\nWhen NOT to use:\n- Single, trivial tasks that can be completed in one step\n- Purely conversational/informational requests\n- When just reading files or performing simple searches\n\nCRITICAL workflow:\n1. Plan tasks by writing todo list with specific, actionable items\n2. Mark ONE todo as in-progress before starting work\n3. Complete the work for that specific todo\n4. Mark that todo as completed IMMEDIATELY\n5. Move to next todo and repeat\n\nTodo states:\n- not-started: Todo not yet begun\n- in-progress: Currently working (limit ONE at a time)\n- completed: Finished successfully\n\nIMPORTANT: Mark todos completed as soon as they are done. Do not batch completions.',
 		source: ToolDataSource.Internal,
 		inputSchema: inputSchema
 	};
@@ -86,7 +87,6 @@ interface IManageTodoListToolInputParams {
 }
 
 export class ManageTodoListTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@IChatTodoListService private readonly chatTodoListService: IChatTodoListService,
 		@ILogService private readonly logService: ILogService,
@@ -108,10 +108,12 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 		}
 		if (!chatSessionResource) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'Error: No session resource available'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'Error: No session resource available'
+					}
+				]
 			};
 		}
 
@@ -123,14 +125,15 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			} else {
 				return this.handleWriteOperation(args, chatSessionResource);
 			}
-
 		} catch (error) {
 			const errorMessage = `Error: ${error instanceof Error ? error.message : 'Unknown error'}`;
 			return {
-				content: [{
-					kind: 'text',
-					value: errorMessage
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: errorMessage
+					}
+				]
 			};
 		}
 	}
@@ -146,7 +149,7 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 		let message: string | undefined;
 
 		if (args.operation === 'read') {
-			message = localize('todo.readOperation', "Read todo list");
+			message = localize('todo.readOperation', 'Read todo list');
 		} else if (args.todoList) {
 			message = this.generatePastTenseMessage(currentTodoItems, args.todoList);
 		}
@@ -158,13 +161,13 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			status: todo.status
 		}));
 
-		const invocationLabel = message?.replace(/^(Starting|Completed): /i, '') ?? localize('todo.updatingList', "Updating todo list");
+		const invocationLabel = message?.replace(/^(Starting|Completed): /i, '') ?? localize('todo.updatingList', 'Updating todo list');
 		const invocationMessage = new MarkdownString(invocationLabel);
 
 		return {
 			invocationMessage,
 			presentation: items.length ? undefined : ToolInvocationPresentation.Hidden,
-			pastTenseMessage: new MarkdownString(message ?? localize('todo.updatedList', "Updated todo list")),
+			pastTenseMessage: new MarkdownString(message ?? localize('todo.updatedList', 'Updated todo list')),
 			toolSpecificData: {
 				kind: 'todoList',
 				todoList: todoList
@@ -178,8 +181,8 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 		// "Updated todo list" message rather than showing "Created 0 todos".
 		if (currentTodos.length === 0 && newTodos.length > 0) {
 			return newTodos.length === 1
-				? localize('todo.created.single', "Created 1 todo")
-				: localize('todo.created.multiple', "Created {0} todos", newTodos.length);
+				? localize('todo.created.single', 'Created 1 todo')
+				: localize('todo.created.multiple', 'Created {0} todos', newTodos.length);
 		}
 
 		// Create map for easier comparison
@@ -195,7 +198,7 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			const startedTodo = startedTodos[0]; // Should only be one in-progress at a time
 			const totalTodos = newTodos.length;
 			const currentPosition = newTodos.findIndex(todo => todo.id === startedTodo.id) + 1;
-			return localize('todo.starting', "Starting: *{0}* ({1}/{2})", startedTodo.title, currentPosition, totalTodos);
+			return localize('todo.starting', 'Starting: *{0}* ({1}/{2})', startedTodo.title, currentPosition, totalTodos);
 		}
 
 		// Check for newly completed todos
@@ -208,19 +211,19 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			const completedTodo = completedTodos[0]; // Get the first completed todo for the message
 			const totalTodos = newTodos.length;
 			const currentPosition = newTodos.findIndex(todo => todo.id === completedTodo.id) + 1;
-			return localize('todo.completed', "Completed: *{0}* ({1}/{2})", completedTodo.title, currentPosition, totalTodos);
+			return localize('todo.completed', 'Completed: *{0}* ({1}/{2})', completedTodo.title, currentPosition, totalTodos);
 		}
 
 		// Check for new todos added
 		const addedTodos = newTodos.filter(newTodo => !currentTodoMap.has(newTodo.id));
 		if (addedTodos.length > 0) {
 			return addedTodos.length === 1
-				? localize('todo.added.single', "Added 1 todo")
-				: localize('todo.added.multiple', "Added {0} todos", addedTodos.length);
+				? localize('todo.added.single', 'Added 1 todo')
+				: localize('todo.added.multiple', 'Added {0} todos', addedTodos.length);
 		}
 
 		// Default message for other updates
-		return localize('todo.updated', "Updated todo list");
+		return localize('todo.updated', 'Updated todo list');
 	}
 
 	private handleRead(todoItems: IChatTodo[], sessionResource: URI): string {
@@ -237,35 +240,36 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 		const readResult = this.handleRead(todoItems, chatSessionResource);
 		const statusCounts = this.calculateStatusCounts(todoItems);
 
-		this.telemetryService.publicLog2<TodoListToolInvokedEvent, TodoListToolInvokedClassification>(
-			'todoListToolInvoked',
-			{
-				operation: 'read',
-				notStartedCount: statusCounts.notStartedCount,
-				inProgressCount: statusCounts.inProgressCount,
-				completedCount: statusCounts.completedCount
-			}
-		);
+		this.telemetryService.publicLog2<TodoListToolInvokedEvent, TodoListToolInvokedClassification>('todoListToolInvoked', {
+			operation: 'read',
+			notStartedCount: statusCounts.notStartedCount,
+			inProgressCount: statusCounts.inProgressCount,
+			completedCount: statusCounts.completedCount
+		});
 
 		return {
-			content: [{
-				kind: 'text',
-				value: readResult
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: readResult
+				}
+			]
 		};
 	}
 
 	private handleWriteOperation(args: IManageTodoListToolInputParams, chatSessionResource: URI): IToolResult {
 		if (!args.todoList) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'Error: todoList is required for write operation'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'Error: todoList is required for write operation'
+					}
+				]
 			};
 		}
 
-		const todoList: IChatTodo[] = args.todoList.map((parsedTodo) => ({
+		const todoList: IChatTodo[] = args.todoList.map(parsedTodo => ({
 			id: parsedTodo.id,
 			title: parsedTodo.title,
 			status: parsedTodo.status
@@ -281,8 +285,7 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 		const warnings: string[] = [];
 		if (todoList.length < 3) {
 			warnings.push('Warning: Small todo list (<3 items). This task might not need a todo list.');
-		}
-		else if (todoList.length > 10) {
+		} else if (todoList.length > 10) {
 			warnings.push('Warning: Large todo list (>10 items). Consider keeping the list focused and actionable.');
 		}
 
@@ -290,21 +293,20 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			warnings.push('Warning: Did you mean to update so many todos at the same time? Consider working on them one by one.');
 		}
 
-		this.telemetryService.publicLog2<TodoListToolInvokedEvent, TodoListToolInvokedClassification>(
-			'todoListToolInvoked',
-			{
-				operation: 'write',
-				notStartedCount: statusCounts.notStartedCount,
-				inProgressCount: statusCounts.inProgressCount,
-				completedCount: statusCounts.completedCount
-			}
-		);
+		this.telemetryService.publicLog2<TodoListToolInvokedEvent, TodoListToolInvokedClassification>('todoListToolInvoked', {
+			operation: 'write',
+			notStartedCount: statusCounts.notStartedCount,
+			inProgressCount: statusCounts.inProgressCount,
+			completedCount: statusCounts.completedCount
+		});
 
 		return {
-			content: [{
-				kind: 'text',
-				value: `Successfully wrote todo list${warnings.length ? '\n\n' + warnings.join('\n') : ''}`
-			}],
+			content: [
+				{
+					kind: 'text',
+					value: `Successfully wrote todo list${warnings.length ? '\n\n' + warnings.join('\n') : ''}`
+				}
+			],
 			toolMetadata: {
 				warnings: warnings
 			}
@@ -323,25 +325,27 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
 			return '';
 		}
 
-		return todoList.map(todo => {
-			let checkbox: string;
-			switch (todo.status) {
-				case 'completed':
-					checkbox = '[x]';
-					break;
-				case 'in-progress':
-					checkbox = '[-]';
-					break;
-				case 'not-started':
-				default:
-					checkbox = '[ ]';
-					break;
-			}
+		return todoList
+			.map(todo => {
+				let checkbox: string;
+				switch (todo.status) {
+					case 'completed':
+						checkbox = '[x]';
+						break;
+					case 'in-progress':
+						checkbox = '[-]';
+						break;
+					case 'not-started':
+					default:
+						checkbox = '[ ]';
+						break;
+				}
 
-			const lines = [`- ${checkbox} ${todo.title}`];
+				const lines = [`- ${checkbox} ${todo.title}`];
 
-			return lines.join('\n');
-		}).join('\n');
+				return lines.join('\n');
+			})
+			.join('\n');
 	}
 
 	private calculateTodoChanges(oldList: IChatTodo[], newList: IChatTodo[]): number {
@@ -372,8 +376,18 @@ type TodoListToolInvokedEvent = {
 
 type TodoListToolInvokedClassification = {
 	operation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The operation performed on the todo list (read or write).' };
-	notStartedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of tasks with not-started status.' };
-	inProgressCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of tasks with in-progress status.' };
+	notStartedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of tasks with not-started status.';
+	};
+	inProgressCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of tasks with in-progress status.';
+	};
 	completedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of tasks with completed status.' };
 	owner: 'bhavyaus';
 	comment: 'Provides insight into the usage of the todo list tool including detailed task status distribution.';

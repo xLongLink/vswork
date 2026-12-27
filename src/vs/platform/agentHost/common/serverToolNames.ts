@@ -30,7 +30,7 @@ export const enum SessionServerToolName {
 	GetSessionContext = 'get_session_context',
 	DeleteSession = 'delete_session',
 	MoveSession = 'move_session',
-	CheckoutPullRequestSession = 'checkout_pr_session',
+	CheckoutPullRequestSession = 'checkout_pr_session'
 }
 
 /**
@@ -43,10 +43,10 @@ export function isRenameChatTool(toolName: string): boolean {
 	return toolName === SessionServerToolName.RenameChat || toolName.endsWith(`__${SessionServerToolName.RenameChat}`);
 }
 
-/** Names of the artifact server tools, shared between `common/` and `node/`. */export const enum ArtifactServerToolName {
+/** Names of the artifact server tools, shared between `common/` and `node/`. */ export const enum ArtifactServerToolName {
 	AddArtifactOrReference = 'add_artifact_or_reference',
 	RemoveArtifactOrReference = 'remove_artifact_or_reference',
-	ListArtifactsAndReferences = 'list_artifacts_and_references',
+	ListArtifactsAndReferences = 'list_artifacts_and_references'
 }
 
 /**
@@ -57,7 +57,7 @@ export function isRenameChatTool(toolName: string): boolean {
 export const LEGACY_ARTIFACT_SERVER_TOOL_NAMES: ReadonlyMap<string, string> = new Map([
 	['add_artifact', ArtifactServerToolName.AddArtifactOrReference as string],
 	['remove_artifact', ArtifactServerToolName.RemoveArtifactOrReference as string],
-	['list_artifacts', ArtifactServerToolName.ListArtifactsAndReferences as string],
+	['list_artifacts', ArtifactServerToolName.ListArtifactsAndReferences as string]
 ]);
 
 /** Names of the tools that read and operate the integrations of recorded artifacts. */
@@ -65,12 +65,12 @@ export const enum ArtifactIntegrationServerToolName {
 	GetArtifactStatus = 'get_artifact_status',
 	RunArtifactAction = 'run_artifact_action',
 	SetArtifactAutomation = 'set_artifact_automation',
-	DisableArtifactAutomation = 'disable_artifact_automation',
+	DisableArtifactAutomation = 'disable_artifact_automation'
 }
 
 /** Name of the tool that presents finished work to the user, shared between `common/` and `node/`. */
 export const enum WorkPresentationServerToolName {
-	PresentWork = 'present_work',
+	PresentWork = 'present_work'
 }
 
 /** Whether {@link toolName} (bare, or prefixed like Claude's `mcp__<server>__<name>`) refers to `present_work`. */
@@ -80,5 +80,5 @@ export function isPresentWorkTool(toolName: string): boolean {
 
 /** Name of the tool that offers the user to hand the chat off to another agent with a new prompt. */
 export const enum HandoffServerToolName {
-	Handoff = 'request_agent_handoff',
+	Handoff = 'request_agent_handoff'
 }

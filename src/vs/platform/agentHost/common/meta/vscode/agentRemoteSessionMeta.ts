@@ -34,17 +34,22 @@ export function readRemoteSessionOrigin(source: { readonly _meta?: Record<string
 		return undefined;
 	}
 	const { session: rawSession, chat: rawChat, depth } = value as Record<string, unknown>;
-	if (typeof rawSession !== 'string' || typeof rawChat !== 'string'
-		|| typeof depth !== 'number' || !Number.isSafeInteger(depth) || depth < 0) {
+	if (typeof rawSession !== 'string' || typeof rawChat !== 'string' || typeof depth !== 'number' || !Number.isSafeInteger(depth) || depth < 0) {
 		return undefined;
 	}
 	try {
 		const session = URI.parse(rawSession, true);
 		const chat = URI.parse(rawChat, true);
-		if ((!session.scheme.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX) && !isRemoteAgentHostSessionType(session.scheme))
-			|| session.scheme === LOCAL_AGENT_HOST_SCHEME_PREFIX
-			|| session.authority || session.query || session.fragment || !session.path.startsWith('/') || session.path.length <= 1
-			|| !isEqual(session, chat.with({ fragment: '' }))) {
+		if (
+			(!session.scheme.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX) && !isRemoteAgentHostSessionType(session.scheme)) ||
+			session.scheme === LOCAL_AGENT_HOST_SCHEME_PREFIX ||
+			session.authority ||
+			session.query ||
+			session.fragment ||
+			!session.path.startsWith('/') ||
+			session.path.length <= 1 ||
+			!isEqual(session, chat.with({ fragment: '' }))
+		) {
 			return undefined;
 		}
 		return { session: session.toString(), chat: chat.toString(), depth };
@@ -70,7 +75,7 @@ export function readRemoteSessionDepth(source: { readonly _meta?: Record<string,
 export function withRemoteSessionOrigin(meta: Record<string, unknown> | undefined, origin: IRemoteSessionOrigin): Record<string, unknown> {
 	return {
 		...withSessionSpawnDepth(meta, Math.max(readRemoteSessionDepth({ _meta: meta }), origin.depth)),
-		[REMOTE_SESSION_ORIGIN_METADATA_KEY]: { session: origin.session, chat: origin.chat, depth: origin.depth },
+		[REMOTE_SESSION_ORIGIN_METADATA_KEY]: { session: origin.session, chat: origin.chat, depth: origin.depth }
 	};
 }
 
@@ -83,6 +88,6 @@ export function toRemoteSessionMessageMetadata(sourceSession: string, sourceChat
 	return toAgentMessageDelegationMeta({
 		sourceSession,
 		...(sourceChat !== undefined ? { sourceChat } : {}),
-		...(sourceTurnId !== undefined ? { sourceTurnId } : {}),
+		...(sourceTurnId !== undefined ? { sourceTurnId } : {})
 	});
 }

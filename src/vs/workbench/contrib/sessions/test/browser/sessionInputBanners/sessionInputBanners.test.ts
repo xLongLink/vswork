@@ -53,7 +53,8 @@ suite('SessionInputBanners', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	for (const isDraft of [false, true]) {
-		test(`groups actionable ${isDraft ? 'draft' : 'ready'} PRs, hides merged PR comments, scopes the combined request, and dismisses one carousel item`, () => testActionablePullRequests(isDraft));
+		test(`groups actionable ${isDraft ? 'draft' : 'ready'} PRs, hides merged PR comments, scopes the combined request, and dismisses one carousel item`, () =>
+			testActionablePullRequests(isDraft));
 	}
 
 	test('shows the pull requests of the session of its window, not of the globally active session', () => {
@@ -61,9 +62,9 @@ suite('SessionInputBanners', () => {
 		const sessionOf = (id: string, prNumber: number) => {
 			const chat = upcastPartial<IChat>({
 				resource: URI.parse(`local-agent-host-chat:/${id}/main`),
-				workspace: observableValue<ISessionWorkspace | undefined>('workspace', workspaceWithPullRequests(`/${id}`, [pullRequest(prNumber)])),
+				workspace: observableValue<ISessionWorkspace | undefined>('workspace', workspaceWithPullRequests(`/${id}`, [pullRequest(prNumber)]))
 			});
-			return new class extends mock<ITestSessionWithChat>() {
+			return new (class extends mock<ITestSessionWithChat>() {
 				override readonly sessionId = id;
 				override readonly resource = URI.parse(`local-agent-host:/${id}`);
 				override readonly providerId = LOCAL_AGENT_HOST_PROVIDER_ID;
@@ -71,7 +72,7 @@ suite('SessionInputBanners', () => {
 				override readonly mainChat = observableValue<IChat>('mainChat', chat);
 				override readonly activeChat = observableValue<IChat>('activeChat', chat);
 				override readonly isCreated = constObservable(true);
-			}();
+			})();
 		};
 		const windowA = sessionOf('window-a', 1);
 		const windowB = sessionOf('window-b', 2);
@@ -79,74 +80,114 @@ suite('SessionInputBanners', () => {
 		const ciModels = new Map([
 			[1, ciModel([failedCheck(1)])],
 			[2, ciModel([failedCheck(1), failedCheck(2)])],
-			[3, ciModel([failedCheck(1), failedCheck(2), failedCheck(3)])],
+			[3, ciModel([failedCheck(1), failedCheck(2), failedCheck(3)])]
 		]);
 
 		const instantiationService = store.add(new TestInstantiationService());
 		// Created on first use, from the session providers stubbed by then
 		instantiationService.set(ISessionAgentMergeService, new SyncDescriptor(SessionAgentMergeService) as unknown as ISessionAgentMergeService);
 		// The chat window of session A has focus: it is the globally active session.
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', windowA);
-			readonly mainWindowActiveSession = observableValue<ITestSessionWithChat | undefined>('mainWindowActiveSession', main);
-		}());
-		const agentHostProvider = new class extends mock<IAgentHostSessionsProvider>() {
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', windowA);
+				readonly mainWindowActiveSession = observableValue<ITestSessionWithChat | undefined>('mainWindowActiveSession', main);
+			})()
+		);
+		const agentHostProvider = new (class extends mock<IAgentHostSessionsProvider>() {
 			override readonly id = LOCAL_AGENT_HOST_PROVIDER_ID;
 			override readonly onDidChangeSessions = Event.None;
 			override readonly onDidChangeSessionConfig = Event.None;
-			override getAgentMergeClientStateObservable() { return observableValue<AgentMergeSessionState>('agentMergeState', { enabled: false }); }
-		}();
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override readonly onDidChangeProviders = Event.None;
-			override getProvider<T extends ISessionsProvider>(): T | undefined {
-				return agentHostProvider as unknown as T;
+			override getAgentMergeClientStateObservable() {
+				return observableValue<AgentMergeSessionState>('agentMergeState', { enabled: false });
 			}
-		}());
+		})();
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override readonly onDidChangeProviders = Event.None;
+				override getProvider<T extends ISessionsProvider>(): T | undefined {
+					return agentHostProvider as unknown as T;
+				}
+			})()
+		);
 		const configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		instantiationService.stub(IConfigurationService, configuration);
-		instantiationService.stub(IGitHubService, new class extends mock<IGitHubService>() {
-			override createPullRequestModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestModel> {
-				return new ImmortalReference(pullRequestModel(prNumber, `Pull request ${prNumber}`, false));
-			}
-			override createPullRequestCIModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestCIModel> {
-				return new ImmortalReference(ciModels.get(prNumber)!);
-			}
-		}());
-		instantiationService.stub(IAgentFeedbackService, new class extends mock<IAgentFeedbackService>() {
-			override readonly onDidChangeFeedback = Event.None;
-			override getFeedback(): readonly IAgentFeedback[] { return []; }
-		}());
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { }());
+		instantiationService.stub(
+			IGitHubService,
+			new (class extends mock<IGitHubService>() {
+				override createPullRequestModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestModel> {
+					return new ImmortalReference(pullRequestModel(prNumber, `Pull request ${prNumber}`, false));
+				}
+				override createPullRequestCIModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestCIModel> {
+					return new ImmortalReference(ciModels.get(prNumber)!);
+				}
+			})()
+		);
+		instantiationService.stub(
+			IAgentFeedbackService,
+			new (class extends mock<IAgentFeedbackService>() {
+				override readonly onDidChangeFeedback = Event.None;
+				override getFeedback(): readonly IAgentFeedback[] {
+					return [];
+				}
+			})()
+		);
+		instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override readonly onDidAddWidget = Event.None;
-		}());
-		instantiationService.stub(IHoverService, upcastPartial<IHoverService>({
-			setupManagedHover: () => upcastPartial<IManagedHover>({ dispose() { } }),
-		}));
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({ showContextMenu() { } }));
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override readonly onDidAddWidget = Event.None;
+			})()
+		);
+		instantiationService.stub(
+			IHoverService,
+			upcastPartial<IHoverService>({
+				setupManagedHover: () => upcastPartial<IManagedHover>({ dispose() {} })
+			})
+		);
+		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({ showContextMenu() {} }));
 
 		// Each chat window scopes its views to its own session; the main window to the session it shows.
 		const contextKeyService = upcastPartial<IContextKeyService>({});
-		const hostOf = (kind: SessionHostKind, session: ITestSessionWithChat) => new SessionHost({ kind, parent: undefined, session: constObservable<ITestSessionWithChat | undefined>(session), chat: constObservable(session?.activeChat?.get()), contextKeyService });
+		const hostOf = (kind: SessionHostKind, session: ITestSessionWithChat) =>
+			new SessionHost({
+				kind,
+				parent: undefined,
+				session: constObservable<ITestSessionWithChat | undefined>(session),
+				chat: constObservable(session?.activeChat?.get()),
+				contextKeyService
+			});
 		const bannersIn = (host: ISessionHost) => {
 			const banners = store.add(instantiationService.createChild(new ServiceCollection([ISessionHost, host])).createInstance(SessionInputBanners));
 			// Every chat window's session view is active, as is the main window's.
 			banners.setActive(true);
 			return currentBanner(banners).text;
 		};
-		assert.deepStrictEqual({
-			windowA: bannersIn(hostOf(SessionHostKind.ChatWindow, windowA)),
-			windowB: bannersIn(hostOf(SessionHostKind.ChatWindow, windowB)),
-			// A pane of the main window shows the banners of the main window's session.
-			main: bannersIn(new SessionHost({ kind: SessionHostKind.Pane, parent: hostOf(SessionHostKind.MainWindow, main), session: constObservable<ITestSessionWithChat | undefined>(windowA), chat: constObservable(windowA?.activeChat?.get()), contextKeyService })),
-		}, {
-			windowA: '1 check failed',
-			windowB: '2 out of 2 checks failed',
-			main: '3 out of 3 checks failed',
-		});
+		assert.deepStrictEqual(
+			{
+				windowA: bannersIn(hostOf(SessionHostKind.ChatWindow, windowA)),
+				windowB: bannersIn(hostOf(SessionHostKind.ChatWindow, windowB)),
+				// A pane of the main window shows the banners of the main window's session.
+				main: bannersIn(
+					new SessionHost({
+						kind: SessionHostKind.Pane,
+						parent: hostOf(SessionHostKind.MainWindow, main),
+						session: constObservable<ITestSessionWithChat | undefined>(windowA),
+						chat: constObservable(windowA?.activeChat?.get()),
+						contextKeyService
+					})
+				)
+			},
+			{
+				windowA: '1 check failed',
+				windowB: '2 out of 2 checks failed',
+				main: '3 out of 3 checks failed'
+			}
+		);
 	});
 
 	async function testActionablePullRequests(isDraft: boolean): Promise<void> {
@@ -155,15 +196,18 @@ suite('SessionInputBanners', () => {
 		const sessionWorkspace = observableValue<ISessionWorkspace | undefined>('workspace', workspaceWithPullRequests('/workspace', pullRequests));
 		const mainChat = upcastPartial<IChat>({
 			resource: URI.parse('local-agent-host-chat:/session-1/main'),
-			workspace: sessionWorkspace,
+			workspace: sessionWorkspace
 		});
 		const secondaryPullRequest = pullRequest(38);
 		const secondaryChat = upcastPartial<IChat>({
 			resource: URI.parse('local-agent-host-chat:/session-1/secondary'),
-			workspace: observableValue<ISessionWorkspace | undefined>('secondaryWorkspace', workspaceWithPullRequests('/workspace-secondary', [secondaryPullRequest])),
+			workspace: observableValue<ISessionWorkspace | undefined>(
+				'secondaryWorkspace',
+				workspaceWithPullRequests('/workspace-secondary', [secondaryPullRequest])
+			)
 		});
 		const activeChat = observableValue<IChat>('activeChat', mainChat);
-		const session = new class extends mock<ITestSessionWithChat>() {
+		const session = new (class extends mock<ITestSessionWithChat>() {
 			override readonly sessionId = 'session-1';
 			override readonly resource = sessionResource;
 			override readonly providerId = LOCAL_AGENT_HOST_PROVIDER_ID;
@@ -172,23 +216,25 @@ suite('SessionInputBanners', () => {
 			override readonly mainChat = observableValue<IChat>('mainChat', mainChat);
 			override readonly activeChat = activeChat;
 			override readonly isCreated = constObservable(true);
-		}();
-		const sessionsService = new class extends mock<ISessionsService>() {
+		})();
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			readonly activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', session);
-		}();
+		})();
 		const agentMergeState = observableValue<AgentMergeSessionState>('agentMergeState', { enabled: false });
-		const agentHostProvider = new class extends mock<IAgentHostSessionsProvider>() {
+		const agentHostProvider = new (class extends mock<IAgentHostSessionsProvider>() {
 			override readonly id = LOCAL_AGENT_HOST_PROVIDER_ID;
 			override readonly onDidChangeSessions = Event.None;
 			override readonly onDidChangeSessionConfig = Event.None;
-			override getAgentMergeClientStateObservable() { return agentMergeState; }
-		}();
-		const sessionsProvidersService = new class extends mock<ISessionsProvidersService>() {
+			override getAgentMergeClientStateObservable() {
+				return agentMergeState;
+			}
+		})();
+		const sessionsProvidersService = new (class extends mock<ISessionsProvidersService>() {
 			override readonly onDidChangeProviders = Event.None;
 			override getProvider<T extends ISessionsProvider>(): T | undefined {
 				return agentHostProvider as unknown as T;
 			}
-		}();
+		})();
 
 		const pullRequest41Model = pullRequestModel(41, 'Older pull request', isDraft);
 		const prModels = new Map<number, GitHubPullRequestModel>([
@@ -197,23 +243,23 @@ suite('SessionInputBanners', () => {
 			[40, pullRequestModel(40, 'Closed pull request', isDraft, GitHubPullRequestState.Closed)],
 			[39, pullRequestModel(39, 'Merged pull request', false, GitHubPullRequestState.Merged)],
 			[38, pullRequestModel(38, 'Secondary chat pull request', isDraft)],
-			[37, unresolvedPullRequestModel()],
+			[37, unresolvedPullRequestModel()]
 		]);
 		const ciModels = new Map([
 			[42, ciModel([failedCheck(1), failedCheck(2)])],
 			[41, ciModel([])],
 			[40, ciModel([failedCheck(3)])],
 			[39, ciModel([failedCheck(4)])],
-			[38, ciModel([failedCheck(5)])],
+			[38, ciModel([failedCheck(5)])]
 		]);
-		const gitHubService = new class extends mock<IGitHubService>() {
+		const gitHubService = new (class extends mock<IGitHubService>() {
 			override createPullRequestModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestModel> {
 				return new ImmortalReference(prModels.get(prNumber)!);
 			}
 			override createPullRequestCIModelReference(_owner: string, _repo: string, prNumber: number): IReference<GitHubPullRequestCIModel> {
 				return new ImmortalReference(ciModels.get(prNumber)!);
 			}
-		}();
+		})();
 
 		let feedbackItems: IAgentFeedback[] = [
 			prFeedback('pr-42-a', sessionResource, 42),
@@ -221,17 +267,19 @@ suite('SessionInputBanners', () => {
 			prFeedback('pr-41', sessionResource, 41),
 			prFeedback('pr-39', sessionResource, 39),
 			prFeedback('pr-37', sessionResource, 37),
-			agentFeedback('agent', sessionResource),
+			agentFeedback('agent', sessionResource)
 		];
 		const onDidChangeFeedback = store.add(new Emitter<{ sessionResource: URI; feedbackItems: readonly IAgentFeedback[] }>());
 		let submitted: ISubmitFeedbackOptions | undefined;
 		let submittedResource: URI | undefined;
 		let revealedFeedback: { sessionResource: URI; feedbackId: string } | undefined;
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedback = onDidChangeFeedback.event;
-			override getFeedback(): readonly IAgentFeedback[] { return feedbackItems; }
+			override getFeedback(): readonly IAgentFeedback[] {
+				return feedbackItems;
+			}
 			override acceptFeedback(_sessionResource: URI, feedbackId: string): void {
-				feedbackItems = feedbackItems.map(item => item.id === feedbackId ? { ...item, state: AgentFeedbackState.Accepted } : item);
+				feedbackItems = feedbackItems.map(item => (item.id === feedbackId ? { ...item, state: AgentFeedbackState.Accepted } : item));
 				onDidChangeFeedback.fire({ sessionResource, feedbackItems });
 			}
 			override async submitFeedback(sessionResource: URI, options?: ISubmitFeedbackOptions): Promise<boolean> {
@@ -243,81 +291,95 @@ suite('SessionInputBanners', () => {
 			override async revealFeedback(sessionResource: URI, feedbackId: string): Promise<void> {
 				revealedFeedback = { sessionResource, feedbackId };
 			}
-		}();
+		})();
 
 		const chatWidget = upcastPartial<IChatWidget>({
-			acceptInput: async () => upcastPartial<IChatResponseModel>({}),
+			acceptInput: async () => upcastPartial<IChatResponseModel>({})
 		});
 		const widgetLookups: URI[] = [];
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidAddWidget = Event.None;
 			override getWidgetBySessionResource(resource: URI): IChatWidget {
 				widgetLookups.push(resource);
 				return chatWidget;
 			}
-		}();
+		})();
 		const storageService = store.add(new TestStorageService());
 		const instantiationService = store.add(new TestInstantiationService());
 		// Created on first use, from the session providers stubbed by then
 		instantiationService.set(ISessionAgentMergeService, new SyncDescriptor(SessionAgentMergeService) as unknown as ISessionAgentMergeService);
-		instantiationService.stub(IHoverService, upcastPartial<IHoverService>({
-			setupManagedHover: () => upcastPartial<IManagedHover>({ dispose() { } }),
-		}));
+		instantiationService.stub(
+			IHoverService,
+			upcastPartial<IHoverService>({
+				setupManagedHover: () => upcastPartial<IManagedHover>({ dispose() {} })
+			})
+		);
 		let dropdownActions: readonly IAction[] = [];
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-			showContextMenu(delegate) {
-				dropdownActions = delegate.getActions?.() ?? [];
-			},
-		}));
+		instantiationService.stub(
+			IContextMenuService,
+			upcastPartial<IContextMenuService>({
+				showContextMenu(delegate) {
+					dropdownActions = delegate.getActions?.() ?? [];
+				}
+			})
+		);
 		let revealedPullRequest: { commandId: string; args: readonly unknown[] } | undefined;
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override async executeCommand<T>(commandId: string, ...args: unknown[]): Promise<T | undefined> {
 				const [options] = args;
-				assert.ok(options !== null && typeof options === 'object' && hasKey(options, { pullRequest: true }), 'Expected the reveal command argument to contain a pullRequest');
+				assert.ok(
+					options !== null && typeof options === 'object' && hasKey(options, { pullRequest: true }),
+					'Expected the reveal command argument to contain a pullRequest'
+				);
 				revealedPullRequest = { commandId, args };
 				return undefined;
 			}
-		}();
+		})();
 
 		const configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
-		const banners = store.add(new SessionInputBanners(
-			stubSessionHosts(instantiationService, store, { session: sessionsService.activeSession }).mainHost,
-			configuration,
-			new SessionAgentMergeService(sessionsProvidersService, configuration),
-			gitHubService,
-			feedbackService,
-			commandService,
-			storageService,
-			instantiationService,
-			new NullLogService(),
-			chatWidgetService,
-		));
+		const banners = store.add(
+			new SessionInputBanners(
+				stubSessionHosts(instantiationService, store, { session: sessionsService.activeSession }).mainHost,
+				configuration,
+				new SessionAgentMergeService(sessionsProvidersService, configuration),
+				gitHubService,
+				feedbackService,
+				commandService,
+				storageService,
+				instantiationService,
+				new NullLogService(),
+				chatWidgetService
+			)
+		);
 		banners.setActive(true);
 
-		assert.deepStrictEqual({
-			current: currentBanner(banners),
-			ciPolling: [...ciModels].map(([number, model]) => ({
-				number,
-				refreshCalls: model.refreshCalls,
-				startPollingCalls: model.startPollingCalls,
-			})),
-		}, {
-			current: {
-				position: '1/3',
-				reference: '#42',
-				text: '2 Checks Failing | 2 PR Comments',
-				splitButtons: 1,
-				actions: ['Fix Checks & Address Comments'],
+		assert.deepStrictEqual(
+			{
+				current: currentBanner(banners),
+				ciPolling: [...ciModels].map(([number, model]) => ({
+					number,
+					refreshCalls: model.refreshCalls,
+					startPollingCalls: model.startPollingCalls
+				}))
 			},
-			ciPolling: [
-				{ number: 42, refreshCalls: 1, startPollingCalls: 1 },
-				{ number: 41, refreshCalls: 1, startPollingCalls: 1 },
-				{ number: 40, refreshCalls: 0, startPollingCalls: 0 },
-				{ number: 39, refreshCalls: 0, startPollingCalls: 0 },
-				{ number: 38, refreshCalls: 0, startPollingCalls: 0 },
-			],
-		});
+			{
+				current: {
+					position: '1/3',
+					reference: '#42',
+					text: '2 Checks Failing | 2 PR Comments',
+					splitButtons: 1,
+					actions: ['Fix Checks & Address Comments']
+				},
+				ciPolling: [
+					{ number: 42, refreshCalls: 1, startPollingCalls: 1 },
+					{ number: 41, refreshCalls: 1, startPollingCalls: 1 },
+					{ number: 40, refreshCalls: 0, startPollingCalls: 0 },
+					{ number: 39, refreshCalls: 0, startPollingCalls: 0 },
+					{ number: 38, refreshCalls: 0, startPollingCalls: 0 }
+				]
+			}
+		);
 
 		const dropdownButton = banners.domNode.querySelector<HTMLElement>('.monaco-dropdown-button');
 		assert.ok(dropdownButton, 'Expected the combined banner to have a dropdown button');
@@ -328,49 +390,58 @@ suite('SessionInputBanners', () => {
 		assert.ok(revealCommentsAction, 'Expected a Reveal Comments dropdown action');
 		await revealCIAction.run();
 		await revealCommentsAction.run();
-		assert.deepStrictEqual({
-			dropdownLabels: dropdownActions.map(action => action.label),
-			revealedPullRequest,
-			revealedFeedback,
-			submitted,
-			fixRequested: ciModels.get(42)?.fixRequested.get(),
-		}, {
-			dropdownLabels: ['Fix Checks', 'Address Comments', 'Reveal Checks', 'Reveal Comments'],
-			revealedPullRequest: { commandId: OPEN_PULL_REQUEST_ACTION_ID, args: [{ pullRequest: pullRequests[0] }] },
-			revealedFeedback: { sessionResource, feedbackId: 'pr-42-a' },
-			submitted: undefined,
-			fixRequested: false,
-		});
+		assert.deepStrictEqual(
+			{
+				dropdownLabels: dropdownActions.map(action => action.label),
+				revealedPullRequest,
+				revealedFeedback,
+				submitted,
+				fixRequested: ciModels.get(42)?.fixRequested.get()
+			},
+			{
+				dropdownLabels: ['Fix Checks', 'Address Comments', 'Reveal Checks', 'Reveal Comments'],
+				revealedPullRequest: { commandId: OPEN_PULL_REQUEST_ACTION_ID, args: [{ pullRequest: pullRequests[0] }] },
+				revealedFeedback: { sessionResource, feedbackId: 'pr-42-a' },
+				submitted: undefined,
+				fixRequested: false
+			}
+		);
 
 		activeChat.set(secondaryChat, undefined);
-		assert.deepStrictEqual({
-			current: currentBanner(banners),
-			secondaryCIPolling: {
-				refreshCalls: ciModels.get(38)?.refreshCalls,
-				startPollingCalls: ciModels.get(38)?.startPollingCalls,
+		assert.deepStrictEqual(
+			{
+				current: currentBanner(banners),
+				secondaryCIPolling: {
+					refreshCalls: ciModels.get(38)?.refreshCalls,
+					startPollingCalls: ciModels.get(38)?.startPollingCalls
+				}
 			},
-		}, {
-			current: {
-				position: '1/2',
-				reference: undefined,
-				text: '1 Check Failing',
-				splitButtons: 0,
-				actions: ['Fix Checks', 'Reveal'],
-			},
-			secondaryCIPolling: {
-				refreshCalls: 1,
-				startPollingCalls: 1,
-			},
-		});
+			{
+				current: {
+					position: '1/2',
+					reference: undefined,
+					text: '1 Check Failing',
+					splitButtons: 0,
+					actions: ['Fix Checks', 'Reveal']
+				},
+				secondaryCIPolling: {
+					refreshCalls: 1,
+					startPollingCalls: 1
+				}
+			}
+		);
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-action')?.click();
 		await timeout(0);
-		assert.deepStrictEqual({
-			fixTarget: widgetLookups.at(-1)?.toString(),
-			fixRequested: ciModels.get(38)?.fixRequested.get(),
-		}, {
-			fixTarget: secondaryChat.resource.toString(),
-			fixRequested: true,
-		});
+		assert.deepStrictEqual(
+			{
+				fixTarget: widgetLookups.at(-1)?.toString(),
+				fixRequested: ciModels.get(38)?.fixRequested.get()
+			},
+			{
+				fixTarget: secondaryChat.resource.toString(),
+				fixRequested: true
+			}
+		);
 		activeChat.set(mainChat, undefined);
 
 		agentMergeState.set({ enabled: true }, undefined);
@@ -379,7 +450,7 @@ suite('SessionInputBanners', () => {
 			reference: undefined,
 			text: '1 Agent Comment',
 			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
+			actions: ['Address Comments', 'Reveal']
 		});
 		agentMergeState.set({ enabled: true, overrides: { fixCI: false } }, undefined);
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-navigation-button.previous')?.click();
@@ -388,7 +459,7 @@ suite('SessionInputBanners', () => {
 			reference: '#42',
 			text: '2 Checks Failing',
 			splitButtons: 0,
-			actions: ['Fix Checks', 'Reveal'],
+			actions: ['Fix Checks', 'Reveal']
 		});
 		agentMergeState.set({ enabled: false }, undefined);
 
@@ -397,7 +468,7 @@ suite('SessionInputBanners', () => {
 			reference: '#42',
 			text: '2 Checks Failing | 2 PR Comments',
 			splitButtons: 1,
-			actions: ['Fix Checks & Address Comments'],
+			actions: ['Fix Checks & Address Comments']
 		});
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-navigation-button.next')?.click();
 		assert.deepStrictEqual(currentBanner(banners), {
@@ -405,7 +476,7 @@ suite('SessionInputBanners', () => {
 			reference: '#41',
 			text: '1 PR Comment',
 			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
+			actions: ['Address Comments', 'Reveal']
 		});
 		pullRequest41Model.setState(GitHubPullRequestState.Merged);
 		assert.deepStrictEqual(currentBanner(banners), {
@@ -413,7 +484,7 @@ suite('SessionInputBanners', () => {
 			reference: 'Agent Review',
 			text: '1 Agent Comment',
 			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
+			actions: ['Address Comments', 'Reveal']
 		});
 		pullRequest41Model.setState(GitHubPullRequestState.Open);
 		assert.deepStrictEqual(currentBanner(banners), {
@@ -421,69 +492,80 @@ suite('SessionInputBanners', () => {
 			reference: 'Agent Review',
 			text: '1 Agent Comment',
 			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
+			actions: ['Address Comments', 'Reveal']
 		});
 		const artifactIntegrationBanners: ReturnType<typeof currentBanner>[] = [];
 		for (const enabled of [true, false]) {
 			await configuration.setUserConfiguration(ArtifactIntegrationsSettingId, enabled);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: setting => setting === ArtifactIntegrationsSettingId }));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: setting => setting === ArtifactIntegrationsSettingId })
+			);
 			artifactIntegrationBanners.push(currentBanner(banners));
 		}
-		assert.deepStrictEqual(artifactIntegrationBanners, [{
-			position: undefined,
-			reference: undefined,
-			text: '1 Agent Comment',
-			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
-		}, {
-			position: '3/3',
-			reference: 'Agent Review',
-			text: '1 Agent Comment',
-			splitButtons: 0,
-			actions: ['Address Comments', 'Reveal'],
-		}]);
+		assert.deepStrictEqual(artifactIntegrationBanners, [
+			{
+				position: undefined,
+				reference: undefined,
+				text: '1 Agent Comment',
+				splitButtons: 0,
+				actions: ['Address Comments', 'Reveal']
+			},
+			{
+				position: '3/3',
+				reference: 'Agent Review',
+				text: '1 Agent Comment',
+				splitButtons: 0,
+				actions: ['Address Comments', 'Reveal']
+			}
+		]);
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-navigation-button.next')?.click();
 
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-action.monaco-button-dropdown > .monaco-button')?.click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			submittedResource: submittedResource?.toString(),
-			targetChat: submitted?.targetChat?.toString(),
-			query: submitted?.query?.split('\n')[0],
-			feedbackIds: submitted?.feedbackIds,
-			fixRequested: ciModels.get(42)?.fixRequested.get(),
-			current: currentBanner(banners),
-		}, {
-			// The feedback belongs to the session; the request goes to the chat showing the pull request.
-			submittedResource: sessionResource.toString(),
-			targetChat: mainChat.resource.toString(),
-			query: '/fix-ci and /act-on-feedback for #42',
-			feedbackIds: ['pr-42-a', 'pr-42-b'],
-			fixRequested: true,
-			current: {
-				position: '1/2',
-				reference: '#41',
-				text: '1 PR Comment',
-				splitButtons: 0,
-				actions: ['Address Comments', 'Reveal'],
+		assert.deepStrictEqual(
+			{
+				submittedResource: submittedResource?.toString(),
+				targetChat: submitted?.targetChat?.toString(),
+				query: submitted?.query?.split('\n')[0],
+				feedbackIds: submitted?.feedbackIds,
+				fixRequested: ciModels.get(42)?.fixRequested.get(),
+				current: currentBanner(banners)
 			},
-		});
+			{
+				// The feedback belongs to the session; the request goes to the chat showing the pull request.
+				submittedResource: sessionResource.toString(),
+				targetChat: mainChat.resource.toString(),
+				query: '/fix-ci and /act-on-feedback for #42',
+				feedbackIds: ['pr-42-a', 'pr-42-b'],
+				fixRequested: true,
+				current: {
+					position: '1/2',
+					reference: '#41',
+					text: '1 PR Comment',
+					splitButtons: 0,
+					actions: ['Address Comments', 'Reveal']
+				}
+			}
+		);
 
 		banners.domNode.querySelector<HTMLElement>('.session-input-banner-dismiss')?.click();
-		assert.deepStrictEqual({
-			current: currentBanner(banners),
-			dismissed: JSON.parse(storageService.get('sessions.inputBanners.dismissedItems', StorageScope.PROFILE) ?? '[]'),
-		}, {
-			current: {
-				position: undefined,
-				reference: undefined,
-				text: '1 Agent Comment',
-				splitButtons: 0,
-				actions: ['Address Comments', 'Reveal'],
+		assert.deepStrictEqual(
+			{
+				current: currentBanner(banners),
+				dismissed: JSON.parse(storageService.get('sessions.inputBanners.dismissedItems', StorageScope.PROFILE) ?? '[]')
 			},
-			dismissed: ['session-1:pullRequest:owner/repo#41'],
-		});
+			{
+				current: {
+					position: undefined,
+					reference: undefined,
+					text: '1 Agent Comment',
+					splitButtons: 0,
+					actions: ['Address Comments', 'Reveal']
+				},
+				dismissed: ['session-1:pullRequest:owner/repo#41']
+			}
+		);
 	}
 });
 
@@ -492,7 +574,7 @@ function pullRequest(number: number): IGitHubPullRequestRef {
 		owner: 'owner',
 		repo: 'repo',
 		number,
-		uri: URI.parse(`https://github.com/owner/repo/pull/${number}`),
+		uri: URI.parse(`https://github.com/owner/repo/pull/${number}`)
 	};
 }
 
@@ -502,59 +584,79 @@ function workspaceWithPullRequests(path: string, pullRequests: readonly IGitHubP
 		uri,
 		label: path,
 		icon: Codicon.folder,
-		folders: [{
-			root: uri,
-			workingDirectory: uri,
-			name: path,
-			description: undefined,
-			gitRepository: {
-				uri,
-				workTreeUri: undefined,
-				baseBranchName: undefined,
-				gitHubInfo: observableValue('gitHubInfo', {
-					owner: 'owner',
-					repo: 'repo',
-					pullRequests,
-					pullRequest: pullRequests[0],
-				}),
-			},
-		}],
+		folders: [
+			{
+				root: uri,
+				workingDirectory: uri,
+				name: path,
+				description: undefined,
+				gitRepository: {
+					uri,
+					workTreeUri: undefined,
+					baseBranchName: undefined,
+					gitHubInfo: observableValue('gitHubInfo', {
+						owner: 'owner',
+						repo: 'repo',
+						pullRequests,
+						pullRequest: pullRequests[0]
+					})
+				}
+			}
+		],
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
-function pullRequestModel(number: number, title: string, isDraft: boolean, state = GitHubPullRequestState.Open): GitHubPullRequestModel & { setState(state: GitHubPullRequestState): void } {
-	const pullRequest = observableValue<IGitHubPullRequest | undefined>('pullRequest', upcastPartial<IGitHubPullRequest>({
-		number,
-		title,
-		state,
-		isDraft,
-		headSha: `sha-${number}`,
-	}));
-	return new class extends mock<GitHubPullRequestModel>() {
+function pullRequestModel(
+	number: number,
+	title: string,
+	isDraft: boolean,
+	state = GitHubPullRequestState.Open
+): GitHubPullRequestModel & { setState(state: GitHubPullRequestState): void } {
+	const pullRequest = observableValue<IGitHubPullRequest | undefined>(
+		'pullRequest',
+		upcastPartial<IGitHubPullRequest>({
+			number,
+			title,
+			state,
+			isDraft,
+			headSha: `sha-${number}`
+		})
+	);
+	return new (class extends mock<GitHubPullRequestModel>() {
 		override readonly pullRequest = pullRequest;
 		setState(state: GitHubPullRequestState): void {
 			pullRequest.set({ ...pullRequest.get()!, state }, undefined);
 		}
-		override refresh(): Promise<void> { return Promise.resolve(); }
-		override startPolling(): IDisposable { return Disposable.None; }
-	}();
+		override refresh(): Promise<void> {
+			return Promise.resolve();
+		}
+		override startPolling(): IDisposable {
+			return Disposable.None;
+		}
+	})();
 }
 
 function unresolvedPullRequestModel(): GitHubPullRequestModel {
-	return new class extends mock<GitHubPullRequestModel>() {
+	return new (class extends mock<GitHubPullRequestModel>() {
 		override readonly pullRequest = observableValue<IGitHubPullRequest | undefined>('pullRequest', undefined);
-		override refresh(): Promise<void> { return Promise.resolve(); }
-		override startPolling(): IDisposable { return Disposable.None; }
-	}();
+		override refresh(): Promise<void> {
+			return Promise.resolve();
+		}
+		override startPolling(): IDisposable {
+			return Disposable.None;
+		}
+	})();
 }
 
 function ciModel(checks: readonly PullRequestCheck[]) {
-	return new class extends mock<GitHubPullRequestCIModel>() {
+	return new (class extends mock<GitHubPullRequestCIModel>() {
 		refreshCalls = 0;
 		startPollingCalls = 0;
-		override readonly requiredChecks = constObservable(classifyRequiredPullRequestChecks({ headSha: 'head', checks, requirednessComplete: true, expectedSuites: [], expectedSuitesComplete: true }));
+		override readonly requiredChecks = constObservable(
+			classifyRequiredPullRequestChecks({ headSha: 'head', checks, requirednessComplete: true, expectedSuites: [], expectedSuitesComplete: true })
+		);
 		override readonly fixRequested = observableValue('fixRequested', false);
 		override refresh(): Promise<void> {
 			this.refreshCalls++;
@@ -564,9 +666,13 @@ function ciModel(checks: readonly PullRequestCheck[]) {
 			this.startPollingCalls++;
 			return Disposable.None;
 		}
-		override getCheckRunAnnotations(): Promise<string> { return Promise.resolve('failure details'); }
-		override markFixRequested(): void { this.fixRequested.set(true, undefined); }
-	}();
+		override getCheckRunAnnotations(): Promise<string> {
+			return Promise.resolve('failure details');
+		}
+		override markFixRequested(): void {
+			this.fixRequested.set(true, undefined);
+		}
+	})();
 }
 
 function failedCheck(id: number): PullRequestCheck {
@@ -583,7 +689,7 @@ function prFeedback(id: string, sessionResource: URI, number: number): IAgentFee
 		kind: AgentFeedbackKind.PRReview,
 		sourcePRReviewCommentId: `thread-${id}`,
 		sourcePullRequest: { owner: 'owner', repo: 'repo', number },
-		state: AgentFeedbackState.Created,
+		state: AgentFeedbackState.Created
 	};
 }
 
@@ -595,16 +701,24 @@ function agentFeedback(id: string, sessionResource: URI): IAgentFeedback {
 		range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
 		sessionResource,
 		kind: AgentFeedbackKind.AgentReview,
-		state: AgentFeedbackState.Created,
+		state: AgentFeedbackState.Created
 	};
 }
 
-function currentBanner(banners: SessionInputBanners): { position: string | undefined; reference: string | undefined; text: string | undefined; splitButtons: number; actions: string[] } {
+function currentBanner(banners: SessionInputBanners): {
+	position: string | undefined;
+	reference: string | undefined;
+	text: string | undefined;
+	splitButtons: number;
+	actions: string[];
+} {
 	return {
 		position: banners.domNode.querySelector('.session-input-banner-position')?.textContent ?? undefined,
 		reference: banners.domNode.querySelector('.session-input-banner-reference')?.textContent ?? undefined,
 		text: banners.domNode.querySelector('.session-input-banner-text')?.textContent ?? undefined,
 		splitButtons: banners.domNode.querySelectorAll('.monaco-button-dropdown').length,
-		actions: [...banners.domNode.querySelectorAll<HTMLElement>('.session-input-banner-actions > .session-input-banner-action')].map(action => action.querySelector(':scope > .monaco-button:first-child')?.textContent ?? action.textContent ?? ''),
+		actions: [...banners.domNode.querySelectorAll<HTMLElement>('.session-input-banner-actions > .session-input-banner-action')].map(
+			action => action.querySelector(':scope > .monaco-button:first-child')?.textContent ?? action.textContent ?? ''
+		)
 	};
 }

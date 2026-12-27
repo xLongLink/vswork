@@ -4,18 +4,56 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore, Disposable, IDisposable, MutableDisposable, combinedDisposable, DisposableMap } from '../../../base/common/lifecycle.js';
-import { ExtHostContext, ExtHostTerminalServiceShape, MainThreadTerminalServiceShape, MainContext, TerminalLaunchConfig, ITerminalDimensionsDto, ExtHostTerminalIdentifier, TerminalQuickFix, ITerminalCommandDto } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostTerminalServiceShape,
+	MainThreadTerminalServiceShape,
+	MainContext,
+	TerminalLaunchConfig,
+	ITerminalDimensionsDto,
+	ExtHostTerminalIdentifier,
+	TerminalQuickFix,
+	ITerminalCommandDto
+} from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { URI } from '../../../base/common/uri.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { IProcessProperty, IProcessReadyWindowsPty, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalOutputMatch, ITerminalOutputMatcher, ProcessPropertyType, remoteResolverTerminal, TerminalExitReason, TerminalLocation, type IProcessPropertyMap } from '../../../platform/terminal/common/terminal.js';
+import {
+	IProcessProperty,
+	IProcessReadyWindowsPty,
+	IShellLaunchConfig,
+	IShellLaunchConfigDto,
+	ITerminalOutputMatch,
+	ITerminalOutputMatcher,
+	ProcessPropertyType,
+	remoteResolverTerminal,
+	TerminalExitReason,
+	TerminalLocation,
+	type IProcessPropertyMap
+} from '../../../platform/terminal/common/terminal.js';
 import { TerminalDataBufferer } from '../../../platform/terminal/common/terminalDataBuffering.js';
-import { ITerminalEditorService, ITerminalExternalLinkProvider, ITerminalGroupService, ITerminalInstance, ITerminalLink, ITerminalService } from '../../contrib/terminal/browser/terminal.js';
+import {
+	ITerminalEditorService,
+	ITerminalExternalLinkProvider,
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalLink,
+	ITerminalService
+} from '../../contrib/terminal/browser/terminal.js';
 import { TerminalProcessExtHostProxy } from '../../contrib/terminal/browser/terminalProcessExtHostProxy.js';
 import { IEnvironmentVariableService } from '../../contrib/terminal/common/environmentVariable.js';
-import { deserializeEnvironmentDescriptionMap, deserializeEnvironmentVariableCollection, serializeEnvironmentVariableCollection } from '../../../platform/terminal/common/environmentVariableShared.js';
-import { IStartExtensionTerminalRequest, ITerminalProcessExtHostProxy, ITerminalProfileResolverService, ITerminalProfileService } from '../../contrib/terminal/common/terminal.js';
+import {
+	deserializeEnvironmentDescriptionMap,
+	deserializeEnvironmentVariableCollection,
+	serializeEnvironmentVariableCollection
+} from '../../../platform/terminal/common/environmentVariableShared.js';
+import {
+	IStartExtensionTerminalRequest,
+	ITerminalProcessExtHostProxy,
+	ITerminalProfileResolverService,
+	ITerminalProfileService
+} from '../../contrib/terminal/common/terminal.js';
 import { IRemoteAgentService } from '../../services/remote/common/remoteAgentService.js';
 import { OperatingSystem, OS } from '../../../base/common/platform.js';
 import { TerminalEditorLocationOptions } from 'vscode';
@@ -34,7 +72,6 @@ interface TerminalProcessProxyEntry extends IDisposable {
 
 @extHostNamedCustomer(MainContext.MainThreadTerminalService)
 export class MainThreadTerminalService extends Disposable implements MainThreadTerminalServiceShape {
-
 	private readonly _proxy: ExtHostTerminalServiceShape;
 
 	/**
@@ -74,16 +111,18 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 		@ITerminalEditorService private readonly _terminalEditorService: ITerminalEditorService,
 		@ITerminalProfileService private readonly _terminalProfileService: ITerminalProfileService,
 		@ITerminalCompletionService private readonly _terminalCompletionService: ITerminalCompletionService,
-		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this._proxy = _extHostContext.getProxy(ExtHostContext.ExtHostTerminalService);
 
 		// ITerminalService listeners
-		this._register(_terminalService.onDidCreateInstance((instance) => {
-			this._onTerminalOpened(instance);
-			this._onInstanceDimensionsChanged(instance);
-		}));
+		this._register(
+			_terminalService.onDidCreateInstance(instance => {
+				this._onTerminalOpened(instance);
+				this._onInstanceDimensionsChanged(instance);
+			})
+		);
 
 		this._register(_terminalService.onDidDisposeInstance(instance => this._onTerminalDisposed(instance)));
 		this._register(_terminalService.onAnyInstanceProcessIdReady(instance => this._onTerminalProcessIdReady(instance)));
@@ -93,7 +132,9 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 		this._register(_terminalService.onDidChangeActiveInstance(instance => this._onActiveTerminalChanged(instance ? instance.instanceId : null)));
 		this._register(_terminalService.onAnyInstanceTitleChange(instance => instance && this._onTitleChanged(instance.instanceId, instance.title)));
 		this._register(_terminalService.onAnyInstanceDataInput(instance => this._proxy.$acceptTerminalInteraction(instance.instanceId)));
-		this._register(_terminalService.onAnyInstanceSelectionChange(instance => this._proxy.$acceptTerminalSelection(instance.instanceId, instance.selection)));
+		this._register(
+			_terminalService.onAnyInstanceSelectionChange(instance => this._proxy.$acceptTerminalSelection(instance.instanceId, instance.selection))
+		);
 		this._register(_terminalService.onAnyInstanceShellTypeChanged(instance => this._onShellTypeChanged(instance.instanceId)));
 
 		// Set initial ext host state
@@ -130,7 +171,7 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 		const remoteAuthority = this._environmentService.remoteAuthority;
 		const defaultProfile = this._terminalProfileResolverService.getDefaultProfile({ remoteAuthority, os: this._os });
 		const defaultAutomationProfile = this._terminalProfileResolverService.getDefaultProfile({ remoteAuthority, os: this._os, allowAutomationShell: true });
-		this._proxy.$acceptDefaultProfile(...await Promise.all([defaultProfile, defaultAutomationProfile]));
+		this._proxy.$acceptDefaultProfile(...(await Promise.all([defaultProfile, defaultAutomationProfile])));
 	}
 
 	private async _getTerminalInstance(id: ExtHostTerminalIdentifier): Promise<ITerminalInstance | undefined> {
@@ -165,7 +206,7 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 			useShellEnvironment: launchConfig.useShellEnvironment,
 			isTransient: launchConfig.isTransient,
 			shellIntegrationNonce: launchConfig.shellIntegrationNonce,
-			titleTemplate: launchConfig.titleTemplate,
+			titleTemplate: launchConfig.titleTemplate
 		};
 		const terminal = Promises.withAsyncBody<ITerminalInstance>(async r => {
 			const terminal = await this._terminalService.createTerminal({
@@ -181,20 +222,31 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 			this._extHostTerminals.delete(extHostTerminalId);
 			return;
 		}
-		const disposeListener = this._register(terminalInstance.onDisposed(() => {
-			this._extHostTerminals.delete(extHostTerminalId);
-			this._store.delete(disposeListener);
-		}));
+		const disposeListener = this._register(
+			terminalInstance.onDisposed(() => {
+				this._extHostTerminals.delete(extHostTerminalId);
+				this._store.delete(disposeListener);
+			})
+		);
 	}
 
-	private async _deserializeParentTerminal(location?: TerminalLocation | TerminalEditorLocationOptions | { parentTerminal: ExtHostTerminalIdentifier } | { splitActiveTerminal: boolean; location?: TerminalLocation }, hideFromUser = false): Promise<TerminalLocation | TerminalEditorLocationOptions | { parentTerminal: ITerminalInstance } | { splitActiveTerminal: boolean } | undefined> {
+	private async _deserializeParentTerminal(
+		location?:
+			| TerminalLocation
+			| TerminalEditorLocationOptions
+			| { parentTerminal: ExtHostTerminalIdentifier }
+			| { splitActiveTerminal: boolean; location?: TerminalLocation },
+		hideFromUser = false
+	): Promise<TerminalLocation | TerminalEditorLocationOptions | { parentTerminal: ITerminalInstance } | { splitActiveTerminal: boolean } | undefined> {
 		if (typeof location === 'object' && hasKey(location, { parentTerminal: true })) {
 			const parentTerminal = await this._getTerminalInstance(location.parentTerminal);
 			if (!parentTerminal) {
 				return undefined;
 			}
 			// TerminalService skips splitting hidden children, but still uses their parent to resolve cwd.
-			return hideFromUser || parentTerminal.target === TerminalLocation.Editor || this._terminalService.foregroundInstances.includes(parentTerminal) ? { parentTerminal } : TerminalLocation.Panel;
+			return hideFromUser || parentTerminal.target === TerminalLocation.Editor || this._terminalService.foregroundInstances.includes(parentTerminal)
+				? { parentTerminal }
+				: TerminalLocation.Panel;
 		}
 		return location;
 	}
@@ -255,7 +307,10 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 			return;
 		}
 
-		const multiplexer = this._terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, capability => capability.onCommandFinished);
+		const multiplexer = this._terminalService.createOnInstanceCapabilityEvent(
+			TerminalCapability.CommandDetection,
+			capability => capability.onCommandFinished
+		);
 		const sub = multiplexer.event(e => {
 			this._onDidExecuteCommand(e.instance.instanceId, {
 				commandLine: e.data.command,
@@ -285,33 +340,41 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 	}
 
 	public $registerCompletionProvider(id: string, extensionIdentifier: string, ...triggerCharacters: string[]): void {
-		this._completionProviders.set(id, this._terminalCompletionService.registerTerminalCompletionProvider(extensionIdentifier, id, {
+		this._completionProviders.set(
 			id,
-			provideCompletions: async (commandLine, cursorIndex, token) => {
-				const completions = await this._proxy.$provideTerminalCompletions(id, { commandLine, cursorIndex }, token);
-				if (!completions) {
-					return undefined;
-				}
-				if (completions.resourceOptions) {
-					const { cwd, globPattern, ...rest } = completions.resourceOptions;
-					return {
-						items: completions.items?.map(c => ({
-							provider: `ext:${id}`,
-							...c,
-						})),
-						resourceOptions: {
-							...rest,
-							cwd,
-							globPattern
+			this._terminalCompletionService.registerTerminalCompletionProvider(
+				extensionIdentifier,
+				id,
+				{
+					id,
+					provideCompletions: async (commandLine, cursorIndex, token) => {
+						const completions = await this._proxy.$provideTerminalCompletions(id, { commandLine, cursorIndex }, token);
+						if (!completions) {
+							return undefined;
 						}
-					};
-				}
-				return completions.items?.map(c => ({
-					provider: `ext:${id}`,
-					...c,
-				}));
-			}
-		}, ...triggerCharacters));
+						if (completions.resourceOptions) {
+							const { cwd, globPattern, ...rest } = completions.resourceOptions;
+							return {
+								items: completions.items?.map(c => ({
+									provider: `ext:${id}`,
+									...c
+								})),
+								resourceOptions: {
+									...rest,
+									cwd,
+									globPattern
+								}
+							};
+						}
+						return completions.items?.map(c => ({
+							provider: `ext:${id}`,
+							...c
+						}));
+					}
+				},
+				...triggerCharacters
+			)
+		);
 	}
 
 	public $unregisterCompletionProvider(id: string): void {
@@ -320,11 +383,14 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 
 	public $registerProfileProvider(id: string, extensionIdentifier: string): void {
 		// Proxy profile provider requests through the extension host
-		this._profileProviders.set(id, this._terminalProfileService.registerTerminalProfileProvider(extensionIdentifier, id, {
-			createContributedTerminalProfile: async (options) => {
-				return this._proxy.$createContributedProfileTerminal(id, options);
-			}
-		}));
+		this._profileProviders.set(
+			id,
+			this._terminalProfileService.registerTerminalProfileProvider(extensionIdentifier, id, {
+				createContributedTerminalProfile: async options => {
+					return this._proxy.$createContributedProfileTerminal(id, options);
+				}
+			})
+		);
 	}
 
 	public $unregisterProfileProvider(id: string): void {
@@ -332,40 +398,43 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 	}
 
 	public async $registerQuickFixProvider(id: string, extensionId: string): Promise<void> {
-		this._quickFixProviders.set(id, this._terminalQuickFixService.registerQuickFixProvider(id, {
-			provideTerminalQuickFixes: async (terminalCommand, lines, options, token) => {
-				if (token.isCancellationRequested) {
-					return;
-				}
-				if (options.outputMatcher?.length && options.outputMatcher.length > 40) {
-					options.outputMatcher.length = 40;
-					this._logService.warn('Cannot exceed output matcher length of 40');
-				}
-				const commandLineMatch = terminalCommand.command.match(options.commandLineMatcher);
-				if (!commandLineMatch || !lines) {
-					return;
-				}
-				const outputMatcher = options.outputMatcher;
-				let outputMatch;
-				if (outputMatcher) {
-					outputMatch = getOutputMatchForLines(lines, outputMatcher);
-				}
-				if (!outputMatch) {
-					return;
-				}
-				const matchResult = { commandLineMatch, outputMatch, commandLine: terminalCommand.command };
-
-				if (matchResult) {
-					const result = await this._proxy.$provideTerminalQuickFixes(id, matchResult, token);
-					if (result && Array.isArray(result)) {
-						return result.map(r => parseQuickFix(id, extensionId, r));
-					} else if (result) {
-						return parseQuickFix(id, extensionId, result);
+		this._quickFixProviders.set(
+			id,
+			this._terminalQuickFixService.registerQuickFixProvider(id, {
+				provideTerminalQuickFixes: async (terminalCommand, lines, options, token) => {
+					if (token.isCancellationRequested) {
+						return;
 					}
+					if (options.outputMatcher?.length && options.outputMatcher.length > 40) {
+						options.outputMatcher.length = 40;
+						this._logService.warn('Cannot exceed output matcher length of 40');
+					}
+					const commandLineMatch = terminalCommand.command.match(options.commandLineMatcher);
+					if (!commandLineMatch || !lines) {
+						return;
+					}
+					const outputMatcher = options.outputMatcher;
+					let outputMatch;
+					if (outputMatcher) {
+						outputMatch = getOutputMatchForLines(lines, outputMatcher);
+					}
+					if (!outputMatch) {
+						return;
+					}
+					const matchResult = { commandLineMatch, outputMatch, commandLine: terminalCommand.command };
+
+					if (matchResult) {
+						const result = await this._proxy.$provideTerminalQuickFixes(id, matchResult, token);
+						if (result && Array.isArray(result)) {
+							return result.map(r => parseQuickFix(id, extensionId, r));
+						} else if (result) {
+							return parseQuickFix(id, extensionId, result);
+						}
+					}
+					return;
 				}
-				return;
-			}
-		}));
+			})
+		);
 	}
 
 	public $unregisterQuickFixProvider(id: string): void {
@@ -438,15 +507,15 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 
 		// Note that onResize is not being listened to here as it needs to fire when max dimensions
 		// change, excluding the dimension override
-		const initialDimensions: ITerminalDimensionsDto | undefined = request.cols && request.rows ? {
-			columns: request.cols,
-			rows: request.rows
-		} : undefined;
+		const initialDimensions: ITerminalDimensionsDto | undefined =
+			request.cols && request.rows
+				? {
+						columns: request.cols,
+						rows: request.rows
+					}
+				: undefined;
 
-		this._proxy.$startExtensionTerminal(
-			proxy.instanceId,
-			initialDimensions
-		).then(request.callback);
+		this._proxy.$startExtensionTerminal(proxy.instanceId, initialDimensions).then(request.callback);
 
 		store.add(proxy.onInput(data => this._proxy.$acceptProcessInput(proxy.instanceId, data)));
 		store.add(proxy.onShutdown(immediate => this._proxy.$acceptProcessShutdown(proxy.instanceId, immediate)));
@@ -470,7 +539,12 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
 		this._terminalProcessProxies.get(terminalId)?.proxy.emitProcessProperty(property);
 	}
 
-	$setEnvironmentVariableCollection(extensionIdentifier: string, persistent: boolean, collection: ISerializableEnvironmentVariableCollection | undefined, descriptionMap: ISerializableEnvironmentDescriptionMap): void {
+	$setEnvironmentVariableCollection(
+		extensionIdentifier: string,
+		persistent: boolean,
+		collection: ISerializableEnvironmentVariableCollection | undefined,
+		descriptionMap: ISerializableEnvironmentDescriptionMap
+	): void {
 		if (collection) {
 			const translatedCollection = {
 				persistent,
@@ -499,16 +573,18 @@ class TerminalDataEventTracker extends Disposable {
 	) {
 		super();
 
-		this._register(this._bufferer = new TerminalDataBufferer(this._callback));
+		this._register((this._bufferer = new TerminalDataBufferer(this._callback)));
 
 		for (const instance of this._terminalService.instances) {
 			this._registerInstance(instance);
 		}
 		this._register(this._terminalService.onDidCreateInstance(instance => this._registerInstance(instance)));
-		this._register(this._terminalService.onDidDisposeInstance(instance => {
-			this._bufferer.stopBuffering(instance.instanceId);
-			this._instanceListeners.deleteAndDispose(instance.instanceId);
-		}));
+		this._register(
+			this._terminalService.onDidDisposeInstance(instance => {
+				this._bufferer.stopBuffering(instance.instanceId);
+				this._instanceListeners.deleteAndDispose(instance.instanceId);
+			})
+		);
 	}
 
 	private _registerInstance(instance: ITerminalInstance): void {
@@ -518,10 +594,7 @@ class TerminalDataEventTracker extends Disposable {
 }
 
 class ExtensionTerminalLinkProvider implements ITerminalExternalLinkProvider {
-	constructor(
-		private readonly _proxy: ExtHostTerminalServiceShape
-	) {
-	}
+	constructor(private readonly _proxy: ExtHostTerminalServiceShape) {}
 
 	async provideLinks(instance: ITerminalInstance, line: string): Promise<ITerminalLink[] | undefined> {
 		const proxy = this._proxy;

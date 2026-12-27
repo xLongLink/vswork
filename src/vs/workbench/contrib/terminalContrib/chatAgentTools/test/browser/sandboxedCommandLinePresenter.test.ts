@@ -23,11 +23,11 @@ suite('SandboxedCommandLinePresenter', () => {
 			isSandboxAllowNetworkEnabled: async () => false,
 			wrapCommand: async command => ({
 				command,
-				isSandboxWrapped: false,
+				isSandboxWrapped: false
 			}),
 			getSandboxConfigPath: async () => '/tmp/sandbox.json',
 			getTempDir: () => undefined,
-			setNeedsForceUpdateConfigFile: () => { },
+			setNeedsForceUpdateConfigFile: () => {}
 		});
 		return instantiationService.createInstance(SandboxedCommandLinePresenter);
 	};
@@ -74,7 +74,9 @@ suite('SandboxedCommandLinePresenter', () => {
 	test('should return undefined when sandboxing is disabled', async () => {
 		const presenter = createPresenter(false);
 		const result = await presenter.present({
-			commandLine: { forDisplay: 'ELECTRON_RUN_AS_NODE=1 "/path/to/electron" "/path/to/srt/cli.js" TMPDIR=/tmp --settings "/tmp/sandbox.json" -c "echo hello"' },
+			commandLine: {
+				forDisplay: 'ELECTRON_RUN_AS_NODE=1 "/path/to/electron" "/path/to/srt/cli.js" TMPDIR=/tmp --settings "/tmp/sandbox.json" -c "echo hello"'
+			},
 			shell: 'bash',
 			os: OperatingSystem.Linux
 		});

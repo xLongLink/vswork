@@ -12,20 +12,16 @@ suite('toolRiskBadgeHelper', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('maps normalized safety scores to risk levels', () => {
-		assert.deepStrictEqual([
-			toolRiskLevelForSafety(-1),
-			toolRiskLevelForSafety(0.32),
-			toolRiskLevelForSafety(0.33),
-			toolRiskLevelForSafety(0.66),
-			toolRiskLevelForSafety(0.67),
-			toolRiskLevelForSafety(2),
-		], [
-			ToolRiskLevel.Red,
-			ToolRiskLevel.Red,
-			ToolRiskLevel.Red,
-			ToolRiskLevel.Orange,
-			ToolRiskLevel.Green,
-			ToolRiskLevel.Green,
-		]);
+		assert.deepStrictEqual(
+			[
+				toolRiskLevelForSafety(-1),
+				toolRiskLevelForSafety(0.32),
+				toolRiskLevelForSafety(0.33),
+				toolRiskLevelForSafety(0.66),
+				toolRiskLevelForSafety(0.67),
+				toolRiskLevelForSafety(2)
+			],
+			[ToolRiskLevel.Red, ToolRiskLevel.Red, ToolRiskLevel.Red, ToolRiskLevel.Orange, ToolRiskLevel.Green, ToolRiskLevel.Green]
+		);
 	});
 });

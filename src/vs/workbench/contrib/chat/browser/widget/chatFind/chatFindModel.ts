@@ -109,7 +109,7 @@ function buildSegments(items: readonly ChatTreeItem[]): IChatFindSegment[] {
 					itemKind: 'response',
 					partIndex,
 					scopeStartPartIndex: partIndex === -1 ? trailingPartIndex : undefined,
-					text,
+					text
 				});
 			}
 		}
@@ -142,7 +142,7 @@ function findMatchesInSegment(segment: IChatFindSegment, regex: RegExp, limit: n
 			occurrenceIndex,
 			start: match.index,
 			end: match.index + match[0].length,
-			text: match[0],
+			text: match[0]
 		});
 		occurrenceIndex++;
 		if (match[0].length === 0) {
@@ -161,7 +161,6 @@ function findMatchesInSegment(segment: IChatFindSegment, regex: RegExp, limit: n
 
 /** Searches the logical chat transcript independently of rendered rows. */
 export class ChatFindModel extends Disposable {
-
 	private readonly _onDidChangeMatches = this._register(new Emitter<void>());
 	readonly onDidChangeMatches: Event<void> = this._onDidChangeMatches.event;
 
@@ -206,10 +205,11 @@ export class ChatFindModel extends Disposable {
 	}
 
 	setQuery(query: string, options: IChatFindOptions): void {
-		const changed = query !== this._query
-			|| options.isRegex !== this._options.isRegex
-			|| options.matchCase !== this._options.matchCase
-			|| options.wholeWord !== this._options.wholeWord;
+		const changed =
+			query !== this._query ||
+			options.isRegex !== this._options.isRegex ||
+			options.matchCase !== this._options.matchCase ||
+			options.wholeWord !== this._options.wholeWord;
 		this._query = query;
 		this._options = options;
 		if (changed) {
@@ -239,7 +239,7 @@ export class ChatFindModel extends Disposable {
 				matchCase: this._options.matchCase,
 				wholeWord: this._options.wholeWord,
 				global: true,
-				unicode: true,
+				unicode: true
 			});
 			this._invalidRegex = false;
 		} catch {

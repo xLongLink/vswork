@@ -34,7 +34,6 @@ function printTime(ms: number): string {
 }
 
 export class ManagementConnection {
-
 	private _onClose = new Emitter<void>();
 	public readonly onClose: Event<void> = this._onClose.event;
 
@@ -94,7 +93,9 @@ export class ManagementConnection {
 			return;
 		}
 		if (this._disconnectRunner1.isScheduled()) {
-			this._log(`Another client has connected, will shorten the wait for reconnection ${printTime(this._reconnectionShortGraceTime)} before disposing...`);
+			this._log(
+				`Another client has connected, will shorten the wait for reconnection ${printTime(this._reconnectionShortGraceTime)} before disposing...`
+			);
 			// we are disconnected and running the long reconnection timer
 			this._disconnectRunner2.schedule();
 		}

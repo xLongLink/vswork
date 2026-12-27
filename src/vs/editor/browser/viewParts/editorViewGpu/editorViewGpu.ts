@@ -4,7 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './editorViewGpu.css';
-import type { EditorView, EditorViewConfig, EditorViewFontSmoothing, EditorViewGroup, EditorViewModule, CursorInput, CursorStyle, DecorationInput, DecorationRangeInput, FoldingControlInput, InlineBoxInput, LineInput, LineLabelInput, ModelDeltaInput, SelectionInput, TokenInput } from './editorViewTypes.js';
+import type {
+	EditorView,
+	EditorViewConfig,
+	EditorViewFontSmoothing,
+	EditorViewGroup,
+	EditorViewModule,
+	CursorInput,
+	CursorStyle,
+	DecorationInput,
+	DecorationRangeInput,
+	FoldingControlInput,
+	InlineBoxInput,
+	LineInput,
+	LineLabelInput,
+	ModelDeltaInput,
+	SelectionInput,
+	TokenInput
+} from './editorViewTypes.js';
 import { addDisposableListener, EventType, getComputedStyle, getWindow, onDidUnregisterWindow, WindowIntervalTimer } from '../../../../base/browser/dom.js';
 import { createFastDomNode, type FastDomNode } from '../../../../base/browser/fastDomNode.js';
 import { Color } from '../../../../base/common/color.js';
@@ -13,10 +30,51 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Emitter, type Event } from '../../../../base/common/event.js';
 import { markAsSingleton, toDisposable, type IDisposable } from '../../../../base/common/lifecycle.js';
 import { resolveAmdNodeModulePath } from '../../../../amdX.js';
-import { editorBackground, editorForeground, editorSelectionBackground, editorSelectionForeground, editorInactiveSelection } from '../../../../platform/theme/common/colorRegistry.js';
+import {
+	editorBackground,
+	editorForeground,
+	editorSelectionBackground,
+	editorSelectionForeground,
+	editorInactiveSelection
+} from '../../../../platform/theme/common/colorRegistry.js';
 import { isHighContrast } from '../../../../platform/theme/common/theme.js';
-import { editorActiveLineNumber, editorDimmedLineNumber, editorGutter, editorGutterFoldingControlForeground, editorLineNumbers, editorLineHighlight, editorLineHighlightBorder, editorInactiveLineHighlight, editorCursorForeground, editorCursorBackground, editorMultiCursorPrimaryForeground, editorMultiCursorPrimaryBackground, editorMultiCursorSecondaryForeground, editorMultiCursorSecondaryBackground, editorWhitespaces, editorIndentGuide1, editorIndentGuide2, editorIndentGuide3, editorIndentGuide4, editorIndentGuide5, editorIndentGuide6, editorActiveIndentGuide1, editorActiveIndentGuide2, editorActiveIndentGuide3, editorActiveIndentGuide4, editorActiveIndentGuide5, editorActiveIndentGuide6 } from '../../../common/core/editorColorRegistry.js';
-import { EditorFontLigatures, EditorOption, editorGpuAcceleration, RenderLineNumbersType, TextEditorCursorBlinkingStyle, TextEditorCursorStyle } from '../../../common/config/editorOptions.js';
+import {
+	editorActiveLineNumber,
+	editorDimmedLineNumber,
+	editorGutter,
+	editorGutterFoldingControlForeground,
+	editorLineNumbers,
+	editorLineHighlight,
+	editorLineHighlightBorder,
+	editorInactiveLineHighlight,
+	editorCursorForeground,
+	editorCursorBackground,
+	editorMultiCursorPrimaryForeground,
+	editorMultiCursorPrimaryBackground,
+	editorMultiCursorSecondaryForeground,
+	editorMultiCursorSecondaryBackground,
+	editorWhitespaces,
+	editorIndentGuide1,
+	editorIndentGuide2,
+	editorIndentGuide3,
+	editorIndentGuide4,
+	editorIndentGuide5,
+	editorIndentGuide6,
+	editorActiveIndentGuide1,
+	editorActiveIndentGuide2,
+	editorActiveIndentGuide3,
+	editorActiveIndentGuide4,
+	editorActiveIndentGuide5,
+	editorActiveIndentGuide6
+} from '../../../common/core/editorColorRegistry.js';
+import {
+	EditorFontLigatures,
+	EditorOption,
+	editorGpuAcceleration,
+	RenderLineNumbersType,
+	TextEditorCursorBlinkingStyle,
+	TextEditorCursorStyle
+} from '../../../common/config/editorOptions.js';
 import { Position } from '../../../common/core/position.js';
 import { TokenizationRegistry } from '../../../common/languages.js';
 import { HorizontalGuidesState } from '../../../common/textModelGuides.js';
@@ -24,7 +82,15 @@ import type { IViewLineTokens } from '../../../common/tokens/lineTokens.js';
 import type * as viewEvents from '../../../common/viewEvents.js';
 import { ViewEventType } from '../../../common/viewEvents.js';
 import type { ViewContext } from '../../../common/viewModel/viewContext.js';
-import { HorizontalPosition, HorizontalRange, LineVisibleRanges, type ILinesVisibleRangesRequest, type IViewLines, type RenderingContext, type RestrictedRenderingContext } from '../../view/renderingContext.js';
+import {
+	HorizontalPosition,
+	HorizontalRange,
+	LineVisibleRanges,
+	type ILinesVisibleRangesRequest,
+	type IViewLines,
+	type RenderingContext,
+	type RestrictedRenderingContext
+} from '../../view/renderingContext.js';
 import { ViewPart } from '../../view/viewPart.js';
 import { observeDevicePixelDimensions } from '../../gpu/gpuUtils.js';
 import { Range } from '../../../common/core/range.js';
@@ -150,7 +216,7 @@ export const EDITOR_VIEW_GPU_CAPABILITIES: EditorViewGpuCapabilities = {
 	minimap: false,
 	overviewRuler: false,
 	scrollDecoration: false,
-	blockDecorations: false,
+	blockDecorations: false
 };
 
 /**
@@ -185,10 +251,12 @@ function editorViewGroup(mod: EditorViewModule, targetWindow: Window, fontSmooth
 	if (group === undefined) {
 		group = new mod.EditorViewGroup({ fontSmoothing });
 		editorViewGroups.set(targetWindow, group);
-		editorViewGroupsListener ??= markAsSingleton(onDidUnregisterWindow(window => {
-			editorViewGroups.get(window)?.dispose();
-			editorViewGroups.delete(window);
-		}));
+		editorViewGroupsListener ??= markAsSingleton(
+			onDidUnregisterWindow(window => {
+				editorViewGroups.get(window)?.dispose();
+				editorViewGroups.delete(window);
+			})
+		);
 	}
 	return group ?? undefined;
 }
@@ -212,9 +280,14 @@ export function editorViewFontSmoothing(element: HTMLElement): EditorViewFontSmo
  * classes on one span as `ViewLine` renders them, so a rule that depends on
  * several classes applies as in the DOM.
  */
-export function inlineDecorationMouseCursors(lineNumber: number, lineData: Pick<ViewLineRenderingData, 'content' | 'minColumn' | 'maxColumn' | 'inlineDecorations'>, resolveMouseCursor: (className: string) => string | undefined): { start: number; end: number; cursor: string }[] {
-	const decorations = LineDecoration.filter(lineData.inlineDecorations, lineNumber, lineData.minColumn, lineData.maxColumn)
-		.filter(decoration => decoration.type === InlineDecorationType.Regular || decoration.type === InlineDecorationType.RegularAffectingLetterSpacing);
+export function inlineDecorationMouseCursors(
+	lineNumber: number,
+	lineData: Pick<ViewLineRenderingData, 'content' | 'minColumn' | 'maxColumn' | 'inlineDecorations'>,
+	resolveMouseCursor: (className: string) => string | undefined
+): { start: number; end: number; cursor: string }[] {
+	const decorations = LineDecoration.filter(lineData.inlineDecorations, lineNumber, lineData.minColumn, lineData.maxColumn).filter(
+		decoration => decoration.type === InlineDecorationType.Regular || decoration.type === InlineDecorationType.RegularAffectingLetterSpacing
+	);
 	decorations.sort(LineDecoration.compare);
 	const runs: { start: number; end: number; cursor: string }[] = [];
 	for (const segment of LineDecorationsNormalizer.normalize(lineData.content, decorations)) {
@@ -254,7 +327,6 @@ function failEditorView(error: unknown): void {
  * `'editorView'` or `'on'`; with `'off'` nothing here runs.
  */
 export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvider, IViewLineHitTestProvider, IViewLines {
-
 	public readonly canvas: FastDomNode<HTMLCanvasElement>;
 
 	private _editorView: EditorView | undefined;
@@ -420,47 +492,61 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		context: ViewContext,
 		editorRoot: HTMLElement,
 		viewLinesDomNode: HTMLElement,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(context);
 		this._editorRoot = editorRoot;
 		this._viewLinesDomNode = viewLinesDomNode;
 		this._decorationResolver = new EditorViewDecorationResolver(editorRoot);
 		this._decorationResolver.setFontInfo(context.configuration.options.get(EditorOption.fontInfo));
-		const readGlyphCache = () => configurationService.getValue(EditorViewGpu.GLYPH_CACHE_SETTING) === 'runs' ? 'runs' : 'characters';
+		const readGlyphCache = () => (configurationService.getValue(EditorViewGpu.GLYPH_CACHE_SETTING) === 'runs' ? 'runs' : 'characters');
 		const readIncrementalRendering = () => configurationService.getValue(EditorViewGpu.INCREMENTAL_RENDERING_SETTING) !== false;
 		const readOverscan = () => configurationService.getValue(EditorViewGpu.OVERSCAN_SETTING) !== false;
 		this._glyphCache = readGlyphCache();
 		this._incrementalRendering = readIncrementalRendering();
 		this._overscan = readOverscan();
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(EditorViewGpu.GLYPH_CACHE_SETTING) || e.affectsConfiguration(EditorViewGpu.INCREMENTAL_RENDERING_SETTING) || e.affectsConfiguration(EditorViewGpu.OVERSCAN_SETTING)) {
-				this._glyphCache = readGlyphCache();
-				this._incrementalRendering = readIncrementalRendering();
-				this._overscan = readOverscan();
-				this._present();
-			}
-		}));
-		this._register(addDisposableListener(editorRoot, EventType.MOUSE_OVER, e => {
-			if (this._isMarginTarget(e.target)) {
-				this._setFoldingControlsHovered(true);
-			}
-		}));
-		this._register(addDisposableListener(editorRoot, EventType.MOUSE_OUT, e => {
-			if (this._isMarginTarget(e.target) && !this._isMarginTarget(e.relatedTarget)) {
-				this._setFoldingControlsHovered(false);
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(EditorViewGpu.GLYPH_CACHE_SETTING) ||
+					e.affectsConfiguration(EditorViewGpu.INCREMENTAL_RENDERING_SETTING) ||
+					e.affectsConfiguration(EditorViewGpu.OVERSCAN_SETTING)
+				) {
+					this._glyphCache = readGlyphCache();
+					this._incrementalRendering = readIncrementalRendering();
+					this._overscan = readOverscan();
+					this._present();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(editorRoot, EventType.MOUSE_OVER, e => {
+				if (this._isMarginTarget(e.target)) {
+					this._setFoldingControlsHovered(true);
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(editorRoot, EventType.MOUSE_OUT, e => {
+				if (this._isMarginTarget(e.target) && !this._isMarginTarget(e.relatedTarget)) {
+					this._setFoldingControlsHovered(false);
+				}
+			})
+		);
 		// `MouseHandler` reads the editor's position on every move as well, so
 		// this forces no layout it doesn't, and frames need not read it.
-		this._register(addDisposableListener(editorRoot, EventType.MOUSE_MOVE, e => {
-			this._mousePosition = new EditorMouseEvent(e, false, editorRoot).relativePos;
-			this._updateMouseCursor();
-		}));
-		this._register(addDisposableListener(editorRoot, EventType.MOUSE_LEAVE, () => {
-			this._mousePosition = undefined;
-			this._updateMouseCursor();
-		}));
+		this._register(
+			addDisposableListener(editorRoot, EventType.MOUSE_MOVE, e => {
+				this._mousePosition = new EditorMouseEvent(e, false, editorRoot).relativePos;
+				this._updateMouseCursor();
+			})
+		);
+		this._register(
+			addDisposableListener(editorRoot, EventType.MOUSE_LEAVE, () => {
+				this._mousePosition = undefined;
+				this._updateMouseCursor();
+			})
+		);
 
 		this.canvas = createFastDomNode(document.createElement('canvas'));
 		this.canvas.setClassName('editorView-experimental-canvas');
@@ -500,13 +586,13 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		}
 
 		const surfaceHost: IEditorViewSurfaceHost = {
-			getEditorView: () => this._ready ? this._editorView : undefined,
+			getEditorView: () => (this._ready ? this._editorView : undefined),
 			onDidChangeEditorView: this.onDidChangeReady,
 			syncLines: (start, end) => {
 				this._syncModel();
 				this._fillLines(start, end);
 			},
-			canOverscan: dpr => this._canOverscan(dpr),
+			canOverscan: dpr => this._canOverscan(dpr)
 		};
 		this._minimapPainter = new EditorViewMinimapPainter(surfaceHost);
 		this._overviewRulerPainter = new EditorViewOverviewRulerPainter(surfaceHost);
@@ -553,7 +639,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		try {
 			const url = resolveAmdNodeModulePath('@vscode/editor-view', 'dist/index.js');
 			// Runtime-computed URL to keep bundlers from rewriting the import (same as @vscode/diff).
-			const mod = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${url}`) as EditorViewModule;
+			const mod = (await import(/* webpackIgnore: true */ /* @vite-ignore */ `${url}`)) as EditorViewModule;
 			if (this._disposed) {
 				return;
 			}
@@ -563,7 +649,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 				width: Math.max(1, Math.round(width * dpr)),
 				height: Math.max(1, Math.round(height * dpr)),
 				config: this._buildConfig(),
-				onRendererLost: () => this._onRendererLost(),
+				onRendererLost: () => this._onRendererLost()
 			};
 			const targetWindow = getWindow(this._editorRoot);
 			const fontSmoothing = editorViewFontSmoothing(this._editorRoot);
@@ -649,7 +735,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			height: layoutInfo.height,
 			// The editor's own window: auxiliary windows can be on monitors with a
 			// different scale than the focused one.
-			dpr: getWindow(this._editorRoot).devicePixelRatio || 1,
+			dpr: getWindow(this._editorRoot).devicePixelRatio || 1
 		};
 	}
 
@@ -679,24 +765,23 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		// An embedder that repaints the DOM backgrounds says which colors to paint.
 		// Where its theme has none, its CSS falls back to the editor's colors.
 		const backgrounds = this._context.configuration.editorViewBackgrounds;
-		const background = (backgrounds && this._context.theme.getColor(backgrounds.content))
-			?? this._context.theme.getColor(editorBackground);
-		const hasVerifiedAsciiCellWidth =
-			fontInfo.isMonospace || fontInfo.fontFamily.trim().toLowerCase() === 'monospace';
+		const background = (backgrounds && this._context.theme.getColor(backgrounds.content)) ?? this._context.theme.getColor(editorBackground);
+		const hasVerifiedAsciiCellWidth = fontInfo.isMonospace || fontInfo.fontFamily.trim().toLowerCase() === 'monospace';
 		const guideColors = [
 			[editorIndentGuide1, editorActiveIndentGuide1],
 			[editorIndentGuide2, editorActiveIndentGuide2],
 			[editorIndentGuide3, editorActiveIndentGuide3],
 			[editorIndentGuide4, editorActiveIndentGuide4],
 			[editorIndentGuide5, editorActiveIndentGuide5],
-			[editorIndentGuide6, editorActiveIndentGuide6],
+			[editorIndentGuide6, editorActiveIndentGuide6]
 		]
 			.map(([inactiveId, activeId]) => ({
 				inactive: this._context.theme.getColor(inactiveId),
-				active: this._context.theme.getColor(activeId),
+				active: this._context.theme.getColor(activeId)
 			}))
-			.filter(colors => colors.inactive !== undefined && !colors.inactive.isTransparent()
-				&& colors.active !== undefined && !colors.active.isTransparent());
+			.filter(
+				colors => colors.inactive !== undefined && !colors.inactive.isTransparent() && colors.active !== undefined && !colors.active.isTransparent()
+			);
 		return {
 			// The DOM's family list, which ends in the default fonts, so a font
 			// that isn't installed falls back to the same font in both views.
@@ -723,10 +808,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			lineNumbersLeft: layoutInfo.lineNumbersLeft,
 			foldingControlLeft: layoutInfo.decorationsLeft,
 			foldingControlWidth: layoutInfo.decorationsWidth,
-			foldingControlForeground: this._packColor(
-				this._context.theme.getColor(editorGutterFoldingControlForeground),
-				0xc5c5c5ff,
-			),
+			foldingControlForeground: this._packColor(this._context.theme.getColor(editorGutterFoldingControlForeground), 0xc5c5c5ff),
 			foldingControlFontFamily: 'codicon',
 			foldingControlFontSize: fontInfo.fontSize * 1.4,
 			foldingControlsHovered: this._foldingControlsHovered,
@@ -736,17 +818,12 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			bracketGuides: options.get(EditorOption.guides).bracketPairs !== false,
 			indentGuideColors: guideColors.map(colors => this._packColor(colors.inactive, 0)),
 			activeIndentGuideColors: guideColors.map(colors => this._packColor(colors.active, 0)),
-			maxIndentGuideOffset: wrappingInfo.wrappingColumn === -1
-				? -1
-				: wrappingInfo.wrappingColumn * fontInfo.typicalHalfwidthCharacterWidth,
+			maxIndentGuideOffset: wrappingInfo.wrappingColumn === -1 ? -1 : wrappingInfo.wrappingColumn * fontInfo.typicalHalfwidthCharacterWidth,
 			...this._whitespaceConfig(),
 			background: this._packColor(background, 0x1e1e1eff),
 			// `editorGutter.background` defaults to `editor.background`; mirror that
 			// fallback so the margin matches the DOM view in every theme.
-			gutterBackground: this._packColor(
-				this._context.theme.getColor(backgrounds?.gutter ?? editorGutter) ?? background,
-				0x1e1e1eff,
-			),
+			gutterBackground: this._packColor(this._context.theme.getColor(backgrounds?.gutter ?? editorGutter) ?? background, 0x1e1e1eff),
 			foreground: this._packColor(this._context.theme.getColor(editorForeground), 0xd4d4d4ff),
 			lineNumberForeground: this._packColor(this._context.theme.getColor(editorLineNumbers), 0x858585ff),
 			lineNumberActiveForeground: this._packColor(this._context.theme.getColor(editorActiveLineNumber), 0xc6c6c6ff),
@@ -759,24 +836,24 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			// forces the radius off in high-contrast themes, so we do the same.
 			roundedSelection: options.get(EditorOption.roundedSelection) && !isHighContrast(this._context.theme.type),
 			...this._highlightColors(),
-			...this._cursorConfig(),
+			...this._cursorConfig()
 		};
 	}
 
-	private _whitespaceConfig(): Pick<EditorViewConfig, 'renderWhitespace' | 'whitespaceColor' | 'spaceMarker' | 'tabMarker' | 'stopRenderingLineAfter' | 'renderControlCharacters'> {
+	private _whitespaceConfig(): Pick<
+		EditorViewConfig,
+		'renderWhitespace' | 'whitespaceColor' | 'spaceMarker' | 'tabMarker' | 'stopRenderingLineAfter' | 'renderControlCharacters'
+	> {
 		const options = this._context.configuration.options;
 		const fontInfo = options.get(EditorOption.fontInfo);
-		const spaceMarker = Math.abs(fontInfo.wsmiddotWidth - fontInfo.spaceWidth)
-			< Math.abs(fontInfo.middotWidth - fontInfo.spaceWidth)
-			? '\u2e31'
-			: '\u00b7';
+		const spaceMarker = Math.abs(fontInfo.wsmiddotWidth - fontInfo.spaceWidth) < Math.abs(fontInfo.middotWidth - fontInfo.spaceWidth) ? '\u2e31' : '\u00b7';
 		return {
 			renderWhitespace: options.get(EditorOption.renderWhitespace),
 			whitespaceColor: this._packColor(this._context.theme.getColor(editorWhitespaces), 0xe3e4e229),
 			spaceMarker,
 			tabMarker: fontInfo.canUseHalfwidthRightwardsArrow ? '\uffeb' : '\u2192',
 			stopRenderingLineAfter: options.get(EditorOption.stopRenderingLineAfter),
-			renderControlCharacters: options.get(EditorOption.renderControlCharacters),
+			renderControlCharacters: options.get(EditorOption.renderControlCharacters)
 		};
 	}
 
@@ -816,8 +893,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		// Caret background = the color a block caret repaints the covered char in
 		// (VS Code's theming participant: the `*.background` token, else the
 		// foreground's `opposite()`).
-		const bgFor = (fg: Color | undefined, bg: Color | undefined): number =>
-			this._packColor(bg ?? fg?.opposite(), 0);
+		const bgFor = (fg: Color | undefined, bg: Color | undefined): number => this._packColor(bg ?? fg?.opposite(), 0);
 		const primaryBg = single
 			? bgFor(cursorFg, theme.getColor(editorCursorBackground))
 			: bgFor(primaryFg, theme.getColor(editorMultiCursorPrimaryBackground) ?? theme.getColor(editorCursorBackground));
@@ -829,20 +905,26 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			line: p.lineNumber - 1,
 			column: p.column - 1,
 			color: i === 0 ? primary : secondary,
-			background: i === 0 ? primaryBg : secondaryBg,
+			background: i === 0 ? primaryBg : secondaryBg
 		}));
 		return { cursors, cursorStyle: style, cursorWidth, cursorHeight };
 	}
 
 	private _cursorStyle(style: TextEditorCursorStyle): CursorStyle {
 		switch (style) {
-			case TextEditorCursorStyle.Block: return 'block';
-			case TextEditorCursorStyle.Underline: return 'underline';
-			case TextEditorCursorStyle.LineThin: return 'line-thin';
-			case TextEditorCursorStyle.BlockOutline: return 'block-outline';
-			case TextEditorCursorStyle.UnderlineThin: return 'underline-thin';
+			case TextEditorCursorStyle.Block:
+				return 'block';
+			case TextEditorCursorStyle.Underline:
+				return 'underline';
+			case TextEditorCursorStyle.LineThin:
+				return 'line-thin';
+			case TextEditorCursorStyle.BlockOutline:
+				return 'block-outline';
+			case TextEditorCursorStyle.UnderlineThin:
+				return 'underline-thin';
 			case TextEditorCursorStyle.Line:
-			default: return 'line';
+			default:
+				return 'line';
 		}
 	}
 
@@ -866,10 +948,14 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			return;
 		}
 		if (style !== TextEditorCursorBlinkingStyle.Solid) {
-			this._blinkTimer.cancelAndSet(() => {
-				this._caretOn = !this._caretOn;
-				this._present();
-			}, EditorViewGpu.BLINK_INTERVAL, getWindow(this._editorRoot));
+			this._blinkTimer.cancelAndSet(
+				() => {
+					this._caretOn = !this._caretOn;
+					this._present();
+				},
+				EditorViewGpu.BLINK_INTERVAL,
+				getWindow(this._editorRoot)
+			);
 		}
 	}
 
@@ -887,12 +973,20 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 	 *   the theme explicitly defines a border. `renderLineHighlightOnlyWhenFocus`
 	 *   suppresses both when unfocused.
 	 */
-	private _highlightColors(): Pick<EditorViewConfig, 'selectionBackground' | 'lineHighlightBackground' | 'lineHighlightBorder' | 'lineHighlightWidth' | 'highlightLines' | 'highlightWrappedLines' | 'highlightContent' | 'highlightMargin'> {
+	private _highlightColors(): Pick<
+		EditorViewConfig,
+		| 'selectionBackground'
+		| 'lineHighlightBackground'
+		| 'lineHighlightBorder'
+		| 'lineHighlightWidth'
+		| 'highlightLines'
+		| 'highlightWrappedLines'
+		| 'highlightContent'
+		| 'highlightMargin'
+	> {
 		const theme = this._context.theme;
 		const options = this._context.configuration.options;
-		const selection = this._focused
-			? theme.getColor(editorSelectionBackground)
-			: theme.getColor(editorInactiveSelection);
+		const selection = this._focused ? theme.getColor(editorSelectionBackground) : theme.getColor(editorInactiveSelection);
 
 		const mode = options.get(EditorOption.renderLineHighlight);
 		const focusOk = !options.get(EditorOption.renderLineHighlightOnlyWhenFocus) || this._focused;
@@ -916,16 +1010,13 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			selectionBackground: this._packColor(selection, 0),
 			lineHighlightBackground: hasOpaqueFill ? this._packColor(fill, 0) : 0,
 			lineHighlightBorder,
-			lineHighlightWidth: Math.max(
-				this._context.viewModel.viewLayout.getScrollWidth(),
-				options.get(EditorOption.layoutInfo).contentWidth,
-			),
+			lineHighlightWidth: Math.max(this._context.viewModel.viewLayout.getScrollWidth(), options.get(EditorOption.layoutInfo).contentWidth),
 			highlightLines: this._cursorLines,
 			// `currentLineHighlight.ts` fills a wrapped line's other rows only
 			// when the editor wraps at the viewport.
 			highlightWrappedLines: options.get(EditorOption.layoutInfo).isViewportWrapping,
 			highlightContent,
-			highlightMargin,
+			highlightMargin
 		};
 	}
 
@@ -981,7 +1072,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			// Re-sending a line replaces its folding control too.
 			foldingControl: this._foldingControls.get(viewLineNumber - 1),
 			endLabels: this._endLabels(viewLineNumber, lineData),
-			...(inlineBoxes.length ? { inlineBoxes } : {}),
+			...(inlineBoxes.length ? { inlineBoxes } : {})
 		};
 		this._builtTextStyle.set(line, textStyle.key);
 		return line;
@@ -1000,15 +1091,21 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			return undefined;
 		}
 		const atEnd = LineDecoration.filter(decorations, viewLineNumber, lineData.minColumn, lineData.maxColumn)
-			.filter(decoration => (decoration.type === InlineDecorationType.Before || decoration.type === InlineDecorationType.After)
-				&& decoration.startColumn === lineData.maxColumn)
+			.filter(
+				decoration =>
+					(decoration.type === InlineDecorationType.Before || decoration.type === InlineDecorationType.After) &&
+					decoration.startColumn === lineData.maxColumn
+			)
 			.sort(LineDecoration.compare);
 		const labels: LineLabelInput[] = [];
 		// Collapsible space is removed at the start of the line and after another.
 		let afterSpace = lineData.content.length === 0;
 		let lastCollapsible = -1;
 		for (const decoration of atEnd) {
-			const label = this._decorationResolver.resolveContentLabel(decoration.className, decoration.type === InlineDecorationType.Before ? '::before' : '::after');
+			const label = this._decorationResolver.resolveContentLabel(
+				decoration.className,
+				decoration.type === InlineDecorationType.Before ? '::before' : '::after'
+			);
 			if (!label) {
 				continue;
 			}
@@ -1029,7 +1126,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 				bold: label.bold === true,
 				italic: label.italic === true,
 				marginLeft: label.marginLeft,
-				marginRight: label.marginRight,
+				marginRight: label.marginRight
 			});
 		}
 		// And at the end of the line.
@@ -1084,7 +1181,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			selected,
 			inline: runs,
 			gaps,
-			key: selected.length || decorationKey ? `${selected.join()}|${decorationKey}` : '',
+			key: selected.length || decorationKey ? `${selected.join()}|${decorationKey}` : ''
 		};
 	}
 
@@ -1131,7 +1228,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		if (!regular && !injected?.length) {
 			return { runs: [], gaps: [] };
 		}
-		const inlineDecorations = injected?.length ? [...regular ?? [], ...injected] : regular!;
+		const inlineDecorations = injected?.length ? [...(regular ?? []), ...injected] : regular!;
 		const lineDecorations = LineDecoration.filter(inlineDecorations, viewLineNumber, lineData.minColumn, lineData.maxColumn);
 		const gaps: { column: number; width: number }[] = [];
 		for (const decoration of lineDecorations) {
@@ -1142,9 +1239,11 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 				}
 			}
 		}
-		const decorations = lineDecorations
-			.filter(decoration => (decoration.type === InlineDecorationType.Regular || decoration.type === InlineDecorationType.RegularAffectingLetterSpacing)
-				&& this._decorationResolver.resolveInlineStyle(decoration.className) !== undefined);
+		const decorations = lineDecorations.filter(
+			decoration =>
+				(decoration.type === InlineDecorationType.Regular || decoration.type === InlineDecorationType.RegularAffectingLetterSpacing) &&
+				this._decorationResolver.resolveInlineStyle(decoration.className) !== undefined
+		);
 		if (decorations.length === 0) {
 			return { runs: [], gaps };
 		}
@@ -1291,8 +1390,10 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 	 * `LineNumbersOverlay` does; every other label is right-aligned.
 	 */
 	private _getGutterLabelAlign(viewLineNumber: number): 'left' | undefined {
-		return this._context.configuration.options.get(EditorOption.lineNumbers).renderType === RenderLineNumbersType.Relative
-			&& viewLineNumber - 1 === this._activeGutterLine() ? 'left' : undefined;
+		return this._context.configuration.options.get(EditorOption.lineNumbers).renderType === RenderLineNumbersType.Relative &&
+			viewLineNumber - 1 === this._activeGutterLine()
+			? 'left'
+			: undefined;
 	}
 
 	/** Model line number of the primary cursor (for relative/interval labels). */
@@ -1301,16 +1402,15 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		if (!primary) {
 			return 1;
 		}
-		return this._context.viewModel.coordinatesConverter
-			.convertViewPositionToModelPosition(new Position(primary.lineNumber, primary.column))
-			.lineNumber;
+		return this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(new Position(primary.lineNumber, primary.column)).lineNumber;
 	}
 
 	/** 0-based view line carrying the primary cursor's (labelled) first wrapped row. */
 	private _activeGutterLine(): number {
-		return this._context.viewModel.coordinatesConverter
-			.convertModelPositionToViewPosition(new Position(this._primaryCursorModelLineNumber(), 1))
-			.lineNumber - 1;
+		return (
+			this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(new Position(this._primaryCursorModelLineNumber(), 1)).lineNumber -
+			1
+		);
 	}
 
 	/**
@@ -1320,7 +1420,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 	private _tokenColorContext(): { colorMap: number[]; defaultForeground: number } {
 		return {
 			colorMap: this._buildTokenColorMap(),
-			defaultForeground: this._packColor(this._context.theme.getColor(editorForeground), 0xd4d4d4ff),
+			defaultForeground: this._packColor(this._context.theme.getColor(editorForeground), 0xd4d4d4ff)
 		};
 	}
 
@@ -1348,7 +1448,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 				bold: p.bold,
 				italic: p.italic,
 				underline: p.underline,
-				strikethrough: p.strikethrough,
+				strikethrough: p.strikethrough
 			};
 			start = end;
 		}
@@ -1453,18 +1553,23 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 	 * Text styles are compared only on lines the last decoration query covered.
 	 */
 	private _syncLineDerivedState({ start, end }: { start: number; end: number }): void {
-		const all = this._lineStateDirty
+		const all =
+			this._lineStateDirty ||
 			// A custom label function can change without an event.
-			|| this._context.configuration.options.get(EditorOption.lineNumbers).renderType === RenderLineNumbersType.Custom;
+			this._context.configuration.options.get(EditorOption.lineNumbers).renderType === RenderLineNumbersType.Custom;
 		const checked = this._lineStateChecked;
 		const styled = this._inlineDecorationLines;
-		this._sendLines(start, end, line => this._sentTextStyle[line] === undefined
-			|| ((all || line < checked.start || line >= checked.end)
-				&& (this._getGutterLabel(line + 1) !== this._sentGutterLabels[line]
-					|| this._getGutterLabelForeground(line + 1) !== this._sentGutterLabelForegrounds[line]
-					|| this._getGutterLabelAlign(line + 1) !== this._sentGutterLabelAligns[line]
-					|| (line + 1 >= styled.start && line + 1 <= styled.end
-						&& this._lineTextStyle(line + 1).key !== this._sentTextStyle[line]))));
+		this._sendLines(
+			start,
+			end,
+			line =>
+				this._sentTextStyle[line] === undefined ||
+				((all || line < checked.start || line >= checked.end) &&
+					(this._getGutterLabel(line + 1) !== this._sentGutterLabels[line] ||
+						this._getGutterLabelForeground(line + 1) !== this._sentGutterLabelForegrounds[line] ||
+						this._getGutterLabelAlign(line + 1) !== this._sentGutterLabelAligns[line] ||
+						(line + 1 >= styled.start && line + 1 <= styled.end && this._lineTextStyle(line + 1).key !== this._sentTextStyle[line])))
+		);
 		this._lineStateDirty = false;
 		this._lineStateChecked = { start, end };
 	}
@@ -1515,7 +1620,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		const viewLayout = this._context.viewLayout;
 		return {
 			start: Math.max(0, viewLayout.getLineNumberAtVerticalOffset(top) - 4),
-			end: Math.min(lineCount, viewLayout.getLineNumberAtVerticalOffset(top + height) + 3),
+			end: Math.min(lineCount, viewLayout.getLineNumberAtVerticalOffset(top + height) + 3)
 		};
 	}
 
@@ -1534,7 +1639,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			viewport.startLineNumber,
 			viewModel.getLineMinColumn(viewport.startLineNumber),
 			viewport.endLineNumber,
-			viewModel.getLineMaxColumn(viewport.endLineNumber),
+			viewModel.getLineMaxColumn(viewport.endLineNumber)
 		);
 	}
 
@@ -1590,22 +1695,25 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		}
 		const activeCursor = this._cursorPositions[0];
 		const position = activeCursor ? new Position(activeCursor.lineNumber, activeCursor.column) : null;
-		const bracketGuides = guideOptions.bracketPairs !== false
-			? this._context.viewModel.getBracketGuidesInRangeByLine(start + 1, end, position, {
-				highlightActive: guideOptions.highlightActiveBracketPair,
-				horizontalGuides: guideOptions.bracketPairsHorizontal === true
-					? HorizontalGuidesState.Enabled
-					: guideOptions.bracketPairsHorizontal === 'active'
-						? HorizontalGuidesState.EnabledForActive
-						: HorizontalGuidesState.Disabled,
-				includeInactive: guideOptions.bracketPairs === true,
-			})
-			: undefined;
+		const bracketGuides =
+			guideOptions.bracketPairs !== false
+				? this._context.viewModel.getBracketGuidesInRangeByLine(start + 1, end, position, {
+						highlightActive: guideOptions.highlightActiveBracketPair,
+						horizontalGuides:
+							guideOptions.bracketPairsHorizontal === true
+								? HorizontalGuidesState.Enabled
+								: guideOptions.bracketPairsHorizontal === 'active'
+									? HorizontalGuidesState.EnabledForActive
+									: HorizontalGuidesState.Disabled,
+						includeInactive: guideOptions.bracketPairs === true
+					})
+				: undefined;
 		if (bracketGuides && this._editorView?.setBracketGuides) {
-			const colors = this._bracketGuideColors ??= new EditorViewBracketGuideColors(this._context.theme);
-			this._editorView.setBracketGuides(start, bracketGuides.map(guides => guides.map(guide =>
-				toEditorViewBracketGuide(guide, this._packColor(colors.getColor(guide.className), 0))
-			)));
+			const colors = (this._bracketGuideColors ??= new EditorViewBracketGuideColors(this._context.theme));
+			this._editorView.setBracketGuides(
+				start,
+				bracketGuides.map(guides => guides.map(guide => toEditorViewBracketGuide(guide, this._packColor(colors.getColor(guide.className), 0))))
+			);
 		}
 		if (!guideOptions.indentation) {
 			return;
@@ -1616,10 +1724,13 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			const active = this._context.viewModel.getActiveIndentGuide(activeCursor.lineNumber, start + 1, end);
 			for (let lineNumber = active.startLineNumber; lineNumber <= active.endLineNumber; lineNumber++) {
 				const index = lineNumber - start - 1;
-				if (index >= 0 && index < counts.length
-					&& active.indent > 0
-					&& active.indent <= counts[index]
-					&& (guideOptions.highlightActiveIndentation === 'always' || !bracketGuides || bracketGuides[index].length === 0)) {
+				if (
+					index >= 0 &&
+					index < counts.length &&
+					active.indent > 0 &&
+					active.indent <= counts[index] &&
+					(guideOptions.highlightActiveIndentation === 'always' || !bracketGuides || bracketGuides[index].length === 0)
+				) {
 					activeLevels[index] = active.indent;
 				}
 			}
@@ -1652,21 +1763,22 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			height,
 			scrollTop,
 			scrollLeft: this._context.viewLayout.getCurrentScrollLeft(),
-			devicePixelRatio: dpr,
+			devicePixelRatio: dpr
 		});
 		const ranges: DecorationRangeInput[] = requests.map(request => ({
 			startLine: request.range.startLineNumber - 1,
 			startColumn: request.range.startColumn - 1,
 			endLine: request.range.endLineNumber - 1,
 			endColumn: request.range.endColumn - 1,
-			includeNewLines: request.includeNewLines,
+			includeNewLines: request.includeNewLines
 		}));
-		return this._editorView.decorationRanges(ranges).map(lines => lines.length === 0 ? null : lines.map(line => new LineVisibleRanges(
-			false,
-			line.line + 1,
-			[new HorizontalRange(line.left, line.width)],
-			line.continuesOnNextLine,
-		)));
+		return this._editorView
+			.decorationRanges(ranges)
+			.map(lines =>
+				lines.length === 0
+					? null
+					: lines.map(line => new LineVisibleRanges(false, line.line + 1, [new HorizontalRange(line.left, line.width)], line.continuesOnNextLine))
+			);
 	}
 
 	/**
@@ -1788,9 +1900,11 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		if (!options.inlineClassName || range.isEmpty() || this._decorationResolver.resolveInlineStyle(options.inlineClassName) === undefined) {
 			return;
 		}
-		const inline = new InlineDecoration(range, options.inlineClassName, options.inlineClassNameAffectsLetterSpacing
-			? InlineDecorationType.RegularAffectingLetterSpacing
-			: InlineDecorationType.Regular);
+		const inline = new InlineDecoration(
+			range,
+			options.inlineClassName,
+			options.inlineClassNameAffectsLetterSpacing ? InlineDecorationType.RegularAffectingLetterSpacing : InlineDecorationType.Regular
+		);
 		const last = Math.min(end, range.endLineNumber);
 		for (let line = Math.max(start, range.startLineNumber); line <= last; line++) {
 			add(line, inline);
@@ -1855,9 +1969,12 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			return this._mouseCursorLine.runs;
 		}
 		// Of all the line's inline decorations, which the DOM combines on its spans.
-		const runs = this._mouseCursorLines.has(lineNumber) || this._injectedTextSetsMouseCursor
-			? inlineDecorationMouseCursors(lineNumber, this._context.viewModel.getViewLineRenderingData(lineNumber), className => this._decorationResolver.resolveMouseCursor(className))
-			: [];
+		const runs =
+			this._mouseCursorLines.has(lineNumber) || this._injectedTextSetsMouseCursor
+				? inlineDecorationMouseCursors(lineNumber, this._context.viewModel.getViewLineRenderingData(lineNumber), className =>
+						this._decorationResolver.resolveMouseCursor(className)
+					)
+				: [];
 		this._mouseCursorLine = { lineNumber, runs };
 		return runs;
 	}
@@ -1907,8 +2024,8 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		}
 		// The same array until the heights change, so frames compare nothing.
 		const lineHeights = this._context.viewLayout.getCustomLineHeights();
-		const lineHeightsChanged = lineHeights !== this._lineHeights
-			&& !equals(lineHeights, this._lineHeights, (a, b) => a.lineNumber === b.lineNumber && a.height === b.height);
+		const lineHeightsChanged =
+			lineHeights !== this._lineHeights && !equals(lineHeights, this._lineHeights, (a, b) => a.lineNumber === b.lineNumber && a.height === b.height);
 		if (equals(layout, this._verticalLayout) && !lineHeightsChanged) {
 			this._lineHeights = lineHeights;
 			return true;
@@ -1924,7 +2041,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		editorView.setVerticalLayout({
 			paddingTop: layout[0],
 			whitespaces,
-			lineHeights: lineHeights.map(l => ({ line: l.lineNumber - 1, height: l.height })),
+			lineHeights: lineHeights.map(l => ({ line: l.lineNumber - 1, height: l.height }))
 		});
 		this._verticalLayout = layout;
 		this._lineHeights = lineHeights;
@@ -1936,11 +2053,21 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			return;
 		}
 		if (this._context.configuration.options.get(EditorOption.guides).bracketPairs !== false && !this._editorView.setBracketGuides) {
-			this._reportUnsupportedRenderer(localize('editorView.bracketGuidesUnsupported', "The installed @vscode/editor-view package does not support bracket-pair guides. Update the package to use GPU rendering with bracket-pair guides. Using DOM rendering instead."));
+			this._reportUnsupportedRenderer(
+				localize(
+					'editorView.bracketGuidesUnsupported',
+					'The installed @vscode/editor-view package does not support bracket-pair guides. Update the package to use GPU rendering with bracket-pair guides. Using DOM rendering instead.'
+				)
+			);
 			return;
 		}
 		if (!this._syncVerticalLayout()) {
-			this._reportUnsupportedRenderer(localize('editorView.verticalLayoutUnsupported', "The installed @vscode/editor-view package does not support view zones or editor padding. Update the package to use GPU rendering with them. Using DOM rendering instead."));
+			this._reportUnsupportedRenderer(
+				localize(
+					'editorView.verticalLayoutUnsupported',
+					'The installed @vscode/editor-view package does not support view zones or editor padding. Update the package to use GPU rendering with them. Using DOM rendering instead.'
+				)
+			);
 			return;
 		}
 
@@ -1970,7 +2097,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			height: canvas.height,
 			scrollTop: canvas.top,
 			scrollLeft,
-			devicePixelRatio: dpr,
+			devicePixelRatio: dpr
 		});
 		this._presentedScrollTop = scrollTop;
 
@@ -2072,8 +2199,13 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 		// Only a renderer that skips unchanged frames gains from the margin. At a
 		// fractional ratio, only one that draws on the document's device pixels
 		// (`scrollAnchor`) shows, moved, what it would draw.
-		return this._overscan && this._incrementalRendering && (Number.isInteger(dpr) || !!editorView?.scrollAnchor)
-			&& !!editorView?.supportsSurfaces && !!editorView.presentNextFrame;
+		return (
+			this._overscan &&
+			this._incrementalRendering &&
+			(Number.isInteger(dpr) || !!editorView?.scrollAnchor) &&
+			!!editorView?.supportsSurfaces &&
+			!!editorView.presentNextFrame
+		);
 	}
 
 	public prepareRender(ctx: RenderingContext): void {
@@ -2213,7 +2345,7 @@ export class EditorViewGpu extends ViewPart implements IEditorViewLineWidthProvi
 			startLine: s.startLineNumber - 1,
 			startColumn: s.startColumn - 1,
 			endLine: s.endLineNumber - 1,
-			endColumn: s.endColumn - 1,
+			endColumn: s.endColumn - 1
 		}));
 		// Distinct 0-based cursor (position) lines — VS Code highlights each one.
 		const cursorLines = Array.from(new Set(e.selections.map(s => s.getPosition().lineNumber - 1))).sort((a, b) => a - b);

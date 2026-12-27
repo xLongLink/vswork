@@ -18,12 +18,24 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { EditorExtensions, IEditorFactoryRegistry, IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { RuntimeExtensionsInput } from '../common/runtimeExtensionsInput.js';
-import { DebugExtensionHostInNewWindowAction, DebugExtensionsContribution, DebugRendererInNewWindowAction, DebugExtensionHostAndRendererAction } from './debugExtensionHostAction.js';
+import {
+	DebugExtensionHostInNewWindowAction,
+	DebugExtensionsContribution,
+	DebugRendererInNewWindowAction,
+	DebugExtensionHostAndRendererAction
+} from './debugExtensionHostAction.js';
 import { ExtensionHostProfileService } from './extensionProfileService.js';
 import { CleanUpExtensionsFolderAction, OpenExtensionsFolderAction } from './extensionsActions.js';
 import { ExtensionsAutoProfiler } from './extensionsAutoProfiler.js';
 import { InstallRemoteExtensionsContribution, RemoteExtensionsInitializerContribution } from './remoteExtensionsInit.js';
-import { IExtensionHostProfileService, OpenExtensionHostProfileACtion, RuntimeExtensionsEditor, SaveExtensionHostProfileAction, StartExtensionHostProfileAction, StopExtensionHostProfileAction } from './runtimeExtensionsEditor.js';
+import {
+	IExtensionHostProfileService,
+	OpenExtensionHostProfileACtion,
+	RuntimeExtensionsEditor,
+	SaveExtensionHostProfileAction,
+	StartExtensionHostProfileAction,
+	StopExtensionHostProfileAction
+} from './runtimeExtensionsEditor.js';
 import { ShowRuntimeExtensionsAction } from '../browser/abstractRuntimeExtensionsEditor.js';
 
 // Singletons
@@ -31,7 +43,7 @@ registerSingleton(IExtensionHostProfileService, ExtensionHostProfileService, Ins
 
 // Running Extensions Editor
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(RuntimeExtensionsEditor, RuntimeExtensionsEditor.ID, localize('runtimeExtension', "Running Extensions")),
+	EditorPaneDescriptor.create(RuntimeExtensionsEditor, RuntimeExtensionsEditor.ID, localize('runtimeExtension', 'Running Extensions')),
 	[new SyncDescriptor(RuntimeExtensionsInput)]
 );
 
@@ -49,20 +61,21 @@ class RuntimeExtensionsInputSerializer implements IEditorSerializer {
 
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(RuntimeExtensionsInput.ID, RuntimeExtensionsInputSerializer);
 
-
 // Global actions
 
 class ExtensionsContributions extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.extensions.nativeWorkbench';
 
 	constructor(
 		@IExtensionRecommendationNotificationService extensionRecommendationNotificationService: IExtensionRecommendationNotificationService,
-		@ISharedProcessService sharedProcessService: ISharedProcessService,
+		@ISharedProcessService sharedProcessService: ISharedProcessService
 	) {
 		super();
 
-		sharedProcessService.registerChannel('extensionRecommendationNotification', new ExtensionRecommendationNotificationServiceChannel(extensionRecommendationNotificationService));
+		sharedProcessService.registerChannel(
+			'extensionRecommendationNotification',
+			new ExtensionRecommendationNotificationServiceChannel(extensionRecommendationNotificationService)
+		);
 
 		this._register(registerAction2(OpenExtensionsFolderAction));
 		this._register(registerAction2(CleanUpExtensionsFolderAction));

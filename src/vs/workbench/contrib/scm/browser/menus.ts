@@ -22,12 +22,15 @@ function actionEquals(a: IAction, b: IAction): boolean {
 }
 
 export class SCMTitleMenu implements IDisposable {
-
 	private _actions: IAction[] = [];
-	get actions(): IAction[] { return this._actions; }
+	get actions(): IAction[] {
+		return this._actions;
+	}
 
 	private _secondaryActions: IAction[] = [];
-	get secondaryActions(): IAction[] { return this._secondaryActions; }
+	get secondaryActions(): IAction[] {
+		return this._secondaryActions;
+	}
 
 	readonly menu: IMenu;
 	private readonly disposables = new DisposableStore();
@@ -35,10 +38,7 @@ export class SCMTitleMenu implements IDisposable {
 	private readonly _onDidChangeTitle = this.disposables.add(new Emitter<void>());
 	readonly onDidChangeTitle = this._onDidChangeTitle.event;
 
-	constructor(
-		@IMenuService menuService: IMenuService,
-		@IContextKeyService contextKeyService: IContextKeyService
-	) {
+	constructor(@IMenuService menuService: IMenuService, @IContextKeyService contextKeyService: IContextKeyService) {
 		this.menu = menuService.createMenu(MenuId.SCMTitle, contextKeyService);
 		this.disposables.add(this.menu);
 
@@ -70,7 +70,6 @@ interface IContextualMenuItem {
 }
 
 class SCMMenusItem implements IDisposable {
-
 	private _resourceFolderMenu: IMenu | undefined;
 	get resourceFolderMenu(): IMenu {
 		if (!this._resourceFolderMenu) {
@@ -89,7 +88,7 @@ class SCMMenusItem implements IDisposable {
 	constructor(
 		private readonly contextKeyService: IContextKeyService,
 		private readonly menuService: IMenuService
-	) { }
+	) {}
 
 	getResourceGroupMenu(resourceGroup: ISCMResourceGroup): IMenu {
 		if (typeof resourceGroup.contextValue === 'undefined') {
@@ -111,7 +110,8 @@ class SCMMenusItem implements IDisposable {
 			const menu = this.menuService.createMenu(MenuId.SCMResourceGroupContext, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -142,7 +142,8 @@ class SCMMenusItem implements IDisposable {
 			const menu = this.menuService.createMenu(MenuId.SCMResourceContext, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -173,7 +174,6 @@ class SCMMenusItem implements IDisposable {
 }
 
 export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
-
 	private contextKeyService: IContextKeyService;
 
 	readonly titleMenu: SCMTitleMenu;
@@ -200,7 +200,7 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 		this.contextKeyService = contextKeyService.createOverlay([
 			['scmProvider', provider.providerId],
 			['scmProviderRootUri', provider.rootUri?.toString()],
-			['scmProviderHasRootUri', !!provider.rootUri],
+			['scmProviderHasRootUri', !!provider.rootUri]
 		]);
 
 		const serviceCollection = new ServiceCollection([IContextKeyService, this.contextKeyService]);
@@ -220,7 +220,8 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 			const menu = this.menuService.createMenu(MenuId.SCMArtifactGroupContext, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -242,11 +243,13 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 		if (!item) {
 			const contextKeyService = this.contextKeyService.createOverlay([
 				['scmArtifactGroupId', artifactGroup.id],
-				['scmArtifactIsHistoryItemRef', isHistoryItemRef]]);
+				['scmArtifactIsHistoryItemRef', isHistoryItemRef]
+			]);
 			const menu = this.menuService.createMenu(MenuId.SCMArtifactContext, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -278,7 +281,8 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 			const menu = this.menuService.createMenu(MenuId.SCMSourceControlInline, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -310,7 +314,8 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 			const menu = this.menuService.createMenu(MenuId.SCMSourceControl, contextKeyService);
 
 			item = {
-				menu, dispose() {
+				menu,
+				dispose() {
 					menu.dispose();
 				}
 			};
@@ -339,7 +344,7 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 		if (!result) {
 			const contextKeyService = this.contextKeyService.createOverlay([
 				['scmResourceGroup', group.id],
-				['multiDiffEditorEnableViewChanges', group.multiDiffEditorEnableViewChanges],
+				['multiDiffEditorEnableViewChanges', group.multiDiffEditorEnableViewChanges]
 			]);
 
 			result = new SCMMenusItem(contextKeyService, this.menuService);
@@ -371,7 +376,6 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
 }
 
 export class SCMMenus implements ISCMMenus, IDisposable {
-
 	readonly titleMenu: SCMTitleMenu;
 	private readonly disposables = new DisposableStore();
 	private readonly menus = new Map<ISCMProvider, { menus: SCMRepositoryMenus; dispose: () => void }>();
@@ -413,8 +417,8 @@ export class SCMMenus implements ISCMMenus, IDisposable {
 }
 
 MenuRegistry.appendMenuItem(MenuId.SCMResourceContext, {
-	title: localize('miShare', "Share"),
+	title: localize('miShare', 'Share'),
 	submenu: MenuId.SCMResourceContextShare,
 	group: '45_share',
-	order: 3,
+	order: 3
 });

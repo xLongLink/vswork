@@ -11,13 +11,12 @@ import { Disposable, MutableDisposable } from '../../../../../base/common/lifecy
  * that its window attaches later, and move between windows, so the listener follows the window of the anchor.
  */
 export class ChatWindowBlurListener extends Disposable {
-
 	private readonly listener = this._register(new MutableDisposable());
 	private window: Window | undefined;
 
 	constructor(
 		private readonly anchor: HTMLElement,
-		private readonly onDidBlur: () => void,
+		private readonly onDidBlur: () => void
 	) {
 		super();
 		this.update();

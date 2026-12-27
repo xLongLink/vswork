@@ -25,7 +25,7 @@ export function toolRiskLevelForSafety(safety: number): ToolRiskLevel {
 export function createApprovalReasonBadge(
 	store: DisposableStore,
 	instantiationService: IInstantiationService,
-	reason: IToolApprovalReason | undefined,
+	reason: IToolApprovalReason | undefined
 ): ToolRiskBadgeWidget | undefined {
 	if (!reason) {
 		return undefined;
@@ -36,7 +36,7 @@ export function createApprovalReasonBadge(
 	} else {
 		widget.setAssessment({
 			risk: toolRiskLevelForSafety(reason.safety),
-			explanation: typeof reason.explanation === 'string' ? reason.explanation : renderAsPlaintext(reason.explanation),
+			explanation: typeof reason.explanation === 'string' ? reason.explanation : renderAsPlaintext(reason.explanation)
 		});
 	}
 	return widget;
@@ -60,7 +60,7 @@ export function createToolRiskBadge(
 	languageModelToolsService: ILanguageModelToolsService,
 	toolId: string,
 	parameters: unknown,
-	kind?: ToolRiskPromptKind,
+	kind?: ToolRiskPromptKind
 ): ToolRiskBadgeWidget | undefined {
 	// Check the feature flag before the tool lookup so it is skipped when disabled.
 	if (!riskAssessmentService.isEnabled()) {

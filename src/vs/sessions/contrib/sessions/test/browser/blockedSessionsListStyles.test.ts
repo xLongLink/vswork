@@ -29,7 +29,7 @@ suite('Command Center Sessions List Styles', () => {
 					'--vscode-spacing-size60: 6px',
 					'--vscode-spacing-size100: 10px',
 					'--vscode-cornerRadius-large: 8px',
-					'--vscode-editorWidget-border: #112233',
+					'--vscode-editorWidget-border: #112233'
 				].join(';');
 				store.add(toDisposable(() => root.remove()));
 
@@ -42,13 +42,23 @@ suite('Command Center Sessions List Styles', () => {
 				const renderer: ITreeRenderer<number, void, HTMLElement> = {
 					templateId: 'session',
 					renderTemplate: container => append(container, $('.session-item')),
-					renderElement: (node, _index, template) => { template.textContent = `Session ${node.element}`; },
-					disposeTemplate: () => { },
+					renderElement: (node, _index, template) => {
+						template.textContent = `Session ${node.element}`;
+					},
+					disposeTemplate: () => {}
 				};
-				const tree = store.add(new ObjectTree<number>('CommandCenterSessionsListStyles', listRoot, {
-					getHeight: () => 54,
-					getTemplateId: () => 'session',
-				}, [renderer], { horizontalScrolling: false }));
+				const tree = store.add(
+					new ObjectTree<number>(
+						'CommandCenterSessionsListStyles',
+						listRoot,
+						{
+							getHeight: () => 54,
+							getTemplateId: () => 'session'
+						},
+						[renderer],
+						{ horizontalScrolling: false }
+					)
+				);
 				tree.style({ ...unthemedListStyles, listFocusOutline: '#778899' });
 				tree.domFocus();
 				assert.strictEqual(mainWindow.document.activeElement, tree.getHTMLElement());
@@ -58,7 +68,10 @@ suite('Command Center Sessions List Styles', () => {
 				const snapshots = counts.map(currentCount => {
 					const height = Math.min(currentCount, 8) * 54;
 					rows.style.height = `${height}px`;
-					tree.setChildren(null, Array.from({ length: currentCount }, (_, index) => ({ element: index })));
+					tree.setChildren(
+						null,
+						Array.from({ length: currentCount }, (_, index) => ({ element: index }))
+					);
 					tree.layout(height, 360);
 					const indexes = currentCount > 8 ? [0, 7, currentCount - 1, 7, 0, 7] : currentCount > 1 ? [0, currentCount - 1] : [0];
 					return indexes.map((index, position) => {
@@ -73,28 +86,40 @@ suite('Command Center Sessions List Styles', () => {
 							left: bounds.left - popupBounds.left,
 							right: popupBounds.right - bounds.right,
 							top: index === 0 ? bounds.top - rowsBounds.top : null,
-							bottom: index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5)) ? popupBounds.bottom - bounds.bottom : null,
+							bottom:
+								index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5))
+									? popupBounds.bottom - bounds.bottom
+									: null,
 							corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius],
-							outline: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor],
+							outline: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor]
 						};
 					});
 				});
 
-				assert.deepStrictEqual(snapshots, counts.map(currentCount => {
-					const indexes = currentCount > 8 ? [0, 7, currentCount - 1, 7, 0, 7] : currentCount > 1 ? [0, currentCount - 1] : [0];
-					return indexes.map((index, position) => ({
-						left: 1,
-						right: 1,
-						top: index === 0 ? 0 : null,
-						bottom: index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5)) ? 1 : null,
-						corners: index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5)) ? ['0px', '0px', '8px', '8px'] : ['0px', '0px', '0px', '0px'],
-						outline: ['solid', '1px', '-1px', 'rgb(119, 136, 153)'],
-					}));
-				}));
+				assert.deepStrictEqual(
+					snapshots,
+					counts.map(currentCount => {
+						const indexes = currentCount > 8 ? [0, 7, currentCount - 1, 7, 0, 7] : currentCount > 1 ? [0, currentCount - 1] : [0];
+						return indexes.map((index, position) => ({
+							left: 1,
+							right: 1,
+							top: index === 0 ? 0 : null,
+							bottom: index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5)) ? 1 : null,
+							corners:
+								index === currentCount - 1 || (currentCount > 8 && (position === 1 || position === 5))
+									? ['0px', '0px', '8px', '8px']
+									: ['0px', '0px', '0px', '0px'],
+							outline: ['solid', '1px', '-1px', 'rgb(119, 136, 153)']
+						}));
+					})
+				);
 
 				if (count === 10) {
 					rows.style.height = `${8 * 54}px`;
-					tree.setChildren(null, Array.from({ length: 10 }, (_, index) => ({ element: index })));
+					tree.setChildren(
+						null,
+						Array.from({ length: 10 }, (_, index) => ({ element: index }))
+					);
 					tree.layout(8 * 54, 360);
 					tree.scrollTop = 0;
 					tree.updateElementHeight(0, 108);
@@ -102,10 +127,13 @@ suite('Command Center Sessions List Styles', () => {
 					tree.reveal(6);
 					const row = listRoot.querySelector<HTMLElement>('.monaco-list-row.focused')!;
 					const style = mainWindow.getComputedStyle(row);
-					assert.deepStrictEqual({
-						bottom: popup.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom,
-						corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius],
-					}, { bottom: 1, corners: ['0px', '0px', '8px', '8px'] });
+					assert.deepStrictEqual(
+						{
+							bottom: popup.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom,
+							corners: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius]
+						},
+						{ bottom: 1, corners: ['0px', '0px', '8px', '8px'] }
+					);
 				}
 			});
 		}

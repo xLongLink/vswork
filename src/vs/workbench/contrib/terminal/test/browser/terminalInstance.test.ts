@@ -23,11 +23,30 @@ import { CodeDataTransfers } from '../../../../../platform/dnd/browser/dnd.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { TerminalCapability, type ICwdDetectionCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { PromptInputState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
 import { TerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { GeneralShellType, type IProcessProperty, ITerminalChildProcess, ProcessPropertyType, ITerminalProfile, PosixShellType, remoteResolverTerminal, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
+import {
+	GeneralShellType,
+	type IProcessProperty,
+	ITerminalChildProcess,
+	ProcessPropertyType,
+	ITerminalProfile,
+	PosixShellType,
+	remoteResolverTerminal,
+	TitleEventSource,
+	type IShellLaunchConfig,
+	type ITerminalBackend,
+	type ITerminalProcessOptions
+} from '../../../../../platform/terminal/common/terminal.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -57,28 +76,30 @@ class MockTerminalProfileResolverService extends TestTerminalProfileResolverServ
 			profileName: 'my-sh',
 			path: '/usr/bin/zsh',
 			env: {
-				TEST: 'TEST',
+				TEST: 'TEST'
 			},
 			isDefault: true,
 			isUnsafePath: false,
 			isFromPath: true,
 			icon: {
-				id: 'terminal-linux',
+				id: 'terminal-linux'
 			},
-			color: 'terminal.ansiYellow',
+			color: 'terminal.ansiYellow'
 		};
 	}
 }
 
 const terminalShellTypeContextKey = {
-	set: () => { },
-	reset: () => { },
+	set: () => {},
+	reset: () => {},
 	get: () => undefined
 };
 
 class TestTerminalChildProcess extends Disposable implements ITerminalChildProcess {
 	id: number = 0;
-	get capabilities() { return []; }
+	get capabilities() {
+		return [];
+	}
 	constructor(
 		readonly shouldPersist: boolean,
 		private readonly _onStart?: () => void
@@ -104,17 +125,23 @@ class TestTerminalChildProcess extends Disposable implements ITerminalChildProce
 	async start(): Promise<undefined> {
 		this._onStart?.();
 	}
-	shutdown(immediate: boolean): void { }
-	input(data: string): void { }
-	sendSignal(signal: string): void { }
-	resize(cols: number, rows: number): void { }
-	clearBuffer(): void { }
-	acknowledgeDataEvent(charCount: number): void { }
-	async setUnicodeVersion(version: '6' | '11'): Promise<void> { }
-	async getInitialCwd(): Promise<string> { return ''; }
-	async getCwd(): Promise<string> { return ''; }
-	async processBinary(data: string): Promise<void> { }
-	refreshProperty(property: any): Promise<any> { return Promise.resolve(''); }
+	shutdown(immediate: boolean): void {}
+	input(data: string): void {}
+	sendSignal(signal: string): void {}
+	resize(cols: number, rows: number): void {}
+	clearBuffer(): void {}
+	acknowledgeDataEvent(charCount: number): void {}
+	async setUnicodeVersion(version: '6' | '11'): Promise<void> {}
+	async getInitialCwd(): Promise<string> {
+		return '';
+	}
+	async getCwd(): Promise<string> {
+		return '';
+	}
+	async processBinary(data: string): Promise<void> {}
+	refreshProperty(property: any): Promise<any> {
+		return Promise.resolve('');
+	}
 }
 
 class TestTerminalInstanceService extends Disposable implements Partial<ITerminalInstanceService> {
@@ -169,24 +196,28 @@ suite('Workbench - TerminalInstance', () => {
 			requestWorkspaceTrust: () => Promise<boolean> = async () => true,
 			workspaceTrustRequestService?: IWorkspaceTrustRequestService
 		) {
-			const instantiationService = workbenchInstantiationService({
-				configurationService: () => new TestConfigurationService({
-					files: {},
-					terminal: {
-						integrated: {
-							fontFamily: 'monospace',
-							scrollback: 1000,
-							fastScrollSensitivity: 2,
-							mouseWheelScrollSensitivity: 1,
-							unicodeVersion: '6',
-							commandsToSkipShell: [],
-							shellIntegration: {
-								enabled: true
+			const instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () =>
+						new TestConfigurationService({
+							files: {},
+							terminal: {
+								integrated: {
+									fontFamily: 'monospace',
+									scrollback: 1000,
+									fastScrollSensitivity: 2,
+									mouseWheelScrollSensitivity: 1,
+									unicodeVersion: '6',
+									commandsToSkipShell: [],
+									shellIntegration: {
+										enabled: true
+									}
+								}
 							}
-						}
-					},
-				})
-			}, store);
+						})
+				},
+				store
+			);
 			instantiationService.set(ITerminalProfileResolverService, new MockTerminalProfileResolverService());
 			if (workspace) {
 				instantiationService.stub(IWorkspaceContextService, new TestContextService(workspace));
@@ -195,8 +226,11 @@ suite('Workbench - TerminalInstance', () => {
 			instantiationService.stub(IViewsService, new TestViewsService());
 			instantiationService.stub(IEnvironmentVariableService, store.add(instantiationService.createInstance(EnvironmentVariableService)));
 			instantiationService.stub(ITerminalInstanceService, terminalInstanceService ?? store.add(new TestTerminalInstanceService()));
-			instantiationService.stub(ITerminalService, { setNextCommandId: async () => { } } as Partial<ITerminalService>);
-			instantiationService.stub(IWorkspaceTrustRequestService, workspaceTrustRequestService ?? { requestWorkspaceTrust } as Partial<IWorkspaceTrustRequestService>);
+			instantiationService.stub(ITerminalService, { setNextCommandId: async () => {} } as Partial<ITerminalService>);
+			instantiationService.stub(
+				IWorkspaceTrustRequestService,
+				workspaceTrustRequestService ?? ({ requestWorkspaceTrust } as Partial<IWorkspaceTrustRequestService>)
+			);
 			return instantiationService;
 		}
 
@@ -234,11 +268,14 @@ suite('Workbench - TerminalInstance', () => {
 				return { editorKeepsFocus: document.activeElement === editor, defaultPrevented: event.defaultPrevented };
 			};
 			const xtermElement = instance.xterm!.raw.element!;
-			deepStrictEqual([await middlePress(editor), await middlePress(xtermElement), await middlePress(xtermElement.parentElement!)], [
-				{ editorKeepsFocus: true, defaultPrevented: false },
-				{ editorKeepsFocus: false, defaultPrevented: true },
-				{ editorKeepsFocus: false, defaultPrevented: true }
-			]);
+			deepStrictEqual(
+				[await middlePress(editor), await middlePress(xtermElement), await middlePress(xtermElement.parentElement!)],
+				[
+					{ editorKeepsFocus: true, defaultPrevented: false },
+					{ editorKeepsFocus: false, defaultPrevented: true },
+					{ editorKeepsFocus: false, defaultPrevented: true }
+				]
+			);
 		});
 
 		test('icon reset restores the default without changing the terminal color', async () => {
@@ -246,11 +283,14 @@ suite('Workbench - TerminalInstance', () => {
 			const defaultIcon = instance.icon;
 			await instance.changeIcon(Codicon.rocket);
 			const reset = await instance.changeIcon(null);
-			deepStrictEqual({ reset, icon: instance.icon, color: instance.shellLaunchConfig.color }, {
-				reset: null,
-				icon: defaultIcon,
-				color: 'terminal.ansiRed',
-			});
+			deepStrictEqual(
+				{ reset, icon: instance.icon, color: instance.shellLaunchConfig.color },
+				{
+					reset: null,
+					icon: defaultIcon,
+					color: 'terminal.ansiRed'
+				}
+			);
 		});
 
 		test('cancelling the shared icon picker preserves the terminal icon', async () => {
@@ -266,8 +306,13 @@ suite('Workbench - TerminalInstance', () => {
 		test('reset color does not resurrect a restored terminal tint', async () => {
 			const instance = await createTerminalInstance();
 			instance.shellLaunchConfig.attachPersistentProcess = {
-				id: 1, pid: 1, title: 'Build', titleSource: TitleEventSource.Api, cwd: '/test',
-				shellIntegrationNonce: '', color: 'terminal.ansiRed',
+				id: 1,
+				pid: 1,
+				title: 'Build',
+				titleSource: TitleEventSource.Api,
+				cwd: '/test',
+				shellIntegrationNonce: '',
+				color: 'terminal.ansiRed'
 			};
 			await instance.changeColor(undefined, true);
 			deepStrictEqual(instance.color, undefined);
@@ -281,12 +326,14 @@ suite('Workbench - TerminalInstance', () => {
 				const picker = upcastPartial<IQuickPick<IQuickPickItem, { useSeparators: true }>>({
 					onDidHide: hidden.event,
 					onDidAccept: accepted.event,
-					show() { },
-					hide() { },
-					dispose() { },
+					show() {},
+					hide() {},
+					dispose() {}
 				});
 				instantiationService.stub(IQuickInputService, 'createQuickPick', () => picker);
-				const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, { icon: Codicon.rocket, color: 'terminal.ansiRed' }));
+				const instance = store.add(
+					instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, { icon: Codicon.rocket, color: 'terminal.ansiRed' })
+				);
 				await instance.xtermReadyPromise;
 				const result = instance.changeColor();
 				const resetItem = picker.items.find((item): item is IQuickPickItem => item.type !== 'separator' && item.id === undefined)!;
@@ -296,15 +343,18 @@ suite('Workbench - TerminalInstance', () => {
 				} else {
 					hidden.fire({ reason: QuickInputHideReason.Gesture });
 				}
-				deepStrictEqual({
-					result: await result,
-					resetLabel: resetItem.label,
-					color: instance.shellLaunchConfig.color,
-				}, {
-					result: undefined,
-					resetLabel: 'Reset to default',
-					color: reset ? undefined : 'terminal.ansiRed',
-				});
+				deepStrictEqual(
+					{
+						result: await result,
+						resetLabel: resetItem.label,
+						color: instance.shellLaunchConfig.color
+					},
+					{
+						result: undefined,
+						resetLabel: 'Reset to default',
+						color: reset ? undefined : 'terminal.ansiRed'
+					}
+				);
 			});
 		}
 
@@ -331,7 +381,10 @@ suite('Workbench - TerminalInstance', () => {
 				store.add(toDisposable(() => sandbox.restore()));
 				await instance.toggleSizeToContentWidth();
 				ok(instance.domElement.classList.contains('fixed-dims'));
-				const scrollbar = additions.getCalls().map(call => call.args[0]).find(value => value instanceof DomScrollableElement);
+				const scrollbar = additions
+					.getCalls()
+					.map(call => call.args[0])
+					.find(value => value instanceof DomScrollableElement);
 				ok(scrollbar instanceof DomScrollableElement);
 				const disposal = sandbox.spy(scrollbar, 'dispose');
 				if (removeBeforeDispose) {
@@ -354,11 +407,14 @@ suite('Workbench - TerminalInstance', () => {
 				ok(wrapper.parentElement !== parent);
 				await instance.toggleSizeToContentWidth();
 				strictEqual(wrapper.parentElement, parent);
-				deepStrictEqual({
-					fixedCols: instance.fixedCols,
-					fixedClass: wrapper.classList.contains('fixed-dims'),
-					output: instance.xterm!.raw.buffer.active.getLine(0)?.translateToString(true).slice(0, 9)
-				}, { fixedCols: undefined, fixedClass: false, output: 'long-line' });
+				deepStrictEqual(
+					{
+						fixedCols: instance.fixedCols,
+						fixedClass: wrapper.classList.contains('fixed-dims'),
+						output: instance.xterm!.raw.buffer.active.getLine(0)?.translateToString(true).slice(0, 9)
+					},
+					{ fixedCols: undefined, fixedClass: false, output: 'long-line' }
+				);
 			}
 		});
 
@@ -368,11 +424,14 @@ suite('Workbench - TerminalInstance', () => {
 			await first.toggleSizeToContentWidth();
 			await second.toggleSizeToContentWidth();
 			await first.toggleSizeToContentWidth();
-			deepStrictEqual({
-				firstFixed: first.domElement.classList.contains('fixed-dims'),
-				secondFixed: second.domElement.classList.contains('fixed-dims'),
-				secondDisposed: second.isDisposed
-			}, { firstFixed: false, secondFixed: true, secondDisposed: false });
+			deepStrictEqual(
+				{
+					firstFixed: first.domElement.classList.contains('fixed-dims'),
+					secondFixed: second.domElement.classList.contains('fixed-dims'),
+					secondDisposed: second.isDisposed
+				},
+				{ firstFixed: false, secondFixed: true, secondDisposed: false }
+			);
 			await second.toggleSizeToContentWidth();
 			strictEqual(second.fixedCols, undefined);
 		});
@@ -403,33 +462,46 @@ suite('Workbench - TerminalInstance', () => {
 		test('marked remote resolver terminal bypasses workspace trust request', async () => {
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
 			const service = store.add(new TestTerminalInstanceService());
-			const instance = await createTerminalInstance(service, undefined, {
-				executable: '/usr/bin/zsh',
-				cwd: URI.file('/home/test'),
-				[remoteResolverTerminal]: true,
-				hideFromUser: true,
-				isTransient: true
-			}, workspaceTrustRequestService);
+			const instance = await createTerminalInstance(
+				service,
+				undefined,
+				{
+					executable: '/usr/bin/zsh',
+					cwd: URI.file('/home/test'),
+					[remoteResolverTerminal]: true,
+					hideFromUser: true,
+					isTransient: true
+				},
+				workspaceTrustRequestService
+			);
 
 			await service.started.promise;
 
-			deepStrictEqual({
-				trustRequestCount: workspaceTrustRequestService.requestCount,
-				persistedResolverFlag: instance.shellLaunchConfig[remoteResolverTerminal]
-			}, {
-				trustRequestCount: 0,
-				persistedResolverFlag: undefined
-			});
+			deepStrictEqual(
+				{
+					trustRequestCount: workspaceTrustRequestService.requestCount,
+					persistedResolverFlag: instance.shellLaunchConfig[remoteResolverTerminal]
+				},
+				{
+					trustRequestCount: 0,
+					persistedResolverFlag: undefined
+				}
+			);
 			instance.dispose();
 		});
 
 		test('unmarked terminal requests workspace trust', async () => {
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
-			const instance = await createTerminalInstance(undefined, undefined, {
-				executable: '/usr/bin/zsh',
-				cwd: URI.file('/home/test'),
-				isTransient: true
-			}, workspaceTrustRequestService);
+			const instance = await createTerminalInstance(
+				undefined,
+				undefined,
+				{
+					executable: '/usr/bin/zsh',
+					cwd: URI.file('/home/test'),
+					isTransient: true
+				},
+				workspaceTrustRequestService
+			);
 
 			await Event.toPromise(instance.onExit);
 
@@ -440,21 +512,29 @@ suite('Workbench - TerminalInstance', () => {
 		test('reuseTerminal requests workspace trust and does not relaunch when trust is denied', async () => {
 			const terminalInstanceService = store.add(new TestTerminalInstanceService());
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
-			const instance = await createTerminalInstance(terminalInstanceService, undefined, {
-				executable: '/usr/bin/zsh',
-				cwd: URI.file('/home/test'),
-				isTransient: true
-			}, workspaceTrustRequestService);
+			const instance = await createTerminalInstance(
+				terminalInstanceService,
+				undefined,
+				{
+					executable: '/usr/bin/zsh',
+					cwd: URI.file('/home/test'),
+					isTransient: true
+				},
+				workspaceTrustRequestService
+			);
 
 			await instance.reuseTerminal({ executable: '/usr/bin/zsh' }, true);
 
-			deepStrictEqual({
-				trustRequestCount: workspaceTrustRequestService.requestCount,
-				createProcessCount: terminalInstanceService.createProcessCount
-			}, {
-				trustRequestCount: 1,
-				createProcessCount: 0
-			});
+			deepStrictEqual(
+				{
+					trustRequestCount: workspaceTrustRequestService.requestCount,
+					createProcessCount: terminalInstanceService.createProcessCount
+				},
+				{
+					trustRequestCount: 1,
+					createProcessCount: 0
+				}
+			);
 			instance.dispose();
 		});
 
@@ -479,7 +559,7 @@ suite('Workbench - TerminalInstance', () => {
 		test('should not create a process when workspace trust is denied', async () => {
 			const terminalInstanceService = store.add(new TestTerminalInstanceService());
 			let resolveTrust!: (trusted: boolean) => void;
-			const trustRequest = new Promise<boolean>(resolve => resolveTrust = resolve);
+			const trustRequest = new Promise<boolean>(resolve => (resolveTrust = resolve));
 			const instantiationService = createTerminalInstantiationService(terminalInstanceService, undefined, () => trustRequest);
 			const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {}));
 			const exitPromise = Event.toPromise(instance.onExit);
@@ -492,7 +572,7 @@ suite('Workbench - TerminalInstance', () => {
 		test('should not create a process with an unexpected cwd in an empty workspace', async () => {
 			const terminalInstanceService = store.add(new TestTerminalInstanceService());
 			let allowLaunch!: (value: boolean) => void;
-			const trust = new Promise<boolean>(resolve => allowLaunch = resolve);
+			const trust = new Promise<boolean>(resolve => (allowLaunch = resolve));
 			const services = createTerminalInstantiationService(terminalInstanceService, new Workspace('empty'), () => trust);
 			const instance = store.add(services.createInstance(TerminalInstance, terminalShellTypeContextKey, {}));
 			const xterm = await instance.xtermReadyPromise;
@@ -509,11 +589,12 @@ suite('Workbench - TerminalInstance', () => {
 
 		test('should preserve title for task terminals', async () => {
 			const instantiationService = createTerminalInstantiationService();
-			const taskTerminal = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {
-				type: 'Task',
-				name: 'Test Task Name'
-			}));
-
+			const taskTerminal = store.add(
+				instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {
+					type: 'Task',
+					name: 'Test Task Name'
+				})
+			);
 
 			// Simulate setting the title via API (as the task system would do)
 			await taskTerminal.rename('Test Task Name');
@@ -529,7 +610,7 @@ suite('Workbench - TerminalInstance', () => {
 		test('should only load the line data event addon once when listeners are re-added', async () => {
 			const instance = await createTerminalInstance();
 			const lines: string[] = [];
-			instance.onLineData(() => { }).dispose();
+			instance.onLineData(() => {}).dispose();
 			store.add(instance.onLineData(line => lines.push(line)));
 			await writeP(instance.xterm!.raw, 'first\r\nsecond\r\n');
 			deepStrictEqual(lines, ['first', 'second']);
@@ -542,17 +623,20 @@ suite('Workbench - TerminalInstance', () => {
 				await instance.rename(title);
 				await instance.rename('next-process', TitleEventSource.Process);
 
-				deepStrictEqual({
-					staticTitle: instance.staticTitle,
-					processName: instance.processName,
-					title: instance.title,
-					titleSource: instance.titleSource
-				}, {
-					staticTitle: undefined,
-					processName: 'next-process',
-					title: 'next-process',
-					titleSource: TitleEventSource.Process
-				});
+				deepStrictEqual(
+					{
+						staticTitle: instance.staticTitle,
+						processName: instance.processName,
+						title: instance.title,
+						titleSource: instance.titleSource
+					},
+					{
+						staticTitle: undefined,
+						processName: 'next-process',
+						title: 'next-process',
+						titleSource: TitleEventSource.Process
+					}
+				);
 			});
 		}
 
@@ -562,22 +646,27 @@ suite('Workbench - TerminalInstance', () => {
 			await instance.rename('');
 			await writeP(instance.xterm!.raw, '\x1b]0;next-title\x07');
 
-			deepStrictEqual({
-				staticTitle: instance.staticTitle,
-				sequence: instance.sequence,
-				title: instance.title,
-				titleSource: instance.titleSource
-			}, {
-				staticTitle: undefined,
-				sequence: 'next-title',
-				title: 'next-title',
-				titleSource: TitleEventSource.Sequence
-			});
+			deepStrictEqual(
+				{
+					staticTitle: instance.staticTitle,
+					sequence: instance.sequence,
+					title: instance.title,
+					titleSource: instance.titleSource
+				},
+				{
+					staticTitle: undefined,
+					sequence: 'next-title',
+					title: 'next-title',
+					titleSource: TitleEventSource.Sequence
+				}
+			);
 		});
 
-		test('shows a custom pty\'s process titles like local process names', async () => {
+		test(`shows a custom pty's process titles like local process names`, async () => {
 			// Agent host terminals report their host's titles this way, see getProcessTitle in agentHostPty.ts.
-			const instance = await createTerminalInstance(undefined, undefined, { customPtyImplementation: () => store.add(new TestTerminalChildProcess(false)) });
+			const instance = await createTerminalInstance(undefined, undefined, {
+				customPtyImplementation: () => store.add(new TestTerminalChildProcess(false))
+			});
 			const titles: string[] = [];
 			for (const title of ['npm run watch', '/usr/bin/zsh']) {
 				await instance.rename(title, TitleEventSource.Process);
@@ -608,7 +697,8 @@ suite('Workbench - TerminalInstance', () => {
 			const instance = await createTerminalInstance(service, undefined, { executable: 'node' });
 			await service.started.promise;
 			await instance.rename(undefined);
-			const handleShellTypeChange = (value: GeneralShellType | PosixShellType | undefined) => service.child.property.fire({ type: ProcessPropertyType.ShellType, value });
+			const handleShellTypeChange = (value: GeneralShellType | PosixShellType | undefined) =>
+				service.child.property.fire({ type: ProcessPropertyType.ShellType, value });
 
 			strictEqual(instance.shellType, undefined);
 			await writeP(instance.xterm!.raw, '\x1b]2;Claude Code\x07');
@@ -680,7 +770,7 @@ suite('Workbench - TerminalInstance', () => {
 					const focusSpy = sandbox.spy(instance, 'focus');
 					const resolveProfileSpy = sandbox.spy(instantiationService.get(ITerminalProfileResolverService), 'getDefaultProfile');
 					let focusSettled = false;
-					const focusPromise = instance.focusWhenReady().then(() => focusSettled = true);
+					const focusPromise = instance.focusWhenReady().then(() => (focusSettled = true));
 					instance.dispose();
 					await instance.xtermReadyPromise;
 					await clock.tickAsync(0);
@@ -691,21 +781,24 @@ suite('Workbench - TerminalInstance', () => {
 					// Advance the old queue while a subsequent test's clock is installed.
 					await clock.tickAsync(1000);
 
-					deepStrictEqual({
-						pendingTimers,
-						lateBarrierOpens: openBarrierSpy.callCount,
-						focusSettled,
-						focusCalls: focusSpy.callCount,
-						resolveProfileCalls: resolveProfileSpy.callCount,
-						createProcessCount: terminalInstanceService.createProcessCount,
-					}, {
-						pendingTimers: 0,
-						lateBarrierOpens: 0,
-						focusSettled: true,
-						focusCalls: 0,
-						resolveProfileCalls: 0,
-						createProcessCount: 0,
-					});
+					deepStrictEqual(
+						{
+							pendingTimers,
+							lateBarrierOpens: openBarrierSpy.callCount,
+							focusSettled,
+							focusCalls: focusSpy.callCount,
+							resolveProfileCalls: resolveProfileSpy.callCount,
+							createProcessCount: terminalInstanceService.createProcessCount
+						},
+						{
+							pendingTimers: 0,
+							lateBarrierOpens: 0,
+							focusSettled: true,
+							focusCalls: 0,
+							resolveProfileCalls: 0,
+							createProcessCount: 0
+						}
+					);
 					await focusPromise;
 				} finally {
 					instance.dispose();
@@ -721,26 +814,25 @@ suite('Workbench - TerminalInstance', () => {
 			let addonDisposeCount = 0;
 
 			const addon = {
-				activate: () => { },
+				activate: () => {},
 				dispose: () => {
 					addonDisposeCount++;
 					disposalOrder.push('addon');
 				}
 			};
 			xterm!.raw.loadAddon(addon);
-			store.add(instance.onWillDispose(() => {
-				disposalOrder.push('onWillDispose');
-				addon.dispose();
-			}));
+			store.add(
+				instance.onWillDispose(() => {
+					disposalOrder.push('onWillDispose');
+					addon.dispose();
+				})
+			);
 			store.add(xterm!.onDidDispose(() => disposalOrder.push('xterm')));
 			store.add(instance.onDisposed(() => disposalOrder.push('onDisposed')));
 
 			instance.dispose();
 
-			deepStrictEqual(
-				{ disposalOrder, addonDisposeCount },
-				{ disposalOrder: ['onWillDispose', 'addon', 'xterm', 'onDisposed'], addonDisposeCount: 1 }
-			);
+			deepStrictEqual({ disposalOrder, addonDisposeCount }, { disposalOrder: ['onWillDispose', 'addon', 'xterm', 'onDisposed'], addonDisposeCount: 1 });
 		});
 
 		test('should stop handling file drops after detaching from a container', async () => {
@@ -748,10 +840,14 @@ suite('Workbench - TerminalInstance', () => {
 			const secondInstance = await createTerminalInstance();
 			const container = document.createElement('div');
 			const droppedOn: string[] = [];
-			firstInstance.focus = () => { };
-			firstInstance.sendPath = async () => { droppedOn.push('first'); };
-			secondInstance.focus = () => { };
-			secondInstance.sendPath = async () => { droppedOn.push('second'); };
+			firstInstance.focus = () => {};
+			firstInstance.sendPath = async () => {
+				droppedOn.push('first');
+			};
+			secondInstance.focus = () => {};
+			secondInstance.sendPath = async () => {
+				droppedOn.push('second');
+			};
 
 			firstInstance.attachToElement(container);
 			await timeout(0);
@@ -768,10 +864,14 @@ suite('Workbench - TerminalInstance', () => {
 			const secondInstance = await createTerminalInstance();
 			const container = document.createElement('div');
 			const droppedOn: string[] = [];
-			firstInstance.focus = () => { };
-			firstInstance.sendPath = async () => { droppedOn.push('first'); };
-			secondInstance.focus = () => { };
-			secondInstance.sendPath = async () => { droppedOn.push('second'); };
+			firstInstance.focus = () => {};
+			firstInstance.sendPath = async () => {
+				droppedOn.push('first');
+			};
+			secondInstance.focus = () => {};
+			secondInstance.sendPath = async () => {
+				droppedOn.push('second');
+			};
 
 			firstInstance.attachToElement(container);
 			firstInstance.detachFromElement();
@@ -788,24 +888,30 @@ suite('Workbench - TerminalInstance', () => {
 			await instance.xtermReadyPromise;
 			const keybindingService = services.get(IKeybindingService);
 			const originalSoftDispatch = keybindingService.softDispatch;
-			keybindingService.softDispatch = () => ({ kind: ResultKind.KbFound, commandId: 'workbench.action.zoomIn', commandArgs: undefined, isBubble: false });
+			keybindingService.softDispatch = () => ({
+				kind: ResultKind.KbFound,
+				commandId: 'workbench.action.zoomIn',
+				commandArgs: undefined,
+				isBubble: false
+			});
 
 			let capturedHandler: ((e: KeyboardEvent) => boolean) | undefined;
-			instance.xterm!.raw.attachCustomKeyEventHandler = handler => { capturedHandler = handler; };
+			instance.xterm!.raw.attachCustomKeyEventHandler = handler => {
+				capturedHandler = handler;
+			};
 			const container = document.createElement('div');
 			document.body.appendChild(container);
 			instance.attachToElement(container);
 			instance.setVisible(true);
 
 			const event = new KeyboardEvent('keydown', { key: '=', cancelable: true });
-			store.add(toDisposable(() => {
-				keybindingService.softDispatch = originalSoftDispatch;
-				container.remove();
-			}));
-			deepStrictEqual(
-				{ result: capturedHandler?.(event), defaultPrevented: event.defaultPrevented },
-				{ result: false, defaultPrevented: true }
+			store.add(
+				toDisposable(() => {
+					keybindingService.softDispatch = originalSoftDispatch;
+					container.remove();
+				})
 			);
+			deepStrictEqual({ result: capturedHandler?.(event), defaultPrevented: event.defaultPrevented }, { result: false, defaultPrevented: true });
 		});
 
 		test('custom key event handler should intercept Meta-modified keys that resolve to a command when sendKeybindingsToShell is disabled', async () => {
@@ -815,31 +921,37 @@ suite('Workbench - TerminalInstance', () => {
 			const keybindingService = services.get(IKeybindingService);
 			const originalSoftDispatch = keybindingService.softDispatch;
 			strictEqual(DEFAULT_COMMANDS_TO_SKIP_SHELL.includes('test.metaKeyInterceptCommand'), false);
-			keybindingService.softDispatch = () => ({ kind: ResultKind.KbFound, commandId: 'test.metaKeyInterceptCommand', commandArgs: undefined, isBubble: false });
+			keybindingService.softDispatch = () => ({
+				kind: ResultKind.KbFound,
+				commandId: 'test.metaKeyInterceptCommand',
+				commandArgs: undefined,
+				isBubble: false
+			});
 
 			let capturedHandler: ((e: KeyboardEvent) => boolean) | undefined;
-			instance.xterm!.raw.attachCustomKeyEventHandler = handler => { capturedHandler = handler; };
+			instance.xterm!.raw.attachCustomKeyEventHandler = handler => {
+				capturedHandler = handler;
+			};
 			const container = document.createElement('div');
 			document.body.appendChild(container);
 			instance.attachToElement(container);
 			instance.setVisible(true);
 
 			const event = new KeyboardEvent('keydown', { key: '=', metaKey: true, cancelable: true });
-			store.add(toDisposable(() => {
-				keybindingService.softDispatch = originalSoftDispatch;
-				container.remove();
-			}));
-			deepStrictEqual(
-				{ result: capturedHandler?.(event), defaultPrevented: event.defaultPrevented },
-				{ result: false, defaultPrevented: true }
+			store.add(
+				toDisposable(() => {
+					keybindingService.softDispatch = originalSoftDispatch;
+					container.remove();
+				})
 			);
+			deepStrictEqual({ result: capturedHandler?.(event), defaultPrevented: event.defaultPrevented }, { result: false, defaultPrevented: true });
 		});
 	});
 	suite('DEFAULT_COMMANDS_TO_SKIP_SHELL', () => {
 		test('should include zoom commands so they are not consumed by kitty keyboard protocol', () => {
 			deepStrictEqual(
-				['workbench.action.zoomIn', 'workbench.action.zoomOut', 'workbench.action.zoomReset'].every(
-					cmd => DEFAULT_COMMANDS_TO_SKIP_SHELL.includes(cmd)
+				['workbench.action.zoomIn', 'workbench.action.zoomOut', 'workbench.action.zoomReset'].every(cmd =>
+					DEFAULT_COMMANDS_TO_SKIP_SHELL.includes(cmd)
 				),
 				true
 			);
@@ -847,121 +959,160 @@ suite('Workbench - TerminalInstance', () => {
 	});
 	suite('parseExitResult', () => {
 		test('should return no message for exit code = undefined', () => {
-			deepStrictEqual(
-				parseExitResult(undefined, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: undefined, message: undefined }
-			);
-			deepStrictEqual(
-				parseExitResult(undefined, {}, ProcessState.KilledByUser, undefined),
-				{ code: undefined, message: undefined }
-			);
-			deepStrictEqual(
-				parseExitResult(undefined, {}, ProcessState.KilledByProcess, undefined),
-				{ code: undefined, message: undefined }
-			);
+			deepStrictEqual(parseExitResult(undefined, {}, ProcessState.KilledDuringLaunch, undefined), { code: undefined, message: undefined });
+			deepStrictEqual(parseExitResult(undefined, {}, ProcessState.KilledByUser, undefined), { code: undefined, message: undefined });
+			deepStrictEqual(parseExitResult(undefined, {}, ProcessState.KilledByProcess, undefined), { code: undefined, message: undefined });
 		});
 		test('should return no message for exit code = 0', () => {
-			deepStrictEqual(
-				parseExitResult(0, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 0, message: undefined }
-			);
-			deepStrictEqual(
-				parseExitResult(0, {}, ProcessState.KilledByUser, undefined),
-				{ code: 0, message: undefined }
-			);
-			deepStrictEqual(
-				parseExitResult(0, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 0, message: undefined }
-			);
+			deepStrictEqual(parseExitResult(0, {}, ProcessState.KilledDuringLaunch, undefined), { code: 0, message: undefined });
+			deepStrictEqual(parseExitResult(0, {}, ProcessState.KilledByUser, undefined), { code: 0, message: undefined });
+			deepStrictEqual(parseExitResult(0, {}, ProcessState.KilledDuringLaunch, undefined), { code: 0, message: undefined });
 		});
 		test('should return friendly message when executable is specified for non-zero exit codes', () => {
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo' }, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 1, message: 'The terminal process "foo" failed to launch (exit code: 1).' }
-			);
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo' }, ProcessState.KilledByUser, undefined),
-				{ code: 1, message: 'The terminal process "foo" terminated with exit code: 1.' }
-			);
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo' }, ProcessState.KilledByProcess, undefined),
-				{ code: 1, message: 'The terminal process "foo" terminated with exit code: 1.' }
-			);
+			deepStrictEqual(parseExitResult(1, { executable: 'foo' }, ProcessState.KilledDuringLaunch, undefined), {
+				code: 1,
+				message: 'The terminal process "foo" failed to launch (exit code: 1).'
+			});
+			deepStrictEqual(parseExitResult(1, { executable: 'foo' }, ProcessState.KilledByUser, undefined), {
+				code: 1,
+				message: 'The terminal process "foo" terminated with exit code: 1.'
+			});
+			deepStrictEqual(parseExitResult(1, { executable: 'foo' }, ProcessState.KilledByProcess, undefined), {
+				code: 1,
+				message: 'The terminal process "foo" terminated with exit code: 1.'
+			});
 		});
 		test('should return friendly message when executable and args are specified for non-zero exit codes', () => {
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 1, message: `The terminal process "foo 'bar', 'baz'" failed to launch (exit code: 1).` }
-			);
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledByUser, undefined),
-				{ code: 1, message: `The terminal process "foo 'bar', 'baz'" terminated with exit code: 1.` }
-			);
-			deepStrictEqual(
-				parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledByProcess, undefined),
-				{ code: 1, message: `The terminal process "foo 'bar', 'baz'" terminated with exit code: 1.` }
-			);
+			deepStrictEqual(parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledDuringLaunch, undefined), {
+				code: 1,
+				message: `The terminal process "foo 'bar', 'baz'" failed to launch (exit code: 1).`
+			});
+			deepStrictEqual(parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledByUser, undefined), {
+				code: 1,
+				message: `The terminal process "foo 'bar', 'baz'" terminated with exit code: 1.`
+			});
+			deepStrictEqual(parseExitResult(1, { executable: 'foo', args: ['bar', 'baz'] }, ProcessState.KilledByProcess, undefined), {
+				code: 1,
+				message: `The terminal process "foo 'bar', 'baz'" terminated with exit code: 1.`
+			});
 		});
 		test('should return friendly message when executable and arguments are omitted for non-zero exit codes', () => {
-			deepStrictEqual(
-				parseExitResult(1, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 1, message: `The terminal process failed to launch (exit code: 1).` }
-			);
-			deepStrictEqual(
-				parseExitResult(1, {}, ProcessState.KilledByUser, undefined),
-				{ code: 1, message: `The terminal process terminated with exit code: 1.` }
-			);
-			deepStrictEqual(
-				parseExitResult(1, {}, ProcessState.KilledByProcess, undefined),
-				{ code: 1, message: `The terminal process terminated with exit code: 1.` }
-			);
+			deepStrictEqual(parseExitResult(1, {}, ProcessState.KilledDuringLaunch, undefined), {
+				code: 1,
+				message: `The terminal process failed to launch (exit code: 1).`
+			});
+			deepStrictEqual(parseExitResult(1, {}, ProcessState.KilledByUser, undefined), {
+				code: 1,
+				message: `The terminal process terminated with exit code: 1.`
+			});
+			deepStrictEqual(parseExitResult(1, {}, ProcessState.KilledByProcess, undefined), {
+				code: 1,
+				message: `The terminal process terminated with exit code: 1.`
+			});
 		});
 		test('should ignore pty host-related errors', () => {
-			deepStrictEqual(
-				parseExitResult({ message: 'Could not find pty with id 16' }, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: undefined, message: undefined }
-			);
+			deepStrictEqual(parseExitResult({ message: 'Could not find pty with id 16' }, {}, ProcessState.KilledDuringLaunch, undefined), {
+				code: undefined,
+				message: undefined
+			});
 		});
 		test('should format conpty failure code 5', () => {
 			deepStrictEqual(
-				parseExitResult({ code: 5, message: 'A native exception occurred during launch (Cannot create process, error code: 5)' }, { executable: 'foo' }, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 5, message: `The terminal process failed to launch: Access was denied to the path containing your executable "foo". Manage and change your permissions to get this to work.` }
+				parseExitResult(
+					{ code: 5, message: 'A native exception occurred during launch (Cannot create process, error code: 5)' },
+					{ executable: 'foo' },
+					ProcessState.KilledDuringLaunch,
+					undefined
+				),
+				{
+					code: 5,
+					message: `The terminal process failed to launch: Access was denied to the path containing your executable "foo". Manage and change your permissions to get this to work.`
+				}
 			);
 		});
 		test('should format conpty failure code 267', () => {
 			deepStrictEqual(
-				parseExitResult({ code: 267, message: 'A native exception occurred during launch (Cannot create process, error code: 267)' }, {}, ProcessState.KilledDuringLaunch, '/foo'),
+				parseExitResult(
+					{ code: 267, message: 'A native exception occurred during launch (Cannot create process, error code: 267)' },
+					{},
+					ProcessState.KilledDuringLaunch,
+					'/foo'
+				),
 				{ code: 267, message: `The terminal process failed to launch: Invalid starting directory "/foo", review your terminal.integrated.cwd setting.` }
 			);
 		});
 		test('should format conpty failure code 1260', () => {
 			deepStrictEqual(
-				parseExitResult({ code: 1260, message: 'A native exception occurred during launch (Cannot create process, error code: 1260)' }, { executable: 'foo' }, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 1260, message: `The terminal process failed to launch: Windows cannot open this program because it has been prevented by a software restriction policy. For more information, open Event Viewer or contact your system Administrator.` }
+				parseExitResult(
+					{ code: 1260, message: 'A native exception occurred during launch (Cannot create process, error code: 1260)' },
+					{ executable: 'foo' },
+					ProcessState.KilledDuringLaunch,
+					undefined
+				),
+				{
+					code: 1260,
+					message: `The terminal process failed to launch: Windows cannot open this program because it has been prevented by a software restriction policy. For more information, open Event Viewer or contact your system Administrator.`
+				}
 			);
 		});
 		test('should format conpty launch failure', () => {
 			deepStrictEqual(
-				parseExitResult({ message: 'A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support for more details. You can also try enabling the `terminal.integrated.windowsUseConptyDll` setting.' }, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: undefined, message: `The terminal process failed to launch: A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support for more details. You can also try enabling the \`terminal.integrated.windowsUseConptyDll\` setting..` }
+				parseExitResult(
+					{
+						message:
+							'A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support for more details. You can also try enabling the `terminal.integrated.windowsUseConptyDll` setting.'
+					},
+					{},
+					ProcessState.KilledDuringLaunch,
+					undefined
+				),
+				{
+					code: undefined,
+					message: `The terminal process failed to launch: A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support for more details. You can also try enabling the \`terminal.integrated.windowsUseConptyDll\` setting..`
+				}
 			);
 		});
 		test('should format generic failures', () => {
 			deepStrictEqual(
-				parseExitResult({ code: 123, message: 'A native exception occurred during launch (Cannot create process, error code: 123)' }, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 123, message: `The terminal process failed to launch: A native exception occurred during launch (Cannot create process, error code: 123).` }
+				parseExitResult(
+					{ code: 123, message: 'A native exception occurred during launch (Cannot create process, error code: 123)' },
+					{},
+					ProcessState.KilledDuringLaunch,
+					undefined
+				),
+				{
+					code: 123,
+					message: `The terminal process failed to launch: A native exception occurred during launch (Cannot create process, error code: 123).`
+				}
 			);
-			deepStrictEqual(
-				parseExitResult({ code: 123, message: 'foo' }, {}, ProcessState.KilledDuringLaunch, undefined),
-				{ code: 123, message: `The terminal process failed to launch: foo.` }
-			);
+			deepStrictEqual(parseExitResult({ code: 123, message: 'foo' }, {}, ProcessState.KilledDuringLaunch, undefined), {
+				code: 123,
+				message: `The terminal process failed to launch: foo.`
+			});
 		});
 	});
 	suite('TerminalLabelComputer', () => {
 		let instantiationService: TestInstantiationService;
 		let capabilities: TerminalCapabilityStore;
 
-		function createInstance(partial?: Partial<ITerminalInstance>): Pick<ITerminalInstance, 'shellLaunchConfig' | 'shellType' | 'userHome' | 'cwd' | 'initialCwd' | 'processName' | 'sequence' | 'workspaceFolder' | 'staticTitle' | 'capabilities' | 'title' | 'description' | 'os'> {
+		function createInstance(
+			partial?: Partial<ITerminalInstance>
+		): Pick<
+			ITerminalInstance,
+			| 'shellLaunchConfig'
+			| 'shellType'
+			| 'userHome'
+			| 'cwd'
+			| 'initialCwd'
+			| 'processName'
+			| 'sequence'
+			| 'workspaceFolder'
+			| 'staticTitle'
+			| 'capabilities'
+			| 'title'
+			| 'description'
+			| 'os'
+		> {
 			const capabilities = store.add(new TerminalCapabilityStore());
 			if (!isWindows) {
 				capabilities.add(TerminalCapability.NaiveCwdDetection, null!);
@@ -1010,122 +1161,209 @@ suite('Workbench - TerminalInstance', () => {
 			strictEqual(terminalLabelComputer.description, '');
 		});
 		test('should resolve cwd when outside of userHome', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, cwd: ROOT_1 }));
 			strictEqual(terminalLabelComputer.title, ROOT_1);
 			strictEqual(terminalLabelComputer.description, ROOT_1);
 		});
 		test('should resolve cwd when under userHome', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, cwd: '/home/user/foo/bar' }));
 			strictEqual(terminalLabelComputer.title, '~/foo/bar');
 			strictEqual(terminalLabelComputer.description, '~/foo/bar');
 		});
 		test('should resolve cwd when exactly at userHome', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, cwd: '/home/user' }));
 			strictEqual(terminalLabelComputer.title, '~');
 			strictEqual(terminalLabelComputer.description, '~');
 		});
 		test('should not shorten cwd on Windows', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, cwd: 'C:\\Users\\user', userHome: 'C:\\Users\\user', os: OperatingSystem.Windows }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, cwd: 'C:\\Users\\user', userHome: 'C:\\Users\\user', os: OperatingSystem.Windows })
+			);
 			strictEqual(terminalLabelComputer.title, 'C:\\Users\\user');
 			strictEqual(terminalLabelComputer.description, 'C:\\Users\\user');
 		});
 		test('should resolve workspaceFolder', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${workspaceFolder}', description: '${workspaceFolder}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: 'folder' }) } as IWorkspaceFolder }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${workspaceFolder}', description: '${workspaceFolder}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					processName: 'zsh',
+					workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: 'folder' }) } as IWorkspaceFolder
+				})
+			);
 			strictEqual(terminalLabelComputer.title, 'folder');
 			strictEqual(terminalLabelComputer.description, 'folder');
 		});
 		test('should resolve local', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${local}', description: '${local}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${local}', description: '${local}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', shellLaunchConfig: { type: 'Local' } }));
 			strictEqual(terminalLabelComputer.title, 'Local');
 			strictEqual(terminalLabelComputer.description, 'Local');
 		});
 		test('should resolve host', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${host}', description: '${host}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${host}', description: '${host}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', shellLaunchConfig: { hostLabel: 'devbox' } }));
 			strictEqual(terminalLabelComputer.title, 'devbox');
 			strictEqual(terminalLabelComputer.description, 'devbox');
 		});
 		test('should resolve process', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${process}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${process}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh' }));
 			strictEqual(terminalLabelComputer.title, 'zsh');
 			strictEqual(terminalLabelComputer.description, 'zsh');
 		});
 		test('should resolve sequence', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${sequence}', description: '${sequence}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${sequence}', description: '${sequence}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, sequence: 'sequence' }));
 			strictEqual(terminalLabelComputer.title, 'sequence');
 			strictEqual(terminalLabelComputer.description, 'sequence');
 		});
 		test('should resolve empty sequence to process name', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${sequence}${separator}${process}', description: '${sequence}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${sequence}${separator}${process}', description: '${sequence}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', sequence: '' }));
 			strictEqual(terminalLabelComputer.title, 'zsh');
 			strictEqual(terminalLabelComputer.description, '');
 		});
 		test('should resolve task', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${task}', description: '${task}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${task}', description: '${task}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', shellLaunchConfig: { type: 'Task' } }));
 			strictEqual(terminalLabelComputer.title, 'zsh ~ Task');
 			strictEqual(terminalLabelComputer.description, 'Task');
 		});
 		test('should resolve separator', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${separator}', description: '${separator}' } } } });
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' ~ ', title: '${separator}', description: '${separator}' } } }
+			});
 			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'zsh', shellLaunchConfig: { type: 'Task' } }));
 			strictEqual(terminalLabelComputer.title, 'zsh');
 			strictEqual(terminalLabelComputer.description, '');
 		});
 		test('should always return static title when specified', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}', description: '${workspaceFolder}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'process', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: 'folder' }) } as IWorkspaceFolder, staticTitle: 'my-title' }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}', description: '${workspaceFolder}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					processName: 'process',
+					workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: 'folder' }) } as IWorkspaceFolder,
+					staticTitle: 'my-title'
+				})
+			);
 			strictEqual(terminalLabelComputer.title, 'my-title');
 			strictEqual(terminalLabelComputer.description, 'folder');
 		});
 		test('should use shellLaunchConfig.titleTemplate as template when set', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, sequence: 'my-sequence', processName: 'zsh', shellLaunchConfig: { titleTemplate: '${sequence}' } }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, sequence: 'my-sequence', processName: 'zsh', shellLaunchConfig: { titleTemplate: '${sequence}' } })
+			);
 			strictEqual(terminalLabelComputer.title, 'my-sequence');
 			strictEqual(terminalLabelComputer.description, 'cwd');
 		});
 		test('should use ${sequence} for agent CLI shell types', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' })
+			);
 			strictEqual(terminalLabelComputer.title, 'Copilot Agent');
 		});
 		test('should use ${sequence} for Gemini agent CLI shell type', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, shellType: GeneralShellType.Gemini, sequence: 'Gemini - my-project', processName: 'node' }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, shellType: GeneralShellType.Gemini, sequence: 'Gemini - my-project', processName: 'node' })
+			);
 			strictEqual(terminalLabelComputer.title, 'Gemini - my-project');
 		});
 		test('should use ${sequence} for Command Code agent CLI shell type', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, shellType: GeneralShellType.CommandCode, sequence: 'Fix Parser Bug', processName: 'node' }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, shellType: GeneralShellType.CommandCode, sequence: 'Fix Parser Bug', processName: 'node' })
+			);
 			strictEqual(terminalLabelComputer.title, 'Fix Parser Bug');
 		});
 		test('should prefer shellLaunchConfig.titleTemplate over agent CLI shell type override', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot', shellLaunchConfig: { titleTemplate: '${process}' } }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					shellType: GeneralShellType.Copilot,
+					sequence: 'Copilot Agent',
+					processName: 'copilot',
+					shellLaunchConfig: { titleTemplate: '${process}' }
+				})
+			);
 			strictEqual(terminalLabelComputer.title, 'copilot');
 		});
 		test('should fall back to configured title when allowAgentCliTitle is disabled', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: false } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: false } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' })
+			);
 			strictEqual(terminalLabelComputer.title, 'copilot');
 		});
 		test('should provide cwdFolder for all cwds only when in multi-root', () => {
-			const terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'process', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder, cwd: ROOT_1 }));
+			const terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					processName: 'process',
+					workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder,
+					cwd: ROOT_1
+				})
+			);
 			// single-root, cwd is same as root
 			strictEqual(terminalLabelComputer.title, 'process');
 			strictEqual(terminalLabelComputer.description, '');
 			// multi-root
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'process', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder, cwd: ROOT_2 }));
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					processName: 'process',
+					workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder,
+					cwd: ROOT_2
+				})
+			);
 			if (isWindows) {
 				strictEqual(terminalLabelComputer.title, 'process');
 				strictEqual(terminalLabelComputer.description, '');
@@ -1134,14 +1372,32 @@ suite('Workbench - TerminalInstance', () => {
 				strictEqual(terminalLabelComputer.description, 'root2');
 			}
 		});
-		test('should hide cwdFolder in single folder workspaces when cwd matches the workspace\'s default cwd even when slashes differ', async () => {
-			let terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } } });
-			terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'process', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder, cwd: ROOT_1 }));
+		test(`should hide cwdFolder in single folder workspaces when cwd matches the workspace's default cwd even when slashes differ`, async () => {
+			let terminalLabelComputer = createLabelComputer({
+				terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } }
+			});
+			terminalLabelComputer.refreshLabel(
+				createInstance({
+					capabilities,
+					processName: 'process',
+					workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder,
+					cwd: ROOT_1
+				})
+			);
 			strictEqual(terminalLabelComputer.title, 'process');
 			strictEqual(terminalLabelComputer.description, '');
 			if (!isWindows) {
-				terminalLabelComputer = createLabelComputer({ terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } } });
-				terminalLabelComputer.refreshLabel(createInstance({ capabilities, processName: 'process', workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder, cwd: ROOT_2 }));
+				terminalLabelComputer = createLabelComputer({
+					terminal: { integrated: { tabs: { separator: ' ~ ', title: '${process}${separator}${cwdFolder}', description: '${cwdFolder}' } } }
+				});
+				terminalLabelComputer.refreshLabel(
+					createInstance({
+						capabilities,
+						processName: 'process',
+						workspaceFolder: { uri: URI.from({ scheme: Schemas.file, path: ROOT_1 }) } as IWorkspaceFolder,
+						cwd: ROOT_2
+					})
+				);
 				strictEqual(terminalLabelComputer.title, 'process ~ root2');
 				strictEqual(terminalLabelComputer.description, 'root2');
 			}
@@ -1197,7 +1453,7 @@ suite('Workbench - TerminalInstance', () => {
 					} else {
 						resource = URI.file(cwd);
 					}
-					if (!await mockFileService.canHandleResource(resource)) {
+					if (!(await mockFileService.canHandleResource(resource))) {
 						return undefined;
 					}
 					if (await mockFileService.exists(resource)) {
@@ -1281,7 +1537,7 @@ suite('Workbench - TerminalInstance', () => {
 			const instance = createMockTerminalInstance({
 				cwd: testCwd,
 				fileExists: true,
-				fileServiceCanHandle: false  // file:// provider absent
+				fileServiceCanHandle: false // file:// provider absent
 			});
 
 			const result = await instance.getCwdResource();

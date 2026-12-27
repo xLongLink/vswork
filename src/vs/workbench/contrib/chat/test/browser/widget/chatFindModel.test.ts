@@ -22,13 +22,13 @@ function fakeResponse(id: string, value: unknown[], errorDetails?: { message: st
 	const response = { value };
 	return {
 		id,
-		setVote: () => { },
+		setVote: () => {},
 		response,
 		errorDetails,
 		codeCitations,
 		isCanceled: false,
 		// Error details only render for a final, uncanceled response; see `isErrorDetailsRendered`.
-		model: { response, entireResponse: response },
+		model: { response, entireResponse: response }
 	} as unknown as ChatTreeItem;
 }
 
@@ -55,8 +55,14 @@ suite('ChatFindModel', () => {
 		const reads: string[] = [];
 		function row(id: string) {
 			return upcastPartial<IChatRequestViewModel>({
-				id, dataId: id, isComplete: true, message: { text: '', parts: [] },
-				get messageText() { reads.push(id); return 'needle'; },
+				id,
+				dataId: id,
+				isComplete: true,
+				message: { text: '', parts: [] },
+				get messageText() {
+					reads.push(id);
+					return 'needle';
+				}
 			});
 		}
 		const items = [row('3')];
@@ -74,18 +80,29 @@ suite('ChatFindModel', () => {
 		let version = 0;
 		let complete = false;
 		let text = 'Needle';
-		const row = () => upcastPartial<IChatRequestViewModel>({
-			id: 'row', message: { text: '', parts: [] },
-			get dataId() { return String(version); },
-			get isComplete() { return complete; },
-			get messageText() { return text; },
-		});
+		const row = () =>
+			upcastPartial<IChatRequestViewModel>({
+				id: 'row',
+				message: { text: '', parts: [] },
+				get dataId() {
+					return String(version);
+				},
+				get isComplete() {
+					return complete;
+				},
+				get messageText() {
+					return text;
+				}
+			});
 		let item = row();
 		const model = store.add(new ChatFindModel(() => [item]));
 		const options = { isRegex: false, matchCase: true, wholeWord: false };
 		model.setQuery('needle', options);
 		const counts = [model.matches.length];
-		const refresh = () => { model.recompute(); counts.push(model.matches.length); };
+		const refresh = () => {
+			model.recompute();
+			counts.push(model.matches.length);
+		};
 		text = 'needle';
 		refresh();
 		complete = true;
@@ -107,26 +124,46 @@ suite('ChatFindModel', () => {
 	test('finds matches across a user request and response markdown', () => {
 		const items = [
 			fakeRequest('req1', 'How do I sort an array in Python?'),
-			fakeResponse('resp1', [markdown('You can use `sorted(array)` to sort an **array** in Python.')]),
+			fakeResponse('resp1', [markdown('You can use `sorted(array)` to sort an **array** in Python.')])
 		];
 		const model = new ChatFindModel(() => items);
 		model.setQuery('array', { isRegex: false, matchCase: false, wholeWord: false });
 
 		// One "array" in the request, two in the response markdown text. Navigation runs newest
 		// first, so the response's matches come before the request's, in reverse order.
-		assert.deepStrictEqual(model.matches.map(match => ({ itemId: match.itemId, occurrenceIndex: match.occurrenceIndex })), [
-			{ itemId: 'resp1', occurrenceIndex: 1 },
-			{ itemId: 'resp1', occurrenceIndex: 0 },
-			{ itemId: 'req1', occurrenceIndex: 0 },
-		]);
+		assert.deepStrictEqual(
+			model.matches.map(match => ({ itemId: match.itemId, occurrenceIndex: match.occurrenceIndex })),
+			[
+				{ itemId: 'resp1', occurrenceIndex: 1 },
+				{ itemId: 'resp1', occurrenceIndex: 0 },
+				{ itemId: 'req1', occurrenceIndex: 0 }
+			]
+		);
 		model.dispose();
 	});
 
 	test('indexes a model router decision drawn as a card, and no other notification', () => {
-		const decision = { title: 'Sent to Haiku', reason: new MarkdownString('It matches the **quick** route.'), routes: [{ route: 'quick', model: 'Haiku', percent: 100 }, { route: 'write', model: 'Sonnet', percent: 0 }], usedRoute: 'quick', matchDecided: true, commands: [] };
+		const decision = {
+			title: 'Sent to Haiku',
+			reason: new MarkdownString('It matches the **quick** route.'),
+			routes: [
+				{ route: 'quick', model: 'Haiku', percent: 100 },
+				{ route: 'write', model: 'Sonnet', percent: 0 }
+			],
+			usedRoute: 'quick',
+			matchDecided: true,
+			commands: []
+		};
 		const items = [
-			fakeResponse('resp1', [{ kind: 'systemNotification', presentation: 'modelRouterDecision', content: new MarkdownString('Sent to Haiku, and all the rest of the turn\'s text, with Sonnet'), modelRouterDecision: decision }]),
-			fakeResponse('resp2', [{ kind: 'systemNotification', content: new MarkdownString('Haiku finished') }]),
+			fakeResponse('resp1', [
+				{
+					kind: 'systemNotification',
+					presentation: 'modelRouterDecision',
+					content: new MarkdownString(`Sent to Haiku, and all the rest of the turn's text, with Sonnet`),
+					modelRouterDecision: decision
+				}
+			]),
+			fakeResponse('resp2', [{ kind: 'systemNotification', content: new MarkdownString('Haiku finished') }])
 		];
 		const model = new ChatFindModel(() => items);
 		const count = (query: string) => {
@@ -146,8 +183,8 @@ suite('ChatFindModel', () => {
 			fakeResponse('resp1', [
 				thinking('I should check the needle in this haystack first.'),
 				toolInvocation('Searching for needle in files', 'Searched for needle in files'),
-				markdown('A needle in the response body.'),
-			]),
+				markdown('A needle in the response body.')
+			])
 		];
 		const model = new ChatFindModel(() => items);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
@@ -194,16 +231,13 @@ suite('ChatFindModel', () => {
 		// Two segments that each exceed the cap on their own: the total must still be bounded,
 		// and truncation must drop the oldest rather than the most recent.
 		const many = new Array(9000).fill('needle').join(' ');
-		const items = [
-			fakeResponse('resp1', [markdown(many)]),
-			fakeResponse('resp2', [markdown(many)]),
-		];
+		const items = [fakeResponse('resp1', [markdown(many)]), fakeResponse('resp2', [markdown(many)])];
 		const model = new ChatFindModel(() => items);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
 		assert.strictEqual(model.matches.length, 9999);
 		assert.strictEqual(model.matches[0].itemId, 'resp2', 'navigation starts at the newest match');
-		assert.strictEqual(model.matches[0].occurrenceIndex, 8999, 'and at that response\'s newest occurrence');
+		assert.strictEqual(model.matches[0].occurrenceIndex, 8999, `and at that response's newest occurrence`);
 		model.dispose();
 	});
 
@@ -214,15 +248,18 @@ suite('ChatFindModel', () => {
 		const model = new ChatFindModel(() => items);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
-		assert.deepStrictEqual({
-			total: model.matches.length,
-			newest: model.matches[0].occurrenceIndex,
-			oldest: model.matches[model.matches.length - 1].occurrenceIndex,
-		}, {
-			total: 9999,
-			newest: 10_499,
-			oldest: 501,
-		});
+		assert.deepStrictEqual(
+			{
+				total: model.matches.length,
+				newest: model.matches[0].occurrenceIndex,
+				oldest: model.matches[model.matches.length - 1].occurrenceIndex
+			},
+			{
+				total: 9999,
+				newest: 10_499,
+				oldest: 501
+			}
+		);
 		model.dispose();
 	});
 
@@ -231,20 +268,26 @@ suite('ChatFindModel', () => {
 		const items = [
 			fakeResponse('resp1', [markdown('needle one')]),
 			fakeResponse('resp2', [markdown('needle two')]),
-			fakeResponse('resp3', [markdown('needle three')]),
+			fakeResponse('resp3', [markdown('needle three')])
 		];
-		const model = new ChatFindModel(() => items, () => 'resp2');
+		const model = new ChatFindModel(
+			() => items,
+			() => 'resp2'
+		);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
-		assert.deepStrictEqual({
-			order: model.matches.map(match => match.itemId),
-			activeIndex: model.activeIndex,
-			activeItemId: model.activeMatch?.itemId,
-		}, {
-			order: ['resp3', 'resp2', 'resp1'],
-			activeIndex: 1,
-			activeItemId: 'resp2',
-		});
+		assert.deepStrictEqual(
+			{
+				order: model.matches.map(match => match.itemId),
+				activeIndex: model.activeIndex,
+				activeItemId: model.activeMatch?.itemId
+			},
+			{
+				order: ['resp3', 'resp2', 'resp1'],
+				activeIndex: 1,
+				activeItemId: 'resp2'
+			}
+		);
 		model.dispose();
 	});
 
@@ -252,9 +295,12 @@ suite('ChatFindModel', () => {
 		const items = [
 			fakeResponse('resp1', [markdown('no match here')]),
 			fakeResponse('resp2', [markdown('needle two')]),
-			fakeResponse('resp3', [markdown('needle three')]),
+			fakeResponse('resp3', [markdown('needle three')])
 		];
-		const model = new ChatFindModel(() => items, () => 'resp1');
+		const model = new ChatFindModel(
+			() => items,
+			() => 'resp1'
+		);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
 		assert.strictEqual(model.activeMatch?.itemId, 'resp3');
@@ -266,9 +312,12 @@ suite('ChatFindModel', () => {
 		const items = [
 			fakeResponse('resp1', [markdown('alpha beta')]),
 			fakeResponse('resp2', [markdown('alpha beta')]),
-			fakeResponse('resp3', [markdown('alpha beta')]),
+			fakeResponse('resp3', [markdown('alpha beta')])
 		];
-		const model = new ChatFindModel(() => items, () => anchorItemId);
+		const model = new ChatFindModel(
+			() => items,
+			() => anchorItemId
+		);
 
 		model.setQuery('alpha', { isRegex: false, matchCase: false, wholeWord: false });
 		assert.strictEqual(model.activeMatch?.itemId, 'resp3');
@@ -284,13 +333,16 @@ suite('ChatFindModel', () => {
 		const model = new ChatFindModel(() => items);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
-		assert.deepStrictEqual(model.matches.map(match => ({
-			partIndex: match.partIndex,
-			occurrenceIndex: match.occurrenceIndex,
-		})), [
-			{ partIndex: 1, occurrenceIndex: 1 },
-			{ partIndex: 1, occurrenceIndex: 0 },
-		]);
+		assert.deepStrictEqual(
+			model.matches.map(match => ({
+				partIndex: match.partIndex,
+				occurrenceIndex: match.occurrenceIndex
+			})),
+			[
+				{ partIndex: 1, occurrenceIndex: 1 },
+				{ partIndex: 1, occurrenceIndex: 0 }
+			]
+		);
 		model.dispose();
 	});
 
@@ -300,19 +352,26 @@ suite('ChatFindModel', () => {
 		// inflates the total with matches navigation can never reach.
 		const items = [
 			fakeRequest('req1', 'Change port to 1242'),
-			fakeResponse('resp1', [markdown([
-				'Changes include:',
-				'',
-				'- Added [src/](/Users/me/simple-server.worktrees/change-port-to-1242/src)',
-				'- Added [index.html](/Users/me/simple-server.worktrees/change-port-to-1242/index.html)',
-				'- Added [dist/](/Users/me/simple-server.worktrees/change-port-to-1242/.gitignore)',
-			].join('\n'))]),
+			fakeResponse('resp1', [
+				markdown(
+					[
+						'Changes include:',
+						'',
+						'- Added [src/](/Users/me/simple-server.worktrees/change-port-to-1242/src)',
+						'- Added [index.html](/Users/me/simple-server.worktrees/change-port-to-1242/index.html)',
+						'- Added [dist/](/Users/me/simple-server.worktrees/change-port-to-1242/.gitignore)'
+					].join('\n')
+				)
+			])
 		];
 		const model = new ChatFindModel(() => items);
 		model.setQuery('chang', { isRegex: false, matchCase: false, wholeWord: false });
 
 		// "Change port to 1242" and "Changes include:" — not the three link targets.
-		assert.deepStrictEqual(model.matches.map(match => match.itemId), ['resp1', 'req1']);
+		assert.deepStrictEqual(
+			model.matches.map(match => match.itemId),
+			['resp1', 'req1']
+		);
 		model.dispose();
 	});
 
@@ -329,11 +388,7 @@ suite('ChatFindModel', () => {
 		// An inline reference splits the surrounding markdown into three parts that render as one
 		// line. Concatenating their trimmed text would index `Seefoo.tsfor details`, hiding the
 		// sentence that is actually on screen.
-		const items = [fakeResponse('resp1', [
-			markdown('See '),
-			inlineReference('/repo/foo.ts'),
-			markdown(' for details'),
-		])];
+		const items = [fakeResponse('resp1', [markdown('See '), inlineReference('/repo/foo.ts'), markdown(' for details')])];
 		const model = new ChatFindModel(() => items);
 
 		model.setQuery('See foo.ts for details', { isRegex: false, matchCase: false, wholeWord: false });
@@ -356,11 +411,7 @@ suite('ChatFindModel', () => {
 	test('does not index a filtered response, whose content the renderer drops', () => {
 		// A filtered response renders only its error message; the references slot, the body and
 		// the citations are all dropped, so indexing the body counts unreachable matches.
-		const items = [fakeResponse(
-			'resp1',
-			[markdown('needle in the body')],
-			{ message: 'Sorry, the response was filtered', responseIsFiltered: true },
-		)];
+		const items = [fakeResponse('resp1', [markdown('needle in the body')], { message: 'Sorry, the response was filtered', responseIsFiltered: true })];
 		const model = new ChatFindModel(() => items);
 
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
@@ -369,22 +420,21 @@ suite('ChatFindModel', () => {
 	});
 
 	test('still indexes the error message of a filtered response, which does render', () => {
-		const items = [fakeResponse(
-			'resp1',
-			[markdown('needle in the body')],
-			{ message: 'Sorry, the needle was filtered', responseIsFiltered: true },
-		)];
+		const items = [fakeResponse('resp1', [markdown('needle in the body')], { message: 'Sorry, the needle was filtered', responseIsFiltered: true })];
 		const model = new ChatFindModel(() => items);
 
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
-		assert.deepStrictEqual(model.matches.map(match => ({
-			partIndex: match.partIndex,
-			scopeStartPartIndex: match.scopeStartPartIndex,
-		})), [
-			// Row-level text starts at 0: nothing of the response body precedes it.
-			{ partIndex: -1, scopeStartPartIndex: 0 },
-		]);
+		assert.deepStrictEqual(
+			model.matches.map(match => ({
+				partIndex: match.partIndex,
+				scopeStartPartIndex: match.scopeStartPartIndex
+			})),
+			[
+				// Row-level text starts at 0: nothing of the response body precedes it.
+				{ partIndex: -1, scopeStartPartIndex: 0 }
+			]
+		);
 		model.dispose();
 	});
 
@@ -480,14 +530,17 @@ suite('ChatFindModel', () => {
 		const model = new ChatFindModel(() => items);
 		model.setQuery('needle', { isRegex: false, matchCase: false, wholeWord: false });
 
-		assert.deepStrictEqual(model.matches.map(match => ({
-			partIndex: match.partIndex,
-			scopeStartPartIndex: match.scopeStartPartIndex,
-			occurrenceIndex: match.occurrenceIndex,
-		})), [
-			{ partIndex: -1, scopeStartPartIndex: 3, occurrenceIndex: 0 },
-			{ partIndex: 1, scopeStartPartIndex: undefined, occurrenceIndex: 0 },
-		]);
+		assert.deepStrictEqual(
+			model.matches.map(match => ({
+				partIndex: match.partIndex,
+				scopeStartPartIndex: match.scopeStartPartIndex,
+				occurrenceIndex: match.occurrenceIndex
+			})),
+			[
+				{ partIndex: -1, scopeStartPartIndex: 3, occurrenceIndex: 0 },
+				{ partIndex: 1, scopeStartPartIndex: undefined, occurrenceIndex: 0 }
+			]
+		);
 		model.dispose();
 	});
 

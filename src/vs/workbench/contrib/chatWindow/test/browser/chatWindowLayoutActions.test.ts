@@ -16,35 +16,49 @@ import { IsSessionsWindowContext, LayoutModeContext } from '../../../../common/c
 import { IWindowCommandContext } from '../../../../common/windowCommandContext.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { IChatWindow, IChatWindowService } from '../../browser/chatWindow.js';
-import { ChatWindowLayoutCommandsContext, chatWindowLayoutModeChoices, RESET_CHAT_WINDOW_LAYOUT_COMMAND_ID, TOGGLE_CHAT_WINDOW_ARRANGEMENT_COMMAND_ID, TOGGLE_CHAT_WINDOW_CHAT_COMMAND_ID, TOGGLE_CHAT_WINDOW_CONVERSATION_COMMAND_ID, TOGGLE_CHAT_WINDOW_EDITOR_COMMAND_ID, toggleChatWindowEditorAsSidePanel } from '../../browser/chatWindowLayoutActions.js';
+import {
+	ChatWindowLayoutCommandsContext,
+	chatWindowLayoutModeChoices,
+	RESET_CHAT_WINDOW_LAYOUT_COMMAND_ID,
+	TOGGLE_CHAT_WINDOW_ARRANGEMENT_COMMAND_ID,
+	TOGGLE_CHAT_WINDOW_CHAT_COMMAND_ID,
+	TOGGLE_CHAT_WINDOW_CONVERSATION_COMMAND_ID,
+	TOGGLE_CHAT_WINDOW_EDITOR_COMMAND_ID,
+	toggleChatWindowEditorAsSidePanel
+} from '../../browser/chatWindowLayoutActions.js';
 import { ChatWindowLayoutMode, ChatWindowSplitLayout } from '../../common/chatWindowLayout.js';
 import { ChatWindowDefaults, ChatWindowState } from '../../common/chatWindowState.js';
 
 suite('Chat window layout actions', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createWindow(windowId: number): { window: IChatWindow; state: ChatWindowState } {
 		const state = new ChatWindowState(new ChatWindowDefaults(disposables.add(new InMemoryStorageService())));
-		const window = new class extends mock<IChatWindow>() {
+		const window = new (class extends mock<IChatWindow>() {
 			override readonly windowId = windowId;
 			override readonly layoutMode = state.layoutMode;
 			override readonly splitLayout = state.splitLayout;
 			override readonly inputOnly = state.inputOnly;
-			override setLayoutMode(mode: ChatWindowLayoutMode) { state.setLayoutMode(mode); }
-			override setSplitLayout(splitLayout: ChatWindowSplitLayout) { state.setSplitLayout(splitLayout); }
+			override setLayoutMode(mode: ChatWindowLayoutMode) {
+				state.setLayoutMode(mode);
+			}
+			override setSplitLayout(splitLayout: ChatWindowSplitLayout) {
+				state.setSplitLayout(splitLayout);
+			}
 			override showEditor() {
 				if (state.layoutMode.get() === ChatWindowLayoutMode.ChatOnly) {
 					state.showBoth();
 				}
 			}
-			override resetLayout() { state.reset(); }
+			override resetLayout() {
+				state.reset();
+			}
 			override toggleConversation() {
 				if (state.layoutMode.get() === ChatWindowLayoutMode.Stacked) {
 					state.setInputOnly(!state.inputOnly.get());
 				}
 			}
-		}();
+		})();
 		return { window, state };
 	}
 
@@ -53,12 +67,20 @@ suite('Chat window layout actions', () => {
 		const b = createWindow(2);
 		const active: { window: IChatWindow | undefined } = { window: a.window };
 		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IChatWindowService, new class extends mock<IChatWindowService>() {
-			override get activeWindow() { return active.window; }
-			override readonly windows = constObservable([a.window, b.window]);
-			override getWindow(windowId: number) { return [a.window, b.window].find(window => window.windowId === windowId); }
-		}());
-		const run = (id: string, ...args: unknown[]) => instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor, ...args));
+		instantiationService.stub(
+			IChatWindowService,
+			new (class extends mock<IChatWindowService>() {
+				override get activeWindow() {
+					return active.window;
+				}
+				override readonly windows = constObservable([a.window, b.window]);
+				override getWindow(windowId: number) {
+					return [a.window, b.window].find(window => window.windowId === windowId);
+				}
+			})()
+		);
+		const run = (id: string, ...args: unknown[]) =>
+			instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor, ...args));
 		return { a, b, active, run };
 	}
 
@@ -75,10 +97,13 @@ suite('Chat window layout actions', () => {
 		active.window = undefined;
 		run(TOGGLE_CHAT_WINDOW_CHAT_COMMAND_ID);
 
-		assert.deepStrictEqual({ a: [a.state.layoutMode.get(), a.state.inputOnly.get()], b: [b.state.layoutMode.get(), b.state.inputOnly.get()] }, {
-			a: [ChatWindowLayoutMode.EditorOnly, true],
-			b: [ChatWindowLayoutMode.Stacked, false],
-		});
+		assert.deepStrictEqual(
+			{ a: [a.state.layoutMode.get(), a.state.inputOnly.get()], b: [b.state.layoutMode.get(), b.state.inputOnly.get()] },
+			{
+				a: [ChatWindowLayoutMode.EditorOnly, true],
+				b: [ChatWindowLayoutMode.Stacked, false]
+			}
+		);
 	});
 
 	test('a command run from a control of a chat window acts on that window, not on the window that has focus', () => {
@@ -93,10 +118,13 @@ suite('Chat window layout actions', () => {
 		active.window = undefined;
 		run(TOGGLE_CHAT_WINDOW_EDITOR_COMMAND_ID, context);
 
-		assert.deepStrictEqual({ a: [a.state.layoutMode.get(), a.state.splitLayout.get()], b: [b.state.layoutMode.get(), b.state.splitLayout.get()] }, {
-			a: [ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.SideBySide],
-			b: [ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.Stacked],
-		});
+		assert.deepStrictEqual(
+			{ a: [a.state.layoutMode.get(), a.state.splitLayout.get()], b: [b.state.layoutMode.get(), b.state.splitLayout.get()] },
+			{
+				a: [ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.SideBySide],
+				b: [ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.Stacked]
+			}
+		);
 	});
 
 	test('a command run from a control of a window that is not a chat window acts on no chat window, not on the one that has focus', () => {
@@ -130,7 +158,7 @@ suite('Chat window layout actions', () => {
 			ChatWindowLayoutMode.SideBySide,
 			ChatWindowLayoutMode.EditorOnly,
 			ChatWindowLayoutMode.EditorOnly,
-			ChatWindowLayoutMode.SideBySide,
+			ChatWindowLayoutMode.SideBySide
 		]);
 	});
 
@@ -142,14 +170,17 @@ suite('Chat window layout actions', () => {
 		run(TOGGLE_CHAT_WINDOW_ARRANGEMENT_COMMAND_ID);
 		const whileChatOnly = [a.state.layoutMode.get(), a.state.splitLayout.get()];
 		run(TOGGLE_CHAT_WINDOW_EDITOR_COMMAND_ID);
-		assert.deepStrictEqual({ whileBoth, whileChatOnly, shownAgain: a.state.layoutMode.get() }, {
-			whileBoth: ChatWindowLayoutMode.Stacked,
-			whileChatOnly: [ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.SideBySide],
-			shownAgain: ChatWindowLayoutMode.SideBySide,
-		});
+		assert.deepStrictEqual(
+			{ whileBoth, whileChatOnly, shownAgain: a.state.layoutMode.get() },
+			{
+				whileBoth: ChatWindowLayoutMode.Stacked,
+				whileChatOnly: [ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.SideBySide],
+				shownAgain: ChatWindowLayoutMode.SideBySide
+			}
+		);
 	});
 
-	test('the side panel\'s command hides the main part, leaving the chat, and shows it again as it showed with the chat, from any layout', () => {
+	test(`the side panel's command hides the main part, leaving the chat, and shows it again as it showed with the chat, from any layout`, () => {
 		const { a } = createEnvironment();
 		const steps: ChatWindowLayoutMode[] = [];
 		for (const mode of [ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.Stacked, ChatWindowLayoutMode.EditorOnly]) {
@@ -160,9 +191,12 @@ suite('Chat window layout actions', () => {
 			steps.push(a.state.layoutMode.get());
 		}
 		assert.deepStrictEqual(steps, [
-			ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.SideBySide,
-			ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.Stacked,
-			ChatWindowLayoutMode.ChatOnly, ChatWindowLayoutMode.Stacked,
+			ChatWindowLayoutMode.ChatOnly,
+			ChatWindowLayoutMode.SideBySide,
+			ChatWindowLayoutMode.ChatOnly,
+			ChatWindowLayoutMode.Stacked,
+			ChatWindowLayoutMode.ChatOnly,
+			ChatWindowLayoutMode.Stacked
 		]);
 	});
 
@@ -175,12 +209,15 @@ suite('Chat window layout actions', () => {
 			LayoutModeContext.bindTo(scoped).set(layoutMode);
 			return scoped.contextMatchesRules(ChatWindowLayoutCommandsContext);
 		};
-		assert.deepStrictEqual([
-			matches(true, true, ChatWindowLayoutMode.Stacked),
-			matches(true, true, undefined),
-			matches(true, false, ChatWindowLayoutMode.Stacked),
-			matches(false, true, ChatWindowLayoutMode.Stacked),
-		], [true, false, false, false]);
+		assert.deepStrictEqual(
+			[
+				matches(true, true, ChatWindowLayoutMode.Stacked),
+				matches(true, true, undefined),
+				matches(true, false, ChatWindowLayoutMode.Stacked),
+				matches(false, true, ChatWindowLayoutMode.Stacked)
+			],
+			[true, false, false, false]
+		);
 	});
 
 	test('Reset Chat Window Layout lays out the chat window it runs in as it first opens, and no other', () => {
@@ -191,6 +228,9 @@ suite('Chat window layout actions', () => {
 		active.window = b.window;
 		run(RESET_CHAT_WINDOW_LAYOUT_COMMAND_ID);
 
-		assert.deepStrictEqual({ a: a.state.layoutMode.get(), b: b.state.layoutMode.get() }, { a: ChatWindowLayoutMode.Stacked, b: ChatWindowLayoutMode.SideBySide });
+		assert.deepStrictEqual(
+			{ a: a.state.layoutMode.get(), b: b.state.layoutMode.get() },
+			{ a: ChatWindowLayoutMode.Stacked, b: ChatWindowLayoutMode.SideBySide }
+		);
 	});
 });

@@ -12,7 +12,6 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { IJSONEditingService } from '../../../services/configuration/common/jsonEditing.js';
 
 class EncryptionContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.encryption.libsecretMigration';
 
 	constructor(

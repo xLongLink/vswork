@@ -68,7 +68,6 @@ export interface IAgentEditorCommentsBridge {
 }
 
 export class AgentEditorCommentsBridge extends Disposable implements IAgentEditorCommentsBridge {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeComments = this._register(new Emitter<void>());
@@ -87,8 +86,8 @@ export class AgentEditorCommentsBridge extends Disposable implements IAgentEdito
 					if (this._getProvider(event.resource) === provider) {
 						this._onDidRevealComment.fire(event);
 					}
-				}),
-			),
+				})
+			)
 		};
 		this._providers.push(entry);
 		this._onDidChangeComments.fire();
@@ -113,9 +112,7 @@ export class AgentEditorCommentsBridge extends Disposable implements IAgentEdito
 
 	getCommentIds(resource: URI, includeRelated = false): readonly string[] {
 		const provider = this._getProvider(resource);
-		return provider?.getCommentIds?.(resource, includeRelated)
-			?? provider?.getComments(resource, includeRelated).map(comment => comment.id)
-			?? [];
+		return provider?.getCommentIds?.(resource, includeRelated) ?? provider?.getComments(resource, includeRelated).map(comment => comment.id) ?? [];
 	}
 
 	addComment(resource: URI, range: IRange, body: string): void {

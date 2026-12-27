@@ -99,7 +99,12 @@ function parseSessionDbUriQuery(query: string): ISessionDbUriFields | undefined 
 		return undefined;
 	}
 	const { sessionUri, toolCallId, filePath, part } = fields;
-	if (!isNonEmptyString(sessionUri) || !isNonEmptyString(toolCallId) || !isNonEmptyString(filePath) || (part !== 'before' && part !== 'after' && part !== 'workingSetBaseline')) {
+	if (
+		!isNonEmptyString(sessionUri) ||
+		!isNonEmptyString(toolCallId) ||
+		!isNonEmptyString(filePath) ||
+		(part !== 'before' && part !== 'after' && part !== 'workingSetBaseline')
+	) {
 		return undefined;
 	}
 	return { sessionUri, toolCallId, filePath, part };

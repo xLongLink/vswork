@@ -59,14 +59,15 @@ export interface UserTeam extends Team {
 }
 
 /** Team-member listing options. */
-export type ListTeamMembersOptions = ApiPaginationOptions<PageOptions & {
-	/** Team-role filter. */
-	readonly role?: 'member' | 'maintainer' | 'all';
-}>;
+export type ListTeamMembersOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Team-role filter. */
+		readonly role?: 'member' | 'maintainer' | 'all';
+	}
+>;
 
 /** Operations for reading organizations, memberships, teams, and team members. */
 export interface IOrganizationsClient {
-
 	/** GET /orgs/{org}: read organization profile metadata. */
 	get(org: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Organization>;
 

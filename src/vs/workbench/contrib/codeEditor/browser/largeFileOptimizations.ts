@@ -16,17 +16,16 @@ import { INotificationService, Severity } from '../../../../platform/notificatio
  * Shows a message when opening a large file which has been memory optimized (and features disabled).
  */
 export class LargeFileOptimizationsWarner extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.largeFileOptimizationsWarner';
 
 	constructor(
 		private readonly _editor: ICodeEditor,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
-		this._register(this._editor.onDidChangeModel((e) => this._update()));
+		this._register(this._editor.onDidChangeModel(e => this._update()));
 		this._update();
 	}
 
@@ -40,26 +39,34 @@ export class LargeFileOptimizationsWarner extends Disposable implements IEditorC
 			const message = nls.localize(
 				{
 					key: 'largeFile',
-					comment: [
-						'Variable 0 will be a file name.'
-					]
+					comment: ['Variable 0 will be a file name.']
 				},
-				"{0}: tokenization, wrapping, folding, codelens, word highlighting and sticky scroll have been turned off for this large file in order to reduce memory usage and avoid freezing or crashing.",
+				'{0}: tokenization, wrapping, folding, codelens, word highlighting and sticky scroll have been turned off for this large file in order to reduce memory usage and avoid freezing or crashing.',
 				path.basename(model.uri.path)
 			);
 
-			this._notificationService.prompt(Severity.Info, message, [
-				{
-					label: nls.localize('removeOptimizations', "Forcefully Enable Features"),
-					run: () => {
-						this._configurationService.updateValue(`editor.largeFileOptimizations`, false).then(() => {
-							this._notificationService.info(nls.localize('reopenFilePrompt', "Please reopen file in order for this setting to take effect."));
-						}, (err) => {
-							this._notificationService.error(err);
-						});
+			this._notificationService.prompt(
+				Severity.Info,
+				message,
+				[
+					{
+						label: nls.localize('removeOptimizations', 'Forcefully Enable Features'),
+						run: () => {
+							this._configurationService.updateValue(`editor.largeFileOptimizations`, false).then(
+								() => {
+									this._notificationService.info(
+										nls.localize('reopenFilePrompt', 'Please reopen file in order for this setting to take effect.')
+									);
+								},
+								err => {
+									this._notificationService.error(err);
+								}
+							);
+						}
 					}
-				}
-			], { neverShowAgain: { id: 'editor.contrib.largeFileOptimizationsWarner' } });
+				],
+				{ neverShowAgain: { id: 'editor.contrib.largeFileOptimizationsWarner' } }
+			);
 		}
 	}
 }

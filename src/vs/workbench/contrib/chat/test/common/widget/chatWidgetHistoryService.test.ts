@@ -10,7 +10,12 @@ import { IStorageService, StorageScope } from '../../../../../../platform/storag
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { IChatModelInputState } from '../../../common/model/chatModel.js';
 import { ChatAgentLocation, ChatModeKind } from '../../../common/constants.js';
-import { ChatHistoryNavigator, ChatInputHistoryMaxEntries, ChatWidgetHistoryService, IChatWidgetHistoryService } from '../../../common/widget/chatWidgetHistoryService.js';
+import {
+	ChatHistoryNavigator,
+	ChatInputHistoryMaxEntries,
+	ChatWidgetHistoryService,
+	IChatWidgetHistoryService
+} from '../../../common/widget/chatWidgetHistoryService.js';
 import { Memento } from '../../../../../common/memento.js';
 
 suite('ChatWidgetHistoryService', () => {
@@ -78,15 +83,18 @@ suite('ChatWidgetHistoryService', () => {
 		historyService.append(ChatAgentLocation.Chat, createInputState('session 1 query'), 'session-1');
 		historyService.append(ChatAgentLocation.Chat, createInputState('session 2 query'), 'session-2');
 
-		assert.deepStrictEqual({
-			global: historyService.getHistory(ChatAgentLocation.Chat).map(entry => entry.inputText),
-			session1: historyService.getHistory(ChatAgentLocation.Chat, 'session-1').map(entry => entry.inputText),
-			session2: historyService.getHistory(ChatAgentLocation.Chat, 'session-2').map(entry => entry.inputText),
-		}, {
-			global: ['global query'],
-			session1: ['session 1 query'],
-			session2: ['session 2 query'],
-		});
+		assert.deepStrictEqual(
+			{
+				global: historyService.getHistory(ChatAgentLocation.Chat).map(entry => entry.inputText),
+				session1: historyService.getHistory(ChatAgentLocation.Chat, 'session-1').map(entry => entry.inputText),
+				session2: historyService.getHistory(ChatAgentLocation.Chat, 'session-2').map(entry => entry.inputText)
+			},
+			{
+				global: ['global query'],
+				session1: ['session 1 query'],
+				session2: ['session 2 query']
+			}
+		);
 	});
 
 	test('should move history between history keys', () => {
@@ -96,13 +104,16 @@ suite('ChatWidgetHistoryService', () => {
 
 		historyService.moveHistory(ChatAgentLocation.Chat, 'untitled-session', 'committed-session');
 
-		assert.deepStrictEqual({
-			untitled: historyService.getHistory(ChatAgentLocation.Chat, 'untitled-session').map(entry => entry.inputText),
-			committed: historyService.getHistory(ChatAgentLocation.Chat, 'committed-session').map(entry => entry.inputText),
-		}, {
-			untitled: [],
-			committed: ['committed query', 'untitled query'],
-		});
+		assert.deepStrictEqual(
+			{
+				untitled: historyService.getHistory(ChatAgentLocation.Chat, 'untitled-session').map(entry => entry.inputText),
+				committed: historyService.getHistory(ChatAgentLocation.Chat, 'committed-session').map(entry => entry.inputText)
+			},
+			{
+				untitled: [],
+				committed: ['committed query', 'untitled query']
+			}
+		);
 	});
 
 	test('should limit history to max entries', () => {
@@ -122,12 +133,14 @@ suite('ChatWidgetHistoryService', () => {
 		let eventFired = false;
 		let firedEntry: IChatModelInputState | undefined;
 
-		testDisposables.add(historyService.onDidChangeHistory(e => {
-			if (e.kind === 'append') {
-				eventFired = true;
-				firedEntry = e.entry;
-			}
-		}));
+		testDisposables.add(
+			historyService.onDidChangeHistory(e => {
+				if (e.kind === 'append') {
+					eventFired = true;
+					firedEntry = e.entry;
+				}
+			})
+		);
 
 		const entry = createInputState('test');
 		historyService.append(ChatAgentLocation.Chat, entry);
@@ -151,11 +164,13 @@ suite('ChatWidgetHistoryService', () => {
 		const historyService = createHistoryService();
 		let clearEventFired = false;
 
-		testDisposables.add(historyService.onDidChangeHistory(e => {
-			if (e.kind === 'clear') {
-				clearEventFired = true;
-			}
-		}));
+		testDisposables.add(
+			historyService.onDidChangeHistory(e => {
+				if (e.kind === 'clear') {
+					clearEventFired = true;
+				}
+			})
+		);
 
 		historyService.clearHistory();
 		assert.ok(clearEventFired);
@@ -464,15 +479,18 @@ suite('ChatHistoryNavigator', () => {
 		nav1.previous();
 		nav2.append(createInputState('session 2 query 2'));
 
-		assert.deepStrictEqual({
-			nav1Current: nav1.current()?.inputText,
-			nav1Values: nav1.values.map(entry => entry.inputText),
-			nav2Values: nav2.values.map(entry => entry.inputText),
-		}, {
-			nav1Current: 'session 1 query 2',
-			nav1Values: ['session 1 query 1', 'session 1 query 2'],
-			nav2Values: ['session 2 query', 'session 2 query 2'],
-		});
+		assert.deepStrictEqual(
+			{
+				nav1Current: nav1.current()?.inputText,
+				nav1Values: nav1.values.map(entry => entry.inputText),
+				nav2Values: nav2.values.map(entry => entry.inputText)
+			},
+			{
+				nav1Current: 'session 1 query 2',
+				nav1Values: ['session 1 query 1', 'session 1 query 2'],
+				nav2Values: ['session 2 query', 'session 2 query 2']
+			}
+		);
 	});
 
 	test('should update navigator when scoped history moves', () => {
@@ -489,6 +507,9 @@ suite('ChatHistoryNavigator', () => {
 		historyService.append(ChatAgentLocation.Chat, createInputState('untitled query'), 'untitled-session');
 		historyService.moveHistory(ChatAgentLocation.Chat, 'untitled-session', 'committed-session');
 
-		assert.deepStrictEqual(nav.values.map(entry => entry.inputText), ['untitled query']);
+		assert.deepStrictEqual(
+			nav.values.map(entry => entry.inputText),
+			['untitled query']
+		);
 	});
 });

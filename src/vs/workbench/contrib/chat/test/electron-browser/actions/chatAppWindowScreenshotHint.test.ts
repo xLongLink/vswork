@@ -29,13 +29,16 @@ import { ITelemetryService } from '../../../../../../platform/telemetry/common/t
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { IAppWindowScreenshotService } from '../../../../screenshotTool/electron-browser/appWindowScreenshot.js';
-import { ChatImageAttachGesture, IChatUserImageAttachmentEvent, IChatUserImageAttachmentService } from '../../../browser/attachments/chatUserImageAttachments.js';
+import {
+	ChatImageAttachGesture,
+	IChatUserImageAttachmentEvent,
+	IChatUserImageAttachmentService
+} from '../../../browser/attachments/chatUserImageAttachments.js';
 import { ChatInputNoticeHost, ChatInputNoticeLane } from '../../../browser/widget/input/chatInputNoticeHost.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { AppWindowScreenshotHint } from '../../../electron-browser/actions/chatAppWindowScreenshotHint.js';
 
 suite('AppWindowScreenshotHint', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const COMMAND = { id: 'test.attachAppWindowScreenshot', title: 'Attach Screenshot of App Window' };
@@ -43,10 +46,15 @@ suite('AppWindowScreenshotHint', () => {
 	const KEYBINDING = createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyS, OperatingSystem.Linux)!;
 	const KEY = KEYBINDING.getLabel();
 
-	function createHint(options: { readonly enabled?: boolean; readonly keybinding?: 'none' | 'inChat' | 'systemWide'; readonly storageService?: TestStorageService } = {}) {
+	function createHint(
+		options: { readonly enabled?: boolean; readonly keybinding?: 'none' | 'inChat' | 'systemWide'; readonly storageService?: TestStorageService } = {}
+	) {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.AppWindowScreenshotsEnabled]: options.enabled ?? true }));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({ [ChatConfiguration.AppWindowScreenshotsEnabled]: options.enabled ?? true })
+		);
 		const storageService = options.storageService ?? store.add(new TestStorageService());
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
@@ -58,40 +66,54 @@ suite('AppWindowScreenshotHint', () => {
 		let hasCaptured = false;
 		const onDidChangeHasCaptured = store.add(new Emitter<void>());
 		instantiationService.stub(IAppWindowScreenshotService, {
-			get hasCaptured() { return hasCaptured; },
-			onDidChangeHasCaptured: onDidChangeHasCaptured.event,
+			get hasCaptured() {
+				return hasCaptured;
+			},
+			onDidChangeHasCaptured: onDidChangeHasCaptured.event
 		});
 
 		instantiationService.stub(IKeybindingService, {
-			lookupKeybinding: () => options.keybinding === 'none' ? undefined : KEYBINDING,
-			getKeybindings: () => options.keybinding === 'systemWide' ? [new ResolvedKeybindingItem(KEYBINDING, COMMAND.id, undefined, undefined, false, null, false, true)] : [],
+			lookupKeybinding: () => (options.keybinding === 'none' ? undefined : KEYBINDING),
+			getKeybindings: () =>
+				options.keybinding === 'systemWide' ? [new ResolvedKeybindingItem(KEYBINDING, COMMAND.id, undefined, undefined, false, null, false, true)] : []
 		});
 
 		const executed: string[] = [];
-		instantiationService.stub(IMarkdownRendererService, { render: (markdown: IMarkdownString, options?: MarkdownRenderOptions) => renderMarkdown(markdown, options) });
-
-		const events: string[] = [];
-		instantiationService.stub(ITelemetryService, new class extends mock<ITelemetryService>() {
-			override publicLog2(eventName: string, data?: unknown): void {
-				const { action, gesture, copy, imageCount } = data as { action: string; gesture: string; copy: string; imageCount: number };
-				events.push(`${eventName} ${action} ${gesture} ${copy} ${imageCount}`);
-			}
+		instantiationService.stub(IMarkdownRendererService, {
+			render: (markdown: IMarkdownString, options?: MarkdownRenderOptions) => renderMarkdown(markdown, options)
 		});
 
-		const noticeHost = store.add(new ChatInputNoticeHost(() => { }));
+		const events: string[] = [];
+		instantiationService.stub(
+			ITelemetryService,
+			new (class extends mock<ITelemetryService>() {
+				override publicLog2(eventName: string, data?: unknown): void {
+					const { action, gesture, copy, imageCount } = data as { action: string; gesture: string; copy: string; imageCount: number };
+					events.push(`${eventName} ${action} ${gesture} ${copy} ${imageCount}`);
+				}
+			})()
+		);
+
+		const noticeHost = store.add(new ChatInputNoticeHost(() => {}));
 		const container = $('.chat-attachment-hint-container');
 		const attachmentIds: string[] = [];
 		const onDidChangeAttachments = store.add(new Emitter<void>());
 		const onDidChangeDraft = store.add(new Emitter<void>());
-		store.add(instantiationService.createInstance(AppWindowScreenshotHint, {
-			inputUri: INPUT,
-			noticeHost,
-			container,
-			getAttachmentIds: () => attachmentIds,
-			onDidChangeAttachments: onDidChangeAttachments.event,
-			onDidChangeDraft: onDidChangeDraft.event,
-			canAttachScreenshots: () => true,
-		}, { ...COMMAND, run: () => executed.push(COMMAND.id) }));
+		store.add(
+			instantiationService.createInstance(
+				AppWindowScreenshotHint,
+				{
+					inputUri: INPUT,
+					noticeHost,
+					container,
+					getAttachmentIds: () => attachmentIds,
+					onDidChangeAttachments: onDidChangeAttachments.event,
+					onDidChangeDraft: onDidChangeDraft.event,
+					canAttachScreenshots: () => true
+				},
+				{ ...COMMAND, run: () => executed.push(COMMAND.id) }
+			)
+		);
 
 		return {
 			events,
@@ -118,7 +140,7 @@ suite('AppWindowScreenshotHint', () => {
 			capture() {
 				hasCaptured = true;
 				onDidChangeHasCaptured.fire();
-			},
+			}
 		};
 	}
 
@@ -149,27 +171,30 @@ suite('AppWindowScreenshotHint', () => {
 		await claimed();
 		text.nextPaste = hint.text();
 
-		assert.deepStrictEqual({
-			text,
-			events: hint.events,
-			shownStored: !!hint.storageService.get('chat.appWindowScreenshots.hintShown', StorageScope.APPLICATION_SHARED),
-		}, {
-			text: {
-				otherInput: '',
-				behindNotification: '',
-				afterNotification: IN_CHAT,
-				behindOnboarding: '',
-				afterOnboarding: IN_CHAT,
-				imageRemoved: '',
-				nextPaste: '',
+		assert.deepStrictEqual(
+			{
+				text,
+				events: hint.events,
+				shownStored: !!hint.storageService.get('chat.appWindowScreenshots.hintShown', StorageScope.APPLICATION_SHARED)
 			},
-			events: [
-				'screenshotTool.appWindowHint opportunity paste none 1',
-				'screenshotTool.appWindowHint shown paste inApp 1',
-				'screenshotTool.appWindowHint expired paste inApp 1',
-			],
-			shownStored: true,
-		});
+			{
+				text: {
+					otherInput: '',
+					behindNotification: '',
+					afterNotification: IN_CHAT,
+					behindOnboarding: '',
+					afterOnboarding: IN_CHAT,
+					imageRemoved: '',
+					nextPaste: ''
+				},
+				events: [
+					'screenshotTool.appWindowHint opportunity paste none 1',
+					'screenshotTool.appWindowHint shown paste inApp 1',
+					'screenshotTool.appWindowHint expired paste inApp 1'
+				],
+				shownStored: true
+			}
+		);
 	});
 
 	test('does nothing with the feature off, and shows later when it went away unseen', async () => {
@@ -187,33 +212,38 @@ suite('AppWindowScreenshotHint', () => {
 		const afterDrop = hint.text();
 		hint.capture();
 
-		assert.deepStrictEqual({
-			off: { text: off.text(), events: off.events },
-			afterSend,
-			afterDrop,
-			afterCapture: hint.text(),
-			events: hint.events,
-		}, {
-			off: { text: '', events: [] },
-			afterSend: '',
-			afterDrop: IN_CHAT,
-			afterCapture: '',
-			events: [
-				'screenshotTool.appWindowHint opportunity paste none 1',
-				'screenshotTool.appWindowHint shown drop inApp 1',
-				'screenshotTool.appWindowHint used drop inApp 1',
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				off: { text: off.text(), events: off.events },
+				afterSend,
+				afterDrop,
+				afterCapture: hint.text(),
+				events: hint.events
+			},
+			{
+				off: { text: '', events: [] },
+				afterSend: '',
+				afterDrop: IN_CHAT,
+				afterCapture: '',
+				events: [
+					'screenshotTool.appWindowHint opportunity paste none 1',
+					'screenshotTool.appWindowHint shown drop inApp 1',
+					'screenshotTool.appWindowHint used drop inApp 1'
+				]
+			}
+		);
 	});
 
 	test('keeps its one showing when the draft goes while it claims it', async () => {
 		let onWillSwap: (() => void) | undefined;
-		const storageService = disposables.add(new class extends TestStorageService {
-			override compareAndSwapApplicationSharedValue(key: string, expectedValue: string | undefined, newValue: string) {
-				onWillSwap?.();
-				return super.compareAndSwapApplicationSharedValue(key, expectedValue, newValue);
-			}
-		});
+		const storageService = disposables.add(
+			new (class extends TestStorageService {
+				override compareAndSwapApplicationSharedValue(key: string, expectedValue: string | undefined, newValue: string) {
+					onWillSwap?.();
+					return super.compareAndSwapApplicationSharedValue(key, expectedValue, newValue);
+				}
+			})()
+		);
 		const hint = createHint({ storageService });
 		hint.attach('image1');
 		hint.send();
@@ -257,18 +287,18 @@ suite('AppWindowScreenshotHint', () => {
 			{
 				text: `Showing the agent your app? Next time, switch from your app to chat and run ${COMMAND.title} from the Command Palette to attach a screenshot of its window.`,
 				events: ['screenshotTool.appWindowHint shown paste palette 1', 'screenshotTool.appWindowHint clicked paste palette 1'],
-				executed: [COMMAND.id],
+				executed: [COMMAND.id]
 			},
 			{
 				text: IN_CHAT,
 				events: ['screenshotTool.appWindowHint shown paste inApp 1', 'screenshotTool.appWindowHint clicked paste inApp 1'],
-				executed: [COMMAND.id],
+				executed: [COMMAND.id]
 			},
 			{
 				text: `Showing the agent your app? Next time, press ${KEY} while your app is in front to attach a screenshot of its window.`,
 				events: ['screenshotTool.appWindowHint shown paste systemWide 1', 'screenshotTool.appWindowHint clicked paste systemWide 1'],
-				executed: [COMMAND.id],
-			},
+				executed: [COMMAND.id]
+			}
 		]);
 	});
 });

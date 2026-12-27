@@ -29,7 +29,6 @@ export namespace Extensions {
 }
 
 export const enum WorkbenchPhase {
-
 	/**
 	 * The first phase signals that we are about to startup getting ready.
 	 *
@@ -100,7 +99,6 @@ function toLifecyclePhase(instantiation: WorkbenchPhase): LifecyclePhase {
 type IWorkbenchContributionSignature<Service extends BrandedService[]> = new (...services: Service) => IWorkbenchContribution;
 
 export interface IWorkbenchContributionsRegistry {
-
 	/**
 	 * Starts the registry by providing the required services.
 	 */
@@ -125,7 +123,6 @@ interface IWorkbenchContributionRegistration {
 }
 
 export class WorkbenchContributionsRegistry extends Disposable implements IWorkbenchContributionsRegistry {
-
 	static readonly INSTANCE = new WorkbenchContributionsRegistry();
 
 	private static readonly BLOCK_BEFORE_RESTORE_WARN_THRESHOLD = 20;
@@ -145,44 +142,72 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 	private readonly instanceDisposables = this._register(new DisposableStore());
 
 	private readonly timingsByPhase = new Map<LifecyclePhase, Array<[string /* ID */, number /* Creation Time */]>>();
-	get timings() { return this.timingsByPhase; }
+	get timings() {
+		return this.timingsByPhase;
+	}
 
 	private readonly pendingRestoredContributions = new DeferredPromise<void>();
 	readonly whenRestored = this.pendingRestoredContributions.p;
 
-	registerWorkbenchContribution2(id: string, ctor: IConstructorSignature<IWorkbenchContribution>, phase: WorkbenchPhase.BlockStartup | WorkbenchPhase.BlockRestore): void;
-	registerWorkbenchContribution2(id: string | undefined, ctor: IConstructorSignature<IWorkbenchContribution>, phase: WorkbenchPhase.AfterRestored | WorkbenchPhase.Eventually): void;
+	registerWorkbenchContribution2(
+		id: string,
+		ctor: IConstructorSignature<IWorkbenchContribution>,
+		phase: WorkbenchPhase.BlockStartup | WorkbenchPhase.BlockRestore
+	): void;
+	registerWorkbenchContribution2(
+		id: string | undefined,
+		ctor: IConstructorSignature<IWorkbenchContribution>,
+		phase: WorkbenchPhase.AfterRestored | WorkbenchPhase.Eventually
+	): void;
 	registerWorkbenchContribution2(id: string, ctor: IConstructorSignature<IWorkbenchContribution>, lazy: ILazyWorkbenchContributionInstantiation): void;
-	registerWorkbenchContribution2(id: string, ctor: IConstructorSignature<IWorkbenchContribution>, onEditor: IOnEditorWorkbenchContributionInstantiation): void;
-	registerWorkbenchContribution2(id: string | undefined, ctor: IConstructorSignature<IWorkbenchContribution>, instantiation: WorkbenchContributionInstantiation): void {
+	registerWorkbenchContribution2(
+		id: string,
+		ctor: IConstructorSignature<IWorkbenchContribution>,
+		onEditor: IOnEditorWorkbenchContributionInstantiation
+	): void;
+	registerWorkbenchContribution2(
+		id: string | undefined,
+		ctor: IConstructorSignature<IWorkbenchContribution>,
+		instantiation: WorkbenchContributionInstantiation
+	): void {
 		const contribution: IWorkbenchContributionRegistration = { id, ctor };
 
 		// Instantiate directly if we already have a matching instantiation condition
 		if (
-			this.instantiationService && this.lifecycleService && this.logService && this.environmentService && this.editorPaneService &&
-			(
-				(typeof instantiation === 'number' && this.lifecycleService.phase >= instantiation) ||
-				(typeof id === 'string' && isOnEditorWorkbenchContributionInstantiation(instantiation) && this.editorPaneService.didInstantiateEditorPane(instantiation.editorTypeId))
-			)
+			this.instantiationService &&
+			this.lifecycleService &&
+			this.logService &&
+			this.environmentService &&
+			this.editorPaneService &&
+			((typeof instantiation === 'number' && this.lifecycleService.phase >= instantiation) ||
+				(typeof id === 'string' &&
+					isOnEditorWorkbenchContributionInstantiation(instantiation) &&
+					this.editorPaneService.didInstantiateEditorPane(instantiation.editorTypeId)))
 		) {
-			this.safeCreateContribution(this.instantiationService, this.logService, this.environmentService, contribution, typeof instantiation === 'number' ? toLifecyclePhase(instantiation) : this.lifecycleService.phase);
+			this.safeCreateContribution(
+				this.instantiationService,
+				this.logService,
+				this.environmentService,
+				contribution,
+				typeof instantiation === 'number' ? toLifecyclePhase(instantiation) : this.lifecycleService.phase
+			);
 		}
 
 		// Otherwise keep contributions by instantiation kind for later instantiation
 		else {
-
 			// by phase
 			if (typeof instantiation === 'number') {
 				getOrSet(this.contributionsByPhase, toLifecyclePhase(instantiation), []).push(contribution);
 			}
 
 			if (typeof id === 'string') {
-
 				// by id
 				if (!this.contributionsById.has(id)) {
 					this.contributionsById.set(id, contribution);
 				} else {
-					console.error(`IWorkbenchContributionsRegistry#registerWorkbenchContribution2(): Can't register multiple contributions with same id '${id}'`);
+					console.error(
+						`IWorkbenchContributionsRegistry#registerWorkbenchContribution2(): Can't register multiple contributions with same id '${id}'`
+					);
 				}
 
 				// by editor
@@ -226,16 +251,18 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 	}
 
 	start(accessor: ServicesAccessor): void {
-		const instantiationService = this.instantiationService = accessor.get(IInstantiationService);
-		const lifecycleService = this.lifecycleService = accessor.get(ILifecycleService);
-		const logService = this.logService = accessor.get(ILogService);
-		const environmentService = this.environmentService = accessor.get(IEnvironmentService);
-		const editorPaneService = this.editorPaneService = accessor.get(IEditorPaneService);
+		const instantiationService = (this.instantiationService = accessor.get(IInstantiationService));
+		const lifecycleService = (this.lifecycleService = accessor.get(ILifecycleService));
+		const logService = (this.logService = accessor.get(ILogService));
+		const environmentService = (this.environmentService = accessor.get(IEnvironmentService));
+		const editorPaneService = (this.editorPaneService = accessor.get(IEditorPaneService));
 
 		// Dispose contributions on shutdown
-		this._register(lifecycleService.onDidShutdown(() => {
-			this.instanceDisposables.clear();
-		}));
+		this._register(
+			lifecycleService.onDidShutdown(() => {
+				this.instanceDisposables.clear();
+			})
+		);
 
 		// Instantiate contributions by phase when they are ready
 		for (const phase of [LifecyclePhase.Starting, LifecyclePhase.Ready, LifecyclePhase.Restored, LifecyclePhase.Eventually]) {
@@ -248,10 +275,18 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 				this.onEditor(editorTypeId, instantiationService, lifecycleService, logService, environmentService);
 			}
 		}
-		this._register(editorPaneService.onWillInstantiateEditorPane(e => this.onEditor(e.typeId, instantiationService, lifecycleService, logService, environmentService)));
+		this._register(
+			editorPaneService.onWillInstantiateEditorPane(e => this.onEditor(e.typeId, instantiationService, lifecycleService, logService, environmentService))
+		);
 	}
 
-	private onEditor(editorTypeId: string, instantiationService: IInstantiationService, lifecycleService: ILifecycleService, logService: ILogService, environmentService: IEnvironmentService): void {
+	private onEditor(
+		editorTypeId: string,
+		instantiationService: IInstantiationService,
+		lifecycleService: ILifecycleService,
+		logService: ILogService,
+		environmentService: IEnvironmentService
+	): void {
 		const contributions = this.contributionsByEditor.get(editorTypeId);
 		if (contributions) {
 			this.contributionsByEditor.delete(editorTypeId);
@@ -262,8 +297,13 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 		}
 	}
 
-	private instantiateByPhase(instantiationService: IInstantiationService, lifecycleService: ILifecycleService, logService: ILogService, environmentService: IEnvironmentService, phase: LifecyclePhase): void {
-
+	private instantiateByPhase(
+		instantiationService: IInstantiationService,
+		lifecycleService: ILifecycleService,
+		logService: ILogService,
+		environmentService: IEnvironmentService,
+		phase: LifecyclePhase
+	): void {
 		// Instantiate contributions directly when phase is already reached
 		if (lifecycleService.phase >= phase) {
 			this.doInstantiateByPhase(instantiationService, logService, environmentService, phase);
@@ -275,7 +315,12 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 		}
 	}
 
-	private async doInstantiateByPhase(instantiationService: IInstantiationService, logService: ILogService, environmentService: IEnvironmentService, phase: LifecyclePhase): Promise<void> {
+	private async doInstantiateByPhase(
+		instantiationService: IInstantiationService,
+		logService: ILogService,
+		environmentService: IEnvironmentService,
+		phase: LifecyclePhase
+	): Promise<void> {
 		const contributions = this.contributionsByPhase.get(phase);
 		if (contributions) {
 			this.contributionsByPhase.delete(phase);
@@ -283,7 +328,6 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 			switch (phase) {
 				case LifecyclePhase.Starting:
 				case LifecyclePhase.Ready: {
-
 					// instantiate everything synchronously and blocking
 					// measure the time it takes as perf marks for diagnosis
 
@@ -300,7 +344,6 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 
 				case LifecyclePhase.Restored:
 				case LifecyclePhase.Eventually: {
-
 					// for the Restored/Eventually-phase we instantiate contributions
 					// only when idle. this might take a few idle-busy-cycles but will
 					// finish within the timeouts
@@ -319,7 +362,13 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 		}
 	}
 
-	private doInstantiateWhenIdle(contributions: IWorkbenchContributionRegistration[], instantiationService: IInstantiationService, logService: ILogService, environmentService: IEnvironmentService, phase: LifecyclePhase): void {
+	private doInstantiateWhenIdle(
+		contributions: IWorkbenchContributionRegistration[],
+		instantiationService: IInstantiationService,
+		logService: ILogService,
+		environmentService: IEnvironmentService,
+		phase: LifecyclePhase
+	): void {
 		mark(`code/willCreateWorkbenchContributions/${phase}`);
 
 		let i = 0;
@@ -348,7 +397,13 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 		runWhenGlobalIdle(instantiateSome, forcedTimeout);
 	}
 
-	private safeCreateContribution(instantiationService: IInstantiationService, logService: ILogService, environmentService: IEnvironmentService, contribution: IWorkbenchContributionRegistration, phase: LifecyclePhase): void {
+	private safeCreateContribution(
+		instantiationService: IInstantiationService,
+		logService: ILogService,
+		environmentService: IEnvironmentService,
+		contribution: IWorkbenchContributionRegistration,
+		phase: LifecyclePhase
+	): void {
 		if (typeof contribution.id === 'string' && this.instancesById.has(contribution.id)) {
 			return;
 		}
@@ -378,7 +433,12 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
 
 		if (typeof contribution.id === 'string' || !environmentService.isBuilt /* only log out of sources where we have good ctor names */) {
 			const time = Date.now() - now;
-			if (time > (phase < LifecyclePhase.Restored ? WorkbenchContributionsRegistry.BLOCK_BEFORE_RESTORE_WARN_THRESHOLD : WorkbenchContributionsRegistry.BLOCK_AFTER_RESTORE_WARN_THRESHOLD)) {
+			if (
+				time >
+				(phase < LifecyclePhase.Restored
+					? WorkbenchContributionsRegistry.BLOCK_BEFORE_RESTORE_WARN_THRESHOLD
+					: WorkbenchContributionsRegistry.BLOCK_AFTER_RESTORE_WARN_THRESHOLD)
+			) {
 				logService.warn(`Creation of workbench contribution '${contribution.id ?? contribution.ctor.name}' took ${time}ms.`);
 			}
 
@@ -406,7 +466,9 @@ export class WorkbenchContributionsRegistry extends Disposable implements IWorkb
  * only in some cases. Classes with the same name in `browser` and
  * `electron-browser` need different ids.
  */
-export const registerWorkbenchContribution2 = WorkbenchContributionsRegistry.INSTANCE.registerWorkbenchContribution2.bind(WorkbenchContributionsRegistry.INSTANCE) as {
+export const registerWorkbenchContribution2 = WorkbenchContributionsRegistry.INSTANCE.registerWorkbenchContribution2.bind(
+	WorkbenchContributionsRegistry.INSTANCE
+) as {
 	<Services extends BrandedService[]>(id: string, ctor: IWorkbenchContributionSignature<Services>, instantiation: WorkbenchContributionInstantiation): void;
 };
 

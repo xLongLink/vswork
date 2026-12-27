@@ -20,7 +20,7 @@ import { emptyStream } from '../../../../base/common/stream.js';
 /**
  * Untitled file specific working copy model factory.
  */
-export interface IUntitledFileWorkingCopyModelFactory<M extends IUntitledFileWorkingCopyModel> extends IFileWorkingCopyModelFactory<M> { }
+export interface IUntitledFileWorkingCopyModelFactory<M extends IUntitledFileWorkingCopyModel> extends IFileWorkingCopyModelFactory<M> {}
 
 /**
  * The underlying model of a untitled file working copy provides
@@ -29,12 +29,10 @@ export interface IUntitledFileWorkingCopyModelFactory<M extends IUntitledFileWor
  * has been resolved via it's `resolve()` method.
  */
 export interface IUntitledFileWorkingCopyModel extends IFileWorkingCopyModel {
-
 	readonly onDidChangeContent: Event<IUntitledFileWorkingCopyModelContentChangedEvent>;
 }
 
 export interface IUntitledFileWorkingCopyModelContentChangedEvent {
-
 	/**
 	 * Flag that indicates that the content change should
 	 * clear the dirty/modified flags, e.g. because the contents are
@@ -45,7 +43,6 @@ export interface IUntitledFileWorkingCopyModelContentChangedEvent {
 }
 
 export interface IUntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> extends IFileWorkingCopy<M> {
-
 	/**
 	 * Whether this untitled file working copy model has an associated file path.
 	 */
@@ -58,7 +55,6 @@ export interface IUntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyMode
 }
 
 export interface IResolvedUntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> extends IUntitledFileWorkingCopy<M> {
-
 	/**
 	 * A resolved untitled file working copy has a resolved model.
 	 */
@@ -66,7 +62,6 @@ export interface IResolvedUntitledFileWorkingCopy<M extends IUntitledFileWorking
 }
 
 export interface IUntitledFileWorkingCopySaveDelegate<M extends IUntitledFileWorkingCopyModel> {
-
 	/**
 	 * A delegate to enable saving of untitled file working copies.
 	 */
@@ -74,7 +69,6 @@ export interface IUntitledFileWorkingCopySaveDelegate<M extends IUntitledFileWor
 }
 
 export interface IUntitledFileWorkingCopyInitialContents {
-
 	/**
 	 * The initial contents of the untitled file working copy.
 	 */
@@ -91,11 +85,12 @@ export interface IUntitledFileWorkingCopyInitialContents {
 }
 
 export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> extends Disposable implements IUntitledFileWorkingCopy<M> {
-
 	readonly capabilities: WorkingCopyCapabilities;
 
 	private _model: M | undefined = undefined;
-	get model(): M | undefined { return this._model; }
+	get model(): M | undefined {
+		return this._model;
+	}
 
 	//#region Events
 
@@ -163,7 +158,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 
 	//#endregion
 
-
 	//#region Resolve
 
 	async resolve(): Promise<void> {
@@ -220,7 +214,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 	}
 
 	private installModelListeners(model: M): void {
-
 		// Content Change
 		this._register(model.onDidChangeContent(e => this.onModelContentChanged(e)));
 
@@ -229,7 +222,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 	}
 
 	private onModelContentChanged(e: IUntitledFileWorkingCopyModelContentChangedEvent): void {
-
 		// Mark the untitled file working copy as non-modified once its
 		// in case provided by the change event and in case we do not
 		// have an associated path set
@@ -251,7 +243,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 	}
 
 	//#endregion
-
 
 	//#region Backup
 
@@ -277,7 +268,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 
 	//#endregion
 
-
 	//#region Save
 
 	async save(options?: ISaveOptions): Promise<boolean> {
@@ -294,7 +284,6 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel> ex
 	}
 
 	//#endregion
-
 
 	//#region Revert
 

@@ -71,13 +71,12 @@ const WAVEFORM_BAR_MAX_HEIGHT = 12;
  * rendered by {@link VoiceInputModeActionViewItem}; running the action is a no-op.
  */
 export class ChatVoiceInputModeAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.voiceInputMode';
 
 	constructor() {
 		super({
 			id: ChatVoiceInputModeAction.ID,
-			title: localize2('voiceInputMode', "Voice Input Mode"),
+			title: localize2('voiceInputMode', 'Voice Input Mode'),
 			icon: Codicon.micCompact,
 			precondition: SegmentedVoiceInputModePillActive,
 			menu: {
@@ -85,11 +84,11 @@ export class ChatVoiceInputModeAction extends Action2 {
 				when: ContextKeyExpr.and(
 					SegmentedVoiceInputModePillActive,
 					ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
-					ChatContextKeys.currentlyEditing.negate(),
+					ChatContextKeys.currentlyEditing.negate()
 				),
 				group: 'navigation',
-				order: -11,
-			},
+				order: -11
+			}
 		});
 	}
 
@@ -105,7 +104,6 @@ export class ChatVoiceInputModeAction extends Action2 {
  * never disconnects. Auto-connects on the first hold so a single shortcut starts talking.
  */
 export class ChatVoiceInputModeToggleListenAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.voiceInputMode.holdToTalk';
 
 	private _holdActive = false;
@@ -113,7 +111,7 @@ export class ChatVoiceInputModeToggleListenAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatVoiceInputModeToggleListenAction.ID,
-			title: localize2('voiceInputMode.holdToTalk', "Voice Mode: Hold to Talk"),
+			title: localize2('voiceInputMode.holdToTalk', 'Voice Mode: Hold to Talk'),
 			// A hold-only action cannot be invoked safely from the Command Palette: a
 			// mouse click produces no key-up (leaving the turn pending) and a keyboard
 			// invocation creates an immediate empty turn. Keep it keybinding-only.
@@ -122,11 +120,8 @@ export class ChatVoiceInputModeToggleListenAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Space,
-				when: ContextKeyExpr.and(
-					AGENTS_VOICE_ENABLED,
-					ChatContextKeys.inChatInput,
-				),
-			},
+				when: ContextKeyExpr.and(AGENTS_VOICE_ENABLED, ChatContextKeys.inChatInput)
+			}
 		});
 	}
 
@@ -168,9 +163,9 @@ export class ChatVoiceInputModeToggleListenAction extends Action2 {
 				return;
 			}
 			if (controller.isConnected.get()) {
-				controller.pttDown('explicit', true);  // force clean new turn
+				controller.pttDown('explicit', true); // force clean new turn
 				if (holdMode) {
-					await holdMode;        // wait for key release
+					await holdMode; // wait for key release
 				} else if (!keyReleased) {
 					await new Promise<void>(resolve => {
 						const l = dom.addDisposableListener(win, dom.EventType.KEY_UP, () => {
@@ -179,7 +174,7 @@ export class ChatVoiceInputModeToggleListenAction extends Action2 {
 						});
 					});
 				}
-				controller.pttUp('explicit', true);    // force finish turn and send
+				controller.pttUp('explicit', true); // force finish turn and send
 			}
 		} finally {
 			releaseListener.dispose();
@@ -198,7 +193,7 @@ const SIMULATE_STATES: { readonly id: string; readonly label: string; readonly s
 	{ id: 'idle', label: 'Connected (Idle)', state: 'idle' },
 	{ id: 'listening', label: 'Listening', state: 'listening' },
 	{ id: 'speaking', label: 'Speaking', state: 'speaking' },
-	{ id: 'dictating', label: 'Dictating', state: 'dictating' },
+	{ id: 'dictating', label: 'Dictating', state: 'dictating' }
 ];
 
 export function registerVoiceInputModeSimulateActions(): void {
@@ -209,73 +204,84 @@ export function registerVoiceInputModeSimulateActions(): void {
 		{ version: 'handsFree', label: 'v4 \u2014 Hands-Free (Auto-Listen)' },
 		{ version: 'keyboardHold', label: 'v1 \u2014 Keyboard Hold-to-Talk (Walkie-Talkie)' },
 		{ version: 'buttonHold', label: 'v2 \u2014 Button Hold-to-Talk' },
-		{ version: 'clickToggle', label: 'v3 \u2014 Button Click-to-Toggle Listening' },
+		{ version: 'clickToggle', label: 'v3 \u2014 Button Click-to-Toggle Listening' }
 	];
 	for (const { version, label } of VERSIONS) {
-		registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `workbench.action.chat.voiceInputMode.simulate.walkthrough.${version}`,
-					title: { value: `Voice Input Mode: Prototype Walkthrough \u2014 ${label}`, original: `Voice Input Mode: Prototype Walkthrough \u2014 ${label}` },
-					category: { value: 'Developer', original: 'Developer' },
-					precondition: IsDevelopmentContext,
-					f1: true,
-				});
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: `workbench.action.chat.voiceInputMode.simulate.walkthrough.${version}`,
+						title: {
+							value: `Voice Input Mode: Prototype Walkthrough \u2014 ${label}`,
+							original: `Voice Input Mode: Prototype Walkthrough \u2014 ${label}`
+						},
+						category: { value: 'Developer', original: 'Developer' },
+						precondition: IsDevelopmentContext,
+						f1: true
+					});
+				}
+				run(accessor: ServicesAccessor): void {
+					accessor.get(IVoiceInputModeService).startVoiceStateWalkthrough(version);
+				}
 			}
-			run(accessor: ServicesAccessor): void {
-				accessor.get(IVoiceInputModeService).startVoiceStateWalkthrough(version);
-			}
-		});
+		);
 	}
 
 	// Manual step — advance to the next state on each invocation (bind a key to click through).
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.voiceInputMode.simulate.step',
-				title: { value: 'Voice Input Mode: Prototype Step (Next State)', original: 'Voice Input Mode: Prototype Step (Next State)' },
-				category: { value: 'Developer', original: 'Developer' },
-				precondition: IsDevelopmentContext,
-				f1: true,
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			accessor.get(IVoiceInputModeService).stepVoiceStateWalkthrough();
-		}
-	});
-
-	// Clear — stop any walkthrough and return to the real state.
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.voiceInputMode.simulate.clear',
-				title: { value: 'Voice Input Mode: Simulate \u2014 Clear', original: 'Voice Input Mode: Simulate \u2014 Clear' },
-				category: { value: 'Developer', original: 'Developer' },
-				precondition: IsDevelopmentContext,
-				f1: true,
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			accessor.get(IVoiceInputModeService).clearSimulation();
-		}
-	});
-
-	for (const { id, label, state } of SIMULATE_STATES) {
-		registerAction2(class extends Action2 {
+	registerAction2(
+		class extends Action2 {
 			constructor() {
 				super({
-					id: `workbench.action.chat.voiceInputMode.simulate.${id}`,
-					// Dev-only utility — not localized.
-					title: { value: `Voice Input Mode: Simulate \u2014 ${label}`, original: `Voice Input Mode: Simulate \u2014 ${label}` },
+					id: 'workbench.action.chat.voiceInputMode.simulate.step',
+					title: { value: 'Voice Input Mode: Prototype Step (Next State)', original: 'Voice Input Mode: Prototype Step (Next State)' },
 					category: { value: 'Developer', original: 'Developer' },
 					precondition: IsDevelopmentContext,
-					f1: true,
+					f1: true
 				});
 			}
 			run(accessor: ServicesAccessor): void {
-				accessor.get(IVoiceInputModeService).setSimulatedVoiceState(state);
+				accessor.get(IVoiceInputModeService).stepVoiceStateWalkthrough();
 			}
-		});
+		}
+	);
+
+	// Clear — stop any walkthrough and return to the real state.
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.voiceInputMode.simulate.clear',
+					title: { value: 'Voice Input Mode: Simulate \u2014 Clear', original: 'Voice Input Mode: Simulate \u2014 Clear' },
+					category: { value: 'Developer', original: 'Developer' },
+					precondition: IsDevelopmentContext,
+					f1: true
+				});
+			}
+			run(accessor: ServicesAccessor): void {
+				accessor.get(IVoiceInputModeService).clearSimulation();
+			}
+		}
+	);
+
+	for (const { id, label, state } of SIMULATE_STATES) {
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: `workbench.action.chat.voiceInputMode.simulate.${id}`,
+						// Dev-only utility — not localized.
+						title: { value: `Voice Input Mode: Simulate \u2014 ${label}`, original: `Voice Input Mode: Simulate \u2014 ${label}` },
+						category: { value: 'Developer', original: 'Developer' },
+						precondition: IsDevelopmentContext,
+						f1: true
+					});
+				}
+				run(accessor: ServicesAccessor): void {
+					accessor.get(IVoiceInputModeService).setSimulatedVoiceState(state);
+				}
+			}
+		);
 	}
 }
 
@@ -301,7 +307,6 @@ export interface IVoiceInputModePillOptions {
  * active at a time — activating one stops the other.
  */
 export class VoiceInputModeActionViewItem extends BaseActionViewItem {
-
 	private _reel: HTMLElement | undefined;
 	private _dictationCell: HTMLElement | undefined;
 	private _voiceCell: HTMLElement | undefined;
@@ -339,20 +344,32 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 	}
 
 	private _updateAriaLabels(): void {
-		this._dictationCell?.setAttribute('aria-label', this._dictationCell.classList.contains('preparing')
-			? localize('voiceInputMode.dictationPreparing', "Preparing Speech to Text Model…")
-			: this._getLabelWithKeybinding(localize('voiceInputMode.dictation', "Dictation"), DICTATION_TOGGLE_COMMAND_ID));
-		this._voiceCell?.setAttribute('aria-label', this._voiceCell.classList.contains('connecting')
-			? this._getLabelWithKeybinding(localize('voiceInputMode.connecting', "Connecting to Voice Mode…"), VOICE_DISCONNECT_COMMAND_ID)
-			: this._voiceCell.classList.contains('on')
-				? this._getLabelWithKeybinding(localize('voiceInputMode.disconnect', "Turn Off Voice Mode"), VOICE_DISCONNECT_COMMAND_ID)
-				: this._getLabelWithKeybinding(localize('voiceInputMode.voice', "Voice Mode"), VOICE_START_COMMAND_ID));
-		this._listenCell?.setAttribute('aria-label', this._listenCell.classList.contains('active')
-			? this._getLabelWithKeybinding(localize('voiceInputMode.stopListening', "Stop Listening"), ChatVoiceInputModeToggleListenAction.ID)
-			: this._getLabelWithKeybinding(localize('voiceInputMode.startListening', "Start Listening"), ChatVoiceInputModeToggleListenAction.ID));
-		this._muteCell?.setAttribute('aria-label', this._muteCell.classList.contains('active')
-			? this._getLabelWithKeybinding(localize('voiceInputMode.unmuteMicrophone', "Unmute Microphone"), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
-			: this._getLabelWithKeybinding(localize('voiceInputMode.muteMicrophone', "Mute Microphone"), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID));
+		this._dictationCell?.setAttribute(
+			'aria-label',
+			this._dictationCell.classList.contains('preparing')
+				? localize('voiceInputMode.dictationPreparing', 'Preparing Speech to Text Model…')
+				: this._getLabelWithKeybinding(localize('voiceInputMode.dictation', 'Dictation'), DICTATION_TOGGLE_COMMAND_ID)
+		);
+		this._voiceCell?.setAttribute(
+			'aria-label',
+			this._voiceCell.classList.contains('connecting')
+				? this._getLabelWithKeybinding(localize('voiceInputMode.connecting', 'Connecting to Voice Mode…'), VOICE_DISCONNECT_COMMAND_ID)
+				: this._voiceCell.classList.contains('on')
+					? this._getLabelWithKeybinding(localize('voiceInputMode.disconnect', 'Turn Off Voice Mode'), VOICE_DISCONNECT_COMMAND_ID)
+					: this._getLabelWithKeybinding(localize('voiceInputMode.voice', 'Voice Mode'), VOICE_START_COMMAND_ID)
+		);
+		this._listenCell?.setAttribute(
+			'aria-label',
+			this._listenCell.classList.contains('active')
+				? this._getLabelWithKeybinding(localize('voiceInputMode.stopListening', 'Stop Listening'), ChatVoiceInputModeToggleListenAction.ID)
+				: this._getLabelWithKeybinding(localize('voiceInputMode.startListening', 'Start Listening'), ChatVoiceInputModeToggleListenAction.ID)
+		);
+		this._muteCell?.setAttribute(
+			'aria-label',
+			this._muteCell.classList.contains('active')
+				? this._getLabelWithKeybinding(localize('voiceInputMode.unmuteMicrophone', 'Unmute Microphone'), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
+				: this._getLabelWithKeybinding(localize('voiceInputMode.muteMicrophone', 'Mute Microphone'), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
+		);
 	}
 
 	constructor(
@@ -369,7 +386,7 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		@ITtsPlaybackService private readonly ttsPlaybackService: ITtsPlaybackService,
 		@IChatSpeechToTextService private readonly chatSpeechToTextService: IChatSpeechToTextService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super(undefined, action);
 	}
@@ -403,21 +420,39 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		this._dictationCell.setAttribute('type', 'button');
 		this._dictationCell.setAttribute('role', 'button');
 		this._dictationIcon = dom.append(this._dictationCell, dom.$('span.chat-voice-input-mode-icon'));
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._dictationCell,
-			() => (this._options?.isDictationActive?.get() ?? this._options?.isActive?.get() ?? true) && this.chatSpeechToTextService.isPreparingModel
-				? getDictationDownloadHoverContent(this.chatSpeechToTextService)
-				: getDictationHoverContent(this._getLabelWithKeybinding(localize('voiceInputMode.dictation', "Dictation"), DICTATION_TOGGLE_COMMAND_ID), this.configurationService)));
-		this._register(dom.addDisposableListener(this._dictationCell, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			this._onClickDictation();
-		}));
+		this._register(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._dictationCell, () =>
+				(this._options?.isDictationActive?.get() ?? this._options?.isActive?.get() ?? true) && this.chatSpeechToTextService.isPreparingModel
+					? getDictationDownloadHoverContent(this.chatSpeechToTextService)
+					: getDictationHoverContent(
+							this._getLabelWithKeybinding(localize('voiceInputMode.dictation', 'Dictation'), DICTATION_TOGGLE_COMMAND_ID),
+							this.configurationService
+						)
+			)
+		);
+		this._register(
+			dom.addDisposableListener(this._dictationCell, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this._onClickDictation();
+			})
+		);
 		this._registerActivationKeys(this._dictationCell, () => this._onClickDictation());
-		this._register(addMicButtonContextMenuListener(
-			this._dictationCell,
-			() => getDictationContextMenuActions(this.commandService, this.configurationService, this.keybindingService, DICTATION_TOGGLE_COMMAND_ID),
-			this.contextMenuService,
-		));
-		this._register(setupDictationMicGlow(this._dictationCell, this.chatSpeechToTextService, this.accessibilityService, this._options?.isDictationActive ?? this._options?.isActive, this.themeService));
+		this._register(
+			addMicButtonContextMenuListener(
+				this._dictationCell,
+				() => getDictationContextMenuActions(this.commandService, this.configurationService, this.keybindingService, DICTATION_TOGGLE_COMMAND_ID),
+				this.contextMenuService
+			)
+		);
+		this._register(
+			setupDictationMicGlow(
+				this._dictationCell,
+				this.chatSpeechToTextService,
+				this.accessibilityService,
+				this._options?.isDictationActive ?? this._options?.isActive,
+				this.themeService
+			)
+		);
 
 		// --- Voice cell: a single waveform that transforms across states (no glyph). ---
 		this._voiceCell = dom.append(this._reel, dom.$('button.monaco-segmented-icon-toggle-cell.chat-voice-input-mode-cell.voice'));
@@ -431,36 +466,52 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		for (let i = 0; i < WAVEFORM_BAR_COUNT; i++) {
 			this._voiceBarEls.push(dom.append(this._voiceBars, dom.$('span.chat-voice-input-mode-bar')));
 		}
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._voiceCell,
-			() => {
+		this._register(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._voiceCell, () => {
 				const ownsVoice = this._options?.isVoiceActive?.get() ?? this._options?.isActive?.get() ?? true;
-				const connectedish = (ownsVoice && (this.voiceSessionController.isConnected.get() || this.voiceSessionController.isConnecting.get())) || this.voiceInputModeService.simulatedVoiceState.get() === 'idle' || this.voiceInputModeService.simulatedVoiceState.get() === 'listening' || this.voiceInputModeService.simulatedVoiceState.get() === 'speaking';
-				return getVoiceModeHoverContent(connectedish
-					? this._getLabelWithKeybinding(localize('voiceInputMode.disconnect', "Turn Off Voice Mode"), VOICE_DISCONNECT_COMMAND_ID)
-					: this._getLabelWithKeybinding(localize('voiceInputMode.voice', "Voice Mode"), VOICE_START_COMMAND_ID), this.voiceSessionController.isUsingGptLive);
-			}));
+				const connectedish =
+					(ownsVoice && (this.voiceSessionController.isConnected.get() || this.voiceSessionController.isConnecting.get())) ||
+					this.voiceInputModeService.simulatedVoiceState.get() === 'idle' ||
+					this.voiceInputModeService.simulatedVoiceState.get() === 'listening' ||
+					this.voiceInputModeService.simulatedVoiceState.get() === 'speaking';
+				return getVoiceModeHoverContent(
+					connectedish
+						? this._getLabelWithKeybinding(localize('voiceInputMode.disconnect', 'Turn Off Voice Mode'), VOICE_DISCONNECT_COMMAND_ID)
+						: this._getLabelWithKeybinding(localize('voiceInputMode.voice', 'Voice Mode'), VOICE_START_COMMAND_ID),
+					this.voiceSessionController.isUsingGptLive
+				);
+			})
+		);
 		// The voice button is a plain power toggle (connect / disconnect). Listening is
 		// driven by the separate listen cell in manual mode and by the auto-listen loop
 		// in hands-free mode.
-		this._register(dom.addDisposableListener(this._voiceCell, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			this._onClickVoicePowerToggle().catch(onUnexpectedError);
-		}));
+		this._register(
+			dom.addDisposableListener(this._voiceCell, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this._onClickVoicePowerToggle().catch(onUnexpectedError);
+			})
+		);
 		this._registerActivationKeys(this._voiceCell, () => this._onClickVoicePowerToggle().catch(onUnexpectedError));
-		this._register(addMicButtonContextMenuListener(
-			this._voiceCell,
-			() => getVoiceModeContextMenuActions(this.commandService, this.configurationService, this.keybindingService, this._getVoicePowerCommandId()),
-			this.contextMenuService,
-		));
+		this._register(
+			addMicButtonContextMenuListener(
+				this._voiceCell,
+				() => getVoiceModeContextMenuActions(this.commandService, this.configurationService, this.keybindingService, this._getVoicePowerCommandId()),
+				this.contextMenuService
+			)
+		);
 		// Pause the audio-reactive bars while hovering so the CSS "silent" preview shows.
-		this._register(dom.addDisposableListener(this._voiceCell, dom.EventType.MOUSE_ENTER, () => {
-			this._voiceHovering = true;
-			this._stopBarAnimation();
-		}));
-		this._register(dom.addDisposableListener(this._voiceCell, dom.EventType.MOUSE_LEAVE, () => {
-			this._voiceHovering = false;
-			this._syncBarAnimation();
-		}));
+		this._register(
+			dom.addDisposableListener(this._voiceCell, dom.EventType.MOUSE_ENTER, () => {
+				this._voiceHovering = true;
+				this._stopBarAnimation();
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._voiceCell, dom.EventType.MOUSE_LEAVE, () => {
+				this._voiceHovering = false;
+				this._syncBarAnimation();
+			})
+		);
 
 		// --- Listen cell: mic/stop icon that toggles listening in manual voice mode. ---
 		this._listenCell = dom.append(this._reel, dom.$('button.monaco-segmented-icon-toggle-cell.chat-voice-input-mode-cell.listen'));
@@ -469,32 +520,50 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		this._listenIcon = dom.append(this._listenCell, dom.$('span.chat-voice-input-mode-icon'));
 		this._updateAriaLabels();
 		this._register(this.keybindingService.onDidUpdateKeybindings(() => this._updateAriaLabels()));
-		this._register(addMicButtonContextMenuListener(
-			this._listenCell,
-			() => getVoiceModeContextMenuActions(this.commandService, this.configurationService, this.keybindingService, ChatVoiceInputModeToggleListenAction.ID),
-			this.contextMenuService,
-		));
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._listenCell,
-			() => this.voiceSessionController.voiceState.get() === 'listening'
-				? this._getLabelWithKeybinding(localize('voiceInputMode.stopListening', "Stop Listening"), ChatVoiceInputModeToggleListenAction.ID)
-				: this._getLabelWithKeybinding(localize('voiceInputMode.startOrHoldListening', "Tap to start, or hold to talk"), ChatVoiceInputModeToggleListenAction.ID)));
+		this._register(
+			addMicButtonContextMenuListener(
+				this._listenCell,
+				() =>
+					getVoiceModeContextMenuActions(
+						this.commandService,
+						this.configurationService,
+						this.keybindingService,
+						ChatVoiceInputModeToggleListenAction.ID
+					),
+				this.contextMenuService
+			)
+		);
+		this._register(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._listenCell, () =>
+				this.voiceSessionController.voiceState.get() === 'listening'
+					? this._getLabelWithKeybinding(localize('voiceInputMode.stopListening', 'Stop Listening'), ChatVoiceInputModeToggleListenAction.ID)
+					: this._getLabelWithKeybinding(
+							localize('voiceInputMode.startOrHoldListening', 'Tap to start, or hold to talk'),
+							ChatVoiceInputModeToggleListenAction.ID
+						)
+			)
+		);
 		// The listen cell supports two gestures: a tap toggles listening on/off, and a
 		// press-and-hold records while held and sends on release (hold-to-talk). Use the
 		// generic pointer-aware listener so press-and-hold also starts on iOS.
-		this._register(dom.addDisposableGenericMouseDownListener(this._listenCell, (e: MouseEvent) => {
-			if (e.button !== 0) {
-				return;
-			}
-			this._onListenPointerDown();
-		}));
-		this._register(dom.addDisposableListener(this._listenCell, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			if (this._listenSuppressClick) {
-				this._listenSuppressClick = false;
-				return; // trailing click after a hold — the release already handled it
-			}
-			this._onClickListen();
-		}));
+		this._register(
+			dom.addDisposableGenericMouseDownListener(this._listenCell, (e: MouseEvent) => {
+				if (e.button !== 0) {
+					return;
+				}
+				this._onListenPointerDown();
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._listenCell, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				if (this._listenSuppressClick) {
+					this._listenSuppressClick = false;
+					return; // trailing click after a hold — the release already handled it
+				}
+				this._onClickListen();
+			})
+		);
 		this._registerActivationKeys(this._listenCell, () => this._onClickListen());
 
 		// --- Mute cell: microphone transport toggle for hands-free voice mode. ---
@@ -502,177 +571,206 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		this._muteCell.setAttribute('type', 'button');
 		this._muteCell.setAttribute('role', 'button');
 		this._muteIcon = dom.append(this._muteCell, dom.$('span.chat-voice-input-mode-icon'));
-		this._register(addMicButtonContextMenuListener(
-			this._muteCell,
-			() => getVoiceModeContextMenuActions(this.commandService, this.configurationService, this.keybindingService, AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID),
-			this.contextMenuService,
-		));
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._muteCell,
-			() => this.voiceSessionController.isMuted.get()
-				? this._getLabelWithKeybinding(localize('voiceInputMode.unmuteMicrophone', "Unmute Microphone"), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
-				: this._getLabelWithKeybinding(localize('voiceInputMode.muteMicrophone', "Mute Microphone"), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)));
-		this._register(dom.addDisposableListener(this._muteCell, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			this._onClickMute();
-		}));
+		this._register(
+			addMicButtonContextMenuListener(
+				this._muteCell,
+				() =>
+					getVoiceModeContextMenuActions(this.commandService, this.configurationService, this.keybindingService, AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID),
+				this.contextMenuService
+			)
+		);
+		this._register(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._muteCell, () =>
+				this.voiceSessionController.isMuted.get()
+					? this._getLabelWithKeybinding(localize('voiceInputMode.unmuteMicrophone', 'Unmute Microphone'), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
+					: this._getLabelWithKeybinding(localize('voiceInputMode.muteMicrophone', 'Mute Microphone'), AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID)
+			)
+		);
+		this._register(
+			dom.addDisposableListener(this._muteCell, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this._onClickMute();
+			})
+		);
 		this._registerActivationKeys(this._muteCell, () => this._onClickMute());
 
 		// Dictation activity: scoped to chat so editor and terminal dictation do not
 		// animate this control.
-		const dictationActive = observableFromEvent(this,
+		const dictationActive = observableFromEvent(
+			this,
 			this.chatSpeechToTextService.onDidChangeState,
-			() => isDictationActiveOnSurface(this.chatSpeechToTextService, 'chat') && this.chatSpeechToTextService.state !== ChatSpeechToTextState.Idle);
+			() => isDictationActiveOnSurface(this.chatSpeechToTextService, 'chat') && this.chatSpeechToTextService.state !== ChatSpeechToTextState.Idle
+		);
 
 		// Model preparation: on first use the on-device model downloads/loads. Swap the
 		// mic for a download affordance while preparing, mirroring the standalone button.
-		const dictationPreparing = observableFromEvent(this,
+		const dictationPreparing = observableFromEvent(
+			this,
 			this.chatSpeechToTextService.onDidChangePreparingModel,
-			() => this.chatSpeechToTextService.currentSurface === 'chat' && this.chatSpeechToTextService.isPreparingModel);
+			() => this.chatSpeechToTextService.currentSurface === 'chat' && this.chatSpeechToTextService.isPreparingModel
+		);
 		// Sub-state of preparing: `true` only during a confirmed on-disk download
 		// (cache miss), `false` while loading an already-cached model. Drives the
 		// download-vs-spinner glyph below.
-		const dictationDownloading = observableFromEvent(this,
+		const dictationDownloading = observableFromEvent(
+			this,
 			this.chatSpeechToTextService.onDidChangeDownloadingModel,
-			() => this.chatSpeechToTextService.isDownloadingModel);
+			() => this.chatSpeechToTextService.isDownloadingModel
+		);
 
-		this._register(autorun(reader => {
-			const dictationAvailable = this.voiceInputModeService.dictationAvailable.read(reader);
-			const voiceAvailable = this.voiceInputModeService.voiceAvailable.read(reader);
-			const simHandsFree = this.voiceInputModeService.simulatedHandsFree.read(reader);
-			const handsFree = simHandsFree ?? this.voiceInputModeService.handsFree.read(reader);
-			const sim = this.voiceInputModeService.simulatedVoiceState.read(reader);
-			const isActive = sim !== undefined || (this._options?.isActive?.read(reader) ?? true);
-			const isDictationActive = sim !== undefined || (this._options?.isDictationActive?.read(reader) ?? isActive);
-			const isVoiceActive = sim !== undefined || (this._options?.isVoiceActive?.read(reader) ?? isActive);
+		this._register(
+			autorun(reader => {
+				const dictationAvailable = this.voiceInputModeService.dictationAvailable.read(reader);
+				const voiceAvailable = this.voiceInputModeService.voiceAvailable.read(reader);
+				const simHandsFree = this.voiceInputModeService.simulatedHandsFree.read(reader);
+				const handsFree = simHandsFree ?? this.voiceInputModeService.handsFree.read(reader);
+				const sim = this.voiceInputModeService.simulatedVoiceState.read(reader);
+				const isActive = sim !== undefined || (this._options?.isActive?.read(reader) ?? true);
+				const isDictationActive = sim !== undefined || (this._options?.isDictationActive?.read(reader) ?? isActive);
+				const isVoiceActive = sim !== undefined || (this._options?.isVoiceActive?.read(reader) ?? isActive);
 
-			// Resolve the effective state — a simulation override wins over live state.
-			let isDictating: boolean;
-			let connected: boolean;
-			let connecting: boolean;
-			let listening: boolean;
-			let speaking: boolean;
-			if (sim !== undefined) {
-				isDictating = sim === 'dictating';
-				connecting = sim === 'connecting';
-				connected = sim === 'idle' || sim === 'listening' || sim === 'speaking';
-				listening = sim === 'listening';
-				speaking = sim === 'speaking';
-			} else {
-				isDictating = isDictationActive && dictationActive.read(reader);
-				connected = isVoiceActive && this.voiceSessionController.isConnected.read(reader);
-				// A reconnect is a connect in progress as far as this pill is concerned:
-				// without it the pill renders its idle state while the socket is retrying.
-				connecting = isVoiceActive && (this.voiceSessionController.isConnecting.read(reader)
-					|| this.voiceSessionController.isReconnecting.read(reader));
-				const voiceState = this.voiceSessionController.voiceState.read(reader);
-				listening = connected && voiceState === 'listening';
-				speaking = connected && voiceState === 'speaking';
-			}
-			// While muted the mic isn't heard, so the audio-reactive listening state
-			// would misleadingly react to the user's voice; render the calm idle-on
-			// wave instead until unmuted. Speaking (the assistant) is unaffected.
-			// Only read the mute observable while connected, mirroring how the state
-			// observables above are only read when voice is active.
-			const muted = sim === undefined && connected && this.voiceSessionController.isMuted.read(reader);
-			const micListening = listening && !muted;
-			const voiceLive = micListening || speaking;
-			const voiceOn = connected || connecting;
-			this._voiceLive = voiceLive;
-			// First-use model download/load (real state only; simulations never prepare).
-			const dictationBusy = sim === undefined && isDictationActive && dictationPreparing.read(reader);
-
-			// Connected Voice Mode always has one session control: manual mode shows
-			// start/stop listening, while hands-free mode shows mute/unmute.
-			const showListen = connected && !handsFree;
-			const showMute = connected && handsFree;
-
-			// Presence of each cell. The housing is a constant size; the absent cell
-			// collapses its width to 0 (mask recenters) so icons slide into place.
-			//   - dictation: shown when NOT in voice mode (home menu / dictating)
-			//   - voice:     shown unless dictation is actively recording
-			//   - listen:    shown only in manual-connected voice mode
-			//   - mute:      shown only in hands-free connected voice mode
-			const dictationPresent = dictationAvailable && !voiceOn;
-			const voicePresent = voiceAvailable && !isDictating && !dictationBusy;
-			const listenPresent = showListen;
-			const mutePresent = showMute;
-
-			// Exactly one icon → single-icon view (the lone button fills the whole pill).
-			const presentCount = (dictationPresent ? 1 : 0) + (voicePresent ? 1 : 0) + (listenPresent ? 1 : 0) + (mutePresent ? 1 : 0);
-			container.classList.toggle('connected', voiceOn);
-			container.classList.toggle('single', presentCount === 1);
-
-			// Dictation cell — download affordance while the model prepares, else fills
-			// the mic while dictating.
-			this._dictationCell!.classList.toggle('collapsed', !dictationPresent);
-			this._dictationCell!.classList.toggle('active', isDictating || dictationBusy);
-			this._dictationCell!.classList.toggle('preparing', dictationBusy);
-			this._dictationCell!.setAttribute('aria-pressed', String(isDictating));
-			this._dictationCell!.setAttribute('aria-label', dictationBusy
-				? localize('voiceInputMode.dictationPreparingCancelable', "Cancel Dictation. {0}", getDictationPreparingLabel(this.chatSpeechToTextService))
-				: localize('voiceInputMode.dictation', "Dictation"));
-			// Glyphs render at the compact 12px size, so use the `*Compact` variants
-			// wherever one exists (`mic` / `micFilled` have none and stay as-is).
-			// While preparing, show the download glyph only during an actual on-disk
-			// download (cache miss); otherwise (loading a cached model) show a
-			// spinner, which the `.preparing` CSS animates.
-			const dictationIcon = dictationBusy
-				? dictationDownloading.read(reader) ? Codicon.micDownloadCompact : Codicon.loadingCompact
-				: isDictating ? Codicon.micFilled : Codicon.micCompact;
-			this._dictationIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(dictationIcon)}`;
-
-			// Wrap the download glyph in a determinate progress ring during an
-			// actual on-disk download, matching the standalone toolbar button.
-			// The ring is torn down as soon as the download completes (loading a
-			// cached model, or not preparing at all).
-			if (dictationBusy && dictationDownloading.read(reader)) {
-				if (!this._dictationRing.value) {
-					this._dictationRing.value = new DictationDownloadRing(this._dictationCell!, this.chatSpeechToTextService);
+				// Resolve the effective state — a simulation override wins over live state.
+				let isDictating: boolean;
+				let connected: boolean;
+				let connecting: boolean;
+				let listening: boolean;
+				let speaking: boolean;
+				if (sim !== undefined) {
+					isDictating = sim === 'dictating';
+					connecting = sim === 'connecting';
+					connected = sim === 'idle' || sim === 'listening' || sim === 'speaking';
+					listening = sim === 'listening';
+					speaking = sim === 'speaking';
+				} else {
+					isDictating = isDictationActive && dictationActive.read(reader);
+					connected = isVoiceActive && this.voiceSessionController.isConnected.read(reader);
+					// A reconnect is a connect in progress as far as this pill is concerned:
+					// without it the pill renders its idle state while the socket is retrying.
+					connecting =
+						isVoiceActive && (this.voiceSessionController.isConnecting.read(reader) || this.voiceSessionController.isReconnecting.read(reader));
+					const voiceState = this.voiceSessionController.voiceState.read(reader);
+					listening = connected && voiceState === 'listening';
+					speaking = connected && voiceState === 'speaking';
 				}
-			} else {
-				this._dictationRing.clear();
-			}
+				// While muted the mic isn't heard, so the audio-reactive listening state
+				// would misleadingly react to the user's voice; render the calm idle-on
+				// wave instead until unmuted. Speaking (the assistant) is unaffected.
+				// Only read the mute observable while connected, mirroring how the state
+				// observables above are only read when voice is active.
+				const muted = sim === undefined && connected && this.voiceSessionController.isMuted.read(reader);
+				const micListening = listening && !muted;
+				const voiceLive = micListening || speaking;
+				const voiceOn = connected || connecting;
+				this._voiceLive = voiceLive;
+				// First-use model download/load (real state only; simulations never prepare).
+				const dictationBusy = sim === undefined && isDictationActive && dictationPreparing.read(reader);
 
-			// Voice cell — Device EQ bars that transform:
-			//   disconnected → thin grey bars (click to connect)
-			//   connected/idle → blue bars, calm undulating wave
-			//   listening → BLUE bars, audio-reactive to the user's voice
-			//   speaking → BLUE bars, audio-reactive to the assistant
-			//   hover-while-connected → short even "silent" bars (previews disconnect; CSS)
-			this._voiceCell!.classList.toggle('collapsed', !voicePresent);
-			this._voiceCell!.classList.toggle('on', voiceOn);
-			this._voiceCell!.classList.toggle('connecting', connecting && !connected);
-			this._voiceCell!.classList.toggle('idle-on', voiceOn && !voiceLive);
-			this._voiceCell!.classList.toggle('listening', micListening);
-			this._voiceCell!.classList.toggle('speaking', speaking);
-			this._voiceCell!.setAttribute('aria-pressed', String(voiceOn));
-			// Simulated hover (walkthrough only) mirrors the real :hover disconnect preview.
-			this._voiceCell!.classList.toggle('sim-hover', this.voiceInputModeService.simulatedHover.read(reader));
+				// Connected Voice Mode always has one session control: manual mode shows
+				// start/stop listening, while hands-free mode shows mute/unmute.
+				const showListen = connected && !handsFree;
+				const showMute = connected && handsFree;
 
-			// Listen / stop-speaking toggle: mic to start, stop to end.
-			this._listenCell!.classList.toggle('collapsed', !listenPresent);
-			this._listenCell!.classList.toggle('active', listening);
-			this._listenCell!.classList.toggle('muted', !listening);
-			this._listenCell!.setAttribute('aria-pressed', String(listening));
-			this._listenIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(listening ? Codicon.personVoiceFilledCompact : Codicon.personVoiceCompact)}`;
+				// Presence of each cell. The housing is a constant size; the absent cell
+				// collapses its width to 0 (mask recenters) so icons slide into place.
+				//   - dictation: shown when NOT in voice mode (home menu / dictating)
+				//   - voice:     shown unless dictation is actively recording
+				//   - listen:    shown only in manual-connected voice mode
+				//   - mute:      shown only in hands-free connected voice mode
+				const dictationPresent = dictationAvailable && !voiceOn;
+				const voicePresent = voiceAvailable && !isDictating && !dictationBusy;
+				const listenPresent = showListen;
+				const mutePresent = showMute;
 
-			// Mute / unmute toggle: the glyph describes the action available.
-			this._muteCell!.classList.toggle('collapsed', !mutePresent);
-			this._muteCell!.classList.toggle('active', muted);
-			this._muteCell!.setAttribute('aria-pressed', String(muted));
-			this._muteIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(muted ? Codicon.micCompact : Codicon.micOffCompact)}`;
-			this._updateAriaLabels();
+				// Exactly one icon → single-icon view (the lone button fills the whole pill).
+				const presentCount = (dictationPresent ? 1 : 0) + (voicePresent ? 1 : 0) + (listenPresent ? 1 : 0) + (mutePresent ? 1 : 0);
+				container.classList.toggle('connected', voiceOn);
+				container.classList.toggle('single', presentCount === 1);
 
-			// Audio-reactive bars only while live (and not hovering the disconnect preview).
-			this._syncBarAnimation();
-		}));
+				// Dictation cell — download affordance while the model prepares, else fills
+				// the mic while dictating.
+				this._dictationCell!.classList.toggle('collapsed', !dictationPresent);
+				this._dictationCell!.classList.toggle('active', isDictating || dictationBusy);
+				this._dictationCell!.classList.toggle('preparing', dictationBusy);
+				this._dictationCell!.setAttribute('aria-pressed', String(isDictating));
+				this._dictationCell!.setAttribute(
+					'aria-label',
+					dictationBusy
+						? localize(
+								'voiceInputMode.dictationPreparingCancelable',
+								'Cancel Dictation. {0}',
+								getDictationPreparingLabel(this.chatSpeechToTextService)
+							)
+						: localize('voiceInputMode.dictation', 'Dictation')
+				);
+				// Glyphs render at the compact 12px size, so use the `*Compact` variants
+				// wherever one exists (`mic` / `micFilled` have none and stay as-is).
+				// While preparing, show the download glyph only during an actual on-disk
+				// download (cache miss); otherwise (loading a cached model) show a
+				// spinner, which the `.preparing` CSS animates.
+				const dictationIcon = dictationBusy
+					? dictationDownloading.read(reader)
+						? Codicon.micDownloadCompact
+						: Codicon.loadingCompact
+					: isDictating
+						? Codicon.micFilled
+						: Codicon.micCompact;
+				this._dictationIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(dictationIcon)}`;
+
+				// Wrap the download glyph in a determinate progress ring during an
+				// actual on-disk download, matching the standalone toolbar button.
+				// The ring is torn down as soon as the download completes (loading a
+				// cached model, or not preparing at all).
+				if (dictationBusy && dictationDownloading.read(reader)) {
+					if (!this._dictationRing.value) {
+						this._dictationRing.value = new DictationDownloadRing(this._dictationCell!, this.chatSpeechToTextService);
+					}
+				} else {
+					this._dictationRing.clear();
+				}
+
+				// Voice cell — Device EQ bars that transform:
+				//   disconnected → thin grey bars (click to connect)
+				//   connected/idle → blue bars, calm undulating wave
+				//   listening → BLUE bars, audio-reactive to the user's voice
+				//   speaking → BLUE bars, audio-reactive to the assistant
+				//   hover-while-connected → short even "silent" bars (previews disconnect; CSS)
+				this._voiceCell!.classList.toggle('collapsed', !voicePresent);
+				this._voiceCell!.classList.toggle('on', voiceOn);
+				this._voiceCell!.classList.toggle('connecting', connecting && !connected);
+				this._voiceCell!.classList.toggle('idle-on', voiceOn && !voiceLive);
+				this._voiceCell!.classList.toggle('listening', micListening);
+				this._voiceCell!.classList.toggle('speaking', speaking);
+				this._voiceCell!.setAttribute('aria-pressed', String(voiceOn));
+				// Simulated hover (walkthrough only) mirrors the real :hover disconnect preview.
+				this._voiceCell!.classList.toggle('sim-hover', this.voiceInputModeService.simulatedHover.read(reader));
+
+				// Listen / stop-speaking toggle: mic to start, stop to end.
+				this._listenCell!.classList.toggle('collapsed', !listenPresent);
+				this._listenCell!.classList.toggle('active', listening);
+				this._listenCell!.classList.toggle('muted', !listening);
+				this._listenCell!.setAttribute('aria-pressed', String(listening));
+				this._listenIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(listening ? Codicon.personVoiceFilledCompact : Codicon.personVoiceCompact)}`;
+
+				// Mute / unmute toggle: the glyph describes the action available.
+				this._muteCell!.classList.toggle('collapsed', !mutePresent);
+				this._muteCell!.classList.toggle('active', muted);
+				this._muteCell!.setAttribute('aria-pressed', String(muted));
+				this._muteIcon!.className = `chat-voice-input-mode-icon ${ThemeIcon.asClassName(muted ? Codicon.micCompact : Codicon.micOffCompact)}`;
+				this._updateAriaLabels();
+
+				// Audio-reactive bars only while live (and not hovering the disconnect preview).
+				this._syncBarAnimation();
+			})
+		);
 
 		this._register({ dispose: () => this._stopBarAnimation() });
 		// Re-sync if the reduced-motion preference changes while the voice cell is live.
-		this._register(this.accessibilityService.onDidChangeReducedMotion(() => {
-			this._stopBarAnimation();
-			this._syncBarAnimation();
-		}));
+		this._register(
+			this.accessibilityService.onDidChangeReducedMotion(() => {
+				this._stopBarAnimation();
+				this._syncBarAnimation();
+			})
+		);
 	}
 
 	/** Start or stop the audio-reactive bar loop based on live + hover state. */
@@ -706,9 +804,8 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		const tick = () => {
 			this._barAnimationFrame = win.requestAnimationFrame(tick);
 			// Read the live state each frame so listening<->speaking picks the right analyser.
-			const analyser = this.voiceSessionController.voiceState.get() === 'speaking'
-				? this.ttsPlaybackService.analyserNode
-				: this.micCaptureService.analyserNode;
+			const analyser =
+				this.voiceSessionController.voiceState.get() === 'speaking' ? this.ttsPlaybackService.analyserNode : this.micCaptureService.analyserNode;
 			if (!analyser) {
 				// Let the CSS keyframe animation take over.
 				for (const bar of this._voiceBarEls) {
@@ -728,7 +825,7 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 				for (let j = 0; j < step; j++) {
 					sum += this._barData[Math.min(bins - 1, i * step + j)];
 				}
-				const intensity = Math.min(1, (sum / step) / 180);
+				const intensity = Math.min(1, sum / step / 180);
 				const heightPx = WAVEFORM_BAR_MIN_HEIGHT + intensity * (WAVEFORM_BAR_MAX_HEIGHT - WAVEFORM_BAR_MIN_HEIGHT);
 				// Disable the CSS keyframe fallback while we drive heights from live audio.
 				this._voiceBarEls[i].style.animation = 'none';
@@ -771,19 +868,23 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 	 * bubbles to the ActionBar so the focused cell's own gesture runs.
 	 */
 	private _registerActivationKeys(cell: HTMLElement, handler: () => void): void {
-		this._register(dom.addStandardDisposableListener(cell, dom.EventType.KEY_DOWN, e => {
-			if (e.equals(KeyCode.Enter) || e.equals(KeyCode.Space)) {
-				e.preventDefault();
-				e.stopPropagation();
-			}
-		}));
-		this._register(dom.addStandardDisposableListener(cell, dom.EventType.KEY_UP, e => {
-			if (e.equals(KeyCode.Enter) || e.equals(KeyCode.Space)) {
-				e.preventDefault();
-				e.stopPropagation();
-				handler();
-			}
-		}));
+		this._register(
+			dom.addStandardDisposableListener(cell, dom.EventType.KEY_DOWN, e => {
+				if (e.equals(KeyCode.Enter) || e.equals(KeyCode.Space)) {
+					e.preventDefault();
+					e.stopPropagation();
+				}
+			})
+		);
+		this._register(
+			dom.addStandardDisposableListener(cell, dom.EventType.KEY_UP, e => {
+				if (e.equals(KeyCode.Enter) || e.equals(KeyCode.Space)) {
+					e.preventDefault();
+					e.stopPropagation();
+					handler();
+				}
+			})
+		);
 	}
 
 	private _onClickDictation(): void {
@@ -812,7 +913,7 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 		}
 		const widget = (this._context as IChatExecuteActionContext | undefined)?.widget;
 		const targetWindow = getWindow(this._voiceCell);
-		if (!await retargetVoiceToInput(widget, this.commandService, controller)) {
+		if (!(await retargetVoiceToInput(widget, this.commandService, controller))) {
 			return;
 		}
 		this.voiceInputModeService.setSelectedMode('voice');
@@ -825,7 +926,9 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
 			focusChatInputIfElsewhere(widget);
 		}
 		if (!connected) {
-			controller.connect(targetWindow).catch(() => { /* connect failures are surfaced/logged by the controller */ });
+			controller.connect(targetWindow).catch(() => {
+				/* connect failures are surfaced/logged by the controller */
+			});
 		}
 	}
 

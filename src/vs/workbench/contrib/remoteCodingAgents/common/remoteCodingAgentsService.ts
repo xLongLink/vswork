@@ -34,16 +34,16 @@ export class RemoteCodingAgentsService extends Disposable implements IRemoteCodi
 	private readonly agents: IRemoteCodingAgent[] = [];
 	private readonly contextKeys = new Set<string>();
 
-	constructor(
-		@IContextKeyService private readonly contextKeyService: IContextKeyService
-	) {
+	constructor(@IContextKeyService private readonly contextKeyService: IContextKeyService) {
 		super();
 		this._ctxHasRemoteCodingAgent = ChatContextKeys.hasRemoteCodingAgent.bindTo(this.contextKeyService);
 
 		// Listen for context changes and re-evaluate agent availability
-		this._register(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(this.contextKeys))(() => {
-			this.updateContextKeys();
-		}));
+		this._register(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(this.contextKeys))(() => {
+				this.updateContextKeys();
+			})
+		);
 	}
 
 	getRegisteredAgents(): IRemoteCodingAgent[] {

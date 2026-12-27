@@ -36,7 +36,6 @@ export interface INewTabButtonEntry {
  * The button logs `editorAddTabMenu` telemetry for opening its menu and picking an entry.
  */
 export abstract class NewTabButtonEntryAction extends Action2 {
-
 	constructor(entry: INewTabButtonEntry) {
 		super({
 			id: entry.id,

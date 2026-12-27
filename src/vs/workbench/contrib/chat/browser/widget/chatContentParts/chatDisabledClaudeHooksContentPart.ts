@@ -22,7 +22,7 @@ export class ChatDisabledClaudeHooksContentPart extends Disposable implements IC
 	constructor(
 		_context: IChatContentPartRenderContext,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -33,17 +33,19 @@ export class ChatDisabledClaudeHooksContentPart extends Disposable implements IC
 		icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.info));
 
 		const enableLink = createMarkdownCommandLink({
-			text: localize('chat.disabledClaudeHooks.enableLink', "Enable"),
+			text: localize('chat.disabledClaudeHooks.enableLink', 'Enable'),
 			id: 'workbench.action.openSettings',
 			arguments: [PromptsConfig.USE_CLAUDE_HOOKS],
-			tooltip: localize('chat.disabledClaudeHooks.enableLink.tooltip', "Open settings to enable Claude Code hooks"),
+			tooltip: localize('chat.disabledClaudeHooks.enableLink.tooltip', 'Open settings to enable Claude Code hooks')
 		});
-		const message = localize('chat.disabledClaudeHooks.message', "Claude Code hooks are available for this workspace. {0}", enableLink);
+		const message = localize('chat.disabledClaudeHooks.message', 'Claude Code hooks are available for this workspace. {0}', enableLink);
 		const content = new MarkdownString(message, { isTrusted: true });
 
-		const rendered = this._register(this._markdownRendererService.render(content, {
-			actionHandler: (href) => openLinkFromMarkdown(this._openerService, href, true),
-		}));
+		const rendered = this._register(
+			this._markdownRendererService.render(content, {
+				actionHandler: href => openLinkFromMarkdown(this._openerService, href, true)
+			})
+		);
 
 		messageContainer.appendChild(icon);
 		messageContainer.appendChild(rendered.element);

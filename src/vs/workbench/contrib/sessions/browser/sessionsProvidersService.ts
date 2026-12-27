@@ -39,7 +39,11 @@ export interface ISessionsProvidersService {
 	getProvider<T extends ISessionsProvider>(providerId: string, sessionId?: string): T | undefined;
 }
 
-export function observeSessionSandboxToggle(session: IObservable<ISession | undefined>, chat: IObservable<URI | undefined>, providers: ISessionsProvidersService): IObservable<boolean> {
+export function observeSessionSandboxToggle(
+	session: IObservable<ISession | undefined>,
+	chat: IObservable<URI | undefined>,
+	providers: ISessionsProvidersService
+): IObservable<boolean> {
 	const providersChanged = observableSignalFromEvent('sandboxToggle.providers', providers.onDidChangeProviders);
 	const checked = derived(reader => {
 		const current = session.read(reader);
@@ -53,7 +57,11 @@ export function observeSessionSandboxToggle(session: IObservable<ISession | unde
 	return derived(reader => checked.read(reader)?.read(reader) === true);
 }
 
-export function observeDraftAttachmentCapabilities(session: IObservable<ISession | undefined>, creationProviderId: IObservable<string | undefined> | undefined, providers: ISessionsProvidersService): IObservable<IChatAgentAttachmentCapabilities | undefined> {
+export function observeDraftAttachmentCapabilities(
+	session: IObservable<ISession | undefined>,
+	creationProviderId: IObservable<string | undefined> | undefined,
+	providers: ISessionsProvidersService
+): IObservable<IChatAgentAttachmentCapabilities | undefined> {
 	const providersChanged = observableSignalFromEvent('draftAttachments.providers', providers.onDidChangeProviders);
 	const capabilities = derived(reader => {
 		const draft = session.read(reader);
@@ -77,9 +85,7 @@ export class SessionsProvidersService extends Disposable implements ISessionsPro
 	private readonly _onDidChangeProviders = this._register(new Emitter<ISessionsProvidersChangeEvent>());
 	readonly onDidChangeProviders: Event<ISessionsProvidersChangeEvent> = this._onDidChangeProviders.event;
 
-	constructor(
-		@ILifecycleService private readonly lifecycleService: ILifecycleService,
-	) {
+	constructor(@ILifecycleService private readonly lifecycleService: ILifecycleService) {
 		super();
 	}
 
@@ -128,8 +134,7 @@ export class SessionsProvidersService extends Disposable implements ISessionsPro
 		if (ownerProviderId === backend.id || this._sessionBackends.has(ownerProviderId)) {
 			throw new Error(`Session backend '${backend.id}' must belong to a logical sessions provider.`);
 		}
-		if (this._providers.has(backend.id) || this._sessionBackends.has(backend.id)
-			|| this._getOwnedBackends(backend.id).length > 0) {
+		if (this._providers.has(backend.id) || this._sessionBackends.has(backend.id) || this._getOwnedBackends(backend.id).length > 0) {
 			throw new Error(`Sessions provider '${backend.id}' is already registered.`);
 		}
 
@@ -169,8 +174,7 @@ export class SessionsProvidersService extends Disposable implements ISessionsPro
 
 	getProvider<T extends ISessionsProvider>(providerId: string, sessionId?: string): T | undefined {
 		const entry = this._sessionBackends.get(providerId);
-		const provider = this._providers.get(providerId)
-			?? (entry && this._providers.has(entry.ownerProviderId) ? entry.backend : undefined);
-		return (sessionId ? provider?.getSessionProvider?.(sessionId) ?? provider : provider) as T | undefined;
+		const provider = this._providers.get(providerId) ?? (entry && this._providers.has(entry.ownerProviderId) ? entry.backend : undefined);
+		return (sessionId ? (provider?.getSessionProvider?.(sessionId) ?? provider) : provider) as T | undefined;
 	}
 }

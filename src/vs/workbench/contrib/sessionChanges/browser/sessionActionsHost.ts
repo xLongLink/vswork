@@ -22,7 +22,11 @@ import { bindChangesetContextKeys } from './changesViewService.js';
  * globally bound keys of the active session. Used by hosts of the session
  * actions that show a session other than the active one.
  */
-export function createSessionActionsInstantiationService(instantiationService: IInstantiationService, container: HTMLElement, scope: IChangesSessionScope): { readonly instantiationService: IInstantiationService; readonly store: DisposableStore } {
+export function createSessionActionsInstantiationService(
+	instantiationService: IInstantiationService,
+	container: HTMLElement,
+	scope: IChangesSessionScope
+): { readonly instantiationService: IInstantiationService; readonly store: DisposableStore } {
 	const store = new DisposableStore();
 	const scopedContextKeyService = store.add(instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService)).createScoped(container));
 	store.add(bindSessionScopeContextKeys(instantiationService, scope, scopedContextKeyService));
@@ -33,7 +37,11 @@ export function createSessionActionsInstantiationService(instantiationService: I
  * Binds the context keys that the session actions, and the menus that show them, read for the session of `scope` on
  * `contextKeyService`, in place of those of the active session it would otherwise inherit.
  */
-export function bindSessionScopeContextKeys(instantiationService: IInstantiationService, scope: IChangesSessionScope, contextKeyService: IContextKeyService): IDisposable {
+export function bindSessionScopeContextKeys(
+	instantiationService: IInstantiationService,
+	scope: IChangesSessionScope,
+	contextKeyService: IContextKeyService
+): IDisposable {
 	return instantiationService.createInstance(SessionScopeContextKeys, scope, { contextKeyService });
 }
 
@@ -44,7 +52,7 @@ export class SessionScopeContextKeys extends Disposable {
 		{ contextKeyService }: { readonly contextKeyService: IContextKeyService },
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ISessionsProvidersService sessionsProvidersService: ISessionsProvidersService,
-		@IGitHubService gitHubService: IGitHubService,
+		@IGitHubService gitHubService: IGitHubService
 	) {
 		super();
 		// The keys of the pane that shows the session, such as its pin, are those of the grid's views, not of these actions.
@@ -55,19 +63,27 @@ export class SessionScopeContextKeys extends Disposable {
 		this._register(bindChangesetContextKeys(scope.changes, contextKeyService));
 		// Of the repository the Changes show, as their actions are
 		const pullRequest = gitHubService.getSessionPullRequest(scope.session, scope.changes.repositoryObs);
-		this._register(bindSessionActionContextKeys(instantiationService, {
-			session: scope.session,
-			chat: scope.chat,
-			changes: scope.changes,
-			pullRequest,
-		}, contextKeyService));
+		this._register(
+			bindSessionActionContextKeys(
+				instantiationService,
+				{
+					session: scope.session,
+					chat: scope.chat,
+					changes: scope.changes,
+					pullRequest
+				},
+				contextKeyService
+			)
+		);
 		// The main window keeps its own selection current; a scope can select another repository, whose pull request
 		// may be known only from its metadata
-		this._register(autorun(reader => {
-			const session = scope.session.read(reader);
-			if (session && !session.isArchived.read(reader)) {
-				reader.store.add(gitHubService.keepSessionPullRequestCurrent(pullRequest));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const session = scope.session.read(reader);
+				if (session && !session.isArchived.read(reader)) {
+					reader.store.add(gitHubService.keepSessionPullRequestCurrent(pullRequest));
+				}
+			})
+		);
 	}
 }

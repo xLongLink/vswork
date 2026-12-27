@@ -14,22 +14,22 @@ import { type ISessionChatPillFilter, SessionChatPillKind } from '../common/sess
 export function getSessionChatPillFilterActions(
 	kind: SessionChatPillKind,
 	filter: ISessionChatPillFilter,
-	filteredOption: { readonly id: string; readonly label: string },
+	filteredOption: { readonly id: string; readonly label: string }
 ): readonly IAction[] {
 	const showAll = filter.showAll.get();
 	return [
 		toAction({
 			id: `chatInputPills.${kind}.showAll`,
-			label: localize('chatInputPills.showAll', "Show All"),
+			label: localize('chatInputPills.showAll', 'Show All'),
 			checked: showAll,
-			run: () => filter.setShowAll(true),
+			run: () => filter.setShowAll(true)
 		}),
 		toAction({
 			id: `chatInputPills.${kind}.${filteredOption.id}`,
 			label: filteredOption.label,
 			checked: !showAll,
-			run: () => filter.setShowAll(false),
-		}),
+			run: () => filter.setShowAll(false)
+		})
 	];
 }
 
@@ -37,108 +37,94 @@ export function getSessionChatPillFilterActions(
 export const sessionPullRequestsPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionPullRequests',
 	icon: computePullRequestIcon('open'),
-	title: localize('sessionPullRequests.title', "Pull Requests"),
-	summaryLabel: count => count === 1
-		? localize('sessionPullRequests.countSingle', "1 Pull Request")
-		: localize('sessionPullRequests.count', "{0} Pull Requests", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionPullRequests.showSingle', "Show 1 pull request")
-		: localize('sessionPullRequests.show', "Show {0} pull requests", count),
+	title: localize('sessionPullRequests.title', 'Pull Requests'),
+	summaryLabel: count =>
+		count === 1 ? localize('sessionPullRequests.countSingle', '1 Pull Request') : localize('sessionPullRequests.count', '{0} Pull Requests', count),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('sessionPullRequests.showSingle', 'Show 1 pull request') : localize('sessionPullRequests.show', 'Show {0} pull requests', count)
 };
 
 /** Shared presentation of the issues pill. */
 export const sessionIssuesPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionIssues',
 	icon: Codicon.issues,
-	title: localize('sessionIssues.title', "Issues"),
-	summaryLabel: count => count === 1
-		? localize('sessionIssues.countSingle', "1 Issue")
-		: localize('sessionIssues.count', "{0} Issues", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionIssues.showSingle', "Show 1 issue")
-		: localize('sessionIssues.show', "Show {0} issues", count),
+	title: localize('sessionIssues.title', 'Issues'),
+	summaryLabel: count => (count === 1 ? localize('sessionIssues.countSingle', '1 Issue') : localize('sessionIssues.count', '{0} Issues', count)),
+	summaryAriaLabel: count => (count === 1 ? localize('sessionIssues.showSingle', 'Show 1 issue') : localize('sessionIssues.show', 'Show {0} issues', count))
 };
 
 /** Shared presentation of the references pill. */
 export const sessionReferencesPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionReferences',
 	icon: Codicon.bookmark,
-	title: localize('sessionReferences.title', "References"),
-	summaryLabel: count => count === 1
-		? localize('sessionReferences.countSingle', "1 Reference")
-		: localize('sessionReferences.count', "{0} References", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionReferences.showSingle', "Show 1 reference")
-		: localize('sessionReferences.show', "Show {0} references", count),
-	singleEntry: ChatPillSingleEntry.Summary,
+	title: localize('sessionReferences.title', 'References'),
+	summaryLabel: count =>
+		count === 1 ? localize('sessionReferences.countSingle', '1 Reference') : localize('sessionReferences.count', '{0} References', count),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('sessionReferences.showSingle', 'Show 1 reference') : localize('sessionReferences.show', 'Show {0} references', count),
+	singleEntry: ChatPillSingleEntry.Summary
 };
 
 /** Shared presentation of the active browsers pill. */
 export const sessionBrowsersPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionBrowsers',
 	icon: Codicon.globe,
-	title: localize('sessionBrowsers.title', "Browsers"),
-	summaryLabel: count => count === 1
-		? localize('sessionBrowsers.countSingle', "1 Active Browser")
-		: localize('sessionBrowsers.count', "{0} Active Browsers", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionBrowsers.showSingle', "Show 1 browser")
-		: localize('sessionBrowsers.show', "Show {0} browsers", count),
+	title: localize('sessionBrowsers.title', 'Browsers'),
+	summaryLabel: count =>
+		count === 1 ? localize('sessionBrowsers.countSingle', '1 Active Browser') : localize('sessionBrowsers.count', '{0} Active Browsers', count),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('sessionBrowsers.showSingle', 'Show 1 browser') : localize('sessionBrowsers.show', 'Show {0} browsers', count)
 };
 
 /** Shared presentation of the customizations pill. */
 export const sessionCustomizationsPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionCustomizations',
 	icon: Codicon.bookmark,
-	title: localize('sessionCustomizations.title', "Customizations"),
-	summaryLabel: count => count === 1
-		? localize('sessionCustomizations.countSingle', "1 Customization")
-		: localize('sessionCustomizations.count', "{0} Customizations", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionCustomizations.showSingle', "Show 1 customization")
-		: localize('sessionCustomizations.show', "Show {0} customizations", count),
-	singleEntry: ChatPillSingleEntry.Summary,
+	title: localize('sessionCustomizations.title', 'Customizations'),
+	summaryLabel: count =>
+		count === 1 ? localize('sessionCustomizations.countSingle', '1 Customization') : localize('sessionCustomizations.count', '{0} Customizations', count),
+	summaryAriaLabel: count =>
+		count === 1
+			? localize('sessionCustomizations.showSingle', 'Show 1 customization')
+			: localize('sessionCustomizations.show', 'Show {0} customizations', count),
+	singleEntry: ChatPillSingleEntry.Summary
 };
 
 /** Shared presentation of the canvases pill. */
 export const sessionCanvasesPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionCanvases',
 	icon: Codicon.preview,
-	title: localize('sessionCanvases.title', "Canvases"),
-	summaryLabel: count => count === 1
-		? localize('sessionCanvases.countSingle', "1 Canvas")
-		: localize('sessionCanvases.count', "{0} Canvases", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionCanvases.showSingle', "Show 1 canvas")
-		: localize('sessionCanvases.show', "Show {0} canvases", count),
-	promotedActionIcon: Codicon.closeCompact,
+	title: localize('sessionCanvases.title', 'Canvases'),
+	summaryLabel: count => (count === 1 ? localize('sessionCanvases.countSingle', '1 Canvas') : localize('sessionCanvases.count', '{0} Canvases', count)),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('sessionCanvases.showSingle', 'Show 1 canvas') : localize('sessionCanvases.show', 'Show {0} canvases', count),
+	promotedActionIcon: Codicon.closeCompact
 };
 
 /** Shared presentation of the subagents pill. */
 export const sessionSubagentsPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionSubagents',
 	icon: Codicon.agent,
-	title: localize('sessionSubagents.title', "Subagents"),
-	summaryLabel: count => count === 1
-		? localize('sessionSubagents.countSingle', "1 Subagent")
-		: localize('sessionSubagents.count', "{0} Subagents", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionSubagents.showSingle', "Show 1 subagent")
-		: localize('sessionSubagents.show', "Show {0} subagents", count),
-	singleEntry: ChatPillSingleEntry.Summary,
+	title: localize('sessionSubagents.title', 'Subagents'),
+	summaryLabel: count => (count === 1 ? localize('sessionSubagents.countSingle', '1 Subagent') : localize('sessionSubagents.count', '{0} Subagents', count)),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('sessionSubagents.showSingle', 'Show 1 subagent') : localize('sessionSubagents.show', 'Show {0} subagents', count),
+	singleEntry: ChatPillSingleEntry.Summary
 };
 
 /** Background shells always open a list, including when only one is active. */
 export const sessionBackgroundShellsPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'sessionBackgroundShells',
 	icon: Codicon.terminal,
-	title: localize('sessionBackgroundShells.title', "Background Shells"),
-	summaryLabel: count => count === 1
-		? localize('sessionBackgroundShells.countSingle', "1 Background Shell")
-		: localize('sessionBackgroundShells.count', "{0} Background Shells", count),
-	summaryAriaLabel: count => count === 1
-		? localize('sessionBackgroundShells.showSingle', "Show 1 background shell")
-		: localize('sessionBackgroundShells.show', "Show {0} background shells", count),
+	title: localize('sessionBackgroundShells.title', 'Background Shells'),
+	summaryLabel: count =>
+		count === 1
+			? localize('sessionBackgroundShells.countSingle', '1 Background Shell')
+			: localize('sessionBackgroundShells.count', '{0} Background Shells', count),
+	summaryAriaLabel: count =>
+		count === 1
+			? localize('sessionBackgroundShells.showSingle', 'Show 1 background shell')
+			: localize('sessionBackgroundShells.show', 'Show {0} background shells', count),
 	singleEntry: ChatPillSingleEntry.Summary,
-	openHoverOnSelect: true,
+	openHoverOnSelect: true
 };

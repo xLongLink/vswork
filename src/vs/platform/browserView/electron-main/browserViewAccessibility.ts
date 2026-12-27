@@ -16,13 +16,16 @@ export interface IBrowserViewAccessibilityTree {
 
 type AccessibilityCommandSender = (method: string, params?: object) => Promise<unknown>;
 
-export async function readBrowserViewAccessibilityTree(sendCommand: AccessibilityCommandSender, maxNodes = browserViewAccessibilityMaxNodes): Promise<IBrowserViewAccessibilityTree> {
+export async function readBrowserViewAccessibilityTree(
+	sendCommand: AccessibilityCommandSender,
+	maxNodes = browserViewAccessibilityMaxNodes
+): Promise<IBrowserViewAccessibilityTree> {
 	if (maxNodes <= 0) {
 		return { nodes: [], truncated: true };
 	}
 	await sendCommand('Accessibility.enable');
 	try {
-		const { node: root } = await sendCommand('Accessibility.getRootAXNode') as { node: AXNode };
+		const { node: root } = (await sendCommand('Accessibility.getRootAXNode')) as { node: AXNode };
 		const nodes: AXNode[] = [root];
 		const nodeIndexes = new Map<string, number>([[root.nodeId, 0]]);
 		const pending = root.childIds?.length ? [root.nodeId] : [];
@@ -31,10 +34,12 @@ export async function readBrowserViewAccessibilityTree(sendCommand: Accessibilit
 
 		while (pending.length > 0 && nodes.length < maxNodes) {
 			const parentIds = pending.splice(0, accessibilityFetchBatchSize);
-			const responses = await Promise.all(parentIds.map(async id => ({
-				id,
-				response: await sendCommand('Accessibility.getChildAXNodes', { id }) as { nodes: AXNode[] },
-			})));
+			const responses = await Promise.all(
+				parentIds.map(async id => ({
+					id,
+					response: (await sendCommand('Accessibility.getChildAXNodes', { id })) as { nodes: AXNode[] }
+				}))
+			);
 			for (const { id, response } of responses) {
 				const retainedChildIds: string[] = [];
 				for (const child of response.nodes) {
@@ -85,10 +90,14 @@ export function formatBrowserViewAccessibility(nodes: readonly AXNode[], sourceT
 		if (node.ignored || typeof role !== 'string' || role === 'InlineTextBox' || role === 'RootWebArea' || typeof name !== 'string' || !name.trim()) {
 			continue;
 		}
-		const states = node.properties?.filter(property =>
-			['checked', 'pressed', 'expanded', 'selected', 'disabled', 'level'].includes(property.name)
-			&& ['boolean', 'string', 'number'].includes(typeof property.value.value))
-			.map(property => `${property.name}=${property.value.value}`) ?? [];
+		const states =
+			node.properties
+				?.filter(
+					property =>
+						['checked', 'pressed', 'expanded', 'selected', 'disabled', 'level'].includes(property.name) &&
+						['boolean', 'string', 'number'].includes(typeof property.value.value)
+				)
+				.map(property => `${property.name}=${property.value.value}`) ?? [];
 		const line = `${role}: ${name.replace(/\s+/g, ' ')}${states.length > 0 ? ` (${states.join(', ')})` : ''}`;
 		if (length + line.length + 1 > maxLength) {
 			truncated = true;

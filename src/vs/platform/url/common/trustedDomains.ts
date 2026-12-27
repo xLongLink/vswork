@@ -60,7 +60,9 @@ export function hasURLUserInformation(url: URI): boolean {
 export function normalizeURL(url: string | URI): string {
 	try {
 		return normalizeURLForTrust(typeof url === 'string' ? URI.parse(url, true) : url).toString(true);
-	} catch { return url.toString(); }
+	} catch {
+		return url.toString();
+	}
 }
 
 /**
@@ -89,10 +91,12 @@ function lowercaseURLPath(path: string): string {
 
 /** Serializes a normalized pattern without losing literal escapes when the matcher parses it again. */
 export function serializeURLPattern(url: URI): string {
-	return url.with({
-		authority: url.authority.replace(/%/g, '%25'),
-		path: url.path.replace(/%/g, '%25'),
-	}).toString(true);
+	return url
+		.with({
+			authority: url.authority.replace(/%/g, '%25'),
+			path: url.path.replace(/%/g, '%25')
+		})
+		.toString(true);
 }
 
 /** Normalizes configured patterns while preserving scheme-less glob applicability. */

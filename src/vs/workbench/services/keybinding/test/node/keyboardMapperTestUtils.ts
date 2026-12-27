@@ -48,12 +48,12 @@ export function assertResolveKeybinding(mapper: IKeyboardMapper, keybinding: Key
 
 export function readRawMapping<T>(file: string): Promise<T> {
 	const isJSON = file.endsWith('.json');
-	return fs.promises.readFile(FileAccess.asFileUri(`vs/workbench/services/keybinding/test/node/${file}${isJSON ? '' : '.js'}`).fsPath).then((buff) => {
+	return fs.promises.readFile(FileAccess.asFileUri(`vs/workbench/services/keybinding/test/node/${file}${isJSON ? '' : '.js'}`).fsPath).then(buff => {
 		const contents = buff.toString();
 		if (isJSON) {
 			return JSON.parse(contents);
 		}
-		const func = new Function('define', contents);// CodeQL [SM01632] This is used in tests and we read the files as JS to avoid slowing down TS compilation
+		const func = new Function('define', contents); // CodeQL [SM01632] This is used in tests and we read the files as JS to avoid slowing down TS compilation
 		let rawMappings: T | null = null;
 		func(function (value: T) {
 			rawMappings = value;
@@ -65,7 +65,7 @@ export function readRawMapping<T>(file: string): Promise<T> {
 export function assertMapping(writeFileIfDifferent: boolean, mapper: IKeyboardMapper, file: string): Promise<void> {
 	const filePath = path.normalize(FileAccess.asFileUri(`vs/workbench/services/keybinding/test/node/${file}`).fsPath);
 
-	return fs.promises.readFile(filePath).then((buff) => {
+	return fs.promises.readFile(filePath).then(buff => {
 		const expected = buff.toString().replace(/\r\n/g, '\n');
 		const actual = mapper.dumpDebugInfo().replace(/\r\n/g, '\n');
 		if (actual !== expected && writeFileIfDifferent) {

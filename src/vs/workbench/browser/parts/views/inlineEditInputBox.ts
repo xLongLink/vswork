@@ -46,7 +46,6 @@ export interface IInlineEditInputBoxOptions {
  * Disposing the input box before editing finishes removes it without calling `onFinish`.
  */
 export class InlineEditInputBox extends Disposable {
-
 	readonly inputBox: InputBox;
 
 	constructor(
@@ -54,29 +53,31 @@ export class InlineEditInputBox extends Disposable {
 		private readonly _editableData: IEditableData,
 		options: IInlineEditInputBoxOptions,
 		@IContextViewService contextViewService: IContextViewService,
-		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly _contextMenuService: IContextMenuService
 	) {
 		super();
 
-		const inputBox = this.inputBox = this._register(new InputBox(container, contextViewService, {
-			validationOptions: {
-				validation: value => {
-					const message = _editableData.validationMessage(value);
-					if (!message || message.severity !== Severity.Error) {
-						return null;
-					}
+		const inputBox = (this.inputBox = this._register(
+			new InputBox(container, contextViewService, {
+				validationOptions: {
+					validation: value => {
+						const message = _editableData.validationMessage(value);
+						if (!message || message.severity !== Severity.Error) {
+							return null;
+						}
 
-					return {
-						content: message.content,
-						formatContent: true,
-						type: MessageType.ERROR
-					};
-				}
-			},
-			ariaLabel: options.ariaLabel,
-			placeholder: _editableData.placeholder ?? undefined,
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+						return {
+							content: message.content,
+							formatContent: true,
+							type: MessageType.ERROR
+						};
+					}
+				},
+				ariaLabel: options.ariaLabel,
+				placeholder: _editableData.placeholder ?? undefined,
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		));
 
 		const value = options.value ?? _editableData.startingValue ?? '';
 		inputBox.value = value;
@@ -86,50 +87,56 @@ export class InlineEditInputBox extends Disposable {
 		this._showMessage();
 
 		// Enter and Escape are handled here and must not trigger keybindings of the containing view
-		this._register(DOM.addStandardDisposableListener(inputBox.inputElement, DOM.EventType.KEY_DOWN, (e: IKeyboardEvent) => {
-			if (e.equals(KeyCode.Enter)) {
-				e.stopPropagation();
-				if (!inputBox.validate()) {
-					this._finish(true);
+		this._register(
+			DOM.addStandardDisposableListener(inputBox.inputElement, DOM.EventType.KEY_DOWN, (e: IKeyboardEvent) => {
+				if (e.equals(KeyCode.Enter)) {
+					e.stopPropagation();
+					if (!inputBox.validate()) {
+						this._finish(true);
+					}
+				} else if (e.equals(KeyCode.Escape)) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._finish(false);
 				}
-			} else if (e.equals(KeyCode.Escape)) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._finish(false);
-			}
-		}));
+			})
+		);
 
 		// Refresh non-error messages on every value change, including paste, drop and IME input. This listener
 		// is registered after the input box's own one so it runs after validation, which may hide the message.
-		this._register(DOM.addDisposableListener(inputBox.inputElement, DOM.EventType.INPUT, () => {
-			this._showMessage();
-		}));
+		this._register(
+			DOM.addDisposableListener(inputBox.inputElement, DOM.EventType.INPUT, () => {
+				this._showMessage();
+			})
+		);
 
-		this._register(DOM.addDisposableListener(inputBox.inputElement, DOM.EventType.BLUR, async () => {
-			while (true) {
-				await timeout(0);
-				if (this._store.isDisposed) {
-					return;
-				}
-
-				const ownerDocument = inputBox.inputElement.ownerDocument;
-				if (isContextViewFocused(ownerDocument)) {
-					// Keep editing while a context menu of the input box is open
-					await Event.toPromise(this._contextMenuService.onDidHideContextMenu, this._store);
-				} else if (ownerDocument.activeElement === inputBox.inputElement) {
-					if (ownerDocument.hasFocus()) {
+		this._register(
+			DOM.addDisposableListener(inputBox.inputElement, DOM.EventType.BLUR, async () => {
+				while (true) {
+					await timeout(0);
+					if (this._store.isDisposed) {
 						return;
 					}
-					// The window lost focus without moving DOM focus, e.g. a compositor grab. Blur is not dispatched
-					// for focus changes while the window is unfocused, so check again once the window regains focus.
-					await Event.toPromise(Event.fromDOMEventEmitter(DOM.getWindow(inputBox.inputElement), DOM.EventType.FOCUS), this._store);
-				} else {
-					break;
-				}
-			}
 
-			this._finish(inputBox.isInputValid());
-		}));
+					const ownerDocument = inputBox.inputElement.ownerDocument;
+					if (isContextViewFocused(ownerDocument)) {
+						// Keep editing while a context menu of the input box is open
+						await Event.toPromise(this._contextMenuService.onDidHideContextMenu, this._store);
+					} else if (ownerDocument.activeElement === inputBox.inputElement) {
+						if (ownerDocument.hasFocus()) {
+							return;
+						}
+						// The window lost focus without moving DOM focus, e.g. a compositor grab. Blur is not dispatched
+						// for focus changes while the window is unfocused, so check again once the window regains focus.
+						await Event.toPromise(Event.fromDOMEventEmitter(DOM.getWindow(inputBox.inputElement), DOM.EventType.FOCUS), this._store);
+					} else {
+						break;
+					}
+				}
+
+				this._finish(inputBox.isInputValid());
+			})
+		);
 	}
 
 	/**

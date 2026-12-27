@@ -10,7 +10,13 @@ import { IHeaders } from '../../../../base/parts/request/common/request.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { IExtensionGalleryManifestService, IExtensionGalleryManifest, ExtensionGalleryServiceUrlConfigKey, ExtensionGalleryAuthProviderConfigKey, ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+import {
+	IExtensionGalleryManifestService,
+	IExtensionGalleryManifest,
+	ExtensionGalleryServiceUrlConfigKey,
+	ExtensionGalleryAuthProviderConfigKey,
+	ExtensionGalleryManifestStatus
+} from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 import { ExtensionGalleryManifestService } from '../../../../platform/extensionManagement/common/extensionGalleryManifestService.js';
 import { resolveMarketplaceHeaders } from '../../../../platform/externalServices/common/marketplace.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
@@ -46,14 +52,16 @@ function isExtensionGalleryManifestResponse(candidate: unknown): candidate is Ex
 	const manifest = candidate as Partial<ExtensionGalleryManifestResponse> | null;
 	const extensionQuery = manifest?.capabilities?.extensionQuery;
 
-	return (manifest?.version === undefined || typeof manifest.version === 'string')
-		&& Array.isArray(manifest?.resources)
-		&& manifest.resources.every(resource => resource && typeof resource.id === 'string' && typeof resource.type === 'string')
-		&& typeof extensionQuery === 'object'
-		&& extensionQuery !== null
-		&& isExtensionQueryCapabilityValues(extensionQuery.filtering)
-		&& isExtensionQueryCapabilityValues(extensionQuery.sorting)
-		&& isExtensionQueryCapabilityValues(extensionQuery.flags);
+	return (
+		(manifest?.version === undefined || typeof manifest.version === 'string') &&
+		Array.isArray(manifest?.resources) &&
+		manifest.resources.every(resource => resource && typeof resource.id === 'string' && typeof resource.type === 'string') &&
+		typeof extensionQuery === 'object' &&
+		extensionQuery !== null &&
+		isExtensionQueryCapabilityValues(extensionQuery.filtering) &&
+		isExtensionQueryCapabilityValues(extensionQuery.sorting) &&
+		isExtensionQueryCapabilityValues(extensionQuery.flags)
+	);
 }
 
 class MarketplaceAuthRequiredError extends Error {
@@ -63,7 +71,6 @@ class MarketplaceAuthRequiredError extends Error {
 }
 
 export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryManifestService implements IExtensionGalleryManifestService {
-
 	private readonly commonHeadersPromise: Promise<IHeaders>;
 	private extensionGalleryManifest: IExtensionGalleryManifest | null = null;
 
@@ -71,7 +78,9 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 	override readonly onDidChangeExtensionGalleryManifest = this._onDidChangeExtensionGalleryManifest.event;
 
 	private currentStatus: ExtensionGalleryManifestStatus = ExtensionGalleryManifestStatus.Unavailable;
-	override get extensionGalleryManifestStatus(): ExtensionGalleryManifestStatus { return this.currentStatus; }
+	override get extensionGalleryManifestStatus(): ExtensionGalleryManifestStatus {
+		return this.currentStatus;
+	}
 	private _onDidChangeExtensionGalleryManifestStatus = this._register(new Emitter<ExtensionGalleryManifestStatus>());
 	override readonly onDidChangeExtensionGalleryManifestStatus = this._onDidChangeExtensionGalleryManifestStatus.event;
 
@@ -88,7 +97,7 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 		@IExtensionGalleryAccountService private readonly galleryAccountService: IExtensionGalleryAccountService,
 		@ILogService private readonly logService: ILogService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IHostService private readonly hostService: IHostService,
+		@IHostService private readonly hostService: IHostService
 	) {
 		super(productService);
 		this.commonHeadersPromise = resolveMarketplaceHeaders(
@@ -98,7 +107,8 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 			configurationService,
 			fileService,
 			storageService,
-			telemetryService);
+			telemetryService
+		);
 
 		const channels = [{ name: 'shared process', channel: sharedProcessService.getChannel('extensionGalleryManifest') }];
 		const remoteConnection = remoteAgentService.getConnection();
@@ -109,23 +119,26 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 			this.logService.trace(`[Marketplace] Updating channels with manifest ${manifest ? 'available' : 'unavailable'}`);
 			for (const { name, channel } of channels) {
 				try {
-					channel.call('setExtensionGalleryManifest', [manifest, this.extensionGalleryAccessToken, this.extensionGalleryServiceIndexUrl])
+					channel
+						.call('setExtensionGalleryManifest', [manifest, this.extensionGalleryAccessToken, this.extensionGalleryServiceIndexUrl])
 						.catch(error => this.logService.error(`[Marketplace] Unable to update marketplace manifest in the ${name}`, error));
 				} catch (error) {
 					this.logService.error(`[Marketplace] Unable to update marketplace manifest in the ${name}`, error);
 				}
 			}
 		};
-		this.getExtensionGalleryManifest().then(manifest => {
-			if (this._store.isDisposed) {
-				this.logService.trace('[Marketplace] Store is already disposed, skipping channel initialization');
-				return;
-			}
-			updateChannels(manifest);
-			this._register(this.onDidChangeExtensionGalleryManifest(manifest => updateChannels(manifest)));
-		}).catch(error => {
-			this.logService.error('[Marketplace] Error during initial gallery manifest bootstrap', error);
-		});
+		this.getExtensionGalleryManifest()
+			.then(manifest => {
+				if (this._store.isDisposed) {
+					this.logService.trace('[Marketplace] Store is already disposed, skipping channel initialization');
+					return;
+				}
+				updateChannels(manifest);
+				this._register(this.onDidChangeExtensionGalleryManifest(manifest => updateChannels(manifest)));
+			})
+			.catch(error => {
+				this.logService.error('[Marketplace] Error during initial gallery manifest bootstrap', error);
+			});
 	}
 
 	private extensionGalleryManifestPromise: Promise<void> | undefined;
@@ -153,13 +166,26 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 			this.update(defaultExtensionGalleryManifest);
 		}
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ExtensionGalleryServiceUrlConfigKey)) {
-				this.requestRestart(localize('extensionGalleryManifestService.accountChange', "{0} is now configured to a different Marketplace. Please restart to apply the changes.", this.productService.nameLong));
-			} else if (e.affectsConfiguration(ExtensionGalleryAuthProviderConfigKey)) {
-				this.requestRestart(localize('extensionGalleryManifestService.configurationChange', "The Extensions Marketplace configuration has changed. Please restart to apply the changes."));
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ExtensionGalleryServiceUrlConfigKey)) {
+					this.requestRestart(
+						localize(
+							'extensionGalleryManifestService.accountChange',
+							'{0} is now configured to a different Marketplace. Please restart to apply the changes.',
+							this.productService.nameLong
+						)
+					);
+				} else if (e.affectsConfiguration(ExtensionGalleryAuthProviderConfigKey)) {
+					this.requestRestart(
+						localize(
+							'extensionGalleryManifestService.configurationChange',
+							'The Extensions Marketplace configuration has changed. Please restart to apply the changes.'
+						)
+					);
+				}
+			})
+		);
 	}
 
 	private readonly resolutionTokenSource = this._register(new MutableDisposable<CancellationTokenSource>());
@@ -178,8 +204,7 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 				return;
 			}
 			const accountStatus = this.galleryAccountService.accountStatus;
-			if (accountStatus === ExtensionGalleryAccountStatus.Unknown
-				&& this.currentStatus === ExtensionGalleryManifestStatus.Available) {
+			if (accountStatus === ExtensionGalleryAccountStatus.Unknown && this.currentStatus === ExtensionGalleryManifestStatus.Available) {
 				return;
 			}
 
@@ -208,7 +233,8 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 							{
 								owner: 'sandy081';
 								comment: 'Reports when a user successfully accesses a custom marketplace';
-							}>('galleryservice:custom:marketplace');
+							}
+						>('galleryservice:custom:marketplace');
 					} catch (error) {
 						if (token.isCancellationRequested) {
 							return;
@@ -252,29 +278,36 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 	private async requestRestart(message: string): Promise<void> {
 		const confirmation = await this.dialogService.confirm({
 			message,
-			primaryButton: localize({ key: 'restart', comment: ['&& denotes a mnemonic'] }, "&&Restart")
+			primaryButton: localize({ key: 'restart', comment: ['&& denotes a mnemonic'] }, '&&Restart')
 		});
 		if (confirmation.confirmed) {
 			return this.hostService.restart();
 		}
 	}
 
-	private async getExtensionGalleryManifestFromServiceUrl(url: string, accessToken: string | undefined, token: CancellationToken): Promise<IExtensionGalleryManifest> {
+	private async getExtensionGalleryManifestFromServiceUrl(
+		url: string,
+		accessToken: string | undefined,
+		token: CancellationToken
+	): Promise<IExtensionGalleryManifest> {
 		const commonHeaders = await this.commonHeadersPromise;
 		const headers: IHeaders = {
 			...commonHeaders,
 			...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
 			'Content-Type': 'application/json',
-			'Accept-Encoding': 'gzip',
+			'Accept-Encoding': 'gzip'
 		};
 
 		try {
-			const context = await this.requestService.request({
-				type: 'GET',
-				url,
-				headers,
-				callSite: 'extensionGalleryManifestService.fetchManifest'
-			}, token);
+			const context = await this.requestService.request(
+				{
+					type: 'GET',
+					url,
+					headers,
+					callSite: 'extensionGalleryManifestService.fetchManifest'
+				},
+				token
+			);
 
 			// A 401 requests authentication; a 403 denies access even if a bearer was sent.
 			const statusCode = context.res.statusCode;
@@ -294,7 +327,7 @@ export class WorkbenchExtensionGalleryManifestService extends ExtensionGalleryMa
 
 			return {
 				...extensionGalleryManifest,
-				version: extensionGalleryManifest.version ?? '',
+				version: extensionGalleryManifest.version ?? ''
 			};
 		} catch (error) {
 			if (error instanceof MarketplaceAuthRequiredError) {

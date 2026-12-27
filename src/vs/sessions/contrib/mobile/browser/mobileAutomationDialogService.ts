@@ -15,8 +15,21 @@ import { ResultKind } from '../../../../platform/keybinding/common/keybindingRes
 import { defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { showMobileContentSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 import { trackMobileSheetNavigation } from '../../../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
-import { IAutomationFormPresentation, isAutomationDialogPopupTarget, shouldPassThroughAutomationDialogCommand } from '../../automations/browser/automationDialog.js';
-import { AutomationDialogService, automationDialogAllowableCommands, IAutomationDialogButtons, IAutomationDialogControls, IAutomationDialogFocusElements, IAutomationDialogShownContext, IAutomationDialogSurface, IAutomationDialogSurfaceOptions } from '../../automations/browser/automationDialogService.js';
+import {
+	IAutomationFormPresentation,
+	isAutomationDialogPopupTarget,
+	shouldPassThroughAutomationDialogCommand
+} from '../../automations/browser/automationDialog.js';
+import {
+	AutomationDialogService,
+	automationDialogAllowableCommands,
+	IAutomationDialogButtons,
+	IAutomationDialogControls,
+	IAutomationDialogFocusElements,
+	IAutomationDialogShownContext,
+	IAutomationDialogSurface,
+	IAutomationDialogSurfaceOptions
+} from '../../automations/browser/automationDialogService.js';
 
 const $ = DOM.$;
 
@@ -25,27 +38,32 @@ const $ = DOM.$;
  * header, native pickers, and browser Back dismissing it like other sheets.
  */
 export class MobileAutomationDialogService extends AutomationDialogService {
-
 	protected override readonly formPresentation: IAutomationFormPresentation = {
-		createScheduleSelect: (options, selected, ariaLabel) => new SelectBoxNative(options, selected, defaultSelectBoxStyles, { ariaLabel, nativeActivation: true }),
-		showPromptLabel: true,
+		createScheduleSelect: (options, selected, ariaLabel) =>
+			new SelectBoxNative(options, selected, defaultSelectBoxStyles, { ariaLabel, nativeActivation: true }),
+		showPromptLabel: true
 	};
 
 	protected override createSurface(options: IAutomationDialogSurfaceOptions): IAutomationDialogSurface {
 		const store = new DisposableStore();
 		const previousFocus = DOM.getActiveElement();
-		const element = DOM.append(options.container, $('.automation-dialog.automation-phone-form', {
-			role: 'dialog',
-			'aria-modal': 'true',
-			'aria-label': options.title,
-			tabindex: '-1',
-		}));
-		store.add(toDisposable(() => {
-			element.remove();
-			if (DOM.isHTMLElement(previousFocus) && previousFocus.isConnected) {
-				previousFocus.focus();
-			}
-		}));
+		const element = DOM.append(
+			options.container,
+			$('.automation-dialog.automation-phone-form', {
+				role: 'dialog',
+				'aria-modal': 'true',
+				'aria-label': options.title,
+				tabindex: '-1'
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				element.remove();
+				if (DOM.isHTMLElement(previousFocus) && previousFocus.isConnected) {
+					previousFocus.focus();
+				}
+			})
+		);
 		const body = DOM.append(element, $('.automation-dialog-body'));
 		const footerActions = DOM.append(DOM.append(element, $('.automation-dialog-footer-row')), $('.automation-dialog-footer-actions'));
 		options.renderFooter(footerActions);
@@ -55,33 +73,57 @@ export class MobileAutomationDialogService extends AutomationDialogService {
 		// Like the desktop modal, the page blocks workbench keybindings behind it and closes on Escape.
 		const targetWindow = DOM.getWindow(options.container);
 		let sawEscapeKeyDown = false;
-		store.add(DOM.addDisposableListener(targetWindow, DOM.EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyCode.Escape)) {
-				sawEscapeKeyDown = true;
-			}
-			if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space) || keyboardEvent.equals(KeyCode.Tab) || keyboardEvent.equals(KeyMod.Shift | KeyCode.Tab)) {
-				return;
-			}
-			const resolved = this.keybindingService.softDispatch(keyboardEvent, this.layoutService.activeContainer);
-			if (resolved.kind === ResultKind.KbFound && resolved.commandId && !automationDialogAllowableCommands.has(resolved.commandId) && !shouldPassThroughAutomationDialogCommand(resolved.commandId, keyboardEvent.target)) {
-				DOM.EventHelper.stop(event, true);
-			}
-		}, true));
-		store.add(DOM.addDisposableListener(targetWindow, DOM.EventType.KEY_UP, (event: KeyboardEvent) => {
-			if (DOM.isHTMLElement(event.target) && isAutomationDialogPopupTarget(event.target)) {
-				return;
-			}
-			DOM.EventHelper.stop(event, true);
-			if (new StandardKeyboardEvent(event).equals(KeyCode.Escape) && sawEscapeKeyDown) {
-				options.onDidDismiss();
-			}
-		}, true));
+		store.add(
+			DOM.addDisposableListener(
+				targetWindow,
+				DOM.EventType.KEY_DOWN,
+				(event: KeyboardEvent) => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Escape)) {
+						sawEscapeKeyDown = true;
+					}
+					if (
+						keyboardEvent.equals(KeyCode.Enter) ||
+						keyboardEvent.equals(KeyCode.Space) ||
+						keyboardEvent.equals(KeyCode.Tab) ||
+						keyboardEvent.equals(KeyMod.Shift | KeyCode.Tab)
+					) {
+						return;
+					}
+					const resolved = this.keybindingService.softDispatch(keyboardEvent, this.layoutService.activeContainer);
+					if (
+						resolved.kind === ResultKind.KbFound &&
+						resolved.commandId &&
+						!automationDialogAllowableCommands.has(resolved.commandId) &&
+						!shouldPassThroughAutomationDialogCommand(resolved.commandId, keyboardEvent.target)
+					) {
+						DOM.EventHelper.stop(event, true);
+					}
+				},
+				true
+			)
+		);
+		store.add(
+			DOM.addDisposableListener(
+				targetWindow,
+				DOM.EventType.KEY_UP,
+				(event: KeyboardEvent) => {
+					if (DOM.isHTMLElement(event.target) && isAutomationDialogPopupTarget(event.target)) {
+						return;
+					}
+					DOM.EventHelper.stop(event, true);
+					if (new StandardKeyboardEvent(event).equals(KeyCode.Escape) && sawEscapeKeyDown) {
+						options.onDidDismiss();
+					}
+				},
+				true
+			)
+		);
 
 		return {
 			element,
 			setCommitting: committing => element.classList.toggle('committing', committing),
-			dispose: () => store.dispose(),
+			dispose: () => store.dispose()
 		};
 	}
 
@@ -117,13 +159,14 @@ export class MobileAutomationDialogService extends AutomationDialogService {
 	protected override didShowDialog(context: IAutomationDialogShownContext): void {
 		const navigation = context.store.add(new MutableDisposable());
 		// Back while a save is committing keeps the form open and re-arms the history entry.
-		const trackForm = () => trackMobileSheetNavigation(context.container, () => {
-			if (context.isCommitting()) {
-				navigation.value = trackForm();
-			} else {
-				context.close();
-			}
-		});
+		const trackForm = () =>
+			trackMobileSheetNavigation(context.container, () => {
+				if (context.isCommitting()) {
+					navigation.value = trackForm();
+				} else {
+					context.close();
+				}
+			});
 		navigation.value = trackForm();
 		context.dialogElement.focus();
 	}

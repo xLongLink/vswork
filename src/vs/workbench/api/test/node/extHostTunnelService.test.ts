@@ -6,7 +6,16 @@
 import assert from 'assert';
 import { once } from 'events';
 import * as net from 'net';
-import { findPorts, getRootProcesses, getSockets, loadConnectionTable, loadListeningPorts, NodeExtHostTunnelService, parseIpAddress, tryFindRootPorts } from '../../node/extHostTunnelService.js';
+import {
+	findPorts,
+	getRootProcesses,
+	getSockets,
+	loadConnectionTable,
+	loadListeningPorts,
+	NodeExtHostTunnelService,
+	parseIpAddress,
+	tryFindRootPorts
+} from '../../node/extHostTunnelService.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -18,8 +27,7 @@ import { IExtHostInitDataService } from '../../common/extHostInitDataService.js'
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import type * as vscode from 'vscode';
 
-const tcp =
-	`  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+const tcp = `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
 	0: 00000000:0BBA 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 2335214 1 0000000010173312 100 0 0 10 0
 	1: 00000000:1AF3 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 2334514 1 000000008815920b 100 0 0 10 0
 	2: 0100007F:A9EA 0100007F:1AF3 01 00000000:00000000 00:00000000 00000000  1000        0 2334521 1 00000000a37d44c6 21 4 0 10 -1
@@ -27,8 +35,7 @@ const tcp =
 	4: 0100007F:866C 0100007F:8783 01 00000000:00000000 00:00000000 00000000  1000        0 2334510 1 00000000cbf670bb 21 4 30 10 -1
 	5: 0100007F:1AF3 0100007F:A9EA 01 00000000:00000000 00:00000000 00000000  1000        0 2338989 1 0000000000bace62 21 4 1 10 -1
 `;
-const tcp6 =
-	`  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+const tcp6 = `  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
 	0: 00000000000000000000000000000000:815B 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 2321070 1 00000000c44f3f02 100 0 0 10 0
 	1: 00000000000000000000000000000000:8783 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 2334509 1 000000003915e812 100 0 0 10 0
 	2: 00000000000000000000000000000000:9907 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 2284465 1 00000000f13b9374 100 0 0 10 0
@@ -42,8 +49,7 @@ const tcp6 =
 	10: 0000000000000000FFFF0000DFD317AC:9907 0000000000000000FFFF000001D017AC:C214 01 00000000:00000000 00:00000000 00000000  1000        0 2331500 1 00000000d7f87ceb 25 4 28 10 -1
 `;
 
-const procSockets =
-	`ls: cannot access '/proc/8289/fd/255': No such file or directory
+const procSockets = `ls: cannot access '/proc/8289/fd/255': No such file or directory
 			ls: cannot access '/proc/8289/fd/3': No such file or directory
 			lrwx------ 1 alex alex 64 Dec  8 14:59 /proc/230/fd/3 -> socket:[21862]
 			lrwx------ 1 alex alex 64 Dec  8 15:14 /proc/2504/fd/0 -> socket:[2311043]
@@ -128,12 +134,12 @@ const processes: { pid: number; cwd: string; cmd: string }[] = [
 	{
 		pid: 230,
 		cwd: '/mnt/c/WINDOWS/system32',
-		cmd: 'dockerserve--addressunix:///home/alex/.docker/run/docker-cli-api.sock',
+		cmd: 'dockerserve--addressunix:///home/alex/.docker/run/docker-cli-api.sock'
 	},
 	{
 		pid: 2504,
 		cwd: '/mnt/c/Users/alros/AppData/Local/Programs/Microsoft VS Code Insiders',
-		cmd: '/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/node/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/out/bootstrap-fork--type=extensionHost--transformURIs--useHostProxy=',
+		cmd: '/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/node/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/out/bootstrap-fork--type=extensionHost--transformURIs--useHostProxy='
 	},
 	{
 		pid: 2515,
@@ -144,7 +150,8 @@ const processes: { pid: number; cwd: string; cmd: string }[] = [
 		pid: 2526,
 		cwd: '/home/alex/repos/Microsoft/vscode-extension-samples/helloworld-sample',
 		cmd: '/bin/bash'
-	}, {
+	},
+	{
 		pid: 2719,
 		cwd: '/mnt/c/Users/alros/AppData/Local/Programs/Microsoft VS Code Insiders',
 		cmd: '/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/node--max-old-space-size=3072/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/extensions/node_modules/typescript/lib/tsserver.js--serverModepartialSemantic--useInferredProjectPerProjectRoot--disableAutomaticTypingAcquisition--cancellationPipeName/tmp/vscode-typescript1000/7cfa7171c0c00aacf1ee/tscancellation-602cd80b954818b6a2f7.tmp*--logVerbosityverbose--logFile/home/alex/.vscode-server-insiders/data/logs/20201208T145954/exthost2/vscode.typescript-language-features/tsserver-log-nxBt2m/tsserver.log--globalPluginstypescript-vscode-sh-plugin--pluginProbeLocations/home/alex/.vscode-server-insiders/bin/bc13785d3dd99b4b0e9da9aed17bb79809a50804/extensions/typescript-language-features--localeen--noGetErrOnBackgroundUpdate--validateDefaultNpmLocation'
@@ -226,8 +233,7 @@ const processes: { pid: number; cwd: string; cmd: string }[] = [
 	}
 ];
 
-const psStdOut =
-	`4 S root         1     0  0  80   0 -   596 -       1440   2 14:41 ?        00:00:00 /bin/sh -c echo Container started ; trap "exit 0" 15; while sleep 1 & wait $!; do :; done
+const psStdOut = `4 S root         1     0  0  80   0 -   596 -       1440   2 14:41 ?        00:00:00 /bin/sh -c echo Container started ; trap "exit 0" 15; while sleep 1 & wait $!; do :; done
 4 S root        14     0  0  80   0 -   596 -        764   4 14:41 ?        00:00:00 /bin/sh
 4 S root        40     0  0  80   0 -   596 -        700   4 14:41 ?        00:00:00 /bin/sh
 4 S root       513   380  0  80   0 -  2476 -       3404   1 14:41 pts/1    00:00:00 sudo npx http-server -p 5000
@@ -242,7 +248,10 @@ suite('ExtHostTunnelService', () => {
 		const result = getSockets(procSockets);
 		assert.strictEqual(Object.keys(result).length, 75);
 		// 4412 is the pid of the http-server in the test data
-		assert.notStrictEqual(Object.keys(result).find(key => result[key].pid === 4412), undefined);
+		assert.notStrictEqual(
+			Object.keys(result).find(key => result[key].pid === 4412),
+			undefined
+		);
 	});
 
 	test('loadConnectionTable', function () {
@@ -273,7 +282,10 @@ suite('ExtHostTunnelService', () => {
 		const result = loadListeningPorts(tcp, tcp6);
 		// There should be 7 based on the input data. One of them should be 3002.
 		assert.strictEqual(result.length, 7);
-		assert.notStrictEqual(result.find(value => value.port === 3002), undefined);
+		assert.notStrictEqual(
+			result.find(value => value.port === 3002),
+			undefined
+		);
 	});
 
 	test('tryFindRootPorts', function () {
@@ -300,33 +312,43 @@ suite('ExtHostTunnelService', () => {
 
 suite('NodeExtHostTunnelService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const resolver: vscode.RemoteAuthorityResolver = { resolve: () => { throw new Error('Not used'); } };
+	const resolver: vscode.RemoteAuthorityResolver = {
+		resolve: () => {
+			throw new Error('Not used');
+		}
+	};
 
 	function createService(): NodeExtHostTunnelService {
-		const configuration = new class extends mock<vscode.WorkspaceConfiguration>() {
+		const configuration = new (class extends mock<vscode.WorkspaceConfiguration>() {
 			override get<T>(section: string): T | undefined;
 			override get<T>(section: string, defaultValue: T): T;
 			override get<T>(_section: string, defaultValue?: T): T | undefined {
 				return defaultValue;
 			}
-		}();
-		return store.add(new NodeExtHostTunnelService(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadTunnelServiceShape>() {
-				override async $setTunnelProvider() { }
-			}()),
-			new class extends mock<IExtHostInitDataService>() { override remote = { isRemote: false, authority: undefined, connectionData: null }; }(),
-			new NullLogService(),
-			new class extends mock<ISignService>() { }(),
-			new class extends mock<IExtHostConfiguration>() {
-				override async getConfigProvider(): Promise<ExtHostConfigProvider> {
-					return new class extends mock<ExtHostConfigProvider>() {
-						override getConfiguration() {
-							return configuration;
-						}
-					}();
-				}
-			}()
-		));
+		})();
+		return store.add(
+			new NodeExtHostTunnelService(
+				SingleProxyRPCProtocol(
+					new (class extends mock<MainThreadTunnelServiceShape>() {
+						override async $setTunnelProvider() {}
+					})()
+				),
+				new (class extends mock<IExtHostInitDataService>() {
+					override remote = { isRemote: false, authority: undefined, connectionData: null };
+				})(),
+				new NullLogService(),
+				new (class extends mock<ISignService>() {})(),
+				new (class extends mock<IExtHostConfiguration>() {
+					override async getConfigProvider(): Promise<ExtHostConfigProvider> {
+						return new (class extends mock<ExtHostConfigProvider>() {
+							override getConfiguration() {
+								return configuration;
+							}
+						})();
+					}
+				})()
+			)
+		);
 	}
 
 	/**
@@ -345,7 +367,7 @@ suite('NodeExtHostTunnelService', () => {
 	async function connectToUnreachableRemote(localPort: number): Promise<void> {
 		const client = net.createConnection({ host: '127.0.0.1', port: localPort });
 		store.add(toDisposable(() => client.destroy()));
-		client.on('error', () => { });
+		client.on('error', () => {});
 		await once(client, 'close');
 	}
 

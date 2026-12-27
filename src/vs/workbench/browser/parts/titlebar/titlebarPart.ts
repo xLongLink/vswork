@@ -8,22 +8,66 @@ import { localize, localize2 } from '../../../../nls.js';
 import { MultiWindowParts, Part } from '../../part.js';
 import { ITitleService } from '../../../services/title/browser/titleService.js';
 import { getWCOTitlebarAreaRect, getZoomFactor, isWCOEnabled, onDidChangeFullscreen } from '../../../../base/browser/browser.js';
-import { MenuBarVisibility, getTitleBarStyle, getMenuBarVisibility, hasCustomTitlebar, hasNativeTitlebar, DEFAULT_CUSTOM_TITLEBAR_HEIGHT, getWindowControlsStyle, WindowControlsStyle, TitlebarStyle, MenuSettings, hasNativeMenu, TitleBarSetting } from '../../../../platform/window/common/window.js';
+import {
+	MenuBarVisibility,
+	getTitleBarStyle,
+	getMenuBarVisibility,
+	hasCustomTitlebar,
+	hasNativeTitlebar,
+	DEFAULT_CUSTOM_TITLEBAR_HEIGHT,
+	getWindowControlsStyle,
+	WindowControlsStyle,
+	TitlebarStyle,
+	MenuSettings,
+	hasNativeMenu,
+	TitleBarSetting
+} from '../../../../platform/window/common/window.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
 import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
 import { DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { getModernUIShellBackground, TITLE_BAR_ACTIVE_BACKGROUND, TITLE_BAR_ACTIVE_FOREGROUND, TITLE_BAR_INACTIVE_FOREGROUND, TITLE_BAR_INACTIVE_BACKGROUND, TITLE_BAR_BORDER, WORKBENCH_BACKGROUND } from '../../../common/theme.js';
+import {
+	getModernUIShellBackground,
+	TITLE_BAR_ACTIVE_BACKGROUND,
+	TITLE_BAR_ACTIVE_FOREGROUND,
+	TITLE_BAR_INACTIVE_FOREGROUND,
+	TITLE_BAR_INACTIVE_BACKGROUND,
+	TITLE_BAR_BORDER,
+	WORKBENCH_BACKGROUND
+} from '../../../common/theme.js';
 import { isMacintosh, isWindows, isLinux, isWeb, isNative, platformLocale } from '../../../../base/common/platform.js';
 import { Color } from '../../../../base/common/color.js';
-import { EventType, EventHelper, Dimension, append, $, addDisposableListener, prepend, reset, getWindow, getWindowId, isAncestor, getActiveDocument, isHTMLElement, AnimationFrameScheduler } from '../../../../base/browser/dom.js';
+import {
+	EventType,
+	EventHelper,
+	Dimension,
+	append,
+	$,
+	addDisposableListener,
+	prepend,
+	reset,
+	getWindow,
+	getWindowId,
+	isAncestor,
+	getActiveDocument,
+	isHTMLElement,
+	AnimationFrameScheduler
+} from '../../../../base/browser/dom.js';
 import { CustomMenubarControl } from './menubarControl.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
-import { Parts, IWorkbenchLayoutService, ActivityBarPosition, LayoutSettings, EditorActionsLocation, EditorTabsMode, isCompactMenuInTitlebar } from '../../../services/layout/browser/layoutService.js';
+import {
+	Parts,
+	IWorkbenchLayoutService,
+	ActivityBarPosition,
+	LayoutSettings,
+	EditorActionsLocation,
+	EditorTabsMode,
+	isCompactMenuInTitlebar
+} from '../../../services/layout/browser/layoutService.js';
 import { createActionViewItem, fillInActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { Action2, IMenu, IMenuService, MenuId, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
@@ -34,7 +78,12 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
 import { HiddenItemStrategy, MenuWorkbenchToolBar, WorkbenchToolBar } from '../../../../platform/actions/browser/toolbar.js';
 import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
 import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../common/activity.js';
-import { AccountsActivityActionViewItem, isAccountsActionVisible, SimpleAccountActivityActionViewItem, SimpleGlobalActivityActionViewItem } from '../globalCompositeBar.js';
+import {
+	AccountsActivityActionViewItem,
+	isAccountsActionVisible,
+	SimpleAccountActivityActionViewItem,
+	SimpleGlobalActivityActionViewItem
+} from '../globalCompositeBar.js';
 import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
 import { IEditorGroupsContainer, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ActionRunner, IAction, Separator } from '../../../../base/common/actions.js';
@@ -71,7 +120,6 @@ export interface ITitleProperties {
 }
 
 export interface ITitlebarPart extends IDisposable {
-
 	/**
 	 * An event when the menubar visibility changes.
 	 */
@@ -89,7 +137,6 @@ export interface ITitlebarPart extends IDisposable {
 }
 
 export class BrowserTitleService extends MultiWindowParts<BrowserTitlebarPart> implements ITitleService {
-
 	declare _serviceBrand: undefined;
 
 	readonly mainPart: BrowserTitlebarPart;
@@ -114,46 +161,54 @@ export class BrowserTitleService extends MultiWindowParts<BrowserTitlebarPart> i
 	}
 
 	private registerActions(): void {
-
 		// Focus action
 		const that = this;
-		this._register(registerAction2(class FocusTitleBar extends Action2 {
+		this._register(
+			registerAction2(
+				class FocusTitleBar extends Action2 {
+					constructor() {
+						super({
+							id: `workbench.action.focusTitleBar`,
+							title: localize2('focusTitleBar', 'Focus Title Bar'),
+							category: Categories.View,
+							f1: true,
+							precondition: TitleBarVisibleContext
+						});
+					}
 
-			constructor() {
-				super({
-					id: `workbench.action.focusTitleBar`,
-					title: localize2('focusTitleBar', 'Focus Title Bar'),
-					category: Categories.View,
-					f1: true,
-					precondition: TitleBarVisibleContext
-				});
-			}
-
-			run(): void {
-				that.getPartByDocument(getActiveDocument())?.focus();
-			}
-		}));
+					run(): void {
+						that.getPartByDocument(getActiveDocument())?.focus();
+					}
+				}
+			)
+		);
 	}
 
 	private registerAPICommands(): void {
-		this._register(CommandsRegistry.registerCommand({
-			id: 'registerWindowTitleVariable',
-			handler: (accessor: ServicesAccessor, name: string, contextKey: string) => {
-				this.registerVariables([{ name, contextKey }]);
-			},
-			metadata: {
-				description: 'Registers a new title variable',
-				args: [
-					{ name: 'name', schema: { type: 'string' }, description: 'The name of the variable to register' },
-					{ name: 'contextKey', schema: { type: 'string' }, description: 'The context key to use for the value of the variable' }
-				]
-			}
-		}));
+		this._register(
+			CommandsRegistry.registerCommand({
+				id: 'registerWindowTitleVariable',
+				handler: (accessor: ServicesAccessor, name: string, contextKey: string) => {
+					this.registerVariables([{ name, contextKey }]);
+				},
+				metadata: {
+					description: 'Registers a new title variable',
+					args: [
+						{ name: 'name', schema: { type: 'string' }, description: 'The name of the variable to register' },
+						{ name: 'contextKey', schema: { type: 'string' }, description: 'The context key to use for the value of the variable' }
+					]
+				}
+			})
+		);
 	}
 
 	//#region Auxiliary Titlebar Parts
 
-	createAuxiliaryTitlebarPart(container: HTMLElement, editorGroupsContainer: IEditorGroupsContainer, instantiationService: IInstantiationService): IAuxiliaryTitlebarPart {
+	createAuxiliaryTitlebarPart(
+		container: HTMLElement,
+		editorGroupsContainer: IEditorGroupsContainer,
+		instantiationService: IInstantiationService
+	): IAuxiliaryTitlebarPart {
 		const titlebarPartContainer = $('.part.titlebar', { role: 'none' });
 		titlebarPartContainer.style.position = 'relative';
 		container.insertBefore(titlebarPartContainer, container.firstChild); // ensure we are first element
@@ -163,7 +218,7 @@ export class BrowserTitleService extends MultiWindowParts<BrowserTitlebarPart> i
 		const titlebarPart = this.doCreateAuxiliaryTitlebarPart(titlebarPartContainer, editorGroupsContainer, instantiationService);
 		disposables.add(this.registerPart(titlebarPart));
 
-		disposables.add(Event.runAndSubscribe(titlebarPart.onDidChange, () => titlebarPartContainer.style.height = `${titlebarPart.height}px`));
+		disposables.add(Event.runAndSubscribe(titlebarPart.onDidChange, () => (titlebarPartContainer.style.height = `${titlebarPart.height}px`)));
 		titlebarPart.create(titlebarPartContainer);
 
 		if (this.properties) {
@@ -179,12 +234,15 @@ export class BrowserTitleService extends MultiWindowParts<BrowserTitlebarPart> i
 		return titlebarPart;
 	}
 
-	protected doCreateAuxiliaryTitlebarPart(container: HTMLElement, editorGroupsContainer: IEditorGroupsContainer, instantiationService: IInstantiationService): BrowserTitlebarPart & IAuxiliaryTitlebarPart {
+	protected doCreateAuxiliaryTitlebarPart(
+		container: HTMLElement,
+		editorGroupsContainer: IEditorGroupsContainer,
+		instantiationService: IInstantiationService
+	): BrowserTitlebarPart & IAuxiliaryTitlebarPart {
 		return instantiationService.createInstance(AuxiliaryBrowserTitlebarPart, container, editorGroupsContainer, this.mainPart);
 	}
 
 	//#endregion
-
 
 	//#region Service Implementation
 
@@ -225,7 +283,6 @@ export class BrowserTitleService extends MultiWindowParts<BrowserTitlebarPart> i
 }
 
 export class BrowserTitlebarPart extends Part implements ITitlebarPart {
-
 	//#region IView
 
 	readonly minimumWidth: number = 0;
@@ -241,7 +298,9 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		return value / (this.preventZoom ? getZoomFactor(getWindow(this.element)) : 1);
 	}
 
-	get maximumHeight(): number { return this.minimumHeight; }
+	get maximumHeight(): number {
+		return this.minimumHeight;
+	}
 
 	//#endregion
 
@@ -327,9 +386,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		super(id, { hasTitle: false }, themeService, storageService, layoutService);
 
 		const scopedEditorService = editorService.createScoped(editorGroupsContainer, this._store);
-		this.instantiationService = this._register(instantiationService.createChild(new ServiceCollection(
-			[IEditorService, scopedEditorService]
-		)));
+		this.instantiationService = this._register(instantiationService.createChild(new ServiceCollection([IEditorService, scopedEditorService])));
 
 		this.isAuxiliary = targetWindow.vscodeWindowId !== mainWindow.vscodeWindowId;
 
@@ -346,24 +403,25 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
 	private registerListeners(): void {
 		this._register(this.hostService.onDidChangeFocus(() => this.updateStyles()));
-		this._register(this.hostService.onDidChangeActiveWindow(windowId => {
-			this.activeWindowId = windowId;
-			this.updateStyles();
-		}));
+		this._register(
+			this.hostService.onDidChangeActiveWindow(windowId => {
+				this.activeWindowId = windowId;
+				this.updateStyles();
+			})
+		);
 		this._register(this.configurationService.onDidChangeConfiguration(e => this.onConfigurationChanged(e)));
-		this._register(onDidChangeFullscreen(windowId => {
-			if (windowId === mainWindow.vscodeWindowId) {
-				this.updateMenubarInstallation();
-			}
-		}));
+		this._register(
+			onDidChangeFullscreen(windowId => {
+				if (windowId === mainWindow.vscodeWindowId) {
+					this.updateMenubarInstallation();
+				}
+			})
+		);
 		this._register(this.editorGroupsContainer.onDidChangeEditorPartOptions(e => this.onEditorPartConfigurationChange(e)));
 	}
 
 	private onEditorPartConfigurationChange({ oldPartOptions, newPartOptions }: IEditorPartOptionsChangeEvent): void {
-		if (
-			oldPartOptions.editorActionsLocation !== newPartOptions.editorActionsLocation ||
-			oldPartOptions.showTabs !== newPartOptions.showTabs
-		) {
+		if (oldPartOptions.editorActionsLocation !== newPartOptions.editorActionsLocation || oldPartOptions.showTabs !== newPartOptions.showTabs) {
 			if (hasCustomTitlebar(this.configurationService, this.titleBarStyle) && this.actionToolBar) {
 				this.createActionToolBar();
 				this.createActionToolBarMenus({ editorActions: true });
@@ -539,15 +597,17 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
 			const centerAdjacentToolBarElement = append(this.rightContent, $('div.center-adjacent-toolbar-container'));
 			this.centerAdjacentToolBarElement = centerAdjacentToolBarElement;
-			const centerAdjacentToolBar = this.centerAdjacentToolBarDisposable.add(this.instantiationService.createInstance(MenuWorkbenchToolBar, centerAdjacentToolBarElement, MenuId.TitleBarAdjacentCenter, {
-				contextMenu: MenuId.TitleBarContext,
-				hiddenItemStrategy: HiddenItemStrategy.NoHide,
-				toolbarOptions: {
-					primaryGroup: () => true,
-				},
-				actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
-				hoverDelegate: this.hoverDelegate
-			}));
+			const centerAdjacentToolBar = this.centerAdjacentToolBarDisposable.add(
+				this.instantiationService.createInstance(MenuWorkbenchToolBar, centerAdjacentToolBarElement, MenuId.TitleBarAdjacentCenter, {
+					contextMenu: MenuId.TitleBarContext,
+					hiddenItemStrategy: HiddenItemStrategy.NoHide,
+					toolbarOptions: {
+						primaryGroup: () => true
+					},
+					actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
+					hoverDelegate: this.hoverDelegate
+				})
+			);
 
 			// Re-evaluate fit when items change, see #303222.
 			this.centerAdjacentToolBarDisposable.add(centerAdjacentToolBar.onDidChangeMenuItems(() => this.titleBarToolBarOverflowScheduler.schedule()));
@@ -557,15 +617,17 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
 			const updateToolBarElement = append(this.rightContent, $('div.update-toolbar-container'));
 			this.updateToolBarElement = updateToolBarElement;
-			const updateToolBar = this.updateToolBarDisposable.add(this.instantiationService.createInstance(MenuWorkbenchToolBar, updateToolBarElement, MenuId.TitleBarUpdate, {
-				contextMenu: MenuId.TitleBarContext,
-				hiddenItemStrategy: HiddenItemStrategy.NoHide,
-				toolbarOptions: {
-					primaryGroup: () => true,
-				},
-				actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
-				hoverDelegate: this.hoverDelegate
-			}));
+			const updateToolBar = this.updateToolBarDisposable.add(
+				this.instantiationService.createInstance(MenuWorkbenchToolBar, updateToolBarElement, MenuId.TitleBarUpdate, {
+					contextMenu: MenuId.TitleBarContext,
+					hiddenItemStrategy: HiddenItemStrategy.NoHide,
+					toolbarOptions: {
+						primaryGroup: () => true
+					},
+					actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
+					hoverDelegate: this.hoverDelegate
+				})
+			);
 
 			this.updateToolBarDisposable.add(updateToolBar.onDidChangeMenuItems(() => this.titleBarToolBarOverflowScheduler.schedule()));
 		}
@@ -581,7 +643,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		if (!hasNativeTitlebar(this.configurationService, this.titleBarStyle)) {
 			let primaryWindowControlsLocation = isMacintosh ? 'left' : 'right';
 			if (isMacintosh && isNative) {
-
 				// Check if the locale is RTL, macOS will move traffic lights in RTL locales
 				// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale/textInfo
 
@@ -600,7 +661,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 			} else if (getWindowControlsStyle(this.configurationService) === WindowControlsStyle.HIDDEN) {
 				// Linux/Windows: controls are explicitly disabled
 			} else {
-				this.windowControlsContainer = append(primaryWindowControlsLocation === 'left' ? this.leftContent : this.rightContent, $('div.window-controls-container'));
+				this.windowControlsContainer = append(
+					primaryWindowControlsLocation === 'left' ? this.leftContent : this.rightContent,
+					$('div.window-controls-container')
+				);
 				if (isWCOEnabled()) {
 					this.windowControlsContainer.classList.add('wco-enabled');
 					if (isWeb || isLinux) {
@@ -620,27 +684,36 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		// macOS: we support both the overall context menu and the title context menu.
 		//        in addition, we allow Cmd+click to bring up the title context menu.
 		{
-			this._register(addDisposableListener(this.rootContainer, EventType.CONTEXT_MENU, e => {
-				EventHelper.stop(e);
+			this._register(
+				addDisposableListener(this.rootContainer, EventType.CONTEXT_MENU, e => {
+					EventHelper.stop(e);
 
-				let targetMenu: MenuId;
-				if (isMacintosh && isHTMLElement(e.target) && isAncestor(e.target, this.title)) {
-					targetMenu = MenuId.TitleBarTitleContext;
-				} else {
-					targetMenu = MenuId.TitleBarContext;
-				}
+					let targetMenu: MenuId;
+					if (isMacintosh && isHTMLElement(e.target) && isAncestor(e.target, this.title)) {
+						targetMenu = MenuId.TitleBarTitleContext;
+					} else {
+						targetMenu = MenuId.TitleBarContext;
+					}
 
-				this.onContextMenu(e, targetMenu);
-			}));
+					this.onContextMenu(e, targetMenu);
+				})
+			);
 
 			if (isMacintosh) {
-				this._register(addDisposableListener(this.title, EventType.MOUSE_DOWN, e => {
-					if (e.metaKey) {
-						EventHelper.stop(e, true /* stop bubbling to prevent command center from opening */);
+				this._register(
+					addDisposableListener(
+						this.title,
+						EventType.MOUSE_DOWN,
+						e => {
+							if (e.metaKey) {
+								EventHelper.stop(e, true /* stop bubbling to prevent command center from opening */);
 
-						this.onContextMenu(e, MenuId.TitleBarTitleContext);
-					}
-				}, true /* capture phase to prevent command center from opening */));
+								this.onContextMenu(e, MenuId.TitleBarTitleContext);
+							}
+						},
+						true /* capture phase to prevent command center from opening */
+					)
+				);
 			}
 		}
 
@@ -658,12 +731,14 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		if (!this.isCommandCenterVisible) {
 			if (!isShowingTitleInNativeTitlebar) {
 				this.title.textContent = this.windowTitle.value;
-				this.titleDisposables.add(this.windowTitle.onDidChange(() => {
-					this.title.textContent = this.windowTitle.value;
-					if (this.lastLayoutDimensions) {
-						this.updateLayout(this.lastLayoutDimensions); // layout menubar and other renderings in the titlebar
-					}
-				}));
+				this.titleDisposables.add(
+					this.windowTitle.onDidChange(() => {
+						this.title.textContent = this.windowTitle.value;
+						if (this.lastLayoutDimensions) {
+							this.updateLayout(this.lastLayoutDimensions); // layout menubar and other renderings in the titlebar
+						}
+					})
+				);
 			} else {
 				reset(this.title);
 			}
@@ -678,7 +753,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	}
 
 	private actionViewItemProvider(action: IAction, options: IBaseActionViewItemOptions): IActionViewItem | undefined {
-
 		// --- Custom view items registered via IActionViewItemService
 		for (const menuId of [MenuId.TitleBar, MenuId.LayoutControlMenu]) {
 			const customViewItem = this.actionViewItemService.lookUp(menuId, action.id);
@@ -721,33 +795,36 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	}
 
 	private createActionToolBar(): void {
-
 		// Creates the action tool bar. Depends on the configuration of the title bar menus
 		// Requires to be recreated whenever editor actions enablement changes
 
 		this.actionToolBarDisposable.clear();
 
-		this.actionToolBar = this.actionToolBarDisposable.add(this.instantiationService.createInstance(WorkbenchToolBar, this.actionToolBarElement, {
-			contextMenu: MenuId.TitleBarContext,
-			orientation: ActionsOrientation.HORIZONTAL,
-			ariaLabel: localize('ariaLabelTitleActions', "Title actions"),
-			getKeyBinding: action => this.getKeybinding(action),
-			overflowBehavior: { maxItems: 12, exempted: [ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID, ...EDITOR_CORE_NAVIGATION_COMMANDS] },
-			anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
-			dropdownMenuClassName: WORKBENCH_MENU_MOTION_CLASS,
-			dropdownMenuCloseAnimation: workbenchMenuCloseAnimation,
-			telemetrySource: 'titlePart',
-			highlightToggledItems: this.isAuxiliary, // Only show toggled state for auxiliary title bars
-			actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
-			hoverDelegate: this.hoverDelegate
-		}));
+		this.actionToolBar = this.actionToolBarDisposable.add(
+			this.instantiationService.createInstance(WorkbenchToolBar, this.actionToolBarElement, {
+				contextMenu: MenuId.TitleBarContext,
+				orientation: ActionsOrientation.HORIZONTAL,
+				ariaLabel: localize('ariaLabelTitleActions', 'Title actions'),
+				getKeyBinding: action => this.getKeybinding(action),
+				overflowBehavior: { maxItems: 12, exempted: [ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID, ...EDITOR_CORE_NAVIGATION_COMMANDS] },
+				anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
+				dropdownMenuClassName: WORKBENCH_MENU_MOTION_CLASS,
+				dropdownMenuCloseAnimation: workbenchMenuCloseAnimation,
+				telemetrySource: 'titlePart',
+				highlightToggledItems: this.isAuxiliary, // Only show toggled state for auxiliary title bars
+				actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
+				hoverDelegate: this.hoverDelegate
+			})
+		);
 
 		if (this.editorActionsEnabled) {
 			this.actionToolBarDisposable.add(this.editorGroupsContainer.onDidChangeActiveGroup(() => this.createActionToolBarMenus({ editorActions: true })));
 		}
 	}
 
-	private createActionToolBarMenus(update: true | { editorActions?: boolean; layoutActions?: boolean; globalActions?: boolean; activityActions?: boolean } = true): void {
+	private createActionToolBarMenus(
+		update: true | { editorActions?: boolean; layoutActions?: boolean; globalActions?: boolean; activityActions?: boolean } = true
+	): void {
 		if (update === true) {
 			update = { editorActions: true, layoutActions: true, globalActions: true, activityActions: true };
 		}
@@ -760,11 +837,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 			// they are added by the trailing global-actions pass below.
 			if (this.globalToolbarMenu) {
 				const leading: IToolbarActions = { primary: [], secondary: [] };
-				fillInActionBarActions(
-					this.globalToolbarMenu.getActions(),
-					leading,
-					actionGroup => actionGroup === TitleBarLeadingActionsGroup
-				);
+				fillInActionBarActions(this.globalToolbarMenu.getActions(), leading, actionGroup => actionGroup === TitleBarLeadingActionsGroup);
 				actions.primary.push(...leading.primary);
 				actions.primary.push(new Separator());
 			}
@@ -775,7 +848,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
 				const activeGroup = this.editorGroupsContainer.activeGroup;
 				if (activeGroup) {
-					const editorActions = activeGroup.createEditorActions(this.editorActionsChangeDisposable, this.isAuxiliary && this.isCompact ? MenuId.CompactWindowEditorTitle : MenuId.EditorTitle);
+					const editorActions = activeGroup.createEditorActions(
+						this.editorActionsChangeDisposable,
+						this.isAuxiliary && this.isCompact ? MenuId.CompactWindowEditorTitle : MenuId.EditorTitle
+					);
 
 					actions.primary.push(...editorActions.actions.primary);
 					actions.secondary.push(...editorActions.actions.secondary);
@@ -787,21 +863,14 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
 			// --- Layout Actions
 			if (this.layoutToolbarMenu) {
-				fillInActionBarActions(
-					this.layoutToolbarMenu.getActions(),
-					actions,
-					(group) => group === 'navigation'
-				);
+				fillInActionBarActions(this.layoutToolbarMenu.getActions(), actions, group => group === 'navigation');
 			}
 
 			// --- Global Actions (after layout so e.g. notification bell appears to the right of layout controls).
 			// Filter out the leading group up front so it isn't duplicated into the overflow `secondary` bucket.
 			if (this.globalToolbarMenu) {
 				const trailingGroups = this.globalToolbarMenu.getActions().filter(([group]) => group !== TitleBarLeadingActionsGroup);
-				fillInActionBarActions(
-					trailingGroups,
-					actions
-				);
+				fillInActionBarActions(trailingGroups, actions);
 			}
 
 			// --- Activity Actions (always at the end)
@@ -864,7 +933,13 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		if (update.activityActions) {
 			this.activityToolbarDisposables.clear();
 			if (this.activityActionsEnabled) {
-				this.activityToolbarDisposables.add(this.storageService.onDidChangeValue(StorageScope.PROFILE, AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY, this._store)(() => updateToolBarActions()));
+				this.activityToolbarDisposables.add(
+					this.storageService.onDidChangeValue(
+						StorageScope.PROFILE,
+						AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
+						this._store
+					)(() => updateToolBarActions())
+				);
 			}
 		}
 
@@ -876,7 +951,8 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
 		// Part container
 		if (this.element) {
-			const isWindowActive = this.activeWindowId === undefined ? this.targetWindow.document.hasFocus() : this.activeWindowId === this.targetWindow.vscodeWindowId;
+			const isWindowActive =
+				this.activeWindowId === undefined ? this.targetWindow.document.hasFocus() : this.activeWindowId === this.targetWindow.vscodeWindowId;
 			const isInactive = !this.hostService.hasFocus || !isWindowActive;
 			if (isInactive) {
 				this.element.classList.add('inactive');
@@ -891,7 +967,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 				// the background color is the workbench background.
 				return color.isOpaque() ? color : color.makeOpaque(WORKBENCH_BACKGROUND(theme));
 			};
-			const titleBackground = this.getColor(isInactive ? TITLE_BAR_INACTIVE_BACKGROUND : TITLE_BAR_ACTIVE_BACKGROUND, makeOpaque) || this.getColor(TITLE_BAR_ACTIVE_BACKGROUND, makeOpaque) || '';
+			const titleBackground =
+				this.getColor(isInactive ? TITLE_BAR_INACTIVE_BACKGROUND : TITLE_BAR_ACTIVE_BACKGROUND, makeOpaque) ||
+				this.getColor(TITLE_BAR_ACTIVE_BACKGROUND, makeOpaque) ||
+				'';
 			const shellBackground = getModernUIShellBackground(this.theme, isInactive)?.toString() ?? '';
 			this.element.style.backgroundColor = titleBackground;
 			this.layoutService.getContainer(getWindow(this.element)).style.setProperty('--modern-ui-shell-background', shellBackground);
@@ -909,7 +988,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 			const titleForeground = this.getColor(isInactive ? TITLE_BAR_INACTIVE_FOREGROUND : TITLE_BAR_ACTIVE_FOREGROUND);
 			this.element.style.color = titleForeground || '';
 
-			const titleBorder = !this.isAuxiliary && this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true ? undefined : this.getColor(TITLE_BAR_BORDER);
+			const titleBorder =
+				!this.isAuxiliary && this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true
+					? undefined
+					: this.getColor(TITLE_BAR_BORDER);
 			this.element.style.borderBottom = titleBorder ? `1px solid ${titleBorder}` : '';
 		}
 	}
@@ -943,11 +1025,11 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	}
 
 	private get editorActionsEnabled(): boolean {
-		return (this.editorGroupsContainer.partOptions.editorActionsLocation === EditorActionsLocation.TITLEBAR ||
-			(
-				this.editorGroupsContainer.partOptions.editorActionsLocation === EditorActionsLocation.DEFAULT &&
-				this.editorGroupsContainer.partOptions.showTabs === EditorTabsMode.NONE
-			));
+		return (
+			this.editorGroupsContainer.partOptions.editorActionsLocation === EditorActionsLocation.TITLEBAR ||
+			(this.editorGroupsContainer.partOptions.editorActionsLocation === EditorActionsLocation.DEFAULT &&
+				this.editorGroupsContainer.partOptions.showTabs === EditorTabsMode.NONE)
+		);
 	}
 
 	private get activityActionsEnabled(): boolean {
@@ -960,7 +1042,11 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	}
 
 	get hasZoomableElements(): boolean {
-		const hasMenubar = !(this.currentMenubarVisibility === 'hidden' || (this.currentMenubarVisibility === 'compact' && !isCompactMenuInTitlebar(this.configurationService)) || (!isWeb && isMacintosh));
+		const hasMenubar = !(
+			this.currentMenubarVisibility === 'hidden' ||
+			(this.currentMenubarVisibility === 'compact' && !isCompactMenuInTitlebar(this.configurationService)) ||
+			(!isWeb && isMacintosh)
+		);
 		const hasCommandCenter = this.isCommandCenterVisible;
 		const hasToolBarActions = this.globalActionsEnabled || this.layoutControlEnabled || this.editorActionsEnabled || this.activityActionsEnabled;
 		return hasMenubar || hasCommandCenter || hasToolBarActions;
@@ -986,7 +1072,9 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 	 * Hides optional title bar toolbars when showing them would push the trailing window controls off-screen (#303222).
 	 */
 	private updateTitleBarToolBarOverflow(): void {
-		const centerAdjacentToolBarElement = this.centerAdjacentToolBarElement?.classList.contains('has-no-actions') ? undefined : this.centerAdjacentToolBarElement;
+		const centerAdjacentToolBarElement = this.centerAdjacentToolBarElement?.classList.contains('has-no-actions')
+			? undefined
+			: this.centerAdjacentToolBarElement;
 		const updateToolBarElement = this.updateToolBarElement?.classList.contains('has-no-actions') ? undefined : this.updateToolBarElement;
 
 		this.centerAdjacentToolBarElement?.classList.remove('overflowing');
@@ -1046,7 +1134,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 }
 
 export class MainBrowserTitlebarPart extends BrowserTitlebarPart {
-
 	constructor(
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IConfigurationService configurationService: IConfigurationService,
@@ -1061,9 +1148,26 @@ export class MainBrowserTitlebarPart extends BrowserTitlebarPart {
 		@IEditorService editorService: IEditorService,
 		@IMenuService menuService: IMenuService,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
+		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
-		super(Parts.TITLEBAR_PART, mainWindow, editorGroupService.mainPart, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorService, menuService, keybindingService, actionViewItemService);
+		super(
+			Parts.TITLEBAR_PART,
+			mainWindow,
+			editorGroupService.mainPart,
+			contextMenuService,
+			configurationService,
+			environmentService,
+			instantiationService,
+			themeService,
+			storageService,
+			layoutService,
+			contextKeyService,
+			hostService,
+			editorService,
+			menuService,
+			keybindingService,
+			actionViewItemService
+		);
 	}
 }
 
@@ -1075,10 +1179,11 @@ export interface IAuxiliaryTitlebarPart extends ITitlebarPart, IView {
 }
 
 export class AuxiliaryBrowserTitlebarPart extends BrowserTitlebarPart implements IAuxiliaryTitlebarPart {
-
 	private static COUNTER = 1;
 
-	get height() { return this.minimumHeight; }
+	get height() {
+		return this.minimumHeight;
+	}
 
 	constructor(
 		readonly container: HTMLElement,
@@ -1097,14 +1202,30 @@ export class AuxiliaryBrowserTitlebarPart extends BrowserTitlebarPart implements
 		@IEditorService editorService: IEditorService,
 		@IMenuService menuService: IMenuService,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
+		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
 		const id = AuxiliaryBrowserTitlebarPart.COUNTER++;
-		super(`workbench.parts.auxiliaryTitle.${id}`, getWindow(container), editorGroupsContainer, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorService, menuService, keybindingService, actionViewItemService);
+		super(
+			`workbench.parts.auxiliaryTitle.${id}`,
+			getWindow(container),
+			editorGroupsContainer,
+			contextMenuService,
+			configurationService,
+			environmentService,
+			instantiationService,
+			themeService,
+			storageService,
+			layoutService,
+			contextKeyService,
+			hostService,
+			editorService,
+			menuService,
+			keybindingService,
+			actionViewItemService
+		);
 	}
 
 	override get preventZoom(): boolean {
-
 		// Prevent zooming behavior if any of the following conditions are met:
 		// 1. Shrinking below the window control size (zoom < 1)
 		// 2. No custom items are present in the main title bar

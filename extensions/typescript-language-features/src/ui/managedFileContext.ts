@@ -61,4 +61,3 @@ export default class ManagedFileContextManager extends Disposable {
 		return isJsConfigOrTsConfigFileName(editor.document.fileName);
 	}
 }
-

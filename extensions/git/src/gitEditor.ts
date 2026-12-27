@@ -15,7 +15,6 @@ interface GitEditorRequest {
 }
 
 export class GitEditor implements IIPCHandler, ITerminalEnvironmentProvider {
-
 	private env: { [key: string]: string };
 	private disposable: IDisposable = EmptyDisposable;
 
@@ -42,8 +41,8 @@ export class GitEditor implements IIPCHandler, ITerminalEnvironmentProvider {
 
 			const isCommitMessageTab = (tab: Tab) => tab.input instanceof TabInputText && tab.input.uri.toString() === uri.toString();
 
-			return new Promise((c) => {
-				const onDidClose = window.tabGroups.onDidChangeTabs(async (tabs) => {
+			return new Promise(c => {
+				const onDidClose = window.tabGroups.onDidChangeTabs(async tabs => {
 					if (!tabs.closed.some(isCommitMessageTab)) {
 						return;
 					}
@@ -82,7 +81,7 @@ export class GitEditor implements IIPCHandler, ITerminalEnvironmentProvider {
 export class GitEditorDocumentLinkProvider implements DocumentLinkProvider {
 	private readonly _regex = /^#\s+(modified|new file|deleted|renamed|copied|type change):\s+(?<file1>.*?)(?:\s+->\s+(?<file2>.*))*$/gm;
 
-	constructor(private readonly _model: Model) { }
+	constructor(private readonly _model: Model) {}
 
 	provideDocumentLinks(document: TextDocument, token: CancellationToken): DocumentLink[] {
 		if (token.isCancellationRequested) {
@@ -118,9 +117,7 @@ export class GitEditorDocumentLinkProvider implements DocumentLinkProvider {
 		const startPosition = document.positionAt(match.index + startIndex);
 		const endPosition = document.positionAt(match.index + startIndex + file.length);
 
-		const documentLink = new DocumentLink(
-			new Range(startPosition, endPosition),
-			Uri.file(path.join(repository.root, file)));
+		const documentLink = new DocumentLink(new Range(startPosition, endPosition), Uri.file(path.join(repository.root, file)));
 		documentLink.tooltip = l10n.t('Open File');
 
 		return documentLink;

@@ -49,7 +49,7 @@ export interface IWebviewWorkbenchService {
 		viewType: string,
 		title: string,
 		iconPath: WebviewIconPath | undefined,
-		showOptions: IWebViewShowOptions,
+		showOptions: IWebViewShowOptions
 	): WebviewInput;
 
 	/**
@@ -67,11 +67,7 @@ export interface IWebviewWorkbenchService {
 	/**
 	 * Reveal an already opened webview editor in the workbench.
 	 */
-	revealWebview(
-		webview: WebviewInput,
-		group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE,
-		preserveFocus: boolean
-	): void;
+	revealWebview(webview: WebviewInput, group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE, preserveFocus: boolean): void;
 
 	/**
 	 * Register a new {@link WebviewResolver}.
@@ -111,7 +107,6 @@ function canRevive(reviver: WebviewResolver, webview: WebviewInput): boolean {
 }
 
 export class LazilyResolvedWebviewEditorInput extends WebviewInput {
-
 	private _resolved = false;
 	private _resolvePromise?: CancelablePromise<void>;
 
@@ -119,7 +114,7 @@ export class LazilyResolvedWebviewEditorInput extends WebviewInput {
 		init: WebviewInputInitInfo,
 		webview: IOverlayWebview,
 		@IThemeService themeService: IThemeService,
-		@IWebviewWorkbenchService private readonly _webviewWorkbenchService: IWebviewWorkbenchService,
+		@IWebviewWorkbenchService private readonly _webviewWorkbenchService: IWebviewWorkbenchService
 	) {
 		super(init, webview, themeService);
 	}
@@ -163,7 +158,6 @@ export class LazilyResolvedWebviewEditorInput extends WebviewInput {
 	}
 }
 
-
 class RevivalPool {
 	private _awaitingRevival: Array<{
 		readonly input: WebviewInput;
@@ -186,7 +180,7 @@ class RevivalPool {
 			token.onCancellationRequested(() => {
 				remove();
 				promise.cancel();
-			}),
+			})
 		);
 
 		this._awaitingRevival.push({ input, promise, disposable });
@@ -199,13 +193,18 @@ class RevivalPool {
 		this._awaitingRevival = this._awaitingRevival.filter(({ input }) => !canRevive(reviver, input));
 
 		for (const { input, promise: resolve, disposable } of toRevive) {
-			reviver.resolveWebview(input, token).then(x => resolve.complete(x), err => resolve.error(err)).finally(() => {
-				disposable.dispose();
-			});
+			reviver
+				.resolveWebview(input, token)
+				.then(
+					x => resolve.complete(x),
+					err => resolve.error(err)
+				)
+				.finally(() => {
+					disposable.dispose();
+				});
 		}
 	}
 }
-
 
 export class WebviewEditorService extends Disposable implements IWebviewWorkbenchService {
 	declare readonly _serviceBrand: undefined;
@@ -217,23 +216,29 @@ export class WebviewEditorService extends Disposable implements IWebviewWorkbenc
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
 		@IEditorService private readonly _editorService: IEditorService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IWebviewService private readonly _webviewService: IWebviewService,
+		@IWebviewService private readonly _webviewService: IWebviewService
 	) {
 		super();
 
-		this._register(editorGroupsService.registerContextKeyProvider({
-			contextKey: CONTEXT_ACTIVE_WEBVIEW_PANEL_ID,
-			getGroupContextKeyValue: (group) => this.getWebviewId(group.activeEditor),
-		}));
+		this._register(
+			editorGroupsService.registerContextKeyProvider({
+				contextKey: CONTEXT_ACTIVE_WEBVIEW_PANEL_ID,
+				getGroupContextKeyValue: group => this.getWebviewId(group.activeEditor)
+			})
+		);
 
-		this._register(_editorService.onDidActiveEditorChange(() => {
-			this.updateActiveWebview();
-		}));
+		this._register(
+			_editorService.onDidActiveEditorChange(() => {
+				this.updateActiveWebview();
+			})
+		);
 
 		// The user may have switched focus between two sides of a diff editor
-		this._register(_webviewService.onDidChangeActiveWebview(() => {
-			this.updateActiveWebview();
-		}));
+		this._register(
+			_webviewService.onDidChangeActiveWebview(() => {
+				this.updateActiveWebview();
+			})
+		);
 
 		this.updateActiveWebview();
 	}
@@ -282,33 +287,41 @@ export class WebviewEditorService extends Disposable implements IWebviewWorkbenc
 		viewType: string,
 		title: string,
 		iconPath: WebviewIconPath | undefined,
-		showOptions: IWebViewShowOptions,
+		showOptions: IWebViewShowOptions
 	): WebviewInput {
 		const webview = this._webviewService.createWebviewOverlay(webviewInitInfo);
-		const webviewInput = this._instantiationService.createInstance(WebviewInput, { viewType, name: title, providedId: webviewInitInfo.providedViewType, iconPath }, webview);
-		this._editorService.openEditor(webviewInput, {
-			pinned: true,
-			preserveFocus: showOptions.preserveFocus,
-			// preserve pre 1.38 behaviour to not make group active when preserveFocus: true
-			// but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
-			activation: showOptions.preserveFocus ? EditorActivation.RESTORE : undefined
-		}, showOptions.group);
+		const webviewInput = this._instantiationService.createInstance(
+			WebviewInput,
+			{ viewType, name: title, providedId: webviewInitInfo.providedViewType, iconPath },
+			webview
+		);
+		this._editorService.openEditor(
+			webviewInput,
+			{
+				pinned: true,
+				preserveFocus: showOptions.preserveFocus,
+				// preserve pre 1.38 behaviour to not make group active when preserveFocus: true
+				// but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
+				activation: showOptions.preserveFocus ? EditorActivation.RESTORE : undefined
+			},
+			showOptions.group
+		);
 		return webviewInput;
 	}
 
-	public revealWebview(
-		webview: WebviewInput,
-		group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE,
-		preserveFocus: boolean
-	): void {
+	public revealWebview(webview: WebviewInput, group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE, preserveFocus: boolean): void {
 		const topLevelEditor = this.findTopLevelEditorForWebview(webview);
 
-		this._editorService.openEditor(topLevelEditor, {
-			preserveFocus,
-			// preserve pre 1.38 behaviour to not make group active when preserveFocus: true
-			// but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
-			activation: preserveFocus ? EditorActivation.RESTORE : undefined
-		}, group);
+		this._editorService.openEditor(
+			topLevelEditor,
+			{
+				preserveFocus,
+				// preserve pre 1.38 behaviour to not make group active when preserveFocus: true
+				// but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
+				activation: preserveFocus ? EditorActivation.RESTORE : undefined
+			},
+			group
+		);
 	}
 
 	private findTopLevelEditorForWebview(webview: WebviewInput): EditorInput {
@@ -336,12 +349,16 @@ export class WebviewEditorService extends Disposable implements IWebviewWorkbenc
 		const webview = this._webviewService.createWebviewOverlay(options.webviewInitInfo);
 		webview.state = options.state;
 
-		const webviewInput = this._instantiationService.createInstance(LazilyResolvedWebviewEditorInput, {
-			viewType: options.viewType,
-			providedId: options.webviewInitInfo.providedViewType,
-			name: options.title,
-			iconPath: options.iconPath
-		}, webview);
+		const webviewInput = this._instantiationService.createInstance(
+			LazilyResolvedWebviewEditorInput,
+			{
+				viewType: options.viewType,
+				providedId: options.webviewInitInfo.providedViewType,
+				name: options.title,
+				iconPath: options.iconPath
+			},
+			webview
+		);
 		webviewInput.iconPath = options.iconPath;
 
 		if (typeof options.group === 'number') {

@@ -57,7 +57,6 @@ interface IMarkEntry {
  * hover card.
  */
 export class PromptTimelineRulerRail extends Disposable implements IPromptTimelineRail {
-
 	private readonly _domNode: HTMLElement;
 	private readonly _marksContainer: HTMLElement;
 	private readonly _card: PromptTimelineCard;
@@ -104,12 +103,14 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 	private readonly _onDidReviewFile = this._register(new Emitter<IPromptReviewFileEvent>());
 	readonly onDidReviewFile: Event<IPromptReviewFileEvent> = this._onDidReviewFile.event;
 
-	get domNode(): HTMLElement { return this._domNode; }
+	get domNode(): HTMLElement {
+		return this._domNode;
+	}
 
 	constructor() {
 		super();
 		this._domNode = $('nav.prompt-timeline-rail.prompt-timeline-rail-ruler');
-		this._domNode.setAttribute('aria-label', localize('promptTimeline.railLabel', "Prompt timeline"));
+		this._domNode.setAttribute('aria-label', localize('promptTimeline.railLabel', 'Prompt timeline'));
 		this._domNode.setAttribute('role', 'toolbar');
 		this._domNode.setAttribute('aria-orientation', 'vertical');
 		this._marksContainer = append(this._domNode, $('.prompt-timeline-ruler-marks'));
@@ -125,20 +126,26 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 		// hover/move converts the pointer Y to lane-local space without a per-event
 		// getBoundingClientRect (a forced reflow that would stutter while the transcript's styles are
 		// dirty during scroll).
-		this._register(addDisposableListener(this._marksContainer, EventType.MOUSE_ENTER, e => {
-			this._laneTop = this._laneTopNow();
-			this._hovering = true;
-			this._fanHide.clear(); // hovering keeps the fan open — no linger countdown
-			this._engage(e.clientY - this._laneTop);
-		}));
-		this._register(addDisposableListener(this._marksContainer, EventType.MOUSE_MOVE, e => {
-			this._hovering = true;
-			this._engage(e.clientY - this._laneTop);
-		}));
-		this._register(addDisposableListener(this._marksContainer, EventType.MOUSE_LEAVE, () => {
-			this._hovering = false;
-			this._scheduleFanHide();
-		}));
+		this._register(
+			addDisposableListener(this._marksContainer, EventType.MOUSE_ENTER, e => {
+				this._laneTop = this._laneTopNow();
+				this._hovering = true;
+				this._fanHide.clear(); // hovering keeps the fan open — no linger countdown
+				this._engage(e.clientY - this._laneTop);
+			})
+		);
+		this._register(
+			addDisposableListener(this._marksContainer, EventType.MOUSE_MOVE, e => {
+				this._hovering = true;
+				this._engage(e.clientY - this._laneTop);
+			})
+		);
+		this._register(
+			addDisposableListener(this._marksContainer, EventType.MOUSE_LEAVE, () => {
+				this._hovering = false;
+				this._scheduleFanHide();
+			})
+		);
 
 		// The fan is a pointer-only flourish, so it must respect reduced-motion. Read it now and
 		// track changes; keyboard users always get the calm, static marks + card + navigation.
@@ -146,24 +153,30 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 		const reducedMotionQuery = win.matchMedia?.('(prefers-reduced-motion: reduce)');
 		if (reducedMotionQuery) {
 			this._reducedMotion = reducedMotionQuery.matches;
-			this._register(addDisposableListener(reducedMotionQuery, 'change', () => {
-				this._reducedMotion = reducedMotionQuery.matches;
-				this._applyFan();
-			}));
+			this._register(
+				addDisposableListener(reducedMotionQuery, 'change', () => {
+					this._reducedMotion = reducedMotionQuery.matches;
+					this._applyFan();
+				})
+			);
 		}
 
 		// Keyboard focus reveals a calm dock: the marks stay up (`:focus-within` in CSS) but the fisheye
 		// is suppressed, so tabbing through never leaves the pills magnified from an earlier scroll.
-		this._register(addDisposableListener(this._domNode, EventType.FOCUS_IN, () => {
-			this._focused = true;
-			this._collapseFan();
-		}));
-		this._register(addDisposableListener(this._domNode, EventType.FOCUS_OUT, () => {
-			if (!this._domNode.contains(getWindow(this._domNode).document.activeElement)) {
-				this._focused = false;
-				this._card.scheduleHide();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._domNode, EventType.FOCUS_IN, () => {
+				this._focused = true;
+				this._collapseFan();
+			})
+		);
+		this._register(
+			addDisposableListener(this._domNode, EventType.FOCUS_OUT, () => {
+				if (!this._domNode.contains(getWindow(this._domNode).document.activeElement)) {
+					this._focused = false;
+					this._card.scheduleHide();
+				}
+			})
+		);
 	}
 
 	setFilesProvider(provider: (tick: PromptTick) => readonly PromptFileDiff[]): void {
@@ -171,8 +184,7 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 	}
 
 	setTicks(ticks: readonly PromptTick[]): void {
-		const sameStructure = ticks.length === this._marks.length
-			&& ticks.every((t, i) => this._marks[i]?.tick.requestId === t.requestId);
+		const sameStructure = ticks.length === this._marks.length && ticks.every((t, i) => this._marks[i]?.tick.requestId === t.requestId);
 		if (sameStructure) {
 			for (let i = 0; i < ticks.length; i++) {
 				if (!promptTickEquals(this._marks[i].tick, ticks[i])) {
@@ -202,7 +214,12 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 			const requestId = tick.requestId;
 			this._markDisposables.add(addDisposableListener(button, EventType.CLICK, () => this._onDidSelect.fire(requestId)));
 			this._markDisposables.add(addDisposableListener(button, EventType.MOUSE_ENTER, () => this._showCard(entry)));
-			this._markDisposables.add(addDisposableListener(button, EventType.FOCUS, () => { this._showCard(entry); this._updateTabStops(this._marks.indexOf(entry)); }));
+			this._markDisposables.add(
+				addDisposableListener(button, EventType.FOCUS, () => {
+					this._showCard(entry);
+					this._updateTabStops(this._marks.indexOf(entry));
+				})
+			);
 			this._markDisposables.add(addDisposableListener(button, EventType.MOUSE_LEAVE, () => this._card.scheduleHide()));
 			this._marks.push(entry);
 		}
@@ -232,11 +249,20 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 		const currentIndex = this._marks.findIndex(m => m.button === getWindow(this._domNode).document.activeElement);
 		let nextIndex: number;
 		switch (event.keyCode) {
-			case KeyCode.DownArrow: nextIndex = Math.min(this._marks.length - 1, currentIndex + 1); break;
-			case KeyCode.UpArrow: nextIndex = Math.max(0, currentIndex - 1); break;
-			case KeyCode.Home: nextIndex = 0; break;
-			case KeyCode.End: nextIndex = this._marks.length - 1; break;
-			default: return;
+			case KeyCode.DownArrow:
+				nextIndex = Math.min(this._marks.length - 1, currentIndex + 1);
+				break;
+			case KeyCode.UpArrow:
+				nextIndex = Math.max(0, currentIndex - 1);
+				break;
+			case KeyCode.Home:
+				nextIndex = 0;
+				break;
+			case KeyCode.End:
+				nextIndex = this._marks.length - 1;
+				break;
+			default:
+				return;
 		}
 		event.preventDefault();
 		event.stopPropagation();
@@ -313,9 +339,7 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 		// `contentTop`s are in the adaptive ESTIMATED space (summing to `layout.total`), but
 		// `layout.scrollTop`/`scrollHeight` are the transcript's REAL scroll space. Under virtualization
 		// those spaces differ, so scale the scroll position into the estimated space before comparing.
-		const scrollTop = layout.scrollHeight > 0
-			? (layout.scrollTop / layout.scrollHeight) * layout.total
-			: layout.scrollTop;
+		const scrollTop = layout.scrollHeight > 0 ? (layout.scrollTop / layout.scrollHeight) * layout.total : layout.scrollTop;
 		if (scrollTop <= pts[0].contentTop) {
 			return pts[0].center;
 		}
@@ -602,8 +626,7 @@ export class PromptTimelineRulerRail extends Disposable implements IPromptTimeli
 		// is the Y relative to the rail; the hovered mark sits near the fan focus, where its
 		// magnification translate is ~0, so this matches the visible position. Falls back to a
 		// measured rect only if the mark has not been laid out yet.
-		const centerY = entry.baseCenter
-			?? (entry.button.getBoundingClientRect().top - this._domNode.getBoundingClientRect().top + MIN_TARGET / 2);
+		const centerY = entry.baseCenter ?? entry.button.getBoundingClientRect().top - this._domNode.getBoundingClientRect().top + MIN_TARGET / 2;
 		this._card.show(entry.tick, centerY);
 	}
 

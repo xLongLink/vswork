@@ -14,9 +14,18 @@ import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { escapeModelIdForTelemetry, ITelemetryService, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchAssignmentService } from '../../../../services/assignment/common/assignmentService.js';
-import { ChatModelFeedbackSurveyStepKind, IChatModelFeedbackSurveyConfig, matchesChatModelFeedbackSurvey, parseChatModelFeedbackSurveyConfig } from '../../common/feedbackSurvey/chatModelFeedbackSurveyConfig.js';
+import {
+	ChatModelFeedbackSurveyStepKind,
+	IChatModelFeedbackSurveyConfig,
+	matchesChatModelFeedbackSurvey,
+	parseChatModelFeedbackSurveyConfig
+} from '../../common/feedbackSurvey/chatModelFeedbackSurveyConfig.js';
 import { expandModelMatchCandidates, modelSelectorAliases } from '../../common/expPayload.js';
-import { CHAT_MODEL_FEEDBACK_SURVEY_TELEMETRY_COMMAND_ID, ChatModelFeedbackSurveyEventKind, IChatModelFeedbackSurveyTelemetryEvent } from '../../common/feedbackSurvey/chatModelFeedbackSurveyTelemetry.js';
+import {
+	CHAT_MODEL_FEEDBACK_SURVEY_TELEMETRY_COMMAND_ID,
+	ChatModelFeedbackSurveyEventKind,
+	IChatModelFeedbackSurveyTelemetryEvent
+} from '../../common/feedbackSurvey/chatModelFeedbackSurveyTelemetry.js';
 import { ILanguageModelsService, isUserProvidedModel } from '../../common/languageModels.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { IChatResponseViewModel } from '../../common/model/chatViewModel.js';
@@ -35,7 +44,7 @@ const STORAGE_PREFIX = 'chat.modelFeedbackSurvey.';
 export const enum ChatModelFeedbackSurveyStatus {
 	/** Available but not showing: only the feedback control is rendered. */
 	Collapsed = 'collapsed',
-	Open = 'open',
+	Open = 'open'
 }
 
 /** What caused the survey to open, recorded so the funnel can separate the two paths. */
@@ -152,12 +161,25 @@ type ChatModelFeedbackSurveyPublicClassification = {
 	surveyId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the experiment-configured survey.' };
 	surveyInstanceId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random identifier linking events for one survey instance.' };
 	stepCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions in the survey.' };
-	trigger: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What opened the survey: the user, the prompting chance, or switching away from the surveyed model.' };
+	trigger: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What opened the survey: the user, the prompting chance, or switching away from the surveyed model.';
+	};
 	stepId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configured identifier of the answered multiple choice question.' };
-	stepIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The zero-based index of the answered or abandoned question.' };
+	stepIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The zero-based index of the answered or abandoned question.';
+	};
 	answerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The selected predefined option identifier. Never contains free text.' };
 	modelId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The model selected for the surveyed request.' };
-	resolvedModelId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The model the surveyed request was resolved to, for example by Auto.' };
+	resolvedModelId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The model the surveyed request was resolved to, for example by Auto.';
+	};
 	modeId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat mode of the surveyed request.' };
 	harness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The Agent Host harness of the surveyed session, when applicable.' };
 	sessionType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat session type of the surveyed session.' };
@@ -172,7 +194,6 @@ function isInProgress(state: IMutableSurveyState): boolean {
 }
 
 export class ChatModelFeedbackSurveyService extends Disposable implements IChatModelFeedbackSurveyService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeSurveyState = this._register(new Emitter<IChatModelFeedbackSurveyChangeEvent>());
@@ -201,7 +222,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 		@IChatService private readonly chatService: IChatService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -300,7 +321,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			openTrigger: undefined,
 			dimensions: this.readDimensions(response),
 			publicDimensions: this.readPublicDimensions(response),
-			shownReported: false,
+			shownReported: false
 		};
 		this._states.set(key, state);
 		this._lastSurveyedResponse.set(response.sessionResource.toString(), key);
@@ -452,7 +473,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 		}
 
 		const misses = this.readPromptMisses(state.config);
-		const probability = Math.min(chance.initial + (chance.increment * misses), chance.max);
+		const probability = Math.min(chance.initial + chance.increment * misses, chance.max);
 		if (Math.random() < probability) {
 			return true;
 		}
@@ -565,14 +586,15 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			resolvedModelId: this.getResolvedModelId(response),
 			modeId: request?.modeInfo?.telemetryModeId,
 			harness: this.getHarness(response.sessionResource),
-			sessionType: getChatSessionType(response.sessionResource),
-		}) ? this._config : undefined;
+			sessionType: getChatSessionType(response.sessionResource)
+		})
+			? this._config
+			: undefined;
 	}
 
 	/** Answers that could never be sent must not be collected in the first place. */
 	private isFeedbackUiEnabled(): boolean {
-		return this.configurationService.getValue<boolean>(FEEDBACK_ENABLED_CONFIG) !== false
-			&& this.telemetryService.telemetryLevel !== TelemetryLevel.NONE;
+		return this.configurationService.getValue<boolean>(FEEDBACK_ENABLED_CONFIG) !== false && this.telemetryService.telemetryLevel !== TelemetryLevel.NONE;
 	}
 
 	private getResolvedModelId(response: IChatResponseViewModel): string | undefined {
@@ -620,7 +642,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			answers: state.answers,
 			commentDraft: state.commentDraft,
 			isSubmitted: state.isSubmitted,
-			openTrigger: state.openTrigger,
+			openTrigger: state.openTrigger
 		};
 	}
 
@@ -678,7 +700,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 		this.report(state, 'step', {
 			stepId: textStep.id,
 			stepIndex: state.config.steps.length - 1,
-			comment: clamped,
+			comment: clamped
 		});
 	}
 
@@ -689,7 +711,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			resolvedModelId: escapeModelIdForTelemetry(this.getResolvedModelId(response)),
 			modeId: request?.modeInfo?.telemetryModeId,
 			harness: this.getHarness(response.sessionResource),
-			sessionType: getChatSessionType(response.sessionResource),
+			sessionType: getChatSessionType(response.sessionResource)
 		};
 	}
 
@@ -704,21 +726,22 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 		const request = response.model.request;
 		const selectedModelId = request?.modelId;
 		const metadata = selectedModelId ? this.languageModelsService.lookupLanguageModel(selectedModelId) : undefined;
-		const builtInMetadata = selectedModelId && metadata && !isUserProvidedModel({ identifier: selectedModelId, metadata }, this.languageModelsService) ? metadata : undefined;
+		const builtInMetadata =
+			selectedModelId && metadata && !isUserProvidedModel({ identifier: selectedModelId, metadata }, this.languageModelsService) ? metadata : undefined;
 		const session = getChatSessionTelemetryContext(response.sessionResource);
 		return {
 			modelId: selectedModelId ? (escapeModelIdForTelemetry(builtInMetadata?.id) ?? 'unknown') : undefined,
 			resolvedModelId: builtInMetadata ? escapeModelIdForTelemetry(this.getResolvedModelId(response)) : undefined,
 			modeId: request?.modeInfo?.telemetryModeId,
 			harness: this.getHarness(response.sessionResource) ?? session.harness,
-			sessionType: session.sessionType,
+			sessionType: session.sessionType
 		};
 	}
 
 	private report(
 		state: IMutableSurveyState,
 		kind: ChatModelFeedbackSurveyEventKind,
-		details: Pick<IChatModelFeedbackSurveyTelemetryEvent, 'stepId' | 'stepIndex' | 'answerId' | 'comment' | 'trigger'>,
+		details: Pick<IChatModelFeedbackSurveyTelemetryEvent, 'stepId' | 'stepIndex' | 'answerId' | 'comment' | 'trigger'>
 	): void {
 		if (!this.isFeedbackUiEnabled()) {
 			return; // never let survey content cross the process boundary when feedback is off
@@ -731,11 +754,12 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			stepCount: state.config.steps.length,
 			...details,
 			...state.dimensions,
-			requestId: state.requestId,
+			requestId: state.requestId
 		};
 
 		// Best effort: the survey must never interfere with the chat session.
-		this.commandService.executeCommand(CHAT_MODEL_FEEDBACK_SURVEY_TELEMETRY_COMMAND_ID, event)
+		this.commandService
+			.executeCommand(CHAT_MODEL_FEEDBACK_SURVEY_TELEMETRY_COMMAND_ID, event)
 			.catch(err => this.logService.trace(`[chatModelFeedbackSurvey] failed to report '${kind}': ${err}`));
 
 		// A step event with a comment holds only free text, so there is nothing to mirror.
@@ -764,7 +788,7 @@ export class ChatModelFeedbackSurveyService extends Disposable implements IChatM
 			modeId: dimensions.modeId,
 			harness: dimensions.harness,
 			sessionType: dimensions.sessionType,
-			requestId: event.requestId,
+			requestId: event.requestId
 		});
 	}
 }

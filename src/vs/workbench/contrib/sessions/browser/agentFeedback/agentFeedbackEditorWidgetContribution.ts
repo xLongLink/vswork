@@ -29,7 +29,6 @@ import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '../../../comments/common/
  * Widgets start collapsed and expand when navigated to.
  */
 export class AgentFeedbackEditorWidgetContribution extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'agentFeedback.editorWidgetContribution';
 
 	private readonly _widgets: AgentFeedbackEditorWidget[] = [];
@@ -43,7 +42,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 	 */
 	private readonly _composerDraftState: IComposerDraftState = {
 		drafts: new Map<string, IComposerDraft>(),
-		focusedCommentId: undefined,
+		focusedCommentId: undefined
 	};
 
 	constructor(
@@ -51,43 +50,53 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
-		this._store.add(this._agentFeedbackService.onDidChangeNavigation(({ sessionResource, reveal }) => {
-			if (reveal && this._sessionResource && sessionResource.toString() === this._sessionResource.toString()) {
+		this._store.add(
+			this._agentFeedbackService.onDidChangeNavigation(({ sessionResource, reveal }) => {
+				if (reveal && this._sessionResource && sessionResource.toString() === this._sessionResource.toString()) {
+					this._handleNavigation();
+				}
+			})
+		);
+
+		const rebuildSignal = observableSignalFromEvent(
+			this,
+			Event.any(
+				this._agentFeedbackService.onDidChangeFeedback,
+				this._agentFeedbackService.onDidChangeFeedbackVisibility,
+				this._agentFeedbackService.onDidChangeFeedbackScope,
+				Event.filter(this._configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)),
+				this._editor.onDidChangeModel
+			)
+		);
+
+		this._store.add(
+			Event.any(
+				this._editor.onDidScrollChange,
+				this._editor.onDidLayoutChange
+			)(() => {
+				for (const widget of this._widgets) {
+					widget.relayout();
+				}
+			})
+		);
+
+		this._store.add(
+			autorun(reader => {
+				rebuildSignal.read(reader);
+				this._resolveSession();
+				if (!this._sessionResource) {
+					this._clearWidgets();
+					return;
+				}
+
+				this._rebuildWidgets(this._codeReviewService.getPRReviewState(this._sessionResource).read(reader));
 				this._handleNavigation();
-			}
-		}));
-
-		const rebuildSignal = observableSignalFromEvent(this, Event.any(
-			this._agentFeedbackService.onDidChangeFeedback,
-			this._agentFeedbackService.onDidChangeFeedbackVisibility,
-			this._agentFeedbackService.onDidChangeFeedbackScope,
-			Event.filter(this._configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)),
-			this._editor.onDidChangeModel,
-		));
-
-		this._store.add(Event.any(this._editor.onDidScrollChange, this._editor.onDidLayoutChange)(() => {
-			for (const widget of this._widgets) {
-				widget.relayout();
-			}
-		}));
-
-		this._store.add(autorun(reader => {
-			rebuildSignal.read(reader);
-			this._resolveSession();
-			if (!this._sessionResource) {
-				this._clearWidgets();
-				return;
-			}
-
-			this._rebuildWidgets(
-				this._codeReviewService.getPRReviewState(this._sessionResource).read(reader),
-			);
-			this._handleNavigation();
-		}));
+			})
+		);
 	}
 
 	private _resolveSession(): void {
@@ -100,7 +109,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 	}
 
 	private _rebuildWidgets(
-		prReviewState: IPRReviewState | undefined = this._sessionResource ? this._codeReviewService.getPRReviewState(this._sessionResource).get() : undefined,
+		prReviewState: IPRReviewState | undefined = this._sessionResource ? this._codeReviewService.getPRReviewState(this._sessionResource).get() : undefined
 	): void {
 		this._clearWidgets();
 
@@ -118,7 +127,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 			this._agentFeedbackService.getFeedback(this._sessionResource),
 			prReviewState,
 			this._agentFeedbackService.getVisibleResolvedFeedbackIds(this._sessionResource),
-			shouldIncludeRawPRReviewComments(this._agentFeedbackService, this._sessionResource),
+			shouldIncludeRawPRReviewComments(this._agentFeedbackService, this._sessionResource)
 		);
 		const fileComments = this._getCommentsForModel(model.uri, comments);
 		if (fileComments.length === 0) {
@@ -132,18 +141,26 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 		// further down.
 		for (let i = groups.length - 1; i >= 0; i--) {
 			const group = groups[i];
-			const widget = this._instantiationService.createInstance(AgentFeedbackEditorWidget, this._editor, group, this._sessionResource, this._composerDraftState);
+			const widget = this._instantiationService.createInstance(
+				AgentFeedbackEditorWidget,
+				this._editor,
+				group,
+				this._sessionResource,
+				this._composerDraftState
+			);
 			this._widgets.push(widget);
 
 			// Ensure only one widget is expanded per file at a time: when a
 			// widget expands, collapse all others.
-			this._widgetListeners.add(widget.onDidExpand(() => {
-				for (const other of this._widgets) {
-					if (other !== widget && other.isExpanded) {
-						other.collapse();
+			this._widgetListeners.add(
+				widget.onDidExpand(() => {
+					for (const other of this._widgets) {
+						if (other !== widget && other.isExpanded) {
+							other.collapse();
+						}
 					}
-				}
-			}));
+				})
+			);
 
 			widget.layout(group[0].range.startLineNumber);
 			widget.restoreComposerFocus();
@@ -200,13 +217,14 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 
 	private _changeMatchesFsPath(change: ISessionFileChange, resourceUri: URI): boolean {
 		if (isIChatSessionFileChange2(change)) {
-			return change.uri.fsPath === resourceUri.fsPath
-				|| change.modifiedUri?.fsPath === resourceUri.fsPath
-				|| change.originalUri?.fsPath === resourceUri.fsPath;
+			return (
+				change.uri.fsPath === resourceUri.fsPath ||
+				change.modifiedUri?.fsPath === resourceUri.fsPath ||
+				change.originalUri?.fsPath === resourceUri.fsPath
+			);
 		}
 
-		return change.modifiedUri.fsPath === resourceUri.fsPath
-			|| change.originalUri?.fsPath === resourceUri.fsPath;
+		return change.modifiedUri.fsPath === resourceUri.fsPath || change.originalUri?.fsPath === resourceUri.fsPath;
 	}
 
 	private _isCurrentOrModifiedResource(change: ISessionFileChange, resourceUri: URI): boolean {
@@ -232,7 +250,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 			this._agentFeedbackService.getFeedback(this._sessionResource),
 			this._codeReviewService.getPRReviewState(this._sessionResource).get(),
 			this._agentFeedbackService.getVisibleResolvedFeedbackIds(this._sessionResource),
-			shouldIncludeRawPRReviewComments(this._agentFeedbackService, this._sessionResource),
+			shouldIncludeRawPRReviewComments(this._agentFeedbackService, this._sessionResource)
 		);
 		const bearing = this._agentFeedbackService.getNavigationBearing(this._sessionResource, comments);
 		// A passive anchor (set without reveal) must not expand, focus or scroll to its comment,
@@ -264,10 +282,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
 		}
 
 		// Reveal the feedback range in the editor
-		const range = new Range(
-			activeFeedback.range.startLineNumber, 1,
-			activeFeedback.range.endLineNumber, 1
-		);
+		const range = new Range(activeFeedback.range.startLineNumber, 1, activeFeedback.range.endLineNumber, 1);
 		this._editor.revealRangeInCenterIfOutsideViewport(range, ScrollType.Smooth);
 	}
 

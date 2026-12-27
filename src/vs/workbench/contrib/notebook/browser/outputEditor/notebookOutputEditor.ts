@@ -24,7 +24,16 @@ import { IEditorGroup } from '../../../../services/editor/common/editorGroupsSer
 import { IEditorResolverService, RegisteredEditorPriority } from '../../../../services/editor/common/editorResolverService.js';
 import { CellUri, NOTEBOOK_OUTPUT_EDITOR_ID } from '../../common/notebookCommon.js';
 import { INotebookService } from '../../common/notebookService.js';
-import { CellEditState, IBaseCellEditorOptions, ICellOutputViewModel, ICommonCellInfo, IGenericCellViewModel, IInsetRenderOutput, INotebookEditorCreationOptions, RenderOutputType } from '../notebookBrowser.js';
+import {
+	CellEditState,
+	IBaseCellEditorOptions,
+	ICellOutputViewModel,
+	ICommonCellInfo,
+	IGenericCellViewModel,
+	IInsetRenderOutput,
+	INotebookEditorCreationOptions,
+	RenderOutputType
+} from '../notebookBrowser.js';
 import { getDefaultNotebookCreationOptions } from '../notebookEditorWidget.js';
 import { NotebookOptions } from '../notebookOptions.js';
 import { BackLayerWebView, INotebookDelegateForWebview } from '../view/renderers/backLayerWebView.js';
@@ -79,7 +88,6 @@ export class NoopCellEditorOptions extends Disposable implements IBaseCellEditor
 }
 
 export class NotebookOutputEditor extends EditorPane implements INotebookDelegateForWebview {
-
 	static readonly ID: string = NOTEBOOK_OUTPUT_EDITOR_ID;
 
 	creationOptions: INotebookEditorCreationOptions = getDefaultNotebookCreationOptions();
@@ -104,8 +112,7 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IStorageService storageService: IStorageService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@INotebookService private readonly notebookService: INotebookService,
-
+		@INotebookService private readonly notebookService: INotebookService
 	) {
 		super(NotebookOutputEditor.ID, group, telemetryService, themeService, storageService);
 		this._notebookOptions = this.instantiationService.createInstance(NotebookOptions, this.window, false, undefined);
@@ -132,10 +139,18 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 	private async _createOriginalWebview(id: string, viewType: string, resource: URI): Promise<void> {
 		this._outputWebview?.dispose();
 
-		this._outputWebview = this.instantiationService.createInstance(BackLayerWebView, this, id, viewType, resource, {
-			...this._notebookOptions.computeDiffWebviewOptions(),
-			fontFamily: this._generateFontFamily()
-		}, undefined) as BackLayerWebView<ICommonCellInfo>;
+		this._outputWebview = this.instantiationService.createInstance(
+			BackLayerWebView,
+			this,
+			id,
+			viewType,
+			resource,
+			{
+				...this._notebookOptions.computeDiffWebviewOptions(),
+				fontFamily: this._generateFontFamily()
+			},
+			undefined
+		) as BackLayerWebView<ICommonCellInfo>;
 
 		// attach the webview container to the DOM tree first
 		DOM.append(this._rootElement, this._outputWebview.element);
@@ -143,7 +158,6 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 		this._outputWebview.createWebview(this.window);
 		this._outputWebview.element.style.width = `calc(100% - 16px)`;
 		this._outputWebview.element.style.left = `16px`;
-
 	}
 
 	private _generateFontFamily(): string {
@@ -155,10 +169,15 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 			return this.input.getName();
 		}
 
-		return nls.localize('notebookOutputEditor', "Notebook Output Editor");
+		return nls.localize('notebookOutputEditor', 'Notebook Output Editor');
 	}
 
-	override async setInput(input: NotebookOutputEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: NotebookOutputEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 
 		const model = await input.resolve();
@@ -168,18 +187,25 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 
 		const resolvedNotebookEditorModel = model.resolvedNotebookEditorModel;
 
-		await this._createOriginalWebview(generateUuid(), resolvedNotebookEditorModel.viewType, URI.from({ scheme: Schemas.vscodeNotebookCellOutput, path: '', query: 'openIn=notebookOutputEditor' }));
+		await this._createOriginalWebview(
+			generateUuid(),
+			resolvedNotebookEditorModel.viewType,
+			URI.from({ scheme: Schemas.vscodeNotebookCellOutput, path: '', query: 'openIn=notebookOutputEditor' })
+		);
 
 		const notebookTextModel = resolvedNotebookEditorModel.notebook;
 		const eventDispatcher = this._register(new NotebookEventDispatcher());
 		const editorOptions = this._register(new NoopCellEditorOptions());
-		const viewContext = new ViewContext(
-			this._notebookOptions,
-			eventDispatcher,
-			_language => editorOptions
-		);
+		const viewContext = new ViewContext(this._notebookOptions, eventDispatcher, _language => editorOptions);
 
-		this._notebookViewModel = this.instantiationService.createInstance(NotebookViewModel, notebookTextModel.viewType, notebookTextModel, viewContext, null, { isReadOnly: true });
+		this._notebookViewModel = this.instantiationService.createInstance(
+			NotebookViewModel,
+			notebookTextModel.viewType,
+			notebookTextModel,
+			viewContext,
+			null,
+			{ isReadOnly: true }
+		);
 
 		const cellViewModel = this._notebookViewModel.getCellByHandle(model.cell.handle);
 		if (!cellViewModel) {
@@ -200,7 +226,6 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 			result = renderer
 				? { type: RenderOutputType.Extension, renderer, source: cellOutputViewModel, mimeType: pickedMimeTypeRenderer.mimeType }
 				: this._renderMissingRenderer(cellOutputViewModel, pickedMimeTypeRenderer.mimeType);
-
 		}
 
 		if (!result) {
@@ -210,7 +235,7 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 		const cellInfo: ICommonCellInfo = {
 			cellId: cellViewModel.id,
 			cellHandle: model.cell.handle,
-			cellUri: model.cell.uri,
+			cellUri: model.cell.uri
 		};
 
 		this._outputWebview?.createOutput(cellInfo, result, 0, 0);
@@ -218,13 +243,16 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 
 	private _renderMissingRenderer(viewModel: ICellOutputViewModel, preferredMimeType: string | undefined): IInsetRenderOutput {
 		if (!viewModel.model.outputs.length) {
-			return this._renderMessage(viewModel, nls.localize('empty', "Cell has no output"));
+			return this._renderMessage(viewModel, nls.localize('empty', 'Cell has no output'));
 		}
 
 		if (!preferredMimeType) {
 			const mimeTypes = viewModel.model.outputs.map(op => op.mime);
 			const mimeTypesMessage = mimeTypes.join(', ');
-			return this._renderMessage(viewModel, nls.localize('noRenderer.2', "No renderer could be found for output. It has the following mimetypes: {0}", mimeTypesMessage));
+			return this._renderMessage(
+				viewModel,
+				nls.localize('noRenderer.2', 'No renderer could be found for output. It has the following mimetypes: {0}', mimeTypesMessage)
+			);
 		}
 
 		return this._renderSearchForMimetype(viewModel, preferredMimeType);
@@ -239,28 +267,38 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 		const query = `@tag:notebookRenderer ${mimeType}`;
 
 		const p = DOM.$('p', undefined, `No renderer could be found for mimetype "${mimeType}", but one might be available on the Marketplace.`);
-		const a = DOM.$('a', { href: `command:workbench.extensions.search?%22${query}%22`, class: 'monaco-button monaco-text-button', tabindex: 0, role: 'button', style: 'padding: 8px; text-decoration: none; color: rgb(255, 255, 255); background-color: rgb(14, 99, 156); max-width: 200px;' }, `Search Marketplace`);
+		const a = DOM.$(
+			'a',
+			{
+				href: `command:workbench.extensions.search?%22${query}%22`,
+				class: 'monaco-button monaco-text-button',
+				tabindex: 0,
+				role: 'button',
+				style: 'padding: 8px; text-decoration: none; color: rgb(255, 255, 255); background-color: rgb(14, 99, 156); max-width: 200px;'
+			},
+			`Search Marketplace`
+		);
 
 		return {
 			type: RenderOutputType.Html,
 			source: viewModel,
-			htmlContent: p.outerHTML + a.outerHTML,
+			htmlContent: p.outerHTML + a.outerHTML
 		};
 	}
 
 	scheduleOutputHeightAck(cellInfo: ICommonCellInfo, outputId: string, height: number): void {
-		DOM.scheduleAtNextAnimationFrame(this.window, () => {
-			this._outputWebview?.ackHeight([{ cellId: cellInfo.cellId, outputId, height }]);
-		}, 10);
+		DOM.scheduleAtNextAnimationFrame(
+			this.window,
+			() => {
+				this._outputWebview?.ackHeight([{ cellId: cellInfo.cellId, outputId, height }]);
+			},
+			10
+		);
 	}
 
-	async focusNotebookCell(cell: IGenericCellViewModel, focus: 'output' | 'editor' | 'container'): Promise<void> {
+	async focusNotebookCell(cell: IGenericCellViewModel, focus: 'output' | 'editor' | 'container'): Promise<void> {}
 
-	}
-
-	async focusNextNotebookCell(cell: IGenericCellViewModel, focus: 'output' | 'editor' | 'container'): Promise<void> {
-
-	}
+	async focusNextNotebookCell(cell: IGenericCellViewModel, focus: 'output' | 'editor' | 'container'): Promise<void> {}
 
 	toggleNotebookCellSelection(cell: IGenericCellViewModel) {
 		throw new Error('Not implemented.');
@@ -274,61 +312,33 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 		return this._notebookViewModel?.getCellByHandle(cellInfo.cellHandle) as IGenericCellViewModel;
 	}
 
-	layout(dimension: DOM.Dimension, position: DOM.IDomPosition): void {
+	layout(dimension: DOM.Dimension, position: DOM.IDomPosition): void {}
 
-	}
+	setScrollTop(scrollTop: number): void {}
 
-	setScrollTop(scrollTop: number): void {
+	triggerScroll(event: any): void {}
 
-	}
+	getOutputRenderer(): any {}
 
-	triggerScroll(event: any): void {
+	updateOutputHeight(cellInfo: ICommonCellInfo, output: ICellOutputViewModel, height: number, isInit: boolean, source?: string): void {}
 
-	}
+	updateMarkupCellHeight(cellId: string, height: number, isInit: boolean): void {}
 
-	getOutputRenderer(): any {
+	setMarkupCellEditState(cellId: string, editState: CellEditState): void {}
 
-	}
+	didResizeOutput(cellId: string): void {}
 
-	updateOutputHeight(cellInfo: ICommonCellInfo, output: ICellOutputViewModel, height: number, isInit: boolean, source?: string): void {
+	didStartDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {}
 
-	}
+	didDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {}
 
-	updateMarkupCellHeight(cellId: string, height: number, isInit: boolean): void {
+	didDropMarkupCell(cellId: string, event: { dragOffsetY: number; ctrlKey: boolean; altKey: boolean }): void {}
 
-	}
+	didEndDragMarkupCell(cellId: string): void {}
 
-	setMarkupCellEditState(cellId: string, editState: CellEditState): void {
+	updatePerformanceMetadata(cellId: string, executionId: string, duration: number, rendererId: string): void {}
 
-	}
-
-	didResizeOutput(cellId: string): void {
-
-	}
-
-	didStartDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {
-
-	}
-
-	didDragMarkupCell(cellId: string, event: { dragOffsetY: number }): void {
-
-	}
-
-	didDropMarkupCell(cellId: string, event: { dragOffsetY: number; ctrlKey: boolean; altKey: boolean }): void {
-
-	}
-
-	didEndDragMarkupCell(cellId: string): void {
-
-	}
-
-	updatePerformanceMetadata(cellId: string, executionId: string, duration: number, rendererId: string): void {
-
-	}
-
-	didFocusOutputInputChange(inputFocused: boolean): void {
-
-	}
+	didFocusOutputInputChange(inputFocused: boolean): void {}
 
 	override dispose() {
 		this._isDisposed = true;
@@ -337,13 +347,13 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
 }
 
 export class NotebookOutputEditorContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contribution.notebookOutputEditorContribution';
 
 	constructor(
 		@IEditorResolverService editorResolverService: IEditorResolverService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,) {
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
+	) {
 		editorResolverService.registerEditor(
 			`${Schemas.vscodeNotebookCellOutput}:/**`,
 			{
@@ -363,7 +373,13 @@ export class NotebookOutputEditorContribution implements IWorkbenchContribution 
 			{
 				createEditorInput: async ({ resource, options }) => {
 					const outputUriData = CellUri.parseCellOutputUri(resource);
-					if (!outputUriData || !outputUriData.notebook || outputUriData.cellIndex === undefined || outputUriData.outputIndex === undefined || !outputUriData.outputId) {
+					if (
+						!outputUriData ||
+						!outputUriData.notebook ||
+						outputUriData.cellIndex === undefined ||
+						outputUriData.outputIndex === undefined ||
+						!outputUriData.outputId
+					) {
 						throw new Error('Invalid output uri for notebook output editor');
 					}
 

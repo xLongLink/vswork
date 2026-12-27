@@ -78,7 +78,9 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 	static readonly SEARCH_EDITOR_VIEW_STATE_PREFERENCE_KEY = 'searchEditorViewState';
 
 	private queryEditorWidget!: SearchWidget;
-	private get searchResultEditor() { return this.editorControl!; }
+	private get searchResultEditor() {
+		return this.editorControl!;
+	}
 	private queryEditorContainer!: HTMLElement;
 	private searchResultContainer!: HTMLElement;
 	private dimension?: DOM.Dimension;
@@ -122,11 +124,22 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		@ILogService private readonly logService: ILogService,
 		@IHoverService private readonly hoverService: IHoverService
 	) {
-		super(SearchEditor.ID, group, telemetryService, instantiationService, storageService, textResourceService, themeService, editorService, editorGroupService, fileService);
+		super(
+			SearchEditor.ID,
+			group,
+			telemetryService,
+			instantiationService,
+			storageService,
+			textResourceService,
+			themeService,
+			editorService,
+			editorGroupService,
+			fileService
+		);
 		this.container = DOM.$('.search-editor');
 
 		this.searchOperation = this._register(new LongRunningOperation(progressService));
-		this._register(this.messageDisposables = new DisposableStore());
+		this._register((this.messageDisposables = new DisposableStore()));
 
 		this.searchHistoryDelayer = this._register(new Delayer<void>(2000));
 
@@ -150,11 +163,17 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		);
 	}
 
-
 	private createQueryEditor(container: HTMLElement, scopedInstantiationService: IInstantiationService, inputBoxFocusedContextKey: IContextKey<boolean>) {
 		const searchEditorInputboxStyles = getInputBoxStyle({ inputBorder: searchEditorTextInputBorder });
 
-		this.queryEditorWidget = this._register(scopedInstantiationService.createInstance(SearchWidget, container, { _hideReplaceToggle: true, showContextToggle: true, inputBoxStyles: searchEditorInputboxStyles, toggleStyles: defaultToggleStyles }));
+		this.queryEditorWidget = this._register(
+			scopedInstantiationService.createInstance(SearchWidget, container, {
+				_hideReplaceToggle: true,
+				showContextToggle: true,
+				inputBoxStyles: searchEditorInputboxStyles,
+				toggleStyles: defaultToggleStyles
+			})
+		);
 		this._register(this.queryEditorWidget.onReplaceToggled(() => this.reLayout()));
 		this._register(this.queryEditorWidget.onDidHeightChange(() => this.reLayout()));
 		this._register(this.queryEditorWidget.onSearchSubmit(({ delay }) => this.triggerSearch({ delay })));
@@ -169,66 +188,92 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		this.includesExcludesContainer = DOM.append(container, DOM.$('.includes-excludes'));
 
 		// Toggle query details button
-		const toggleQueryDetailsLabel = localize('moreSearch', "Toggle Search Details");
-		this.toggleQueryDetailsButton = DOM.append(this.includesExcludesContainer, DOM.$('.expand' + ThemeIcon.asCSSSelector(searchDetailsIcon), { tabindex: 0, role: 'button', 'aria-label': toggleQueryDetailsLabel }));
+		const toggleQueryDetailsLabel = localize('moreSearch', 'Toggle Search Details');
+		this.toggleQueryDetailsButton = DOM.append(
+			this.includesExcludesContainer,
+			DOM.$('.expand' + ThemeIcon.asCSSSelector(searchDetailsIcon), { tabindex: 0, role: 'button', 'aria-label': toggleQueryDetailsLabel })
+		);
 		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.toggleQueryDetailsButton, toggleQueryDetailsLabel));
-		this._register(DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.CLICK, e => {
-			DOM.EventHelper.stop(e);
-			this.toggleIncludesExcludes();
-		}));
-		this._register(DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.KEY_UP, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+		this._register(
+			DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.CLICK, e => {
 				DOM.EventHelper.stop(e);
 				this.toggleIncludesExcludes();
-			}
-		}));
-		this._register(DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyMod.Shift | KeyCode.Tab)) {
-				if (this.queryEditorWidget.isReplaceActive()) {
-					this.queryEditorWidget.focusReplaceAllAction();
+			})
+		);
+		this._register(
+			DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.KEY_UP, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+					DOM.EventHelper.stop(e);
+					this.toggleIncludesExcludes();
 				}
-				else {
-					this.queryEditorWidget.isReplaceShown() ? this.queryEditorWidget.replaceInput?.focusOnPreserve() : this.queryEditorWidget.focusRegexAction();
+			})
+		);
+		this._register(
+			DOM.addDisposableListener(this.toggleQueryDetailsButton, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyMod.Shift | KeyCode.Tab)) {
+					if (this.queryEditorWidget.isReplaceActive()) {
+						this.queryEditorWidget.focusReplaceAllAction();
+					} else {
+						this.queryEditorWidget.isReplaceShown()
+							? this.queryEditorWidget.replaceInput?.focusOnPreserve()
+							: this.queryEditorWidget.focusRegexAction();
+					}
+					DOM.EventHelper.stop(e);
 				}
-				DOM.EventHelper.stop(e);
-			}
-		}));
+			})
+		);
 
 		// Includes
 		const folderIncludesList = DOM.append(this.includesExcludesContainer, DOM.$('.file-types.includes'));
-		const filesToIncludeTitle = localize('searchScope.includes', "files to include");
+		const filesToIncludeTitle = localize('searchScope.includes', 'files to include');
 		DOM.append(folderIncludesList, DOM.$('h4', undefined, filesToIncludeTitle));
-		this.inputPatternIncludes = this._register(scopedInstantiationService.createInstance(IncludePatternInputWidget, folderIncludesList, this.contextViewService, {
-			ariaLabel: localize('label.includes', 'Search Include Patterns'),
-			inputBoxStyles: searchEditorInputboxStyles
-		}));
-		this._register(this.inputPatternIncludes.onSubmit(triggeredOnType => this.triggerSearch({ resetCursor: false, delay: triggeredOnType ? this.searchConfig.searchOnTypeDebouncePeriod : 0 })));
+		this.inputPatternIncludes = this._register(
+			scopedInstantiationService.createInstance(IncludePatternInputWidget, folderIncludesList, this.contextViewService, {
+				ariaLabel: localize('label.includes', 'Search Include Patterns'),
+				inputBoxStyles: searchEditorInputboxStyles
+			})
+		);
+		this._register(
+			this.inputPatternIncludes.onSubmit(triggeredOnType =>
+				this.triggerSearch({ resetCursor: false, delay: triggeredOnType ? this.searchConfig.searchOnTypeDebouncePeriod : 0 })
+			)
+		);
 		this._register(this.inputPatternIncludes.onChangeSearchInEditorsBox(() => this.triggerSearch()));
 
 		// Excludes
 		const excludesList = DOM.append(this.includesExcludesContainer, DOM.$('.file-types.excludes'));
-		const excludesTitle = localize('searchScope.excludes', "files to exclude");
+		const excludesTitle = localize('searchScope.excludes', 'files to exclude');
 		DOM.append(excludesList, DOM.$('h4', undefined, excludesTitle));
-		this.inputPatternExcludes = this._register(scopedInstantiationService.createInstance(ExcludePatternInputWidget, excludesList, this.contextViewService, {
-			ariaLabel: localize('label.excludes', 'Search Exclude Patterns'),
-			inputBoxStyles: searchEditorInputboxStyles
-		}));
-		this._register(this.inputPatternExcludes.onSubmit(triggeredOnType => this.triggerSearch({ resetCursor: false, delay: triggeredOnType ? this.searchConfig.searchOnTypeDebouncePeriod : 0 })));
+		this.inputPatternExcludes = this._register(
+			scopedInstantiationService.createInstance(ExcludePatternInputWidget, excludesList, this.contextViewService, {
+				ariaLabel: localize('label.excludes', 'Search Exclude Patterns'),
+				inputBoxStyles: searchEditorInputboxStyles
+			})
+		);
+		this._register(
+			this.inputPatternExcludes.onSubmit(triggeredOnType =>
+				this.triggerSearch({ resetCursor: false, delay: triggeredOnType ? this.searchConfig.searchOnTypeDebouncePeriod : 0 })
+			)
+		);
 		this._register(this.inputPatternExcludes.onChangeIgnoreBox(() => this.triggerSearch()));
 
 		// Messages
 		this.messageBox = DOM.append(container, DOM.$('.messages.text-search-provider-messages'));
 
-		[this.queryEditorWidget.searchInputFocusTracker, this.queryEditorWidget.replaceInputFocusTracker, this.inputPatternExcludes.inputFocusTracker, this.inputPatternIncludes.inputFocusTracker]
-			.forEach(tracker => {
-				if (!tracker) {
-					return;
-				}
-				this._register(tracker.onDidFocus(() => setTimeout(() => inputBoxFocusedContextKey.set(true), 0)));
-				this._register(tracker.onDidBlur(() => inputBoxFocusedContextKey.set(false)));
-			});
+		[
+			this.queryEditorWidget.searchInputFocusTracker,
+			this.queryEditorWidget.replaceInputFocusTracker,
+			this.inputPatternExcludes.inputFocusTracker,
+			this.inputPatternIncludes.inputFocusTracker
+		].forEach(tracker => {
+			if (!tracker) {
+				return;
+			}
+			this._register(tracker.onDidFocus(() => setTimeout(() => inputBoxFocusedContextKey.set(true), 0)));
+			this._register(tracker.onDidBlur(() => inputBoxFocusedContextKey.set(false)));
+		});
 	}
 
 	private toggleRunAgainMessage(show: boolean) {
@@ -236,11 +281,13 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		this.messageDisposables.clear();
 
 		if (show) {
-			const runAgainLink = DOM.append(this.messageBox, DOM.$('a.pointer.prominent.message', {}, localize('runSearch', "Run Search")));
-			this.messageDisposables.add(DOM.addDisposableListener(runAgainLink, DOM.EventType.CLICK, async () => {
-				await this.triggerSearch();
-				this.searchResultEditor.focus();
-			}));
+			const runAgainLink = DOM.append(this.messageBox, DOM.$('a.pointer.prominent.message', {}, localize('runSearch', 'Run Search')));
+			this.messageDisposables.add(
+				DOM.addDisposableListener(runAgainLink, DOM.EventType.CLICK, async () => {
+					await this.triggerSearch();
+					this.searchResultEditor.focus();
+				})
+			);
 		}
 	}
 
@@ -254,38 +301,44 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 	}
 
 	private registerEditorListeners() {
-		this._register(this.searchResultEditor.onMouseUp(e => {
-			if (e.event.detail === 1) {
-				const behaviour = this.searchConfig.searchEditor.singleClickBehaviour;
-				const position = e.target.position;
-				if (position && behaviour === 'peekDefinition') {
-					const line = this.searchResultEditor.getModel()?.getLineContent(position.lineNumber) ?? '';
-					if (line.match(FILE_LINE_REGEX) || line.match(RESULT_LINE_REGEX)) {
-						this.searchResultEditor.setSelection(Range.fromPositions(position));
-						this.commandService.executeCommand('editor.action.peekDefinition');
+		this._register(
+			this.searchResultEditor.onMouseUp(e => {
+				if (e.event.detail === 1) {
+					const behaviour = this.searchConfig.searchEditor.singleClickBehaviour;
+					const position = e.target.position;
+					if (position && behaviour === 'peekDefinition') {
+						const line = this.searchResultEditor.getModel()?.getLineContent(position.lineNumber) ?? '';
+						if (line.match(FILE_LINE_REGEX) || line.match(RESULT_LINE_REGEX)) {
+							this.searchResultEditor.setSelection(Range.fromPositions(position));
+							this.commandService.executeCommand('editor.action.peekDefinition');
+						}
+					}
+				} else if (e.event.detail === 2) {
+					const behaviour = this.searchConfig.searchEditor.doubleClickBehaviour;
+					const position = e.target.position;
+					if (position && behaviour !== 'selectWord') {
+						const line = this.searchResultEditor.getModel()?.getLineContent(position.lineNumber) ?? '';
+						if (line.match(RESULT_LINE_REGEX)) {
+							this.searchResultEditor.setSelection(Range.fromPositions(position));
+							this.commandService.executeCommand(
+								behaviour === 'goToLocation' ? 'editor.action.goToDeclaration' : 'editor.action.openDeclarationToTheSide'
+							);
+						} else if (line.match(FILE_LINE_REGEX)) {
+							this.searchResultEditor.setSelection(Range.fromPositions(position));
+							this.commandService.executeCommand('editor.action.peekDefinition');
+						}
 					}
 				}
-			} else if (e.event.detail === 2) {
-				const behaviour = this.searchConfig.searchEditor.doubleClickBehaviour;
-				const position = e.target.position;
-				if (position && behaviour !== 'selectWord') {
-					const line = this.searchResultEditor.getModel()?.getLineContent(position.lineNumber) ?? '';
-					if (line.match(RESULT_LINE_REGEX)) {
-						this.searchResultEditor.setSelection(Range.fromPositions(position));
-						this.commandService.executeCommand(behaviour === 'goToLocation' ? 'editor.action.goToDeclaration' : 'editor.action.openDeclarationToTheSide');
-					} else if (line.match(FILE_LINE_REGEX)) {
-						this.searchResultEditor.setSelection(Range.fromPositions(position));
-						this.commandService.executeCommand('editor.action.peekDefinition');
-					}
+			})
+		);
+		this._register(
+			this.searchResultEditor.onDidChangeModelContent(() => {
+				if (!this.updatingModelForSearch) {
+					this.getInput()?.setDirty(true);
 				}
-			}
-		}));
-		this._register(this.searchResultEditor.onDidChangeModelContent(() => {
-			if (!this.updatingModelForSearch) {
-				this.getInput()?.setDirty(true);
-			}
-			this.updateEmptyState();
-		}));
+				this.updateEmptyState();
+			})
+		);
 		this._register(this.searchResultEditor.onDidChangeModel(() => this.updateEmptyState()));
 	}
 
@@ -395,7 +448,9 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 		const selections = this.searchResultEditor.getSelections();
 		const model = this.searchResultEditor.getModel();
-		if (!(selections && model)) { return; }
+		if (!(selections && model)) {
+			return;
+		}
 
 		const maxLine = model.getLineCount();
 		const minLine = 1;
@@ -432,13 +487,17 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 			}
 		}
 
-		if (endingCursorLines.length === 0) { endingCursorLines.push(1); }
+		if (endingCursorLines.length === 0) {
+			endingCursorLines.push(1);
+		}
 
 		const isDefined = <T>(x: T | undefined): x is T => x !== undefined;
 
-		model.pushEditOperations(this.searchResultEditor.getSelections(),
+		model.pushEditOperations(
+			this.searchResultEditor.getSelections(),
 			[...linesToDelete].map(line => ({ range: new Range(line, 1, line + 1, 1), text: '' })),
-			() => endingCursorLines.filter(isDefined).map(line => new Selection(line, 1, line, 1)));
+			() => endingCursorLines.filter(isDefined).map(line => new Selection(line, 1, line, 1))
+		);
 	}
 
 	cleanState() {
@@ -451,7 +510,9 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 	private iterateThroughMatches(reverse: boolean) {
 		const model = this.searchResultEditor.getModel();
-		if (!model) { return; }
+		if (!model) {
+			return;
+		}
 
 		const lastLine = model.getLineCount() ?? 1;
 		const lastColumn = model.getLineLength(lastLine);
@@ -461,10 +522,14 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		const currentPosition = this.searchResultEditor.getSelection()?.getStartPosition() ?? fallbackStart;
 
 		const matchRanges = this.getInput()?.getMatchRanges();
-		if (!matchRanges) { return; }
+		if (!matchRanges) {
+			return;
+		}
 
 		const matchRange = (reverse ? findPrevRange : findNextRange)(matchRanges, currentPosition);
-		if (!matchRange) { return; }
+		if (!matchRange) {
+			return;
+		}
 
 		this.searchResultEditor.setSelection(matchRange);
 		this.searchResultEditor.revealLineInCenterIfOutsideViewport(matchRange.startLineNumber);
@@ -475,9 +540,12 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		let file = '';
 		for (let line = matchRange.startLineNumber; line >= 1; line--) {
 			const lineText = model.getValueInRange(new Range(line, 1, line, 2));
-			if (lineText !== ' ') { file = model.getLineContent(line); break; }
+			if (lineText !== ' ') {
+				file = model.getLineContent(line);
+				break;
+			}
 		}
-		alert(localize('searchResultItem', "Matched {0} at {1} in file {2}", matchText, matchLineText, file.slice(0, file.length - 1)));
+		alert(localize('searchResultItem', 'Matched {0} at {1} in file {2}', matchText, matchLineText, file.slice(0, file.length - 1)));
 	}
 
 	focusNextResult() {
@@ -489,9 +557,11 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 	}
 
 	focusAllResults() {
-		this.searchResultEditor
-			.setSelections((this.getInput()?.getMatchRanges() ?? []).map(
-				range => new Selection(range.startLineNumber, range.startColumn, range.endLineNumber, range.endColumn)));
+		this.searchResultEditor.setSelections(
+			(this.getInput()?.getMatchRanges() ?? []).map(
+				range => new Selection(range.startLineNumber, range.startColumn, range.endLineNumber, range.endColumn)
+			)
+		);
 		this.searchResultEditor.focus();
 	}
 
@@ -507,7 +577,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 		const options = { resetCursor: true, delay: 0, ..._options };
 
-		if (!(this.queryEditorWidget.searchInput?.inputBox.isInputValid())) {
+		if (!this.queryEditorWidget.searchInput?.inputBox.isInputValid()) {
 			return;
 		}
 
@@ -542,7 +612,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 				includeMarkupInput: this.queryEditorWidget.getNotebookFilters().markupInput,
 				includeMarkupPreview: this.queryEditorWidget.getNotebookFilters().markupPreview,
 				includeCodeInput: this.queryEditorWidget.getNotebookFilters().codeInput,
-				includeOutput: this.queryEditorWidget.getNotebookFilters().codeOutput,
+				includeOutput: this.queryEditorWidget.getNotebookFilters().codeOutput
 			}
 		};
 	}
@@ -551,7 +621,9 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		this.searchModel.cancelSearch(true);
 
 		const startInput = this.getInput();
-		if (!startInput) { return; }
+		if (!startInput) {
+			return;
+		}
 
 		this.searchHistoryDelayer.trigger(() => {
 			this.queryEditorWidget.searchInput?.onSearchSubmit();
@@ -561,13 +633,15 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 		const config = this.readConfigFromWidget();
 
-		if (!config.query) { return; }
+		if (!config.query) {
+			return;
+		}
 
 		const content: IPatternInfo = {
 			pattern: config.query,
 			isRegExp: config.isRegexp,
 			isCaseSensitive: config.isCaseSensitive,
-			isWordMatch: config.matchWholeWord,
+			isWordMatch: config.matchWholeWord
 		};
 
 		const folderResources = this.contextService.getWorkspace().folders;
@@ -594,15 +668,18 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 				includeMarkupInput: config.notebookSearchConfig.includeMarkupInput,
 				includeMarkupPreview: config.notebookSearchConfig.includeMarkupPreview,
 				includeCodeInput: config.notebookSearchConfig.includeCodeInput,
-				includeOutput: config.notebookSearchConfig.includeOutput,
+				includeOutput: config.notebookSearchConfig.includeOutput
 			}
 		};
 
 		let query: ITextQuery;
 		try {
-			query = queryBuilder.text(content, folderResources.map(folder => folder.uri), options);
-		}
-		catch (err) {
+			query = queryBuilder.text(
+				content,
+				folderResources.map(folder => folder.uri),
+				options
+			);
+		} catch (err) {
 			return;
 		}
 
@@ -625,9 +702,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 	private async onSearchComplete(searchOperation: ISearchComplete, startConfig: SearchConfiguration, startInput: SearchEditorInput) {
 		const input = this.getInput();
-		if (!input ||
-			input !== startInput ||
-			JSON.stringify(startConfig) !== JSON.stringify(this.readConfigFromWidget())) {
+		if (!input || input !== startInput || JSON.stringify(startConfig) !== JSON.stringify(this.readConfigFromWidget())) {
 			return;
 		}
 
@@ -641,7 +716,15 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		const controller = ReferencesController.get(this.searchResultEditor);
 		controller?.closeWidget(false);
 		const labelFormatter = (uri: URI): string => this.labelService.getUriLabel(uri, { relative: true });
-		const results = serializeSearchResultForEditor(this.searchModel.searchResult, startConfig.filesToInclude, startConfig.filesToExclude, startConfig.contextLines, labelFormatter, sortOrder, searchOperation?.limitHit);
+		const results = serializeSearchResultForEditor(
+			this.searchModel.searchResult,
+			startConfig.filesToInclude,
+			startConfig.filesToExclude,
+			startConfig.contextLines,
+			labelFormatter,
+			sortOrder,
+			searchOperation?.limitHit
+		);
 		const { resultsModel } = await input.resolveModels();
 		this.updatingModelForSearch = true;
 		this.modelService.updateModel(resultsModel, results.text);
@@ -666,11 +749,25 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 			messageBox = DOM.append(this.messageBox, DOM.$('.message'));
 		}
 
-		DOM.append(messageBox, renderSearchMessage(message, this.instantiationService, this.notificationService, this.openerService, this.commandService, this.messageDisposables, () => this.triggerSearch()));
+		DOM.append(
+			messageBox,
+			renderSearchMessage(
+				message,
+				this.instantiationService,
+				this.notificationService,
+				this.openerService,
+				this.commandService,
+				this.messageDisposables,
+				() => this.triggerSearch()
+			)
+		);
 	}
 
 	private async retrieveFileStats(searchResult: ISearchResult): Promise<void> {
-		const files = searchResult.matches().filter(f => !f.fileStat).map(f => f.resolveFileStat(this.fileService));
+		const files = searchResult
+			.matches()
+			.filter(f => !f.fileStat)
+			.map(f => f.resolveFileStat(this.fileService));
 		await Promise.all(files);
 	}
 
@@ -710,19 +807,44 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 	private priorConfig: Partial<Readonly<SearchConfiguration>> | undefined;
 	setSearchConfig(config: Partial<Readonly<SearchConfiguration>>) {
 		this.priorConfig = config;
-		if (config.query !== undefined) { this.queryEditorWidget.setValue(config.query); }
-		if (config.isCaseSensitive !== undefined) { this.queryEditorWidget.searchInput?.setCaseSensitive(config.isCaseSensitive); }
-		if (config.isRegexp !== undefined) { this.queryEditorWidget.searchInput?.setRegex(config.isRegexp); }
-		if (config.matchWholeWord !== undefined) { this.queryEditorWidget.searchInput?.setWholeWords(config.matchWholeWord); }
-		if (config.contextLines !== undefined) { this.queryEditorWidget.setContextLines(config.contextLines); }
-		if (config.filesToExclude !== undefined) { this.inputPatternExcludes.setValue(config.filesToExclude); }
-		if (config.filesToInclude !== undefined) { this.inputPatternIncludes.setValue(config.filesToInclude); }
-		if (config.onlyOpenEditors !== undefined) { this.inputPatternIncludes.setOnlySearchInOpenEditors(config.onlyOpenEditors); }
-		if (config.useExcludeSettingsAndIgnoreFiles !== undefined) { this.inputPatternExcludes.setUseExcludesAndIgnoreFiles(config.useExcludeSettingsAndIgnoreFiles); }
-		if (config.showIncludesExcludes !== undefined) { this.toggleIncludesExcludes(config.showIncludesExcludes); }
+		if (config.query !== undefined) {
+			this.queryEditorWidget.setValue(config.query);
+		}
+		if (config.isCaseSensitive !== undefined) {
+			this.queryEditorWidget.searchInput?.setCaseSensitive(config.isCaseSensitive);
+		}
+		if (config.isRegexp !== undefined) {
+			this.queryEditorWidget.searchInput?.setRegex(config.isRegexp);
+		}
+		if (config.matchWholeWord !== undefined) {
+			this.queryEditorWidget.searchInput?.setWholeWords(config.matchWholeWord);
+		}
+		if (config.contextLines !== undefined) {
+			this.queryEditorWidget.setContextLines(config.contextLines);
+		}
+		if (config.filesToExclude !== undefined) {
+			this.inputPatternExcludes.setValue(config.filesToExclude);
+		}
+		if (config.filesToInclude !== undefined) {
+			this.inputPatternIncludes.setValue(config.filesToInclude);
+		}
+		if (config.onlyOpenEditors !== undefined) {
+			this.inputPatternIncludes.setOnlySearchInOpenEditors(config.onlyOpenEditors);
+		}
+		if (config.useExcludeSettingsAndIgnoreFiles !== undefined) {
+			this.inputPatternExcludes.setUseExcludesAndIgnoreFiles(config.useExcludeSettingsAndIgnoreFiles);
+		}
+		if (config.showIncludesExcludes !== undefined) {
+			this.toggleIncludesExcludes(config.showIncludesExcludes);
+		}
 	}
 
-	override async setInput(newInput: SearchEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		newInput: SearchEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(newInput, options, context, token);
 		if (token.isCancellationRequested) {
 			return;
@@ -731,22 +853,31 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 		this.inputDisposables.clear();
 
 		const { configurationModel, resultsModel } = await newInput.resolveModels();
-		if (token.isCancellationRequested) { return; }
+		if (token.isCancellationRequested) {
+			return;
+		}
 
 		this.searchResultEditor.setModel(resultsModel);
 		this.pauseSearching = true;
 
-		this.toggleRunAgainMessage(!newInput.ongoingSearchOperation && resultsModel.getLineCount() === 1 && resultsModel.getValueLength() === 0 && configurationModel.config.query !== '');
+		this.toggleRunAgainMessage(
+			!newInput.ongoingSearchOperation &&
+				resultsModel.getLineCount() === 1 &&
+				resultsModel.getValueLength() === 0 &&
+				configurationModel.config.query !== ''
+		);
 
 		this.setSearchConfig(configurationModel.config);
 
-		this.inputDisposables.add(configurationModel.onConfigDidUpdate(newConfig => {
-			if (newConfig !== this.priorConfig) {
-				this.pauseSearching = true;
-				this.setSearchConfig(newConfig);
-				this.pauseSearching = false;
-			}
-		}));
+		this.inputDisposables.add(
+			configurationModel.onConfigDidUpdate(newConfig => {
+				if (newConfig !== this.priorConfig) {
+					this.pauseSearching = true;
+					this.setSearchConfig(newConfig);
+					this.pauseSearching = false;
+				}
+			})
+		);
 
 		this.restoreViewState(context);
 
@@ -798,8 +929,12 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 	protected override computeEditorViewState(resource: URI): SearchEditorViewState | undefined {
 		const control = this.getControl();
 		const editorViewState = control.saveViewState();
-		if (!editorViewState) { return undefined; }
-		if (resource.toString() !== this.getInput()?.modelUri.toString()) { return undefined; }
+		if (!editorViewState) {
+			return undefined;
+		}
+		if (resource.toString() !== this.getInput()?.modelUri.toString()) {
+			return undefined;
+		}
 
 		return { ...editorViewState, focused: this.searchResultEditor.hasWidgetFocus() ? 'editor' : 'input' };
 	}
@@ -810,15 +945,21 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
 	private restoreViewState(context: IEditorOpenContext) {
 		const viewState = this.loadEditorViewState(this.getInput(), context);
-		if (viewState) { this.searchResultEditor.restoreViewState(viewState); }
+		if (viewState) {
+			this.searchResultEditor.restoreViewState(viewState);
+		}
 	}
 
 	getAriaLabel() {
-		return this.getInput()?.getName() ?? localize('searchEditor', "Search");
+		return this.getInput()?.getName() ?? localize('searchEditor', 'Search');
 	}
 }
 
-const searchEditorTextInputBorder = registerColor('searchEditor.textInputBorder', inputBorder, localize('textInputBoxBorder', "Search editor text input box border."));
+const searchEditorTextInputBorder = registerColor(
+	'searchEditor.textInputBorder',
+	inputBorder,
+	localize('textInputBoxBorder', 'Search editor text input box border.')
+);
 
 function findNextRange(matchRanges: Range[], currentPosition: Position) {
 	for (const matchRange of matchRanges) {

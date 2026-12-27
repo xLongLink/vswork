@@ -7,7 +7,19 @@ import { localize } from '../../../nls.js';
 import { AbstractSideBySideEditorInputSerializer, SideBySideEditorInput } from './sideBySideEditorInput.js';
 import { EditorInput, IUntypedEditorOptions } from './editorInput.js';
 import { EditorModel } from './editorModel.js';
-import { TEXT_DIFF_EDITOR_ID, BINARY_DIFF_EDITOR_ID, Verbosity, IEditorDescriptor, IEditorPane, IResourceDiffEditorInput, IUntypedEditorInput, isResourceDiffEditorInput, IDiffEditorInput, IResourceSideBySideEditorInput, EditorInputCapabilities } from '../editor.js';
+import {
+	TEXT_DIFF_EDITOR_ID,
+	BINARY_DIFF_EDITOR_ID,
+	Verbosity,
+	IEditorDescriptor,
+	IEditorPane,
+	IResourceDiffEditorInput,
+	IUntypedEditorInput,
+	isResourceDiffEditorInput,
+	IDiffEditorInput,
+	IResourceSideBySideEditorInput,
+	EditorInputCapabilities
+} from '../editor.js';
 import { BaseTextEditorModel } from './textEditorModel.js';
 import { DiffEditorModel } from './diffEditorModel.js';
 import { TextDiffEditorModel } from './textDiffEditorModel.js';
@@ -35,7 +47,6 @@ interface IDiffEditorInputLabels {
  * and the modified version.
  */
 export class DiffEditorInput extends SideBySideEditorInput implements IDiffEditorInput {
-
 	static override readonly ID: string = 'workbench.editors.diffEditorInput';
 
 	override get typeId(): string {
@@ -75,7 +86,6 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 	}
 
 	private computeLabels(): IDiffEditorInputLabels {
-
 		// Name
 		let name: string;
 		let forceDescription = false;
@@ -85,7 +95,7 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 			const originalName = this.original.getName();
 			const modifiedName = this.modified.getName();
 
-			name = localize('sideBySideLabels', "{0} ↔ {1}", originalName, modifiedName);
+			name = localize('sideBySideLabels', '{0} ↔ {1}', originalName, modifiedName);
 
 			// Enforce description when the names are identical
 			forceDescription = originalName === modifiedName;
@@ -107,23 +117,37 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 			// a label that resembles the difference between the two
 			const originalMediumDescription = this.original.getDescription(Verbosity.MEDIUM);
 			const modifiedMediumDescription = this.modified.getDescription(Verbosity.MEDIUM);
-			forceDescription = forceDescription
-				&& !!originalMediumDescription
-				&& !!modifiedMediumDescription
-				&& originalMediumDescription !== modifiedMediumDescription;
+			forceDescription =
+				forceDescription && !!originalMediumDescription && !!modifiedMediumDescription && originalMediumDescription !== modifiedMediumDescription;
 			if (
-				(typeof originalMediumDescription === 'string' && typeof modifiedMediumDescription === 'string') && // we can only `shorten` when both sides are strings...
-				(originalMediumDescription || modifiedMediumDescription) 											// ...however never when both sides are empty strings
+				typeof originalMediumDescription === 'string' &&
+				typeof modifiedMediumDescription === 'string' && // we can only `shorten` when both sides are strings...
+				(originalMediumDescription || modifiedMediumDescription) // ...however never when both sides are empty strings
 			) {
-				const [shortenedOriginalMediumDescription, shortenedModifiedMediumDescription] = shorten([originalMediumDescription, modifiedMediumDescription]);
+				const [shortenedOriginalMediumDescription, shortenedModifiedMediumDescription] = shorten([
+					originalMediumDescription,
+					modifiedMediumDescription
+				]);
 				mediumDescription = this.computeLabel(shortenedOriginalMediumDescription, shortenedModifiedMediumDescription);
 			}
 		}
 
 		// Title
-		let shortTitle = this.computeLabel(this.original.getTitle(Verbosity.SHORT) ?? this.original.getName(), this.modified.getTitle(Verbosity.SHORT) ?? this.modified.getName(), ' ↔ ');
-		let mediumTitle = this.computeLabel(this.original.getTitle(Verbosity.MEDIUM) ?? this.original.getName(), this.modified.getTitle(Verbosity.MEDIUM) ?? this.modified.getName(), ' ↔ ');
-		let longTitle = this.computeLabel(this.original.getTitle(Verbosity.LONG) ?? this.original.getName(), this.modified.getTitle(Verbosity.LONG) ?? this.modified.getName(), ' ↔ ');
+		let shortTitle = this.computeLabel(
+			this.original.getTitle(Verbosity.SHORT) ?? this.original.getName(),
+			this.modified.getTitle(Verbosity.SHORT) ?? this.modified.getName(),
+			' ↔ '
+		);
+		let mediumTitle = this.computeLabel(
+			this.original.getTitle(Verbosity.MEDIUM) ?? this.original.getName(),
+			this.modified.getTitle(Verbosity.MEDIUM) ?? this.modified.getName(),
+			' ↔ '
+		);
+		let longTitle = this.computeLabel(
+			this.original.getTitle(Verbosity.LONG) ?? this.original.getName(),
+			this.modified.getTitle(Verbosity.LONG) ?? this.modified.getName(),
+			' ↔ '
+		);
 
 		const preferredTitle = this.getPreferredTitle();
 		if (preferredTitle) {
@@ -178,7 +202,6 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 	}
 
 	override async resolve(): Promise<EditorModel> {
-
 		// Create Model - we never reuse our cached model if refresh is true because we cannot
 		// decide for the inputs within if the cached model can be reused or not. There may be
 		// inputs that need to be loaded again and thus we always recreate the model and dispose
@@ -200,12 +223,8 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 	}
 
 	private async createModel(): Promise<DiffEditorModel> {
-
 		// Join resolve call over two inputs and build diff editor model
-		const [originalEditorModel, modifiedEditorModel] = await Promise.all([
-			this.original.resolve(),
-			this.modified.resolve()
-		]);
+		const [originalEditorModel, modifiedEditorModel] = await Promise.all([this.original.resolve(), this.modified.resolve()]);
 
 		// If both are text models, return textdiffeditor model
 		if (modifiedEditorModel instanceof BaseTextEditorModel && originalEditorModel instanceof BaseTextEditorModel) {
@@ -213,7 +232,10 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 		}
 
 		// Otherwise return normal diff model
-		return new DiffEditorModel(isResolvedEditorModel(originalEditorModel) ? originalEditorModel : undefined, isResolvedEditorModel(modifiedEditorModel) ? modifiedEditorModel : undefined);
+		return new DiffEditorModel(
+			isResolvedEditorModel(originalEditorModel) ? originalEditorModel : undefined,
+			isResolvedEditorModel(modifiedEditorModel) ? modifiedEditorModel : undefined
+		);
 	}
 
 	override toUntyped(options?: IUntypedEditorOptions): (IResourceDiffEditorInput & IResourceSideBySideEditorInput) | undefined {
@@ -235,7 +257,11 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 		}
 
 		if (otherInput instanceof DiffEditorInput) {
-			return this.modified.matches(otherInput.modified) && this.original.matches(otherInput.original) && otherInput.forceOpenAsBinary === this.forceOpenAsBinary;
+			return (
+				this.modified.matches(otherInput.modified) &&
+				this.original.matches(otherInput.original) &&
+				otherInput.forceOpenAsBinary === this.forceOpenAsBinary
+			);
 		}
 
 		if (isResourceDiffEditorInput(otherInput)) {
@@ -246,7 +272,6 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 	}
 
 	override dispose(): void {
-
 		// Free the diff editor model but do not propagate the dispose() call to the two inputs
 		// We never created the two inputs (original and modified) so we can not dispose
 		// them without sideeffects.
@@ -260,8 +285,13 @@ export class DiffEditorInput extends SideBySideEditorInput implements IDiffEdito
 }
 
 export class DiffEditorInputSerializer extends AbstractSideBySideEditorInputSerializer {
-
-	protected createEditorInput(instantiationService: IInstantiationService, name: string | undefined, description: string | undefined, secondaryInput: EditorInput, primaryInput: EditorInput): EditorInput {
+	protected createEditorInput(
+		instantiationService: IInstantiationService,
+		name: string | undefined,
+		description: string | undefined,
+		secondaryInput: EditorInput,
+		primaryInput: EditorInput
+	): EditorInput {
 		return instantiationService.createInstance(DiffEditorInput, name, description, secondaryInput, primaryInput, undefined);
 	}
 }

@@ -39,7 +39,7 @@ export const enum MenuActivityBarSize {
 	/** Like the workbench activity bar of the Modern UI, at the layout density of the window. */
 	Normal = 'normal',
 	/** Minimum-size entries around base-size icons, whatever the layout density. */
-	Compact = 'compact',
+	Compact = 'compact'
 }
 
 export interface IMenuActivityBarOptions {
@@ -65,7 +65,11 @@ export interface IMenuActivityBarOptions {
 	 * `instantiationService`, which has the bar's context keys. Entries it gives none for show as
 	 * {@link MenuActivityBarActionViewItem}s.
 	 */
-	readonly actionViewItemProvider?: (action: IAction, options: IActionViewItemOptions, instantiationService: IInstantiationService) => IActionViewItem | undefined;
+	readonly actionViewItemProvider?: (
+		action: IAction,
+		options: IActionViewItemOptions,
+		instantiationService: IInstantiationService
+	) => IActionViewItem | undefined;
 }
 
 /**
@@ -75,7 +79,6 @@ export interface IMenuActivityBarOptions {
  * the bar. Hosts place it.
  */
 export class MenuActivityBar extends Disposable {
-
 	/** The size of an entry, and the width of the column of entries. */
 	static readonly ITEM_SIZE = 36;
 	static readonly COMPACT_ITEM_SIZE = 24;
@@ -113,69 +116,84 @@ export class MenuActivityBar extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IMenuService menuService: IMenuService,
+		@IMenuService menuService: IMenuService
 	) {
 		super();
 
 		this.element = append(container, $('.menu-activity-bar'));
-		const scopedContextKeyService = this.contextKeyService = this._register(contextKeyService.createScoped(this.element));
-		const scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+		const scopedContextKeyService = (this.contextKeyService = this._register(contextKeyService.createScoped(this.element)));
+		const scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 		// The entries' show and hide toggles, which the context menu of the rest of the bar lists like an entry's does.
 		const menu = this._register(menuService.createMenu(options.menuId, scopedContextKeyService));
 
 		// Like the workbench activity bar, once an entry's hover has shown, moving to another entry shows its hover instantly.
-		const hoverDelegate = this._register(instantiationService.createInstance(WorkbenchHoverDelegate, 'element', { instantHover: true }, { position: { hoverPosition: options.hoverPosition ?? HoverPosition.RIGHT } }));
+		const hoverDelegate = this._register(
+			instantiationService.createInstance(
+				WorkbenchHoverDelegate,
+				'element',
+				{ instantHover: true },
+				{ position: { hoverPosition: options.hoverPosition ?? HoverPosition.RIGHT } }
+			)
+		);
 		const getActionsContext = options.getActionsContext;
 		const actionRunner = this._register(new MenuActivityBarActionRunner(() => getActionsContext?.()));
-		const toolbar = this.toolbar = this._register(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.element, options.menuId, {
-			orientation: ActionsOrientation.VERTICAL,
-			ariaLabel: options.ariaLabel,
-			telemetrySource: options.telemetrySource,
-			hoverDelegate,
-			actionRunner,
-			// Entries hidden from the context menu leave the bar; a vertical bar has no overflow menu.
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			contextMenu: options.contextMenuId,
-			menuOptions: { shouldForwardArgs: true },
-			// Every group shows in the bar, each set apart by a separator.
-			toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
-			getSeparatorClassName: options.getSeparatorClassName,
-			actionViewItemProvider: (action, itemOptions) => {
-				const item = options.actionViewItemProvider?.(action, itemOptions, scopedInstantiationService);
-				if (item) {
-					return item;
+		const toolbar = (this.toolbar = this._register(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.element, options.menuId, {
+				orientation: ActionsOrientation.VERTICAL,
+				ariaLabel: options.ariaLabel,
+				telemetrySource: options.telemetrySource,
+				hoverDelegate,
+				actionRunner,
+				// Entries hidden from the context menu leave the bar; a vertical bar has no overflow menu.
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				contextMenu: options.contextMenuId,
+				menuOptions: { shouldForwardArgs: true },
+				// Every group shows in the bar, each set apart by a separator.
+				toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
+				getSeparatorClassName: options.getSeparatorClassName,
+				actionViewItemProvider: (action, itemOptions) => {
+					const item = options.actionViewItemProvider?.(action, itemOptions, scopedInstantiationService);
+					if (item) {
+						return item;
+					}
+					if (action instanceof MenuItemAction) {
+						return scopedInstantiationService.createInstance(MenuActivityBarActionViewItem, action, itemOptions, options.activities);
+					}
+					return undefined;
 				}
-				if (action instanceof MenuItemAction) {
-					return scopedInstantiationService.createInstance(MenuActivityBarActionViewItem, action, itemOptions, options.activities);
-				}
-				return undefined;
-			},
-		}));
+			})
+		));
 
 		this._register(toolbar.onDidChangeMenuItems(() => this.itemsChanged.trigger(undefined)));
 		if (options.size) {
 			const size = options.size;
 			this._register(autorun(reader => this.element.classList.toggle('size-compact', size.read(reader) === MenuActivityBarSize.Compact)));
 		}
-		this._register(autorun(reader => {
-			this.itemsChanged.read(reader);
-			const visible = (options.enabled?.read(reader) ?? true) && toolbar.getItemsLength() > 0;
-			this.element.classList.toggle('hidden', !visible);
-			this._visible.set(visible, undefined);
-		}));
+		this._register(
+			autorun(reader => {
+				this.itemsChanged.read(reader);
+				const visible = (options.enabled?.read(reader) ?? true) && toolbar.getItemsLength() > 0;
+				this.element.classList.toggle('hidden', !visible);
+				this._visible.set(visible, undefined);
+			})
+		);
 
 		// Entries show the toolbar's own context menu: their own actions, then the toggles of all entries, then these actions.
 		// The rest of the bar shows the same menu without the actions of an entry.
-		this._register(addDisposableListener(this.element, EventType.CONTEXT_MENU, (e: MouseEvent) => {
-			EventHelper.stop(e, true);
-			contextMenuService.showContextMenu({
-				getAnchor: () => new StandardMouseEvent(getWindow(this.element), e),
-				getActions: () => getEntryToggles(menu.getActions({ shouldForwardArgs: true }).flatMap(([, actions]) => actions)),
-				menuId: options.contextMenuId,
-				menuActionOptions: { renderShortTitle: true, shouldForwardArgs: true },
-				contextKeyService,
-			});
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.CONTEXT_MENU, (e: MouseEvent) => {
+				EventHelper.stop(e, true);
+				contextMenuService.showContextMenu({
+					getAnchor: () => new StandardMouseEvent(getWindow(this.element), e),
+					getActions: () => getEntryToggles(menu.getActions({ shouldForwardArgs: true }).flatMap(([, actions]) => actions)),
+					menuId: options.contextMenuId,
+					menuActionOptions: { renderShortTitle: true, shouldForwardArgs: true },
+					contextKeyService
+				});
+			})
+		);
 	}
 
 	/** Renders the entries again, such as after the views {@link IMenuActivityBarOptions.actionViewItemProvider} gives change. */
@@ -190,17 +208,20 @@ export class MenuActivityBar extends Disposable {
  * shown cannot be hidden, as the bar has no other place to show it again.
  */
 function getEntryToggles(actions: readonly IAction[]): IAction[] {
-	const toggles = actions.flatMap(action => (action instanceof MenuItemAction || action instanceof SubmenuItemAction) && action.hideActions ? [action.hideActions.toggle] : []);
+	const toggles = actions.flatMap(action =>
+		(action instanceof MenuItemAction || action instanceof SubmenuItemAction) && action.hideActions ? [action.hideActions.toggle] : []
+	);
 	const checked = toggles.filter(toggle => toggle.checked);
 	if (checked.length !== 1) {
 		return toggles;
 	}
-	return toggles.map(toggle => toggle === checked[0] ? toAction({ id: toggle.id, label: toggle.label, checked: true, enabled: false, run: () => { } }) : toggle);
+	return toggles.map(toggle =>
+		toggle === checked[0] ? toAction({ id: toggle.id, label: toggle.label, checked: true, enabled: false, run: () => {} }) : toggle
+	);
 }
 
 /** Runs the entries of the bar with the context it supplies to those that run without one of their own. */
 class MenuActivityBarActionRunner extends ActionRunner {
-
 	constructor(private readonly getContext: () => unknown) {
 		super();
 	}
@@ -216,7 +237,6 @@ class MenuActivityBarActionRunner extends ActionRunner {
  * hover and accessible label.
  */
 export class MenuActivityBarActionViewItem extends MenuEntryActionViewItem {
-
 	private badgeElement: HTMLElement | undefined;
 
 	constructor(
@@ -228,16 +248,18 @@ export class MenuActivityBarActionViewItem extends MenuEntryActionViewItem {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
 
 		if (activities) {
-			this._register(activities.onDidChangeActivity(commandId => {
-				if (commandId === this._menuItemAction.id) {
-					this.updateActivity();
-				}
-			}));
+			this._register(
+				activities.onDidChangeActivity(commandId => {
+					if (commandId === this._menuItemAction.id) {
+						this.updateActivity();
+					}
+				})
+			);
 		}
 		this._register(themeService.onDidColorThemeChange(() => this.updateActivity()));
 	}
@@ -257,7 +279,7 @@ export class MenuActivityBarActionViewItem extends MenuEntryActionViewItem {
 	protected override getTooltip(): string {
 		const title = super.getTooltip();
 		const description = this.getBadge()?.getDescription();
-		return description ? localize('menuActivityBar.titleWithActivity', "{0} - {1}", title, description) : title;
+		return description ? localize('menuActivityBar.titleWithActivity', '{0} - {1}', title, description) : title;
 	}
 
 	private updateActivity(): void {

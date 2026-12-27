@@ -15,11 +15,10 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
  * delegates to the underlying {@link IWorkspaceContextService}.
  */
 export class WorkingDirectory {
-
 	constructor(
 		private readonly _workspaceContextService: IWorkspaceContextService,
-		private readonly _uri?: URI,
-	) { }
+		private readonly _uri?: URI
+	) {}
 
 	/** The explicit working directory URI, if set. */
 	get uri(): URI | undefined {
@@ -38,9 +37,7 @@ export class WorkingDirectory {
 	 */
 	getFolder(resource: URI): URI | undefined {
 		if (this._uri) {
-			return extUriBiasedIgnorePathCase.isEqualOrParent(resource, this._uri)
-				? this._uri
-				: undefined;
+			return extUriBiasedIgnorePathCase.isEqualOrParent(resource, this._uri) ? this._uri : undefined;
 		}
 		return this._workspaceContextService.getWorkspaceFolder(resource)?.uri;
 	}

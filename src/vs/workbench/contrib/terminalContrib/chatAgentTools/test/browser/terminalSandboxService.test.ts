@@ -10,7 +10,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { TestLifecycleService, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestProductService } from '../../../../../test/common/workbenchTestServices.js';
-import { TerminalSandboxPrerequisiteCheck, TerminalSandboxPreCheckRemediation, TerminalSandboxService, type ISandboxDependencyInstallTerminal } from '../../common/terminalSandboxService.js';
+import {
+	TerminalSandboxPrerequisiteCheck,
+	TerminalSandboxPreCheckRemediation,
+	TerminalSandboxService,
+	type ISandboxDependencyInstallTerminal
+} from '../../common/terminalSandboxService.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
 import { IEnvironmentService } from '../../../../../../platform/environment/common/environment.js';
@@ -26,7 +31,17 @@ import { TestConfigurationService } from '../../../../../../platform/configurati
 import { VSBuffer } from '../../../../../../base/common/buffer.js';
 import { isWindows, OperatingSystem, OS } from '../../../../../../base/common/platform.js';
 import { IRemoteAgentEnvironment } from '../../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent, IWorkspaceIdentifier, ISingleFolderWorkspaceIdentifier, WorkbenchState, WorkbenchMode, getWorkspaceScope } from '../../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFolder,
+	IWorkspaceFoldersChangeEvent,
+	IWorkspaceIdentifier,
+	ISingleFolderWorkspaceIdentifier,
+	WorkbenchState,
+	WorkbenchMode,
+	getWorkspaceScope
+} from '../../../../../../platform/workspace/common/workspace.js';
 import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
 import { ISandboxDependencyStatus, ISandboxHelperService } from '../../../../../../platform/sandbox/common/sandboxHelperService.js';
@@ -160,7 +175,9 @@ suite('TerminalSandboxService - network domains', () => {
 			const previousFolders = this._workspace.folders;
 			this._workspace = testWorkspace(...folders);
 			this._onDidChangeWorkspaceFolders.fire({
-				added: this._workspace.folders.filter(folder => !previousFolders.some(previousFolder => previousFolder.uri.toString() === folder.uri.toString())),
+				added: this._workspace.folders.filter(
+					folder => !previousFolders.some(previousFolder => previousFolder.uri.toString() === folder.uri.toString())
+				),
 				removed: previousFolders.filter(folder => !this._workspace.folders.some(nextFolder => nextFolder.uri.toString() === folder.uri.toString())),
 				changed: []
 			});
@@ -173,7 +190,7 @@ suite('TerminalSandboxService - network domains', () => {
 		status: ISandboxDependencyStatus = {
 			bubblewrapInstalled: true,
 			bubblewrapUsable: true,
-			socatInstalled: true,
+			socatInstalled: true
 		};
 
 		checkSandboxDependencies(): Promise<ISandboxDependencyStatus> {
@@ -211,7 +228,16 @@ suite('TerminalSandboxService - network domains', () => {
 
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IFileService, fileService);
-		instantiationService.stub(IEnvironmentService, <IEnvironmentService & { tmpDir?: URI; execPath?: string; window?: { id: number }; userHome?: URI; userDataPath?: string; workspaceStorageHome?: URI }>{
+		instantiationService.stub(IEnvironmentService, <
+			IEnvironmentService & {
+				tmpDir?: URI;
+				execPath?: string;
+				window?: { id: number };
+				userHome?: URI;
+				userDataPath?: string;
+				workspaceStorageHome?: URI;
+			}
+		>{
 			_serviceBrand: undefined,
 			cacheHome: URI.file('/cache'),
 			tmpDir: URI.file('/tmp'),
@@ -250,7 +276,7 @@ suite('TerminalSandboxService - network domains', () => {
 		sandboxHelperService.status = {
 			bubblewrapInstalled: false,
 			bubblewrapUsable: false,
-			socatInstalled: true,
+			socatInstalled: true
 		};
 
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
@@ -269,7 +295,7 @@ suite('TerminalSandboxService - network domains', () => {
 			bubblewrapUsable: false,
 			bubblewrapError: 'No permissions to create namespace',
 			socatInstalled: true,
-			apparmorRestrictsUnprivilegedUserNamespaces: true,
+			apparmorRestrictsUnprivilegedUserNamespaces: true
 		};
 
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
@@ -285,7 +311,7 @@ suite('TerminalSandboxService - network domains', () => {
 			bubblewrapInstalled: false,
 			bubblewrapUsable: false,
 			socatInstalled: false,
-			dependencyInstallCommand: 'sudo apt-get update && sudo apt-get install -y',
+			dependencyInstallCommand: 'sudo apt-get update && sudo apt-get install -y'
 		};
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		let sentCommand: string | undefined;
@@ -295,18 +321,18 @@ suite('TerminalSandboxService - network domains', () => {
 				sentCommand = command;
 				commandFinishedEmitter.fire({ exitCode: 0 });
 			},
-			focus: () => { },
+			focus: () => {},
 			capabilities: {
 				get: () => ({ onCommandFinished: commandFinishedEmitter.event }),
-				onDidAddCapability: Event.None,
+				onDidAddCapability: Event.None
 			},
 			onDidInputData: Event.None,
-			onDisposed: Event.None,
+			onDisposed: Event.None
 		};
 
 		const result = await sandboxService.installMissingSandboxDependencies(['bubblewrap', 'socat'], undefined, CancellationToken.None, {
 			createTerminal: async () => terminal,
-			focusTerminal: async () => { },
+			focusTerminal: async () => {}
 		});
 
 		strictEqual(result.exitCode, 0);
@@ -318,23 +344,23 @@ suite('TerminalSandboxService - network domains', () => {
 			bubblewrapInstalled: false,
 			bubblewrapUsable: false,
 			socatInstalled: false,
-			dependencyInstallCommand: 'sudo apt-get install -y',
+			dependencyInstallCommand: 'sudo apt-get install -y'
 		};
 		const remoteStatus: ISandboxDependencyStatus = {
 			bubblewrapInstalled: false,
 			bubblewrapUsable: false,
 			socatInstalled: false,
-			dependencyInstallCommand: 'sudo pacman -S --needed --noconfirm',
+			dependencyInstallCommand: 'sudo pacman -S --needed --noconfirm'
 		};
 		const channel: IChannel = {
 			call: async <T>(command: string): Promise<T> => {
 				strictEqual(command, 'checkSandboxDependencies');
 				return remoteStatus as T;
 			},
-			listen: () => Event.None,
+			listen: () => Event.None
 		};
 		remoteAgentService.connection = {
-			withChannel: async <T extends IChannel, R>(_channelName: string, callback: (channel: T) => Promise<R>): Promise<R> => callback(channel as T),
+			withChannel: async <T extends IChannel, R>(_channelName: string, callback: (channel: T) => Promise<R>): Promise<R> => callback(channel as T)
 		} as IRemoteAgentConnection;
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		let sentCommand: string | undefined;
@@ -344,18 +370,18 @@ suite('TerminalSandboxService - network domains', () => {
 				sentCommand = command;
 				commandFinishedEmitter.fire({ exitCode: 0 });
 			},
-			focus: () => { },
+			focus: () => {},
 			capabilities: {
 				get: () => ({ onCommandFinished: commandFinishedEmitter.event }),
-				onDidAddCapability: Event.None,
+				onDidAddCapability: Event.None
 			},
 			onDidInputData: Event.None,
-			onDisposed: Event.None,
+			onDisposed: Event.None
 		};
 
 		const result = await sandboxService.installMissingSandboxDependencies(['bubblewrap'], undefined, CancellationToken.None, {
 			createTerminal: async () => terminal,
-			focusTerminal: async () => { },
+			focusTerminal: async () => {}
 		});
 
 		strictEqual(result.exitCode, 0);
@@ -366,7 +392,7 @@ suite('TerminalSandboxService - network domains', () => {
 		sandboxHelperService.status = {
 			bubblewrapInstalled: false,
 			bubblewrapUsable: false,
-			socatInstalled: true,
+			socatInstalled: true
 		};
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		let terminalCreated = false;
@@ -376,7 +402,7 @@ suite('TerminalSandboxService - network domains', () => {
 				terminalCreated = true;
 				throw new Error('Unexpected terminal creation');
 			},
-			focusTerminal: async () => { },
+			focusTerminal: async () => {}
 		});
 
 		strictEqual(result.exitCode, undefined);
@@ -388,15 +414,15 @@ suite('TerminalSandboxService - network domains', () => {
 		const hostCommandFinished = store.add(new Emitter<number | undefined>());
 		const terminal: ISandboxDependencyInstallTerminal = {
 			sendText: async () => hostCommandFinished.fire(100),
-			focus: () => { },
+			focus: () => {},
 			capabilities: { get: () => undefined, onDidAddCapability: Event.None },
 			onDidInputData: Event.None,
-			onDisposed: Event.None,
+			onDisposed: Event.None
 		};
 		const result = await sandboxService.runSandboxCommand(['sudo', 'sh', '-c', 'apt-get install -y bubblewrap'], undefined, CancellationToken.None, {
 			createTerminal: async () => terminal,
-			focusTerminal: async () => { },
-			onDidFinishCommand: () => hostCommandFinished.event,
+			focusTerminal: async () => {},
+			onDidFinishCommand: () => hostCommandFinished.event
 		});
 		strictEqual(result.exitCode, 100);
 	});
@@ -411,17 +437,17 @@ suite('TerminalSandboxService - network domains', () => {
 					sentCommand = command;
 					commandFinishedEmitter.fire({ exitCode: 0 });
 				},
-				focus: () => { },
+				focus: () => {},
 				capabilities: {
 					get: () => ({ onCommandFinished: commandFinishedEmitter.event }),
-					onDidAddCapability: Event.None,
+					onDidAddCapability: Event.None
 				},
 				onDidInputData: Event.None,
-				onDisposed: Event.None,
+				onDisposed: Event.None
 			};
 			const result = await sandboxService.runSandboxRemediation(remediation, undefined, CancellationToken.None, {
 				createTerminal: async () => terminal,
-				focusTerminal: async () => { },
+				focusTerminal: async () => {}
 			});
 			strictEqual(result.exitCode, 0);
 			return sentCommand;
@@ -429,7 +455,7 @@ suite('TerminalSandboxService - network domains', () => {
 
 		strictEqual(
 			await runAndCapture(TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction),
-			'sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0',
+			'sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0'
 		);
 	});
 
@@ -474,9 +500,9 @@ suite('TerminalSandboxService - network domains', () => {
 			network: {
 				allowedDomains: ['should-not-win.example'],
 				deniedDomains: ['should-not-win-blocked.example'],
-				allowUnixSockets: true,
+				allowUnixSockets: true
 			},
-			allowPty: true,
+			allowPty: true
 		});
 
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
@@ -532,20 +558,34 @@ suite('TerminalSandboxService - network domains', () => {
 			['git commit -S -m "test"', ['commit', '-S', '-m', 'test']],
 			['git rebase main', ['rebase', 'main']],
 			['git push', ['push']],
-			['git status', ['status']],
+			['git status', ['status']]
 		] as const) {
 			const config = await getConfigAfterWrap(command, [{ keyword: 'git', args }]);
 			strictEqual(config.network.allowAllUnixSockets, true, `${command} should allow Unix sockets for config-driven GPG signing`);
 		}
 
-		const chainedGitConfig = await getConfigAfterWrap('git rebase main && npm install', [{ keyword: 'git', args: ['rebase', 'main'] }, { keyword: 'npm', args: ['install'] }]);
+		const chainedGitConfig = await getConfigAfterWrap('git rebase main && npm install', [
+			{ keyword: 'git', args: ['rebase', 'main'] },
+			{ keyword: 'npm', args: ['install'] }
+		]);
 		strictEqual(chainedGitConfig.network.allowAllUnixSockets, true, 'Git commands chained with non-Docker commands should allow Unix sockets');
 
-		const chainedDockerConfig = await getConfigAfterWrap('git rebase main && docker ps', [{ keyword: 'git', args: ['rebase', 'main'] }, { keyword: 'docker', args: ['ps'] }]);
-		strictEqual(Object.prototype.hasOwnProperty.call(chainedDockerConfig.network, 'allowAllUnixSockets'), false, 'Git commands chained with Docker commands should not allow all Unix sockets');
+		const chainedDockerConfig = await getConfigAfterWrap('git rebase main && docker ps', [
+			{ keyword: 'git', args: ['rebase', 'main'] },
+			{ keyword: 'docker', args: ['ps'] }
+		]);
+		strictEqual(
+			Object.prototype.hasOwnProperty.call(chainedDockerConfig.network, 'allowAllUnixSockets'),
+			false,
+			'Git commands chained with Docker commands should not allow all Unix sockets'
+		);
 
 		const npmConfig = await getConfigAfterWrap('npm install', [{ keyword: 'npm', args: ['install'] }]);
-		strictEqual(Object.prototype.hasOwnProperty.call(npmConfig.network, 'allowAllUnixSockets'), false, 'Commands without a matching Unix socket runtime rule should not allow all Unix sockets');
+		strictEqual(
+			Object.prototype.hasOwnProperty.call(npmConfig.network, 'allowAllUnixSockets'),
+			false,
+			'Commands without a matching Unix socket runtime rule should not allow all Unix sockets'
+		);
 	});
 
 	test('should skip command-specific runtime values when rule condition is false', () => {
@@ -558,7 +598,7 @@ suite('TerminalSandboxService - network domains', () => {
 		const config = getTerminalSandboxRuntimeConfigurationForCommands(OperatingSystem.Linux, [
 			{ keyword: 'git', args: ['rebase', 'main'] },
 			{ keyword: 'python', args: ['script.py'] },
-			{ keyword: 'echo', args: ['done'] },
+			{ keyword: 'echo', args: ['done'] }
 		]);
 
 		deepStrictEqual(config, {
@@ -577,7 +617,7 @@ suite('TerminalSandboxService - network domains', () => {
 			const config = getTerminalSandboxRuntimeConfigurationForCommands(OperatingSystem.Linux, [
 				{ keyword: 'git', args: ['rebase', 'main'] },
 				{ keyword, args: ['ps'] },
-				{ keyword: 'npm', args: ['install'] },
+				{ keyword: 'npm', args: ['install'] }
 			]);
 
 			deepStrictEqual(config, {
@@ -591,7 +631,7 @@ suite('TerminalSandboxService - network domains', () => {
 	test('should preserve user runtime settings over command-specific runtime values', async () => {
 		configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime, {
 			network: {
-				allowAllUnixSockets: false,
+				allowAllUnixSockets: false
 			}
 		});
 
@@ -638,13 +678,21 @@ suite('TerminalSandboxService - network domains', () => {
 		ok(configContent, 'Config file should be created');
 
 		const config = JSON.parse(configContent);
-		strictEqual(Object.prototype.hasOwnProperty.call(config, 'allowUnixSockets'), false, 'Runtime keys should be omitted when the runtime setting is empty');
-		strictEqual(Object.prototype.hasOwnProperty.call(config, 'networkProxy'), false, 'Nested runtime keys should be omitted when the runtime setting is empty');
+		strictEqual(
+			Object.prototype.hasOwnProperty.call(config, 'allowUnixSockets'),
+			false,
+			'Runtime keys should be omitted when the runtime setting is empty'
+		);
+		strictEqual(
+			Object.prototype.hasOwnProperty.call(config, 'networkProxy'),
+			false,
+			'Nested runtime keys should be omitted when the runtime setting is empty'
+		);
 	});
 
 	test('should rewrite sandbox config when runtime setting changes', async () => {
 		configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime, {
-			allowUnixSockets: true,
+			allowUnixSockets: true
 		});
 
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
@@ -665,7 +713,7 @@ suite('TerminalSandboxService - network domains', () => {
 			affectsConfiguration: (key: string) => key === TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
 			affectedKeys: new Set([TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime]),
 			source: ConfigurationTarget.USER,
-			change: null!,
+			change: null!
 		});
 
 		const refreshedConfigPath = await sandboxService.getSandboxConfigPath();
@@ -692,16 +740,16 @@ suite('TerminalSandboxService - network domains', () => {
 		configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime, {
 			network: {
 				allowedDomains: ['should-not-win.example'],
-				allowUnixSockets: true,
+				allowUnixSockets: true
 			},
 			filesystem: {
 				allowWrite: ['/should-not-win'],
 				allowRead: ['/should-not-win-readable'],
 				unixSockets: {
-					enabled: true,
+					enabled: true
 				}
 			},
-			allowUnixSockets: true,
+			allowUnixSockets: true
 		});
 
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
@@ -715,17 +763,24 @@ suite('TerminalSandboxService - network domains', () => {
 		deepStrictEqual(config.network, {
 			allowedDomains: ['example.com'],
 			deniedDomains: [],
-			allowUnixSockets: true,
+			allowUnixSockets: true
 		});
 		ok(config.filesystem.allowWrite.includes('/configured/path'), 'Configured filesystem values should be preserved');
 		ok(!config.filesystem.allowWrite.includes('/should-not-win'), 'Runtime filesystem values should not override schema-defined filesystem config');
 		ok(config.filesystem.allowRead.includes('/configured/readable/path'), 'Configured allowRead values should be preserved');
 		ok(config.filesystem.allowRead.includes('/workspace-one'), 'Generated allowRead should include workspace folders');
 		ok(config.filesystem.allowRead.includes('/configured/path'), 'Generated allowRead should include configured allowWrite paths');
-		ok(!config.filesystem.allowRead.includes('/should-not-win-readable'), 'Runtime filesystem allowRead should not override schema-defined filesystem config');
-		deepStrictEqual(config.filesystem.unixSockets, {
-			enabled: true,
-		}, 'Additional nested runtime filesystem properties should be merged in');
+		ok(
+			!config.filesystem.allowRead.includes('/should-not-win-readable'),
+			'Runtime filesystem allowRead should not override schema-defined filesystem config'
+		);
+		deepStrictEqual(
+			config.filesystem.unixSockets,
+			{
+				enabled: true
+			},
+			'Additional nested runtime filesystem properties should be merged in'
+		);
 		strictEqual(config.allowUnixSockets, true, 'Non-conflicting runtime properties should still be added');
 	});
 
@@ -750,11 +805,26 @@ suite('TerminalSandboxService - network domains', () => {
 		ok(config.filesystem.allowRead.includes('/workspace-one'), 'Sandbox config should re-allow reads from workspace folders');
 		ok(config.filesystem.allowRead.includes('/configured/path'), 'Sandbox config should re-allow reads from configured allowWrite paths');
 		ok(config.filesystem.allowRead.includes('/configured/readable/path'), 'Sandbox config should preserve configured allowRead paths');
-		ok(!config.filesystem.allowWrite.includes('/home/user/.volta/'), 'Sandbox config should not include command-specific node write allow-list paths before a command is parsed');
-		ok(!config.filesystem.allowRead.includes('/home/user/.gitconfig'), 'Sandbox config should not include command-specific git read allow-list paths before a command is parsed');
-		ok(!config.filesystem.allowRead.includes('/home/user/.config/gh/config.yml'), 'Sandbox config should not include the GitHub CLI config before a Git command is parsed');
-		ok(!config.filesystem.allowRead.includes('/home/user/.nvm/versions'), 'Sandbox config should not include command-specific node read allow-list paths before a command is parsed');
-		ok(!config.filesystem.allowRead.includes('/home/user/.cache/pip'), 'Sandbox config should not include command-specific common dev read allow-list paths before a command is parsed');
+		ok(
+			!config.filesystem.allowWrite.includes('/home/user/.volta/'),
+			'Sandbox config should not include command-specific node write allow-list paths before a command is parsed'
+		);
+		ok(
+			!config.filesystem.allowRead.includes('/home/user/.gitconfig'),
+			'Sandbox config should not include command-specific git read allow-list paths before a command is parsed'
+		);
+		ok(
+			!config.filesystem.allowRead.includes('/home/user/.config/gh/config.yml'),
+			'Sandbox config should not include the GitHub CLI config before a Git command is parsed'
+		);
+		ok(
+			!config.filesystem.allowRead.includes('/home/user/.nvm/versions'),
+			'Sandbox config should not include command-specific node read allow-list paths before a command is parsed'
+		);
+		ok(
+			!config.filesystem.allowRead.includes('/home/user/.cache/pip'),
+			'Sandbox config should not include command-specific common dev read allow-list paths before a command is parsed'
+		);
 		ok(config.filesystem.allowRead.includes('/app'), 'Sandbox config should include the VS Code app root');
 		ok(!config.filesystem.allowRead.includes('/app/node'), 'Sandbox config should not redundantly include app root child paths');
 		ok(!config.filesystem.allowRead.includes('/app/node_modules'), 'Sandbox config should not redundantly include app root child paths');
@@ -775,7 +845,10 @@ suite('TerminalSandboxService - network domains', () => {
 		ok(configContent, 'Config file should be created');
 
 		const config = JSON.parse(configContent);
-		const expectedWorkspaceStoragePath = URI.joinPath(remoteAgentService.remoteEnvironment.workspaceStorageHome, workspaceContextService.getWorkspace().id).path;
+		const expectedWorkspaceStoragePath = URI.joinPath(
+			remoteAgentService.remoteEnvironment.workspaceStorageHome,
+			workspaceContextService.getWorkspace().id
+		).path;
 
 		ok(config.filesystem.denyRead.includes('/home/user'), 'Sandbox config should deny arbitrary reads from the user home');
 		ok(config.filesystem.allowRead.includes(expectedWorkspaceStoragePath), 'Sandbox config should re-allow reads from workspace storage');
@@ -804,8 +877,14 @@ suite('TerminalSandboxService - network domains', () => {
 		const gitConfig = JSON.parse(gitConfigContent);
 		ok(gitConfig.filesystem.allowRead.includes('/home/user/.gitconfig'), 'Git commands should include git-specific read allow-list paths');
 		ok(gitConfig.filesystem.allowRead.includes('/home/user/.config/gh/config.yml'), 'Git commands should include the GitHub CLI config');
-		ok(!gitConfig.filesystem.allowRead.includes('/home/user/.nvm/versions'), 'Refreshing for a new command should start allowRead from the current command details');
-		ok(!gitConfig.filesystem.allowWrite.includes('/home/user/.volta/'), 'Refreshing for a new command should start allowWrite from the current command details');
+		ok(
+			!gitConfig.filesystem.allowRead.includes('/home/user/.nvm/versions'),
+			'Refreshing for a new command should start allowRead from the current command details'
+		);
+		ok(
+			!gitConfig.filesystem.allowWrite.includes('/home/user/.volta/'),
+			'Refreshing for a new command should start allowWrite from the current command details'
+		);
 	});
 
 	test('should apply command-detail read and write allow-list rules', async () => {
@@ -825,7 +904,7 @@ suite('TerminalSandboxService - network domains', () => {
 			['git commit -S -m "test"', ['commit', '-S', '-m', 'test']],
 			['git rebase main', ['rebase', 'main']],
 			['git push', ['push']],
-			['git status', ['status']],
+			['git status', ['status']]
 		] as const) {
 			const config = await getConfigAfterWrap(command, [{ keyword: 'git', args }]);
 			ok(config.filesystem.allowRead.includes('/home/user/.gnupg'), `${command} should include GPG read allow-list paths`);
@@ -847,24 +926,42 @@ suite('TerminalSandboxService - network domains', () => {
 			{ keyword: 'ssh', args: ['example.com'] },
 			{ keyword: 'scp', args: ['file.txt', 'example.com:/tmp'] },
 			{ keyword: 'sftp', args: ['example.com'] },
-			{ keyword: 'rsync', args: ['file.txt', 'example.com:/tmp'] },
+			{ keyword: 'rsync', args: ['file.txt', 'example.com:/tmp'] }
 		]) {
 			const config = await getConfigAfterWrap(`${command.keyword} ${command.args.join(' ')}`, [command]);
 			ok(config.filesystem.allowRead.includes('/home/user/.ssh'), `${command.keyword} should include SSH read allow-list paths`);
 			ok(!config.filesystem.allowWrite.includes('/home/user/.ssh'), `${command.keyword} should not include SSH write allow-list paths`);
 		}
 
-		const chainedGitConfig = await getConfigAfterWrap('git rebase main && npm install', [{ keyword: 'git', args: ['rebase', 'main'] }, { keyword: 'npm', args: ['install'] }]);
+		const chainedGitConfig = await getConfigAfterWrap('git rebase main && npm install', [
+			{ keyword: 'git', args: ['rebase', 'main'] },
+			{ keyword: 'npm', args: ['install'] }
+		]);
 		ok(chainedGitConfig.filesystem.allowRead.includes('/home/user/.gnupg'), 'Chained Git commands should include GPG read allow-list paths');
-		ok(chainedGitConfig.filesystem.allowWrite.includes('/home/user/.gnupg'), 'Git commands chained with non-Docker commands should include GPG write allow-list paths');
+		ok(
+			chainedGitConfig.filesystem.allowWrite.includes('/home/user/.gnupg'),
+			'Git commands chained with non-Docker commands should include GPG write allow-list paths'
+		);
 
-		const chainedDockerConfig = await getConfigAfterWrap('git rebase main && docker ps', [{ keyword: 'git', args: ['rebase', 'main'] }, { keyword: 'docker', args: ['ps'] }]);
-		ok(chainedDockerConfig.filesystem.allowRead.includes('/home/user/.gnupg'), 'Git commands chained with Docker commands should retain Git-specific GPG read allow-list paths');
-		ok(!chainedDockerConfig.filesystem.allowWrite.includes('/home/user/.gnupg'), 'Git commands chained with Docker commands should not include GPG write allow-list paths');
+		const chainedDockerConfig = await getConfigAfterWrap('git rebase main && docker ps', [
+			{ keyword: 'git', args: ['rebase', 'main'] },
+			{ keyword: 'docker', args: ['ps'] }
+		]);
+		ok(
+			chainedDockerConfig.filesystem.allowRead.includes('/home/user/.gnupg'),
+			'Git commands chained with Docker commands should retain Git-specific GPG read allow-list paths'
+		);
+		ok(
+			!chainedDockerConfig.filesystem.allowWrite.includes('/home/user/.gnupg'),
+			'Git commands chained with Docker commands should not include GPG write allow-list paths'
+		);
 
 		const npmConfig = await getConfigAfterWrap('npm install', [{ keyword: 'npm', args: ['install'] }]);
 		ok(!npmConfig.filesystem.allowRead.includes('/home/user/.gnupg'), 'Commands without a matching GPG rule should not include GPG read allow-list paths');
-		ok(!npmConfig.filesystem.allowWrite.includes('/home/user/.gnupg'), 'Commands without a matching GPG rule should not include GPG write allow-list paths');
+		ok(
+			!npmConfig.filesystem.allowWrite.includes('/home/user/.gnupg'),
+			'Commands without a matching GPG rule should not include GPG write allow-list paths'
+		);
 		ok(!npmConfig.filesystem.allowRead.includes('/home/user/.ssh'), 'Commands without a matching SSH rule should not include SSH read allow-list paths');
 		ok(!npmConfig.filesystem.allowWrite.includes('/home/user/.ssh'), 'Commands without a matching SSH rule should not include SSH write allow-list paths');
 
@@ -904,7 +1001,11 @@ suite('TerminalSandboxService - network domains', () => {
 		strictEqual(afterFirstNodeCommandCount, initialCreateFileCount + 1, 'First node command should rewrite the config once');
 
 		await sandboxService.wrapCommand('node app.js', false, 'bash', undefined, [{ keyword: 'node', args: ['app.js'] }]);
-		strictEqual(createFileCount, afterFirstNodeCommandCount, 'Second node command should not rewrite the config when command details produce unchanged allow-lists');
+		strictEqual(
+			createFileCount,
+			afterFirstNodeCommandCount,
+			'Second node command should not rewrite the config when command details produce unchanged allow-lists'
+		);
 	});
 
 	test('should expand home paths in linux filesystem sandbox config paths', async () => {
@@ -1059,7 +1160,12 @@ suite('TerminalSandboxService - network domains', () => {
 	test('should create sandbox temp dir under the server data folder', async () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		const configPath = await sandboxService.getSandboxConfigPath();
-		const expectedTempDir = URI.joinPath(URI.file('/home/user'), productService.serverDataFolderName ?? productService.dataFolderName, 'tmp', `tmp_vscode_${windowId}`);
+		const expectedTempDir = URI.joinPath(
+			URI.file('/home/user'),
+			productService.serverDataFolderName ?? productService.dataFolderName,
+			'tmp',
+			`tmp_vscode_${windowId}`
+		);
 
 		strictEqual(sandboxService.getTempDir()?.path, expectedTempDir.path, 'Sandbox temp dir should live under the server data folder');
 		strictEqual(createdFolders[0], expectedTempDir.path, 'Sandbox temp dir should be created before writing the config');
@@ -1069,7 +1175,12 @@ suite('TerminalSandboxService - network domains', () => {
 	test('should delete sandbox temp dir on shutdown', async () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
-		const expectedTempDir = URI.joinPath(URI.file('/home/user'), productService.serverDataFolderName ?? productService.dataFolderName, 'tmp', `tmp_vscode_${windowId}`);
+		const expectedTempDir = URI.joinPath(
+			URI.file('/home/user'),
+			productService.serverDataFolderName ?? productService.dataFolderName,
+			'tmp',
+			`tmp_vscode_${windowId}`
+		);
 
 		lifecycleService.fireShutdown();
 		await Promise.all(lifecycleService.shutdownJoiners);
@@ -1099,7 +1210,10 @@ suite('TerminalSandboxService - network domains', () => {
 		const expectedWrappedCwd = String.raw`-c 'cd '\''/workspace-one'\'' && head -1 /etc/shells'`;
 
 		ok(wrapResult.command.startsWith(`cd '${sandboxService.getTempDir()?.path}'; `), 'Sandbox runtime should start from the sandbox temp dir on Linux');
-		ok(wrapResult.command.includes(expectedWrappedCwd), `Sandboxed command should restore the original cwd before running the user command. Actual: ${wrapResult.command}`);
+		ok(
+			wrapResult.command.includes(expectedWrappedCwd),
+			`Sandboxed command should restore the original cwd before running the user command. Actual: ${wrapResult.command}`
+		);
 		strictEqual(wrapResult.isSandboxWrapped, true, 'Command should remain sandbox wrapped');
 	});
 
@@ -1112,9 +1226,15 @@ suite('TerminalSandboxService - network domains', () => {
 			const wrapResult = await sandboxService.wrapCommand('head -1 /etc/shells', false, 'bash', URI.file('/workspace-one'));
 			const expectedWrappedCwd = String.raw`-c 'cd '\''/workspace-one'\'' && head -1 /etc/shells'`;
 
-			ok(wrapResult.command.startsWith(`cd '${sandboxService.getTempDir()?.path}'; ELECTRON_RUN_AS_NODE=1 PATH="$PATH:`), 'ELECTRON_RUN_AS_NODE should apply to the sandbox runtime, not the temp-dir cd');
+			ok(
+				wrapResult.command.startsWith(`cd '${sandboxService.getTempDir()?.path}'; ELECTRON_RUN_AS_NODE=1 PATH="$PATH:`),
+				'ELECTRON_RUN_AS_NODE should apply to the sandbox runtime, not the temp-dir cd'
+			);
 			ok(!wrapResult.command.startsWith('ELECTRON_RUN_AS_NODE=1 cd '), 'ELECTRON_RUN_AS_NODE should not apply to the temp-dir cd command');
-			ok(wrapResult.command.includes(expectedWrappedCwd), `Sandboxed command should restore the original cwd before running the user command. Actual: ${wrapResult.command}`);
+			ok(
+				wrapResult.command.includes(expectedWrappedCwd),
+				`Sandboxed command should restore the original cwd before running the user command. Actual: ${wrapResult.command}`
+			);
 			strictEqual(wrapResult.isSandboxWrapped, true, 'Command should remain sandbox wrapped');
 		});
 	}
@@ -1123,7 +1243,10 @@ suite('TerminalSandboxService - network domains', () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		strictEqual((await sandboxService.wrapCommand('echo test', true, 'bash')).command, `env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test'`);
+		strictEqual(
+			(await sandboxService.wrapCommand('echo test', true, 'bash')).command,
+			`env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test'`
+		);
 	});
 
 	test('should keep commands sandboxed when unsandboxed execution is requested but disabled', async () => {
@@ -1142,21 +1265,30 @@ suite('TerminalSandboxService - network domains', () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		strictEqual((await sandboxService.wrapCommand('echo test | cat', true, 'bash')).command, `env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test | cat'`);
+		strictEqual(
+			(await sandboxService.wrapCommand('echo test | cat', true, 'bash')).command,
+			`env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test | cat'`
+		);
 	});
 
 	test('should preserve trailing backslashes for unsandboxed commands', async () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		strictEqual((await sandboxService.wrapCommand('echo test \\', true, 'bash')).command, `env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test \\'`);
+		strictEqual(
+			(await sandboxService.wrapCommand('echo test \\', true, 'bash')).command,
+			`env TMPDIR="${sandboxService.getTempDir()?.path}" 'bash' -c 'echo test \\'`
+		);
 	});
 
 	test('should use fish-compatible wrapping for unsandboxed commands', async () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		strictEqual((await sandboxService.wrapCommand('echo test', true, 'fish')).command, `env TMPDIR="${sandboxService.getTempDir()?.path}" 'fish' -c 'echo test'`);
+		strictEqual(
+			(await sandboxService.wrapCommand('echo test', true, 'fish')).command,
+			`env TMPDIR="${sandboxService.getTempDir()?.path}" 'fish' -c 'echo test'`
+		);
 	});
 
 	test('should switch to unsandboxed execution when a domain is not allowlisted', async () => {
@@ -1181,7 +1313,11 @@ suite('TerminalSandboxService - network domains', () => {
 
 		strictEqual(wrapResult.isSandboxWrapped, true, 'Blocked domains should stay sandboxed when network requests are enabled');
 		strictEqual(wrapResult.requiresAllowNetworkConfirmation, true, 'Blocked domains should require network confirmation');
-		strictEqual(wrapResult.requiresUnsandboxConfirmation, undefined, 'Blocked domains should not request unsandbox confirmation when a safer network request is available');
+		strictEqual(
+			wrapResult.requiresUnsandboxConfirmation,
+			undefined,
+			'Blocked domains should not request unsandbox confirmation when a safer network request is available'
+		);
 		deepStrictEqual(wrapResult.blockedDomains, ['example.com']);
 		ok(wrapResult.command.includes('--settings'), 'Command should remain wrapped with the sandbox runtime');
 	});
@@ -1208,8 +1344,16 @@ suite('TerminalSandboxService - network domains', () => {
 		const wrapResult = await sandboxService.wrapCommand('curl https://example.com', false, 'bash');
 
 		strictEqual(wrapResult.isSandboxWrapped, true, 'Blocked domains should stay sandboxed when unsandboxed commands are disabled');
-		strictEqual(wrapResult.requiresUnsandboxConfirmation, undefined, 'Blocked domains should not trigger unsandbox confirmation when unsandboxed commands are disabled');
-		strictEqual(wrapResult.blockedDomains, undefined, 'Blocked domains should not be reported as an unsandbox fallback when unsandboxed commands are disabled');
+		strictEqual(
+			wrapResult.requiresUnsandboxConfirmation,
+			undefined,
+			'Blocked domains should not trigger unsandbox confirmation when unsandboxed commands are disabled'
+		);
+		strictEqual(
+			wrapResult.blockedDomains,
+			undefined,
+			'Blocked domains should not be reported as an unsandbox fallback when unsandboxed commands are disabled'
+		);
 	});
 
 	test('should allow exact allowlisted domains', async () => {
@@ -1316,11 +1460,7 @@ suite('TerminalSandboxService - network domains', () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		const commands = [
-			'echo test.invalidtld',
-			'echo test.org.invalidtld',
-			'echo session.completed',
-		];
+		const commands = ['echo test.invalidtld', 'echo test.org.invalidtld', 'echo session.completed'];
 
 		for (const command of commands) {
 			const wrapResult = await sandboxService.wrapCommand(command, false, 'bash');
@@ -1339,8 +1479,16 @@ suite('TerminalSandboxService - network domains', () => {
 		deepStrictEqual(testComResult.blockedDomains, ['test.com']);
 
 		const testOrgComResult = await sandboxService.wrapCommand('curl test.org.com', false, 'bash');
-		strictEqual(testOrgComResult.isSandboxWrapped, true, 'Well-known bare domain suffixes should keep multi-label hosts sandboxed pending network confirmation');
-		strictEqual(testOrgComResult.requiresAllowNetworkConfirmation, true, 'Well-known bare domain suffixes should trigger allow-network confirmation for multi-label hosts');
+		strictEqual(
+			testOrgComResult.isSandboxWrapped,
+			true,
+			'Well-known bare domain suffixes should keep multi-label hosts sandboxed pending network confirmation'
+		);
+		strictEqual(
+			testOrgComResult.requiresAllowNetworkConfirmation,
+			true,
+			'Well-known bare domain suffixes should trigger allow-network confirmation for multi-label hosts'
+		);
 		deepStrictEqual(testOrgComResult.blockedDomains, ['test.org.com']);
 	});
 
@@ -1350,8 +1498,16 @@ suite('TerminalSandboxService - network domains', () => {
 
 		const wrapResult = await sandboxService.wrapCommand('curl https://example.zip/path', false, 'bash');
 
-		strictEqual(wrapResult.isSandboxWrapped, true, 'URL authorities should stay sandboxed pending network confirmation even when their suffix looks like a file extension');
-		strictEqual(wrapResult.requiresAllowNetworkConfirmation, true, 'URL authorities should still trigger allow-network prompts even when their suffix looks like a file extension');
+		strictEqual(
+			wrapResult.isSandboxWrapped,
+			true,
+			'URL authorities should stay sandboxed pending network confirmation even when their suffix looks like a file extension'
+		);
+		strictEqual(
+			wrapResult.requiresAllowNetworkConfirmation,
+			true,
+			'URL authorities should still trigger allow-network prompts even when their suffix looks like a file extension'
+		);
 		deepStrictEqual(wrapResult.blockedDomains, ['example.zip']);
 	});
 
@@ -1361,8 +1517,16 @@ suite('TerminalSandboxService - network domains', () => {
 
 		const wrapResult = await sandboxService.wrapCommand('curl https://example.bar/path', false, 'bash');
 
-		strictEqual(wrapResult.isSandboxWrapped, true, 'URL authorities should stay sandboxed pending network confirmation without requiring a well-known bare-host suffix');
-		strictEqual(wrapResult.requiresAllowNetworkConfirmation, true, 'URL authorities should trigger allow-network prompts without requiring a well-known bare-host suffix');
+		strictEqual(
+			wrapResult.isSandboxWrapped,
+			true,
+			'URL authorities should stay sandboxed pending network confirmation without requiring a well-known bare-host suffix'
+		);
+		strictEqual(
+			wrapResult.requiresAllowNetworkConfirmation,
+			true,
+			'URL authorities should trigger allow-network prompts without requiring a well-known bare-host suffix'
+		);
 		deepStrictEqual(wrapResult.blockedDomains, ['example.bar']);
 	});
 
@@ -1372,8 +1536,16 @@ suite('TerminalSandboxService - network domains', () => {
 
 		const wrapResult = await sandboxService.wrapCommand('git clone git@example.zip:owner/repo.git', false, 'bash');
 
-		strictEqual(wrapResult.isSandboxWrapped, true, 'SSH remotes should stay sandboxed pending network confirmation even when their suffix looks like a file extension');
-		strictEqual(wrapResult.requiresAllowNetworkConfirmation, true, 'SSH remotes should still trigger allow-network prompts even when their suffix looks like a file extension');
+		strictEqual(
+			wrapResult.isSandboxWrapped,
+			true,
+			'SSH remotes should stay sandboxed pending network confirmation even when their suffix looks like a file extension'
+		);
+		strictEqual(
+			wrapResult.requiresAllowNetworkConfirmation,
+			true,
+			'SSH remotes should still trigger allow-network prompts even when their suffix looks like a file extension'
+		);
 		deepStrictEqual(wrapResult.blockedDomains, ['example.zip']);
 	});
 
@@ -1381,14 +1553,7 @@ suite('TerminalSandboxService - network domains', () => {
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 		await sandboxService.getSandboxConfigPath();
 
-		const commands = [
-			'node server.js',
-			'php index.php',
-			'java -jar app.java',
-			'cat styles.css',
-			'cat README.md',
-			'cat .env',
-		];
+		const commands = ['node server.js', 'php index.php', 'java -jar app.java', 'cat styles.css', 'cat README.md', 'cat .env'];
 
 		for (const command of commands) {
 			const wrapResult = await sandboxService.wrapCommand(command, false, 'bash');
@@ -1419,10 +1584,7 @@ suite('TerminalSandboxService - network domains', () => {
 			wrappedCommand.includes(`-c '";echo SANDBOX_ESCAPE_REPRO; # $(uname) \`id\`'`),
 			'Wrapped command should shell-quote the command argument using single quotes'
 		);
-		ok(
-			!wrappedCommand.includes(`-c "${command}"`),
-			'Wrapped command should not embed the command in double quotes'
-		);
+		ok(!wrappedCommand.includes(`-c "${command}"`), 'Wrapped command should not embed the command in double quotes');
 	});
 
 	test('should keep variable and command substitution payloads literal', async () => {
@@ -1436,10 +1598,7 @@ suite('TerminalSandboxService - network domains', () => {
 			wrappedCommand.includes(`-c 'echo $HOME $(printf literal) \`id\`'`),
 			'Wrapped command should keep variable and command substitutions inside the quoted argument'
 		);
-		ok(
-			!wrappedCommand.includes(`-c ${command}`),
-			'Wrapped command should not pass substitution payloads to -c without quoting'
-		);
+		ok(!wrappedCommand.includes(`-c ${command}`), 'Wrapped command should not pass substitution payloads to -c without quoting');
 	});
 
 	test('should detect blocked domains inside command substitutions', async () => {
@@ -1462,18 +1621,9 @@ suite('TerminalSandboxService - network domains', () => {
 		const command = `';printf breakout; #'`;
 		const wrappedCommand = (await sandboxService.wrapCommand(command)).command;
 
-		ok(
-			wrappedCommand.includes(`-c '`),
-			'Wrapped command should continue to use a single-quoted -c argument'
-		);
-		ok(
-			wrappedCommand.includes('printf breakout'),
-			'Wrapped command should preserve the payload text literally'
-		);
-		ok(
-			!wrappedCommand.includes(`-c '${command}'`),
-			'Wrapped command should not embed attacker-controlled single quotes without escaping'
-		);
+		ok(wrappedCommand.includes(`-c '`), 'Wrapped command should continue to use a single-quoted -c argument');
+		ok(wrappedCommand.includes('printf breakout'), 'Wrapped command should preserve the payload text literally');
+		ok(!wrappedCommand.includes(`-c '${command}'`), 'Wrapped command should not embed attacker-controlled single quotes without escaping');
 		strictEqual((wrappedCommand.match(/\\''/g) ?? []).length, 2, 'Single quote breakout payload should escape each embedded single quote');
 	});
 
@@ -1523,19 +1673,22 @@ suite('TerminalSandboxService - network domains', () => {
 		workspaceContextService.setWorkspaceFolders([URI.file('/c:/workspace-one')]);
 		const sandboxService = store.add(instantiationService.createInstance(TerminalSandboxService));
 
-		deepStrictEqual({
-			enabled: await sandboxService.isEnabled(),
-			configPath: await sandboxService.getSandboxConfigPath(),
-			prerequisites: await sandboxService.checkForSandboxingPrereqs(),
-			wrapped: await sandboxService.wrapCommand('echo test'),
-			createdFiles: createFileCount,
-		}, {
-			enabled: false,
-			configPath: undefined,
-			prerequisites: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
-			wrapped: { command: 'echo test', isSandboxWrapped: false },
-			createdFiles: 0,
-		});
+		deepStrictEqual(
+			{
+				enabled: await sandboxService.isEnabled(),
+				configPath: await sandboxService.getSandboxConfigPath(),
+				prerequisites: await sandboxService.checkForSandboxingPrereqs(),
+				wrapped: await sandboxService.wrapCommand('echo test'),
+				createdFiles: createFileCount
+			},
+			{
+				enabled: false,
+				configPath: undefined,
+				prerequisites: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
+				wrapped: { command: 'echo test', isSandboxWrapped: false },
+				createdFiles: 0
+			}
+		);
 	});
 
 	test('should place sandbox temp dir under the local data folder when no remote env is available', async function () {
@@ -1548,6 +1701,10 @@ suite('TerminalSandboxService - network domains', () => {
 		await sandboxService.getSandboxConfigPath();
 
 		const expectedTempDir = URI.joinPath(URI.file('/home/local-user'), productService.dataFolderName, 'tmp', `tmp_vscode_${windowId}`);
-		strictEqual(sandboxService.getTempDir()?.path, expectedTempDir.path, 'Local workbench should fall back to the native user home + dataFolderName for the temp dir');
+		strictEqual(
+			sandboxService.getTempDir()?.path,
+			expectedTempDir.path,
+			'Local workbench should fall back to the native user home + dataFolderName for the temp dir'
+		);
 	});
 });

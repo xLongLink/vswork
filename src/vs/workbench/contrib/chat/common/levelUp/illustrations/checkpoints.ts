@@ -4,7 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../../nls.js';
-import { bars, CHAT, codeLine, composer, EDITOR_TOP, editorWindow, g, icon, IllustrationBuilder, line, pill, request, ILevelUpIllustration } from './illustrationKit.js';
+import {
+	bars,
+	CHAT,
+	codeLine,
+	composer,
+	EDITOR_TOP,
+	editorWindow,
+	g,
+	icon,
+	IllustrationBuilder,
+	line,
+	pill,
+	request,
+	ILevelUpIllustration
+} from './illustrationKit.js';
 
 /**
  * Two requests change a file. Restoring the checkpoint before the second one reverts its changes,
@@ -37,11 +51,12 @@ export default function checkpointsIllustration(): ILevelUpIllustration {
 		g(builder.fadeIn(1.7, 0), codeLine(row(7), 1, 84, 'added')),
 
 		// The second request, which restoring the checkpoint before it removes
-		g(builder.fadeOut(restoreAt),
+		g(
+			builder.fadeOut(restoreAt),
 			g(builder.fadeIn(2.6), request(right, 150, [104, 64])),
 			g(builder.type(3.3), bars(left, 182, [160])),
 			g(builder.type(3.6), bars(left, 190, [136])),
-			g(builder.type(3.9), bars(left, 198, [90])),
+			g(builder.type(3.9), bars(left, 198, [90]))
 		),
 		g(builder.showBetween(3.6, restoreAt), codeLine(row(3), 2, 120, 'removed')),
 		g(builder.showBetween(3.8, restoreAt), codeLine(row(8), 1, 140, 'added')),
@@ -50,18 +65,28 @@ export default function checkpointsIllustration(): ILevelUpIllustration {
 
 		// The checkpoint between the two requests
 		g(builder.showBetween(5.2, sendAt), line(left, 141.5, right, 141.5, 'dashed')),
-		g(builder.showBetween(5.2, restoreAt, 0.2),
-			g(builder.press(5.95), pill(left, 134, right - left, localize('copilotPowerUser.checkpoints.restore', "Restore Checkpoint"), { icon: 'discard', classes: 'accent', align: 'center' })),
+		g(
+			builder.showBetween(5.2, restoreAt, 0.2),
+			g(
+				builder.press(5.95),
+				pill(left, 134, right - left, localize('copilotPowerUser.checkpoints.restore', 'Restore Checkpoint'), {
+					icon: 'discard',
+					classes: 'accent',
+					align: 'center'
+				})
+			)
 		),
-		g(builder.showBetween(restoreAt + 0.2, sendAt, 0.2),
-			pill(left, 134, right - left, localize('copilotPowerUser.checkpoints.restored', "Checkpoint Restored"), { classes: 'muted', align: 'center' }),
+		g(
+			builder.showBetween(restoreAt + 0.2, sendAt, 0.2),
+			pill(left, 134, right - left, localize('copilotPowerUser.checkpoints.restored', 'Checkpoint Restored'), { classes: 'muted', align: 'center' })
 		),
 
 		// The prompt of the restored request is back in the input; the user replaces it and sends it
 		g(builder.showBetween(restoreAt + 0.2, 7.6, 0.2), bars(left + 8, 278, [104, 64], 'bar strong')),
-		g(builder.fadeOut(sendAt, 0.15),
+		g(
+			builder.fadeOut(sendAt, 0.15),
 			g(builder.type(7.9, 0.6), bars(left + 8, 278, [128], 'bar strong')),
-			g(builder.type(8.5, 0.35), bars(left + 8, 286, [52], 'bar strong')),
+			g(builder.type(8.5, 0.35), bars(left + 8, 286, [52], 'bar strong'))
 		),
 		g(builder.showBetween(8.95, sendAt + 0.1, 0.1), g(builder.press(9.0), icon('send', CHAT.x + CHAT.width - 24, 285, 10, 'glyph accent'))),
 
@@ -73,15 +98,18 @@ export default function checkpointsIllustration(): ILevelUpIllustration {
 		g(builder.fadeIn(sendAt + 1.3, 0), codeLine(row(8), 0, 64, 'added')),
 		g(builder.fadeIn(sendAt + 1.5, 0), codeLine(row(9), 1, 150, 'added')),
 
-		builder.pointer([
-			[4.6, 430, 250],
-			[5.6, 372, 144],
-			[6.6, 372, 144],
-			[7.3, 345, 292],
-			[8.6, 345, 292],
-			[8.95, 449, 290],
-			[sendAt + 0.3, 449, 290],
-		], sendAt + 0.3),
+		builder.pointer(
+			[
+				[4.6, 430, 250],
+				[5.6, 372, 144],
+				[6.6, 372, 144],
+				[7.3, 345, 292],
+				[8.6, 345, 292],
+				[8.95, 449, 290],
+				[sendAt + 0.3, 449, 290]
+			],
+			sendAt + 0.3
+		)
 	);
 
 	return builder.build();

@@ -12,7 +12,12 @@ import { Schemas } from '../../../base/common/network.js';
 import { join } from '../../../base/common/path.js';
 import { Promises } from '../../../base/node/pfs.js';
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
-import { IExtensionGalleryService, IExtensionIdentifier, IExtensionManagementService, ILocalExtension } from '../../extensionManagement/common/extensionManagement.js';
+import {
+	IExtensionGalleryService,
+	IExtensionIdentifier,
+	IExtensionManagementService,
+	ILocalExtension
+} from '../../extensionManagement/common/extensionManagement.js';
 import { areSameExtensions } from '../../extensionManagement/common/extensionManagementUtil.js';
 import { ILogService } from '../../log/common/log.js';
 import { ILocalizationContribution } from '../../extensions/common/extensions.js';
@@ -69,7 +74,7 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
 			const baseQuickPick = this.createQuickPickItem(locale, languagePack.label);
 			return {
 				...baseQuickPick,
-				extensionId: languagePack.extensions[0].extensionIdentifier.id,
+				extensionId: languagePack.extensions[0].extensionIdentifier.id
 			};
 		});
 		languages.push(this.createQuickPickItem('en', 'English'));
@@ -78,7 +83,13 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
 	}
 
 	private async postInstallExtension(extension: ILocalExtension): Promise<void> {
-		if (extension && extension.manifest && extension.manifest.contributes && extension.manifest.contributes.localizations && extension.manifest.contributes.localizations.length) {
+		if (
+			extension &&
+			extension.manifest &&
+			extension.manifest.contributes &&
+			extension.manifest.contributes.localizations &&
+			extension.manifest.contributes.localizations.length
+		) {
 			this.logService.info('Adding language packs from the extension', extension.identifier.id);
 			await this.update();
 		}
@@ -86,7 +97,12 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
 
 	private async postUninstallExtension(extension: ILocalExtension): Promise<void> {
 		const languagePacks = await this.cache.getLanguagePacks();
-		if (Object.keys(languagePacks).some(language => languagePacks[language] && languagePacks[language].extensions.some(e => areSameExtensions(e.extensionIdentifier, extension.identifier)))) {
+		if (
+			Object.keys(languagePacks).some(
+				language =>
+					languagePacks[language] && languagePacks[language].extensions.some(e => areSameExtensions(e.extensionIdentifier, extension.identifier))
+			)
+		) {
 			this.logService.info('Removing language packs from the extension', extension.identifier.id);
 			await this.update();
 		}
@@ -100,7 +116,6 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
 }
 
 class LanguagePacksCache extends Disposable {
-
 	private languagePacks: { [language: string]: ILanguagePack } = {};
 	private languagePacksFilePath: string;
 	private languagePacksFileLimiter: Queue<any>;
@@ -118,8 +133,7 @@ class LanguagePacksCache extends Disposable {
 	getLanguagePacks(): Promise<{ [language: string]: ILanguagePack }> {
 		// if queue is not empty, fetch from disk
 		if (this.languagePacksFileLimiter.size || !this.initializedCache) {
-			return this.withLanguagePacks()
-				.then(() => this.languagePacks);
+			return this.withLanguagePacks().then(() => this.languagePacks);
 		}
 		return Promise.resolve(this.languagePacks);
 	}
@@ -133,7 +147,13 @@ class LanguagePacksCache extends Disposable {
 
 	private createLanguagePacksFromExtensions(languagePacks: { [language: string]: ILanguagePack }, ...extensions: ILocalExtension[]): void {
 		for (const extension of extensions) {
-			if (extension && extension.manifest && extension.manifest.contributes && extension.manifest.contributes.localizations && extension.manifest.contributes.localizations.length) {
+			if (
+				extension &&
+				extension.manifest &&
+				extension.manifest.contributes &&
+				extension.manifest.contributes.localizations &&
+				extension.manifest.contributes.localizations.length
+			) {
 				this.createLanguagePacksFromExtension(languagePacks, extension);
 			}
 		}
@@ -142,7 +162,8 @@ class LanguagePacksCache extends Disposable {
 
 	private createLanguagePacksFromExtension(languagePacks: { [language: string]: ILanguagePack }, extension: ILocalExtension): void {
 		const extensionIdentifier = extension.identifier;
-		const localizations = extension.manifest.contributes && extension.manifest.contributes.localizations ? extension.manifest.contributes.localizations : [];
+		const localizations =
+			extension.manifest.contributes && extension.manifest.contributes.localizations ? extension.manifest.contributes.localizations : [];
 		for (const localizationContribution of localizations) {
 			if (extension.location.scheme === Schemas.file && isValidLocalization(localizationContribution)) {
 				let languagePack = languagePacks[localizationContribution.languageId];
@@ -181,10 +202,20 @@ class LanguagePacksCache extends Disposable {
 	private withLanguagePacks<T>(fn: (languagePacks: { [language: string]: ILanguagePack }) => T | null = () => null): Promise<T> {
 		return this.languagePacksFileLimiter.queue(() => {
 			let result: T | null = null;
-			return fs.promises.readFile(this.languagePacksFilePath, 'utf8')
-				.then(undefined, err => err.code === 'ENOENT' ? Promise.resolve('{}') : Promise.reject(err))
-				.then<{ [language: string]: ILanguagePack }>(raw => { try { return JSON.parse(raw); } catch (e) { return {}; } })
-				.then(languagePacks => { result = fn(languagePacks); return languagePacks; })
+			return fs.promises
+				.readFile(this.languagePacksFilePath, 'utf8')
+				.then(undefined, err => (err.code === 'ENOENT' ? Promise.resolve('{}') : Promise.reject(err)))
+				.then<{ [language: string]: ILanguagePack }>(raw => {
+					try {
+						return JSON.parse(raw);
+					} catch (e) {
+						return {};
+					}
+				})
+				.then(languagePacks => {
+					result = fn(languagePacks);
+					return languagePacks;
+				})
 				.then(languagePacks => {
 					for (const language of Object.keys(languagePacks)) {
 						if (!languagePacks[language]) {
@@ -197,7 +228,10 @@ class LanguagePacksCache extends Disposable {
 					this.logService.debug('Writing language packs', raw);
 					return Promises.writeFile(this.languagePacksFilePath, raw);
 				})
-				.then(() => result, error => this.logService.error(error));
+				.then(
+					() => result,
+					error => this.logService.error(error)
+				);
 		});
 	}
 }

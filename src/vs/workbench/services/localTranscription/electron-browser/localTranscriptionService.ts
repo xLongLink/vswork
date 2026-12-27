@@ -11,7 +11,12 @@ import { CancellationError } from '../../../../base/common/errors.js';
 import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ILocalTranscriptionModelStatus, ILocalTranscriptionResult, ILocalTranscriptionService, localTranscriptionChannelName } from '../../../../platform/localTranscription/common/localTranscription.js';
+import {
+	ILocalTranscriptionModelStatus,
+	ILocalTranscriptionResult,
+	ILocalTranscriptionService,
+	localTranscriptionChannelName
+} from '../../../../platform/localTranscription/common/localTranscription.js';
 import { IUtilityProcessWorker, IUtilityProcessWorkerWorkbenchService } from '../../utilityProcess/electron-browser/utilityProcessWorkerWorkbenchService.js';
 
 /**
@@ -21,13 +26,7 @@ import { IUtilityProcessWorker, IUtilityProcessWorkerWorkbenchService } from '..
  * feature must report itself unsupported rather than showing a mic that fails
  * on use.
  */
-const SUPPORTED_TARGETS = new Set<string>([
-	'darwin-arm64',
-	'linux-x64',
-	'linux-arm64',
-	'win32-x64',
-	'win32-arm64',
-]);
+const SUPPORTED_TARGETS = new Set<string>(['darwin-arm64', 'linux-x64', 'linux-arm64', 'win32-x64', 'win32-arm64']);
 
 function isOnDeviceTranscriptionSupported(): boolean {
 	return !!platform && !!arch && SUPPORTED_TARGETS.has(`${platform}-${arch}`);
@@ -40,7 +39,6 @@ function isOnDeviceTranscriptionSupported(): boolean {
  * with the window.
  */
 export class LocalTranscriptionService extends Disposable {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly isSupported = isOnDeviceTranscriptionSupported();
@@ -60,7 +58,7 @@ export class LocalTranscriptionService extends Disposable {
 	constructor(
 		@IUtilityProcessWorkerWorkbenchService private readonly utilityProcessWorkerWorkbenchService: IUtilityProcessWorkerWorkbenchService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 	}
@@ -111,8 +109,12 @@ export class LocalTranscriptionService extends Disposable {
 		return this._proxy;
 	}
 
-	getModelStatus() { return this._getProxy().getModelStatus(); }
-	importModel(options: Parameters<ILocalTranscriptionService['importModel']>[0]) { return this._getProxy().importModel(options); }
+	getModelStatus() {
+		return this._getProxy().getModelStatus();
+	}
+	importModel(options: Parameters<ILocalTranscriptionService['importModel']>[0]) {
+		return this._getProxy().importModel(options);
+	}
 	start(options: { cacheDir: string; model?: string; language?: string }) {
 		const { proxyUrl, noProxy, proxyStrictSSL, proxyAuthorization } = this._resolveProxyConfig();
 		const runtime = this.productService.dictationRuntime;
@@ -124,11 +126,15 @@ export class LocalTranscriptionService extends Disposable {
 			noProxy,
 			proxyStrictSSL,
 			proxyAuthorization,
-			runtimeDownload: runtime,
+			runtimeDownload: runtime
 		});
 	}
-	pushAudio(chunk: Parameters<ILocalTranscriptionService['pushAudio']>[0]) { return this._getProxy().pushAudio(chunk); }
-	stop() { return this._getProxy().stop(); }
+	pushAudio(chunk: Parameters<ILocalTranscriptionService['pushAudio']>[0]) {
+		return this._getProxy().pushAudio(chunk);
+	}
+	stop() {
+		return this._getProxy().stop();
+	}
 	async cancel(): Promise<void> {
 		const proxy = this._proxy;
 		if (!proxy) {
@@ -169,7 +175,12 @@ export class LocalTranscriptionService extends Disposable {
 	 * when unset, in which case the process's inherited environment proxy still
 	 * applies and TLS verification stays on.
 	 */
-	private _resolveProxyConfig(): { proxyUrl: string | undefined; noProxy: string | undefined; proxyStrictSSL: boolean | undefined; proxyAuthorization: string | undefined } {
+	private _resolveProxyConfig(): {
+		proxyUrl: string | undefined;
+		noProxy: string | undefined;
+		proxyStrictSSL: boolean | undefined;
+		proxyAuthorization: string | undefined;
+	} {
 		const proxyUrl = this.configurationService.getValue<string>('http.proxy')?.trim() || undefined;
 		const noProxyList = this.configurationService.getValue<string[]>('http.noProxy');
 		const noProxy = Array.isArray(noProxyList) && noProxyList.length ? noProxyList.join(',') : undefined;

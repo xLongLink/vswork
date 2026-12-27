@@ -26,32 +26,32 @@ function createExtension(id: string, deps?: string[], extensionAffinity?: string
 		main: 'main.js',
 		extensionDependencies: deps,
 		extensionAffinity: extensionAffinity,
-		enabledApiProposals: extensionAffinity ? ['extensionAffinity'] : undefined,
+		enabledApiProposals: extensionAffinity ? ['extensionAffinity'] : undefined
 	};
 }
 
 suite('ExtensionRunningLocationTracker - extensionAffinity', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createTracker(extensions: IExtensionDescription[], configuredAffinities: { [extensionId: string]: number } = {}): ExtensionRunningLocationTracker {
 		const registry: IReadOnlyExtensionDescriptionRegistry = {
 			getAllExtensionDescriptions: () => extensions,
-			getExtensionDescription: (id: string | ExtensionIdentifier) => extensions.find(e => e.identifier.value === (typeof id === 'string' ? id : id.value)),
+			getExtensionDescription: (id: string | ExtensionIdentifier) =>
+				extensions.find(e => e.identifier.value === (typeof id === 'string' ? id : id.value)),
 			getExtensionDescriptionByUUID: () => undefined,
 			getExtensionDescriptionByIdOrUUID: () => undefined,
 			containsActivationEvent: () => false,
 			containsExtension: () => false,
-			getExtensionDescriptionsForActivationEvent: () => [],
+			getExtensionDescriptionsForActivationEvent: () => []
 		};
 
 		const extensionHostKindPicker: IExtensionHostKindPicker = {
-			pickExtensionHostKind: () => ExtensionHostKind.LocalProcess,
+			pickExtensionHostKind: () => ExtensionHostKind.LocalProcess
 		};
 
 		const environmentService = <IWorkbenchEnvironmentService>{
 			isExtensionDevelopment: false,
-			extensionDevelopmentKind: undefined,
+			extensionDevelopmentKind: undefined
 		};
 
 		const configurationService = new TestConfigurationService();
@@ -60,7 +60,7 @@ suite('ExtensionRunningLocationTracker - extensionAffinity', () => {
 		const logService = new NullLogService();
 
 		const extensionManifestPropertiesService = {
-			getExtensionKind: () => ['workspace'],
+			getExtensionKind: () => ['workspace']
 		} as unknown as IExtensionManifestPropertiesService;
 
 		return new ExtensionRunningLocationTracker(
@@ -144,7 +144,7 @@ suite('ExtensionRunningLocationTracker - extensionAffinity', () => {
 
 		const tracker = createTracker([extA, extB], {
 			'publisher.extA': 1,
-			'publisher.extB': 2,
+			'publisher.extB': 2
 		});
 		const runningLocations = tracker.computeRunningLocation([extA, extB], [], true);
 

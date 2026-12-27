@@ -23,22 +23,26 @@ export function registerChatInputOnboardingHosts(
 	focusRoot: HTMLElement,
 	focusInput: () => void,
 	voiceModeOnboardingService: IVoiceModeOnboardingService,
-	dictationOnboardingService: IDictationOnboardingService,
+	dictationOnboardingService: IDictationOnboardingService
 ): IDisposable {
 	const claimNotice = (options: Parameters<ChatInputNoticeHost['occupy']>[1]) => host.occupy(ChatInputNoticeLane.Onboarding, options);
 
 	const store = new DisposableStore();
-	store.add(voiceModeOnboardingService.registerHost({
-		container: containers.voice,
-		focusRoot,
-		focus: focusInput,
-		claimNotice,
-	}));
-	store.add(dictationOnboardingService.registerHost({
-		container: containers.dictation,
-		focusRoot,
-		focus: focusInput,
-		claimNotice,
-	}));
+	store.add(
+		voiceModeOnboardingService.registerHost({
+			container: containers.voice,
+			focusRoot,
+			focus: focusInput,
+			claimNotice
+		})
+	);
+	store.add(
+		dictationOnboardingService.registerHost({
+			container: containers.dictation,
+			focusRoot,
+			focus: focusInput,
+			claimNotice
+		})
+	);
 	return store;
 }

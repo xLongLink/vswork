@@ -110,34 +110,37 @@ export class McpServerRequestHandler extends Disposable {
 
 			await instaService.invokeFunction(async accessor => {
 				const productService = accessor.get(IProductService);
-				const initialized = await mcp.sendRequest<MCP.InitializeRequest, MCP.InitializeResult>({
-					method: 'initialize',
-					params: {
-						protocolVersion: MCP.LATEST_PROTOCOL_VERSION,
-						capabilities: {
-							roots: { listChanged: true },
-							sampling: opts.createMessageRequestHandler ? {} : undefined,
-							elicitation: opts.elicitationRequestHandler ? { form: {}, url: {} } : undefined,
-							tasks: {
-								list: {},
-								cancel: {},
-								requests: {
-									sampling: opts.createMessageRequestHandler ? { createMessage: {} } : undefined,
-									elicitation: opts.elicitationRequestHandler ? { create: {} } : undefined,
+				const initialized = await mcp.sendRequest<MCP.InitializeRequest, MCP.InitializeResult>(
+					{
+						method: 'initialize',
+						params: {
+							protocolVersion: MCP.LATEST_PROTOCOL_VERSION,
+							capabilities: {
+								roots: { listChanged: true },
+								sampling: opts.createMessageRequestHandler ? {} : undefined,
+								elicitation: opts.elicitationRequestHandler ? { form: {}, url: {} } : undefined,
+								tasks: {
+									list: {},
+									cancel: {},
+									requests: {
+										sampling: opts.createMessageRequestHandler ? { createMessage: {} } : undefined,
+										elicitation: opts.elicitationRequestHandler ? { create: {} } : undefined
+									}
 								},
-							},
-							extensions: {
-								'io.modelcontextprotocol/ui': {
-									mimeTypes: ['text/html;profile=mcp-app']
+								extensions: {
+									'io.modelcontextprotocol/ui': {
+										mimeTypes: ['text/html;profile=mcp-app']
+									}
 								}
+							},
+							clientInfo: {
+								name: productService.nameLong,
+								version: productService.version
 							}
-						},
-						clientInfo: {
-							name: productService.nameLong,
-							version: productService.version,
 						}
-					}
-				}, token);
+					},
+					token
+				);
 				mcp._serverInit = initialized;
 				mcp._sendLogLevelToServer(opts.logger.getLevel());
 
@@ -168,7 +171,7 @@ export class McpServerRequestHandler extends Disposable {
 		createMessageRequestHandler,
 		elicitationRequestHandler,
 		requestLogLevel = LogLevel.Debug,
-		taskManager,
+		taskManager
 	}: IMcpServerRequestHandlerOptions) {
 		super();
 		this._launch = launch;
@@ -178,44 +181,51 @@ export class McpServerRequestHandler extends Disposable {
 		this._elicitationRequestHandler = elicitationRequestHandler;
 		this._taskManager = taskManager;
 
-		this._rpc = this._register(new JsonRpcProtocol(
-			message => this.send(message as MCP.JSONRPCMessage),
-			{
+		this._rpc = this._register(
+			new JsonRpcProtocol(message => this.send(message as MCP.JSONRPCMessage), {
 				handleRequest: (request, token) => this.handleServerRequest(request as MCP.JSONRPCRequest & MCP.ServerRequest, token),
-				handleNotification: notification => this.handleServerNotification(notification as MCP.JSONRPCNotification & MCP.ServerNotification),
-			}
-		));
+				handleNotification: notification => this.handleServerNotification(notification as MCP.JSONRPCNotification & MCP.ServerNotification)
+			})
+		);
 
 		// Attach this handler to the task manager
 		this._taskManager.setHandler(this);
-		this._register(this._taskManager.onDidUpdateTask(task => {
-			this.send({
-				jsonrpc: MCP.JSONRPC_VERSION,
-				method: 'notifications/tasks/status',
-				params: task
-			} satisfies MCP.TaskStatusNotification);
-		}));
+		this._register(
+			this._taskManager.onDidUpdateTask(task => {
+				this.send({
+					jsonrpc: MCP.JSONRPC_VERSION,
+					method: 'notifications/tasks/status',
+					params: task
+				} satisfies MCP.TaskStatusNotification);
+			})
+		);
 		this._register(toDisposable(() => this._taskManager.setHandler(undefined)));
 
-		this._register(launch.onDidReceiveMessage(message => {
-			if (canLog(this.logger.getLevel(), this._requestLogLevel)) {
-				log(this.logger, this._requestLogLevel, `[server -> editor] ${JSON.stringify(message)}`);
-			}
-			void this._rpc.handleMessage(message);
-		}));
-		this._register(autorun(reader => {
-			const state = launch.state.read(reader).state;
-			// the handler will get disposed when the launch stops, but if we're still
-			// create()'ing we need to make sure to cancel the initialize request.
-			if (state === McpConnectionState.Kind.Error || state === McpConnectionState.Kind.Stopped) {
-				this.cancelAllRequests();
-			}
-		}));
+		this._register(
+			launch.onDidReceiveMessage(message => {
+				if (canLog(this.logger.getLevel(), this._requestLogLevel)) {
+					log(this.logger, this._requestLogLevel, `[server -> editor] ${JSON.stringify(message)}`);
+				}
+				void this._rpc.handleMessage(message);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const state = launch.state.read(reader).state;
+				// the handler will get disposed when the launch stops, but if we're still
+				// create()'ing we need to make sure to cancel the initialize request.
+				if (state === McpConnectionState.Kind.Error || state === McpConnectionState.Kind.Stopped) {
+					this.cancelAllRequests();
+				}
+			})
+		);
 
 		// Listen for log level changes and forward them to the MCP server
-		this._register(logger.onDidChangeLogLevel((logLevel) => {
-			this._sendLogLevelToServer(logLevel);
-		}));
+		this._register(
+			logger.onDidChangeLogLevel(logLevel => {
+				this._sendLogLevelToServer(logLevel);
+			})
+		);
 	}
 
 	/**
@@ -234,20 +244,19 @@ export class McpServerRequestHandler extends Disposable {
 			return Promise.reject(new CancellationError());
 		}
 
-		return this._rpc.sendRequest<R>(
-			request,
-			token,
-			id => this.sendNotification({ method: 'notifications/cancelled', params: { requestId: id } })
-		).catch(error => {
-			if (error instanceof JsonRpcError) {
-				throw new MpcResponseError(error.message, error.code, error.data);
-			}
-			throw error;
-		});
+		return this._rpc
+			.sendRequest<R>(request, token, id => this.sendNotification({ method: 'notifications/cancelled', params: { requestId: id } }))
+			.catch(error => {
+				if (error instanceof JsonRpcError) {
+					throw new MpcResponseError(error.message, error.code, error.data);
+				}
+				throw error;
+			});
 	}
 
 	private send(mcp: MCP.JSONRPCMessage) {
-		if (canLog(this.logger.getLevel(), this._requestLogLevel)) { // avoid building the string if we don't need to
+		if (canLog(this.logger.getLevel(), this._requestLogLevel)) {
+			// avoid building the string if we don't need to
 			log(this.logger, this._requestLogLevel, `[editor -> server] ${JSON.stringify(mcp)}`);
 		}
 
@@ -263,7 +272,12 @@ export class McpServerRequestHandler extends Disposable {
 	 * @param token Cancellation token
 	 * @returns Promise with all items combined
 	 */
-	private async *sendRequestPaginated<T extends MCP.PaginatedRequest & MCP.ClientRequest, R extends MCP.PaginatedResult, I>(method: T['method'], getItems: (result: R) => I[], initialParams?: Omit<T['params'], 'jsonrpc' | 'id'>, token: CancellationToken = CancellationToken.None): AsyncIterable<I[]> {
+	private async *sendRequestPaginated<T extends MCP.PaginatedRequest & MCP.ClientRequest, R extends MCP.PaginatedResult, I>(
+		method: T['method'],
+		getItems: (result: R) => I[],
+		initialParams?: Omit<T['params'], 'jsonrpc' | 'id'>,
+		token: CancellationToken = CancellationToken.None
+	): AsyncIterable<I[]> {
 		let nextCursor: MCP.Cursor | undefined = undefined;
 
 		do {
@@ -305,9 +319,8 @@ export class McpServerRequestHandler extends Disposable {
 			} else if (request.method === 'sampling/createMessage' && this._createMessageRequestHandler) {
 				// Check if this is a task-augmented request
 				if (request.params.task) {
-					const taskResult = this._taskManager.createTask(
-						request.params.task.ttl ?? null,
-						(token) => this._createMessageRequestHandler!(request.params, token)
+					const taskResult = this._taskManager.createTask(request.params.task.ttl ?? null, token =>
+						this._createMessageRequestHandler!(request.params, token)
 					);
 					taskResult._meta ??= {};
 					taskResult._meta['io.modelcontextprotocol/related-task'] = { taskId: taskResult.task.taskId };
@@ -322,9 +335,8 @@ export class McpServerRequestHandler extends Disposable {
 
 				// Check if this is a task-augmented request
 				if (request.params.task) {
-					const taskResult = this._taskManager.createTask(
-						request.params.task.ttl ?? null,
-						(token) => this._elicitationRequestHandler!(request.params, token)
+					const taskResult = this._taskManager.createTask(request.params.task.ttl ?? null, token =>
+						this._elicitationRequestHandler!(request.params, token)
 					);
 					taskResult._meta ??= {};
 					taskResult._meta['io.modelcontextprotocol/related-task'] = { taskId: taskResult.task.taskId };
@@ -463,7 +475,12 @@ export class McpServerRequestHandler extends Disposable {
 	 * List available resources (iterable)
 	 */
 	listResourcesIterable(params?: MCP.ListResourcesRequest['params'], token?: CancellationToken): AsyncIterable<MCP.Resource[]> {
-		return this.sendRequestPaginated<MCP.ListResourcesRequest, MCP.ListResourcesResult, MCP.Resource>('resources/list', result => result.resources, params, token);
+		return this.sendRequestPaginated<MCP.ListResourcesRequest, MCP.ListResourcesResult, MCP.Resource>(
+			'resources/list',
+			result => result.resources,
+			params,
+			token
+		);
 	}
 
 	/**
@@ -477,7 +494,14 @@ export class McpServerRequestHandler extends Disposable {
 	 * List available resource templates
 	 */
 	listResourceTemplates(params?: MCP.ListResourceTemplatesRequest['params'], token?: CancellationToken): Promise<MCP.ResourceTemplate[]> {
-		return Iterable.asyncToArrayFlat(this.sendRequestPaginated<MCP.ListResourceTemplatesRequest, MCP.ListResourceTemplatesResult, MCP.ResourceTemplate>('resources/templates/list', result => result.resourceTemplates, params, token));
+		return Iterable.asyncToArrayFlat(
+			this.sendRequestPaginated<MCP.ListResourceTemplatesRequest, MCP.ListResourceTemplatesResult, MCP.ResourceTemplate>(
+				'resources/templates/list',
+				result => result.resourceTemplates,
+				params,
+				token
+			)
+		);
 	}
 
 	/**
@@ -498,7 +522,9 @@ export class McpServerRequestHandler extends Disposable {
 	 * List available prompts
 	 */
 	listPrompts(params?: MCP.ListPromptsRequest['params'], token?: CancellationToken): Promise<MCP.Prompt[]> {
-		return Iterable.asyncToArrayFlat(this.sendRequestPaginated<MCP.ListPromptsRequest, MCP.ListPromptsResult, MCP.Prompt>('prompts/list', result => result.prompts, params, token));
+		return Iterable.asyncToArrayFlat(
+			this.sendRequestPaginated<MCP.ListPromptsRequest, MCP.ListPromptsResult, MCP.Prompt>('prompts/list', result => result.prompts, params, token)
+		);
 	}
 
 	/**
@@ -512,13 +538,19 @@ export class McpServerRequestHandler extends Disposable {
 	 * List available tools
 	 */
 	listTools(params?: MCP.ListToolsRequest['params'], token?: CancellationToken): Promise<MCP.Tool[]> {
-		return Iterable.asyncToArrayFlat(this.sendRequestPaginated<MCP.ListToolsRequest, MCP.ListToolsResult, MCP.Tool>('tools/list', result => result.tools, params, token));
+		return Iterable.asyncToArrayFlat(
+			this.sendRequestPaginated<MCP.ListToolsRequest, MCP.ListToolsResult, MCP.Tool>('tools/list', result => result.tools, params, token)
+		);
 	}
 
 	/**
 	 * Call a specific tool. Supports tasks automatically if `task` is set on the request.
 	 */
-	async callTool(params: MCP.CallToolRequest['params'] & MCP.Request['params'], token?: CancellationToken, onStatusMessage?: (message: string) => void): Promise<MCP.CallToolResult> {
+	async callTool(
+		params: MCP.CallToolRequest['params'] & MCP.Request['params'],
+		token?: CancellationToken,
+		onStatusMessage?: (message: string) => void
+	): Promise<MCP.CallToolResult> {
 		const response = await this.sendRequest<MCP.CallToolRequest, MCP.CallToolResult | MCP.CreateTaskResult>({ method: 'tools/call', params }, token);
 
 		if (isTaskResult(response)) {
@@ -531,7 +563,6 @@ export class McpServerRequestHandler extends Disposable {
 		}
 
 		return response;
-
 	}
 
 	/**
@@ -574,9 +605,7 @@ export class McpServerRequestHandler extends Disposable {
 	 */
 	listTasks(params?: MCP.ListTasksRequest['params'], token?: CancellationToken): Promise<MCP.Task[]> {
 		return Iterable.asyncToArrayFlat(
-			this.sendRequestPaginated<MCP.ListTasksRequest, MCP.ListTasksResult, MCP.Task>(
-				'tasks/list', result => result.tasks, params, token
-			)
+			this.sendRequestPaginated<MCP.ListTasksRequest, MCP.ListTasksResult, MCP.Task>('tasks/list', result => result.tasks, params, token)
 		);
 	}
 }
@@ -608,11 +637,11 @@ export class McpTask<T extends MCP.Result> extends Disposable implements IMcpTas
 	constructor(
 		private readonly _task: MCP.Task,
 		_token: CancellationToken = CancellationToken.None,
-		private readonly _onStatusMessage?: (message: string) => void,
+		private readonly _onStatusMessage?: (message: string) => void
 	) {
 		super();
 
-		const expiresAt = _task.ttl ? (Date.now() + _task.ttl) : undefined;
+		const expiresAt = _task.ttl ? Date.now() + _task.ttl : undefined;
 		this._lastTaskState = observableValue('lastTaskState', this._task);
 
 		const store = this._register(new DisposableStore());
@@ -621,12 +650,14 @@ export class McpTask<T extends MCP.Result> extends Disposable implements IMcpTas
 		if (_token.isCancellationRequested) {
 			this._lastTaskState.set({ ...this._task, status: 'cancelled' }, undefined);
 		} else {
-			store.add(_token.onCancellationRequested(() => {
-				const current = this._lastTaskState.get();
-				if (!isTaskInTerminalState(current)) {
-					this._lastTaskState.set({ ...current, status: 'cancelled' }, undefined);
-				}
-			}));
+			store.add(
+				_token.onCancellationRequested(() => {
+					const current = this._lastTaskState.get();
+					if (!isTaskInTerminalState(current)) {
+						this._lastTaskState.set({ ...current, status: 'cancelled' }, undefined);
+					}
+				})
+			);
 		}
 
 		// Handle TTL expiration with an explicit timeout
@@ -635,12 +666,14 @@ export class McpTask<T extends MCP.Result> extends Disposable implements IMcpTas
 			if (ttlTimeout <= 0) {
 				this._lastTaskState.set({ ...this._task, status: 'cancelled', statusMessage: 'Task timed out.' }, undefined);
 			} else {
-				store.add(disposableTimeout(() => {
-					const current = this._lastTaskState.get();
-					if (!isTaskInTerminalState(current)) {
-						this._lastTaskState.set({ ...current, status: 'cancelled', statusMessage: 'Task timed out.' }, undefined);
-					}
-				}, ttlTimeout));
+				store.add(
+					disposableTimeout(() => {
+						const current = this._lastTaskState.get();
+						if (!isTaskInTerminalState(current)) {
+							this._lastTaskState.set({ ...current, status: 'cancelled', statusMessage: 'Task timed out.' }, undefined);
+						}
+					}, ttlTimeout)
+				);
 			}
 		}
 
@@ -648,94 +681,101 @@ export class McpTask<T extends MCP.Result> extends Disposable implements IMcpTas
 		const inputRequiredLookup = observableValue<ObservablePromise<MCP.Task> | undefined>('activeResultLookup', undefined);
 
 		// 1. Poll for task updates when the task isn't in a terminal state
-		store.add(autorun(reader => {
-			const current = this._lastTaskState.read(reader);
-			if (isTaskInTerminalState(current)) {
-				return;
-			}
+		store.add(
+			autorun(reader => {
+				const current = this._lastTaskState.read(reader);
+				if (isTaskInTerminalState(current)) {
+					return;
+				}
 
-			// When a task goes into the input_required state, by spec we should call
-			// `tasks/result` which can return an SSE stream of task updates. No need
-			// to poll while such a lookup is going on, but once it resolves we should
-			// clear and update our state.
-			const lookup = inputRequiredLookup.read(reader);
-			if (lookup) {
-				const result = lookup.promiseResult.read(reader);
-				return transaction(tx => {
-					if (!result) {
-						// still ongoing
-					} else if (result.data) {
-						inputRequiredLookup.set(undefined, tx);
-						this._lastTaskState.set(result.data, tx);
-					} else {
-						inputRequiredLookup.set(undefined, tx);
-						if (result.error instanceof McpError && result.error.code === MCP.INVALID_PARAMS) {
-							this._lastTaskState.set({ ...current, status: 'cancelled' }, undefined);
+				// When a task goes into the input_required state, by spec we should call
+				// `tasks/result` which can return an SSE stream of task updates. No need
+				// to poll while such a lookup is going on, but once it resolves we should
+				// clear and update our state.
+				const lookup = inputRequiredLookup.read(reader);
+				if (lookup) {
+					const result = lookup.promiseResult.read(reader);
+					return transaction(tx => {
+						if (!result) {
+							// still ongoing
+						} else if (result.data) {
+							inputRequiredLookup.set(undefined, tx);
+							this._lastTaskState.set(result.data, tx);
 						} else {
-							// Maybe a connection error -- start polling again
-							this._lastTaskState.set({ ...current, status: 'working' }, undefined);
-						}
-					}
-				});
-			}
-
-			const handler = this._handler.read(reader);
-			if (!handler) {
-				return;
-			}
-
-			const pollInterval = _task.pollInterval ?? 2000;
-			const cts = new CancellationTokenSource(_token);
-			reader.store.add(toDisposable(() => cts.dispose(true)));
-			reader.store.add(disposableTimeout(() => {
-				handler.getTask({ taskId: current.taskId }, cts.token)
-					.catch((e): MCP.Task | undefined => {
-						if (e instanceof McpError && e.code === MCP.INVALID_PARAMS) {
-							return { ...current, status: 'cancelled' };
-						} else {
-							return { ...current }; // errors are already logged, keep in current state
-						}
-					})
-					.then(r => {
-						if (r && !cts.token.isCancellationRequested) {
-							this._lastTaskState.set(r, undefined);
+							inputRequiredLookup.set(undefined, tx);
+							if (result.error instanceof McpError && result.error.code === MCP.INVALID_PARAMS) {
+								this._lastTaskState.set({ ...current, status: 'cancelled' }, undefined);
+							} else {
+								// Maybe a connection error -- start polling again
+								this._lastTaskState.set({ ...current, status: 'working' }, undefined);
+							}
 						}
 					});
-			}, pollInterval));
-		}));
+				}
+
+				const handler = this._handler.read(reader);
+				if (!handler) {
+					return;
+				}
+
+				const pollInterval = _task.pollInterval ?? 2000;
+				const cts = new CancellationTokenSource(_token);
+				reader.store.add(toDisposable(() => cts.dispose(true)));
+				reader.store.add(
+					disposableTimeout(() => {
+						handler
+							.getTask({ taskId: current.taskId }, cts.token)
+							.catch((e): MCP.Task | undefined => {
+								if (e instanceof McpError && e.code === MCP.INVALID_PARAMS) {
+									return { ...current, status: 'cancelled' };
+								} else {
+									return { ...current }; // errors are already logged, keep in current state
+								}
+							})
+							.then(r => {
+								if (r && !cts.token.isCancellationRequested) {
+									this._lastTaskState.set(r, undefined);
+								}
+							});
+					}, pollInterval)
+				);
+			})
+		);
 
 		// 2. Get the result once it's available (or propagate errors). Trigger
 		// input_required handling as needed. Only react when the status itself changes.
 		const lastStatus = this._lastTaskState.map(task => task.status);
-		store.add(autorun(reader => {
-			const status = lastStatus.read(reader);
-			if (status === 'failed') {
-				const current = this._lastTaskState.read(undefined);
-				this.promise.error(new Error(`Task ${current.taskId} failed: ${current.statusMessage ?? 'unknown error'}`));
-				store.dispose();
-			} else if (status === 'cancelled') {
-				this.promise.cancel();
-				store.dispose();
-			} else if (status === 'input_required') {
-				const handler = this._handler.read(reader);
-				if (handler) {
+		store.add(
+			autorun(reader => {
+				const status = lastStatus.read(reader);
+				if (status === 'failed') {
 					const current = this._lastTaskState.read(undefined);
-					const cts = new CancellationTokenSource(_token);
-					reader.store.add(toDisposable(() => cts.dispose(true)));
-					inputRequiredLookup.set(new ObservablePromise<MCP.Task>(handler.getTask({ taskId: current.taskId }, cts.token)), undefined);
-				}
-			} else if (status === 'completed') {
-				const handler = this._handler.read(reader);
-				if (handler) {
-					this.promise.settleWith(handler.getTaskResult({ taskId: _task.taskId }, _token) as Promise<T>);
+					this.promise.error(new Error(`Task ${current.taskId} failed: ${current.statusMessage ?? 'unknown error'}`));
 					store.dispose();
+				} else if (status === 'cancelled') {
+					this.promise.cancel();
+					store.dispose();
+				} else if (status === 'input_required') {
+					const handler = this._handler.read(reader);
+					if (handler) {
+						const current = this._lastTaskState.read(undefined);
+						const cts = new CancellationTokenSource(_token);
+						reader.store.add(toDisposable(() => cts.dispose(true)));
+						inputRequiredLookup.set(new ObservablePromise<MCP.Task>(handler.getTask({ taskId: current.taskId }, cts.token)), undefined);
+					}
+				} else if (status === 'completed') {
+					const handler = this._handler.read(reader);
+					if (handler) {
+						this.promise.settleWith(handler.getTaskResult({ taskId: _task.taskId }, _token) as Promise<T>);
+						store.dispose();
+					}
+				} else if (status === 'working') {
+					// no-op
+				} else {
+					softAssertNever(status);
 				}
-			} else if (status === 'working') {
-				// no-op
-			} else {
-				softAssertNever(status);
-			}
-		}));
+			})
+		);
 	}
 
 	onDidUpdateState(task: MCP.Task) {

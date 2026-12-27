@@ -31,22 +31,21 @@ suite('Workbench - Test Service', () => {
 					},
 					c2: {
 						d: undefined
-					},
+					}
 				},
-				b2: undefined,
+				b2: undefined
 			}
 		} as const;
 
 		test('noop on single item', async () => {
 			const c = await getInitializedMainTestCollection(makeSimpleStubTree(tree1));
 
-			const t = simplifyTestsToExecute(c, [
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!
-			]);
+			const t = simplifyTestsToExecute(c, [c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId', 'a', 'b1']).toString()
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId', 'a', 'b1']).toString()]
+			);
 		});
 
 		test('goes to common root 1', async () => {
@@ -54,12 +53,13 @@ suite('Workbench - Test Service', () => {
 
 			const t = simplifyTestsToExecute(c, [
 				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c1', 'd']).toString())!,
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c2']).toString())!,
+				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c2']).toString())!
 			]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId', 'a', 'b1']).toString()
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId', 'a', 'b1']).toString()]
+			);
 		});
 
 		test('goes to common root 2', async () => {
@@ -67,12 +67,13 @@ suite('Workbench - Test Service', () => {
 
 			const t = simplifyTestsToExecute(c, [
 				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c1']).toString())!,
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!,
+				c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!
 			]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId', 'a', 'b1']).toString()
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId', 'a', 'b1']).toString()]
+			);
 		});
 
 		test('goes to common root 3', async () => {
@@ -80,12 +81,13 @@ suite('Workbench - Test Service', () => {
 
 			const t = simplifyTestsToExecute(c, [
 				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c1', 'd']).toString())!,
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c2']).toString())!,
+				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c2']).toString())!
 			]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId', 'a', 'b1']).toString()
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId', 'a', 'b1']).toString()]
+			);
 		});
 
 		test('goes to common root 4', async () => {
@@ -93,12 +95,13 @@ suite('Workbench - Test Service', () => {
 
 			const t = simplifyTestsToExecute(c, [
 				c.getNodeById(new TestId(['ctrlId', 'a', 'b2']).toString())!,
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!,
+				c.getNodeById(new TestId(['ctrlId', 'a', 'b1']).toString())!
 			]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId']).toString()
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId']).toString()]
+			);
 		});
 
 		test('no-op divergent trees', async () => {
@@ -106,13 +109,13 @@ suite('Workbench - Test Service', () => {
 
 			const t = simplifyTestsToExecute(c, [
 				c.getNodeById(new TestId(['ctrlId', 'a', 'b1', 'c2']).toString())!,
-				c.getNodeById(new TestId(['ctrlId', 'a', 'b2']).toString())!,
+				c.getNodeById(new TestId(['ctrlId', 'a', 'b2']).toString())!
 			]);
 
-			assert.deepStrictEqual(t.map(t => t.item.extId.toString()), [
-				new TestId(['ctrlId', 'a', 'b1', 'c2']).toString(),
-				new TestId(['ctrlId', 'a', 'b2']).toString(),
-			]);
+			assert.deepStrictEqual(
+				t.map(t => t.item.extId.toString()),
+				[new TestId(['ctrlId', 'a', 'b1', 'c2']).toString(), new TestId(['ctrlId', 'a', 'b2']).toString()]
+			);
 		});
 	});
 
@@ -120,20 +123,24 @@ suite('Workbench - Test Service', () => {
 		function createExpandableCollection(expand: () => Promise<void>) {
 			const ident = upcastPartial<IUriIdentityService>({ asCanonicalUri: uri => uri, extUri: new ExtUri(() => false) });
 			const collection = new MainThreadTestCollection(ident, expand);
-			collection.apply([{
-				op: TestDiffOpType.Add,
-				item: {
-					controllerId: 'ctrlId',
-					expand: TestItemExpandState.Expandable,
-					item: new TestTestItem(new TestId(['ctrlId']), 'root', URI.file('/workspace')).toTestItem(),
-				},
-			}]);
+			collection.apply([
+				{
+					op: TestDiffOpType.Add,
+					item: {
+						controllerId: 'ctrlId',
+						expand: TestItemExpandState.Expandable,
+						item: new TestTestItem(new TestId(['ctrlId']), 'root', URI.file('/workspace')).toTestItem()
+					}
+				}
+			]);
 			const service = upcastPartial<ITestService>({ collection });
 			return { ident, service, collection };
 		}
 
 		test('propagates expansion errors instead of reporting completed empty discovery', async () => {
-			const { ident, service } = createExpandableCollection(async () => { throw new Error('Discovery failed'); });
+			const { ident, service } = createExpandableCollection(async () => {
+				throw new Error('Discovery failed');
+			});
 			await assert.rejects(async () => {
 				for await (const _batch of testsInFile(service, ident, URI.file('/workspace/test.ts'))) {
 					assert.fail('failed discovery must not yield tests');
@@ -145,7 +152,7 @@ suite('Workbench - Test Service', () => {
 			const started = new DeferredPromise<void>();
 			const { ident, service } = createExpandableCollection(async () => {
 				void started.complete();
-				await new Promise<void>(() => { });
+				await new Promise<void>(() => {});
 			});
 			const token = ds.add(new CancellationTokenSource());
 			const iterator = testsInFile(service, ident, URI.file('/workspace/test.ts'), true, false, token.token)[Symbol.asyncIterator]();
@@ -157,7 +164,9 @@ suite('Workbench - Test Service', () => {
 
 		test('does not start discovery with a pre-cancelled token', async () => {
 			let expanded = false;
-			const { ident, service } = createExpandableCollection(async () => { expanded = true; });
+			const { ident, service } = createExpandableCollection(async () => {
+				expanded = true;
+			});
 			const iterator = testsInFile(service, ident, URI.file('/workspace/test.ts'), true, false, CancellationToken.Cancelled)[Symbol.asyncIterator]();
 			await assert.rejects(iterator.next(), CancellationError);
 			assert.strictEqual(expanded, false);
@@ -180,12 +189,12 @@ suite('Workbench - Test Service', () => {
 			// Mock IUriIdentityService: asCanonicalUri maps rawUri to canonicalUri,
 			// simulating a remote environment where URI.file() produces a non-canonical form.
 			const ident = upcastPartial<IUriIdentityService>({
-				asCanonicalUri: (u: URI) => extUri.isEqual(u, rawUri) ? canonicalUri : u,
-				extUri,
+				asCanonicalUri: (u: URI) => (extUri.isEqual(u, rawUri) ? canonicalUri : u),
+				extUri
 			});
 
 			const testService = upcastPartial<ITestService>({
-				collection: mainCollection,
+				collection: mainCollection
 			});
 
 			const found: string[] = [];
@@ -203,9 +212,12 @@ suite('Workbench - Test Service', () => {
 			const rawUri = URI.file('/home/user/test.py');
 			const extUri = new ExtUri(() => false);
 
-			const collection = new MainThreadTestCollection({
-				asCanonicalUri: (u: URI) => u.toString() === rawUri.toString() ? canonicalUri : u,
-			}, async () => { });
+			const collection = new MainThreadTestCollection(
+				{
+					asCanonicalUri: (u: URI) => (u.toString() === rawUri.toString() ? canonicalUri : u)
+				},
+				async () => {}
+			);
 
 			const testId = new TestId(['ctrlId', 'test1']).toString();
 			collection.apply([
@@ -223,8 +235,8 @@ suite('Workbench - Test Service', () => {
 							range: null,
 							description: null,
 							error: null,
-							sortText: null,
-						},
+							sortText: null
+						}
 					}
 				},
 				{
@@ -241,24 +253,30 @@ suite('Workbench - Test Service', () => {
 							range: null,
 							description: null,
 							error: null,
-							sortText: null,
-						},
+							sortText: null
+						}
 					}
 				}
 			]);
 
 			const added = collection.getNodeById(testId)!;
 			assert.ok(extUri.isEqual(added.item.uri, canonicalUri), 'added test URI should be canonicalized on apply');
-			assert.deepStrictEqual([...collection.getNodeByUrl(canonicalUri)].map(t => t.item.extId), [testId]);
-			assert.deepStrictEqual([...collection.getNodeByUrl(rawUri)].map(t => t.item.extId), []);
+			assert.deepStrictEqual(
+				[...collection.getNodeByUrl(canonicalUri)].map(t => t.item.extId),
+				[testId]
+			);
+			assert.deepStrictEqual(
+				[...collection.getNodeByUrl(rawUri)].map(t => t.item.extId),
+				[]
+			);
 
 			const ident = upcastPartial<IUriIdentityService>({
-				asCanonicalUri: (u: URI) => extUri.isEqual(u, rawUri) ? canonicalUri : u,
-				extUri,
+				asCanonicalUri: (u: URI) => (extUri.isEqual(u, rawUri) ? canonicalUri : u),
+				extUri
 			});
 
 			const testService = upcastPartial<ITestService>({
-				collection,
+				collection
 			});
 
 			const found: string[] = [];

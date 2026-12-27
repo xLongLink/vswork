@@ -19,8 +19,7 @@ export function readAgentEntitlementHint(source: { readonly _meta?: Record<strin
 		return undefined;
 	}
 	const raw = value as Record<string, unknown>;
-	if (typeof raw.trackingId !== 'string' || !raw.trackingId.trim()
-		|| typeof raw.sku !== 'string' || !raw.sku.trim()) {
+	if (typeof raw.trackingId !== 'string' || !raw.trackingId.trim() || typeof raw.sku !== 'string' || !raw.sku.trim()) {
 		return undefined;
 	}
 	return { trackingId: raw.trackingId, sku: raw.sku };

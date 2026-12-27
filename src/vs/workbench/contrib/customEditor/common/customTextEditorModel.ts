@@ -19,12 +19,7 @@ import { IExtensionService } from '../../../../workbench/services/extensions/com
 import { ITextFileEditorModel, ITextFileService, TextFileEditorModelState } from '../../../services/textfile/common/textfiles.js';
 
 export class CustomTextEditorModel extends Disposable implements ICustomEditorModel {
-
-	public static async create(
-		instantiationService: IInstantiationService,
-		viewType: string,
-		resource: URI
-	): Promise<CustomTextEditorModel> {
+	public static async create(instantiationService: IInstantiationService, viewType: string, resource: URI): Promise<CustomTextEditorModel> {
 		return instantiationService.invokeFunction(async accessor => {
 			const textModelResolverService = accessor.get(ITextModelService);
 			const model = await textModelResolverService.createModelReference(resource);
@@ -46,7 +41,7 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
 		private readonly _model: IReference<IResolvedTextEditorModel>,
 		@ITextFileService private readonly textFileService: ITextFileService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IExtensionService extensionService: IExtensionService,
+		@IExtensionService extensionService: IExtensionService
 	) {
 		super();
 
@@ -58,16 +53,23 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
 			this._register(this._textFileModel.onDidChangeReadonly(() => this._onDidChangeReadonly.fire()));
 		}
 
-		this._register(this.textFileService.files.onDidChangeDirty(e => {
-			if (isEqual(this.resource, e.resource)) {
-				this._onDidChangeDirty.fire();
-				this._onDidChangeContent.fire();
-			}
-		}));
+		this._register(
+			this.textFileService.files.onDidChangeDirty(e => {
+				if (isEqual(this.resource, e.resource)) {
+					this._onDidChangeDirty.fire();
+					this._onDidChangeContent.fire();
+				}
+			})
+		);
 
-		this._register(extensionService.onWillStop(e => {
-			e.veto(true, localize('vetoExtHostRestart', "An extension provided text editor for '{0}' is still open that would close otherwise.", this.name));
-		}));
+		this._register(
+			extensionService.onWillStop(e => {
+				e.veto(
+					true,
+					localize('vetoExtHostRestart', "An extension provided text editor for '{0}' is still open that would close otherwise.", this.name)
+				);
+			})
+		);
 	}
 
 	public get resource() {
@@ -117,6 +119,6 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
 	}
 
 	public async saveCustomEditorAs(resource: URI, targetResource: URI, options?: ISaveOptions): Promise<boolean> {
-		return !!await this.textFileService.saveAs(resource, targetResource, options);
+		return !!(await this.textFileService.saveAs(resource, targetResource, options));
 	}
 }

@@ -23,7 +23,7 @@ function renderShowChatIn({ container, disposableStore, theme }: ComponentFixtur
 	const configuration = new TestConfigurationService({
 		[ChatConfiguration.AgentEnabled]: true,
 		[ChatConfiguration.ChatViewSessionsOpenChatIn]: stacked || agentsMode ? ChatViewSessionsOpenChatIn.ChatArea : ChatViewSessionsOpenChatIn.ChatPanel,
-		[ChatConfiguration.ChatViewSessionsOrientation]: stacked ? 'stacked' : 'sideBySide',
+		[ChatConfiguration.ChatViewSessionsOrientation]: stacked ? 'stacked' : 'sideBySide'
 	});
 	const context = disposableStore.add(new ContextKeyService(configuration));
 	context.createKey('view', ChatViewId);
@@ -35,11 +35,18 @@ function renderShowChatIn({ container, disposableStore, theme }: ComponentFixtur
 
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 	const menuService = disposableStore.add(instantiationService.createInstance(MenuService));
-	const submenu = menuService.getMenuActions(MenuId.ViewTitle, context).flatMap(([, actions]) => actions)
+	const submenu = menuService
+		.getMenuActions(MenuId.ViewTitle, context)
+		.flatMap(([, actions]) => actions)
 		.find((action): action is SubmenuItemAction => action instanceof SubmenuItemAction && action.item.submenu === MenuId.ChatViewShowChatIn);
 	const checked = agentsMode ? 1 : 0;
-	if (!submenu || submenu.actions.length !== 3 || !(submenu.actions[checked] instanceof MenuItemAction) || !submenu.actions[checked].checked
-		|| submenu.actions[1].enabled === stacked) {
+	if (
+		!submenu ||
+		submenu.actions.length !== 3 ||
+		!(submenu.actions[checked] instanceof MenuItemAction) ||
+		!submenu.actions[checked].checked ||
+		submenu.actions[1].enabled === stacked
+	) {
 		throw new Error('Expected Chat Panel checked and Chat Area enabled only in the side-by-side layout, and Chat Area checked and enabled in Agents mode');
 	}
 
@@ -58,20 +65,23 @@ function renderShowChatIn({ container, disposableStore, theme }: ComponentFixtur
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	ShowChatIn: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: context => renderShowChatIn(context),
-	}),
-	ShowChatInStacked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: context => renderShowChatIn(context, { stacked: true }),
-	}),
-	ShowChatInAgentsMode: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: context => renderShowChatIn(context, { agentsMode: true }),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		ShowChatIn: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: context => renderShowChatIn(context)
+		}),
+		ShowChatInStacked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: context => renderShowChatIn(context, { stacked: true })
+		}),
+		ShowChatInAgentsMode: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: context => renderShowChatIn(context, { agentsMode: true })
+		})
+	}
+);

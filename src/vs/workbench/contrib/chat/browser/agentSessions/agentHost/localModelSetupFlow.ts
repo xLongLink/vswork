@@ -8,7 +8,16 @@ import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { derived, IObservable } from '../../../../../../base/common/observable.js';
 import { localize } from '../../../../../../nls.js';
 import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { computeLocalModelConsentScope, LocalModelEnabledSettingId, LocalModelLlamaServerPathSettingId, type ILocalModelConsent, type ILocalModelFamilyV1, type ILocalModelLoadV1, type ILocalModelOfferV1, type ILocalModelStatusV1 } from '../../../../../../platform/agentHost/common/localModel.js';
+import {
+	computeLocalModelConsentScope,
+	LocalModelEnabledSettingId,
+	LocalModelLlamaServerPathSettingId,
+	type ILocalModelConsent,
+	type ILocalModelFamilyV1,
+	type ILocalModelLoadV1,
+	type ILocalModelOfferV1,
+	type ILocalModelStatusV1
+} from '../../../../../../platform/agentHost/common/localModel.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
@@ -62,10 +71,26 @@ type LocalModelFlowTelemetryEvent = {
 };
 
 type LocalModelFlowClassification = {
-	step: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The on-device model flow step: consentShown, consentAccepted, consentCancelled, readyOfferShown or readyOfferAction.' };
-	entryPath: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For consent steps, what setup acquires: modelOnly (download the model) or none (use its files already on this device).' };
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For readyOfferAction, the action chosen: useWithAuto, newAutoChat, switchDirect, useAuto or notNow.' };
-	currentModelKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For ready-offer steps, the kind of model the chat had selected: auto, server or other.' };
+	step: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The on-device model flow step: consentShown, consentAccepted, consentCancelled, readyOfferShown or readyOfferAction.';
+	};
+	entryPath: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For consent steps, what setup acquires: modelOnly (download the model) or none (use its files already on this device).';
+	};
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For readyOfferAction, the action chosen: useWithAuto, newAutoChat, switchDirect, useAuto or notNow.';
+	};
+	currentModelKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For ready-offer steps, the kind of model the chat had selected: auto, server or other.';
+	};
 	owner: 'lramos15';
 	comment: 'Tracks the on-device model setup flow: consent outcomes and engagement with the ready offer.';
 };
@@ -76,7 +101,7 @@ export function logLocalModelFlow(telemetryService: ITelemetryService, event: IL
 		step: event.step,
 		entryPath: event.entryPath,
 		action: event.action,
-		currentModelKind: event.currentModelKind,
+		currentModelKind: event.currentModelKind
 	});
 }
 
@@ -91,28 +116,26 @@ const GB = MB * 1024;
 /** Formats a size the way the picker and dialogs show it, e.g. "56.7 GB". */
 export function formatLocalModelBytes(bytes: number): string {
 	if (bytes >= GB) {
-		return localize('localModel.size.gb', "{0} GB", (bytes / GB).toFixed(1));
+		return localize('localModel.size.gb', '{0} GB', (bytes / GB).toFixed(1));
 	}
 	if (bytes >= MB) {
-		return localize('localModel.size.mb', "{0} MB", Math.round(bytes / MB));
+		return localize('localModel.size.mb', '{0} MB', Math.round(bytes / MB));
 	}
-	return localize('localModel.size.kb', "{0} KB", Math.max(1, Math.round(bytes / KB)));
+	return localize('localModel.size.kb', '{0} KB', Math.max(1, Math.round(bytes / KB)));
 }
 
 /** Formats a remaining duration, e.g. "35 min" or "2 hr 5 min". */
 export function formatLocalModelDuration(ms: number): string {
 	const minutes = Math.round(ms / 60_000);
 	if (minutes < 1) {
-		return localize('localModel.duration.lessThanMinute', "less than a minute");
+		return localize('localModel.duration.lessThanMinute', 'less than a minute');
 	}
 	if (minutes < 60) {
-		return localize('localModel.duration.minutes', "{0} min", minutes);
+		return localize('localModel.duration.minutes', '{0} min', minutes);
 	}
 	const hours = Math.floor(minutes / 60);
 	const rest = minutes % 60;
-	return rest === 0
-		? localize('localModel.duration.hours', "{0} hr", hours)
-		: localize('localModel.duration.hoursMinutes', "{0} hr {1} min", hours, rest);
+	return rest === 0 ? localize('localModel.duration.hours', '{0} hr', hours) : localize('localModel.duration.hoursMinutes', '{0} hr {1} min', hours, rest);
 }
 
 /** A load's bar stops short of full until the model is ready: the estimate is only the last comparable load's duration. */
@@ -132,7 +155,9 @@ export function getLocalModelLoadStepKey(load: ILocalModelLoadV1): string {
 /** Whether `family`'s running swap reloads its own model, e.g. for a new context size. */
 export function isLocalModelReload(status: Pick<ILocalModelStatusV1, 'active'>, family: Pick<ILocalModelFamilyV1, 'familyId' | 'operation'>): boolean {
 	const active = status.active;
-	return family.operation?.kind === 'swap' && family.operation.state === 'running' && active?.familyId === family.familyId && active.swapTo === family.familyId;
+	return (
+		family.operation?.kind === 'swap' && family.operation.state === 'running' && active?.familyId === family.familyId && active.swapTo === family.familyId
+	);
 }
 
 /** The number of responses a drain of `family`'s operation waits for, or `undefined` when none run (the model is then unloading, as part of loading the next). */
@@ -160,12 +185,9 @@ export function getLocalModelLoadProgress(load: ILocalModelLoadV1, now: number):
 	const elapsedMs = Math.max(0, now - load.startedAt);
 	const remainingMs = expectedMs - elapsedMs;
 	const seconds = Math.ceil(remainingMs / 1_000);
-	const remaining = remainingMs <= 0
-		? undefined
-		: seconds < 60
-			? localize('localModel.duration.seconds', "{0} s", seconds)
-			: formatLocalModelDuration(remainingMs);
-	return { percent: Math.min(LOAD_PROGRESS_CAP_PERCENT, Math.floor(elapsedMs / expectedMs * 100)), remaining, overdue: remainingMs <= 0 };
+	const remaining =
+		remainingMs <= 0 ? undefined : seconds < 60 ? localize('localModel.duration.seconds', '{0} s', seconds) : formatLocalModelDuration(remainingMs);
+	return { percent: Math.min(LOAD_PROGRESS_CAP_PERCENT, Math.floor((elapsedMs / expectedMs) * 100)), remaining, overdue: remainingMs <= 0 };
 }
 
 /**
@@ -173,10 +195,12 @@ export function getLocalModelLoadProgress(load: ILocalModelLoadV1, now: number):
  * estimate runs out, there is no estimated load, or when disposed.
  */
 export class LocalModelLoadTicker extends Disposable {
-
 	private readonly _timer = this._register(new TimeoutTimer());
 
-	constructor(private readonly _getLoad: () => ILocalModelLoadV1 | undefined, private readonly _tick: () => void) {
+	constructor(
+		private readonly _getLoad: () => ILocalModelLoadV1 | undefined,
+		private readonly _tick: () => void
+	) {
 		super();
 		this._schedule();
 	}
@@ -190,12 +214,15 @@ export class LocalModelLoadTicker extends Disposable {
 			return;
 		}
 		// The countdown shows whole seconds rounded up: the next one starts when this one's remainder has passed.
-		this._timer.cancelAndSet(() => {
-			this._tick();
-			if (!this._store.isDisposed) {
-				this._schedule();
-			}
-		}, remainingMs % 1_000 || 1_000);
+		this._timer.cancelAndSet(
+			() => {
+				this._tick();
+				if (!this._store.isDisposed) {
+					this._schedule();
+				}
+			},
+			remainingMs % 1_000 || 1_000
+		);
 	}
 }
 
@@ -233,8 +260,8 @@ export function getLocalModelEntryPath(family: Pick<ILocalModelFamilyV1, 'instal
 function sourceLine(offer: ILocalModelOfferV1): string {
 	const license = offer.licenseName;
 	return license
-		? localize('localModel.consent.sourceLicense', "Source: Azure ML registry. License: {0}.", license)
-		: localize('localModel.consent.source', "Source: Azure ML registry.");
+		? localize('localModel.consent.sourceLicense', 'Source: Azure ML registry. License: {0}.', license)
+		: localize('localModel.consent.source', 'Source: Azure ML registry.');
 }
 
 /** The offer's license as a link, only for a plain public `https:` URL. */
@@ -247,7 +274,7 @@ export function getLocalModelLicenseLink(offer: ILocalModelOfferV1 | undefined):
 }
 
 function keepWorkingLine(): string {
-	return localize('localModel.consent.keepWorking', "You can keep using Copilot while it downloads.");
+	return localize('localModel.consent.keepWorking', 'You can keep using Copilot while it downloads.');
 }
 
 /**
@@ -264,35 +291,71 @@ export function buildLocalModelSetUpConsent(status: ILocalModelStatusV1, family:
 	if (disk && disk.availableBytes < disk.requiredBytes) {
 		return {
 			kind: 'notEnoughDisk',
-			title: localize('localModel.consent.notEnoughDiskTitle', "Not Enough Disk Space"),
+			title: localize('localModel.consent.notEnoughDiskTitle', 'Not Enough Disk Space'),
 			details: [
-				localize('localModel.consent.notEnoughDisk', "Not enough free space on {0} ({1} available, {2} needed).", disk.volume, formatLocalModelBytes(disk.availableBytes), formatLocalModelBytes(disk.requiredBytes)),
-				localize('localModel.consent.notEnoughDiskDetail', "Free up space on {0}, then download {1} again.", disk.volume, name),
+				localize(
+					'localModel.consent.notEnoughDisk',
+					'Not enough free space on {0} ({1} available, {2} needed).',
+					disk.volume,
+					formatLocalModelBytes(disk.availableBytes),
+					formatLocalModelBytes(disk.requiredBytes)
+				),
+				localize('localModel.consent.notEnoughDiskDetail', 'Free up space on {0}, then download {1} again.', disk.volume, name)
 			],
 			buttons: [],
-			entryPath,
+			entryPath
 		};
 	}
 
 	const details: string[] = [];
 	if (downloads) {
-		details.push(disk
-			? localize('localModel.consent.downloadSizeOnVolume', "Download size: {0}. Free space needed during setup: {1} on {2}.", formatLocalModelBytes(offer.downloadBytes), formatLocalModelBytes(disk.requiredBytes), disk.volume)
-			: localize('localModel.consent.downloadSize', "Download size: {0}. Free space needed during setup: {1}.", formatLocalModelBytes(offer.downloadBytes), formatLocalModelBytes(offer.peakDiskBytes)));
+		details.push(
+			disk
+				? localize(
+						'localModel.consent.downloadSizeOnVolume',
+						'Download size: {0}. Free space needed during setup: {1} on {2}.',
+						formatLocalModelBytes(offer.downloadBytes),
+						formatLocalModelBytes(disk.requiredBytes),
+						disk.volume
+					)
+				: localize(
+						'localModel.consent.downloadSize',
+						'Download size: {0}. Free space needed during setup: {1}.',
+						formatLocalModelBytes(offer.downloadBytes),
+						formatLocalModelBytes(offer.peakDiskBytes)
+					)
+		);
 		details.push(sourceLine(offer));
-		details.push(localize('localModel.consent.storage', "Stored in ~/.copilot/azureml-models and shared with other Copilot apps."));
+		details.push(localize('localModel.consent.storage', 'Stored in ~/.copilot/azureml-models and shared with other Copilot apps.'));
 	} else {
-		details.push(localize('localModel.consent.alreadyPresent', "Uses {0}, which is already on this device.", name));
+		details.push(localize('localModel.consent.alreadyPresent', 'Uses {0}, which is already on this device.', name));
 	}
 	if (!status.runtime.version) {
-		details.push(downloads
-			? localize('localModel.consent.runtimeNeededDownload', "Loading {0} needs llama.cpp, which VS Code doesn't install. You can get it while the model downloads.", name)
-			: localize('localModel.consent.runtimeNeeded', "Loading {0} needs llama.cpp, which VS Code doesn't install.", name));
+		details.push(
+			downloads
+				? localize(
+						'localModel.consent.runtimeNeededDownload',
+						"Loading {0} needs llama.cpp, which VS Code doesn't install. You can get it while the model downloads.",
+						name
+					)
+				: localize('localModel.consent.runtimeNeeded', "Loading {0} needs llama.cpp, which VS Code doesn't install.", name)
+		);
 	}
 	if (offer?.fit === 'near') {
-		details.push(status.device.capacityBytes
-			? localize('localModel.consent.nearFit', "This device has about {0} of GPU memory; the model needs about {1}. Part of it will run from system memory, so responses may be slower.", formatLocalModelBytes(status.device.capacityBytes), formatLocalModelBytes(offer.requiredGpuBytes))
-			: localize('localModel.consent.nearFitUnknown', "The model needs about {0} of GPU memory, a little more than this device has. Part of it will run from system memory, so responses may be slower.", formatLocalModelBytes(offer.requiredGpuBytes)));
+		details.push(
+			status.device.capacityBytes
+				? localize(
+						'localModel.consent.nearFit',
+						'This device has about {0} of GPU memory; the model needs about {1}. Part of it will run from system memory, so responses may be slower.',
+						formatLocalModelBytes(status.device.capacityBytes),
+						formatLocalModelBytes(offer.requiredGpuBytes)
+					)
+				: localize(
+						'localModel.consent.nearFitUnknown',
+						'The model needs about {0} of GPU memory, a little more than this device has. Part of it will run from system memory, so responses may be slower.',
+						formatLocalModelBytes(offer.requiredGpuBytes)
+					)
+		);
 	}
 	if (downloads) {
 		details.push(keepWorkingLine());
@@ -300,11 +363,13 @@ export function buildLocalModelSetUpConsent(status: ILocalModelStatusV1, family:
 
 	return {
 		kind: 'consent',
-		title: downloads ? localize('localModel.consent.titleDownload', "Download") : localize('localModel.consent.titleSetUp', "Set Up"),
+		title: downloads ? localize('localModel.consent.titleDownload', 'Download') : localize('localModel.consent.titleSetUp', 'Set Up'),
 		details,
 		license: downloads ? getLocalModelLicenseLink(offer) : undefined,
-		buttons: [{ label: downloads ? localize('localModel.consent.download', "Download") : localize('localModel.consent.setUp', "Set Up"), choice: 'accept' }],
-		entryPath,
+		buttons: [
+			{ label: downloads ? localize('localModel.consent.download', 'Download') : localize('localModel.consent.setUp', 'Set Up'), choice: 'accept' }
+		],
+		entryPath
 	};
 }
 
@@ -320,7 +385,7 @@ export interface ILocalModelSetUpAgreement {
 export function getLocalModelSetUpAgreement(family: ILocalModelFamilyV1): ILocalModelSetUpAgreement {
 	return {
 		consent: { scope: computeLocalModelConsentScope({ family }) },
-		entryPath: getLocalModelEntryPath(family),
+		entryPath: getLocalModelEntryPath(family)
 	};
 }
 
@@ -328,13 +393,13 @@ export function getLocalModelSetUpAgreement(family: ILocalModelFamilyV1): ILocal
 function usageSentence(chats: number, streams: number): string | undefined {
 	if (chats > 0) {
 		return chats === 1
-			? localize('localModel.usage.oneChat', "1 chat is using it. Running responses will finish first.")
-			: localize('localModel.usage.chats', "{0} chats are using it. Running responses will finish first.", chats);
+			? localize('localModel.usage.oneChat', '1 chat is using it. Running responses will finish first.')
+			: localize('localModel.usage.chats', '{0} chats are using it. Running responses will finish first.', chats);
 	}
 	if (streams > 0) {
 		return streams === 1
-			? localize('localModel.usage.oneStream', "1 running response will finish first.")
-			: localize('localModel.usage.streams', "{0} running responses will finish first.", streams);
+			? localize('localModel.usage.oneStream', '1 running response will finish first.')
+			: localize('localModel.usage.streams', '{0} running responses will finish first.', streams);
 	}
 	return undefined;
 }
@@ -343,21 +408,19 @@ function usageSentence(chats: number, streams: number): string | undefined {
 
 /** The on-device model confirmations that stay dialogs: Stop Now and Remove. Loading another model needs none (the notice can cancel it); setup consent is given on the model's detail page. */
 export class LocalModelSetupFlow implements ILocalModelInteractionHandler {
-
-	constructor(
-		@IDialogService private readonly _dialogService: IDialogService,
-	) { }
+	constructor(@IDialogService private readonly _dialogService: IDialogService) {}
 
 	async confirmStopNow(_connection: IAgentConnection, status: ILocalModelStatusV1): Promise<boolean> {
 		const activeFamily = status.families.find(candidate => candidate.familyId === status.active?.familyId);
 		const streams = status.active?.drain?.runningStreams ?? activeFamily?.usage.runningStreams ?? 0;
 		const { confirmed } = await this._dialogService.confirm({
 			type: Severity.Warning,
-			message: streams === 1
-				? localize('localModel.stopNow.titleOne', "Stop 1 running response?")
-				: localize('localModel.stopNow.title', "Stop {0} running responses?", streams),
-			detail: localize('localModel.stopNow.detail', "They will end without finishing."),
-			primaryButton: localize('localModel.stopNow.stop', "Stop Now"),
+			message:
+				streams === 1
+					? localize('localModel.stopNow.titleOne', 'Stop 1 running response?')
+					: localize('localModel.stopNow.title', 'Stop {0} running responses?', streams),
+			detail: localize('localModel.stopNow.detail', 'They will end without finishing.'),
+			primaryButton: localize('localModel.stopNow.stop', 'Stop Now')
 		});
 		return confirmed;
 	}
@@ -366,17 +429,17 @@ export class LocalModelSetupFlow implements ILocalModelInteractionHandler {
 		const usage = usageSentence(family.usage.boundDirectChats + family.usage.liveAutoRoutes, family.usage.runningStreams);
 		let files: string;
 		if (!family.install) {
-			files = localize('localModel.remove.partial', "Files downloaded so far are deleted.");
+			files = localize('localModel.remove.partial', 'Files downloaded so far are deleted.');
 		} else if (!family.install.owned) {
 			files = localize('localModel.remove.notOwned', "VS Code didn't download these model files, so they stay on this device.");
 		} else {
-			files = localize('localModel.remove.owned', "Its model files are deleted from this device.");
+			files = localize('localModel.remove.owned', 'Its model files are deleted from this device.');
 		}
 		const { confirmed } = await this._dialogService.confirm({
 			type: Severity.Warning,
-			message: localize('localModel.remove.title', "Remove {0}?", family.displayName),
+			message: localize('localModel.remove.title', 'Remove {0}?', family.displayName),
 			detail: [usage, files].filter(line => !!line).join('\n\n'),
-			primaryButton: localize('localModel.remove.remove', "Remove"),
+			primaryButton: localize('localModel.remove.remove', 'Remove')
 		});
 		return confirmed;
 	}

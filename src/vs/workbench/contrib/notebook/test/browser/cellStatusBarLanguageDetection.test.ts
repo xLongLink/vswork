@@ -41,27 +41,55 @@ suite('Notebook cell language detection lifetime', () => {
 		instantiationService.stub(IConfigurationService, configuration);
 		instantiationService.stub(IKeybindingService, new MockKeybindingService());
 		onWillRemoveNotebookDocument = disposables.add(new Emitter<NotebookTextModel>());
-		instantiationService.stub(INotebookService, new class extends mock<INotebookService>() {
-			override onWillRemoveNotebookDocument = onWillRemoveNotebookDocument.event;
-			override getNotebookTextModel(): NotebookTextModel { return notebook; }
-		});
-		instantiationService.stub(INotebookKernelService, new class extends mock<INotebookKernelService>() {
-			override getSelectedOrSuggestedKernel(): INotebookKernel {
-				return new class extends mock<INotebookKernel>() { override supportedLanguages = ['plaintext', 'python']; };
-			}
-		});
+		instantiationService.stub(
+			INotebookService,
+			new (class extends mock<INotebookService>() {
+				override onWillRemoveNotebookDocument = onWillRemoveNotebookDocument.event;
+				override getNotebookTextModel(): NotebookTextModel {
+					return notebook;
+				}
+			})()
+		);
+		instantiationService.stub(
+			INotebookKernelService,
+			new (class extends mock<INotebookKernelService>() {
+				override getSelectedOrSuggestedKernel(): INotebookKernel {
+					return new (class extends mock<INotebookKernel>() {
+						override supportedLanguages = ['plaintext', 'python'];
+					})();
+				}
+			})()
+		);
 		detections = 0;
 		detectionResult = Promise.resolve('python');
-		instantiationService.stub(ILanguageDetectionService, new class extends mock<ILanguageDetectionService>() {
-			override async detectLanguage(): Promise<string> { detections++; return detectionResult; }
-		});
+		instantiationService.stub(
+			ILanguageDetectionService,
+			new (class extends mock<ILanguageDetectionService>() {
+				override async detectLanguage(): Promise<string> {
+					detections++;
+					return detectionResult;
+				}
+			})()
+		);
 		provider = disposables.add(instantiationService.createInstance(CellStatusBarLanguageDetectionProvider));
 	});
 
 	function openNotebook(path = 'language'): NotebookTextModel {
-		const model = disposables.add(instantiationService.createInstance(NotebookTextModel, 'test-notebook', URI.parse(`test:///${path}`), [{ source: 'sample', language: 'plaintext', mime: undefined, cellKind: CellKind.Code, outputs: [] }], {}, {
-			transientOutputs: false, transientCellMetadata: {}, transientDocumentMetadata: {}, cellContentMetadata: {}
-		}));
+		const model = disposables.add(
+			instantiationService.createInstance(
+				NotebookTextModel,
+				'test-notebook',
+				URI.parse(`test:///${path}`),
+				[{ source: 'sample', language: 'plaintext', mime: undefined, cellKind: CellKind.Code, outputs: [] }],
+				{},
+				{
+					transientOutputs: false,
+					transientCellMetadata: {},
+					transientDocumentMetadata: {},
+					cellContentMetadata: {}
+				}
+			)
+		);
 		model.cells[0].textModel = disposables.add(createTextModel('sample', 'plaintext', undefined, model.cells[0].uri));
 		notebook = model;
 		return model;
@@ -95,7 +123,17 @@ suite('Notebook cell language detection lifetime', () => {
 		const second = openNotebook();
 		const sizeBeforeReplacement = cacheSize();
 		const replaced = await provider.provideCellStatusBarItems(second.uri, 0, CancellationToken.None);
-		assert.deepStrictEqual([first.cells[0].uri.toString() === second.cells[0].uri.toString(), sizeBeforeReplacement, cacheSize(), detected?.items.length, replaced?.items.length, detections], [true, 1, 1, 1, 0, 1]);
+		assert.deepStrictEqual(
+			[
+				first.cells[0].uri.toString() === second.cells[0].uri.toString(),
+				sizeBeforeReplacement,
+				cacheSize(),
+				detected?.items.length,
+				replaced?.items.length,
+				detections
+			],
+			[true, 1, 1, 1, 0, 1]
+		);
 	});
 
 	test('closing a notebook evicts its cached cells', async () => {

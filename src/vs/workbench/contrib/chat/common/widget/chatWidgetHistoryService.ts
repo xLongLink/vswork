@@ -48,7 +48,10 @@ interface IChatHistory {
 	history?: { [providerId: string]: IChatModelInputState[] };
 }
 
-export type ChatHistoryChange = { kind: 'append'; location: ChatAgentLocation; historyKey: string | undefined; entry: IChatModelInputState } | { kind: 'move'; location: ChatAgentLocation; fromHistoryKey: string; toHistoryKey: string } | { kind: 'clear' };
+export type ChatHistoryChange =
+	| { kind: 'append'; location: ChatAgentLocation; historyKey: string | undefined; entry: IChatModelInputState }
+	| { kind: 'move'; location: ChatAgentLocation; fromHistoryKey: string; toHistoryKey: string }
+	| { kind: 'clear' };
 
 export const ChatInputHistoryMaxEntries = 40;
 
@@ -62,21 +65,21 @@ export class ChatWidgetHistoryService extends Disposable implements IChatWidgetH
 	private changed = false;
 	readonly onDidChangeHistory = this._onDidChangeHistory.event;
 
-	constructor(
-		@IStorageService storageService: IStorageService
-	) {
+	constructor(@IStorageService storageService: IStorageService) {
 		super();
 
 		this.memento = new Memento<IChatHistory>('interactive-session', storageService);
 		const loadedState = this.memento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		this.viewState = loadedState;
 
-		this._register(storageService.onWillSaveState(() => {
-			if (this.changed) {
-				this.memento.saveMemento();
-				this.changed = false;
-			}
-		}));
+		this._register(
+			storageService.onWillSaveState(() => {
+				if (this.changed) {
+					this.memento.saveMemento();
+					this.changed = false;
+				}
+			})
+		);
 	}
 
 	getHistory(location: ChatAgentLocation, historyKey?: string): IChatModelInputState[] {
@@ -102,16 +105,12 @@ export class ChatWidgetHistoryService extends Disposable implements IChatWidgetH
 		if (oldState.chatMode) {
 			if (typeof oldState.chatMode === 'string') {
 				modeId = oldState.chatMode;
-				modeKind = Object.values(ChatModeKind).includes(oldState.chatMode as ChatModeKind)
-					? oldState.chatMode as ChatModeKind
-					: undefined;
+				modeKind = Object.values(ChatModeKind).includes(oldState.chatMode as ChatModeKind) ? (oldState.chatMode as ChatModeKind) : undefined;
 			} else if (typeof oldState.chatMode === 'object' && oldState.chatMode !== null) {
 				// Old format: { id: string }
 				const oldMode = oldState.chatMode as { id?: string };
 				modeId = oldMode.id ?? ChatModeKind.Ask;
-				modeKind = oldMode.id && Object.values(ChatModeKind).includes(oldMode.id as ChatModeKind)
-					? oldMode.id as ChatModeKind
-					: undefined;
+				modeKind = oldMode.id && Object.values(ChatModeKind).includes(oldMode.id as ChatModeKind) ? (oldMode.id as ChatModeKind) : undefined;
 			} else {
 				modeId = ChatModeKind.Ask;
 				modeKind = ChatModeKind.Ask;
@@ -197,38 +196,40 @@ export class ChatHistoryNavigator extends Disposable {
 		this._history = this.chatWidgetHistoryService.getHistory(this.location, this._historyKey);
 		this._currentIndex = this._history.length;
 
-		this._register(this.chatWidgetHistoryService.onDidChangeHistory(e => {
-			if (e.kind === 'append') {
-				if (e.location !== this.location || e.historyKey !== this._historyKey) {
-					return;
-				}
-				const prevLength = this._history.length;
-				this._history = this.chatWidgetHistoryService.getHistory(this.location, this._historyKey);
-				const newLength = this._history.length;
-
-				// If this append operation adjusted all history entries back, move our index back too
-				// if we weren't pointing to the end of the history.
-				if (prevLength === newLength) {
-					this._overlay.shift();
-					if (this._currentIndex < this._history.length) {
-						this._currentIndex = Math.max(this._currentIndex - 1, 0);
+		this._register(
+			this.chatWidgetHistoryService.onDidChangeHistory(e => {
+				if (e.kind === 'append') {
+					if (e.location !== this.location || e.historyKey !== this._historyKey) {
+						return;
 					}
-				} else if (this._currentIndex === prevLength) {
-					this._currentIndex = newLength;
+					const prevLength = this._history.length;
+					this._history = this.chatWidgetHistoryService.getHistory(this.location, this._historyKey);
+					const newLength = this._history.length;
+
+					// If this append operation adjusted all history entries back, move our index back too
+					// if we weren't pointing to the end of the history.
+					if (prevLength === newLength) {
+						this._overlay.shift();
+						if (this._currentIndex < this._history.length) {
+							this._currentIndex = Math.max(this._currentIndex - 1, 0);
+						}
+					} else if (this._currentIndex === prevLength) {
+						this._currentIndex = newLength;
+					}
+				} else if (e.kind === 'clear') {
+					this._history = [];
+					this._currentIndex = 0;
+					this._overlay = [];
+				} else if (e.kind === 'move') {
+					if (e.location !== this.location || (e.fromHistoryKey !== this._historyKey && e.toHistoryKey !== this._historyKey)) {
+						return;
+					}
+					this._history = this.chatWidgetHistoryService.getHistory(this.location, this._historyKey);
+					this._currentIndex = this._history.length;
+					this._overlay = [];
 				}
-			} else if (e.kind === 'clear') {
-				this._history = [];
-				this._currentIndex = 0;
-				this._overlay = [];
-			} else if (e.kind === 'move') {
-				if (e.location !== this.location || (e.fromHistoryKey !== this._historyKey && e.toHistoryKey !== this._historyKey)) {
-					return;
-				}
-				this._history = this.chatWidgetHistoryService.getHistory(this.location, this._historyKey);
-				this._currentIndex = this._history.length;
-				this._overlay = [];
-			}
-		}));
+			})
+		);
 	}
 
 	public setHistoryKey(historyKey: string | undefined) {

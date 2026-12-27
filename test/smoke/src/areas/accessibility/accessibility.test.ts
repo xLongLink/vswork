@@ -8,7 +8,6 @@ import { installAllHandlers } from '../../utils';
 
 export function setup(logger: Logger, opts: { web?: boolean }) {
 	describe('Accessibility', function () {
-
 		// Increase timeout for accessibility scans
 		this.timeout(2 * 60 * 1000);
 
@@ -25,7 +24,6 @@ export function setup(logger: Logger, opts: { web?: boolean }) {
 		});
 
 		describe('Workbench', function () {
-
 			(opts.web ? it.skip : it)('workbench has no accessibility violations', async function () {
 				// Wait for workbench to be fully loaded
 				await app.code.waitForElement('.monaco-workbench');

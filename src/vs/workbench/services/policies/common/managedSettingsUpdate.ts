@@ -30,17 +30,20 @@ export interface IManagedSettingsUpdateService {
 	readonly updateInfo: IObservable<IManagedSettingsUpdateInfo | undefined>;
 }
 
-function getManagedSettingsUpdateMessage(error: IManagedSettingsCompatibilityError, product: IProductService): Pick<IManagedSettingsUpdateInfo, 'title' | 'message' | 'detail'> {
+function getManagedSettingsUpdateMessage(
+	error: IManagedSettingsCompatibilityError,
+	product: IProductService
+): Pick<IManagedSettingsUpdateInfo, 'title' | 'message' | 'detail'> {
 	// The managed-settings request identifies this client as vscode; runtime targets are not in the response contract.
 	const component = product.nameShort;
 	const currentVersion = error.clientVersion || product.version;
 	const requiredVersion = error.minimumClientVersion;
 	return {
-		title: localize('managedSettingsUpdate.title', "Update required by your organization"),
+		title: localize('managedSettingsUpdate.title', 'Update required by your organization'),
 		message: requiredVersion
-			? localize('managedSettingsUpdate.minimumVersion', "Your organization requires {0} {1} or later to use AI features.", component, requiredVersion)
-			: localize('managedSettingsUpdate.message', "Your organization requires an update to {0} to use AI features.", component),
-		detail: currentVersion ? localize('managedSettingsUpdate.installed', "Installed: {0}", currentVersion) : undefined,
+			? localize('managedSettingsUpdate.minimumVersion', 'Your organization requires {0} {1} or later to use AI features.', component, requiredVersion)
+			: localize('managedSettingsUpdate.message', 'Your organization requires an update to {0} to use AI features.', component),
+		detail: currentVersion ? localize('managedSettingsUpdate.installed', 'Installed: {0}', currentVersion) : undefined
 	};
 }
 
@@ -49,27 +52,30 @@ export function getManagedSettingsUpdateInfo(error: IManagedSettingsCompatibilit
 	let updateStatus: string | undefined;
 	switch (state.type) {
 		case StateType.Uninitialized:
-			updateStatus = localize('managedSettingsUpdate.initializing', "Update availability is not yet known.");
+			updateStatus = localize('managedSettingsUpdate.initializing', 'Update availability is not yet known.');
 			break;
 		case StateType.Idle:
-			action = { label: localize('managedSettingsUpdate.check', "Check for Updates"), href: 'command:update.checkForUpdate' };
+			action = { label: localize('managedSettingsUpdate.check', 'Check for Updates'), href: 'command:update.checkForUpdate' };
 			break;
 		case StateType.AvailableForDownload:
-			action = { label: localize('managedSettingsUpdate.download', "Download Update"), href: 'command:update.downloadUpdate' };
+			action = { label: localize('managedSettingsUpdate.download', 'Download Update'), href: 'command:update.downloadUpdate' };
 			break;
 		case StateType.Downloaded:
-			action = { label: localize('managedSettingsUpdate.install', "Install Update"), href: 'command:update.installUpdate' };
+			action = { label: localize('managedSettingsUpdate.install', 'Install Update'), href: 'command:update.installUpdate' };
 			break;
 		case StateType.Ready:
-			action = { label: localize('managedSettingsUpdate.restart', "Restart to Update"), href: 'command:update.restartToUpdate' };
+			action = { label: localize('managedSettingsUpdate.restart', 'Restart to Update'), href: 'command:update.restartToUpdate' };
 			break;
 		case StateType.Disabled:
 			if (state.reason === DisablementReason.Policy) {
-				updateStatus = localize('managedSettingsUpdate.disabled', "Built-in updates are disabled by your organization. Contact your administrator for an approved update.");
+				updateStatus = localize(
+					'managedSettingsUpdate.disabled',
+					'Built-in updates are disabled by your organization. Contact your administrator for an approved update.'
+				);
 			}
 			break;
 		default:
-			updateStatus = localize('managedSettingsUpdate.progress', "An update operation is in progress.");
+			updateStatus = localize('managedSettingsUpdate.progress', 'An update operation is in progress.');
 			break;
 	}
 	return { ...getManagedSettingsUpdateMessage(error, product), action, updateStatus };

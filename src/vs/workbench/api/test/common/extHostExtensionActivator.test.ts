@@ -10,13 +10,18 @@ import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
 import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ActivatedExtension, EmptyExtension, ExtensionActivationTimes, ExtensionsActivator, IExtensionsActivatorHost } from '../../common/extHostExtensionActivator.js';
+import {
+	ActivatedExtension,
+	EmptyExtension,
+	ExtensionActivationTimes,
+	ExtensionsActivator,
+	IExtensionsActivatorHost
+} from '../../common/extHostExtensionActivator.js';
 import { ExtensionDescriptionRegistry, IActivationEventsReader } from '../../../services/extensions/common/extensionDescriptionRegistry.js';
 import { ExtensionActivationReason, MissingExtensionDependency } from '../../../services/extensions/common/extensions.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 
 suite('ExtensionsActivator', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const idA = new ExtensionIdentifier(`a`);
@@ -26,9 +31,7 @@ suite('ExtensionsActivator', () => {
 	test('calls activate only once with sequential activations', async () => {
 		const disposables = new DisposableStore();
 		const host = new SimpleExtensionsActivatorHost();
-		const activator = createActivator(host, [
-			desc(idA)
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA)], [], disposables);
 
 		await activator.activateByEvent('*', false);
 		assert.deepStrictEqual(host.activateCalls, [idA]);
@@ -42,12 +45,8 @@ suite('ExtensionsActivator', () => {
 	test('calls activate only once with parallel activations', async () => {
 		const disposables = new DisposableStore();
 		const extActivation = new ExtensionActivationPromiseSource();
-		const host = new PromiseExtensionsActivatorHost([
-			[idA, extActivation]
-		]);
-		const activator = createActivator(host, [
-			desc(idA, [], ['evt1', 'evt2'])
-		], [], disposables);
+		const host = new PromiseExtensionsActivatorHost([[idA, extActivation]]);
+		const activator = createActivator(host, [desc(idA, [], ['evt1', 'evt2'])], [], disposables);
 
 		const activate1 = activator.activateByEvent('evt1', false);
 		const activate2 = activator.activateByEvent('evt2', false);
@@ -70,10 +69,7 @@ suite('ExtensionsActivator', () => {
 			[idA, extActivationA],
 			[idB, extActivationB]
 		]);
-		const activator = createActivator(host, [
-			desc(idA, [idB], ['evt1']),
-			desc(idB, [], ['evt1']),
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA, [idB], ['evt1']), desc(idB, [], ['evt1'])], [], disposables);
 
 		const activate = activator.activateByEvent('evt1', false);
 
@@ -99,9 +95,7 @@ suite('ExtensionsActivator', () => {
 		const bExt = desc(idB);
 		delete (<Mutable<IExtensionDescription>>bExt).main;
 		delete (<Mutable<IExtensionDescription>>bExt).browser;
-		const activator = createActivator(host, [
-			desc(idA, [idB])
-		], [bExt], disposables);
+		const activator = createActivator(host, [desc(idA, [idB])], [bExt], disposables);
 
 		await activator.activateByEvent('*', false);
 		assert.deepStrictEqual(host.activateCalls, [idA]);
@@ -119,9 +113,7 @@ suite('ExtensionsActivator', () => {
 		]);
 		const bExt = desc(idB);
 		(<Mutable<IExtensionDescription>>bExt).api = 'none';
-		const activator = createActivator(host, [
-			desc(idA, [idB])
-		], [bExt], disposables);
+		const activator = createActivator(host, [desc(idA, [idB])], [bExt], disposables);
 
 		const activate = activator.activateByEvent('*', false);
 
@@ -142,10 +134,7 @@ suite('ExtensionsActivator', () => {
 	test('Error: activateById with missing extension', async () => {
 		const disposables = new DisposableStore();
 		const host = new SimpleExtensionsActivatorHost();
-		const activator = createActivator(host, [
-			desc(idA),
-			desc(idB),
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA), desc(idB)], [], disposables);
 
 		let error: Error | undefined = undefined;
 		try {
@@ -162,9 +151,7 @@ suite('ExtensionsActivator', () => {
 	test('Error: dependency missing', async () => {
 		const disposables = new DisposableStore();
 		const host = new SimpleExtensionsActivatorHost();
-		const activator = createActivator(host, [
-			desc(idA, [idB]),
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA, [idB])], [], disposables);
 
 		await activator.activateByEvent('*', false);
 
@@ -182,10 +169,7 @@ suite('ExtensionsActivator', () => {
 			[idA, extActivationA],
 			[idB, extActivationB]
 		]);
-		const activator = createActivator(host, [
-			desc(idA, [idB]),
-			desc(idB)
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA, [idB]), desc(idB)], [], disposables);
 
 		const activate = activator.activateByEvent('*', false);
 		extActivationB.reject(new Error(`b fails!`));
@@ -208,11 +192,7 @@ suite('ExtensionsActivator', () => {
 			[idB, extActivationB],
 			[idC, extActivationC]
 		]);
-		const activator = createActivator(host, [
-			desc(idA, [idB]),
-			desc(idB),
-			desc(idC),
-		], [], disposables);
+		const activator = createActivator(host, [desc(idA, [idB]), desc(idB), desc(idC)], [], disposables);
 
 		activator.activateByEvent('*', false);
 		assert.deepStrictEqual(host.activateCalls, [idB, idC]);
@@ -241,10 +221,7 @@ suite('ExtensionsActivator', () => {
 	}
 
 	class PromiseExtensionsActivatorHost extends SimpleExtensionsActivatorHost {
-
-		constructor(
-			private readonly _promises: [ExtensionIdentifier, ExtensionActivationPromiseSource][]
-		) {
+		constructor(private readonly _promises: [ExtensionIdentifier, ExtensionActivationPromiseSource][]) {
 			super();
 		}
 
@@ -283,9 +260,16 @@ suite('ExtensionsActivator', () => {
 		}
 	};
 
-	function createActivator(host: IExtensionsActivatorHost, extensionDescriptions: IExtensionDescription[], otherHostExtensionDescriptions: IExtensionDescription[] = [], disposables: DisposableStore): ExtensionsActivator {
+	function createActivator(
+		host: IExtensionsActivatorHost,
+		extensionDescriptions: IExtensionDescription[],
+		otherHostExtensionDescriptions: IExtensionDescription[] = [],
+		disposables: DisposableStore
+	): ExtensionsActivator {
 		const registry = disposables.add(new ExtensionDescriptionRegistry(basicActivationEventsReader, extensionDescriptions));
-		const globalRegistry = disposables.add(new ExtensionDescriptionRegistry(basicActivationEventsReader, extensionDescriptions.concat(otherHostExtensionDescriptions)));
+		const globalRegistry = disposables.add(
+			new ExtensionDescriptionRegistry(basicActivationEventsReader, extensionDescriptions.concat(otherHostExtensionDescriptions))
+		);
 		return disposables.add(new ExtensionsActivator(registry, globalRegistry, host, new NullLogService()));
 	}
 
@@ -305,8 +289,7 @@ suite('ExtensionsActivator', () => {
 			targetPlatform: TargetPlatform.UNDEFINED,
 			extensionDependencies: deps.map(d => d.value),
 			enabledApiProposals: undefined,
-			preRelease: false,
+			preRelease: false
 		};
 	}
-
 });

@@ -8,7 +8,6 @@ import { Emitter, Event } from './event.js';
 import { DisposableStore, IDisposable, toDisposable } from './lifecycle.js';
 
 export interface CancellationToken {
-
 	/**
 	 * A flag signalling is cancellation has been requested.
 	 */
@@ -27,11 +26,14 @@ export interface CancellationToken {
 
 const shortcutEvent: Event<void> = Object.freeze(function (callback, context?): IDisposable {
 	const handle = setTimeout(callback.bind(context), 0);
-	return { dispose() { clearTimeout(handle); } };
+	return {
+		dispose() {
+			clearTimeout(handle);
+		}
+	};
 });
 
 export namespace CancellationToken {
-
 	export function isCancellationToken(thing: unknown): thing is CancellationToken {
 		if (thing === CancellationToken.None || thing === CancellationToken.Cancelled) {
 			return true;
@@ -42,10 +44,11 @@ export namespace CancellationToken {
 		if (!thing || typeof thing !== 'object') {
 			return false;
 		}
-		return typeof (thing as CancellationToken).isCancellationRequested === 'boolean'
-			&& typeof (thing as CancellationToken).onCancellationRequested === 'function';
+		return (
+			typeof (thing as CancellationToken).isCancellationRequested === 'boolean' &&
+			typeof (thing as CancellationToken).onCancellationRequested === 'function'
+		);
 	}
-
 
 	export const None = Object.freeze<CancellationToken>({
 		isCancellationRequested: false,
@@ -76,18 +79,22 @@ export namespace CancellationToken {
 			return active[0] ?? None;
 		}
 		const source = new CancellationTokenSource();
-		lifetime.add(toDisposable(() => {
-			// Cancellation owns emitter disposal until every listener has been notified.
-			if (!source.token.isCancellationRequested) {
-				source.dispose();
-			}
-		}));
+		lifetime.add(
+			toDisposable(() => {
+				// Cancellation owns emitter disposal until every listener has been notified.
+				if (!source.token.isCancellationRequested) {
+					source.dispose();
+				}
+			})
+		);
 		const listeners = lifetime.add(new DisposableStore());
 		for (const token of active) {
-			listeners.add(token.onCancellationRequested(() => {
-				listeners.dispose();
-				source.cancel();
-			}));
+			listeners.add(
+				token.onCancellationRequested(() => {
+					listeners.dispose();
+					source.cancel();
+				})
+			);
 		}
 		return source.token;
 	}
@@ -121,7 +128,6 @@ export namespace CancellationToken {
 }
 
 class MutableToken implements CancellationToken {
-
 	private _isCancelled: boolean = false;
 	private _emitter: Emitter<void> | null = null;
 
@@ -158,7 +164,6 @@ class MutableToken implements CancellationToken {
 }
 
 export class CancellationTokenSource {
-
 	private _token?: CancellationToken = undefined;
 	private _parentListener?: IDisposable = undefined;
 
@@ -181,7 +186,6 @@ export class CancellationTokenSource {
 			// cancelled token when cancellation happens
 			// before someone asks for the token
 			this._token = CancellationToken.Cancelled;
-
 		} else if (this._token instanceof MutableToken) {
 			// actually cancel
 			this._token.cancel();
@@ -196,7 +200,6 @@ export class CancellationTokenSource {
 		if (!this._token) {
 			// ensure to initialize with an empty token if we had none
 			this._token = CancellationToken.None;
-
 		} else if (this._token instanceof MutableToken) {
 			// actually dispose
 			this._token.dispose();
@@ -206,14 +209,22 @@ export class CancellationTokenSource {
 
 export function cancelOnDispose(store: DisposableStore): CancellationToken {
 	const source = new CancellationTokenSource();
-	store.add({ dispose() { source.cancel(); } });
+	store.add({
+		dispose() {
+			source.cancel();
+		}
+	});
 	return source.token;
 }
 
 /** Creates an AbortSignal that aborts with CancellationError when the store is disposed. */
 export function abortOnDispose(store: DisposableStore): AbortSignal {
 	const controller = new AbortController();
-	store.add({ dispose() { controller.abort(new CancellationError()); } });
+	store.add({
+		dispose() {
+			controller.abort(new CancellationError());
+		}
+	});
 	return controller.signal;
 }
 
@@ -224,7 +235,6 @@ export function abortOnDispose(store: DisposableStore): AbortSignal {
  * been cancelled has no effect.
  */
 export class CancellationTokenPool {
-
 	private readonly _source = new CancellationTokenSource();
 	private readonly _listeners = new DisposableStore();
 

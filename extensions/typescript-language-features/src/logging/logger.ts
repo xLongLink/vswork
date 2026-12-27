@@ -7,7 +7,6 @@ import * as vscode from 'vscode';
 import { Lazy } from '../utils/lazy';
 
 export class Logger {
-
 	private readonly output = new Lazy<vscode.LogOutputChannel>(() => {
 		return vscode.window.createOutputChannel('TypeScript', { log: true });
 	});

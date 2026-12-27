@@ -27,13 +27,11 @@ export function nativePolicyFixture(options: ApplicationOptions): NativePolicyFi
 		assert.ok(!fs.existsSync(LINUX_POLICY_PATH), `Refusing to overwrite existing policy: ${LINUX_POLICY_PATH}`);
 		return {
 			set: () => fs.writeFileSync(LINUX_POLICY_PATH, JSON.stringify({ [POLICY_NAME]: 'off' }), { flag: 'wx' }),
-			clear: () => fs.unlinkSync(LINUX_POLICY_PATH),
+			clear: () => fs.unlinkSync(LINUX_POLICY_PATH)
 		};
 	}
 
-	const productPath = options.codePath
-		? getBuildProductPath(options.codePath)
-		: path.join(__dirname, '../../../../../product.json');
+	const productPath = options.codePath ? getBuildProductPath(options.codePath) : path.join(__dirname, '../../../../../product.json');
 	const product: {
 		win32RegValueName?: string;
 		darwinBundleIdentifier?: string;
@@ -44,9 +42,11 @@ export function nativePolicyFixture(options: ApplicationOptions): NativePolicyFi
 		const productName = product.parentPolicyConfig?.win32RegValueName ?? product.win32RegValueName;
 		assert.ok(productName && /^[\w.-]+$/.test(productName), 'Expected a Windows policy product name');
 		const registryPath = `Software\\Policies\\Microsoft\\${productName}`;
-		const run = (script: string) => cp.execFileSync('powershell.exe', [
-			'-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference = 'Stop'; ${script}`,
-		], { encoding: 'utf8', timeout: 30_000 });
+		const run = (script: string) =>
+			cp.execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$ErrorActionPreference = 'Stop'; ${script}`], {
+				encoding: 'utf8',
+				timeout: 30_000
+			});
 		run(`
 			foreach ($hive in @('HKLM', 'HKCU')) {
 				if (Test-Path -LiteralPath "\${hive}:\\${registryPath}") {
@@ -70,14 +70,18 @@ export function nativePolicyFixture(options: ApplicationOptions): NativePolicyFi
 			clear: () => {
 				run(`
 					Remove-ItemProperty -LiteralPath 'HKCU:\\${registryPath}' -Name '${POLICY_NAME}'
-					${!keyExisted ? `
+					${
+						!keyExisted
+							? `
 						$key = Get-Item -LiteralPath 'HKCU:\\${registryPath}'
 						if ($key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0) {
 							Remove-Item -LiteralPath 'HKCU:\\${registryPath}'
 						}
-					` : ''}
+					`
+							: ''
+					}
 				`);
-			},
+			}
 		};
 	}
 
@@ -91,14 +95,16 @@ export function nativePolicyFixture(options: ApplicationOptions): NativePolicyFi
 	if (existing.error) {
 		throw existing.error;
 	}
-	assert.ok(existing.status === 1 && existing.stderr.includes('does not exist'),
-		`Expected no existing ${POLICY_NAME} preference for ${domain}: ${existing.stdout}${existing.stderr}`);
+	assert.ok(
+		existing.status === 1 && existing.stderr.includes('does not exist'),
+		`Expected no existing ${POLICY_NAME} preference for ${domain}: ${existing.stdout}${existing.stderr}`
+	);
 	return {
 		set: () => {
 			cp.execFileSync('/usr/bin/defaults', ['write', domain, POLICY_NAME, '-string', 'off'], { timeout: 30_000 });
 		},
 		clear: () => {
 			cp.execFileSync('/usr/bin/defaults', ['delete', domain, POLICY_NAME], { timeout: 30_000 });
-		},
+		}
 	};
 }

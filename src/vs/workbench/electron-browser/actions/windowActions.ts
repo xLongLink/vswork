@@ -34,15 +34,14 @@ import { mainWindow } from '../../../base/browser/window.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
 
 export class CloseWindowAction extends Action2 {
-
 	static readonly ID = 'workbench.action.closeWindow';
 
 	constructor() {
 		super({
 			id: CloseWindowAction.ID,
 			title: {
-				...localize2('closeWindow', "Close Window"),
-				mnemonicTitle: localize({ key: 'miCloseWindow', comment: ['&& denotes a mnemonic'] }, "Clos&&e Window"),
+				...localize2('closeWindow', 'Close Window'),
+				mnemonicTitle: localize({ key: 'miCloseWindow', comment: ['&& denotes a mnemonic'] }, 'Clos&&e Window')
 			},
 			f1: true,
 			keybinding: {
@@ -67,13 +66,12 @@ export class CloseWindowAction extends Action2 {
 }
 
 export class CloseOtherWindowsAction extends Action2 {
-
 	private static readonly ID = 'workbench.action.closeOtherWindows';
 
 	constructor() {
 		super({
 			id: CloseOtherWindowsAction.ID,
-			title: localize2('closeOtherWindows', "Close Other Windows"),
+			title: localize2('closeOtherWindows', 'Close Other Windows'),
 			f1: true
 		});
 	}
@@ -93,7 +91,6 @@ export class CloseOtherWindowsAction extends Action2 {
 }
 
 abstract class BaseZoomAction extends Action2 {
-
 	private static readonly ZOOM_LEVEL_SETTING_KEY = 'window.zoomLevel';
 	private static readonly ZOOM_PER_WINDOW_SETTING_KEY = 'window.zoomPerWindow';
 
@@ -111,7 +108,6 @@ abstract class BaseZoomAction extends Action2 {
 		if (typeof levelOrReset === 'number') {
 			level = Math.round(levelOrReset); // prevent fractional zoom levels
 		} else {
-
 			// reset to 0 when we apply to all windows
 			if (target === ApplyZoomTarget.ALL_WINDOWS) {
 				level = 0;
@@ -141,13 +137,12 @@ abstract class BaseZoomAction extends Action2 {
 }
 
 export class ZoomInAction extends BaseZoomAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.zoomIn',
 			title: {
-				...localize2('zoomIn', "Zoom In"),
-				mnemonicTitle: localize({ key: 'miZoomIn', comment: ['&& denotes a mnemonic'] }, "&&Zoom In"),
+				...localize2('zoomIn', 'Zoom In'),
+				mnemonicTitle: localize({ key: 'miZoomIn', comment: ['&& denotes a mnemonic'] }, '&&Zoom In')
 			},
 			category: Categories.View,
 			f1: true,
@@ -170,13 +165,12 @@ export class ZoomInAction extends BaseZoomAction {
 }
 
 export class ZoomOutAction extends BaseZoomAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.zoomOut',
 			title: {
-				...localize2('zoomOut', "Zoom Out"),
-				mnemonicTitle: localize({ key: 'miZoomOut', comment: ['&& denotes a mnemonic'] }, "&&Zoom Out"),
+				...localize2('zoomOut', 'Zoom Out'),
+				mnemonicTitle: localize({ key: 'miZoomOut', comment: ['&& denotes a mnemonic'] }, '&&Zoom Out')
 			},
 			category: Categories.View,
 			f1: true,
@@ -203,13 +197,12 @@ export class ZoomOutAction extends BaseZoomAction {
 }
 
 export class ZoomResetAction extends BaseZoomAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.zoomReset',
 			title: {
-				...localize2('zoomReset', "Reset Zoom"),
-				mnemonicTitle: localize({ key: 'miZoomReset', comment: ['&& denotes a mnemonic'] }, "&&Reset Zoom"),
+				...localize2('zoomReset', 'Reset Zoom'),
+				mnemonicTitle: localize({ key: 'miZoomReset', comment: ['&& denotes a mnemonic'] }, '&&Reset Zoom')
 			},
 			category: Categories.View,
 			f1: true,
@@ -231,21 +224,20 @@ export class ZoomResetAction extends BaseZoomAction {
 }
 
 abstract class BaseSwitchWindow extends Action2 {
-
 	private readonly closeWindowAction: IQuickInputButton = {
 		iconClass: ThemeIcon.asClassName(Codicon.removeClose),
-		tooltip: localize('close', "Close Window")
+		tooltip: localize('close', 'Close Window')
 	};
 
 	private readonly closeDirtyWindowAction: IQuickInputButton = {
 		iconClass: 'dirty-window ' + ThemeIcon.asClassName(Codicon.closeDirty),
-		tooltip: localize('close', "Close Window"),
+		tooltip: localize('close', 'Close Window'),
 		alwaysVisible: true
 	};
 
 	private readonly closeActiveWindowAction: IQuickInputButton = {
 		iconClass: 'active-window ' + ThemeIcon.asClassName(Codicon.windowActive),
-		tooltip: localize('closeActive', "Close Active Window"),
+		tooltip: localize('closeActive', 'Close Active Window'),
 		alwaysVisible: true
 	};
 
@@ -291,19 +283,35 @@ abstract class BaseSwitchWindow extends Action2 {
 		for (const window of mainWindows) {
 			const auxiliaryWindows = mapMainWindowToAuxiliaryWindows.get(window.id);
 			if (mapMainWindowToAuxiliaryWindows.size > 0) {
-				picks.push({ type: 'separator', label: auxiliaryWindows ? localize('windowGroup', "window group") : undefined });
+				picks.push({ type: 'separator', label: auxiliaryWindows ? localize('windowGroup', 'window group') : undefined });
 			}
 
-			const resource = window.filename ? URI.file(window.filename) : isSingleFolderWorkspaceIdentifier(window.workspace) ? window.workspace.uri : isWorkspaceIdentifier(window.workspace) ? window.workspace.configPath : undefined;
-			const fileKind = window.filename ? FileKind.FILE : isSingleFolderWorkspaceIdentifier(window.workspace) ? FileKind.FOLDER : isWorkspaceIdentifier(window.workspace) ? FileKind.ROOT_FOLDER : FileKind.FILE;
+			const resource = window.filename
+				? URI.file(window.filename)
+				: isSingleFolderWorkspaceIdentifier(window.workspace)
+					? window.workspace.uri
+					: isWorkspaceIdentifier(window.workspace)
+						? window.workspace.configPath
+						: undefined;
+			const fileKind = window.filename
+				? FileKind.FILE
+				: isSingleFolderWorkspaceIdentifier(window.workspace)
+					? FileKind.FOLDER
+					: isWorkspaceIdentifier(window.workspace)
+						? FileKind.ROOT_FOLDER
+						: FileKind.FILE;
 			const pick: IWindowPickItem = {
 				windowId: window.id,
 				label: window.title,
-				ariaLabel: window.dirty ? localize('windowDirtyAriaLabel', "{0}, window with unsaved changes", window.title) : window.title,
+				ariaLabel: window.dirty ? localize('windowDirtyAriaLabel', '{0}, window with unsaved changes', window.title) : window.title,
 				iconPath: window.iconPath ? { dark: window.iconPath } : undefined,
 				iconClasses: window.iconPath ? undefined : getIconClasses(modelService, languageService, resource, fileKind),
-				description: (currentWindowId === window.id) ? localize('current', "Current Window") : undefined,
-				buttons: window.dirty ? [this.closeDirtyWindowAction] : currentWindowId === window.id ? [this.closeActiveWindowAction] : [this.closeWindowAction]
+				description: currentWindowId === window.id ? localize('current', 'Current Window') : undefined,
+				buttons: window.dirty
+					? [this.closeDirtyWindowAction]
+					: currentWindowId === window.id
+						? [this.closeActiveWindowAction]
+						: [this.closeWindowAction]
 			};
 			picks.push(pick);
 
@@ -312,8 +320,13 @@ abstract class BaseSwitchWindow extends Action2 {
 					const pick: IWindowPickItem = {
 						windowId: auxiliaryWindow.id,
 						label: auxiliaryWindow.title,
-						iconClasses: getIconClasses(modelService, languageService, auxiliaryWindow.filename ? URI.file(auxiliaryWindow.filename) : undefined, FileKind.FILE),
-						description: (currentWindowId === auxiliaryWindow.id) ? localize('current', "Current Window") : undefined,
+						iconClasses: getIconClasses(
+							modelService,
+							languageService,
+							auxiliaryWindow.filename ? URI.file(auxiliaryWindow.filename) : undefined,
+							FileKind.FILE
+						),
+						description: currentWindowId === auxiliaryWindow.id ? localize('current', 'Current Window') : undefined,
 						buttons: currentWindowId === auxiliaryWindow.id ? [this.closeActiveWindowAction] : [this.closeWindowAction]
 					};
 					picks.push(pick);
@@ -341,7 +354,7 @@ abstract class BaseSwitchWindow extends Action2 {
 
 				return undefined;
 			})(),
-			placeHolder: localize('switchWindowPlaceHolder', "Select a window to switch to"),
+			placeHolder: localize('switchWindowPlaceHolder', 'Select a window to switch to'),
 			quickNavigate: this.isQuickNavigate() ? { keybindings: keybindingService.lookupKeybindings(this.desc.id) } : undefined,
 			hideInput: this.isQuickNavigate(),
 			onDidTriggerItemButton: async context => {
@@ -357,7 +370,6 @@ abstract class BaseSwitchWindow extends Action2 {
 }
 
 export class SwitchWindowAction extends BaseSwitchWindow {
-
 	constructor() {
 		super({
 			id: 'workbench.action.switchWindow',
@@ -377,7 +389,6 @@ export class SwitchWindowAction extends BaseSwitchWindow {
 }
 
 export class QuickSwitchWindowAction extends BaseSwitchWindow {
-
 	constructor() {
 		super({
 			id: 'workbench.action.quickSwitchWindow',
@@ -392,11 +403,10 @@ export class QuickSwitchWindowAction extends BaseSwitchWindow {
 }
 
 export class SwitchToMainWindowAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.switchToMainWindow',
-			title: localize2('switchToMainWindow', "Switch to Main Window"),
+			title: localize2('switchToMainWindow', 'Switch to Main Window'),
 			f1: true,
 			precondition: IsAuxiliaryWindowContext
 		});
@@ -409,13 +419,12 @@ export class SwitchToMainWindowAction extends Action2 {
 }
 
 export class FocusWindowAction extends Action2 {
-
 	static readonly ID = 'workbench.action.focusWindow';
 
 	constructor() {
 		super({
 			id: FocusWindowAction.ID,
-			title: localize2('focusWindow', "Focus Window"),
+			title: localize2('focusWindow', 'Focus Window'),
 			f1: true
 		});
 	}
@@ -490,13 +499,12 @@ export const ToggleWindowTabsBarHandler: ICommandHandler = function (accessor: S
 };
 
 export class ToggleWindowAlwaysOnTopAction extends Action2 {
-
 	static readonly ID = 'workbench.action.toggleWindowAlwaysOnTop';
 
 	constructor() {
 		super({
 			id: ToggleWindowAlwaysOnTopAction.ID,
-			title: localize2('toggleWindowAlwaysOnTop', "Toggle Window Always on Top"),
+			title: localize2('toggleWindowAlwaysOnTop', 'Toggle Window Always on Top'),
 			f1: true
 		});
 	}
@@ -509,13 +517,12 @@ export class ToggleWindowAlwaysOnTopAction extends Action2 {
 }
 
 export class EnableWindowAlwaysOnTopAction extends Action2 {
-
 	static readonly ID = 'workbench.action.enableWindowAlwaysOnTop';
 
 	constructor() {
 		super({
 			id: EnableWindowAlwaysOnTopAction.ID,
-			title: localize('enableWindowAlwaysOnTop', "Turn On Always on Top"),
+			title: localize('enableWindowAlwaysOnTop', 'Turn On Always on Top'),
 			icon: Codicon.pin,
 			menu: {
 				id: MenuId.LayoutControlMenu,
@@ -534,26 +541,28 @@ export class EnableWindowAlwaysOnTopAction extends Action2 {
 }
 
 export class DisableWindowAlwaysOnTopAction extends Action2 {
-
 	static readonly ID = 'workbench.action.disableWindowAlwaysOnTop';
 
 	constructor() {
 		super({
 			id: DisableWindowAlwaysOnTopAction.ID,
-			title: localize('disableWindowAlwaysOnTop', "Turn Off Always on Top"),
+			title: localize('disableWindowAlwaysOnTop', 'Turn Off Always on Top'),
 			icon: Codicon.pinned,
-			menu: [{
-				id: MenuId.LayoutControlMenu,
-				when: ContextKeyExpr.and(IsWindowAlwaysOnTopContext, IsAuxiliaryWindowContext),
-				order: 1,
-				group: 'navigation'
-			}, {
-				// Main windows only indicate the state while it is on, ahead of the layout toggles
-				id: MenuId.LayoutControlMenu,
-				when: ContextKeyExpr.and(IsWindowAlwaysOnTopContext, IsAuxiliaryWindowContext.toNegated()),
-				order: -1,
-				group: 'navigation'
-			}]
+			menu: [
+				{
+					id: MenuId.LayoutControlMenu,
+					when: ContextKeyExpr.and(IsWindowAlwaysOnTopContext, IsAuxiliaryWindowContext),
+					order: 1,
+					group: 'navigation'
+				},
+				{
+					// Main windows only indicate the state while it is on, ahead of the layout toggles
+					id: MenuId.LayoutControlMenu,
+					when: ContextKeyExpr.and(IsWindowAlwaysOnTopContext, IsAuxiliaryWindowContext.toNegated()),
+					order: -1,
+					group: 'navigation'
+				}
+			]
 		});
 	}
 

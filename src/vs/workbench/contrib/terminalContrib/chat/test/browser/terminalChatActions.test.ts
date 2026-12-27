@@ -11,12 +11,11 @@ import '../../browser/terminalChatActions.js';
 import { MENU_TERMINAL_CHAT_WIDGET_STATUS, TerminalChatCommandId, TerminalChatContextKeys } from '../../browser/terminalChat.js';
 
 suite('Terminal Chat actions', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function hasViewInChat(overrides: Record<string, ContextKeyValue>): boolean {
 		const context: IContext = {
-			getValue: <T extends ContextKeyValue>(key: string): T | undefined => overrides[key] as T | undefined,
+			getValue: <T extends ContextKeyValue>(key: string): T | undefined => overrides[key] as T | undefined
 		};
 		return MenuRegistry.getMenuItems(MENU_TERMINAL_CHAT_WIDGET_STATUS)
 			.filter(isIMenuItem)
@@ -26,15 +25,18 @@ suite('Terminal Chat actions', () => {
 	test('shows View in Chat only for local terminal chat sessions', () => {
 		const base = {
 			[TerminalChatContextKeys.responseContainsCodeBlock.key]: true,
-			[TerminalChatContextKeys.requestActive.key]: false,
+			[TerminalChatContextKeys.requestActive.key]: false
 		};
 
-		assert.deepStrictEqual({
-			local: hasViewInChat({ ...base, [TerminalChatContextKeys.usesAgentHost.key]: false }),
-			agentHost: hasViewInChat({ ...base, [TerminalChatContextKeys.usesAgentHost.key]: true }),
-		}, {
-			local: true,
-			agentHost: false,
-		});
+		assert.deepStrictEqual(
+			{
+				local: hasViewInChat({ ...base, [TerminalChatContextKeys.usesAgentHost.key]: false }),
+				agentHost: hasViewInChat({ ...base, [TerminalChatContextKeys.usesAgentHost.key]: true })
+			},
+			{
+				local: true,
+				agentHost: false
+			}
+		);
 	});
 });

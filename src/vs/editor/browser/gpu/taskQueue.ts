@@ -43,9 +43,7 @@ abstract class TaskQueue extends Disposable implements ITaskQueue {
 	private _idleCallback?: number;
 	private _i = 0;
 
-	constructor(
-		@ILogService private readonly _logService: ILogService
-	) {
+	constructor(@ILogService private readonly _logService: ILogService) {
 		super();
 		this._register(toDisposable(() => this.clear()));
 	}
@@ -165,9 +163,7 @@ export const IdleTaskQueue = Reflect.has(getActiveWindow(), 'requestIdleCallback
 export class DebouncedIdleTask {
 	private _queue: ITaskQueue;
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		this._queue = instantiationService.createInstance(IdleTaskQueue);
 	}
 

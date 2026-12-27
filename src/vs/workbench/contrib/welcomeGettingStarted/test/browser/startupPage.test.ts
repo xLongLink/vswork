@@ -34,11 +34,22 @@ suite('StartupPageRunnerContribution in Agents mode', () => {
 		let opens = 0;
 		const storageService = store.add(new TestStorageService());
 		// A walkthrough to restore in this window, which opens whatever the startup editor setting is
-		storageService.store(restoreWalkthroughsConfigurationKey, JSON.stringify({ folder: UNKNOWN_EMPTY_WINDOW_WORKSPACE.id, category: 'c', step: 's' }), StorageScope.PROFILE, StorageTarget.MACHINE);
+		storageService.store(
+			restoreWalkthroughsConfigurationKey,
+			JSON.stringify({ folder: UNKNOWN_EMPTY_WINDOW_WORKSPACE.id, category: 'c', step: 's' }),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		const lifecycleService = store.add(new TestLifecycleService());
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
-		instantiationService.stub(IEditorService, { onDidCloseEditor: Event.None, openEditor: async () => { opens++; return undefined; } });
+		instantiationService.stub(IEditorService, {
+			onDidCloseEditor: Event.None,
+			openEditor: async () => {
+				opens++;
+				return undefined;
+			}
+		});
 		instantiationService.stub(IFileService, {});
 		instantiationService.stub(IWorkspaceContextService, { getWorkspace: () => testWorkspace() });
 		instantiationService.stub(ILifecycleService, lifecycleService);

@@ -25,7 +25,7 @@ export const NativeComponentsLimits = {
 	components: 2_000,
 	tableColumns: 12,
 	tableRows: 100,
-	bars: 24,
+	bars: 24
 } as const;
 
 /**

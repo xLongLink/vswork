@@ -41,7 +41,6 @@ export interface IExtensionStorageService {
 const EXTENSION_KEYS_ID_VERSION_REGEX = /^extensionKeys\/([^.]+\..+)@(\d+\.\d+\.\d+(-.*)?)$/;
 
 export class ExtensionStorageService extends Disposable implements IExtensionStorageService {
-
 	readonly _serviceBrand: undefined;
 
 	private static LARGE_STATE_WARNING_THRESHOLD = 512 * 1024;
@@ -83,7 +82,7 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 			if (extensionIdWithVersion) {
 				let versions = extensionsWithKeysForSync.get(extensionIdWithVersion.id.toLowerCase());
 				if (!versions) {
-					extensionsWithKeysForSync.set(extensionIdWithVersion.id.toLowerCase(), versions = []);
+					extensionsWithKeysForSync.set(extensionIdWithVersion.id.toLowerCase(), (versions = []));
 				}
 				versions.push(extensionIdWithVersion.version);
 			}
@@ -99,7 +98,7 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IProductService private readonly productService: IProductService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.extensionsWithKeysForSync = ExtensionStorageService.readAllExtensionsWithKeysForSync(storageService);
@@ -107,7 +106,6 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 	}
 
 	private onDidChangeStorageValue(e: IProfileStorageValueChangeEvent): void {
-
 		// State of extension with keys for sync has changed
 		if (this.extensionsWithKeysForSync.has(e.key.toLowerCase())) {
 			this._onDidChangeExtensionStorageToSync.fire();
@@ -122,7 +120,7 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 			} else {
 				let versions = this.extensionsWithKeysForSync.get(extensionIdWithVersion.id.toLowerCase());
 				if (!versions) {
-					this.extensionsWithKeysForSync.set(extensionIdWithVersion.id.toLowerCase(), versions = []);
+					this.extensionsWithKeysForSync.set(extensionIdWithVersion.id.toLowerCase(), (versions = []));
 				}
 				versions.push(extensionIdWithVersion.version);
 				this._onDidChangeExtensionStorageToSync.fire();
@@ -149,7 +147,9 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 			} catch (error) {
 				// Do not fail this call but log it for diagnostics
 				// https://github.com/microsoft/vscode/issues/132777
-				this.logService.error(`[mainThreadStorage] unexpected error parsing storage contents (extensionId: ${extensionId}, global: ${global}): ${error}`);
+				this.logService.error(
+					`[mainThreadStorage] unexpected error parsing storage contents (extensionId: ${extensionId}, global: ${global}): ${error}`
+				);
 			}
 		}
 
@@ -161,7 +161,9 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 		const rawState = this.storageService.get(extensionId, global ? StorageScope.PROFILE : StorageScope.WORKSPACE);
 
 		if (rawState && rawState?.length > ExtensionStorageService.LARGE_STATE_WARNING_THRESHOLD) {
-			this.logService.warn(`[mainThreadStorage] large extension state detected (extensionId: ${extensionId}, global: ${global}): ${rawState.length / 1024}kb. Consider to use 'storageUri' or 'globalStorageUri' to store this data on disk instead.`);
+			this.logService.warn(
+				`[mainThreadStorage] large extension state detected (extensionId: ${extensionId}, global: ${global}): ${rawState.length / 1024}kb. Consider to use 'storageUri' or 'globalStorageUri' to store this data on disk instead.`
+			);
 		}
 
 		return rawState;
@@ -172,7 +174,12 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 		if (state === undefined) {
 			this.storageService.remove(extensionId, global ? StorageScope.PROFILE : StorageScope.WORKSPACE);
 		} else {
-			this.storageService.store(extensionId, JSON.stringify(state), global ? StorageScope.PROFILE : StorageScope.WORKSPACE, StorageTarget.MACHINE /* Extension state is synced separately through extensions */);
+			this.storageService.store(
+				extensionId,
+				JSON.stringify(state),
+				global ? StorageScope.PROFILE : StorageScope.WORKSPACE,
+				StorageTarget.MACHINE /* Extension state is synced separately through extensions */
+			);
 		}
 	}
 
@@ -187,7 +194,7 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 
 		return extensionKeysForSyncFromStorage && extensionKeysForSyncFromProduct
 			? distinct([...extensionKeysForSyncFromStorage, ...extensionKeysForSyncFromProduct])
-			: (extensionKeysForSyncFromStorage || extensionKeysForSyncFromProduct);
+			: extensionKeysForSyncFromStorage || extensionKeysForSyncFromProduct;
 	}
 
 	addToMigrationList(from: string, to: string): void {
@@ -211,7 +218,9 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 			if (Array.isArray(migrationList)) {
 				return migrationList;
 			}
-		} catch (error) { /* ignore */ }
+		} catch (error) {
+			/* ignore */
+		}
 		return [];
 	}
 
@@ -222,5 +231,4 @@ export class ExtensionStorageService extends Disposable implements IExtensionSto
 			this.storageService.remove('extensionStorage.migrationList', StorageScope.APPLICATION);
 		}
 	}
-
 }

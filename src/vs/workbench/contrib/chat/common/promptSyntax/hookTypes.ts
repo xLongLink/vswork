@@ -20,7 +20,7 @@ export enum HookType {
 	SubagentStart = 'SubagentStart',
 	SubagentStop = 'SubagentStop',
 	Stop = 'Stop',
-	ErrorOccurred = 'ErrorOccurred',
+	ErrorOccurred = 'ErrorOccurred'
 }
 
 /**
@@ -38,7 +38,7 @@ export const HOOKS_BY_TARGET: Record<Target, Record<string, HookType>> = {
 		'PreCompact': HookType.PreCompact,
 		'SubagentStart': HookType.SubagentStart,
 		'SubagentStop': HookType.SubagentStop,
-		'Stop': HookType.Stop,
+		'Stop': HookType.Stop
 	},
 	// see https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-hooks#types-of-hooks
 	[Target.GitHubCopilot]: {
@@ -52,7 +52,7 @@ export const HOOKS_BY_TARGET: Record<Target, Record<string, HookType>> = {
 		'subagentStart': HookType.SubagentStart,
 		'agentStop': HookType.Stop,
 		'subagentStop': HookType.SubagentStop,
-		'errorOccurred': HookType.ErrorOccurred,
+		'errorOccurred': HookType.ErrorOccurred
 	},
 	// see https://docs.anthropic.com/en/docs/claude-code/hooks
 	[Target.Claude]: {
@@ -63,7 +63,7 @@ export const HOOKS_BY_TARGET: Record<Target, Record<string, HookType>> = {
 		'PreCompact': HookType.PreCompact,
 		'SubagentStart': HookType.SubagentStart,
 		'SubagentStop': HookType.SubagentStop,
-		'Stop': HookType.Stop,
+		'Stop': HookType.Stop
 	},
 	[Target.Undefined]: {
 		'SessionStart': HookType.SessionStart,
@@ -75,7 +75,7 @@ export const HOOKS_BY_TARGET: Record<Target, Record<string, HookType>> = {
 		'SubagentStart': HookType.SubagentStart,
 		'SubagentStop': HookType.SubagentStop,
 		'Stop': HookType.Stop,
-		'ErrorOccurred': HookType.ErrorOccurred,
+		'ErrorOccurred': HookType.ErrorOccurred
 	}
 };
 
@@ -92,48 +92,48 @@ export interface IHookTypeMeta {
  */
 export const HOOK_METADATA: { [key in HookType]: IHookTypeMeta } = {
 	[HookType.SessionStart]: {
-		label: nls.localize('hookType.sessionStart.label', "Session Start"),
-		description: nls.localize('hookType.sessionStart.description', "Executed when a new agent session begins.")
+		label: nls.localize('hookType.sessionStart.label', 'Session Start'),
+		description: nls.localize('hookType.sessionStart.description', 'Executed when a new agent session begins.')
 	},
 	[HookType.UserPromptSubmit]: {
-		label: nls.localize('hookType.userPromptSubmit.label', "User Prompt Submit"),
-		description: nls.localize('hookType.userPromptSubmit.description', "Executed when the user submits a prompt to the agent.")
+		label: nls.localize('hookType.userPromptSubmit.label', 'User Prompt Submit'),
+		description: nls.localize('hookType.userPromptSubmit.description', 'Executed when the user submits a prompt to the agent.')
 	},
 	[HookType.UserPromptTransformed]: {
-		label: nls.localize('hookType.userPromptTransformed.label', "User Prompt Transformed"),
+		label: nls.localize('hookType.userPromptTransformed.label', 'User Prompt Transformed'),
 		description: nls.localize('hookType.userPromptTransformed.description', "Executed after the user's prompt is transformed.")
 	},
 	[HookType.PreToolUse]: {
-		label: nls.localize('hookType.preToolUse.label', "Pre-Tool Use"),
-		description: nls.localize('hookType.preToolUse.description', "Executed before the agent uses any tool.")
+		label: nls.localize('hookType.preToolUse.label', 'Pre-Tool Use'),
+		description: nls.localize('hookType.preToolUse.description', 'Executed before the agent uses any tool.')
 	},
 	[HookType.PostToolUse]: {
-		label: nls.localize('hookType.postToolUse.label', "Post-Tool Use"),
-		description: nls.localize('hookType.postToolUse.description', "Executed after a tool completes execution successfully.")
+		label: nls.localize('hookType.postToolUse.label', 'Post-Tool Use'),
+		description: nls.localize('hookType.postToolUse.description', 'Executed after a tool completes execution successfully.')
 	},
 	[HookType.PreCompact]: {
-		label: nls.localize('hookType.preCompact.label', "Pre-Compact"),
-		description: nls.localize('hookType.preCompact.description', "Executed before the agent compacts the conversation context.")
+		label: nls.localize('hookType.preCompact.label', 'Pre-Compact'),
+		description: nls.localize('hookType.preCompact.description', 'Executed before the agent compacts the conversation context.')
 	},
 	[HookType.SubagentStart]: {
-		label: nls.localize('hookType.subagentStart.label', "Subagent Start"),
-		description: nls.localize('hookType.subagentStart.description', "Executed when a subagent is started.")
+		label: nls.localize('hookType.subagentStart.label', 'Subagent Start'),
+		description: nls.localize('hookType.subagentStart.description', 'Executed when a subagent is started.')
 	},
 	[HookType.SubagentStop]: {
-		label: nls.localize('hookType.subagentStop.label', "Subagent Stop"),
-		description: nls.localize('hookType.subagentStop.description', "Executed when a subagent stops.")
+		label: nls.localize('hookType.subagentStop.label', 'Subagent Stop'),
+		description: nls.localize('hookType.subagentStop.description', 'Executed when a subagent stops.')
 	},
 	[HookType.Stop]: {
-		label: nls.localize('hookType.stop.label', "Stop"),
-		description: nls.localize('hookType.stop.description', "Executed when the agent stops.")
+		label: nls.localize('hookType.stop.label', 'Stop'),
+		description: nls.localize('hookType.stop.description', 'Executed when the agent stops.')
 	},
 	[HookType.SessionEnd]: {
-		label: nls.localize('hookType.sessionEnd.label', "Session End"),
-		description: nls.localize('hookType.sessionEnd.description', "Executed when an agent session ends.")
+		label: nls.localize('hookType.sessionEnd.label', 'Session End'),
+		description: nls.localize('hookType.sessionEnd.description', 'Executed when an agent session ends.')
 	},
 	[HookType.ErrorOccurred]: {
-		label: nls.localize('hookType.errorOccurred.label', "Error Occurred"),
-		description: nls.localize('hookType.errorOccurred.description', "Executed when an error occurs during the agent session.")
+		label: nls.localize('hookType.errorOccurred.label', 'Error Occurred'),
+		description: nls.localize('hookType.errorOccurred.description', 'Executed when an error occurs during the agent session.')
 	}
 };
 
@@ -144,13 +144,13 @@ const copilotAgentHookMetadata: Record<string, IHookTypeMeta> = {
 	userPromptTransformed: HOOK_METADATA[HookType.UserPromptTransformed],
 	preToolUse: HOOK_METADATA[HookType.PreToolUse],
 	preMcpToolCall: {
-		label: nls.localize('hookType.preMcpToolCall.label', "Pre-MCP Tool Call"),
-		description: nls.localize('hookType.preMcpToolCall.description', "Executed before an MCP tool is called.")
+		label: nls.localize('hookType.preMcpToolCall.label', 'Pre-MCP Tool Call'),
+		description: nls.localize('hookType.preMcpToolCall.description', 'Executed before an MCP tool is called.')
 	},
 	postToolUse: HOOK_METADATA[HookType.PostToolUse],
 	postToolUseFailure: {
-		label: nls.localize('hookType.postToolUseFailure.label', "Post-Tool Use Failure"),
-		description: nls.localize('hookType.postToolUseFailure.description', "Executed after a tool invocation fails.")
+		label: nls.localize('hookType.postToolUseFailure.label', 'Post-Tool Use Failure'),
+		description: nls.localize('hookType.postToolUseFailure.description', 'Executed after a tool invocation fails.')
 	},
 	errorOccurred: HOOK_METADATA[HookType.ErrorOccurred],
 	agentStop: HOOK_METADATA[HookType.Stop],
@@ -158,13 +158,13 @@ const copilotAgentHookMetadata: Record<string, IHookTypeMeta> = {
 	subagentStop: HOOK_METADATA[HookType.SubagentStop],
 	preCompact: HOOK_METADATA[HookType.PreCompact],
 	permissionRequest: {
-		label: nls.localize('hookType.permissionRequest.label', "Permission Request"),
-		description: nls.localize('hookType.permissionRequest.description', "Executed when the agent requests permission.")
+		label: nls.localize('hookType.permissionRequest.label', 'Permission Request'),
+		description: nls.localize('hookType.permissionRequest.description', 'Executed when the agent requests permission.')
 	},
 	notification: {
-		label: nls.localize('hookType.notification.label', "Notification"),
-		description: nls.localize('hookType.notification.description', "Executed when the agent emits a notification.")
-	},
+		label: nls.localize('hookType.notification.label', 'Notification'),
+		description: nls.localize('hookType.notification.description', 'Executed when the agent emits a notification.')
+	}
 };
 
 const copilotAgentHookAliases: Record<string, string> = {
@@ -182,7 +182,7 @@ const copilotAgentHookAliases: Record<string, string> = {
 	SubagentStop: 'subagentStop',
 	PreCompact: 'preCompact',
 	PermissionRequest: 'permissionRequest',
-	Notification: 'notification',
+	Notification: 'notification'
 };
 
 /**

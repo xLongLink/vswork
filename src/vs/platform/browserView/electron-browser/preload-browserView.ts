@@ -7,7 +7,14 @@
 /* eslint-disable eslint-js/no-restricted-syntax */
 
 // Only `import type` is allowed in preload scripts — Electron preloads cannot resolve module imports at runtime.
-import type { BrowserElementSelectionMode, IBrowserElementCommentsUpdate, IBrowserElementSelectionOptions, IBrowserViewPreloadLocalizedStrings, IBrowserViewTheme, IBrowserViewRect } from '../common/browserView.js';
+import type {
+	BrowserElementSelectionMode,
+	IBrowserElementCommentsUpdate,
+	IBrowserElementSelectionOptions,
+	IBrowserViewPreloadLocalizedStrings,
+	IBrowserViewTheme,
+	IBrowserViewRect
+} from '../common/browserView.js';
 
 const commentElementSelectionMode = 'comment' as BrowserElementSelectionMode;
 let localizedStrings: IBrowserViewPreloadLocalizedStrings = {
@@ -18,7 +25,7 @@ let localizedStrings: IBrowserViewPreloadLocalizedStrings = {
 	elementCommentWithBody: 'Element comment {0}: {1}',
 	emptyElementComment: 'Empty element comment {0}',
 	removeComment: 'Remove Comment',
-	removeElementComment: 'Remove element comment',
+	removeElementComment: 'Remove element comment'
 };
 
 /**
@@ -49,17 +56,17 @@ function init() {
 		mac: {
 			always: new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'backspace', 'delete']),
 			noShift: new Set(['a', 'c', 'v', 'x', 'z']),
-			withShift: new Set(['v', 'z']),
+			withShift: new Set(['v', 'z'])
 		},
 		nonMac: {
 			always: new Set(['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'home', 'end', 'backspace', 'delete']),
 			noShift: new Set(['a', 'c', 'v', 'x', 'z', 'y']),
-			withShift: new Set(['v', 'z']),
+			withShift: new Set(['v', 'z'])
 		}
 	};
 
 	// Listen for keydown events that the page did not handle and forward them for shortcut handling.
-	window.addEventListener('keydown', (event) => {
+	window.addEventListener('keydown', event => {
 		// Require that the event is trusted -- i.e. user-initiated.
 		if (!(event instanceof KeyboardEvent) || !event.isTrusted) {
 			return;
@@ -73,7 +80,9 @@ function init() {
 		const isNonEditingKey =
 			event.key === 'Escape' ||
 			/^F\d+$/.test(event.key) ||
-			event.key.startsWith('Audio') || event.key.startsWith('Media') || event.key.startsWith('Browser');
+			event.key.startsWith('Audio') ||
+			event.key.startsWith('Media') ||
+			event.key.startsWith('Browser');
 
 		// Only forward if there's a command modifier or it's a non-editing key
 		// (most plain key events should just be handled natively by the browser and not forwarded)
@@ -115,7 +124,7 @@ function init() {
 			}
 			const keySetsToCheck = [
 				nativeCtrlCmdKeybindings[isMac ? 'mac' : 'nonMac'].always,
-				nativeCtrlCmdKeybindings[isMac ? 'mac' : 'nonMac'][event.shiftKey ? 'withShift' : 'noShift'],
+				nativeCtrlCmdKeybindings[isMac ? 'mac' : 'nonMac'][event.shiftKey ? 'withShift' : 'noShift']
 			];
 			if (keySetsToCheck.some(set => set.has(key))) {
 				return;
@@ -170,25 +179,29 @@ function init() {
 	}
 
 	let contextMenuTarget: { ref: WeakRef<Element>; anchor: { x: number; y: number } } | undefined;
-	window.addEventListener('contextmenu', (event) => {
-		if (!event.isTrusted) {
-			return;
-		}
-		const target = elementPicker.resolveContextMenuTarget(event);
-		if (target) {
-			const els = [target];
-			const selection = window.getSelection();
-			if (selection && !selection.isCollapsed) {
-				els.push(selection.anchorNode as Element, selection.focusNode as Element);
+	window.addEventListener(
+		'contextmenu',
+		event => {
+			if (!event.isTrusted) {
+				return;
 			}
-			contextMenuTarget = {
-				ref: new WeakRef(findCommonVisibleAncestor(els) ?? target),
-				anchor: { x: event.clientX, y: event.clientY },
-			};
-		} else {
-			contextMenuTarget = undefined;
-		}
-	}, { capture: true });
+			const target = elementPicker.resolveContextMenuTarget(event);
+			if (target) {
+				const els = [target];
+				const selection = window.getSelection();
+				if (selection && !selection.isCollapsed) {
+					els.push(selection.anchorNode as Element, selection.focusNode as Element);
+				}
+				contextMenuTarget = {
+					ref: new WeakRef(findCommonVisibleAncestor(els) ?? target),
+					anchor: { x: event.clientX, y: event.clientY }
+				};
+			} else {
+				contextMenuTarget = undefined;
+			}
+		},
+		{ capture: true }
+	);
 
 	// Invoked over IPC to support frames (executeJavaScriptInIsolatedWorld doesn't exist on WebFrameMain).
 	ipcRenderer.on('vscode:browserView:setTheme', (_event: unknown, theme: IBrowserViewTheme) => {
@@ -273,7 +286,9 @@ function init() {
 			return ipcRenderer.sendSync('vscode:browserView:prompt', String(message), String(defaultValue));
 		},
 		/** Opaque token exposed for CDP-side frame matching. */
-		getFrameToken(): string { return frameToken; }
+		getFrameToken(): string {
+			return frameToken;
+		}
 	};
 
 	try {
@@ -288,7 +303,7 @@ function init() {
 		contextBridge.executeInMainWorld({
 			func: () => {
 				window.prompt = (window as typeof window & { __vscode_helpers: typeof mainWorldHelpers }).__vscode_helpers.prompt;
-			},
+			}
 		});
 	} catch (error) {
 		console.error(error);
@@ -304,9 +319,10 @@ function init() {
  * don't overlap (shouldn't happen for elements in the same document).
  */
 function findCommonVisibleAncestor(candidates: readonly (Node | null | undefined)[]): Element | undefined {
-	const composedParent = (el: Element): Element | null => el.assignedSlot ?? el.parentElement ?? (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
+	const composedParent = (el: Element): Element | null =>
+		el.assignedSlot ?? el.parentElement ?? (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
 	const filteredNodes = candidates.filter(c => !!c) as Node[];
-	const unique = [...new Set(filteredNodes.map(node => node instanceof Element ? node : node.parentElement).filter(e => !!e))] as Element[];
+	const unique = [...new Set(filteredNodes.map(node => (node instanceof Element ? node : node.parentElement)).filter(e => !!e))] as Element[];
 	if (unique.length === 0) {
 		return undefined;
 	}
@@ -506,7 +522,10 @@ class ElementPicker {
 		commentPreviewRemoveIcon.setAttribute('fill', 'currentColor');
 		commentPreviewRemoveIcon.setAttribute('aria-hidden', 'true');
 		const commentPreviewRemoveIconPath = document.createElementNS(svgNamespace, 'path');
-		commentPreviewRemoveIconPath.setAttribute('d', 'M3.854 3.146a.5.5 0 0 0-.708.708L7.293 8l-4.147 4.146a.5.5 0 0 0 .708.708L8 8.707l4.146 4.147a.5.5 0 0 0 .708-.708L8.707 8l4.147-4.146a.5.5 0 0 0-.708-.708L8 7.293 3.854 3.146Z');
+		commentPreviewRemoveIconPath.setAttribute(
+			'd',
+			'M3.854 3.146a.5.5 0 0 0-.708.708L7.293 8l-4.147 4.146a.5.5 0 0 0 .708.708L8 8.707l4.146 4.147a.5.5 0 0 0 .708-.708L8.707 8l4.147-4.146a.5.5 0 0 0-.708-.708L8 7.293 3.854 3.146Z'
+		);
 		commentPreviewRemoveIcon.appendChild(commentPreviewRemoveIconPath);
 		commentPreviewRemoveButton.appendChild(commentPreviewRemoveIcon);
 		commentPreviewRemoveButton.title = localizedStrings.removeComment;
@@ -1071,7 +1090,13 @@ class ElementPicker {
 		while (activeElement?.shadowRoot?.activeElement) {
 			activeElement = activeElement.shadowRoot.activeElement;
 		}
-		if (!activeElement || activeElement === document.body || activeElement === document.documentElement || activeElement === this._shadowHost || activeElement instanceof HTMLIFrameElement) {
+		if (
+			!activeElement ||
+			activeElement === document.body ||
+			activeElement === document.documentElement ||
+			activeElement === this._shadowHost ||
+			activeElement instanceof HTMLIFrameElement
+		) {
 			return undefined;
 		}
 		return activeElement;
@@ -1110,9 +1135,15 @@ class ElementPicker {
 		const cy = y + height / 2;
 		const samples: Element[] = [];
 		for (const [sx, sy] of [
-			[x, y], [x2, y], [x, y2], [x2, y2],       // corners
-			[cx, y], [cx, y2], [x, cy], [x2, cy],      // edge midpoints
-			[cx, cy]                                     // center
+			[x, y],
+			[x2, y],
+			[x, y2],
+			[x2, y2], // corners
+			[cx, y],
+			[cx, y2],
+			[x, cy],
+			[x2, cy], // edge midpoints
+			[cx, cy] // center
 		]) {
 			const el = this._pickElementAt(sx, sy);
 			if (el) {
@@ -1142,9 +1173,7 @@ class ElementPicker {
 		// Label is in *viewport* coordinates and sticky-clamped to the viewport.
 		const tagName = String(target.tagName || '').toLowerCase();
 		const idPart = target.id ? `#${target.id}` : '';
-		const classPart = target.classList.length
-			? '.' + [...target.classList].join('.')
-			: '';
+		const classPart = target.classList.length ? '.' + [...target.classList].join('.') : '';
 		this._labelSelector.textContent = tagName + idPart;
 		this._labelClasses.textContent = classPart;
 		this._labelDims.textContent = `${Math.round(rect.width)} \u00d7 ${Math.round(rect.height)}`;
@@ -1176,10 +1205,12 @@ class ElementPicker {
 	private _elementsOverlap(first: HTMLElement, second: HTMLElement): boolean {
 		const firstBounds = first.getBoundingClientRect();
 		const secondBounds = second.getBoundingClientRect();
-		return firstBounds.left < secondBounds.right
-			&& firstBounds.right > secondBounds.left
-			&& firstBounds.top < secondBounds.bottom
-			&& firstBounds.bottom > secondBounds.top;
+		return (
+			firstBounds.left < secondBounds.right &&
+			firstBounds.right > secondBounds.left &&
+			firstBounds.top < secondBounds.bottom &&
+			firstBounds.bottom > secondBounds.top
+		);
 	}
 
 	private _getVisibleTargetBounds(rect: DOMRect): DOMRect {
@@ -1217,21 +1248,22 @@ class ElementPicker {
 		const surfaceHeight = surface.offsetHeight;
 		const belowTop = targetBounds.bottom;
 		const placement = belowTop + surfaceHeight <= viewportHeight - 8 ? 'below' : 'above';
-		const surfaceTop = belowTop + surfaceHeight <= viewportHeight - 8
-			? belowTop
-			: Math.max(0, targetBounds.top - surfaceHeight);
+		const surfaceTop = belowTop + surfaceHeight <= viewportHeight - 8 ? belowTop : Math.max(0, targetBounds.top - surfaceHeight);
 		const surfaceWidth = surface.offsetWidth;
 		const alignLeft = targetBounds.left + surfaceWidth <= viewportWidth;
 		const alignment = alignLeft ? 'left' : 'right';
-		const surfaceLeft = alignLeft
-			? Math.max(0, targetBounds.left)
-			: Math.max(0, targetBounds.right - surfaceWidth);
+		const surfaceLeft = alignLeft ? Math.max(0, targetBounds.left) : Math.max(0, targetBounds.right - surfaceWidth);
 		surface.dataset.attachmentCorner = `${placement === 'below' ? 'top' : 'bottom'}-${alignment}`;
 		this._setCommentSurfacePosition(surface, surfaceLeft, surfaceTop);
 		return placement;
 	}
 
-	private _layoutCommentSurfaceAtAnchor(surface: HTMLElement, anchor: { x: number; y: number }, viewportWidth: number, viewportHeight: number): 'above' | 'below' {
+	private _layoutCommentSurfaceAtAnchor(
+		surface: HTMLElement,
+		anchor: { x: number; y: number },
+		viewportWidth: number,
+		viewportHeight: number
+	): 'above' | 'below' {
 		const viewportInset = 8;
 		let surfaceWidth = surface.offsetWidth;
 		const availableRight = Math.max(0, viewportWidth - viewportInset - anchor.x);
@@ -1604,7 +1636,11 @@ class ElementPicker {
 			if (element.style.display === 'none') {
 				continue;
 			}
-			const animation = element.animate(supportingKeyframes, { duration: ElementPicker._COMMENT_SUPPORTING_FADE_DURATION, easing: 'linear', fill: 'both' });
+			const animation = element.animate(supportingKeyframes, {
+				duration: ElementPicker._COMMENT_SUPPORTING_FADE_DURATION,
+				easing: 'linear',
+				fill: 'both'
+			});
 			supportingAnimations.push(animation);
 		}
 		this._commentAnimation = { surface: previewAnimation, supporting: supportingAnimations };
@@ -1613,10 +1649,11 @@ class ElementPicker {
 
 	private _animateCommentSurface(surface: HTMLElement, collapsing = false): Animation {
 		this._setCommentSurfaceTransformOrigin(surface);
-		return surface.animate(
-			collapsing ? [{ transform: 'scale(1)' }, { transform: 'scale(0)' }] : [{ transform: 'scale(0)' }, { transform: 'scale(1)' }],
-			{ duration: ElementPicker._COMMENT_SURFACE_ANIMATION_DURATION, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }
-		);
+		return surface.animate(collapsing ? [{ transform: 'scale(1)' }, { transform: 'scale(0)' }] : [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
+			duration: ElementPicker._COMMENT_SURFACE_ANIMATION_DURATION,
+			easing: 'cubic-bezier(0.2, 0, 0, 1)',
+			fill: 'forwards'
+		});
 	}
 
 	private _scheduleCommentPreviewHide(): void {

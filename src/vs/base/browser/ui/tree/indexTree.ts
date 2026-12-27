@@ -10,11 +10,10 @@ import { ITreeElement, ITreeModel, ITreeRenderer, TreeError } from './tree.js';
 import { Iterable } from '../../../common/iterator.js';
 import './media/tree.css';
 
-export interface IIndexTreeOptions<T, TFilterData = void> extends IAbstractTreeOptions<T, TFilterData> { }
+export interface IIndexTreeOptions<T, TFilterData = void> extends IAbstractTreeOptions<T, TFilterData> {}
 
 export class IndexTree<T, TFilterData = void> extends AbstractTree<T, TFilterData, number[]> {
-
-	protected declare model: IndexTreeModel<T, TFilterData>;
+	declare protected model: IndexTreeModel<T, TFilterData>;
 
 	constructor(
 		private readonly user: string,

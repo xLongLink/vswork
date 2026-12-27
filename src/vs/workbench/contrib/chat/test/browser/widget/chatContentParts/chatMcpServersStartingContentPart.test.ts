@@ -32,7 +32,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 		const data: IChatMcpServersStartingSlow = {
 			kind: 'mcpServersStartingSlow',
 			sessionResource: URI.parse('chat-session://test/session1'),
-			servers: servers$,
+			servers: servers$
 		};
 		let disposedSpinners = 0;
 		const createSpinner = (parent?: HTMLElement) => {
@@ -42,12 +42,14 @@ suite('ChatMcpServersStartingContentPart', () => {
 			return { element: spinner, dispose: () => disposedSpinners++ };
 		};
 		let finishedCount = 0;
-		const part = disposables.add(instantiationService.createInstance(ChatMcpServersStartingContentPart, data, {
-			createSpinner,
-			showSpinner,
-			onDidFinishStarting: () => finishedCount++,
-			onDidRemoveFocusedAction,
-		}));
+		const part = disposables.add(
+			instantiationService.createInstance(ChatMcpServersStartingContentPart, data, {
+				createSpinner,
+				showSpinner,
+				onDidFinishStarting: () => finishedCount++,
+				onDidRemoveFocusedAction
+			})
+		);
 		return { part, servers$, getFinishedCount: () => finishedCount, getDisposedSpinners: () => disposedSpinners };
 	}
 
@@ -57,7 +59,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 	}
 
 	test('preserves Skip focus when remaining servers still block startup', () => {
-		const server = { id: 'a', name: 'alpha', blocking: true, background: async () => { } };
+		const server = { id: 'a', name: 'alpha', blocking: true, background: async () => {} };
 		const { part, servers$ } = createPart([server, { ...server, id: 'b', name: 'beta' }]);
 		attach(part.domNode);
 		const link = part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]');
@@ -74,7 +76,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 			const input = document.createElement('input');
 			attach(input);
 			let fallbackCount = 0;
-			const server = { id: 'a', name: 'alpha', blocking: true, background: async () => { } };
+			const server = { id: 'a', name: 'alpha', blocking: true, background: async () => {} };
 			const { part, servers$ } = createPart([server], true, () => {
 				fallbackCount++;
 				input.focus();
@@ -94,7 +96,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 		const input = document.createElement('input');
 		attach(input);
 		let fallbackCount = 0;
-		const server = { id: 'a', name: 'alpha', blocking: true, background: async () => { } };
+		const server = { id: 'a', name: 'alpha', blocking: true, background: async () => {} };
 		const { part, servers$ } = createPart([server], true, () => fallbackCount++);
 		attach(part.domNode);
 		input.focus();
@@ -106,14 +108,17 @@ suite('ChatMcpServersStartingContentPart', () => {
 	});
 
 	test('reflects the starting servers and hides when empty as the observable updates', () => {
-		const { part, servers$, getFinishedCount, getDisposedSpinners } = createPart([{ id: 'a', name: 'alpha' }, { id: 'b', name: 'beta' }]);
+		const { part, servers$, getFinishedCount, getDisposedSpinners } = createPart([
+			{ id: 'a', name: 'alpha' },
+			{ id: 'b', name: 'beta' }
+		]);
 
 		const snapshot = () => ({
 			hidden: part.domNode.style.display === 'none',
 			text: part.domNode.textContent ?? '',
 			hasPixelSpinner: !!part.domNode.querySelector('.monaco-pixel-spinner'),
 			disposedSpinners: getDisposedSpinners(),
-			finishedCount: getFinishedCount(),
+			finishedCount: getFinishedCount()
 		});
 
 		const initial = snapshot();
@@ -124,11 +129,14 @@ suite('ChatMcpServersStartingContentPart', () => {
 		servers$.set([], undefined);
 		const afterAllFinished = snapshot();
 
-		assert.deepStrictEqual({ initial, afterOneFinished, afterAllFinished }, {
-			initial: { hidden: false, text: 'Starting MCP servers alpha, beta...', hasPixelSpinner: true, disposedSpinners: 0, finishedCount: 0 },
-			afterOneFinished: { hidden: false, text: 'Starting MCP servers alpha...', hasPixelSpinner: true, disposedSpinners: 1, finishedCount: 0 },
-			afterAllFinished: { hidden: true, text: '', hasPixelSpinner: false, disposedSpinners: 2, finishedCount: 1 },
-		});
+		assert.deepStrictEqual(
+			{ initial, afterOneFinished, afterAllFinished },
+			{
+				initial: { hidden: false, text: 'Starting MCP servers alpha, beta...', hasPixelSpinner: true, disposedSpinners: 0, finishedCount: 0 },
+				afterOneFinished: { hidden: false, text: 'Starting MCP servers alpha...', hasPixelSpinner: true, disposedSpinners: 1, finishedCount: 0 },
+				afterAllFinished: { hidden: true, text: '', hasPixelSpinner: false, disposedSpinners: 2, finishedCount: 1 }
+			}
+		);
 	});
 
 	test('preserves server status without creating a competing spinner', () => {
@@ -136,24 +144,27 @@ suite('ChatMcpServersStartingContentPart', () => {
 		const initial = {
 			text: part.domNode.textContent,
 			hasPixelSpinner: !!part.domNode.querySelector('.monaco-pixel-spinner'),
-			hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]'),
+			hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]')
 		};
 		servers$.set([{ id: 'b', name: 'beta' }], undefined);
 		const updatedText = part.domNode.textContent;
 		servers$.set([], undefined);
-		assert.deepStrictEqual({
-			initial,
-			updatedText,
-			hidden: part.domNode.style.display === 'none',
-			disposedSpinners: getDisposedSpinners(),
-			finishedCount: getFinishedCount(),
-		}, {
-			initial: { text: 'Starting MCP servers alpha...', hasPixelSpinner: false, hasSkipLink: false },
-			updatedText: 'Starting MCP servers beta...',
-			hidden: true,
-			disposedSpinners: 0,
-			finishedCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				updatedText,
+				hidden: part.domNode.style.display === 'none',
+				disposedSpinners: getDisposedSpinners(),
+				finishedCount: getFinishedCount()
+			},
+			{
+				initial: { text: 'Starting MCP servers alpha...', hasPixelSpinner: false, hasSkipLink: false },
+				updatedText: 'Starting MCP servers beta...',
+				hidden: true,
+				disposedSpinners: 0,
+				finishedCount: 1
+			}
+		);
 	});
 
 	test('renders connector labels without visible markdown escapes', () => {
@@ -163,29 +174,34 @@ suite('ChatMcpServersStartingContentPart', () => {
 	});
 
 	test('reflects a blocking server becoming nonblocking', () => {
-		const { part, servers$ } = createPart([{
-			id: 'a',
-			name: 'alpha',
-			blocking: true,
-			background: async () => { },
-		}]);
+		const { part, servers$ } = createPart([
+			{
+				id: 'a',
+				name: 'alpha',
+				blocking: true,
+				background: async () => {}
+			}
+		]);
 
 		const initial = {
 			text: part.domNode.textContent,
-			hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]'),
+			hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]')
 		};
 		servers$.set([{ id: 'a', name: 'alpha', blocking: false }], undefined);
 
-		assert.deepStrictEqual({
-			initial,
-			updated: {
-				text: part.domNode.textContent,
-				hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]'),
+		assert.deepStrictEqual(
+			{
+				initial,
+				updated: {
+					text: part.domNode.textContent,
+					hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]')
+				}
 			},
-		}, {
-			initial: { text: 'Waiting for MCP servers alpha... Skip', hasSkipLink: true },
-			updated: { text: 'Starting MCP servers alpha...', hasSkipLink: false },
-		});
+			{
+				initial: { text: 'Waiting for MCP servers alpha... Skip', hasSkipLink: true },
+				updated: { text: 'Starting MCP servers alpha...', hasSkipLink: false }
+			}
+		);
 	});
 
 	test('offers to continue all blocking server startups in the background', async () => {
@@ -197,7 +213,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 				blocking: true,
 				background: async () => {
 					requests.push('alpha');
-				},
+				}
 			},
 			{
 				id: 'b',
@@ -205,7 +221,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 				blocking: true,
 				background: async () => {
 					requests.push('beta');
-				},
+				}
 			},
 			{
 				id: 'c',
@@ -213,23 +229,26 @@ suite('ChatMcpServersStartingContentPart', () => {
 				blocking: false,
 				background: async () => {
 					requests.push('gamma');
-				},
-			},
+				}
+			}
 		]);
 
 		const link = part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]');
 		link?.click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			text: part.domNode.textContent,
-			hidden: part.domNode.style.display === 'none',
-			requests,
-		}, {
-			text: '',
-			hidden: true,
-			requests: ['alpha', 'beta'],
-		});
+		assert.deepStrictEqual(
+			{
+				text: part.domNode.textContent,
+				hidden: part.domNode.style.display === 'none',
+				requests
+			},
+			{
+				text: '',
+				hidden: true,
+				requests: ['alpha', 'beta']
+			}
+		);
 	});
 
 	test('Skip immediately hides existing startups and restores focus while allowing new startups', async () => {
@@ -249,7 +268,7 @@ suite('ChatMcpServersStartingContentPart', () => {
 			text: part.domNode.textContent,
 			inputFocused: document.activeElement === input,
 			disposedSpinners: getDisposedSpinners(),
-			finishedCount: getFinishedCount(),
+			finishedCount: getFinishedCount()
 		};
 		servers$.set([{ ...alpha, blocking: false }, beta], undefined);
 		const afterStateChange = part.domNode.textContent;
@@ -262,13 +281,16 @@ suite('ChatMcpServersStartingContentPart', () => {
 		servers$.set([alpha, beta], undefined);
 		const afterRestart = part.domNode.textContent;
 
-		assert.deepStrictEqual({ immediate, afterStateChange, withNewServer, afterSkipCompletes, afterRestart }, {
-			immediate: { hidden: true, text: '', inputFocused: true, disposedSpinners: 1, finishedCount: 1 },
-			afterStateChange: '',
-			withNewServer: 'Starting MCP servers gamma...',
-			afterSkipCompletes: 'Starting MCP servers gamma...',
-			afterRestart: 'Waiting for MCP servers alpha... Skip',
-		});
+		assert.deepStrictEqual(
+			{ immediate, afterStateChange, withNewServer, afterSkipCompletes, afterRestart },
+			{
+				immediate: { hidden: true, text: '', inputFocused: true, disposedSpinners: 1, finishedCount: 1 },
+				afterStateChange: '',
+				withNewServer: 'Starting MCP servers gamma...',
+				afterSkipCompletes: 'Starting MCP servers gamma...',
+				afterRestart: 'Waiting for MCP servers alpha... Skip'
+			}
+		);
 	});
 
 	test('reports background failures and keeps the action retryable', async () => {
@@ -277,15 +299,17 @@ suite('ChatMcpServersStartingContentPart', () => {
 		setUnexpectedErrorHandler(error => reported.push(error));
 		try {
 			let requests = 0;
-			const { part } = createPart([{
-				id: 'a',
-				name: 'alpha',
-				blocking: true,
-				background: async () => {
-					requests++;
-					throw new Error('background failed');
-				},
-			}]);
+			const { part } = createPart([
+				{
+					id: 'a',
+					name: 'alpha',
+					blocking: true,
+					background: async () => {
+						requests++;
+						throw new Error('background failed');
+					}
+				}
+			]);
 
 			const link = part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]');
 			link?.click();
@@ -293,13 +317,16 @@ suite('ChatMcpServersStartingContentPart', () => {
 			part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]')?.click();
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				requests,
-				reported: reported.map(error => (error as Error).message),
-			}, {
-				requests: 2,
-				reported: ['background failed', 'background failed'],
-			});
+			assert.deepStrictEqual(
+				{
+					requests,
+					reported: reported.map(error => (error as Error).message)
+				},
+				{
+					requests: 2,
+					reported: ['background failed', 'background failed']
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -308,15 +335,17 @@ suite('ChatMcpServersStartingContentPart', () => {
 	test('supports keyboard activation without duplicate requests while skipping', async () => {
 		const accepted = new DeferredPromise<void>();
 		let requests = 0;
-		const { part } = createPart([{
-			id: 'a',
-			name: 'alpha',
-			blocking: true,
-			background: async () => {
-				requests++;
-				await accepted.p;
-			},
-		}]);
+		const { part } = createPart([
+			{
+				id: 'a',
+				name: 'alpha',
+				blocking: true,
+				background: async () => {
+					requests++;
+					await accepted.p;
+				}
+			}
+		]);
 		const link = part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]');
 		link?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		link?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true }));
@@ -329,36 +358,46 @@ suite('ChatMcpServersStartingContentPart', () => {
 	test('shows blocked loading without an unavailable background action', () => {
 		const { part } = createPart([{ id: 'a', name: 'alpha', blocking: true }]);
 
-		assert.deepStrictEqual({
-			text: part.domNode.textContent,
-			hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]'),
-		}, {
-			text: 'Waiting for MCP servers alpha...',
-			hasSkipLink: false,
-		});
+		assert.deepStrictEqual(
+			{
+				text: part.domNode.textContent,
+				hasSkipLink: !!part.domNode.querySelector('a[data-href="#skip"]')
+			},
+			{
+				text: 'Waiting for MCP servers alpha...',
+				hasSkipLink: false
+			}
+		);
 	});
 
 	test('disposes controls from the previous render', async () => {
 		let staleRequests = 0;
 		let currentRequests = 0;
-		const { part, servers$ } = createPart([{
-			id: 'a',
-			name: 'alpha',
-			blocking: true,
-			background: async () => {
-				staleRequests++;
-			},
-		}]);
+		const { part, servers$ } = createPart([
+			{
+				id: 'a',
+				name: 'alpha',
+				blocking: true,
+				background: async () => {
+					staleRequests++;
+				}
+			}
+		]);
 
 		const staleLink = part.domNode.querySelector<HTMLAnchorElement>('a[data-href="#skip"]');
-		servers$.set([{
-			id: 'b',
-			name: 'beta',
-			blocking: true,
-			background: async () => {
-				currentRequests++;
-			},
-		}], undefined);
+		servers$.set(
+			[
+				{
+					id: 'b',
+					name: 'beta',
+					blocking: true,
+					background: async () => {
+						currentRequests++;
+					}
+				}
+			],
+			undefined
+		);
 		const staleClick = new MouseEvent('click', { bubbles: true, cancelable: true });
 		// The disposed link has no handler to prevent native navigation to the test runner.
 		staleClick.preventDefault();
@@ -375,9 +414,9 @@ suite('ChatMcpServersStartingContentPart', () => {
 		assert.deepStrictEqual(
 			[
 				part.hasSameContent({ kind: 'mcpServersStartingSlow' } as IChatRendererContent, [], null!),
-				part.hasSameContent({ kind: 'mcpAuthenticationRequired' } as IChatRendererContent, [], null!),
+				part.hasSameContent({ kind: 'mcpAuthenticationRequired' } as IChatRendererContent, [], null!)
 			],
-			[true, false],
+			[true, false]
 		);
 	});
 });

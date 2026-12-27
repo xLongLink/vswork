@@ -23,9 +23,20 @@ import { PersistentConnectionEventType } from '../../../../platform/remote/commo
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
-import { OpenLocalFileFolderCommand, OpenLocalFileCommand, OpenLocalFolderCommand, SaveLocalFileCommand, RemoteFileDialogContext } from '../../../services/dialogs/browser/simpleFileDialog.js';
+import {
+	OpenLocalFileFolderCommand,
+	OpenLocalFileCommand,
+	OpenLocalFolderCommand,
+	SaveLocalFileCommand,
+	RemoteFileDialogContext
+} from '../../../services/dialogs/browser/simpleFileDialog.js';
 import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { ITelemetryService, TELEMETRY_CRASH_REPORTER_SETTING_ID, TELEMETRY_OLD_SETTING_ID, TELEMETRY_SETTING_ID } from '../../../../platform/telemetry/common/telemetry.js';
+import {
+	ITelemetryService,
+	TELEMETRY_CRASH_REPORTER_SETTING_ID,
+	TELEMETRY_OLD_SETTING_ID,
+	TELEMETRY_SETTING_ID
+} from '../../../../platform/telemetry/common/telemetry.js';
 import { getTelemetryLevel } from '../../../../platform/telemetry/common/telemetryUtils.js';
 import { IContextKeyService, RawContextKey, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { INativeHostService } from '../../../../platform/native/common/native.js';
@@ -38,19 +49,16 @@ import { localize } from '../../../../nls.js';
 import { RemoteNameContext } from '../../../common/contextkeys.js';
 
 class RemoteAgentDiagnosticListener implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteAgentDiagnosticListener';
 
-	constructor(
-		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
-		@ILabelService labelService: ILabelService
-	) {
+	constructor(@IRemoteAgentService remoteAgentService: IRemoteAgentService, @ILabelService labelService: ILabelService) {
 		ipcRenderer.on('vscode:getDiagnosticInfo', (event: unknown, ...args: unknown[]): void => {
 			const request = args[0] as { replyChannel: string; args: IDiagnosticInfoOptions };
 			const connection = remoteAgentService.getConnection();
 			if (connection) {
 				const hostName = labelService.getHostLabel(Schemas.vscodeRemote, connection.remoteAuthority);
-				remoteAgentService.getDiagnosticInfo(request.args)
+				remoteAgentService
+					.getDiagnosticInfo(request.args)
 					.then(info => {
 						if (info) {
 							(info as IRemoteDiagnosticInfo).hostName = hostName;
@@ -65,7 +73,10 @@ class RemoteAgentDiagnosticListener implements IWorkbenchContribution {
 						ipcRenderer.send(request.replyChannel, info);
 					})
 					.catch(e => {
-						const errorMessage = e && e.message ? `Connection to '${hostName}' could not be established  ${e.message}` : `Connection to '${hostName}' could not be established `;
+						const errorMessage =
+							e && e.message
+								? `Connection to '${hostName}' could not be established  ${e.message}`
+								: `Connection to '${hostName}' could not be established `;
 						ipcRenderer.send(request.replyChannel, { hostName, errorMessage });
 					});
 			} else {
@@ -76,7 +87,6 @@ class RemoteAgentDiagnosticListener implements IWorkbenchContribution {
 }
 
 class RemoteExtensionHostEnvironmentUpdater extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteExtensionHostEnvironmentUpdater';
 
 	constructor(
@@ -88,36 +98,43 @@ class RemoteExtensionHostEnvironmentUpdater extends Disposable implements IWorkb
 
 		const connection = remoteAgentService.getConnection();
 		if (connection) {
-			this._register(connection.onDidStateChange(async e => {
-				if (e.type === PersistentConnectionEventType.ConnectionGain) {
-					const resolveResult = await remoteResolverService.resolveAuthority(connection.remoteAuthority);
-					if (resolveResult.options && resolveResult.options.extensionHostEnv) {
-						await extensionService.setRemoteEnvironment(resolveResult.options.extensionHostEnv);
+			this._register(
+				connection.onDidStateChange(async e => {
+					if (e.type === PersistentConnectionEventType.ConnectionGain) {
+						const resolveResult = await remoteResolverService.resolveAuthority(connection.remoteAuthority);
+						if (resolveResult.options && resolveResult.options.extensionHostEnv) {
+							await extensionService.setRemoteEnvironment(resolveResult.options.extensionHostEnv);
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 	}
 }
 
 class RemoteTelemetryEnablementUpdater extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteTelemetryEnablementUpdater';
 
 	constructor(
 		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
 		this.updateRemoteTelemetryEnablement();
 
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TELEMETRY_SETTING_ID) || e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) || e.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID)) {
-				this.updateRemoteTelemetryEnablement();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(TELEMETRY_SETTING_ID) ||
+					e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) ||
+					e.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID)
+				) {
+					this.updateRemoteTelemetryEnablement();
+				}
+			})
+		);
 	}
 
 	private updateRemoteTelemetryEnablement(): Promise<void> {
@@ -125,9 +142,7 @@ class RemoteTelemetryEnablementUpdater extends Disposable implements IWorkbenchC
 	}
 }
 
-
 class RemoteEmptyWorkbenchPresentation extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteEmptyWorkbenchPresentation';
 
 	constructor(
@@ -149,7 +164,14 @@ class RemoteEmptyWorkbenchPresentation extends Disposable implements IWorkbenchC
 		}
 
 		const { remoteAuthority, filesToDiff, filesToMerge, filesToOpenOrCreate, filesToWait } = environmentService;
-		if (remoteAuthority && contextService.getWorkbenchState() === WorkbenchState.EMPTY && !filesToDiff?.length && !filesToMerge?.length && !filesToOpenOrCreate?.length && !filesToWait) {
+		if (
+			remoteAuthority &&
+			contextService.getWorkbenchState() === WorkbenchState.EMPTY &&
+			!filesToDiff?.length &&
+			!filesToMerge?.length &&
+			!filesToOpenOrCreate?.length &&
+			!filesToWait
+		) {
 			remoteAuthorityResolverService.resolveAuthority(remoteAuthority).then(() => {
 				if (shouldShowExplorer()) {
 					commandService.executeCommand('workbench.view.explorer');
@@ -166,7 +188,6 @@ class RemoteEmptyWorkbenchPresentation extends Disposable implements IWorkbenchC
  * Sets the 'wslFeatureInstalled' context key if the WSL feature is or was installed on this machine.
  */
 class WSLContextKeyInitializer extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.wslContextKeyInitializer';
 
 	constructor(
@@ -182,7 +203,11 @@ class WSLContextKeyInitializer extends Disposable implements IWorkbenchContribut
 
 		const defaultValue = storageService.getBoolean(storageKey, StorageScope.APPLICATION, undefined);
 
-		const hasWSLFeatureContext = new RawContextKey<boolean>(contextKeyId, !!defaultValue, nls.localize('wslFeatureInstalled', "Whether the platform has the WSL feature installed"));
+		const hasWSLFeatureContext = new RawContextKey<boolean>(
+			contextKeyId,
+			!!defaultValue,
+			nls.localize('wslFeatureInstalled', 'Whether the platform has the WSL feature installed')
+		);
 		const contextKey = hasWSLFeatureContext.bindTo(contextKeyService);
 
 		if (defaultValue === undefined) {
@@ -207,19 +232,18 @@ if (isWindows) {
 	registerWorkbenchContribution2(WSLContextKeyInitializer.ID, WSLContextKeyInitializer, WorkbenchPhase.BlockRestore);
 }
 
-Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
-	.registerConfiguration({
-		id: 'remote',
-		title: nls.localize('remote', "Remote"),
-		type: 'object',
-		properties: {
-			'remote.downloadExtensionsLocally': {
-				type: 'boolean',
-				markdownDescription: nls.localize('remote.downloadExtensionsLocally', "When enabled extensions are downloaded locally and installed on remote."),
-				default: false
-			},
+Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
+	id: 'remote',
+	title: nls.localize('remote', 'Remote'),
+	type: 'object',
+	properties: {
+		'remote.downloadExtensionsLocally': {
+			type: 'boolean',
+			markdownDescription: nls.localize('remote.downloadExtensionsLocally', 'When enabled extensions are downloaded locally and installed on remote.'),
+			default: false
 		}
-	});
+	}
+});
 
 if (isMacintosh) {
 	KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -258,38 +282,48 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	handler: SaveLocalFileCommand.handler()
 });
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.remote.action.closeUnusedPorts',
-			title: localize('remote.actions.closeUnusedPorts', 'Close Unused Forwarded Ports'),
-			category: localize('remote.category', 'Remote'),
-			menu: [{
-				id: MenuId.CommandPalette
-			}],
-			precondition: ContextKeyExpr.and(ContextKeyExpr.notEquals(`config.${PORT_AUTO_SOURCE_SETTING}`, PORT_AUTO_SOURCE_SETTING_OUTPUT), RemoteNameContext)
-		});
-	}
-
-	async run(accessor: ServicesAccessor) {
-		const remoteExplorerService = accessor.get(IRemoteExplorerService);
-		const ports: Tunnel[] = [];
-		// collect all forwarded ports and filter out those who do not have a process running
-		const forwarded = remoteExplorerService.tunnelModel.forwarded;
-		for (const [_, tunnel] of forwarded) {
-			if (tunnel.hasRunningProcess === false) {
-				ports.push(tunnel);
-			}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.remote.action.closeUnusedPorts',
+				title: localize('remote.actions.closeUnusedPorts', 'Close Unused Forwarded Ports'),
+				category: localize('remote.category', 'Remote'),
+				menu: [
+					{
+						id: MenuId.CommandPalette
+					}
+				],
+				precondition: ContextKeyExpr.and(
+					ContextKeyExpr.notEquals(`config.${PORT_AUTO_SOURCE_SETTING}`, PORT_AUTO_SOURCE_SETTING_OUTPUT),
+					RemoteNameContext
+				)
+			});
 		}
 
-		// Close the collected unused ports
-		if (ports.length) {
-			for (const port of ports) {
-				await remoteExplorerService.close({
-					host: port.remoteHost,
-					port: port.remotePort
-				}, TunnelCloseReason.User);
+		async run(accessor: ServicesAccessor) {
+			const remoteExplorerService = accessor.get(IRemoteExplorerService);
+			const ports: Tunnel[] = [];
+			// collect all forwarded ports and filter out those who do not have a process running
+			const forwarded = remoteExplorerService.tunnelModel.forwarded;
+			for (const [_, tunnel] of forwarded) {
+				if (tunnel.hasRunningProcess === false) {
+					ports.push(tunnel);
+				}
+			}
+
+			// Close the collected unused ports
+			if (ports.length) {
+				for (const port of ports) {
+					await remoteExplorerService.close(
+						{
+							host: port.remoteHost,
+							port: port.remotePort
+						},
+						TunnelCloseReason.User
+					);
+				}
 			}
 		}
 	}
-});
+);

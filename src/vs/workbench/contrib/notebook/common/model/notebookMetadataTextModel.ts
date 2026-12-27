@@ -4,7 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { toFormattedString } from '../../../../../base/common/jsonFormatter.js';
-import { INotebookDocumentMetadataTextModel, INotebookTextModel, NotebookCellMetadata, NotebookCellsChangeType, NotebookDocumentMetadata, NotebookMetadataUri, TransientDocumentMetadata } from '../notebookCommon.js';
+import {
+	INotebookDocumentMetadataTextModel,
+	INotebookTextModel,
+	NotebookCellMetadata,
+	NotebookCellsChangeType,
+	NotebookDocumentMetadata,
+	NotebookMetadataUri,
+	TransientDocumentMetadata
+} from '../notebookCommon.js';
 import { StringSHA1 } from '../../../../../base/common/hash.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -19,8 +27,7 @@ export function getFormattedNotebookMetadataJSON(transientMetadata: TransientDoc
 	if (transientMetadata) {
 		const keys = new Set([...Object.keys(metadata)]);
 		for (const key of keys) {
-			if (!(transientMetadata[key as keyof NotebookCellMetadata])
-			) {
+			if (!transientMetadata[key as keyof NotebookCellMetadata]) {
 				filteredMetadata[key] = metadata[key as keyof NotebookCellMetadata];
 			}
 		}
@@ -51,9 +58,11 @@ export class NotebookDocumentMetadataTextModel extends Disposable implements INo
 		const source = getFormattedNotebookMetadataJSON(this.notebookModel.transientOptions.transientDocumentMetadata, this.metadata);
 		this._textBuffer = this._register(createTextBuffer(source, DefaultEndOfLine.LF).textBuffer);
 
-		this._register(this._textBuffer.onDidChangeContent(() => {
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this._textBuffer.onDidChangeContent(() => {
+				this._onDidChange.fire();
+			})
+		);
 
 		return this._textBuffer;
 	}
@@ -61,14 +70,20 @@ export class NotebookDocumentMetadataTextModel extends Disposable implements INo
 	constructor(public readonly notebookModel: INotebookTextModel) {
 		super();
 		this.uri = NotebookMetadataUri.generate(this.notebookModel.uri);
-		this._register(this.notebookModel.onDidChangeContent((e) => {
-			if (e.rawEvents.some(event => event.kind === NotebookCellsChangeType.ChangeDocumentMetadata || event.kind === NotebookCellsChangeType.ModelChange)) {
-				this._textBuffer?.dispose();
-				this._textBuffer = undefined;
-				this._textBufferHash = null;
-				this._onDidChange.fire();
-			}
-		}));
+		this._register(
+			this.notebookModel.onDidChangeContent(e => {
+				if (
+					e.rawEvents.some(
+						event => event.kind === NotebookCellsChangeType.ChangeDocumentMetadata || event.kind === NotebookCellsChangeType.ModelChange
+					)
+				) {
+					this._textBuffer?.dispose();
+					this._textBuffer = undefined;
+					this._textBufferHash = null;
+					this._onDidChange.fire();
+				}
+			})
+		);
 	}
 
 	getHash() {
@@ -99,5 +114,4 @@ export class NotebookDocumentMetadataTextModel extends Disposable implements INo
 		const lineCount = this.textBuffer.getLineCount();
 		return new Range(1, 1, lineCount, this.textBuffer.getLineLength(lineCount) + 1);
 	}
-
 }

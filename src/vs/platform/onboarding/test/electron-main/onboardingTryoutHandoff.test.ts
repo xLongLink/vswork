@@ -21,7 +21,9 @@ class TestCodeWindow extends mock<ICodeWindow>() {
 	readonly requests: { readonly channel: string; readonly token: CancellationToken; readonly args: readonly unknown[] }[] = [];
 	focusCount = 0;
 
-	override focus(): void { this.focusCount++; }
+	override focus(): void {
+		this.focusCount++;
+	}
 
 	override sendWhenReady(channel: string, token: CancellationToken, ...args: unknown[]): void {
 		this.requests.push({ channel, token, args });
@@ -30,37 +32,50 @@ class TestCodeWindow extends mock<ICodeWindow>() {
 
 suite('OnboardingTryoutHandoff', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const request: IOnboardingTryoutWindowRequest = { requestId: '01234567-89ab-4cde-8fab-0123456789ab', tryoutId: 'test.agentsExample', source: 'releaseNotes' };
-	const newerRequest: IOnboardingTryoutWindowRequest = { requestId: '11234567-89ab-4cde-8fab-0123456789ab', tryoutId: 'test.newerExample', source: 'externalLink' };
+	const request: IOnboardingTryoutWindowRequest = {
+		requestId: '01234567-89ab-4cde-8fab-0123456789ab',
+		tryoutId: 'test.agentsExample',
+		source: 'releaseNotes'
+	};
+	const newerRequest: IOnboardingTryoutWindowRequest = {
+		requestId: '11234567-89ab-4cde-8fab-0123456789ab',
+		tryoutId: 'test.newerExample',
+		source: 'externalLink'
+	};
 
 	function createHandoff(openAgentsWindow: IWindowsMainService['openAgentsWindow']) {
-		return store.add(new OnboardingTryoutHandoff(
-			upcastPartial<IWindowsMainService>({ openAgentsWindow }),
-			upcastPartial<IEnvironmentMainService>({ args: { _: [] } }),
-		));
+		return store.add(
+			new OnboardingTryoutHandoff(upcastPartial<IWindowsMainService>({ openAgentsWindow }), upcastPartial<IEnvironmentMainService>({ args: { _: [] } }))
+		);
 	}
 
 	test('opens through the existing window service and delivers only an ephemeral request', async () => {
 		const window = new TestCodeWindow();
 		const calls: Parameters<IWindowsMainService['openAgentsWindow']>[] = [];
-		const handoff = createHandoff(async (...args) => { calls.push(args); return [window]; });
+		const handoff = createHandoff(async (...args) => {
+			calls.push(args);
+			return [window];
+		});
 		const pending = handoff.open(42, request);
 		await timeout(0);
 		await handoff.complete(window.id, request.requestId, 'accepted');
 
-		assert.deepStrictEqual({
-			calls,
-			requests: window.requests.map(({ channel, args }) => ({ channel, args })),
-			focusCount: window.focusCount,
-			configuration: window.config,
-			result: await pending,
-		}, {
-			calls: [[{ context: OpenContext.API, contextWindowId: 42, cli: { _: [] } }]],
-			requests: [{ channel: 'vscode:runOnboardingTryout', args: [request] }],
-			focusCount: 1,
-			configuration: { isSessionsWindow: true },
-			result: 'accepted',
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				requests: window.requests.map(({ channel, args }) => ({ channel, args })),
+				focusCount: window.focusCount,
+				configuration: window.config,
+				result: await pending
+			},
+			{
+				calls: [[{ context: OpenContext.API, contextWindowId: 42, cli: { _: [] } }]],
+				requests: [{ channel: 'vscode:runOnboardingTryout', args: [request] }],
+				focusCount: 1,
+				configuration: { isSessionsWindow: true },
+				result: 'accepted'
+			}
+		);
 	});
 
 	for (const windowCount of [0, 2]) {
@@ -68,7 +83,10 @@ suite('OnboardingTryoutHandoff', () => {
 			const windows = Array.from({ length: windowCount }, () => new TestCodeWindow());
 			const handoff = createHandoff(async () => windows);
 			await assert.rejects(handoff.open(42, request), /could not be sent/);
-			assert.deepStrictEqual(windows.map(window => ({ requests: window.requests, focus: window.focusCount })), windows.map(() => ({ requests: [], focus: 0 })));
+			assert.deepStrictEqual(
+				windows.map(window => ({ requests: window.requests, focus: window.focusCount })),
+				windows.map(() => ({ requests: [], focus: 0 }))
+			);
 		});
 	}
 
@@ -98,17 +116,20 @@ suite('OnboardingTryoutHandoff', () => {
 	test('a delayed older open cannot supersede a newer accepted request', async () => {
 		const window = new TestCodeWindow();
 		const firstWindow = new DeferredPromise<ICodeWindow[]>();
-		const handoff = createHandoff(async config => config.contextWindowId === 42 ? firstWindow.p : [window]);
+		const handoff = createHandoff(async config => (config.contextWindowId === 42 ? firstWindow.p : [window]));
 		const older = handoff.open(42, request);
 		const newer = handoff.open(43, newerRequest);
 		await timeout(0);
 		await handoff.complete(window.id, newerRequest.requestId, 'accepted');
 		await firstWindow.complete([window]);
-		assert.deepStrictEqual({
-			results: [await older, await newer],
-			delivered: window.requests.map(({ args }) => args),
-			focusCount: window.focusCount,
-		}, { results: ['superseded', 'accepted'], delivered: [[newerRequest]], focusCount: 1 });
+		assert.deepStrictEqual(
+			{
+				results: [await older, await newer],
+				delivered: window.requests.map(({ args }) => args),
+				focusCount: window.focusCount
+			},
+			{ results: ['superseded', 'accepted'], delivered: [[newerRequest]], focusCount: 1 }
+		);
 	});
 
 	test('supersession cancels queued delivery and disposal cancels the remaining request', async () => {
@@ -119,23 +140,29 @@ suite('OnboardingTryoutHandoff', () => {
 		const newer = handoff.open(43, newerRequest);
 		await timeout(0);
 		handoff.dispose();
-		assert.deepStrictEqual({
-			results: [await older, await newer],
-			requests: window.requests.map(({ channel, token, args }) => ({ channel, cancelled: token.isCancellationRequested, args })),
-		}, {
-			results: ['superseded', 'cancelled'],
-			requests: [
-				{ channel: 'vscode:runOnboardingTryout', cancelled: true, args: [request] },
-				{ channel: 'vscode:cancelOnboardingTryout', cancelled: false, args: [request.requestId] },
-				{ channel: 'vscode:runOnboardingTryout', cancelled: true, args: [newerRequest] },
-				{ channel: 'vscode:cancelOnboardingTryout', cancelled: false, args: [newerRequest.requestId] },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				results: [await older, await newer],
+				requests: window.requests.map(({ channel, token, args }) => ({ channel, cancelled: token.isCancellationRequested, args }))
+			},
+			{
+				results: ['superseded', 'cancelled'],
+				requests: [
+					{ channel: 'vscode:runOnboardingTryout', cancelled: true, args: [request] },
+					{ channel: 'vscode:cancelOnboardingTryout', cancelled: false, args: [request.requestId] },
+					{ channel: 'vscode:runOnboardingTryout', cancelled: true, args: [newerRequest] },
+					{ channel: 'vscode:cancelOnboardingTryout', cancelled: false, args: [newerRequest.requestId] }
+				]
+			}
+		);
 	});
 
 	test('invalid and disposed requests never open a window', async () => {
 		let opened = 0;
-		const handoff = createHandoff(async () => { opened++; return []; });
+		const handoff = createHandoff(async () => {
+			opened++;
+			return [];
+		});
 		await assert.rejects(handoff.open(42, { ...request, requestId: 'invalid' }), /invalid/);
 		handoff.dispose();
 		await assert.rejects(handoff.open(42, request), /invalid/);

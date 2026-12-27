@@ -19,7 +19,14 @@ import { IOutputService } from '../../../../services/output/common/output.js';
 import { TestLoggerService, TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IMcpHostDelegate, IMcpMessageTransport } from '../../common/mcpRegistryTypes.js';
 import { McpServerConnection } from '../../common/mcpServerConnection.js';
-import { McpCollectionDefinition, McpConnectionState, McpServerDefinition, McpServerLaunch, McpServerTransportType, McpServerTrust } from '../../common/mcpTypes.js';
+import {
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportType,
+	McpServerTrust
+} from '../../common/mcpTypes.js';
 import { TestMcpMessageTransport } from './mcpRegistryTypes.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { Event } from '../../../../../base/common/event.js';
@@ -85,9 +92,9 @@ suite('Workbench - MCP - ServerConnection', () => {
 		// Setup test services
 		const services = new ServiceCollection(
 			[ILoggerService, store.add(new TestLoggerService())],
-			[IOutputService, upcast({ showChannel: () => { } })],
+			[IOutputService, upcast({ showChannel: () => {} })],
 			[IStorageService, store.add(new TestStorageService())],
-			[IProductService, TestProductService],
+			[IProductService, TestProductService]
 		);
 
 		instantiationService = store.add(new TestInstantiationService(services));
@@ -101,7 +108,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.APPLICATION,
 			configTarget: ConfigurationTarget.USER,
-			order: 0,
+			order: 0
 		};
 
 		// Create server definition
@@ -149,10 +156,18 @@ suite('Workbench - MCP - ServerConnection', () => {
 			received.push(options?.policyValues);
 			return transport;
 		};
-		const connection = store.add(instantiationService.createInstance(
-			McpServerConnection, collection, serverDefinition, host, serverDefinition.launch,
-			new NullLogger(), false, store.add(new McpTaskManager()),
-		));
+		const connection = store.add(
+			instantiationService.createInstance(
+				McpServerConnection,
+				collection,
+				serverDefinition,
+				host,
+				serverDefinition.launch,
+				new NullLogger(),
+				false,
+				store.add(new McpTaskManager())
+			)
+		);
 
 		const starting = connection.start({}, policyValues);
 		transport.setConnectionState({ state: McpConnectionState.Kind.Running });
@@ -172,10 +187,18 @@ suite('Workbench - MCP - ServerConnection', () => {
 			currentTransport = store.add(new TestMcpMessageTransport());
 			return currentTransport;
 		};
-		const connection = store.add(instantiationService.createInstance(
-			McpServerConnection, collection, serverDefinition, host, serverDefinition.launch,
-			new NullLogger(), false, store.add(new McpTaskManager()),
-		));
+		const connection = store.add(
+			instantiationService.createInstance(
+				McpServerConnection,
+				collection,
+				serverDefinition,
+				host,
+				serverDefinition.launch,
+				new NullLogger(),
+				false,
+				store.add(new McpTaskManager())
+			)
+		);
 		const suppliedValues: McpServerPolicyValues[] = [{ '${NODE}/bin/node': '/checked/bin/node' }, {}];
 		const results: { resolved: McpServerPolicyValues; beforeStart: McpConnectionState.Kind; started: McpConnectionState.Kind }[] = [];
 		for (const policyValues of suppliedValues) {
@@ -189,10 +212,17 @@ suite('Workbench - MCP - ServerConnection', () => {
 			results.push({ resolved, beforeStart, started: state.state });
 			await connection.stop();
 		}
-		assert.deepStrictEqual({ results, received }, {
-			results: suppliedValues.map(() => ({ resolved: resolvedValues, beforeStart: McpConnectionState.Kind.Stopped, started: McpConnectionState.Kind.Running })),
-			received: suppliedValues,
-		});
+		assert.deepStrictEqual(
+			{ results, received },
+			{
+				results: suppliedValues.map(() => ({
+					resolved: resolvedValues,
+					beforeStart: McpConnectionState.Kind.Stopped,
+					started: McpConnectionState.Kind.Running
+				})),
+				received: suppliedValues
+			}
+		);
 	});
 
 	test('should start and set state to Running when transport succeeds', async () => {
@@ -205,7 +235,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -235,7 +265,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -248,10 +278,18 @@ suite('Workbench - MCP - ServerConnection', () => {
 
 	for (const action of ['dispose', 'stop'] as const) {
 		test(`${action} settles every pending start while the transport is Starting`, async () => {
-			const connection = store.add(instantiationService.createInstance(
-				McpServerConnection, collection, serverDefinition, delegate, serverDefinition.launch,
-				new NullLogger(), false, store.add(new McpTaskManager()),
-			));
+			const connection = store.add(
+				instantiationService.createInstance(
+					McpServerConnection,
+					collection,
+					serverDefinition,
+					delegate,
+					serverDefinition.launch,
+					new NullLogger(),
+					false,
+					store.add(new McpTaskManager())
+				)
+			);
 			const pending = [connection.start({}, {}), connection.start({}, {})];
 			if (action === 'dispose') {
 				connection.dispose();
@@ -259,18 +297,26 @@ suite('Workbench - MCP - ServerConnection', () => {
 				await connection.stop();
 			}
 			const states = await raceTimeout(Promise.all(pending), 1000);
-			assert.deepStrictEqual(states?.map(state => state.state), [
-				McpConnectionState.Kind.Stopped,
-				McpConnectionState.Kind.Stopped,
-			]);
+			assert.deepStrictEqual(
+				states?.map(state => state.state),
+				[McpConnectionState.Kind.Stopped, McpConnectionState.Kind.Stopped]
+			);
 		});
 	}
 
 	test('a disposed connection does not start a transport', async () => {
-		const connection = store.add(instantiationService.createInstance(
-			McpServerConnection, collection, serverDefinition, delegate, serverDefinition.launch,
-			new NullLogger(), false, store.add(new McpTaskManager()),
-		));
+		const connection = store.add(
+			instantiationService.createInstance(
+				McpServerConnection,
+				collection,
+				serverDefinition,
+				delegate,
+				serverDefinition.launch,
+				new NullLogger(),
+				false,
+				store.add(new McpTaskManager())
+			)
+		);
 		let launches = 0;
 		delegate.start = () => {
 			launches++;
@@ -278,10 +324,13 @@ suite('Workbench - MCP - ServerConnection', () => {
 		};
 		connection.dispose();
 		const state = await raceTimeout(connection.start({}, {}), 1000);
-		assert.deepStrictEqual({ state: state?.state, launches }, {
-			state: McpConnectionState.Kind.Stopped,
-			launches: 0,
-		});
+		assert.deepStrictEqual(
+			{ state: state?.state, launches },
+			{
+				state: McpConnectionState.Kind.Stopped,
+				launches: 0
+			}
+		);
 	});
 
 	test('should handle transport errors', async () => {
@@ -294,7 +343,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -322,7 +371,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -348,7 +397,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -384,7 +433,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 
 		// Start the connection
@@ -415,11 +464,11 @@ suite('Workbench - MCP - ServerConnection', () => {
 				info: (message: string) => {
 					loggedMessages.push(message);
 				},
-				error: () => { },
-				dispose: () => { }
+				error: () => {},
+				dispose: () => {}
 			} as Partial<ILogger> as ILogger,
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -443,7 +492,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 	test('should emit a sandbox filesystem block for read-only errors with backtick paths', async () => {
 		const sandboxedDefinition: McpServerDefinition = {
 			...serverDefinition,
-			sandboxEnabled: true,
+			sandboxEnabled: true
 		};
 
 		const connection = instantiationService.createInstance(
@@ -454,7 +503,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			sandboxedDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -468,7 +517,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 		assert.deepStrictEqual(await sandboxBlock, {
 			kind: 'filesystem',
 			message,
-			path: '/test-for-sandbox/.git',
+			path: '/test-for-sandbox/.git'
 		});
 
 		await startPromise;
@@ -480,7 +529,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 	test('should emit a sandbox filesystem block for read-only errors with double-quoted paths', async () => {
 		const sandboxedDefinition: McpServerDefinition = {
 			...serverDefinition,
-			sandboxEnabled: true,
+			sandboxEnabled: true
 		};
 
 		const connection = instantiationService.createInstance(
@@ -491,7 +540,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			sandboxedDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -505,7 +554,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 		assert.deepStrictEqual(await sandboxBlock, {
 			kind: 'filesystem',
 			message,
-			path: '/test-for-sandbox/.testfile',
+			path: '/test-for-sandbox/.testfile'
 		});
 
 		await startPromise;
@@ -517,7 +566,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 	test('should emit a sandbox filesystem block for read-only at-path errors with double-quoted paths', async () => {
 		const sandboxedDefinition: McpServerDefinition = {
 			...serverDefinition,
-			sandboxEnabled: true,
+			sandboxEnabled: true
 		};
 
 		const connection = instantiationService.createInstance(
@@ -528,7 +577,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			sandboxedDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -542,7 +591,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 		assert.deepStrictEqual(await sandboxBlock, {
 			kind: 'filesystem',
 			message,
-			path: '/test-for-sandbox/.testfile',
+			path: '/test-for-sandbox/.testfile'
 		});
 
 		await startPromise;
@@ -554,7 +603,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 	test('should emit a sandbox network block with the denied host', async () => {
 		const sandboxedDefinition: McpServerDefinition = {
 			...serverDefinition,
-			sandboxEnabled: true,
+			sandboxEnabled: true
 		};
 
 		const connection = instantiationService.createInstance(
@@ -565,7 +614,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			sandboxedDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -578,7 +627,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 		assert.deepStrictEqual(await sandboxBlock, {
 			kind: 'network',
 			message: 'No matching config rule, denying: api.example.com:443.',
-			host: 'api.example.com',
+			host: 'api.example.com'
 		});
 
 		await startPromise;
@@ -597,7 +646,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 
@@ -613,7 +662,6 @@ suite('Workbench - MCP - ServerConnection', () => {
 
 		let state = await startPromise;
 		assert.equal(state, errorState);
-
 
 		transport.setConnectionState({ state: McpConnectionState.Kind.Stopped });
 
@@ -637,7 +685,7 @@ suite('Workbench - MCP - ServerConnection', () => {
 			serverDefinition.launch,
 			new NullLogger(),
 			false,
-			store.add(new McpTaskManager()),
+			store.add(new McpTaskManager())
 		);
 		store.add(connection);
 

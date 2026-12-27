@@ -13,15 +13,12 @@ suite('ChatContinueInAction - delegation transcript', () => {
 	function req(text: string, response?: string): IDelegationTranscriptRequest {
 		return {
 			message: { text },
-			response: response !== undefined ? { response: { getMarkdown: () => response } } : undefined,
+			response: response !== undefined ? { response: { getMarkdown: () => response } } : undefined
 		};
 	}
 
 	test('buildDelegationTranscript joins user and assistant turns', () => {
-		const transcript = buildDelegationTranscript([
-			req('hello', 'hi there'),
-			req('only a question'),
-		]);
+		const transcript = buildDelegationTranscript([req('hello', 'hi there'), req('only a question')]);
 		assert.strictEqual(transcript, 'User: hello\nAssistant: hi there\n\nUser: only a question');
 	});
 

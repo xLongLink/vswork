@@ -20,15 +20,73 @@ import type { AgentHostClientConnectionKind, IAgentHostClientTelemetryContext } 
 import type { IChatUserInteractionTiming } from '../../otel/common/chatUserInteraction.js';
 import type { IAgentHostDevTunnelStatus } from './meta/agentHostDevTunnelMeta.js';
 import type { IAgentHostSavedChat } from './agentHostSavedChat.js';
-import type { CompletionsParams, CompletionsResult, CreateTerminalParams, ResolveSessionConfigResult, SessionConfigCompletionsResult } from './state/protocol/commands.js';
+import type {
+	CompletionsParams,
+	CompletionsResult,
+	CreateTerminalParams,
+	ResolveSessionConfigResult,
+	SessionConfigCompletionsResult
+} from './state/protocol/commands.js';
 import type { InitializeResult } from './state/protocol/common/commands.js';
 import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from './state/protocol/channels-changeset/commands.js';
-import type { FetchAutomationRunsParams, FetchAutomationRunsResult, ListAutomationTriggerDefinitionsParams, ListAutomationTriggerDefinitionsResult, RunAutomationParams, RunAutomationResult } from './state/protocol/channels-automation/commands.js';
-import type { ActionEnvelope, ClientAutomationAction, ClientAutomationRunAction, ClientModelSourceAction, INotification, IRootConfigChangedAction, SessionAction, ChatAction, TerminalAction, ClientAnnotationsAction, ClientChangesetAction } from './state/sessionActions.js';
-import type { ContentEncoding, ResourceCopyParams, ResourceCopyResult, ResourceDeleteParams, ResourceDeleteResult, ResourceListResult, ResourceMkdirParams, ResourceMkdirResult, ResourceMoveParams, ResourceMoveResult, ResourceReadResult, ResourceResolveParams, ResourceResolveResult, ResourceWriteParams, ResourceWriteResult, CreateResourceWatchParams, CreateResourceWatchResult } from './state/sessionProtocol.js';
+import type {
+	FetchAutomationRunsParams,
+	FetchAutomationRunsResult,
+	ListAutomationTriggerDefinitionsParams,
+	ListAutomationTriggerDefinitionsResult,
+	RunAutomationParams,
+	RunAutomationResult
+} from './state/protocol/channels-automation/commands.js';
+import type {
+	ActionEnvelope,
+	ClientAutomationAction,
+	ClientAutomationRunAction,
+	ClientModelSourceAction,
+	INotification,
+	IRootConfigChangedAction,
+	SessionAction,
+	ChatAction,
+	TerminalAction,
+	ClientAnnotationsAction,
+	ClientChangesetAction
+} from './state/sessionActions.js';
+import type {
+	ContentEncoding,
+	ResourceCopyParams,
+	ResourceCopyResult,
+	ResourceDeleteParams,
+	ResourceDeleteResult,
+	ResourceListResult,
+	ResourceMkdirParams,
+	ResourceMkdirResult,
+	ResourceMoveParams,
+	ResourceMoveResult,
+	ResourceReadResult,
+	ResourceResolveParams,
+	ResourceResolveResult,
+	ResourceWriteParams,
+	ResourceWriteResult,
+	CreateResourceWatchParams,
+	CreateResourceWatchResult
+} from './state/sessionProtocol.js';
 import { ComponentToState, StateComponents, type RootState } from './state/sessionState.js';
 import type { ModelSourceRegistration } from './state/protocol/state.js';
-import { type AgentProvider, CLAUDE_AGENT_PROVIDER_ID, CODEX_AGENT_PROVIDER_ID, type AuthenticateParams, type AuthenticateResult, type IAgentCreateChatRequestOptions, type IAgentCreateSessionConfig, type IAgentExtensionInventory, type IAgentPluginInstallation, type IAgentResolveSessionConfigParams, type IAgentSessionConfigCompletionsParams, type IAgentSessionMetadata, type IMcpNotification, type IAgentImportChatOptions } from './agent.js';
+import {
+	type AgentProvider,
+	CLAUDE_AGENT_PROVIDER_ID,
+	CODEX_AGENT_PROVIDER_ID,
+	type AuthenticateParams,
+	type AuthenticateResult,
+	type IAgentCreateChatRequestOptions,
+	type IAgentCreateSessionConfig,
+	type IAgentExtensionInventory,
+	type IAgentPluginInstallation,
+	type IAgentResolveSessionConfigParams,
+	type IAgentSessionConfigCompletionsParams,
+	type IAgentSessionMetadata,
+	type IMcpNotification,
+	type IAgentImportChatOptions
+} from './agent.js';
 import type { IAgentHostCustomizationManagementService } from './agentHostCustomizationManagement.js';
 import type { IAgentHostCatalogManagementService } from './agentHostCatalogManagement.js';
 
@@ -71,15 +129,21 @@ export const AgentHostCodexAgentEnabledSettingId = 'chat.agentHost.codexAgent.en
 export const CodexPreferAgentHostEditorSettingId = 'chat.editor.codex.preferAgentHost';
 
 export function affectsAgentHostProviderPreference(event: IConfigurationChangeEvent, isSessionsWindow: boolean): boolean {
-	return event.affectsConfiguration(AgentHostClaudeAgentEnabledSettingId)
-		|| event.affectsConfiguration(AgentHostCodexAgentEnabledSettingId)
-		|| (!isSessionsWindow && event.affectsConfiguration(CodexPreferAgentHostEditorSettingId));
+	return (
+		event.affectsConfiguration(AgentHostClaudeAgentEnabledSettingId) ||
+		event.affectsConfiguration(AgentHostCodexAgentEnabledSettingId) ||
+		(!isSessionsWindow && event.affectsConfiguration(CodexPreferAgentHostEditorSettingId))
+	);
 }
 
 /** Policy disablement keeps saved history available without enabling the provider. */
 export function isLocalAgentHostProviderDisabledByPolicy(provider: AgentProvider, configurationService: IConfigurationService): boolean {
-	const setting = provider === CLAUDE_AGENT_PROVIDER_ID ? AgentHostClaudeAgentEnabledSettingId
-		: provider === CODEX_AGENT_PROVIDER_ID ? AgentHostCodexAgentEnabledSettingId : undefined;
+	const setting =
+		provider === CLAUDE_AGENT_PROVIDER_ID
+			? AgentHostClaudeAgentEnabledSettingId
+			: provider === CODEX_AGENT_PROVIDER_ID
+				? AgentHostCodexAgentEnabledSettingId
+				: undefined;
 	return setting !== undefined && configurationService.inspect<boolean>(setting).policyValue === false;
 }
 
@@ -152,7 +216,7 @@ export function readAgentHostOTelPolicySettings(configurationService: IConfigura
 		captureIdentity: policyValue<boolean>(AgentHostOTelCaptureIdentitySettingId),
 		outfile: policyValue<string>(AgentHostOTelOutfileSettingId),
 		serviceName: policyValue<string>(AgentHostOTelServiceNameSettingId),
-		resourceAttributes: policyValue<Record<string, string>>(AgentHostOTelResourceAttributesSettingId),
+		resourceAttributes: policyValue<Record<string, string>>(AgentHostOTelResourceAttributesSettingId)
 	};
 }
 
@@ -180,7 +244,14 @@ export interface IAgentConnection extends Partial<IAgentHostCustomizationManagem
 	unsubscribe?(resource: URI): void;
 
 	/** Optional provider-owned management APIs; unsupported hosts remain read-only. */
-	setPluginEnabled?(provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI): Promise<void>;
+	setPluginEnabled?(
+		provider: AgentProvider,
+		plugin: string,
+		enabled: boolean | null,
+		scope: 'global' | 'repository',
+		session?: URI,
+		chat?: URI
+	): Promise<void>;
 	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
 
 	readonly connectionAvailable?: IObservable<boolean>;
@@ -228,10 +299,36 @@ export interface IAgentConnection extends Partial<IAgentHostCustomizationManagem
 	 * than {@link URI} objects so authority-less scheme URIs like
 	 * `ahp-root://` survive the wire format without normalization.
 	 */
-	dispatch(channel: string, action: SessionAction | ChatAction | TerminalAction | ClientChangesetAction | ClientAnnotationsAction | ClientAutomationAction | ClientAutomationRunAction | IRootConfigChangedAction | ClientModelSourceAction): void;
+	dispatch(
+		channel: string,
+		action:
+			| SessionAction
+			| ChatAction
+			| TerminalAction
+			| ClientChangesetAction
+			| ClientAnnotationsAction
+			| ClientAutomationAction
+			| ClientAutomationRunAction
+			| IRootConfigChangedAction
+			| ClientModelSourceAction
+	): void;
 
 	/** Wait for the authoritative action echo, including any rejection, or cancellation; the caller must hold the subscription until settlement. */
-	dispatchConfirmed<T>(channel: string, subscription: IAgentSubscription<T>, action: SessionAction | ChatAction | TerminalAction | ClientChangesetAction | ClientAnnotationsAction | ClientAutomationAction | ClientAutomationRunAction | IRootConfigChangedAction | ClientModelSourceAction, token: CancellationToken): Promise<ActionEnvelope>;
+	dispatchConfirmed<T>(
+		channel: string,
+		subscription: IAgentSubscription<T>,
+		action:
+			| SessionAction
+			| ChatAction
+			| TerminalAction
+			| ClientChangesetAction
+			| ClientAnnotationsAction
+			| ClientAutomationAction
+			| ClientAutomationRunAction
+			| IRootConfigChangedAction
+			| ClientModelSourceAction,
+		token: CancellationToken
+	): Promise<ActionEnvelope>;
 
 	// ---- Events (connection-level) ------------------------------------------
 	readonly onDidNotification: Event<INotification>;

@@ -7,7 +7,14 @@ import { localize } from '../../../../nls.js';
 import { deepClone } from '../../../../base/common/objects.js';
 import { badgeBackground, chartsBlue, chartsPurple, foreground } from '../../../../platform/theme/common/colorRegistry.js';
 import { asCssVariable, ColorIdentifier, registerColor } from '../../../../platform/theme/common/colorUtils.js';
-import { ISCMHistoryItem, ISCMHistoryItemGraphNode, ISCMHistoryItemRef, ISCMHistoryItemViewModel, SCMIncomingHistoryItemId, SCMOutgoingHistoryItemId } from '../common/history.js';
+import {
+	ISCMHistoryItem,
+	ISCMHistoryItemGraphNode,
+	ISCMHistoryItemRef,
+	ISCMHistoryItemViewModel,
+	SCMIncomingHistoryItemId,
+	SCMOutgoingHistoryItemId
+} from '../common/history.js';
 import { rot } from '../../../../base/common/numbers.js';
 import { $, svgElem } from '../../../../base/browser/dom.js';
 import { PANEL_BACKGROUND } from '../../../common/theme.js';
@@ -27,28 +34,60 @@ const CIRCLE_STROKE_WIDTH = 2;
 /**
  * History item reference colors (local, remote, base)
  */
-export const historyItemRefColor = registerColor('scmGraph.historyItemRefColor', chartsBlue, localize('scmGraphHistoryItemRefColor', "History item reference color."));
-export const historyItemRemoteRefColor = registerColor('scmGraph.historyItemRemoteRefColor', chartsPurple, localize('scmGraphHistoryItemRemoteRefColor', "History item remote reference color."));
-export const historyItemBaseRefColor = registerColor('scmGraph.historyItemBaseRefColor', '#EA5C00', localize('scmGraphHistoryItemBaseRefColor', "History item base reference color."));
+export const historyItemRefColor = registerColor(
+	'scmGraph.historyItemRefColor',
+	chartsBlue,
+	localize('scmGraphHistoryItemRefColor', 'History item reference color.')
+);
+export const historyItemRemoteRefColor = registerColor(
+	'scmGraph.historyItemRemoteRefColor',
+	chartsPurple,
+	localize('scmGraphHistoryItemRemoteRefColor', 'History item remote reference color.')
+);
+export const historyItemBaseRefColor = registerColor(
+	'scmGraph.historyItemBaseRefColor',
+	'#EA5C00',
+	localize('scmGraphHistoryItemBaseRefColor', 'History item base reference color.')
+);
 
 /**
  * History item hover color
  */
-export const historyItemHoverDefaultLabelForeground = registerColor('scmGraph.historyItemHoverDefaultLabelForeground', foreground, localize('scmGraphHistoryItemHoverDefaultLabelForeground', "History item hover default label foreground color."));
-export const historyItemHoverDefaultLabelBackground = registerColor('scmGraph.historyItemHoverDefaultLabelBackground', badgeBackground, localize('scmGraphHistoryItemHoverDefaultLabelBackground', "History item hover default label background color."));
-export const historyItemHoverLabelForeground = registerColor('scmGraph.historyItemHoverLabelForeground', PANEL_BACKGROUND, localize('scmGraphHistoryItemHoverLabelForeground', "History item hover label foreground color."));
-export const historyItemHoverAdditionsForeground = registerColor('scmGraph.historyItemHoverAdditionsForeground', { light: '#587C0C', dark: '#81B88B', hcDark: '#A1E3AD', hcLight: '#374E06' }, localize('scmGraph.HistoryItemHoverAdditionsForeground', "History item hover additions foreground color."));
-export const historyItemHoverDeletionsForeground = registerColor('scmGraph.historyItemHoverDeletionsForeground', { light: '#AD0707', dark: '#C74E39', hcDark: '#C74E39', hcLight: '#AD0707' }, localize('scmGraph.HistoryItemHoverDeletionsForeground', "History item hover deletions foreground color."));
+export const historyItemHoverDefaultLabelForeground = registerColor(
+	'scmGraph.historyItemHoverDefaultLabelForeground',
+	foreground,
+	localize('scmGraphHistoryItemHoverDefaultLabelForeground', 'History item hover default label foreground color.')
+);
+export const historyItemHoverDefaultLabelBackground = registerColor(
+	'scmGraph.historyItemHoverDefaultLabelBackground',
+	badgeBackground,
+	localize('scmGraphHistoryItemHoverDefaultLabelBackground', 'History item hover default label background color.')
+);
+export const historyItemHoverLabelForeground = registerColor(
+	'scmGraph.historyItemHoverLabelForeground',
+	PANEL_BACKGROUND,
+	localize('scmGraphHistoryItemHoverLabelForeground', 'History item hover label foreground color.')
+);
+export const historyItemHoverAdditionsForeground = registerColor(
+	'scmGraph.historyItemHoverAdditionsForeground',
+	{ light: '#587C0C', dark: '#81B88B', hcDark: '#A1E3AD', hcLight: '#374E06' },
+	localize('scmGraph.HistoryItemHoverAdditionsForeground', 'History item hover additions foreground color.')
+);
+export const historyItemHoverDeletionsForeground = registerColor(
+	'scmGraph.historyItemHoverDeletionsForeground',
+	{ light: '#AD0707', dark: '#C74E39', hcDark: '#C74E39', hcLight: '#AD0707' },
+	localize('scmGraph.HistoryItemHoverDeletionsForeground', 'History item hover deletions foreground color.')
+);
 
 /**
  * History graph color registry
  */
 export const colorRegistry: ColorIdentifier[] = [
-	registerColor('scmGraph.foreground1', '#FFB000', localize('scmGraphForeground1', "Source control graph foreground color (1).")),
-	registerColor('scmGraph.foreground2', '#DC267F', localize('scmGraphForeground2', "Source control graph foreground color (2).")),
-	registerColor('scmGraph.foreground3', '#994F00', localize('scmGraphForeground3', "Source control graph foreground color (3).")),
-	registerColor('scmGraph.foreground4', '#40B0A6', localize('scmGraphForeground4', "Source control graph foreground color (4).")),
-	registerColor('scmGraph.foreground5', '#B66DFF', localize('scmGraphForeground5', "Source control graph foreground color (5).")),
+	registerColor('scmGraph.foreground1', '#FFB000', localize('scmGraphForeground1', 'Source control graph foreground color (1).')),
+	registerColor('scmGraph.foreground2', '#DC267F', localize('scmGraphForeground2', 'Source control graph foreground color (2).')),
+	registerColor('scmGraph.foreground3', '#994F00', localize('scmGraphForeground3', 'Source control graph foreground color (3).')),
+	registerColor('scmGraph.foreground4', '#40B0A6', localize('scmGraphForeground4', 'Source control graph foreground color (4).')),
+	registerColor('scmGraph.foreground5', '#B66DFF', localize('scmGraphForeground5', 'Source control graph foreground color (5).'))
 ];
 
 function getLabelColorIdentifier(historyItem: ISCMHistoryItem, colorMap: Map<string, ColorIdentifier | undefined>): ColorIdentifier | undefined {
@@ -137,8 +176,12 @@ export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemV
 	const circleIndex = inputIndex !== -1 ? inputIndex : inputSwimlanes.length;
 
 	// Circle color - use the output swimlane color if present, otherwise the input swimlane color
-	const circleColor = circleIndex < outputSwimlanes.length ? outputSwimlanes[circleIndex].color :
-		circleIndex < inputSwimlanes.length ? inputSwimlanes[circleIndex].color : historyItemRefColor;
+	const circleColor =
+		circleIndex < outputSwimlanes.length
+			? outputSwimlanes[circleIndex].color
+			: circleIndex < inputSwimlanes.length
+				? inputSwimlanes[circleIndex].color
+				: historyItemRefColor;
 
 	let outputSwimlaneIndex = 0;
 	for (let index = 0; index < inputSwimlanes.length; index++) {
@@ -153,7 +196,7 @@ export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemV
 
 				// Draw /
 				d.push(`M ${SWIMLANE_WIDTH * (index + 1)} 0`);
-				d.push(`A ${SWIMLANE_WIDTH} ${SWIMLANE_WIDTH} 0 0 1 ${SWIMLANE_WIDTH * (index)} ${SWIMLANE_WIDTH}`);
+				d.push(`A ${SWIMLANE_WIDTH} ${SWIMLANE_WIDTH} 0 0 1 ${SWIMLANE_WIDTH * index} ${SWIMLANE_WIDTH}`);
 
 				// Draw -
 				d.push(`H ${SWIMLANE_WIDTH * (circleIndex + 1)}`);
@@ -165,8 +208,7 @@ export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemV
 			}
 		} else {
 			// Not the current commit
-			if (outputSwimlaneIndex < outputSwimlanes.length &&
-				inputSwimlanes[index].id === outputSwimlanes[outputSwimlaneIndex].id) {
+			if (outputSwimlaneIndex < outputSwimlanes.length && inputSwimlanes[index].id === outputSwimlanes[outputSwimlaneIndex].id) {
 				if (index === outputSwimlaneIndex) {
 					// Draw |
 					const path = drawVerticalLine(SWIMLANE_WIDTH * (index + 1), 0, SWIMLANE_HEIGHT, color);
@@ -180,13 +222,17 @@ export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemV
 					d.push(`V 6`);
 
 					// Draw /
-					d.push(`A ${SWIMLANE_CURVE_RADIUS} ${SWIMLANE_CURVE_RADIUS} 0 0 1 ${(SWIMLANE_WIDTH * (index + 1)) - SWIMLANE_CURVE_RADIUS} ${SWIMLANE_HEIGHT / 2}`);
+					d.push(
+						`A ${SWIMLANE_CURVE_RADIUS} ${SWIMLANE_CURVE_RADIUS} 0 0 1 ${SWIMLANE_WIDTH * (index + 1) - SWIMLANE_CURVE_RADIUS} ${SWIMLANE_HEIGHT / 2}`
+					);
 
 					// Draw -
-					d.push(`H ${(SWIMLANE_WIDTH * (outputSwimlaneIndex + 1)) + SWIMLANE_CURVE_RADIUS}`);
+					d.push(`H ${SWIMLANE_WIDTH * (outputSwimlaneIndex + 1) + SWIMLANE_CURVE_RADIUS}`);
 
 					// Draw /
-					d.push(`A ${SWIMLANE_CURVE_RADIUS} ${SWIMLANE_CURVE_RADIUS} 0 0 0 ${SWIMLANE_WIDTH * (outputSwimlaneIndex + 1)} ${(SWIMLANE_HEIGHT / 2) + SWIMLANE_CURVE_RADIUS}`);
+					d.push(
+						`A ${SWIMLANE_CURVE_RADIUS} ${SWIMLANE_CURVE_RADIUS} 0 0 0 ${SWIMLANE_WIDTH * (outputSwimlaneIndex + 1)} ${SWIMLANE_HEIGHT / 2 + SWIMLANE_CURVE_RADIUS}`
+					);
 
 					// Draw |
 					d.push(`V ${SWIMLANE_HEIGHT}`);
@@ -277,7 +323,7 @@ export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemV
 
 export function renderSCMHistoryGraphPlaceholder(columns: ISCMHistoryItemGraphNode[], highlightIndex?: number): HTMLElement {
 	const elements = svgElem('svg', {
-		style: { height: `${SWIMLANE_HEIGHT}px`, width: `${SWIMLANE_WIDTH * (columns.length + 1)}px`, }
+		style: { height: `${SWIMLANE_HEIGHT}px`, width: `${SWIMLANE_WIDTH * (columns.length + 1)}px` }
 	});
 
 	// Draw |
@@ -340,8 +386,7 @@ export function toISCMHistoryItemViewModelArray(
 			if (i === 0) {
 				colorIdentifier = getLabelColorIdentifier(historyItem, colorMap);
 			} else {
-				const historyItemParent = historyItems
-					.find(h => h.id === historyItem.parentIds[i]);
+				const historyItemParent = historyItems.find(h => h.id === historyItem.parentIds[i]);
 				colorIdentifier = historyItemParent ? getLabelColorIdentifier(historyItemParent, colorMap) : undefined;
 			}
 
@@ -357,27 +402,29 @@ export function toISCMHistoryItemViewModelArray(
 		}
 
 		// Add colors to references
-		const references = (historyItem.references ?? [])
-			.map(ref => {
-				let color = colorMap.get(ref.id);
-				if (colorMap.has(ref.id) && color === undefined) {
-					// Find the history item in the input swimlanes
-					const inputIndex = inputSwimlanes.findIndex(node => node.id === historyItem.id);
+		const references = (historyItem.references ?? []).map(ref => {
+			let color = colorMap.get(ref.id);
+			if (colorMap.has(ref.id) && color === undefined) {
+				// Find the history item in the input swimlanes
+				const inputIndex = inputSwimlanes.findIndex(node => node.id === historyItem.id);
 
-					// Circle index - use the input swimlane index if present, otherwise add it to the end
-					const circleIndex = inputIndex !== -1 ? inputIndex : inputSwimlanes.length;
+				// Circle index - use the input swimlane index if present, otherwise add it to the end
+				const circleIndex = inputIndex !== -1 ? inputIndex : inputSwimlanes.length;
 
-					// Circle color - use the output swimlane color if present, otherwise the input swimlane color
-					color = circleIndex < outputSwimlanes.length ? outputSwimlanes[circleIndex].color :
-						circleIndex < inputSwimlanes.length ? inputSwimlanes[circleIndex].color : historyItemRefColor;
-				}
+				// Circle color - use the output swimlane color if present, otherwise the input swimlane color
+				color =
+					circleIndex < outputSwimlanes.length
+						? outputSwimlanes[circleIndex].color
+						: circleIndex < inputSwimlanes.length
+							? inputSwimlanes[circleIndex].color
+							: historyItemRefColor;
+			}
 
-				return { ...ref, color };
-			});
+			return { ...ref, color };
+		});
 
 		// Sort references
-		references.sort((ref1, ref2) =>
-			compareHistoryItemRefs(ref1, ref2, currentHistoryItemRef, currentHistoryItemRemoteRef, currentHistoryItemBaseRef));
+		references.sort((ref1, ref2) => compareHistoryItemRefs(ref1, ref2, currentHistoryItemRef, currentHistoryItemRemoteRef, currentHistoryItemBaseRef));
 
 		viewModels.push({
 			historyItem: {
@@ -395,14 +442,7 @@ export function toISCMHistoryItemViewModelArray(
 	// after creating the view models so that we can use the swimlane colors
 	// to add the incoming/outgoing changes history items view models to the
 	// correct swimlanes.
-	addIncomingOutgoingChangesHistoryItems(
-		viewModels,
-		currentHistoryItemRef,
-		currentHistoryItemRemoteRef,
-		addIncomingChanges,
-		addOutgoingChanges,
-		mergeBase
-	);
+	addIncomingOutgoingChangesHistoryItems(viewModels, currentHistoryItemRef, currentHistoryItemRemoteRef, addIncomingChanges, addOutgoingChanges, mergeBase);
 
 	return viewModels;
 }
@@ -437,7 +477,8 @@ function addIncomingOutgoingChangesHistoryItems(
 				// There is a known edge case in which the incoming changes have already
 				// been merged. For this scenario, we will not be showing the incoming
 				// changes history item. https://github.com/microsoft/vscode/issues/276064
-				const incomingChangeMerged = viewModels[beforeHistoryItemIndex].historyItem.parentIds.length === 2 &&
+				const incomingChangeMerged =
+					viewModels[beforeHistoryItemIndex].historyItem.parentIds.length === 2 &&
 					viewModels[beforeHistoryItemIndex].historyItem.parentIds.includes(mergeBase);
 
 				if (!incomingChangeMerged) {
@@ -445,18 +486,12 @@ function addIncomingOutgoingChangesHistoryItems(
 					// point to the `incoming-changes` node instead of the merge base
 					viewModels[beforeHistoryItemIndex] = {
 						...viewModels[beforeHistoryItemIndex],
-						inputSwimlanes: viewModels[beforeHistoryItemIndex].inputSwimlanes
-							.map(node => {
-								return node.id === mergeBase && node.color === historyItemRemoteRefColor
-									? { ...node, id: SCMIncomingHistoryItemId }
-									: node;
-							}),
-						outputSwimlanes: viewModels[beforeHistoryItemIndex].outputSwimlanes
-							.map(node => {
-								return node.id === mergeBase && node.color === historyItemRemoteRefColor
-									? { ...node, id: SCMIncomingHistoryItemId }
-									: node;
-							})
+						inputSwimlanes: viewModels[beforeHistoryItemIndex].inputSwimlanes.map(node => {
+							return node.id === mergeBase && node.color === historyItemRemoteRefColor ? { ...node, id: SCMIncomingHistoryItemId } : node;
+						}),
+						outputSwimlanes: viewModels[beforeHistoryItemIndex].outputSwimlanes.map(node => {
+							return node.id === mergeBase && node.color === historyItemRemoteRefColor ? { ...node, id: SCMIncomingHistoryItemId } : node;
+						})
 					};
 
 					// Create incoming changes node
@@ -493,9 +528,7 @@ function addIncomingOutgoingChangesHistoryItems(
 				// Create outgoing changes node
 				const outgoingChangesHistoryItem = {
 					id: SCMOutgoingHistoryItemId,
-					displayId: viewModels[0].historyItem.displayId
-						? '0'.repeat(viewModels[0].historyItem.displayId.length)
-						: undefined,
+					displayId: viewModels[0].historyItem.displayId ? '0'.repeat(viewModels[0].historyItem.displayId.length) : undefined,
 					parentIds: [currentHistoryItemRef.revision],
 					author: currentHistoryItemRef?.name,
 					subject: localize('outgoingChanges', 'Outgoing Changes'),
@@ -558,7 +591,11 @@ export function compareHistoryItemRefs(
 	return ref1Order - ref2Order;
 }
 
-export function toHistoryItemHoverContent(markdownRendererService: IMarkdownRendererService, historyItem: ISCMHistoryItem, includeReferences: boolean): { content: string | IMarkdownString | HTMLElement; disposables: IDisposable } {
+export function toHistoryItemHoverContent(
+	markdownRendererService: IMarkdownRendererService,
+	historyItem: ISCMHistoryItem,
+	includeReferences: boolean
+): { content: string | IMarkdownString | HTMLElement; disposables: IDisposable } {
 	const disposables = new DisposableStore();
 
 	if (historyItem.tooltip === undefined) {
@@ -577,17 +614,21 @@ export function toHistoryItemHoverContent(markdownRendererService: IMarkdownRend
 	let referencesMarkdownString: MarkdownString | undefined;
 
 	if (includeReferences && historyItem.references?.length) {
-		const markdownString = referencesMarkdownString = new MarkdownString('', { supportHtml: true, supportThemeIcons: true });
+		const markdownString = (referencesMarkdownString = new MarkdownString('', { supportHtml: true, supportThemeIcons: true }));
 
 		for (const reference of historyItem.references) {
 			const labelIconId = ThemeIcon.isThemeIcon(reference.icon) ? reference.icon.id : '';
 
 			const labelBackgroundColor = reference.color ? asCssVariable(reference.color) : asCssVariable(historyItemHoverDefaultLabelBackground);
-			const labelForegroundColor = reference.color ? asCssVariable(historyItemHoverLabelForeground) : asCssVariable(historyItemHoverDefaultLabelForeground);
+			const labelForegroundColor = reference.color
+				? asCssVariable(historyItemHoverLabelForeground)
+				: asCssVariable(historyItemHoverDefaultLabelForeground);
 			// Long names are truncated (see scm.css), so expose the full name as a title. `$` is
 			// encoded so that theme icon rendering does not rewrite `$(...)` inside the attribute
 			const labelTitle = htmlAttributeEncodeValue(reference.name).replace(/\$/g, '&#36;');
-			markdownString.appendMarkdown(`<span title="${labelTitle}" style="color:${labelForegroundColor};background-color:${labelBackgroundColor};border-radius:10px;">&nbsp;$(${labelIconId})&nbsp;`);
+			markdownString.appendMarkdown(
+				`<span title="${labelTitle}" style="color:${labelForegroundColor};background-color:${labelBackgroundColor};border-radius:10px;">&nbsp;$(${labelIconId})&nbsp;`
+			);
 			markdownString.appendText(reference.name);
 			markdownString.appendMarkdown('&nbsp;&nbsp;</span>');
 		}

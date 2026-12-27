@@ -24,7 +24,7 @@ export enum ChatSubmitRequestOutcome {
 	/** A handler handled it: it is not sent, and the input is cleared. */
 	Handled = 'handled',
 	/** A handler stopped it: it is neither sent nor cleared, the input kept as it is. */
-	Cancelled = 'cancelled',
+	Cancelled = 'cancelled'
 }
 
 /** The handlers' answer to a submission. */
@@ -52,7 +52,6 @@ export interface IChatSubmitRequestHandlerService {
 
 /** Default sequential first-match implementation of the submit handler registry. */
 export class ChatSubmitRequestHandlerService implements IChatSubmitRequestHandlerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _handlers: IChatSubmitRequestHandler[] = [];

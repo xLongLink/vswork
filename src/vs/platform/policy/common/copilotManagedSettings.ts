@@ -33,12 +33,19 @@ export function isManagedSettingGovernanceActive(key: string): boolean {
 
 /** Detect raw governance without counting the harness permission controls or their containing object. */
 export function hasRawManagedSettings(data: RawManagedSettingsData | undefined): boolean {
-	return data !== undefined && Object.entries(data).some(([key, value]) => {
-		if (key === vscodeBlockKey && isManagedSettingsObject(value) && HARNESS_PERMISSION_KEYS.some(control => Object.hasOwn(value, control.slice(vscodeBlockKey.length + 1)))) {
-			return Object.keys(value).some(key => isManagedSettingGovernanceActive(`${vscodeBlockKey}.${key}`));
-		}
-		return isManagedSettingGovernanceActive(key);
-	});
+	return (
+		data !== undefined &&
+		Object.entries(data).some(([key, value]) => {
+			if (
+				key === vscodeBlockKey &&
+				isManagedSettingsObject(value) &&
+				HARNESS_PERMISSION_KEYS.some(control => Object.hasOwn(value, control.slice(vscodeBlockKey.length + 1)))
+			) {
+				return Object.keys(value).some(key => isManagedSettingGovernanceActive(`${vscodeBlockKey}.${key}`));
+			}
+			return isManagedSettingGovernanceActive(key);
+		})
+	);
 }
 
 /** Windows registry root for GitHub Copilot policies. */
@@ -249,7 +256,7 @@ export const MANAGED_SETTINGS_CONTROL_DEFINITIONS: IManagedSettingsPolicyDefinit
 	'telemetry.capture.responses': { type: 'boolean' },
 	'telemetry.capture.toolArguments': { type: 'boolean' },
 	'telemetry.capture.toolOutput': { type: 'boolean' },
-	'telemetry.capture.policyDetail': { type: 'boolean' },
+	'telemetry.capture.policyDetail': { type: 'boolean' }
 };
 
 /** Policy-only configuration delivery slot for {@link COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY}. */
@@ -383,24 +390,24 @@ export function managedSettingValue(key: string): (policyData: IPolicyData) => M
 	return callback;
 }
 
-export type IForceRemoteSettingsRefreshResolution =
-	| { readonly effective: true; readonly source: ManagedSettingsChannel }
-	| { readonly effective: false };
+export type IForceRemoteSettingsRefreshResolution = { readonly effective: true; readonly source: ManagedSettingsChannel } | { readonly effective: false };
 
 /**
  * Resolve the fail-closed startup refresh control across every delivery channel, reusing
  * {@link pickManagedSettings} precedence rather than re-implementing it. A non-boolean value is
  * treated as absent, so a malformed high-precedence value cannot mask a well-formed lower one.
  */
-export function resolveForceRemoteSettingsRefresh(nativeMdm: ManagedSettingsData | undefined, server: ManagedSettingsData | undefined, file: ManagedSettingsData | undefined): IForceRemoteSettingsRefreshResolution {
+export function resolveForceRemoteSettingsRefresh(
+	nativeMdm: ManagedSettingsData | undefined,
+	server: ManagedSettingsData | undefined,
+	file: ManagedSettingsData | undefined
+): IForceRemoteSettingsRefreshResolution {
 	const resolution = pickManagedSettings(nativeMdm, server, file).resolutions.get(COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY);
 	const contribution = resolution?.contributions.find(candidate => typeof candidate.value === 'boolean');
 	if (!contribution) {
 		return { effective: false };
 	}
-	return contribution.value === true
-		? { effective: true, source: contribution.channel }
-		: { effective: false };
+	return contribution.value === true ? { effective: true, source: contribution.channel } : { effective: false };
 }
 
 export const IManagedSettingsService = createDecorator<IManagedSettingsService>('managedSettingsService');
@@ -470,8 +477,9 @@ export function requiresCopilotAgentHost(service: IManagedSettingsService, confi
 	if (service.getManagedSettingValue(COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY) === false) {
 		return true;
 	}
-	const temporaryDefaultToLocal = configurationService?.inspect<boolean>(TemporaryDefaultToLocalHarnessSettingId).policyValue
-		?? service.getManagedSettingValue(COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY);
+	const temporaryDefaultToLocal =
+		configurationService?.inspect<boolean>(TemporaryDefaultToLocalHarnessSettingId).policyValue ??
+		service.getManagedSettingValue(COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY);
 	if (temporaryDefaultToLocal === true) {
 		return false;
 	}
@@ -562,7 +570,11 @@ export function managedSettingsDisabledValue(policyData: IPolicyData): boolean |
 }
 
 /** Whether the Agent Host must deny a harness that cannot enforce Copilot runtime managed settings. */
-export function isThirdPartyHarnessDeniedByManagedSettings(harness: ManagedThirdPartyHarness, managedSettings: ManagedSettingsData | undefined, managedSettingsActive: boolean): boolean {
+export function isThirdPartyHarnessDeniedByManagedSettings(
+	harness: ManagedThirdPartyHarness,
+	managedSettings: ManagedSettingsData | undefined,
+	managedSettingsActive: boolean
+): boolean {
 	if (managedSettings?.[COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY] === false) {
 		return true;
 	}
@@ -599,7 +611,7 @@ const DEVICE_GOVERNANCE_KEYS: ReadonlySet<string> = new Set([
 	COPILOT_OTEL_PROTOCOL_KEY,
 	COPILOT_OTEL_RESOURCE_ATTRIBUTES_KEY,
 	COPILOT_OTEL_SERVICE_NAME_KEY,
-	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY,
+	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY
 ]);
 
 /** One managed-settings channel as reported by the Copilot runtime's `managedSettings.resolve`. */
@@ -641,9 +653,10 @@ const thirdPartyAgentEnabledValueCallbacks = new Map<ManagedThirdPartyHarness, (
 export function thirdPartyAgentEnabledValue(harness: ManagedThirdPartyHarness): (policyData: IPolicyData) => boolean | undefined {
 	let callback = thirdPartyAgentEnabledValueCallbacks.get(harness);
 	if (!callback) {
-		callback = policyData => policyData.chat_preview_features_enabled === false
-			|| isThirdPartyHarnessDeniedByManagedSettings(harness, policyData.managedSettings, false)
-			? false : undefined;
+		callback = policyData =>
+			policyData.chat_preview_features_enabled === false || isThirdPartyHarnessDeniedByManagedSettings(harness, policyData.managedSettings, false)
+				? false
+				: undefined;
 		thirdPartyAgentEnabledValueCallbacks.set(harness, callback);
 	}
 	return callback;
@@ -652,7 +665,7 @@ export function thirdPartyAgentEnabledValue(harness: ManagedThirdPartyHarness): 
 /** Harness permissions the client applies only when native MDM delivers them. */
 export const NATIVE_MDM_HARNESS_PERMISSION_DEFINITIONS: IManagedSettingsPolicyDefinitions = {
 	[COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY]: { type: 'boolean', nativeMdmOnly: true },
-	[COPILOT_ALLOWED_HARNESSES_KEY]: { type: 'string', nativeMdmOnly: true },
+	[COPILOT_ALLOWED_HARNESSES_KEY]: { type: 'string', nativeMdmOnly: true }
 };
 
 export const INativeManagedSettingsService = createDecorator<INativeManagedSettingsService>('nativeManagedSettingsService');
@@ -670,8 +683,12 @@ export class NullNativeManagedSettingsService implements INativeManagedSettingsS
 	readonly managedSettings: ManagedSettingsData = {};
 	readonly onDidChangeManagedSettings = Event.None;
 
-	async initialize(): Promise<ManagedSettingsData> { return this.managedSettings; }
-	async updatePolicyDefinitions(): Promise<ManagedSettingsData> { return this.managedSettings; }
+	async initialize(): Promise<ManagedSettingsData> {
+		return this.managedSettings;
+	}
+	async updatePolicyDefinitions(): Promise<ManagedSettingsData> {
+		return this.managedSettings;
+	}
 }
 
 function flattenManagedSettings(object: unknown): Record<string, string | number | boolean> {
@@ -746,7 +763,12 @@ export function hasManagedSettingsDefinitions(policyDefinitions: IStringDictiona
  * declaration-driven key set and value types. With `resolutions`, a key declared
  * `nativeMdmOnly` is kept only when native MDM supplied its effective value.
  */
-export function projectManagedSettings(values: ManagedSettingsData, definitions: IManagedSettingsPolicyDefinitions, onWarn?: (msg: string) => void, resolutions?: ReadonlyMap<string, IManagedSettingResolution>): ManagedSettingsData {
+export function projectManagedSettings(
+	values: ManagedSettingsData,
+	definitions: IManagedSettingsPolicyDefinitions,
+	onWarn?: (msg: string) => void,
+	resolutions?: ReadonlyMap<string, IManagedSettingResolution>
+): ManagedSettingsData {
 	const projected: Record<string, ManagedSettingValue> = {};
 	for (const key in definitions) {
 		const value = values[key];
@@ -839,7 +861,11 @@ export interface IManagedSettingsPick {
  * and gives one obvious place to extend when a new channel is introduced. Empty or absent channels
  * contribute nothing.
  */
-export function pickManagedSettings(nativeMdm: ManagedSettingsData | undefined, server: ManagedSettingsData | undefined, file: ManagedSettingsData | undefined): IManagedSettingsPick {
+export function pickManagedSettings(
+	nativeMdm: ManagedSettingsData | undefined,
+	server: ManagedSettingsData | undefined,
+	file: ManagedSettingsData | undefined
+): IManagedSettingsPick {
 	const bags: Record<ManagedSettingsChannel, ManagedSettingsData | undefined> = { nativeMdm, server, file };
 
 	// Preserve delivery order for provenance even when a sandbox requirement wins from a later channel.
@@ -872,9 +898,20 @@ export function pickManagedSettings(nativeMdm: ManagedSettingsData | undefined, 
 			}
 			if (existing) {
 				existing.contributions.push({ channel, value });
-				if ((key === COPILOT_REMOTE_CONTROL_MODE_KEY && value === 'disabled' && existing.value !== 'disabled')
-					|| ((key === COPILOT_SANDBOX_ENABLED_KEY || key === COPILOT_SANDBOX_MCP_SERVERS_KEY || key === COPILOT_SANDBOX_LSP_SERVERS_KEY) && value === true && existing.value !== true)
-					|| ((key === COPILOT_SANDBOX_ALLOW_BYPASS_KEY || key === COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY || key === COPILOT_SANDBOX_ALLOW_LOCAL_NETWORK_KEY || key === COPILOT_SANDBOX_ALLOW_DEV_TOOL_ACCESS_KEY || key === COPILOT_SANDBOX_AUTH_GIT_KEY || key === COPILOT_SANDBOX_AUTH_GH_KEY) && value === false && existing.value !== false)) {
+				if (
+					(key === COPILOT_REMOTE_CONTROL_MODE_KEY && value === 'disabled' && existing.value !== 'disabled') ||
+					((key === COPILOT_SANDBOX_ENABLED_KEY || key === COPILOT_SANDBOX_MCP_SERVERS_KEY || key === COPILOT_SANDBOX_LSP_SERVERS_KEY) &&
+						value === true &&
+						existing.value !== true) ||
+					((key === COPILOT_SANDBOX_ALLOW_BYPASS_KEY ||
+						key === COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY ||
+						key === COPILOT_SANDBOX_ALLOW_LOCAL_NETWORK_KEY ||
+						key === COPILOT_SANDBOX_ALLOW_DEV_TOOL_ACCESS_KEY ||
+						key === COPILOT_SANDBOX_AUTH_GIT_KEY ||
+						key === COPILOT_SANDBOX_AUTH_GH_KEY) &&
+						value === false &&
+						existing.value !== false)
+				) {
 					existing.value = value;
 					existing.source = channel;
 				}
@@ -898,7 +935,7 @@ export function pickManagedSettings(nativeMdm: ManagedSettingsData | undefined, 
 		excludedBlockContributions,
 		resolutions,
 		// Preserve precedence order for a stable, readable report.
-		activeSources: MANAGED_SETTINGS_CHANNELS.filter(channel => activeSources.has(channel)),
+		activeSources: MANAGED_SETTINGS_CHANNELS.filter(channel => activeSources.has(channel))
 	};
 }
 
@@ -986,63 +1023,63 @@ const STRUCTURED_MANAGED_SETTINGS: readonly IStructuredManagedSetting[] = [
 		// Carried whatever its shape: an invalid value must still mask a weaker channel's list,
 		// which omitting it here would let through. `parseAllowedHarnesses` validates on read.
 		key: COPILOT_ALLOWED_HARNESSES_KEY,
-		encode: value => value,
+		encode: value => value
 	},
 	{
 		key: COPILOT_SANDBOX_ALLOWED_HOSTS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_SANDBOX_READWRITE_PATHS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_SANDBOX_READONLY_PATHS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_SANDBOX_DENIED_PATHS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_AUTO_TIER_KEY,
-		encode: value => value,
+		encode: value => value
 	},
 	{
 		key: COPILOT_FUSION_TIER_KEY,
-		encode: value => value,
+		encode: value => value
 	},
 	{
 		key: COPILOT_ENABLED_PLUGINS_KEY,
-		encode: encodeObject,
+		encode: encodeObject
 	},
 	{
 		key: COPILOT_STRICT_MARKETPLACES_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_ALLOWED_MCP_SERVERS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_DENIED_MCP_SERVERS_KEY,
-		encode: encodeArray,
+		encode: encodeArray
 	},
 	{
 		key: COPILOT_EXTRA_MARKETPLACES_KEY,
-		encode: encodeExtraMarketplaces,
+		encode: encodeExtraMarketplaces
 	},
 	{
 		// Nested under `telemetry`; carried as a JSON-encoded `{ [k]: string }` map. Non-string
 		// primitive values are coerced to strings; non-primitive values are dropped.
 		key: COPILOT_OTEL_RESOURCE_ATTRIBUTES_KEY,
-		encode: encodeStringMap,
+		encode: encodeStringMap
 	},
 	{
 		// Nested under `telemetry`; carried as a JSON-encoded `{ [k]: string }` map of OTLP headers.
 		key: COPILOT_OTEL_HEADERS_KEY,
-		encode: encodeStringMap,
-	},
+		encode: encodeStringMap
+	}
 ];
 
 /**
@@ -1178,9 +1215,17 @@ function normalizeExtraKnownMarketplaces(value: unknown, onWarn?: (msg: string) 
 		}
 		let normalized: IExtraKnownMarketplaceEntry | undefined;
 		if (src.source === 'github' && isString(src.repo)) {
-			normalized = { name, ...(autoUpdate === undefined ? {} : { autoUpdate }), source: { source: 'github', repo: src.repo, ...(src.ref ? { ref: src.ref } : {}) } };
+			normalized = {
+				name,
+				...(autoUpdate === undefined ? {} : { autoUpdate }),
+				source: { source: 'github', repo: src.repo, ...(src.ref ? { ref: src.ref } : {}) }
+			};
 		} else if (src.source === 'git' && isString(src.url)) {
-			normalized = { name, ...(autoUpdate === undefined ? {} : { autoUpdate }), source: { source: 'git', url: src.url, ...(src.ref ? { ref: src.ref } : {}) } };
+			normalized = {
+				name,
+				...(autoUpdate === undefined ? {} : { autoUpdate }),
+				source: { source: 'git', url: src.url, ...(src.ref ? { ref: src.ref } : {}) }
+			};
 		} else if (src.source === 'github' || src.source === 'git') {
 			onWarn?.(`Skipping extraKnownMarketplaces entry "${name}": source "${src.source}" requires ${src.source === 'github' ? '"repo"' : '"url"'}`);
 		} else {
@@ -1212,5 +1257,7 @@ export class NullFileManagedSettingsService implements IFileManagedSettingsServi
 	readonly onDidChangeRawManagedSettings = Event.None;
 	readonly onDidChangeManagedSettings = Event.None;
 
-	async initialize(): Promise<ManagedSettingsData> { return this.managedSettings; }
+	async initialize(): Promise<ManagedSettingsData> {
+		return this.managedSettings;
+	}
 }

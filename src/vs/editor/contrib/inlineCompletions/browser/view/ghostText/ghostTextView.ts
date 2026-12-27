@@ -8,10 +8,25 @@ import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabe
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IObservable, autorun, autorunWithStore, constObservable, derived, derivedOpts, observableSignalFromEvent, observableValue } from '../../../../../../base/common/observable.js';
+import {
+	IObservable,
+	autorun,
+	autorunWithStore,
+	constObservable,
+	derived,
+	derivedOpts,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../../base/common/observable.js';
 import * as strings from '../../../../../../base/common/strings.js';
 import { applyFontInfo } from '../../../../../browser/config/domFontInfo.js';
-import { ContentWidgetPositionPreference, ICodeEditor, IContentWidgetPosition, IViewZoneChangeAccessor, MouseTargetType } from '../../../../../browser/editorBrowser.js';
+import {
+	ContentWidgetPositionPreference,
+	ICodeEditor,
+	IContentWidgetPosition,
+	IViewZoneChangeAccessor,
+	MouseTargetType
+} from '../../../../../browser/editorBrowser.js';
 import { observableCodeEditor } from '../../../../../browser/observableCodeEditor.js';
 import { EditorFontLigatures, EditorOption, IComputedEditorOptions } from '../../../../../common/config/editorOptions.js';
 import { StringEdit, StringReplacement } from '../../../../../common/core/edits/stringEdit.js';
@@ -51,9 +66,7 @@ export class GhostTextWidgetWarning {
 		return new GhostTextWidgetWarning(warning.icon);
 	}
 
-	constructor(
-		public readonly icon: IconPath = Codicon.warning,
-	) { }
+	constructor(public readonly icon: IconPath = Codicon.warning) {}
 }
 
 const USE_SQUIGGLES_FOR_WARNING = true;
@@ -65,7 +78,9 @@ export class GhostTextView extends Disposable {
 	private readonly _warningState = derived(reader => {
 		const model = this._data.read(reader);
 		const warning = model?.warning;
-		if (!model || !warning) { return undefined; }
+		if (!model || !warning) {
+			return undefined;
+		}
 		const gt = model.ghostText;
 		return { lineNumber: gt.lineNumber, position: new Position(gt.lineNumber, gt.parts[0].column), icon: warning.icon };
 	});
@@ -109,90 +124,105 @@ export class GhostTextView extends Disposable {
 				derivedOpts({ owner: this, equalsFn: equalsIfDefinedC(thisEqualsC()) }, reader => {
 					/** @description lines */
 					const uiState = this._state.read(reader);
-					return uiState ? new AdditionalLinesData(
-						uiState.lineNumber,
-						uiState.additionalLines,
-						uiState.additionalReservedLineCount,
-					) : undefined;
+					return uiState ? new AdditionalLinesData(uiState.lineNumber, uiState.additionalLines, uiState.additionalReservedLineCount) : undefined;
 				}),
 				this._shouldKeepCursorStable,
 				this._isClickable
 			)
 		);
 		this._isInlineTextHovered = this._editorObs.isTargetHovered(
-			p => p.target.type === MouseTargetType.CONTENT_TEXT &&
+			p =>
+				p.target.type === MouseTargetType.CONTENT_TEXT &&
 				p.target.detail.injectedText?.options.attachedData instanceof GhostTextAttachedData &&
 				p.target.detail.injectedText.options.attachedData.owner === this,
 			this._store
 		);
 
-		this._register(toDisposable(() => { this._isDisposed.set(true, undefined); }));
+		this._register(
+			toDisposable(() => {
+				this._isDisposed.set(true, undefined);
+			})
+		);
 		this._register(this._editorObs.setDecorations(this._decorations));
 
 		if (this._isClickable) {
-			this._register(this._additionalLinesWidget.onDidClick((e) => this._onDidClick.fire(e)));
-			this._register(this._editor.onMouseUp(e => {
-				if (e.target.type !== MouseTargetType.CONTENT_TEXT) {
-					return;
-				}
-				const a = e.target.detail.injectedText?.options.attachedData;
-				if (a instanceof GhostTextAttachedData && a.owner === this) {
-					this._onDidClick.fire(e.event);
-				}
-			}));
+			this._register(this._additionalLinesWidget.onDidClick(e => this._onDidClick.fire(e)));
+			this._register(
+				this._editor.onMouseUp(e => {
+					if (e.target.type !== MouseTargetType.CONTENT_TEXT) {
+						return;
+					}
+					const a = e.target.detail.injectedText?.options.attachedData;
+					if (a instanceof GhostTextAttachedData && a.owner === this) {
+						this._onDidClick.fire(e.event);
+					}
+				})
+			);
 		}
 
-		this._register(autorun(reader => {
-			const state = this._state.read(reader);
-			state?.handleInlineCompletionShown(state.telemetryViewData);
-		}));
+		this._register(
+			autorun(reader => {
+				const state = this._state.read(reader);
+				state?.handleInlineCompletionShown(state.telemetryViewData);
+			})
+		);
 
-		this._register(autorunWithStore((reader, store) => {
-			if (USE_SQUIGGLES_FOR_WARNING) {
-				return;
-			}
+		this._register(
+			autorunWithStore((reader, store) => {
+				if (USE_SQUIGGLES_FOR_WARNING) {
+					return;
+				}
 
-			const state = this._warningState.read(reader);
-			if (!state) {
-				return;
-			}
+				const state = this._warningState.read(reader);
+				if (!state) {
+					return;
+				}
 
-			const lineHeight = this._editorObs.getOption(EditorOption.lineHeight);
-			store.add(this._editorObs.createContentWidget({
-				position: constObservable<IContentWidgetPosition>({
-					position: new Position(state.lineNumber, Number.MAX_SAFE_INTEGER),
-					preference: [ContentWidgetPositionPreference.EXACT],
-					positionAffinity: PositionAffinity.Right,
-				}),
-				allowEditorOverflow: false,
-				domNode: n.div({
-					class: 'ghost-text-view-warning-widget',
-					style: {
-						width: lineHeight,
-						height: lineHeight,
-						marginLeft: 4,
-						color: 'orange',
-					},
-					ref: (dom) => {
-						// eslint-disable-next-line local/code-no-any-casts
-						(dom as any as WidgetDomElement).ghostTextViewWarningWidgetData = { range: Range.fromPositions(state.position) };
-					}
-				}, [
-					n.div({
-						class: 'ghost-text-view-warning-widget-icon',
-						style: {
-							width: '100%',
-							height: '100%',
-							display: 'flex',
-							alignContent: 'center',
-							alignItems: 'center',
-						}
-					},
-						[renderIcon(state.icon)]
-					)
-				]).keepUpdated(store).element,
-			}));
-		}));
+				const lineHeight = this._editorObs.getOption(EditorOption.lineHeight);
+				store.add(
+					this._editorObs.createContentWidget({
+						position: constObservable<IContentWidgetPosition>({
+							position: new Position(state.lineNumber, Number.MAX_SAFE_INTEGER),
+							preference: [ContentWidgetPositionPreference.EXACT],
+							positionAffinity: PositionAffinity.Right
+						}),
+						allowEditorOverflow: false,
+						domNode: n
+							.div(
+								{
+									class: 'ghost-text-view-warning-widget',
+									style: {
+										width: lineHeight,
+										height: lineHeight,
+										marginLeft: 4,
+										color: 'orange'
+									},
+									ref: dom => {
+										// eslint-disable-next-line local/code-no-any-casts
+										(dom as any as WidgetDomElement).ghostTextViewWarningWidgetData = { range: Range.fromPositions(state.position) };
+									}
+								},
+								[
+									n.div(
+										{
+											class: 'ghost-text-view-warning-widget-icon',
+											style: {
+												width: '100%',
+												height: '100%',
+												display: 'flex',
+												alignContent: 'center',
+												alignItems: 'center'
+											}
+										},
+										[renderIcon(state.icon)]
+									)
+								]
+							)
+							.keepUpdated(store).element
+					})
+				);
+			})
+		);
 	}
 
 	public static getWarningWidgetContext(domNode: HTMLElement): { range: Range } | undefined {
@@ -208,7 +238,9 @@ export class GhostTextView extends Disposable {
 
 	private readonly _nonWhitespaceCount = derived(this, reader => {
 		const data = this._data.read(reader);
-		if (!data) { return undefined; }
+		if (!data) {
+			return undefined;
+		}
 		const ghostText = data.ghostText;
 		const allText = ghostText.parts.map(p => p.lines.map(l => l.line).join('')).join('');
 		return allText.replace(/\s/g, '').length;
@@ -230,24 +262,36 @@ export class GhostTextView extends Disposable {
 	});
 
 	private readonly _state = derived(this, reader => {
-		if (this._isDisposed.read(reader)) { return undefined; }
+		if (this._isDisposed.read(reader)) {
+			return undefined;
+		}
 
 		const props = this._data.read(reader);
-		if (!props) { return undefined; }
+		if (!props) {
+			return undefined;
+		}
 
 		const textModel = this._editorObs.model.read(reader);
-		if (!textModel) { return undefined; }
+		if (!textModel) {
+			return undefined;
+		}
 
 		const ghostText = props.ghostText;
 		const replacedRange = ghostText instanceof GhostTextReplacement ? ghostText.columnRange : undefined;
 
 		const syntaxHighlightingEnabled = this._useSyntaxHighlighting.read(reader);
 		const extraClassNames = this._extraClassNames.read(reader);
-		const { inlineTexts, additionalLines, hiddenRange, additionalLinesOriginalSuffix } = computeGhostTextViewData(ghostText, textModel, GHOST_TEXT_CLASS_NAME + extraClassNames);
+		const { inlineTexts, additionalLines, hiddenRange, additionalLinesOriginalSuffix } = computeGhostTextViewData(
+			ghostText,
+			textModel,
+			GHOST_TEXT_CLASS_NAME + extraClassNames
+		);
 
 		const currentLine = textModel.getLineContent(ghostText.lineNumber);
 		const edit = new StringEdit(inlineTexts.map(t => StringReplacement.insert(t.column - 1, t.text)));
-		const tokens = syntaxHighlightingEnabled ? textModel.tokenization.tokenizeLinesAt(ghostText.lineNumber, [edit.apply(currentLine), ...additionalLines.map(l => l.content)]) : undefined;
+		const tokens = syntaxHighlightingEnabled
+			? textModel.tokenization.tokenizeLinesAt(ghostText.lineNumber, [edit.apply(currentLine), ...additionalLines.map(l => l.content)])
+			: undefined;
 		const newRanges = edit.getNewRanges();
 		const inlineTextsWithTokens = inlineTexts.map((t, idx) => ({ ...t, tokens: tokens?.[0]?.getTokensInRange(newRanges[idx]) }));
 
@@ -258,10 +302,7 @@ export class GhostTextView extends Disposable {
 				const existingContent = t.slice(additionalLinesOriginalSuffix.columnRange.toZeroBasedOffsetRange());
 				content = TokenWithTextArray.fromLineTokens(content).append(existingContent).toLineTokens(content.languageIdCodec);
 			}
-			return new LineData(
-				content,
-				l.decorations,
-			);
+			return new LineData(content, l.decorations);
 		});
 
 		const cursorColumn = this._editor.getSelection()?.getStartPosition().column!;
@@ -269,13 +310,15 @@ export class GhostTextView extends Disposable {
 		const hasInsertionOnCurrentLine = disjointInlineTexts.length !== 0;
 		const telemetryViewData = new InlineCompletionViewData(
 			(hasInsertionOnCurrentLine ? disjointInlineTexts[0].column : 1) - cursorColumn,
-			hasInsertionOnCurrentLine ? 0 : (additionalLines.findIndex(line => line.content !== '') + 1),
+			hasInsertionOnCurrentLine ? 0 : additionalLines.findIndex(line => line.content !== '') + 1,
 			hasInsertionOnCurrentLine ? 1 : 0,
 			additionalLines.length + (hasInsertionOnCurrentLine ? 1 : 0),
 			0,
 			sum(disjointInlineTexts.map(inline => inline.text.length)) + sum(tokenizedAdditionalLines.map(line => line.content.getTextLength())),
 			disjointInlineTexts.length + (additionalLines.length > 0 ? 1 : 0),
-			disjointInlineTexts.length > 1 && tokenizedAdditionalLines.length === 0 ? disjointInlineTexts.every(inline => inline.text === disjointInlineTexts[0].text) : undefined
+			disjointInlineTexts.length > 1 && tokenizedAdditionalLines.length === 0
+				? disjointInlineTexts.every(inline => inline.text === disjointInlineTexts[0].text)
+				: undefined
 		);
 
 		return {
@@ -288,13 +331,15 @@ export class GhostTextView extends Disposable {
 			targetTextModel: textModel,
 			syntaxHighlightingEnabled,
 			telemetryViewData,
-			handleInlineCompletionShown: props.handleInlineCompletionShown,
+			handleInlineCompletionShown: props.handleInlineCompletionShown
 		};
 	});
 
 	private readonly _decorations = derived(this, reader => {
 		const uiState = this._state.read(reader);
-		if (!uiState) { return []; }
+		if (!uiState) {
+			return [];
+		}
 
 		const decorations: IModelDeltaDecoration[] = [];
 
@@ -310,7 +355,7 @@ export class GhostTextView extends Disposable {
 		if (uiState.hiddenRange) {
 			decorations.push({
 				range: uiState.hiddenRange.toRange(uiState.lineNumber),
-				options: { inlineClassName: 'ghost-text-hidden', description: 'ghost-text-hidden', }
+				options: { inlineClassName: 'ghost-text-hidden', description: 'ghost-text-hidden' }
 			});
 		}
 
@@ -326,15 +371,16 @@ export class GhostTextView extends Disposable {
 					after: {
 						content: p.text,
 						tokens: p.tokens,
-						inlineClassName: (p.preview ? 'ghost-text-decoration-preview' : 'ghost-text-decoration')
-							+ (this._isClickable ? ' clickable' : '')
-							+ extraClassNames
-							+ inlineExtraClassNames
-							+ p.lineDecorations.map(d => ' ' + d.className).join(' '), // TODO: take the ranges into account for line decorations
+						inlineClassName:
+							(p.preview ? 'ghost-text-decoration-preview' : 'ghost-text-decoration') +
+							(this._isClickable ? ' clickable' : '') +
+							extraClassNames +
+							inlineExtraClassNames +
+							p.lineDecorations.map(d => ' ' + d.className).join(' '), // TODO: take the ranges into account for line decorations
 						cursorStops: InjectedTextCursorStops.Left,
-						attachedData: new GhostTextAttachedData(this),
+						attachedData: new GhostTextAttachedData(this)
 					},
-					showIfCollapsed: true,
+					showIfCollapsed: true
 				}
 			});
 		}
@@ -347,7 +393,9 @@ export class GhostTextView extends Disposable {
 	private readonly _isInlineTextHovered;
 
 	public readonly isHovered = derived(this, reader => {
-		if (this._isDisposed.read(reader)) { return false; }
+		if (this._isDisposed.read(reader)) {
+			return false;
+		}
 		return this._isInlineTextHovered.read(reader) || this._additionalLinesWidget.isHovered.read(reader);
 	});
 
@@ -362,7 +410,7 @@ export class GhostTextView extends Disposable {
 }
 
 class GhostTextAttachedData {
-	constructor(public readonly owner: GhostTextView) { }
+	constructor(public readonly owner: GhostTextView) {}
 }
 
 interface WidgetDomElement {
@@ -379,12 +427,14 @@ function computeGhostTextViewData(ghostText: GhostText | GhostTextReplacement, t
 		if (additionalLines.length > 0) {
 			const lastLine = additionalLines[additionalLines.length - 1];
 			if (className) {
-				lastLine.decorations.push(new LineDecoration(
-					lastLine.content.length + 1,
-					lastLine.content.length + 1 + ghLines[0].line.length,
-					className,
-					InlineDecorationType.Regular
-				));
+				lastLine.decorations.push(
+					new LineDecoration(
+						lastLine.content.length + 1,
+						lastLine.content.length + 1 + ghLines[0].line.length,
+						className,
+						InlineDecorationType.Regular
+					)
+				);
 			}
 			lastLine.content += ghLines[0].line;
 
@@ -393,12 +443,9 @@ function computeGhostTextViewData(ghostText: GhostText | GhostTextReplacement, t
 		for (const ghLine of ghLines) {
 			additionalLines.push({
 				content: ghLine.line,
-				decorations: className ? [new LineDecoration(
-					1,
-					ghLine.line.length + 1,
-					className,
-					InlineDecorationType.Regular
-				), ...ghLine.lineDecorations] : [...ghLine.lineDecorations]
+				decorations: className
+					? [new LineDecoration(1, ghLine.line.length + 1, className, InlineDecorationType.Regular), ...ghLine.lineDecorations]
+					: [...ghLine.lineDecorations]
 			});
 		}
 	}
@@ -436,7 +483,7 @@ function computeGhostTextViewData(ghostText: GhostText | GhostTextReplacement, t
 		inlineTexts,
 		additionalLines,
 		hiddenRange,
-		additionalLinesOriginalSuffix,
+		additionalLinesOriginalSuffix
 	};
 }
 
@@ -444,8 +491,8 @@ class AdditionalLinesData implements IEquatable<AdditionalLinesData> {
 	constructor(
 		public readonly lineNumber: number,
 		public readonly additionalLines: readonly LineData[],
-		public readonly minReservedLineCount: number,
-	) { }
+		public readonly minReservedLineCount: number
+	) {}
 
 	equals(other: AdditionalLinesData): boolean {
 		if (this.lineNumber !== other.lineNumber) {
@@ -460,10 +507,14 @@ class AdditionalLinesData implements IEquatable<AdditionalLinesData> {
 
 export class AdditionalLinesWidget extends Disposable {
 	private _viewZoneInfo: { viewZoneId: string; heightInLines: number; lineNumber: number } | undefined;
-	public get viewZoneId(): string | undefined { return this._viewZoneInfo?.viewZoneId; }
+	public get viewZoneId(): string | undefined {
+		return this._viewZoneInfo?.viewZoneId;
+	}
 
 	private _viewZoneHeight;
-	public get viewZoneHeight(): IObservable<number | undefined> { return this._viewZoneHeight; }
+	public get viewZoneHeight(): IObservable<number | undefined> {
+		return this._viewZoneHeight;
+	}
 
 	private readonly editorOptionsChanged;
 
@@ -480,46 +531,49 @@ export class AdditionalLinesWidget extends Disposable {
 		private readonly _editor: ICodeEditor,
 		private readonly _lines: IObservable<AdditionalLinesData | undefined>,
 		private readonly _shouldKeepCursorStable: boolean,
-		private readonly _isClickable: boolean,
+		private readonly _isClickable: boolean
 	) {
 		super();
 		this._viewZoneHeight = observableValue<undefined | number>('viewZoneHeight', undefined);
-		this.editorOptionsChanged = observableSignalFromEvent('editorOptionChanged', Event.filter(
-			this._editor.onDidChangeConfiguration,
-			e => e.hasChanged(EditorOption.disableMonospaceOptimizations)
-				|| e.hasChanged(EditorOption.stopRenderingLineAfter)
-				|| e.hasChanged(EditorOption.renderWhitespace)
-				|| e.hasChanged(EditorOption.renderControlCharacters)
-				|| e.hasChanged(EditorOption.fontLigatures)
-				|| e.hasChanged(EditorOption.fontInfo)
-				|| e.hasChanged(EditorOption.lineHeight)
-				|| e.hasChanged(EditorOption.effectiveFullwidthCharacterWidth)
-		));
+		this.editorOptionsChanged = observableSignalFromEvent(
+			'editorOptionChanged',
+			Event.filter(
+				this._editor.onDidChangeConfiguration,
+				e =>
+					e.hasChanged(EditorOption.disableMonospaceOptimizations) ||
+					e.hasChanged(EditorOption.stopRenderingLineAfter) ||
+					e.hasChanged(EditorOption.renderWhitespace) ||
+					e.hasChanged(EditorOption.renderControlCharacters) ||
+					e.hasChanged(EditorOption.fontLigatures) ||
+					e.hasChanged(EditorOption.fontInfo) ||
+					e.hasChanged(EditorOption.lineHeight) ||
+					e.hasChanged(EditorOption.effectiveFullwidthCharacterWidth)
+			)
+		);
 		this._onDidClick = this._register(new Emitter<IMouseEvent>());
 		this.onDidClick = this._onDidClick.event;
 		this._viewZoneListener = this._register(new MutableDisposable());
-		this.isHovered = observableCodeEditor(this._editor).isTargetHovered(
-			p => isTargetGhostText(p.target.element),
-			this._store
-		);
+		this.isHovered = observableCodeEditor(this._editor).isTargetHovered(p => isTargetGhostText(p.target.element), this._store);
 		this.hasBeenAccepted = false;
 
 		if (this._editor instanceof CodeEditorWidget && this._shouldKeepCursorStable) {
-			this._register(this._editor.onBeforeExecuteEdit(e => this.hasBeenAccepted = e.source === 'inlineCompletionAccept'));
+			this._register(this._editor.onBeforeExecuteEdit(e => (this.hasBeenAccepted = e.source === 'inlineCompletionAccept')));
 		}
 
-		this._register(autorun(reader => {
-			/** @description update view zone */
-			const lines = this._lines.read(reader);
-			this.editorOptionsChanged.read(reader);
+		this._register(
+			autorun(reader => {
+				/** @description update view zone */
+				const lines = this._lines.read(reader);
+				this.editorOptionsChanged.read(reader);
 
-			if (lines) {
-				this.hasBeenAccepted = false;
-				this.updateLines(lines.lineNumber, lines.additionalLines, lines.minReservedLineCount);
-			} else {
-				this.clear();
-			}
-		}));
+				if (lines) {
+					this.hasBeenAccepted = false;
+					this.updateLines(lines.lineNumber, lines.additionalLines, lines.minReservedLineCount);
+				} else {
+					this.clear();
+				}
+			})
+		);
 	}
 
 	public override dispose(): void {
@@ -530,7 +584,7 @@ export class AdditionalLinesWidget extends Disposable {
 	private clear(): void {
 		this._viewZoneListener.clear();
 
-		this._editor.changeViewZones((changeAccessor) => {
+		this._editor.changeViewZones(changeAccessor => {
 			this.removeActiveViewZone(changeAccessor);
 		});
 	}
@@ -544,7 +598,7 @@ export class AdditionalLinesWidget extends Disposable {
 		const { tabSize } = textModel.getOptions();
 
 		observableCodeEditor(this._editor).transaction(_ => {
-			this._editor.changeViewZones((changeAccessor) => {
+			this._editor.changeViewZones(changeAccessor => {
 				const store = new DisposableStore();
 
 				this.removeActiveViewZone(changeAccessor);
@@ -555,14 +609,18 @@ export class AdditionalLinesWidget extends Disposable {
 					renderLines(domNode, tabSize, additionalLines, this._editor.getOptions(), this._isClickable);
 
 					if (this._isClickable) {
-						store.add(addDisposableListener(domNode, 'mousedown', (e) => {
-							e.preventDefault(); // This prevents that the editor loses focus
-						}));
-						store.add(addDisposableListener(domNode, 'click', (e) => {
-							if (isTargetGhostText(e.target)) {
-								this._onDidClick.fire(new StandardMouseEvent(getWindow(e), e));
-							}
-						}));
+						store.add(
+							addDisposableListener(domNode, 'mousedown', e => {
+								e.preventDefault(); // This prevents that the editor loses focus
+							})
+						);
+						store.add(
+							addDisposableListener(domNode, 'click', e => {
+								if (isTargetGhostText(e.target)) {
+									this._onDidClick.fire(new StandardMouseEvent(getWindow(e), e));
+								}
+							})
+						);
 					}
 
 					this.addViewZone(changeAccessor, lineNumber, heightInLines, domNode);
@@ -622,7 +680,7 @@ export class LineData implements IEquatable<LineData> {
 	constructor(
 		public readonly content: LineTokens, // Must not contain a linebreak!
 		public readonly decorations: readonly LineDecoration[]
-	) { }
+	) {}
 
 	equals(other: LineData): boolean {
 		if (!this.content.equals(other.content)) {
@@ -663,31 +721,34 @@ function renderLines(domNode: HTMLElement, tabSize: number, lines: readonly Line
 		const isBasicASCII = strings.isBasicASCII(line);
 		const containsRTL = strings.containsRTL(line);
 
-		renderViewLine(new RenderLineInput(
-			(fontInfo.isMonospace && !disableMonospaceOptimizations),
-			fontInfo.canUseHalfwidthRightwardsArrow,
-			line,
-			false,
-			isBasicASCII,
-			containsRTL,
-			0,
-			lineTokens,
-			lineData.decorations.slice(),
-			tabSize,
-			0,
-			fontInfo.spaceWidth,
-			fontInfo.middotWidth,
-			fontInfo.wsmiddotWidth,
-			stopRenderingLineAfter,
-			renderWhitespace,
-			renderControlCharacters,
-			fontLigatures !== EditorFontLigatures.OFF,
-			null,
-			null,
-			0,
-			false,
-			useTwoCellFullwidthCharacters
-		), sb);
+		renderViewLine(
+			new RenderLineInput(
+				fontInfo.isMonospace && !disableMonospaceOptimizations,
+				fontInfo.canUseHalfwidthRightwardsArrow,
+				line,
+				false,
+				isBasicASCII,
+				containsRTL,
+				0,
+				lineTokens,
+				lineData.decorations.slice(),
+				tabSize,
+				0,
+				fontInfo.spaceWidth,
+				fontInfo.middotWidth,
+				fontInfo.wsmiddotWidth,
+				stopRenderingLineAfter,
+				renderWhitespace,
+				renderControlCharacters,
+				fontLigatures !== EditorFontLigatures.OFF,
+				null,
+				null,
+				0,
+				false,
+				useTwoCellFullwidthCharacters
+			),
+			sb
+		);
 
 		sb.appendString('</div>');
 	}

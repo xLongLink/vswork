@@ -10,8 +10,14 @@ import { URI } from '../../../base/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import {
 	DirectoryEntry,
-	ResourceCopyParams, ResourceDeleteParams, ResourceMkdirParams, ResourceMoveParams,
-	ResourceRequestParams, ResourceResolveParams, ResourceResolveResult, ResourceWriteParams,
+	ResourceCopyParams,
+	ResourceDeleteParams,
+	ResourceMkdirParams,
+	ResourceMoveParams,
+	ResourceRequestParams,
+	ResourceResolveParams,
+	ResourceResolveResult,
+	ResourceWriteParams
 } from './state/protocol/commands.js';
 
 /** Trusted identity used only by the in-process local agent host. */
@@ -26,17 +32,19 @@ export const AgentHostLocalFilePermissionsSettingId = 'chat.agentHost.localFileP
 /** Persisted access mode for a granted URI. */
 export const enum AgentHostAccessMode {
 	Read = 'r',
-	ReadWrite = 'rw',
+	ReadWrite = 'rw'
 }
 
 /**
  * Persisted shape of {@link AgentHostLocalFilePermissionsSettingId}:
  * `{ [normalizedAddress]: { [canonicalUriString]: 'r' | 'rw' | { mode, lexicalUri } } }`.
  */
-export type AgentHostPermissionGrant = AgentHostAccessMode | {
-	readonly mode: AgentHostAccessMode;
-	readonly lexicalUri: string;
-};
+export type AgentHostPermissionGrant =
+	| AgentHostAccessMode
+	| {
+			readonly mode: AgentHostAccessMode;
+			readonly lexicalUri: string;
+	  };
 
 export type AgentHostPermissionsSetting = Record<string, Record<string, AgentHostPermissionGrant>>;
 
@@ -46,7 +54,7 @@ export type AgentHostPermissionsSetting = Record<string, Record<string, AgentHos
  */
 export const enum AgentHostPermissionMode {
 	Read = 'read',
-	Write = 'write',
+	Write = 'write'
 }
 
 /** A single pending permission request awaiting user input. */
@@ -76,9 +84,7 @@ export interface IPendingResourceRequest {
  */
 export class AgentHostResourcePermissionError extends Error {
 	constructor(public readonly request: ResourceRequestParams | undefined) {
-		super(request
-			? `Access to ${request.uri} is not granted.`
-			: 'Access to the requested resource is not granted.');
+		super(request ? `Access to ${request.uri} is not granted.` : 'Access to the requested resource is not granted.');
 		this.name = 'AgentHostResourcePermissionError';
 	}
 }

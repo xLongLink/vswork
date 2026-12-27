@@ -8,7 +8,16 @@ import { $, getWindow, isAncestorOfActiveElement, size } from '../../../../../ba
 import { Color } from '../../../../../base/common/color.js';
 import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, ISettableObservable, ITransaction, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Direction, ISerializedGrid, IViewDeserializer, SerializableGrid, Sizing } from '../../../../../base/browser/ui/grid/grid.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -102,7 +111,6 @@ function detachedChatOf(content: ISessionPaneContent): URI | undefined {
  * storage and restored on reload via {@link _tryRestoreLayout}.
  */
 export class ChatGroupsView extends Themable {
-
 	private static readonly STORAGE_KEY = 'sessions.chatGroupsLayout';
 
 	readonly element: HTMLElement = $('.chat-groups-view');
@@ -116,14 +124,18 @@ export class ChatGroupsView extends Themable {
 	private _activeGroup: IGroupEntry | undefined;
 	private readonly _groupCount = observableValue<number>(this, 1);
 	/** Number of chat groups currently in the grid. `> 1` means a grid layout. */
-	get groupCount(): IObservable<number> { return this._groupCount; }
+	get groupCount(): IObservable<number> {
+		return this._groupCount;
+	}
 	private _nextGroupId = 0;
 
 	/** What {@link setSession} was last given, which a call with the same input does not rebind. */
 	private _input: ISessionPaneContent | undefined;
 	/** The content of the pane this view shows: its session, chat and state. */
 	private _content: ISessionPaneContent | undefined;
-	private get _session(): ISession | undefined { return this._content?.session; }
+	private get _session(): ISession | undefined {
+		return this._content?.session;
+	}
 	private _options: IChatViewOptions | undefined;
 	private _mainChatResource: IObservable<string> | undefined;
 	private _sessionActive = true;
@@ -173,7 +185,7 @@ export class ChatGroupsView extends Themable {
 		@ISessionHost private readonly _sessionHost: ISessionHost,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IChatHostOpenerService private readonly _chatHostOpenerService: IChatHostOpenerService,
+		@IChatHostOpenerService private readonly _chatHostOpenerService: IChatHostOpenerService
 	) {
 		super(themeService);
 		const chatTabsMode = observableConfigValue(SESSIONS_CHAT_TABS_SETTING, SESSIONS_CHAT_TABS_DEFAULT, configurationService);
@@ -196,9 +208,8 @@ export class ChatGroupsView extends Themable {
 
 		// A replacement of the session of a window or a pane, which shows the same chat, keeps the groups it shows.
 		const detachedChat = content && detachedChatOf(content);
-		const carriedLayout = detachedChat && this._content && detachedChatOf(this._content)?.toString() === detachedChat.toString()
-			? this._serializeLayout()
-			: undefined;
+		const carriedLayout =
+			detachedChat && this._content && detachedChatOf(this._content)?.toString() === detachedChat.toString() ? this._serializeLayout() : undefined;
 
 		// Snapshot the outgoing session's layout (captures final grid sizes) before tearing it down.
 		this._persistLayout();
@@ -252,7 +263,8 @@ export class ChatGroupsView extends Themable {
 			return view;
 		};
 		const grid = isSessionCreated(session)
-			? (carriedLayout ? this._tryRestoreLayout(content, store, carriedLayout) : !content.state.isDetached && this._tryRestoreLayout(content, store)) || this._createSingleGroupGrid(content, store, takeReusableView())
+			? (carriedLayout ? this._tryRestoreLayout(content, store, carriedLayout) : !content.state.isDetached && this._tryRestoreLayout(content, store)) ||
+				this._createSingleGroupGrid(content, store, takeReusableView())
 			: this._createSingleGroupGrid(content, store, takeReusableView());
 		// A restored layout never claims the reusable view; release it now instead of keeping it detached.
 		reusableView?.dispose();
@@ -263,20 +275,22 @@ export class ChatGroupsView extends Themable {
 		store.add(toDisposable(() => grid.element.remove()));
 
 		const sessionTransfer = LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>();
-		const isMainChatDrag = (event: DragEvent) => event.dataTransfer?.types.includes(SessionsDataTransfers.SESSION) === true
-			&& sessionTransfer.getData(DraggedSessionIdentifier.prototype)?.some(dragged => dragged.sessionId === session.sessionId) === true;
+		const isMainChatDrag = (event: DragEvent) =>
+			event.dataTransfer?.types.includes(SessionsDataTransfers.SESSION) === true &&
+			sessionTransfer.getData(DraggedSessionIdentifier.prototype)?.some(dragged => dragged.sessionId === session.sessionId) === true;
 		const dropDelegate: IChatGroupDropTargetDelegate = {
 			canMerge: () => !this.showChatAsSessionView.get(),
-			isChatDrag: event => !content.state.isDetached
-				&& !(this.showChatAsSessionView.get() && event.dataTransfer?.types.includes(SessionsDataTransfers.DETACHED_CHAT))
-				&& (isSessionChatDrag(event, session.sessionId) || isMainChatDrag(event)),
-			getChatDragData: event => getSessionChatDragData(event) ?? (isMainChatDrag(event)
-				? { sessionId: session.sessionId, resource: session.mainChat.get().resource.toString() }
-				: undefined),
+			isChatDrag: event =>
+				!content.state.isDetached &&
+				!(this.showChatAsSessionView.get() && event.dataTransfer?.types.includes(SessionsDataTransfers.DETACHED_CHAT)) &&
+				(isSessionChatDrag(event, session.sessionId) || isMainChatDrag(event)),
+			getChatDragData: event =>
+				getSessionChatDragData(event) ??
+				(isMainChatDrag(event) ? { sessionId: session.sessionId, resource: session.mainChat.get().resource.toString() } : undefined),
 			findTargetGroup: child => this._findTargetGroup(child),
 			onChatDrop: (groupId, zone, data) => {
 				this._onChatDrop(groupId, zone, data).catch(onUnexpectedError);
-			},
+			}
 		};
 		store.add(this._instantiationService.createInstance(ChatGroupDropTarget, this.element, dropDelegate));
 
@@ -299,7 +313,11 @@ export class ChatGroupsView extends Themable {
 	 * yet (the catalog arrives asynchronously); {@link _reconcile} routes them back
 	 * to their groups via {@link _restoreAssignment} once they appear.
 	 */
-	private _tryRestoreLayout(content: ISessionPaneContent, store: DisposableStore, saved = this._loadStored(content.session.sessionId)): SerializableGrid<ChatGroupView> | undefined {
+	private _tryRestoreLayout(
+		content: ISessionPaneContent,
+		store: DisposableStore,
+		saved = this._loadStored(content.session.sessionId)
+	): SerializableGrid<ChatGroupView> | undefined {
 		if (!saved || saved.groups.length <= 1) {
 			return undefined;
 		}
@@ -432,8 +450,8 @@ export class ChatGroupsView extends Themable {
 			showParentContext: this._groupCount.map(count => count > 1),
 			activate: () => this._setActiveGroup(entry),
 			openChat: resource => this._openChat(entry, resource),
-			onTabDragStart: () => { },
-			onTabDragEnd: () => { },
+			onTabDragStart: () => {},
+			onTabDragEnd: () => {}
 		};
 		view.setContext(context);
 		view.setSessionActive(this._sessionActive);
@@ -459,9 +477,8 @@ export class ChatGroupsView extends Themable {
 		// instead still contains that side chat or subagent's owner.
 		const groupActiveResource = this._activeGroup?.activeResourceId.get();
 		const removedGroupActiveChat = reconcileChatCatalog(this._knownChatsByResource, catalog, validIds, groupActiveResource);
-		const owningChat = this._activeGroup && removedGroupActiveChat
-			? this._getOwningChatToRestoreOnClose(this._activeGroup, removedGroupActiveChat)
-			: undefined;
+		const owningChat =
+			this._activeGroup && removedGroupActiveChat ? this._getOwningChatToRestoreOnClose(this._activeGroup, removedGroupActiveChat) : undefined;
 		const owningChatToRestore = owningChat && validIds.has(owningChat.resource.toString()) ? owningChat : undefined;
 		const activeChat = owningChatToRestore ?? sessionActiveChat;
 		const activeId = activeChat?.resource.toString();
@@ -475,19 +492,21 @@ export class ChatGroupsView extends Themable {
 		const singleChatPresentation = this.showChatAsSessionView.read(reader);
 		const activeOpeningInNewGroup = !!activeId && this._pendingNewGroupResourceIds.has(activeId);
 		const activeOwnerPinnedResource = activeOwner?.pinnedResourceId.get();
-		const activeNeedsNewOwner = !this._restorePending
-			&& activeChatChanged
-			&& !!activeId
-			&& ((!activeOwner && this._activeGroup?.pinnedResourceId.get() !== undefined)
-				|| (!!activeOwnerPinnedResource && activeOwnerPinnedResource !== activeId));
-		const activeReplacesCurrentPeer = !this._restorePending
-			&& singleChatPresentation
-			&& activeChatChanged
-			&& !!activeId
-			&& !activeOwner
-			&& !activeParentResource
-			&& !activeOpeningInNewGroup
-			&& this._activeGroup?.pinnedResourceId.get() === undefined;
+		const activeNeedsNewOwner =
+			!this._restorePending &&
+			activeChatChanged &&
+			!!activeId &&
+			((!activeOwner && this._activeGroup?.pinnedResourceId.get() !== undefined) ||
+				(!!activeOwnerPinnedResource && activeOwnerPinnedResource !== activeId));
+		const activeReplacesCurrentPeer =
+			!this._restorePending &&
+			singleChatPresentation &&
+			activeChatChanged &&
+			!!activeId &&
+			!activeOwner &&
+			!activeParentResource &&
+			!activeOpeningInNewGroup &&
+			this._activeGroup?.pinnedResourceId.get() === undefined;
 
 		// Dispose orphaned groups before publishing an empty assignment.
 		if (!this._restorePending && !hasUnassignedVisibleChats) {
@@ -495,7 +514,9 @@ export class ChatGroupsView extends Themable {
 		}
 		const activeTarget = activeNeedsNewOwner
 			? this._getOrCreateUnpinnedGroup(activeOwner, activeParentGroup)
-			: activeReplacesCurrentPeer ? this._activeGroup : undefined;
+			: activeReplacesCurrentPeer
+				? this._activeGroup
+				: undefined;
 
 		transaction(tx => {
 			if (activeReplacesCurrentPeer && activeTarget) {
@@ -528,18 +549,14 @@ export class ChatGroupsView extends Themable {
 					continue;
 				}
 				const savedGroupId = this._restoreAssignment?.get(id);
-				if (singleChatPresentation
-					&& savedGroupId === undefined
-					&& (id !== activeId || this._pendingNewGroupResourceIds.has(id))) {
+				if (singleChatPresentation && savedGroupId === undefined && (id !== activeId || this._pendingNewGroupResourceIds.has(id))) {
 					continue;
 				}
 				let target = savedGroupId !== undefined ? this._groups.find(g => g.id === savedGroupId) : undefined;
 				target ??= id === activeId ? activeTarget : undefined;
 				const chat = chats.find(chat => chat.resource.toString() === id);
 				const parentResource = id === activeId ? chat?.origin?.parentChat : undefined;
-				const parentGroup = parentResource
-					? this._groups.find(group => group.resourceIds.get().includes(parentResource.toString()))
-					: undefined;
+				const parentGroup = parentResource ? this._groups.find(group => group.resourceIds.get().includes(parentResource.toString())) : undefined;
 				target ??= parentGroup ? this._findAdjacentGroup(parentGroup) : undefined;
 				target ??= this._activeGroup;
 				if (target) {
@@ -809,10 +826,12 @@ export class ChatGroupsView extends Themable {
 		// Only while its window still shows the session and has focus: the user may have moved to another window meanwhile,
 		// such as one still loading its chat, or to another application.
 		const windowHost = getWindowHost(this._sessionHost);
-		if (referenceChatResource
-			&& this._session?.sessionId === windowHost.session.get()?.sessionId
-			&& this._hasWindowFocus(getWindow(this.element))
-			&& this._activeGroup?.activeResourceId.get() === resource.toString()) {
+		if (
+			referenceChatResource &&
+			this._session?.sessionId === windowHost.session.get()?.sessionId &&
+			this._hasWindowFocus(getWindow(this.element)) &&
+			this._activeGroup?.activeResourceId.get() === resource.toString()
+		) {
 			this._activeGroup.view.focus();
 		}
 	}
@@ -823,7 +842,8 @@ export class ChatGroupsView extends Themable {
 		}
 		const id = resource.toString();
 		const referenceId = referenceChatResource?.toString();
-		const findReferenceGroup = () => referenceId && referenceId !== id ? this._groups.find(group => group.resourceIds.get().includes(referenceId)) : undefined;
+		const findReferenceGroup = () =>
+			referenceId && referenceId !== id ? this._groups.find(group => group.resourceIds.get().includes(referenceId)) : undefined;
 		const referenceGroup = findReferenceGroup();
 		if (referenceGroup && referenceId) {
 			referenceGroup.activeResourceId.set(referenceId, undefined);
@@ -856,8 +876,10 @@ export class ChatGroupsView extends Themable {
 			return;
 		}
 		const reference = referenceChatResource
-			? findReferenceGroup() ?? this._activeGroup ?? this._groups[0]
-			: this._groups.includes(initialReference) ? initialReference : this._activeGroup ?? this._groups[0];
+			? (findReferenceGroup() ?? this._activeGroup ?? this._groups[0])
+			: this._groups.includes(initialReference)
+				? initialReference
+				: (this._activeGroup ?? this._groups[0]);
 		if (!reference) {
 			return;
 		}
@@ -995,9 +1017,7 @@ export class ChatGroupsView extends Themable {
 
 	getActiveChat(): IChat | undefined {
 		const activeResource = this._activeGroup?.activeResourceId.get();
-		return activeResource
-			? this._activeGroup?.chats.get().find(chat => chat.resource.toString() === activeResource)
-			: undefined;
+		return activeResource ? this._activeGroup?.chats.get().find(chat => chat.resource.toString() === activeResource) : undefined;
 	}
 
 	toggleActiveChatPin(): void {
@@ -1106,10 +1126,8 @@ export class ChatGroupsView extends Themable {
 		const COLLAPSE_THRESHOLD = 8;
 		const size = this._grid.getViewSize(view);
 		const gridSize = this._grid.getViewSize();
-		const collapsedHorizontally = size.width <= view.minimumWidth + COLLAPSE_THRESHOLD
-			&& gridSize.width > view.minimumWidth + COLLAPSE_THRESHOLD;
-		const collapsedVertically = size.height <= view.minimumHeight + COLLAPSE_THRESHOLD
-			&& gridSize.height > view.minimumHeight + COLLAPSE_THRESHOLD;
+		const collapsedHorizontally = size.width <= view.minimumWidth + COLLAPSE_THRESHOLD && gridSize.width > view.minimumWidth + COLLAPSE_THRESHOLD;
+		const collapsedVertically = size.height <= view.minimumHeight + COLLAPSE_THRESHOLD && gridSize.height > view.minimumHeight + COLLAPSE_THRESHOLD;
 		return collapsedHorizontally || collapsedVertically;
 	}
 
@@ -1189,11 +1207,16 @@ export class ChatGroupsView extends Themable {
 
 	private _zoneToDirection(zone: ChatDropZone): Direction {
 		switch (zone) {
-			case 'left': return Direction.Left;
-			case 'right': return Direction.Right;
-			case 'top': return Direction.Up;
-			case 'bottom': return Direction.Down;
-			default: return Direction.Right;
+			case 'left':
+				return Direction.Left;
+			case 'right':
+				return Direction.Right;
+			case 'top':
+				return Direction.Up;
+			case 'bottom':
+				return Direction.Down;
+			default:
+				return Direction.Right;
 		}
 	}
 
@@ -1363,9 +1386,9 @@ export class ChatGroupsView extends Themable {
 			groups: this._groups.map(group => ({
 				resourceIds: group.resourceIds.get(),
 				activeResourceId: group.activeResourceId.get(),
-				pinnedResourceId: group.pinnedResourceId.get(),
+				pinnedResourceId: group.pinnedResourceId.get()
 			})),
-			activeGroupIndex: Math.max(0, this._groups.indexOf(this._activeGroup!)),
+			activeGroupIndex: Math.max(0, this._groups.indexOf(this._activeGroup!))
 		};
 	}
 

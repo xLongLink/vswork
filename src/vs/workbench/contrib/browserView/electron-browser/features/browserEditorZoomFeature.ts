@@ -9,7 +9,11 @@ import { RawContextKey, IContextKey, IContextKeyService, ContextKeyExpr } from '
 import { Action2, registerAction2, MenuId } from '../../../../../platform/actions/common/actions.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
@@ -20,7 +24,18 @@ import { browserZoomFactors, browserZoomLabel, browserZoomAccessibilityLabel } f
 import { IBrowserViewModel } from '../../../browserView/common/browserView.js';
 import { BrowserZoomService, IBrowserZoomService, MATCH_WINDOW_ZOOM_LABEL } from '../../../browserView/common/browserZoomService.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, BROWSER_EDITOR_ACTIVE, BrowserActionCategory, BrowserActionGroup, CONTEXT_BROWSER_FOCUSED, CONTEXT_BROWSER_HAS_ERROR, CONTEXT_BROWSER_HAS_URL, IBrowserEditorWidget } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	BROWSER_EDITOR_ACTIVE,
+	BrowserActionCategory,
+	BrowserActionGroup,
+	CONTEXT_BROWSER_FOCUSED,
+	CONTEXT_BROWSER_HAS_ERROR,
+	CONTEXT_BROWSER_HAS_URL,
+	IBrowserEditorWidget
+} from '../browserEditor.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { getZoomLevel, onDidChangeZoomLevel } from '../../../../../base/browser/browser.js';
 import { zoomLevelToZoomFactor } from '../../../../../platform/window/common/window.js';
@@ -29,8 +44,16 @@ import { InstantiationType, registerSingleton } from '../../../../../platform/in
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 
-const CONTEXT_BROWSER_CAN_ZOOM_IN = new RawContextKey<boolean>('browserCanZoomIn', true, localize('browser.canZoomIn', "Whether the browser can zoom in further"));
-const CONTEXT_BROWSER_CAN_ZOOM_OUT = new RawContextKey<boolean>('browserCanZoomOut', true, localize('browser.canZoomOut', "Whether the browser can zoom out further"));
+const CONTEXT_BROWSER_CAN_ZOOM_IN = new RawContextKey<boolean>(
+	'browserCanZoomIn',
+	true,
+	localize('browser.canZoomIn', 'Whether the browser can zoom in further')
+);
+const CONTEXT_BROWSER_CAN_ZOOM_OUT = new RawContextKey<boolean>(
+	'browserCanZoomOut',
+	true,
+	localize('browser.canZoomOut', 'Whether the browser can zoom out further')
+);
 
 /**
  * Transient zoom-level indicator that briefly appears inside the URL bar on zoom changes.
@@ -78,7 +101,7 @@ export class BrowserEditorZoomSupport extends BrowserEditorContribution {
 		editor: BrowserEditor,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IBrowserZoomService private readonly browserZoomService: IBrowserZoomService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super(editor);
 		this._canZoomInContext = CONTEXT_BROWSER_CAN_ZOOM_IN.bindTo(contextKeyService);
@@ -92,9 +115,11 @@ export class BrowserEditorZoomSupport extends BrowserEditorContribution {
 
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		this._updateZoomContext(model);
-		store.add(model.onDidChangeZoom(() => {
-			this._updateZoomContext(model);
-		}));
+		store.add(
+			model.onDidChangeZoom(() => {
+				this._updateZoomContext(model);
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -158,15 +183,15 @@ class ZoomInAction extends Action2 {
 				group: BrowserActionGroup.Zoom,
 				order: 1,
 				when: CONTEXT_BROWSER_CAN_ZOOM_IN,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				when: CONTEXT_BROWSER_FOCUSED,
 				weight: KeybindingWeight.WorkbenchContrib + 75,
 				// Same shortcuts as 'workbench.action.zoomIn'
 				primary: KeyMod.CtrlCmd | KeyCode.Equal,
-				secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Equal, KeyMod.CtrlCmd | KeyCode.NumpadAdd],
-			},
+				secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Equal, KeyMod.CtrlCmd | KeyCode.NumpadAdd]
+			}
 		});
 	}
 
@@ -193,7 +218,7 @@ class ZoomOutAction extends Action2 {
 				group: BrowserActionGroup.Zoom,
 				order: 2,
 				when: CONTEXT_BROWSER_CAN_ZOOM_OUT,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				when: CONTEXT_BROWSER_FOCUSED,
@@ -205,7 +230,7 @@ class ZoomOutAction extends Action2 {
 					primary: KeyMod.CtrlCmd | KeyCode.Minus,
 					secondary: [KeyMod.CtrlCmd | KeyCode.NumpadSubtract]
 				}
-			},
+			}
 		});
 	}
 
@@ -231,15 +256,15 @@ class ResetZoomAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Zoom,
 				order: 3,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				when: CONTEXT_BROWSER_FOCUSED,
 				weight: KeybindingWeight.WorkbenchContrib + 75,
 				// Same shortcuts as 'workbench.action.zoomReset'
 				// (note: both workbench and here use Numpad0 instead of Digit0 to avoid conflicts with keybinding to focus sidebar.)
-				primary: KeyMod.CtrlCmd | KeyCode.Numpad0,
-			},
+				primary: KeyMod.CtrlCmd | KeyCode.Numpad0
+			}
 		});
 	}
 
@@ -264,9 +289,11 @@ class WindowZoomSynchronizer extends Disposable implements IWorkbenchContributio
 	constructor(@IBrowserZoomService browserZoomService: IBrowserZoomService) {
 		super();
 		browserZoomService.notifyWindowZoomChanged(zoomLevelToZoomFactor(getZoomLevel(mainWindow)));
-		this._register(onDidChangeZoomLevel(() => {
-			browserZoomService.notifyWindowZoomChanged(zoomLevelToZoomFactor(getZoomLevel(mainWindow)));
-		}));
+		this._register(
+			onDidChangeZoomLevel(() => {
+				browserZoomService.notifyWindowZoomChanged(zoomLevelToZoomFactor(getZoomLevel(mainWindow)));
+			})
+		);
 	}
 }
 
@@ -283,9 +310,9 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			markdownEnumDescriptions: [
 				localize(
 					{ comment: ['This is the description for a setting enum value.'], key: 'browser.defaultZoomLevel.matchWindow' },
-					'Matches the application\'s current UI zoom level.'
+					"Matches the application's current UI zoom level."
 				),
-				...browserZoomFactors.map(() => ''),
+				...browserZoomFactors.map(() => '')
 			],
 			default: MATCH_WINDOW_ZOOM_LABEL,
 			markdownDescription: localize(

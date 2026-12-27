@@ -12,12 +12,25 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { IConfigurationOverrides, IConfigurationValue, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickTree, IQuickTreeItem, IQuickTreeItemButtonEvent, QuickInputHideReason } from '../../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickTree,
+	IQuickTreeItem,
+	IQuickTreeItemButtonEvent,
+	QuickInputHideReason
+} from '../../../../../../platform/quickinput/common/quickInput.js';
 import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { LanguageModelToolsConfirmationService } from '../../../browser/tools/languageModelToolsConfirmationService.js';
 import { ToolConfirmKind } from '../../../common/chatService/chatService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
-import { computeCombinationKey, ILanguageModelToolConfirmationActions, ILanguageModelToolConfirmationContribution, ILanguageModelToolConfirmationRef, IToolPreApprovalStore } from '../../../common/tools/languageModelToolsConfirmationService.js';
+import {
+	computeCombinationKey,
+	ILanguageModelToolConfirmationActions,
+	ILanguageModelToolConfirmationContribution,
+	ILanguageModelToolConfirmationRef,
+	IToolPreApprovalStore
+} from '../../../common/tools/languageModelToolsConfirmationService.js';
 import { IToolData, ToolDataSource } from '../../../common/tools/languageModelToolsService.js';
 
 class PolicyTestConfigurationService extends TestConfigurationService {
@@ -25,9 +38,7 @@ class PolicyTestConfigurationService extends TestConfigurationService {
 
 	override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 		const result = super.inspect<T>(key, overrides);
-		return key === ChatConfiguration.GlobalAutoApprove
-			? { ...result, policyValue: this.policyRestricted ? false as T : undefined }
-			: result;
+		return key === ChatConfiguration.GlobalAutoApprove ? { ...result, policyValue: this.policyRestricted ? (false as T) : undefined } : result;
 	}
 }
 
@@ -66,14 +77,19 @@ suite('LanguageModelToolsConfirmationService', () => {
 		};
 	}
 
-	async function createCombinationRef(toolId: string, parameters: unknown, combinationLabel: string, combinationArgs?: string): Promise<ILanguageModelToolConfirmationRef> {
+	async function createCombinationRef(
+		toolId: string,
+		parameters: unknown,
+		combinationLabel: string,
+		combinationArgs?: string
+	): Promise<ILanguageModelToolConfirmationRef> {
 		return {
 			...createToolRef(toolId, ToolDataSource.Internal, parameters),
 			combination: {
 				label: combinationLabel,
 				key: await computeCombinationKey(toolId, parameters),
-				arguments: combinationArgs,
-			},
+				arguments: combinationArgs
+			}
 		};
 	}
 
@@ -83,27 +99,46 @@ suite('LanguageModelToolsConfirmationService', () => {
 		let items: IQuickTreeItem[] = [];
 		let shown = 0;
 		const quickTree = upcastPartial<IQuickTree<IQuickTreeItem>>({
-			get itemTree() { return items; },
-			get activeItems() { return items[0].children!.filter(item => item.label === 'More Options...'); },
+			get itemTree() {
+				return items;
+			},
+			get activeItems() {
+				return items[0].children!.filter(item => item.label === 'More Options...');
+			},
 			buttons: [],
 			onDidChangeCheckboxState: Event.None,
 			onDidHide: onDidHide.event,
 			onDidTriggerItemButton: Event.None,
 			onDidTriggerButton: Event.None,
 			onDidAccept: onDidAccept.event,
-			setItemTree: value => { items = value; },
+			setItemTree: value => {
+				items = value;
+			},
 			isCollapsed: () => true,
-			show: () => { shown++; },
+			show: () => {
+				shown++;
+			},
 			hide: () => onDidHide.fire({ reason: QuickInputHideReason.Other }),
-			dispose: () => { },
+			dispose: () => {}
 		});
 		instantiationService.stub(IQuickInputService, { createQuickTree: <T extends IQuickTreeItem>() => quickTree as IQuickTree<T> });
 		service = store.add(instantiationService.createInstance(LanguageModelToolsConfirmationService));
 		let opened = 0;
-		store.add(service.registerConfirmationContribution('fetch', {
-			canUseDefaultApprovals: false,
-			getManageActions: () => [{ label: 'More Options...', pickable: false, closesPicker: true, onDidOpen: () => { opened++; } }],
-		}));
+		store.add(
+			service.registerConfirmationContribution('fetch', {
+				canUseDefaultApprovals: false,
+				getManageActions: () => [
+					{
+						label: 'More Options...',
+						pickable: false,
+						closesPicker: true,
+						onDidOpen: () => {
+							opened++;
+						}
+					}
+				]
+			})
+		);
 		service.manageConfirmationPreferences([{ id: 'fetch', source: ToolDataSource.Internal, displayName: 'Fetch', modelDescription: '' }]);
 		onDidAccept.fire();
 		await Promise.resolve();
@@ -117,28 +152,52 @@ suite('LanguageModelToolsConfirmationService', () => {
 		let items: IQuickTreeItem[] = [];
 		const focused: string[] = [];
 		const quickTree = upcastPartial<IQuickTree<IQuickTreeItem>>({
-			get itemTree() { return items; },
+			get itemTree() {
+				return items;
+			},
 			buttons: [],
 			busy: false,
 			onDidChangeCheckboxState: onDidChangeCheckboxState.event,
 			onDidHide: onDidHide.event,
 			onDidTriggerItemButton: Event.None,
 			onDidAccept: Event.None,
-			setItemTree: value => { items = value; },
+			setItemTree: value => {
+				items = value;
+			},
 			isCollapsed: () => true,
-			expand: item => { focused.push(item.label); },
-			reveal: item => { focused.push(item.label); },
-			show: () => { },
-			dispose: () => { },
+			expand: item => {
+				focused.push(item.label);
+			},
+			reveal: item => {
+				focused.push(item.label);
+			},
+			show: () => {},
+			dispose: () => {}
 		});
 		instantiationService.stub(IQuickInputService, { createQuickTree: <T extends IQuickTreeItem>() => quickTree as IQuickTree<T> });
 		service = store.add(instantiationService.createInstance(LanguageModelToolsConfirmationService));
 		const ref = createMcpToolRef('mcpTool', 'server', 'Test Server');
-		await service.getPreConfirmActions(ref).find(action => action.scope === 'workspace')!.select();
+		await service
+			.getPreConfirmActions(ref)
+			.find(action => action.scope === 'workspace')!
+			.select();
 		const combinationRef = await createCombinationRef(ref.toolId, {}, 'Allow this combination');
-		await service.getPreConfirmActions(combinationRef).find(action => action.scope === 'workspace')!.select();
-		await service.getPostConfirmActions(ref).find(action => action.scope === 'workspace')!.select();
-		const tool: IToolData = { id: ref.toolId, source: ref.source, displayName: 'Tool', modelDescription: '', canRequestPreApproval: true, canRequestPostApproval: true };
+		await service
+			.getPreConfirmActions(combinationRef)
+			.find(action => action.scope === 'workspace')!
+			.select();
+		await service
+			.getPostConfirmActions(ref)
+			.find(action => action.scope === 'workspace')!
+			.select();
+		const tool: IToolData = {
+			id: ref.toolId,
+			source: ref.source,
+			displayName: 'Tool',
+			modelDescription: '',
+			canRequestPreApproval: true,
+			canRequestPostApproval: true
+		};
 		let serverApproved = false;
 		let toolApproved = false;
 		const writes: [string, boolean][] = [];
@@ -148,27 +207,40 @@ suite('LanguageModelToolsConfirmationService', () => {
 			discoveredTools,
 			isDiscovering,
 			placeholder: 'Host approvals',
-			servers: [{ id: 'empty', label: 'Empty Server' }, { id: 'server', label: 'Test Server' }],
+			servers: [
+				{ id: 'empty', label: 'Empty Server' },
+				{ id: 'server', label: 'Test Server' }
+			],
 			isServerApproved: () => serverApproved,
-			setServerApproved: (id, approved) => { serverApproved = approved; writes.push([id, approved]); },
+			setServerApproved: (id, approved) => {
+				serverApproved = approved;
+				writes.push([id, approved]);
+			},
 			isToolApproved: () => toolApproved,
-			setToolApproved: (tool, approved) => { toolApproved = approved; writes.push([tool.id, approved]); },
+			setToolApproved: (tool, approved) => {
+				toolApproved = approved;
+				writes.push([tool.id, approved]);
+			}
 		};
-		store.add(service.registerConfirmationContribution('fetch', {
-			getManageActions: () => [{ label: 'Configure URLs' }],
-		}));
-		service.manageConfirmationPreferences([
-			{ id: 'fetch', source: ToolDataSource.Internal, displayName: 'Fetch', modelDescription: '', canRequestPreApproval: true },
-		], { preApprovalStore, focusToolId: tool.id });
+		store.add(
+			service.registerConfirmationContribution('fetch', {
+				getManageActions: () => [{ label: 'Configure URLs' }]
+			})
+		);
+		service.manageConfirmationPreferences(
+			[{ id: 'fetch', source: ToolDataSource.Internal, displayName: 'Fetch', modelDescription: '', canRequestPreApproval: true }],
+			{ preApprovalStore, focusToolId: tool.id }
+		);
 
-		const snapshot = (entries: readonly IQuickTreeItem[]): object[] => entries.map(item => ({
-			id: item.id,
-			label: item.label,
-			type: (item as IQuickTreeItem & { type?: string }).type,
-			checked: item.checked,
-			pickable: item.pickable,
-			children: item.children ? snapshot(item.children) : [],
-		}));
+		const snapshot = (entries: readonly IQuickTreeItem[]): object[] =>
+			entries.map(item => ({
+				id: item.id,
+				label: item.label,
+				type: (item as IQuickTreeItem & { type?: string }).type,
+				checked: item.checked,
+				pickable: item.pickable,
+				children: item.children ? snapshot(item.children) : []
+			}));
 		const initial = { items: snapshot(items), busy: quickTree.busy, fetchCollapsed: items.find(item => item.id === 'tool/fetch')?.collapsed };
 		transaction(tx => {
 			discoveredTools.set([tool], tx);
@@ -190,57 +262,148 @@ suite('LanguageModelToolsConfirmationService', () => {
 		configurationService.policyRestricted = false;
 		onDidHide.fire({ reason: QuickInputHideReason.Other });
 
-		assert.deepStrictEqual({ initial, discovered, itemsAfterToggle, focused, writes, storedPreApproval, storedPostApproval: service.getPostConfirmAction(ref), buttons: quickTree.buttons, placeholder: quickTree.placeholder }, {
-			initial: {
-				items: [
-					{
-						id: 'server/empty', label: 'Empty Server', type: 'server', checked: false, pickable: false, children: [
-							{ id: 'server-pre/empty', label: 'Run any tool without approval', type: 'server-pre', checked: false, pickable: undefined, children: [] },
-						]
-					},
-					{
-						id: 'server/server', label: 'Test Server', type: 'server', checked: false, pickable: false, children: [
-							{ id: 'server-pre/server', label: 'Run any tool without approval', type: 'server-pre', checked: false, pickable: undefined, children: [] },
-						]
-					},
-					{
-						id: 'tool/fetch', label: 'Fetch', type: 'tool', checked: false, pickable: false, children: [
-							{ id: 'manage/fetch/Configure URLs', label: 'Configure URLs', type: 'manage', checked: undefined, pickable: undefined, children: [] },
-						]
-					},
-				],
-				busy: true,
-				fetchCollapsed: true,
+		assert.deepStrictEqual(
+			{
+				initial,
+				discovered,
+				itemsAfterToggle,
+				focused,
+				writes,
+				storedPreApproval,
+				storedPostApproval: service.getPostConfirmAction(ref),
+				buttons: quickTree.buttons,
+				placeholder: quickTree.placeholder
 			},
-			discovered: {
-				items: [
-					{
-						id: 'server/empty', label: 'Empty Server', type: 'server', checked: false, pickable: false, children: [
-							{ id: 'server-pre/empty', label: 'Run any tool without approval', type: 'server-pre', checked: false, pickable: undefined, children: [] },
-						]
-					},
-					{
-						id: 'server/server', label: 'Test Server', type: 'server', checked: false, pickable: false, children: [
-							{ id: 'server-pre/server', label: 'Run any tool without approval', type: 'server-pre', checked: false, pickable: undefined, children: [] },
-							{ id: 'tool/mcpTool', label: 'Tool', type: 'tool', checked: false, pickable: undefined, children: [] },
-						]
-					},
-					{
-						id: 'tool/fetch', label: 'Fetch', type: 'tool', checked: false, pickable: false, children: [
-							{ id: 'manage/fetch/Configure URLs', label: 'Configure URLs', type: 'manage', checked: undefined, pickable: undefined, children: [] },
-						]
-					},
+			{
+				initial: {
+					items: [
+						{
+							id: 'server/empty',
+							label: 'Empty Server',
+							type: 'server',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'server-pre/empty',
+									label: 'Run any tool without approval',
+									type: 'server-pre',
+									checked: false,
+									pickable: undefined,
+									children: []
+								}
+							]
+						},
+						{
+							id: 'server/server',
+							label: 'Test Server',
+							type: 'server',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'server-pre/server',
+									label: 'Run any tool without approval',
+									type: 'server-pre',
+									checked: false,
+									pickable: undefined,
+									children: []
+								}
+							]
+						},
+						{
+							id: 'tool/fetch',
+							label: 'Fetch',
+							type: 'tool',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'manage/fetch/Configure URLs',
+									label: 'Configure URLs',
+									type: 'manage',
+									checked: undefined,
+									pickable: undefined,
+									children: []
+								}
+							]
+						}
+					],
+					busy: true,
+					fetchCollapsed: true
+				},
+				discovered: {
+					items: [
+						{
+							id: 'server/empty',
+							label: 'Empty Server',
+							type: 'server',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'server-pre/empty',
+									label: 'Run any tool without approval',
+									type: 'server-pre',
+									checked: false,
+									pickable: undefined,
+									children: []
+								}
+							]
+						},
+						{
+							id: 'server/server',
+							label: 'Test Server',
+							type: 'server',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'server-pre/server',
+									label: 'Run any tool without approval',
+									type: 'server-pre',
+									checked: false,
+									pickable: undefined,
+									children: []
+								},
+								{ id: 'tool/mcpTool', label: 'Tool', type: 'tool', checked: false, pickable: undefined, children: [] }
+							]
+						},
+						{
+							id: 'tool/fetch',
+							label: 'Fetch',
+							type: 'tool',
+							checked: false,
+							pickable: false,
+							children: [
+								{
+									id: 'manage/fetch/Configure URLs',
+									label: 'Configure URLs',
+									type: 'manage',
+									checked: undefined,
+									pickable: undefined,
+									children: []
+								}
+							]
+						}
+					],
+					busy: false
+				},
+				itemsAfterToggle: discovered.items,
+				focused: ['Test Server', 'Tool'],
+				writes: [
+					['mcpTool', true],
+					['mcpTool', false],
+					['server', true],
+					['server', false],
+					['server', true]
 				],
-				busy: false,
-			},
-			itemsAfterToggle: discovered.items,
-			focused: ['Test Server', 'Tool'],
-			writes: [['mcpTool', true], ['mcpTool', false], ['server', true], ['server', false], ['server', true]],
-			storedPreApproval: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
-			storedPostApproval: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
-			buttons: [],
-			placeholder: 'Host approvals',
-		});
+				storedPreApproval: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
+				storedPostApproval: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
+				buttons: [],
+				placeholder: 'Host approvals'
+			}
+		);
 	});
 
 	test('retains unchecked contribution rows until rechecked or deleted', async () => {
@@ -250,39 +413,46 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const onDidSetItemTree = store.add(new Emitter<void>());
 		let items: IQuickTreeItem[] = [];
 		const quickTree = upcastPartial<IQuickTree<IQuickTreeItem>>({
-			get itemTree() { return items; },
+			get itemTree() {
+				return items;
+			},
 			onDidChangeCheckboxState: onDidChangeCheckboxState.event,
 			onDidTriggerItemButton: onDidTriggerItemButton.event,
 			onDidHide: onDidHide.event,
 			onDidAccept: Event.None,
-			setItemTree: value => { items = value; onDidSetItemTree.fire(); },
-			show: () => { },
-			dispose: () => { },
+			setItemTree: value => {
+				items = value;
+				onDidSetItemTree.fire();
+			},
+			show: () => {},
+			dispose: () => {}
 		});
 		instantiationService.stub(IQuickInputService, { createQuickTree: <T extends IQuickTreeItem>() => quickTree as IQuickTree<T> });
 		service = store.add(instantiationService.createInstance(LanguageModelToolsConfirmationService));
 		const deleteButton = { tooltip: 'Delete' };
 		let rows = ['first', 'second'];
-		store.add(service.registerConfirmationContribution('testTool', {
-			canUseDefaultApprovals: false,
-			getManageActions: () => [
-				...rows.map(label => ({
-					id: label === 'first' ? 'row/first' : undefined,
-					label,
-					checked: true,
-					buttons: [deleteButton],
-					onDidChangeChecked: async (checked: boolean) => {
-						await Promise.resolve();
-						rows = checked ? [...rows, label] : rows.filter(row => row !== label);
-					},
-					onDidTriggerItemButton: async () => {
-						await Promise.resolve();
-						rows = rows.filter(row => row !== label);
-					},
-				})),
-				{ label: 'Add Row...', pickable: false },
-			],
-		}));
+		store.add(
+			service.registerConfirmationContribution('testTool', {
+				canUseDefaultApprovals: false,
+				getManageActions: () => [
+					...rows.map(label => ({
+						id: label === 'first' ? 'row/first' : undefined,
+						label,
+						checked: true,
+						buttons: [deleteButton],
+						onDidChangeChecked: async (checked: boolean) => {
+							await Promise.resolve();
+							rows = checked ? [...rows, label] : rows.filter(row => row !== label);
+						},
+						onDidTriggerItemButton: async () => {
+							await Promise.resolve();
+							rows = rows.filter(row => row !== label);
+						}
+					})),
+					{ label: 'Add Row...', pickable: false }
+				]
+			})
+		);
 		const tools: IToolData[] = [{ id: 'testTool', source: ToolDataSource.Internal, displayName: 'Tool', modelDescription: '' }];
 		service.manageConfirmationPreferences(tools, { defaultScope: 'session' });
 
@@ -311,30 +481,33 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const deleted = snapshot();
 		onDidHide.fire({ reason: QuickInputHideReason.Other });
 
-		assert.deepStrictEqual({ initial, unchecked, bothUnchecked, restored, deleted, rows }, {
-			initial: [
-				['manage/testTool/row/first', 'first', true],
-				['manage/testTool/second', 'second', true],
-				['manage/testTool/Add Row...', 'Add Row...', undefined],
-			],
-			unchecked: [
-				['manage/testTool/row/first', 'first', false],
-				['manage/testTool/second', 'second', true],
-				['manage/testTool/Add Row...', 'Add Row...', undefined],
-			],
-			bothUnchecked: [
-				['manage/testTool/row/first', 'first', false],
-				['manage/testTool/second', 'second', false],
-				['manage/testTool/Add Row...', 'Add Row...', undefined],
-			],
-			restored: [
-				['manage/testTool/second', 'second', true],
-				['manage/testTool/row/first', 'first', true],
-				['manage/testTool/Add Row...', 'Add Row...', undefined],
-			],
-			deleted: [['manage/testTool/Add Row...', 'Add Row...', undefined]],
-			rows: [],
-		});
+		assert.deepStrictEqual(
+			{ initial, unchecked, bothUnchecked, restored, deleted, rows },
+			{
+				initial: [
+					['manage/testTool/row/first', 'first', true],
+					['manage/testTool/second', 'second', true],
+					['manage/testTool/Add Row...', 'Add Row...', undefined]
+				],
+				unchecked: [
+					['manage/testTool/row/first', 'first', false],
+					['manage/testTool/second', 'second', true],
+					['manage/testTool/Add Row...', 'Add Row...', undefined]
+				],
+				bothUnchecked: [
+					['manage/testTool/row/first', 'first', false],
+					['manage/testTool/second', 'second', false],
+					['manage/testTool/Add Row...', 'Add Row...', undefined]
+				],
+				restored: [
+					['manage/testTool/second', 'second', true],
+					['manage/testTool/row/first', 'first', true],
+					['manage/testTool/Add Row...', 'Add Row...', undefined]
+				],
+				deleted: [['manage/testTool/Add Row...', 'Add Row...', undefined]],
+				rows: []
+			}
+		);
 	});
 
 	test('serializes contribution checkbox and button handlers before they read settings', async () => {
@@ -347,7 +520,9 @@ suite('LanguageModelToolsConfirmationService', () => {
 		let items: IQuickTreeItem[] = [];
 		let rebuilds = 0;
 		const quickTree = upcastPartial<IQuickTree<IQuickTreeItem>>({
-			get itemTree() { return items; },
+			get itemTree() {
+				return items;
+			},
 			onDidChangeCheckboxState: onDidChangeCheckboxState.event,
 			onDidTriggerItemButton: onDidTriggerItemButton.event,
 			onDidHide: onDidHide.event,
@@ -358,8 +533,8 @@ suite('LanguageModelToolsConfirmationService', () => {
 					void rebuilt.complete();
 				}
 			},
-			show: () => { },
-			dispose: () => { },
+			show: () => {},
+			dispose: () => {}
 		});
 		instantiationService.stub(IQuickInputService, { createQuickTree: <T extends IQuickTreeItem>() => quickTree as IQuickTree<T> });
 		service = store.add(instantiationService.createInstance(LanguageModelToolsConfirmationService));
@@ -375,14 +550,18 @@ suite('LanguageModelToolsConfirmationService', () => {
 			approvals = [...current, label];
 		};
 		const deleteButton = { tooltip: 'Delete' };
-		store.add(service.registerConfirmationContribution('testTool', {
-			canUseDefaultApprovals: false,
-			getManageActions: () => [
-				{ label: 'first', checked: false, onDidChangeChecked: () => update('first') },
-				{ label: 'second', buttons: [deleteButton], onDidTriggerItemButton: () => update('second') },
-			],
-		}));
-		service.manageConfirmationPreferences([{ id: 'testTool', source: ToolDataSource.Internal, displayName: 'Tool', modelDescription: '' }], { defaultScope: 'session' });
+		store.add(
+			service.registerConfirmationContribution('testTool', {
+				canUseDefaultApprovals: false,
+				getManageActions: () => [
+					{ label: 'first', checked: false, onDidChangeChecked: () => update('first') },
+					{ label: 'second', buttons: [deleteButton], onDidTriggerItemButton: () => update('second') }
+				]
+			})
+		);
+		service.manageConfirmationPreferences([{ id: 'testTool', source: ToolDataSource.Internal, displayName: 'Tool', modelDescription: '' }], {
+			defaultScope: 'session'
+		});
 		onDidChangeCheckboxState.fire({ ...items[0].children![0], checked: true });
 		onDidTriggerItemButton.fire({ item: items[0].children![1], button: deleteButton });
 		await firstStarted.p;
@@ -391,11 +570,14 @@ suite('LanguageModelToolsConfirmationService', () => {
 		await rebuilt.p;
 		onDidHide.fire({ reason: QuickInputHideReason.Other });
 
-		assert.deepStrictEqual({ beforeWrite, started, approvals }, {
-			beforeWrite: { started: ['first'], approvals: [] },
-			started: ['first', 'second'],
-			approvals: ['first', 'second'],
-		});
+		assert.deepStrictEqual(
+			{ beforeWrite, started, approvals },
+			{
+				beforeWrite: { started: ['first'], approvals: [] },
+				started: ['first', 'second'],
+				approvals: ['first', 'second']
+			}
+		);
 	});
 
 	test('getPreConfirmAction returns undefined by default', () => {
@@ -607,7 +789,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 
 	test('registerConfirmationContribution allows custom pre-confirm actions', () => {
 		const contribution: ILanguageModelToolConfirmationContribution = {
-			getPreConfirmAction: (ref) => {
+			getPreConfirmAction: ref => {
 				return { type: ToolConfirmKind.UserAction };
 			}
 		};
@@ -623,7 +805,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 
 	test('registerConfirmationContribution allows custom post-confirm actions', () => {
 		const contribution: ILanguageModelToolConfirmationContribution = {
-			getPostConfirmAction: (ref) => {
+			getPostConfirmAction: ref => {
 				return { type: ToolConfirmKind.UserAction };
 			}
 		};
@@ -650,7 +832,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 		];
 
 		const contribution: ILanguageModelToolConfirmationContribution = {
-			getPreConfirmActions: (ref) => customActions
+			getPreConfirmActions: ref => customActions
 		};
 
 		store.add(service.registerConfirmationContribution('customTool', contribution));
@@ -674,7 +856,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 
 		const contribution: ILanguageModelToolConfirmationContribution = {
 			canUseDefaultApprovals: false,
-			getPreConfirmActions: (ref) => customActions
+			getPreConfirmActions: ref => customActions
 		};
 
 		store.add(service.registerConfirmationContribution('customTool', contribution));
@@ -688,7 +870,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 
 	test('contribution getPreConfirmAction takes precedence over default stores', () => {
 		const contribution: ILanguageModelToolConfirmationContribution = {
-			getPreConfirmAction: (ref) => {
+			getPreConfirmAction: ref => {
 				return { type: ToolConfirmKind.UserAction };
 			}
 		};
@@ -708,78 +890,106 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const combinationRef = await createCombinationRef('combinationTool', { path: 'file.txt' }, 'Allow file.txt');
 		const mcpRef = createMcpToolRef('mcpTool', 'serverId', 'Test Server');
 
-		await service.getPreConfirmActions(preRef).find(action => action.scope === 'workspace')!.select();
-		await service.getPostConfirmActions(postRef).find(action => action.scope === 'profile')!.select();
-		await service.getPreConfirmActions(combinationRef).find(action => action.scope === 'session' && action.label.includes('file.txt'))!.select();
-		await service.getPreConfirmActions(mcpRef).find(action => action.scope === 'profile' && action.label.includes('Test Server'))!.select();
-		await service.getPostConfirmActions(mcpRef).find(action => action.scope === 'workspace' && action.label.includes('Test Server'))!.select();
+		await service
+			.getPreConfirmActions(preRef)
+			.find(action => action.scope === 'workspace')!
+			.select();
+		await service
+			.getPostConfirmActions(postRef)
+			.find(action => action.scope === 'profile')!
+			.select();
+		await service
+			.getPreConfirmActions(combinationRef)
+			.find(action => action.scope === 'session' && action.label.includes('file.txt'))!
+			.select();
+		await service
+			.getPreConfirmActions(mcpRef)
+			.find(action => action.scope === 'profile' && action.label.includes('Test Server'))!
+			.select();
+		await service
+			.getPostConfirmActions(mcpRef)
+			.find(action => action.scope === 'workspace' && action.label.includes('Test Server'))!
+			.select();
 
 		configurationService.policyRestricted = true;
-		assert.deepStrictEqual({
-			pre: service.getPreConfirmAction(preRef),
-			post: service.getPostConfirmAction(postRef),
-			combination: service.getPreConfirmAction(combinationRef),
-			mcpPre: service.getPreConfirmAction(mcpRef),
-			mcpPost: service.getPostConfirmAction(mcpRef),
-		}, {
-			pre: undefined,
-			post: undefined,
-			combination: undefined,
-			mcpPre: undefined,
-			mcpPost: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				pre: service.getPreConfirmAction(preRef),
+				post: service.getPostConfirmAction(postRef),
+				combination: service.getPreConfirmAction(combinationRef),
+				mcpPre: service.getPreConfirmAction(mcpRef),
+				mcpPost: service.getPostConfirmAction(mcpRef)
+			},
+			{
+				pre: undefined,
+				post: undefined,
+				combination: undefined,
+				mcpPre: undefined,
+				mcpPost: undefined
+			}
+		);
 
 		configurationService.policyRestricted = false;
-		assert.deepStrictEqual({
-			pre: service.getPreConfirmAction(preRef),
-			post: service.getPostConfirmAction(postRef),
-			combination: service.getPreConfirmAction(combinationRef),
-			mcpPre: service.getPreConfirmAction(mcpRef),
-			mcpPost: service.getPostConfirmAction(mcpRef),
-		}, {
-			pre: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
-			post: { type: ToolConfirmKind.LmServicePerTool, scope: 'profile' },
-			combination: { type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
-			mcpPre: { type: ToolConfirmKind.LmServicePerTool, scope: 'profile' },
-			mcpPost: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
-		});
+		assert.deepStrictEqual(
+			{
+				pre: service.getPreConfirmAction(preRef),
+				post: service.getPostConfirmAction(postRef),
+				combination: service.getPreConfirmAction(combinationRef),
+				mcpPre: service.getPreConfirmAction(mcpRef),
+				mcpPost: service.getPostConfirmAction(mcpRef)
+			},
+			{
+				pre: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' },
+				post: { type: ToolConfirmKind.LmServicePerTool, scope: 'profile' },
+				combination: { type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
+				mcpPre: { type: ToolConfirmKind.LmServicePerTool, scope: 'profile' },
+				mcpPost: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' }
+			}
+		);
 	});
 
 	test('policy restriction suppresses default actions but preserves contribution decisions and actions', async () => {
-		const customActions: ILanguageModelToolConfirmationActions[] = [{
-			label: 'Custom Pre Action',
-			select: async () => true,
-		}];
+		const customActions: ILanguageModelToolConfirmationActions[] = [
+			{
+				label: 'Custom Pre Action',
+				select: async () => true
+			}
+		];
 		const contribution: ILanguageModelToolConfirmationContribution = {
 			getPreConfirmAction: () => ({ type: ToolConfirmKind.UserAction }),
 			getPostConfirmAction: () => ({ type: ToolConfirmKind.UserAction }),
 			getPreConfirmActions: () => customActions,
-			getPostConfirmActions: () => [{
-				label: 'Custom Post Action',
-				select: async () => true,
-			}],
+			getPostConfirmActions: () => [
+				{
+					label: 'Custom Post Action',
+					select: async () => true
+				}
+			]
 		};
 		store.add(service.registerConfirmationContribution('customTool', contribution));
 		const ref: ILanguageModelToolConfirmationRef = {
 			...createMcpToolRef('customTool', 'serverId', 'Test Server'),
 			combination: {
 				label: 'Allow custom combination',
-				key: await computeCombinationKey('customTool', {}),
-			},
+				key: await computeCombinationKey('customTool', {})
+			}
 		};
 
 		configurationService.policyRestricted = true;
-		assert.deepStrictEqual({
-			preDecision: service.getPreConfirmAction(ref),
-			postDecision: service.getPostConfirmAction(ref),
-			preActions: service.getPreConfirmActions(ref).map(action => action.label),
-			postActions: service.getPostConfirmActions(ref).map(action => action.label),
-		}, {
-			preDecision: { type: ToolConfirmKind.UserAction },
-			postDecision: { type: ToolConfirmKind.UserAction },
-			preActions: ['Custom Pre Action'],
-			postActions: ['Custom Post Action'],
-		});
+		assert.deepStrictEqual(
+			{
+				preDecision: service.getPreConfirmAction(ref),
+				postDecision: service.getPostConfirmAction(ref),
+				preActions: service.getPreConfirmActions(ref).map(action => action.label),
+				postActions: service.getPostConfirmActions(ref).map(action => action.label)
+			},
+			{
+				preDecision: { type: ToolConfirmKind.UserAction },
+				postDecision: { type: ToolConfirmKind.UserAction },
+				preActions: ['Custom Pre Action'],
+				postActions: ['Custom Post Action']
+			}
+		);
 	});
 
 	test('contribution with canUseDefaultApprovals=false prevents default store checks', () => {
@@ -841,7 +1051,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 
 	test('disposing contribution registration removes it', () => {
 		const contribution: ILanguageModelToolConfirmationContribution = {
-			getPreConfirmAction: (ref) => {
+			getPreConfirmAction: ref => {
 				return { type: ToolConfirmKind.UserAction };
 			}
 		};
@@ -1022,8 +1232,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const ref = await createCombinationRef('testTool', { file: 'foo.txt' }, 'Allow reading "foo.txt"');
 
 		const actions = service.getPreConfirmActions(ref);
-		const toolSessionAction = actions.find(a => a.label.includes('Session')
-			&& !a.label.includes('foo.txt') && !a.label.includes('Server'));
+		const toolSessionAction = actions.find(a => a.label.includes('Session') && !a.label.includes('foo.txt') && !a.label.includes('Server'));
 		assert.ok(toolSessionAction);
 		await toolSessionAction.select();
 
@@ -1079,7 +1288,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const storageService = instantiationService.get(IStorageService);
 		const data: Record<string, string | boolean> = {
 			'tool1:combination:12345': 'Allow reading foo.txt',
-			'tool2': true,
+			'tool2': true
 		};
 		storageService.store('chat/autoconfirm', JSON.stringify(data), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 
@@ -1095,7 +1304,7 @@ suite('LanguageModelToolsConfirmationService', () => {
 		const storageService = instantiationService.get(IStorageService);
 		const data: Record<string, string | boolean | { label?: string; arguments?: string }> = {
 			'tool1:combination:12345': { label: 'Allow reading foo.txt', arguments: '["foo.txt"]' },
-			'tool2:combination:67890': { label: 'Allow command with args' },
+			'tool2:combination:67890': { label: 'Allow command with args' }
 		};
 		storageService.store('chat/autoconfirm-combination', JSON.stringify(data), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 
@@ -1104,11 +1313,11 @@ suite('LanguageModelToolsConfirmationService', () => {
 		// Both combination keys should be auto-confirmed
 		const ref1: ILanguageModelToolConfirmationRef = {
 			...createToolRef('tool1'),
-			combination: { label: 'Allow reading foo.txt', key: 'tool1:combination:12345', arguments: '["foo.txt"]' },
+			combination: { label: 'Allow reading foo.txt', key: 'tool1:combination:12345', arguments: '["foo.txt"]' }
 		};
 		const ref2: ILanguageModelToolConfirmationRef = {
 			...createToolRef('tool2'),
-			combination: { label: 'Allow command with args', key: 'tool2:combination:67890' },
+			combination: { label: 'Allow command with args', key: 'tool2:combination:67890' }
 		};
 
 		assert.deepStrictEqual(newService.getPreConfirmAction(ref1), { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' });

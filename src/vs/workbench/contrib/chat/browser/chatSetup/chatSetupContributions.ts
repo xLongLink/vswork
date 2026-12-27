@@ -39,7 +39,15 @@ import { ToggleTitleBarConfigAction } from '../../../../browser/parts/titlebar/t
 import { ACCOUNTS_SHARED_SIGN_IN_GROUP } from '../../../../common/activity.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
-import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementContextKeys, ChatEntitlementRequests, ChatEntitlementService, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	ChatEntitlementContext,
+	ChatEntitlementContextKeys,
+	ChatEntitlementRequests,
+	ChatEntitlementService,
+	IChatEntitlementService,
+	isProUser
+} from '../../../../services/chat/common/chatEntitlementService.js';
 import { EnablementState, IWorkbenchExtensionEnablementService } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { ExtensionUrlHandlerOverrideRegistry, IExtensionUrlHandlerOverride } from '../../../../services/extensions/browser/extensionUrlHandler.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
@@ -58,14 +66,22 @@ import { CHAT_CATEGORY, CHAT_SETUP_ACTION_ID, CHAT_SETUP_SUPPORT_ANONYMOUS_ACTIO
 import { ChatViewContainerId, IChatWidget, IChatWidgetService } from '../chat.js';
 import { ChatInputNotificationSeverity, IChatInputNotificationService } from '../widget/input/chatInputNotificationService.js';
 import { chatViewsWelcomeRegistry } from '../viewsWelcome/chatViewsWelcome.js';
-import { buildUpgradeUrlWithRedirect, ChatSetupAnonymous, ChatSetupSource, ChatSetupStrategy, IChatSetupCommandOptions, IChatSetupResult, refreshTokens } from './chatSetup.js';
+import {
+	buildUpgradeUrlWithRedirect,
+	ChatSetupAnonymous,
+	ChatSetupSource,
+	ChatSetupStrategy,
+	IChatSetupCommandOptions,
+	IChatSetupResult,
+	refreshTokens
+} from './chatSetup.js';
 import { ChatSetupController } from './chatSetupController.js';
 import { GrowthSessionController, registerGrowthSession } from './chatSetupGrowthSession.js';
 import { AICodeActionsHelper, AINewSymbolNamesProvider, ChatCodeActionsProvider, SetupAgent } from './chatSetupProviders.js';
 import { ChatSetup } from './chatSetupRunner.js';
 
 const defaultChat = {
-	chatExtensionId: product.defaultChatAgent?.chatExtensionId ?? '',
+	chatExtensionId: product.defaultChatAgent?.chatExtensionId ?? ''
 };
 
 const SIGN_IN_TITLE_BAR_ACTION_ID = 'workbench.action.chat.signInIndicator';
@@ -73,11 +89,10 @@ const SIGN_IN_TITLE_BAR_ACTION_ID = 'workbench.action.chat.signInIndicator';
 export const ChatSetupFromAccountsWhen = ContextKeyExpr.and(
 	ChatContextKeys.Setup.hidden.negate(),
 	ChatContextKeys.Setup.disabledInWorkspace.negate(),
-	CONTEXT_DEFAULT_ACCOUNT_STATE.notEqualsTo(DefaultAccountStatus.Available),
+	CONTEXT_DEFAULT_ACCOUNT_STATE.notEqualsTo(DefaultAccountStatus.Available)
 );
 
 export class ChatSetupContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatSetup';
 
 	constructor(
@@ -91,7 +106,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
@@ -119,43 +134,65 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		const codeActionsProviderDisposables = markAsSingleton(new MutableDisposable());
 
 		const updateRegistration = () => {
-
 			// Agent + Tools
 			{
 				if (!context.state.hidden && !context.state.disabledInWorkspace) {
-
 					// Default Agents (always, even if installed to allow for speedy requests right on startup)
 					if (!defaultAgentDisposables.value) {
-						const disposables = defaultAgentDisposables.value = new DisposableStore();
+						const disposables = (defaultAgentDisposables.value = new DisposableStore());
 
 						// Panel Agents
 						const panelAgentDisposables = disposables.add(new DisposableStore());
 						for (const mode of [ChatModeKind.Ask, ChatModeKind.Edit, ChatModeKind.Agent]) {
-							const { agent, disposable } = SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.Chat, mode, context, controller);
+							const { agent, disposable } = SetupAgent.registerDefaultAgents(
+								this.instantiationService,
+								ChatAgentLocation.Chat,
+								mode,
+								context,
+								controller
+							);
 							panelAgentDisposables.add(disposable);
-							panelAgentDisposables.add(agent.onUnresolvableError(() => {
-								const panelAgentHasGuidance = chatViewsWelcomeRegistry.get().some(descriptor => this.contextKeyService.contextMatchesRules(descriptor.when));
-								if (panelAgentHasGuidance) {
-									// An unresolvable error from our agent registrations means that
-									// Chat is unhealthy for some reason. We clear our panel
-									// registration to give Chat a chance to show a custom message
-									// to the user from the views and stop pretending as if there was
-									// a functional agent.
-									this.logService.error('[chat setup] Unresolvable error from Chat agent registration, clearing registration.');
-									panelAgentDisposables.dispose();
-								}
-							}));
+							panelAgentDisposables.add(
+								agent.onUnresolvableError(() => {
+									const panelAgentHasGuidance = chatViewsWelcomeRegistry
+										.get()
+										.some(descriptor => this.contextKeyService.contextMatchesRules(descriptor.when));
+									if (panelAgentHasGuidance) {
+										// An unresolvable error from our agent registrations means that
+										// Chat is unhealthy for some reason. We clear our panel
+										// registration to give Chat a chance to show a custom message
+										// to the user from the views and stop pretending as if there was
+										// a functional agent.
+										this.logService.error('[chat setup] Unresolvable error from Chat agent registration, clearing registration.');
+										panelAgentDisposables.dispose();
+									}
+								})
+							);
 						}
 
 						// Inline Agents
-						disposables.add(SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.Terminal, ChatModeKind.Ask, context, controller).disposable);
-						disposables.add(SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.Notebook, ChatModeKind.Ask, context, controller).disposable);
-						disposables.add(SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.EditorInline, ChatModeKind.Ask, context, controller).disposable);
+						disposables.add(
+							SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.Terminal, ChatModeKind.Ask, context, controller)
+								.disposable
+						);
+						disposables.add(
+							SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.Notebook, ChatModeKind.Ask, context, controller)
+								.disposable
+						);
+						disposables.add(
+							SetupAgent.registerDefaultAgents(this.instantiationService, ChatAgentLocation.EditorInline, ChatModeKind.Ask, context, controller)
+								.disposable
+						);
 					}
 
 					// Built-In Agent + Tool (unless completed, signed-in and enabled)
-					if ((!context.state.completed || context.state.entitlement === ChatEntitlement.Unknown || context.state.entitlement === ChatEntitlement.Unresolved) && !vscodeAgentDisposables.value) {
-						const disposables = vscodeAgentDisposables.value = new DisposableStore();
+					if (
+						(!context.state.completed ||
+							context.state.entitlement === ChatEntitlement.Unknown ||
+							context.state.entitlement === ChatEntitlement.Unresolved) &&
+						!vscodeAgentDisposables.value
+					) {
+						const disposables = (vscodeAgentDisposables.value = new DisposableStore());
 						disposables.add(SetupAgent.registerBuiltInAgents(this.instantiationService, context, controller));
 					}
 				} else {
@@ -209,9 +246,11 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 					disposables.add(registerGrowthSession(this.chatSessionsService, controller));
 					// Fully unregister when dismissed to prevent cached session from
 					// appearing during filtered model updates from other providers.
-					disposables.add(controller.onDidDismiss(() => {
-						growthSessionDisposables.clear();
-					}));
+					disposables.add(
+						controller.onDidDismiss(() => {
+							growthSessionDisposables.clear();
+						})
+					);
 					growthSessionDisposables.value = disposables;
 				} else {
 					disposables.dispose();
@@ -226,12 +265,10 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 	}
 
 	private registerActions(context: ChatEntitlementContext, requests: ChatEntitlementRequests, controller: Lazy<ChatSetupController>): void {
-
 		//#region Global Chat Setup Actions
 
 		class ChatSetupTriggerAction extends Action2 {
-
-			static CHAT_SETUP_ACTION_LABEL = localize2('triggerChatSetup', "Use AI Features with Copilot for free...");
+			static CHAT_SETUP_ACTION_LABEL = localize2('triggerChatSetup', 'Use AI Features with Copilot for free...');
 
 			constructor() {
 				super({
@@ -249,7 +286,11 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				});
 			}
 
-			override async run(accessor: ServicesAccessor, mode?: ChatModeKind | string, options?: IChatSetupCommandOptions): Promise<boolean | IChatSetupResult> {
+			override async run(
+				accessor: ServicesAccessor,
+				mode?: ChatModeKind | string,
+				options?: IChatSetupCommandOptions
+			): Promise<boolean | IChatSetupResult> {
 				const widgetService = accessor.get(IChatWidgetService);
 				const instantiationService = accessor.get(IInstantiationService);
 				const dialogService = accessor.get(IDialogService);
@@ -285,8 +326,8 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				if (success === false && !result.errorAlreadyHandled && !lifecycleService.willShutdown) {
 					const { confirmed } = await dialogService.confirm({
 						type: Severity.Error,
-						message: localize('setupErrorDialog', "Chat setup failed. Would you like to try again?"),
-						primaryButton: localize('retry', "Retry"),
+						message: localize('setupErrorDialog', 'Chat setup failed. Would you like to try again?'),
+						primaryButton: localize('retry', 'Retry')
 					});
 
 					if (confirmed) {
@@ -311,7 +352,6 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		}
 
 		class ChatSetupTriggerSupportAnonymousAction extends Action2 {
-
 			constructor() {
 				super({
 					id: CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID,
@@ -319,12 +359,18 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				});
 			}
 
-			override async run(accessor: ServicesAccessor, options?: { dialogIcon?: ThemeIcon; dialogTitle?: string; setupStrategy?: ChatSetupStrategy; telemetrySource?: ChatSetupSource }): Promise<unknown> {
+			override async run(
+				accessor: ServicesAccessor,
+				options?: { dialogIcon?: ThemeIcon; dialogTitle?: string; setupStrategy?: ChatSetupStrategy; telemetrySource?: ChatSetupSource }
+			): Promise<unknown> {
 				const commandService = accessor.get(ICommandService);
 				const telemetryService = accessor.get(ITelemetryService);
 				const chatEntitlementService = accessor.get(IChatEntitlementService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'api' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: CHAT_SETUP_ACTION_ID,
+					from: 'api'
+				});
 
 				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, {
 					telemetrySource: ChatSetupSource.AnonymousCommand,
@@ -335,11 +381,10 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		}
 
 		class ChatSetupTriggerForceSignInDialogAction extends Action2 {
-
 			constructor() {
 				super({
 					id: 'workbench.action.chat.triggerSetupForceSignIn',
-					title: localize2('forceSignIn', "Sign in to use GitHub Copilot")
+					title: localize2('forceSignIn', 'Sign in to use GitHub Copilot')
 				});
 			}
 
@@ -347,14 +392,19 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const commandService = accessor.get(ICommandService);
 				const telemetryService = accessor.get(ITelemetryService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'api' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: CHAT_SETUP_ACTION_ID,
+					from: 'api'
+				});
 
-				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, { forceSignInDialog: true, telemetrySource: ChatSetupSource.ForcedSignInCommand });
+				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, {
+					forceSignInDialog: true,
+					telemetrySource: ChatSetupSource.ForcedSignInCommand
+				});
 			}
 		}
 
 		class ChatSetupTriggerAnonymousWithoutDialogAction extends Action2 {
-
 			constructor() {
 				super({
 					id: 'workbench.action.chat.triggerSetupAnonymousWithoutDialog',
@@ -366,23 +416,25 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const commandService = accessor.get(ICommandService);
 				const telemetryService = accessor.get(ITelemetryService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'api' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: CHAT_SETUP_ACTION_ID,
+					from: 'api'
+				});
 
 				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, { forceAnonymous: ChatSetupAnonymous.EnabledWithoutDialog });
 			}
 		}
 
 		class ChatSetupFromAccountsAction extends Action2 {
-
 			constructor() {
 				super({
 					id: 'workbench.action.chat.triggerSetupFromAccounts',
-					title: localize2('triggerChatSetupFromAccounts', "Sign in to use GitHub Copilot..."),
+					title: localize2('triggerChatSetupFromAccounts', 'Sign in to use GitHub Copilot...'),
 					menu: {
 						id: MenuId.AccountsContext,
 						group: ACCOUNTS_SHARED_SIGN_IN_GROUP,
 						// Keep Copilot sign-in available after prior setup and alongside non-Copilot models.
-						when: ChatSetupFromAccountsWhen,
+						when: ChatSetupFromAccountsWhen
 					}
 				});
 			}
@@ -391,14 +443,16 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const commandService = accessor.get(ICommandService);
 				const telemetryService = accessor.get(ITelemetryService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'accounts' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: CHAT_SETUP_ACTION_ID,
+					from: 'accounts'
+				});
 
 				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, { telemetrySource: ChatSetupSource.Accounts });
 			}
 		}
 
 		class ChatSetupSignInTitleBarAction extends Action2 {
-
 			static readonly ID = SIGN_IN_TITLE_BAR_ACTION_ID;
 
 			constructor() {
@@ -406,21 +460,23 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 					id: ChatSetupSignInTitleBarAction.ID,
 					title: localize('signInIndicatorTitleBarAction', 'Sign In'),
 					f1: false,
-					menu: [{
-						id: MenuId.TitleBarAdjacentCenter,
-						order: 0,
-						when: ContextKeyExpr.and(
-							IsWebContext.negate(),
-							ChatContextKeys.Entitlement.signedOut,
-							CONTEXT_DEFAULT_ACCOUNT_STATE.notEqualsTo(DefaultAccountStatus.Available), // hide only when signed in (a default GitHub account is present); still shown while signed out or before the account state resolves, incl. untrusted workspaces — no auth prompt
-							ChatEntitlementContextKeys.hasByokModels.negate(),
-							ChatContextKeys.Setup.hidden.negate(),
-							ChatContextKeys.Setup.disabledInWorkspace.negate(),
-							ContextKeyExpr.equals(`config.${ChatConfiguration.TitleBarSignInEnabled}`, true),
-							UpdateTitleBarEditorVisibleContext.negate(),
-							InEditorZenModeContext.negate(),
-						),
-					}]
+					menu: [
+						{
+							id: MenuId.TitleBarAdjacentCenter,
+							order: 0,
+							when: ContextKeyExpr.and(
+								IsWebContext.negate(),
+								ChatContextKeys.Entitlement.signedOut,
+								CONTEXT_DEFAULT_ACCOUNT_STATE.notEqualsTo(DefaultAccountStatus.Available), // hide only when signed in (a default GitHub account is present); still shown while signed out or before the account state resolves, incl. untrusted workspaces — no auth prompt
+								ChatEntitlementContextKeys.hasByokModels.negate(),
+								ChatContextKeys.Setup.hidden.negate(),
+								ChatContextKeys.Setup.disabledInWorkspace.negate(),
+								ContextKeyExpr.equals(`config.${ChatConfiguration.TitleBarSignInEnabled}`, true),
+								UpdateTitleBarEditorVisibleContext.negate(),
+								InEditorZenModeContext.negate()
+							)
+						}
+					]
 				});
 			}
 
@@ -428,7 +484,10 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const commandService = accessor.get(ICommandService);
 				const telemetryService = accessor.get(ITelemetryService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'titlebar' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: CHAT_SETUP_ACTION_ID,
+					from: 'titlebar'
+				});
 
 				return commandService.executeCommand(CHAT_SETUP_ACTION_ID, undefined, { telemetrySource: ChatSetupSource.TitleBar });
 			}
@@ -439,13 +498,13 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				super(
 					ChatConfiguration.TitleBarSignInEnabled,
 					localize('toggle.chatSignIn', 'Copilot Sign In'),
-					localize('toggle.chatSignInDescription', "Toggle visibility of the Copilot Sign In button in title bar"),
+					localize('toggle.chatSignInDescription', 'Toggle visibility of the Copilot Sign In button in title bar'),
 					3,
 					ContextKeyExpr.and(
 						IsWebContext.negate(),
 						ChatContextKeys.Entitlement.signedOut,
 						ChatContextKeys.Setup.hidden.negate(),
-						ChatContextKeys.Setup.disabledInWorkspace.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
 					)
 				);
 			}
@@ -456,16 +515,13 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 			constructor() {
 				super({
 					id: 'workbench.action.chat.upgradePlan',
-					title: localize2('managePlan', "Upgrade to GitHub Copilot Pro"),
+					title: localize2('managePlan', 'Upgrade to GitHub Copilot Pro'),
 					category: localize2('chat.category', 'Chat'),
 					f1: true,
 					precondition: ContextKeyExpr.and(
 						ChatContextKeys.Setup.hidden.negate(),
 						ChatContextKeys.Setup.disabledInWorkspace.negate(),
-						ContextKeyExpr.or(
-							ChatContextKeys.Entitlement.canSignUp,
-							ChatContextKeys.Entitlement.planFree
-						)
+						ContextKeyExpr.or(ChatContextKeys.Entitlement.canSignUp, ChatContextKeys.Entitlement.planFree)
 					),
 					menu: {
 						id: MenuId.ChatTitleBarMenu,
@@ -473,10 +529,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 						order: 1,
 						when: ContextKeyExpr.and(
 							ChatContextKeys.Entitlement.planFree,
-							ContextKeyExpr.or(
-								ChatContextKeys.chatQuotaExceeded,
-								ChatContextKeys.completionsQuotaExceeded
-							)
+							ContextKeyExpr.or(ChatContextKeys.chatQuotaExceeded, ChatContextKeys.completionsQuotaExceeded)
 						)
 					}
 				});
@@ -490,11 +543,14 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const defaultAccountService = accessor.get(IDefaultAccountService);
 				const productService = accessor.get(IProductService);
 
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: 'workbench.action.chat.upgradePlan', from: 'command' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: 'workbench.action.chat.upgradePlan',
+					from: 'command'
+				});
 
 				const baseUrl = defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotUpgrade);
 				if (!baseUrl) {
-					throw new Error(localize('githubUrlUnavailable', "The GitHub Enterprise URL is unavailable. Sign in and try again."));
+					throw new Error(localize('githubUrlUnavailable', 'The GitHub Enterprise URL is unavailable. Sign in and try again.'));
 				}
 				const upgradeUrl = buildUpgradeUrlWithRedirect(baseUrl, productService.urlProtocol, productService.quality);
 				openerService.open(upgradeUrl);
@@ -524,7 +580,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 			constructor() {
 				super({
 					id: 'workbench.action.chat.manageAdditionalSpend',
-					title: localize2('manageAdditionalSpend', "Manage GitHub Copilot Budget"),
+					title: localize2('manageAdditionalSpend', 'Manage GitHub Copilot Budget'),
 					category: localize2('chat.category', 'Chat'),
 					f1: true,
 					precondition: ContextKeyExpr.and(
@@ -534,7 +590,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 							ChatContextKeys.Entitlement.planPro,
 							ChatContextKeys.Entitlement.planProPlus,
 							ChatContextKeys.Entitlement.planMax,
-							ChatContextKeys.Entitlement.planEdu,
+							ChatContextKeys.Entitlement.planEdu
 						)
 					),
 					menu: {
@@ -546,12 +602,9 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 								ChatContextKeys.Entitlement.planPro,
 								ChatContextKeys.Entitlement.planProPlus,
 								ChatContextKeys.Entitlement.planMax,
-								ChatContextKeys.Entitlement.planEdu,
+								ChatContextKeys.Entitlement.planEdu
 							),
-							ContextKeyExpr.or(
-								ChatContextKeys.chatQuotaExceeded,
-								ChatContextKeys.completionsQuotaExceeded
-							)
+							ContextKeyExpr.or(ChatContextKeys.chatQuotaExceeded, ChatContextKeys.completionsQuotaExceeded)
 						)
 					}
 				});
@@ -561,10 +614,13 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 				const openerService = accessor.get(IOpenerService);
 				const telemetryService = accessor.get(ITelemetryService);
 				const defaultAccountService = accessor.get(IDefaultAccountService);
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: 'workbench.action.chat.manageAdditionalSpend', from: 'command' });
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: 'workbench.action.chat.manageAdditionalSpend',
+					from: 'command'
+				});
 				const budgetsUrl = defaultAccountService.resolveGitHubUrl(GitHubPaths.billingBudgets);
 				if (!budgetsUrl) {
-					throw new Error(localize('githubUrlUnavailable', "The GitHub Enterprise URL is unavailable. Sign in and try again."));
+					throw new Error(localize('githubUrlUnavailable', 'The GitHub Enterprise URL is unavailable. Sign in and try again.'));
 				}
 				openerService.open(URI.parse(budgetsUrl));
 			}
@@ -585,7 +641,6 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		//#region Editor Context Menu
 
 		function registerGenerateCodeCommand(coreCommand: 'chat.internal.explain' | 'chat.internal.fix' | 'chat.internal.review', actualCommand: string): void {
-
 			CommandsRegistry.registerCommand(coreCommand, async (accessor, ...args) => {
 				const commandService = accessor.get(ICommandService);
 				const codeEditorService = accessor.get(ICodeEditorService);
@@ -603,16 +658,19 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 
 						const markers = AICodeActionsHelper.warningOrErrorMarkersAtRange(markerService, uri, range);
 
-						const actualCommand = coreCommand === 'chat.internal.explain'
-							? AICodeActionsHelper.explainMarkers(markers)
-							: AICodeActionsHelper.fixMarkers(markers, range);
+						const actualCommand =
+							coreCommand === 'chat.internal.explain'
+								? AICodeActionsHelper.explainMarkers(markers)
+								: AICodeActionsHelper.fixMarkers(markers, range);
 
 						await commandService.executeCommand(actualCommand.id, ...(actualCommand.arguments ?? []));
 
 						break;
 					}
 					case 'chat.internal.review': {
-						const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, { telemetrySource: ChatSetupSource.CodeReview });
+						const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, {
+							telemetrySource: ChatSetupSource.CodeReview
+						});
 						if (result) {
 							await commandService.executeCommand(actualCommand);
 						}
@@ -628,13 +686,13 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		const internalGenerateCodeContext = ContextKeyExpr.and(
 			ChatContextKeys.Setup.hidden.negate(),
 			ChatContextKeys.Setup.disabledInWorkspace.negate(),
-			ChatContextKeys.Setup.completed.negate(),
+			ChatContextKeys.Setup.completed.negate()
 		);
 
 		MenuRegistry.appendMenuItem(MenuId.EditorContext, {
 			command: {
 				id: 'chat.internal.explain',
-				title: localize('explain', "Explain"),
+				title: localize('explain', 'Explain')
 			},
 			group: '1_chat',
 			order: 4,
@@ -644,34 +702,32 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		MenuRegistry.appendMenuItem(MenuId.EditorContext, {
 			command: {
 				id: 'chat.internal.fix',
-				title: localize('fix', "Fix"),
+				title: localize('fix', 'Fix')
 			},
 			group: '1_chat',
 			order: 5,
-			when: ContextKeyExpr.and(
-				internalGenerateCodeContext,
-				EditorContextKeys.readOnly.negate()
-			)
+			when: ContextKeyExpr.and(internalGenerateCodeContext, EditorContextKeys.readOnly.negate())
 		});
 
 		MenuRegistry.appendMenuItem(MenuId.EditorContext, {
 			command: {
 				id: 'chat.internal.review',
-				title: localize('review', "Code Review"),
+				title: localize('review', 'Code Review')
 			},
 			group: '1_chat',
 			order: 6,
 			when: internalGenerateCodeContext
 		});
-
 	}
 
 	private registerSignInTitleBarEntry(actionViewItemService: IActionViewItemService): void {
-		this._register(actionViewItemService.register(
-			MenuId.TitleBarAdjacentCenter,
-			SIGN_IN_TITLE_BAR_ACTION_ID,
-			(action, options) => new SignInTitleBarEntry(action, options)
-		));
+		this._register(
+			actionViewItemService.register(
+				MenuId.TitleBarAdjacentCenter,
+				SIGN_IN_TITLE_BAR_ACTION_ID,
+				(action, options) => new SignInTitleBarEntry(action, options)
+			)
+		);
 	}
 
 	private registerUrlLinkHandler(): void {
@@ -679,7 +735,6 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 	}
 
 	private async checkExtensionInstallation(context: ChatEntitlementContext): Promise<void> {
-
 		// When developing extensions, await registration and then check
 		if (this.environmentService.isExtensionDevelopment) {
 			await this.extensionService.whenInstalledExtensionsRegistered();
@@ -693,39 +748,42 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 		await this.extensionsWorkbenchService.queryLocal();
 
 		// Listen to extensions change and process extensions once
-		this._register(Event.runAndSubscribe<IExtension | undefined>(this.extensionsWorkbenchService.onChange, e => {
-			if (e && !ExtensionIdentifier.equals(e.identifier.id, defaultChat.chatExtensionId)) {
-				return; // unrelated event
-			}
-
-			const defaultChatExtension = this.extensionsWorkbenchService.local.find(value => ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId));
-			const installed = !!defaultChatExtension?.local;
-
-			let disabled: boolean;
-			let untrusted = false;
-			let disabledInWorkspace = false;
-			if (installed) {
-				disabled = !this.extensionEnablementService.isEnabled(defaultChatExtension.local);
-				if (disabled) {
-					const state = this.extensionEnablementService.getEnablementState(defaultChatExtension.local);
-					if (state === EnablementState.DisabledByTrustRequirement) {
-						disabled = false; // not disabled by user choice but
-						untrusted = true; // by missing workspace trust
-					} else if (state === EnablementState.DisabledWorkspace) {
-						disabledInWorkspace = true; // disabled at workspace level
-					}
+		this._register(
+			Event.runAndSubscribe<IExtension | undefined>(this.extensionsWorkbenchService.onChange, e => {
+				if (e && !ExtensionIdentifier.equals(e.identifier.id, defaultChat.chatExtensionId)) {
+					return; // unrelated event
 				}
-			} else {
-				disabled = false;
-			}
 
-			context.update({ installed, disabled, untrusted, disabledInWorkspace });
-		}));
+				const defaultChatExtension = this.extensionsWorkbenchService.local.find(value =>
+					ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId)
+				);
+				const installed = !!defaultChatExtension?.local;
+
+				let disabled: boolean;
+				let untrusted = false;
+				let disabledInWorkspace = false;
+				if (installed) {
+					disabled = !this.extensionEnablementService.isEnabled(defaultChatExtension.local);
+					if (disabled) {
+						const state = this.extensionEnablementService.getEnablementState(defaultChatExtension.local);
+						if (state === EnablementState.DisabledByTrustRequirement) {
+							disabled = false; // not disabled by user choice but
+							untrusted = true; // by missing workspace trust
+						} else if (state === EnablementState.DisabledWorkspace) {
+							disabledInWorkspace = true; // disabled at workspace level
+						}
+					}
+				} else {
+					disabled = false;
+				}
+
+				context.update({ installed, disabled, untrusted, disabledInWorkspace });
+			})
+		);
 	}
 }
 
 class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
-
 	private static readonly UPGRADE_SUCCESS_NOTIFICATION_ID = 'copilot.upgradeSuccess';
 
 	constructor(
@@ -733,8 +791,8 @@ class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
 		@ICommandService private readonly commandService: ICommandService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
-		@IChatInputNotificationService private readonly chatInputNotificationService: IChatInputNotificationService,
-	) { }
+		@IChatInputNotificationService private readonly chatInputNotificationService: IChatInputNotificationService
+	) {}
 
 	canHandleURL(url: URI): boolean {
 		return url.scheme === this.productService.urlProtocol && equalsIgnoreCase(url.authority, defaultChat.chatExtensionId);
@@ -746,7 +804,11 @@ class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
 		}
 
 		const params = new URLSearchParams(url.query);
-		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: CHAT_SETUP_ACTION_ID, from: 'url', detail: params.get('referrer') ?? undefined });
+		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+			id: CHAT_SETUP_ACTION_ID,
+			from: 'url',
+			detail: params.get('referrer') ?? undefined
+		});
 
 		const agentParam = params.get('agent') ?? params.get('mode');
 		const inputParam = params.get('prompt');
@@ -754,12 +816,18 @@ class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
 			return false;
 		}
 
-		await this.commandService.executeCommand(CHAT_SETUP_ACTION_ID, agentParam, { inputValue: inputParam || undefined, telemetrySource: ChatSetupSource.Url });
+		await this.commandService.executeCommand(CHAT_SETUP_ACTION_ID, agentParam, {
+			inputValue: inputParam || undefined,
+			telemetrySource: ChatSetupSource.Url
+		});
 		return true;
 	}
 
 	private async _handleUpgradeSuccess(): Promise<boolean> {
-		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: 'workbench.action.chat.upgradePlan', from: 'redirect' });
+		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+			id: 'workbench.action.chat.upgradePlan',
+			from: 'redirect'
+		});
 
 		// Refresh entitlements and tokens to pick up the new plan
 		await this.chatEntitlementService.update(CancellationToken.None);
@@ -769,11 +837,11 @@ class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
 		this.chatInputNotificationService.setNotification({
 			id: ChatSetupExtensionUrlHandler.UPGRADE_SUCCESS_NOTIFICATION_ID,
 			severity: ChatInputNotificationSeverity.Info,
-			message: localize('upgradeSuccess', "Upgrade Successful"),
-			description: localize('upgradeSuccessDescription', "Please wait up to 10 minutes for your new plan to apply."),
+			message: localize('upgradeSuccess', 'Upgrade Successful'),
+			description: localize('upgradeSuccessDescription', 'Please wait up to 10 minutes for your new plan to apply.'),
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 
 		return true;
@@ -781,7 +849,6 @@ class ChatSetupExtensionUrlHandler implements IExtensionUrlHandlerOverride {
 }
 
 export class ChatTeardownContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatTeardown';
 
 	constructor(
@@ -808,48 +875,61 @@ export class ChatTeardownContribution extends Disposable implements IWorkbenchCo
 	private handleChatDisabled(fromEvent: boolean): void {
 		const chatDisabled = this.configurationService.inspect(ChatAIDisabledSettingId);
 		if (chatDisabled.value === true) {
-			this.maybeEnableOrDisableExtension(typeof chatDisabled.workspaceValue === 'boolean' ? EnablementState.DisabledWorkspace : EnablementState.DisabledGlobally);
+			this.maybeEnableOrDisableExtension(
+				typeof chatDisabled.workspaceValue === 'boolean' ? EnablementState.DisabledWorkspace : EnablementState.DisabledGlobally
+			);
 			if (fromEvent) {
 				this.maybeHideAuxiliaryBar();
 			}
 		} else if (chatDisabled.value === false && fromEvent /* do not enable extensions unless its an explicit settings change */) {
-			this.maybeEnableOrDisableExtension(typeof chatDisabled.workspaceValue === 'boolean' ? EnablementState.EnabledWorkspace : EnablementState.EnabledGlobally);
+			this.maybeEnableOrDisableExtension(
+				typeof chatDisabled.workspaceValue === 'boolean' ? EnablementState.EnabledWorkspace : EnablementState.EnabledGlobally
+			);
 		}
 	}
 
 	private async registerListeners(): Promise<void> {
-
 		// Configuration changes
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (!e.affectsConfiguration(ChatAIDisabledSettingId)) {
-				return;
-			}
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (!e.affectsConfiguration(ChatAIDisabledSettingId)) {
+					return;
+				}
 
-			this.handleChatDisabled(true);
-		}));
+				this.handleChatDisabled(true);
+			})
+		);
 
 		// Extension installation
 		await this.extensionsWorkbenchService.queryLocal();
-		this._register(this.extensionsWorkbenchService.onChange(e => {
-			if (e && !ExtensionIdentifier.equals(e.identifier.id, defaultChat.chatExtensionId)) {
-				return; // unrelated event
-			}
-
-			const defaultChatExtension = this.extensionsWorkbenchService.local.find(value => ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId));
-			if (defaultChatExtension?.local && this.extensionEnablementService.isEnabled(defaultChatExtension.local)) {
-				if (defaultChatExtension.enablementState === EnablementState.EnabledWorkspace) {
-					if (this.configurationService.inspect(ChatAIDisabledSettingId).workspaceValue === true) {
-						this.configurationService.updateValue(ChatAIDisabledSettingId, false, ConfigurationTarget.WORKSPACE);
-					}
-				} else {
-					this.configurationService.updateValue(ChatAIDisabledSettingId, false);
+		this._register(
+			this.extensionsWorkbenchService.onChange(e => {
+				if (e && !ExtensionIdentifier.equals(e.identifier.id, defaultChat.chatExtensionId)) {
+					return; // unrelated event
 				}
-			}
-		}));
+
+				const defaultChatExtension = this.extensionsWorkbenchService.local.find(value =>
+					ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId)
+				);
+				if (defaultChatExtension?.local && this.extensionEnablementService.isEnabled(defaultChatExtension.local)) {
+					if (defaultChatExtension.enablementState === EnablementState.EnabledWorkspace) {
+						if (this.configurationService.inspect(ChatAIDisabledSettingId).workspaceValue === true) {
+							this.configurationService.updateValue(ChatAIDisabledSettingId, false, ConfigurationTarget.WORKSPACE);
+						}
+					} else {
+						this.configurationService.updateValue(ChatAIDisabledSettingId, false);
+					}
+				}
+			})
+		);
 	}
 
-	private async maybeEnableOrDisableExtension(state: EnablementState.EnabledGlobally | EnablementState.EnabledWorkspace | EnablementState.DisabledGlobally | EnablementState.DisabledWorkspace): Promise<void> {
-		const defaultChatExtension = this.extensionsWorkbenchService.local.find(value => ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId));
+	private async maybeEnableOrDisableExtension(
+		state: EnablementState.EnabledGlobally | EnablementState.EnabledWorkspace | EnablementState.DisabledGlobally | EnablementState.DisabledWorkspace
+	): Promise<void> {
+		const defaultChatExtension = this.extensionsWorkbenchService.local.find(value =>
+			ExtensionIdentifier.equals(value.identifier.id, defaultChat.chatExtensionId)
+		);
 		if (!defaultChatExtension?.local) {
 			return;
 		}
@@ -863,27 +943,29 @@ export class ChatTeardownContribution extends Disposable implements IWorkbenchCo
 		}
 
 		await this.extensionsWorkbenchService.setEnablement([defaultChatExtension], state);
-		await this.extensionsWorkbenchService.updateRunningExtensions(state === EnablementState.EnabledGlobally || state === EnablementState.EnabledWorkspace ? localize('restartExtensionHost.reason.enable', "Enabling AI features") : localize('restartExtensionHost.reason.disable', "Disabling AI features"));
+		await this.extensionsWorkbenchService.updateRunningExtensions(
+			state === EnablementState.EnabledGlobally || state === EnablementState.EnabledWorkspace
+				? localize('restartExtensionHost.reason.enable', 'Enabling AI features')
+				: localize('restartExtensionHost.reason.disable', 'Disabling AI features')
+		);
 	}
 
 	private maybeHideAuxiliaryBar(): void {
-		const activeContainers = this.viewDescriptorService.getViewContainersByLocation(ViewContainerLocation.AuxiliaryBar).filter(
-			container => this.viewDescriptorService.getViewContainerModel(container).activeViewDescriptors.length > 0
-		);
+		const activeContainers = this.viewDescriptorService
+			.getViewContainersByLocation(ViewContainerLocation.AuxiliaryBar)
+			.filter(container => this.viewDescriptorService.getViewContainerModel(container).activeViewDescriptors.length > 0);
 		if (
-			(activeContainers.length === 0) ||  													// chat view is already gone but we know it was there before
-			(activeContainers.length === 1 && activeContainers.at(0)?.id === ChatViewContainerId) 	// chat view is the only view which is going to go away
+			activeContainers.length === 0 || // chat view is already gone but we know it was there before
+			(activeContainers.length === 1 && activeContainers.at(0)?.id === ChatViewContainerId) // chat view is the only view which is going to go away
 		) {
 			this.layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART); // hide if there are no views in the secondary sidebar
 		}
 	}
 
 	private registerActions(): void {
-
 		class ChatSetupHideAction extends Action2 {
-
 			static readonly ID = 'workbench.action.chat.hideSetup';
-			static readonly TITLE = localize2('hideChatSetup', "Learn How to Hide AI Features");
+			static readonly TITLE = localize2('hideChatSetup', 'Learn How to Hide AI Features');
 
 			constructor() {
 				super({
@@ -919,13 +1001,9 @@ export class ChatTeardownContribution extends Disposable implements IWorkbenchCo
  * in the title bar with prominent button styling.
  */
 class SignInTitleBarEntry extends BaseActionViewItem {
-
 	private label: HTMLElement | undefined;
 
-	constructor(
-		action: IAction,
-		options: IBaseActionViewItemOptions,
-	) {
+	constructor(action: IAction, options: IBaseActionViewItemOptions) {
 		super(undefined, action, options);
 	}
 

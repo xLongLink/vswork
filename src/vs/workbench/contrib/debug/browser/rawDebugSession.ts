@@ -40,7 +40,6 @@ interface ILaunchVSCodeArguments {
  * Encapsulates the DebugAdapter lifecycle and some idiosyncrasies of the Debug Adapter Protocol.
  */
 export class RawDebugSession implements IDisposable {
-
 	private allThreadsContinued = true;
 	private _readyForBreakpoints = false;
 	private _capabilities: DebugProtocol.Capabilities;
@@ -88,23 +87,27 @@ export class RawDebugSession implements IDisposable {
 		@IExtensionHostDebugService private readonly extensionHostDebugService: IExtensionHostDebugService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IDialogService private readonly dialogSerivce: IDialogService,
+		@IDialogService private readonly dialogSerivce: IDialogService
 	) {
 		this.debugAdapter = debugAdapter;
 		this._capabilities = Object.create(null);
 
-		this.toDispose.add(this.debugAdapter.onError(err => {
-			this.shutdown(err);
-		}));
+		this.toDispose.add(
+			this.debugAdapter.onError(err => {
+				this.shutdown(err);
+			})
+		);
 
-		this.toDispose.add(this.debugAdapter.onExit(code => {
-			if (code !== 0) {
-				this.shutdown(new Error(`exit code: ${code}`));
-			} else {
-				// normal exit
-				this.shutdown();
-			}
-		}));
+		this.toDispose.add(
+			this.debugAdapter.onExit(code => {
+				if (code !== 0) {
+					this.shutdown(new Error(`exit code: ${code}`));
+				} else {
+					// normal exit
+					this.shutdown();
+				}
+			})
+		);
 
 		this.debugAdapter.onEvent(event => {
 			switch (event.event) {
@@ -122,7 +125,7 @@ export class RawDebugSession implements IDisposable {
 					}
 					break;
 				case 'stopped':
-					this.didReceiveStoppedEvent = true;		// telemetry: remember that debugger stopped successfully
+					this.didReceiveStoppedEvent = true; // telemetry: remember that debugger stopped successfully
 					this.stoppedSinceLastStep = true;
 					this._onDidStop.fire(<DebugProtocol.StoppedEvent>event);
 					break;
@@ -267,7 +270,7 @@ export class RawDebugSession implements IDisposable {
 	 */
 	async start(): Promise<void> {
 		if (!this.debugAdapter) {
-			return Promise.reject(new Error(nls.localize('noDebugAdapterStart', "No debug adapter, can not start debug session.")));
+			return Promise.reject(new Error(nls.localize('noDebugAdapterStart', 'No debug adapter, can not start debug session.')));
 		}
 
 		await this.debugAdapter.startSession();
@@ -547,7 +550,9 @@ export class RawDebugSession implements IDisposable {
 		return Promise.reject(new Error('goto is not supported'));
 	}
 
-	async setInstructionBreakpoints(args: DebugProtocol.SetInstructionBreakpointsArguments): Promise<DebugProtocol.SetInstructionBreakpointsResponse | undefined> {
+	async setInstructionBreakpoints(
+		args: DebugProtocol.SetInstructionBreakpointsArguments
+	): Promise<DebugProtocol.SetInstructionBreakpointsResponse | undefined> {
 		if (this.capabilities.supportsInstructionBreakpoints) {
 			return await this.send('setInstructionBreakpoints', args);
 		}
@@ -589,7 +594,12 @@ export class RawDebugSession implements IDisposable {
 
 	//---- private
 
-	private async shutdown(error?: Error, restart = false, terminateDebuggee: boolean | undefined = undefined, suspendDebuggee: boolean | undefined = undefined): Promise<void> {
+	private async shutdown(
+		error?: Error,
+		restart = false,
+		terminateDebuggee: boolean | undefined = undefined,
+		suspendDebuggee: boolean | undefined = undefined
+	): Promise<void> {
 		if (!this.inShutdown) {
 			this.inShutdown = true;
 			if (this.debugAdapter) {
@@ -645,7 +655,6 @@ export class RawDebugSession implements IDisposable {
 	}
 
 	private async dispatchRequest(request: DebugProtocol.Request): Promise<void> {
-
 		const response: DebugProtocol.Response = {
 			type: 'response',
 			seq: 0,
@@ -662,8 +671,11 @@ export class RawDebugSession implements IDisposable {
 				if (!result.success) {
 					const { confirmed } = await this.dialogSerivce.confirm({
 						type: Severity.Warning,
-						message: nls.localize('canNotStart', "The debugger needs to open a new tab or window for the debuggee but the browser prevented this. You must give permission to continue."),
-						primaryButton: nls.localize({ key: 'continue', comment: ['&& denotes a mnemonic'] }, "&&Continue")
+						message: nls.localize(
+							'canNotStart',
+							'The debugger needs to open a new tab or window for the debuggee but the browser prevented this. You must give permission to continue.'
+						),
+						primaryButton: nls.localize({ key: 'continue', comment: ['&& denotes a mnemonic'] }, '&&Continue')
 					});
 					if (confirmed) {
 						result = await this.launchVsCode(<ILaunchVSCodeArguments>request.arguments);
@@ -674,7 +686,7 @@ export class RawDebugSession implements IDisposable {
 					}
 				}
 				response.body = {
-					rendererDebugAddr: result.rendererDebugAddr,
+					rendererDebugAddr: result.rendererDebugAddr
 				};
 				safeSendResponse(response);
 			} catch (err) {
@@ -698,7 +710,7 @@ export class RawDebugSession implements IDisposable {
 			}
 		} else if (request.command === 'startDebugging') {
 			try {
-				const args = (request.arguments as DebugProtocol.StartDebuggingRequestArguments);
+				const args = request.arguments as DebugProtocol.StartDebuggingRequestArguments;
 				const config: IConfig = {
 					...args.configuration,
 					...{
@@ -728,7 +740,6 @@ export class RawDebugSession implements IDisposable {
 	}
 
 	private launchVsCode(vscodeArgs: ILaunchVSCodeArguments): Promise<IOpenExtensionWindowResult> {
-
 		const args: string[] = [];
 
 		for (const arg of vscodeArgs.args) {
@@ -754,7 +765,13 @@ export class RawDebugSession implements IDisposable {
 		return this.extensionHostDebugService.openExtensionDevelopmentHostWindow(args, !!vscodeArgs.debugRenderer);
 	}
 
-	private send<R extends DebugProtocol.Response>(command: string, args: any, token?: CancellationToken, timeout?: number, showErrors = true): Promise<R | undefined> {
+	private send<R extends DebugProtocol.Response>(
+		command: string,
+		args: any,
+		token?: CancellationToken,
+		timeout?: number,
+		showErrors = true
+	): Promise<R | undefined> {
 		return new Promise<DebugProtocol.Response | undefined>((completeDispatch, errorDispatch) => {
 			if (!this.debugAdapter) {
 				if (this.inShutdown) {
@@ -767,15 +784,20 @@ export class RawDebugSession implements IDisposable {
 			}
 
 			let cancelationListener: IDisposable;
-			const requestId = this.debugAdapter.sendRequest(command, args, (response: DebugProtocol.Response) => {
-				cancelationListener?.dispose();
+			const requestId = this.debugAdapter.sendRequest(
+				command,
+				args,
+				(response: DebugProtocol.Response) => {
+					cancelationListener?.dispose();
 
-				if (response.success) {
-					completeDispatch(response);
-				} else {
-					errorDispatch(response);
-				}
-			}, timeout);
+					if (response.success) {
+						completeDispatch(response);
+					} else {
+						errorDispatch(response);
+					}
+				},
+				timeout
+			);
 
 			if (token) {
 				cancelationListener = token.onCancellationRequested(() => {
@@ -789,7 +811,6 @@ export class RawDebugSession implements IDisposable {
 	}
 
 	private handleErrorResponse(errorResponse: DebugProtocol.Response, showErrors: boolean): Error {
-
 		if (errorResponse.command === 'canceled' && errorResponse.message === 'canceled') {
 			return new errors.CancellationError();
 		}
@@ -800,7 +821,7 @@ export class RawDebugSession implements IDisposable {
 		const userMessage = error ? formatPII(error.format, false, error.variables) : errorMessage;
 		const url = error?.url;
 		if (error && url) {
-			const label = error.urlLabel ? error.urlLabel : nls.localize('moreInfo', "More Info");
+			const label = error.urlLabel ? error.urlLabel : nls.localize('moreInfo', 'More Info');
 			const uri = URI.parse(url);
 			// Use a suffixed id if uri invokes a command, so default 'Open launch.json' command is suppressed on dialog
 			const actionId = uri.scheme === Schemas.command ? 'debug.moreInfo.command' : 'debug.moreInfo';

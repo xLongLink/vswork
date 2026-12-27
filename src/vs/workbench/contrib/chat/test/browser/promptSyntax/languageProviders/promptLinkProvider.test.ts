@@ -19,24 +19,21 @@ suite('PromptLinkProvider', () => {
 
 	test('resolves user home links', async () => {
 		const parser = new PromptFileParser();
-		const promptsService = new class extends MockPromptsService {
+		const promptsService = new (class extends MockPromptsService {
 			override getParsedPromptFile(textModel: ITextModel): ParsedPromptFile {
 				return parser.parse(textModel.uri, textModel.getValue());
 			}
-		}();
+		})();
 		const provider = new PromptLinkProvider(promptsService, new TestPathService(URI.parse('myFs://test/home')));
-		const model = disposables.add(createTextModel(
-			'#file:~/work/vscode/ and [home](~/work/vscode/)',
-			'skill',
-			undefined,
-			URI.parse('myFs://test/skills/example/SKILL.md'),
-		));
+		const model = disposables.add(
+			createTextModel('#file:~/work/vscode/ and [home](~/work/vscode/)', 'skill', undefined, URI.parse('myFs://test/skills/example/SKILL.md'))
+		);
 
 		const result = await provider.provideLinks(model, CancellationToken.None);
 
-		assert.deepStrictEqual(result?.links.map(link => link.url?.toString()), [
-			'myFs://test/home/work/vscode/',
-			'myFs://test/home/work/vscode/',
-		]);
+		assert.deepStrictEqual(
+			result?.links.map(link => link.url?.toString()),
+			['myFs://test/home/work/vscode/', 'myFs://test/home/work/vscode/']
+		);
 	});
 });

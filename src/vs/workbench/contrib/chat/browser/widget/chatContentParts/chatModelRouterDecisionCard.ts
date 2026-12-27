@@ -28,25 +28,30 @@ function shownRoutes(decision: IChatModelRouterDecision): IChatModelRouterDecisi
 }
 
 function effortLabel(effort: string): string {
-	return localize('modelRouterDecisionCard.effort', "{0} effort", effort);
+	return localize('modelRouterDecisionCard.effort', '{0} effort', effort);
 }
 
 /** The line over the routes a card shows. */
 function routesLabel(decision: IChatModelRouterDecision): string {
 	return decision.matchDecided
-		? localize('modelRouterDecisionCard.matches', "How well each route matched")
-		: localize('modelRouterDecisionCard.matchesNotUsed', "How well each route matched the message on its own. Not used, because the message continues earlier work.");
+		? localize('modelRouterDecisionCard.matches', 'How well each route matched')
+		: localize(
+				'modelRouterDecisionCard.matchesNotUsed',
+				'How well each route matched the message on its own. Not used, because the message continues earlier work.'
+			);
 }
 
 function percentLabel(route: IChatModelRouterDecisionRoute): string {
-	return localize('modelRouterDecisionCard.percent', "{0}%", route.percent);
+	return localize('modelRouterDecisionCard.percent', '{0}%', route.percent);
 }
 
 /** What the chat did with a route, when it did anything. */
 function stateLabel(decision: IChatModelRouterDecision, route: IChatModelRouterDecisionRoute): string {
 	return route.route === decision.usedRoute
-		? localize('modelRouterDecisionCard.used', "Used")
-		: route.route === decision.previousRoute ? localize('modelRouterDecisionCard.previous', "Was here") : '';
+		? localize('modelRouterDecisionCard.used', 'Used')
+		: route.route === decision.previousRoute
+			? localize('modelRouterDecisionCard.previous', 'Was here')
+			: '';
 }
 
 /**
@@ -61,8 +66,10 @@ export function getChatModelRouterDecisionCardFindText(decision: IChatModelRoute
 		decision.effort ? effortLabel(decision.effort) : '',
 		toPlaintext(decision.reason),
 		...(shown.length ? [routesLabel(decision)] : []),
-		...shown.flatMap(route => [route.route, route.model ?? '', percentLabel(route), stateLabel(decision, route)]),
-	].filter(line => !!line).join('\n');
+		...shown.flatMap(route => [route.route, route.model ?? '', percentLabel(route), stateLabel(decision, route)])
+	]
+		.filter(line => !!line)
+		.join('\n');
 }
 
 /**
@@ -71,7 +78,6 @@ export function getChatModelRouterDecisionCardFindText(decision: IChatModelRoute
  * when the decision is not the one that was wanted.
  */
 export class ChatModelRouterDecisionCard extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	constructor(
@@ -79,12 +85,12 @@ export class ChatModelRouterDecisionCard extends Disposable {
 		renderer: IMarkdownRenderer,
 		commandsEnabled: boolean,
 		@ICommandService commandService: ICommandService,
-		@IClipboardService clipboardService: IClipboardService,
+		@IClipboardService clipboardService: IClipboardService
 	) {
 		super();
 		this.domNode = $('.chat-model-router-decision-card');
 		this.domNode.setAttribute('role', 'group');
-		this.domNode.setAttribute('aria-label', localize('modelRouterDecisionCard.label', "Routing decision: {0}", decision.title));
+		this.domNode.setAttribute('aria-label', localize('modelRouterDecisionCard.label', 'Routing decision: {0}', decision.title));
 
 		const body = dom.append(this.domNode, $('.chat-model-router-decision-card-body'));
 		const heading = dom.append(body, $('.chat-model-router-decision-card-heading'));
@@ -105,13 +111,19 @@ export class ChatModelRouterDecisionCard extends Disposable {
 			body.appendChild(this.renderRoutes(decision, shown, label));
 		}
 		if (others.length) {
-			const count = others.length === 1
-				? localize('modelRouterDecisionCard.others.one', "1 other route didn't match")
-				: localize('modelRouterDecisionCard.others', "{0} other routes didn't match", others.length);
+			const count =
+				others.length === 1
+					? localize('modelRouterDecisionCard.others.one', "1 other route didn't match")
+					: localize('modelRouterDecisionCard.others', "{0} other routes didn't match", others.length);
 			body.appendChild(this.renderFold(count, this.renderRoutes(decision, others, count)));
 		}
 		if (decision.request) {
-			body.appendChild(this.renderFold(localize('modelRouterDecisionCard.request', "Request to the decision model"), renderChatModelRouterDecisionRequest(decision.request, clipboardService, this._store)));
+			body.appendChild(
+				this.renderFold(
+					localize('modelRouterDecisionCard.request', 'Request to the decision model'),
+					renderChatModelRouterDecisionRequest(decision.request, clipboardService, this._store)
+				)
+			);
 		} else if (decision.details && decision.detailsTitle) {
 			const details = this._register(renderer.render(decision.details));
 			body.appendChild(this.renderFold(decision.detailsTitle, details.element));
@@ -120,7 +132,7 @@ export class ChatModelRouterDecisionCard extends Disposable {
 		if (decision.primaryCommand || decision.commands.length) {
 			const footer = dom.append(this.domNode, $('.chat-model-router-decision-card-footer'));
 			footer.setAttribute(FIND_IGNORE_ATTRIBUTE, '');
-			dom.append(footer, $('span.chat-model-router-decision-card-prompt', undefined, localize('modelRouterDecisionCard.prompt', "Not what you wanted?")));
+			dom.append(footer, $('span.chat-model-router-decision-card-prompt', undefined, localize('modelRouterDecisionCard.prompt', 'Not what you wanted?')));
 			if (decision.primaryCommand) {
 				renderChatCommandButton(footer, decision.primaryCommand, commandsEnabled, false, commandService, this._store);
 			}
@@ -132,7 +144,10 @@ export class ChatModelRouterDecisionCard extends Disposable {
 
 	/** A line that folds away what is under it. Find does not look in it, as it can't show what is folded. */
 	private renderFold(title: string, body: HTMLElement): HTMLElement {
-		const fold = renderChatSystemNotificationDisclosure({ icon: Codicon.listUnordered, summary: $('span', undefined, title), summaryText: title, body }, this._store).element;
+		const fold = renderChatSystemNotificationDisclosure(
+			{ icon: Codicon.listUnordered, summary: $('span', undefined, title), summaryText: title, body },
+			this._store
+		).element;
 		fold.setAttribute(FIND_IGNORE_ATTRIBUTE, '');
 		return fold;
 	}

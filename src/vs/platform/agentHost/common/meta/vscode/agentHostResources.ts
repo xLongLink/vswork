@@ -52,7 +52,7 @@ function validateAgentHostResources(value: unknown): IAgentHostResources | undef
 		...(platform !== undefined ? { platform } : {}),
 		...(architecture !== undefined ? { architecture } : {}),
 		...(cpuCount !== undefined ? { cpuCount } : {}),
-		...(memoryBytes !== undefined ? { memoryBytes } : {}),
+		...(memoryBytes !== undefined ? { memoryBytes } : {})
 	};
 }
 

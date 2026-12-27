@@ -32,42 +32,48 @@ suite('Dialog corners', () => {
 			root.style.setProperty('--vscode-cornerRadius-xLarge', '12px');
 			root.style.setProperty('--vscode-editorWidget-background', '#eeeeee');
 			root.style.setProperty('--vscode-widget-border', '#80808080');
-			const dialog = store.add(new Dialog(root, 'Confirmation', ['Cancel'], {
-				buttonStyles: defaultButtonStyles,
-				checkboxStyles: defaultCheckboxStyles,
-				inputBoxStyles: defaultInputBoxStyles,
-				dialogStyles: defaultDialogStyles,
-			}));
+			const dialog = store.add(
+				new Dialog(root, 'Confirmation', ['Cancel'], {
+					buttonStyles: defaultButtonStyles,
+					checkboxStyles: defaultCheckboxStyles,
+					inputBoxStyles: defaultInputBoxStyles,
+					dialogStyles: defaultDialogStyles
+				})
+			);
 			const result = dialog.show();
 			const surface = root.querySelector<HTMLElement>('.monaco-dialog-box')!;
 			const shadow = surface.parentElement!;
 			const targetWindow = getWindow(surface);
 			const expectedRadius = modern ? '8px' : '12px';
-			const supportsGlass = CSS.supports('backdrop-filter', 'blur(12px)')
-				&& CSS.supports('background-color', 'color-mix(in srgb, black 92%, transparent)')
-				&& targetWindow.matchMedia('(prefers-reduced-transparency: no-preference) and (forced-colors: none)').matches;
+			const supportsGlass =
+				CSS.supports('backdrop-filter', 'blur(12px)') &&
+				CSS.supports('background-color', 'color-mix(in srgb, black 92%, transparent)') &&
+				targetWindow.matchMedia('(prefers-reduced-transparency: no-preference) and (forced-colors: none)').matches;
 			const paint = targetWindow.getComputedStyle(shadow, '::before');
-			assert.deepStrictEqual({
-				surfaceRadius: targetWindow.getComputedStyle(surface).borderRadius,
-				shadowRadius: targetWindow.getComputedStyle(shadow).borderRadius,
-				surfaceFilter: targetWindow.getComputedStyle(surface, '::before').backdropFilter,
-				paintFilter: paint.backdropFilter,
-				paintRadius: glass && supportsGlass ? paint.borderRadius : undefined,
-				paintBorderWidth: glass && supportsGlass ? paint.borderTopWidth : undefined,
-				paintSize: glass && supportsGlass ? [parseFloat(paint.width), parseFloat(paint.height)] : undefined,
-				surfaceBorderWidth: targetWindow.getComputedStyle(surface).borderTopWidth,
-				matchingBounds: shadow.getBoundingClientRect().toJSON(),
-			}, {
-				surfaceRadius: expectedRadius,
-				shadowRadius: expectedRadius,
-				surfaceFilter: 'none',
-				paintFilter: glass && supportsGlass ? 'blur(12px)' : 'none',
-				paintRadius: glass && supportsGlass ? expectedRadius : undefined,
-				paintBorderWidth: glass && supportsGlass ? '0px' : undefined,
-				paintSize: glass && supportsGlass ? [surface.offsetWidth, surface.offsetHeight] : undefined,
-				surfaceBorderWidth: '1px',
-				matchingBounds: surface.getBoundingClientRect().toJSON(),
-			});
+			assert.deepStrictEqual(
+				{
+					surfaceRadius: targetWindow.getComputedStyle(surface).borderRadius,
+					shadowRadius: targetWindow.getComputedStyle(shadow).borderRadius,
+					surfaceFilter: targetWindow.getComputedStyle(surface, '::before').backdropFilter,
+					paintFilter: paint.backdropFilter,
+					paintRadius: glass && supportsGlass ? paint.borderRadius : undefined,
+					paintBorderWidth: glass && supportsGlass ? paint.borderTopWidth : undefined,
+					paintSize: glass && supportsGlass ? [parseFloat(paint.width), parseFloat(paint.height)] : undefined,
+					surfaceBorderWidth: targetWindow.getComputedStyle(surface).borderTopWidth,
+					matchingBounds: shadow.getBoundingClientRect().toJSON()
+				},
+				{
+					surfaceRadius: expectedRadius,
+					shadowRadius: expectedRadius,
+					surfaceFilter: 'none',
+					paintFilter: glass && supportsGlass ? 'blur(12px)' : 'none',
+					paintRadius: glass && supportsGlass ? expectedRadius : undefined,
+					paintBorderWidth: glass && supportsGlass ? '0px' : undefined,
+					paintSize: glass && supportsGlass ? [surface.offsetWidth, surface.offsetHeight] : undefined,
+					surfaceBorderWidth: '1px',
+					matchingBounds: surface.getBoundingClientRect().toJSON()
+				}
+			);
 
 			dialog.dispose();
 			await result;
@@ -100,9 +106,7 @@ suite('Suggestion menu corners', () => {
 		}
 	});
 
-	for (const { workbenchClass, kind } of workbenchClasses.flatMap(workbenchClass =>
-		['editor', 'workbench'].map(kind => ({ workbenchClass, kind }))
-	)) {
+	for (const { workbenchClass, kind } of workbenchClasses.flatMap(workbenchClass => ['editor', 'workbench'].map(kind => ({ workbenchClass, kind })))) {
 		function createList(count: number, withStatusBar = false, theme = 'vs') {
 			const root = append(document.body, $(`.monaco-workbench.${workbenchClass}.${theme}`));
 			store.add(toDisposable(() => root.remove()));
@@ -115,15 +119,24 @@ suite('Suggestion menu corners', () => {
 			const tree = append(widget, $('.tree'));
 			tree.style.height = '60px';
 			tree.style.flexShrink = '0';
-			const list = store.add(new List<number>('test.suggestionCorners', tree, {
-				getHeight: () => 20,
-				getTemplateId: () => 'item',
-			}, [{
-				templateId: 'item',
-				renderTemplate: () => { },
-				renderElement: () => { },
-				disposeTemplate: () => { },
-			}]));
+			const list = store.add(
+				new List<number>(
+					'test.suggestionCorners',
+					tree,
+					{
+						getHeight: () => 20,
+						getTemplateId: () => 'item'
+					},
+					[
+						{
+							templateId: 'item',
+							renderTemplate: () => {},
+							renderElement: () => {},
+							disposeTemplate: () => {}
+						}
+					]
+				)
+			);
 			list.layout(60, 200);
 			list.splice(0, 0, range(count));
 			if (withStatusBar) {
@@ -143,19 +156,22 @@ suite('Suggestion menu corners', () => {
 			list.scrollTop = list.scrollHeight;
 			const bottom = rows().map(corners);
 			list.scrollTop = 0;
-			assert.deepStrictEqual({
-				widget: corners(widget),
-				top,
-				middle,
-				bottom,
-				returnedToTop: rows().map(corners),
-			}, {
-				widget: ['8px', '8px', '8px', '8px'],
-				top: [['8px', '8px', '4px', '4px'], controlCorners, controlCorners],
-				middle: [controlCorners, controlCorners, controlCorners],
-				bottom: [controlCorners, controlCorners, ['4px', '4px', '8px', '8px']],
-				returnedToTop: top,
-			});
+			assert.deepStrictEqual(
+				{
+					widget: corners(widget),
+					top,
+					middle,
+					bottom,
+					returnedToTop: rows().map(corners)
+				},
+				{
+					widget: ['8px', '8px', '8px', '8px'],
+					top: [['8px', '8px', '4px', '4px'], controlCorners, controlCorners],
+					middle: [controlCorners, controlCorners, controlCorners],
+					bottom: [controlCorners, controlCorners, ['4px', '4px', '8px', '8px']],
+					returnedToTop: top
+				}
+			);
 		});
 
 		test(`${workbenchClass} ${kind} rounds all corners when filtering to one item`, () => {
@@ -183,27 +199,30 @@ suite('Suggestion menu corners', () => {
 				const rowBounds = focusedRow.getBoundingClientRect();
 				const clip = kind === 'editor' ? widget : listElement;
 				const clipBounds = clip.getBoundingClientRect();
-				assert.deepStrictEqual({
-					corners: corners(listElement),
-					overflow: [style.overflowX, style.overflowY],
-					clipCorners: corners(clip),
-					clipOverflow: getWindow(clip).getComputedStyle(clip).overflow,
-					outsideCornerHit: focusedRow.contains(document.elementFromPoint(clipBounds.left + 1, clipBounds.top + 1)),
-					viewport: [bounds.width, bounds.height],
-					scrollTop: list.scrollTop,
-					focusedRow: [focusedRow.dataset.index, rowBounds.top - bounds.top, rowBounds.height],
-					interiorHit: listElement.contains(document.elementFromPoint(bounds.left + 8, bounds.top + 1)),
-				}, {
-					corners: kind === 'editor' ? ['0px', '0px', '0px', '0px'] : withStatusBar ? ['8px', '8px', '0px', '0px'] : ['8px', '8px', '8px', '8px'],
-					overflow: ['hidden', 'hidden'],
-					clipCorners: kind === 'workbench' && withStatusBar ? ['8px', '8px', '0px', '0px'] : ['8px', '8px', '8px', '8px'],
-					clipOverflow: 'hidden',
-					outsideCornerHit: false,
-					viewport: [200, 60],
-					scrollTop: 30,
-					focusedRow: ['1', -10, 20],
-					interiorHit: true,
-				});
+				assert.deepStrictEqual(
+					{
+						corners: corners(listElement),
+						overflow: [style.overflowX, style.overflowY],
+						clipCorners: corners(clip),
+						clipOverflow: getWindow(clip).getComputedStyle(clip).overflow,
+						outsideCornerHit: focusedRow.contains(document.elementFromPoint(clipBounds.left + 1, clipBounds.top + 1)),
+						viewport: [bounds.width, bounds.height],
+						scrollTop: list.scrollTop,
+						focusedRow: [focusedRow.dataset.index, rowBounds.top - bounds.top, rowBounds.height],
+						interiorHit: listElement.contains(document.elementFromPoint(bounds.left + 8, bounds.top + 1))
+					},
+					{
+						corners: kind === 'editor' ? ['0px', '0px', '0px', '0px'] : withStatusBar ? ['8px', '8px', '0px', '0px'] : ['8px', '8px', '8px', '8px'],
+						overflow: ['hidden', 'hidden'],
+						clipCorners: kind === 'workbench' && withStatusBar ? ['8px', '8px', '0px', '0px'] : ['8px', '8px', '8px', '8px'],
+						clipOverflow: 'hidden',
+						outsideCornerHit: false,
+						viewport: [200, 60],
+						scrollTop: 30,
+						focusedRow: ['1', -10, 20],
+						interiorHit: true
+					}
+				);
 			});
 		}
 
@@ -211,17 +230,20 @@ suite('Suggestion menu corners', () => {
 			const { widget, list, rows, listElement } = createList(1, true);
 			const single = rows().map(corners);
 			list.splice(0, 1, range(3));
-			assert.deepStrictEqual({
-				single,
-				rows: rows().map(corners),
-				viewportBottom: corners(listElement).slice(2),
-				widgetOverflow: getWindow(widget).getComputedStyle(widget).overflow,
-			}, {
-				single: [['8px', '8px', '4px', '4px']],
-				rows: [['8px', '8px', '4px', '4px'], controlCorners, controlCorners],
-				viewportBottom: ['0px', '0px'],
-				widgetOverflow: kind === 'editor' ? 'hidden' : 'visible',
-			});
+			assert.deepStrictEqual(
+				{
+					single,
+					rows: rows().map(corners),
+					viewportBottom: corners(listElement).slice(2),
+					widgetOverflow: getWindow(widget).getComputedStyle(widget).overflow
+				},
+				{
+					single: [['8px', '8px', '4px', '4px']],
+					rows: [['8px', '8px', '4px', '4px'], controlCorners, controlCorners],
+					viewportBottom: ['0px', '0px'],
+					widgetOverflow: kind === 'editor' ? 'hidden' : 'visible'
+				}
+			);
 		});
 
 		test(`${workbenchClass} ${kind} preserves boundary focus indicators in every theme`, () => {
@@ -230,30 +252,36 @@ suite('Suggestion menu corners', () => {
 				list.setFocus([0]);
 				const row = rows()[0];
 				const style = getWindow(row).getComputedStyle(row);
-				assert.deepStrictEqual({
-					corners: corners(row),
-					focused: row.classList.contains('focused'),
-					...(kind === 'editor' ? { outline: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset } : {}),
-				}, {
-					corners: ['8px', '8px', '8px', '8px'],
-					focused: true,
-					...(kind === 'editor' ? { outline: 'solid', outlineWidth: '1px', outlineOffset: '-1px' } : {}),
-				});
+				assert.deepStrictEqual(
+					{
+						corners: corners(row),
+						focused: row.classList.contains('focused'),
+						...(kind === 'editor' ? { outline: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset } : {})
+					},
+					{
+						corners: ['8px', '8px', '8px', '8px'],
+						focused: true,
+						...(kind === 'editor' ? { outline: 'solid', outlineWidth: '1px', outlineOffset: '-1px' } : {})
+					}
+				);
 			}
 		});
 
 		test(`${workbenchClass} ${kind} leaves classic suggestions unchanged`, () => {
 			const { root, widget, rows, listElement } = createList(1);
 			root.classList.remove(workbenchClass);
-			assert.deepStrictEqual({
-				rows: rows().map(corners),
-				viewport: corners(listElement),
-				widgetOverflow: getWindow(widget).getComputedStyle(widget).overflow,
-			}, {
-				rows: [['0px', '0px', '0px', '0px']],
-				viewport: kind === 'editor' ? ['8px', '8px', '8px', '8px'] : ['0px', '0px', '0px', '0px'],
-				widgetOverflow: 'visible',
-			});
+			assert.deepStrictEqual(
+				{
+					rows: rows().map(corners),
+					viewport: corners(listElement),
+					widgetOverflow: getWindow(widget).getComputedStyle(widget).overflow
+				},
+				{
+					rows: [['0px', '0px', '0px', '0px']],
+					viewport: kind === 'editor' ? ['8px', '8px', '8px', '8px'] : ['0px', '0px', '0px', '0px'],
+					widgetOverflow: 'visible'
+				}
+			);
 		});
 	}
 
@@ -272,19 +300,22 @@ suite('Suggestion menu corners', () => {
 			resizable.enableSashes(true, true, true, true);
 			const bounds = widget.getBoundingClientRect();
 			const isSash = (x: number, y: number) => document.elementFromPoint(x, y)?.classList.contains('monaco-sash') ?? false;
-			assert.deepStrictEqual({
-				overflow: getWindow(widget).getComputedStyle(widget).overflow,
-				top: isSash(bounds.left + 100, bounds.top - 1),
-				right: isSash(bounds.left + 201, bounds.top + 30),
-				bottom: isSash(bounds.left + 100, bounds.top + 61),
-				left: isSash(bounds.left - 1, bounds.top + 30),
-			}, {
-				overflow: 'visible',
-				top: true,
-				right: true,
-				bottom: true,
-				left: true,
-			});
+			assert.deepStrictEqual(
+				{
+					overflow: getWindow(widget).getComputedStyle(widget).overflow,
+					top: isSash(bounds.left + 100, bounds.top - 1),
+					right: isSash(bounds.left + 201, bounds.top + 30),
+					bottom: isSash(bounds.left + 100, bounds.top + 61),
+					left: isSash(bounds.left - 1, bounds.top + 30)
+				},
+				{
+					overflow: 'visible',
+					top: true,
+					right: true,
+					bottom: true,
+					left: true
+				}
+			);
 		});
 	}
 });

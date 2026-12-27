@@ -37,12 +37,12 @@ export function parsePRContentUri(resource: URI): IPullRequestContentUriData | u
 	try {
 		const value = JSON.parse(resource.query) as Partial<IPullRequestContentUriData>;
 		if (
-			typeof value.owner !== 'string'
-			|| typeof value.repo !== 'string'
-			|| !Number.isInteger(value.prNumber)
-			|| typeof value.commitSha !== 'string'
-			|| typeof value.isBase !== 'boolean'
-			|| typeof value.fileName !== 'string'
+			typeof value.owner !== 'string' ||
+			typeof value.repo !== 'string' ||
+			!Number.isInteger(value.prNumber) ||
+			typeof value.commitSha !== 'string' ||
+			typeof value.isBase !== 'boolean' ||
+			typeof value.fileName !== 'string'
 		) {
 			return undefined;
 		}
@@ -67,7 +67,7 @@ export function getGitHubRepositoryFromUri(uri: URI): { readonly owner: string; 
 	try {
 		return {
 			owner: decodeURIComponent(segments[0]),
-			repo: decodeURIComponent(segments[1]),
+			repo: decodeURIComponent(segments[1])
 		};
 	} catch {
 		return undefined;

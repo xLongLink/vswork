@@ -16,7 +16,13 @@ import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/edit
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IChatService } from '../common/chatService/chatService.js';
 import { IChatSessionsService } from '../common/chatSessionsService.js';
-import { IChatSideChatOrigin, IChatSideChatProvider, IChatSideChatRequestOptions, IChatSideChatSelection, IChatSideChatService } from '../common/chatSideChatService.js';
+import {
+	IChatSideChatOrigin,
+	IChatSideChatProvider,
+	IChatSideChatRequestOptions,
+	IChatSideChatSelection,
+	IChatSideChatService
+} from '../common/chatSideChatService.js';
 import { ChatAgentLocation } from '../common/constants.js';
 import { isRequestVM } from '../common/model/chatViewModel.js';
 import { getChatSessionType } from '../common/model/chatUri.js';
@@ -24,7 +30,6 @@ import { IChatWidgetService } from './chat.js';
 import { ChatEditorInput } from './widgetHosts/editor/chatEditorInput.js';
 
 export class EditorSideChatProviderContribution extends Disposable implements IChatSideChatProvider {
-
 	static readonly ID = 'workbench.contrib.editorSideChatProvider';
 
 	constructor(
@@ -35,7 +40,7 @@ export class EditorSideChatProviderContribution extends Disposable implements IC
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		if (!environmentService.isSessionsWindow) {
@@ -50,27 +55,34 @@ export class EditorSideChatProviderContribution extends Disposable implements IC
 	async askInSideChat(sessionResource: URI, query: string, selection?: IChatSideChatSelection, options?: IChatSideChatRequestOptions): Promise<void> {
 		const turn = this._resolveSourceTurn(sessionResource, options?.sourceTurnId);
 		if (!turn) {
-			throw new Error(localize('sideChat.unsupported', "This conversation does not support side chats."));
+			throw new Error(localize('sideChat.unsupported', 'This conversation does not support side chats.'));
 		}
-		const sourceEditor = this.editorService.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE).find(
-			({ editor }) => editor instanceof ChatEditorInput && isEqual(editor.sessionResource, sessionResource),
-		);
+		const sourceEditor = this.editorService
+			.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)
+			.find(({ editor }) => editor instanceof ChatEditorInput && isEqual(editor.sessionResource, sessionResource));
 		const sourceGroup = this.editorGroupsService.getGroup(sourceEditor?.groupId ?? this.editorGroupsService.activeGroup.id);
-		const sideChat = await this.chatSessionsService.createSideChat(sessionResource, turn.id, options?.token ?? CancellationToken.None, selection, options?.includeSourceContext);
+		const sideChat = await this.chatSessionsService.createSideChat(
+			sessionResource,
+			turn.id,
+			options?.token ?? CancellationToken.None,
+			selection,
+			options?.includeSourceContext
+		);
 		const direction = preferredSideBySideGroupDirection(this.configurationService);
-		const target = sourceGroup && sourceGroup.id !== this.editorGroupsService.activeGroup.id
-			? this.editorGroupsService.findGroup({ direction }, sourceGroup) ?? this.editorGroupsService.addGroup(sourceGroup, direction)
-			: SIDE_GROUP;
+		const target =
+			sourceGroup && sourceGroup.id !== this.editorGroupsService.activeGroup.id
+				? (this.editorGroupsService.findGroup({ direction }, sourceGroup) ?? this.editorGroupsService.addGroup(sourceGroup, direction))
+				: SIDE_GROUP;
 		const widget = await this.chatWidgetService.openSession(sideChat.resource, target, { pinned: true });
 		if (!widget) {
-			throw new Error(localize('sideChat.openFailed', "The side chat could not be opened."));
+			throw new Error(localize('sideChat.openFailed', 'The side chat could not be opened.'));
 		}
 		const result = await this.chatService.sendRequest(sideChat.resource, query, {
 			...widget.getSelectedModelRequestOptions(),
 			...widget.getModeRequestOptions(),
 			location: ChatAgentLocation.Chat,
 			agentIdSilent: getChatSessionType(sideChat.resource),
-			attachedContext: options?.attachedContext,
+			attachedContext: options?.attachedContext
 		});
 		if (result.kind === 'rejected') {
 			throw new Error(result.reason);
@@ -89,7 +101,7 @@ export class EditorSideChatProviderContribution extends Disposable implements IC
 		}
 		const widget = await this.chatWidgetService.openSession(origin.sourceSessionResource);
 		if (!widget) {
-			throw new Error(localize('sideChat.sourceOpenFailed', "The source conversation could not be opened."));
+			throw new Error(localize('sideChat.sourceOpenFailed', 'The source conversation could not be opened.'));
 		}
 		const item = widget.viewModel?.getItems().find(item => item.id === origin.sourceTurnId);
 		if (item && isRequestVM(item)) {
@@ -100,7 +112,9 @@ export class EditorSideChatProviderContribution extends Disposable implements IC
 	private _resolveSourceTurn(sessionResource: URI, sourceTurnId?: string) {
 		const model = this.chatService.getSession(sessionResource);
 		return model && !model.isReadOnly.get() && this.chatSessionsService.sessionSupportsSideChat(sessionResource)
-			? sourceTurnId === undefined ? model.getRequests().at(-1) : model.getRequests().find(request => request.id === sourceTurnId)
+			? sourceTurnId === undefined
+				? model.getRequests().at(-1)
+				: model.getRequests().find(request => request.id === sourceTurnId)
 			: undefined;
 	}
 }

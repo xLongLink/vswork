@@ -13,8 +13,7 @@ const CHAT_RESPONSE = `${CHAT_VIEW} .interactive-item-container.interactive-resp
 const CHAT_RESPONSE_COMPLETE = `${CHAT_RESPONSE}:not(.chat-response-loading)`;
 
 export class Chat {
-
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	private get chatInputSelector(): string {
 		return `${CHAT_INPUT_EDITOR} ${!this.code.editContextEnabled ? 'textarea' : '.native-edit-context'}`;
@@ -64,7 +63,6 @@ export class Chat {
 	}
 
 	async waitForResponse(retryCount?: number, expectedCount: number = 1): Promise<void> {
-
 		// Wait until at least `expectedCount` completed (non-loading) response
 		// bubbles are present. Using a count-aware wait is needed for follow-up
 		// messages: after the first response is complete, a naive

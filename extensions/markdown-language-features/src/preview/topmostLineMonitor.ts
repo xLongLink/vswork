@@ -14,7 +14,6 @@ export interface LastScrollLocation {
 }
 
 export class TopmostLineMonitor extends Disposable {
-
 	readonly #pendingUpdates = new ResourceMap<number>();
 	readonly #throttle = 50;
 	readonly #previousTextEditorInfo = new ResourceMap<LastScrollLocation>();
@@ -28,15 +27,17 @@ export class TopmostLineMonitor extends Disposable {
 			this.setPreviousTextEditorLine({ uri: vscode.window.activeTextEditor.document.uri, line: line ?? 0 });
 		}
 
-		this._register(vscode.window.onDidChangeTextEditorVisibleRanges(event => {
-			if (isMarkdownFile(event.textEditor.document)) {
-				const line = getVisibleLine(event.textEditor);
-				if (typeof line === 'number') {
-					this.updateLine(event.textEditor.document.uri, line);
-					this.setPreviousTextEditorLine({ uri: event.textEditor.document.uri, line: line });
+		this._register(
+			vscode.window.onDidChangeTextEditorVisibleRanges(event => {
+				if (isMarkdownFile(event.textEditor.document)) {
+					const line = getVisibleLine(event.textEditor);
+					if (typeof line === 'number') {
+						this.updateLine(event.textEditor.document.uri, line);
+						this.setPreviousTextEditorLine({ uri: event.textEditor.document.uri, line: line });
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	readonly #onChanged = this._register(new vscode.EventEmitter<{ readonly resource: vscode.Uri; readonly line: number }>());
@@ -52,7 +53,6 @@ export class TopmostLineMonitor extends Disposable {
 		return scrollLoc?.line;
 	}
 
-
 	public setPreviousTextEditorLine(scrollLocation: LastScrollLocation): void {
 		this.#previousTextEditorInfo.set(scrollLocation.uri, scrollLocation);
 	}
@@ -62,10 +62,7 @@ export class TopmostLineMonitor extends Disposable {
 		this.#previousTextEditorInfo.delete(resource);
 		return scrollLoc?.line;
 	}
-	public updateLine(
-		resource: vscode.Uri,
-		line: number
-	) {
+	public updateLine(resource: vscode.Uri, line: number) {
 		if (!this.#pendingUpdates.has(resource)) {
 			// schedule update
 			setTimeout(() => {
@@ -89,9 +86,7 @@ export class TopmostLineMonitor extends Disposable {
  * Returns a fractional line number based the visible character within the line.
  * Floor to get real line number
  */
-export function getVisibleLine(
-	editor: vscode.TextEditor
-): number | undefined {
+export function getVisibleLine(editor: vscode.TextEditor): number | undefined {
 	if (!editor.visibleRanges.length) {
 		return undefined;
 	}

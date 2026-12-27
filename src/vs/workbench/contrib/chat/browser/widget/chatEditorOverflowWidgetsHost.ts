@@ -12,12 +12,11 @@ import { ILayoutService } from '../../../../../platform/layout/browser/layoutSer
  * container of the window that the chat shows in, so that those widgets show in that window.
  */
 export class ChatEditorOverflowWidgetsHost extends Disposable {
-
 	readonly element = $('.chat-editor-overflow.monaco-editor');
 
 	constructor(
 		private readonly anchor: HTMLElement,
-		private readonly layoutService: ILayoutService,
+		private readonly layoutService: ILayoutService
 	) {
 		super();
 		this.layoutService.getContainer(getWindow(this.anchor)).appendChild(this.element);

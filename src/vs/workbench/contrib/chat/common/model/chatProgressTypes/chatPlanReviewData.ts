@@ -45,8 +45,12 @@ export class ChatPlanReviewData implements IChatPlanReview {
 	private readonly _isUsed = observableValue<boolean | undefined>(this, undefined);
 	/** Whether the review is settled: answered or dismissed, through any widget that shows its chat, or elsewhere. */
 	public readonly used: IObservable<boolean> = derived(this, reader => !!this._isUsed.read(reader));
-	get isUsed(): boolean | undefined { return this._isUsed.get(); }
-	set isUsed(value: boolean | undefined) { this._isUsed.set(value, undefined); }
+	get isUsed(): boolean | undefined {
+		return this._isUsed.get();
+	}
+	set isUsed(value: boolean | undefined) {
+		this._isUsed.set(value, undefined);
+	}
 
 	/** The comments on the plan, and the overall comment ({@link draftFeedback}), shared by every widget that shows the review. */
 	public readonly feedback = new ChatPlanReviewFeedback();
@@ -70,7 +74,7 @@ export class ChatPlanReviewData implements IChatPlanReview {
 		public data?: IChatPlanReviewResult,
 		isUsed?: boolean,
 		public source?: ToolDataSource,
-		public isOutdated?: boolean,
+		public isOutdated?: boolean
 	) {
 		this.isUsed = isUsed;
 	}
@@ -99,7 +103,7 @@ export class ChatPlanReviewData implements IChatPlanReview {
 			data: this.data,
 			isUsed: this.isUsed,
 			isOutdated: this.isOutdated,
-			source: this.source,
+			source: this.source
 		};
 	}
 }

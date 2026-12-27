@@ -12,11 +12,27 @@ import { TestInstantiationService } from '../../../../../platform/instantiation/
 import { IExtensionsWorkbenchService, IExtension as IWorkbenchExtension } from '../../common/extensions.js';
 import { Extension, ExtensionsWorkbenchService } from '../../browser/extensionsWorkbenchService.js';
 import {
-	IExtensionManagementService, IExtensionGalleryService, ILocalExtension, IGalleryExtension, IQueryOptions,
-	getTargetPlatform, SortBy, MarketplaceDeprecationConfigKey
+	IExtensionManagementService,
+	IExtensionGalleryService,
+	ILocalExtension,
+	IGalleryExtension,
+	IQueryOptions,
+	getTargetPlatform,
+	SortBy,
+	MarketplaceDeprecationConfigKey
 } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IWorkbenchExtensionEnablementService, EnablementState, IExtensionManagementServerService, IExtensionManagementServer, IProfileAwareExtensionManagementService, IWorkbenchExtensionManagementService } from '../../../../services/extensionManagement/common/extensionManagement.js';
-import { IExtensionRecommendationsService, ExtensionRecommendationReason } from '../../../../services/extensionRecommendations/common/extensionRecommendations.js';
+import {
+	IWorkbenchExtensionEnablementService,
+	EnablementState,
+	IExtensionManagementServerService,
+	IExtensionManagementServer,
+	IProfileAwareExtensionManagementService,
+	IWorkbenchExtensionManagementService
+} from '../../../../services/extensionManagement/common/extensionManagement.js';
+import {
+	IExtensionRecommendationsService,
+	ExtensionRecommendationReason
+} from '../../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { getGalleryExtensionId } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { TestExtensionEnablementService } from '../../../../services/extensionManagement/test/browser/extensionEnablementService.test.js';
 import { ExtensionGalleryService } from '../../../../../platform/extensionManagement/common/extensionGalleryService.js';
@@ -52,7 +68,10 @@ import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IUpdateService, State } from '../../../../../platform/update/common/update.js';
 import { IMeteredConnectionService } from '../../../../../platform/meteredConnection/common/meteredConnection.js';
-import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryManifestStatus,
+	IExtensionGalleryManifestService
+} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { FileService } from '../../../../../platform/files/common/fileService.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';
@@ -62,19 +81,34 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IListService, ListService, WorkbenchPagedList } from '../../../../../platform/list/browser/listService.js';
 
 suite('ExtensionsViews Tests', () => {
-
 	const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let instantiationService: TestInstantiationService;
 	let testableView: ExtensionsListView;
 
 	const localEnabledTheme = aLocalExtension('first-enabled-extension', { categories: ['Themes', 'random'] }, { installedTimestamp: 123456 });
-	const localEnabledLanguage = aLocalExtension('second-enabled-extension', { categories: ['Programming languages'], version: '1.0.0' }, { installedTimestamp: Date.now(), updated: false });
+	const localEnabledLanguage = aLocalExtension(
+		'second-enabled-extension',
+		{ categories: ['Programming languages'], version: '1.0.0' },
+		{ installedTimestamp: Date.now(), updated: false }
+	);
 	const localDisabledTheme = aLocalExtension('first-disabled-extension', { categories: ['themes'] }, { installedTimestamp: 234567 });
-	const localDisabledLanguage = aLocalExtension('second-disabled-extension', { categories: ['programming languages'] }, { installedTimestamp: Date.now() - 50000, updated: true });
+	const localDisabledLanguage = aLocalExtension(
+		'second-disabled-extension',
+		{ categories: ['programming languages'] },
+		{ installedTimestamp: Date.now() - 50000, updated: true }
+	);
 	const localRandom = aLocalExtension('random-enabled-extension', { categories: ['random'] }, { installedTimestamp: 345678 });
-	const builtInTheme = aLocalExtension('my-theme', { categories: ['Themes'], contributes: { themes: ['my-theme'] } }, { type: ExtensionType.System, installedTimestamp: 222 });
-	const builtInBasic = aLocalExtension('my-lang', { categories: ['Programming Languages'], contributes: { grammars: [{ language: 'my-language' }] } }, { type: ExtensionType.System, installedTimestamp: 666666 });
+	const builtInTheme = aLocalExtension(
+		'my-theme',
+		{ categories: ['Themes'], contributes: { themes: ['my-theme'] } },
+		{ type: ExtensionType.System, installedTimestamp: 222 }
+	);
+	const builtInBasic = aLocalExtension(
+		'my-lang',
+		{ categories: ['Programming Languages'], contributes: { grammars: [{ language: 'my-language' }] } },
+		{ type: ExtensionType.System, installedTimestamp: 666666 }
+	);
 
 	let queryPage = aPage([]);
 	const galleryExtensions: IGalleryExtension[] = [];
@@ -103,7 +137,9 @@ suite('ExtensionsViews Tests', () => {
 			onDidChangeExtensionGalleryManifest: Event.None,
 			onDidChangeExtensionGalleryManifestStatus: Event.None,
 			extensionGalleryManifestStatus: ExtensionGalleryManifestStatus.Unavailable,
-			async getExtensionGalleryManifest() { return null; }
+			async getExtensionGalleryManifest() {
+				return null;
+			}
 		});
 		instantiationService.stub(ISharedProcessService, TestSharedProcessService);
 
@@ -115,18 +151,34 @@ suite('ExtensionsViews Tests', () => {
 			onDidUpdateExtensionMetadata: Event.None,
 			onDidChangeProfile: Event.None,
 			onProfileAwareDidInstallExtensions: Event.None,
-			async getInstalled() { return []; },
-			async getInstalledWorkspaceExtensions() { return []; },
-			async canInstall() { return true; },
-			async getExtensionsControlManifest() { return { malicious: [], deprecated: {}, search: [], publisherMapping: {} }; },
-			async getTargetPlatform() { return getTargetPlatform(platform, arch); },
-			async updateMetadata(local) { return local; }
+			async getInstalled() {
+				return [];
+			},
+			async getInstalledWorkspaceExtensions() {
+				return [];
+			},
+			async canInstall() {
+				return true;
+			},
+			async getExtensionsControlManifest() {
+				return { malicious: [], deprecated: {}, search: [], publisherMapping: {} };
+			},
+			async getTargetPlatform() {
+				return getTargetPlatform(platform, arch);
+			},
+			async updateMetadata(local) {
+				return local;
+			}
 		});
 		instantiationService.stub(IRemoteAgentService, RemoteAgentService);
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
 		instantiationService.stub(IMenuService, new TestMenuService());
 
-		const localExtensionManagementServer = { extensionManagementService: instantiationService.get(IExtensionManagementService) as IProfileAwareExtensionManagementService, label: 'local', id: 'vscode-local' };
+		const localExtensionManagementServer = {
+			extensionManagementService: instantiationService.get(IExtensionManagementService) as IProfileAwareExtensionManagementService,
+			label: 'local',
+			id: 'vscode-local'
+		};
 		instantiationService.stub(IExtensionManagementServerService, {
 			get localExtensionManagementServer(): IExtensionManagementServer {
 				return localExtensionManagementServer;
@@ -140,7 +192,10 @@ suite('ExtensionsViews Tests', () => {
 		});
 
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
-		instantiationService.stub(IUserDataProfileService, disposableStore.add(new UserDataProfileService(toUserDataProfile('test', 'test', URI.file('foo'), URI.file('cache')))));
+		instantiationService.stub(
+			IUserDataProfileService,
+			disposableStore.add(new UserDataProfileService(toUserDataProfile('test', 'test', URI.file('foo'), URI.file('cache'))))
+		);
 
 		const reasons: { [key: string]: any } = {};
 		reasons[workspaceRecommendationA.identifier.id] = { reasonId: ExtensionRecommendationReason.Workspace };
@@ -151,30 +206,22 @@ suite('ExtensionsViews Tests', () => {
 		reasons[configBasedRecommendationA.identifier.id] = { reasonId: ExtensionRecommendationReason.WorkspaceConfig };
 		instantiationService.stub(IExtensionRecommendationsService, {
 			getWorkspaceRecommendations() {
-				return Promise.resolve([
-					workspaceRecommendationA.identifier.id,
-					workspaceRecommendationB.identifier.id]);
+				return Promise.resolve([workspaceRecommendationA.identifier.id, workspaceRecommendationB.identifier.id]);
 			},
 			getConfigBasedRecommendations() {
 				return Promise.resolve({
 					important: [configBasedRecommendationA.identifier.id],
-					others: [configBasedRecommendationB.identifier.id],
+					others: [configBasedRecommendationB.identifier.id]
 				});
 			},
 			getImportantRecommendations(): Promise<string[]> {
 				return Promise.resolve([]);
 			},
 			getFileBasedRecommendations() {
-				return [
-					fileBasedRecommendationA.identifier.id,
-					fileBasedRecommendationB.identifier.id
-				];
+				return [fileBasedRecommendationA.identifier.id, fileBasedRecommendationB.identifier.id];
 			},
 			getOtherRecommendations() {
-				return Promise.resolve([
-					configBasedRecommendationB.identifier.id,
-					otherRecommendationA.identifier.id
-				]);
+				return Promise.resolve([configBasedRecommendationB.identifier.id, otherRecommendationA.identifier.id]);
 			},
 			getAllRecommendationsWithReason() {
 				return reasons;
@@ -182,17 +229,25 @@ suite('ExtensionsViews Tests', () => {
 		});
 		instantiationService.stub(IURLService, NativeURLService);
 
-		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [localEnabledTheme, localEnabledLanguage, localRandom, localDisabledTheme, localDisabledLanguage, builtInTheme, builtInBasic]);
+		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [
+			localEnabledTheme,
+			localEnabledLanguage,
+			localRandom,
+			localDisabledTheme,
+			localDisabledLanguage,
+			builtInTheme,
+			builtInBasic
+		]);
 		instantiationService.stubPromise(IExtensionManagementService, 'getExtensgetExtensionsControlManifestionsReport', {});
 
 		instantiationService.stub(IExtensionGalleryService, <Partial<IExtensionGalleryService>>{
 			query: async () => {
 				return queryPage;
 			},
-			getCompatibleExtension: async (gallery) => {
+			getCompatibleExtension: async gallery => {
 				return gallery;
 			},
-			getExtensions: async (infos) => {
+			getExtensions: async infos => {
 				const result: IGalleryExtension[] = [];
 				for (const info of infos) {
 					const extension = galleryExtensions.find(e => e.identifier.id === info.id);
@@ -203,7 +258,7 @@ suite('ExtensionsViews Tests', () => {
 				return result;
 			},
 			isEnabled: () => true,
-			isExtensionCompatible: async () => true,
+			isExtensionCompatible: async () => true
 		});
 
 		instantiationService.stub(IViewDescriptorService, {
@@ -222,11 +277,17 @@ suite('ExtensionsViews Tests', () => {
 				toExtensionDescription(builtInTheme),
 				toExtensionDescription(builtInBasic)
 			],
-			canAddExtension: (extension) => true,
+			canAddExtension: extension => true,
 			whenInstalledExtensionsRegistered: () => Promise.resolve(true)
 		});
-		await (<TestExtensionEnablementService>instantiationService.get(IWorkbenchExtensionEnablementService)).setEnablement([localDisabledTheme], EnablementState.DisabledGlobally);
-		await (<TestExtensionEnablementService>instantiationService.get(IWorkbenchExtensionEnablementService)).setEnablement([localDisabledLanguage], EnablementState.DisabledGlobally);
+		await (<TestExtensionEnablementService>instantiationService.get(IWorkbenchExtensionEnablementService)).setEnablement(
+			[localDisabledTheme],
+			EnablementState.DisabledGlobally
+		);
+		await (<TestExtensionEnablementService>instantiationService.get(IWorkbenchExtensionEnablementService)).setEnablement(
+			[localDisabledLanguage],
+			EnablementState.DisabledGlobally
+		);
 
 		instantiationService.stub(IUpdateService, { onStateChange: Event.None, state: State.Uninitialized });
 		instantiationService.stub(IMeteredConnectionService, { isConnectionMetered: false, onDidChangeIsConnectionMetered: Event.None });
@@ -234,15 +295,19 @@ suite('ExtensionsViews Tests', () => {
 		testableView = disposableStore.add(instantiationService.createInstance(ExtensionsListView, {}, { id: '', title: '' }));
 		queryPage = aPage([]);
 
-		galleryExtensions.splice(0, galleryExtensions.length, ...[
-			workspaceRecommendationA,
-			workspaceRecommendationB,
-			configBasedRecommendationA,
-			configBasedRecommendationB,
-			fileBasedRecommendationA,
-			fileBasedRecommendationB,
-			otherRecommendationA
-		]);
+		galleryExtensions.splice(
+			0,
+			galleryExtensions.length,
+			...[
+				workspaceRecommendationA,
+				workspaceRecommendationB,
+				configBasedRecommendationA,
+				configBasedRecommendationB,
+				fileBasedRecommendationA,
+				fileBasedRecommendationB,
+				otherRecommendationA
+			]
+		);
 	});
 
 	test('Test query types', () => {
@@ -290,7 +355,13 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Test default view actions required sorting', async () => {
-		queryPage = aPage([aGalleryExtension(localEnabledLanguage.manifest.name, { ...localEnabledLanguage.manifest, version: '1.0.1', identifier: localDisabledLanguage.identifier })]);
+		queryPage = aPage([
+			aGalleryExtension(localEnabledLanguage.manifest.name, {
+				...localEnabledLanguage.manifest,
+				version: '1.0.1',
+				identifier: localDisabledLanguage.identifier
+			})
+		]);
 
 		const workbenchService = instantiationService.get(IExtensionsWorkbenchService);
 		const extension = (await workbenchService.queryLocal()).find(ex => ex.identifier.id === localEnabledLanguage.identifier.id);
@@ -308,7 +379,13 @@ suite('ExtensionsViews Tests', () => {
 		const result = await testableView.show('@installed');
 		assert.strictEqual(result.length, 5, 'Unexpected number of results for @installed query');
 		const actual = [result.get(0).name, result.get(1).name, result.get(2).name, result.get(3).name, result.get(4).name];
-		const expected = [localEnabledLanguage.manifest.name, localEnabledTheme.manifest.name, localRandom.manifest.name, localDisabledTheme.manifest.name, localDisabledLanguage.manifest.name];
+		const expected = [
+			localEnabledLanguage.manifest.name,
+			localEnabledTheme.manifest.name,
+			localRandom.manifest.name,
+			localDisabledTheme.manifest.name,
+			localDisabledLanguage.manifest.name
+		];
 		for (let i = 0; i < result.length; i++) {
 			assert.strictEqual(actual[i], expected[i], 'Unexpected extension for @installed query with outadted extension.');
 		}
@@ -318,7 +395,13 @@ suite('ExtensionsViews Tests', () => {
 		await testableView.show('@installed').then(result => {
 			assert.strictEqual(result.length, 5, 'Unexpected number of results for @installed query');
 			const actual = [result.get(0).name, result.get(1).name, result.get(2).name, result.get(3).name, result.get(4).name].sort();
-			const expected = [localDisabledTheme.manifest.name, localEnabledTheme.manifest.name, localRandom.manifest.name, localDisabledLanguage.manifest.name, localEnabledLanguage.manifest.name];
+			const expected = [
+				localDisabledTheme.manifest.name,
+				localEnabledTheme.manifest.name,
+				localRandom.manifest.name,
+				localDisabledLanguage.manifest.name,
+				localEnabledLanguage.manifest.name
+			];
 			for (let i = 0; i < result.length; i++) {
 				assert.strictEqual(actual[i], expected[i], 'Unexpected extension for @installed query.');
 			}
@@ -373,81 +456,105 @@ suite('ExtensionsViews Tests', () => {
 		const first = workbenchService.local.find(e => e.name === localEnabledTheme.manifest.name) as Extension;
 		const second = workbenchService.local.find(e => e.name === localDisabledTheme.manifest.name) as Extension;
 		first.setMarketplaceDeprecationInfo({ source: 'marketplace' });
-		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', { malicious: [], search: [], deprecated: { [second.identifier.id.toLowerCase()]: {} } });
+		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
+			malicious: [],
+			search: [],
+			deprecated: { [second.identifier.id.toLowerCase()]: {} }
+		});
 
 		const model = await testableView.show('@deprecated first @sort:name');
-		assert.deepStrictEqual(Array.from({ length: model.length }, (_, i) => model.get(i).name), [second.name, first.name]);
+		assert.deepStrictEqual(
+			Array.from({ length: model.length }, (_, i) => model.get(i).name),
+			[second.name, first.name]
+		);
 	});
 
-	test('deprecated query retains focus and selection when metadata changes without changing entries', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const configuration = instantiationService.get(IConfigurationService) as TestConfigurationService;
-		await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, true);
-		const workbenchService = instantiationService.get(IExtensionsWorkbenchService);
-		await workbenchService.queryLocal();
-		const extension = workbenchService.local.find(e => e.name === localEnabledTheme.manifest.name) as Extension;
-		extension.setMarketplaceDeprecationInfo({ source: 'marketplace', additionalInfo: 'First advice' });
-		instantiationService.stub(IListService, disposableStore.add(new ListService()));
-		const list = disposableStore.add(instantiationService.createInstance(WorkbenchPagedList<IWorkbenchExtension>, 'deprecated', document.createElement('div'),
-			{ getHeight: () => 20, getTemplateId: () => 'extension' },
-			[{
-				templateId: 'extension',
-				renderTemplate: container => container,
-				renderElement: (extension, _index, container) => { container.textContent = extension.displayName; },
-				renderPlaceholder: (_index, container) => { container.textContent = ''; },
-				disposeTemplate: () => { }
-			}],
-			{}));
-		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
-		testableView['list'] = list;
-		await testableView.show('@deprecated');
-		const model = list.model;
-		list.setFocus([0]);
-		list.setSelection([0]);
+	test('deprecated query retains focus and selection when metadata changes without changing entries', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const configuration = instantiationService.get(IConfigurationService) as TestConfigurationService;
+			await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, true);
+			const workbenchService = instantiationService.get(IExtensionsWorkbenchService);
+			await workbenchService.queryLocal();
+			const extension = workbenchService.local.find(e => e.name === localEnabledTheme.manifest.name) as Extension;
+			extension.setMarketplaceDeprecationInfo({ source: 'marketplace', additionalInfo: 'First advice' });
+			instantiationService.stub(IListService, disposableStore.add(new ListService()));
+			const list = disposableStore.add(
+				instantiationService.createInstance(
+					WorkbenchPagedList<IWorkbenchExtension>,
+					'deprecated',
+					document.createElement('div'),
+					{ getHeight: () => 20, getTemplateId: () => 'extension' },
+					[
+						{
+							templateId: 'extension',
+							renderTemplate: container => container,
+							renderElement: (extension, _index, container) => {
+								container.textContent = extension.displayName;
+							},
+							renderPlaceholder: (_index, container) => {
+								container.textContent = '';
+							},
+							disposeTemplate: () => {}
+						}
+					],
+					{}
+				)
+			);
+			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
+			testableView['list'] = list;
+			await testableView.show('@deprecated');
+			const model = list.model;
+			list.setFocus([0]);
+			list.setSelection([0]);
 
-		queryPage = aPage([aGalleryExtension(extension.name, { deprecationInfo: { source: 'marketplace', additionalInfo: 'Updated advice' } })]);
-		await workbenchService.queryGallery(CancellationToken.None);
-		await timeout(200);
-		assert.deepStrictEqual({
-			retainedModel: list.model === model,
-			message: model.get(0).deprecationInfo?.additionalInfo,
-			focus: list.getFocus(),
-			selection: list.getSelection()
-		}, { retainedModel: true, message: 'Updated advice', focus: [0], selection: [0] });
-	}));
-
-	test('deprecated query refreshes an empty result, applies switch changes immediately, and handles API removal', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const configuration = instantiationService.get(IConfigurationService) as TestConfigurationService;
-		await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, true);
-		const workbenchService = instantiationService.get(IExtensionsWorkbenchService);
-		await testableView.show('@deprecated');
-		const counts = [testableView.count()];
-
-		queryPage = aPage([aGalleryExtension(localEnabledTheme.manifest.name, { deprecationInfo: { source: 'marketplace' } })]);
-		await workbenchService.queryGallery(CancellationToken.None);
-		await timeout(200);
-		counts.push(testableView.count());
-
-		for (const enabled of [false, true]) {
-			await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, enabled);
-			configuration.onDidChangeConfigurationEmitter.fire({
-				source: ConfigurationTarget.USER,
-				affectedKeys: new Set([MarketplaceDeprecationConfigKey]),
-				change: { keys: [MarketplaceDeprecationConfigKey], overrides: [] },
-				affectsConfiguration: key => key === MarketplaceDeprecationConfigKey
-			});
+			queryPage = aPage([aGalleryExtension(extension.name, { deprecationInfo: { source: 'marketplace', additionalInfo: 'Updated advice' } })]);
+			await workbenchService.queryGallery(CancellationToken.None);
 			await timeout(200);
-			counts.push(testableView.count());
+			assert.deepStrictEqual(
+				{
+					retainedModel: list.model === model,
+					message: model.get(0).deprecationInfo?.additionalInfo,
+					focus: list.getFocus(),
+					selection: list.getSelection()
+				},
+				{ retainedModel: true, message: 'Updated advice', focus: [0], selection: [0] }
+			);
+		}));
+
+	test('deprecated query refreshes an empty result, applies switch changes immediately, and handles API removal', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const configuration = instantiationService.get(IConfigurationService) as TestConfigurationService;
+			await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, true);
+			const workbenchService = instantiationService.get(IExtensionsWorkbenchService);
+			await testableView.show('@deprecated');
+			const counts = [testableView.count()];
+
+			queryPage = aPage([aGalleryExtension(localEnabledTheme.manifest.name, { deprecationInfo: { source: 'marketplace' } })]);
 			await workbenchService.queryGallery(CancellationToken.None);
 			await timeout(200);
 			counts.push(testableView.count());
-		}
 
-		queryPage = aPage([aGalleryExtension(localEnabledTheme.manifest.name)]);
-		await workbenchService.queryGallery(CancellationToken.None);
-		await timeout(200);
-		counts.push(testableView.count());
-		assert.deepStrictEqual(counts, [0, 1, 0, 0, 1, 1, 0]);
-	}));
+			for (const enabled of [false, true]) {
+				await configuration.setUserConfiguration(MarketplaceDeprecationConfigKey, enabled);
+				configuration.onDidChangeConfigurationEmitter.fire({
+					source: ConfigurationTarget.USER,
+					affectedKeys: new Set([MarketplaceDeprecationConfigKey]),
+					change: { keys: [MarketplaceDeprecationConfigKey], overrides: [] },
+					affectsConfiguration: key => key === MarketplaceDeprecationConfigKey
+				});
+				await timeout(200);
+				counts.push(testableView.count());
+				await workbenchService.queryGallery(CancellationToken.None);
+				await timeout(200);
+				counts.push(testableView.count());
+			}
+
+			queryPage = aPage([aGalleryExtension(localEnabledTheme.manifest.name)]);
+			await workbenchService.queryGallery(CancellationToken.None);
+			await timeout(200);
+			counts.push(testableView.count());
+			assert.deepStrictEqual(counts, [0, 1, 0, 0, 1, 1, 0]);
+		}));
 
 	test('Test installed query with category', async () => {
 		await testableView.show('@installed category:themes').then(result => {
@@ -464,8 +571,16 @@ suite('ExtensionsViews Tests', () => {
 
 		await testableView.show('@installed category:"programming languages"').then(result => {
 			assert.strictEqual(result.length, 2, 'Unexpected number of results for @installed query with quoted category including space');
-			assert.strictEqual(result.get(0).name, localEnabledLanguage.manifest.name, 'Unexpected extension for @installed query with quoted category including space.');
-			assert.strictEqual(result.get(1).name, localDisabledLanguage.manifest.name, 'Unexpected extension for @installed query with quoted category inlcuding space.');
+			assert.strictEqual(
+				result.get(0).name,
+				localEnabledLanguage.manifest.name,
+				'Unexpected extension for @installed query with quoted category including space.'
+			);
+			assert.strictEqual(
+				result.get(1).name,
+				localDisabledLanguage.manifest.name,
+				'Unexpected extension for @installed query with quoted category inlcuding space.'
+			);
 		});
 
 		await testableView.show('@installed category:themes category:random').then(result => {
@@ -487,7 +602,11 @@ suite('ExtensionsViews Tests', () => {
 
 		await testableView.show('@enabled category:"programming languages"').then(result => {
 			assert.strictEqual(result.length, 1, 'Unexpected number of results for @enabled query with quoted category inlcuding space');
-			assert.strictEqual(result.get(0).name, localEnabledLanguage.manifest.name, 'Unexpected extension for @enabled query with quoted category including space.');
+			assert.strictEqual(
+				result.get(0).name,
+				localEnabledLanguage.manifest.name,
+				'Unexpected extension for @enabled query with quoted category including space.'
+			);
 		});
 
 		await testableView.show('@disabled category:themes').then(result => {
@@ -502,20 +621,44 @@ suite('ExtensionsViews Tests', () => {
 
 		await testableView.show('@disabled category:"programming languages"').then(result => {
 			assert.strictEqual(result.length, 1, 'Unexpected number of results for @disabled query with quoted category inlcuding space');
-			assert.strictEqual(result.get(0).name, localDisabledLanguage.manifest.name, 'Unexpected extension for @disabled query with quoted category including space.');
+			assert.strictEqual(
+				result.get(0).name,
+				localDisabledLanguage.manifest.name,
+				'Unexpected extension for @disabled query with quoted category including space.'
+			);
 		});
 	});
 
 	test('Test local query with sorting order', async () => {
 		await testableView.show('@recentlyUpdated').then(result => {
 			assert.strictEqual(result.length, 1, 'Unexpected number of results for @recentlyUpdated');
-			assert.strictEqual(result.get(0).name, localDisabledLanguage.manifest.name, 'Unexpected default sort order of extensions for @recentlyUpdate query');
+			assert.strictEqual(
+				result.get(0).name,
+				localDisabledLanguage.manifest.name,
+				'Unexpected default sort order of extensions for @recentlyUpdate query'
+			);
 		});
 
 		await testableView.show('@installed @sort:updateDate').then(result => {
-			assert.strictEqual(result.length, 5, 'Unexpected number of results for @sort:updateDate. Expected all localy installed Extension which are not builtin');
-			const actual = [result.get(0).local?.installedTimestamp, result.get(1).local?.installedTimestamp, result.get(2).local?.installedTimestamp, result.get(3).local?.installedTimestamp, result.get(4).local?.installedTimestamp];
-			const expected = [localEnabledLanguage.installedTimestamp, localDisabledLanguage.installedTimestamp, localRandom.installedTimestamp, localDisabledTheme.installedTimestamp, localEnabledTheme.installedTimestamp];
+			assert.strictEqual(
+				result.length,
+				5,
+				'Unexpected number of results for @sort:updateDate. Expected all localy installed Extension which are not builtin'
+			);
+			const actual = [
+				result.get(0).local?.installedTimestamp,
+				result.get(1).local?.installedTimestamp,
+				result.get(2).local?.installedTimestamp,
+				result.get(3).local?.installedTimestamp,
+				result.get(4).local?.installedTimestamp
+			];
+			const expected = [
+				localEnabledLanguage.installedTimestamp,
+				localDisabledLanguage.installedTimestamp,
+				localRandom.installedTimestamp,
+				localDisabledTheme.installedTimestamp,
+				localEnabledTheme.installedTimestamp
+			];
 			for (let i = 0; i < result.length; i++) {
 				assert.strictEqual(actual[i], expected[i], 'Unexpected extension sorting for @sort:updateDate query.');
 			}
@@ -523,11 +666,7 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Test @recommended:workspace query', () => {
-		const workspaceRecommendedExtensions = [
-			workspaceRecommendationA,
-			workspaceRecommendationB,
-			configBasedRecommendationA,
-		];
+		const workspaceRecommendedExtensions = [workspaceRecommendationA, workspaceRecommendationB, configBasedRecommendationA];
 
 		return testableView.show('@recommended:workspace').then(result => {
 			assert.strictEqual(result.length, workspaceRecommendedExtensions.length);
@@ -538,12 +677,7 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Test @recommended query', async () => {
-		const allRecommendedExtensions = [
-			fileBasedRecommendationA,
-			fileBasedRecommendationB,
-			configBasedRecommendationB,
-			otherRecommendationA
-		];
+		const allRecommendedExtensions = [fileBasedRecommendationA, fileBasedRecommendationB, configBasedRecommendationB, otherRecommendationA];
 
 		const result = await testableView.show('@recommended');
 		assert.strictEqual(result.length, allRecommendedExtensions.length);
@@ -551,7 +685,6 @@ suite('ExtensionsViews Tests', () => {
 			assert.strictEqual(result.get(i).identifier.id, allRecommendedExtensions[i].identifier.id);
 		}
 	});
-
 
 	test('Test @recommended:all query', async () => {
 		const allRecommendedExtensions = [
@@ -561,7 +694,7 @@ suite('ExtensionsViews Tests', () => {
 			fileBasedRecommendationA,
 			fileBasedRecommendationB,
 			configBasedRecommendationB,
-			otherRecommendationA,
+			otherRecommendationA
 		];
 
 		const result = await testableView.show('@recommended:all');
@@ -572,12 +705,7 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Test search', async () => {
-		const results = [
-			fileBasedRecommendationA,
-			workspaceRecommendationA,
-			otherRecommendationA,
-			workspaceRecommendationB
-		];
+		const results = [fileBasedRecommendationA, workspaceRecommendationA, otherRecommendationA, workspaceRecommendationB];
 		queryPage = aPage(results);
 		const result = await testableView.show('search-me');
 		assert.strictEqual(result.length, results.length);
@@ -587,32 +715,20 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Test preferred search experiment', async () => {
-		queryPage = aPage([
-			fileBasedRecommendationA,
-			workspaceRecommendationA,
-			otherRecommendationA,
-			workspaceRecommendationB
-		], 5);
+		queryPage = aPage([fileBasedRecommendationA, workspaceRecommendationA, otherRecommendationA, workspaceRecommendationB], 5);
 		const notInFirstPage = aGalleryExtension('not-in-first-page');
 		galleryExtensions.push(notInFirstPage);
-		const expected = [
-			workspaceRecommendationA,
-			notInFirstPage,
-			workspaceRecommendationB,
-			fileBasedRecommendationA,
-			otherRecommendationA,
-		];
+		const expected = [workspaceRecommendationA, notInFirstPage, workspaceRecommendationB, fileBasedRecommendationA, otherRecommendationA];
 
 		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
-			malicious: [], deprecated: {},
-			search: [{
-				query: 'search-me',
-				preferredResults: [
-					workspaceRecommendationA.identifier.id,
-					notInFirstPage.identifier.id,
-					workspaceRecommendationB.identifier.id
-				]
-			}]
+			malicious: [],
+			deprecated: {},
+			search: [
+				{
+					query: 'search-me',
+					preferredResults: [workspaceRecommendationA.identifier.id, notInFirstPage.identifier.id, workspaceRecommendationB.identifier.id]
+				}
+			]
 		});
 
 		const testObject = disposableStore.add(instantiationService.createInstance(ExtensionsListView, {}, { id: '', title: '' }));
@@ -624,12 +740,7 @@ suite('ExtensionsViews Tests', () => {
 	});
 
 	test('Skip preferred search experiment when user defines sort order', async () => {
-		const realResults = [
-			fileBasedRecommendationA,
-			workspaceRecommendationA,
-			otherRecommendationA,
-			workspaceRecommendationB
-		];
+		const realResults = [fileBasedRecommendationA, workspaceRecommendationA, otherRecommendationA, workspaceRecommendationB];
 		queryPage = aPage(realResults);
 
 		const result = await testableView.show('search-me @sort:installs');
@@ -647,7 +758,7 @@ suite('ExtensionsViews Tests', () => {
 			identifier: { id: getGalleryExtensionId(manifest.publisher, manifest.name) },
 			metadata: { id: getGalleryExtensionId(manifest.publisher, manifest.name), publisherId: manifest.publisher, publisherDisplayName: 'somename' },
 			...properties,
-			isValid: properties.isValid ?? true,
+			isValid: properties.isValid ?? true
 		};
 		properties.isBuiltin = properties.type === ExtensionType.System;
 		return <ILocalExtension>Object.create({ manifest, ...properties });
@@ -655,7 +766,9 @@ suite('ExtensionsViews Tests', () => {
 
 	function aGalleryExtension(name: string, properties: any = {}, galleryExtensionProperties: any = {}, assets: any = {}): IGalleryExtension {
 		const targetPlatform = getTargetPlatform(platform, arch);
-		const galleryExtension = <IGalleryExtension>Object.create({ name, publisher: 'pub', version: '1.0.0', allTargetPlatforms: [targetPlatform], properties: {}, assets: {}, ...properties });
+		const galleryExtension = <IGalleryExtension>(
+			Object.create({ name, publisher: 'pub', version: '1.0.0', allTargetPlatforms: [targetPlatform], properties: {}, assets: {}, ...properties })
+		);
 		galleryExtension.properties = { ...galleryExtension.properties, dependencies: [], targetPlatform, ...galleryExtensionProperties };
 		galleryExtension.assets = { ...galleryExtension.assets, ...assets };
 		galleryExtension.identifier = { id: getGalleryExtensionId(galleryExtension.publisher, galleryExtension.name), uuid: generateUuid() };
@@ -665,5 +778,4 @@ suite('ExtensionsViews Tests', () => {
 	function aPage<T>(objects: IGalleryExtension[] = [], total?: number): IPager<IGalleryExtension> {
 		return { firstPage: objects, total: total ?? objects.length, pageSize: objects.length, getPage: () => null! };
 	}
-
 });

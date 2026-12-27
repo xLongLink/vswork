@@ -7,7 +7,14 @@ import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Disposable, DisposableStore, IDisposable, IReference } from '../../../../../base/common/lifecycle.js';
 import { createDecorator, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IGitHubChangedFile, IGitHubPullRequestChanges, IGitHubPullRequestContext, IGitHubPullRequestSummary, IGitHubPullRequestsPage, IGitHubRepository } from '../../common/github/types.js';
+import {
+	IGitHubChangedFile,
+	IGitHubPullRequestChanges,
+	IGitHubPullRequestContext,
+	IGitHubPullRequestSummary,
+	IGitHubPullRequestsPage,
+	IGitHubRepository
+} from '../../common/github/types.js';
 import { GitHubApiClient } from '../../../../services/github/browser/githubApiClient.js';
 import { GitHubPullRequestModel, GitHubPullRequestModelReferenceCollection } from './models/githubPullRequestModel.js';
 import { GitHubPullRequestReviewThreadsModel, GitHubPullRequestReviewThreadsModelReferenceCollection } from './models/githubPullRequestReviewThreadsModel.js';
@@ -15,7 +22,12 @@ import { GitHubPullRequestCIModel, GitHubPullRequestCIModelReferenceCollection }
 import { GitHubIssueModel, GitHubIssueModelReferenceCollection } from './models/githubIssueModel.js';
 import { GitHubChangesFetcher } from './fetchers/githubChangesFetcher.js';
 import { GitHubPRFetcher } from './fetchers/githubPRFetcher.js';
-import { GitHubRecentUserWorkFetcher, IGitHubRecentIssue, IGitHubRecentPullRequest, IGitHubRecentPullRequestReviewThread } from './fetchers/githubRecentUserWorkFetcher.js';
+import {
+	GitHubRecentUserWorkFetcher,
+	IGitHubRecentIssue,
+	IGitHubRecentPullRequest,
+	IGitHubRecentPullRequestReviewThread
+} from './fetchers/githubRecentUserWorkFetcher.js';
 import { GitHubPullRequestsFetcher } from './fetchers/githubPullRequestsFetcher.js';
 import { GitHubPullRequestContextFetcher } from './fetchers/githubPullRequestContextFetcher.js';
 import { GitHubRepositoryFetcher } from './fetchers/githubRepositoryFetcher.js';
@@ -61,7 +73,10 @@ export interface IGitHubService {
 	 * session. They are of the session folder's pull request, or, while `repositoryObs` has a repository, such as the one
 	 * the Changes show of a session of several, of that repository's.
 	 */
-	getSessionPullRequest(sessionObs: IObservable<ISession | undefined>, repositoryObs?: IObservable<IChangesRepository | undefined>): IGitHubSessionPullRequestObservables;
+	getSessionPullRequest(
+		sessionObs: IObservable<ISession | undefined>,
+		repositoryObs?: IObservable<IChangesRepository | undefined>
+	): IGitHubSessionPullRequestObservables;
 
 	activeSessionPullRequestObs: IObservable<GitHubPullRequestModel | undefined>;
 	activeSessionPullRequestCIObs: IObservable<GitHubPullRequestCIModel | undefined>;
@@ -130,15 +145,31 @@ export interface IGitHubService {
 	findPullRequestNumberByHeadBranch(owner: string, repo: string, branch: string): Promise<number | undefined>;
 
 	getRecentAssignedIssues(owner: string, repo: string, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentIssue[]>;
-	getRecentAuthoredPullRequests(owner: string, repo: string, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequest[]>;
-	getPullRequestReviewThreads(owner: string, repo: string, pullRequestNumber: number, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequestReviewThread[]>;
-	getIssuesWithLinkedPullRequests(owner: string, repo: string, issueNumbers: readonly number[], token: CancellationToken, options?: ApiRequestOptions): Promise<ReadonlySet<number>>;
+	getRecentAuthoredPullRequests(
+		owner: string,
+		repo: string,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequest[]>;
+	getPullRequestReviewThreads(
+		owner: string,
+		repo: string,
+		pullRequestNumber: number,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequestReviewThread[]>;
+	getIssuesWithLinkedPullRequests(
+		owner: string,
+		repo: string,
+		issueNumbers: readonly number[],
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReadonlySet<number>>;
 }
 
 export const IGitHubService = createDecorator<IGitHubService>('sessionsGitHubService');
 
 export class GitHubService extends Disposable implements IGitHubService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly activeSessionPullRequestObs: IObservable<GitHubPullRequestModel | undefined>;
@@ -173,7 +204,7 @@ export class GitHubService extends Disposable implements IGitHubService {
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ISessionHostService sessionHostService: ISessionHostService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -189,35 +220,43 @@ export class GitHubService extends Disposable implements IGitHubService {
 
 		this._pullRequestReferences = instantiationService.createInstance(GitHubPullRequestModelReferenceCollection, apiClient);
 		this._pullRequestReviewThreadsReferences = instantiationService.createInstance(GitHubPullRequestReviewThreadsModelReferenceCollection, apiClient);
-		this._pullRequestCIReferences = instantiationService.createInstance(GitHubPullRequestCIModelReferenceCollection, apiClient, instantiationService.createInstance(PullRequestChecksSource));
+		this._pullRequestCIReferences = instantiationService.createInstance(
+			GitHubPullRequestCIModelReferenceCollection,
+			apiClient,
+			instantiationService.createInstance(PullRequestChecksSource)
+		);
 		this._issueReferences = this._register(instantiationService.createInstance(GitHubIssueModelReferenceCollection, apiClient));
 		this._register(apiClient.onDidChange(() => this._findPRByBranchCache.clear()));
 
 		// The session the main window shows, whose Changes view, checks and details these feed, also while another window,
 		// with a session of its own, has focus.
-		const active = this.getSessionPullRequest(derived(reader => sessionHostService.getHostOfWindow(mainWindow.vscodeWindowId, reader)?.session.read(reader)));
+		const active = this.getSessionPullRequest(
+			derived(reader => sessionHostService.getHostOfWindow(mainWindow.vscodeWindowId, reader)?.session.read(reader))
+		);
 		this.activeSessionPullRequestObs = active.pullRequestObs;
 		this.activeSessionPullRequestCIObs = active.pullRequestCIObs;
 		this.activeSessionPullRequestReviewThreadsObs = active.pullRequestReviewThreadsObs;
 	}
 
-	getSessionPullRequest(sessionObs: IObservable<ISession | undefined>, repositoryObs?: IObservable<IChangesRepository | undefined>): IGitHubSessionPullRequestObservables {
-		const gitHubInfoObs = derivedOpts<{ owner: string; repo: string; pullRequestNumber: number } | undefined>({ equalsFn: structuralEquals },
-			reader => {
-				const repository = repositoryObs?.read(reader);
-				const gitRepository = repository ? repository.gitRepository : sessionObs.read(reader)?.workspace.read(reader)?.folders[0]?.gitRepository;
-				const gitHubInfo = gitRepository?.gitHubInfo.read(reader);
+	getSessionPullRequest(
+		sessionObs: IObservable<ISession | undefined>,
+		repositoryObs?: IObservable<IChangesRepository | undefined>
+	): IGitHubSessionPullRequestObservables {
+		const gitHubInfoObs = derivedOpts<{ owner: string; repo: string; pullRequestNumber: number } | undefined>({ equalsFn: structuralEquals }, reader => {
+			const repository = repositoryObs?.read(reader);
+			const gitRepository = repository ? repository.gitRepository : sessionObs.read(reader)?.workspace.read(reader)?.folders[0]?.gitRepository;
+			const gitHubInfo = gitRepository?.gitHubInfo.read(reader);
 
-				if (!gitHubInfo?.pullRequest || !isGitHubReferenceSupported(gitHubInfo.pullRequest.uri, this.enterpriseHost)) {
-					return undefined;
-				}
+			if (!gitHubInfo?.pullRequest || !isGitHubReferenceSupported(gitHubInfo.pullRequest.uri, this.enterpriseHost)) {
+				return undefined;
+			}
 
-				return {
-					owner: gitHubInfo.owner,
-					repo: gitHubInfo.repo,
-					pullRequestNumber: gitHubInfo.pullRequest.number
-				};
-			});
+			return {
+				owner: gitHubInfo.owner,
+				repo: gitHubInfo.repo,
+				pullRequestNumber: gitHubInfo.pullRequest.number
+			};
+		});
 
 		const pullRequestObs = derived(reader => {
 			const gitHubInfo = gitHubInfoObs.read(reader);
@@ -231,7 +270,8 @@ export class GitHubService extends Disposable implements IGitHubService {
 			return prModelRef.object;
 		});
 
-		const pullRequestInfoObs = derivedOpts<{ owner: string; repo: string; prNumber: number; headSha: string } | undefined>({ equalsFn: structuralEquals },
+		const pullRequestInfoObs = derivedOpts<{ owner: string; repo: string; prNumber: number; headSha: string } | undefined>(
+			{ equalsFn: structuralEquals },
 			reader => {
 				const pullRequest = pullRequestObs.read(reader);
 				const pullRequestDetails = pullRequest?.pullRequest.read(reader);
@@ -246,7 +286,8 @@ export class GitHubService extends Disposable implements IGitHubService {
 					prNumber: pullRequest.prNumber,
 					headSha: pullRequestDetails.headSha
 				};
-			});
+			}
+		);
 
 		const pullRequestCIObs = derived(reader => {
 			const pullRequestInfo = pullRequestInfoObs.read(reader);
@@ -254,7 +295,12 @@ export class GitHubService extends Disposable implements IGitHubService {
 				return undefined;
 			}
 
-			const prModelRef = this.createPullRequestCIModelReference(pullRequestInfo.owner, pullRequestInfo.repo, pullRequestInfo.prNumber, pullRequestInfo.headSha);
+			const prModelRef = this.createPullRequestCIModelReference(
+				pullRequestInfo.owner,
+				pullRequestInfo.repo,
+				pullRequestInfo.prNumber,
+				pullRequestInfo.headSha
+			);
 			reader.store.add(prModelRef);
 
 			return prModelRef.object;
@@ -277,27 +323,33 @@ export class GitHubService extends Disposable implements IGitHubService {
 
 	keepSessionPullRequestCurrent(pullRequest: IGitHubSessionPullRequestObservables): IDisposable {
 		const store = new DisposableStore();
-		store.add(autorun(reader => {
-			const model = pullRequest.pullRequestObs.read(reader);
-			if (model) {
-				void model.refresh({ priority: 'visible' });
-				reader.store.add(model.startPolling());
-			}
-		}));
-		store.add(autorun(reader => {
-			const model = pullRequest.pullRequestCIObs.read(reader);
-			if (model) {
-				void model.refresh(false, { priority: 'visible' });
-				reader.store.add(model.startPolling());
-			}
-		}));
-		store.add(autorun(reader => {
-			const model = pullRequest.pullRequestReviewThreadsObs.read(reader);
-			if (model) {
-				void model.refresh(false, { priority: 'visible' });
-				reader.store.add(model.startPolling());
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const model = pullRequest.pullRequestObs.read(reader);
+				if (model) {
+					void model.refresh({ priority: 'visible' });
+					reader.store.add(model.startPolling());
+				}
+			})
+		);
+		store.add(
+			autorun(reader => {
+				const model = pullRequest.pullRequestCIObs.read(reader);
+				if (model) {
+					void model.refresh(false, { priority: 'visible' });
+					reader.store.add(model.startPolling());
+				}
+			})
+		);
+		store.add(
+			autorun(reader => {
+				const model = pullRequest.pullRequestReviewThreadsObs.read(reader);
+				if (model) {
+					void model.refresh(false, { priority: 'visible' });
+					reader.store.add(model.startPolling());
+				}
+			})
+		);
 		return store;
 	}
 
@@ -337,7 +389,7 @@ export class GitHubService extends Disposable implements IGitHubService {
 				message: commit.commit.message,
 				url: commit.html_url,
 				author: { login: commit.author?.login ?? commit.commit.author?.name ?? 'ghost' },
-				committedAt,
+				committedAt
 			};
 		}, token);
 	}
@@ -346,15 +398,32 @@ export class GitHubService extends Disposable implements IGitHubService {
 		return this._recentUserWorkFetcher.getRecentAssignedIssues(owner, repo, token, options);
 	}
 
-	getRecentAuthoredPullRequests(owner: string, repo: string, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequest[]> {
+	getRecentAuthoredPullRequests(
+		owner: string,
+		repo: string,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequest[]> {
 		return this._recentUserWorkFetcher.getRecentAuthoredPullRequests(owner, repo, token, options);
 	}
 
-	getPullRequestReviewThreads(owner: string, repo: string, pullRequestNumber: number, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequestReviewThread[]> {
+	getPullRequestReviewThreads(
+		owner: string,
+		repo: string,
+		pullRequestNumber: number,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequestReviewThread[]> {
 		return this._recentUserWorkFetcher.getPullRequestReviewThreads(owner, repo, pullRequestNumber, token, options);
 	}
 
-	getIssuesWithLinkedPullRequests(owner: string, repo: string, issueNumbers: readonly number[], token: CancellationToken, options?: ApiRequestOptions): Promise<ReadonlySet<number>> {
+	getIssuesWithLinkedPullRequests(
+		owner: string,
+		repo: string,
+		issueNumbers: readonly number[],
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReadonlySet<number>> {
 		return this._recentUserWorkFetcher.getIssuesWithLinkedPullRequests(owner, repo, issueNumbers, token, options);
 	}
 
@@ -410,10 +479,14 @@ export class GitHubService extends Disposable implements IGitHubService {
 			promise.then(
 				value => {
 					if (typeof value !== 'number' && this._findPRByBranchCache.get(key) === promise) {
-						this._logService.trace(`${TRACE_PREFIX} [GitHubService] findPullRequestNumberByHeadBranch for ${key} resolved with NO pr number; dropping cache entry so a later call retries`);
+						this._logService.trace(
+							`${TRACE_PREFIX} [GitHubService] findPullRequestNumberByHeadBranch for ${key} resolved with NO pr number; dropping cache entry so a later call retries`
+						);
 						this._findPRByBranchCache.delete(key);
 					} else if (typeof value === 'number') {
-						this._logService.trace(`${TRACE_PREFIX} [GitHubService] findPullRequestNumberByHeadBranch for ${key} resolved PR #${value}; caching indefinitely`);
+						this._logService.trace(
+							`${TRACE_PREFIX} [GitHubService] findPullRequestNumberByHeadBranch for ${key} resolved PR #${value}; caching indefinitely`
+						);
 					}
 				},
 				err => {
@@ -421,7 +494,7 @@ export class GitHubService extends Disposable implements IGitHubService {
 					if (this._findPRByBranchCache.get(key) === promise) {
 						this._findPRByBranchCache.delete(key);
 					}
-				},
+				}
 			);
 		} else {
 			this._logService.trace(`${TRACE_PREFIX} [GitHubService] findPullRequestNumberByHeadBranch cache HIT for ${key}`);
@@ -434,7 +507,7 @@ export class GitHubService extends Disposable implements IGitHubService {
 			const pullRequests = await client.pullRequests.list({ owner, repo }, cancellationToken, {
 				caller: 'sessions.github',
 				priority: 'background',
-				query: { head: `${owner}:${branch}`, state: 'all', sort: 'updated', direction: 'desc', per_page: 1 },
+				query: { head: `${owner}:${branch}`, state: 'all', sort: 'updated', direction: 'desc', per_page: 1 }
 			});
 			const number = pullRequests[0]?.number;
 			this._logService.trace(`${TRACE_PREFIX} [GitHubService] PR number lookup for ${owner}:${branch} -> ${number ?? 'no match'}`);

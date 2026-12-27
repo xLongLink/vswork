@@ -15,12 +15,15 @@ import { delimiter } from '../../base/common/path.js';
 import { toSlashes } from '../../base/common/extpath.js';
 import { isWindows } from '../../base/common/platform.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
-import { AbstractDiskFileSystemProviderChannel, AbstractSessionFileWatcher, ISessionFileWatcher } from '../../platform/files/node/diskFileSystemProviderServer.js';
+import {
+	AbstractDiskFileSystemProviderChannel,
+	AbstractSessionFileWatcher,
+	ISessionFileWatcher
+} from '../../platform/files/node/diskFileSystemProviderServer.js';
 import { IRecursiveWatcherOptions } from '../../platform/files/common/watcher.js';
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 
 export class RemoteAgentFileSystemProviderChannel extends AbstractDiskFileSystemProviderChannel<RemoteAgentConnectionContext> {
-
 	private readonly uriTransformerCache = new Map<string, IURITransformer>();
 
 	constructor(
@@ -63,7 +66,6 @@ export class RemoteAgentFileSystemProviderChannel extends AbstractDiskFileSystem
 }
 
 class SessionFileWatcher extends AbstractSessionFileWatcher {
-
 	constructor(
 		uriTransformer: IURITransformer,
 		sessionEmitter: Emitter<IFileChange[] | string>,

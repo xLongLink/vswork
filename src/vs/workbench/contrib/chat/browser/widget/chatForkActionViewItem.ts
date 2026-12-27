@@ -21,7 +21,6 @@ const spinnerIconClasses = ThemeIcon.asClassNameArray(ThemeIcon.modify(Codicon.l
 const labelIconClasses = [...new Set([...actionIconClasses, ...forkIconClasses, ...spinnerIconClasses])].filter(className => className !== 'codicon');
 
 export class ChatForkActionViewItem extends CodiconActionViewItem {
-
 	private readonly actionRunnerListener = this._register(new MutableDisposable());
 	private icon: HTMLElement | undefined;
 	private running = false;
@@ -70,9 +69,7 @@ export class ChatForkActionViewItem extends CodiconActionViewItem {
 	}
 
 	protected override getTooltip(): string {
-		return this.running
-			? localize('chat.forkConversation.running', "Forking conversation")
-			: super.getTooltip();
+		return this.running ? localize('chat.forkConversation.running', 'Forking conversation') : super.getTooltip();
 	}
 
 	protected override updateClass(): void {
@@ -82,16 +79,20 @@ export class ChatForkActionViewItem extends CodiconActionViewItem {
 
 	private bindActionRunner(actionRunner: IActionRunner): void {
 		const listeners = new DisposableStore();
-		listeners.add(actionRunner.onWillRun(e => {
-			if (e.action === this.action) {
-				this.setRunning(true);
-			}
-		}));
-		listeners.add(actionRunner.onDidRun(e => {
-			if (e.action === this.action) {
-				this.setRunning(false);
-			}
-		}));
+		listeners.add(
+			actionRunner.onWillRun(e => {
+				if (e.action === this.action) {
+					this.setRunning(true);
+				}
+			})
+		);
+		listeners.add(
+			actionRunner.onDidRun(e => {
+				if (e.action === this.action) {
+					this.setRunning(false);
+				}
+			})
+		);
 		this.actionRunnerListener.value = listeners;
 	}
 
@@ -103,7 +104,7 @@ export class ChatForkActionViewItem extends CodiconActionViewItem {
 		this.running = running;
 		this.renderRunningState();
 		if (running) {
-			status(localize('chat.forkConversation.runningStatus', "Forking conversation"));
+			status(localize('chat.forkConversation.runningStatus', 'Forking conversation'));
 		}
 	}
 

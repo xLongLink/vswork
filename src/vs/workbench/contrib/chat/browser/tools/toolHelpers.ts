@@ -28,7 +28,12 @@ export interface ISymbolToolInput {
  * Returns whether a resource is within the active working directory, or within
  * a workspace folder when no explicit working directory is set.
  */
-export function isSymbolToolResourceInScope(resource: URI, workspaceContextService: IWorkspaceContextService, uriIdentityService: IUriIdentityService, workingDirectory?: URI): boolean {
+export function isSymbolToolResourceInScope(
+	resource: URI,
+	workspaceContextService: IWorkspaceContextService,
+	uriIdentityService: IUriIdentityService,
+	workingDirectory?: URI
+): boolean {
 	const normalizedResource = uriIdentityService.extUri.normalizePath(resource);
 	const scopeRoots = workingDirectory ? [workingDirectory] : workspaceContextService.getWorkspace().folders.map(folder => folder.uri);
 	return scopeRoots.some(root => uriIdentityService.extUri.isEqualOrParent(normalizedResource, uriIdentityService.extUri.normalizePath(root)));
@@ -39,7 +44,12 @@ export function isSymbolToolResourceInScope(resource: URI, workspaceContextServi
  * a file path relative to the working directory when one is provided, or to the
  * first workspace folder otherwise.
  */
-export function resolveSymbolToolFileUri(input: ISymbolToolInput, workspaceContextService: IWorkspaceContextService, uriIdentityService: IUriIdentityService, workingDirectory?: URI): URI | undefined {
+export function resolveSymbolToolFileUri(
+	input: ISymbolToolInput,
+	workspaceContextService: IWorkspaceContextService,
+	uriIdentityService: IUriIdentityService,
+	workingDirectory?: URI
+): URI | undefined {
 	if (input.uri) {
 		const uri = uriIdentityService.extUri.normalizePath(URI.parse(input.uri));
 		return isSymbolToolResourceInScope(uri, workspaceContextService, uriIdentityService, workingDirectory) ? uri : undefined;
@@ -64,16 +74,14 @@ export function getChatPermissionLevelForToolInvocation(
 	chatSessionResource: URI | undefined,
 	chatRequestId: string | undefined,
 	chatWidgetService: IChatWidgetService,
-	chatService: IChatService,
+	chatService: IChatService
 ): ChatPermissionLevel | undefined {
 	if (!chatSessionResource) {
 		return undefined;
 	}
 
 	const model = chatService.getSession(chatSessionResource);
-	const request = chatRequestId
-		? model?.getRequests().find(request => request.id === chatRequestId)
-		: undefined;
+	const request = chatRequestId ? model?.getRequests().find(request => request.id === chatRequestId) : undefined;
 	if (request) {
 		return request.modeInfo?.permissionLevel ?? ChatPermissionLevel.Default;
 	}
@@ -94,7 +102,7 @@ export function getSandboxPrecheckInputsForToolInvocation(
 	chatSessionResource: URI | undefined,
 	chatRequestId: string | undefined,
 	chatWidgetService: IChatWidgetService,
-	chatService: IChatService,
+	chatService: IChatService
 ): ITerminalSandboxPrecheckInputs | undefined {
 	const chatPermissionLevel = getChatPermissionLevelForToolInvocation(chatSessionResource, chatRequestId, chatWidgetService, chatService);
 	return chatPermissionLevel === undefined ? undefined : { isDefaultApprovalPermissionEnabled: !isAutoApproveLevel(chatPermissionLevel) };

@@ -8,5 +8,5 @@ export {
 	getGitHubHoverDate,
 	getGitHubHoverDescription,
 	getGitHubHoverTitle,
-	getGitHubHoverTitleParts,
+	getGitHubHoverTitleParts
 } from '../../../../workbench/contrib/github/browser/githubResourceHover.js';

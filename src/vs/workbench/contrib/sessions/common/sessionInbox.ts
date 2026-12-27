@@ -7,11 +7,26 @@ import { IReader } from '../../../../base/common/observable.js';
 import { localize } from '../../../../nls.js';
 import { AgentHostPullRequestOperationId } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { IInboxSessionAttention, InboxNotificationPriority, InboxTab } from './sessionAttentionService.js';
-import { ChatInteractivity, ChatOriginKind, getGitHubPullRequestRefs, ISession, ISessionChangeset, ISessionChangesetOperation, SessionChangesetOperationScope, SessionChangesetOperationStatus, SessionStatus } from '../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	ChatOriginKind,
+	getGitHubPullRequestRefs,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	SessionStatus
+} from '../../../services/sessions/common/session.js';
 import { getSessionGitHubReferences } from './github/sessionGitHubReferences.js';
 
 export type SessionInboxState =
-	| { readonly kind: 'done' | 'untilActivity'; readonly activity: string; readonly notificationIds?: readonly string[]; readonly isHistoricalCompletion?: true }
+	| {
+			readonly kind: 'done' | 'untilActivity';
+			readonly activity: string;
+			readonly notificationIds?: readonly string[];
+			readonly isHistoricalCompletion?: true;
+	  }
 	| { readonly kind: 'hold' }
 	| { readonly kind: 'snoozed'; readonly until: number };
 
@@ -22,14 +37,14 @@ export const enum SessionInboxSection {
 	Working = 'inbox:working',
 	OnHold = 'inbox:onHold',
 	Acknowledged = 'inbox:acknowledged',
-	Done = 'inbox:done',
+	Done = 'inbox:done'
 }
 
 export const sessionInboxSections = [
 	SessionInboxSection.ReadyForYou,
 	SessionInboxSection.Working,
 	SessionInboxSection.OnHold,
-	SessionInboxSection.Acknowledged,
+	SessionInboxSection.Acknowledged
 ] as const;
 
 export function getSessionInboxActivity(session: ISession, reader?: IReader): string {
@@ -41,11 +56,20 @@ export function isSameSessionInboxActivity(previous: string, current: string): b
 	const [previousStatus, previousUpdatedAt, previousLastTurnEnd] = previous.split(':');
 	const [status, updatedAt, lastTurnEnd] = current.split(':');
 	// Loading last-turn timing does not add activity newer than the catalog's modified time.
-	return previousStatus === status && previousUpdatedAt === updatedAt
-		&& Math.max(Number(previousUpdatedAt), Number(previousLastTurnEnd)) === Math.max(Number(updatedAt), Number(lastTurnEnd));
+	return (
+		previousStatus === status &&
+		previousUpdatedAt === updatedAt &&
+		Math.max(Number(previousUpdatedAt), Number(previousLastTurnEnd)) === Math.max(Number(updatedAt), Number(lastTurnEnd))
+	);
 }
 
-export function isSessionInboxStateCurrent(state: SessionInboxState, session: ISession | undefined, now: number, reader?: IReader, attention?: IInboxSessionAttention): boolean {
+export function isSessionInboxStateCurrent(
+	state: SessionInboxState,
+	session: ISession | undefined,
+	now: number,
+	reader?: IReader,
+	attention?: IInboxSessionAttention
+): boolean {
 	if (state.kind === 'hold') {
 		return true;
 	}
@@ -78,33 +102,40 @@ function isNotificationAcknowledged(id: string, acknowledged: readonly string[],
 	if (!pendingInput) {
 		return false;
 	}
-	return id === pendingInput.provisionalId
-		|| id === pendingInput.notificationId && acknowledged.includes(pendingInput.provisionalId);
+	return id === pendingInput.provisionalId || (id === pendingInput.notificationId && acknowledged.includes(pendingInput.provisionalId));
 }
 
 export function getSessionInboxPriority(session: ISession, attention?: IInboxSessionAttention, reader?: IReader): InboxNotificationPriority {
 	return attention?.priority ?? (session.status.read(reader) === SessionStatus.NeedsInput ? InboxNotificationPriority.Now : InboxNotificationPriority.Later);
 }
 
-export function getSessionInboxSection(session: ISession, state?: SessionInboxState, reader?: IReader, attention?: IInboxSessionAttention): SessionInboxSection {
+export function getSessionInboxSection(
+	session: ISession,
+	state?: SessionInboxState,
+	reader?: IReader,
+	attention?: IInboxSessionAttention
+): SessionInboxSection {
 	if (state?.kind === 'done') {
 		return state.isHistoricalCompletion ? SessionInboxSection.Done : SessionInboxSection.Acknowledged;
 	}
 	if (state) {
 		return SessionInboxSection.OnHold;
 	}
-	const chats = session.chats.read(reader).filter(chat =>
-		!chat.isArchived.read(reader)
-		&& chat.origin?.kind !== ChatOriginKind.Tool
-		&& chat.interactivity.read(reader) !== ChatInteractivity.Hidden);
+	const chats = session.chats
+		.read(reader)
+		.filter(
+			chat => !chat.isArchived.read(reader) && chat.origin?.kind !== ChatOriginKind.Tool && chat.interactivity.read(reader) !== ChatInteractivity.Hidden
+		);
 	if (session.status.read(reader) === SessionStatus.InProgress || chats.some(chat => chat.status.read(reader) === SessionStatus.InProgress)) {
 		return SessionInboxSection.Working;
 	}
 	if (attention) {
 		switch (attention.tab) {
 			case InboxTab.ReadyForYou:
-			case InboxTab.ReadyToMerge: return SessionInboxSection.ReadyForYou;
-			case InboxTab.Working: return SessionInboxSection.Working;
+			case InboxTab.ReadyToMerge:
+				return SessionInboxSection.ReadyForYou;
+			case InboxTab.Working:
+				return SessionInboxSection.Working;
 		}
 	}
 	return SessionInboxSection.ReadyForYou;
@@ -112,14 +143,20 @@ export function getSessionInboxSection(session: ISession, state?: SessionInboxSt
 
 export function getSessionInboxDescription(state: SessionInboxState | undefined): string | undefined {
 	switch (state?.kind) {
-		case 'snoozed': return localize('inboxSnoozedUntil', "Snoozed until {0}", new Date(state.until).toLocaleString());
-		case 'untilActivity': return localize('inboxSnoozedUntilActivity', "Snoozed until new activity");
-		default: return undefined;
+		case 'snoozed':
+			return localize('inboxSnoozedUntil', 'Snoozed until {0}', new Date(state.until).toLocaleString());
+		case 'untilActivity':
+			return localize('inboxSnoozedUntilActivity', 'Snoozed until new activity');
+		default:
+			return undefined;
 	}
 }
 
 /** Returns an available, provider-advertised PR merge operation for a single PR; never a local branch merge. */
-export function getInboxPullRequestMergeOperation(session: ISession, reader?: IReader): { readonly changeset: ISessionChangeset; readonly operation: ISessionChangesetOperation } | undefined {
+export function getInboxPullRequestMergeOperation(
+	session: ISession,
+	reader?: IReader
+): { readonly changeset: ISessionChangeset; readonly operation: ISessionChangesetOperation } | undefined {
 	const pullRequests = new Set(getSessionGitHubReferences(session, reader).pullRequests.map(ref => ref.uri.toString()));
 	for (const folder of session.workspace.read(reader)?.folders ?? []) {
 		for (const ref of getGitHubPullRequestRefs(folder.gitRepository?.gitHubInfo.read(reader))) {
@@ -135,8 +172,7 @@ export function getInboxPullRequestMergeOperation(session: ISession, reader?: IR
 			continue;
 		}
 		for (const operation of changeset.operations.read(reader)) {
-			if (operation.id !== AgentHostPullRequestOperationId.Merge
-				|| !operation.scopes.includes(SessionChangesetOperationScope.Changeset)) {
+			if (operation.id !== AgentHostPullRequestOperationId.Merge || !operation.scopes.includes(SessionChangesetOperationScope.Changeset)) {
 				continue;
 			}
 			if (operation.status === SessionChangesetOperationStatus.Running) {

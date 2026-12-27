@@ -31,21 +31,12 @@ export function getSelectedModelStorageKey(location: string, modelTarget?: strin
 	return `${SELECTED_MODEL_STORAGE_KEY_PREFIX}${location}`;
 }
 
-export function storeSelectedModel(
-	storageService: IStorageService,
-	location: string,
-	modelTarget: string | undefined,
-	identifier: string,
-): void {
+export function storeSelectedModel(storageService: IStorageService, location: string, modelTarget: string | undefined, identifier: string): void {
 	storageService.store(getSelectedModelStorageKey(location, modelTarget), identifier, SELECTED_MODEL_STORAGE_SCOPE, SELECTED_MODEL_STORAGE_TARGET);
 }
 
 /** Reads the selected model and lazily migrates the previous application-scoped value. */
-export function getStoredSelectedModel(
-	storageService: IStorageService,
-	location: string,
-	modelTarget?: string,
-): string | undefined {
+export function getStoredSelectedModel(storageService: IStorageService, location: string, modelTarget?: string): string | undefined {
 	const key = getSelectedModelStorageKey(location, modelTarget);
 	const isDefaultKey = `${key}.isDefault`;
 	const identifier = storageService.get(key, SELECTED_MODEL_STORAGE_SCOPE);
@@ -86,10 +77,7 @@ export function getStoredSelectedModel(
  * `"copilot/gpt-4.1"` from storage, or a short id like `"gpt-4.1"` from
  * the context key), or `undefined` if no selection is available.
  */
-export function getSelectedModelIdentifier(
-	contextKeyService: IContextKeyService,
-	storageService: IStorageService,
-): string | undefined {
+export function getSelectedModelIdentifier(contextKeyService: IContextKeyService, storageService: IStorageService): string | undefined {
 	// Step 1: Context key (live, widget-scoped)
 	const contextKeyModelId = contextKeyService.getContextKeyValue<string>(ChatContextKeys.chatModelId.key);
 	if (contextKeyModelId) {
@@ -109,15 +97,10 @@ export function getSelectedModelIdentifier(
  * disambiguates the same model served via BYOK vs CAPI. Returns `undefined`
  * when no selection has been persisted.
  */
-export function getPersistedSelectedModelIdentifier(
-	contextKeyService: IContextKeyService,
-	storageService: IStorageService,
-): string | undefined {
+export function getPersistedSelectedModelIdentifier(contextKeyService: IContextKeyService, storageService: IStorageService): string | undefined {
 	const location = contextKeyService.getContextKeyValue<string>(ChatContextKeys.location.key) ?? 'panel';
 	const sessionType = contextKeyService.getContextKeyValue<string>(ChatContextKeys.chatSessionType.key) ?? '';
-	const candidateKeys = sessionType
-		? [sessionType, undefined]
-		: [undefined];
+	const candidateKeys = sessionType ? [sessionType, undefined] : [undefined];
 
 	for (const modelTarget of candidateKeys) {
 		const persisted = getStoredSelectedModel(storageService, location, modelTarget);

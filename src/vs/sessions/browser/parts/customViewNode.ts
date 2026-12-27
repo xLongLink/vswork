@@ -24,7 +24,6 @@ import { ChatPillActionViewItem } from '../../../workbench/browser/chatPills.js'
  * container — and hosts one {@link AbstractCustomView} inside it.
  */
 export class CustomViewNode extends Disposable {
-
 	readonly element: HTMLElement = $('.custom-view-node');
 
 	private readonly _headerEl: HTMLElement;
@@ -38,10 +37,7 @@ export class CustomViewNode extends Disposable {
 
 	private _lastLayout: { readonly width: number; readonly height: number } | undefined;
 
-	constructor(
-		descriptor: ICustomViewDescriptor,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(descriptor: ICustomViewDescriptor, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this._view = this._register(instantiationService.createInstance(descriptor.ctor));
@@ -75,16 +71,19 @@ export class CustomViewNode extends Disposable {
 			actionsContainer.classList.toggle('custom-view-header-actions-buttons', buttonBar);
 			titleRow.appendChild(actionsContainer);
 
-			const toolbar = this._register(instantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, descriptor.actions.menuId, {
-				hiddenItemStrategy: HiddenItemStrategy.Ignore,
-				menuOptions: { shouldForwardArgs: true },
-				toolbarOptions: { primaryGroup: () => true },
-				actionViewItemProvider: buttonBar
-					? (action, options) => action instanceof MenuItemAction
-						? instantiationService.createInstance(ChatPillActionViewItem, undefined, action, options)
+			const toolbar = this._register(
+				instantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, descriptor.actions.menuId, {
+					hiddenItemStrategy: HiddenItemStrategy.Ignore,
+					menuOptions: { shouldForwardArgs: true },
+					toolbarOptions: { primaryGroup: () => true },
+					actionViewItemProvider: buttonBar
+						? (action, options) =>
+								action instanceof MenuItemAction
+									? instantiationService.createInstance(ChatPillActionViewItem, undefined, action, options)
+									: undefined
 						: undefined
-					: undefined,
-			}));
+				})
+			);
 			this._register(toolbar.onDidChangeMenuItems(() => this._layoutChildren()));
 		}
 
@@ -93,20 +92,26 @@ export class CustomViewNode extends Disposable {
 		this._contentEl.tabIndex = -1;
 		scrollContent.appendChild(this._contentEl);
 
-		this._scrollable = this._register(new DomScrollableElement(scrollContent, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			useShadows: false,
-		}));
-		this._register(addDisposableListener(scrollContent, EventType.SCROLL, () => {
-			this._scrollable.setScrollPosition({ scrollTop: scrollContent.scrollTop });
-		}));
-		const focusScrollSync = this._register(new MutableDisposable());
-		this._register(addDisposableListener(scrollContent, EventType.FOCUS_IN, () => {
-			focusScrollSync.value = scheduleAtNextAnimationFrame(getWindow(scrollContent), () => {
+		this._scrollable = this._register(
+			new DomScrollableElement(scrollContent, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto,
+				useShadows: false
+			})
+		);
+		this._register(
+			addDisposableListener(scrollContent, EventType.SCROLL, () => {
 				this._scrollable.setScrollPosition({ scrollTop: scrollContent.scrollTop });
-			});
-		}));
+			})
+		);
+		const focusScrollSync = this._register(new MutableDisposable());
+		this._register(
+			addDisposableListener(scrollContent, EventType.FOCUS_IN, () => {
+				focusScrollSync.value = scheduleAtNextAnimationFrame(getWindow(scrollContent), () => {
+					this._scrollable.setScrollPosition({ scrollTop: scrollContent.scrollTop });
+				});
+			})
+		);
 		this._scrollable.getDomNode().classList.add('custom-view-body');
 		this.element.appendChild(this._scrollable.getDomNode());
 
@@ -117,19 +122,23 @@ export class CustomViewNode extends Disposable {
 		resizeObserver.observe(this._contentEl);
 		this._register(toDisposable(() => resizeObserver.disconnect()));
 
-		this._register(autorun(reader => {
-			const title = this._view.title.read(reader);
-			this._titleEl.textContent = title;
-			this.element.setAttribute('aria-label', title);
-			this._layoutChildren();
-		}));
+		this._register(
+			autorun(reader => {
+				const title = this._view.title.read(reader);
+				this._titleEl.textContent = title;
+				this.element.setAttribute('aria-label', title);
+				this._layoutChildren();
+			})
+		);
 
-		this._register(autorun(reader => {
-			const description = this._view.description.read(reader);
-			this._descriptionEl.textContent = description ?? '';
-			this._descriptionEl.classList.toggle('hidden', !description);
-			this._layoutChildren();
-		}));
+		this._register(
+			autorun(reader => {
+				const description = this._view.description.read(reader);
+				this._descriptionEl.textContent = description ?? '';
+				this._descriptionEl.classList.toggle('hidden', !description);
+				this._layoutChildren();
+			})
+		);
 
 		this._register(toDisposable(() => this.element.remove()));
 	}

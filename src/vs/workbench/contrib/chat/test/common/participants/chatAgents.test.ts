@@ -23,7 +23,7 @@ const testAgentData: IChatAgentData = {
 	modes: [],
 	metadata: {},
 	slashCommands: [],
-	disambiguation: [],
+	disambiguation: []
 };
 
 class TestingContextKeyService extends MockContextKeyService {
@@ -50,7 +50,6 @@ suite('ChatAgents', function () {
 	test('registerAgent', async () => {
 		assert.strictEqual(chatAgentService.getAgents().length, 0);
 
-
 		const agentRegistration = chatAgentService.registerAgent(testAgentId, testAgentData);
 
 		assert.strictEqual(chatAgentService.getAgents().length, 1);
@@ -65,10 +64,12 @@ suite('ChatAgents', function () {
 	test('agent when clause', async () => {
 		assert.strictEqual(chatAgentService.getAgents().length, 0);
 
-		store.add(chatAgentService.registerAgent(testAgentId, {
-			...testAgentData,
-			when: 'myKey'
-		}));
+		store.add(
+			chatAgentService.registerAgent(testAgentId, {
+				...testAgentData,
+				when: 'myKey'
+			})
+		);
 		assert.strictEqual(chatAgentService.getAgents().length, 0);
 
 		contextKeyService.contextMatchesRulesReturnsTrue();
@@ -77,8 +78,12 @@ suite('ChatAgents', function () {
 
 	suite('registerAgentImplementation', function () {
 		const agentImpl: IChatAgentImplementation = {
-			invoke: async () => { return {}; },
-			provideFollowups: async () => { return []; },
+			invoke: async () => {
+				return {};
+			},
+			provideFollowups: async () => {
+				return [];
+			}
 		};
 
 		test('should register an agent implementation', () => {

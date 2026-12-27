@@ -7,7 +7,13 @@ import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { IObservable } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { getSessionIsolationProperty, ISessionConfigProperty, isSessionConfigWritable, readSessionIsolation, writeSessionIsolation } from '../../../../../platform/agentHost/common/sessionConfigProperties.js';
+import {
+	getSessionIsolationProperty,
+	ISessionConfigProperty,
+	isSessionConfigWritable,
+	readSessionIsolation,
+	writeSessionIsolation
+} from '../../../../../platform/agentHost/common/sessionConfigProperties.js';
 import { ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { IAgentHostSessionsProvider, isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
@@ -51,18 +57,20 @@ const onDidSettleDraft = new Emitter<ISession>();
  * A draft works in its folder unless the user chose New Worktree for it, whatever isolation its agent remembers.
  */
 export class NewWorktreeChoice implements IWorkspacePickerNewWorktreeOption {
-
 	/**
 	 * @param _enabled Whether the composer is restricted to its folders: none restrict it, and it offers no New Worktree.
 	 */
 	constructor(
 		private readonly _session: IObservable<ISession | undefined>,
 		private readonly _enabled: IObservable<boolean>,
-		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
-	) { }
+		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService
+	) {}
 
 	/** Fires as what the current draft shows changes without a change of its configuration: a write settles or is undone. */
-	readonly onDidChange: Event<void> = Event.map(Event.filter(onDidSettleDraft.event, session => session === this._session.get()), () => undefined);
+	readonly onDidChange: Event<void> = Event.map(
+		Event.filter(onDidSettleDraft.event, session => session === this._session.get()),
+		() => undefined
+	);
 
 	isAvailable(): boolean {
 		return !!this._draftIsolation();
@@ -166,23 +174,26 @@ export class NewWorktreeChoice implements IWorkspacePickerNewWorktreeOption {
 		}
 		const operation = draft.provider.setSessionConfigValue(draft.session.sessionId, draft.chat, draft.property.key, value);
 		draft.provider.trackSessionConfigOperation(draft.session.sessionId, operation);
-		const pending = state.pending = { target };
+		const pending = (state.pending = { target });
 		const settle = () => {
 			if (state.pending === pending) {
 				state.pending = undefined;
 			}
 		};
-		return operation.then(() => {
-			settle();
-			onDidSettleDraft.fire(draft.session);
-			return true;
-		}, error => {
-			settle();
-			onDidReject?.();
-			onDidSettleDraft.fire(draft.session);
-			onUnexpectedError(error);
-			return false;
-		});
+		return operation.then(
+			() => {
+				settle();
+				onDidSettleDraft.fire(draft.session);
+				return true;
+			},
+			error => {
+				settle();
+				onDidReject?.();
+				onDidSettleDraft.fire(draft.session);
+				onUnexpectedError(error);
+				return false;
+			}
+		);
 	}
 
 	/** The isolation of the current draft, when its agent lets it work in a new worktree and the setting can change. */

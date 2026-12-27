@@ -7,7 +7,6 @@ import { isWindows } from '../../common/platform.js';
 import { URI, UriComponents, isUriComponents } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
-
 suite('URI', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -25,7 +24,6 @@ suite('URI', () => {
 		} else {
 			assert.strictEqual(URI.file('c:\\win\\path').toString(), 'file:///c%3A%5Cwin%5Cpath');
 			assert.strictEqual(URI.file('c:\\win/path').toString(), 'file:///c%3A%5Cwin/path');
-
 		}
 	});
 
@@ -67,12 +65,21 @@ suite('URI', () => {
 		assert.strictEqual(URI.from({ scheme: 'http', authority: '', path: '/my/path' }).toString(), 'http:/my/path');
 		//http://example.com/#test=true
 		assert.strictEqual(URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: 'test=true' }).toString(), 'http://example.com/?test%3Dtrue');
-		assert.strictEqual(URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: '', fragment: 'test=true' }).toString(), 'http://example.com/#test%3Dtrue');
+		assert.strictEqual(
+			URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: '', fragment: 'test=true' }).toString(),
+			'http://example.com/#test%3Dtrue'
+		);
 	});
 
 	test('http#toString, encode=FALSE', () => {
-		assert.strictEqual(URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: 'test=true' }).toString(true), 'http://example.com/?test=true');
-		assert.strictEqual(URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: '', fragment: 'test=true' }).toString(true), 'http://example.com/#test=true');
+		assert.strictEqual(
+			URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: 'test=true' }).toString(true),
+			'http://example.com/?test=true'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 'http', authority: 'example.com', path: '/', query: '', fragment: 'test=true' }).toString(true),
+			'http://example.com/#test=true'
+		);
 		assert.strictEqual(URI.from({ scheme: 'http', path: '/api/files/test.me', query: 't=1234' }).toString(true), 'http:/api/files/test.me?t=1234');
 
 		const value = URI.parse('file://shares/pröjects/c%23/#l12');
@@ -111,12 +118,12 @@ suite('URI', () => {
 			['%23/%3F?raw#', '%23/%3F%3Fraw%23'],
 			['\u00e9/\ud83d\udc31?\u7d42#', '\u00e9/\ud83d\udc31%3F\u7d42%23'],
 			['\ud800x?\udc00y#\ud800', '\ud800x%3F\udc00y%23\ud800'],
-			[`prefix?${suffix}#tail`, `prefix%3F${suffix}%23tail`],
+			[`prefix?${suffix}#tail`, `prefix%3F${suffix}%23tail`]
 		] as const;
 
 		assert.deepStrictEqual(
 			cases.map(([path]) => [path, URI.from({ scheme: 'test', path }).toString(true)]),
-			cases.map(([path, expected]) => [path, `test:${expected}`]),
+			cases.map(([path, expected]) => [path, `test:${expected}`])
 		);
 	});
 
@@ -133,13 +140,16 @@ suite('URI', () => {
 		const minimal = 'foo://us%3Fer:pa%23ss@example.com:8080/path%23before%3Fafter?query%23part%3Fmore#fragment?#';
 		const normal = 'foo://us%3Fer:pa%23ss@example.com:8080/path%23before%3Fafter?query%23part%3Fmore#fragment%3F%23';
 
-		assert.deepStrictEqual([
-			[minimalFirst.toString(true), minimalFirst.toString(), minimalFirst.toString(true)],
-			[normalFirst.toString(), normalFirst.toString(true), normalFirst.toString()],
-		], [
-			[minimal, normal, minimal],
-			[normal, minimal, normal],
-		]);
+		assert.deepStrictEqual(
+			[
+				[minimalFirst.toString(true), minimalFirst.toString(), minimalFirst.toString(true)],
+				[normalFirst.toString(), normalFirst.toString(true), normalFirst.toString()]
+			],
+			[
+				[minimal, normal, minimal],
+				[normal, minimal, normal]
+			]
+		);
 	});
 
 	test('with, identity', () => {
@@ -157,12 +167,30 @@ suite('URI', () => {
 
 	test('with, changes', () => {
 		assert.strictEqual(URI.parse('before:some/file/path').with({ scheme: 'after' }).toString(), 'after:some/file/path');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'http', path: '/api/files/test.me', query: 't=1234' }).toString(), 'http:/api/files/test.me?t%3D1234');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'http', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(), 'http:/api/files/test.me?t%3D1234');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'https', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(), 'https:/api/files/test.me?t%3D1234');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'HTTP', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(), 'HTTP:/api/files/test.me?t%3D1234');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'HTTPS', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(), 'HTTPS:/api/files/test.me?t%3D1234');
-		assert.strictEqual(URI.from({ scheme: 's' }).with({ scheme: 'boo', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(), 'boo:/api/files/test.me?t%3D1234');
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'http', path: '/api/files/test.me', query: 't=1234' }).toString(),
+			'http:/api/files/test.me?t%3D1234'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'http', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(),
+			'http:/api/files/test.me?t%3D1234'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'https', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(),
+			'https:/api/files/test.me?t%3D1234'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'HTTP', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(),
+			'HTTP:/api/files/test.me?t%3D1234'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'HTTPS', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(),
+			'HTTPS:/api/files/test.me?t%3D1234'
+		);
+		assert.strictEqual(
+			URI.from({ scheme: 's' }).with({ scheme: 'boo', authority: '', path: '/api/files/test.me', query: 't=1234', fragment: '' }).toString(),
+			'boo:/api/files/test.me?t%3D1234'
+		);
 	});
 
 	test('with, remove components #8465', () => {
@@ -335,13 +363,12 @@ suite('URI', () => {
 		}
 	});
 
-	test('VSCode URI module\'s driveLetterPath regex is incorrect, #32961', function () {
+	test(`VSCode URI module's driveLetterPath regex is incorrect, #32961`, function () {
 		const uri = URI.parse('file:///_:/path');
 		assert.strictEqual(uri.fsPath, isWindows ? '\\_:\\path' : '/_:/path');
 	});
 
 	test('URI#file, no path-is-uri check', () => {
-
 		// we don't complain here
 		const value = URI.file('file://path/to/file');
 		assert.strictEqual(value.scheme, 'file');
@@ -350,7 +377,6 @@ suite('URI', () => {
 	});
 
 	test('URI#file, always slash', () => {
-
 		let value = URI.file('a.file');
 		assert.strictEqual(value.scheme, 'file');
 		assert.strictEqual(value.authority, '');
@@ -381,31 +407,29 @@ suite('URI', () => {
 
 	test('URI#toString preserves drive-like HTTP path case', () => {
 		const schemes = ['http', 'https', 'HtTp', 'HTTPS'];
-		assert.deepStrictEqual(schemes.map(scheme => {
-			const uri = URI.parse(`${scheme}://example.test/C:/Secret`);
-			return [uri.toString(), uri.toString(true), URI.parse(uri.toString()).toString(true)];
-		}), schemes.map(scheme => [
-			`${scheme}://example.test/C%3A/Secret`,
-			`${scheme}://example.test/C:/Secret`,
-			`${scheme}://example.test/C:/Secret`,
-		]));
+		assert.deepStrictEqual(
+			schemes.map(scheme => {
+				const uri = URI.parse(`${scheme}://example.test/C:/Secret`);
+				return [uri.toString(), uri.toString(true), URI.parse(uri.toString()).toString(true)];
+			}),
+			schemes.map(scheme => [`${scheme}://example.test/C%3A/Secret`, `${scheme}://example.test/C:/Secret`, `${scheme}://example.test/C:/Secret`])
+		);
 	});
 
 	test('URI#toString retains non-HTTP drive-letter normalization', () => {
 		const schemes = ['file', 'untitled', 'vscode-remote', 'custom'];
 		assert.deepStrictEqual(
 			schemes.map(scheme => URI.parse(`${scheme}://server/C:/Secret`).toString(true)),
-			schemes.map(scheme => `${scheme}://server/c:/Secret`),
+			schemes.map(scheme => `${scheme}://server/c:/Secret`)
 		);
 	});
 
 	test('URI#toString, escape all the bits', () => {
-
 		const value = URI.file('/Users/jrieken/Code/_samples/18500/Mödel + Other Thîngß/model.js');
 		assert.strictEqual(value.toString(), 'file:///Users/jrieken/Code/_samples/18500/M%C3%B6del%20%2B%20Other%20Th%C3%AEng%C3%9F/model.js');
 	});
 
-	test('URI#toString, don\'t encode port', () => {
+	test(`URI#toString, don't encode port`, () => {
 		let value = URI.parse('http://localhost:8080/far');
 		assert.strictEqual(value.toString(), 'http://localhost:8080/far');
 
@@ -437,7 +461,6 @@ suite('URI', () => {
 	});
 
 	test('correctFileUriToFilePath2', () => {
-
 		const test = (input: string, expected: string) => {
 			const value = URI.parse(input);
 			assert.strictEqual(value.fsPath, expected, 'Result for ' + input);
@@ -447,13 +470,17 @@ suite('URI', () => {
 		};
 
 		test('file:///c:/alex.txt', isWindows ? 'c:\\alex.txt' : 'c:/alex.txt');
-		test('file:///c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins', isWindows ? 'c:\\Source\\Zürich or Zurich (ˈzjʊərɪk,\\Code\\resources\\app\\plugins' : 'c:/Source/Zürich or Zurich (ˈzjʊərɪk,/Code/resources/app/plugins');
+		test(
+			'file:///c:/Source/Z%C3%BCrich%20or%20Zurich%20(%CB%88zj%CA%8A%C9%99r%C9%AAk,/Code/resources/app/plugins',
+			isWindows
+				? 'c:\\Source\\Zürich or Zurich (ˈzjʊərɪk,\\Code\\resources\\app\\plugins'
+				: 'c:/Source/Zürich or Zurich (ˈzjʊərɪk,/Code/resources/app/plugins'
+		);
 		test('file://monacotools/folder/isi.txt', isWindows ? '\\\\monacotools\\folder\\isi.txt' : '//monacotools/folder/isi.txt');
 		test('file://monacotools1/certificates/SSL/', isWindows ? '\\\\monacotools1\\certificates\\SSL\\' : '//monacotools1/certificates/SSL/');
 	});
 
 	test('URI - http, query & toString', function () {
-
 		let uri = URI.parse('https://go.microsoft.com/fwlink/?LinkId=518008');
 		assert.strictEqual(uri.query, 'LinkId=518008');
 		assert.strictEqual(uri.toString(true), 'https://go.microsoft.com/fwlink/?LinkId=518008');
@@ -477,9 +504,7 @@ suite('URI', () => {
 		assert.strictEqual(uri.toString(true), 'https://twitter.com/search?src=typd&q=%23tag');
 	});
 
-
 	test('class URI cannot represent relative file paths #34449', function () {
-
 		let path = '/foo/bar';
 		assert.strictEqual(URI.file(path).path, path);
 		path = 'foo/bar';
@@ -507,8 +532,7 @@ suite('URI', () => {
 		assert.strictEqual(uri.toString(true), input);
 	});
 
-	test('Unable to open \'%A0.txt\': URI malformed #76506', function () {
-
+	test(`Unable to open '%A0.txt': URI malformed #76506`, function () {
 		let uri = URI.file('/foo/%A0.txt');
 		let uri2 = URI.parse(uri.toString());
 		assert.strictEqual(uri.scheme, uri2.scheme);
@@ -526,28 +550,44 @@ suite('URI', () => {
 		assert.strictEqual(URI.isUri(uri.toJSON()), false);
 
 		// fsPath -> getter
-		assert.strictEqual(URI.isUri({
-			scheme: 'file',
-			authority: '',
-			path: '/foo/bazz.txt',
-			get fsPath() { return '/foo/bazz.txt'; },
-			query: '',
-			fragment: '',
-			with() { return this; },
-			toString() { return ''; }
-		}), true);
+		assert.strictEqual(
+			URI.isUri({
+				scheme: 'file',
+				authority: '',
+				path: '/foo/bazz.txt',
+				get fsPath() {
+					return '/foo/bazz.txt';
+				},
+				query: '',
+				fragment: '',
+				with() {
+					return this;
+				},
+				toString() {
+					return '';
+				}
+			}),
+			true
+		);
 
 		// fsPath -> property
-		assert.strictEqual(URI.isUri({
-			scheme: 'file',
-			authority: '',
-			path: '/foo/bazz.txt',
-			fsPath: '/foo/bazz.txt',
-			query: '',
-			fragment: '',
-			with() { return this; },
-			toString() { return ''; }
-		}), true);
+		assert.strictEqual(
+			URI.isUri({
+				scheme: 'file',
+				authority: '',
+				path: '/foo/bazz.txt',
+				fsPath: '/foo/bazz.txt',
+				query: '',
+				fragment: '',
+				with() {
+					return this;
+				},
+				toString() {
+					return '';
+				}
+			}),
+			true
+		);
 
 		assert.strictEqual(URI.isUri(1), false);
 		assert.strictEqual(URI.isUri('1'), false);
@@ -557,7 +597,6 @@ suite('URI', () => {
 	});
 
 	test('isUriComponents', function () {
-
 		assert.ok(isUriComponents(URI.file('a')));
 		assert.ok(isUriComponents(URI.file('a').toJSON()));
 		assert.ok(isUriComponents(URI.file('')));
@@ -574,13 +613,12 @@ suite('URI', () => {
 	});
 
 	test('from, from(strict), revive', function () {
-
 		assert.throws(() => URI.from({ scheme: '' }, true));
 		assert.strictEqual(URI.from({ scheme: '' }).scheme, 'file');
 		assert.strictEqual(URI.revive({ scheme: '' }).scheme, '');
 	});
 
-	test('Unable to open \'%A0.txt\': URI malformed #76506, part 2', function () {
+	test(`Unable to open '%A0.txt': URI malformed #76506, part 2`, function () {
 		assert.strictEqual(URI.parse('file://some/%.txt').toString(), 'file://some/%25.txt');
 		assert.strictEqual(URI.parse('file://some/%A0.txt').toString(), 'file://some/%25A0.txt');
 	});
@@ -600,7 +638,8 @@ suite('URI', () => {
 	});
 
 	test.skip('Uri#parse can break path-component #45515', function () {
-		const strIn = 'https://firebasestorage.googleapis.com/v0/b/brewlangerie.appspot.com/o/products%2FzVNZkudXJyq8bPGTXUxx%2FBetterave-Sesame.jpg?alt=media&token=0b2310c4-3ea6-4207-bbde-9c3710ba0437';
+		const strIn =
+			'https://firebasestorage.googleapis.com/v0/b/brewlangerie.appspot.com/o/products%2FzVNZkudXJyq8bPGTXUxx%2FBetterave-Sesame.jpg?alt=media&token=0b2310c4-3ea6-4207-bbde-9c3710ba0437';
 		const uri1 = URI.parse(strIn);
 		const strOut = uri1.toString();
 		const uri2 = URI.parse(strOut);
@@ -614,14 +653,13 @@ suite('URI', () => {
 	});
 
 	test('URI - (de)serialize', function () {
-
 		const values = [
 			URI.parse('http://localhost:8080/far'),
 			URI.file('c:\\test with %25\\c#code'),
 			URI.file('\\\\shäres\\path\\c#\\plugin.json'),
 			URI.parse('http://api/files/test.me?t=1234'),
 			URI.parse('http://api/files/test.me?t=1234#fff'),
-			URI.parse('http://api/files/test.me#fff'),
+			URI.parse('http://api/files/test.me#fff')
 		];
 
 		// console.profile();
@@ -654,29 +692,28 @@ suite('URI', () => {
 		}
 	}
 	test('URI#joinPath', function () {
-
-		assertJoined(('file:///foo/'), '../../bazz', 'file:///bazz');
-		assertJoined(('file:///foo'), '../../bazz', 'file:///bazz');
-		assertJoined(('file:///foo'), '../../bazz', 'file:///bazz');
-		assertJoined(('file:///foo/bar/'), './bazz', 'file:///foo/bar/bazz');
-		assertJoined(('file:///foo/bar'), './bazz', 'file:///foo/bar/bazz', false);
-		assertJoined(('file:///foo/bar'), 'bazz', 'file:///foo/bar/bazz', false);
+		assertJoined('file:///foo/', '../../bazz', 'file:///bazz');
+		assertJoined('file:///foo', '../../bazz', 'file:///bazz');
+		assertJoined('file:///foo', '../../bazz', 'file:///bazz');
+		assertJoined('file:///foo/bar/', './bazz', 'file:///foo/bar/bazz');
+		assertJoined('file:///foo/bar', './bazz', 'file:///foo/bar/bazz', false);
+		assertJoined('file:///foo/bar', 'bazz', 'file:///foo/bar/bazz', false);
 
 		// "auto-path" scheme
-		assertJoined(('file:'), 'bazz', 'file:///bazz');
-		assertJoined(('http://domain'), 'bazz', 'http://domain/bazz');
-		assertJoined(('https://domain'), 'bazz', 'https://domain/bazz');
-		assertJoined(('http:'), 'bazz', 'http:/bazz', false);
-		assertJoined(('https:'), 'bazz', 'https:/bazz', false);
+		assertJoined('file:', 'bazz', 'file:///bazz');
+		assertJoined('http://domain', 'bazz', 'http://domain/bazz');
+		assertJoined('https://domain', 'bazz', 'https://domain/bazz');
+		assertJoined('http:', 'bazz', 'http:/bazz', false);
+		assertJoined('https:', 'bazz', 'https:/bazz', false);
 
 		// no "auto-path" scheme with and w/o paths
-		assertJoined(('foo:/'), 'bazz', 'foo:/bazz');
-		assertJoined(('foo://bar/'), 'bazz', 'foo://bar/bazz');
+		assertJoined('foo:/', 'bazz', 'foo:/bazz');
+		assertJoined('foo://bar/', 'bazz', 'foo://bar/bazz');
 
 		// no "auto-path" + no path -> error
-		assert.throws(() => assertJoined(('foo:'), 'bazz', ''));
+		assert.throws(() => assertJoined('foo:', 'bazz', ''));
 		assert.throws(() => new URL('bazz', 'foo:'));
-		assert.throws(() => assertJoined(('foo://bar'), 'bazz', ''));
+		assert.throws(() => assertJoined('foo://bar', 'bazz', ''));
 		// assert.throws(() => new URL('bazz', 'foo://bar')); Edge, Chrome => THROW, Firefox, Safari => foo://bar/bazz
 	});
 
@@ -684,44 +721,51 @@ suite('URI', () => {
 		if (isWindows) {
 			this.skip();
 		}
-		assertJoined(('file:///c:/foo/'), '../../bazz', 'file:///bazz', false);
-		assertJoined(('file://server/share/c:/'), '../../bazz', 'file://server/bazz', false);
-		assertJoined(('file://server/share/c:'), '../../bazz', 'file://server/bazz', false);
+		assertJoined('file:///c:/foo/', '../../bazz', 'file:///bazz', false);
+		assertJoined('file://server/share/c:/', '../../bazz', 'file://server/bazz', false);
+		assertJoined('file://server/share/c:', '../../bazz', 'file://server/bazz', false);
 
-		assertJoined(('file://ser/foo/'), '../../bazz', 'file://ser/bazz', false); // Firefox -> Different, Edge, Chrome, Safar -> OK
-		assertJoined(('file://ser/foo'), '../../bazz', 'file://ser/bazz', false); // Firefox -> Different, Edge, Chrome, Safar -> OK
+		assertJoined('file://ser/foo/', '../../bazz', 'file://ser/bazz', false); // Firefox -> Different, Edge, Chrome, Safar -> OK
+		assertJoined('file://ser/foo', '../../bazz', 'file://ser/bazz', false); // Firefox -> Different, Edge, Chrome, Safar -> OK
 	});
 
 	test('URI#joinPath (windows)', function () {
 		if (!isWindows) {
 			this.skip();
 		}
-		assertJoined(('file:///c:/foo/'), '../../bazz', 'file:///c:/bazz', false);
-		assertJoined(('file://server/share/c:/'), '../../bazz', 'file://server/share/bazz', false);
-		assertJoined(('file://server/share/c:'), '../../bazz', 'file://server/share/bazz', false);
+		assertJoined('file:///c:/foo/', '../../bazz', 'file:///c:/bazz', false);
+		assertJoined('file://server/share/c:/', '../../bazz', 'file://server/share/bazz', false);
+		assertJoined('file://server/share/c:', '../../bazz', 'file://server/share/bazz', false);
 
-		assertJoined(('file://ser/foo/'), '../../bazz', 'file://ser/foo/bazz', false);
-		assertJoined(('file://ser/foo'), '../../bazz', 'file://ser/foo/bazz', false);
+		assertJoined('file://ser/foo/', '../../bazz', 'file://ser/foo/bazz', false);
+		assertJoined('file://ser/foo', '../../bazz', 'file://ser/foo/bazz', false);
 
 		//https://github.com/microsoft/vscode/issues/93831
 		assertJoined('file:///c:/foo/bar', './other/foo.img', 'file:///c:/foo/bar/other/foo.img', false);
 	});
 
 	test('vscode-uri: URI.toString() wrongly encode IPv6 literals #154048', function () {
-		assert.strictEqual(URI.parse('http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(), 'http://[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html');
+		assert.strictEqual(
+			URI.parse('http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(),
+			'http://[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html'
+		);
 
-		assert.strictEqual(URI.parse('http://user@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(), 'http://user@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html');
-		assert.strictEqual(URI.parse('http://us[er@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(), 'http://us%5Ber@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html');
+		assert.strictEqual(
+			URI.parse('http://user@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(),
+			'http://user@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html'
+		);
+		assert.strictEqual(
+			URI.parse('http://us[er@[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html').toString(),
+			'http://us%5Ber@[fedc:ba98:7654:3210:fedc:ba98:7654:3210]:80/index.html'
+		);
 	});
 
 	test('File paths containing apostrophes break URI parsing and cannot be opened #276075', function () {
 		if (isWindows) {
-			const filePath = 'C:\\Users\\Abd-al-Haseeb\'s_Dell\\Studio\\w3mage\\wp-content\\database.ht.sqlite';
+			const filePath = `C:\\Users\\Abd-al-Haseeb's_Dell\\Studio\\w3mage\\wp-content\\database.ht.sqlite`;
 			const uri = URI.file(filePath);
-			assert.strictEqual(uri.path, '/C:/Users/Abd-al-Haseeb\'s_Dell/Studio/w3mage/wp-content/database.ht.sqlite');
-			assert.strictEqual(uri.fsPath, 'c:\\Users\\Abd-al-Haseeb\'s_Dell\\Studio\\w3mage\\wp-content\\database.ht.sqlite');
+			assert.strictEqual(uri.path, `/C:/Users/Abd-al-Haseeb's_Dell/Studio/w3mage/wp-content/database.ht.sqlite`);
+			assert.strictEqual(uri.fsPath, `c:\\Users\\Abd-al-Haseeb's_Dell\\Studio\\w3mage\\wp-content\\database.ht.sqlite`);
 		}
 	});
-
-
 });

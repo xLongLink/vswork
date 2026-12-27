@@ -67,7 +67,6 @@ export interface IExtensionHostProfileService {
 }
 
 export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
-
 	private _profileInfo: IExtensionHostProfile | null;
 	private _extensionsHostRecorded: IContextKey<boolean>;
 	private _profileSessionState: IContextKey<string>;
@@ -89,22 +88,43 @@ export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
 		@IExtensionHostProfileService private readonly _extensionHostProfileService: IExtensionHostProfileService,
 		@IExtensionFeaturesManagementService extensionFeaturesManagementService: IExtensionFeaturesManagementService,
 		@IHoverService hoverService: IHoverService,
-		@IMenuService menuService: IMenuService,
+		@IMenuService menuService: IMenuService
 	) {
-		super(group, telemetryService, themeService, contextKeyService, extensionsWorkbenchService, extensionService, notificationService, contextMenuService, instantiationService, storageService, labelService, environmentService, clipboardService, extensionFeaturesManagementService, hoverService, menuService);
+		super(
+			group,
+			telemetryService,
+			themeService,
+			contextKeyService,
+			extensionsWorkbenchService,
+			extensionService,
+			notificationService,
+			contextMenuService,
+			instantiationService,
+			storageService,
+			labelService,
+			environmentService,
+			clipboardService,
+			extensionFeaturesManagementService,
+			hoverService,
+			menuService
+		);
 		this._profileInfo = this._extensionHostProfileService.lastProfile;
 		this._extensionsHostRecorded = CONTEXT_EXTENSION_HOST_PROFILE_RECORDED.bindTo(contextKeyService);
 		this._profileSessionState = CONTEXT_PROFILE_SESSION_STATE.bindTo(contextKeyService);
 
-		this._register(this._extensionHostProfileService.onDidChangeLastProfile(() => {
-			this._profileInfo = this._extensionHostProfileService.lastProfile;
-			this._extensionsHostRecorded.set(!!this._profileInfo);
-			this._updateExtensions();
-		}));
-		this._register(this._extensionHostProfileService.onDidChangeState(() => {
-			const state = this._extensionHostProfileService.state;
-			this._profileSessionState.set(ProfileSessionState[state].toLowerCase());
-		}));
+		this._register(
+			this._extensionHostProfileService.onDidChangeLastProfile(() => {
+				this._profileInfo = this._extensionHostProfileService.lastProfile;
+				this._extensionsHostRecorded.set(!!this._profileInfo);
+				this._updateExtensions();
+			})
+		);
+		this._register(
+			this._extensionHostProfileService.onDidChangeState(() => {
+				const state = this._extensionHostProfileService.state;
+				this._profileSessionState.set(ProfileSessionState[state].toLowerCase());
+			})
+		);
 	}
 
 	protected _getProfileInfo(): IExtensionHostProfile | null {
@@ -132,7 +152,7 @@ export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
 
 export class StartExtensionHostProfileAction extends Action2 {
 	static readonly ID = 'workbench.extensions.action.extensionHostProfile';
-	static readonly LABEL = nls.localize('extensionHostProfileStart', "Start Extension Host Profile");
+	static readonly LABEL = nls.localize('extensionHostProfileStart', 'Start Extension Host Profile');
 
 	constructor() {
 		super({
@@ -140,15 +160,18 @@ export class StartExtensionHostProfileAction extends Action2 {
 			title: { value: StartExtensionHostProfileAction.LABEL, original: 'Start Extension Host Profile' },
 			precondition: CONTEXT_PROFILE_SESSION_STATE.isEqualTo('none'),
 			icon: Codicon.circleFilled,
-			menu: [{
-				id: MenuId.EditorTitle,
-				when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID), CONTEXT_PROFILE_SESSION_STATE.notEqualsTo('running')),
-				group: 'navigation',
-			}, {
-				id: MenuId.ExtensionEditorContextMenu,
-				when: CONTEXT_PROFILE_SESSION_STATE.notEqualsTo('running'),
-				group: 'profiling',
-			}]
+			menu: [
+				{
+					id: MenuId.EditorTitle,
+					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID), CONTEXT_PROFILE_SESSION_STATE.notEqualsTo('running')),
+					group: 'navigation'
+				},
+				{
+					id: MenuId.ExtensionEditorContextMenu,
+					when: CONTEXT_PROFILE_SESSION_STATE.notEqualsTo('running'),
+					group: 'profiling'
+				}
+			]
 		});
 	}
 
@@ -161,22 +184,25 @@ export class StartExtensionHostProfileAction extends Action2 {
 
 export class StopExtensionHostProfileAction extends Action2 {
 	static readonly ID = 'workbench.extensions.action.stopExtensionHostProfile';
-	static readonly LABEL = nls.localize('stopExtensionHostProfileStart', "Stop Extension Host Profile");
+	static readonly LABEL = nls.localize('stopExtensionHostProfileStart', 'Stop Extension Host Profile');
 
 	constructor() {
 		super({
 			id: StopExtensionHostProfileAction.ID,
 			title: { value: StopExtensionHostProfileAction.LABEL, original: 'Stop Extension Host Profile' },
 			icon: Codicon.debugStop,
-			menu: [{
-				id: MenuId.EditorTitle,
-				when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID), CONTEXT_PROFILE_SESSION_STATE.isEqualTo('running')),
-				group: 'navigation',
-			}, {
-				id: MenuId.ExtensionEditorContextMenu,
-				when: CONTEXT_PROFILE_SESSION_STATE.isEqualTo('running'),
-				group: 'profiling',
-			}]
+			menu: [
+				{
+					id: MenuId.EditorTitle,
+					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID), CONTEXT_PROFILE_SESSION_STATE.isEqualTo('running')),
+					group: 'navigation'
+				},
+				{
+					id: MenuId.ExtensionEditorContextMenu,
+					when: CONTEXT_PROFILE_SESSION_STATE.isEqualTo('running'),
+					group: 'profiling'
+				}
+			]
 		});
 	}
 
@@ -188,7 +214,7 @@ export class StopExtensionHostProfileAction extends Action2 {
 }
 
 export class OpenExtensionHostProfileACtion extends Action2 {
-	static readonly LABEL = nls.localize('openExtensionHostProfile', "Open Extension Host Profile");
+	static readonly LABEL = nls.localize('openExtensionHostProfile', 'Open Extension Host Profile');
 	static readonly ID = 'workbench.extensions.action.openExtensionHostProfile';
 
 	constructor() {
@@ -197,15 +223,18 @@ export class OpenExtensionHostProfileACtion extends Action2 {
 			title: { value: OpenExtensionHostProfileACtion.LABEL, original: 'Open Extension Host Profile' },
 			precondition: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
 			icon: Codicon.graph,
-			menu: [{
-				id: MenuId.EditorTitle,
-				when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID)),
-				group: 'navigation',
-			}, {
-				id: MenuId.ExtensionEditorContextMenu,
-				when: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
-				group: 'profiling',
-			}]
+			menu: [
+				{
+					id: MenuId.EditorTitle,
+					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID)),
+					group: 'navigation'
+				},
+				{
+					id: MenuId.ExtensionEditorContextMenu,
+					when: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
+					group: 'profiling'
+				}
+			]
 		});
 	}
 
@@ -220,20 +249,21 @@ export class OpenExtensionHostProfileACtion extends Action2 {
 			return;
 		}
 
-		await editorService.openEditor({
-			resource: extensionHostProfileService.lastProfileSavedTo,
-			options: {
-				revealIfOpened: true,
-				override: 'jsProfileVisualizer.cpuprofile.table',
+		await editorService.openEditor(
+			{
+				resource: extensionHostProfileService.lastProfileSavedTo,
+				options: {
+					revealIfOpened: true,
+					override: 'jsProfileVisualizer.cpuprofile.table'
+				}
 			},
-		}, SIDE_GROUP);
+			SIDE_GROUP
+		);
 	}
-
 }
 
 export class SaveExtensionHostProfileAction extends Action2 {
-
-	static readonly LABEL = nls.localize('saveExtensionHostProfile', "Save Extension Host Profile");
+	static readonly LABEL = nls.localize('saveExtensionHostProfile', 'Save Extension Host Profile');
 	static readonly ID = 'workbench.extensions.action.saveExtensionHostProfile';
 
 	constructor() {
@@ -242,15 +272,18 @@ export class SaveExtensionHostProfileAction extends Action2 {
 			title: { value: SaveExtensionHostProfileAction.LABEL, original: 'Save Extension Host Profile' },
 			precondition: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
 			icon: Codicon.saveAll,
-			menu: [{
-				id: MenuId.EditorTitle,
-				when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID)),
-				group: 'navigation',
-			}, {
-				id: MenuId.ExtensionEditorContextMenu,
-				when: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
-				group: 'profiling',
-			}]
+			menu: [
+				{
+					id: MenuId.EditorTitle,
+					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID)),
+					group: 'navigation'
+				},
+				{
+					id: MenuId.ExtensionEditorContextMenu,
+					when: CONTEXT_EXTENSION_HOST_PROFILE_RECORDED,
+					group: 'profiling'
+				}
+			]
 		});
 	}
 
@@ -269,13 +302,15 @@ export class SaveExtensionHostProfileAction extends Action2 {
 		fileDialogService: IFileDialogService
 	): Promise<any> {
 		const picked = await fileDialogService.showSaveDialog({
-			title: nls.localize('saveprofile.dialogTitle', "Save Extension Host Profile"),
+			title: nls.localize('saveprofile.dialogTitle', 'Save Extension Host Profile'),
 			availableFileSystems: [Schemas.file],
 			defaultUri: joinPath(await fileDialogService.defaultFilePath(), `CPU-${new Date().toISOString().replace(/[\-:]/g, '')}.cpuprofile`),
-			filters: [{
-				name: 'CPU Profiles',
-				extensions: ['cpuprofile', 'txt']
-			}]
+			filters: [
+				{
+					name: 'CPU Profiles',
+					extensions: ['cpuprofile', 'txt']
+				}
+			]
 		});
 
 		if (!picked) {
@@ -302,4 +337,3 @@ export class SaveExtensionHostProfileAction extends Action2 {
 		return fileService.writeFile(saveURI, VSBuffer.fromString(JSON.stringify(profileInfo ? profileInfo.data : {}, null, '\t')));
 	}
 }
-

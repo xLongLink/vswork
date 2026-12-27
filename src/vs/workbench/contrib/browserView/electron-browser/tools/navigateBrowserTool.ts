@@ -9,9 +9,30 @@ import { MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IBrowserViewNetwork, remoteUrlToFileUrl } from '../../../../../platform/browserView/common/browserView.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
-import { createBrowserPageLink, errorResult, getBrowserNetworkPolicyError, getBrowserPageResourceNavigationError, getExternalTunnelNetworkPolicyError, getSessionId, playwrightInvoke, remoteUrlRewriteNotice, rewriteRemoteLocalhostUrl, getSessionIdForResource } from './browserToolHelpers.js';
+import {
+	createBrowserPageLink,
+	errorResult,
+	getBrowserNetworkPolicyError,
+	getBrowserPageResourceNavigationError,
+	getExternalTunnelNetworkPolicyError,
+	getSessionId,
+	playwrightInvoke,
+	remoteUrlRewriteNotice,
+	rewriteRemoteLocalhostUrl,
+	getSessionIdForResource
+} from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { IRemoteExplorerService } from '../../../../services/remote/common/remoteExplorerService.js';
@@ -35,15 +56,16 @@ export const NavigateBrowserToolData: IToolData = {
 			type: {
 				type: 'string',
 				enum: ['url', 'back', 'forward', 'reload'],
-				description: 'Navigation type: "url" to navigate to a URL (default, requires "url" param), "back" or "forward" for history, "reload" to refresh.'
+				description:
+					'Navigation type: "url" to navigate to a URL (default, requires "url" param), "back" or "forward" for history, "reload" to refresh.'
 			},
 			url: {
 				type: 'string',
 				description: 'The URL to navigate to. Required when type is "url".'
-			},
+			}
 		},
-		required: ['pageId'],
-	},
+		required: ['pageId']
+	}
 };
 
 interface INavigateBrowserToolParams {
@@ -57,8 +79,8 @@ export class NavigateBrowserTool implements IToolImpl {
 		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
 		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
 		@IBrowserViewWorkbenchService private readonly browserViewService: IBrowserViewWorkbenchService,
-		@IRemoteExplorerService private readonly remoteExplorerService: IRemoteExplorerService,
-	) { }
+		@IRemoteExplorerService private readonly remoteExplorerService: IRemoteExplorerService
+	) {}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = context.parameters as INavigateBrowserToolParams;
@@ -66,21 +88,21 @@ export class NavigateBrowserTool implements IToolImpl {
 		switch (params.type) {
 			case 'reload':
 				return {
-					invocationMessage: new MarkdownString(localize('browser.reload.invocation', "Reloading {0}", link)),
-					pastTenseMessage: new MarkdownString(localize('browser.reload.past', "Reloaded {0}", link)),
-					icon: Codicon.refresh,
+					invocationMessage: new MarkdownString(localize('browser.reload.invocation', 'Reloading {0}', link)),
+					pastTenseMessage: new MarkdownString(localize('browser.reload.past', 'Reloaded {0}', link)),
+					icon: Codicon.refresh
 				};
 			case 'back':
 				return {
-					invocationMessage: new MarkdownString(localize('browser.goBack.invocation', "Navigating backward in {0}", link)),
-					pastTenseMessage: new MarkdownString(localize('browser.goBack.past', "Navigated backward in {0}", link)),
-					icon: Codicon.arrowLeft,
+					invocationMessage: new MarkdownString(localize('browser.goBack.invocation', 'Navigating backward in {0}', link)),
+					pastTenseMessage: new MarkdownString(localize('browser.goBack.past', 'Navigated backward in {0}', link)),
+					icon: Codicon.arrowLeft
 				};
 			case 'forward':
 				return {
-					invocationMessage: new MarkdownString(localize('browser.goForward.invocation', "Navigating forward in {0}", link)),
-					pastTenseMessage: new MarkdownString(localize('browser.goForward.past', "Navigated forward in {0}", link)),
-					icon: Codicon.arrowRight,
+					invocationMessage: new MarkdownString(localize('browser.goForward.invocation', 'Navigating forward in {0}', link)),
+					pastTenseMessage: new MarkdownString(localize('browser.goForward.past', 'Navigated forward in {0}', link)),
+					icon: Codicon.arrowRight
 				};
 			default: {
 				if (!params.url) {
@@ -106,13 +128,17 @@ export class NavigateBrowserTool implements IToolImpl {
 				}
 
 				return {
-					invocationMessage: new MarkdownString(localize('browser.navigate.invocation', "Navigating to {0} in {1}", parsed.href, link)),
-					pastTenseMessage: new MarkdownString(localize('browser.navigate.past', "Navigated to {0} in {1}", parsed.href, link)),
+					invocationMessage: new MarkdownString(localize('browser.navigate.invocation', 'Navigating to {0} in {1}', parsed.href, link)),
+					pastTenseMessage: new MarkdownString(localize('browser.navigate.past', 'Navigated to {0} in {1}', parsed.href, link)),
 					confirmationMessages: {
 						title: localize('browser.navigate.confirmTitle', 'Navigate Browser?'),
-						message: localize('browser.navigate.confirmMessage', 'This will navigate the browser to {0} and allow the agent to access its contents.', parsed.href),
-						allowAutoConfirm: true,
-					},
+						message: localize(
+							'browser.navigate.confirmMessage',
+							'This will navigate the browser to {0} and allow the agent to access its contents.',
+							parsed.href
+						),
+						allowAutoConfirm: true
+					}
 				};
 			}
 		}
@@ -128,11 +154,11 @@ export class NavigateBrowserTool implements IToolImpl {
 
 		switch (params.type) {
 			case 'reload':
-				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page) => page.reload({ waitUntil: 'domcontentloaded' }));
+				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, page => page.reload({ waitUntil: 'domcontentloaded' }));
 			case 'back':
-				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page) => page.goBack({ waitUntil: 'domcontentloaded' }));
+				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, page => page.goBack({ waitUntil: 'domcontentloaded' }));
 			case 'forward':
-				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page) => page.goForward({ waitUntil: 'domcontentloaded' }));
+				return playwrightInvoke(this.playwrightService, sessionId, params.pageId, page => page.goForward({ waitUntil: 'domcontentloaded' }));
 			default: {
 				const network = this.getPageNetwork(params.pageId, sessionId);
 				// A resource of the page's remote is loaded as a `file:` URL, so the policy, the rewrite and the navigation use that.
@@ -155,12 +181,16 @@ export class NavigateBrowserTool implements IToolImpl {
 				if (tunnelPolicyError) {
 					return errorResult(tunnelPolicyError);
 				}
-				const result = await playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page, target) => {
-					return page.goto(target, { waitUntil: 'domcontentloaded' });
-				}, rewrite.url);
-				return rewrite.rewritten
-					? { ...result, content: [remoteUrlRewriteNotice(params.url!, rewrite.url), ...result.content] }
-					: result;
+				const result = await playwrightInvoke(
+					this.playwrightService,
+					sessionId,
+					params.pageId,
+					(page, target) => {
+						return page.goto(target, { waitUntil: 'domcontentloaded' });
+					},
+					rewrite.url
+				);
+				return rewrite.rewritten ? { ...result, content: [remoteUrlRewriteNotice(params.url!, rewrite.url), ...result.content] } : result;
 			}
 		}
 	}

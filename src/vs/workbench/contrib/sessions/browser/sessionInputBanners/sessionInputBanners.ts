@@ -35,18 +35,31 @@ export class SessionInputBanners extends Disposable {
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService logService: ILogService,
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
+		@IChatWidgetService chatWidgetService: IChatWidgetService
 	) {
 		super();
-		this.model = this._register(new SessionInputBannerModel(sessionHost, configurationService, sessionAgentMergeService,
-			gitHubService, feedbackService, commandService, storageService, logService, chatWidgetService));
+		this.model = this._register(
+			new SessionInputBannerModel(
+				sessionHost,
+				configurationService,
+				sessionAgentMergeService,
+				gitHubService,
+				feedbackService,
+				commandService,
+				storageService,
+				logService,
+				chatWidgetService
+			)
+		);
 		const widget = this._register(instantiationService.createInstance(SessionInputBannerWidget, []));
 		this.domNode.appendChild(widget.domNode);
-		this._register(autorun(reader => {
-			const banners = this.model.banners.read(reader);
-			this.domNode.classList.toggle('empty', banners.length === 0);
-			widget.setBanners(banners);
-		}));
+		this._register(
+			autorun(reader => {
+				const banners = this.model.banners.read(reader);
+				this.domNode.classList.toggle('empty', banners.length === 0);
+				widget.setBanners(banners);
+			})
+		);
 	}
 
 	setActive(active: boolean): void {

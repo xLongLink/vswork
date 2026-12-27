@@ -17,7 +17,6 @@ const enum SemanticTokensProviderStylingConstants {
 const ENABLE_TRACE = false;
 
 export class SemanticTokensProviderStyling {
-
 	private readonly _hashTable: HashTable;
 	private _hasWarnedOverlappingTokens = false;
 	private _hasWarnedInvalidLengthTokens = false;
@@ -40,7 +39,9 @@ export class SemanticTokensProviderStyling {
 		if (entry) {
 			metadata = entry.metadata;
 			if (ENABLE_TRACE && this._logService.getLevel() === LogLevel.Trace) {
-				this._logService.trace(`SemanticTokensProviderStyling [CACHED] ${tokenTypeIndex} / ${tokenModifierSet}: foreground ${TokenMetadata.getForeground(metadata)}, fontStyle ${TokenMetadata.getFontStyle(metadata).toString(2)}`);
+				this._logService.trace(
+					`SemanticTokensProviderStyling [CACHED] ${tokenTypeIndex} / ${tokenModifierSet}: foreground ${TokenMetadata.getForeground(metadata)}, fontStyle ${TokenMetadata.getFontStyle(metadata).toString(2)}`
+				);
 			}
 		} else {
 			let tokenType = this._legend.tokenTypes[tokenTypeIndex];
@@ -54,7 +55,9 @@ export class SemanticTokensProviderStyling {
 					modifierSet = modifierSet >> 1;
 				}
 				if (ENABLE_TRACE && modifierSet > 0 && this._logService.getLevel() === LogLevel.Trace) {
-					this._logService.trace(`SemanticTokensProviderStyling: unknown token modifier index: ${tokenModifierSet.toString(2)} for legend: ${JSON.stringify(this._legend.tokenModifiers)}`);
+					this._logService.trace(
+						`SemanticTokensProviderStyling: unknown token modifier index: ${tokenModifierSet.toString(2)} for legend: ${JSON.stringify(this._legend.tokenModifiers)}`
+					);
 					tokenModifiers.push('not-in-legend');
 				}
 
@@ -80,7 +83,7 @@ export class SemanticTokensProviderStyling {
 						metadata |= strikethroughBit | MetadataConsts.SEMANTIC_USE_STRIKETHROUGH;
 					}
 					if (tokenStyle.foreground) {
-						const foregroundBits = (tokenStyle.foreground) << MetadataConsts.FOREGROUND_OFFSET;
+						const foregroundBits = tokenStyle.foreground << MetadataConsts.FOREGROUND_OFFSET;
 						metadata |= foregroundBits | MetadataConsts.SEMANTIC_USE_FOREGROUND;
 					}
 					if (metadata === 0) {
@@ -90,7 +93,9 @@ export class SemanticTokensProviderStyling {
 				}
 			} else {
 				if (ENABLE_TRACE && this._logService.getLevel() === LogLevel.Trace) {
-					this._logService.trace(`SemanticTokensProviderStyling: unknown token type index: ${tokenTypeIndex} for legend: ${JSON.stringify(this._legend.tokenTypes)}`);
+					this._logService.trace(
+						`SemanticTokensProviderStyling: unknown token type index: ${tokenTypeIndex} for legend: ${JSON.stringify(this._legend.tokenTypes)}`
+					);
 				}
 				metadata = SemanticTokensProviderStylingConstants.NO_STYLING;
 				tokenType = 'not-in-legend';
@@ -98,7 +103,9 @@ export class SemanticTokensProviderStyling {
 			this._hashTable.add(tokenTypeIndex, tokenModifierSet, encodedLanguageId, metadata);
 
 			if (ENABLE_TRACE && this._logService.getLevel() === LogLevel.Trace) {
-				this._logService.trace(`SemanticTokensProviderStyling ${tokenTypeIndex} (${tokenType}) / ${tokenModifierSet} (${tokenModifiers.join(' ')}): foreground ${TokenMetadata.getForeground(metadata)}, fontStyle ${TokenMetadata.getFontStyle(metadata).toString(2)}`);
+				this._logService.trace(
+					`SemanticTokensProviderStyling ${tokenTypeIndex} (${tokenType}) / ${tokenModifierSet} (${tokenModifiers.join(' ')}): foreground ${TokenMetadata.getForeground(metadata)}, fontStyle ${TokenMetadata.getFontStyle(metadata).toString(2)}`
+				);
 			}
 		}
 
@@ -119,20 +126,29 @@ export class SemanticTokensProviderStyling {
 		}
 	}
 
-	public warnInvalidEditStart(previousResultId: string | undefined, resultId: string | undefined, editIndex: number, editStart: number, maxExpectedStart: number): void {
+	public warnInvalidEditStart(
+		previousResultId: string | undefined,
+		resultId: string | undefined,
+		editIndex: number,
+		editStart: number,
+		maxExpectedStart: number
+	): void {
 		if (!this._hasWarnedInvalidEditStart) {
 			this._hasWarnedInvalidEditStart = true;
-			this._logService.warn(`Invalid semantic tokens edit detected (previousResultId: ${previousResultId}, resultId: ${resultId}) at edit #${editIndex}: The provided start offset ${editStart} is outside the previous data (length ${maxExpectedStart}).`);
+			this._logService.warn(
+				`Invalid semantic tokens edit detected (previousResultId: ${previousResultId}, resultId: ${resultId}) at edit #${editIndex}: The provided start offset ${editStart} is outside the previous data (length ${maxExpectedStart}).`
+			);
 		}
 	}
 
 	public warnInvalidEditDeleteCount(previousResultId: string | undefined, resultId: string | undefined, srcLength: number, deltaLength: number): void {
 		if (!this._hasWarnedInvalidEditDeleteCount) {
 			this._hasWarnedInvalidEditDeleteCount = true;
-			this._logService.warn(`Invalid semantic tokens edit detected (previousResultId: ${previousResultId}, resultId: ${resultId}): The edits delete more tokens than the previous data contains (previous length ${srcLength}, computed length ${srcLength + deltaLength}).`);
+			this._logService.warn(
+				`Invalid semantic tokens edit detected (previousResultId: ${previousResultId}, resultId: ${resultId}): The edits delete more tokens than the previous data contains (previous length ${srcLength}, computed length ${srcLength + deltaLength}).`
+			);
 		}
 	}
-
 }
 
 const enum SemanticColoringConstants {
@@ -146,7 +162,7 @@ const enum SemanticColoringConstants {
 	 * Try to keep the total number of areas under 1024 if possible,
 	 * simply compensate by having more tokens per area...
 	 */
-	DesiredMaxAreas = 1024,
+	DesiredMaxAreas = 1024
 }
 
 export function toMultilineTokens2(tokens: SemanticTokens, styling: SemanticTokensProviderStyling, languageId: string): SparseMultilineTokens[] {
@@ -164,7 +180,6 @@ export function toMultilineTokens2(tokens: SemanticTokens, styling: SemanticToke
 
 		// Keep tokens on the same line in the same area...
 		if (tokenEndIndex < tokenCount) {
-
 			let smallTokenEndIndex = tokenEndIndex;
 			while (smallTokenEndIndex - 1 > tokenStartIndex && srcData[5 * smallTokenEndIndex] === 0) {
 				smallTokenEndIndex--;
@@ -194,7 +209,7 @@ export function toMultilineTokens2(tokens: SemanticTokens, styling: SemanticToke
 			// Casting both `lineNumber`, `startCharacter` and `endCharacter` here to uint32 using `|0`
 			// to validate below with the actual values that will be inserted in the Uint32Array result
 			const lineNumber = (lastLineNumber + deltaLine) | 0;
-			const startCharacter = (deltaLine === 0 ? (lastStartCharacter + deltaCharacter) | 0 : deltaCharacter);
+			const startCharacter = deltaLine === 0 ? (lastStartCharacter + deltaCharacter) | 0 : deltaCharacter;
 			const length = srcData[srcOffset + 2];
 			const endCharacter = (startCharacter + length) | 0;
 			const tokenTypeIndex = srcData[srcOffset + 3];
@@ -257,7 +272,6 @@ class HashTableEntry {
 }
 
 class HashTable {
-
 	private static _SIZES = [3, 7, 13, 31, 61, 127, 251, 509, 1021, 2039, 4093, 8191, 16381, 32749, 65521, 131071, 262139, 524287, 1048573, 2097143];
 
 	private _elementsCount: number;
@@ -270,7 +284,7 @@ class HashTable {
 		this._elementsCount = 0;
 		this._currentLengthIndex = 0;
 		this._currentLength = HashTable._SIZES[this._currentLengthIndex];
-		this._growCount = Math.round(this._currentLengthIndex + 1 < HashTable._SIZES.length ? 2 / 3 * this._currentLength : 0);
+		this._growCount = Math.round(this._currentLengthIndex + 1 < HashTable._SIZES.length ? (2 / 3) * this._currentLength : 0);
 		this._elements = [];
 		HashTable._nullOutEntries(this._elements, this._currentLength);
 	}
@@ -282,7 +296,7 @@ class HashTable {
 	}
 
 	private _hash2(n1: number, n2: number): number {
-		return (((n1 << 5) - n1) + n2) | 0;  // n1 * 31 + n2, keep as int32
+		return ((n1 << 5) - n1 + n2) | 0; // n1 * 31 + n2, keep as int32
 	}
 
 	private _hashFunc(tokenTypeIndex: number, tokenModifierSet: number, languageId: number): number {
@@ -311,7 +325,7 @@ class HashTable {
 
 			this._currentLengthIndex++;
 			this._currentLength = HashTable._SIZES[this._currentLengthIndex];
-			this._growCount = Math.round(this._currentLengthIndex + 1 < HashTable._SIZES.length ? 2 / 3 * this._currentLength : 0);
+			this._growCount = Math.round(this._currentLengthIndex + 1 < HashTable._SIZES.length ? (2 / 3) * this._currentLength : 0);
 			this._elements = [];
 			HashTable._nullOutEntries(this._elements, this._currentLength);
 

@@ -30,7 +30,6 @@ export interface IHighlightedLabelOptions {
  * originating from a filter function like the fuzzy matcher.
  */
 export class HighlightedLabel extends Disposable {
-
 	private readonly domNode: HTMLElement;
 	private text: string = '';
 	private title: string = '';
@@ -43,7 +42,10 @@ export class HighlightedLabel extends Disposable {
 	 *
 	 * @param container The parent container to append to.
 	 */
-	constructor(container: HTMLElement, private readonly options?: IHighlightedLabelOptions) {
+	constructor(
+		container: HTMLElement,
+		private readonly options?: IHighlightedLabelOptions
+	) {
 		super();
 
 		this.domNode = dom.append(container, dom.$('span.monaco-highlighted-label'));
@@ -86,7 +88,6 @@ export class HighlightedLabel extends Disposable {
 	}
 
 	private render(supportIcons?: boolean): void {
-
 		const children: Array<HTMLSpanElement | string> = [];
 		let pos = 0;
 
@@ -106,7 +107,7 @@ export class HighlightedLabel extends Disposable {
 			}
 
 			const substring = this.text.substring(pos, highlight.end);
-			const element = dom.$('span.highlight', undefined, ...supportIcons ? renderLabelWithIcons(substring, true) : [substring]);
+			const element = dom.$('span.highlight', undefined, ...(supportIcons ? renderLabelWithIcons(substring, true) : [substring]));
 
 			if (highlight.extraClasses) {
 				element.classList.add(...highlight.extraClasses);
@@ -117,7 +118,7 @@ export class HighlightedLabel extends Disposable {
 		}
 
 		if (pos < this.text.length) {
-			const substring = this.text.substring(pos,);
+			const substring = this.text.substring(pos);
 			if (supportIcons) {
 				children.push(...renderLabelWithIcons(substring, true));
 			} else {

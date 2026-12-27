@@ -34,7 +34,7 @@ const editingQueueOrSteer = ContextKeyExpr.or(editingQueue, editingSteer)!;
 const queuingActionsPresent = ContextKeyExpr.and(
 	ChatContextKeys.transcriptProgressActive.negate(),
 	ContextKeyExpr.or(ChatContextKeys.requestInProgress, editingQueueOrSteer),
-	ChatContextKeys.editingRequestType.notEqualsTo(ChatContextKeys.EditingRequestType.Sent),
+	ChatContextKeys.editingRequestType.notEqualsTo(ChatContextKeys.EditingRequestType.Sent)
 );
 
 const steerIsDefault = ContextKeyExpr.equals(`config.${ChatConfiguration.RequestQueueingDefaultAction}`, 'steer');
@@ -42,14 +42,8 @@ const queueIsDefault = steerIsDefault.negate();
 
 // The effective default respects the editing context: when editing a queued/steer
 // message, the default matches that message type regardless of the config setting.
-const effectiveDefaultIsQueue = ContextKeyExpr.or(
-	ContextKeyExpr.and(queueIsDefault, editingQueueOrSteer.negate()),
-	editingQueue
-);
-const effectiveDefaultIsSteer = ContextKeyExpr.or(
-	ContextKeyExpr.and(steerIsDefault, editingQueueOrSteer.negate()),
-	editingSteer
-);
+const effectiveDefaultIsQueue = ContextKeyExpr.or(ContextKeyExpr.and(queueIsDefault, editingQueueOrSteer.negate()), editingQueue);
+const effectiveDefaultIsSteer = ContextKeyExpr.or(ContextKeyExpr.and(steerIsDefault, editingQueueOrSteer.negate()), editingSteer);
 
 export interface IChatRemovePendingRequestContext {
 	sessionResource: URI;
@@ -57,12 +51,14 @@ export interface IChatRemovePendingRequestContext {
 }
 
 function isRemovePendingRequestContext(context: unknown): context is IChatRemovePendingRequestContext {
-	return !!context &&
+	return (
+		!!context &&
 		typeof context === 'object' &&
 		'sessionResource' in context &&
 		'pendingRequestId' in context &&
 		URI.isUri((context as IChatRemovePendingRequestContext).sessionResource) &&
-		typeof (context as IChatRemovePendingRequestContext).pendingRequestId === 'string';
+		typeof (context as IChatRemovePendingRequestContext).pendingRequestId === 'string'
+	);
 }
 
 export class ChatQueueMessageAction extends Action2 {
@@ -71,30 +67,34 @@ export class ChatQueueMessageAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatQueueMessageAction.ID,
-			title: localize2('chat.queueMessage', "Add to Queue"),
-			tooltip: localize('chat.queueMessage.tooltip', "Queue this message to send after the current request completes"),
+			title: localize2('chat.queueMessage', 'Add to Queue'),
+			tooltip: localize('chat.queueMessage.tooltip', 'Queue this message to send after the current request completes'),
 			icon: Codicon.add,
 			f1: false,
 			category: CHAT_CATEGORY,
 
-			precondition: ContextKeyExpr.and(ChatContextKeys.inputHasText, ChatContextKeys.transcriptProgressActive.negate(), ChatContextKeys.inputBlocked.negate()),
-			keybinding: [{
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inChatInput,
-					effectiveDefaultIsSteer,
-				),
-				primary: KeyMod.Alt | KeyCode.Enter,
-				weight: KeybindingWeight.EditorContrib + 1
-			}, {
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inChatInput,
-					EditorContextKeys.hoverFocused.negate(),
-					queuingActionsPresent,
-					effectiveDefaultIsQueue,
-				),
-				primary: KeyCode.Enter,
-				weight: KeybindingWeight.EditorContrib + 1
-			}],
+			precondition: ContextKeyExpr.and(
+				ChatContextKeys.inputHasText,
+				ChatContextKeys.transcriptProgressActive.negate(),
+				ChatContextKeys.inputBlocked.negate()
+			),
+			keybinding: [
+				{
+					when: ContextKeyExpr.and(ChatContextKeys.inChatInput, effectiveDefaultIsSteer),
+					primary: KeyMod.Alt | KeyCode.Enter,
+					weight: KeybindingWeight.EditorContrib + 1
+				},
+				{
+					when: ContextKeyExpr.and(
+						ChatContextKeys.inChatInput,
+						EditorContextKeys.hoverFocused.negate(),
+						queuingActionsPresent,
+						effectiveDefaultIsQueue
+					),
+					primary: KeyCode.Enter,
+					weight: KeybindingWeight.EditorContrib + 1
+				}
+			]
 		});
 	}
 
@@ -126,29 +126,33 @@ export class ChatSteerWithMessageAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatSteerWithMessageAction.ID,
-			title: localize2('chat.steerWithMessage', "Steer with Message"),
-			tooltip: localize('chat.steerWithMessage.tooltip', "Send this message at the next opportunity, signaling the current request to yield"),
+			title: localize2('chat.steerWithMessage', 'Steer with Message'),
+			tooltip: localize('chat.steerWithMessage.tooltip', 'Send this message at the next opportunity, signaling the current request to yield'),
 			icon: Codicon.newLine,
 			f1: false,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(ChatContextKeys.inputHasText, ChatContextKeys.transcriptProgressActive.negate(), ChatContextKeys.inputBlocked.negate()),
-			keybinding: [{
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inChatInput,
-					EditorContextKeys.hoverFocused.negate(),
-					queuingActionsPresent,
-					effectiveDefaultIsSteer,
-				),
-				primary: KeyCode.Enter,
-				weight: KeybindingWeight.EditorContrib + 1
-			}, {
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inChatInput,
-					effectiveDefaultIsQueue,
-				),
-				primary: KeyMod.Alt | KeyCode.Enter,
-				weight: KeybindingWeight.EditorContrib + 1
-			}],
+			precondition: ContextKeyExpr.and(
+				ChatContextKeys.inputHasText,
+				ChatContextKeys.transcriptProgressActive.negate(),
+				ChatContextKeys.inputBlocked.negate()
+			),
+			keybinding: [
+				{
+					when: ContextKeyExpr.and(
+						ChatContextKeys.inChatInput,
+						EditorContextKeys.hoverFocused.negate(),
+						queuingActionsPresent,
+						effectiveDefaultIsSteer
+					),
+					primary: KeyCode.Enter,
+					weight: KeybindingWeight.EditorContrib + 1
+				},
+				{
+					when: ContextKeyExpr.and(ChatContextKeys.inChatInput, effectiveDefaultIsQueue),
+					primary: KeyMod.Alt | KeyCode.Enter,
+					weight: KeybindingWeight.EditorContrib + 1
+				}
+			]
 		});
 	}
 
@@ -171,9 +175,7 @@ export class ChatSteerWithMessageAction extends Action2 {
 		}
 
 		widget.acceptInput(undefined, {
-			queue: widget.viewModel.model.lastRequest?.isHiddenFromTranscript
-				? ChatRequestQueueKind.Queued
-				: ChatRequestQueueKind.Steering
+			queue: widget.viewModel.model.lastRequest?.isHiddenFromTranscript ? ChatRequestQueueKind.Queued : ChatRequestQueueKind.Steering
 		});
 	}
 }
@@ -184,12 +186,12 @@ export class ChatAskInSideChatAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatAskInSideChatAction.ID,
-			title: localize2('chat.askInSideChat', "Ask in Side Chat"),
-			tooltip: localize('chat.askInSideChat.tooltip', "Ask this question in a side chat without adding it to this conversation"),
+			title: localize2('chat.askInSideChat', 'Ask in Side Chat'),
+			tooltip: localize('chat.askInSideChat.tooltip', 'Ask this question in a side chat without adding it to this conversation'),
 			icon: Codicon.commentDiscussion,
 			f1: false,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(ChatContextKeys.inputHasText, ChatContextKeys.transcriptProgressActive.negate()),
+			precondition: ContextKeyExpr.and(ChatContextKeys.inputHasText, ChatContextKeys.transcriptProgressActive.negate())
 		});
 	}
 
@@ -211,7 +213,7 @@ export class ChatAskInSideChatAction extends Action2 {
 		}
 
 		if (!sideChatService.canAskInSideChat(sessionResource)) {
-			notificationService.warn(localize('chat.askInSideChat.unsupported', "This conversation does not support side chats."));
+			notificationService.warn(localize('chat.askInSideChat.unsupported', 'This conversation does not support side chats.'));
 			return;
 		}
 
@@ -224,7 +226,7 @@ export class ChatAskInSideChatAction extends Action2 {
 			await sideChatService.askInSideChat(sessionResource, query, selection);
 		} catch (err) {
 			logService.error('[askInSideChat] Failed to create side chat', err);
-			notificationService.error(localize('chat.askInSideChat.createFailed', "The side chat could not be created."));
+			notificationService.error(localize('chat.askInSideChat.createFailed', 'The side chat could not be created.'));
 			if (!widget.getInput()) {
 				widget.setInput(query);
 			}
@@ -238,19 +240,18 @@ export class ChatRemovePendingRequestAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatRemovePendingRequestAction.ID,
-			title: localize2('chat.removePendingRequest', "Remove from Queue"),
+			title: localize2('chat.removePendingRequest', 'Remove from Queue'),
 			icon: Codicon.closeSmall,
 			f1: false,
 			category: CHAT_CATEGORY,
-			menu: [{
-				id: MenuId.ChatMessageTitle,
-				group: 'navigation',
-				order: 4,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isRequest,
-					ChatContextKeys.isPendingRequest
-				)
-			}]
+			menu: [
+				{
+					id: MenuId.ChatMessageTitle,
+					group: 'navigation',
+					order: 4,
+					when: ContextKeyExpr.and(ChatContextKeys.isRequest, ChatContextKeys.isPendingRequest)
+				}
+			]
 		});
 	}
 
@@ -277,21 +278,23 @@ export class ChatEditPendingRequestAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatEditPendingRequestAction.ID,
-			title: localize2('chat.editPendingRequest', "Edit"),
+			title: localize2('chat.editPendingRequest', 'Edit'),
 			icon: Codicon.edit,
 			f1: false,
 			category: CHAT_CATEGORY,
-			menu: [{
-				id: MenuId.ChatMessageTitle,
-				group: 'navigation',
-				order: 2,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isRequest,
-					ChatContextKeys.isPendingRequest,
-					ContextKeyExpr.notEquals(`config.${ChatConfiguration.EditRequests}`, 'hover'),
-					ContextKeyExpr.notEquals(`config.${ChatConfiguration.EditRequests}`, 'input')
-				)
-			}]
+			menu: [
+				{
+					id: MenuId.ChatMessageTitle,
+					group: 'navigation',
+					order: 2,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.isRequest,
+						ChatContextKeys.isPendingRequest,
+						ContextKeyExpr.notEquals(`config.${ChatConfiguration.EditRequests}`, 'hover'),
+						ContextKeyExpr.notEquals(`config.${ChatConfiguration.EditRequests}`, 'input')
+					)
+				}
+			]
 		});
 	}
 
@@ -314,19 +317,18 @@ export class ChatSendPendingImmediatelyAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatSendPendingImmediatelyAction.ID,
-			title: localize2('chat.sendPendingImmediately', "Send Immediately"),
+			title: localize2('chat.sendPendingImmediately', 'Send Immediately'),
 			icon: Codicon.newLine,
 			f1: false,
 			category: CHAT_CATEGORY,
-			menu: [{
-				id: MenuId.ChatMessageTitle,
-				group: 'navigation',
-				order: 3,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isRequest,
-					ChatContextKeys.isPendingRequest
-				)
-			}]
+			menu: [
+				{
+					id: MenuId.ChatMessageTitle,
+					group: 'navigation',
+					order: 3,
+					when: ContextKeyExpr.and(ChatContextKeys.isRequest, ChatContextKeys.isPendingRequest)
+				}
+			]
 		});
 	}
 
@@ -348,16 +350,18 @@ export class ChatRemoveAllPendingRequestsAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatRemoveAllPendingRequestsAction.ID,
-			title: localize2('chat.removeAllPendingRequests', "Remove All Queued"),
+			title: localize2('chat.removeAllPendingRequests', 'Remove All Queued'),
 			icon: Codicon.clearAll,
 			f1: false,
 			category: CHAT_CATEGORY,
-			menu: [{
-				id: MenuId.ChatContext,
-				group: 'navigation',
-				order: 3,
-				when: ChatContextKeys.hasPendingRequests,
-			}],
+			menu: [
+				{
+					id: MenuId.ChatContext,
+					group: 'navigation',
+					order: 3,
+					when: ChatContextKeys.hasPendingRequests
+				}
+			]
 		});
 	}
 
@@ -398,7 +402,14 @@ const suggestedRequestMenu = (order: number) => [{ id: ChatSuggestedRequestMenu,
 export class ChatEditSuggestedRequestAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.editSuggestedRequest';
 	constructor() {
-		super({ id: ChatEditSuggestedRequestAction.ID, title: localize2('chat.editSuggestedRequest', "Edit"), icon: Codicon.edit, f1: false, category: CHAT_CATEGORY, menu: suggestedRequestMenu(1) });
+		super({
+			id: ChatEditSuggestedRequestAction.ID,
+			title: localize2('chat.editSuggestedRequest', 'Edit'),
+			icon: Codicon.edit,
+			f1: false,
+			category: CHAT_CATEGORY,
+			menu: suggestedRequestMenu(1)
+		});
 	}
 	override run(accessor: ServicesAccessor, ...args: unknown[]): void {
 		const t = suggestedRequestTarget(accessor, args);
@@ -420,7 +431,14 @@ export class ChatSteerWithSuggestedRequestAction extends ChatSendSuggestedReques
 	static readonly ID = 'workbench.action.chat.steerWithSuggestedRequest';
 	protected readonly queue = ChatRequestQueueKind.Steering;
 	constructor() {
-		super({ id: ChatSteerWithSuggestedRequestAction.ID, title: localize2('chat.steerWithSuggestedRequest', "Steer Now"), icon: Codicon.send, f1: false, category: CHAT_CATEGORY, menu: suggestedRequestMenu(2) });
+		super({
+			id: ChatSteerWithSuggestedRequestAction.ID,
+			title: localize2('chat.steerWithSuggestedRequest', 'Steer Now'),
+			icon: Codicon.send,
+			f1: false,
+			category: CHAT_CATEGORY,
+			menu: suggestedRequestMenu(2)
+		});
 	}
 }
 
@@ -428,14 +446,28 @@ export class ChatQueueSuggestedRequestAction extends ChatSendSuggestedRequestAct
 	static readonly ID = 'workbench.action.chat.queueSuggestedRequest';
 	protected readonly queue = ChatRequestQueueKind.Queued;
 	constructor() {
-		super({ id: ChatQueueSuggestedRequestAction.ID, title: localize2('chat.queueSuggestedRequest', "Queue"), icon: Codicon.listOrdered, f1: false, category: CHAT_CATEGORY, menu: suggestedRequestMenu(3) });
+		super({
+			id: ChatQueueSuggestedRequestAction.ID,
+			title: localize2('chat.queueSuggestedRequest', 'Queue'),
+			icon: Codicon.listOrdered,
+			f1: false,
+			category: CHAT_CATEGORY,
+			menu: suggestedRequestMenu(3)
+		});
 	}
 }
 
 export class ChatDiscardSuggestedRequestAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.discardSuggestedRequest';
 	constructor() {
-		super({ id: ChatDiscardSuggestedRequestAction.ID, title: localize2('chat.discardSuggestedRequest', "Discard"), icon: Codicon.closeSmall, f1: false, category: CHAT_CATEGORY, menu: suggestedRequestMenu(4) });
+		super({
+			id: ChatDiscardSuggestedRequestAction.ID,
+			title: localize2('chat.discardSuggestedRequest', 'Discard'),
+			icon: Codicon.closeSmall,
+			f1: false,
+			category: CHAT_CATEGORY,
+			menu: suggestedRequestMenu(4)
+		});
 	}
 	override run(accessor: ServicesAccessor, ...args: unknown[]): void {
 		const t = suggestedRequestTarget(accessor, args);
@@ -448,7 +480,14 @@ export class ChatDiscardSuggestedRequestAction extends Action2 {
 export class ChatDiscardSuggestedRequestWithReasonAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.discardSuggestedRequestWithReason';
 	constructor() {
-		super({ id: ChatDiscardSuggestedRequestWithReasonAction.ID, title: localize2('chat.discardSuggestedRequestWithReason', "Discard With Reason..."), icon: Codicon.feedback, f1: false, category: CHAT_CATEGORY, menu: suggestedRequestMenu(5) });
+		super({
+			id: ChatDiscardSuggestedRequestWithReasonAction.ID,
+			title: localize2('chat.discardSuggestedRequestWithReason', 'Discard With Reason...'),
+			icon: Codicon.feedback,
+			f1: false,
+			category: CHAT_CATEGORY,
+			menu: suggestedRequestMenu(5)
+		});
 	}
 	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
 		const t = suggestedRequestTarget(accessor, args);
@@ -456,12 +495,15 @@ export class ChatDiscardSuggestedRequestWithReasonAction extends Action2 {
 			return;
 		}
 		const drafts = accessor.get(IChatSuggestedRequestService);
-		const pick = await accessor.get(IQuickInputService).pick([
-			{ id: 'wrong', label: localize('draftWrong', "Wrong") },
-			{ id: 'not_now', label: localize('draftNotNow', "Not now") },
-			{ id: 'already_handled', label: localize('draftHandled', "Already handled") },
-			{ id: 'too_pushy', label: localize('draftPushy', "Too pushy") },
-		], { placeHolder: localize('suggestedRequestDiscardReason', "Why discard this suggestion?") });
+		const pick = await accessor.get(IQuickInputService).pick(
+			[
+				{ id: 'wrong', label: localize('draftWrong', 'Wrong') },
+				{ id: 'not_now', label: localize('draftNotNow', 'Not now') },
+				{ id: 'already_handled', label: localize('draftHandled', 'Already handled') },
+				{ id: 'too_pushy', label: localize('draftPushy', 'Too pushy') }
+			],
+			{ placeHolder: localize('suggestedRequestDiscardReason', 'Why discard this suggestion?') }
+		);
 		if (pick) {
 			drafts.resolveSuggestedRequest(t.draft.id, 'discarded', { reason: pick.id });
 		}
@@ -483,16 +525,23 @@ const suggestedRequestKeyWhen = ContextKeyExpr.and(
 	InlineCompletionContextKeys.inlineSuggestionVisible.negate(),
 	SuggestContext.Visible.negate(),
 	ChatContextKeys.currentlyEditing.negate(),
-	ChatContextKeys.currentlyEditingInput.negate(),
+	ChatContextKeys.currentlyEditingInput.negate()
 );
 
 export class ChatTakeSuggestedRequestIntoInputAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.takeSuggestedRequestIntoInput';
 	constructor() {
 		super({
-			id: ChatTakeSuggestedRequestIntoInputAction.ID, title: localize2('chat.takeSuggestedRequestIntoInput', "Edit Suggested Draft"), f1: false, category: CHAT_CATEGORY,
+			id: ChatTakeSuggestedRequestIntoInputAction.ID,
+			title: localize2('chat.takeSuggestedRequestIntoInput', 'Edit Suggested Draft'),
+			f1: false,
+			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.hasSuggestedRequest,
-			keybinding: { primary: KeyCode.Tab, when: ContextKeyExpr.and(suggestedRequestKeyWhen, ChatContextKeys.inputHasSendableContent.negate(), EditorContextKeys.tabMovesFocus.negate()), weight: KeybindingWeight.WorkbenchContrib },
+			keybinding: {
+				primary: KeyCode.Tab,
+				when: ContextKeyExpr.and(suggestedRequestKeyWhen, ChatContextKeys.inputHasSendableContent.negate(), EditorContextKeys.tabMovesFocus.negate()),
+				weight: KeybindingWeight.WorkbenchContrib
+			}
 		});
 	}
 	override run(accessor: ServicesAccessor): void {
@@ -505,9 +554,12 @@ export class ChatDismissSuggestedRequestAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.dismissSuggestedRequest';
 	constructor() {
 		super({
-			id: ChatDismissSuggestedRequestAction.ID, title: localize2('chat.dismissSuggestedRequest', "Discard Suggested Draft"), f1: false, category: CHAT_CATEGORY,
+			id: ChatDismissSuggestedRequestAction.ID,
+			title: localize2('chat.dismissSuggestedRequest', 'Discard Suggested Draft'),
+			f1: false,
+			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.hasSuggestedRequest,
-			keybinding: { primary: KeyCode.Escape, when: suggestedRequestKeyWhen, weight: KeybindingWeight.WorkbenchContrib },
+			keybinding: { primary: KeyCode.Escape, when: suggestedRequestKeyWhen, weight: KeybindingWeight.WorkbenchContrib }
 		});
 	}
 	override run(accessor: ServicesAccessor): void {
@@ -539,28 +591,28 @@ export function registerChatQueueActions(): void {
 	// replaces the default rendering with a dropdown that shows hover descriptions.
 	// We still need items in ChatExecuteQueue so the menu system treats it as non-empty.
 	MenuRegistry.appendMenuItem(MenuId.ChatExecuteQueue, {
-		command: { id: ChatQueueMessageAction.ID, title: localize2('chat.queueMessage', "Add to Queue"), icon: Codicon.add },
+		command: { id: ChatQueueMessageAction.ID, title: localize2('chat.queueMessage', 'Add to Queue'), icon: Codicon.add },
 		group: 'navigation',
-		order: 1,
+		order: 1
 	});
 	MenuRegistry.appendMenuItem(MenuId.ChatExecuteQueue, {
-		command: { id: ChatSteerWithMessageAction.ID, title: localize2('chat.steerWithMessage', "Steer with Message"), icon: Codicon.newLine },
+		command: { id: ChatSteerWithMessageAction.ID, title: localize2('chat.steerWithMessage', 'Steer with Message'), icon: Codicon.newLine },
 		group: 'navigation',
-		order: 2,
+		order: 2
 	});
 
 	MenuRegistry.appendMenuItem(MenuId.ChatExecute, {
 		submenu: MenuId.ChatExecuteQueue,
-		title: localize2('chat.queueSubmenu', "Queue"),
+		title: localize2('chat.queueSubmenu', 'Queue'),
 		icon: Codicon.listOrdered,
 		when: ContextKeyExpr.and(
 			queuingActionsPresent,
 			ContextKeyExpr.or(
 				ChatContextKeys.inputHasText,
-				ContextKeyExpr.and(ChatContextKeys.hasSecondaryExecuteActions, ChatContextKeys.inputHasSendableContent),
-			),
+				ContextKeyExpr.and(ChatContextKeys.hasSecondaryExecuteActions, ChatContextKeys.inputHasSendableContent)
+			)
 		),
 		group: 'navigation',
-		order: 4,
+		order: 4
 	});
 }

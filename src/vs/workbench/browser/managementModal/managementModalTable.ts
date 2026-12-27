@@ -63,8 +63,8 @@ export class ManagementModalRowActionsRenderer<T> implements ITableRenderer<T, I
 		private readonly getActions: (row: T) => readonly IManagementModalRowAction[],
 		private readonly beforeRun: (row: T) => void,
 		private readonly hoverService: IHoverService,
-		private readonly hoverLifecycleOptions?: IHoverLifecycleOptions,
-	) { }
+		private readonly hoverLifecycleOptions?: IHoverLifecycleOptions
+	) {}
 
 	renderTemplate(container: HTMLElement): IRowActionsTemplate {
 		return { container: dom.append(container, dom.$('.management-modal-row-actions')), disposables: new DisposableStore() };
@@ -80,15 +80,19 @@ export class ManagementModalRowActionsRenderer<T> implements ITableRenderer<T, I
 			button.dataset.action = action.id;
 			button.setAttribute('aria-label', action.ariaLabel);
 			dom.append(button, renderIcon(action.icon)).setAttribute('aria-hidden', 'true');
-			template.disposables.add(this.hoverService.setupDelayedHover(button, { content: action.label, style: HoverStyle.Pointer }, this.hoverLifecycleOptions));
-			template.disposables.add(dom.addDisposableListener(button, dom.EventType.CLICK, event => {
-				// Without this the row would also open its details.
-				dom.EventHelper.stop(event, true);
-				if (!button.disabled) {
-					this.beforeRun(row);
-					action.run(button);
-				}
-			}));
+			template.disposables.add(
+				this.hoverService.setupDelayedHover(button, { content: action.label, style: HoverStyle.Pointer }, this.hoverLifecycleOptions)
+			);
+			template.disposables.add(
+				dom.addDisposableListener(button, dom.EventType.CLICK, event => {
+					// Without this the row would also open its details.
+					dom.EventHelper.stop(event, true);
+					if (!button.disabled) {
+						this.beforeRun(row);
+						action.run(button);
+					}
+				})
+			);
 		}
 	}
 

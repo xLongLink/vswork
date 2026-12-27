@@ -17,7 +17,7 @@ export class SignOutOfAccountAction extends Action2 {
 	constructor() {
 		super({
 			id: '_signOutOfAccount',
-			title: localize('signOutOfAccount', "Sign out of account"),
+			title: localize('signOutOfAccount', 'Sign out of account'),
 			f1: false
 		});
 	}
@@ -41,9 +41,14 @@ export class SignOutOfAccountAction extends Action2 {
 		const { confirmed } = await dialogService.confirm({
 			type: Severity.Info,
 			message: accountUsages.length
-				? localize('signOutMessage', "The account '{0}' has been used by: \n\n{1}\n\n Sign out from these extensions?", accountLabel, accountUsages.map(usage => usage.extensionName).join('\n'))
+				? localize(
+						'signOutMessage',
+						"The account '{0}' has been used by: \n\n{1}\n\n Sign out from these extensions?",
+						accountLabel,
+						accountUsages.map(usage => usage.extensionName).join('\n')
+					)
 				: localize('signOutMessageSimple', "Sign out of '{0}'?", accountLabel),
-			primaryButton: localize({ key: 'signOut', comment: ['&& denotes a mnemonic'] }, "&&Sign Out")
+			primaryButton: localize({ key: 'signOut', comment: ['&& denotes a mnemonic'] }, '&&Sign Out')
 		});
 
 		if (confirmed) {

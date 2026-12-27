@@ -32,59 +32,88 @@ suite('Extension host workspace symbol cache', () => {
 	let handle: number;
 
 	setup(() => {
-		const proxy = new class extends mock<MainThreadLanguageFeaturesShape>() {
-			override $registerNavigateTypeSupport(value: number): void { handle = value; }
-			override $unregister(): void { }
-		};
-		extHost = store.add(new ExtHostLanguageFeatures(
-			SingleProxyRPCProtocol(proxy),
-			new URITransformerService(null),
-			new class extends mock<ExtHostDocuments>() { },
-			new class extends mock<ExtHostCommands>() { },
-			new class extends mock<ExtHostDiagnostics>() { },
-			new NullLogService(),
-			NullApiDeprecationService,
-			new class extends mock<IExtHostTelemetry>() {
-				override onExtensionError(): boolean { return true; }
+		const proxy = new (class extends mock<MainThreadLanguageFeaturesShape>() {
+			override $registerNavigateTypeSupport(value: number): void {
+				handle = value;
 			}
-		));
+			override $unregister(): void {}
+		})();
+		extHost = store.add(
+			new ExtHostLanguageFeatures(
+				SingleProxyRPCProtocol(proxy),
+				new URITransformerService(null),
+				new (class extends mock<ExtHostDocuments>() {})(),
+				new (class extends mock<ExtHostCommands>() {})(),
+				new (class extends mock<ExtHostDiagnostics>() {})(),
+				new NullLogService(),
+				NullApiDeprecationService,
+				new (class extends mock<IExtHostTelemetry>() {
+					override onExtensionError(): boolean {
+						return true;
+					}
+				})()
+			)
+		);
 	});
 
 	test('does not resolve workspace symbols returned after cancellation', async () => {
 		const pending = new DeferredPromise<vscode.SymbolInformation[]>();
 		const resolved: vscode.SymbolInformation[] = [];
-		store.add(extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
-			provideWorkspaceSymbols: () => pending.p,
-			resolveWorkspaceSymbol: symbol => {
-				resolved.push(symbol);
-				return symbol;
-			}
-		}));
+		store.add(
+			extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
+				provideWorkspaceSymbols: () => pending.p,
+				resolveWorkspaceSymbol: symbol => {
+					resolved.push(symbol);
+					return symbol;
+				}
+			})
+		);
 		const cancellation = store.add(new CancellationTokenSource());
 		const request = extHost.$provideWorkspaceSymbols(handle, 'late', cancellation.token);
 		cancellation.cancel();
 		await assert.rejects(request, isCancellationError);
-		await pending.complete([{ name: 'late', kind: SymbolKind.Function, containerName: '', location: { uri: resource, range: new Range(new Position(0, 0), new Position(0, 0)) } }]);
+		await pending.complete([
+			{
+				name: 'late',
+				kind: SymbolKind.Function,
+				containerName: '',
+				location: { uri: resource, range: new Range(new Position(0, 0), new Position(0, 0)) }
+			}
+		]);
 		await timeout(0);
 
 		// Each provider owns a fresh Cache whose IDs start at 1. Cancellation returns no DTO,
 		// so probe the entry that would exist if the late result had been cached.
-		await extHost.$resolveWorkspaceSymbol(handle, {
-			name: 'late', kind: LanguageSymbolKind.Function, location: { uri: resource, range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 } }, cacheId: [1, 0]
-		}, CancellationToken.None);
+		await extHost.$resolveWorkspaceSymbol(
+			handle,
+			{
+				name: 'late',
+				kind: LanguageSymbolKind.Function,
+				location: { uri: resource, range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 } },
+				cacheId: [1, 0]
+			},
+			CancellationToken.None
+		);
 		assert.deepStrictEqual(resolved, []);
 	});
 
 	test('resolves active workspace symbols until release', async () => {
-		const symbol: vscode.SymbolInformation = { name: 'active', kind: SymbolKind.Function, containerName: '', location: { uri: resource, range: new Range(new Position(0, 0), new Position(0, 0)) } };
+		const symbol: vscode.SymbolInformation = {
+			name: 'active',
+			kind: SymbolKind.Function,
+			containerName: '',
+			location: { uri: resource, range: new Range(new Position(0, 0), new Position(0, 0)) }
+		};
 		const resolved: vscode.SymbolInformation[] = [];
-		store.add(extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
-			provideWorkspaceSymbols: () => [symbol],
-			resolveWorkspaceSymbol: symbol => {
-				resolved.push(symbol);
-				return symbol;
-			}
-		}));
+		store.add(
+			extHost.registerWorkspaceSymbolProvider(nullExtensionDescription, {
+				provideWorkspaceSymbols: () => [symbol],
+				resolveWorkspaceSymbol: symbol => {
+					resolved.push(symbol);
+					return symbol;
+				}
+			})
+		);
 		const result = await extHost.$provideWorkspaceSymbols(handle, 'active', CancellationToken.None);
 		assert.ok(result.cacheId !== undefined);
 		const [item] = result.symbols;

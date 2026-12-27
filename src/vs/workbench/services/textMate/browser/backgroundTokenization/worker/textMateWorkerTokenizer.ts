@@ -46,7 +46,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
 		private readonly _host: TextMateModelTokenizerHost,
 		private _languageId: string,
 		private _encodedLanguageId: LanguageId,
-		maxTokenizationLineLength: number,
+		maxTokenizationLineLength: number
 	) {
 		super(uri, lines, eol, versionId);
 		this._maxTokenizationLineLength.set(maxTokenizationLineLength, undefined);
@@ -98,7 +98,12 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
 		if (r.grammar) {
 			const tokenizationSupport = new TokenizationSupportWithLineLimit(
 				this._encodedLanguageId,
-				new TextMateTokenizationSupport(r.grammar, r.initialState, false, undefined, () => false,
+				new TextMateTokenizationSupport(
+					r.grammar,
+					r.initialState,
+					false,
+					undefined,
+					() => false,
 					(timeMs, lineLength, isRandomSample) => {
 						this._host.reportTokenizationTime(timeMs, languageId, r.sourceExtensionId, lineLength, isRandomSample);
 					},
@@ -167,12 +172,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
 			const fontUpdate = AnnotationsUpdate.create<IFontTokenOption>(fontTokensUpdate);
 			const serializedFontUpdate = fontUpdate.serialize<IFontTokenOption>(serializeFontTokenOptions());
 			const stateDeltas = stateDeltaBuilder.getStateDeltas();
-			this._host.setTokensAndStates(
-				this._versionId,
-				tokenBuilder.serialize(),
-				serializedFontUpdate,
-				stateDeltas
-			);
+			this._host.setTokensAndStates(this._versionId, tokenBuilder.serialize(), serializedFontUpdate, stateDeltas);
 
 			const deltaMs = new Date().getTime() - startTime;
 			if (deltaMs > 20) {

@@ -27,7 +27,7 @@ export class AgentCustomizationSyncProvider extends Disposable implements ICusto
 
 	constructor(
 		harnessId: string,
-		private readonly _storageService: IStorageService,
+		private readonly _storageService: IStorageService
 	) {
 		super();
 		this._storageKey = SYNC_STORAGE_KEY_PREFIX + harnessId;
@@ -69,11 +69,6 @@ export class AgentCustomizationSyncProvider extends Disposable implements ICusto
 	}
 
 	private _persist(): void {
-		this._storageService.store(
-			this._storageKey,
-			JSON.stringify([...this._disabled]),
-			StorageScope.PROFILE,
-			StorageTarget.MACHINE,
-		);
+		this._storageService.store(this._storageKey, JSON.stringify([...this._disabled]), StorageScope.PROFILE, StorageTarget.MACHINE);
 	}
 }

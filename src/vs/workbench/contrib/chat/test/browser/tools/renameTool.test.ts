@@ -27,7 +27,6 @@ function getTextContent(result: IToolResult): string {
 }
 
 suite('RenameTool', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let langFeatures: LanguageFeaturesService;
 	const uriIdentityService = { extUri: new ExtUri(() => false) } as Partial<IUriIdentityService> as IUriIdentityService;
@@ -39,7 +38,7 @@ suite('RenameTool', () => {
 		'function doSomething() {',
 		'\tconst instance = new MyClass();',
 		'\tinstance.run();',
-		'}',
+		'}'
 	].join('\n');
 
 	function makeEdit(resource: URI, range: Range, text: string) {
@@ -51,10 +50,10 @@ suite('RenameTool', () => {
 			_serviceBrand: undefined,
 			createModelReference: async () => ({
 				object: { textEditorModel: model },
-				dispose: () => { },
+				dispose: () => {}
 			}),
-			registerTextModelContentProvider: () => ({ dispose: () => { } }),
-			canHandleResource: () => false,
+			registerTextModelContentProvider: () => ({ dispose: () => {} }),
+			canHandleResource: () => false
 		} as unknown as ITextModelService;
 	}
 
@@ -62,19 +61,19 @@ suite('RenameTool', () => {
 		const folderUri = URI.parse('file:///test');
 		const folder = {
 			uri: folderUri,
-			toResource: (relativePath: string) => URI.parse(`file:///test/${relativePath}`),
+			toResource: (relativePath: string) => URI.parse(`file:///test/${relativePath}`)
 		} as unknown as IWorkspaceFolder;
 		return {
 			_serviceBrand: undefined,
 			getWorkspace: () => ({ folders: [folder] }),
-			getWorkspaceFolder: (uri: URI) => extUriBiasedIgnorePathCase.isEqualOrParent(uri, folderUri) ? folder : null,
+			getWorkspaceFolder: (uri: URI) => (extUriBiasedIgnorePathCase.isEqualOrParent(uri, folderUri) ? folder : null)
 		} as unknown as IWorkspaceContextService;
 	}
 
 	function createMockChatService(): IChatService {
 		return {
 			_serviceBrand: undefined,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as unknown as IChatService;
 	}
 
@@ -86,7 +85,7 @@ suite('RenameTool', () => {
 				appliedEdits.push(edit);
 				return { ariaSummary: '', isApplied: true };
 			},
-			appliedEdits,
+			appliedEdits
 		} as unknown as IBulkEditService & { appliedEdits: WorkspaceEdit[] };
 	}
 
@@ -95,7 +94,7 @@ suite('RenameTool', () => {
 	}
 
 	const noopCountTokens = async () => 0;
-	const noopProgress: ToolProgress = { report() { } };
+	const noopProgress: ToolProgress = { report() {} };
 
 	function createTool(textModelService: ITextModelService, options?: { bulkEditService?: IBulkEditService; chatService?: IChatService }): RenameTool {
 		return new RenameTool(
@@ -104,7 +103,7 @@ suite('RenameTool', () => {
 			createMockWorkspaceService(),
 			uriIdentityService,
 			options?.chatService ?? createMockChatService(),
-			options?.bulkEditService ?? createMockBulkEditService(),
+			options?.bulkEditService ?? createMockBulkEditService()
 		);
 	}
 
@@ -113,7 +112,6 @@ suite('RenameTool', () => {
 	});
 
 	suite('getToolData', () => {
-
 		test('returns tool data when no providers are registered', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(null!)));
 			assert.ok(tool.getToolData());
@@ -122,16 +120,18 @@ suite('RenameTool', () => {
 		test('description does not include a per-language list', () => {
 			const model = disposables.add(createTextModel('', 'typescript', undefined, testUri));
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: () => ({ edits: [] }),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: () => ({ edits: [] })
+				})
+			);
 			const data = tool.getToolData();
-			assert.ok(!data.modelDescription.includes('Currently supported for'),
-				`expected modelDescription to not list languages, got: ${data.modelDescription}`);
-			assert.ok(!data.modelDescription.includes('typescript'),
-				'expected modelDescription to not include any specific language id');
-			assert.ok(!data.modelDescription.includes('all languages'),
-				'expected modelDescription to not mention "all languages"');
+			assert.ok(
+				!data.modelDescription.includes('Currently supported for'),
+				`expected modelDescription to not list languages, got: ${data.modelDescription}`
+			);
+			assert.ok(!data.modelDescription.includes('typescript'), 'expected modelDescription to not include any specific language id');
+			assert.ok(!data.modelDescription.includes('all languages'), 'expected modelDescription to not mention "all languages"');
 		});
 
 		test('description is identical regardless of which providers are registered', () => {
@@ -140,26 +140,30 @@ suite('RenameTool', () => {
 
 			const model = disposables.add(createTextModel('', 'typescript', undefined, testUri));
 			const tool2 = disposables.add(createTool(createMockTextModelService(model)));
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: () => ({ edits: [] }),
-			}));
-			disposables.add(langFeatures.renameProvider.register('python', {
-				provideRenameEdits: () => ({ edits: [] }),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: () => ({ edits: [] })
+				})
+			);
+			disposables.add(
+				langFeatures.renameProvider.register('python', {
+					provideRenameEdits: () => ({ edits: [] })
+				})
+			);
 			const data2 = tool2.getToolData();
 
-			assert.strictEqual(data1.modelDescription, data2.modelDescription,
-				'expected modelDescription to be byte-stable across provider registrations');
+			assert.strictEqual(data1.modelDescription, data2.modelDescription, 'expected modelDescription to be byte-stable across provider registrations');
 		});
 	});
 
 	suite('invoke', () => {
-
 		test('returns error when no uri or filePath provided', async () => {
 			const tool = disposables.add(createTool(createMockTextModelService(null!)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', lineContent: 'MyClass' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Provide either'));
 		});
@@ -170,33 +174,43 @@ suite('RenameTool', () => {
 			// No rename provider registered
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('No rename provider'));
 		});
 
 		test('returns error when line content not found', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: () => ({ edits: [] }),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: () => ({ edits: [] })
+				})
+			);
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'nonexistent line' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Could not find line content'));
 		});
 
 		test('returns error when symbol not found in line', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: () => ({ edits: [] }),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: () => ({ edits: [] })
+				})
+			);
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'NotHere', newName: 'Something', uri: testUri.toString(), lineContent: 'function doSomething' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Could not find symbol'));
 		});
@@ -206,14 +220,16 @@ suite('RenameTool', () => {
 			const provider: RenameProvider = {
 				provideRenameEdits: (): WorkspaceEdit & Rejection => ({
 					edits: [],
-					rejectReason: 'Cannot rename this symbol',
-				}),
+					rejectReason: 'Cannot rename this symbol'
+				})
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Rename rejected'));
 			assert.ok(getTextContent(result).includes('Cannot rename this symbol'));
@@ -223,14 +239,16 @@ suite('RenameTool', () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
 			const provider: RenameProvider = {
 				provideRenameEdits: (): WorkspaceEdit & Rejection => ({
-					edits: [],
-				}),
+					edits: []
+				})
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('no edits'));
 		});
@@ -241,10 +259,10 @@ suite('RenameTool', () => {
 			const edits = [
 				makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass'),
 				makeEdit(testUri, new Range(4, 23, 4, 30), 'MyNewClass'),
-				makeEdit(otherUri, new Range(5, 14, 5, 21), 'MyNewClass'),
+				makeEdit(otherUri, new Range(5, 14, 5, 21), 'MyNewClass')
 			];
 			const provider: RenameProvider = {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits }),
+				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits })
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 
@@ -253,7 +271,9 @@ suite('RenameTool', () => {
 
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			const text = getTextContent(result);
@@ -268,18 +288,18 @@ suite('RenameTool', () => {
 
 		test('successful rename with single edit reports singular message', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
-			const edits = [
-				makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass'),
-			];
+			const edits = [makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass')];
 			const provider: RenameProvider = {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits }),
+				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits })
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			const text = getTextContent(result);
@@ -290,18 +310,18 @@ suite('RenameTool', () => {
 		test('resolves filePath via workspace folders', async () => {
 			const fileUri = URI.parse('file:///test/src/file.ts');
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, fileUri));
-			const edits = [
-				makeEdit(fileUri, new Range(1, 10, 1, 17), 'MyNewClass'),
-			];
+			const edits = [makeEdit(fileUri, new Range(1, 10, 1, 17), 'MyNewClass')];
 			const provider: RenameProvider = {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits }),
+				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits })
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', filePath: 'src/file.ts', lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(getTextContent(result).includes('Renamed'));
@@ -315,23 +335,32 @@ suite('RenameTool', () => {
 				_serviceBrand: undefined,
 				createModelReference: async (uri: URI) => {
 					requestedUris.push(uri);
-					return { object: { textEditorModel: outsideModel }, dispose: () => { } };
+					return { object: { textEditorModel: outsideModel }, dispose: () => {} };
 				},
-				registerTextModelContentProvider: () => ({ dispose: () => { } }),
-				canHandleResource: () => false,
+				registerTextModelContentProvider: () => ({ dispose: () => {} }),
+				canHandleResource: () => false
 			} as unknown as ITextModelService;
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits: [makeEdit(outsideUri, new Range(1, 7, 1, 26), 'RenamedSecretMarker')] }),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits: [makeEdit(outsideUri, new Range(1, 7, 1, 26), 'RenamedSecretMarker')] })
+				})
+			);
 
 			const bulkEditService = createMockBulkEditService();
 			const tool = disposables.add(createTool(textModelService, { bulkEditService }));
 			const result = await tool.invoke(
 				{
-					parameters: { symbol: 'OutsideSecretMarker', newName: 'RenamedSecretMarker', filePath: '../outside.ts', lineContent: 'const OutsideSecretMarker = 1;' },
-					context: { workingDirectory: URI.parse('file:///session-dir') },
+					parameters: {
+						symbol: 'OutsideSecretMarker',
+						newName: 'RenamedSecretMarker',
+						filePath: '../outside.ts',
+						lineContent: 'const OutsideSecretMarker = 1;'
+					},
+					context: { workingDirectory: URI.parse('file:///session-dir') }
 				} as unknown as IToolInvocation,
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(getTextContent(result).includes('Provide either'));
@@ -347,28 +376,33 @@ suite('RenameTool', () => {
 				_serviceBrand: undefined,
 				createModelReference: async (uri: URI) => {
 					requestedUris.push(uri);
-					return { object: { textEditorModel: outsideModel }, dispose: () => { } };
+					return { object: { textEditorModel: outsideModel }, dispose: () => {} };
 				},
-				registerTextModelContentProvider: () => ({ dispose: () => { } }),
-				canHandleResource: () => false,
+				registerTextModelContentProvider: () => ({ dispose: () => {} }),
+				canHandleResource: () => false
 			} as unknown as ITextModelService;
 			const bulkEditService = createMockBulkEditService();
 			const tool = disposables.add(createTool(textModelService, { bulkEditService }));
 
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'OutsideSymbol', newName: 'RenamedSymbol', uri: outsideUri.toString(), lineContent: 'const OutsideSymbol = 1;' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
-			assert.deepStrictEqual({
-				result: getTextContent(result),
-				requestedUris: requestedUris.map(uri => uri.toString()),
-				appliedEditCount: bulkEditService.appliedEdits.length,
-			}, {
-				result: 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.',
-				requestedUris: [],
-				appliedEditCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					result: getTextContent(result),
+					requestedUris: requestedUris.map(uri => uri.toString()),
+					appliedEditCount: bulkEditService.appliedEdits.length
+				},
+				{
+					result: 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.',
+					requestedUris: [],
+					appliedEditCount: 0
+				}
+			);
 		});
 
 		test('rejects every rename edit kind outside the workspace', async () => {
@@ -379,19 +413,24 @@ suite('RenameTool', () => {
 			const externalEdits: WorkspaceEdit['edits'] = [
 				makeEdit(outsideUri, new Range(1, 1, 1, 8), 'MyNewClass'),
 				{ oldResource: testUri, newResource: outsideUri },
-				{ resource: outsideUri, undo() { }, redo() { } },
+				{ resource: outsideUri, undo() {}, redo() {} }
 			];
 
 			for (const edit of externalEdits) {
 				const provider = langFeatures.renameProvider.register('typescript', {
-					provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits: [edit] }),
+					provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits: [edit] })
 				});
 				try {
 					const result = await tool.invoke(
 						createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-						noopCountTokens, noopProgress, CancellationToken.None
+						noopCountTokens,
+						noopProgress,
+						CancellationToken.None
 					);
-					assert.strictEqual(getTextContent(result), 'Rename was not applied because it would modify files outside the current workspace or working directory.');
+					assert.strictEqual(
+						getTextContent(result),
+						'Rename was not applied because it would modify files outside the current workspace or working directory.'
+					);
 				} finally {
 					provider.dispose();
 				}
@@ -402,21 +441,23 @@ suite('RenameTool', () => {
 
 		test('rejects non-text edits in chat context', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
-			disposables.add(langFeatures.renameProvider.register('typescript', {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({
-					edits: [
-						makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass'),
-						{ oldResource: testUri, newResource: URI.parse('file:///test/renamed.ts') },
-					]
-				}),
-			}));
+			disposables.add(
+				langFeatures.renameProvider.register('typescript', {
+					provideRenameEdits: (): WorkspaceEdit & Rejection => ({
+						edits: [
+							makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass'),
+							{ oldResource: testUri, newResource: URI.parse('file:///test/renamed.ts') }
+						]
+					})
+				})
+			);
 			let progressCount = 0;
 			const chatService = {
 				_serviceBrand: undefined,
 				getSession: () => ({
 					getRequests: () => [{}],
-					acceptResponseProgress: () => progressCount++,
-				}),
+					acceptResponseProgress: () => progressCount++
+				})
 			} as unknown as IChatService;
 			const bulkEditService = createMockBulkEditService();
 			const tool = disposables.add(createTool(createMockTextModelService(model), { bulkEditService, chatService }));
@@ -424,36 +465,41 @@ suite('RenameTool', () => {
 			const result = await tool.invoke(
 				{
 					parameters: { symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' },
-					context: { sessionResource: URI.parse('chat-session:test') },
+					context: { sessionResource: URI.parse('chat-session:test') }
 				} as unknown as IToolInvocation,
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
-			assert.deepStrictEqual({
-				result: getTextContent(result),
-				progressCount,
-				appliedEditCount: bulkEditService.appliedEdits.length,
-			}, {
-				result: 'Rename was not applied because it produced edits that cannot be reviewed in chat.',
-				progressCount: 0,
-				appliedEditCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					result: getTextContent(result),
+					progressCount,
+					appliedEditCount: bulkEditService.appliedEdits.length
+				},
+				{
+					result: 'Rename was not applied because it produced edits that cannot be reviewed in chat.',
+					progressCount: 0,
+					appliedEditCount: 0
+				}
+			);
 		});
 
 		test('result includes toolResultMessage', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
-			const edits = [
-				makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass'),
-			];
+			const edits = [makeEdit(testUri, new Range(1, 10, 1, 17), 'MyNewClass')];
 			const provider: RenameProvider = {
-				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits }),
+				provideRenameEdits: (): WorkspaceEdit & Rejection => ({ edits })
 			};
 			disposables.add(langFeatures.renameProvider.register('typescript', provider));
 
 			const tool = disposables.add(createTool(createMockTextModelService(model)));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', newName: 'MyNewClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(result.toolResultMessage);

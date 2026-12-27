@@ -16,21 +16,45 @@ import { IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '../.
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { TestContextService, TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, waitForFixtureDomCondition } from '../../../../test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	waitForFixtureDomCondition
+} from '../../../../test/browser/componentFixtures/fixtureUtils.js';
 import { WorkspaceTrustRequestHandler } from '../../browser/workspace.contribution.js';
 
-export default defineThemedFixtureGroup({ path: 'workspace/resourcesTrustDialog/' }, {
-	SeveralFolders: defineComponentFixture({
-		render: ctx => renderResourcesTrustDialog(ctx, { uri: URI.file('/work/alpha'), uris: [URI.file('/work/alpha'), URI.file('/work/beta')], message: 'An agent session will be able to read files, run commands, and make changes in these folders.' }),
-	}),
-	OneFolder: defineComponentFixture({
-		render: ctx => renderResourcesTrustDialog(ctx, { uri: URI.file('/work/alpha'), message: 'An agent session will be able to read files, run commands, and make changes in this folder.' }),
-	}),
-	// The folders are trusted already and the saved workspace file they are in is all that is left
-	WorkspaceFileOnly: defineComponentFixture({
-		render: ctx => renderResourcesTrustDialog(ctx, { uri: URI.file('/work/ab.code-workspace'), uris: [], workspaceFile: URI.file('/work/ab.code-workspace'), message: 'An agent session will be able to read files, run commands, and make changes in this folder.' }),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'workspace/resourcesTrustDialog/' },
+	{
+		SeveralFolders: defineComponentFixture({
+			render: ctx =>
+				renderResourcesTrustDialog(ctx, {
+					uri: URI.file('/work/alpha'),
+					uris: [URI.file('/work/alpha'), URI.file('/work/beta')],
+					message: 'An agent session will be able to read files, run commands, and make changes in these folders.'
+				})
+		}),
+		OneFolder: defineComponentFixture({
+			render: ctx =>
+				renderResourcesTrustDialog(ctx, {
+					uri: URI.file('/work/alpha'),
+					message: 'An agent session will be able to read files, run commands, and make changes in this folder.'
+				})
+		}),
+		// The folders are trusted already and the saved workspace file they are in is all that is left
+		WorkspaceFileOnly: defineComponentFixture({
+			render: ctx =>
+				renderResourcesTrustDialog(ctx, {
+					uri: URI.file('/work/ab.code-workspace'),
+					uris: [],
+					workspaceFile: URI.file('/work/ab.code-workspace'),
+					message: 'An agent session will be able to read files, run commands, and make changes in this folder.'
+				})
+		})
+	}
+);
 
 async function renderResourcesTrustDialog(ctx: ComponentFixtureContext, options: ResourceTrustRequestOptions): Promise<void> {
 	ctx.container.style.width = '720px';
@@ -41,43 +65,62 @@ async function renderResourcesTrustDialog(ctx: ComponentFixtureContext, options:
 
 	const instantiationService = createEditorServices(ctx.disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: reg => reg.define(IMarkdownRendererService, MarkdownRendererService),
+		additionalServices: reg => reg.define(IMarkdownRendererService, MarkdownRendererService)
 	});
 	const markdownRenderer = instantiationService.get(IMarkdownRendererService);
 	// The dialog of the prompt the trust request handler asks, with its details rendered as the workbench renders them
-	const dialogService = new class extends mock<IDialogService>() {
+	const dialogService = new (class extends mock<IDialogService>() {
 		override async prompt<T>(prompt: IPrompt<T>) {
 			const custom = typeof prompt.custom === 'object' ? prompt.custom : undefined;
-			const dialog = ctx.disposableStore.add(new Dialog(ctx.container, prompt.message, [...(prompt.buttons ?? []).map(button => button.label), 'Cancel'], {
-				type: 'info',
-				icon: custom?.icon,
-				renderBody: parent => custom?.markdownDetails?.forEach(detail => parent.appendChild(ctx.disposableStore.add(markdownRenderer.render(detail.markdown)).element)),
-				buttonStyles: defaultButtonStyles,
-				checkboxStyles: defaultCheckboxStyles,
-				inputBoxStyles: defaultInputBoxStyles,
-				dialogStyles: defaultDialogStyles,
-			}));
+			const dialog = ctx.disposableStore.add(
+				new Dialog(ctx.container, prompt.message, [...(prompt.buttons ?? []).map(button => button.label), 'Cancel'], {
+					type: 'info',
+					icon: custom?.icon,
+					renderBody: parent =>
+						custom?.markdownDetails?.forEach(detail =>
+							parent.appendChild(ctx.disposableStore.add(markdownRenderer.render(detail.markdown)).element)
+						),
+					buttonStyles: defaultButtonStyles,
+					checkboxStyles: defaultCheckboxStyles,
+					inputBoxStyles: defaultInputBoxStyles,
+					dialogStyles: defaultDialogStyles
+				})
+			);
 			await dialog.show();
 			return { result: undefined };
 		}
-	};
+	})();
 	const resourcesTrustRequest = ctx.disposableStore.add(new Emitter<ResourceTrustRequestOptions>());
-	const trustRequestService = new class extends mock<IWorkspaceTrustRequestService>() {
+	const trustRequestService = new (class extends mock<IWorkspaceTrustRequestService>() {
 		override readonly onDidInitiateOpenFilesTrustRequest = Event.None;
 		override readonly onDidInitiateResourcesTrustRequest = resourcesTrustRequest.event;
 		override readonly onDidInitiateWorkspaceTrustRequest = Event.None;
-	};
-	ctx.disposableStore.add(new WorkspaceTrustRequestHandler(
-		dialogService,
-		new class extends mock<ICommandService>() { },
-		new class extends mock<ILabelService>() { override getUriLabel(uri: URI) { return uri.path; } },
-		new TestContextService(),
-		ctx.disposableStore.add(new TestWorkspaceTrustManagementService()),
-		trustRequestService,
-		new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = true; },
-		new class extends mock<IProductService>() { override readonly nameLong = 'Code - OSS'; },
-	));
+	})();
+	ctx.disposableStore.add(
+		new WorkspaceTrustRequestHandler(
+			dialogService,
+			new (class extends mock<ICommandService>() {})(),
+			new (class extends mock<ILabelService>() {
+				override getUriLabel(uri: URI) {
+					return uri.path;
+				}
+			})(),
+			new TestContextService(),
+			ctx.disposableStore.add(new TestWorkspaceTrustManagementService()),
+			trustRequestService,
+			new (class extends mock<IWorkbenchEnvironmentService>() {
+				override readonly isSessionsWindow = true;
+			})(),
+			new (class extends mock<IProductService>() {
+				override readonly nameLong = 'Code - OSS';
+			})()
+		)
+	);
 
 	resourcesTrustRequest.fire(options);
-	await waitForFixtureDomCondition(ctx.container, () => !!ctx.container.querySelector('.monaco-dialog-box .dialog-buttons .monaco-button'), ctx.disposableStore);
+	await waitForFixtureDomCondition(
+		ctx.container,
+		() => !!ctx.container.querySelector('.monaco-dialog-box .dialog-buttons .monaco-button'),
+		ctx.disposableStore
+	);
 }

@@ -25,7 +25,7 @@ export const enum BlockedSessionReason {
 	/** The session is waiting for the user to provide input or approve an action. */
 	NeedsInput = 'needsInput',
 	/** One of the session's pull requests has failing CI checks. */
-	FailingCI = 'failingCI',
+	FailingCI = 'failingCI'
 }
 
 /** A blocked session paired with the reason it needs attention. */
@@ -47,7 +47,6 @@ export interface IBlockedSession {
  * Archived (done) sessions are never reported as blocked.
  */
 export class BlockedSessions extends Disposable {
-
 	private readonly _allSessions: IObservable<readonly ISession[]>;
 
 	/** The blocked sessions, most-recently-updated first. */
@@ -66,51 +65,57 @@ export class BlockedSessions extends Disposable {
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@IGitHubService private readonly _gitHubService: IGitHubService,
 		@ILogService private readonly _logService: ILogService,
-		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService,
+		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService
 	) {
 		super();
 
-		this._allSessions = observableFromEvent(
-			this,
-			this._sessionsManagementService.onDidChangeSessions,
-			() => this._sessionsManagementService.getSessions(),
-		);
+		this._allSessions = observableFromEvent(this, this._sessionsManagementService.onDidChangeSessions, () => this._sessionsManagementService.getSessions());
 
 		// Structural equality keeps the deriveds from propagating when a recompute
 		// (e.g. an `updatedAt` tick that doesn't reorder, or a reason-only change)
 		// yields the same result, so downstream autoruns/renders don't churn.
-		this.blockedSessionsWithReasons = derivedOpts({
-			owner: this,
-			equalsFn: (a, b) => equals(a, b, (x, y) => x.session.sessionId === y.session.sessionId && x.reason === y.reason && x.occurrenceId === y.occurrenceId),
-		}, reader => {
-			const sessions = this._allSessions.read(reader);
-			const blocked: IBlockedSession[] = [];
-			for (const session of sessions) {
-				// `derivedOpts` under-types the store-backed reader as `IReader`; it is an `IDerivedReader` at runtime.
-				const blockedSession = this._getBlockedSession(reader as IReaderWithStore, session);
-				if (blockedSession !== undefined) {
-					blocked.push(blockedSession);
+		this.blockedSessionsWithReasons = derivedOpts(
+			{
+				owner: this,
+				equalsFn: (a, b) =>
+					equals(a, b, (x, y) => x.session.sessionId === y.session.sessionId && x.reason === y.reason && x.occurrenceId === y.occurrenceId)
+			},
+			reader => {
+				const sessions = this._allSessions.read(reader);
+				const blocked: IBlockedSession[] = [];
+				for (const session of sessions) {
+					// `derivedOpts` under-types the store-backed reader as `IReader`; it is an `IDerivedReader` at runtime.
+					const blockedSession = this._getBlockedSession(reader as IReaderWithStore, session);
+					if (blockedSession !== undefined) {
+						blocked.push(blockedSession);
+					}
 				}
+				blocked.sort((a, b) => b.session.updatedAt.read(reader).getTime() - a.session.updatedAt.read(reader).getTime());
+				// Traced on every recompute (not only when the result changes) so a
+				// session that briefly drops out — e.g. while its pull request or CI data
+				// is (re)loading — is visible in the log; such a gap is what makes an
+				// acknowledged block look like it came back on its own. The recompute runs
+				// on every session change, hence the explicit level check.
+				if (this._logService.getLevel() === LogLevel.Trace) {
+					this._logService.trace(
+						`${LOG_PREFIX} computed blocked sessions (${blocked.length} of ${sessions.length}): ${describeBlockedSessions(blocked)}`
+					);
+				}
+				return blocked;
 			}
-			blocked.sort((a, b) => b.session.updatedAt.read(reader).getTime() - a.session.updatedAt.read(reader).getTime());
-			// Traced on every recompute (not only when the result changes) so a
-			// session that briefly drops out — e.g. while its pull request or CI data
-			// is (re)loading — is visible in the log; such a gap is what makes an
-			// acknowledged block look like it came back on its own. The recompute runs
-			// on every session change, hence the explicit level check.
-			if (this._logService.getLevel() === LogLevel.Trace) {
-				this._logService.trace(`${LOG_PREFIX} computed blocked sessions (${blocked.length} of ${sessions.length}): ${describeBlockedSessions(blocked)}`);
-			}
-			return blocked;
-		});
+		);
 
-		this.blockedSessions = derivedOpts({
-			owner: this,
-			equalsFn: (a, b) => equals(a, b, (x, y) => x.sessionId === y.sessionId),
-		}, reader => this.blockedSessionsWithReasons.read(reader).map(blocked => blocked.session));
+		this.blockedSessions = derivedOpts(
+			{
+				owner: this,
+				equalsFn: (a, b) => equals(a, b, (x, y) => x.sessionId === y.sessionId)
+			},
+			reader => this.blockedSessionsWithReasons.read(reader).map(blocked => blocked.session)
+		);
 
-		this.failingCISessions = derived(this, reader => this._allSessions.read(reader)
-			.filter(session => this._getFailingCISession(reader, session) !== undefined));
+		this.failingCISessions = derived(this, reader =>
+			this._allSessions.read(reader).filter(session => this._getFailingCISession(reader, session) !== undefined)
+		);
 		this.failingCIIncludingWorking = derived(this, reader => {
 			const owners = new Map<ISession, ReadonlySet<URI>>();
 			for (const session of this._allSessions.read(reader)) {
@@ -133,7 +138,7 @@ export class BlockedSessions extends Disposable {
 			return {
 				session,
 				reason: BlockedSessionReason.NeedsInput,
-				occurrenceId: BlockedSessionReason.NeedsInput,
+				occurrenceId: BlockedSessionReason.NeedsInput
 			};
 		}
 
@@ -142,11 +147,13 @@ export class BlockedSessions extends Disposable {
 
 	private _getFailingCISession(reader: IReaderWithStore, session: ISession): IBlockedSession | undefined {
 		const failures = this._getFailingPullRequests(reader, session);
-		return failures.length ? {
-			session,
-			reason: BlockedSessionReason.FailingCI,
-			occurrenceId: `${BlockedSessionReason.FailingCI}:${failures.map(pr => pr.headSha).join(',')}`,
-		} : undefined;
+		return failures.length
+			? {
+					session,
+					reason: BlockedSessionReason.FailingCI,
+					occurrenceId: `${BlockedSessionReason.FailingCI}:${failures.map(pr => pr.headSha).join(',')}`
+				}
+			: undefined;
 	}
 
 	private _getFailingPullRequests(reader: IReaderWithStore, session: ISession, includeWorking = false): { key: string; headSha: string }[] {
@@ -168,8 +175,13 @@ export class BlockedSessions extends Disposable {
 				continue;
 			}
 
-			const ciRef = reader.delayedStore.add(this._gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, livePR.number, livePR.headSha));
-			if (ciRef.object.overallStatus.read(reader) === GitHubCIOverallStatus.Failure && !isPullRequestCIFixedByAgentMerge(session, pullRequest, this._sessionAgentMergeService, reader)) {
+			const ciRef = reader.delayedStore.add(
+				this._gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, livePR.number, livePR.headSha)
+			);
+			if (
+				ciRef.object.overallStatus.read(reader) === GitHubCIOverallStatus.Failure &&
+				!isPullRequestCIFixedByAgentMerge(session, pullRequest, this._sessionAgentMergeService, reader)
+			) {
 				failures.push({ key: linkKey(pullRequest.uri.toString()), headSha: livePR.headSha });
 			}
 		}

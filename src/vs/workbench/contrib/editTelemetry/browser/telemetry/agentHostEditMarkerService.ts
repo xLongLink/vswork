@@ -38,7 +38,13 @@ export class AgentHostEditAttributionDeferredError extends Error {
 export interface IAgentHostEditMarkerService {
 	createCorrelation(resource: URI): IExternalEditCorrelation;
 	takeCoverageGap?(resource: URI, throughSequence?: number): IAgentHostEditAttributionCoverageGap | undefined;
-	prepareFlush(resource: URI, trigger: EditTelemetryTrigger, statsUuid: string, isDirty: boolean, languageId?: string): Promise<IPreparedAgentHostEditAttributionFlush | undefined>;
+	prepareFlush(
+		resource: URI,
+		trigger: EditTelemetryTrigger,
+		statsUuid: string,
+		isDirty: boolean,
+		languageId?: string
+	): Promise<IPreparedAgentHostEditAttributionFlush | undefined>;
 }
 
 export interface IExternalEditCorrelation {

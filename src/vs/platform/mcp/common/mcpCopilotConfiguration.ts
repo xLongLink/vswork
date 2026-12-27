@@ -27,7 +27,10 @@ export interface ICopilotRemoteMcpServerConfiguration {
 /** The server format shared by Copilot CLI configuration and the SDK. */
 export type ICopilotMcpServerConfiguration = ICopilotLocalMcpServerConfiguration | ICopilotRemoteMcpServerConfiguration;
 
-export function toCopilotMcpServerConfiguration(config: IMcpServerConfiguration, cwd = config.type === McpServerType.LOCAL ? config.cwd : undefined): ICopilotMcpServerConfiguration {
+export function toCopilotMcpServerConfiguration(
+	config: IMcpServerConfiguration,
+	cwd = config.type === McpServerType.LOCAL ? config.cwd : undefined
+): ICopilotMcpServerConfiguration {
 	if (config.type === McpServerType.LOCAL) {
 		return {
 			type: 'stdio',
@@ -35,7 +38,7 @@ export function toCopilotMcpServerConfiguration(config: IMcpServerConfiguration,
 			args: config.args ? [...config.args] : [],
 			tools: ['*'],
 			...(config.env && { env: toStringEnv(config.env) }),
-			...(cwd ? { cwd } : {}),
+			...(cwd ? { cwd } : {})
 		};
 	}
 	return {
@@ -43,7 +46,7 @@ export function toCopilotMcpServerConfiguration(config: IMcpServerConfiguration,
 		url: config.url,
 		tools: ['*'],
 		...(config.headers && { headers: { ...config.headers } }),
-		...(config.oauth?.clientId && { oauthClientId: config.oauth.clientId }),
+		...(config.oauth?.clientId && { oauthClientId: config.oauth.clientId })
 	};
 }
 
@@ -56,5 +59,9 @@ export function fromCopilotMcpServerConfiguration(value: unknown): IMcpServerCon
 }
 
 function toStringEnv(env: Record<string, string | number | null>): Record<string, string> {
-	return Object.fromEntries(Object.entries(env).filter(([, value]) => value !== null).map(([key, value]) => [key, String(value)]));
+	return Object.fromEntries(
+		Object.entries(env)
+			.filter(([, value]) => value !== null)
+			.map(([key, value]) => [key, String(value)])
+	);
 }

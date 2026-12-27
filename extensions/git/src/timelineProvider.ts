@@ -4,7 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as path from 'path';
-import { CancellationToken, ConfigurationChangeEvent, Disposable, EventEmitter, FileType, ThemeIcon, Timeline, TimelineItem, TimelineOptions, TimelineProvider, Uri, workspace, l10n, Command, WorkspaceTimelineProvider } from 'vscode';
+import {
+	CancellationToken,
+	ConfigurationChangeEvent,
+	Disposable,
+	EventEmitter,
+	FileType,
+	ThemeIcon,
+	Timeline,
+	TimelineItem,
+	TimelineOptions,
+	TimelineProvider,
+	Uri,
+	workspace,
+	l10n,
+	Command,
+	WorkspaceTimelineProvider
+} from 'vscode';
 import { Model } from './model';
 import { Repository, Resource } from './repository';
 import { debounce } from './decorators';
@@ -12,7 +28,11 @@ import { emojify, ensureEmojis } from './emoji';
 import { CommandCenter } from './commands';
 import { OperationKind, OperationResult } from './operation';
 import { truncate } from './util';
-import { provideSourceControlHistoryItemAvatar, provideSourceControlHistoryItemHoverCommands, provideSourceControlHistoryItemMessageLinks } from './historyItemDetailsProvider';
+import {
+	provideSourceControlHistoryItemAvatar,
+	provideSourceControlHistoryItemHoverCommands,
+	provideSourceControlHistoryItemMessageLinks
+} from './historyItemDetailsProvider';
 import type { AvatarQuery, AvatarQueryCommit } from './api/git';
 import { getCommitHover, getHoverCommitHashCommands, processHoverRemoteCommands } from './hover';
 import { toGitUri } from './uri';
@@ -86,13 +106,20 @@ function getCommitTimestamp(commit: Commit, dateType: 'committed' | 'authored' |
  *
  * @returns The commits of the page, and for each repository with more commits, how many commits its next page skips.
  */
-export function getWorkspaceTimelinePage<T>(logs: readonly { readonly root: string; readonly commits: readonly T[]; readonly skip: number }[], limit: number, getTimestamp: (commit: T, log: number) => number): { page: { log: number; commit: T }[]; nextSkip: Record<string, number> | undefined } {
+export function getWorkspaceTimelinePage<T>(
+	logs: readonly { readonly root: string; readonly commits: readonly T[]; readonly skip: number }[],
+	limit: number,
+	getTimestamp: (commit: T, log: number) => number
+): { page: { log: number; commit: T }[]; nextSkip: Record<string, number> | undefined } {
 	const page: { log: number; commit: T }[] = [];
 	const positions = logs.map(() => 0);
 	while (page.length < limit) {
 		let next: number | undefined;
 		for (let log = 0; log < logs.length; log++) {
-			if (positions[log] < logs[log].commits.length && (next === undefined || getTimestamp(logs[log].commits[positions[log]], log) > getTimestamp(logs[next].commits[positions[next]], next))) {
+			if (
+				positions[log] < logs[log].commits.length &&
+				(next === undefined || getTimestamp(logs[log].commits[positions[log]], log) > getTimestamp(logs[next].commits[positions[next]], next))
+			) {
 				next = log;
 			}
 		}
@@ -127,7 +154,11 @@ export function isTimelineRelevantRepositoryChange(uri: Uri): boolean {
  * A fetch or a status only changes it when it moves the upstream commit of HEAD, which decides the commits that are not
  * published yet.
  */
-export function isTimelineRelevantOperation(result: OperationResult, upstreamCommitBefore: string | undefined, upstreamCommitAfter: string | undefined): boolean {
+export function isTimelineRelevantOperation(
+	result: OperationResult,
+	upstreamCommitBefore: string | undefined,
+	upstreamCommitAfter: string | undefined
+): boolean {
 	if (result.error || result.operation.readOnly) {
 		return false;
 	}
@@ -192,7 +223,10 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 	private readonly upstreamTracker = new TimelineUpstreamTracker();
 	private readonly repositoryOperationDisposables = new Map<Repository, Disposable>();
 
-	constructor(private readonly model: Model, private commands: CommandCenter) {
+	constructor(
+		private readonly model: Model,
+		private commands: CommandCenter
+	) {
 		this.disposable = Disposable.from(
 			model.onDidOpenRepository(this.onRepositoriesChanged, this),
 			model.onDidCloseRepository(this.onRepositoryClosed, this),
@@ -261,7 +295,7 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 				// Following renames only works for files
 				follow: !isFolder,
 				filePaths: !isFolder,
-				shortStats: true,
+				shortStats: true
 				// sortByAuthorDate: true
 			},
 			token
@@ -311,7 +345,7 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 				item.command = {
 					title: openComparison,
 					command: cmd.command,
-					arguments: cmd.arguments,
+					arguments: cmd.arguments
 				};
 			}
 
@@ -337,7 +371,7 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 					item.command = {
 						title: openComparison,
 						command: cmd.command,
-						arguments: cmd.arguments,
+						arguments: cmd.arguments
 					};
 				}
 
@@ -349,7 +383,15 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 				if (working) {
 					const date = new Date();
 
-					const item = new GitTimelineItem('', index ? '~' : 'HEAD', l10n.t('Uncommitted Changes'), date.getTime(), 'working', 'git:file:working', Uri.file(repo.root));
+					const item = new GitTimelineItem(
+						'',
+						index ? '~' : 'HEAD',
+						l10n.t('Uncommitted Changes'),
+						date.getTime(),
+						'working',
+						'git:file:working',
+						Uri.file(repo.root)
+					);
 					item.iconPath = new ThemeIcon('circle-outline');
 					item.description = '';
 					item.tooltip = getCommitHover(undefined, you, undefined, date, Resource.getStatusText(working.type), undefined, undefined);
@@ -360,7 +402,7 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 						item.command = {
 							title: openComparison,
 							command: cmd.command,
-							arguments: cmd.arguments,
+							arguments: cmd.arguments
 						};
 					}
 
@@ -381,26 +423,35 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 		await ensureEmojis();
 
 		// Ask each repository for 1 more than the limit so we can determine if there are more commits
-		const logs = await Promise.all(repositories.map(async repo => ({
-			repo,
-			root: repo.root,
-			skip: skipByRoot?.[repo.root] ?? 0,
-			commits: await this.logRepository(repo, limit + 1, skipByRoot?.[repo.root], token),
-			dateType: workspace.getConfiguration('git', Uri.file(repo.root)).get<'committed' | 'authored'>('timeline.date')
-		})));
+		const logs = await Promise.all(
+			repositories.map(async repo => ({
+				repo,
+				root: repo.root,
+				skip: skipByRoot?.[repo.root] ?? 0,
+				commits: await this.logRepository(repo, limit + 1, skipByRoot?.[repo.root], token),
+				dateType: workspace.getConfiguration('git', Uri.file(repo.root)).get<'committed' | 'authored'>('timeline.date')
+			}))
+		);
 
 		const { page, nextSkip } = getWorkspaceTimelinePage(logs, limit, (commit, log) => getCommitTimestamp(commit, logs[log].dateType));
 
 		// Only resolve the details of repositories with commits in this page
 		const showRepository = this.model.repositories.length > 1;
-		const detailsByLog = new Map(await Promise.all([...new Set(page.map(entry => entry.log))].map(async log => {
-			const { repo } = logs[log];
-			const commits = page.filter(entry => entry.log === log).map(entry => entry.commit);
-			return [log, {
-				getDetails: await this.getCommitDetails(repo, commits, Uri.file(repo.root), showRepository),
-				emptyTree: await repo.getEmptyTree()
-			}] as const;
-		})));
+		const detailsByLog = new Map(
+			await Promise.all(
+				[...new Set(page.map(entry => entry.log))].map(async log => {
+					const { repo } = logs[log];
+					const commits = page.filter(entry => entry.log === log).map(entry => entry.commit);
+					return [
+						log,
+						{
+							getDetails: await this.getCommitDetails(repo, commits, Uri.file(repo.root), showRepository),
+							emptyTree: await repo.getEmptyTree()
+						}
+					] as const;
+				})
+			)
+		);
 
 		const items: GitTimelineItem[] = [];
 		const hashes = new Set<string>();
@@ -414,7 +465,15 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 			const { repo } = logs[log];
 			const { getDetails, emptyTree } = detailsByLog.get(log)!;
 			const details = await getDetails(commit);
-			const item = new GitTimelineItem(commit.hash, commit.parents[0] ?? emptyTree, details.message, details.timestamp, commit.hash, 'git:workspace:commit', Uri.file(repo.root));
+			const item = new GitTimelineItem(
+				commit.hash,
+				commit.parents[0] ?? emptyTree,
+				details.message,
+				details.timestamp,
+				commit.hash,
+				'git:workspace:commit',
+				Uri.file(repo.root)
+			);
 			item.iconPath = new ThemeIcon('git-commit');
 			item.description = details.description;
 			item.tooltip = details.tooltip;
@@ -453,11 +512,14 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 		const remoteHoverCommands = await provideSourceControlHistoryItemHoverCommands(this.model, repo);
 
 		const avatarQuery = {
-			commits: commits.map(c => ({
-				hash: c.hash,
-				authorName: c.authorName,
-				authorEmail: c.authorEmail
-			}) satisfies AvatarQueryCommit),
+			commits: commits.map(
+				c =>
+					({
+						hash: c.hash,
+						authorName: c.authorName,
+						authorEmail: c.authorEmail
+					}) satisfies AvatarQueryCommit
+			),
 			size: 20
 		} satisfies AvatarQuery;
 		const avatars = await provideSourceControlHistoryItemAvatar(this.model, repo, avatarQuery);
@@ -468,13 +530,10 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 			const date = getCommitDate(c, dateType);
 			const message = emojify(c.message);
 
-			const commitRemoteSourceCommands = !unpublishedCommits.has(c.hash) ? remoteHoverCommands ?? [] : [];
-			const messageWithLinks = await provideSourceControlHistoryItemMessageLinks(this.model, repo, message) ?? message;
+			const commitRemoteSourceCommands = !unpublishedCommits.has(c.hash) ? (remoteHoverCommands ?? []) : [];
+			const messageWithLinks = (await provideSourceControlHistoryItemMessageLinks(this.model, repo, message)) ?? message;
 
-			const commands: Command[][] = [
-				getHoverCommitHashCommands(hoverUri, c.hash),
-				processHoverRemoteCommands(commitRemoteSourceCommands, c.hash)
-			];
+			const commands: Command[][] = [getHoverCommitHashCommands(hoverUri, c.hash), processHoverRemoteCommands(commitRemoteSourceCommands, c.hash)];
 
 			const descriptions = [showRepository ? repositoryName : undefined, showAuthor ? c.authorName : undefined].filter(d => !!d);
 
@@ -513,7 +572,11 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 	}
 
 	private onConfigurationChanged(e: ConfigurationChangeEvent) {
-		if (e.affectsConfiguration('git.timeline.date') || e.affectsConfiguration('git.timeline.showAuthor') || e.affectsConfiguration('git.timeline.showUncommitted')) {
+		if (
+			e.affectsConfiguration('git.timeline.date') ||
+			e.affectsConfiguration('git.timeline.showAuthor') ||
+			e.affectsConfiguration('git.timeline.showUncommitted')
+		) {
 			this.fireChanged();
 			this.fireWorkspaceChanged();
 		}
@@ -544,7 +607,10 @@ export class GitTimelineProvider implements TimelineProvider, WorkspaceTimelineP
 		}
 
 		this.upstreamTracker.track(repo.root, repo.HEAD?.upstream?.commit);
-		this.repositoryOperationDisposables.set(repo, repo.onDidRunOperation(result => this.onRepositoryOperationRun(repo, result)));
+		this.repositoryOperationDisposables.set(
+			repo,
+			repo.onDidRunOperation(result => this.onRepositoryOperationRun(repo, result))
+		);
 	}
 
 	private onRepositoryChanged(_repo: Repository, uri: Uri) {

@@ -5,7 +5,13 @@
 
 import { Schemas } from '../../../../base/common/network.js';
 import { URI } from '../../../../base/common/uri.js';
-import { createAgentHostResourceUriMapper, createEditorRemoteAgentHostResourceUriMapper, IAgentHostResourceUriMapper, identityAgentHostResourceUriMapper, toAgentHostUri } from '../../common/agentHostUri.js';
+import {
+	createAgentHostResourceUriMapper,
+	createEditorRemoteAgentHostResourceUriMapper,
+	IAgentHostResourceUriMapper,
+	identityAgentHostResourceUriMapper,
+	toAgentHostUri
+} from '../../common/agentHostUri.js';
 
 const clientScheme = 'agent-host-test-client';
 
@@ -23,7 +29,7 @@ export function createStrictAgentHostResourceUriMapper(): IAgentHostResourceUriM
 				throw new Error('fromAgentHost received a client URI already in client space; resource must cross the boundary exactly once');
 			}
 			return resource.scheme === Schemas.file ? resource.with({ scheme: clientScheme, authority: 'client' }) : resource;
-		},
+		}
 	};
 }
 
@@ -33,24 +39,24 @@ export const agentHostConnectionKinds: readonly {
 	readonly resourceUris: IAgentHostResourceUriMapper;
 	readonly toClient: (hostUri: URI) => URI;
 }[] = [
-		{
-			name: 'local',
-			resourceUris: identityAgentHostResourceUriMapper,
-			toClient: uri => uri,
-		},
-		{
-			name: 'remote agent host',
-			resourceUris: createAgentHostResourceUriMapper('remote-test'),
-			toClient: uri => toAgentHostUri(uri, 'remote-test'),
-		},
-		{
-			name: 'editor remote',
-			resourceUris: createEditorRemoteAgentHostResourceUriMapper('ssh-remote+test', 'editor-remote-test'),
-			toClient: uri => uri.with({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test' }),
-		},
-		{
-			name: 'strict',
-			resourceUris: createStrictAgentHostResourceUriMapper(),
-			toClient: uri => uri.with({ scheme: clientScheme, authority: 'client' }),
-		},
-	];
+	{
+		name: 'local',
+		resourceUris: identityAgentHostResourceUriMapper,
+		toClient: uri => uri
+	},
+	{
+		name: 'remote agent host',
+		resourceUris: createAgentHostResourceUriMapper('remote-test'),
+		toClient: uri => toAgentHostUri(uri, 'remote-test')
+	},
+	{
+		name: 'editor remote',
+		resourceUris: createEditorRemoteAgentHostResourceUriMapper('ssh-remote+test', 'editor-remote-test'),
+		toClient: uri => uri.with({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test' })
+	},
+	{
+		name: 'strict',
+		resourceUris: createStrictAgentHostResourceUriMapper(),
+		toClient: uri => uri.with({ scheme: clientScheme, authority: 'client' })
+	}
+];

@@ -16,7 +16,7 @@ class TypeScriptFormattingProvider implements vscode.DocumentRangeFormattingEdit
 	public constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly fileConfigurationManager: FileConfigurationManager
-	) { }
+	) {}
 
 	public async provideDocumentRangeFormattingEdits(
 		document: vscode.TextDocument,
@@ -91,13 +91,14 @@ export function register(
 	client: ITypeScriptServiceClient,
 	fileConfigurationManager: FileConfigurationManager
 ) {
-	return conditionalRegistration([
-		requireGlobalUnifiedConfig('format.enabled', { fallbackSection: language.id, fallbackSubSectionNameOverride: 'format.enable' }),
-	], () => {
-		const formattingProvider = new TypeScriptFormattingProvider(client, fileConfigurationManager);
-		return vscode.Disposable.from(
-			vscode.languages.registerOnTypeFormattingEditProvider(selector.syntax, formattingProvider, ';', '}', '\n'),
-			vscode.languages.registerDocumentRangeFormattingEditProvider(selector.syntax, formattingProvider),
-		);
-	});
+	return conditionalRegistration(
+		[requireGlobalUnifiedConfig('format.enabled', { fallbackSection: language.id, fallbackSubSectionNameOverride: 'format.enable' })],
+		() => {
+			const formattingProvider = new TypeScriptFormattingProvider(client, fileConfigurationManager);
+			return vscode.Disposable.from(
+				vscode.languages.registerOnTypeFormattingEditProvider(selector.syntax, formattingProvider, ';', '}', '\n'),
+				vscode.languages.registerDocumentRangeFormattingEditProvider(selector.syntax, formattingProvider)
+			);
+		}
+	);
 }

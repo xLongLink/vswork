@@ -13,14 +13,13 @@ export class MsalLoggerOptions {
 	constructor(
 		private readonly _output: LogOutputChannel,
 		private readonly _telemtryReporter: MicrosoftAuthenticationTelemetryReporter
-	) { }
+	) {}
 
 	get logLevel(): MsalLogLevel {
 		return this._toMsalLogLevel(env.logLevel);
 	}
 
 	loggerCallback(level: MsalLogLevel, message: string, _containsPii: boolean): void {
-
 		// Log to output channel one level lower than the MSAL log level
 		switch (level) {
 			case MsalLogLevel.Error:

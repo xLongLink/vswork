@@ -35,16 +35,16 @@ interface IIsolationPickerItem {
 const ISOLATION_OPTIONS: readonly IIsolationOption[] = [
 	{
 		isolation: 'folder',
-		label: localize('isolationPicker.branch', "Branch"),
-		description: localize('isolationPicker.branchDescription', "Works in the repository already on this computer"),
-		icon: Codicon.gitBranchCheckout,
+		label: localize('isolationPicker.branch', 'Branch'),
+		description: localize('isolationPicker.branchDescription', 'Works in the repository already on this computer'),
+		icon: Codicon.gitBranchCheckout
 	},
 	{
 		isolation: 'worktree',
 		label: NEW_WORKTREE_LABEL,
-		description: localize('isolationPicker.worktreeDescription', "Creates a separate copy for this session"),
-		icon: Codicon.worktree,
-	},
+		description: localize('isolationPicker.worktreeDescription', 'Creates a separate copy for this session'),
+		icon: Codicon.worktree
+	}
 ];
 
 export interface IIsolationPickerOptions {
@@ -58,7 +58,6 @@ export interface IIsolationPickerOptions {
  * current choice that opens a list of both, each with its description.
  */
 export class IsolationPicker extends Disposable {
-
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private readonly _hoverDelegate: IHoverDelegate;
 	private _isolation: SessionIsolation = 'folder';
@@ -68,40 +67,46 @@ export class IsolationPicker extends Disposable {
 	constructor(
 		private readonly _options: IIsolationPickerOptions,
 		@IActionWidgetService private readonly _actionWidgetService: IActionWidgetService,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 		this._hoverDelegate = _options.hoverDelegate ?? this._register(createInstantHoverDelegate());
-		this._register(toDisposable(() => {
-			if (this._isOpen) {
-				this._actionWidgetService.hide(true);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this._isOpen) {
+					this._actionWidgetService.hide(true);
+				}
+			})
+		);
 	}
 
 	render(container: HTMLElement): void {
 		this._renderDisposables.clear();
 		const slot = dom.append(container, dom.$('.sessions-chat-picker-slot.sessions-chat-isolation-picker'));
 		this._renderDisposables.add(toDisposable(() => slot.remove()));
-		const trigger = this._trigger = dom.append(slot, dom.$('a.action-label'));
-		this._renderDisposables.add(toDisposable(() => this._trigger = undefined));
+		const trigger = (this._trigger = dom.append(slot, dom.$('a.action-label')));
+		this._renderDisposables.add(toDisposable(() => (this._trigger = undefined)));
 		trigger.role = 'button';
 		trigger.tabIndex = 0;
 		trigger.setAttribute('aria-haspopup', 'listbox');
 		trigger.setAttribute('aria-expanded', 'false');
 		this._renderDisposables.add(Gesture.addTarget(trigger));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._renderDisposables.add(dom.addDisposableListener(trigger, eventType, e => {
-				dom.EventHelper.stop(e, true);
-				this.showPicker();
-			}));
+			this._renderDisposables.add(
+				dom.addDisposableListener(trigger, eventType, e => {
+					dom.EventHelper.stop(e, true);
+					this.showPicker();
+				})
+			);
 		}
-		this._renderDisposables.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				dom.EventHelper.stop(e, true);
-				this.showPicker();
-			}
-		}));
+		this._renderDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					dom.EventHelper.stop(e, true);
+					this.showPicker();
+				}
+			})
+		);
 		this._renderDisposables.add(this._hoverService.setupManagedHover(this._hoverDelegate, trigger, () => this._getOption(this._isolation).description));
 		this._updateTrigger();
 	}
@@ -130,13 +135,13 @@ export class IsolationPicker extends Disposable {
 				if (trigger.isConnected) {
 					trigger.focus();
 				}
-			},
+			}
 		};
 		this._isOpen = true;
 		trigger.setAttribute('aria-expanded', 'true');
 		this._actionWidgetService.show(this._options.user, false, this._getItems(), delegate, trigger, undefined, [], {
 			getAriaLabel: item => item.label ?? '',
-			getWidgetAriaLabel: () => localize('isolationPicker.ariaLabel', "Isolation Picker"),
+			getWidgetAriaLabel: () => localize('isolationPicker.ariaLabel', 'Isolation Picker')
 		});
 	}
 
@@ -147,7 +152,7 @@ export class IsolationPicker extends Disposable {
 			detail: option.description,
 			ariaDescription: option.description,
 			group: { title: '', icon: option.icon },
-			item: { isolation: option.isolation, checked: option.isolation === this._isolation },
+			item: { isolation: option.isolation, checked: option.isolation === this._isolation }
 		}));
 	}
 
@@ -164,6 +169,6 @@ export class IsolationPicker extends Disposable {
 		dom.clearNode(trigger);
 		dom.append(trigger, renderIcon(option.icon)).setAttribute('aria-hidden', 'true');
 		dom.append(trigger, dom.$('span.sessions-chat-dropdown-label')).textContent = option.label;
-		trigger.setAttribute('aria-label', localize('isolationPicker.triggerAriaLabel', "Isolation: {0}", option.label));
+		trigger.setAttribute('aria-label', localize('isolationPicker.triggerAriaLabel', 'Isolation: {0}', option.label));
 	}
 }

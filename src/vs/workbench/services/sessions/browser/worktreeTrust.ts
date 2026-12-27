@@ -30,30 +30,32 @@ import { getSessionFoldersTrustMessages } from '../common/sessionWorkspaces.js';
  */
 export async function ensureSessionWorktreesTrusted(
 	workspace: ISessionWorkspace | undefined,
-	workspaceTrustManagementService: IWorkspaceTrustManagementService,
+	workspaceTrustManagementService: IWorkspaceTrustManagementService
 ): Promise<void> {
 	if (!workspace?.requiresWorkspaceTrust) {
 		return;
 	}
 
-	await Promise.all(workspace.folders.map(async folder => {
-		const gitRepository = folder.gitRepository;
-		// `workTreeUri` is only set for a worktree (working directory !== repository
-		// root), but on its own it does not prove VS Code created that worktree.
-		// Require the working directory to be a strict descendant of the repository's
-		// `.worktrees` sibling before inheriting trust from the (trusted) base repo.
-		if (!gitRepository?.workTreeUri || !isWorktreeUnderRepository(folder.workingDirectory, gitRepository.uri)) {
-			return;
-		}
+	await Promise.all(
+		workspace.folders.map(async folder => {
+			const gitRepository = folder.gitRepository;
+			// `workTreeUri` is only set for a worktree (working directory !== repository
+			// root), but on its own it does not prove VS Code created that worktree.
+			// Require the working directory to be a strict descendant of the repository's
+			// `.worktrees` sibling before inheriting trust from the (trusted) base repo.
+			if (!gitRepository?.workTreeUri || !isWorktreeUnderRepository(folder.workingDirectory, gitRepository.uri)) {
+				return;
+			}
 
-		const [worktreeTrust, baseRepoTrust] = await Promise.all([
-			workspaceTrustManagementService.getUriTrustInfo(folder.workingDirectory),
-			workspaceTrustManagementService.getUriTrustInfo(gitRepository.uri),
-		]);
-		if (!worktreeTrust.trusted && baseRepoTrust.trusted) {
-			await workspaceTrustManagementService.setUrisTrust([folder.workingDirectory], true);
-		}
-	}));
+			const [worktreeTrust, baseRepoTrust] = await Promise.all([
+				workspaceTrustManagementService.getUriTrustInfo(folder.workingDirectory),
+				workspaceTrustManagementService.getUriTrustInfo(gitRepository.uri)
+			]);
+			if (!worktreeTrust.trusted && baseRepoTrust.trusted) {
+				await workspaceTrustManagementService.setUrisTrust([folder.workingDirectory], true);
+			}
+		})
+	);
 }
 
 /**
@@ -68,7 +70,7 @@ export async function requestSessionWorkspaceTrust(
 	workspace: ISessionWorkspace | undefined,
 	remoteHostLabel: () => string | undefined,
 	workspaceTrustManagementService: IWorkspaceTrustManagementService,
-	workspaceTrustRequestService: IWorkspaceTrustRequestService,
+	workspaceTrustRequestService: IWorkspaceTrustRequestService
 ): Promise<boolean> {
 	if (!workspace?.requiresWorkspaceTrust) {
 		return true;
@@ -80,10 +82,10 @@ export async function requestSessionWorkspaceTrust(
 	if (!untrustedFolders.length) {
 		return true;
 	}
-	return !!await workspaceTrustRequestService.requestResourcesTrust({
+	return !!(await workspaceTrustRequestService.requestResourcesTrust({
 		uri: untrustedFolders[0],
 		uris: untrustedFolders,
 		...getSessionFoldersTrustMessages(),
-		remoteHostLabel: remoteHostLabel(),
-	});
+		remoteHostLabel: remoteHostLabel()
+	}));
 }

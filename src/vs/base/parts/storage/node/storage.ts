@@ -38,10 +38,11 @@ export interface ISQLiteStorageDatabaseLoggingOptions {
 }
 
 export class SQLiteStorageDatabase implements IStorageDatabase {
-
 	static readonly IN_MEMORY_PATH = ':memory:';
 
-	get onDidChangeItemsExternal(): Event<IStorageItemsChangeEvent> { return Event.None; } // since we are the only client, there can be no external changes
+	get onDidChangeItemsExternal(): Event<IStorageItemsChangeEvent> {
+		return Event.None;
+	} // since we are the only client, there can be no external changes
 
 	private static readonly BUSY_OPEN_TIMEOUT = 2000; // timeout in ms to retry when opening DB fails with SQLITE_BUSY
 	private static readonly MAX_HOST_PARAMETERS = 256; // maximum number of parameters within a statement
@@ -88,7 +89,9 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 
 	private doUpdateItems(connection: IDatabaseConnection, request: IUpdateRequest): Promise<void> {
 		if (this.logger.isTracing) {
-			this.logger.trace(`[storage ${this.name}] updateItems(): insert(${request.insert ? mapToString(request.insert) : '0'}), delete(${request.delete ? setToString(request.delete) : '0'})`);
+			this.logger.trace(
+				`[storage ${this.name}] updateItems(): insert(${request.insert ? mapToString(request.insert) : '0'}), delete(${request.delete ? setToString(request.delete) : '0'})`
+			);
 		}
 
 		return this.transaction(connection, () => {
@@ -97,7 +100,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 
 			// INSERT
 			if (toInsert && toInsert.size > 0) {
-				const keysValuesChunks: (string[])[] = [];
+				const keysValuesChunks: string[][] = [];
 				keysValuesChunks.push([]); // seed with initial empty chunk
 
 				// Split key/values into chunks of SQLiteStorageDatabase.MAX_HOST_PARAMETERS
@@ -116,22 +119,27 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 				});
 
 				keysValuesChunks.forEach(keysValuesChunk => {
-					this.prepare(connection, `INSERT INTO ItemTable VALUES ${new Array(keysValuesChunk.length / 2).fill('(?,?)').join(',')} ON CONFLICT (key) DO UPDATE SET value = excluded.value WHERE value != excluded.value`, stmt => stmt.run(keysValuesChunk), () => {
-						const keys: string[] = [];
-						let length = 0;
-						toInsert.forEach((value, key) => {
-							keys.push(key);
-							length += value.length;
-						});
+					this.prepare(
+						connection,
+						`INSERT INTO ItemTable VALUES ${new Array(keysValuesChunk.length / 2).fill('(?,?)').join(',')} ON CONFLICT (key) DO UPDATE SET value = excluded.value WHERE value != excluded.value`,
+						stmt => stmt.run(keysValuesChunk),
+						() => {
+							const keys: string[] = [];
+							let length = 0;
+							toInsert.forEach((value, key) => {
+								keys.push(key);
+								length += value.length;
+							});
 
-						return `Keys: ${keys.join(', ')} Length: ${length}`;
-					});
+							return `Keys: ${keys.join(', ')} Length: ${length}`;
+						}
+					);
 				});
 			}
 
 			// DELETE
 			if (toDelete?.size) {
-				const keysChunks: (string[])[] = [];
+				const keysChunks: string[][] = [];
 				keysChunks.push([]); // seed with initial empty chunk
 
 				// Split keys into chunks of SQLiteStorageDatabase.MAX_HOST_PARAMETERS
@@ -151,14 +159,19 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 				});
 
 				keysChunks.forEach(keysChunk => {
-					this.prepare(connection, `DELETE FROM ItemTable WHERE key IN (${new Array(keysChunk.length).fill('?').join(',')})`, stmt => stmt.run(keysChunk), () => {
-						const keys: string[] = [];
-						toDelete.forEach(key => {
-							keys.push(key);
-						});
+					this.prepare(
+						connection,
+						`DELETE FROM ItemTable WHERE key IN (${new Array(keysChunk.length).fill('?').join(',')})`,
+						stmt => stmt.run(keysChunk),
+						() => {
+							const keys: string[] = [];
+							toDelete.forEach(key => {
+								keys.push(key);
+							});
 
-						return `Keys: ${keys.join(', ')}`;
-					});
+							return `Keys: ${keys.join(', ')}`;
+						}
+					);
 				});
 			}
 		});
@@ -210,29 +223,32 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 				// and we have a recovery function provided, we recreate the DB with this
 				// data to recover all known data without loss if possible.
 				if (typeof recovery === 'function') {
-
 					// Delete the existing DB. If the path does not exist or fails to
 					// be deleted, we do not try to recover anymore because we assume
 					// that the path is no longer writeable for us.
-					return fs.promises.unlink(this.path).then(() => {
+					return fs.promises
+						.unlink(this.path)
+						.then(() => {
+							// Re-open the DB fresh
+							return this.doConnect(this.path).then(recoveryConnection => {
+								const closeRecoveryConnection = () => {
+									return this.doClose(recoveryConnection, undefined /* do not attempt to recover again */);
+								};
 
-						// Re-open the DB fresh
-						return this.doConnect(this.path).then(recoveryConnection => {
-							const closeRecoveryConnection = () => {
-								return this.doClose(recoveryConnection, undefined /* do not attempt to recover again */);
-							};
+								// Store items
+								return this.doUpdateItems(recoveryConnection, { insert: recovery() }).then(
+									() => closeRecoveryConnection(),
+									error => {
+										// In case of an error updating items, still ensure to close the connection
+										// to prevent SQLITE_BUSY errors when the connection is reestablished
+										closeRecoveryConnection();
 
-							// Store items
-							return this.doUpdateItems(recoveryConnection, { insert: recovery() }).then(() => closeRecoveryConnection(), error => {
-
-								// In case of an error updating items, still ensure to close the connection
-								// to prevent SQLITE_BUSY errors when the connection is reestablished
-								closeRecoveryConnection();
-
-								return Promise.reject(error);
+										return Promise.reject(error);
+									}
+								);
 							});
-						});
-					}).then(resolve, reject);
+						})
+						.then(resolve, reject);
 				}
 
 				// Finally without recovery we just reject
@@ -328,11 +344,13 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 	private doConnect(path: string): Promise<IDatabaseConnection> {
 		return new Promise((resolve, reject) => {
 			import('@vscode/sqlite3').then(sqlite3 => {
-				const ctor = (this.logger.isTracing ? sqlite3.default.verbose().Database : sqlite3.default.Database);
+				const ctor = this.logger.isTracing ? sqlite3.default.verbose().Database : sqlite3.default.Database;
 				const connection: IDatabaseConnection = {
 					db: new ctor(path, (error: (Error & { code?: string }) | null) => {
 						if (error) {
-							return (connection.db && error.code !== 'SQLITE_CANTOPEN' /* https://github.com/TryGhost/node-sqlite3/issues/1617 */) ? connection.db.close(() => reject(error)) : reject(error);
+							return connection.db && error.code !== 'SQLITE_CANTOPEN' /* https://github.com/TryGhost/node-sqlite3/issues/1617 */
+								? connection.db.close(() => reject(error))
+								: reject(error);
 						}
 
 						// The following exec() statement serves two purposes:
@@ -348,11 +366,14 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 						if (this.busyTimeout) {
 							pragmas.push(`PRAGMA busy_timeout=${this.busyTimeout};`);
 						}
-						return this.exec(connection, pragmas.join('')).then(() => {
-							return resolve(connection);
-						}, error => {
-							return connection.db.close(() => reject(error));
-						});
+						return this.exec(connection, pragmas.join('')).then(
+							() => {
+								return resolve(connection);
+							},
+							error => {
+								return connection.db.close(() => reject(error));
+							}
+						);
 					}),
 					isInMemory: path === SQLiteStorageDatabase.IN_MEMORY_PATH
 				};
@@ -452,7 +473,6 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 }
 
 class SQLiteStorageDatabaseLogger {
-
 	// to reduce lots of output, require an environment variable to enable tracing
 	// this helps when running with --verbose normally where the storage tracing
 	// might hide useful output to look at

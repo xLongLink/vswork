@@ -9,12 +9,15 @@
  * for focused, which would make the view's window the active one.
  */
 export class BrowserViewReportedFocus {
-
 	private _viewFocused: boolean;
 	private _windowFocused: boolean;
 	private _reported: boolean;
 
-	constructor(viewFocused: boolean, windowFocused: boolean, private readonly _report: (focused: boolean) => void) {
+	constructor(
+		viewFocused: boolean,
+		windowFocused: boolean,
+		private readonly _report: (focused: boolean) => void
+	) {
 		this._viewFocused = viewFocused;
 		this._windowFocused = windowFocused;
 		this._reported = viewFocused && windowFocused;

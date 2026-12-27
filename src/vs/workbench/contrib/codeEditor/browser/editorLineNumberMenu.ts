@@ -54,12 +54,11 @@ export class EditorLineNumberContextMenu extends Disposable implements IEditorCo
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IMenuService private readonly menuService: IMenuService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
 		this._register(this.editor.onMouseDown((e: IEditorMouseEvent) => this.doShow(e, false)));
-
 	}
 
 	public show(e: IEditorMouseEvent) {
@@ -70,9 +69,11 @@ export class EditorLineNumberContextMenu extends Disposable implements IEditorCo
 		const model = this.editor.getModel();
 
 		// on macOS ctrl+click is interpreted as right click
-		if (!e.event.rightButton && !(isMacintosh && e.event.leftButton && e.event.ctrlKey) && !force
-			|| e.target.type !== MouseTargetType.GUTTER_LINE_NUMBERS && e.target.type !== MouseTargetType.GUTTER_GLYPH_MARGIN
-			|| !e.target.position || !model
+		if (
+			(!e.event.rightButton && !(isMacintosh && e.event.leftButton && e.event.ctrlKey) && !force) ||
+			(e.target.type !== MouseTargetType.GUTTER_LINE_NUMBERS && e.target.type !== MouseTargetType.GUTTER_GLYPH_MARGIN) ||
+			!e.target.position ||
+			!model
 		) {
 			return;
 		}
@@ -87,13 +88,16 @@ export class EditorLineNumberContextMenu extends Disposable implements IEditorCo
 		this.instantiationService.invokeFunction(accessor => {
 			for (const generator of GutterActionsRegistry.getGutterActionsGenerators()) {
 				const collectedActions = new Map<string, IAction[]>();
-				generator({ lineNumber, editor: this.editor, accessor }, {
-					push: (action: IAction, group: string = 'navigation') => {
-						const actions = (collectedActions.get(group) ?? []);
-						actions.push(action);
-						collectedActions.set(group, actions);
+				generator(
+					{ lineNumber, editor: this.editor, accessor },
+					{
+						push: (action: IAction, group: string = 'navigation') => {
+							const actions = collectedActions.get(group) ?? [];
+							actions.push(action);
+							collectedActions.set(group, actions);
+						}
 					}
-				});
+				);
 				for (const [group, actions] of collectedActions.entries()) {
 					allActions.push([group, actions]);
 				}
@@ -122,8 +126,8 @@ export class EditorLineNumberContextMenu extends Disposable implements IEditorCo
 
 			this.contextMenuService.showContextMenu({
 				getAnchor: () => e.event,
-				getActions: () => Separator.join(...allActions.map((a) => a[1])),
-				onHide: () => menu.dispose(),
+				getActions: () => Separator.join(...allActions.map(a => a[1])),
+				onHide: () => menu.dispose()
 			});
 		});
 	}

@@ -16,7 +16,6 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
 
 export class RemoteExtensionManagementService extends ProfileAwareExtensionManagementChannelClient implements IProfileAwareExtensionManagementService {
-
 	constructor(
 		channel: IChannel,
 		@IProductService productService: IProductService,
@@ -54,12 +53,18 @@ export class RemoteExtensionManagementService extends ProfileAwareExtensionManag
 		if (profile) {
 			profile = await this.remoteUserDataProfilesService.getRemoteProfile(profile);
 		} else {
-			profile = (await this.remoteUserDataProfilesService.getRemoteProfiles()).find(p => this.uriIdentityService.extUri.isEqual(p.extensionsResource, profileLocation));
+			profile = (await this.remoteUserDataProfilesService.getRemoteProfiles()).find(p =>
+				this.uriIdentityService.extUri.isEqual(p.extensionsResource, profileLocation)
+			);
 		}
 		return profile?.extensionsResource;
 	}
 
-	protected override async switchExtensionsProfile(previousProfileLocation: URI, currentProfileLocation: URI, preserveExtensions?: ExtensionIdentifier[]): Promise<DidChangeProfileEvent> {
+	protected override async switchExtensionsProfile(
+		previousProfileLocation: URI,
+		currentProfileLocation: URI,
+		preserveExtensions?: ExtensionIdentifier[]
+	): Promise<DidChangeProfileEvent> {
 		const remoteProfiles = await this.remoteUserDataProfilesService.getRemoteProfiles();
 		const previousProfile = remoteProfiles.find(p => this.uriIdentityService.extUri.isEqual(p.extensionsResource, previousProfileLocation));
 		const currentProfile = remoteProfiles.find(p => this.uriIdentityService.extUri.isEqual(p.extensionsResource, currentProfileLocation));

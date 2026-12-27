@@ -14,7 +14,17 @@ import { status } from '../../../../../base/browser/ui/aria/aria.js';
 import { Disposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Schemas } from '../../../../../base/common/network.js';
-import { autorun, constObservable, derived, derivedOpts, IObservable, IReader, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { isEqual } from '../../../../../base/common/resources.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -34,20 +44,56 @@ import { ITelemetryService } from '../../../../../platform/telemetry/common/tele
 import { AgentHostAutoAttachPullRequestsConfigKey } from '../../../../../platform/agentHost/common/agentHostSchema.js';
 import { ChatInputPills, StandardChatInputPillSources } from '../../../chat/browser/chatInputPills.js';
 import type { IChatBackgroundActivityPillSections } from '../../../chat/browser/chat.js';
-import { createSessionPullRequestPillData, type IChatPullRequestPillEntry, type IChatPullRequestPillSection } from '../../../chat/browser/sessionPullRequestPill.js';
+import {
+	createSessionPullRequestPillData,
+	type IChatPullRequestPillEntry,
+	type IChatPullRequestPillSection
+} from '../../../chat/browser/sessionPullRequestPill.js';
 import { diffStatsEqual, EMPTY_DIFF_STATS, IDiffStats } from '../../../chat/browser/widget/chatTurnPills.js';
 import { CopyFeedbackActionCache, createOpenPullRequestChangesAction, SessionArtifacts, sessionArtifactLocation } from './sessionArtifacts.js';
 import { SessionCustomizations } from '../../../chat/browser/sessionCustomizations.js';
 import { localize } from '../../../../../nls.js';
-import { CHAT_INPUT_PILLS_ROW_HEIGHT, chatPillCopyUrlHoverLabel, chatPillRemoveArtifactHoverLabel, getChatPillEntries, getChatPillResourceLocation, getChatReferencePillPresentation, type ChatPillsCompactMode, type IChatPillEntry, type IChatPillSection, withChatPillHoverLabel } from '../../../../browser/chatPills.js';
-import { computeAggregateIssueIcon, computeIssueIcon, getPullRequestStatusFromIcon, GitHubCIOverallStatus, GitHubIssueState, OPEN_ISSUE_ACTION_ID, OPEN_PULL_REQUEST_ACTION_ID, OPEN_PULL_REQUEST_CHANGES_ACTION_ID, type IGitHubIssue } from '../../common/github/types.js';
+import {
+	CHAT_INPUT_PILLS_ROW_HEIGHT,
+	chatPillCopyUrlHoverLabel,
+	chatPillRemoveArtifactHoverLabel,
+	getChatPillEntries,
+	getChatPillResourceLocation,
+	getChatReferencePillPresentation,
+	type ChatPillsCompactMode,
+	type IChatPillEntry,
+	type IChatPillSection,
+	withChatPillHoverLabel
+} from '../../../../browser/chatPills.js';
+import {
+	computeAggregateIssueIcon,
+	computeIssueIcon,
+	getPullRequestStatusFromIcon,
+	GitHubCIOverallStatus,
+	GitHubIssueState,
+	OPEN_ISSUE_ACTION_ID,
+	OPEN_PULL_REQUEST_ACTION_ID,
+	OPEN_PULL_REQUEST_CHANGES_ACTION_ID,
+	type IGitHubIssue
+} from '../../common/github/types.js';
 import { getSessionGitHubReferences } from '../../common/github/sessionGitHubReferences.js';
 import { IGitHubService } from '../github/githubService.js';
 import { IResolvedSessionPullRequest, SessionPullRequestPresentationModel } from '../github/pullRequestIconStatus.js';
 import { ISessionChatPillVisibilityService, SESSION_CHAT_PILL_KINDS, SessionChatPillKind } from '../../../chat/common/sessionChatPills.js';
 import { ISessionHost } from '../../../../services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '../sessionsService.js';
-import { BRANCH_CHANGES_CHANGESET_ID, ChatOriginKind, getNestedChatDefaultChangesetId, IChat, ISession, isWorkspacelessQuickChat, SESSION_CHANGES_CHANGESET_ID, type IGitHubIssueRef, type IGitHubPullRequestRef, type ISessionWorkspace } from '../../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	ChatOriginKind,
+	getNestedChatDefaultChangesetId,
+	IChat,
+	ISession,
+	isWorkspacelessQuickChat,
+	SESSION_CHANGES_CHANGESET_ID,
+	type IGitHubIssueRef,
+	type IGitHubPullRequestRef,
+	type ISessionWorkspace
+} from '../../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { logSessionArtifactOpen } from '../../common/sessionsTelemetry.js';
@@ -83,31 +129,33 @@ function buildDebugArtifactSections(debugData: ISessionChatPillsDebugData, copy:
 			id: name,
 			label: name,
 			resource,
-			toolbarActions: [toAction({
-				id: 'sessions.debug.chatPills.copyArtifactPath',
-				label: localize('sessions.debug.chatPills.copyArtifactPath', "Copy Path"),
-				class: ThemeIcon.asClassName(Codicon.copy),
-				run: () => copy(resource.path),
-			})],
+			toolbarActions: [
+				toAction({
+					id: 'sessions.debug.chatPills.copyArtifactPath',
+					label: localize('sessions.debug.chatPills.copyArtifactPath', 'Copy Path'),
+					class: ThemeIcon.asClassName(Codicon.copy),
+					run: () => copy(resource.path)
+				})
+			],
 			...sessionArtifactLocation(resource.path, name),
-			open: () => { },
+			open: () => {}
 		};
 	});
-	return entries.length ? [{ title: localize('sessionArtifacts.files', "Files"), entries }] : [];
+	return entries.length ? [{ title: localize('sessionArtifacts.files', 'Files'), entries }] : [];
 }
 
 function getPullRequestAttention(icon: ThemeIcon, status: IResolvedSessionPullRequest['status']): string | undefined {
 	if (status.hasFailingChecks && status.hasUnresolvedComments) {
-		return localize('sessionChatPills.pullRequestFailingChecksAndComments', "failing checks and unresolved review comments");
+		return localize('sessionChatPills.pullRequestFailingChecksAndComments', 'failing checks and unresolved review comments');
 	}
 	if (status.hasFailingChecks) {
-		return localize('sessionChatPills.pullRequestFailingChecks', "failing checks");
+		return localize('sessionChatPills.pullRequestFailingChecks', 'failing checks');
 	}
 	if (status.hasUnresolvedComments || icon.id === Codicon.gitPullRequestComment.id) {
-		return localize('sessionChatPills.pullRequestComments', "unresolved review comments");
+		return localize('sessionChatPills.pullRequestComments', 'unresolved review comments');
 	}
 	if (icon.id === Codicon.gitPullRequestError.id) {
-		return localize('sessionChatPills.pullRequestAttention', "failing checks or merge conflicts");
+		return localize('sessionChatPills.pullRequestAttention', 'failing checks or merge conflicts');
 	}
 	return undefined;
 }
@@ -117,11 +165,13 @@ function getGitHubHoverLinkData(owner: string, repo: string, reference: URI, ope
 	return {
 		repositoryHref: repository.toString(true),
 		referenceHref: reference.toString(true),
-		onDidClickRepository: () => { void openerService.open(repository, { openExternal: true }); },
+		onDidClickRepository: () => {
+			void openerService.open(repository, { openExternal: true });
+		},
 		onDidClickReference: () => {
 			void openerService.open(reference, { openExternal: true });
 			onDidOpenReference?.();
-		},
+		}
 	};
 }
 
@@ -133,70 +183,117 @@ interface IRecordedArtifactActions {
 type CreateCopyAction = (key: string, label: string, copy: () => Promise<void>, copyValue: string) => IAction;
 
 /** Builds Agents Window pull request pill entries, enriching them when live details are available. */
-export function buildSessionPullRequestSections(pullRequests: readonly IResolvedSessionPullRequest[], session: ISession | undefined, commandService: ICommandService, clipboardService: IClipboardService, openerService: IOpenerService, activatePane: (() => void) | undefined, artifactActions?: IRecordedArtifactActions, hoverCache?: ChatPillHoverCache, createCopyAction?: CreateCopyAction): readonly IChatPullRequestPillSection[] {
+export function buildSessionPullRequestSections(
+	pullRequests: readonly IResolvedSessionPullRequest[],
+	session: ISession | undefined,
+	commandService: ICommandService,
+	clipboardService: IClipboardService,
+	openerService: IOpenerService,
+	activatePane: (() => void) | undefined,
+	artifactActions?: IRecordedArtifactActions,
+	hoverCache?: ChatPillHoverCache,
+	createCopyAction?: CreateCopyAction
+): readonly IChatPullRequestPillSection[] {
 	const entries = pullRequests.map(({ ref, pullRequest, icon, status, ciStatus }) => {
 		const { entry: presentation, resourceLabel } = getChatReferencePillPresentation('pullRequest', `#${ref.number}`, pullRequest?.title, ref.title);
 		const recordedReferenceId = ref.recordedReferenceId;
-		const createHover = pullRequest ? (density: 'default' | 'compact') => createPullRequestHover({
-			owner: ref.owner,
-			repo: ref.repo,
-			number: ref.number,
-			...getGitHubHoverLinkData(ref.owner, ref.repo, ref.uri, openerService, recordedReferenceId ? () => artifactActions?.recordOpen?.(recordedReferenceId) : undefined),
-			pullRequest,
-			ciStatus,
-			density,
-			...(pullRequest.baseRef ? { onDidClickBaseBranch: () => { void clipboardService.writeText(pullRequest.baseRef); } } : {}),
-			...(pullRequest.headRef ? { onDidClickHeadBranch: () => { void clipboardService.writeText(pullRequest.headRef); } } : {}),
-		}) : undefined;
+		const createHover = pullRequest
+			? (density: 'default' | 'compact') =>
+					createPullRequestHover({
+						owner: ref.owner,
+						repo: ref.repo,
+						number: ref.number,
+						...getGitHubHoverLinkData(
+							ref.owner,
+							ref.repo,
+							ref.uri,
+							openerService,
+							recordedReferenceId ? () => artifactActions?.recordOpen?.(recordedReferenceId) : undefined
+						),
+						pullRequest,
+						ciStatus,
+						density,
+						...(pullRequest.baseRef
+							? {
+									onDidClickBaseBranch: () => {
+										void clipboardService.writeText(pullRequest.baseRef);
+									}
+								}
+							: {}),
+						...(pullRequest.headRef
+							? {
+									onDidClickHeadBranch: () => {
+										void clipboardService.writeText(pullRequest.headRef);
+									}
+								}
+							: {})
+					})
+			: undefined;
 		const resolvedIcon = icon ?? computePullRequestIcon('open');
 		const attention = getPullRequestAttention(resolvedIcon, status);
 		const pullRequestState = pullRequest?.state ?? ref.liveState ?? ref.state ?? getPullRequestStatusFromIcon(resolvedIcon) ?? 'open';
-		const state = pullRequestState === 'open' && pullRequest?.isDraft
-			? 'draft'
-			: pullRequestState;
-		const stateDescription = state === 'draft'
-			? localize('sessionChatPills.pullRequestDraft', "draft")
-			: attention ?? (
-				state === 'merged'
-					? localize('sessionChatPills.pullRequestMerged', "merged")
-					: state === 'closed'
-						? localize('sessionChatPills.pullRequestClosed', "closed")
-						: localize('sessionChatPills.pullRequestOpen', "open")
-			);
-		const checksDescription = pullRequest && !(ciStatus === GitHubCIOverallStatus.Failure && status.hasFailingChecks)
-			? getPullRequestChecksStatusLabel(pullRequest, ciStatus)
-			: undefined;
+		const state = pullRequestState === 'open' && pullRequest?.isDraft ? 'draft' : pullRequestState;
+		const stateDescription =
+			state === 'draft'
+				? localize('sessionChatPills.pullRequestDraft', 'draft')
+				: (attention ??
+					(state === 'merged'
+						? localize('sessionChatPills.pullRequestMerged', 'merged')
+						: state === 'closed'
+							? localize('sessionChatPills.pullRequestClosed', 'closed')
+							: localize('sessionChatPills.pullRequestOpen', 'open')));
+		const checksDescription =
+			pullRequest && !(ciStatus === GitHubCIOverallStatus.Failure && status.hasFailingChecks)
+				? getPullRequestChecksStatusLabel(pullRequest, ciStatus)
+				: undefined;
 		const entry: IChatPullRequestPillEntry = {
 			id: recordedReferenceId ?? ref.uri.toString(),
 			icon: resolvedIcon,
 			pullRequestState: state,
-			promotedAction: recordedReferenceId && artifactActions?.remove ? withChatPillHoverLabel(toAction({
-				id: 'sessionChatPills.removePullRequest',
-				label: localize('sessionChatPills.removePullRequest', "Remove \"{0}\" Artifact", pullRequest?.title || ref.title || `#${ref.number}`),
-				class: ThemeIcon.asClassName(Codicon.close),
-				run: () => artifactActions.remove?.([recordedReferenceId], resourceLabel),
-			}), chatPillRemoveArtifactHoverLabel) : undefined,
-			toolbarActions: [createOpenPullRequestChangesAction(() => {
-				if (session) {
-					activatePane?.();
-				}
-				return commandService.executeCommand(OPEN_PULL_REQUEST_CHANGES_ACTION_ID, { pullRequest: ref });
-			}), withChatPillHoverLabel(createCopyAction?.(
-				`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`,
-				localize('sessionChatPills.copyPullRequest', "Copy pull request URL"),
-				() => clipboardService.writeText(ref.uri.toString(true)),
-				ref.uri.toString(true),
-			) ?? toAction({
-				id: 'sessionChatPills.copyPullRequest',
-				label: localize('sessionChatPills.copyPullRequest', "Copy pull request URL"),
-				class: ThemeIcon.asClassName(Codicon.copy),
-				run: () => clipboardService.writeText(ref.uri.toString(true)),
-			}), chatPillCopyUrlHoverLabel)],
+			promotedAction:
+				recordedReferenceId && artifactActions?.remove
+					? withChatPillHoverLabel(
+							toAction({
+								id: 'sessionChatPills.removePullRequest',
+								label: localize(
+									'sessionChatPills.removePullRequest',
+									'Remove "{0}" Artifact',
+									pullRequest?.title || ref.title || `#${ref.number}`
+								),
+								class: ThemeIcon.asClassName(Codicon.close),
+								run: () => artifactActions.remove?.([recordedReferenceId], resourceLabel)
+							}),
+							chatPillRemoveArtifactHoverLabel
+						)
+					: undefined,
+			toolbarActions: [
+				createOpenPullRequestChangesAction(() => {
+					if (session) {
+						activatePane?.();
+					}
+					return commandService.executeCommand(OPEN_PULL_REQUEST_CHANGES_ACTION_ID, { pullRequest: ref });
+				}),
+				withChatPillHoverLabel(
+					createCopyAction?.(
+						`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`,
+						localize('sessionChatPills.copyPullRequest', 'Copy pull request URL'),
+						() => clipboardService.writeText(ref.uri.toString(true)),
+						ref.uri.toString(true)
+					) ??
+						toAction({
+							id: 'sessionChatPills.copyPullRequest',
+							label: localize('sessionChatPills.copyPullRequest', 'Copy pull request URL'),
+							class: ThemeIcon.asClassName(Codicon.copy),
+							run: () => clipboardService.writeText(ref.uri.toString(true))
+						}),
+					chatPillCopyUrlHoverLabel
+				)
+			],
 			...getChatPillResourceLocation(ref.uri, resourceLabel),
 			...presentation,
 			ariaDescription: checksDescription
-				? localize('sessionChatPills.pullRequestDescriptionWithChecks', "{0}. {1}. {2}", stateDescription, checksDescription, ref.uri.toString(true))
-				: localize('sessionChatPills.pullRequestDescription', "{0}. {1}", stateDescription, ref.uri.toString(true)),
+				? localize('sessionChatPills.pullRequestDescriptionWithChecks', '{0}. {1}. {2}', stateDescription, checksDescription, ref.uri.toString(true))
+				: localize('sessionChatPills.pullRequestDescription', '{0}. {1}', stateDescription, ref.uri.toString(true)),
 			...(!pullRequest && ref.title ? { tooltip: `${resourceLabel}\n${ref.uri.toString(true)}` } : {}),
 			...(createHover && !hoverCache ? createChatPillHover({ fallback: resourceLabel, createContent: createHover }) : {}),
 			open: () => {
@@ -207,14 +304,16 @@ export function buildSessionPullRequestSections(pullRequests: readonly IResolved
 				if (recordedReferenceId) {
 					artifactActions?.recordOpen?.(recordedReferenceId);
 				}
-			},
+			}
 		};
-		return hoverCache ? {
-			...entry,
-			...hoverCache.get(`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`, entry, createHover),
-		} : entry;
+		return hoverCache
+			? {
+					...entry,
+					...hoverCache.get(`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`, entry, createHover)
+				}
+			: entry;
 	});
-	return entries.length > 0 ? [{ title: localize('sessionChatPills.pullRequests', "Pull Requests"), entries }] : [];
+	return entries.length > 0 ? [{ title: localize('sessionChatPills.pullRequests', 'Pull Requests'), entries }] : [];
 }
 
 interface IResolvedSessionIssue {
@@ -227,7 +326,7 @@ function groupSessionIssues(issues: readonly IResolvedSessionIssue[]) {
 	return coalesce(Object.values(groups)).map(group => ({
 		ref: group[0].ref,
 		issue: group.find(candidate => candidate.issue)?.issue,
-		recordedReferenceIds: distinct(group.flatMap(({ ref }) => ref.recordedReferenceId ? [ref.recordedReferenceId] : [])),
+		recordedReferenceIds: distinct(group.flatMap(({ ref }) => (ref.recordedReferenceId ? [ref.recordedReferenceId] : [])))
 	}));
 }
 
@@ -236,43 +335,74 @@ function getSessionIssueUri(ref: IGitHubIssueRef): URI {
 }
 
 /** Builds one pill entry per issue, grouping comment links and enriching entries with live details. */
-export function buildSessionIssueSections(issues: readonly IResolvedSessionIssue[], session: ISession | undefined, commandService: ICommandService, clipboardService: IClipboardService, openerService: IOpenerService, activatePane: (() => void) | undefined, artifactActions?: IRecordedArtifactActions, hoverCache?: ChatPillHoverCache, createCopyAction?: CreateCopyAction): readonly IChatPillSection[] {
+export function buildSessionIssueSections(
+	issues: readonly IResolvedSessionIssue[],
+	session: ISession | undefined,
+	commandService: ICommandService,
+	clipboardService: IClipboardService,
+	openerService: IOpenerService,
+	activatePane: (() => void) | undefined,
+	artifactActions?: IRecordedArtifactActions,
+	hoverCache?: ChatPillHoverCache,
+	createCopyAction?: CreateCopyAction
+): readonly IChatPillSection[] {
 	const entries = groupSessionIssues(issues).map(({ ref, issue, recordedReferenceIds }) => {
 		const uri = getSessionIssueUri(ref);
 		const { entry: presentation, resourceLabel } = getChatReferencePillPresentation('issue', `#${ref.number}`, issue?.title, ref.title);
 		const recordedReferenceId = recordedReferenceIds[0];
-		const createHover = issue ? (density: 'default' | 'compact') => createIssueHover({
-			owner: ref.owner,
-			repo: ref.repo,
-			number: ref.number,
-			...getGitHubHoverLinkData(ref.owner, ref.repo, uri, openerService, recordedReferenceId ? () => artifactActions?.recordOpen?.(recordedReferenceId) : undefined),
-			issue,
-			density,
-		}) : undefined;
+		const createHover = issue
+			? (density: 'default' | 'compact') =>
+					createIssueHover({
+						owner: ref.owner,
+						repo: ref.repo,
+						number: ref.number,
+						...getGitHubHoverLinkData(
+							ref.owner,
+							ref.repo,
+							uri,
+							openerService,
+							recordedReferenceId ? () => artifactActions?.recordOpen?.(recordedReferenceId) : undefined
+						),
+						issue,
+						density
+					})
+			: undefined;
 		const entry: IChatPillEntry = {
 			id: recordedReferenceId ?? uri.toString(),
 			icon: issue ? computeIssueIcon(issue.state, issue.stateReason) : computeIssueIcon(GitHubIssueState.Open, undefined),
-			promotedAction: recordedReferenceId && artifactActions?.remove ? withChatPillHoverLabel(toAction({
-				id: 'sessionChatPills.removeIssue',
-				label: localize('sessionChatPills.removeIssue', "Remove \"{0}\" Artifact", issue?.title || ref.title || `#${ref.number}`),
-				class: ThemeIcon.asClassName(Codicon.close),
-				run: () => artifactActions.remove?.(recordedReferenceIds, resourceLabel),
-			}), chatPillRemoveArtifactHoverLabel) : undefined,
-			toolbarActions: [withChatPillHoverLabel(createCopyAction?.(
-				`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`,
-				localize('sessionChatPills.copyIssue', "Copy issue URL"),
-				() => clipboardService.writeText(uri.toString(true)),
-				uri.toString(true),
-			) ?? toAction({
-				id: 'sessionChatPills.copyIssue',
-				label: localize('sessionChatPills.copyIssue', "Copy issue URL"),
-				class: ThemeIcon.asClassName(Codicon.copy),
-				run: () => clipboardService.writeText(uri.toString(true)),
-			}), chatPillCopyUrlHoverLabel)],
+			promotedAction:
+				recordedReferenceId && artifactActions?.remove
+					? withChatPillHoverLabel(
+							toAction({
+								id: 'sessionChatPills.removeIssue',
+								label: localize('sessionChatPills.removeIssue', 'Remove "{0}" Artifact', issue?.title || ref.title || `#${ref.number}`),
+								class: ThemeIcon.asClassName(Codicon.close),
+								run: () => artifactActions.remove?.(recordedReferenceIds, resourceLabel)
+							}),
+							chatPillRemoveArtifactHoverLabel
+						)
+					: undefined,
+			toolbarActions: [
+				withChatPillHoverLabel(
+					createCopyAction?.(
+						`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`,
+						localize('sessionChatPills.copyIssue', 'Copy issue URL'),
+						() => clipboardService.writeText(uri.toString(true)),
+						uri.toString(true)
+					) ??
+						toAction({
+							id: 'sessionChatPills.copyIssue',
+							label: localize('sessionChatPills.copyIssue', 'Copy issue URL'),
+							class: ThemeIcon.asClassName(Codicon.copy),
+							run: () => clipboardService.writeText(uri.toString(true))
+						}),
+					chatPillCopyUrlHoverLabel
+				)
+			],
 			...getChatPillResourceLocation(uri, resourceLabel),
 			...presentation,
 			ariaDescription: issue
-				? localize('sessionChatPills.issueDescription', "{0}. {1}", getIssueStatus(issue).label, uri.toString(true))
+				? localize('sessionChatPills.issueDescription', '{0}. {1}', getIssueStatus(issue).label, uri.toString(true))
 				: uri.toString(true),
 			...(!issue && ref.title ? { tooltip: `${resourceLabel}\n${uri.toString(true)}` } : {}),
 			...(createHover && !hoverCache ? createChatPillHover({ fallback: resourceLabel, createContent: createHover }) : {}),
@@ -284,18 +414,25 @@ export function buildSessionIssueSections(issues: readonly IResolvedSessionIssue
 				if (recordedReferenceId) {
 					artifactActions?.recordOpen?.(recordedReferenceId);
 				}
-			},
+			}
 		};
-		return hoverCache ? {
-			...entry,
-			...hoverCache.get(`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`, entry, createHover),
-		} : entry;
+		return hoverCache
+			? {
+					...entry,
+					...hoverCache.get(`${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`, entry, createHover)
+				}
+			: entry;
 	});
-	return entries.length > 0 ? [{ title: localize('sessionChatPills.issues', "Issues"), entries }] : [];
+	return entries.length > 0 ? [{ title: localize('sessionChatPills.issues', 'Issues'), entries }] : [];
 }
 
 /** Returns the focused chat's changes counts represented by the shared Changes pill. */
-export function computeSessionInputPillStats(session: ISession | undefined, chat: IChat | undefined, reader: IReader, changesStatsCache?: ISessionChangesStatsCache): IDiffStats {
+export function computeSessionInputPillStats(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	reader: IReader,
+	changesStatsCache?: ISessionChangesStatsCache
+): IDiffStats {
 	if (session?.worktreePending?.read(reader)) {
 		return EMPTY_DIFF_STATS;
 	}
@@ -307,7 +444,10 @@ export function computeSessionInputPillStats(session: ISession | undefined, chat
 	const mainChat = session?.mainChat?.read(reader);
 	const isMainChat = mainChat && chat && isEqual(mainChat.resource, chat.resource);
 	// A workspace-less quick chat reports no changes of its own: the session's are those of its chats that work in folders.
-	return (isMainChat && session && !isWorkspacelessQuickChat(session, chat, reader) ? changesStatsCache?.get(session.sessionId, reader) : undefined) ?? EMPTY_DIFF_STATS;
+	return (
+		(isMainChat && session && !isWorkspacelessQuickChat(session, chat, reader) ? changesStatsCache?.get(session.sessionId, reader) : undefined) ??
+		EMPTY_DIFF_STATS
+	);
 }
 
 /**
@@ -344,13 +484,16 @@ function isCloudSandboxSession(session: ISession | undefined): boolean {
  * defaults to, even before the chat's changesets load. Cloud sandboxes show Session Changes; other main chats keep
  * their workspace-based selection.
  */
-function getChangesPillChangesetId(session: ISession | undefined, chat: IChat | undefined, workspace: ISessionWorkspace | undefined, reader: IReader | undefined): string {
+function getChangesPillChangesetId(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	workspace: ISessionWorkspace | undefined,
+	reader: IReader | undefined
+): string {
 	if (isNestedChat(session, chat, reader)) {
 		return getNestedChatDefaultChangesetId(workspace, session?.mainChat.read(reader)?.workspace?.read(reader));
 	}
-	return !isCloudSandboxSession(session) && workspace?.folders[0]?.gitRepository?.workTreeUri
-		? BRANCH_CHANGES_CHANGESET_ID
-		: SESSION_CHANGES_CHANGESET_ID;
+	return !isCloudSandboxSession(session) && workspace?.folders[0]?.gitRepository?.workTreeUri ? BRANCH_CHANGES_CHANGESET_ID : SESSION_CHANGES_CHANGESET_ID;
 }
 
 /**
@@ -370,7 +513,6 @@ export interface ISessionChatInputToolbarChangesOptions {
 }
 
 export class SessionChatInputToolbar extends Disposable {
-
 	readonly element: HTMLElement;
 	readonly backgroundActivityPillSections: IChatBackgroundActivityPillSections;
 	readonly onDidChangeChatPetPlatform: Event<void>;
@@ -455,7 +597,7 @@ export class SessionChatInputToolbar extends Disposable {
 		@IExternalUriOpenerService externalUriOpenerService: IExternalUriOpenerService,
 		@IExtensionService extensionService: IExtensionService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
@@ -468,42 +610,80 @@ export class SessionChatInputToolbar extends Disposable {
 		});
 
 		const pillsEnabled = constObservable(true);
-		this._browsers = this._register(instantiationService.createInstance(SessionBrowsersControl, this._session, this._chat, pillsEnabled, derived(reader => visibility.isVisible(SessionChatPillKind.Browsers, reader))));
-		this._canvases = this._register(instantiationService.createInstance(SessionCanvasesControl, this._session, this._chat, derived(this, reader => this._debugData.read(reader) === undefined)));
+		this._browsers = this._register(
+			instantiationService.createInstance(
+				SessionBrowsersControl,
+				this._session,
+				this._chat,
+				pillsEnabled,
+				derived(reader => visibility.isVisible(SessionChatPillKind.Browsers, reader))
+			)
+		);
+		this._canvases = this._register(
+			instantiationService.createInstance(
+				SessionCanvasesControl,
+				this._session,
+				this._chat,
+				derived(this, reader => this._debugData.read(reader) === undefined)
+			)
+		);
 		const autoAssociatePullRequests = derived(this, reader => {
 			const session = this._session.read(reader);
 			const provider = session ? sessionsProvidersService.getProvider(session.providerId, session.sessionId) : undefined;
 			return provider && isAgentHostProvider(provider)
 				? observableFromEvent(this, provider.onDidChangeRootConfig, () => {
-					const config = provider.getRootConfig();
-					return (config?.values[AgentHostAutoAttachPullRequestsConfigKey] ?? config?.schema.properties[AgentHostAutoAttachPullRequestsConfigKey]?.default) !== false;
-				})
+						const config = provider.getRootConfig();
+						return (
+							(config?.values[AgentHostAutoAttachPullRequestsConfigKey] ??
+								config?.schema.properties[AgentHostAutoAttachPullRequestsConfigKey]?.default) !== false
+						);
+					})
 				: constObservable(true);
 		});
-		const gitHubReferences = derived(this, reader => getSessionGitHubReferences(this._session.read(reader), reader, this._chat.read(reader), autoAssociatePullRequests.read(reader).read(reader)));
+		const gitHubReferences = derived(this, reader =>
+			getSessionGitHubReferences(this._session.read(reader), reader, this._chat.read(reader), autoAssociatePullRequests.read(reader).read(reader))
+		);
 
 		// The browsers pill already offers the pages it lists, so the artifacts and
 		// references pills leave those websites out.
-		const detailsHost = this._register(instantiationService.createInstance(ArtifactDetailsContextView, () => this._inputElement ?? this.element, () => this.element, focusFallback));
-		const sessionArtifacts = this._register(instantiationService.createInstance(SessionArtifacts, this._session, this._chat, this._browsers.urls, gitHubReferences, detailsHost));
+		const detailsHost = this._register(
+			instantiationService.createInstance(
+				ArtifactDetailsContextView,
+				() => this._inputElement ?? this.element,
+				() => this.element,
+				focusFallback
+			)
+		);
+		const sessionArtifacts = this._register(
+			instantiationService.createInstance(SessionArtifacts, this._session, this._chat, this._browsers.urls, gitHubReferences, detailsHost)
+		);
 		this._artifactSections = derived(this, reader => {
 			const debugData = this._debugData.read(reader);
 			return debugData ? buildDebugArtifactSections(debugData, value => clipboardService.writeText(value)) : sessionArtifacts.sections.read(reader);
 		});
 		this._referenceSections = sessionArtifacts.referenceSections;
-		const sessionCustomizations = this._register(instantiationService.createInstance(SessionCustomizations,
-			derived(this, reader => this._chat.read(reader)?.customizations?.read(reader) ?? []),
-			derived(this, reader => this._session.read(reader)?.workspace.read(reader)?.folders ?? [])));
+		const sessionCustomizations = this._register(
+			instantiationService.createInstance(
+				SessionCustomizations,
+				derived(this, reader => this._chat.read(reader)?.customizations?.read(reader) ?? []),
+				derived(this, reader => this._session.read(reader)?.workspace.read(reader)?.folders ?? [])
+			)
+		);
 		this._customizationSections = sessionCustomizations.sections;
 
 		const pillsVisible = derived(this, reader => this._debugData.read(reader) !== undefined || !this._isSubagentChat.read(reader));
-		this._backgroundActivities = this._register(instantiationService.createInstance(SessionBackgroundActivitiesControl, this._session, this._chat, pillsEnabled, constObservable(true)));
+		this._backgroundActivities = this._register(
+			instantiationService.createInstance(SessionBackgroundActivitiesControl, this._session, this._chat, pillsEnabled, constObservable(true))
+		);
 		const backgroundShells = this._register(instantiationService.createInstance(SessionBackgroundShellsControl, this._chat));
 		this.backgroundActivityPillSections = {
 			subagents: this._backgroundActivities.inProgressSections,
-			backgroundShells: derived(this, reader => this._chat.read(reader)?.backgroundShells?.read(reader) ?? []),
+			backgroundShells: derived(this, reader => this._chat.read(reader)?.backgroundShells?.read(reader) ?? [])
 		};
-		const pullRequestRefs = derivedOpts<readonly IGitHubPullRequestRef[]>({ owner: this, equalsFn: structuralEquals }, reader => gitHubReferences.read(reader).pullRequests);
+		const pullRequestRefs = derivedOpts<readonly IGitHubPullRequestRef[]>(
+			{ owner: this, equalsFn: structuralEquals },
+			reader => gitHubReferences.read(reader).pullRequests
+		);
 		const pullRequestPresentation = this._register(new SessionPullRequestPresentationModel(pullRequestRefs, gitHubService));
 		const activatePane = () => activateHostPane(this._sessionsService, this._sessionHost, this._actionTarget());
 		const artifactActions = (session: ISession, reader: IReader): IRecordedArtifactActions => {
@@ -515,18 +695,27 @@ export class SessionChatInputToolbar extends Disposable {
 						logSessionArtifactOpen(telemetryService, session.sessionId, artifact.kind, artifact.isArtifact);
 					}
 				},
-				...(session.capabilities.read(reader).supportsRemoveArtifacts ? {
-					remove: async (ids: readonly string[], label: string) => {
-						try {
-							for (const id of ids) {
-								await sessionsManagementService.removeSessionArtifact(session, id);
+				...(session.capabilities.read(reader).supportsRemoveArtifacts
+					? {
+							remove: async (ids: readonly string[], label: string) => {
+								try {
+									for (const id of ids) {
+										await sessionsManagementService.removeSessionArtifact(session, id);
+									}
+									status(localize('sessionChatPills.referenceRemoved', '{0} removed from session.', label));
+								} catch (error) {
+									notificationService.error(
+										localize(
+											'sessionChatPills.removeReferenceFailed',
+											'Could not remove {0} from this session: {1}',
+											label,
+											toErrorMessage(error)
+										)
+									);
+								}
 							}
-							status(localize('sessionChatPills.referenceRemoved', "{0} removed from session.", label));
-						} catch (error) {
-							notificationService.error(localize('sessionChatPills.removeReferenceFailed', "Could not remove {0} from this session: {1}", label, toErrorMessage(error)));
 						}
-					},
-				} : {}),
+					: {})
 			};
 		};
 		const pullRequestSections = derived(this, reader => {
@@ -535,36 +724,65 @@ export class SessionChatInputToolbar extends Disposable {
 			const keys = new Set(pullRequests.map(({ ref }) => `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`));
 			this._pullRequestCopyActions.retain(keys);
 			this._pullRequestHoverCache.retain(keys, session ? `${session.providerId}/${session.sessionId}` : undefined);
-			return buildSessionPullRequestSections(pullRequests, session, commandService, clipboardService, openerService, activatePane, session ? artifactActions(session, reader) : undefined, this._pullRequestHoverCache, (key, label, copy, copyValue) => this._pullRequestCopyActions.get(key, label, copy, copyValue, 'sessionChatPills.copyPullRequest'));
+			return buildSessionPullRequestSections(
+				pullRequests,
+				session,
+				commandService,
+				clipboardService,
+				openerService,
+				activatePane,
+				session ? artifactActions(session, reader) : undefined,
+				this._pullRequestHoverCache,
+				(key, label, copy, copyValue) => this._pullRequestCopyActions.get(key, label, copy, copyValue, 'sessionChatPills.copyPullRequest')
+			);
 		});
 		const issueRefs = derivedOpts<readonly IGitHubIssueRef[]>({ owner: this, equalsFn: structuralEquals }, reader => gitHubReferences.read(reader).issues);
-		const issues = derived(this, reader => issueRefs.read(reader).map(ref => {
-			const reference = reader.store.add(gitHubService.createIssueModelReference(ref.owner, ref.repo, ref.number));
-			return { ref, issue: reference.object.issue.read(reader) };
-		}));
-		const issuesActive = derived(this, reader => visibility.isVisible(SessionChatPillKind.Issues, reader));
-		this._register(autorun(reader => {
-			if (!issuesActive.read(reader)) {
-				return;
-			}
-			for (const ref of issueRefs.read(reader)) {
+		const issues = derived(this, reader =>
+			issueRefs.read(reader).map(ref => {
 				const reference = reader.store.add(gitHubService.createIssueModelReference(ref.owner, ref.repo, ref.number));
-				const model = reference.object;
-				model.refresh({ priority: 'visible' });
-				const shouldPoll = derived(this, pollReader => model.issue.read(pollReader)?.state !== GitHubIssueState.Closed);
-				reader.store.add(autorun(pollReader => {
-					if (shouldPoll.read(pollReader)) {
-						pollReader.store.add(model.startPolling());
-					}
-				}));
-			}
-		}));
+				return { ref, issue: reference.object.issue.read(reader) };
+			})
+		);
+		const issuesActive = derived(this, reader => visibility.isVisible(SessionChatPillKind.Issues, reader));
+		this._register(
+			autorun(reader => {
+				if (!issuesActive.read(reader)) {
+					return;
+				}
+				for (const ref of issueRefs.read(reader)) {
+					const reference = reader.store.add(gitHubService.createIssueModelReference(ref.owner, ref.repo, ref.number));
+					const model = reference.object;
+					model.refresh({ priority: 'visible' });
+					const shouldPoll = derived(this, pollReader => model.issue.read(pollReader)?.state !== GitHubIssueState.Closed);
+					reader.store.add(
+						autorun(pollReader => {
+							if (shouldPoll.read(pollReader)) {
+								pollReader.store.add(model.startPolling());
+							}
+						})
+					);
+				}
+			})
+		);
 		const issueSections = derived(this, reader => {
 			const session = this._session.read(reader);
 			const resolvedIssues = issues.read(reader);
 			this._issueCopyActions.retain(new Set(resolvedIssues.map(({ ref }) => `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`)));
-			this._issueHoverCache.retain(new Set(resolvedIssues.map(({ ref }) => `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`)), session ? `${session.providerId}/${session.sessionId}` : undefined);
-			return buildSessionIssueSections(resolvedIssues, session, commandService, clipboardService, openerService, activatePane, session ? artifactActions(session, reader) : undefined, this._issueHoverCache, (key, label, copy, copyValue) => this._issueCopyActions.get(key, label, copy, copyValue, 'sessionChatPills.copyIssue'));
+			this._issueHoverCache.retain(
+				new Set(resolvedIssues.map(({ ref }) => `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}/${ref.number}`)),
+				session ? `${session.providerId}/${session.sessionId}` : undefined
+			);
+			return buildSessionIssueSections(
+				resolvedIssues,
+				session,
+				commandService,
+				clipboardService,
+				openerService,
+				activatePane,
+				session ? artifactActions(session, reader) : undefined,
+				this._issueHoverCache,
+				(key, label, copy, copyValue) => this._issueCopyActions.get(key, label, copy, copyValue, 'sessionChatPills.copyIssue')
+			);
 		});
 		const issueIcon = derived(this, reader => {
 			const resolved = groupSessionIssues(issues.read(reader));
@@ -575,20 +793,38 @@ export class SessionChatInputToolbar extends Disposable {
 			return computeAggregateIssueIcon(resolved.map(({ issue }) => issue));
 		});
 		// Integrated pull requests and issues without a pill of their own stay in these pills, with their integration's presentation.
-		const plainPullRequestSections = derived(this, reader => pullRequestSections.read(reader)
-			.map(section => ({ ...section, entries: section.entries.filter(entry => !sessionArtifacts.hasOwnPill(entry.id, reader)).map(entry => sessionArtifacts.decorateEntry(entry, reader)) })));
-		const plainIssueSections = derived(this, reader => issueSections.read(reader)
-			.map(section => ({ ...section, entries: section.entries.filter(entry => !sessionArtifacts.hasOwnPill(entry.id, reader)).map(entry => sessionArtifacts.decorateEntry(entry, reader)) })));
+		const plainPullRequestSections = derived(this, reader =>
+			pullRequestSections.read(reader).map(section => ({
+				...section,
+				entries: section.entries
+					.filter(entry => !sessionArtifacts.hasOwnPill(entry.id, reader))
+					.map(entry => sessionArtifacts.decorateEntry(entry, reader))
+			}))
+		);
+		const plainIssueSections = derived(this, reader =>
+			issueSections.read(reader).map(section => ({
+				...section,
+				entries: section.entries
+					.filter(entry => !sessionArtifacts.hasOwnPill(entry.id, reader))
+					.map(entry => sessionArtifacts.decorateEntry(entry, reader))
+			}))
+		);
 		const pullRequestData = createSessionPullRequestPillData(plainPullRequestSections, visibility.pullRequests, pullRequestPresentation.icon);
 		const activityBarPullRequests = createSessionPullRequestPillData(pullRequestSections, visibility.pullRequests, pullRequestPresentation.icon);
-		const openerChanges = observableSignalFromEvent(this, Event.any<unknown>(
-			extensionService.onDidChangeExtensions,
-			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(externalUriOpenersSettingId)),
-		));
-		const activityBarOpenerRefs = derivedOpts<readonly { id: string; uri: URI }[]>({
-			owner: this,
-			equalsFn: (a, b) => a.length === b.length && a.every((ref, index) => ref.id === b[index].id && isEqual(ref.uri, b[index].uri)),
-		}, reader => pullRequestRefs.read(reader).map(ref => ({ id: ref.recordedReferenceId ?? ref.uri.toString(), uri: ref.uri })));
+		const openerChanges = observableSignalFromEvent(
+			this,
+			Event.any<unknown>(
+				extensionService.onDidChangeExtensions,
+				Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(externalUriOpenersSettingId))
+			)
+		);
+		const activityBarOpenerRefs = derivedOpts<readonly { id: string; uri: URI }[]>(
+			{
+				owner: this,
+				equalsFn: (a, b) => a.length === b.length && a.every((ref, index) => ref.id === b[index].id && isEqual(ref.uri, b[index].uri))
+			},
+			reader => pullRequestRefs.read(reader).map(ref => ({ id: ref.recordedReferenceId ?? ref.uri.toString(), uri: ref.uri }))
+		);
 		let supportedOpenerUris = new Set<string>();
 		const activityBarOpeners = derived(this, reader => {
 			openerChanges.read(reader);
@@ -597,26 +833,33 @@ export class SessionChatInputToolbar extends Disposable {
 				return constObservable<ReadonlySet<string>>(new Set());
 			}
 			const refs = activityBarOpenerRefs.read(reader);
-			const supported = observableValue<ReadonlySet<string>>(this, new Set(refs.filter(ref => supportedOpenerUris.has(ref.uri.toString())).map(ref => ref.id)));
+			const supported = observableValue<ReadonlySet<string>>(
+				this,
+				new Set(refs.filter(ref => supportedOpenerUris.has(ref.uri.toString())).map(ref => ref.id))
+			);
 			const cancellation = new CancellationTokenSource();
 			const check = toDisposable(() => cancellation.dispose(true));
 			this._activityBarOpenerCheck.value = check;
-			reader.store.add(toDisposable(() => {
-				if (this._activityBarOpenerCheck.value === check) {
-					this._activityBarOpenerCheck.clear();
-				}
-			}));
-			void Promise.all(refs.map(async ref => {
-				try {
-					const opener = await externalUriOpenerService.getOpener(ref.uri, { sourceUri: ref.uri }, cancellation.token);
-					return opener ? ref : undefined;
-				} catch (error) {
-					if (!cancellation.token.isCancellationRequested) {
-						logService.error('[SessionChatInputToolbar] Could not resolve GitHub activity bar opener', error);
+			reader.store.add(
+				toDisposable(() => {
+					if (this._activityBarOpenerCheck.value === check) {
+						this._activityBarOpenerCheck.clear();
 					}
-					return undefined;
-				}
-			})).then(ids => {
+				})
+			);
+			void Promise.all(
+				refs.map(async ref => {
+					try {
+						const opener = await externalUriOpenerService.getOpener(ref.uri, { sourceUri: ref.uri }, cancellation.token);
+						return opener ? ref : undefined;
+					} catch (error) {
+						if (!cancellation.token.isCancellationRequested) {
+							logService.error('[SessionChatInputToolbar] Could not resolve GitHub activity bar opener', error);
+						}
+						return undefined;
+					}
+				})
+			).then(ids => {
 				if (!cancellation.token.isCancellationRequested) {
 					const refs = coalesce(ids);
 					supportedOpenerUris = new Set(refs.map(ref => ref.uri.toString()));
@@ -626,63 +869,100 @@ export class SessionChatInputToolbar extends Disposable {
 			return supported;
 		});
 		const activeEditor = observableFromEvent(this, editorService.onDidActiveEditorChange, () => editorService.activeEditor);
-		const editorPaneVisible = observableFromEvent(this, layoutService.onDidChangePartVisibility, () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
+		const editorPaneVisible = observableFromEvent(this, layoutService.onDidChangePartVisibility, () =>
+			layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
+		);
 		this.activityBarActions = derived(this, reader => {
 			if (!pillsVisible.read(reader) || this._debugData.read(reader) || entitlementService.sentimentObs.read(reader).hidden) {
 				return [];
 			}
 			const chat = this._chat.read(reader);
 			const session = this._session.read(reader);
-			const createAction = (id: string, title: string, sections: IObservable<readonly IChatPillSection[]>, icon: ThemeIcon, viewType: string, refs: readonly IGitHubPullRequestRef[]): IAction[] => {
+			const createAction = (
+				id: string,
+				title: string,
+				sections: IObservable<readonly IChatPillSection[]>,
+				icon: ThemeIcon,
+				viewType: string,
+				refs: readonly IGitHubPullRequestRef[]
+			): IAction[] => {
 				const supported = activityBarOpeners.read(reader).read(reader);
 				const entries = getChatPillEntries(sections.read(reader)).filter(entry => supported.has(entry.id));
 				if (!entries.length) {
 					return [];
 				}
-				const label = entries.length === 1
-					? entries[0].ariaLabel ?? entries[0].label
-					: localize('sessionChatPills.activityBar.openEntries', "{0} ({1})", title, entries.length);
-				const matchesEditor = (editor: EditorInput | undefined, availableEntries = entries) => !!editor && !editor.isDisposed() && (
-					editor instanceof WebviewInput && editor.providerId === viewType
-					|| !!editor.resource && refs.some(ref => availableEntries.some(entry => entry.id === (ref.recordedReferenceId ?? ref.uri.toString())) && isEqual(ref.uri, editor.resource)));
+				const label =
+					entries.length === 1
+						? (entries[0].ariaLabel ?? entries[0].label)
+						: localize('sessionChatPills.activityBar.openEntries', '{0} ({1})', title, entries.length);
+				const matchesEditor = (editor: EditorInput | undefined, availableEntries = entries) =>
+					!!editor &&
+					!editor.isDisposed() &&
+					((editor instanceof WebviewInput && editor.providerId === viewType) ||
+						(!!editor.resource &&
+							refs.some(
+								ref =>
+									availableEntries.some(entry => entry.id === (ref.recordedReferenceId ?? ref.uri.toString())) &&
+									isEqual(ref.uri, editor.resource)
+							)));
 				const checked = editorPaneVisible.read(reader) && matchesEditor(activeEditor.read(reader));
 				const currentEntries = () => {
-					if (this._store.isDisposed || !pillsVisible.read(undefined) || this._debugData.read(undefined) || entitlementService.sentimentObs.read(undefined).hidden || this._chat.read(undefined) !== chat || this._session.read(undefined) !== session) {
+					if (
+						this._store.isDisposed ||
+						!pillsVisible.read(undefined) ||
+						this._debugData.read(undefined) ||
+						entitlementService.sentimentObs.read(undefined).hidden ||
+						this._chat.read(undefined) !== chat ||
+						this._session.read(undefined) !== session
+					) {
 						return [];
 					}
 					const supported = activityBarOpeners.read(undefined).read(undefined);
 					return getChatPillEntries(sections.read(undefined)).filter(entry => supported.has(entry.id));
 				};
-				return [toAction({
-					id, label, class: ThemeIcon.asClassName(icon), checked,
-					run: async () => {
-						const entries = currentEntries();
-						if (!entries.length) {
-							return;
-						}
-						if (layoutService.isVisible(Parts.EDITOR_PART, mainWindow) && matchesEditor(editorService.activeEditor, entries)) {
-							hostLayoutService.sidePane?.hideSidePane();
-							return;
-						}
-						const editors = editorService.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE);
-						const existing = editors.find(({ editor }) => editor === editorService.activeEditor && matchesEditor(editor, entries))
-							?? editors.find(({ editor }) => matchesEditor(editor, entries));
-						if (existing) {
-							const target = getEditorTarget(chatWindowService, this._sessionHost);
-							if (!target) {
-								logService.trace('[SessionChatInputToolbar] The chat window of the chat is not available, not revealing its editor');
+				return [
+					toAction({
+						id,
+						label,
+						class: ThemeIcon.asClassName(icon),
+						checked,
+						run: async () => {
+							const entries = currentEntries();
+							if (!entries.length) {
 								return;
 							}
-							revealEditorTarget(hostLayoutService, target);
-							await editorService.openEditor(existing.editor, { revealIfOpened: true }, getEditorTargetGroup(target, existing.groupId));
-							return;
+							if (layoutService.isVisible(Parts.EDITOR_PART, mainWindow) && matchesEditor(editorService.activeEditor, entries)) {
+								hostLayoutService.sidePane?.hideSidePane();
+								return;
+							}
+							const editors = editorService.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE);
+							const existing =
+								editors.find(({ editor }) => editor === editorService.activeEditor && matchesEditor(editor, entries)) ??
+								editors.find(({ editor }) => matchesEditor(editor, entries));
+							if (existing) {
+								const target = getEditorTarget(chatWindowService, this._sessionHost);
+								if (!target) {
+									logService.trace('[SessionChatInputToolbar] The chat window of the chat is not available, not revealing its editor');
+									return;
+								}
+								revealEditorTarget(hostLayoutService, target);
+								await editorService.openEditor(existing.editor, { revealIfOpened: true }, getEditorTargetGroup(target, existing.groupId));
+								return;
+							}
+							entries[0].open();
 						}
-						entries[0].open();
-					},
-				})];
+					})
+				];
 			};
 			return [
-				...createAction(OPEN_PULL_REQUEST_ACTION_ID, localize('sessionChatPills.activityBar.openPullRequest', "Open Pull Request"), activityBarPullRequests.sections, activityBarPullRequests.icon.read(reader), 'PullRequestOverview', pullRequestRefs.read(reader)),
+				...createAction(
+					OPEN_PULL_REQUEST_ACTION_ID,
+					localize('sessionChatPills.activityBar.openPullRequest', 'Open Pull Request'),
+					activityBarPullRequests.sections,
+					activityBarPullRequests.icon.read(reader),
+					'PullRequestOverview',
+					pullRequestRefs.read(reader)
+				)
 			];
 		});
 		const pinScope = derived(this, reader => {
@@ -706,88 +986,119 @@ export class SessionChatInputToolbar extends Disposable {
 				const entry = pullRequests.get(base.id) ?? issues.get(base.id) ?? base;
 				const decorated = sessionArtifacts.decorateEntry(entry, reader);
 				const isArtifact = artifacts.find(artifact => artifact.id === base.id)?.isArtifact === true;
-				const kind = pullRequests.has(base.id) ? SessionChatPillKind.PullRequests : issues.has(base.id) ? SessionChatPillKind.Issues
-					: isArtifact ? SessionChatPillKind.Artifacts : SessionChatPillKind.References;
-				return [{
-					entry, presentation, kind, isArtifact,
-					visible: kind !== SessionChatPillKind.PullRequests
-						|| visibility.pullRequests.isVisible(getPullRequestStatusFromIcon(decorated.icon) ?? pullRequests.get(base.id)?.pullRequestState, reader),
-				}];
+				const kind = pullRequests.has(base.id)
+					? SessionChatPillKind.PullRequests
+					: issues.has(base.id)
+						? SessionChatPillKind.Issues
+						: isArtifact
+							? SessionChatPillKind.Artifacts
+							: SessionChatPillKind.References;
+				return [
+					{
+						entry,
+						presentation,
+						kind,
+						isArtifact,
+						visible:
+							kind !== SessionChatPillKind.PullRequests ||
+							visibility.pullRequests.isVisible(
+								getPullRequestStatusFromIcon(decorated.icon) ?? pullRequests.get(base.id)?.pullRequestState,
+								reader
+							)
+					}
+				];
 			});
 		});
-		const integratedSources = this._register(instantiationService.createInstance(ArtifactIntegrationPillSources, integratedItems, pinScope, detailsHost)).sources;
+		const integratedSources = this._register(
+			instantiationService.createInstance(ArtifactIntegrationPillSources, integratedItems, pinScope, detailsHost)
+		).sources;
 		const changesLabel = derived(this, reader => {
 			const session = this._session.read(reader);
 			const chat = this._chat.read(reader);
 			const isNested = isNestedChat(session, chat, reader);
 			const chatWorkspace = chat?.workspace?.read(reader);
-			if (isCloudSandboxSession(session) || (isNested && getChangesPillChangesetId(session, chat, chatWorkspace, reader) === SESSION_CHANGES_CHANGESET_ID)) {
-				return localize('sessionChatPills.sessionChanges', "Session Changes");
+			if (
+				isCloudSandboxSession(session) ||
+				(isNested && getChangesPillChangesetId(session, chat, chatWorkspace, reader) === SESSION_CHANGES_CHANGESET_ID)
+			) {
+				return localize('sessionChatPills.sessionChanges', 'Session Changes');
 			}
 			// A nested chat showing Branch Changes works on a branch of its own.
 			const workspace = isNested ? chatWorkspace : session?.workspace.read(reader);
 			const branch = workspace?.folders[0]?.gitRepository?.branchName?.trim();
 			return branch
-				? localize('sessionChatPills.allChangesOnBranch', "All Changes ({0})", branch)
-				: localize('sessionChatPills.allChanges', "All Changes");
+				? localize('sessionChatPills.allChangesOnBranch', 'All Changes ({0})', branch)
+				: localize('sessionChatPills.allChanges', 'All Changes');
 		});
-		const sources = this._register(instantiationService.createInstance(StandardChatInputPillSources, {
-			changes: {
-				stats: this._diffStats,
-				label: changesLabel,
-				open: () => {
-					const session = this._session.get();
-					if (!session || this._debugData.get()) {
-						return;
-					}
-					const chat = this._chat.get();
-					const workspace = chat?.workspace?.get() ?? session.workspace.get();
-					const target = getEditorTarget(chatWindowService, this._sessionHost);
-					if (!target) {
-						logService.trace('[SessionChatInputToolbar] The chat window of the chat is not available, not opening its changes');
-						return;
-					}
-					revealEditorTarget(hostLayoutService, target);
-					void sessionChangesService.openChangesEditor(session.resource, {
-						changesetSelection: {
-							kind: 'id',
-							id: getChangesPillChangesetId(session, chat, workspace, undefined),
+		const sources = this._register(
+			instantiationService.createInstance(
+				StandardChatInputPillSources,
+				{
+					changes: {
+						stats: this._diffStats,
+						label: changesLabel,
+						open: () => {
+							const session = this._session.get();
+							if (!session || this._debugData.get()) {
+								return;
+							}
+							const chat = this._chat.get();
+							const workspace = chat?.workspace?.get() ?? session.workspace.get();
+							const target = getEditorTarget(chatWindowService, this._sessionHost);
+							if (!target) {
+								logService.trace('[SessionChatInputToolbar] The chat window of the chat is not available, not opening its changes');
+								return;
+							}
+							revealEditorTarget(hostLayoutService, target);
+							void sessionChangesService.openChangesEditor(
+								session.resource,
+								{
+									changesetSelection: {
+										kind: 'id',
+										id: getChangesPillChangesetId(session, chat, workspace, undefined)
+									},
+									chatResource: target !== 'main' ? chat?.resource : undefined
+								},
+								target !== 'main' ? target.mainPart.activeGroup : undefined
+							);
 						},
-						chatResource: target !== 'main' ? chat?.resource : undefined,
-					}, target !== 'main' ? target.mainPart.activeGroup : undefined);
+						getContextMenuPrimaryActions: () => changesOptions?.contextMenuActions?.() ?? []
+					},
+					pullRequests: pullRequestData,
+					issues: {
+						sections: plainIssueSections,
+						icon: issueIcon
+					},
+					artifacts: { sections: this._artifactSections },
+					references: { sections: this._referenceSections },
+					customizations: { sections: this._customizationSections },
+					canvases: { sections: this._canvases.sections },
+					browsers: { sections: this._browsers.sections },
+					subagents: this._backgroundActivities,
+					backgroundShells
 				},
-				getContextMenuPrimaryActions: () => changesOptions?.contextMenuActions?.() ?? [],
-			},
-			pullRequests: pullRequestData,
-			issues: {
-				sections: plainIssueSections,
-				icon: issueIcon,
-
-			},
-			artifacts: { sections: this._artifactSections },
-			references: { sections: this._referenceSections },
-			customizations: { sections: this._customizationSections },
-			canvases: { sections: this._canvases.sections },
-			browsers: { sections: this._browsers.sections },
-			subagents: this._backgroundActivities,
-			backgroundShells,
-		}, SESSION_CHAT_PILL_KINDS, pinScope));
+				SESSION_CHAT_PILL_KINDS,
+				pinScope
+			)
+		);
 		const actionRunner = this._register(new SessionActivatingActionRunner(this._sessionHost, this._sessionsService, () => this._actionTarget()));
-		this._inputPills = this._register(instantiationService.createInstance(ChatInputPills, undefined, {
-			debugName: 'SessionChatInputToolbar.content',
-			compact,
-			enabled: pillsVisible,
-			sources: derived(reader => {
-				const changesHidden = changesOptions?.hidden?.read(reader) ?? false;
-				return sources.sources
-					.filter(source => !changesHidden || source.kind !== SessionChatPillKind.Changes)
-					.flatMap(source => source.kind === SessionChatPillKind.Artifacts ? [...integratedSources.read(reader), source] : [source]);
-			}),
-			offeredKinds: SESSION_CHAT_PILL_KINDS,
-			context: this._session,
-			actionRunner,
-			focusFallback,
-		}));
+		this._inputPills = this._register(
+			instantiationService.createInstance(ChatInputPills, undefined, {
+				debugName: 'SessionChatInputToolbar.content',
+				compact,
+				enabled: pillsVisible,
+				sources: derived(reader => {
+					const changesHidden = changesOptions?.hidden?.read(reader) ?? false;
+					return sources.sources
+						.filter(source => !changesHidden || source.kind !== SessionChatPillKind.Changes)
+						.flatMap(source => (source.kind === SessionChatPillKind.Artifacts ? [...integratedSources.read(reader), source] : [source]));
+				}),
+				offeredKinds: SESSION_CHAT_PILL_KINDS,
+				context: this._session,
+				actionRunner,
+				focusFallback
+			})
+		);
 		this.element = this._inputPills.element;
 		this.element.classList.add('session-chat-input-toolbar');
 		this.onDidChangeChatPetPlatform = this._inputPills.onDidChange;
@@ -841,7 +1152,6 @@ export class SessionChatInputToolbar extends Disposable {
 	getDebugData(): ISessionChatPillsDebugData | undefined {
 		return this._debugData.get();
 	}
-
 }
 
 /**
@@ -849,7 +1159,12 @@ export class SessionChatInputToolbar extends Disposable {
  * sessions the main window shows list all chats of their session, including those shown in other windows; then the
  * panes of the grid, its active pane among them.
  */
-export function findSessionOfChat(paneSession: ISession | undefined, sessionsService: Pick<ISessionsService, 'panes'>, chatResource: URI, reader: IReader | undefined): ISession | undefined {
+export function findSessionOfChat(
+	paneSession: ISession | undefined,
+	sessionsService: Pick<ISessionsService, 'panes'>,
+	chatResource: URI,
+	reader: IReader | undefined
+): ISession | undefined {
 	if (paneSession?.chats.read(reader).some(c => isEqual(c.resource, chatResource))) {
 		return paneSession;
 	}

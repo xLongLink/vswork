@@ -28,7 +28,8 @@ export function getDocumentContext(documentUri: string, workspaceFolders: Worksp
 				// starts with a schema
 				return ref;
 			}
-			if (ref[0] === '/') { // resolve absolute path against the current workspace folder
+			if (ref[0] === '/') {
+				// resolve absolute path against the current workspace folder
 				const folderUri = getRootFolder();
 				if (folderUri) {
 					return folderUri + ref.substr(1);
@@ -44,7 +45,7 @@ export function getDocumentContext(documentUri: string, workspaceFolders: Worksp
 			}
 			const baseUriDir = baseUri.path.endsWith('/') ? baseUri : Utils.dirname(baseUri);
 			return Utils.resolvePath(baseUriDir, ref).toString(true);
-		},
+		}
 	};
 }
 

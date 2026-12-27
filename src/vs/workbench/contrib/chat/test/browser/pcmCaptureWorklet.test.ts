@@ -8,21 +8,27 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IPcmCapturePort, IPcmCaptureTimers, PCM_FLUSH_ACK, PCM_FLUSH_REQUEST, wirePcmCapturePort } from '../../browser/pcmCaptureWorklet.js';
 
 suite('PcmCaptureWorklet', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** A fake worklet port plus manually-fired timers, driven by the test. */
 	function createHarness(onChunk: (samples: Float32Array) => void) {
 		const posted: unknown[] = [];
 		const port = {
-			postMessage(message: unknown) { posted.push(message); },
-			onmessage: null,
+			postMessage(message: unknown) {
+				posted.push(message);
+			},
+			onmessage: null
 		} as IPcmCapturePort;
 
 		let scheduled: (() => void) | undefined;
 		const timers = {
-			setTimeout(handler: TimerHandler) { scheduled = handler as () => void; return 1; },
-			clearTimeout() { scheduled = undefined; },
+			setTimeout(handler: TimerHandler) {
+				scheduled = handler as () => void;
+				return 1;
+			},
+			clearTimeout() {
+				scheduled = undefined;
+			}
 		} as unknown as IPcmCaptureTimers;
 
 		const { flush } = wirePcmCapturePort(port, timers, onChunk);
@@ -31,7 +37,7 @@ suite('PcmCaptureWorklet', () => {
 			posted,
 			deliver: (data: unknown) => (port.onmessage as ((ev: MessageEvent) => void) | null)?.({ data } as MessageEvent),
 			fireTimeout: () => scheduled?.(),
-			hasPendingTimeout: () => scheduled !== undefined,
+			hasPendingTimeout: () => scheduled !== undefined
 		};
 	}
 

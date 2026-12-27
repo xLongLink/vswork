@@ -16,9 +16,15 @@ class TestElectronDebugger extends EventEmitter {
 	private attached = false;
 	evaluate: (() => Promise<unknown>) | undefined;
 
-	attach(): void { this.attached = true; }
-	detach(): void { this.attached = false; }
-	isAttached(): boolean { return this.attached; }
+	attach(): void {
+		this.attached = true;
+	}
+	detach(): void {
+		this.attached = false;
+	}
+	isAttached(): boolean {
+		return this.attached;
+	}
 
 	async sendCommand(method: string): Promise<unknown> {
 		if ((method === 'Runtime.evaluate' || method === 'Runtime.callFunctionOn') && this.evaluate) {
@@ -47,7 +53,7 @@ suite('BrowserViewDebugger', () => {
 		const webContents = Object.assign(new EventEmitter(), {
 			debugger: electronDebugger,
 			getOrCreateDevToolsTargetId: () => 'page',
-			isDestroyed: () => false,
+			isDestroyed: () => false
 		});
 		const dialogs = disposables.add(new BrowserViewDialogs());
 		const debuggerInstance = disposables.add(new BrowserViewDebugger({ webContents, dialogs } as unknown as BrowserView));
@@ -62,17 +68,27 @@ suite('BrowserViewDebugger', () => {
 
 		electronDebugger.fireEvent('Target.targetInfoChanged', { targetInfo: targetInfo('page', 'about:blank') });
 
-		assert.deepStrictEqual(changes.map(info => [info.targetId, info.url]), [['page', 'about:blank']]);
+		assert.deepStrictEqual(
+			changes.map(info => [info.targetId, info.url]),
+			[['page', 'about:blank']]
+		);
 	});
 
 	test('reports changes for discovered sub-targets and ignores unrelated targets', async () => {
 		const { electronDebugger, changes } = await createDebugger();
 
-		electronDebugger.fireEvent('Target.attachedToTarget', { sessionId: 'worker-session', targetInfo: targetInfo('worker', '', 'worker'), waitingForDebugger: false });
+		electronDebugger.fireEvent('Target.attachedToTarget', {
+			sessionId: 'worker-session',
+			targetInfo: targetInfo('worker', '', 'worker'),
+			waitingForDebugger: false
+		});
 		electronDebugger.fireEvent('Target.targetInfoChanged', { targetInfo: targetInfo('worker', 'https://example.com/worker.js', 'worker') });
 		electronDebugger.fireEvent('Target.targetInfoChanged', { targetInfo: targetInfo('other-page', 'https://example.com/') });
 
-		assert.deepStrictEqual(changes.map(info => [info.targetId, info.url]), [['worker', 'https://example.com/worker.js']]);
+		assert.deepStrictEqual(
+			changes.map(info => [info.targetId, info.url]),
+			[['worker', 'https://example.com/worker.js']]
+		);
 	});
 
 	test('projects the queue to CDP in order without native duplicates', async () => {
@@ -80,22 +96,37 @@ suite('BrowserViewDebugger', () => {
 		const sessions: ICDPConnection[] = [];
 		disposables.add(debuggerInstance.onSessionCreated(({ session }) => sessions.push(session)));
 		electronDebugger.fireEvent('Target.attachedToTarget', { sessionId: 'first', targetInfo: targetInfo('page', ''), waitingForDebugger: false });
-		electronDebugger.fireEvent('Target.attachedToTarget', { sessionId: 'child', targetInfo: targetInfo('iframe', '', 'iframe'), waitingForDebugger: false });
+		electronDebugger.fireEvent('Target.attachedToTarget', {
+			sessionId: 'child',
+			targetInfo: targetInfo('iframe', '', 'iframe'),
+			waitingForDebugger: false
+		});
 		const events: CDPEvent[] = [];
 		for (const session of sessions) {
 			disposables.add(session.onEvent(event => events.push(event)));
 		}
-		dialogs.request({ type: 'alert', origin: 'https://example.com', message: 'First' }, () => { });
-		dialogs.request({ type: 'prompt', origin: 'https://example.com', message: 'Second', defaultPrompt: 'initial' }, () => { });
+		dialogs.request({ type: 'alert', origin: 'https://example.com', message: 'First' }, () => {});
+		dialogs.request({ type: 'prompt', origin: 'https://example.com', message: 'Second', defaultPrompt: 'initial' }, () => {});
 		electronDebugger.fireEvent('Page.javascriptDialogOpening', { type: 'alert', message: 'native duplicate' }, 'first');
 		dialogs.respond(dialogs.pendingDialog!.requestId, { accept: true });
 		dialogs.respond(dialogs.pendingDialog!.requestId, { accept: true, promptText: 'answer' });
-		assert.deepStrictEqual(events.map(event => [event.sessionId, event.method, event.params]), [
-			['first', 'Page.javascriptDialogOpening', { type: 'alert', message: 'First', defaultPrompt: '', url: 'https://example.com', hasBrowserHandler: true }],
-			['first', 'Page.javascriptDialogClosed', { result: true, userInput: '' }],
-			['first', 'Page.javascriptDialogOpening', { type: 'prompt', message: 'Second', defaultPrompt: 'initial', url: 'https://example.com', hasBrowserHandler: true }],
-			['first', 'Page.javascriptDialogClosed', { result: true, userInput: 'answer' }],
-		]);
+		assert.deepStrictEqual(
+			events.map(event => [event.sessionId, event.method, event.params]),
+			[
+				[
+					'first',
+					'Page.javascriptDialogOpening',
+					{ type: 'alert', message: 'First', defaultPrompt: '', url: 'https://example.com', hasBrowserHandler: true }
+				],
+				['first', 'Page.javascriptDialogClosed', { result: true, userInput: '' }],
+				[
+					'first',
+					'Page.javascriptDialogOpening',
+					{ type: 'prompt', message: 'Second', defaultPrompt: 'initial', url: 'https://example.com', hasBrowserHandler: true }
+				],
+				['first', 'Page.javascriptDialogClosed', { result: true, userInput: 'answer' }]
+			]
+		);
 	});
 
 	for (const method of ['Runtime.evaluate', 'Runtime.callFunctionOn']) {
@@ -113,8 +144,8 @@ suite('BrowserViewDebugger', () => {
 				return value;
 			});
 			await evaluated.p;
-			dialogs.request({ type: 'confirm', origin: 'null', message: 'Opaque iframe' }, () => { });
-			dialogs.request({ type: 'prompt', origin: 'https://example.com', message: 'Next dialog' }, () => { });
+			dialogs.request({ type: 'confirm', origin: 'null', message: 'Opaque iframe' }, () => {});
+			dialogs.request({ type: 'prompt', origin: 'https://example.com', message: 'Next dialog' }, () => {});
 			result.complete({ result: { value: true } });
 			await result.p;
 			await Promise.resolve();
@@ -124,17 +155,26 @@ suite('BrowserViewDebugger', () => {
 			const whileSecondDialog = completed;
 			dialogs.respond(dialogs.pendingDialog!.requestId, { accept: true, promptText: 'answer' });
 			const value = await evaluation;
-			assert.deepStrictEqual({ whileFirstDialog, whileSecondDialog, completed, value }, {
-				whileFirstDialog: false, whileSecondDialog: false, completed: true, value: { result: { value: true } },
-			});
+			assert.deepStrictEqual(
+				{ whileFirstDialog, whileSecondDialog, completed, value },
+				{
+					whileFirstDialog: false,
+					whileSecondDialog: false,
+					completed: true,
+					value: { result: { value: true } }
+				}
+			);
 		});
 	}
 
 	test('does not start evaluation during a queued dialog and rejects it on debugger disposal', async () => {
 		const { electronDebugger, debuggerInstance, dialogs } = await createDebugger();
 		let evaluated = false;
-		electronDebugger.evaluate = async () => { evaluated = true; return {}; };
-		dialogs.request({ type: 'alert', origin: 'https://example.com', message: 'Pending' }, () => { });
+		electronDebugger.evaluate = async () => {
+			evaluated = true;
+			return {};
+		};
+		dialogs.request({ type: 'alert', origin: 'https://example.com', message: 'Pending' }, () => {});
 		const evaluation = debuggerInstance.sendCommand('Runtime.callFunctionOn');
 		const rejected = assert.rejects(evaluation, /Browser view debugger is disposed/);
 		debuggerInstance.dispose();

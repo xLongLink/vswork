@@ -16,7 +16,15 @@ import { hc_black, hc_light, vs, vs_dark } from '../common/themes.js';
 import { IEnvironmentService } from '../../../platform/environment/common/environment.js';
 import { Registry } from '../../../platform/registry/common/platform.js';
 import { asCssVariableName, ColorIdentifier, Extensions, IColorRegistry } from '../../../platform/theme/common/colorRegistry.js';
-import { Extensions as ThemingExtensions, ICssStyleCollector, IFileIconTheme, IProductIconTheme, IThemingRegistry, ITokenStyle, IFontTokenOptions } from '../../../platform/theme/common/themeService.js';
+import {
+	Extensions as ThemingExtensions,
+	ICssStyleCollector,
+	IFileIconTheme,
+	IProductIconTheme,
+	IThemingRegistry,
+	ITokenStyle,
+	IFontTokenOptions
+} from '../../../platform/theme/common/themeService.js';
 import { IDisposable, Disposable } from '../../../base/common/lifecycle.js';
 import { ColorScheme, isDark, isHighContrast } from '../../../platform/theme/common/theme.js';
 import { getIconsStyleSheet, UnthemedProductIconTheme } from '../../../platform/theme/browser/iconsStyleSheet.js';
@@ -31,7 +39,6 @@ const colorRegistry = Registry.as<IColorRegistry>(Extensions.ColorContribution);
 const themingRegistry = Registry.as<IThemingRegistry>(ThemingExtensions.ThemingContribution);
 
 class StandaloneTheme implements IStandaloneTheme {
-
 	public readonly id: string;
 	public readonly themeName: string;
 
@@ -120,10 +127,14 @@ class StandaloneTheme implements IStandaloneTheme {
 
 	public get type(): ColorScheme {
 		switch (this.base) {
-			case VS_LIGHT_THEME_NAME: return ColorScheme.LIGHT;
-			case HC_BLACK_THEME_NAME: return ColorScheme.HIGH_CONTRAST_DARK;
-			case HC_LIGHT_THEME_NAME: return ColorScheme.HIGH_CONTRAST_LIGHT;
-			default: return ColorScheme.DARK;
+			case VS_LIGHT_THEME_NAME:
+				return ColorScheme.LIGHT;
+			case HC_BLACK_THEME_NAME:
+				return ColorScheme.HIGH_CONTRAST_DARK;
+			case HC_LIGHT_THEME_NAME:
+				return ColorScheme.HIGH_CONTRAST_LIGHT;
+			default:
+				return ColorScheme.DARK;
 		}
 	}
 
@@ -187,12 +198,7 @@ class StandaloneTheme implements IStandaloneTheme {
 }
 
 function isBuiltinTheme(themeName: string): themeName is BuiltinTheme {
-	return (
-		themeName === VS_LIGHT_THEME_NAME
-		|| themeName === VS_DARK_THEME_NAME
-		|| themeName === HC_BLACK_THEME_NAME
-		|| themeName === HC_LIGHT_THEME_NAME
-	);
+	return themeName === VS_LIGHT_THEME_NAME || themeName === VS_DARK_THEME_NAME || themeName === HC_BLACK_THEME_NAME || themeName === HC_LIGHT_THEME_NAME;
 }
 
 function getBuiltinRules(builtinTheme: BuiltinTheme): IStandaloneThemeData {
@@ -214,7 +220,6 @@ function newBuiltInTheme(builtinTheme: BuiltinTheme): StandaloneTheme {
 }
 
 export class StandaloneThemeService extends Disposable implements IStandaloneThemeService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onColorThemeChange = this._register(new Emitter<IStandaloneTheme>());
@@ -261,10 +266,12 @@ export class StandaloneThemeService extends Disposable implements IStandaloneThe
 		this.setTheme(VS_LIGHT_THEME_NAME);
 		this._onOSSchemeChanged();
 
-		this._register(iconsStyleSheet.onDidChange(() => {
-			this._codiconCSS = iconsStyleSheet.getCSS();
-			this._updateCSS();
-		}));
+		this._register(
+			iconsStyleSheet.onDidChange(() => {
+				this._codiconCSS = iconsStyleSheet.getCSS();
+				this._updateCSS();
+			})
+		);
 
 		addMatchMediaChangeListener(mainWindow, '(forced-colors: active)', () => {
 			// Update theme selection for auto-detecting high contrast
@@ -418,7 +425,7 @@ export class StandaloneThemeService extends Disposable implements IStandaloneThe
 
 	private _updateCSS(): void {
 		this._allCSS = `${this._codiconCSS}\n${this._themeCSS}`;
-		this._styleElements.forEach(styleElement => styleElement.textContent = this._allCSS);
+		this._styleElements.forEach(styleElement => (styleElement.textContent = this._allCSS));
 	}
 
 	public getFileIconTheme(): IFileIconTheme {
@@ -432,5 +439,4 @@ export class StandaloneThemeService extends Disposable implements IStandaloneThe
 	public getProductIconTheme(): IProductIconTheme {
 		return this._builtInProductIconTheme;
 	}
-
 }

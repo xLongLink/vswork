@@ -31,12 +31,12 @@ export interface IAgentHostDevTunnelStatus {
 
 export const agentHostDevTunnelValidator = vObj({
 	name: vString(),
-	tunnelId: vString(),
+	tunnelId: vString()
 });
 
 export const agentHostDevTunnelStatusValidator = vObj({
 	shared: vOptionalProp(vBoolean()),
-	tunnel: vOptionalProp(agentHostDevTunnelValidator),
+	tunnel: vOptionalProp(agentHostDevTunnelValidator)
 });
 
 const agentHostDevTunnelErrorReasons = [
@@ -55,14 +55,14 @@ const agentHostDevTunnelErrorReasons = [
 	/** Dev Tunnels rejected the sign-in the host's application has for that account. */
 	'signInRejected',
 	/** The tunnel didn't start for another reason, which the host logs. */
-	'failed',
+	'failed'
 ] as const;
 
 /**
  * Why a host couldn't share itself through a Dev Tunnel or stop sharing, so that clients can explain it in their own
  * words and name the host as they list it. It is the `reason` in the `data` of the error the host responds with.
  */
-export type AgentHostDevTunnelErrorReason = typeof agentHostDevTunnelErrorReasons[number];
+export type AgentHostDevTunnelErrorReason = (typeof agentHostDevTunnelErrorReasons)[number];
 
 /** The `data` of an error a host responds with when it couldn't share itself through a Dev Tunnel or stop sharing. */
 export interface IAgentHostDevTunnelErrorData {

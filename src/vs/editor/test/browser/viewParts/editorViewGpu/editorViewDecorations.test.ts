@@ -12,7 +12,6 @@ import { createBareFontInfoFromRawSettings } from '../../../../common/config/fon
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('EditorViewDecorationResolver', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	let editorRoot: HTMLElement;
@@ -36,19 +35,22 @@ suite('EditorViewDecorationResolver', () => {
 		return new EditorViewDecorationResolver(editorRoot);
 	}
 
-	function decoration(className: string, extra: Partial<{
-		inlineClassName: string;
-		isWholeLine: boolean;
-		showIfCollapsed: boolean;
-		zIndex: number;
-	}> = {}): ViewModelDecoration {
+	function decoration(
+		className: string,
+		extra: Partial<{
+			inlineClassName: string;
+			isWholeLine: boolean;
+			showIfCollapsed: boolean;
+			zIndex: number;
+		}> = {}
+	): ViewModelDecoration {
 		return new ViewModelDecoration(
 			new Range(2, 3, 4, 5),
 			ModelDecorationOptions.register({
 				description: 'test',
 				className,
-				...extra,
-			}),
+				...extra
+			})
 		);
 	}
 
@@ -56,7 +58,7 @@ suite('EditorViewDecorationResolver', () => {
 		test(`keeps probes in the main realm and reads owner-document styles (adopt first=${adoptBeforeConstruction})`, () => {
 			const iframe = document.createElement('iframe');
 			document.body.append(iframe);
-			const observer = new MutationObserver(() => { });
+			const observer = new MutationObserver(() => {});
 			try {
 				const ownerDocument = iframe.contentDocument!;
 				const ownerStyle = document.createElement('style');
@@ -75,23 +77,27 @@ suite('EditorViewDecorationResolver', () => {
 				const paint = cssResolver.resolve(decoration('owner-decoration'), 1)?.[0].kind;
 				const collect = (node: Node): Node[] => [node, ...Array.from(node.childNodes).flatMap(collect)];
 				const probes = observer.takeRecords().flatMap(record => Array.from(record.addedNodes).flatMap(collect));
-				assert.deepStrictEqual({
-					paint,
-					probes: probes.map(node => ({
-						mainRealm: node instanceof HTMLElement,
-						adopted: node.ownerDocument === ownerDocument,
-					})),
-					remainingChildren: editorRoot.childElementCount,
-				}, {
-					paint: { kind: 'background', color: 0x123456ff },
-					probes: Array.from({ length: 4 }, () => ({ mainRealm: true, adopted: true })),
-					remainingChildren: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						paint,
+						probes: probes.map(node => ({
+							mainRealm: node instanceof HTMLElement,
+							adopted: node.ownerDocument === ownerDocument
+						})),
+						remainingChildren: editorRoot.childElementCount
+					},
+					{
+						paint: { kind: 'background', color: 0x123456ff },
+						probes: Array.from({ length: 4 }, () => ({ mainRealm: true, adopted: true })),
+						remainingChildren: 0
+					}
+				);
 
 				ownerStyle.textContent = '.monaco-editor .owner-decoration { background-color: #654321; }';
 				cssResolver.clear();
 				assert.deepStrictEqual(cssResolver.resolve(decoration('owner-decoration'), 2)?.[0].kind, {
-					kind: 'background', color: 0x654321ff,
+					kind: 'background',
+					color: 0x654321ff
 				});
 			} finally {
 				observer.disconnect();
@@ -107,29 +113,31 @@ suite('EditorViewDecorationResolver', () => {
 		`);
 		const extensionDecoration = decoration('extension-background emphasized', { showIfCollapsed: true, zIndex: 30 });
 
-		assert.deepStrictEqual(cssResolver.resolve(extensionDecoration, 7), [{
-			id: 7,
-			styleId: 1,
-			zIndex: 30,
-			startLine: 1,
-			startColumn: 2,
-			endLine: 3,
-			endColumn: 4,
-			wholeLine: false,
-			fillLineBreak: false,
-			includeNewLines: false,
-			showIfCollapsed: true,
-			kind: { kind: 'background', color: 0x0a141e80 },
-		}]);
+		assert.deepStrictEqual(cssResolver.resolve(extensionDecoration, 7), [
+			{
+				id: 7,
+				styleId: 1,
+				zIndex: 30,
+				startLine: 1,
+				startColumn: 2,
+				endLine: 3,
+				endColumn: 4,
+				wholeLine: false,
+				fillLineBreak: false,
+				includeNewLines: false,
+				showIfCollapsed: true,
+				kind: { kind: 'background', color: 0x0a141e80 }
+			}
+		]);
 		styleElement.textContent = '.monaco-editor .extension-background.emphasized { background-color: red; }';
 		assert.deepStrictEqual(cssResolver.resolve(extensionDecoration, 8)?.[0].kind, {
 			kind: 'background',
-			color: 0x0a141e80,
+			color: 0x0a141e80
 		});
 		cssResolver.clear();
 		assert.deepStrictEqual(cssResolver.resolve(extensionDecoration, 9)?.[0].kind, {
 			kind: 'background',
-			color: 0xff0000ff,
+			color: 0xff0000ff
 		});
 	});
 
@@ -142,9 +150,9 @@ suite('EditorViewDecorationResolver', () => {
 
 	test('recognizes the supported SVG wave by computed paint shape', () => {
 		const svg = encodeURIComponent(
-			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 3" height="3" width="6">'
-			+ '<g fill="#f14c4c"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/>'
-			+ '<polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>'
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 3" height="3" width="6">' +
+				'<g fill="#f14c4c"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/>' +
+				'<polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>'
 		);
 		const cssResolver = resolver(`
 			.monaco-editor .extension-wave {
@@ -157,7 +165,7 @@ suite('EditorViewDecorationResolver', () => {
 			color: 0xf14c4cff,
 			style: 'wavy',
 			width: 3,
-			inside: true,
+			inside: true
 		});
 	});
 
@@ -175,13 +183,17 @@ suite('EditorViewDecorationResolver', () => {
 			}
 		`);
 
-		assert.deepStrictEqual(cssResolver.resolve(decoration('solid-box', { inlineClassName: 'independent-inline-paint' }), 4)?.map(item => item.kind), [
-			{ kind: 'background', color: 0x123456ff },
-			{ kind: 'border', color: 0xff0000ff, style: 'solid', width: 2 },
-		]);
-		assert.deepStrictEqual(cssResolver.resolve(decoration('dotted-box'), 6)?.map(item => item.kind), [
-			{ kind: 'border', color: 0x00ff00ff, style: 'dotted', width: 1 },
-		]);
+		assert.deepStrictEqual(
+			cssResolver.resolve(decoration('solid-box', { inlineClassName: 'independent-inline-paint' }), 4)?.map(item => item.kind),
+			[
+				{ kind: 'background', color: 0x123456ff },
+				{ kind: 'border', color: 0xff0000ff, style: 'solid', width: 2 }
+			]
+		);
+		assert.deepStrictEqual(
+			cssResolver.resolve(decoration('dotted-box'), 6)?.map(item => item.kind),
+			[{ kind: 'border', color: 0x00ff00ff, style: 'dotted', width: 1 }]
+		);
 	});
 
 	test('resolves solid, dotted and dashed bottom strokes with CSS box placement', () => {
@@ -191,22 +203,25 @@ suite('EditorViewDecorationResolver', () => {
 			.monaco-editor .dashed-underline { border-bottom: 1px dashed rgb(0, 0, 255); box-sizing: border-box; }
 		`);
 
-		assert.deepStrictEqual([
-			cssResolver.resolve(decoration('solid-underline'), 1)?.[0].kind,
-			cssResolver.resolve(decoration('dotted-underline'), 2)?.[0].kind,
-			cssResolver.resolve(decoration('dashed-underline'), 3)?.[0].kind,
-		], [
-			{ kind: 'underline', color: 0xff0000ff, style: 'solid', width: 2, inside: false },
-			{ kind: 'underline', color: 0x00ff00ff, style: 'dotted', width: 1, inside: true },
-			{ kind: 'underline', color: 0x0000ffff, style: 'dashed', width: 1, inside: true },
-		]);
+		assert.deepStrictEqual(
+			[
+				cssResolver.resolve(decoration('solid-underline'), 1)?.[0].kind,
+				cssResolver.resolve(decoration('dotted-underline'), 2)?.[0].kind,
+				cssResolver.resolve(decoration('dashed-underline'), 3)?.[0].kind
+			],
+			[
+				{ kind: 'underline', color: 0xff0000ff, style: 'solid', width: 2, inside: false },
+				{ kind: 'underline', color: 0x00ff00ff, style: 'dotted', width: 1, inside: true },
+				{ kind: 'underline', color: 0x0000ffff, style: 'dashed', width: 1, inside: true }
+			]
+		);
 	});
 
-	test('resolves a marker\'s box fill and double border in DOM paint order', () => {
+	test(`resolves a marker's box fill and double border in DOM paint order`, () => {
 		const svg = encodeURIComponent(
-			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 3" height="3" width="6">'
-			+ '<g fill="#00ff00"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/>'
-			+ '<polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>'
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 3" height="3" width="6">' +
+				'<g fill="#00ff00"><polygon points="5.5,0 2.5,3 1.1,3 4.1,0"/>' +
+				'<polygon points="4,0 6,2 6,0.6 5.4,0"/><polygon points="0,2 1,3 2.4,3 0,0.6"/></g></svg>'
 		);
 		// `.squiggly-error` with `editorError.border` and `editorError.background`.
 		const cssResolver = resolver(`
@@ -225,16 +240,15 @@ suite('EditorViewDecorationResolver', () => {
 
 		const wave = { kind: 'underline', color: 0x00ff00ff, style: 'wavy', width: 3, inside: true };
 		const fill = { kind: 'background', color: 0xff000033 };
-		assert.deepStrictEqual(cssResolver.resolve(decoration('marker'), 1, ['solid', 'double'])?.map(item => item.kind), [
-			wave,
-			{ kind: 'underline', color: 0xff0000ff, style: 'double', width: 4, inside: false },
-			fill,
-		]);
-		assert.deepStrictEqual(cssResolver.resolve(decoration('marker'), 4)?.map(item => item.kind), [
-			wave,
-			{ kind: 'underline', color: 0xff0000ff, style: 'solid', width: 1, inside: false },
-			fill,
-		], 'one stripe for renderers without double strokes');
+		assert.deepStrictEqual(
+			cssResolver.resolve(decoration('marker'), 1, ['solid', 'double'])?.map(item => item.kind),
+			[wave, { kind: 'underline', color: 0xff0000ff, style: 'double', width: 4, inside: false }, fill]
+		);
+		assert.deepStrictEqual(
+			cssResolver.resolve(decoration('marker'), 4)?.map(item => item.kind),
+			[wave, { kind: 'underline', color: 0xff0000ff, style: 'solid', width: 1, inside: false }, fill],
+			'one stripe for renderers without double strokes'
+		);
 	});
 
 	test('keeps unsupported computed paint on the DOM fallback', () => {
@@ -268,15 +282,21 @@ suite('EditorViewDecorationResolver', () => {
 		const unfocused = { scoped: resolve('focus-scoped'), only: resolve('focus-only') };
 		cssResolver.setFocused(true);
 		const focused = { unscoped: resolve('unscoped'), scoped: resolve('focus-scoped'), only: resolve('focus-only') };
-		assert.deepStrictEqual({ unfocused, focused }, {
-			unfocused: { scoped: [[1, { kind: 'background', color: 0x00ff0080 }]], only: undefined },
-			focused: {
-				unscoped: [[2, { kind: 'background', color: 0x010203ff }]],
-				// A class keeps its style id, and so its paint order.
-				scoped: [[1, { kind: 'background', color: 0x00ff00ff }], [1, { kind: 'border', color: 0x0000ffff, style: 'solid', width: 1 }]],
-				only: [[3, { kind: 'border', color: 0x0000ffff, style: 'dotted', width: 1 }]],
-			},
-		});
+		assert.deepStrictEqual(
+			{ unfocused, focused },
+			{
+				unfocused: { scoped: [[1, { kind: 'background', color: 0x00ff0080 }]], only: undefined },
+				focused: {
+					unscoped: [[2, { kind: 'background', color: 0x010203ff }]],
+					// A class keeps its style id, and so its paint order.
+					scoped: [
+						[1, { kind: 'background', color: 0x00ff00ff }],
+						[1, { kind: 'border', color: 0x0000ffff, style: 'solid', width: 1 }]
+					],
+					only: [[3, { kind: 'border', color: 0x0000ffff, style: 'dotted', width: 1 }]]
+				}
+			}
+		);
 
 		// Each state keeps what it resolved.
 		styleElement.textContent = '';
@@ -300,23 +320,26 @@ suite('EditorViewDecorationResolver', () => {
 			return resolved && { ...resolved, id: undefined };
 		};
 
-		assert.deepStrictEqual({
-			bracket: style('bracket'),
-			ghost: style('ghost'),
-			strong: style('strong'),
-			faded: style('faded'),
-			hidden: style('hidden'),
-			combined: style('bracket strong'),
-			unknown: style('missing-rule'),
-		}, {
-			bracket: { id: undefined, foreground: 0xffd700ff },
-			ghost: { id: undefined, foreground: 0xffffff80, italic: true },
-			strong: { id: undefined, bold: true },
-			faded: { id: undefined, opacity: 0.25 },
-			hidden: { id: undefined, opacity: 0 },
-			combined: { id: undefined, foreground: 0xffd700ff, bold: true },
-			unknown: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				bracket: style('bracket'),
+				ghost: style('ghost'),
+				strong: style('strong'),
+				faded: style('faded'),
+				hidden: style('hidden'),
+				combined: style('bracket strong'),
+				unknown: style('missing-rule')
+			},
+			{
+				bracket: { id: undefined, foreground: 0xffd700ff },
+				ghost: { id: undefined, foreground: 0xffffff80, italic: true },
+				strong: { id: undefined, bold: true },
+				faded: { id: undefined, opacity: 0.25 },
+				hidden: { id: undefined, opacity: 0 },
+				combined: { id: undefined, foreground: 0xffd700ff, bold: true },
+				unknown: undefined
+			}
+		);
 		assert.strictEqual(inlineResolver.resolveInlineStyle('bracket'), inlineResolver.resolveInlineStyle('bracket'), 'cached');
 		assert.notStrictEqual(inlineResolver.resolveInlineStyle('bracket')!.id, inlineResolver.resolveInlineStyle('strong')!.id);
 	});
@@ -356,12 +379,40 @@ suite('EditorViewDecorationResolver', () => {
 		const red = { id: undefined, foreground: 0xff0000ff };
 		const collapsed = { id: undefined, collapsed: true };
 		assert.deepStrictEqual(
-			['chip', 'boxed', 'padded', 'small', 'spaced', 'underlined', 'wavy', 'overlined', 'semibold', 'block', 'before', 'short-ghost', 'ghost-hidden', 'zero-size', 'no-display'].map(style),
 			[
-				red, red, red, { ...red, fontSize: 9 }, red, red, undefined, undefined, { id: undefined, bold: true }, red, undefined,
+				'chip',
+				'boxed',
+				'padded',
+				'small',
+				'spaced',
+				'underlined',
+				'wavy',
+				'overlined',
+				'semibold',
+				'block',
+				'before',
+				'short-ghost',
+				'ghost-hidden',
+				'zero-size',
+				'no-display'
+			].map(style),
+			[
+				red,
+				red,
+				red,
+				{ ...red, fontSize: 9 },
+				red,
+				red,
+				undefined,
+				undefined,
+				{ id: undefined, bold: true },
+				red,
+				undefined,
 				{ id: undefined, foreground: 0xffffff80, italic: true, lines: { underline: true, strikethrough: false, style: 'dotted' } },
-				collapsed, collapsed, collapsed,
-			],
+				collapsed,
+				collapsed,
+				collapsed
+			]
 		);
 	});
 
@@ -381,18 +432,21 @@ suite('EditorViewDecorationResolver', () => {
 		assert.strictEqual(style('deprecated'), undefined, 'without showDeprecated');
 		editorRoot.classList.add('showDeprecated');
 		inlineResolver.clear();
-		assert.deepStrictEqual({
-			deprecated: style('deprecated'),
-			link: style('link'),
-			activeLink: style('active-link'),
-			invisibleLines: style('invisible-lines'),
-		}, {
-			deprecated: { id: undefined, lines: { underline: false, strikethrough: true, color: 0xd4d4d4ff } },
-			// `currentcolor` lines follow the text color.
-			link: { id: undefined, lines: { underline: true, strikethrough: false } },
-			activeLink: { id: undefined, foreground: 0x0000ffff, lines: { underline: true, strikethrough: false } },
-			invisibleLines: { id: undefined, lines: { underline: false, strikethrough: false } },
-		});
+		assert.deepStrictEqual(
+			{
+				deprecated: style('deprecated'),
+				link: style('link'),
+				activeLink: style('active-link'),
+				invisibleLines: style('invisible-lines')
+			},
+			{
+				deprecated: { id: undefined, lines: { underline: false, strikethrough: true, color: 0xd4d4d4ff } },
+				// `currentcolor` lines follow the text color.
+				link: { id: undefined, lines: { underline: true, strikethrough: false } },
+				activeLink: { id: undefined, foreground: 0x0000ffff, lines: { underline: true, strikethrough: false } },
+				invisibleLines: { id: undefined, lines: { underline: false, strikethrough: false } }
+			}
+		);
 	});
 
 	test('resolves the mouse cursor inline decorations set on token spans', () => {
@@ -407,22 +461,25 @@ suite('EditorViewDecorationResolver', () => {
 			.monaco-editor .bracket { color: rgb(255, 0, 0); }
 			.monaco-editor .detected-link-active.plain-link { cursor: inherit; }
 		`);
-		assert.deepStrictEqual({
-			definition: cursorResolver.resolveMouseCursor('goto-definition-link'),
-			link: cursorResolver.resolveMouseCursor('detected-link detected-link-active'),
-			hintWithEdits: cursorResolver.resolveMouseCursor('hint-with-edits'),
-			bracket: cursorResolver.resolveMouseCursor('bracket'),
-			// Overlapping decorations combine their classes on one span, as in the DOM.
-			combined: cursorResolver.resolveMouseCursor('bracket goto-definition-link'),
-			cascade: cursorResolver.resolveMouseCursor('detected-link-active plain-link'),
-		}, {
-			definition: 'pointer',
-			link: 'pointer',
-			hintWithEdits: 'default',
-			bracket: undefined,
-			combined: 'pointer',
-			cascade: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				definition: cursorResolver.resolveMouseCursor('goto-definition-link'),
+				link: cursorResolver.resolveMouseCursor('detected-link detected-link-active'),
+				hintWithEdits: cursorResolver.resolveMouseCursor('hint-with-edits'),
+				bracket: cursorResolver.resolveMouseCursor('bracket'),
+				// Overlapping decorations combine their classes on one span, as in the DOM.
+				combined: cursorResolver.resolveMouseCursor('bracket goto-definition-link'),
+				cascade: cursorResolver.resolveMouseCursor('detected-link-active plain-link')
+			},
+			{
+				definition: 'pointer',
+				link: 'pointer',
+				hintWithEdits: 'default',
+				bracket: undefined,
+				combined: 'pointer',
+				cascade: undefined
+			}
+		);
 	});
 
 	test('resolves before and after content to labels in the editor font', () => {
@@ -444,15 +501,26 @@ suite('EditorViewDecorationResolver', () => {
 		labelResolver.setFontInfo(createBareFontInfoFromRawSettings({ fontFamily: 'monospace', fontSize: 10, lineHeight: 20 }, 1, true));
 		const generation = labelResolver.labelGeneration;
 
-		assert.deepStrictEqual({
-			folded: labelResolver.resolveContentLabel('folded', '::after'),
-			described: labelResolver.resolveContentLabel('described', '::after'),
-			quoted: labelResolver.resolveContentLabel('quoted', '::before'),
-		}, {
-			folded: { text: '\u22ef', foreground: 0x010203ff, marginLeft: 2, marginRight: 2, collapsesWhiteSpace: true },
-			described: { text: ' (Current Change)', foreground: 0xffffff40, bold: true, italic: true, marginLeft: 0, marginRight: 0, collapsesWhiteSpace: true },
-			quoted: { text: 'a"bc\\d', foreground: 0x0000ffff, marginLeft: 0, marginRight: 0, collapsesWhiteSpace: true },
-		});
+		assert.deepStrictEqual(
+			{
+				folded: labelResolver.resolveContentLabel('folded', '::after'),
+				described: labelResolver.resolveContentLabel('described', '::after'),
+				quoted: labelResolver.resolveContentLabel('quoted', '::before')
+			},
+			{
+				folded: { text: '\u22ef', foreground: 0x010203ff, marginLeft: 2, marginRight: 2, collapsesWhiteSpace: true },
+				described: {
+					text: ' (Current Change)',
+					foreground: 0xffffff40,
+					bold: true,
+					italic: true,
+					marginLeft: 0,
+					marginRight: 0,
+					collapsesWhiteSpace: true
+				},
+				quoted: { text: 'a"bc\\d', foreground: 0x0000ffff, marginLeft: 0, marginRight: 0, collapsesWhiteSpace: true }
+			}
+		);
 		assert.strictEqual(labelResolver.resolveContentLabel('folded', '::before'), undefined, 'no ::before content');
 		for (const className of ['boxed', 'small', 'underlined', 'absolute', 'block', 'icon', 'empty', 'padded-span', 'missing-rule']) {
 			assert.strictEqual(labelResolver.resolveContentLabel(className, '::after'), undefined, className);
@@ -464,14 +532,17 @@ suite('EditorViewDecorationResolver', () => {
 	});
 
 	test('parses computed content strings and nothing else', () => {
-		assert.deepStrictEqual([
-			parseContentStrings('"\\22EF x"'),
-			parseContentStrings('"a" "b" / "alt"'),
-			parseContentStrings('"\\0"'),
-			parseContentStrings('"a" attr(title)'),
-			parseContentStrings('open-quote'),
-			parseContentStrings('"unterminated'),
-		], ['\u22efx', 'ab', '\ufffd', undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				parseContentStrings('"\\22EF x"'),
+				parseContentStrings('"a" "b" / "alt"'),
+				parseContentStrings('"\\0"'),
+				parseContentStrings('"a" attr(title)'),
+				parseContentStrings('open-quote'),
+				parseContentStrings('"unterminated')
+			],
+			['\u22efx', 'ab', '\ufffd', undefined, undefined, undefined]
+		);
 	});
 
 	test('resolves inlay hint boxes and width-only space when the renderer draws inline boxes', () => {
@@ -499,34 +570,45 @@ suite('EditorViewDecorationResolver', () => {
 			return resolved && { ...resolved, id: undefined };
 		};
 		const box = { paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0, radii: [0, 0, 0, 0] };
-		assert.deepStrictEqual({
-			hint: style('hint'),
-			otherFont: style('other-font'),
-			smaller: style('smaller'),
-			bordered: style('bordered'),
-			mixedBorder: style('mixed-border'),
-			fadedBox: style('faded-box'),
-			hiddenBox: style('hidden-box'),
-		}, {
-			hint: {
-				id: undefined,
-				foreground: 0x0000ffff,
-				box: { background: 0x282828ff, paddingLeft: 3, paddingRight: 3, paddingTop: 1, paddingBottom: 1, radii: [3, 3, 3, 3], verticalAlign: 'middle' },
-			},
-			// Boxes on the baseline keep their text's font.
-			otherFont: { id: undefined, box: { ...box, background: 0x282828ff }, fontFamily: 'Courier' },
-			smaller: { id: undefined, box: { ...box, background: 0x282828ff }, fontSize: 12 },
-			// A solid border in one color is drawn, outside the padding.
-			bordered: { id: undefined, box: { ...box, background: 0x282828ff, paddingLeft: 2, paddingRight: 2, borderWidths: [1, 1, 1, 1], borderColor: 0xff0000ff } },
-			// Other borders only take their space.
-			mixedBorder: { id: undefined, box: { ...box, borderWidths: [0, 3, 4, 2] } },
-			fadedBox: { id: undefined, opacity: 0.5, box: { ...box, background: 0x28282880 } },
-			hiddenBox: { id: undefined, opacity: 0, box: { ...box, paddingLeft: 2 } },
-		});
 		assert.deepStrictEqual(
-			[inlineResolver.resolveInlineWidth('gap'), inlineResolver.resolveInlineWidth('swatch')?.toFixed(1)],
-			[4, (14 * 1.2).toFixed(1)],
+			{
+				hint: style('hint'),
+				otherFont: style('other-font'),
+				smaller: style('smaller'),
+				bordered: style('bordered'),
+				mixedBorder: style('mixed-border'),
+				fadedBox: style('faded-box'),
+				hiddenBox: style('hidden-box')
+			},
+			{
+				hint: {
+					id: undefined,
+					foreground: 0x0000ffff,
+					box: {
+						background: 0x282828ff,
+						paddingLeft: 3,
+						paddingRight: 3,
+						paddingTop: 1,
+						paddingBottom: 1,
+						radii: [3, 3, 3, 3],
+						verticalAlign: 'middle'
+					}
+				},
+				// Boxes on the baseline keep their text's font.
+				otherFont: { id: undefined, box: { ...box, background: 0x282828ff }, fontFamily: 'Courier' },
+				smaller: { id: undefined, box: { ...box, background: 0x282828ff }, fontSize: 12 },
+				// A solid border in one color is drawn, outside the padding.
+				bordered: {
+					id: undefined,
+					box: { ...box, background: 0x282828ff, paddingLeft: 2, paddingRight: 2, borderWidths: [1, 1, 1, 1], borderColor: 0xff0000ff }
+				},
+				// Other borders only take their space.
+				mixedBorder: { id: undefined, box: { ...box, borderWidths: [0, 3, 4, 2] } },
+				fadedBox: { id: undefined, opacity: 0.5, box: { ...box, background: 0x28282880 } },
+				hiddenBox: { id: undefined, opacity: 0, box: { ...box, paddingLeft: 2 } }
+			}
 		);
+		assert.deepStrictEqual([inlineResolver.resolveInlineWidth('gap'), inlineResolver.resolveInlineWidth('swatch')?.toFixed(1)], [4, (14 * 1.2).toFixed(1)]);
 	});
 
 	test('resolves fixed-size inline-blocks such as color swatches when the renderer draws inline blocks', () => {
@@ -550,38 +632,71 @@ suite('EditorViewDecorationResolver', () => {
 
 		inlineResolver.inlineBlocks = true;
 		const swatch = inlineResolver.resolveInlineStyle('color swatch');
-		assert.deepStrictEqual({
-			// Inline, it stays the box it was around the text.
-			swatch: swatch && { ...swatch, id: undefined, block: undefined },
-			swatchBlock: block('color swatch'),
-			contentBox: block('content-box'),
-			autoSize: block('auto-size'),
-			normalLine: block('normal-line'),
-			middle: block('middle'),
-		}, {
-			swatch: {
-				id: undefined,
-				box: { background: 0xbcbec4ff, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0, radii: [0, 0, 0, 0], borderWidths: [1, 1, 1, 1], borderColor: 0xeeeeeeff },
-				block: undefined,
+		assert.deepStrictEqual(
+			{
+				// Inline, it stays the box it was around the text.
+				swatch: swatch && { ...swatch, id: undefined, block: undefined },
+				swatchBlock: block('color swatch'),
+				contentBox: block('content-box'),
+				autoSize: block('auto-size'),
+				normalLine: block('normal-line'),
+				middle: block('middle')
 			},
-			// Its text collapses, and its 0.8em border box less the border is
-			// its content width, as right padding.
-			swatchBlock: {
-				id: undefined,
-				collapsed: true,
-				box: { background: 0xbcbec4ff, paddingLeft: 0, paddingRight: 11.2 - 2, paddingTop: 0, paddingBottom: 0, radii: [0, 0, 0, 0], borderWidths: [1, 1, 1, 1], borderColor: 0xeeeeeeff, height: 11.2, lineHeight: 11.2 },
-				margins: [2.8, 2.8],
-			},
-			contentBox: {
-				id: undefined,
-				collapsed: true,
-				box: { paddingLeft: 2, paddingRight: 2 + 10, paddingTop: 1, paddingBottom: 1, radii: [0, 0, 0, 0], borderWidths: [1, 1, 1, 1], borderColor: 0xff0000ff, height: 12, lineHeight: 8 },
-			},
-			// Sizes that depend on layout or on the font, and other alignments.
-			autoSize: undefined,
-			normalLine: undefined,
-			middle: undefined,
-		});
+			{
+				swatch: {
+					id: undefined,
+					box: {
+						background: 0xbcbec4ff,
+						paddingLeft: 0,
+						paddingRight: 0,
+						paddingTop: 0,
+						paddingBottom: 0,
+						radii: [0, 0, 0, 0],
+						borderWidths: [1, 1, 1, 1],
+						borderColor: 0xeeeeeeff
+					},
+					block: undefined
+				},
+				// Its text collapses, and its 0.8em border box less the border is
+				// its content width, as right padding.
+				swatchBlock: {
+					id: undefined,
+					collapsed: true,
+					box: {
+						background: 0xbcbec4ff,
+						paddingLeft: 0,
+						paddingRight: 11.2 - 2,
+						paddingTop: 0,
+						paddingBottom: 0,
+						radii: [0, 0, 0, 0],
+						borderWidths: [1, 1, 1, 1],
+						borderColor: 0xeeeeeeff,
+						height: 11.2,
+						lineHeight: 11.2
+					},
+					margins: [2.8, 2.8]
+				},
+				contentBox: {
+					id: undefined,
+					collapsed: true,
+					box: {
+						paddingLeft: 2,
+						paddingRight: 2 + 10,
+						paddingTop: 1,
+						paddingBottom: 1,
+						radii: [0, 0, 0, 0],
+						borderWidths: [1, 1, 1, 1],
+						borderColor: 0xff0000ff,
+						height: 12,
+						lineHeight: 8
+					}
+				},
+				// Sizes that depend on layout or on the font, and other alignments.
+				autoSize: undefined,
+				normalLine: undefined,
+				middle: undefined
+			}
+		);
 	});
 
 	test('resolves font family and size changes to token fonts', () => {
@@ -600,17 +715,20 @@ suite('EditorViewDecorationResolver', () => {
 			return resolved && { ...resolved, id: undefined };
 		};
 		const box = { background: 0x282828ff, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0, radii: [0, 0, 0, 0] };
-		assert.deepStrictEqual({
-			heading: style('heading'),
-			serif: style('serif'),
-			boxed: style('boxed'),
-			middle: style('middle'),
-		}, {
-			heading: { id: undefined, foreground: 0xffcc00ff, fontSize: 20 },
-			serif: { id: undefined, fontFamily: 'Georgia, serif' },
-			boxed: { id: undefined, box, fontSize: 20 },
-			// Middle alignment follows the editor's font, so the text keeps it.
-			middle: { id: undefined, box: { ...box, verticalAlign: 'middle' } },
-		});
+		assert.deepStrictEqual(
+			{
+				heading: style('heading'),
+				serif: style('serif'),
+				boxed: style('boxed'),
+				middle: style('middle')
+			},
+			{
+				heading: { id: undefined, foreground: 0xffcc00ff, fontSize: 20 },
+				serif: { id: undefined, fontFamily: 'Georgia, serif' },
+				boxed: { id: undefined, box, fontSize: 20 },
+				// Middle alignment follows the editor's font, so the text keeps it.
+				middle: { id: undefined, box: { ...box, verticalAlign: 'middle' } }
+			}
+		);
 	});
 });

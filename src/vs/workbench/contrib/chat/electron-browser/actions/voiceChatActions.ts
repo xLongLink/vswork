@@ -36,13 +36,25 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService, Parts } from '../../../../services/layout/browser/layoutService.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../../services/statusbar/browser/statusbar.js';
-import { AccessibilityVoiceSettingId, SpeechTimeoutDefault, accessibilityConfigurationNodeBase } from '../../../accessibility/browser/accessibilityConfiguration.js';
+import {
+	AccessibilityVoiceSettingId,
+	SpeechTimeoutDefault,
+	accessibilityConfigurationNodeBase
+} from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { InlineChatController } from '../../../inlineChat/browser/inlineChatController.js';
 import { CTX_INLINE_CHAT_FOCUSED, MENU_INLINE_CHAT_WIDGET_SECONDARY } from '../../../inlineChat/common/inlineChat.js';
 import { NOTEBOOK_EDITOR_FOCUSED } from '../../../notebook/common/notebookContextKeys.js';
 import { CONTEXT_SETTINGS_EDITOR } from '../../../preferences/common/preferences.js';
 import { SearchContext } from '../../../search/common/constants.js';
-import { TextToSpeechInProgress as GlobalTextToSpeechInProgress, HasSpeechProvider, ISpeechService, KeywordRecognitionStatus, SpeechToTextInProgress, SpeechToTextStatus, TextToSpeechStatus } from '../../../speech/common/speechService.js';
+import {
+	TextToSpeechInProgress as GlobalTextToSpeechInProgress,
+	HasSpeechProvider,
+	ISpeechService,
+	KeywordRecognitionStatus,
+	SpeechToTextInProgress,
+	SpeechToTextStatus,
+	TextToSpeechStatus
+} from '../../../speech/common/speechService.js';
 import { CHAT_CATEGORY } from '../../browser/actions/chatActions.js';
 import { IChatExecuteActionContext } from '../../browser/actions/chatExecuteActions.js';
 import { IChatWidget, IChatWidgetService, IQuickChatService } from '../../browser/chat.js';
@@ -66,8 +78,20 @@ const CanVoiceChat = ContextKeyExpr.and(ChatContextKeys.enabled, HasSpeechProvid
 const FocusInChatInput = ContextKeyExpr.or(CTX_INLINE_CHAT_FOCUSED, ChatContextKeys.inChatInput);
 
 // Scoped Context Keys (set on per-chat-context scoped context key service)
-const ScopedVoiceChatGettingReady = new RawContextKey<boolean>('scopedVoiceChatGettingReady', false, { type: 'boolean', description: localize('scopedVoiceChatGettingReady', "True when getting ready for receiving voice input from the microphone for voice chat. This key is only defined scoped, per chat context.") });
-const ScopedVoiceChatInProgress = new RawContextKey<VoiceChatSessionContext | undefined>('scopedVoiceChatInProgress', undefined, { type: 'string', description: localize('scopedVoiceChatInProgress', "Defined as a location where voice recording from microphone is in progress for voice chat. This key is only defined scoped, per chat context.") });
+const ScopedVoiceChatGettingReady = new RawContextKey<boolean>('scopedVoiceChatGettingReady', false, {
+	type: 'boolean',
+	description: localize(
+		'scopedVoiceChatGettingReady',
+		'True when getting ready for receiving voice input from the microphone for voice chat. This key is only defined scoped, per chat context.'
+	)
+});
+const ScopedVoiceChatInProgress = new RawContextKey<VoiceChatSessionContext | undefined>('scopedVoiceChatInProgress', undefined, {
+	type: 'string',
+	description: localize(
+		'scopedVoiceChatInProgress',
+		'Defined as a location where voice recording from microphone is in progress for voice chat. This key is only defined scoped, per chat context.'
+	)
+});
 const AnyScopedVoiceChatInProgress = ContextKeyExpr.or(...VoiceChatSessionContexts.map(context => ScopedVoiceChatInProgress.isEqualTo(context)));
 
 enum VoiceChatSessionState {
@@ -77,7 +101,6 @@ enum VoiceChatSessionState {
 }
 
 interface IVoiceChatSessionController {
-
 	readonly onDidAcceptInput: Event<unknown>;
 	readonly onDidHideInput: Event<unknown>;
 
@@ -96,7 +119,6 @@ interface IVoiceChatSessionController {
 }
 
 class VoiceChatSessionControllerFactory {
-
 	static async create(accessor: ServicesAccessor, context: 'view' | 'inline' | 'quick' | 'focused'): Promise<IVoiceChatSessionController | undefined> {
 		const chatWidgetService = accessor.get(IChatWidgetService);
 		const quickChatService = accessor.get(IQuickChatService);
@@ -137,10 +159,12 @@ class VoiceChatSessionControllerFactory {
 		return undefined;
 	}
 
-	private static doCreateForFocusedChat(chatWidgetService: IChatWidgetService, layoutService: IWorkbenchLayoutService): IVoiceChatSessionController | undefined {
+	private static doCreateForFocusedChat(
+		chatWidgetService: IChatWidgetService,
+		layoutService: IWorkbenchLayoutService
+	): IVoiceChatSessionController | undefined {
 		const chatWidget = chatWidgetService.lastFocusedWidget;
 		if (chatWidget?.hasInputFocus()) {
-
 			// Figure out the context of the chat widget by asking
 			// layout service for the part that has focus. Unfortunately
 			// there is no better way because the widget does not know
@@ -150,7 +174,15 @@ class VoiceChatSessionControllerFactory {
 			if (layoutService.hasFocus(Parts.EDITOR_PART)) {
 				context = chatWidget.location === ChatAgentLocation.Chat ? 'editor' : 'inline';
 			} else if (
-				[Parts.SIDEBAR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART, Parts.TITLEBAR_PART, Parts.STATUSBAR_PART, Parts.BANNER_PART, Parts.ACTIVITYBAR_PART].some(part => layoutService.hasFocus(part))
+				[
+					Parts.SIDEBAR_PART,
+					Parts.PANEL_PART,
+					Parts.AUXILIARYBAR_PART,
+					Parts.TITLEBAR_PART,
+					Parts.STATUSBAR_PART,
+					Parts.BANNER_PART,
+					Parts.ACTIVITYBAR_PART
+				].some(part => layoutService.hasFocus(part))
 			) {
 				context = 'view';
 			} else {
@@ -163,7 +195,10 @@ class VoiceChatSessionControllerFactory {
 		return undefined;
 	}
 
-	private static createChatContextKeyController(contextKeyService: IContextKeyService, context: VoiceChatSessionContext): (state: VoiceChatSessionState) => void {
+	private static createChatContextKeyController(
+		contextKeyService: IContextKeyService,
+		context: VoiceChatSessionContext
+	): (state: VoiceChatSessionState) => void {
 		const contextVoiceChatGettingReady = ScopedVoiceChatGettingReady.bindTo(contextKeyService);
 		const contextVoiceChatInProgress = ScopedVoiceChatInProgress.bindTo(contextKeyService);
 
@@ -218,7 +253,6 @@ interface IActiveVoiceChatSession extends IVoiceChatSession {
 }
 
 class VoiceChatSessions {
-
 	private static instance: VoiceChatSessions | undefined = undefined;
 	static getInstance(instantiationService: IInstantiationService): VoiceChatSessions {
 		if (!VoiceChatSessions.instance) {
@@ -236,10 +270,9 @@ class VoiceChatSessions {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
-	) { }
+	) {}
 
 	async start(controller: IVoiceChatSessionController, context?: IChatExecuteActionContext): Promise<IVoiceChatSession> {
-
 		// Stop running text-to-speech or speech-to-text sessions in chats
 		this.stop();
 		ChatSynthesizerSessions.getInstance(this.instantiationService).stop();
@@ -247,15 +280,17 @@ class VoiceChatSessions {
 		let disableTimeout = false;
 
 		const sessionId = ++this.voiceChatSessionIds;
-		const session: IActiveVoiceChatSession = this.currentVoiceChatSession = {
+		const session: IActiveVoiceChatSession = (this.currentVoiceChatSession = {
 			id: sessionId,
 			controller,
 			hasRecognizedInput: false,
 			disposables: new DisposableStore(),
-			setTimeoutDisabled: (disabled: boolean) => { disableTimeout = disabled; },
+			setTimeoutDisabled: (disabled: boolean) => {
+				disableTimeout = disabled;
+			},
 			accept: () => this.accept(sessionId),
 			stop: () => this.stop(sessionId, controller.context)
-		};
+		});
 
 		const cts = new CancellationTokenSource();
 		session.disposables.add(toDisposable(() => cts.dispose(true)));
@@ -267,7 +302,10 @@ class VoiceChatSessions {
 
 		controller.updateState(VoiceChatSessionState.GettingReady);
 
-		const voiceChatSession = await this.voiceChatService.createVoiceChatSession(cts.token, { usesAgents: controller.context !== 'inline', model: context?.widget?.viewModel?.model });
+		const voiceChatSession = await this.voiceChatService.createVoiceChatSession(cts.token, {
+			usesAgents: controller.context !== 'inline',
+			model: context?.widget?.viewModel?.model
+		});
 
 		let inputValue = controller.getInput();
 
@@ -277,39 +315,41 @@ class VoiceChatSessions {
 		}
 
 		const acceptTranscriptionScheduler = session.disposables.add(new RunOnceScheduler(() => this.accept(sessionId), voiceChatTimeout));
-		session.disposables.add(voiceChatSession.onDidChange(({ status, text, waitingForInput }) => {
-			if (cts.token.isCancellationRequested) {
-				return;
-			}
+		session.disposables.add(
+			voiceChatSession.onDidChange(({ status, text, waitingForInput }) => {
+				if (cts.token.isCancellationRequested) {
+					return;
+				}
 
-			switch (status) {
-				case SpeechToTextStatus.Started:
-					this.onDidSpeechToTextSessionStart(controller, session.disposables);
-					break;
-				case SpeechToTextStatus.Recognizing:
-					if (text) {
-						session.hasRecognizedInput = true;
-						session.controller.updateInput(inputValue ? [inputValue, text].join(' ') : text);
-						if (voiceChatTimeout > 0 && context?.voice?.disableTimeout !== true && !disableTimeout) {
-							acceptTranscriptionScheduler.cancel();
+				switch (status) {
+					case SpeechToTextStatus.Started:
+						this.onDidSpeechToTextSessionStart(controller, session.disposables);
+						break;
+					case SpeechToTextStatus.Recognizing:
+						if (text) {
+							session.hasRecognizedInput = true;
+							session.controller.updateInput(inputValue ? [inputValue, text].join(' ') : text);
+							if (voiceChatTimeout > 0 && context?.voice?.disableTimeout !== true && !disableTimeout) {
+								acceptTranscriptionScheduler.cancel();
+							}
 						}
-					}
-					break;
-				case SpeechToTextStatus.Recognized:
-					if (text) {
-						session.hasRecognizedInput = true;
-						inputValue = inputValue ? [inputValue, text].join(' ') : text;
-						session.controller.updateInput(inputValue);
-						if (voiceChatTimeout > 0 && context?.voice?.disableTimeout !== true && !waitingForInput && !disableTimeout) {
-							acceptTranscriptionScheduler.schedule();
+						break;
+					case SpeechToTextStatus.Recognized:
+						if (text) {
+							session.hasRecognizedInput = true;
+							inputValue = inputValue ? [inputValue, text].join(' ') : text;
+							session.controller.updateInput(inputValue);
+							if (voiceChatTimeout > 0 && context?.voice?.disableTimeout !== true && !waitingForInput && !disableTimeout) {
+								acceptTranscriptionScheduler.schedule();
+							}
 						}
-					}
-					break;
-				case SpeechToTextStatus.Stopped:
-					this.stop(session.id, controller.context);
-					break;
-			}
-		}));
+						break;
+					case SpeechToTextStatus.Stopped:
+						this.stop(session.id, controller.context);
+						break;
+				}
+			})
+		);
 
 		return session;
 	}
@@ -347,10 +387,7 @@ class VoiceChatSessions {
 	}
 
 	async accept(voiceChatSessionId = this.voiceChatSessionIds): Promise<void> {
-		if (
-			!this.currentVoiceChatSession ||
-			this.voiceChatSessionIds !== voiceChatSessionId
-		) {
+		if (!this.currentVoiceChatSession || this.voiceChatSessionIds !== voiceChatSessionId) {
 			return;
 		}
 
@@ -379,14 +416,21 @@ class VoiceChatSessions {
 			} else {
 				context = controller;
 			}
-			ChatSynthesizerSessions.getInstance(this.instantiationService).start(this.instantiationService.invokeFunction(accessor => ChatSynthesizerSessionController.create(accessor, context, response)));
+			ChatSynthesizerSessions.getInstance(this.instantiationService).start(
+				this.instantiationService.invokeFunction(accessor => ChatSynthesizerSessionController.create(accessor, context, response))
+			);
 		}
 	}
 }
 
 export const VOICE_KEY_HOLD_THRESHOLD = 500;
 
-async function startVoiceChatWithHoldMode(id: string, accessor: ServicesAccessor, target: 'view' | 'inline' | 'quick' | 'focused', context?: IChatExecuteActionContext): Promise<void> {
+async function startVoiceChatWithHoldMode(
+	id: string,
+	accessor: ServicesAccessor,
+	target: 'view' | 'inline' | 'quick' | 'focused',
+	context?: IChatExecuteActionContext
+): Promise<void> {
 	const instantiationService = accessor.get(IInstantiationService);
 	const keybindingService = accessor.get(IKeybindingService);
 
@@ -413,8 +457,10 @@ async function startVoiceChatWithHoldMode(id: string, accessor: ServicesAccessor
 }
 
 class VoiceChatWithHoldModeAction extends Action2 {
-
-	constructor(desc: Readonly<IAction2Options>, private readonly target: 'view' | 'inline' | 'quick') {
+	constructor(
+		desc: Readonly<IAction2Options>,
+		private readonly target: 'view' | 'inline' | 'quick'
+	) {
 		super(desc);
 	}
 
@@ -424,38 +470,39 @@ class VoiceChatWithHoldModeAction extends Action2 {
 }
 
 export class VoiceChatInChatViewAction extends VoiceChatWithHoldModeAction {
-
 	static readonly ID = 'workbench.action.chat.voiceChatInChatView';
 
 	constructor() {
-		super({
-			id: VoiceChatInChatViewAction.ID,
-			title: localize2('workbench.action.chat.voiceChatInView.label', "Voice Chat in Chat View"),
-			category: CHAT_CATEGORY,
-			precondition: CanVoiceChat,
-			f1: true
-		}, 'view');
+		super(
+			{
+				id: VoiceChatInChatViewAction.ID,
+				title: localize2('workbench.action.chat.voiceChatInView.label', 'Voice Chat in Chat View'),
+				category: CHAT_CATEGORY,
+				precondition: CanVoiceChat,
+				f1: true
+			},
+			'view'
+		);
 	}
 }
 
 export class HoldToVoiceChatInChatViewAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.holdToVoiceChatInChatView';
 
 	constructor() {
 		super({
 			id: HoldToVoiceChatInChatViewAction.ID,
-			title: localize2('workbench.action.chat.holdToVoiceChatInChatView.label', "Hold to Voice Chat in Chat View"),
+			title: localize2('workbench.action.chat.holdToVoiceChatInChatView.label', 'Hold to Voice Chat in Chat View'),
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: ContextKeyExpr.and(
 					CanVoiceChat,
-					ChatContextKeys.requestInProgress.negate(), 	// disable when a chat request is in progress
-					FocusInChatInput?.negate(),						// when already in chat input, disable this action and prefer to start voice chat directly
-					EditorContextKeys.focus.negate(), 				// do not steal the inline-chat keybinding
-					NOTEBOOK_EDITOR_FOCUSED.negate(),				// do not steal the notebook keybinding
-					SearchContext.SearchViewFocusedKey.negate(),	// do not steal the search keybinding
-					CONTEXT_SETTINGS_EDITOR.negate(),				// do not steal the settings editor keybinding
+					ChatContextKeys.requestInProgress.negate(), // disable when a chat request is in progress
+					FocusInChatInput?.negate(), // when already in chat input, disable this action and prefer to start voice chat directly
+					EditorContextKeys.focus.negate(), // do not steal the inline-chat keybinding
+					NOTEBOOK_EDITOR_FOCUSED.negate(), // do not steal the notebook keybinding
+					SearchContext.SearchViewFocusedKey.negate(), // do not steal the search keybinding
+					CONTEXT_SETTINGS_EDITOR.negate() // do not steal the settings editor keybinding
 				),
 				primary: KeyMod.CtrlCmd | KeyCode.KeyI
 			}
@@ -463,7 +510,6 @@ export class HoldToVoiceChatInChatViewAction extends Action2 {
 	}
 
 	override async run(accessor: ServicesAccessor, context?: IChatExecuteActionContext): Promise<void> {
-
 		// The intent of this action is to provide 2 modes to align with what `Ctrlcmd+I` in inline chat:
 		// - if the user press and holds, we start voice chat in the chat view
 		// - if the user press and releases quickly enough, we just open the chat view without voice chat
@@ -495,35 +541,36 @@ export class HoldToVoiceChatInChatViewAction extends Action2 {
 }
 
 export class InlineVoiceChatAction extends VoiceChatWithHoldModeAction {
-
 	static readonly ID = 'workbench.action.chat.inlineVoiceChat';
 
 	constructor() {
-		super({
-			id: InlineVoiceChatAction.ID,
-			title: localize2('workbench.action.chat.inlineVoiceChat', "Inline Voice Chat"),
-			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(
-				CanVoiceChat,
-				ActiveEditorContext,
-			),
-			f1: true
-		}, 'inline');
+		super(
+			{
+				id: InlineVoiceChatAction.ID,
+				title: localize2('workbench.action.chat.inlineVoiceChat', 'Inline Voice Chat'),
+				category: CHAT_CATEGORY,
+				precondition: ContextKeyExpr.and(CanVoiceChat, ActiveEditorContext),
+				f1: true
+			},
+			'inline'
+		);
 	}
 }
 
 export class QuickVoiceChatAction extends VoiceChatWithHoldModeAction {
-
 	static readonly ID = 'workbench.action.chat.quickVoiceChat';
 
 	constructor() {
-		super({
-			id: QuickVoiceChatAction.ID,
-			title: localize2('workbench.action.chat.quickVoiceChat.label', "Quick Voice Chat"),
-			category: CHAT_CATEGORY,
-			precondition: CanVoiceChat,
-			f1: true
-		}, 'quick');
+		super(
+			{
+				id: QuickVoiceChatAction.ID,
+				title: localize2('workbench.action.chat.quickVoiceChat.label', 'Quick Voice Chat'),
+				category: CHAT_CATEGORY,
+				precondition: CanVoiceChat,
+				f1: true
+			},
+			'quick'
+		);
 	}
 }
 
@@ -545,37 +592,39 @@ const primaryVoiceActionMenu = (when: ContextKeyExpression | undefined, chatLoca
 };
 
 export class StartVoiceChatAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.startVoiceChat';
 
 	constructor() {
 		super({
 			id: StartVoiceChatAction.ID,
-			title: localize2('workbench.action.chat.startVoiceChat.label', "Start Voice Chat"),
+			title: localize2('workbench.action.chat.startVoiceChat.label', 'Start Voice Chat'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: ContextKeyExpr.and(
-					FocusInChatInput,					// scope this action to chat input fields only
-					EditorContextKeys.focus.negate(), 	// do not steal the editor inline-chat keybinding
-					NOTEBOOK_EDITOR_FOCUSED.negate(),	// do not steal the notebook inline-chat keybinding
-					ChatContextKeys.speechToTextConfigured.negate()	// built-in on-device dictation wins: yield the keybinding when it's available so it does not collide with the built-in dictation keybinding
+					FocusInChatInput, // scope this action to chat input fields only
+					EditorContextKeys.focus.negate(), // do not steal the editor inline-chat keybinding
+					NOTEBOOK_EDITOR_FOCUSED.negate(), // do not steal the notebook inline-chat keybinding
+					ChatContextKeys.speechToTextConfigured.negate() // built-in on-device dictation wins: yield the keybinding when it's available so it does not collide with the built-in dictation keybinding
 				),
 				primary: KeyMod.CtrlCmd | KeyCode.KeyI
 			},
 			icon: Codicon.mic,
 			precondition: ContextKeyExpr.and(
 				CanVoiceChat,
-				ScopedVoiceChatGettingReady.negate(),	// disable when voice chat is getting ready
-				SpeechToTextInProgress.negate()			// disable when speech to text is in progress
+				ScopedVoiceChatGettingReady.negate(), // disable when voice chat is getting ready
+				SpeechToTextInProgress.negate() // disable when speech to text is in progress
 			),
-			menu: primaryVoiceActionMenu(ContextKeyExpr.and(
-				HasSpeechProvider,
-				ChatContextKeys.speechToTextConfigured.negate(),	// built-in on-device dictation wins: hide the extension mic when it's available so only one mic shows
-				ScopedChatSynthesisInProgress.negate(),	// hide when text to speech is in progress
-				AnyScopedVoiceChatInProgress?.negate(),	// hide when voice chat is in progress
-			), SegmentedVoiceInputModePillInactive)	// only hide in the main Chat location, where the segmented toggle provides a replacement; keep the mic in inline/quick chat
+			menu: primaryVoiceActionMenu(
+				ContextKeyExpr.and(
+					HasSpeechProvider,
+					ChatContextKeys.speechToTextConfigured.negate(), // built-in on-device dictation wins: hide the extension mic when it's available so only one mic shows
+					ScopedChatSynthesisInProgress.negate(), // hide when text to speech is in progress
+					AnyScopedVoiceChatInProgress?.negate() // hide when voice chat is in progress
+				),
+				SegmentedVoiceInputModePillInactive
+			) // only hide in the main Chat location, where the segmented toggle provides a replacement; keep the mic in inline/quick chat
 		});
 	}
 
@@ -594,13 +643,12 @@ export class StartVoiceChatAction extends Action2 {
 }
 
 export class StopListeningAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.stopListening';
 
 	constructor() {
 		super({
 			id: StopListeningAction.ID,
-			title: localize2('workbench.action.chat.stopListening.label', "Stop Listening"),
+			title: localize2('workbench.action.chat.stopListening.label', 'Stop Listening'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			keybinding: {
@@ -620,21 +668,17 @@ export class StopListeningAction extends Action2 {
 }
 
 export class StopListeningAndSubmitAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.stopListeningAndSubmit';
 
 	constructor() {
 		super({
 			id: StopListeningAndSubmitAction.ID,
-			title: localize2('workbench.action.chat.stopListeningAndSubmit.label', "Stop Listening and Submit"),
+			title: localize2('workbench.action.chat.stopListeningAndSubmit.label', 'Stop Listening and Submit'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
-				when: ContextKeyExpr.and(
-					FocusInChatInput,
-					AnyScopedVoiceChatInProgress
-				),
+				when: ContextKeyExpr.and(FocusInChatInput, AnyScopedVoiceChatInProgress),
 				primary: KeyMod.CtrlCmd | KeyCode.KeyI
 			},
 			precondition: GlobalVoiceChatInProgress // need global context here because of `f1: true`
@@ -650,10 +694,15 @@ export class StopListeningAndSubmitAction extends Action2 {
 
 //#region Text to Speech
 
-const ScopedChatSynthesisInProgress = new RawContextKey<boolean>('scopedChatSynthesisInProgress', false, { type: 'boolean', description: localize('scopedChatSynthesisInProgress', "Defined as a location where voice recording from microphone is in progress for voice chat. This key is only defined scoped, per chat context.") });
+const ScopedChatSynthesisInProgress = new RawContextKey<boolean>('scopedChatSynthesisInProgress', false, {
+	type: 'boolean',
+	description: localize(
+		'scopedChatSynthesisInProgress',
+		'Defined as a location where voice recording from microphone is in progress for voice chat. This key is only defined scoped, per chat context.'
+	)
+});
 
 interface IChatSynthesizerSessionController {
-
 	readonly onDidHideChat: Event<unknown>;
 
 	readonly contextKeyService: IContextKeyService;
@@ -661,8 +710,11 @@ interface IChatSynthesizerSessionController {
 }
 
 class ChatSynthesizerSessionController {
-
-	static create(accessor: ServicesAccessor, context: IVoiceChatSessionController | 'focused', response: IChatResponseModel): IChatSynthesizerSessionController {
+	static create(
+		accessor: ServicesAccessor,
+		context: IVoiceChatSessionController | 'focused',
+		response: IChatResponseModel
+	): IChatSynthesizerSessionController {
 		if (context === 'focused') {
 			return ChatSynthesizerSessionController.doCreateForFocusedChat(accessor, response);
 		} else {
@@ -696,7 +748,6 @@ interface IChatSynthesizerContext {
 }
 
 class ChatSynthesizerSessions {
-
 	private static instance: ChatSynthesizerSessions | undefined = undefined;
 	static getInstance(instantiationService: IInstantiationService): ChatSynthesizerSessions {
 		if (!ChatSynthesizerSessions.instance) {
@@ -712,15 +763,14 @@ class ChatSynthesizerSessions {
 		@ISpeechService private readonly speechService: ISpeechService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	async start(controller: IChatSynthesizerSessionController): Promise<void> {
-
 		// Stop running text-to-speech or speech-to-text sessions in chats
 		this.stop();
 		VoiceChatSessions.getInstance(this.instantiationService).stop();
 
-		const activeSession = this.activeSession = new CancellationTokenSource();
+		const activeSession = (this.activeSession = new CancellationTokenSource());
 
 		const disposables = new DisposableStore();
 		disposables.add(activeSession.token.onCancellationRequested(() => disposables.dispose()));
@@ -736,16 +786,18 @@ class ChatSynthesizerSessions {
 		const scopedChatToSpeechInProgress = ScopedChatSynthesisInProgress.bindTo(controller.contextKeyService);
 		disposables.add(toDisposable(() => scopedChatToSpeechInProgress.reset()));
 
-		disposables.add(session.onDidChange(e => {
-			switch (e.status) {
-				case TextToSpeechStatus.Started:
-					scopedChatToSpeechInProgress.set(true);
-					break;
-				case TextToSpeechStatus.Stopped:
-					scopedChatToSpeechInProgress.reset();
-					break;
-			}
-		}));
+		disposables.add(
+			session.onDidChange(e => {
+				switch (e.status) {
+					case TextToSpeechStatus.Started:
+						scopedChatToSpeechInProgress.set(true);
+						break;
+					case TextToSpeechStatus.Stopped:
+						scopedChatToSpeechInProgress.reset();
+						break;
+				}
+			})
+		);
 
 		for await (const chunk of this.nextChatResponseChunk(controller.response, activeSession.token)) {
 			if (activeSession.token.isCancellationRequested) {
@@ -784,7 +836,11 @@ class ChatSynthesizerSessions {
 		} while (!token.isCancellationRequested && !complete);
 	}
 
-	private parseNextChatResponseChunk(response: IChatResponseModel, offset: number, context: IChatSynthesizerContext): { readonly chunk: string | undefined; readonly offset: number } {
+	private parseNextChatResponseChunk(
+		response: IChatResponseModel,
+		offset: number,
+		context: IChatSynthesizerContext
+	): { readonly chunk: string | undefined; readonly offset: number } {
 		let chunk: string | undefined = undefined;
 
 		const text = response.response.toString();
@@ -809,7 +865,8 @@ class ChatSynthesizerSessions {
 	}
 
 	private filterCodeBlocks(chunk: string, context: IChatSynthesizerContext): string {
-		return chunk.split('\n')
+		return chunk
+			.split('\n')
 			.filter(line => {
 				if (line.trimStart().startsWith('```')) {
 					context.insideCodeBlock = !context.insideCodeBlock;
@@ -833,12 +890,13 @@ const wordDelimiter = ' ';
 export function parseNextChatResponseChunk(text: string, offset: number): { readonly chunk: string | undefined; readonly offset: number } {
 	let chunk: string | undefined = undefined;
 
-	for (let i = text.length - 1; i >= offset; i--) { // going from end to start to produce largest chunks
+	for (let i = text.length - 1; i >= offset; i--) {
+		// going from end to start to produce largest chunks
 		const cur = text[i];
 		const next = text[i + 1];
 		if (
-			sentenceDelimiter.includes(cur) && next === wordDelimiter ||	// end of sentence
-			lineDelimiter === cur											// end of line
+			(sentenceDelimiter.includes(cur) && next === wordDelimiter) || // end of sentence
+			lineDelimiter === cur // end of line
 		) {
 			chunk = text.substring(offset, i + 1).trim();
 			offset = i + 1;
@@ -853,30 +911,33 @@ export class ReadChatResponseAloud extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.chat.readChatResponseAloud',
-			title: localize2('workbench.action.chat.readChatResponseAloud', "Read Aloud"),
+			title: localize2('workbench.action.chat.readChatResponseAloud', 'Read Aloud'),
 			icon: Codicon.unmute,
 			precondition: CanVoiceChat,
-			menu: [{
-				id: MenuId.ChatMessageFooter,
-				when: ContextKeyExpr.and(
-					CanVoiceChat,
-					ChatContextKeys.isResponse,						// only for responses
-					ScopedChatSynthesisInProgress.negate(),			// but not when already in progress
-					ChatContextKeys.responseIsFiltered.negate(),	// and not when response is filtered
-				),
-				group: 'navigation',
-				order: -10 // first
-			}, {
-				id: MENU_INLINE_CHAT_WIDGET_SECONDARY,
-				when: ContextKeyExpr.and(
-					CanVoiceChat,
-					ChatContextKeys.isResponse,						// only for responses
-					ScopedChatSynthesisInProgress.negate(),			// but not when already in progress
-					ChatContextKeys.responseIsFiltered.negate()		// and not when response is filtered
-				),
-				group: 'navigation',
-				order: -10 // first
-			}]
+			menu: [
+				{
+					id: MenuId.ChatMessageFooter,
+					when: ContextKeyExpr.and(
+						CanVoiceChat,
+						ChatContextKeys.isResponse, // only for responses
+						ScopedChatSynthesisInProgress.negate(), // but not when already in progress
+						ChatContextKeys.responseIsFiltered.negate() // and not when response is filtered
+					),
+					group: 'navigation',
+					order: -10 // first
+				},
+				{
+					id: MENU_INLINE_CHAT_WIDGET_SECONDARY,
+					when: ContextKeyExpr.and(
+						CanVoiceChat,
+						ChatContextKeys.isResponse, // only for responses
+						ScopedChatSynthesisInProgress.negate(), // but not when already in progress
+						ChatContextKeys.responseIsFiltered.negate() // and not when response is filtered
+					),
+					group: 'navigation',
+					order: -10 // first
+				}
+			]
 		});
 	}
 
@@ -893,7 +954,6 @@ export class ReadChatResponseAloud extends Action2 {
 		} else {
 			const chatWidget = chatWidgetService.lastFocusedWidget;
 			if (chatWidget) {
-
 				// pick focused response
 				const focus = chatWidget.getFocus();
 				if (focus instanceof ChatResponseViewModel) {
@@ -927,14 +987,13 @@ export class ReadChatResponseAloud extends Action2 {
 }
 
 export class StopReadAloud extends Action2 {
-
 	static readonly ID = 'workbench.action.speech.stopReadAloud';
 
 	constructor() {
 		super({
 			id: StopReadAloud.ID,
 			icon: syncing,
-			title: localize2('workbench.action.speech.stopReadAloud', "Stop Reading Aloud"),
+			title: localize2('workbench.action.speech.stopReadAloud', 'Stop Reading Aloud'),
 			f1: true,
 			category: CHAT_CATEGORY,
 			precondition: GlobalTextToSpeechInProgress, // need global context here because of `f1: true`
@@ -953,26 +1012,25 @@ export class StopReadAloud extends Action2 {
 }
 
 export class StopReadChatItemAloud extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.stopReadChatItemAloud';
 
 	constructor() {
 		super({
 			id: StopReadChatItemAloud.ID,
 			icon: Codicon.mute,
-			title: localize2('workbench.action.chat.stopReadChatItemAloud', "Stop Reading Aloud"),
+			title: localize2('workbench.action.chat.stopReadChatItemAloud', 'Stop Reading Aloud'),
 			precondition: ScopedChatSynthesisInProgress,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib + 100,
-				primary: KeyCode.Escape,
+				primary: KeyCode.Escape
 			},
 			menu: [
 				{
 					id: MenuId.ChatMessageFooter,
 					when: ContextKeyExpr.and(
-						ScopedChatSynthesisInProgress,				// only when in progress
-						ChatContextKeys.isResponse,					// only for responses
-						ChatContextKeys.responseIsFiltered.negate()	// but not when response is filtered
+						ScopedChatSynthesisInProgress, // only when in progress
+						ChatContextKeys.isResponse, // only for responses
+						ChatContextKeys.responseIsFiltered.negate() // but not when response is filtered
 					),
 					group: 'navigation',
 					order: -10 // first
@@ -980,9 +1038,9 @@ export class StopReadChatItemAloud extends Action2 {
 				{
 					id: MENU_INLINE_CHAT_WIDGET_SECONDARY,
 					when: ContextKeyExpr.and(
-						ScopedChatSynthesisInProgress,				// only when in progress
-						ChatContextKeys.isResponse,					// only for responses
-						ChatContextKeys.responseIsFiltered.negate()	// but not when response is filtered
+						ScopedChatSynthesisInProgress, // only when in progress
+						ChatContextKeys.isResponse, // only for responses
+						ChatContextKeys.responseIsFiltered.negate() // but not when response is filtered
 					),
 					group: 'navigation',
 					order: -10 // first
@@ -1011,7 +1069,6 @@ function supportsKeywordActivation(configurationService: IConfigurationService, 
 }
 
 export class KeywordActivationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.keywordActivation';
 
 	static SETTINGS_VALUE = {
@@ -1031,7 +1088,7 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IHostService private readonly hostService: IHostService,
-		@IChatAgentService private readonly chatAgentService: IChatAgentService,
+		@IChatAgentService private readonly chatAgentService: IChatAgentService
 	) {
 		super();
 
@@ -1041,28 +1098,34 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 	}
 
 	private registerListeners(): void {
-		this._register(Event.runAndSubscribe(this.speechService.onDidChangeHasSpeechProvider, () => {
-			this.updateConfiguration();
-			this.handleKeywordActivation();
-		}));
-
-		const onDidAddDefaultAgent = this._register(this.chatAgentService.onDidChangeAgents(() => {
-			if (this.chatAgentService.getDefaultAgent(ChatAgentLocation.Chat)) {
+		this._register(
+			Event.runAndSubscribe(this.speechService.onDidChangeHasSpeechProvider, () => {
 				this.updateConfiguration();
 				this.handleKeywordActivation();
+			})
+		);
 
-				onDidAddDefaultAgent.dispose();
-			}
-		}));
+		const onDidAddDefaultAgent = this._register(
+			this.chatAgentService.onDidChangeAgents(() => {
+				if (this.chatAgentService.getDefaultAgent(ChatAgentLocation.Chat)) {
+					this.updateConfiguration();
+					this.handleKeywordActivation();
+
+					onDidAddDefaultAgent.dispose();
+				}
+			})
+		);
 
 		this._register(this.speechService.onDidStartSpeechToTextSession(() => this.handleKeywordActivation()));
 		this._register(this.speechService.onDidEndSpeechToTextSession(() => this.handleKeywordActivation()));
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(KEYWORD_ACTIVIATION_SETTING_ID)) {
-				this.handleKeywordActivation();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(KEYWORD_ACTIVIATION_SETTING_ID)) {
+					this.handleKeywordActivation();
+				}
+			})
+		);
 	}
 
 	private updateConfiguration(): void {
@@ -1084,13 +1147,28 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 						KeywordActivationContribution.SETTINGS_VALUE.CHAT_IN_CONTEXT
 					],
 					'enumDescriptions': [
-						localize('voice.keywordActivation.off', "Keyword activation is disabled."),
-						localize('voice.keywordActivation.chatInView', "Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the chat view."),
-						localize('voice.keywordActivation.quickChat', "Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the quick chat."),
-						localize('voice.keywordActivation.inlineChat', "Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the active editor if possible."),
-						localize('voice.keywordActivation.chatInContext', "Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the active editor or view depending on keyboard focus.")
+						localize('voice.keywordActivation.off', 'Keyword activation is disabled.'),
+						localize(
+							'voice.keywordActivation.chatInView',
+							"Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the chat view."
+						),
+						localize(
+							'voice.keywordActivation.quickChat',
+							"Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the quick chat."
+						),
+						localize(
+							'voice.keywordActivation.inlineChat',
+							"Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the active editor if possible."
+						),
+						localize(
+							'voice.keywordActivation.chatInContext',
+							"Keyword activation is enabled and listening for 'Hey Code' to start a voice chat session in the active editor or view depending on keyboard focus."
+						)
 					],
-					'description': localize('voice.keywordActivation', "Controls whether the keyword phrase 'Hey Code' is recognized to start a voice chat session. Enabling this will start recording from the microphone but the audio is processed locally and never sent to a server."),
+					'description': localize(
+						'voice.keywordActivation',
+						"Controls whether the keyword phrase 'Hey Code' is recognized to start a voice chat session. Enabling this will start recording from the microphone but the audio is processed locally and never sent to a server."
+					),
 					'default': 'off',
 					'tags': ['accessibility']
 				}
@@ -1100,12 +1178,8 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 
 	private handleKeywordActivation(): void {
 		const enabled =
-			supportsKeywordActivation(this.configurationService, this.speechService, this.chatAgentService) &&
-			!this.speechService.hasActiveSpeechToTextSession;
-		if (
-			(enabled && this.activeSession) ||
-			(!enabled && !this.activeSession)
-		) {
+			supportsKeywordActivation(this.configurationService, this.speechService, this.chatAgentService) && !this.speechService.hasActiveSpeechToTextSession;
+		if ((enabled && this.activeSession) || (!enabled && !this.activeSession)) {
 			return; // already running or stopped
 		}
 
@@ -1121,7 +1195,7 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 	}
 
 	private async enableKeywordActivation(): Promise<void> {
-		const session = this.activeSession = new CancellationTokenSource();
+		const session = (this.activeSession = new CancellationTokenSource());
 		const result = await this.speechService.recognizeKeyword(session.token);
 		if (session.token.isCancellationRequested || session !== this.activeSession) {
 			return; // cancelled
@@ -1173,13 +1247,12 @@ export class KeywordActivationContribution extends Disposable implements IWorkbe
 }
 
 class KeywordActivationStatusEntry extends Disposable {
-
 	private readonly entry = this._register(new MutableDisposable<IStatusbarEntryAccessor>());
 
-	private static STATUS_NAME = localize('keywordActivation.status.name', "Voice Keyword Activation");
+	private static STATUS_NAME = localize('keywordActivation.status.name', 'Voice Keyword Activation');
 	private static STATUS_COMMAND = 'keywordActivation.status.command';
 	private static STATUS_ACTIVE = localize('keywordActivation.status.active', "Listening to 'Hey Code'...");
-	private static STATUS_INACTIVE = localize('keywordActivation.status.inactive', "Waiting for voice chat to end...");
+	private static STATUS_INACTIVE = localize('keywordActivation.status.inactive', 'Waiting for voice chat to end...');
 
 	constructor(
 		@ISpeechService private readonly speechService: ISpeechService,
@@ -1190,7 +1263,11 @@ class KeywordActivationStatusEntry extends Disposable {
 	) {
 		super();
 
-		this._register(CommandsRegistry.registerCommand(KeywordActivationStatusEntry.STATUS_COMMAND, () => this.commandService.executeCommand('workbench.action.openSettings', KEYWORD_ACTIVIATION_SETTING_ID)));
+		this._register(
+			CommandsRegistry.registerCommand(KeywordActivationStatusEntry.STATUS_COMMAND, () =>
+				this.commandService.executeCommand('workbench.action.openSettings', KEYWORD_ACTIVIATION_SETTING_ID)
+			)
+		);
 
 		this.registerListeners();
 		this.updateStatusEntry();
@@ -1199,11 +1276,13 @@ class KeywordActivationStatusEntry extends Disposable {
 	private registerListeners(): void {
 		this._register(this.speechService.onDidStartKeywordRecognition(() => this.updateStatusEntry()));
 		this._register(this.speechService.onDidEndKeywordRecognition(() => this.updateStatusEntry()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(KEYWORD_ACTIVIATION_SETTING_ID)) {
-				this.updateStatusEntry();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(KEYWORD_ACTIVIATION_SETTING_ID)) {
+					this.updateStatusEntry();
+				}
+			})
+		);
 	}
 
 	private updateStatusEntry(): void {
@@ -1228,7 +1307,9 @@ class KeywordActivationStatusEntry extends Disposable {
 			name: KeywordActivationStatusEntry.STATUS_NAME,
 			text: this.speechService.hasActiveKeywordRecognition ? '$(mic-filled)' : '$(mic)',
 			tooltip: this.speechService.hasActiveKeywordRecognition ? KeywordActivationStatusEntry.STATUS_ACTIVE : KeywordActivationStatusEntry.STATUS_INACTIVE,
-			ariaLabel: this.speechService.hasActiveKeywordRecognition ? KeywordActivationStatusEntry.STATUS_ACTIVE : KeywordActivationStatusEntry.STATUS_INACTIVE,
+			ariaLabel: this.speechService.hasActiveKeywordRecognition
+				? KeywordActivationStatusEntry.STATUS_ACTIVE
+				: KeywordActivationStatusEntry.STATUS_INACTIVE,
 			command: KeywordActivationStatusEntry.STATUS_COMMAND,
 			kind: 'prominent',
 			showInAllWindows: true

@@ -9,7 +9,6 @@ import { RemoteSourceProvider } from './api/git-base';
 import { IRemoteSourceProviderRegistry } from './remoteProvider';
 
 export class Model implements IRemoteSourceProviderRegistry {
-
 	private remoteSourceProviders = new Set<RemoteSourceProvider>();
 
 	private _onDidAddRemoteSourceProvider = new EventEmitter<RemoteSourceProvider>();

@@ -16,8 +16,10 @@ export const vsCodeMermaidTheme = 'vscode';
  * Returns `true` when the active VS Code theme is a dark (or non-light high contrast) theme.
  */
 function isDarkVsCodeTheme(): boolean {
-	return document.body.classList.contains('vscode-dark')
-		|| (document.body.classList.contains('vscode-high-contrast') && !document.body.classList.contains('vscode-high-contrast-light'));
+	return (
+		document.body.classList.contains('vscode-dark') ||
+		(document.body.classList.contains('vscode-high-contrast') && !document.body.classList.contains('vscode-high-contrast-light'))
+	);
 }
 
 /**
@@ -46,9 +48,7 @@ function rgbStringToHex(value: string): string | undefined {
 	const b = parseInt(match[3], 10);
 	const a = match[4] !== undefined ? Math.round(parseFloat(match[4]) * 255) : 255;
 	const hex = (n: number) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
-	return a < 255
-		? `#${hex(r)}${hex(g)}${hex(b)}${hex(a)}`
-		: `#${hex(r)}${hex(g)}${hex(b)}`;
+	return a < 255 ? `#${hex(r)}${hex(g)}${hex(b)}${hex(a)}` : `#${hex(r)}${hex(g)}${hex(b)}`;
 }
 
 function pickColor(...varNames: string[]): string | undefined {
@@ -90,7 +90,6 @@ export interface VsCodeMermaidThemeVariables {
  * its rendered diagrams in sync with theme switches.
  */
 export class VsCodeMermaidThemeTracker {
-
 	private _value: VsCodeMermaidThemeVariables | undefined;
 	private readonly _listeners = new Set<() => void>();
 
@@ -99,7 +98,7 @@ export class VsCodeMermaidThemeTracker {
 	 * first access and memoized until {@link refresh} or {@link invalidate} is called.
 	 */
 	get value(): VsCodeMermaidThemeVariables {
-		return this._value ??= computeVsCodeMermaidThemeVariables();
+		return (this._value ??= computeVsCodeMermaidThemeVariables());
 	}
 
 	/**
@@ -142,14 +141,12 @@ export class VsCodeMermaidThemeTracker {
 	 * `'vscode'` sentinel into mermaid's `base` theme plus VS Code-derived variables.
 	 */
 	resolveMermaidTheme(extensionConfig: MermaidExtensionConfig): Pick<MermaidConfig, 'theme' | 'themeVariables'> {
-		const themeName = isDarkVsCodeTheme()
-			? extensionConfig.darkModeTheme
-			: extensionConfig.lightModeTheme;
+		const themeName = isDarkVsCodeTheme() ? extensionConfig.darkModeTheme : extensionConfig.lightModeTheme;
 
 		if (themeName === vsCodeMermaidTheme) {
 			return {
 				theme: 'base',
-				themeVariables: this.value.variables,
+				themeVariables: this.value.variables
 			};
 		}
 
@@ -157,7 +154,7 @@ export class VsCodeMermaidThemeTracker {
 			theme: themeName as MermaidConfig['theme'],
 			// Reset theme variables in case mermaid.initialize was previously called with the
 			// vscode theme: mermaid merges configs and stale variables would otherwise leak through.
-			themeVariables: {},
+			themeVariables: {}
 		};
 	}
 
@@ -176,7 +173,7 @@ export class VsCodeMermaidThemeTracker {
 
 function computeVsCodeMermaidThemeVariables(): VsCodeMermaidThemeVariables {
 	const variables: Record<string, string | boolean> = {
-		darkMode: isDarkVsCodeTheme(),
+		darkMode: isDarkVsCodeTheme()
 	};
 
 	const set = (key: string, ...varNames: string[]) => {
@@ -234,7 +231,7 @@ function computeVsCodeMermaidThemeVariables(): VsCodeMermaidThemeVariables {
 		'--vscode-charts-orange',
 		'--vscode-charts-red',
 		'--vscode-charts-purple',
-		'--vscode-charts-yellow',
+		'--vscode-charts-yellow'
 	];
 	for (let i = 0; i < chartPalette.length; i++) {
 		set(`pie${i + 1}`, chartPalette[i]);
@@ -253,6 +250,6 @@ function computeVsCodeMermaidThemeVariables(): VsCodeMermaidThemeVariables {
 
 	return {
 		variables,
-		fingerprint: JSON.stringify(variables),
+		fingerprint: JSON.stringify(variables)
 	};
 }

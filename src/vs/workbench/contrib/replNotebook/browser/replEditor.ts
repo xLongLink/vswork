@@ -17,14 +17,24 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
-import { EditorPaneSelectionChangeReason, IEditorMemento, IEditorOpenContext, IEditorPaneScrollPosition, IEditorPaneSelectionChangeEvent, IEditorPaneWithScrolling } from '../../../common/editor.js';
+import {
+	EditorPaneSelectionChangeReason,
+	IEditorMemento,
+	IEditorOpenContext,
+	IEditorPaneScrollPosition,
+	IEditorPaneSelectionChangeEvent,
+	IEditorPaneWithScrolling
+} from '../../../common/editor.js';
 import { getSimpleEditorOptions } from '../../codeEditor/browser/simpleEditorOptions.js';
 import { ICellViewModel, INotebookEditorOptions, INotebookEditorViewState, INotebookViewCellsUpdateEvent } from '../../notebook/browser/notebookBrowser.js';
 import { NotebookEditorExtensionsRegistry } from '../../notebook/browser/notebookEditorExtensions.js';
 import { IBorrowValue, INotebookEditorService } from '../../notebook/browser/services/notebookEditorService.js';
 import { getDefaultNotebookCreationOptions, NotebookEditorWidget } from '../../notebook/browser/notebookEditorWidget.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { ExecutionStateCellStatusBarContrib, TimerCellStatusBarContrib } from '../../notebook/browser/contrib/cellStatusBar/executionStatusBarItemController.js';
+import {
+	ExecutionStateCellStatusBarContrib,
+	TimerCellStatusBarContrib
+} from '../../notebook/browser/contrib/cellStatusBar/executionStatusBarItemController.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 import { IMenuService, MenuId } from '../../../../platform/actions/common/actions.js';
@@ -109,7 +119,9 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 	private _hintElement: ReplInputHintContentWidget | undefined;
 
 	private _onDidFocusWidget = this._register(new Emitter<void>());
-	override get onDidFocus(): Event<void> { return this._onDidFocusWidget.event; }
+	override get onDidFocus(): Event<void> {
+		return this._onDidFocusWidget.event;
+	}
 	private _onDidChangeSelection = this._register(new Emitter<IEditorPaneSelectionChangeEvent>());
 	readonly onDidChangeSelection = this._onDidChangeSelection.event;
 	private _onDidChangeScroll = this._register(new Emitter<void>());
@@ -135,13 +147,7 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		@IExtensionService extensionService: IExtensionService,
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService
 	) {
-		super(
-			REPL_EDITOR_ID,
-			group,
-			telemetryService,
-			themeService,
-			storageService
-		);
+		super(REPL_EDITOR_ID, group, telemetryService, themeService, storageService);
 		this._notebookWidgetService = notebookWidgetService;
 		this._configurationService = configurationService;
 		this._notebookKernelService = notebookKernelService;
@@ -158,23 +164,37 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		this._instantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService])));
 
 		this._editorOptions = this._computeEditorOptions();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('editor') || e.affectsConfiguration('notebook')) {
-				this._editorOptions = this._computeEditorOptions();
-			}
-		}));
-		this._notebookOptions = instantiationService.createInstance(NotebookOptions, this.window, true, { cellToolbarInteraction: 'hover', globalToolbar: true, stickyScrollEnabled: false, dragAndDropEnabled: false, disableRulers: true });
-		this._editorMemento = this.getEditorMemento<InteractiveEditorViewState>(editorGroupService, textResourceConfigurationService, INTERACTIVE_EDITOR_VIEW_STATE_PREFERENCE_KEY);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor') || e.affectsConfiguration('notebook')) {
+					this._editorOptions = this._computeEditorOptions();
+				}
+			})
+		);
+		this._notebookOptions = instantiationService.createInstance(NotebookOptions, this.window, true, {
+			cellToolbarInteraction: 'hover',
+			globalToolbar: true,
+			stickyScrollEnabled: false,
+			dragAndDropEnabled: false,
+			disableRulers: true
+		});
+		this._editorMemento = this.getEditorMemento<InteractiveEditorViewState>(
+			editorGroupService,
+			textResourceConfigurationService,
+			INTERACTIVE_EDITOR_VIEW_STATE_PREFERENCE_KEY
+		);
 
 		this._register(this._keybindingService.onDidUpdateKeybindings(this._updateInputHint, this));
-		this._register(notebookExecutionStateService.onDidChangeExecution((e) => {
-			if (e.type === NotebookExecutionType.cell && isEqual(e.notebook, this._notebookWidget.value?.viewModel?.notebookDocument.uri)) {
-				const cell = this._notebookWidget.value?.getCellByHandle(e.cellHandle);
-				if (cell && e.changed?.state) {
-					this._scrollIfNecessary(cell);
+		this._register(
+			notebookExecutionStateService.onDidChangeExecution(e => {
+				if (e.type === NotebookExecutionType.cell && isEqual(e.notebook, this._notebookWidget.value?.viewModel?.notebookDocument.uri)) {
+					const cell = this._notebookWidget.value?.getCellByHandle(e.cellHandle);
+					if (cell && e.changed?.state) {
+						this._scrollIfNecessary(cell);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private get inputCellContainerHeight() {
@@ -201,13 +221,15 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
 	private _setupRunButtonToolbar(runButtonContainer: HTMLElement) {
 		const menu = this._register(this._menuService.createMenu(MenuId.ReplInputExecute, this._contextKeyService));
-		this._runbuttonToolbar = this._register(new ToolBar(runButtonContainer, this._contextMenuService, {
-			getKeyBinding: action => this._keybindingService.lookupKeybinding(action.id),
-			actionViewItemProvider: (action, options) => {
-				return createActionViewItem(this._instantiationService, action, options);
-			},
-			renderDropdownAsChildElement: true
-		}));
+		this._runbuttonToolbar = this._register(
+			new ToolBar(runButtonContainer, this._contextMenuService, {
+				getKeyBinding: action => this._keybindingService.lookupKeybinding(action.id),
+				actionViewItemProvider: (action, options) => {
+					return createActionViewItem(this._instantiationService, action, options);
+				},
+				renderDropdownAsChildElement: true
+			})
+		);
 
 		const { primary, secondary } = getActionBarActions(menu.getActions({ shouldForwardArgs: true }));
 		this._runbuttonToolbar.setActions([...primary, ...secondary]);
@@ -217,13 +239,8 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		this._styleElement = domStylesheets.createStyleSheet(this._rootElement);
 		const styleSheets: string[] = [];
 
-		const {
-			codeCellLeftMargin,
-			cellRunGutter
-		} = this._notebookOptions.getLayoutConfiguration();
-		const {
-			focusIndicator
-		} = this._notebookOptions.getDisplayOptions();
+		const { codeCellLeftMargin, cellRunGutter } = this._notebookOptions.getLayoutConfiguration();
+		const { focusIndicator } = this._notebookOptions.getDisplayOptions();
 		const leftMargin = this._notebookOptions.getCellEditorContainerLeftMargin();
 
 		styleSheets.push(`
@@ -281,7 +298,7 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 			...editorOptions,
 			...editorOptionsOverride,
 			...{
-				ariaLabel: localize('replEditorInput', "REPL Input"),
+				ariaLabel: localize('replEditorInput', 'REPL Input'),
 				glyphMargin: true,
 				padding: {
 					top: INPUT_EDITOR_PADDING,
@@ -347,7 +364,12 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		return;
 	}
 
-	override async setInput(input: ReplEditorInput, options: InteractiveEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ReplEditorInput,
+		options: InteractiveEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		// there currently is a widget which we still own so
 		// we need to hide it before getting a new widget
 		this._notebookWidget.value?.onWillHide();
@@ -356,53 +378,62 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
 		this._widgetDisposableStore.clear();
 
-		this._notebookWidget = <IBorrowValue<NotebookEditorWidget>>this._instantiationService.invokeFunction(this._notebookWidgetService.retrieveWidget, this.group.id, input, {
-			isReplHistory: true,
-			isReadOnly: true,
-			contributions: NotebookEditorExtensionsRegistry.getSomeEditorContributions([
-				ExecutionStateCellStatusBarContrib.id,
-				TimerCellStatusBarContrib.id,
-				NotebookFindContrib.id
-			]),
-			menuIds: {
-				notebookToolbar: MenuId.InteractiveToolbar,
-				cellTitleToolbar: MenuId.InteractiveCellTitle,
-				cellDeleteToolbar: MenuId.InteractiveCellDelete,
-				cellInsertToolbar: MenuId.NotebookCellBetween,
-				cellTopInsertToolbar: MenuId.NotebookCellListTop,
-				cellExecuteToolbar: MenuId.InteractiveCellExecute,
-				cellExecutePrimary: undefined
+		this._notebookWidget = <IBorrowValue<NotebookEditorWidget>>this._instantiationService.invokeFunction(
+			this._notebookWidgetService.retrieveWidget,
+			this.group.id,
+			input,
+			{
+				isReplHistory: true,
+				isReadOnly: true,
+				contributions: NotebookEditorExtensionsRegistry.getSomeEditorContributions([
+					ExecutionStateCellStatusBarContrib.id,
+					TimerCellStatusBarContrib.id,
+					NotebookFindContrib.id
+				]),
+				menuIds: {
+					notebookToolbar: MenuId.InteractiveToolbar,
+					cellTitleToolbar: MenuId.InteractiveCellTitle,
+					cellDeleteToolbar: MenuId.InteractiveCellDelete,
+					cellInsertToolbar: MenuId.NotebookCellBetween,
+					cellTopInsertToolbar: MenuId.NotebookCellListTop,
+					cellExecuteToolbar: MenuId.InteractiveCellExecute,
+					cellExecutePrimary: undefined
+				},
+				cellEditorContributions: EditorExtensionsRegistry.getSomeEditorContributions([
+					SelectionClipboardContributionID,
+					ContextMenuController.ID,
+					ContentHoverController.ID,
+					GlyphHoverController.ID,
+					MarkerController.ID
+				]),
+				options: this._notebookOptions,
+				codeWindow: this.window
 			},
-			cellEditorContributions: EditorExtensionsRegistry.getSomeEditorContributions([
-				SelectionClipboardContributionID,
-				ContextMenuController.ID,
-				ContentHoverController.ID,
-				GlyphHoverController.ID,
-				MarkerController.ID
-			]),
-			options: this._notebookOptions,
-			codeWindow: this.window
-		}, undefined, this.window);
+			undefined,
+			this.window
+		);
 
-		const skipContributions = [
-			'workbench.notebook.cellToolbar',
-			'editor.contrib.inlineCompletionsController'
-		];
+		const skipContributions = ['workbench.notebook.cellToolbar', 'editor.contrib.inlineCompletionsController'];
 
 		const inputContributions = getDefaultNotebookCreationOptions().cellEditorContributions?.filter(c => skipContributions.indexOf(c.id) === -1);
 		this._codeEditorWidget = this._instantiationService.createInstance(CodeEditorWidget, this._inputEditorContainer, this._editorOptions, {
 			...{
 				isSimpleWidget: false,
-				contributions: inputContributions,
+				contributions: inputContributions
 			}
 		});
 
 		if (this._lastLayoutDimensions) {
 			this._notebookEditorContainer.style.height = `${this._lastLayoutDimensions.dimension.height - this.inputCellContainerHeight}px`;
-			this._notebookWidget.value!.layout(new DOM.Dimension(this._lastLayoutDimensions.dimension.width, this._lastLayoutDimensions.dimension.height - this.inputCellContainerHeight), this._notebookEditorContainer);
+			this._notebookWidget.value!.layout(
+				new DOM.Dimension(this._lastLayoutDimensions.dimension.width, this._lastLayoutDimensions.dimension.height - this.inputCellContainerHeight),
+				this._notebookEditorContainer
+			);
 			const leftMargin = this._notebookOptions.getCellEditorContainerLeftMargin();
 			const maxHeight = Math.min(this._lastLayoutDimensions.dimension.height / 2, this.inputCellEditorHeight);
-			this._codeEditorWidget.layout(this._validateDimension(this._lastLayoutDimensions.dimension.width - leftMargin - INPUT_CELL_HORIZONTAL_PADDING_RIGHT, maxHeight));
+			this._codeEditorWidget.layout(
+				this._validateDimension(this._lastLayoutDimensions.dimension.width - leftMargin - INPUT_CELL_HORIZONTAL_PADDING_RIGHT, maxHeight)
+			);
 			this._inputFocusIndicator.style.height = `${this.inputCellEditorHeight}px`;
 			this._inputCellContainer.style.top = `${this._lastLayoutDimensions.dimension.height - this.inputCellContainerHeight}px`;
 			this._inputCellContainer.style.width = `${this._lastLayoutDimensions.dimension.width}px`;
@@ -427,25 +458,29 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		this._notebookWidget.value!.setOptions({
 			isReadOnly: true
 		});
-		this._widgetDisposableStore.add(this._notebookWidget.value!.onDidResizeOutput((cvm) => {
-			this._scrollIfNecessary(cvm);
-		}));
+		this._widgetDisposableStore.add(
+			this._notebookWidget.value!.onDidResizeOutput(cvm => {
+				this._scrollIfNecessary(cvm);
+			})
+		);
 		this._widgetDisposableStore.add(this._notebookWidget.value!.onDidFocusWidget(() => this._onDidFocusWidget.fire()));
-		this._widgetDisposableStore.add(this._notebookOptions.onDidChangeOptions(e => {
-			if (e.compactView || e.focusIndicator) {
-				// update the styling
-				this._styleElement?.remove();
-				this._createLayoutStyles();
-			}
+		this._widgetDisposableStore.add(
+			this._notebookOptions.onDidChangeOptions(e => {
+				if (e.compactView || e.focusIndicator) {
+					// update the styling
+					this._styleElement?.remove();
+					this._createLayoutStyles();
+				}
 
-			if (this._lastLayoutDimensions && this.isVisible()) {
-				this.layout(this._lastLayoutDimensions.dimension, this._lastLayoutDimensions.position);
-			}
+				if (this._lastLayoutDimensions && this.isVisible()) {
+					this.layout(this._lastLayoutDimensions.dimension, this._lastLayoutDimensions.position);
+				}
 
-			if (e.interactiveWindowCollapseCodeCells) {
-				model.notebook.setCellCollapseDefault(this._notebookOptions.getCellCollapseDefault());
-			}
-		}));
+				if (e.interactiveWindowCollapseCodeCells) {
+					model.notebook.setCellCollapseDefault(this._notebookOptions.getCellCollapseDefault());
+				}
+			})
+		);
 
 		const editorModel = await input.resolveInput(model.notebook);
 		this._codeEditorWidget.setModel(editorModel);
@@ -456,40 +491,51 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		this._codeEditorWidget.updateOptions(this._editorOptions);
 
 		this._widgetDisposableStore.add(this._codeEditorWidget.onDidFocusEditorWidget(() => this._onDidFocusWidget.fire()));
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidContentSizeChange(e => {
-			if (!e.contentHeightChanged) {
-				return;
-			}
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidContentSizeChange(e => {
+				if (!e.contentHeightChanged) {
+					return;
+				}
 
-			if (this._lastLayoutDimensions) {
-				this._layoutWidgets(this._lastLayoutDimensions.dimension, this._lastLayoutDimensions.position);
-			}
-		}));
+				if (this._lastLayoutDimensions) {
+					this._layoutWidgets(this._lastLayoutDimensions.dimension, this._lastLayoutDimensions.position);
+				}
+			})
+		);
 
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidChangeCursorPosition(e => this._onDidChangeSelection.fire({ reason: this._toEditorPaneSelectionChangeReason(e) })));
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidChangeModelContent(() => this._onDidChangeSelection.fire({ reason: EditorPaneSelectionChangeReason.EDIT })));
-
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidChangeCursorPosition(e => this._onDidChangeSelection.fire({ reason: this._toEditorPaneSelectionChangeReason(e) }))
+		);
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidChangeModelContent(() => this._onDidChangeSelection.fire({ reason: EditorPaneSelectionChangeReason.EDIT }))
+		);
 
 		this._widgetDisposableStore.add(this._notebookKernelService.onDidChangeNotebookAffinity(this._syncWithKernel, this));
 		this._widgetDisposableStore.add(this._notebookKernelService.onDidChangeSelectedNotebooks(this._syncWithKernel, this));
 
-		this._widgetDisposableStore.add(this.themeService.onDidColorThemeChange(() => {
-			if (this.isVisible()) {
-				this._updateInputHint();
-			}
-		}));
+		this._widgetDisposableStore.add(
+			this.themeService.onDidColorThemeChange(() => {
+				if (this.isVisible()) {
+					this._updateInputHint();
+				}
+			})
+		);
 
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidChangeModelContent(() => {
-			if (this.isVisible()) {
-				this._updateInputHint();
-			}
-		}));
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidChangeModelContent(() => {
+				if (this.isVisible()) {
+					this._updateInputHint();
+				}
+			})
+		);
 
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidChangeModelDecorations(() => {
-			if (this.isVisible()) {
-				this._updateInputHint();
-			}
-		}));
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidChangeModelDecorations(() => {
+				if (this.isVisible()) {
+					this._updateInputHint();
+				}
+			})
+		);
 
 		const cursorAtBoundaryContext = INTERACTIVE_INPUT_CURSOR_BOUNDARY.bindTo(this._contextKeyService);
 		if (input.resource && input.historyService.has(input.resource)) {
@@ -498,41 +544,44 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 			cursorAtBoundaryContext.set('none');
 		}
 
-		this._widgetDisposableStore.add(this._codeEditorWidget.onDidChangeCursorPosition(({ position }) => {
-			const viewModel = this._codeEditorWidget._getViewModel()!;
-			const lastLineNumber = viewModel.getLineCount();
-			const lastLineCol = viewModel.getLineLength(lastLineNumber) + 1;
-			const viewPosition = viewModel.coordinatesConverter.convertModelPositionToViewPosition(position);
-			const firstLine = viewPosition.lineNumber === 1 && viewPosition.column === 1;
-			const lastLine = viewPosition.lineNumber === lastLineNumber && viewPosition.column === lastLineCol;
+		this._widgetDisposableStore.add(
+			this._codeEditorWidget.onDidChangeCursorPosition(({ position }) => {
+				const viewModel = this._codeEditorWidget._getViewModel()!;
+				const lastLineNumber = viewModel.getLineCount();
+				const lastLineCol = viewModel.getLineLength(lastLineNumber) + 1;
+				const viewPosition = viewModel.coordinatesConverter.convertModelPositionToViewPosition(position);
+				const firstLine = viewPosition.lineNumber === 1 && viewPosition.column === 1;
+				const lastLine = viewPosition.lineNumber === lastLineNumber && viewPosition.column === lastLineCol;
 
-			if (firstLine) {
-				if (lastLine) {
-					cursorAtBoundaryContext.set('both');
+				if (firstLine) {
+					if (lastLine) {
+						cursorAtBoundaryContext.set('both');
+					} else {
+						cursorAtBoundaryContext.set('top');
+					}
 				} else {
-					cursorAtBoundaryContext.set('top');
+					if (lastLine) {
+						cursorAtBoundaryContext.set('bottom');
+					} else {
+						cursorAtBoundaryContext.set('none');
+					}
 				}
-			} else {
-				if (lastLine) {
-					cursorAtBoundaryContext.set('bottom');
-				} else {
-					cursorAtBoundaryContext.set('none');
-				}
-			}
-		}));
+			})
+		);
 
-		this._widgetDisposableStore.add(editorModel.onDidChangeContent(() => {
-			const value = editorModel.getValue();
-			if (this.input?.resource && value !== '') {
-				const historyService = (this.input as ReplEditorInput).historyService;
-				if (!historyService.matchesCurrent(this.input.resource, value)) {
-					historyService.replaceLast(this.input.resource, value);
+		this._widgetDisposableStore.add(
+			editorModel.onDidChangeContent(() => {
+				const value = editorModel.getValue();
+				if (this.input?.resource && value !== '') {
+					const historyService = (this.input as ReplEditorInput).historyService;
+					if (!historyService.matchesCurrent(this.input.resource, value)) {
+						historyService.replaceLast(this.input.resource, value);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this._widgetDisposableStore.add(this._notebookWidget.value!.onDidScroll(() => this._onDidChangeScroll.fire()));
-
 
 		this._widgetDisposableStore.add(this._notebookWidget.value!.onDidChangeViewCells(this.handleViewCellChange, this));
 
@@ -583,10 +632,14 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
 	private _toEditorPaneSelectionChangeReason(e: ICursorPositionChangedEvent): EditorPaneSelectionChangeReason {
 		switch (e.source) {
-			case TextEditorSelectionSource.PROGRAMMATIC: return EditorPaneSelectionChangeReason.PROGRAMMATIC;
-			case TextEditorSelectionSource.NAVIGATION: return EditorPaneSelectionChangeReason.NAVIGATION;
-			case TextEditorSelectionSource.JUMP: return EditorPaneSelectionChangeReason.JUMP;
-			default: return EditorPaneSelectionChangeReason.USER;
+			case TextEditorSelectionSource.PROGRAMMATIC:
+				return EditorPaneSelectionChangeReason.PROGRAMMATIC;
+			case TextEditorSelectionSource.NAVIGATION:
+				return EditorPaneSelectionChangeReason.NAVIGATION;
+			case TextEditorSelectionSource.JUMP:
+				return EditorPaneSelectionChangeReason.JUMP;
+			default:
+				return EditorPaneSelectionChangeReason.USER;
 		}
 	}
 
@@ -615,9 +668,8 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
 		if (notebook && textModel) {
 			const info = this._notebookKernelService.getMatchingKernel(notebook);
-			const selectedOrSuggested = info.selected
-				?? (info.suggestions.length === 1 ? info.suggestions[0] : undefined)
-				?? (info.all.length === 1 ? info.all[0] : undefined);
+			const selectedOrSuggested =
+				info.selected ?? (info.suggestions.length === 1 ? info.suggestions[0] : undefined) ?? (info.all.length === 1 ? info.all[0] : undefined);
 
 			if (selectedOrSuggested) {
 				const language = selectedOrSuggested.supportedLanguages[0];
@@ -658,7 +710,11 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		const inputCellContainerHeight = maxHeight + INPUT_CELL_VERTICAL_PADDING * 2;
 		this._notebookEditorContainer.style.height = `${dimension.height - inputCellContainerHeight}px`;
 
-		this._notebookWidget.value!.layout(dimension.with(dimension.width, dimension.height - inputCellContainerHeight), this._notebookEditorContainer, position);
+		this._notebookWidget.value!.layout(
+			dimension.with(dimension.width, dimension.height - inputCellContainerHeight),
+			this._notebookEditorContainer,
+			position
+		);
 		this._codeEditorWidget.layout(this._validateDimension(dimension.width - leftMargin - INPUT_CELL_HORIZONTAL_PADDING_RIGHT, maxHeight));
 		this._inputFocusIndicator.style.height = `${contentHeight}px`;
 		this._inputCellContainer.style.top = `${dimension.height - inputCellContainerHeight}px`;
@@ -670,12 +726,11 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 	}
 
 	private _hasConflictingDecoration() {
-		return Boolean(this._codeEditorWidget.getLineDecorations(1)?.find((d) =>
-			d.options.beforeContentClassName
-			|| d.options.afterContentClassName
-			|| d.options.before?.content
-			|| d.options.after?.content
-		));
+		return Boolean(
+			this._codeEditorWidget
+				.getLineDecorations(1)
+				?.find(d => d.options.beforeContentClassName || d.options.afterContentClassName || d.options.before?.content || d.options.after?.content)
+		);
 	}
 
 	private _updateInputHint(): void {
@@ -759,9 +814,9 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 		if (!this._codeEditorWidget) {
 			return undefined;
 		}
-		return this._codeEditorWidget.hasWidgetFocus() || !this._notebookWidget.value?.activeCodeEditor ?
-			this._codeEditorWidget :
-			this._notebookWidget.value.activeCodeEditor;
+		return this._codeEditorWidget.hasWidgetFocus() || !this._notebookWidget.value?.activeCodeEditor
+			? this._codeEditorWidget
+			: this._notebookWidget.value.activeCodeEditor;
 	}
 }
 

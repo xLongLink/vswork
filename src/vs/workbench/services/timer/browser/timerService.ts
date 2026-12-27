@@ -87,7 +87,6 @@ export interface IMemoryInfo {
 	}
 */
 export interface IStartupMetrics {
-
 	/**
 	 * If this started the main process and renderer or just a renderer (new or reloaded).
 	 */
@@ -475,9 +474,7 @@ export interface ITimerService {
 
 export const ITimerService = createDecorator<ITimerService>('timerService');
 
-
 class PerfMarks {
-
 	private readonly _entries: [string, perf.PerformanceMark[]][] = [];
 
 	setMarks(source: string, entries: perf.PerformanceMark[]): void {
@@ -519,12 +516,11 @@ class PerfMarks {
 export type Writeable<T> = { -readonly [P in keyof T]: Writeable<T[P]> };
 
 export abstract class AbstractTimerService implements ITimerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _barrier = new Barrier();
 	private readonly _marks = new PerfMarks();
-	private readonly _rndValueShouldSendTelemetry = Math.random() < .03; // 3% of users
+	private readonly _rndValueShouldSendTelemetry = Math.random() < 0.03; // 3% of users
 
 	private _startupMetrics?: IStartupMetrics;
 
@@ -543,29 +539,30 @@ export abstract class AbstractTimerService implements ITimerService {
 	) {
 		Promise.all([
 			this._extensionService.whenInstalledExtensionsRegistered(), // extensions registered
-			_lifecycleService.when(LifecyclePhase.Restored),			// workbench created and parts restored
-			layoutService.whenRestored,									// layout restored (including visible editors resolved)
+			_lifecycleService.when(LifecyclePhase.Restored), // workbench created and parts restored
+			layoutService.whenRestored, // layout restored (including visible editors resolved)
 			Promise.all(Array.from(Registry.as<ITerminalBackendRegistry>(TerminalExtensions.Backend).backends.values()).map(e => e.whenReady))
-		]).then(() => {
-			// set perf mark from renderer
-			this.setPerformanceMarks('renderer', perf.getMarks());
-			return this._computeStartupMetrics();
-		}).then(metrics => {
-			this._startupMetrics = metrics;
-			this._reportStartupTimes(metrics);
-			this._barrier.open();
-		});
+		])
+			.then(() => {
+				// set perf mark from renderer
+				this.setPerformanceMarks('renderer', perf.getMarks());
+				return this._computeStartupMetrics();
+			})
+			.then(metrics => {
+				this._startupMetrics = metrics;
+				this._reportStartupTimes(metrics);
+				this._barrier.open();
+			});
 
-
-		this.perfBaseline = this._barrier.wait()
+		this.perfBaseline = this._barrier
+			.wait()
 			.then(() => this._lifecycleService.when(LifecyclePhase.Eventually))
 			.then(() => timeout(this._startupMetrics!.timers.ellapsedRequire))
 			.then(() => {
-
 				// we use fibonacci numbers to have a performance baseline that indicates
 				// how slow/fast THIS machine actually is.
 
-				const jsSrc = (function (this: WindowOrWorkerGlobalScope) {
+				const jsSrc = function (this: WindowOrWorkerGlobalScope) {
 					// the following operation took ~16ms (one frame at 64FPS) to complete on my machine. We derive performance observations
 					// from that. We also bail if that took too long (>1s)
 					let tooSlow = false;
@@ -586,8 +583,7 @@ export abstract class AbstractTimerService implements ITimerService {
 					fib(24);
 					const value = Math.round(performance.now() - t1);
 					self.postMessage({ value: tooSlow ? -1 : value });
-
-				}).toString();
+				}.toString();
 
 				const blob = new Blob([`(${jsSrc})();`], { type: 'application/javascript' });
 				const blobUrl = URL.createObjectURL(blob);
@@ -595,7 +591,6 @@ export abstract class AbstractTimerService implements ITimerService {
 				const worker = createBlobWorker(blobUrl, { name: 'perfBaseline' });
 				return new Promise<number>(resolve => {
 					worker.onmessage = e => resolve(e.data.value);
-
 				}).finally(() => {
 					worker.terminate();
 					URL.revokeObjectURL(blobUrl);
@@ -652,7 +647,6 @@ export abstract class AbstractTimerService implements ITimerService {
 	}
 
 	private _reportPerformanceMarks(source: string, marks: perf.PerformanceMark[]) {
-
 		if (!this._shouldReportPerfMarks()) {
 			// the `startup.timer.mark` event is send very often. In order to save resources
 			// we let some of our instances/sessions send this event
@@ -667,7 +661,11 @@ export abstract class AbstractTimerService implements ITimerService {
 		type MarkClassification = {
 			owner: 'jrieken';
 			comment: 'Information about a performance marker';
-			source: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Where this marker was generated, e.g main, renderer, extension host' };
+			source: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'Where this marker was generated, e.g main, renderer, extension host';
+			};
 			name: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The name of this marker (as defined in source code)' };
 			startTime: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The absolute timestamp (unix time)' };
 		};
@@ -679,7 +677,6 @@ export abstract class AbstractTimerService implements ITimerService {
 				startTime: mark.startTime
 			});
 		}
-
 	}
 
 	private async _computeStartupMetrics(): Promise<IStartupMetrics> {
@@ -695,7 +692,6 @@ export abstract class AbstractTimerService implements ITimerService {
 		const activeAuxiliaryViewlet = this._paneCompositeService.getActivePaneComposite(ViewContainerLocation.AuxiliaryBar);
 		const activePanel = this._paneCompositeService.getActivePaneComposite(ViewContainerLocation.Panel);
 		const info: Writeable<IStartupMetrics> = {
-
 			ellapsed: this._marks.getDuration(startMark, 'code/didStartWorkbench'),
 
 			// reflections
@@ -717,8 +713,12 @@ export abstract class AbstractTimerService implements ITimerService {
 				ellapsedCrashReporter: initialStartup ? this._marks.getDuration('code/willStartCrashReporter', 'code/didStartCrashReporter') : undefined,
 				ellapsedMainServer: initialStartup ? this._marks.getDuration('code/willStartMainServer', 'code/didStartMainServer') : undefined,
 				ellapsedWindowCreate: initialStartup ? this._marks.getDuration('code/willCreateCodeWindow', 'code/didCreateCodeWindow') : undefined,
-				ellapsedWindowRestoreState: initialStartup ? this._marks.getDuration('code/willRestoreCodeWindowState', 'code/didRestoreCodeWindowState') : undefined,
-				ellapsedBrowserWindowCreate: initialStartup ? this._marks.getDuration('code/willCreateCodeBrowserWindow', 'code/didCreateCodeBrowserWindow') : undefined,
+				ellapsedWindowRestoreState: initialStartup
+					? this._marks.getDuration('code/willRestoreCodeWindowState', 'code/didRestoreCodeWindowState')
+					: undefined,
+				ellapsedBrowserWindowCreate: initialStartup
+					? this._marks.getDuration('code/willCreateCodeBrowserWindow', 'code/didCreateCodeBrowserWindow')
+					: undefined,
 				ellapsedWindowMaximize: initialStartup ? this._marks.getDuration('code/willMaximizeCodeWindow', 'code/didMaximizeCodeWindow') : undefined,
 				ellapsedWindowLoad: initialStartup ? this._marks.getDuration('code/mainAppReady', 'code/willOpenNewWindow') : undefined,
 				ellapsedWindowLoadToRequire: this._marks.getDuration('code/willOpenNewWindow', 'code/willLoadWorkbenchMain'),
@@ -768,9 +768,7 @@ export abstract class AbstractTimerService implements ITimerService {
 	protected abstract _extendStartupInfo(info: Writeable<IStartupMetrics>): Promise<void>;
 }
 
-
 export class TimerService extends AbstractTimerService {
-
 	protected _isInitialStartup(): boolean {
 		return false;
 	}

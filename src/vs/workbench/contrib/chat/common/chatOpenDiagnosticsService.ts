@@ -50,7 +50,7 @@ class ChatOpen extends Disposable implements IChatOpen {
 		private readonly alreadyShown: boolean,
 		token: CancellationToken,
 		onDidEnd: () => void,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		markChat(resource, 'open/start');
@@ -95,7 +95,9 @@ class ChatOpen extends Disposable implements IChatOpen {
 	override dispose(): void {
 		if (!this.ended) {
 			this.ended = true;
-			this.logService.info(`[ChatOpen] ${this.surface} ${this.outcome ?? 'cancelled'} total=${this.elapsed()}ms modelWasLoaded=${this.modelWasLoaded} alreadyShown=${this.alreadyShown}`);
+			this.logService.info(
+				`[ChatOpen] ${this.surface} ${this.outcome ?? 'cancelled'} total=${this.elapsed()}ms modelWasLoaded=${this.modelWasLoaded} alreadyShown=${this.alreadyShown}`
+			);
 		}
 		super.dispose();
 	}
@@ -106,25 +108,32 @@ export class ChatOpenDiagnosticsService extends Disposable implements IChatOpenD
 
 	private readonly _opensByChat = new ResourceMap<Set<ChatOpen>>();
 
-	constructor(
-		@ILogService private readonly logService: ILogService,
-	) {
+	constructor(@ILogService private readonly logService: ILogService) {
 		super();
-		this._register(toDisposable(() => {
-			for (const opens of [...this._opensByChat.values()]) {
-				opens.forEach(open => open.dispose());
-			}
-			this._opensByChat.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const opens of [...this._opensByChat.values()]) {
+					opens.forEach(open => open.dispose());
+				}
+				this._opensByChat.clear();
+			})
+		);
 	}
 
 	startOpen(surface: ChatOpenSurface, resource: URI, token: CancellationToken, alreadyShown = false): IChatOpen {
-		const open: ChatOpen = new ChatOpen(surface, resource, alreadyShown, token, () => {
-			const current = this._opensByChat.get(resource);
-			if (current?.delete(open) && current.size === 0) {
-				this._opensByChat.delete(resource);
-			}
-		}, this.logService);
+		const open: ChatOpen = new ChatOpen(
+			surface,
+			resource,
+			alreadyShown,
+			token,
+			() => {
+				const current = this._opensByChat.get(resource);
+				if (current?.delete(open) && current.size === 0) {
+					this._opensByChat.delete(resource);
+				}
+			},
+			this.logService
+		);
 		let opens = this._opensByChat.get(resource);
 		if (!opens) {
 			opens = new Set();
@@ -142,7 +151,7 @@ export class ChatOpenDiagnosticsService extends Disposable implements IChatOpenD
 	}
 
 	setModelWasLoaded(resource: URI, loaded: boolean): void {
-		this._opensByChat.get(resource)?.forEach(open => open.modelWasLoaded ??= loaded);
+		this._opensByChat.get(resource)?.forEach(open => (open.modelWasLoaded ??= loaded));
 	}
 }
 

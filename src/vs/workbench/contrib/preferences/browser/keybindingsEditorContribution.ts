@@ -28,10 +28,12 @@ import { IUserDataProfileService } from '../../../services/userDataProfile/commo
 import { DEFINE_KEYBINDING_EDITOR_CONTRIB_ID, IDefineKeybindingEditorContribution } from '../../../services/preferences/common/preferences.js';
 import { IEditorDecorationsCollection } from '../../../../editor/common/editorCommon.js';
 
-const NLS_KB_LAYOUT_ERROR_MESSAGE = nls.localize('defineKeybinding.kbLayoutErrorMessage', "You won't be able to produce this key combination under your current keyboard layout.");
+const NLS_KB_LAYOUT_ERROR_MESSAGE = nls.localize(
+	'defineKeybinding.kbLayoutErrorMessage',
+	"You won't be able to produce this key combination under your current keyboard layout."
+);
 
 class DefineKeybindingEditorContribution extends Disposable implements IDefineKeybindingEditorContribution {
-
 	private readonly _keybindingDecorationRenderer = this._register(new MutableDisposable<KeybindingEditorDecorationsRenderer>());
 
 	private readonly _defineWidget: DefineKeybindingOverlayWidget;
@@ -50,8 +52,8 @@ class DefineKeybindingEditorContribution extends Disposable implements IDefineKe
 
 	private _update(): void {
 		this._keybindingDecorationRenderer.value = isInterestingEditorModel(this._editor, this._userDataProfileService)
-			// Decorations are shown for the default keybindings.json **and** for the user keybindings.json
-			? this._instantiationService.createInstance(KeybindingEditorDecorationsRenderer, this._editor)
+			? // Decorations are shown for the default keybindings.json **and** for the user keybindings.json
+				this._instantiationService.createInstance(KeybindingEditorDecorationsRenderer, this._editor)
 			: undefined;
 	}
 
@@ -87,13 +89,12 @@ class DefineKeybindingEditorContribution extends Disposable implements IDefineKe
 }
 
 export class KeybindingEditorDecorationsRenderer extends Disposable {
-
 	private _updateDecorations: RunOnceScheduler;
 	private readonly _dec: IEditorDecorationsCollection;
 
 	constructor(
 		private _editor: ICodeEditor,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
 		this._dec = this._editor.createDecorationsCollection();
@@ -173,7 +174,10 @@ export class KeybindingEditorDecorationsRenderer extends Disposable {
 				return this._createDecoration(false, resolvedKeybinding.getLabel(), usLabel, model, value);
 			}
 			const expectedUserSettingsLabel = resolvedKeybinding.getUserSettingsLabel();
-			if (typeof expectedUserSettingsLabel === 'string' && !KeybindingEditorDecorationsRenderer._userSettingsFuzzyEquals(value.value, expectedUserSettingsLabel)) {
+			if (
+				typeof expectedUserSettingsLabel === 'string' &&
+				!KeybindingEditorDecorationsRenderer._userSettingsFuzzyEquals(value.value, expectedUserSettingsLabel)
+			) {
 				return this._createDecoration(false, resolvedKeybinding.getLabel(), usLabel, model, value);
 			}
 			return null;
@@ -214,23 +218,32 @@ export class KeybindingEditorDecorationsRenderer extends Disposable {
 			// this is the info case
 			if (usLabel && uiLabel !== usLabel) {
 				msg = new MarkdownString(
-					nls.localize({
-						key: 'defineKeybinding.kbLayoutLocalAndUSMessage',
-						comment: [
-							'Please translate maintaining the stars (*) around the placeholders such that they will be rendered in bold.',
-							'The placeholders will contain a keyboard combination e.g. Ctrl+Shift+/'
-						]
-					}, "**{0}** for your current keyboard layout (**{1}** for US standard).", uiLabel, usLabel)
+					nls.localize(
+						{
+							key: 'defineKeybinding.kbLayoutLocalAndUSMessage',
+							comment: [
+								'Please translate maintaining the stars (*) around the placeholders such that they will be rendered in bold.',
+								'The placeholders will contain a keyboard combination e.g. Ctrl+Shift+/'
+							]
+						},
+						'**{0}** for your current keyboard layout (**{1}** for US standard).',
+						uiLabel,
+						usLabel
+					)
 				);
 			} else {
 				msg = new MarkdownString(
-					nls.localize({
-						key: 'defineKeybinding.kbLayoutLocalMessage',
-						comment: [
-							'Please translate maintaining the stars (*) around the placeholder such that it will be rendered in bold.',
-							'The placeholder will contain a keyboard combination e.g. Ctrl+Shift+/'
-						]
-					}, "**{0}** for your current keyboard layout.", uiLabel)
+					nls.localize(
+						{
+							key: 'defineKeybinding.kbLayoutLocalMessage',
+							comment: [
+								'Please translate maintaining the stars (*) around the placeholder such that it will be rendered in bold.',
+								'The placeholder will contain a keyboard combination e.g. Ctrl+Shift+/'
+							]
+						},
+						'**{0}** for your current keyboard layout.',
+						uiLabel
+					)
 				);
 			}
 			className = 'keybindingInfo';
@@ -239,10 +252,7 @@ export class KeybindingEditorDecorationsRenderer extends Disposable {
 
 		const startPosition = model.getPositionAt(keyNode.offset);
 		const endPosition = model.getPositionAt(keyNode.offset + keyNode.length);
-		const range = new Range(
-			startPosition.lineNumber, startPosition.column,
-			endPosition.lineNumber, endPosition.column
-		);
+		const range = new Range(startPosition.lineNumber, startPosition.column, endPosition.lineNumber, endPosition.column);
 
 		// icon + highlight + message decoration
 		return {
@@ -259,7 +269,6 @@ export class KeybindingEditorDecorationsRenderer extends Disposable {
 			}
 		};
 	}
-
 }
 
 function isInterestingEditorModel(editor: ICodeEditor, userDataProfileService: IUserDataProfileService): boolean {

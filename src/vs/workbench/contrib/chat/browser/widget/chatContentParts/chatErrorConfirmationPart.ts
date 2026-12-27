@@ -31,7 +31,7 @@ export class ChatErrorConfirmationContentPart extends Disposable implements ICha
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
 		@IChatService chatService: IChatService,
-		@IChatAccessibilityService private readonly chatAccessibilityService: IChatAccessibilityService,
+		@IChatAccessibilityService private readonly chatAccessibilityService: IChatAccessibilityService
 	) {
 		super();
 
@@ -51,41 +51,46 @@ export class ChatErrorConfirmationContentPart extends Disposable implements ICha
 			buttons.push(button);
 			button.label = buttonData.label;
 
-			this._register(button.onDidClick(async () => {
-				if (isRunning) {
-					return;
-				}
-				isRunning = true;
-				buttons.forEach(button => button.enabled = false);
-				const prompt = buttonData.label;
-				const options: IChatSendRequestOptions = buttonData.isSecondary ?
-					{ rejectedConfirmationData: [buttonData.data] } :
-					{ acceptedConfirmationData: [buttonData.data] };
-				try {
-					options.agentId = element.agent?.id;
-					options.slashCommand = element.slashCommand?.name;
-					if (!buttonData.resend) {
-						options.confirmation = buttonData.label;
+			this._register(
+				button.onDidClick(async () => {
+					if (isRunning) {
+						return;
 					}
-					const widget = chatWidgetService.getWidgetBySessionResource(element.sessionResource);
-					Object.assign(options, widget?.getSelectedModelRequestOptions());
-					Object.assign(options, widget?.getModeRequestOptions());
-					this.chatAccessibilityService.acceptRequest(element.sessionResource);
-					if (buttonData.resend) {
-						const request = chatService.getSession(element.sessionResource)?.getRequests().find(request => request.id === element.requestId);
-						if (!request) {
-							throw new Error(`Cannot resend missing chat request: ${element.requestId}`);
+					isRunning = true;
+					buttons.forEach(button => (button.enabled = false));
+					const prompt = buttonData.label;
+					const options: IChatSendRequestOptions = buttonData.isSecondary
+						? { rejectedConfirmationData: [buttonData.data] }
+						: { acceptedConfirmationData: [buttonData.data] };
+					try {
+						options.agentId = element.agent?.id;
+						options.slashCommand = element.slashCommand?.name;
+						if (!buttonData.resend) {
+							options.confirmation = buttonData.label;
 						}
-						await chatService.resendRequest(request, options, buttonData.preserveRequestId);
-					} else {
-						await chatService.sendRequest(element.sessionResource, prompt, options);
+						const widget = chatWidgetService.getWidgetBySessionResource(element.sessionResource);
+						Object.assign(options, widget?.getSelectedModelRequestOptions());
+						Object.assign(options, widget?.getModeRequestOptions());
+						this.chatAccessibilityService.acceptRequest(element.sessionResource);
+						if (buttonData.resend) {
+							const request = chatService
+								.getSession(element.sessionResource)
+								?.getRequests()
+								.find(request => request.id === element.requestId);
+							if (!request) {
+								throw new Error(`Cannot resend missing chat request: ${element.requestId}`);
+							}
+							await chatService.resendRequest(request, options, buttonData.preserveRequestId);
+						} else {
+							await chatService.sendRequest(element.sessionResource, prompt, options);
+						}
+					} catch (error) {
+						isRunning = false;
+						buttons.forEach(button => (button.enabled = true));
+						throw error;
 					}
-				} catch (error) {
-					isRunning = false;
-					buttons.forEach(button => button.enabled = true);
-					throw error;
-				}
-			}));
+				})
+			);
 		});
 	}
 

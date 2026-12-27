@@ -20,9 +20,7 @@ const safeStorage: typeof import('electron').safeStorage & Partial<ISafeStorageA
 export class EncryptionMainService implements IEncryptionMainService {
 	_serviceBrand: undefined;
 
-	constructor(
-		@ILogService private readonly logService: ILogService
-	) {
+	constructor(@ILogService private readonly logService: ILogService) {
 		// if this commandLine switch is set, the user has opted in to using basic text encryption
 		if (app.commandLine.getSwitchValue('password-store') === PasswordStoreCLIOption.basic) {
 			this.logService.trace('[EncryptionMainService] setting usePlainTextEncryption to true...');

@@ -41,7 +41,6 @@ class DismissActionViewItem extends ActionViewItem {
 
 /** Presents the notices of a sessions list for its view, which registers it with the sessions list's Undo service. */
 export class SessionsListNotification extends Disposable {
-
 	private readonly notification = this._register(new MutableDisposable<DisposableStore>());
 	private readonly presentation = this._register(new MutableDisposable<DisposableStore>());
 	private accessibilityHelp: (() => AccessibleContentProvider) | undefined;
@@ -56,7 +55,7 @@ export class SessionsListNotification extends Disposable {
 		@INotificationService private readonly notificationService: INotificationService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 	}
@@ -69,14 +68,22 @@ export class SessionsListNotification extends Disposable {
 	/** Shows a change or result for ten seconds, offering Undo when the notice can revert it. */
 	show(notice: ISessionsListNotice): ISessionsListNoticeHandle {
 		let message = notice.message;
-		const { store, presentation, element, label, closeBar, dismiss: dismissItem, progressClip } = this.createNotice(message, !!notice.undo && notice.showCountdown !== false);
+		const {
+			store,
+			presentation,
+			element,
+			label,
+			closeBar,
+			dismiss: dismissItem,
+			progressClip
+		} = this.createNotice(message, !!notice.undo && notice.showCountdown !== false);
 		store.add(toDisposable(() => notice.onDidClose?.()));
 		let undoButton: Button | undefined;
 		if (notice.undo) {
 			undoButton = presentation.add(new Button(element, { ...defaultButtonStyles, secondary: true, small: true }));
 			element.insertBefore(undoButton.element, closeBar.domNode);
-			undoButton.label = localize('undo', "Undo");
-			undoButton.setAriaLabel(localize('undoSessions', "Undo: {0}", message));
+			undoButton.label = localize('undo', 'Undo');
+			undoButton.setAriaLabel(localize('undoSessions', 'Undo: {0}', message));
 			store.add(undoButton.onDidEscape(() => this.notification.clear()));
 		}
 		this.setHelpHint(undoButton?.element ?? dismissItem.focusElement);
@@ -113,36 +120,60 @@ export class SessionsListNotification extends Disposable {
 				progress.style.animationPlayState = paused ? 'paused' : 'running';
 			}
 		};
-		store.add(DOM.addDisposableListener(element, DOM.EventType.MOUSE_ENTER, () => { hovered = true; updateTimer(); }));
-		store.add(DOM.addDisposableListener(element, DOM.EventType.MOUSE_LEAVE, () => { hovered = false; updateTimer(); }));
+		store.add(
+			DOM.addDisposableListener(element, DOM.EventType.MOUSE_ENTER, () => {
+				hovered = true;
+				updateTimer();
+			})
+		);
+		store.add(
+			DOM.addDisposableListener(element, DOM.EventType.MOUSE_LEAVE, () => {
+				hovered = false;
+				updateTimer();
+			})
+		);
 		const focusTracker = store.add(DOM.trackFocus(element));
-		store.add(focusTracker.onDidFocus(() => { focused = true; updateTimer(); }));
-		store.add(focusTracker.onDidBlur(() => { focused = false; updateTimer(); }));
-		store.add(autorun(reader => {
-			this.visible.read(reader);
-			updateTimer();
-		}));
+		store.add(
+			focusTracker.onDidFocus(() => {
+				focused = true;
+				updateTimer();
+			})
+		);
+		store.add(
+			focusTracker.onDidBlur(() => {
+				focused = false;
+				updateTimer();
+			})
+		);
+		store.add(
+			autorun(reader => {
+				this.visible.read(reader);
+				updateTimer();
+			})
+		);
 		if (undoButton && notice.undo) {
 			const button = undoButton;
 			const undo = notice.undo;
-			store.add(button.onDidClick(async () => {
-				undoing = true;
-				button.enabled = false;
-				updateTimer();
-				try {
-					await undo();
-					if (!store.isDisposed) {
-						this.notification.clear();
+			store.add(
+				button.onDidClick(async () => {
+					undoing = true;
+					button.enabled = false;
+					updateTimer();
+					try {
+						await undo();
+						if (!store.isDisposed) {
+							this.notification.clear();
+						}
+					} catch (error) {
+						this.notificationService.error(error);
+						if (!store.isDisposed) {
+							undoing = false;
+							button.enabled = true;
+							updateTimer();
+						}
 					}
-				} catch (error) {
-					this.notificationService.error(error);
-					if (!store.isDisposed) {
-						undoing = false;
-						button.enabled = true;
-						updateTimer();
-					}
-				}
-			}));
+				})
+			);
 		}
 
 		this.accessibilityHelp = () => {
@@ -158,22 +189,34 @@ export class SessionsListNotification extends Disposable {
 			const provider = new AccessibleContentProvider(
 				AccessibleViewProviderId.SessionsListNotification,
 				{ type: AccessibleViewType.Help },
-				() => [
-					notice.undo
-						? localize('sessionsListNoticeHelp', "{0}\n{1}\nUse Tab and Shift+Tab to reach Undo and Dismiss. Press Enter or Space to activate them, or Escape to dismiss the notice.\nThe notice disappears after 10 seconds. The countdown pauses while the notice is hovered, focused, or this help is open.", message, notice.help)
-						: localize('sessionsListResultNoticeHelp', "{0}\n{1}\nUse Tab and Shift+Tab to reach Dismiss. Press Enter or Space to activate it, or Escape to dismiss the notice.\nThe notice disappears after 10 seconds. The countdown pauses while the notice is hovered, focused, or this help is open.", message, notice.help),
-					...(progress ? [localize('sessionsListNoticeCountdownHelp', "The bar along the bottom shows the remaining time.")] : []),
-				].join('\n'),
+				() =>
+					[
+						notice.undo
+							? localize(
+									'sessionsListNoticeHelp',
+									'{0}\n{1}\nUse Tab and Shift+Tab to reach Undo and Dismiss. Press Enter or Space to activate them, or Escape to dismiss the notice.\nThe notice disappears after 10 seconds. The countdown pauses while the notice is hovered, focused, or this help is open.',
+									message,
+									notice.help
+								)
+							: localize(
+									'sessionsListResultNoticeHelp',
+									'{0}\n{1}\nUse Tab and Shift+Tab to reach Dismiss. Press Enter or Space to activate it, or Escape to dismiss the notice.\nThe notice disappears after 10 seconds. The countdown pauses while the notice is hovered, focused, or this help is open.',
+									message,
+									notice.help
+								),
+						...(progress ? [localize('sessionsListNoticeCountdownHelp', 'The bar along the bottom shows the remaining time.')] : [])
+					].join('\n'),
 				() => {
-					this.restoreFocusAfterHelp(store, element, activeElement, () => undoButton ? undoButton.focus() : closeBar.focus());
+					this.restoreFocusAfterHelp(store, element, activeElement, () => (undoButton ? undoButton.focus() : closeBar.focus()));
 					closeHelp();
 				},
-				AccessibilityVerbositySettingId.SessionsListNotification,
+				AccessibilityVerbositySettingId.SessionsListNotification
 			);
 			provider.onDispose = closeHelp;
 			return provider;
 		};
-		const announce = () => status(notice.undo ? localize('undoAvailable', "{0}. Undo is available in the sessions list for 10 seconds.", message) : message);
+		const announce = () =>
+			status(notice.undo ? localize('undoAvailable', '{0}. Undo is available in the sessions list for 10 seconds.', message) : message);
 		announce();
 
 		return {
@@ -183,7 +226,7 @@ export class SessionsListNotification extends Disposable {
 				}
 				message = next;
 				label.textContent = message;
-				undoButton?.setAriaLabel(localize('undoSessions', "Undo: {0}", message));
+				undoButton?.setAriaLabel(localize('undoSessions', 'Undo: {0}', message));
 				remaining = duration;
 				started = Date.now();
 				if (dismiss.isScheduled()) {
@@ -197,59 +240,82 @@ export class SessionsListNotification extends Disposable {
 				if (!store.isDisposed) {
 					this.notification.clear();
 				}
-			},
+			}
 		};
 	}
 
 	/** Replaces the current notice by a new one showing `message`, with Dismiss and, when `showBar` is set, the clip of a progress bar. */
-	private createNotice(message: string, showBar: boolean): { readonly store: DisposableStore; readonly presentation: DisposableStore; readonly element: HTMLElement; readonly label: HTMLElement; readonly closeBar: ActionBar; readonly dismiss: DismissActionViewItem; readonly progressClip: HTMLElement | undefined } {
+	private createNotice(
+		message: string,
+		showBar: boolean
+	): {
+		readonly store: DisposableStore;
+		readonly presentation: DisposableStore;
+		readonly element: HTMLElement;
+		readonly label: HTMLElement;
+		readonly closeBar: ActionBar;
+		readonly dismiss: DismissActionViewItem;
+		readonly progressClip: HTMLElement | undefined;
+	} {
 		this.notification.clear();
 		this.presentation.clear();
-		const store = this.notification.value = new DisposableStore();
-		const presentation = this.presentation.value = new DisposableStore();
+		const store = (this.notification.value = new DisposableStore());
+		const presentation = (this.presentation.value = new DisposableStore());
 		const element = DOM.append(this.container, DOM.$('.sessions-list-notification'));
 		presentation.add(toDisposable(() => element.remove()));
 		const verticalOffset = 6;
 		let entrance: Animation | undefined;
 		if (!this.accessibilityService.isMotionReduced()) {
-			entrance = element.animate([
-				{ opacity: 0, transform: `translateY(${verticalOffset}px)` },
-				{ opacity: 1, transform: 'translateY(0)' },
-			], { duration: 150, easing: 'ease-out' });
+			entrance = element.animate(
+				[
+					{ opacity: 0, transform: `translateY(${verticalOffset}px)` },
+					{ opacity: 1, transform: 'translateY(0)' }
+				],
+				{ duration: 150, easing: 'ease-out' }
+			);
 			presentation.add(toDisposable(() => entrance?.cancel()));
 		}
-		presentation.add(this.accessibilityService.onDidChangeReducedMotion(() => {
-			if (this.accessibilityService.isMotionReduced()) {
-				entrance?.cancel();
-				if (element.inert) {
-					this.presentation.clear();
+		presentation.add(
+			this.accessibilityService.onDidChangeReducedMotion(() => {
+				if (this.accessibilityService.isMotionReduced()) {
+					entrance?.cancel();
+					if (element.inert) {
+						this.presentation.clear();
+					}
 				}
-			}
-		}));
-		store.add(toDisposable(() => {
-			const hadFocus = DOM.isAncestor(DOM.getActiveElement(), element);
-			element.inert = true;
-			this.accessibilityHelp = undefined;
-			if (hadFocus) {
-				this.restoreFocus();
-			}
-			if (this._store.isDisposed || this.accessibilityService.isMotionReduced()) {
-				this.presentation.clear();
-			} else {
-				// Keep only the inert presentation alive; Undo and its lifetime end immediately.
-				const progress = entrance?.effect?.getComputedTiming().progress ?? 1;
-				const exit = element.animate([
-					{ opacity: progress, transform: `translateY(${verticalOffset * (1 - progress)}px)` },
-					{ opacity: 0, transform: `translateY(${verticalOffset}px)` },
-				], { duration: 100, easing: 'ease-out', fill: 'forwards' });
-				presentation.add(toDisposable(() => {
-					exit.onfinish = null;
-					exit.cancel();
-				}));
-				entrance?.cancel();
-				exit.onfinish = () => this.presentation.clear();
-			}
-		}));
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				const hadFocus = DOM.isAncestor(DOM.getActiveElement(), element);
+				element.inert = true;
+				this.accessibilityHelp = undefined;
+				if (hadFocus) {
+					this.restoreFocus();
+				}
+				if (this._store.isDisposed || this.accessibilityService.isMotionReduced()) {
+					this.presentation.clear();
+				} else {
+					// Keep only the inert presentation alive; Undo and its lifetime end immediately.
+					const progress = entrance?.effect?.getComputedTiming().progress ?? 1;
+					const exit = element.animate(
+						[
+							{ opacity: progress, transform: `translateY(${verticalOffset * (1 - progress)}px)` },
+							{ opacity: 0, transform: `translateY(${verticalOffset}px)` }
+						],
+						{ duration: 100, easing: 'ease-out', fill: 'forwards' }
+					);
+					presentation.add(
+						toDisposable(() => {
+							exit.onfinish = null;
+							exit.cancel();
+						})
+					);
+					entrance?.cancel();
+					exit.onfinish = () => this.presentation.clear();
+				}
+			})
+		);
 		const contextKeyService = store.add(this.contextKeyService.createScoped(element));
 		SessionsListNotificationFocused.bindTo(contextKeyService).set(true);
 
@@ -257,15 +323,26 @@ export class SessionsListNotification extends Disposable {
 		label.textContent = message;
 		store.add(this.hoverService.setupDelayedHover(label, () => ({ content: label.textContent ?? '' })));
 		let dismiss: DismissActionViewItem | undefined;
-		const closeBar = presentation.add(new ActionBar(element, { actionViewItemProvider: (action, options) => dismiss = new DismissActionViewItem(undefined, action, options) }));
-		closeBar.push(store.add(new Action('sessions.dismissNotification', localize('dismiss', "Dismiss"), ThemeIcon.asClassName(Codicon.close), true, () => this.notification.clear())), { icon: true, label: false });
+		const closeBar = presentation.add(
+			new ActionBar(element, { actionViewItemProvider: (action, options) => (dismiss = new DismissActionViewItem(undefined, action, options)) })
+		);
+		closeBar.push(
+			store.add(
+				new Action('sessions.dismissNotification', localize('dismiss', 'Dismiss'), ThemeIcon.asClassName(Codicon.close), true, () =>
+					this.notification.clear()
+				)
+			),
+			{ icon: true, label: false }
+		);
 		store.add(closeBar.onDidCancel(() => this.notification.clear()));
-		store.add(DOM.addDisposableListener(element, DOM.EventType.KEY_DOWN, event => {
-			if (new StandardKeyboardEvent(event).keyCode === KeyCode.Escape) {
-				DOM.EventHelper.stop(event, true);
-				this.notification.clear();
-			}
-		}));
+		store.add(
+			DOM.addDisposableListener(element, DOM.EventType.KEY_DOWN, event => {
+				if (new StandardKeyboardEvent(event).keyCode === KeyCode.Escape) {
+					DOM.EventHelper.stop(event, true);
+					this.notification.clear();
+				}
+			})
+		);
 		let progressClip: HTMLElement | undefined;
 		if (showBar) {
 			progressClip = DOM.append(element, DOM.$('.sessions-list-notification-progress-clip'));
@@ -279,7 +356,7 @@ export class SessionsListNotification extends Disposable {
 		if (this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.SessionsListNotification)) {
 			const keybinding = this.keybindingService.lookupKeybinding('editor.action.accessibilityHelp')?.getAriaLabel();
 			if (keybinding) {
-				target.setAttribute('aria-description', localize('notificationHelpHint', "Press {0} for accessibility help.", keybinding));
+				target.setAttribute('aria-description', localize('notificationHelpHint', 'Press {0} for accessibility help.', keybinding));
 			}
 		}
 	}

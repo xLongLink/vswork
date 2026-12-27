@@ -4,7 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatBackground.css';
-import { $, addDisposableListener, clearNode, DisposableResizeObserver, EventType, getWindow, isHTMLElement, sharedMutationObserver } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	clearNode,
+	DisposableResizeObserver,
+	EventType,
+	getWindow,
+	isHTMLElement,
+	sharedMutationObserver
+} from '../../../../base/browser/dom.js';
 import { Button } from '../../../../base/browser/ui/button/button.js';
 import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
@@ -25,10 +34,24 @@ const codiconButtonOccluderClasses = [
 	'new-chat-input-container',
 	'new-chat-bottom-container',
 	'interactive-input-part',
-	'scrollbar',
+	'scrollbar'
 ];
 const codiconButtonOccluderTags = new Set(['A', 'BUTTON', 'INPUT', 'SELECT', 'SUMMARY', 'TEXTAREA']);
-const codiconButtonOccluderRoles = new Set(['button', 'checkbox', 'combobox', 'link', 'menuitem', 'option', 'radio', 'slider', 'spinbutton', 'switch', 'tab', 'textbox', 'treeitem']);
+const codiconButtonOccluderRoles = new Set([
+	'button',
+	'checkbox',
+	'combobox',
+	'link',
+	'menuitem',
+	'option',
+	'radio',
+	'slider',
+	'spinbutton',
+	'switch',
+	'tab',
+	'textbox',
+	'treeitem'
+]);
 const codiconChoices = [
 	Codicon.sparkle,
 	Codicon.heart,
@@ -77,7 +100,7 @@ const codiconChoices = [
 	Codicon.server,
 	Codicon.graphLine,
 	Codicon.searchFuzzy,
-	Codicon.squirrel,
+	Codicon.squirrel
 ];
 
 function hashCodiconCell(row: number, column: number, salt: number): number {
@@ -95,7 +118,7 @@ function getCodiconCellLayout(row: number, column: number) {
 		top: (row + 0.5 + verticalOffset) * codiconCellSize,
 		rotation: (hashCodiconCell(row, column, 4) % 71) - 35,
 		opacity: 0.65 + (hashCodiconCell(row, column, 5) % 36) / 100,
-		depth: depth < 5 ? 0 : depth < 9 ? 1 : 2,
+		depth: depth < 5 ? 0 : depth < 9 ? 1 : 2
 	};
 }
 
@@ -105,17 +128,17 @@ function isCodiconButtonFullyVisible(left: number, top: number, width: number, h
 }
 
 function isCodiconButtonOccluder(element: HTMLElement): boolean {
-	return codiconButtonOccluderClasses.some(className => element.classList.contains(className))
-		|| codiconButtonOccluderTags.has(element.tagName)
-		|| codiconButtonOccluderRoles.has(element.getAttribute('role') ?? '')
-		|| element.isContentEditable;
+	return (
+		codiconButtonOccluderClasses.some(className => element.classList.contains(className)) ||
+		codiconButtonOccluderTags.has(element.tagName) ||
+		codiconButtonOccluderRoles.has(element.getAttribute('role') ?? '') ||
+		element.isContentEditable
+	);
 }
 
 function* getCodiconButtonOccluders(element: HTMLElement): Iterable<HTMLElement> {
 	for (const child of element.children) {
-		if (!isHTMLElement(child)
-			|| child.classList.contains('sessions-chat-background')
-			|| child.classList.contains('sessions-chat-codicon-hit-target')) {
+		if (!isHTMLElement(child) || child.classList.contains('sessions-chat-background') || child.classList.contains('sessions-chat-codicon-hit-target')) {
 			continue;
 		}
 		if (isCodiconButtonOccluder(child)) {
@@ -139,7 +162,6 @@ interface ICodiconCell {
 }
 
 export class SessionsChatBackgroundRenderer extends Disposable {
-
 	private readonly backgroundLayer: HTMLElement;
 	private readonly codiconLayer: HTMLElement;
 	private readonly codiconDepthLayers: readonly HTMLElement[];
@@ -158,15 +180,17 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 	constructor(
 		private readonly element: HTMLElement,
 		private readonly interactive = false,
-		private readonly random: () => number = Math.random,
+		private readonly random: () => number = Math.random
 	) {
 		super();
-		this.refreshScheduler = this._register(new RunOnceScheduler(() => {
-			// Reading the element size forces a layout, so only do it when there are codicons to lay out.
-			if (this.background?.kind === 'codicons') {
-				this.renderCodicons(this.element.clientWidth, this.element.clientHeight);
-			}
-		}, 0));
+		this.refreshScheduler = this._register(
+			new RunOnceScheduler(() => {
+				// Reading the element size forces a layout, so only do it when there are codicons to lay out.
+				if (this.background?.kind === 'codicons') {
+					this.renderCodicons(this.element.clientWidth, this.element.clientHeight);
+				}
+			}, 0)
+		);
 
 		this.backgroundLayer = $('.sessions-chat-background');
 		this.backgroundLayer.ariaHidden = 'true';
@@ -182,14 +206,16 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 		});
 		this.backgroundLayer.appendChild(this.codiconLayer);
 		this.element.prepend(this.backgroundLayer);
-		this._register(toDisposable(() => {
-			this.element.classList.remove('has-chat-background', 'has-chat-background-image');
-			this.clearCodicons();
-			this.backgroundLayer.remove();
-		}));
+		this._register(
+			toDisposable(() => {
+				this.element.classList.remove('has-chat-background', 'has-chat-background-image');
+				this.clearCodicons();
+				this.backgroundLayer.remove();
+			})
+		);
 
 		if (this.interactive) {
-			const label = localize('sessionsChatBackground.confettiButton', "Celebrate");
+			const label = localize('sessionsChatBackground.confettiButton', 'Celebrate');
 			this.confettiButton = this._register(new Button(this.element, { ariaLabel: label, title: label }));
 			this.confettiButton.element.classList.add('sessions-chat-codicon-hit-target');
 			this.element.insertBefore(this.confettiButton.element, this.backgroundLayer);
@@ -199,25 +225,27 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 			this.confettiButton = undefined;
 		}
 
-		this.resizeObserver = this._register(new DisposableResizeObserver(
-			'SessionsChatBackgroundRenderer',
-			() => this.refreshScheduler.schedule(),
-			getWindow(element)
-		));
+		this.resizeObserver = this._register(
+			new DisposableResizeObserver('SessionsChatBackgroundRenderer', () => this.refreshScheduler.schedule(), getWindow(element))
+		);
 		this._register(this.resizeObserver.observe(element));
 
 		if (this.interactive) {
 			const mutationObserverDisposables = this._register(new DisposableStore());
-			this._register(sharedMutationObserver.observe(element, mutationObserverDisposables, {
-				attributes: true,
-				attributeFilter: ['class', 'contenteditable', 'hidden', 'href', 'role', 'style', 'tabindex'],
-				childList: true,
-				subtree: true,
-			})(mutations => {
-				if (mutations.some(mutation => !this.backgroundLayer.contains(mutation.target) && !this.confettiButton?.element.contains(mutation.target))) {
-					this.refreshScheduler.schedule();
-				}
-			}));
+			this._register(
+				sharedMutationObserver.observe(element, mutationObserverDisposables, {
+					attributes: true,
+					attributeFilter: ['class', 'contenteditable', 'hidden', 'href', 'role', 'style', 'tabindex'],
+					childList: true,
+					subtree: true
+				})(mutations => {
+					if (
+						mutations.some(mutation => !this.backgroundLayer.contains(mutation.target) && !this.confettiButton?.element.contains(mutation.target))
+					) {
+						this.refreshScheduler.schedule();
+					}
+				})
+			);
 			this._register(addDisposableListener(element, EventType.SCROLL, () => this.refreshScheduler.schedule(), true));
 		}
 	}
@@ -228,7 +256,7 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 		this.element.classList.toggle('has-chat-background-image', background?.kind === 'image');
 		this.backgroundLayer.hidden = !background;
 		const image = background?.kind === 'image' ? background : undefined;
-		this.backgroundLayer.style.backgroundImage = image?.backgroundImageReducedMotion ? '' : image?.backgroundImage ?? '';
+		this.backgroundLayer.style.backgroundImage = image?.backgroundImageReducedMotion ? '' : (image?.backgroundImage ?? '');
 		this.backgroundLayer.style.setProperty('--sessions-chat-background-image', image?.backgroundImageReducedMotion ? image.backgroundImage : '');
 		this.backgroundLayer.style.setProperty('--sessions-chat-background-reduced-motion-image', image?.backgroundImageReducedMotion ?? '');
 		this.backgroundLayer.style.backgroundRepeat = background?.kind === 'image' ? background.backgroundRepeat : '';
@@ -266,10 +294,7 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 
 				const cell = `${row}:${column}`;
 				const layout = getCodiconCellLayout(row, column);
-				const distanceFromContent = Math.min(1, Math.hypot(
-					(layout.left / viewportWidth - 0.5) * 2,
-					(layout.top / viewportHeight - 0.45) * 2,
-				));
+				const distanceFromContent = Math.min(1, Math.hypot((layout.left / viewportWidth - 0.5) * 2, (layout.top / viewportHeight - 0.45) * 2));
 				layout.opacity *= 0.35 + 0.65 * distanceFromContent;
 				visibleCells.set(cell, layout);
 				const existingCell = this.codiconCells.get(cell);
@@ -278,7 +303,11 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 					existingCell.icon.style.opacity = `${layout.opacity}`;
 					existingCell.opacity = layout.opacity;
 				}
-				if (layout.depth === 1 && candidateGeometry && this.isConfettiCandidate(layout.left, layout.top, viewportWidth, viewportHeight, candidateGeometry)) {
+				if (
+					layout.depth === 1 &&
+					candidateGeometry &&
+					this.isConfettiCandidate(layout.left, layout.top, viewportWidth, viewportHeight, candidateGeometry)
+				) {
 					this.confettiCandidates.add(cell);
 				}
 			}
@@ -311,7 +340,9 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 
 			const icon = codiconChoices[hashCodiconCell(row, column, 1) % codiconChoices.length];
 			const depthIcon = layout.depth === 0 ? getCompactCodicon(icon) : icon;
-			const codiconCell = this.interactive ? this.createInteractiveCodicon(depthIcon, layout.opacity) : this.createDecorativeCodicon(depthIcon, layout.opacity);
+			const codiconCell = this.interactive
+				? this.createInteractiveCodicon(depthIcon, layout.opacity)
+				: this.createDecorativeCodicon(depthIcon, layout.opacity);
 			if (this.interactive) {
 				codiconCell.element.style.left = `${layout.left}px`;
 				codiconCell.element.style.top = `${layout.top}px`;
@@ -344,7 +375,7 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 		}
 		return {
 			backgroundBounds: this.backgroundLayer.getBoundingClientRect(),
-			occluderBounds: [...occluders].map(occluder => occluder.getBoundingClientRect()).filter(bounds => bounds.width > 0 && bounds.height > 0),
+			occluderBounds: [...occluders].map(occluder => occluder.getBoundingClientRect()).filter(bounds => bounds.width > 0 && bounds.height > 0)
 		};
 	}
 
@@ -358,11 +389,10 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 			left: geometry.backgroundBounds.left + left - buttonRadius,
 			right: geometry.backgroundBounds.left + left + buttonRadius,
 			top: geometry.backgroundBounds.top + top - buttonRadius,
-			bottom: geometry.backgroundBounds.top + top + buttonRadius,
+			bottom: geometry.backgroundBounds.top + top + buttonRadius
 		};
 		for (const bounds of geometry.occluderBounds) {
-			if (buttonBounds.left < bounds.right && buttonBounds.right > bounds.left
-				&& buttonBounds.top < bounds.bottom && buttonBounds.bottom > bounds.top) {
+			if (buttonBounds.left < bounds.right && buttonBounds.right > bounds.left && buttonBounds.top < bounds.bottom && buttonBounds.bottom > bounds.top) {
 				return false;
 			}
 		}
@@ -455,14 +485,13 @@ export class SessionsChatBackgroundRenderer extends Disposable {
 }
 
 export class SessionsChatBackgroundReplica extends Disposable {
-
 	private readonly viewport: HTMLElement;
 	private readonly element: HTMLElement;
 	private readonly renderer: SessionsChatBackgroundRenderer;
 
 	constructor(
 		private readonly source: HTMLElement,
-		private readonly container: HTMLElement,
+		private readonly container: HTMLElement
 	) {
 		super();
 
@@ -477,11 +506,7 @@ export class SessionsChatBackgroundReplica extends Disposable {
 
 		this.renderer = this._register(new SessionsChatBackgroundRenderer(this.element));
 
-		const resizeObserver = this._register(new DisposableResizeObserver(
-			'SessionsChatBackgroundReplica',
-			() => this.layout(),
-			getWindow(source)
-		));
+		const resizeObserver = this._register(new DisposableResizeObserver('SessionsChatBackgroundReplica', () => this.layout(), getWindow(source)));
 		this._register(resizeObserver.observe(source));
 		this._register(resizeObserver.observe(container));
 	}

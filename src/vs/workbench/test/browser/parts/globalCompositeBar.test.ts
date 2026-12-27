@@ -42,7 +42,7 @@ suite('GlobalCompositeBar', () => {
 			accountsVisibilityPreference: accountsVisible,
 			_onDidChange: store.add(new Emitter<void>()),
 			getHeight: GlobalCompositeBar.prototype.getHeight,
-			toggleAccountsActivity,
+			toggleAccountsActivity
 		};
 	}
 
@@ -80,7 +80,10 @@ suite('GlobalCompositeBar', () => {
 
 		bar.toggleAccountsActivity();
 
-		assert.deepStrictEqual({ heights, height: bar.getHeight(28, 0), actions: bar.globalActivityActionBar.length() }, { heights: [], height: 28, actions: 1 });
+		assert.deepStrictEqual(
+			{ heights, height: bar.getHeight(28, 0), actions: bar.globalActivityActionBar.length() },
+			{ heights: [], height: 28, actions: 1 }
+		);
 	});
 });
 
@@ -100,32 +103,44 @@ interface IAddOrUpdateAccountTestHarness {
 }
 
 const updateAvatar = Reflect.get(AccountsActivityActionViewItem.prototype, 'updateAvatar') as (this: IUpdateAvatarTestHarness) => void;
-const getDefaultAccountAvatarIcon = Reflect.get(AccountsActivityActionViewItem.prototype, 'getDefaultAccountAvatarIcon') as (this: IUpdateAvatarTestHarness) => URI | undefined;
-const addOrUpdateAccount = Reflect.get(AccountsActivityActionViewItem.prototype, 'addOrUpdateAccount') as (this: IAddOrUpdateAccountTestHarness, providerId: string, account: AuthenticationSessionAccount) => Promise<void>;
-const resolveMainMenuActions = Reflect.get(AccountsActivityActionViewItem.prototype, 'resolveMainMenuActions') as (this: object, menu: object, disposables: DisposableStore) => Promise<IAction[]>;
+const getDefaultAccountAvatarIcon = Reflect.get(AccountsActivityActionViewItem.prototype, 'getDefaultAccountAvatarIcon') as (
+	this: IUpdateAvatarTestHarness
+) => URI | undefined;
+const addOrUpdateAccount = Reflect.get(AccountsActivityActionViewItem.prototype, 'addOrUpdateAccount') as (
+	this: IAddOrUpdateAccountTestHarness,
+	providerId: string,
+	account: AuthenticationSessionAccount
+) => Promise<void>;
+const resolveMainMenuActions = Reflect.get(AccountsActivityActionViewItem.prototype, 'resolveMainMenuActions') as (
+	this: object,
+	menu: object,
+	disposables: DisposableStore
+) => Promise<IAction[]>;
 
 function createDefaultAccount(providerId: string, accountName: string): IDefaultAccount {
 	return {
 		authenticationProvider: { id: providerId, name: providerId, enterprise: false },
 		accountName,
 		sessionId: 'test-session',
-		enterprise: false,
+		enterprise: false
 	};
 }
 
-function createHarness(groupedAccounts: Map<string, (AuthenticationSessionAccount & { canSignOut: boolean })[]>, currentDefaultAccount: IDefaultAccount | null): IUpdateAvatarTestHarness {
+function createHarness(
+	groupedAccounts: Map<string, (AuthenticationSessionAccount & { canSignOut: boolean })[]>,
+	currentDefaultAccount: IDefaultAccount | null
+): IUpdateAvatarTestHarness {
 	return {
 		avatarImg: document.createElement('img'),
 		label: document.createElement('div'),
 		configurationService: { getValue: () => true },
 		groupedAccounts,
 		defaultAccountService: { currentDefaultAccount },
-		getDefaultAccountAvatarIcon,
+		getDefaultAccountAvatarIcon
 	};
 }
 
 suite('AccountsActivityActionViewItem - updateAvatar', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const firstIcon = URI.parse('https://example.com/first.png');
@@ -175,14 +190,13 @@ suite('AccountsActivityActionViewItem - updateAvatar', () => {
 });
 
 suite('AccountsActivityActionViewItem - addOrUpdateAccount', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createAddOrUpdateHarness(accounts: (AuthenticationSessionAccount & { canSignOut: boolean })[]): IAddOrUpdateAccountTestHarness {
 		return {
 			groupedAccounts: new Map([['github', accounts]]),
 			sessionFromEmbedder: { value: Promise.resolve(undefined) },
-			authenticationService: { getSessions: async () => [] },
+			authenticationService: { getSessions: async () => [] }
 		};
 	}
 
@@ -195,15 +209,11 @@ suite('AccountsActivityActionViewItem - addOrUpdateAccount', () => {
 		await addOrUpdateAccount.call(harness, 'github', { id: 'account-id', label: 'account' });
 		const cleared = harness.groupedAccounts.get('github')?.[0].icon;
 
-		assert.deepStrictEqual(
-			[updated, cleared],
-			[URI.parse('https://example.com/fresh.png'), undefined]
-		);
+		assert.deepStrictEqual([updated, cleared], [URI.parse('https://example.com/fresh.png'), undefined]);
 	});
 });
 
 suite('AccountsActivityActionViewItem - account tiers', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createHarness(initialized: boolean) {
@@ -211,14 +221,14 @@ suite('AccountsActivityActionViewItem - account tiers', () => {
 			initialized,
 			authenticationService: {
 				getProviderIds: () => [],
-				isDynamicAuthenticationProvider: () => false,
+				isDynamicAuthenticationProvider: () => false
 			},
 			groupedAccounts: new Map(),
 			problematicProviders: new Set(),
 			configurationService: {
-				getValue: (key: string) => key === 'chat.disableAIFeatures' ? false : true,
+				getValue: (key: string) => (key === 'chat.disableAIFeatures' ? false : true)
 			},
-			addAccountsFromProvider: async () => { },
+			addAccountsFromProvider: async () => {}
 		};
 	}
 
@@ -226,29 +236,35 @@ suite('AccountsActivityActionViewItem - account tiers', () => {
 		const actionDisposables = disposables.add(new DisposableStore());
 		const github = disposables.add(new Action('github', 'Sign in with GitHub'));
 		const manage = disposables.add(new Action('manage', 'Manage Language Model Access'));
-		const menu = { getActions: () => [[ACCOUNTS_SHARED_SIGN_IN_GROUP, [github]], ['z_manage', [manage]]] };
+		const menu = {
+			getActions: () => [
+				[ACCOUNTS_SHARED_SIGN_IN_GROUP, [github]],
+				['z_manage', [manage]]
+			]
+		};
 		const actions = await resolveMainMenuActions.call(createHarness(false), menu, actionDisposables);
 
-		assert.deepStrictEqual(actions.map(action => action instanceof Separator ? 'separator' : action.label), [
-			'Loading...',
-			'separator',
-			'Sign in with GitHub',
-			'separator',
-			'Manage Language Model Access',
-		]);
+		assert.deepStrictEqual(
+			actions.map(action => (action instanceof Separator ? 'separator' : action.label)),
+			['Loading...', 'separator', 'Sign in with GitHub', 'separator', 'Manage Language Model Access']
+		);
 	});
 
 	test('places shared sign-in before unrelated account commands', async () => {
 		const actionDisposables = disposables.add(new DisposableStore());
 		const github = disposables.add(new Action('github', 'Sign in with GitHub'));
 		const manage = disposables.add(new Action('manage', 'Manage Language Model Access'));
-		const menu = { getActions: () => [[ACCOUNTS_SHARED_SIGN_IN_GROUP, [github]], ['z_manage', [manage]]] };
+		const menu = {
+			getActions: () => [
+				[ACCOUNTS_SHARED_SIGN_IN_GROUP, [github]],
+				['z_manage', [manage]]
+			]
+		};
 		const actions = await resolveMainMenuActions.call(createHarness(true), menu, actionDisposables);
 
-		assert.deepStrictEqual(actions.map(action => action instanceof Separator ? 'separator' : action.label), [
-			'Sign in with GitHub',
-			'separator',
-			'Manage Language Model Access',
-		]);
+		assert.deepStrictEqual(
+			actions.map(action => (action instanceof Separator ? 'separator' : action.label)),
+			['Sign in with GitHub', 'separator', 'Manage Language Model Access']
+		);
 	});
 });

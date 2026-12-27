@@ -17,7 +17,7 @@ export const WindowCanvasesAvailableContext = new RawContextKey<boolean>('window
 export const SessionCanvasActivityBarToggledContext = ContextKeyExpr.and(
 	MainEditorAreaVisibleContext,
 	ActiveEditorContext.isEqualTo(CanvasInput.EDITOR_ID),
-	ContextKeyExpr.in(ActiveSessionCanvasReferenceContext.key, SessionActiveChatCanvasReferenceKeysContext.key),
+	ContextKeyExpr.in(ActiveSessionCanvasReferenceContext.key, SessionActiveChatCanvasReferenceKeysContext.key)
 )!;
 
 export function createSessionCanvasReference(session: ISession, chat: IChat, canvas: ISessionCanvas): ICanvasReference {
@@ -25,7 +25,7 @@ export function createSessionCanvasReference(session: ISession, chat: IChat, can
 		providerId: session.providerId,
 		session: session.resource,
 		chat: chat.resource,
-		canvas: canvas.resource,
+		canvas: canvas.resource
 	};
 }
 

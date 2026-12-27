@@ -23,18 +23,15 @@ suite('Terminal decoration hover content', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('formats successful commands without a duration', () => {
-		const command = new class extends mock<ITerminalCommand>() {
+		const command = new (class extends mock<ITerminalCommand>() {
 			override exitCode = 0;
 			override timestamp = Date.now();
-		};
+		})();
 
-		deepStrictEqual([
-			getTerminalDecorationHoverContent(command),
-			getTerminalDecorationHoverContent(command, undefined, true),
-		], [
-			'Command executed now',
-			'Show Command Actions\n\n---\n\nCommand executed now',
-		]);
+		deepStrictEqual(
+			[getTerminalDecorationHoverContent(command), getTerminalDecorationHoverContent(command, undefined, true)],
+			['Command executed now', 'Show Command Actions\n\n---\n\nCommand executed now']
+		);
 	});
 });
 
@@ -70,7 +67,9 @@ suite('DecorationAddon', () => {
 						disposeListeners.add(listener);
 						return { dispose: () => disposeListeners.delete(listener) };
 					},
-					get isDisposed() { return isDisposed; },
+					get isDisposed() {
+						return isDisposed;
+					},
 					dispose: () => {
 						isDisposed = true;
 						for (const listener of disposeListeners) {
@@ -80,36 +79,42 @@ suite('DecorationAddon', () => {
 					},
 					onRender: (listener: (element: HTMLElement) => void) => {
 						listener(element);
-						return { dispose: () => { } };
+						return { dispose: () => {} };
 					}
 				} as unknown as IDecoration;
 			}
 		}
 
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				files: {},
-				workbench: {
-					hover: { delay: 5 },
-				},
-				terminal: {
-					integrated: {
-						shellIntegration: {
-							decorationsEnabled: 'both'
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						files: {},
+						workbench: {
+							hover: { delay: 5 }
+						},
+						terminal: {
+							integrated: {
+								shellIntegration: {
+									decorationsEnabled: 'both'
+								}
+							}
 						}
-					}
-				}
-			})
-		}, store);
+					})
+			},
+			store
+		);
 		instantiationService.stub(IHoverService, {
-			setupDelayedHover: () => ({ dispose: () => hoverDisposed = true })
+			setupDelayedHover: () => ({ dispose: () => (hoverDisposed = true) })
 		} as unknown as IHoverService);
-		xterm = store.add(new TestTerminal({
-			allowProposedApi: true,
-			cols: 80,
-			rows: 30,
-			logger: TestXtermLogger
-		}));
+		xterm = store.add(
+			new TestTerminal({
+				allowProposedApi: true,
+				cols: 80,
+				rows: 30,
+				logger: TestXtermLogger
+			})
+		);
 		const capabilities = store.add(new TerminalCapabilityStore());
 		capabilities.add(TerminalCapability.CommandDetection, store.add(instantiationService.createInstance(CommandDetectionCapability, xterm)));
 		decorationAddon = store.add(instantiationService.createInstance(DecorationAddon, undefined, capabilities));
@@ -123,7 +128,7 @@ suite('DecorationAddon', () => {
 		}
 
 		test('releases the command key when its registration is disposed', () => {
-			const command = new class extends mock<ITerminalCommand>() { }();
+			const command = new (class extends mock<ITerminalCommand>() {})();
 			const action = store.add(new Action('quickFix', 'Quick Fix'));
 			const registration = store.add(decorationAddon.registerMenuItems(command, [action]));
 			const items = getRegisteredMenuItems();
@@ -135,7 +140,7 @@ suite('DecorationAddon', () => {
 		});
 
 		test('preserves overlapping registrations until the last handle is disposed', () => {
-			const command = new class extends mock<ITerminalCommand>() { }();
+			const command = new (class extends mock<ITerminalCommand>() {})();
 			const first = store.add(new Action('first', 'First'));
 			const second = store.add(new Action('second', 'Second'));
 			const firstRegistration = store.add(decorationAddon.registerMenuItems(command, [first]));
@@ -149,8 +154,8 @@ suite('DecorationAddon', () => {
 		});
 
 		test('keeps a fresh registration and other commands when an old handle is disposed again', () => {
-			const command = new class extends mock<ITerminalCommand>() { }();
-			const otherCommand = new class extends mock<ITerminalCommand>() { }();
+			const command = new (class extends mock<ITerminalCommand>() {})();
+			const otherCommand = new (class extends mock<ITerminalCommand>() {})();
 			const first = store.add(new Action('first', 'First'));
 			const other = store.add(new Action('other', 'Other'));
 			const fresh = store.add(new Action('fresh', 'Fresh'));
@@ -161,13 +166,23 @@ suite('DecorationAddon', () => {
 			oldRegistration.dispose();
 			const freshRegistration = store.add(decorationAddon.registerMenuItems(command, [fresh]));
 			oldRegistration.dispose();
-			deepStrictEqual({ current: items.get(command), other: items.get(otherCommand), size: items.size }, {
-				current: [fresh], other: [other], size: 2,
-			});
+			deepStrictEqual(
+				{ current: items.get(command), other: items.get(otherCommand), size: items.size },
+				{
+					current: [fresh],
+					other: [other],
+					size: 2
+				}
+			);
 			freshRegistration.dispose();
-			deepStrictEqual({ hasCommand: items.has(command), other: items.get(otherCommand), size: items.size }, {
-				hasCommand: false, other: [other], size: 1,
-			});
+			deepStrictEqual(
+				{ hasCommand: items.has(command), other: items.get(otherCommand), size: items.size },
+				{
+					hasCommand: false,
+					other: [other],
+					size: 1
+				}
+			);
 			otherRegistration.dispose();
 			strictEqual(items.size, 0);
 		});
@@ -180,11 +195,17 @@ suite('DecorationAddon', () => {
 		test('should return undefined when marker has been disposed of', async () => {
 			const marker = xterm.registerMarker(1);
 			marker?.dispose();
-			strictEqual(decorationAddon.registerCommandDecoration({ command: 'cd src', marker, timestamp: Date.now(), hasOutput: () => false } as ITerminalCommand), undefined);
+			strictEqual(
+				decorationAddon.registerCommandDecoration({ command: 'cd src', marker, timestamp: Date.now(), hasOutput: () => false } as ITerminalCommand),
+				undefined
+			);
 		});
 		test('should return decoration when marker has not been disposed of', async () => {
 			const marker = xterm.registerMarker(2);
-			notEqual(decorationAddon.registerCommandDecoration({ command: 'cd src', marker, timestamp: Date.now(), hasOutput: () => false } as ITerminalCommand), undefined);
+			notEqual(
+				decorationAddon.registerCommandDecoration({ command: 'cd src', marker, timestamp: Date.now(), hasOutput: () => false } as ITerminalCommand),
+				undefined
+			);
 		});
 		test('should return decoration with mark properties', async () => {
 			const marker = xterm.registerMarker(2);
@@ -192,7 +213,13 @@ suite('DecorationAddon', () => {
 		});
 		test('should dispose decoration resources when the decoration is disposed', () => {
 			const marker = xterm.registerMarker(2)!;
-			const decoration = decorationAddon.registerCommandDecoration({ command: 'cd src', marker, exitCode: 0, timestamp: Date.now(), hasOutput: () => false } as ITerminalCommand)!;
+			const decoration = decorationAddon.registerCommandDecoration({
+				command: 'cd src',
+				marker,
+				exitCode: 0,
+				timestamp: Date.now(),
+				hasOutput: () => false
+			} as ITerminalCommand)!;
 			const decorations = (decorationAddon as unknown as { _decorations: Map<number, unknown> })._decorations;
 
 			decoration.dispose();

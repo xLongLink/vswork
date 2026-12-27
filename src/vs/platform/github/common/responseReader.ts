@@ -22,7 +22,7 @@ export async function readBoundedResponse(
 	response: Response,
 	maximumBytes: number,
 	cancellationToken: CancellationToken,
-	logService?: ILogService,
+	logService?: ILogService
 ): Promise<{ readonly bytes: Uint8Array; readonly truncated: boolean }> {
 	const limit = Math.max(0, maximumBytes);
 	if (!response.body) {

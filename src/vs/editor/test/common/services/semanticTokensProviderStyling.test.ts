@@ -56,30 +56,52 @@ suite('ModelService', () => {
 		const styling = instantiationService.createInstance(SemanticTokensProviderStyling, legend);
 		const badTokens = {
 			data: new Uint32Array([
-				0, 13, 16, 1, 0,
-				1, 2, 6, 2, 0,
-				0, 7, 6, 3, 0,
-				0, 15, 8, 4, 0,
-				0, 17, 1, 5, 0,
-				0, 7, 5, 6, 0,
-				1, 12, 8, 7, 0,
-				0, 19, 5, 8, 0,
-				0, 7, 1, 9, 0,
-				0, 4294967294, 5, 10, 0
+				0, 13, 16, 1, 0, 1, 2, 6, 2, 0, 0, 7, 6, 3, 0, 0, 15, 8, 4, 0, 0, 17, 1, 5, 0, 0, 7, 5, 6, 0, 1, 12, 8, 7, 0, 0, 19, 5, 8, 0, 0, 7, 1, 9, 0, 0,
+				4294967294, 5, 10, 0
 			])
 		};
 		const result = toMultilineTokens2(badTokens, styling, languageId);
-		const expected = SparseMultilineTokens.create(1, new Uint32Array([
-			0, 13, 29, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET)),
-			1, 2, 8, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (2 << MetadataConsts.FOREGROUND_OFFSET)),
-			1, 9, 15, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (3 << MetadataConsts.FOREGROUND_OFFSET)),
-			1, 24, 32, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (4 << MetadataConsts.FOREGROUND_OFFSET)),
-			1, 41, 42, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (5 << MetadataConsts.FOREGROUND_OFFSET)),
-			1, 48, 53, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (6 << MetadataConsts.FOREGROUND_OFFSET)),
-			2, 12, 20, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (7 << MetadataConsts.FOREGROUND_OFFSET)),
-			2, 31, 36, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (8 << MetadataConsts.FOREGROUND_OFFSET)),
-			2, 38, 39, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (9 << MetadataConsts.FOREGROUND_OFFSET)),
-		]));
+		const expected = SparseMultilineTokens.create(
+			1,
+			new Uint32Array([
+				0,
+				13,
+				29,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET),
+				1,
+				2,
+				8,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (2 << MetadataConsts.FOREGROUND_OFFSET),
+				1,
+				9,
+				15,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (3 << MetadataConsts.FOREGROUND_OFFSET),
+				1,
+				24,
+				32,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (4 << MetadataConsts.FOREGROUND_OFFSET),
+				1,
+				41,
+				42,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (5 << MetadataConsts.FOREGROUND_OFFSET),
+				1,
+				48,
+				53,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (6 << MetadataConsts.FOREGROUND_OFFSET),
+				2,
+				12,
+				20,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (7 << MetadataConsts.FOREGROUND_OFFSET),
+				2,
+				31,
+				36,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (8 << MetadataConsts.FOREGROUND_OFFSET),
+				2,
+				38,
+				39,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (9 << MetadataConsts.FOREGROUND_OFFSET)
+			])
+		);
 		assert.deepStrictEqual(result.toString(), expected.toString());
 	});
 
@@ -108,30 +130,32 @@ suite('ModelService', () => {
 		const styling = instantiationService.createInstance(SemanticTokensProviderStyling, legend);
 		const badTokens = {
 			data: new Uint32Array([
-				0, 0, 3, 0, 0,
-				0, 4, 2, 2, 0,
-				0, 2, 3, 8, 0,
-				0, 3, 1, 9, 0,
-				0, 1, 1, 10, 0,
-				0, 1, 4, 8, 0,
-				0, 4, 4294967292, 2, 0,
-				0, 4294967292, 4294967294, 8, 0,
-				0, 4294967294, 1, 9, 0,
-				0, 1, 1, 10, 0,
-				0, 1, 3, 8, 0,
-				0, 3, 4294967291, 8, 0,
-				0, 4294967291, 1, 9, 0,
-				0, 1, 1, 10, 0,
-				0, 1, 4, 8, 0
+				0, 0, 3, 0, 0, 0, 4, 2, 2, 0, 0, 2, 3, 8, 0, 0, 3, 1, 9, 0, 0, 1, 1, 10, 0, 0, 1, 4, 8, 0, 0, 4, 4294967292, 2, 0, 0, 4294967292, 4294967294, 8,
+				0, 0, 4294967294, 1, 9, 0, 0, 1, 1, 10, 0, 0, 1, 3, 8, 0, 0, 3, 4294967291, 8, 0, 0, 4294967291, 1, 9, 0, 0, 1, 1, 10, 0, 0, 1, 4, 8, 0
 			])
 		};
 		const result = toMultilineTokens2(badTokens, styling, languageId);
-		const expected = SparseMultilineTokens.create(1, new Uint32Array([
-			0, 4, 6, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET)),
-			0, 6, 9, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (2 << MetadataConsts.FOREGROUND_OFFSET)),
-			0, 9, 10, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (3 << MetadataConsts.FOREGROUND_OFFSET)),
-			0, 11, 15, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (4 << MetadataConsts.FOREGROUND_OFFSET)),
-		]));
+		const expected = SparseMultilineTokens.create(
+			1,
+			new Uint32Array([
+				0,
+				4,
+				6,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET),
+				0,
+				6,
+				9,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (2 << MetadataConsts.FOREGROUND_OFFSET),
+				0,
+				9,
+				10,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (3 << MetadataConsts.FOREGROUND_OFFSET),
+				0,
+				11,
+				15,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (4 << MetadataConsts.FOREGROUND_OFFSET)
+			])
+		);
 		assert.deepStrictEqual(result.toString(), expected.toString());
 	});
 
@@ -159,17 +183,22 @@ suite('ModelService', () => {
 		});
 		const styling = instantiationService.createInstance(SemanticTokensProviderStyling, legend);
 		const badTokens = {
-			data: new Uint32Array([
-				0, 11, 1, 1, 0,
-				0, 4, 1, 1, 0,
-				0, 4294967289, 1, 1, 0
-			])
+			data: new Uint32Array([0, 11, 1, 1, 0, 0, 4, 1, 1, 0, 0, 4294967289, 1, 1, 0])
 		};
 		const result = toMultilineTokens2(badTokens, styling, languageId);
-		const expected = SparseMultilineTokens.create(1, new Uint32Array([
-			0, 11, 12, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET)),
-			0, 15, 16, (MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET)),
-		]));
+		const expected = SparseMultilineTokens.create(
+			1,
+			new Uint32Array([
+				0,
+				11,
+				12,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET),
+				0,
+				15,
+				16,
+				MetadataConsts.SEMANTIC_USE_FOREGROUND | (1 << MetadataConsts.FOREGROUND_OFFSET)
+			])
+		);
 		assert.deepStrictEqual(result.toString(), expected.toString());
 	});
 });

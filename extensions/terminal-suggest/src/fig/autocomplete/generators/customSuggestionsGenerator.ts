@@ -3,13 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import { IFigExecuteExternals } from '../../execute';
-import {
-	runCachedGenerator,
-	GeneratorContext,
-	haveContextForGenerator,
-} from './helpers';
+import { runCachedGenerator, GeneratorContext, haveContextForGenerator } from './helpers';
 
 export async function getCustomSuggestions(
 	generator: Fig.Generator,
@@ -21,18 +16,11 @@ export async function getCustomSuggestions(
 	}
 
 	if (!haveContextForGenerator(context)) {
-		console.info('Don\'t have context for custom generator');
+		console.info(`Don't have context for custom generator`);
 		return [];
 	}
 
-	const {
-		tokenArray,
-		currentWorkingDirectory,
-		currentProcess,
-		isDangerous,
-		searchTerm,
-		environmentVariables,
-	} = context;
+	const { tokenArray, currentWorkingDirectory, currentProcess, isDangerous, searchTerm, environmentVariables } = context;
 
 	try {
 		const result = await runCachedGenerator(
@@ -45,12 +33,12 @@ export async function getCustomSuggestions(
 					sshPrefix: '',
 					searchTerm,
 					environmentVariables,
-					isDangerous,
+					isDangerous
 				}),
-			generator.cache?.cacheKey,
+			generator.cache?.cacheKey
 		);
 
-		return result?.map((name) => ({ ...name, type: name?.type || 'arg' }));
+		return result?.map(name => ({ ...name, type: name?.type || 'arg' }));
 	} catch (e) {
 		console.error('we had an error with the custom function generator', e);
 

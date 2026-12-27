@@ -15,12 +15,9 @@ import { worktreeSuggestionInputPresentation } from '../worktreeSuggestion/workt
 import { defaultNewSessionPresentation } from './defaultNewSessionPresentation.js';
 
 export class DefaultChatViewFactory extends ChatViewFactory {
-
 	protected override readonly viewOptions: INewSessionViewOptions;
 
-	constructor(
-		@ISessionsChatBackgroundService backgroundService: ISessionsChatBackgroundService,
-	) {
+	constructor(@ISessionsChatBackgroundService backgroundService: ISessionsChatBackgroundService) {
 		super();
 		this.viewOptions = {
 			newSessionPresentation: defaultNewSessionPresentation,
@@ -38,10 +35,10 @@ export class DefaultChatViewFactory extends ChatViewFactory {
 					return {
 						updateBackground: () => replica.setBackground(backgroundService.getBackground()),
 						layout: () => replica.layout(),
-						dispose: () => replica.dispose(),
+						dispose: () => replica.dispose()
 					};
-				},
-			},
+				}
+			}
 		};
 	}
 

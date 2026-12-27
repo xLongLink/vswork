@@ -11,13 +11,12 @@ import { IFileService } from '../../files/common/files.js';
 import { asTextOrError, IRequestService } from '../../request/common/request.js';
 
 export class DownloadService implements IDownloadService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@IRequestService private readonly requestService: IRequestService,
 		@IFileService private readonly fileService: IFileService
-	) { }
+	) {}
 
 	async download(resource: URI, target: URI, callSite: string, cancellationToken: CancellationToken = CancellationToken.None): Promise<void> {
 		if (resource.scheme === Schemas.file || resource.scheme === Schemas.vscodeRemote) {

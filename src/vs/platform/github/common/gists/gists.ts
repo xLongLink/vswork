@@ -31,10 +31,15 @@ export interface CreateGistRequest {
 	/** Defaults to false for a secret gist, accessible to anyone who knows its URL. */
 	readonly public?: boolean;
 	/** One or more files keyed by name; names must not contain directory separators. */
-	readonly files: Readonly<Record<string, {
-		/** File text sent unchanged, including its existing line endings. */
-		readonly content: string;
-	}>>;
+	readonly files: Readonly<
+		Record<
+			string,
+			{
+				/** File text sent unchanged, including its existing line endings. */
+				readonly content: string;
+			}
+		>
+	>;
 }
 
 /** Operations for retrieving and creating gists. */

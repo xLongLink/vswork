@@ -11,7 +11,26 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ILocalPtyService, IProcessPropertyMap, IPtyHostLatencyMeasurement, IPtyService, IShellLaunchConfig, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
+import {
+	ILocalPtyService,
+	IProcessPropertyMap,
+	IPtyHostLatencyMeasurement,
+	IPtyService,
+	IShellLaunchConfig,
+	ITerminalBackend,
+	ITerminalBackendRegistry,
+	ITerminalChildProcess,
+	ITerminalEnvironment,
+	ITerminalLogService,
+	ITerminalProcessOptions,
+	ITerminalsLayoutInfo,
+	ITerminalsLayoutInfoById,
+	ProcessPropertyType,
+	TerminalExtensions,
+	TerminalIpcChannels,
+	TerminalSettingId,
+	TitleEventSource
+} from '../../../../platform/terminal/common/terminal.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -43,7 +62,6 @@ import { DisposableStore, MutableDisposable } from '../../../../base/common/life
 import { serializeEnvironmentVariableCollections } from '../../../../platform/terminal/common/environmentVariableShared.js';
 
 export class LocalTerminalBackendContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.localTerminalBackend';
 
 	constructor(
@@ -70,11 +88,17 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	 * indirect proxy (renderer<->main<->ptyhost). The latter may not need to actually launch the
 	 * pty host, for example when detecting profiles.
 	 */
-	private get _proxy(): IPtyService { return this._directProxy || this._localPtyService; }
+	private get _proxy(): IPtyService {
+		return this._directProxy || this._localPtyService;
+	}
 
 	private readonly _whenReady = new DeferredPromise<void>();
-	get whenReady(): Promise<void> { return this._whenReady.p; }
-	setReady(): void { this._whenReady.complete(); }
+	get whenReady(): Promise<void> {
+		return this._whenReady.p;
+	}
+	setReady(): void {
+		this._whenReady.complete();
+	}
 
 	private readonly _onDidRequestDetach = this._register(new Emitter<{ requestId: number; workspaceId: string; instanceId: number }>());
 	readonly onDidRequestDetach = this._onDidRequestDetach.event;
@@ -97,15 +121,17 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		@INativeHostService private readonly _nativeHostService: INativeHostService,
 		@IStatusbarService statusBarService: IStatusbarService,
 		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
-		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService,
+		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService
 	) {
 		super(_localPtyService, logService, historyService, _configurationResolverService, statusBarService, workspaceContextService);
 
-		this._register(this.onPtyHostRestart(() => {
-			this._directProxy = undefined;
-			this._directProxyClientEventually = undefined;
-			this._connectToDirectProxy();
-		}));
+		this._register(
+			this.onPtyHostRestart(() => {
+				this._directProxy = undefined;
+				this._directProxyClientEventually = undefined;
+				this._connectToDirectProxy();
+			})
+		);
 	}
 
 	/**
@@ -121,7 +147,9 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		this._logService.debug('Starting pty host');
 		const directProxyClientEventually = new DeferredPromise<MessagePortClient>();
 		this._directProxyClientEventually = directProxyClientEventually;
-		const directProxy = ProxyChannel.toService<IPtyService>(getDelayedChannel(this._directProxyClientEventually.p.then(client => client.getChannel(TerminalIpcChannels.PtyHostWindow))));
+		const directProxy = ProxyChannel.toService<IPtyService>(
+			getDelayedChannel(this._directProxyClientEventually.p.then(client => client.getChannel(TerminalIpcChannels.PtyHostWindow)))
+		);
 		this._directProxy = directProxy;
 		this._directProxyDisposables.clear();
 
@@ -151,14 +179,16 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			// Attach process listeners
 			store.add(directProxy.onProcessData(e => this._ptys.get(e.id)?.handleData(e.event)));
 			store.add(directProxy.onDidChangeProperty(e => this._ptys.get(e.id)?.handleDidChangeProperty(e.property)));
-			store.add(directProxy.onProcessExit(e => {
-				const pty = this._ptys.get(e.id);
-				if (pty) {
-					pty.handleExit(e.event);
-					pty.dispose();
-					this._ptys.delete(e.id);
-				}
-			}));
+			store.add(
+				directProxy.onProcessExit(e => {
+					const pty = this._ptys.get(e.id);
+					if (pty) {
+						pty.handleExit(e.event);
+						pty.dispose();
+						this._ptys.delete(e.id);
+					}
+				})
+			);
 			store.add(directProxy.onProcessReady(e => this._ptys.get(e.id)?.handleReady(e.event)));
 			store.add(directProxy.onProcessReplay(e => this._ptys.get(e.id)?.handleReplay(e.event)));
 			store.add(directProxy.onProcessOrphanQuestion(e => this._ptys.get(e.id)?.handleOrphanQuestion()));
@@ -191,7 +221,12 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		await this._proxy.updateTitle(id, title, titleSource);
 	}
 
-	async updateIcon(id: number, userInitiated: boolean, icon: URI | { light: URI; dark: URI } | { id: string; color?: { id: string } }, color?: string): Promise<void> {
+	async updateIcon(
+		id: number,
+		userInitiated: boolean,
+		icon: URI | { light: URI; dark: URI } | { id: string; color?: { id: string } },
+		color?: string
+	): Promise<void> {
 		await this._proxy.updateIcon(id, userInitiated, icon, color);
 	}
 
@@ -215,7 +250,19 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	): Promise<ITerminalChildProcess> {
 		await this._connectToDirectProxy();
 		const executableEnv = await this._shellEnvironmentService.getShellEnv();
-		const id = await this._proxy.createProcess(shellLaunchConfig, cwd, cols, rows, unicodeVersion, env, executableEnv, options, shouldPersist, this._getWorkspaceId(), this._getWorkspaceName());
+		const id = await this._proxy.createProcess(
+			shellLaunchConfig,
+			cwd,
+			cols,
+			rows,
+			unicodeVersion,
+			env,
+			executableEnv,
+			options,
+			shouldPersist,
+			this._getWorkspaceId(),
+			this._getWorkspaceName()
+		);
 		const pty = new LocalPty(id, shouldPersist, this._proxy);
 		this._ptys.set(id, pty);
 		return pty;
@@ -272,10 +319,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			label: 'window<->ptyhostservice<->ptyhost',
 			latency: sw.elapsed()
 		});
-		return [
-			...measurements,
-			...results
-		];
+		return [...measurements, ...results];
 	}
 
 	async getPerformanceMarks(): Promise<PerformanceMark[]> {
@@ -301,7 +345,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 
 	@memoize
 	async getShellEnvironment(): Promise<IProcessEnvironment> {
-		const env = { ... await this._shellEnvironmentService.getShellEnv() };
+		const env = { ...(await this._shellEnvironmentService.getShellEnv()) };
 
 		// If running in the context of an extension development host, include the environment derived from the launch configuration
 		if (this._environmentService.debugExtensionHost.env) {
@@ -338,17 +382,25 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			try {
 				// Create variable resolver
 				const activeWorkspaceRootUri = this._historyService.getLastActiveWorkspaceRoot();
-				const lastActiveWorkspace = activeWorkspaceRootUri ? this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined : undefined;
-				const variableResolver = terminalEnvironment.createVariableResolver(lastActiveWorkspace, await this._terminalProfileResolverService.getEnvironment(this.remoteAuthority), this._configurationResolverService);
+				const lastActiveWorkspace = activeWorkspaceRootUri
+					? (this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined)
+					: undefined;
+				const variableResolver = terminalEnvironment.createVariableResolver(
+					lastActiveWorkspace,
+					await this._terminalProfileResolverService.getEnvironment(this.remoteAuthority),
+					this._configurationResolverService
+				);
 
 				// Re-resolve the environments and replace it on the state so local terminals use a fresh
 				// environment
 				mark('code/terminal/willGetReviveEnvironments');
-				await Promise.all(reviveBufferState.map(async state => {
-					const { env, environmentVariableCollections } = await this._resolveEnvironmentForRevive(variableResolver, state.shellLaunchConfig);
-					state.processLaunchConfig.env = env;
-					state.processLaunchConfig.options.environmentVariableCollections = environmentVariableCollections;
-				}));
+				await Promise.all(
+					reviveBufferState.map(async state => {
+						const { env, environmentVariableCollections } = await this._resolveEnvironmentForRevive(variableResolver, state.shellLaunchConfig);
+						state.processLaunchConfig.env = env;
+						state.processLaunchConfig.options.environmentVariableCollections = environmentVariableCollections;
+					})
+				);
 				mark('code/terminal/didGetReviveEnvironments');
 
 				mark('code/terminal/willReviveTerminalProcesses');
@@ -372,11 +424,21 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		return this._proxy.getTerminalLayoutInfo(layoutArgs);
 	}
 
-	private async _resolveEnvironmentForRevive(variableResolver: terminalEnvironment.VariableResolver | undefined, shellLaunchConfig: IShellLaunchConfig): Promise<{ env: IProcessEnvironment; environmentVariableCollections: ReturnType<typeof serializeEnvironmentVariableCollections> | undefined }> {
-		const platformKey = isWindows ? 'windows' : (isMacintosh ? 'osx' : 'linux');
+	private async _resolveEnvironmentForRevive(
+		variableResolver: terminalEnvironment.VariableResolver | undefined,
+		shellLaunchConfig: IShellLaunchConfig
+	): Promise<{ env: IProcessEnvironment; environmentVariableCollections: ReturnType<typeof serializeEnvironmentVariableCollections> | undefined }> {
+		const platformKey = isWindows ? 'windows' : isMacintosh ? 'osx' : 'linux';
 		const envFromConfigValue = this._configurationService.getValue<ITerminalEnvironment | undefined>(`terminal.integrated.env.${platformKey}`);
 		const baseEnv = await (shellLaunchConfig.useShellEnvironment ? this.getShellEnvironment() : this.getEnvironment());
-		const env = await terminalEnvironment.createTerminalEnvironment(shellLaunchConfig, envFromConfigValue, variableResolver, this._productService.version, this._configurationService.getValue(TerminalSettingId.DetectLocale), baseEnv);
+		const env = await terminalEnvironment.createTerminalEnvironment(
+			shellLaunchConfig,
+			envFromConfigValue,
+			variableResolver,
+			this._productService.version,
+			this._configurationService.getValue(TerminalSettingId.DetectLocale),
+			baseEnv
+		);
 		let environmentVariableCollections: ReturnType<typeof serializeEnvironmentVariableCollections> | undefined;
 		if (shouldUseEnvironmentVariableCollection(shellLaunchConfig)) {
 			const workspaceFolder = terminalEnvironment.getWorkspaceForTerminal(shellLaunchConfig.cwd, this._workspaceContextService, this._historyService);

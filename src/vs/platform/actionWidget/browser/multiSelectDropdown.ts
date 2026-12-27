@@ -49,9 +49,7 @@ export class MultiSelectDropdown extends Disposable {
 	/** Fired after the shared widget has finished closing. */
 	readonly onDidHide = this._onDidHide.event;
 
-	constructor(
-		@IActionWidgetService private readonly actionWidgetService: IActionWidgetService,
-	) {
+	constructor(@IActionWidgetService private readonly actionWidgetService: IActionWidgetService) {
 		super();
 		this._register(toDisposable(() => this.hide()));
 	}
@@ -70,79 +68,98 @@ export class MultiSelectDropdown extends Disposable {
 		this.actionWidgetService.hide();
 
 		const selected = new Set(options.selectedIds);
-		const buildItems = (): IActionListItem<IMultiSelectDropdownItem>[] => options.sections.filter(section => section.items.length).flatMap((section, index) => [
-			...(index > 0 ? [{ kind: ActionListItemKind.Separator }] : []),
-			{ kind: ActionListItemKind.Header, label: section.label },
-			...section.items.map(item => ({
-				kind: ActionListItemKind.Action,
-				item,
-				label: item.label,
-				description: item.description,
-				disabled: item.disabled,
-				group: { title: '', icon: selected.has(item.id) ? Codicon.check : Codicon.blank },
-			})),
-		]);
+		const buildItems = (): IActionListItem<IMultiSelectDropdownItem>[] =>
+			options.sections
+				.filter(section => section.items.length)
+				.flatMap((section, index) => [
+					...(index > 0 ? [{ kind: ActionListItemKind.Separator }] : []),
+					{ kind: ActionListItemKind.Header, label: section.label },
+					...section.items.map(item => ({
+						kind: ActionListItemKind.Action,
+						item,
+						label: item.label,
+						description: item.description,
+						disabled: item.disabled,
+						group: { title: '', icon: selected.has(item.id) ? Codicon.check : Codicon.blank }
+					}))
+				]);
 
-		const opening = this.opening = {};
+		const opening = (this.opening = {});
 		const expanded = options.anchor.getAttribute('aria-expanded');
 		const hasPopup = options.anchor.getAttribute('aria-haspopup');
 		options.anchor.setAttribute('aria-expanded', 'true');
 		options.anchor.setAttribute('aria-haspopup', options.searchable ? 'listbox' : 'menu');
-		this.actionWidgetService.show('multiSelectDropdown', false, buildItems(), {
-			onSelect: item => {
-				if (selected.has(item.id)) {
-					selected.delete(item.id);
-				} else {
-					selected.add(item.id);
-				}
-				const focusItemId = options.searchable && dom.isHTMLInputElement(dom.getActiveElement()) ? undefined : item.id;
-				this.actionWidgetService.updateItems(buildItems(), focusItemId, { preserveScrollPosition: true });
-				this._onDidChangeSelection.fire(allItems.filter(item => selected.has(item.id)).map(item => item.id));
-			},
-			onHide: () => {
-				if (this.opening !== opening) {
-					return;
-				}
-				this.opening = undefined;
-				for (const [name, value] of [['aria-expanded', expanded], ['aria-haspopup', hasPopup]] as const) {
-					if (value === null) {
-						options.anchor.removeAttribute(name);
+		this.actionWidgetService.show(
+			'multiSelectDropdown',
+			false,
+			buildItems(),
+			{
+				onSelect: item => {
+					if (selected.has(item.id)) {
+						selected.delete(item.id);
 					} else {
-						options.anchor.setAttribute(name, value);
+						selected.add(item.id);
 					}
+					const focusItemId = options.searchable && dom.isHTMLInputElement(dom.getActiveElement()) ? undefined : item.id;
+					this.actionWidgetService.updateItems(buildItems(), focusItemId, { preserveScrollPosition: true });
+					this._onDidChangeSelection.fire(allItems.filter(item => selected.has(item.id)).map(item => item.id));
+				},
+				onHide: () => {
+					if (this.opening !== opening) {
+						return;
+					}
+					this.opening = undefined;
+					for (const [name, value] of [
+						['aria-expanded', expanded],
+						['aria-haspopup', hasPopup]
+					] as const) {
+						if (value === null) {
+							options.anchor.removeAttribute(name);
+						} else {
+							options.anchor.setAttribute(name, value);
+						}
+					}
+					if (popup && dom.isAncestorOfActiveElement(popup) && options.anchor.isConnected) {
+						options.anchor.focus();
+					}
+					queueMicrotask(() => this._onDidHide.fire());
 				}
-				if (popup && dom.isAncestorOfActiveElement(popup) && options.anchor.isConnected) {
-					options.anchor.focus();
-				}
-				queueMicrotask(() => this._onDidHide.fire());
 			},
-		}, options.anchor, undefined, [], {
-			getWidgetAriaLabel: () => options.ariaLabel,
-			getWidgetRole: () => options.searchable ? 'listbox' : 'menu',
-			getRole: item => item.kind === ActionListItemKind.Action ? (options.searchable ? 'option' : 'menuitemcheckbox') : 'separator',
-			isChecked: item => item.item ? selected.has(item.item.id) : undefined,
-			getAriaLabel: item => {
-				if (!item.item) {
-					return item.label ?? null;
+			options.anchor,
+			undefined,
+			[],
+			{
+				getWidgetAriaLabel: () => options.ariaLabel,
+				getWidgetRole: () => (options.searchable ? 'listbox' : 'menu'),
+				getRole: item => (item.kind === ActionListItemKind.Action ? (options.searchable ? 'option' : 'menuitemcheckbox') : 'separator'),
+				isChecked: item => (item.item ? selected.has(item.item.id) : undefined),
+				getAriaLabel: item => {
+					if (!item.item) {
+						return item.label ?? null;
+					}
+					const label = [item.label, item.description, options.sections.find(section => section.items.includes(item.item!))?.label]
+						.filter(Boolean)
+						.join(', ');
+					return item.disabled ? localize('multiSelectDropdown.disabled', '{0}, disabled', label) : label;
 				}
-				const label = [item.label, item.description, options.sections.find(section => section.items.includes(item.item!))?.label].filter(Boolean).join(', ');
-				return item.disabled ? localize('multiSelectDropdown.disabled', "{0}, disabled", label) : label;
 			},
-		}, {
-			showFilter: options.searchable,
-			filterPlaceholder: options.filterPlaceholder,
-			focusFilterOnOpen: options.searchable,
-			filterAsCombobox: options.searchable,
-			ariaMultiselectable: options.searchable,
-			deferInitialFocus: true,
-			multipleSelectionSupport: false,
-			suppressDoubleClickActivation: true,
-			minWidth: options.width ?? 280,
-			maxWidth: options.width ?? 280,
-			hideDefaultKeybindingTooltip: true,
-			preferredAnchorPosition: AnchorPosition.BELOW,
-			widgetClassName: 'multi-select-dropdown',
-		}, options.contextViewLayer);
+			{
+				showFilter: options.searchable,
+				filterPlaceholder: options.filterPlaceholder,
+				focusFilterOnOpen: options.searchable,
+				filterAsCombobox: options.searchable,
+				ariaMultiselectable: options.searchable,
+				deferInitialFocus: true,
+				multipleSelectionSupport: false,
+				suppressDoubleClickActivation: true,
+				minWidth: options.width ?? 280,
+				maxWidth: options.width ?? 280,
+				hideDefaultKeybindingTooltip: true,
+				preferredAnchorPosition: AnchorPosition.BELOW,
+				widgetClassName: 'multi-select-dropdown'
+			},
+			options.contextViewLayer
+		);
 		const popup = dom.getActiveElement()?.closest<HTMLElement>('.multi-select-dropdown');
 	}
 

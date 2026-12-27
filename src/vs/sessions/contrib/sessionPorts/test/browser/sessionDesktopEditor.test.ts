@@ -20,12 +20,24 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
 import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { ISessionPortItem, ISessionPorts, ISessionPortsService, SESSION_DESKTOP_ENABLED_SETTING, SessionDesktopSupport, SessionPortOperationResult, SessionPortsState } from '../../../../../workbench/services/sessions/common/sessionPorts.js';
+import {
+	ISessionPortItem,
+	ISessionPorts,
+	ISessionPortsService,
+	SESSION_DESKTOP_ENABLED_SETTING,
+	SessionDesktopSupport,
+	SessionPortOperationResult,
+	SessionPortsState
+} from '../../../../../workbench/services/sessions/common/sessionPorts.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { OpenSessionDesktopAction, ViewSessionDesktopAction } from '../../browser/sessionDesktop.contribution.js';
-import { SessionDesktopEditor, SessionDesktopEditorInput, SessionDesktopEditorSerializer } from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
+import {
+	SessionDesktopEditor,
+	SessionDesktopEditorInput,
+	SessionDesktopEditorSerializer
+} from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopEditor.js';
 import { SessionDesktopViewer, SessionDesktopViewerState } from '../../../../../workbench/contrib/sessions/browser/sessionPorts/sessionDesktopViewer.js';
 
 class TestRfb extends EventTarget {
@@ -36,7 +48,10 @@ class TestRfb extends EventTarget {
 	disconnectCount = 0;
 	focusCount = 0;
 
-	constructor(readonly container: HTMLElement, readonly url: string) {
+	constructor(
+		readonly container: HTMLElement,
+		readonly url: string
+	) {
 		super();
 	}
 
@@ -44,7 +59,7 @@ class TestRfb extends EventTarget {
 		this.focusCount++;
 	}
 
-	sendKey(): void { }
+	sendKey(): void {}
 
 	disconnect(): void {
 		this.disconnectCount++;
@@ -60,13 +75,13 @@ class TestSessionPorts implements ISessionPorts {
 	readonly forwarded: number[] = [];
 	private forwardResult: ((result: SessionPortOperationResult<ISessionPortItem>) => void) | undefined;
 
-	constructor(readonly id: string) { }
+	constructor(readonly id: string) {}
 
-	refresh(): void { }
+	refresh(): void {}
 
 	forwardPort(port: number): Promise<SessionPortOperationResult<ISessionPortItem>> {
 		this.forwarded.push(port);
-		return new Promise(resolve => this.forwardResult = resolve);
+		return new Promise(resolve => (this.forwardResult = resolve));
 	}
 
 	completeForward(result: SessionPortOperationResult<ISessionPortItem>): void {
@@ -84,7 +99,9 @@ function portsService(ports: ISessionPorts): ISessionPortsService {
 
 function setDesktopEnabled(configuration: TestConfigurationService, enabled: boolean): void {
 	configuration.setUserConfiguration(SESSION_DESKTOP_ENABLED_SETTING, enabled);
-	configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === SESSION_DESKTOP_ENABLED_SETTING }));
+	configuration.onDidChangeConfigurationEmitter.fire(
+		upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === SESSION_DESKTOP_ENABLED_SETTING })
+	);
 }
 
 suite('SessionDesktopEditor', () => {
@@ -94,24 +111,36 @@ suite('SessionDesktopEditor', () => {
 		const configuration = new TestConfigurationService({ [SESSION_DESKTOP_ENABLED_SETTING]: enabled });
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configuration }, store);
 		instantiationService.stub(ISessionPortsService, service);
-		instantiationService.stub(IAccessibleViewService, new class extends mock<IAccessibleViewService>() { }());
+		instantiationService.stub(IAccessibleViewService, new (class extends mock<IAccessibleViewService>() {})());
 		const rfbs: TestRfb[] = [];
 		class TestSessionDesktopEditor extends SessionDesktopEditor {
-			protected override createViewer(container: HTMLElement, item: ISessionPortItem, onDidChangeState: (state: SessionDesktopViewerState) => void, interactive: boolean): SessionDesktopViewer {
+			protected override createViewer(
+				container: HTMLElement,
+				item: ISessionPortItem,
+				onDidChangeState: (state: SessionDesktopViewerState) => void,
+				interactive: boolean
+			): SessionDesktopViewer {
 				return new SessionDesktopViewer(container, item, onDidChangeState, {
-					ports, interactive,
-					loadRfb: async () => class extends TestRfb {
-						constructor(container: HTMLElement, url: string) {
-							super(container, url);
-							rfbs.push(this);
+					ports,
+					interactive,
+					loadRfb: async () =>
+						class extends TestRfb {
+							constructor(container: HTMLElement, url: string) {
+								super(container, url);
+								rfbs.push(this);
+							}
 						}
-					},
 				});
 			}
 		}
-		const editor = store.add(instantiationService.createInstance(TestSessionDesktopEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		const editor = store.add(
+			instantiationService.createInstance(
+				TestSessionDesktopEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const parent = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		store.add({ dispose: () => parent.remove() });
 		editor.create(parent);
@@ -125,7 +154,9 @@ suite('SessionDesktopEditor', () => {
 		const bound = observableValue<ISessionPorts>('bound', ports);
 		const focused = observableValue<ISessionPorts>('focused', other);
 		const { editor, rfbs, instantiationService } = createEditor(ports, true, {
-			...portsService(other), current: focused, getPorts: (resource, reader) => resource.path === '/a' ? bound.read(reader) : undefined,
+			...portsService(other),
+			current: focused,
+			getPorts: (resource, reader) => (resource.path === '/a' ? bound.read(reader) : undefined)
 		});
 		const input = store.add(new SessionDesktopEditorInput({ session, portsId: ports.id }));
 		const serializer = instantiationService.createInstance(SessionDesktopEditorSerializer);
@@ -152,9 +183,15 @@ suite('SessionDesktopEditor', () => {
 		other.state.set({ kind: 'loaded', ports: [{ ...item, portsId: other.id, url: 'https://b.example/' }] }, undefined);
 		bound.set(other, undefined);
 		await timeout(0);
-		assert.deepStrictEqual({ afterRestore, afterFocusChange, forwarded: [ports.forwarded, other.forwarded], viewers: rfbs.map(rfb => [rfb.url, rfb.disconnectCount]) }, {
-			afterRestore: [], afterFocusChange: [0], forwarded: [[6080], []], viewers: [['wss://a.example/', 1]],
-		});
+		assert.deepStrictEqual(
+			{ afterRestore, afterFocusChange, forwarded: [ports.forwarded, other.forwarded], viewers: rfbs.map(rfb => [rfb.url, rfb.disconnectCount]) },
+			{
+				afterRestore: [],
+				afterFocusChange: [0],
+				forwarded: [[6080], []],
+				viewers: [['wss://a.example/', 1]]
+			}
+		);
 	});
 
 	test('connects only while the setting is on, and disconnects when it is turned off', async () => {
@@ -171,7 +208,7 @@ suite('SessionDesktopEditor', () => {
 			status: editor.status,
 			buttons: [button, control].filter(element => !element.hidden).map(element => element.textContent),
 			screenShown: !screen.hidden,
-			viewers: rfbs.map(rfb => ({ url: rfb.url, disconnectCount: rfb.disconnectCount })),
+			viewers: rfbs.map(rfb => ({ url: rfb.url, disconnectCount: rfb.disconnectCount }))
 		});
 
 		const off = snapshot();
@@ -184,11 +221,19 @@ suite('SessionDesktopEditor', () => {
 		editor.clearInput();
 
 		const offStatus = 'The Desktop tab is turned off. Turn on the sessions.sessionDesktop.enabled setting to show the desktop of the current session.';
-		assert.deepStrictEqual({ off, on, turnedOff }, {
-			off: { status: offStatus, buttons: [], screenShown: false, viewers: [] },
-			on: { status: 'View only', buttons: ['Reconnect', 'Interact with Desktop'], screenShown: true, viewers: [{ url: 'wss://desktop.example/', disconnectCount: 0 }] },
-			turnedOff: { status: offStatus, buttons: [], screenShown: false, viewers: [{ url: 'wss://desktop.example/', disconnectCount: 1 }] },
-		});
+		assert.deepStrictEqual(
+			{ off, on, turnedOff },
+			{
+				off: { status: offStatus, buttons: [], screenShown: false, viewers: [] },
+				on: {
+					status: 'View only',
+					buttons: ['Reconnect', 'Interact with Desktop'],
+					screenShown: true,
+					viewers: [{ url: 'wss://desktop.example/', disconnectCount: 0 }]
+				},
+				turnedOff: { status: offStatus, buttons: [], screenShown: false, viewers: [{ url: 'wss://desktop.example/', disconnectCount: 1 }] }
+			}
+		);
 	});
 
 	test('a restored desktop requires preview, and losing input support cancels a pending interaction', async () => {
@@ -217,13 +262,16 @@ suite('SessionDesktopEditor', () => {
 		await timeout(0);
 		const revoked = { viewers: rfbs.length, controlHidden: button.hidden, forwarded: ports.forwarded };
 		ports.desktopSupport.set(undefined, undefined);
-		assert.deepStrictEqual({ unsupported, readOnly, retry, revoked, disconnected: rfbs[0].disconnectCount }, {
-			unsupported: { viewers: 0, controlHidden: true },
-			readOnly: { viewers: 1, controlHidden: true, visibleStatus: 'View only' },
-			retry: { action: 'Try Again', disconnected: 0 },
-			revoked: { viewers: 1, controlHidden: true, forwarded: [6081] },
-			disconnected: 1,
-		});
+		assert.deepStrictEqual(
+			{ unsupported, readOnly, retry, revoked, disconnected: rfbs[0].disconnectCount },
+			{
+				unsupported: { viewers: 0, controlHidden: true },
+				readOnly: { viewers: 1, controlHidden: true, visibleStatus: 'View only' },
+				retry: { action: 'Try Again', disconnected: 0 },
+				revoked: { viewers: 1, controlHidden: true, forwarded: [6081] },
+				disconnected: 1
+			}
+		);
 	});
 
 	test('a refresh keeps the current preview but cannot connect to a replacement until support is confirmed', async () => {
@@ -254,11 +302,19 @@ suite('SessionDesktopEditor', () => {
 		ports.desktopSupport.set('preview', undefined);
 		ports.state.set({ kind: 'loaded', ports: [replacement] }, undefined);
 		await timeout(0);
-		assert.deepStrictEqual({ throttled, recovered, listFirst, revoked, supportFirst: viewers() }, {
-			throttled: [['wss://original.example/', 0]], recovered: 'View only',
-			listFirst: [['wss://original.example/', 1]], revoked: [['wss://original.example/', 1]],
-			supportFirst: [['wss://original.example/', 1], ['wss://replacement.example/', 0]],
-		});
+		assert.deepStrictEqual(
+			{ throttled, recovered, listFirst, revoked, supportFirst: viewers() },
+			{
+				throttled: [['wss://original.example/', 0]],
+				recovered: 'View only',
+				listFirst: [['wss://original.example/', 1]],
+				revoked: [['wss://original.example/', 1]],
+				supportFirst: [
+					['wss://original.example/', 1],
+					['wss://replacement.example/', 0]
+				]
+			}
+		);
 		editor.clearInput();
 	});
 
@@ -273,7 +329,7 @@ suite('SessionDesktopEditor', () => {
 			status: editor.status,
 			button: button.hidden ? undefined : `${button.textContent}${button.classList.contains('disabled') ? ' (disabled)' : ''}`,
 			screenShown: !screen.hidden,
-			viewers: rfbs.map(rfb => ({ url: rfb.url, readOnly: rfb.viewOnly, disconnectCount: rfb.disconnectCount })),
+			viewers: rfbs.map(rfb => ({ url: rfb.url, readOnly: rfb.viewOnly, disconnectCount: rfb.disconnectCount }))
 		});
 
 		const desktop: ISessionPortItem = { portsId: ports.id, port: 6080, url: 'https://desktop.example/' };
@@ -295,15 +351,33 @@ suite('SessionDesktopEditor', () => {
 		editor.clearInput();
 
 		const preparing = 'Getting the desktop ready...';
-		assert.deepStrictEqual({ forwardedPorts: ports.forwarded, loading, notForwarded, forwarding, connecting, connected, removed }, {
-			forwardedPorts: [6080],
-			loading: { status: preparing, button: undefined, screenShown: false, viewers: [] },
-			notForwarded: { status: '', button: 'Connect to Desktop', screenShown: false, viewers: [] },
-			forwarding: { status: preparing, button: 'Connect to Desktop (disabled)', screenShown: false, viewers: [] },
-			connecting: { status: preparing, button: 'Reconnect', screenShown: false, viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }] },
-			connected: { status: 'View only', button: 'Reconnect', screenShown: true, viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }] },
-			removed: { status: '', button: 'Connect to Desktop', screenShown: false, viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 1 }] },
-		});
+		assert.deepStrictEqual(
+			{ forwardedPorts: ports.forwarded, loading, notForwarded, forwarding, connecting, connected, removed },
+			{
+				forwardedPorts: [6080],
+				loading: { status: preparing, button: undefined, screenShown: false, viewers: [] },
+				notForwarded: { status: '', button: 'Connect to Desktop', screenShown: false, viewers: [] },
+				forwarding: { status: preparing, button: 'Connect to Desktop (disabled)', screenShown: false, viewers: [] },
+				connecting: {
+					status: preparing,
+					button: 'Reconnect',
+					screenShown: false,
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }]
+				},
+				connected: {
+					status: 'View only',
+					button: 'Reconnect',
+					screenShown: true,
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }]
+				},
+				removed: {
+					status: '',
+					button: 'Connect to Desktop',
+					screenShown: false,
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 1 }]
+				}
+			}
+		);
 	});
 
 	test('centers setup and recovery in the pane and gives the space back to the connected desktop', async () => {
@@ -320,9 +394,12 @@ suite('SessionDesktopEditor', () => {
 		const isCentered = () => {
 			const bounds = pane.getBoundingClientRect();
 			const action = button.getBoundingClientRect();
-			return title.offsetHeight > 0 && action.top >= status.getBoundingClientRect().bottom
-				&& Math.abs(action.left + action.right - bounds.left - bounds.right) < 2
-				&& Math.abs(title.getBoundingClientRect().top + action.bottom - bounds.top - bounds.bottom) < 2;
+			return (
+				title.offsetHeight > 0 &&
+				action.top >= status.getBoundingClientRect().bottom &&
+				Math.abs(action.left + action.right - bounds.left - bounds.right) < 2 &&
+				Math.abs(title.getBoundingClientRect().top + action.bottom - bounds.top - bounds.bottom) < 2
+			);
 		};
 		const setup = isCentered();
 		ports.state.set({ kind: 'loaded', ports: [{ portsId: ports.id, port: 6080, url: 'https://desktop.example/' }] }, undefined);
@@ -331,9 +408,16 @@ suite('SessionDesktopEditor', () => {
 		const watching = title.offsetHeight === 0 && screen.offsetHeight > pane.offsetHeight / 2 && button.classList.contains('secondary');
 		rfbs[0].disconnect();
 		editor.layout(new Dimension(210, 320));
-		assert.deepStrictEqual({ setup, watching, recovery: isCentered(), action: button.textContent, screenHidden: screen.hidden }, {
-			setup: true, watching: true, recovery: true, action: 'Reconnect', screenHidden: true,
-		});
+		assert.deepStrictEqual(
+			{ setup, watching, recovery: isCentered(), action: button.textContent, screenHidden: screen.hidden },
+			{
+				setup: true,
+				watching: true,
+				recovery: true,
+				action: 'Reconnect',
+				screenHidden: true
+			}
+		);
 		editor.clearInput();
 	});
 
@@ -357,7 +441,7 @@ suite('SessionDesktopEditor', () => {
 			buttonAriaLabel: button.getAttribute('aria-label'),
 			hintShown: !hint.hidden,
 			shown: !controlScreen.hidden ? 'control' : !screen.hidden ? 'read-only' : undefined,
-			viewers: rfbs.map(rfb => ({ url: rfb.url, readOnly: rfb.viewOnly, disconnectCount: rfb.disconnectCount })),
+			viewers: rfbs.map(rfb => ({ url: rfb.url, readOnly: rfb.viewOnly, disconnectCount: rfb.disconnectCount }))
 		});
 
 		await timeout(0);
@@ -391,33 +475,76 @@ suite('SessionDesktopEditor', () => {
 		await timeout(0);
 		editor.clearInput();
 
-		assert.deepStrictEqual({
-			forwardedPorts: ports.forwarded,
-			desktopFocused: rfbs[1].focusCount,
-			focusRestored,
-			focusRing: [beforeFocus, withFocus, afterRelease],
-			connecting, watching, taking, controlling, released,
-		}, {
-			forwardedPorts: [6081],
-			desktopFocused: 1,
-			focusRestored: true,
-			focusRing: [false, true, false],
-			connecting: { status: 'Getting the desktop ready...', statusShown: true, button: undefined, buttonAriaLabel: 'Interact with Desktop', hintShown: false, shown: undefined, viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }] },
-			watching: { status: 'View only', statusShown: false, button: 'Interact with Desktop', buttonAriaLabel: 'Interact with Desktop', hintShown: false, shown: 'read-only', viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }] },
-			taking: { status: 'Connecting desktop input...', statusShown: true, button: 'Return to View Only', buttonAriaLabel: 'Return to View Only', hintShown: false, shown: 'read-only', viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }] },
-			controlling: {
-				status: 'Your input is on. The agent can still use the desktop.', statusShown: false, button: 'Return to View Only', buttonAriaLabel: 'Return to View Only', hintShown: true, shown: 'control', viewers: [
-					{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 },
-					{ url: 'wss://control.example/', readOnly: false, disconnectCount: 0 },
-				]
+		assert.deepStrictEqual(
+			{
+				forwardedPorts: ports.forwarded,
+				desktopFocused: rfbs[1].focusCount,
+				focusRestored,
+				focusRing: [beforeFocus, withFocus, afterRelease],
+				connecting,
+				watching,
+				taking,
+				controlling,
+				released
 			},
-			released: {
-				status: 'View only', statusShown: false, button: 'Interact with Desktop', buttonAriaLabel: 'Interact with Desktop', hintShown: false, shown: 'read-only', viewers: [
-					{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 },
-					{ url: 'wss://control.example/', readOnly: false, disconnectCount: 1 },
-				]
-			},
-		});
+			{
+				forwardedPorts: [6081],
+				desktopFocused: 1,
+				focusRestored: true,
+				focusRing: [false, true, false],
+				connecting: {
+					status: 'Getting the desktop ready...',
+					statusShown: true,
+					button: undefined,
+					buttonAriaLabel: 'Interact with Desktop',
+					hintShown: false,
+					shown: undefined,
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }]
+				},
+				watching: {
+					status: 'View only',
+					statusShown: false,
+					button: 'Interact with Desktop',
+					buttonAriaLabel: 'Interact with Desktop',
+					hintShown: false,
+					shown: 'read-only',
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }]
+				},
+				taking: {
+					status: 'Connecting desktop input...',
+					statusShown: true,
+					button: 'Return to View Only',
+					buttonAriaLabel: 'Return to View Only',
+					hintShown: false,
+					shown: 'read-only',
+					viewers: [{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 }]
+				},
+				controlling: {
+					status: 'Your input is on. The agent can still use the desktop.',
+					statusShown: false,
+					button: 'Return to View Only',
+					buttonAriaLabel: 'Return to View Only',
+					hintShown: true,
+					shown: 'control',
+					viewers: [
+						{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 },
+						{ url: 'wss://control.example/', readOnly: false, disconnectCount: 0 }
+					]
+				},
+				released: {
+					status: 'View only',
+					statusShown: false,
+					button: 'Interact with Desktop',
+					buttonAriaLabel: 'Interact with Desktop',
+					hintShown: false,
+					shown: 'read-only',
+					viewers: [
+						{ url: 'wss://desktop.example/', readOnly: true, disconnectCount: 0 },
+						{ url: 'wss://control.example/', readOnly: false, disconnectCount: 1 }
+					]
+				}
+			}
+		);
 	});
 
 	test('removing the input forwarding ends interaction without closing the preview', async () => {
@@ -465,9 +592,15 @@ suite('SessionDesktopEditor', () => {
 		rfbs[1].dispatchEvent(new CustomEvent('connect'));
 		const focusBeforeReturning = rfbs[1].focusCount;
 		editor.focus();
-		assert.deepStrictEqual({ failure, waiting, focusBeforeReturning, focusAfterReturning: rfbs[1].focusCount }, {
-			failure: 'Couldn\'t enable desktop input. Try again.', waiting: 1, focusBeforeReturning: 0, focusAfterReturning: 1,
-		});
+		assert.deepStrictEqual(
+			{ failure, waiting, focusBeforeReturning, focusAfterReturning: rfbs[1].focusCount },
+			{
+				failure: `Couldn't enable desktop input. Try again.`,
+				waiting: 1,
+				focusBeforeReturning: 0,
+				focusAfterReturning: 1
+			}
+		);
 		editor.clearInput();
 	});
 
@@ -503,27 +636,33 @@ suite('SessionDesktopEditor', () => {
 		instantiationService.stub(ISessionPortsService, portsService(ports));
 		const editors: EditorInput[] = [];
 		const opened: { readonly input: EditorInput; readonly options: IEditorOptions | undefined }[] = [];
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override getEditors() {
 				return editors;
 			}
-		}();
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override readonly mainPart = new class extends mock<IEditorGroupsService['mainPart']>() {
-				override readonly activeGroup = group;
-			}();
-		}());
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				const input = args[0] as EditorInput;
-				const options = args[1] as IEditorOptions | undefined;
-				if (!editors.includes(input)) {
-					editors.push(store.add(input));
+		})();
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override readonly mainPart = new (class extends mock<IEditorGroupsService['mainPart']>() {
+					override readonly activeGroup = group;
+				})();
+			})()
+		);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					const input = args[0] as EditorInput;
+					const options = args[1] as IEditorOptions | undefined;
+					if (!editors.includes(input)) {
+						editors.push(store.add(input));
+					}
+					opened.push({ input, options });
+					return undefined;
 				}
-				opened.push({ input, options });
-				return undefined;
-			}
-		}());
+			})()
+		);
 		const run = (action: Action2, arg?: unknown) => instantiationService.invokeFunction(accessor => action.run(accessor, arg));
 
 		await run(new OpenSessionDesktopAction());
@@ -540,13 +679,23 @@ suite('SessionDesktopEditor', () => {
 		await run(new ViewSessionDesktopAction(), { ...desktop, portsId: 'environment-2' });
 		await run(new ViewSessionDesktopAction(), desktop);
 
-		assert.deepStrictEqual({ openedWhileOff, opened: opened.map(({ input, options }) => ({ desktopTab: input instanceof SessionDesktopEditorInput, sameTab: input === editors[0], pinned: options?.pinned })) }, {
-			openedWhileOff: 0,
-			opened: [
-				{ desktopTab: true, sameTab: true, pinned: true },
-				{ desktopTab: true, sameTab: true, pinned: true },
-				{ desktopTab: true, sameTab: true, pinned: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				openedWhileOff,
+				opened: opened.map(({ input, options }) => ({
+					desktopTab: input instanceof SessionDesktopEditorInput,
+					sameTab: input === editors[0],
+					pinned: options?.pinned
+				}))
+			},
+			{
+				openedWhileOff: 0,
+				opened: [
+					{ desktopTab: true, sameTab: true, pinned: true },
+					{ desktopTab: true, sameTab: true, pinned: true },
+					{ desktopTab: true, sameTab: true, pinned: true }
+				]
+			}
+		);
 	});
 });

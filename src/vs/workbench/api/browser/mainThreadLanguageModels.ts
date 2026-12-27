@@ -18,9 +18,21 @@ import { ILogService } from '../../../platform/log/common/log.js';
 import { IProductService } from '../../../platform/product/common/productService.js';
 import { resizeImage } from '../../contrib/chat/browser/chatImageUtils.js';
 import { ILanguageModelIgnoredFilesService } from '../../contrib/chat/common/ignoredFiles.js';
-import { IChatMessage, IChatResponsePart, ILanguageModelChatResponse, ILanguageModelChatSelector, ILanguageModelsService } from '../../contrib/chat/common/languageModels.js';
+import {
+	IChatMessage,
+	IChatResponsePart,
+	ILanguageModelChatResponse,
+	ILanguageModelChatSelector,
+	ILanguageModelsService
+} from '../../contrib/chat/common/languageModels.js';
 import { IAuthenticationAccessService } from '../../services/authentication/browser/authenticationAccessService.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationProvider, IAuthenticationService, INTERNAL_AUTH_PROVIDER_PREFIX } from '../../services/authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	INTERNAL_AUTH_PROVIDER_PREFIX
+} from '../../services/authentication/common/authentication.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
@@ -28,7 +40,6 @@ import { ExtHostContext, ExtHostLanguageModelsShape, MainContext, MainThreadLang
 import { LanguageModelError, serializeLanguageModelError } from '../common/extHostTypes.js';
 
 class RequestCancellationTokenSource extends Disposable {
-
 	private readonly _source: CancellationTokenSource;
 
 	constructor(parent: CancellationToken, onCancellationRequested?: () => void) {
@@ -50,12 +61,14 @@ class RequestCancellationTokenSource extends Disposable {
 
 @extHostNamedCustomer(MainContext.MainThreadLanguageModels)
 export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
-
 	private readonly _proxy: ExtHostLanguageModelsShape;
 	private readonly _store = new DisposableStore();
 	private readonly _providerRegistrations = new DisposableMap<string>();
 	private readonly _lmProviderChange = new Emitter<{ vendor: string }>();
-	private readonly _pendingProgress = new Map<number, { defer: DeferredPromise<unknown>; stream: AsyncIterableSource<IChatResponsePart | IChatResponsePart[]> }>();
+	private readonly _pendingProgress = new Map<
+		number,
+		{ defer: DeferredPromise<unknown>; stream: AsyncIterableSource<IChatResponsePart | IChatResponsePart[]> }
+	>();
 	private readonly _pendingCancelCTS = new DisposableMap<number, RequestCancellationTokenSource>();
 	private readonly _ignoredFileProviderRegistrations = new DisposableMap<number>();
 
@@ -67,7 +80,7 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
 		@IAuthenticationAccessService private readonly _authenticationAccessService: IAuthenticationAccessService,
 		@IExtensionService private readonly _extensionService: IExtensionService,
-		@ILanguageModelIgnoredFilesService private readonly _ignoredFilesService: ILanguageModelIgnoredFilesService,
+		@ILanguageModelIgnoredFilesService private readonly _ignoredFilesService: ILanguageModelIgnoredFilesService
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatProvider);
 
@@ -76,14 +89,16 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 		// re-publish models with metadata-only diffs many times per second; firing on those lets listeners
 		// that re-resolve models (e.g. `selectChatModels`) spin an unbounded CPU-pinning feedback loop.
 		let lastModelIds = new Set(this._chatProviderService.getLanguageModelIds());
-		this._store.add(this._chatProviderService.onDidChangeLanguageModels(() => {
-			const currentModelIds = new Set(this._chatProviderService.getLanguageModelIds());
-			if (equalSets(lastModelIds, currentModelIds)) {
-				return;
-			}
-			lastModelIds = currentModelIds;
-			this._proxy.$onChatModelsChange();
-		}));
+		this._store.add(
+			this._chatProviderService.onDidChangeLanguageModels(() => {
+				const currentModelIds = new Set(this._chatProviderService.getLanguageModelIds());
+				if (equalSets(lastModelIds, currentModelIds)) {
+					return;
+				}
+				lastModelIds = currentModelIds;
+				this._proxy.$onChatModelsChange();
+			})
+		);
 	}
 
 	dispose(): void {
@@ -98,76 +113,79 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 	$registerLanguageModelProvider(vendor: string): void {
 		const disposables = new DisposableStore();
 		try {
-			disposables.add(this._chatProviderService.registerLanguageModelProvider(vendor, {
-				onDidChange: Event.filter(this._lmProviderChange.event, e => e.vendor === vendor, disposables) as unknown as Event<void>,
-				provideLanguageModelChatInfo: async (options, token) => {
-					const modelsAndIdentifiers = await this._proxy.$provideLanguageModelChatInfo(vendor, options, token);
-					const copilotExtensionId = this._productService.defaultChatAgent?.chatExtensionId;
-					return modelsAndIdentifiers.map(m => {
-						if (m.metadata.auth) {
-							disposables.add(this._registerAuthenticationProvider(m.metadata.extension, m.metadata.auth));
-						}
-						if (m.metadata.isBYOK !== undefined) {
-							return m; // provider declared it explicitly
-						}
-						// Any contributed model that isn't from the built-in Copilot chat extension is BYOK.
-						const isBuiltinCopilot = !!copilotExtensionId && ExtensionIdentifier.equals(m.metadata.extension, copilotExtensionId);
-						return { ...m, metadata: { ...m.metadata, isBYOK: !isBuiltinCopilot } };
-					});
-				},
-				sendChatRequest: async (modelId, messages, from, options, token) => {
-					const requestId = (Math.random() * 1e6) | 0;
-					const defer = new DeferredPromise<unknown>();
-					// `result` mirrors the stream's terminal status and is rejected together with the
-					// stream on error (see `$reportResponseDone`). Consumers that read the stream let the
-					// for-await throw and never reach `await response.result`, leaving its rejection (e.g.
-					// an expected `ChatQuotaExceeded`) unobserved. Attach a no-op handler so it cannot
-					// surface as an unhandled rejection; real awaiters of `result` still see the error.
-					defer.p.catch(() => { });
-					const stream = new AsyncIterableSource<IChatResponsePart | IChatResponsePart[]>();
-
-					try {
-						this._pendingProgress.set(requestId, { defer, stream });
-
-						const cts = new RequestCancellationTokenSource(token, () => {
-							this._proxy.$cancelLanguageModelChatRequest(requestId);
+			disposables.add(
+				this._chatProviderService.registerLanguageModelProvider(vendor, {
+					onDidChange: Event.filter(this._lmProviderChange.event, e => e.vendor === vendor, disposables) as unknown as Event<void>,
+					provideLanguageModelChatInfo: async (options, token) => {
+						const modelsAndIdentifiers = await this._proxy.$provideLanguageModelChatInfo(vendor, options, token);
+						const copilotExtensionId = this._productService.defaultChatAgent?.chatExtensionId;
+						return modelsAndIdentifiers.map(m => {
+							if (m.metadata.auth) {
+								disposables.add(this._registerAuthenticationProvider(m.metadata.extension, m.metadata.auth));
+							}
+							if (m.metadata.isBYOK !== undefined) {
+								return m; // provider declared it explicitly
+							}
+							// Any contributed model that isn't from the built-in Copilot chat extension is BYOK.
+							const isBuiltinCopilot = !!copilotExtensionId && ExtensionIdentifier.equals(m.metadata.extension, copilotExtensionId);
+							return { ...m, metadata: { ...m.metadata, isBYOK: !isBuiltinCopilot } };
 						});
-						this._pendingCancelCTS.set(requestId, cts);
+					},
+					sendChatRequest: async (modelId, messages, from, options, token) => {
+						const requestId = (Math.random() * 1e6) | 0;
+						const defer = new DeferredPromise<unknown>();
+						// `result` mirrors the stream's terminal status and is rejected together with the
+						// stream on error (see `$reportResponseDone`). Consumers that read the stream let the
+						// for-await throw and never reach `await response.result`, leaving its rejection (e.g.
+						// an expected `ChatQuotaExceeded`) unobserved. Attach a no-op handler so it cannot
+						// surface as an unhandled rejection; real awaiters of `result` still see the error.
+						defer.p.catch(() => {});
+						const stream = new AsyncIterableSource<IChatResponsePart | IChatResponsePart[]>();
 
-						await Promise.all(
-							messages.flatMap(msg => msg.content)
-								.filter(part => part.type === 'image_url')
-								.map(async part => {
-									part.value.data = VSBuffer.wrap(await resizeImage(part.value.data.buffer));
-								})
-						);
-						if (token.isCancellationRequested) {
+						try {
+							this._pendingProgress.set(requestId, { defer, stream });
+
+							const cts = new RequestCancellationTokenSource(token, () => {
+								this._proxy.$cancelLanguageModelChatRequest(requestId);
+							});
+							this._pendingCancelCTS.set(requestId, cts);
+
+							await Promise.all(
+								messages
+									.flatMap(msg => msg.content)
+									.filter(part => part.type === 'image_url')
+									.map(async part => {
+										part.value.data = VSBuffer.wrap(await resizeImage(part.value.data.buffer));
+									})
+							);
+							if (token.isCancellationRequested) {
+								this._pendingProgress.delete(requestId);
+								this._pendingCancelCTS.deleteAndDispose(requestId);
+								const err = new CancellationError();
+								stream.reject(err);
+								defer.error(err);
+								return {
+									result: defer.p,
+									stream: stream.asyncIterable
+								} satisfies ILanguageModelChatResponse;
+							}
+							await this._proxy.$startChatRequest(modelId, requestId, from, new SerializableObjectWithBuffers(messages), options, cts.token);
+						} catch (err) {
 							this._pendingProgress.delete(requestId);
 							this._pendingCancelCTS.deleteAndDispose(requestId);
-							const err = new CancellationError();
-							stream.reject(err);
-							defer.error(err);
-							return {
-								result: defer.p,
-								stream: stream.asyncIterable
-							} satisfies ILanguageModelChatResponse;
+							throw err;
 						}
-						await this._proxy.$startChatRequest(modelId, requestId, from, new SerializableObjectWithBuffers(messages), options, cts.token);
-					} catch (err) {
-						this._pendingProgress.delete(requestId);
-						this._pendingCancelCTS.deleteAndDispose(requestId);
-						throw err;
-					}
 
-					return {
-						result: defer.p,
-						stream: stream.asyncIterable
-					} satisfies ILanguageModelChatResponse;
-				},
-				provideTokenCount: (modelId, str, token) => {
-					return this._proxy.$provideTokenLength(modelId, str, token);
-				},
-			}));
+						return {
+							result: defer.p,
+							stream: stream.asyncIterable
+						} satisfies ILanguageModelChatResponse;
+					},
+					provideTokenCount: (modelId, str, token) => {
+						return this._proxy.$provideTokenLength(modelId, str, token);
+					}
+				})
+			);
 			this._providerRegistrations.set(vendor, disposables);
 		} catch (err) {
 			disposables.dispose();
@@ -216,7 +234,14 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 		return this._chatProviderService.selectLanguageModels(selector);
 	}
 
-	async $tryStartChatRequest(extension: ExtensionIdentifier, modelIdentifier: string, requestId: number, messages: SerializableObjectWithBuffers<IChatMessage[]>, options: {}, token: CancellationToken): Promise<void> {
+	async $tryStartChatRequest(
+		extension: ExtensionIdentifier,
+		modelIdentifier: string,
+		requestId: number,
+		messages: SerializableObjectWithBuffers<IChatMessage[]>,
+		options: {},
+		token: CancellationToken
+	): Promise<void> {
 		this._logService.trace('[CHAT] request STARTED', extension.value, requestId);
 
 		// Create a local CTS so cancellation can be signalled via
@@ -252,17 +277,19 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 		})();
 
 		// When the response is done (signaled via its result) we tell the EH
-		Promise.allSettled([response.result, streaming]).then(() => {
-			this._logService.debug('[CHAT] extension request DONE', extension.value, requestId);
-			this._pendingCancelCTS.deleteAndDispose(requestId);
-			this._proxy.$acceptResponseDone(requestId, undefined);
-		}, err => {
-			this._logService.error('[CHAT] extension request ERRORED', toErrorMessage(err, true), extension.value, requestId);
-			this._pendingCancelCTS.deleteAndDispose(requestId);
-			this._proxy.$acceptResponseDone(requestId, serializeLanguageModelError(err));
-		});
+		Promise.allSettled([response.result, streaming]).then(
+			() => {
+				this._logService.debug('[CHAT] extension request DONE', extension.value, requestId);
+				this._pendingCancelCTS.deleteAndDispose(requestId);
+				this._proxy.$acceptResponseDone(requestId, undefined);
+			},
+			err => {
+				this._logService.error('[CHAT] extension request ERRORED', toErrorMessage(err, true), extension.value, requestId);
+				this._pendingCancelCTS.deleteAndDispose(requestId);
+				this._proxy.$acceptResponseDone(requestId, serializeLanguageModelError(err));
+			}
+		);
 	}
-
 
 	$countTokens(modelId: string, value: string | IChatMessage, token: CancellationToken): Promise<number> {
 		return this._chatProviderService.computeTokenLength(modelId, value, token);
@@ -281,25 +308,29 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 		const disposables = new DisposableStore();
 		const provider = new LanguageModelAccessAuthProvider(authProviderId, auth.providerLabel, accountLabel);
 		this._authenticationService.registerAuthenticationProvider(authProviderId, provider);
-		disposables.add(toDisposable(() => {
-			this._authenticationService.unregisterAuthenticationProvider(authProviderId);
-			provider.dispose();
-		}));
-		disposables.add(this._authenticationAccessService.onDidChangeExtensionSessionAccess(async (e) => {
-			const allowedExtensions = this._authenticationAccessService.readAllowedExtensions(authProviderId, accountLabel);
-			const accessList = [];
-			for (const allowedExtension of allowedExtensions) {
-				const from = await this._extensionService.getExtension(allowedExtension.id);
-				if (from) {
-					accessList.push({
-						from: from.identifier,
-						to: extension,
-						enabled: allowedExtension.allowed ?? true
-					});
+		disposables.add(
+			toDisposable(() => {
+				this._authenticationService.unregisterAuthenticationProvider(authProviderId);
+				provider.dispose();
+			})
+		);
+		disposables.add(
+			this._authenticationAccessService.onDidChangeExtensionSessionAccess(async e => {
+				const allowedExtensions = this._authenticationAccessService.readAllowedExtensions(authProviderId, accountLabel);
+				const accessList = [];
+				for (const allowedExtension of allowedExtensions) {
+					const from = await this._extensionService.getExtension(allowedExtension.id);
+					if (from) {
+						accessList.push({
+							from: from.identifier,
+							to: extension,
+							enabled: allowedExtension.allowed ?? true
+						});
+					}
 				}
-			}
-			this._proxy.$updateModelAccesslist(accessList);
-		}));
+				this._proxy.$updateModelAccesslist(accessList);
+			})
+		);
 		return disposables;
 	}
 
@@ -308,9 +339,12 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
 	}
 
 	$registerFileIgnoreProvider(handle: number): void {
-		this._ignoredFileProviderRegistrations.set(handle, this._ignoredFilesService.registerIgnoredFileProvider({
-			isFileIgnored: async (uri: URI, token: CancellationToken) => this._proxy.$isFileIgnored(handle, uri, token)
-		}));
+		this._ignoredFileProviderRegistrations.set(
+			handle,
+			this._ignoredFilesService.registerIgnoredFileProvider({
+				isFileIgnored: async (uri: URI, token: CancellationToken) => this._proxy.$isFileIgnored(handle, uri, token)
+			})
+		);
 	}
 
 	$unregisterFileIgnoreProvider(handle: number): void {
@@ -328,7 +362,11 @@ class LanguageModelAccessAuthProvider implements IAuthenticationProvider {
 
 	private _session: AuthenticationSession | undefined;
 
-	constructor(readonly id: string, readonly label: string, private readonly _accountLabel: string) { }
+	constructor(
+		readonly id: string,
+		readonly label: string,
+		private readonly _accountLabel: string
+	) {}
 
 	async getSessions(scopes?: string[] | undefined): Promise<readonly AuthenticationSession[]> {
 		// If there are no scopes and no session that means no extension has requested a session yet
@@ -363,10 +401,10 @@ class LanguageModelAccessAuthProvider implements IAuthenticationProvider {
 			id: 'fake-session',
 			account: {
 				id: this.id,
-				label: this._accountLabel,
+				label: this._accountLabel
 			},
 			accessToken: 'fake-access-token',
-			scopes,
+			scopes
 		};
 	}
 

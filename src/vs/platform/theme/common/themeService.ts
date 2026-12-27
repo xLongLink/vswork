@@ -25,10 +25,14 @@ export const FolderThemeIcon = Codicon.folder;
 
 export function getThemeTypeSelector(type: ColorScheme): ThemeTypeSelector {
 	switch (type) {
-		case ColorScheme.DARK: return ThemeTypeSelector.VS_DARK;
-		case ColorScheme.HIGH_CONTRAST_DARK: return ThemeTypeSelector.HC_BLACK;
-		case ColorScheme.HIGH_CONTRAST_LIGHT: return ThemeTypeSelector.HC_LIGHT;
-		default: return ThemeTypeSelector.VS;
+		case ColorScheme.DARK:
+			return ThemeTypeSelector.VS_DARK;
+		case ColorScheme.HIGH_CONTRAST_DARK:
+			return ThemeTypeSelector.HC_BLACK;
+		case ColorScheme.HIGH_CONTRAST_LIGHT:
+			return ThemeTypeSelector.HC_LIGHT;
+		default:
+			return ThemeTypeSelector.VS;
 	}
 }
 
@@ -41,7 +45,6 @@ export interface ITokenStyle {
 }
 
 export interface IColorTheme {
-
 	readonly type: ColorScheme;
 
 	readonly label: string;
@@ -103,7 +106,6 @@ export interface IProductIconTheme {
 	getIcon(iconContribution: IconContribution): IconDefinition | undefined;
 }
 
-
 export interface ICssStyleCollector {
 	addRule(rule: string): void;
 }
@@ -126,7 +128,6 @@ export interface IThemeService {
 	getProductIconTheme(): IProductIconTheme;
 
 	readonly onDidProductIconThemeChange: Event<IProductIconTheme>;
-
 }
 
 // static theming participant
@@ -135,7 +136,6 @@ export const Extensions = {
 };
 
 export interface IThemingRegistry {
-
 	/**
 	 * Register a theming participant that is invoked on every theme change.
 	 */
@@ -187,9 +187,7 @@ export function registerThemingParticipant(participant: IThemingParticipant): ID
 export class Themable extends Disposable {
 	protected theme: IColorTheme;
 
-	constructor(
-		protected themeService: IThemeService
-	) {
+	constructor(protected themeService: IThemeService) {
 		super();
 
 		this.theme = themeService.getColorTheme();
@@ -252,27 +250,31 @@ export interface IPartsSplash {
 		statusBarNoFolderBackground: string | undefined;
 		windowBorder: string | undefined;
 	};
-	layoutInfo: {
-		sideBarSide: string;
-		editorPartMinWidth: number;
-		titleBarHeight: number;
-		activityBarWidth: number;
-		sideBarWidth: number;
-		auxiliaryBarWidth: number;
-		statusBarHeight: number;
-		windowBorder: boolean;
-		windowBorderRadius: string | undefined;
-		modernUI: boolean;
-		modernUICompact: boolean;
-		panelSpacing?: number;
-		partBounds: {
-			activityBar?: IPartsSplashPartBounds;
-			sideBar: IPartsSplashPartBounds | undefined;
-			auxiliaryBar: IPartsSplashPartBounds | undefined;
-			panel: IPartsSplashPartBounds | undefined;
-			editor: IPartsSplashPartBounds | undefined;
-		} | undefined;
-	} | undefined;
+	layoutInfo:
+		| {
+				sideBarSide: string;
+				editorPartMinWidth: number;
+				titleBarHeight: number;
+				activityBarWidth: number;
+				sideBarWidth: number;
+				auxiliaryBarWidth: number;
+				statusBarHeight: number;
+				windowBorder: boolean;
+				windowBorderRadius: string | undefined;
+				modernUI: boolean;
+				modernUICompact: boolean;
+				panelSpacing?: number;
+				partBounds:
+					| {
+							activityBar?: IPartsSplashPartBounds;
+							sideBar: IPartsSplashPartBounds | undefined;
+							auxiliaryBar: IPartsSplashPartBounds | undefined;
+							panel: IPartsSplashPartBounds | undefined;
+							editor: IPartsSplashPartBounds | undefined;
+					  }
+					| undefined;
+		  }
+		| undefined;
 }
 
 export interface IPartsSplashPartBounds {

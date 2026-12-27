@@ -30,14 +30,25 @@ export class ResolvedKeybindingItem {
 	/** Whether a user defined this keybinding, also through a keybinding alias of a user's keybinding, which is a default. */
 	public readonly isUserDefined: boolean;
 
-	constructor(resolvedKeybinding: ResolvedKeybinding | undefined, command: string | null, commandArgs: any, when: ContextKeyExpression | undefined, isDefault: boolean, extensionId: string | null, isBuiltinExtension: boolean, systemWide: boolean = false, repeat?: ContextKeyExpression, isUserDefined = !isDefault) {
+	constructor(
+		resolvedKeybinding: ResolvedKeybinding | undefined,
+		command: string | null,
+		commandArgs: any,
+		when: ContextKeyExpression | undefined,
+		isDefault: boolean,
+		extensionId: string | null,
+		isBuiltinExtension: boolean,
+		systemWide: boolean = false,
+		repeat?: ContextKeyExpression,
+		isUserDefined = !isDefault
+	) {
 		this.resolvedKeybinding = resolvedKeybinding;
 		this.chords = resolvedKeybinding ? toEmptyArrayIfContainsNull(resolvedKeybinding.getDispatchChords()) : [];
 		if (resolvedKeybinding && this.chords.length === 0) {
 			// handle possible single modifier chord keybindings
 			this.chords = toEmptyArrayIfContainsNull(resolvedKeybinding.getSingleModifierDispatchChords());
 		}
-		this.bubble = (command ? command.charCodeAt(0) === CharCode.Caret : false);
+		this.bubble = command ? command.charCodeAt(0) === CharCode.Caret : false;
 		this.command = this.bubble ? command!.substr(1) : command;
 		this.commandArgs = commandArgs;
 		this.when = when;

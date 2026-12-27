@@ -7,7 +7,14 @@ import { LanguageModes, Settings, LanguageModeRange, TextDocument, Range, TextEd
 import { pushAll } from '../utils/arrays.js';
 import { isEOL } from '../utils/strings.js';
 
-export async function format(languageModes: LanguageModes, document: TextDocument, formatRange: Range, formattingOptions: FormattingOptions, settings: Settings | undefined, enabledModes: { [mode: string]: boolean }) {
+export async function format(
+	languageModes: LanguageModes,
+	document: TextDocument,
+	formatRange: Range,
+	formattingOptions: FormattingOptions,
+	settings: Settings | undefined,
+	enabledModes: { [mode: string]: boolean }
+) {
 	const result: TextEdit[] = [];
 
 	const endPos = formatRange.end;
@@ -21,7 +28,6 @@ export async function format(languageModes: LanguageModes, document: TextDocumen
 		}
 		formatRange = Range.create(formatRange.start, document.positionAt(endOffset));
 	}
-
 
 	// run the html formatter on the full range and pass the result content to the embedded formatters.
 	// from the final content create a single edit
@@ -92,5 +98,4 @@ export async function format(languageModes: LanguageModes, document: TextDocumen
 	} finally {
 		languageModes.onDocumentRemoved(newDocument);
 	}
-
 }

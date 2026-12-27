@@ -11,7 +11,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Labels', () => {
 	(!isWindows ? test.skip : test)('shorten - windows', () => {
-
 		// nothing to shorten
 		assert.deepStrictEqual(labels.shorten(['a']), ['a']);
 		assert.deepStrictEqual(labels.shorten(['a', 'b']), ['a', 'b']);
@@ -60,7 +59,14 @@ suite('Labels', () => {
 		assert.deepStrictEqual(labels.shorten(['a', 'a\\b', 'a\\b\\c', 'd\\b\\c', 'd\\b']), ['a', 'a\\b', 'a\\b\\c', 'd\\b\\c', 'd\\b']);
 		assert.deepStrictEqual(labels.shorten(['a', 'a\\b', 'b']), ['a', 'a\\b', 'b']);
 		assert.deepStrictEqual(labels.shorten(['', 'a', 'b', 'b\\c', 'a\\c']), ['.\\', 'a', 'b', 'b\\c', 'a\\c']);
-		assert.deepStrictEqual(labels.shorten(['src\\vs\\workbench\\parts\\execution\\electron-browser', 'src\\vs\\workbench\\parts\\execution\\electron-browser\\something', 'src\\vs\\workbench\\parts\\terminal\\electron-browser']), ['…\\execution\\electron-browser', '…\\something', '…\\terminal\\…']);
+		assert.deepStrictEqual(
+			labels.shorten([
+				'src\\vs\\workbench\\parts\\execution\\electron-browser',
+				'src\\vs\\workbench\\parts\\execution\\electron-browser\\something',
+				'src\\vs\\workbench\\parts\\terminal\\electron-browser'
+			]),
+			['…\\execution\\electron-browser', '…\\something', '…\\terminal\\…']
+		);
 
 		// url paths
 		assert.deepStrictEqual(labels.shorten(['https://a.com/b', 'C:\\foo\\d']), ['https://a.com/b', 'C:\\…\\d']);
@@ -70,7 +76,6 @@ suite('Labels', () => {
 	});
 
 	(isWindows ? test.skip : test)('shorten - not windows', () => {
-
 		// nothing to shorten
 		assert.deepStrictEqual(labels.shorten(['a']), ['a']);
 		assert.deepStrictEqual(labels.shorten(['a', 'b']), ['a', 'b']);
@@ -128,7 +133,6 @@ suite('Labels', () => {
 	});
 
 	test('template', () => {
-
 		// simple
 		assert.strictEqual(labels.template('Foo Bar'), 'Foo Bar');
 		assert.strictEqual(labels.template('Foo${}Bar'), 'FooBar');
@@ -152,15 +156,52 @@ suite('Labels', () => {
 		// real world example (other)
 		t = '${dirty}${activeEditorShort}${separator}${rootName}${separator}${appName}';
 		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: '', rootName: '', appName: '', separator: { label: ' - ' } }), '');
-		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: '', rootName: '', appName: 'Visual Studio Code', separator: { label: ' - ' } }), 'Visual Studio Code');
-		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: 'Untitled-1', rootName: '', appName: 'Visual Studio Code', separator: { label: ' - ' } }), 'Untitled-1 - Visual Studio Code');
-		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: '', rootName: 'monaco', appName: 'Visual Studio Code', separator: { label: ' - ' } }), 'monaco - Visual Studio Code');
-		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: 'somefile.txt', rootName: 'monaco', appName: 'Visual Studio Code', separator: { label: ' - ' } }), 'somefile.txt - monaco - Visual Studio Code');
-		assert.strictEqual(labels.template(t, { dirty: '* ', activeEditorShort: 'somefile.txt', rootName: 'monaco', appName: 'Visual Studio Code', separator: { label: ' - ' } }), '* somefile.txt - monaco - Visual Studio Code');
+		assert.strictEqual(
+			labels.template(t, { dirty: '', activeEditorShort: '', rootName: '', appName: 'Visual Studio Code', separator: { label: ' - ' } }),
+			'Visual Studio Code'
+		);
+		assert.strictEqual(
+			labels.template(t, { dirty: '', activeEditorShort: 'Untitled-1', rootName: '', appName: 'Visual Studio Code', separator: { label: ' - ' } }),
+			'Untitled-1 - Visual Studio Code'
+		);
+		assert.strictEqual(
+			labels.template(t, { dirty: '', activeEditorShort: '', rootName: 'monaco', appName: 'Visual Studio Code', separator: { label: ' - ' } }),
+			'monaco - Visual Studio Code'
+		);
+		assert.strictEqual(
+			labels.template(t, {
+				dirty: '',
+				activeEditorShort: 'somefile.txt',
+				rootName: 'monaco',
+				appName: 'Visual Studio Code',
+				separator: { label: ' - ' }
+			}),
+			'somefile.txt - monaco - Visual Studio Code'
+		);
+		assert.strictEqual(
+			labels.template(t, {
+				dirty: '* ',
+				activeEditorShort: 'somefile.txt',
+				rootName: 'monaco',
+				appName: 'Visual Studio Code',
+				separator: { label: ' - ' }
+			}),
+			'* somefile.txt - monaco - Visual Studio Code'
+		);
 
 		// real world example (other)
 		t = '${dirty}${activeEditorShort}${separator}${rootNameShort}${separator}${appName}';
-		assert.strictEqual(labels.template(t, { dirty: '', activeEditorShort: '', rootName: 'monaco (Workspace)', rootNameShort: 'monaco', appName: 'Visual Studio Code', separator: { label: ' - ' } }), 'monaco - Visual Studio Code');
+		assert.strictEqual(
+			labels.template(t, {
+				dirty: '',
+				activeEditorShort: '',
+				rootName: 'monaco (Workspace)',
+				rootNameShort: 'monaco',
+				appName: 'Visual Studio Code',
+				separator: { label: ' - ' }
+			}),
+			'monaco - Visual Studio Code'
+		);
 	});
 
 	test('mnemonicButtonLabel', () => {
@@ -219,11 +260,17 @@ suite('Labels', () => {
 
 		const nixUntitledUri = URI.file('/some/folder/file.txt').with({ scheme: 'untitled' });
 
-		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Windows, tildify: { userHome: nixUserHome } }), '\\some\\folder\\file.txt');
+		assert.strictEqual(
+			labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Windows, tildify: { userHome: nixUserHome } }),
+			'\\some\\folder\\file.txt'
+		);
 		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Macintosh, tildify: { userHome: nixUserHome } }), '~/folder/file.txt');
 		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Linux, tildify: { userHome: nixUserHome } }), '~/folder/file.txt');
 
-		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Windows, tildify: { userHome: remoteUserHome } }), '\\some\\folder\\file.txt');
+		assert.strictEqual(
+			labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Windows, tildify: { userHome: remoteUserHome } }),
+			'\\some\\folder\\file.txt'
+		);
 		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Macintosh, tildify: { userHome: remoteUserHome } }), '~/folder/file.txt');
 		assert.strictEqual(labels.getPathLabel(nixUntitledUri, { os: OperatingSystem.Linux, tildify: { userHome: remoteUserHome } }), '~/folder/file.txt');
 
@@ -231,8 +278,12 @@ suite('Labels', () => {
 
 		const winFolder = URI.file('c:/some');
 		const winRelativePathProvider: labels.IRelativePathProvider = {
-			getWorkspace() { return { folders: [{ uri: winFolder }] }; },
-			getWorkspaceFolder(resource) { return { uri: winFolder }; }
+			getWorkspace() {
+				return { folders: [{ uri: winFolder }] };
+			},
+			getWorkspaceFolder(resource) {
+				return { uri: winFolder };
+			}
 		};
 
 		assert.strictEqual(labels.getPathLabel(winFileUri, { os: OperatingSystem.Windows, relative: winRelativePathProvider }), 'folder\\file.txt');
@@ -241,8 +292,12 @@ suite('Labels', () => {
 
 		const nixFolder = URI.file('/some');
 		const nixRelativePathProvider: labels.IRelativePathProvider = {
-			getWorkspace() { return { folders: [{ uri: nixFolder }] }; },
-			getWorkspaceFolder(resource) { return { uri: nixFolder }; }
+			getWorkspace() {
+				return { folders: [{ uri: nixFolder }] };
+			},
+			getWorkspaceFolder(resource) {
+				return { uri: nixFolder };
+			}
 		};
 
 		assert.strictEqual(labels.getPathLabel(nixFileUri, { os: OperatingSystem.Windows, relative: nixRelativePathProvider }), 'folder\\file.txt');

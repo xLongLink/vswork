@@ -23,7 +23,12 @@ import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { getBrowserPagesContext, getSessionId } from './browserToolHelpers.js';
 import { ClickBrowserTool, ClickBrowserToolData } from './clickBrowserTool.js';
 import { DragElementTool, DragElementToolData } from './dragElementTool.js';
-import { HandleDialogBrowserTool, HandleDialogBrowserToolConfirmationContribution, HandleDialogBrowserToolData, HandleDialogBrowserToolId } from './handleDialogBrowserTool.js';
+import {
+	HandleDialogBrowserTool,
+	HandleDialogBrowserToolConfirmationContribution,
+	HandleDialogBrowserToolData,
+	HandleDialogBrowserToolId
+} from './handleDialogBrowserTool.js';
 import { HoverElementTool, HoverElementToolData } from './hoverElementTool.js';
 import { ListBrowserPagesTool, ListBrowserPagesToolData } from './listBrowserPagesTool.js';
 import { NavigateBrowserTool, NavigateBrowserToolData } from './navigateBrowserTool.js';
@@ -33,7 +38,6 @@ import { ReadBrowserTool, ReadBrowserToolData } from './readBrowserTool.js';
 import { RunPlaywrightCodeTool, RunPlaywrightCodeToolData } from './runPlaywrightCodeTool.js';
 import { ScreenshotBrowserTool, ScreenshotBrowserToolData } from './screenshotBrowserTool.js';
 import { TypeBrowserTool, TypeBrowserToolData } from './typeBrowserTool.js';
-
 
 /** The network of pages Playwright creates for a chat session, whose proxy is held while the session uses it. */
 interface ISessionNetwork extends IDisposable {
@@ -48,7 +52,6 @@ interface ISessionNetwork extends IDisposable {
 }
 
 class BrowserChatAgentToolsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'browserView.chatAgentTools';
 	private static readonly CONTEXT_ID = 'browserView.trackedPages';
 
@@ -66,36 +69,37 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
 		@IChatService private readonly chatService: IChatService,
 		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-		@ILanguageModelToolsConfirmationService confirmationService: ILanguageModelToolsConfirmationService,
+		@ILanguageModelToolsConfirmationService confirmationService: ILanguageModelToolsConfirmationService
 	) {
 		super();
 
-		this._browserToolSet = this._register(this.toolsService.createToolSet(
-			ToolDataSource.Internal,
-			'browser',
-			'browser',
-			{
+		this._browserToolSet = this._register(
+			this.toolsService.createToolSet(ToolDataSource.Internal, 'browser', 'browser', {
 				icon: Codicon.globe,
 				description: localize('browserToolSet.description', 'Open and interact with integrated browser pages'),
 				deprecated: true
-			},
-		));
+			})
+		);
 		const uploadPathConfirmation = this._register(this.instantiationService.createInstance(HandleDialogBrowserToolConfirmationContribution));
 		this._register(confirmationService.registerConfirmationContribution(HandleDialogBrowserToolId, uploadPathConfirmation));
 
 		this._updateToolRegistrations();
 
-		this._register(this.browserViewService.onDidChangeSharingAvailable(() => {
-			this._updateToolRegistrations();
-		}));
+		this._register(
+			this.browserViewService.onDidChangeSharingAvailable(() => {
+				this._updateToolRegistrations();
+			})
+		);
 
 		// Dispose Playwright sessions when the corresponding chat session ends.
-		this._register(this.chatService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				void this.playwrightService.disposeSession(resource.toString()).catch(() => { });
-				this._sessionNetworks.deleteAndDispose(resource.toString());
-			}
-		}));
+		this._register(
+			this.chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					void this.playwrightService.disposeSession(resource.toString()).catch(() => {});
+					this._sessionNetworks.deleteAndDispose(resource.toString());
+				}
+			})
+		);
 	}
 
 	private _updateToolRegistrations(): void {
@@ -105,7 +109,9 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 		if (!this.browserViewService.isSharingAvailable) {
 			// If chat tools are disabled, we only register the non-agentic open tool,
 			// which allows opening browser pages without granting access to their contents.
-			this._toolsStore.add(this.toolsService.registerTool(OpenBrowserToolNonAgenticData, this.instantiationService.createInstance(OpenBrowserToolNonAgentic)));
+			this._toolsStore.add(
+				this.toolsService.registerTool(OpenBrowserToolNonAgenticData, this.instantiationService.createInstance(OpenBrowserToolNonAgentic))
+			);
 			this._toolsStore.add(this._browserToolSet.addTool(OpenBrowserToolNonAgenticData));
 			this.chatContextService.updateWorkspaceContextItems(BrowserChatAgentToolsContribution.CONTEXT_ID, []);
 			return;
@@ -138,10 +144,12 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 
 		// Subscribe to browser view changes and model sharing state changes
 		this._syncModelListeners();
-		this._toolsStore.add(this.browserViewService.onDidChangeBrowserViews(() => {
-			this._syncModelListeners();
-			this._updateBrowserContext();
-		}));
+		this._toolsStore.add(
+			this.browserViewService.onDidChangeBrowserViews(() => {
+				this._syncModelListeners();
+				this._updateBrowserContext();
+			})
+		);
 		this._toolsStore.add(this.editorService.onDidActiveEditorChange(() => this._updateBrowserContext()));
 		this._toolsStore.add(this.editorService.onDidVisibleEditorsChange(() => this._updateBrowserContext()));
 		this._toolsStore.add(this.agentNetworkFilterService.onDidChange(() => this._updateBrowserContext()));
@@ -157,17 +165,17 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 			}
 			const store = new DisposableStore();
 			try {
-				const service = this.instantiationService.createChild(new ServiceCollection(
-					[IAgentNetworkFilterService, createSandboxNetworkFilter(this.agentNetworkFilterService, restrictions)],
-				), store);
+				const service = this.instantiationService.createChild(
+					new ServiceCollection([IAgentNetworkFilterService, createSandboxNetworkFilter(this.agentNetworkFilterService, restrictions)]),
+					store
+				);
 				return await run(createTool(service));
 			} finally {
 				store.dispose();
 			}
 		};
 		const impl: IToolImpl = {
-			prepareToolInvocation: (context, token) => withScopedTool(context.sandboxNetworkRestrictions,
-				tool => tool.prepareToolInvocation?.(context, token)),
+			prepareToolInvocation: (context, token) => withScopedTool(context.sandboxNetworkRestrictions, tool => tool.prepareToolInvocation?.(context, token)),
 			invoke: async (invocation, countTokens, progress, token) => {
 				const restrictions = invocation.context?.sandboxNetworkRestrictions;
 				if (restrictions && invocation.context) {
@@ -176,7 +184,7 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 				// Includes the default session of calls without a chat context.
 				await this._updateSessionNetwork(getSessionId(invocation));
 				return withScopedTool(restrictions, tool => tool.invoke(invocation, countTokens, progress, token));
-			},
+			}
 		};
 		this._toolsStore.add(this.toolsService.registerTool(data, impl));
 	}
@@ -209,7 +217,14 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 			}
 			await this.playwrightService.setSessionNetwork(sessionId, usedNetwork);
 		})();
-		const sessionNetwork: ISessionNetwork = { network, ready, get usesNetwork() { return usesNetwork; }, dispose: () => store.dispose() };
+		const sessionNetwork: ISessionNetwork = {
+			network,
+			ready,
+			get usesNetwork() {
+				return usesNetwork;
+			},
+			dispose: () => store.dispose()
+		};
 		this._sessionNetworks.set(sessionId, sessionNetwork);
 		// Let a later call retry a failed update.
 		ready.catch(() => {
@@ -250,11 +265,13 @@ class BrowserChatAgentToolsContribution extends Disposable implements IWorkbench
 			return;
 		}
 
-		this.chatContextService.updateWorkspaceContextItems(BrowserChatAgentToolsContribution.CONTEXT_ID, [{
-			handle: 0,
-			label: localize('browserContext.label', "Browser Pages"),
-			value: value
-		}]);
+		this.chatContextService.updateWorkspaceContextItems(BrowserChatAgentToolsContribution.CONTEXT_ID, [
+			{
+				handle: 0,
+				label: localize('browserContext.label', 'Browser Pages'),
+				value: value
+			}
+		]);
 	}
 }
 registerWorkbenchContribution2(BrowserChatAgentToolsContribution.ID, BrowserChatAgentToolsContribution, WorkbenchPhase.AfterRestored);

@@ -15,20 +15,21 @@ import { upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { ChatSessionAttentionService } from '../../../browser/sessionObserver/chatSessionAttentionService.js';
 
 suite('AgentSessionsAccessibilityProvider', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let accessibilityProvider: AgentSessionsAccessibilityProvider;
 
-	function createMockSession(overrides: Partial<{
-		id: string;
-		label: string;
-		providerLabel: string;
-		status: ChatSessionStatus;
-		statusKnown: boolean;
-		children: readonly IAgentSession[];
-		parentSession: { readonly resource: URI; readonly label: string };
-	}> = {}): IAgentSession {
+	function createMockSession(
+		overrides: Partial<{
+			id: string;
+			label: string;
+			providerLabel: string;
+			status: ChatSessionStatus;
+			statusKnown: boolean;
+			children: readonly IAgentSession[];
+			parentSession: { readonly resource: URI; readonly label: string };
+		}> = {}
+	): IAgentSession {
 		const now = Date.now();
 		return {
 			providerType: 'test',
@@ -41,18 +42,18 @@ suite('AgentSessionsAccessibilityProvider', () => {
 			timing: {
 				created: now,
 				lastRequestEnded: undefined,
-				lastRequestStarted: undefined,
+				lastRequestStarted: undefined
 			},
 			changes: undefined,
 			children: overrides.children,
 			parentSession: overrides.parentSession,
 			isArchived: () => false,
-			setArchived: () => { },
+			setArchived: () => {},
 			isPinned: () => false,
-			setPinned: () => { },
+			setPinned: () => {},
 			isRead: () => true,
 			isMarkedUnread: () => false,
-			setRead: () => { },
+			setRead: () => {}
 		};
 	}
 
@@ -113,21 +114,24 @@ suite('AgentSessionsAccessibilityProvider', () => {
 			id: 'child',
 			label: 'Peer chat',
 			statusKnown: false,
-			parentSession: { resource: URI.parse('test://session/parent'), label: 'Parent session' },
+			parentSession: { resource: URI.parse('test://session/parent'), label: 'Parent session' }
 		});
 		const parent = createMockSession({
 			id: 'parent',
 			label: 'Parent session',
-			children: [child],
+			children: [child]
 		});
 
-		assert.deepStrictEqual({
-			parent: labelOf(parent),
-			child: labelOf(child),
-		}, {
-			parent: `${parent.providerLabel} session Parent session, 1 peer chat (Completed), created ${new Date(parent.timing.created).toLocaleString()}`,
-			child: 'Peer chat, chat in session Parent session',
-		});
+		assert.deepStrictEqual(
+			{
+				parent: labelOf(parent),
+				child: labelOf(child)
+			},
+			{
+				parent: `${parent.providerLabel} session Parent session, 1 peer chat (Completed), created ${new Date(parent.timing.created).toLocaleString()}`,
+				child: 'Peer chat, chat in session Parent session'
+			}
+		);
 	});
 
 	test('getAriaLabel returns singular label for section with 1 session', () => {

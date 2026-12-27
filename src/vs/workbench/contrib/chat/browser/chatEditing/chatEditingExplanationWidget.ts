@@ -22,7 +22,11 @@ import { OverviewRulerLane } from '../../../../../editor/common/model.js';
 import { themeColorFromId } from '../../../../../platform/theme/common/themeService.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import * as nls from '../../../../../nls.js';
-import { IExplanationDiffInfo, IChangeExplanation as IChangeExplanationModel, IChatEditingExplanationModelManager } from './chatEditingExplanationModelManager.js';
+import {
+	IExplanationDiffInfo,
+	IChangeExplanation as IChangeExplanationModel,
+	IChatEditingExplanationModelManager
+} from './chatEditingExplanationModelManager.js';
 import { autorun } from '../../../../../base/common/observable.js';
 
 /**
@@ -104,7 +108,6 @@ function groupNearbyChanges<T extends LineRangeMapping>(changes: readonly T[], l
  * Positioned on the right side of the editor like a speech bubble
  */
 export class ChatEditingExplanationWidget extends Disposable implements IOverlayWidget {
-
 	private static _idPool = 0;
 	private readonly _id: string = `chat-explanation-widget-${ChatEditingExplanationWidget._idPool++}`;
 
@@ -133,7 +136,7 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 		private _changes: readonly (LineRangeMapping | DetailedLineRangeMapping)[],
 		diffInfo: IExplanationDiffInfo,
 		private readonly _chatWidgetService: IChatWidgetService,
-		private readonly _chatSessionResource?: URI,
+		private readonly _chatSessionResource?: URI
 	) {
 		super();
 
@@ -148,11 +151,11 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 			return {
 				startLineNumber: change.modified.startLineNumber,
 				endLineNumber: change.modified.endLineNumberExclusive - 1,
-				explanation: nls.localize('generatingExplanation', "Generating explanation..."),
+				explanation: nls.localize('generatingExplanation', 'Generating explanation...'),
 				read: false,
 				loading: true,
 				originalText,
-				modifiedText,
+				modifiedText
 			};
 		});
 
@@ -183,7 +186,7 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 		// Dismiss button
 		this._dismissButton = $('div.chat-explanation-dismiss');
 		this._dismissButton.appendChild(renderIcon(Codicon.closeSmall));
-		this._dismissButton.title = nls.localize('dismiss', "Dismiss");
+		this._dismissButton.title = nls.localize('dismiss', 'Dismiss');
 		this._headerNode.appendChild(this._dismissButton);
 
 		this._domNode.appendChild(this._headerNode);
@@ -210,32 +213,40 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 
 	private _setupEventHandlers(): void {
 		// Read indicator click - toggle all read/unread
-		this._eventStore.add(addDisposableListener(this._readIndicator, 'click', (e) => {
-			e.stopPropagation();
-			this._isAllRead = !this._isAllRead;
-			for (const exp of this._explanations) {
-				exp.read = this._isAllRead;
-			}
-			this._updateReadIndicator();
-			this._updateExplanationItemsReadState();
-		}));
+		this._eventStore.add(
+			addDisposableListener(this._readIndicator, 'click', e => {
+				e.stopPropagation();
+				this._isAllRead = !this._isAllRead;
+				for (const exp of this._explanations) {
+					exp.read = this._isAllRead;
+				}
+				this._updateReadIndicator();
+				this._updateExplanationItemsReadState();
+			})
+		);
 
 		// Toggle button click - expand/collapse
-		this._eventStore.add(addDisposableListener(this._toggleButton, 'click', (e) => {
-			e.stopPropagation();
-			this._toggleExpanded();
-		}));
+		this._eventStore.add(
+			addDisposableListener(this._toggleButton, 'click', e => {
+				e.stopPropagation();
+				this._toggleExpanded();
+			})
+		);
 
 		// Header click - also toggles expand/collapse
-		this._eventStore.add(addDisposableListener(this._headerNode, 'click', () => {
-			this._toggleExpanded();
-		}));
+		this._eventStore.add(
+			addDisposableListener(this._headerNode, 'click', () => {
+				this._toggleExpanded();
+			})
+		);
 
 		// Dismiss button click
-		this._eventStore.add(addDisposableListener(this._dismissButton, 'click', (e) => {
-			e.stopPropagation();
-			this._dismiss();
-		}));
+		this._eventStore.add(
+			addDisposableListener(this._dismissButton, 'click', e => {
+				e.stopPropagation();
+				this._dismiss();
+			})
+		);
 	}
 
 	private _toggleExpanded(): void {
@@ -254,10 +265,14 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 
 		// Listen for animation end
 		const handle = setTimeout(dispose, 150);
-		this._domNode.addEventListener('animationend', () => {
-			clearTimeout(handle);
-			dispose();
-		}, { once: true });
+		this._domNode.addEventListener(
+			'animationend',
+			() => {
+				clearTimeout(handle);
+				dispose();
+			},
+			{ once: true }
+		);
 	}
 
 	private _updateReadIndicator(): void {
@@ -270,26 +285,26 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 			this._readIndicator.appendChild(renderIcon(Codicon.circle));
 			this._readIndicator.classList.add('read');
 			this._readIndicator.classList.remove('partial', 'unread');
-			this._readIndicator.title = nls.localize('markAsUnread', "Mark as unread");
+			this._readIndicator.title = nls.localize('markAsUnread', 'Mark as unread');
 		} else if (someRead) {
 			this._readIndicator.appendChild(renderIcon(Codicon.circleFilledCompact));
 			this._readIndicator.classList.remove('read', 'unread');
 			this._readIndicator.classList.add('partial');
-			this._readIndicator.title = nls.localize('markAllAsRead', "Mark all as read");
+			this._readIndicator.title = nls.localize('markAllAsRead', 'Mark all as read');
 		} else {
 			this._readIndicator.appendChild(renderIcon(Codicon.circleFilledCompact));
 			this._readIndicator.classList.remove('read', 'partial');
 			this._readIndicator.classList.add('unread');
-			this._readIndicator.title = nls.localize('markAsRead', "Mark as read");
+			this._readIndicator.title = nls.localize('markAsRead', 'Mark as read');
 		}
 	}
 
 	private _updateTitle(): void {
 		const count = this._explanations.length;
 		if (count === 1) {
-			this._titleNode.textContent = nls.localize('oneChange', "1 change");
+			this._titleNode.textContent = nls.localize('oneChange', '1 change');
 		} else {
-			this._titleNode.textContent = nls.localize('nChanges', "{0} changes", count);
+			this._titleNode.textContent = nls.localize('nChanges', '{0} changes', count);
 		}
 	}
 
@@ -297,10 +312,10 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 		clearNode(this._toggleButton);
 		if (this._isExpanded) {
 			this._toggleButton.appendChild(renderIcon(Codicon.chevronUp));
-			this._toggleButton.title = nls.localize('collapse', "Collapse");
+			this._toggleButton.title = nls.localize('collapse', 'Collapse');
 		} else {
 			this._toggleButton.appendChild(renderIcon(Codicon.chevronDown));
-			this._toggleButton.title = nls.localize('expand', "Expand");
+			this._toggleButton.title = nls.localize('expand', 'Expand');
 		}
 	}
 
@@ -315,9 +330,9 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 			// Line indicator
 			const lineInfo = $('span.chat-explanation-line-info');
 			if (exp.startLineNumber === exp.endLineNumber) {
-				lineInfo.textContent = nls.localize('lineNumber', "Line {0}", exp.startLineNumber);
+				lineInfo.textContent = nls.localize('lineNumber', 'Line {0}', exp.startLineNumber);
 			} else {
-				lineInfo.textContent = nls.localize('lineRange', "Lines {0}-{1}", exp.startLineNumber, exp.endLineNumber);
+				lineInfo.textContent = nls.localize('lineRange', 'Lines {0}-{1}', exp.startLineNumber, exp.endLineNumber);
 			}
 			item.appendChild(lineInfo);
 
@@ -342,65 +357,71 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
 			// Reply button to add context to chat
 			const replyButton = $('div.chat-explanation-reply-button');
 			replyButton.appendChild(renderIcon(Codicon.arrowRight));
-			replyButton.title = nls.localize('followUpOnChange', "Follow up on this change");
+			replyButton.title = nls.localize('followUpOnChange', 'Follow up on this change');
 			item.appendChild(replyButton);
 
 			// Reply button click handler
-			this._eventStore.add(addDisposableListener(replyButton, 'click', async (e) => {
-				e.stopPropagation();
-				const range = new Range(exp.startLineNumber, 1, exp.endLineNumber, 1);
-				let chatWidget: IChatWidget | undefined;
-				if (this._chatSessionResource) {
-					chatWidget = await this._chatWidgetService.openSession(this._chatSessionResource);
-				} else {
-					chatWidget = await this._chatWidgetService.revealChatView(false);
-				}
-				if (chatWidget) {
-					chatWidget.attachmentModel.addContext(
-						chatWidget.attachmentModel.asFileVariableEntry(this._uri, range)
-					);
-				}
-			}));
+			this._eventStore.add(
+				addDisposableListener(replyButton, 'click', async e => {
+					e.stopPropagation();
+					const range = new Range(exp.startLineNumber, 1, exp.endLineNumber, 1);
+					let chatWidget: IChatWidget | undefined;
+					if (this._chatSessionResource) {
+						chatWidget = await this._chatWidgetService.openSession(this._chatSessionResource);
+					} else {
+						chatWidget = await this._chatWidgetService.revealChatView(false);
+					}
+					if (chatWidget) {
+						chatWidget.attachmentModel.addContext(chatWidget.attachmentModel.asFileVariableEntry(this._uri, range));
+					}
+				})
+			);
 
 			// Click on item to mark as read
-			this._eventStore.add(addDisposableListener(item, 'click', (e) => {
-				e.stopPropagation();
-				exp.read = !exp.read;
-				this._updateItemReadIndicator(itemReadIndicator, exp.read);
-				this._updateReadIndicator();
-			}));
+			this._eventStore.add(
+				addDisposableListener(item, 'click', e => {
+					e.stopPropagation();
+					exp.read = !exp.read;
+					this._updateItemReadIndicator(itemReadIndicator, exp.read);
+					this._updateReadIndicator();
+				})
+			);
 
 			// Hover handlers for range highlighting
-			this._eventStore.add(addDisposableListener(item, 'mouseenter', () => {
-				const range = new Range(exp.startLineNumber, 1, exp.endLineNumber, this._editor.getModel()?.getLineMaxColumn(exp.endLineNumber) ?? 1);
-				this._rangeHighlightDecoration.set([
-					// Line highlight with gutter decoration
-					{
-						range,
-						options: {
-							description: 'chat-explanation-range-highlight',
-							className: 'rangeHighlight',
-							isWholeLine: true,
-							linesDecorationsClassName: 'chat-explanation-range-glyph',
-						}
-					},
-					// Overview ruler indicator
-					{
-						range,
-						options: {
-							description: 'chat-explanation-range-highlight-overview',
-							overviewRuler: {
-								color: themeColorFromId(overviewRulerRangeHighlight),
-								position: OverviewRulerLane.Full,
+			this._eventStore.add(
+				addDisposableListener(item, 'mouseenter', () => {
+					const range = new Range(exp.startLineNumber, 1, exp.endLineNumber, this._editor.getModel()?.getLineMaxColumn(exp.endLineNumber) ?? 1);
+					this._rangeHighlightDecoration.set([
+						// Line highlight with gutter decoration
+						{
+							range,
+							options: {
+								description: 'chat-explanation-range-highlight',
+								className: 'rangeHighlight',
+								isWholeLine: true,
+								linesDecorationsClassName: 'chat-explanation-range-glyph'
+							}
+						},
+						// Overview ruler indicator
+						{
+							range,
+							options: {
+								description: 'chat-explanation-range-highlight-overview',
+								overviewRuler: {
+									color: themeColorFromId(overviewRulerRangeHighlight),
+									position: OverviewRulerLane.Full
+								}
 							}
 						}
-					}
-				]);
-			}));
+					]);
+				})
+			);
 
-			this._eventStore.add(addDisposableListener(item, 'mouseleave', () => {
-				this._rangeHighlightDecoration.clear();
-			}));
+			this._eventStore.add(
+				addDisposableListener(item, 'mouseleave', () => {
+					this._rangeHighlightDecoration.clear();
+				})
+			);
 
 			this._explanationItems.set(i, { item, readIndicator: itemReadIndicator, textElement: text });
 			this._bodyNode.appendChild(item);
@@ -530,7 +551,6 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
  * Groups changes and creates combined widgets for nearby changes
  */
 export class ChatEditingExplanationWidgetManager extends Disposable {
-
 	private readonly _widgets: ChatEditingExplanationWidget[] = [];
 	private _visible: boolean = false;
 
@@ -541,52 +561,56 @@ export class ChatEditingExplanationWidgetManager extends Disposable {
 		private readonly _editor: ICodeEditor,
 		private readonly _chatWidgetService: IChatWidgetService,
 		modelManager: IChatEditingExplanationModelManager,
-		private readonly _modelUri: URI,
+		private readonly _modelUri: URI
 	) {
 		super();
 
 		// Listen for model changes - hide/show widgets based on whether current model matches
-		this._register(this._editor.onDidChangeModel(() => {
-			const newUri = this._editor.getModel()?.uri;
-			if (this._modelUri) {
-				if (newUri && newUri.toString() === this._modelUri.toString()) {
-					// Switched back to the file - show widgets
-					for (const widget of this._widgets) {
-						widget.toggle(this._visible);
-						widget.relayout();
-					}
-				} else {
-					// Switched to a different file - hide widgets
-					for (const widget of this._widgets) {
-						widget.toggle(false);
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				const newUri = this._editor.getModel()?.uri;
+				if (this._modelUri) {
+					if (newUri && newUri.toString() === this._modelUri.toString()) {
+						// Switched back to the file - show widgets
+						for (const widget of this._widgets) {
+							widget.toggle(this._visible);
+							widget.relayout();
+						}
+					} else {
+						// Switched to a different file - hide widgets
+						for (const widget of this._widgets) {
+							widget.toggle(false);
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Observe state from model manager
-		this._register(autorun(r => {
-			const state = modelManager.state.read(r);
-			const uriState = state.get(this._modelUri);
+		this._register(
+			autorun(r => {
+				const state = modelManager.state.read(r);
+				const uriState = state.get(this._modelUri);
 
-			if (uriState) {
-				// Update diffInfo and chatSessionResource from state
-				this._diffInfo = uriState.diffInfo;
-				this._chatSessionResource = uriState.chatSessionResource;
+				if (uriState) {
+					// Update diffInfo and chatSessionResource from state
+					this._diffInfo = uriState.diffInfo;
+					this._chatSessionResource = uriState.chatSessionResource;
 
-				// Ensure widgets are created
-				if (this._widgets.length === 0 && this._diffInfo) {
-					this._createWidgets(this._diffInfo, this._chatSessionResource);
+					// Ensure widgets are created
+					if (this._widgets.length === 0 && this._diffInfo) {
+						this._createWidgets(this._diffInfo, this._chatSessionResource);
+					}
+					// Handle explanation state changes
+					if (uriState.progress === 'complete') {
+						this._handleExplanations(this._modelUri, uriState.explanations);
+					}
+					this.show();
+				} else {
+					this.hide();
 				}
-				// Handle explanation state changes
-				if (uriState.progress === 'complete') {
-					this._handleExplanations(this._modelUri, uriState.explanations);
-				}
-				this.show();
-			} else {
-				this.hide();
-			}
-		}));
+			})
+		);
 	}
 
 	private _createWidgets(diffInfo: IExplanationDiffInfo, chatSessionResource: URI | undefined): void {
@@ -599,13 +623,7 @@ export class ChatEditingExplanationWidgetManager extends Disposable {
 
 		// Create a widget for each group
 		for (const group of groups) {
-			const widget = new ChatEditingExplanationWidget(
-				this._editor,
-				group,
-				diffInfo,
-				this._chatWidgetService,
-				chatSessionResource,
-			);
+			const widget = new ChatEditingExplanationWidget(this._editor, group, diffInfo, this._chatWidgetService, chatSessionResource);
 			this._widgets.push(widget);
 			this._register(widget);
 
@@ -614,11 +632,16 @@ export class ChatEditingExplanationWidgetManager extends Disposable {
 		}
 
 		// Relayout on scroll/layout changes
-		this._register(Event.any(this._editor.onDidScrollChange, this._editor.onDidLayoutChange)(() => {
-			for (const widget of this._widgets) {
-				widget.relayout();
-			}
-		}));
+		this._register(
+			Event.any(
+				this._editor.onDidScrollChange,
+				this._editor.onDidLayoutChange
+			)(() => {
+				for (const widget of this._widgets) {
+					widget.relayout();
+				}
+			})
+		);
 	}
 
 	private _handleExplanations(uri: URI, explanations: readonly IChangeExplanationModel[]): void {
@@ -630,11 +653,7 @@ export class ChatEditingExplanationWidgetManager extends Disposable {
 		for (const explanation of explanations) {
 			for (const widget of this._widgets) {
 				// Try to set the explanation on the widget - it will match by line number
-				if (widget.setExplanationByLineNumber(
-					explanation.startLineNumber,
-					explanation.endLineNumber,
-					explanation.explanation
-				)) {
+				if (widget.setExplanationByLineNumber(explanation.startLineNumber, explanation.endLineNumber, explanation.explanation)) {
 					break; // Found the matching widget, no need to check others
 				}
 			}

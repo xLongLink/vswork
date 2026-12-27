@@ -21,9 +21,12 @@ suite('Automation telemetry', () => {
 		dialog.captureFailed();
 		dialog.complete(false);
 		dialog.complete(true);
-		await assert.rejects(withAutomationDialogPersistenceTelemetry(telemetryService, 'update', async () => {
-			throw new Error('storage unavailable');
-		}), /storage unavailable/);
+		await assert.rejects(
+			withAutomationDialogPersistenceTelemetry(telemetryService, 'update', async () => {
+				throw new Error('storage unavailable');
+			}),
+			/storage unavailable/
+		);
 
 		assert.deepStrictEqual(telemetryService.events, [
 			{ name: 'automation.viewShown', data: { surface: 'agentsWindow' } },
@@ -31,7 +34,7 @@ suite('Automation telemetry', () => {
 			{ name: 'automation.dialogOutcome', data: { operation: 'create', outcome: 'validationFailed' } },
 			{ name: 'automation.dialogOutcome', data: { operation: 'create', outcome: 'captureFailed' } },
 			{ name: 'automation.dialogOutcome', data: { operation: 'create', outcome: 'cancelled' } },
-			{ name: 'automation.dialogOutcome', data: { operation: 'update', outcome: 'persistenceFailed' } },
+			{ name: 'automation.dialogOutcome', data: { operation: 'update', outcome: 'persistenceFailed' } }
 		]);
 	});
 });

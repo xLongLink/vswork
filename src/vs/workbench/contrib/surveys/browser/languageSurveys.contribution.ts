@@ -21,7 +21,6 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 
 class LanguageSurvey extends Disposable {
-
 	constructor(
 		data: ISurveyData,
 		storageService: IStorageService,
@@ -49,17 +48,18 @@ class LanguageSurvey extends Disposable {
 		const date = new Date().toDateString();
 
 		if (storageService.getNumber(EDITED_LANGUAGE_COUNT_KEY, StorageScope.APPLICATION, 0) < data.editCount) {
-
 			// Process model-save event every 250ms to reduce load
-			const onModelsSavedWorker = this._register(new RunOnceWorker<ITextFileEditorModel>(models => {
-				models.forEach(m => {
-					if (m.getLanguageId() === data.languageId && date !== storageService.get(EDITED_LANGUAGE_DATE_KEY, StorageScope.APPLICATION)) {
-						const editedCount = storageService.getNumber(EDITED_LANGUAGE_COUNT_KEY, StorageScope.APPLICATION, 0) + 1;
-						storageService.store(EDITED_LANGUAGE_COUNT_KEY, editedCount, StorageScope.APPLICATION, StorageTarget.USER);
-						storageService.store(EDITED_LANGUAGE_DATE_KEY, date, StorageScope.APPLICATION, StorageTarget.USER);
-					}
-				});
-			}, 250));
+			const onModelsSavedWorker = this._register(
+				new RunOnceWorker<ITextFileEditorModel>(models => {
+					models.forEach(m => {
+						if (m.getLanguageId() === data.languageId && date !== storageService.get(EDITED_LANGUAGE_DATE_KEY, StorageScope.APPLICATION)) {
+							const editedCount = storageService.getNumber(EDITED_LANGUAGE_COUNT_KEY, StorageScope.APPLICATION, 0) + 1;
+							storageService.store(EDITED_LANGUAGE_COUNT_KEY, editedCount, StorageScope.APPLICATION, StorageTarget.USER);
+							storageService.store(EDITED_LANGUAGE_DATE_KEY, date, StorageScope.APPLICATION, StorageTarget.USER);
+						}
+					});
+				}, 250)
+			);
 
 			this._register(textFileService.files.onDidSave(e => onModelsSavedWorker.work(e.model)));
 		}
@@ -81,8 +81,7 @@ class LanguageSurvey extends Disposable {
 			return;
 		}
 
-		const isCandidate = storageService.getBoolean(IS_CANDIDATE_KEY, StorageScope.APPLICATION, false)
-			|| Math.random() < data.userProbability;
+		const isCandidate = storageService.getBoolean(IS_CANDIDATE_KEY, StorageScope.APPLICATION, false) || Math.random() < data.userProbability;
 
 		storageService.store(IS_CANDIDATE_KEY, isCandidate, StorageScope.APPLICATION, StorageTarget.USER);
 
@@ -93,37 +92,44 @@ class LanguageSurvey extends Disposable {
 
 		notificationService.prompt(
 			Severity.Info,
-			localize('helpUs', "Help us improve our support for {0}", languageService.getLanguageName(data.languageId) ?? data.languageId),
-			[{
-				label: localize('takeShortSurvey', "Take Short Survey"),
-				run: () => {
-					telemetryService.publicLog(`${data.surveyId}.survey/takeShortSurvey`);
-					openerService.open(URI.parse(`${data.surveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`));
-					storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
-					storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+			localize('helpUs', 'Help us improve our support for {0}', languageService.getLanguageName(data.languageId) ?? data.languageId),
+			[
+				{
+					label: localize('takeShortSurvey', 'Take Short Survey'),
+					run: () => {
+						telemetryService.publicLog(`${data.surveyId}.survey/takeShortSurvey`);
+						openerService.open(
+							URI.parse(
+								`${data.surveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`
+							)
+						);
+						storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
+						storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+					}
+				},
+				{
+					label: localize('remindLater', 'Remind Me Later'),
+					run: () => {
+						telemetryService.publicLog(`${data.surveyId}.survey/remindMeLater`);
+						storageService.store(SESSION_COUNT_KEY, sessionCount - 3, StorageScope.APPLICATION, StorageTarget.USER);
+					}
+				},
+				{
+					label: localize('neverAgain', "Don't Show Again"),
+					isSecondary: true,
+					run: () => {
+						telemetryService.publicLog(`${data.surveyId}.survey/dontShowAgain`);
+						storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
+						storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+					}
 				}
-			}, {
-				label: localize('remindLater', "Remind Me Later"),
-				run: () => {
-					telemetryService.publicLog(`${data.surveyId}.survey/remindMeLater`);
-					storageService.store(SESSION_COUNT_KEY, sessionCount - 3, StorageScope.APPLICATION, StorageTarget.USER);
-				}
-			}, {
-				label: localize('neverAgain', "Don't Show Again"),
-				isSecondary: true,
-				run: () => {
-					telemetryService.publicLog(`${data.surveyId}.survey/dontShowAgain`);
-					storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
-					storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
-				}
-			}],
+			],
 			{ priority: NotificationPriority.OPTIONAL }
 		);
 	}
 }
 
 class LanguageSurveysContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.languageSurveys';
 
 	constructor(
@@ -152,7 +158,19 @@ class LanguageSurveysContribution implements IWorkbenchContribution {
 		// Handle surveys
 		this.productService.surveys
 			.filter(surveyData => surveyData.surveyId && surveyData.editCount && surveyData.languageId && surveyData.surveyUrl && surveyData.userProbability)
-			.map(surveyData => new LanguageSurvey(surveyData, this.storageService, this.notificationService, this.telemetryService, this.languageService, this.textFileService, this.openerService, this.productService));
+			.map(
+				surveyData =>
+					new LanguageSurvey(
+						surveyData,
+						this.storageService,
+						this.notificationService,
+						this.telemetryService,
+						this.languageService,
+						this.textFileService,
+						this.openerService,
+						this.productService
+					)
+			);
 	}
 }
 

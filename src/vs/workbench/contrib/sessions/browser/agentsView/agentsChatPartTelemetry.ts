@@ -14,7 +14,12 @@ type AgentsChatPartEvent = {
 
 type AgentsChatPartClassification = {
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What happened: the chat part opened, closed or restored after a reload.' };
-	tabCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many chat tabs the chat part has after the action.' };
+	tabCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How many chat tabs the chat part has after the action.';
+	};
 	owner: 'sandy081';
 	comment: 'Tracks how the chat part beside the editor area of an editor window with the Sessions view is used.';
 };

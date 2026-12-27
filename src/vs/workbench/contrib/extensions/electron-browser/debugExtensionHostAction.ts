@@ -35,7 +35,7 @@ async function getExtensionHostPort(
 	extensionService: IExtensionService,
 	nativeHostService: INativeHostService,
 	dialogService: IDialogService,
-	productService: IProductService,
+	productService: IProductService
 ): Promise<number | undefined> {
 	// Try to enable the inspector on the running extension host (same as profiling does)
 	// so that debugging does not require a restart. Only fall back to restarting with
@@ -43,9 +43,9 @@ async function getExtensionHostPort(
 	const inspectPorts = await extensionService.getInspectPorts(ExtensionHostKind.LocalProcess, true);
 	if (inspectPorts.length === 0) {
 		const res = await dialogService.confirm({
-			message: nls.localize('restart1', "Debug Extensions"),
+			message: nls.localize('restart1', 'Debug Extensions'),
 			detail: nls.localize('restart2', "In order to debug extensions a restart is required. Do you want to restart '{0}' now?", productService.nameLong),
-			primaryButton: nls.localize({ key: 'restart3', comment: ['&& denotes a mnemonic'] }, "&&Restart")
+			primaryButton: nls.localize({ key: 'restart3', comment: ['&& denotes a mnemonic'] }, '&&Restart')
 		});
 		if (res.confirmed) {
 			await nativeHostService.relaunch({ addArgs: [`--inspect-extensions=${randomPort()}`] });
@@ -63,10 +63,7 @@ interface IRendererDebugAttach {
 	readonly webSocketUrl: string;
 }
 
-async function getRendererDebugAttach(
-	extensionHostDebugService: IExtensionHostDebugService,
-	windowId: number,
-): Promise<IRendererDebugAttach | undefined> {
+async function getRendererDebugAttach(extensionHostDebugService: IExtensionHostDebugService, windowId: number): Promise<IRendererDebugAttach | undefined> {
 	const result = await extensionHostDebugService.attachToCurrentWindowRenderer(windowId);
 	if (!result.success || result.port === undefined || !result.rendererDebugAddr) {
 		return undefined;
@@ -81,7 +78,7 @@ export class DebugExtensionHostInDevToolsAction extends Action2 {
 			title: nls.localize2('openDevToolsForExtensionHost', 'Debug Extension Host In Dev Tools'),
 			category: Categories.Developer,
 			f1: true,
-			icon: Codicon.debugStart,
+			icon: Codicon.debugStart
 		});
 	}
 
@@ -97,11 +94,13 @@ export class DebugExtensionHostInDevToolsAction extends Action2 {
 			return;
 		}
 
-		const items: IExtensionHostQuickPickItem[] = inspectPorts.filter(portInfo => portInfo.devtoolsUrl).map(portInfo => ({
-			label: portInfo.devtoolsLabel ?? `${portInfo.host}:${portInfo.port}`,
-			detail: `${portInfo.host}:${portInfo.port}`,
-			portInfo: portInfo
-		}));
+		const items: IExtensionHostQuickPickItem[] = inspectPorts
+			.filter(portInfo => portInfo.devtoolsUrl)
+			.map(portInfo => ({
+				label: portInfo.devtoolsLabel ?? `${portInfo.host}:${portInfo.port}`,
+				detail: `${portInfo.host}:${portInfo.port}`,
+				portInfo: portInfo
+			}));
 
 		if (items.length === 1) {
 			const portInfo = items[0].portInfo;
@@ -110,8 +109,8 @@ export class DebugExtensionHostInDevToolsAction extends Action2 {
 		}
 
 		const selected = await quickInputService.pick<IExtensionHostQuickPickItem>(items, {
-			placeHolder: nls.localize('selectExtensionHost', "Pick extension host"),
-			matchOnDetail: true,
+			placeHolder: nls.localize('selectExtensionHost', 'Pick extension host'),
+			matchOnDetail: true
 		});
 
 		if (selected) {
@@ -125,14 +124,14 @@ export class DebugExtensionHostInNewWindowAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.extensions.action.debugExtensionHost',
-			title: nls.localize2('debugExtensionHost', "Debug Extension Host In New Window"),
+			title: nls.localize2('debugExtensionHost', 'Debug Extension Host In New Window'),
 			category: Categories.Developer,
 			f1: true,
 			icon: Codicon.debugStart,
 			menu: {
 				id: MenuId.EditorTitle,
 				when: ActiveEditorContext.isEqualTo(RuntimeExtensionsEditor.ID),
-				group: 'navigation',
+				group: 'navigation'
 			}
 		});
 	}
@@ -160,9 +159,9 @@ export class DebugRendererInNewWindowAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.debugRenderer',
-			title: nls.localize2('debugRenderer', "Debug Renderer In New Window"),
+			title: nls.localize2('debugRenderer', 'Debug Renderer In New Window'),
 			category: Categories.Developer,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -188,9 +187,9 @@ export class DebugExtensionHostAndRendererAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.debugExtensionHostAndRenderer',
-			title: nls.localize2('debugExtensionHostAndRenderer', "Debug Extension Host and Renderer In New Window"),
+			title: nls.localize2('debugExtensionHostAndRenderer', 'Debug Extension Host and Renderer In New Window'),
 			category: Categories.Developer,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -222,8 +221,7 @@ export class DebugExtensionHostAndRendererAction extends Action2 {
 }
 
 class Storage {
-	constructor(@IStorageService private readonly _storageService: IStorageService,) {
-	}
+	constructor(@IStorageService private readonly _storageService: IStorageService) {}
 
 	storeDebugOnNewWindow(targetPort: number) {
 		this._storageService.store('debugExtensionHost.debugPort', targetPort, StorageScope.APPLICATION, StorageTarget.MACHINE);
@@ -264,18 +262,17 @@ const defaultDebugConfig = {
 	eagerSources: true,
 	timeouts: {
 		sourceMapMinPause: 30_000,
-		sourceMapCumulativePause: 300_000,
-	},
+		sourceMapCumulativePause: 300_000
+	}
 };
 
 export class DebugExtensionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugExtensions';
 
 	constructor(
 		@IDebugService private readonly _debugService: IDebugService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IProgressService _progressService: IProgressService,
+		@IProgressService _progressService: IProgressService
 	) {
 		super();
 
@@ -287,37 +284,47 @@ export class DebugExtensionsContribution extends Disposable implements IWorkbenc
 		const debugPromises: Promise<void>[] = [];
 
 		if (extHostPort !== undefined) {
-			debugPromises.push(_progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: nls.localize('debugExtensionHost.progress', "Attaching Debugger To Extension Host"),
-			}, async () => {
-				// eslint-disable-next-line local/code-no-dangerous-type-assertions
-				await this._debugService.startDebugging(undefined, {
-					type: 'node',
-					name: nls.localize('debugExtensionHost.launch.name', "Attach Extension Host"),
-					request: 'attach',
-					port: extHostPort,
-					...defaultDebugConfig,
-				} as IConfig);
-			}));
+			debugPromises.push(
+				_progressService.withProgress(
+					{
+						location: ProgressLocation.Notification,
+						title: nls.localize('debugExtensionHost.progress', 'Attaching Debugger To Extension Host')
+					},
+					async () => {
+						// eslint-disable-next-line local/code-no-dangerous-type-assertions
+						await this._debugService.startDebugging(undefined, {
+							type: 'node',
+							name: nls.localize('debugExtensionHost.launch.name', 'Attach Extension Host'),
+							request: 'attach',
+							port: extHostPort,
+							...defaultDebugConfig
+						} as IConfig);
+					}
+				)
+			);
 		}
 
 		if (rendererAttach) {
-			debugPromises.push(_progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: nls.localize('debugRenderer.progress', "Attaching Debugger To Renderer"),
-			}, async () => {
-				// js-debug discovers a placeholder URL, then connects with inspectUri.
-				// eslint-disable-next-line local/code-no-dangerous-type-assertions
-				await this._debugService.startDebugging(undefined, {
-					type: 'chrome',
-					name: nls.localize('debugRenderer.launch.name', "Attach Renderer"),
-					request: 'attach',
-					port: rendererAttach.port,
-					inspectUri: rendererAttach.webSocketUrl,
-					...defaultDebugConfig,
-				} as IConfig);
-			}));
+			debugPromises.push(
+				_progressService.withProgress(
+					{
+						location: ProgressLocation.Notification,
+						title: nls.localize('debugRenderer.progress', 'Attaching Debugger To Renderer')
+					},
+					async () => {
+						// js-debug discovers a placeholder URL, then connects with inspectUri.
+						// eslint-disable-next-line local/code-no-dangerous-type-assertions
+						await this._debugService.startDebugging(undefined, {
+							type: 'chrome',
+							name: nls.localize('debugRenderer.launch.name', 'Attach Renderer'),
+							request: 'attach',
+							port: rendererAttach.port,
+							inspectUri: rendererAttach.webSocketUrl,
+							...defaultDebugConfig
+						} as IConfig);
+					}
+				)
+			);
 		}
 
 		Promise.all(debugPromises);

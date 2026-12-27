@@ -17,7 +17,17 @@ import { ILabelService } from '../../../platform/label/common/label.js';
 import { IInputOptions, IPickOptions, IQuickInput, IQuickInputService, IQuickPick, IQuickPickItem } from '../../../platform/quickinput/common/quickInput.js';
 import { ICustomEditorLabelService } from '../../services/editor/common/customEditorLabelService.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostContext, ExtHostQuickOpenShape, IInputBoxOptions, MainContext, MainThreadQuickOpenShape, TransferQuickInput, TransferQuickInputButton, TransferQuickPickItem, TransferQuickPickItemOrSeparator } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostQuickOpenShape,
+	IInputBoxOptions,
+	MainContext,
+	MainThreadQuickOpenShape,
+	TransferQuickInput,
+	TransferQuickInputButton,
+	TransferQuickPickItem,
+	TransferQuickPickItemOrSeparator
+} from '../common/extHost.protocol.js';
 
 interface QuickInputSession {
 	input: IQuickInput;
@@ -27,13 +37,15 @@ interface QuickInputSession {
 
 @extHostNamedCustomer(MainContext.MainThreadQuickOpen)
 export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
-
 	private readonly _proxy: ExtHostQuickOpenShape;
 	private readonly _quickInputService: IQuickInputService;
-	private readonly _items: Record<number, {
-		resolve(items: TransferQuickPickItemOrSeparator[]): void;
-		reject(error: Error): void;
-	}> = {};
+	private readonly _items: Record<
+		number,
+		{
+			resolve(items: TransferQuickPickItemOrSeparator[]): void;
+			reject(error: Error): void;
+		}
+	> = {};
 
 	constructor(
 		extHostContext: IExtHostContext,
@@ -120,7 +132,7 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 		}
 
 		if (validateInput) {
-			inputOptions.validateInput = (value) => {
+			inputOptions.validateInput = value => {
 				return this._proxy.$validateInput(value);
 			};
 		}
@@ -139,37 +151,57 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 			const store = new DisposableStore();
 			const input = params.type === 'quickPick' ? this._quickInputService.createQuickPick() : this._quickInputService.createInputBox();
 			store.add(input);
-			store.add(input.onDidAccept(() => {
-				this._proxy.$onDidAccept(sessionId);
-			}));
-			store.add(input.onDidTriggerButton(button => {
-				this._proxy.$onDidTriggerButton(sessionId, (button as TransferQuickInputButton).handle, button.toggle?.checked);
-			}));
-			store.add(input.onDidChangeValue(value => {
-				this._proxy.$onDidChangeValue(sessionId, value);
-			}));
-			store.add(input.onDidHide(() => {
-				this._proxy.$onDidHide(sessionId);
-			}));
+			store.add(
+				input.onDidAccept(() => {
+					this._proxy.$onDidAccept(sessionId);
+				})
+			);
+			store.add(
+				input.onDidTriggerButton(button => {
+					this._proxy.$onDidTriggerButton(sessionId, (button as TransferQuickInputButton).handle, button.toggle?.checked);
+				})
+			);
+			store.add(
+				input.onDidChangeValue(value => {
+					this._proxy.$onDidChangeValue(sessionId, value);
+				})
+			);
+			store.add(
+				input.onDidHide(() => {
+					this._proxy.$onDidHide(sessionId);
+				})
+			);
 
 			if (params.type === 'quickPick') {
 				// Add extra events specific for quick pick
 				const quickPick = input as IQuickPick<IQuickPickItem>;
-				store.add(quickPick.onDidChangeActive(items => {
-					this._proxy.$onDidChangeActive(sessionId, items.map(item => (item as TransferQuickPickItem).handle));
-				}));
-				store.add(quickPick.onDidChangeSelection(items => {
-					this._proxy.$onDidChangeSelection(sessionId, items.map(item => (item as TransferQuickPickItem).handle));
-				}));
-				store.add(quickPick.onDidTriggerItemButton((e) => {
-					const transferButton = e.button as TransferQuickInputButton;
-					this._proxy.$onDidTriggerItemButton(
-						sessionId,
-						(e.item as TransferQuickPickItem).handle,
-						transferButton.handle,
-						transferButton.toggle?.checked
-					);
-				}));
+				store.add(
+					quickPick.onDidChangeActive(items => {
+						this._proxy.$onDidChangeActive(
+							sessionId,
+							items.map(item => (item as TransferQuickPickItem).handle)
+						);
+					})
+				);
+				store.add(
+					quickPick.onDidChangeSelection(items => {
+						this._proxy.$onDidChangeSelection(
+							sessionId,
+							items.map(item => (item as TransferQuickPickItem).handle)
+						);
+					})
+				);
+				store.add(
+					quickPick.onDidTriggerItemButton(e => {
+						const transferButton = e.button as TransferQuickInputButton;
+						this._proxy.$onDidTriggerItemButton(
+							sessionId,
+							(e.item as TransferQuickPickItem).handle,
+							transferButton.handle,
+							transferButton.toggle?.checked
+						);
+					})
+				);
 			}
 
 			session = {
@@ -210,15 +242,11 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 				}
 
 				case 'activeItems':
-					quickPick.activeItems = params.activeItems
-						?.map((handle: number) => handlesToItems.get(handle))
-						.filter(Boolean);
+					quickPick.activeItems = params.activeItems?.map((handle: number) => handlesToItems.get(handle)).filter(Boolean);
 					break;
 
 				case 'selectedItems':
-					quickPick.selectedItems = params.selectedItems
-						?.map((handle: number) => handlesToItems.get(handle))
-						.filter(Boolean);
+					quickPick.selectedItems = params.selectedItems?.map((handle: number) => handlesToItems.get(handle)).filter(Boolean);
 					break;
 
 				case 'buttons': {
@@ -254,8 +282,8 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 	}
 
 	/**
-	* Derives icon, label and description for Quick Pick items that represent a resource URI.
-	*/
+	 * Derives icon, label and description for Quick Pick items that represent a resource URI.
+	 */
 	private expandItemProps(item: TransferQuickPickItemOrSeparator) {
 		if (item.type === 'separator') {
 			return;
@@ -288,8 +316,8 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 	}
 
 	/**
-	* Converts IconPath DTO into iconPath/iconClass properties.
-	*/
+	 * Converts IconPath DTO into iconPath/iconClass properties.
+	 */
 	private expandIconPath(target: Pick<TransferQuickPickItem, 'iconPathDto' | 'iconPath' | 'iconClass'>) {
 		const icon = target.iconPathDto;
 		if (!icon) {

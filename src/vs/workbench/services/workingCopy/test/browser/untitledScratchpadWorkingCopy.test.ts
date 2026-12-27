@@ -18,7 +18,6 @@ import { TestUntitledFileWorkingCopyModel, TestUntitledFileWorkingCopyModelFacto
 import { TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 
 suite('UntitledScratchpadWorkingCopy', () => {
-
 	const factory = new TestUntitledFileWorkingCopyModelFactory();
 
 	const disposables = new DisposableStore();
@@ -28,19 +27,24 @@ suite('UntitledScratchpadWorkingCopy', () => {
 	let workingCopy: UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>;
 
 	function createWorkingCopy(uri: URI = resource, hasAssociatedFilePath = false, initialValue = '') {
-		return disposables.add(new UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>(
-			'testUntitledWorkingCopyType',
-			uri,
-			basename(uri),
-			hasAssociatedFilePath,
-			true,
-			initialValue.length > 0 ? { value: bufferToStream(VSBuffer.fromString(initialValue)) } : undefined,
-			factory,
-			async workingCopy => { await workingCopy.revert(); return true; },
-			accessor.workingCopyService,
-			accessor.workingCopyBackupService,
-			accessor.logService
-		));
+		return disposables.add(
+			new UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>(
+				'testUntitledWorkingCopyType',
+				uri,
+				basename(uri),
+				hasAssociatedFilePath,
+				true,
+				initialValue.length > 0 ? { value: bufferToStream(VSBuffer.fromString(initialValue)) } : undefined,
+				factory,
+				async workingCopy => {
+					await workingCopy.revert();
+					return true;
+				},
+				accessor.workingCopyService,
+				accessor.workingCopyBackupService,
+				accessor.logService
+			)
+		);
 	}
 
 	setup(() => {
@@ -66,14 +70,18 @@ suite('UntitledScratchpadWorkingCopy', () => {
 		assert.strictEqual(workingCopy.isDirty(), false);
 
 		let changeDirtyCounter = 0;
-		disposables.add(workingCopy.onDidChangeDirty(() => {
-			changeDirtyCounter++;
-		}));
+		disposables.add(
+			workingCopy.onDidChangeDirty(() => {
+				changeDirtyCounter++;
+			})
+		);
 
 		let contentChangeCounter = 0;
-		disposables.add(workingCopy.onDidChangeContent(() => {
-			contentChangeCounter++;
-		}));
+		disposables.add(
+			workingCopy.onDidChangeContent(() => {
+				contentChangeCounter++;
+			})
+		);
 
 		await workingCopy.resolve();
 		assert.strictEqual(workingCopy.isResolved(), true);
@@ -122,14 +130,18 @@ suite('UntitledScratchpadWorkingCopy', () => {
 
 	test('revert', async () => {
 		let revertCounter = 0;
-		disposables.add(workingCopy.onDidRevert(() => {
-			revertCounter++;
-		}));
+		disposables.add(
+			workingCopy.onDidRevert(() => {
+				revertCounter++;
+			})
+		);
 
 		let disposeCounter = 0;
-		disposables.add(workingCopy.onWillDispose(() => {
-			disposeCounter++;
-		}));
+		disposables.add(
+			workingCopy.onWillDispose(() => {
+				disposeCounter++;
+			})
+		);
 
 		await workingCopy.resolve();
 
@@ -145,9 +157,11 @@ suite('UntitledScratchpadWorkingCopy', () => {
 
 	test('dispose', async () => {
 		let disposeCounter = 0;
-		disposables.add(workingCopy.onWillDispose(() => {
-			disposeCounter++;
-		}));
+		disposables.add(
+			workingCopy.onWillDispose(() => {
+				disposeCounter++;
+			})
+		);
 
 		await workingCopy.resolve();
 		workingCopy.dispose();
@@ -190,9 +204,11 @@ suite('UntitledScratchpadWorkingCopy', () => {
 		workingCopy = createWorkingCopy(resource, false, 'Hello Initial');
 
 		let contentChangeCounter = 0;
-		disposables.add(workingCopy.onDidChangeContent(() => {
-			contentChangeCounter++;
-		}));
+		disposables.add(
+			workingCopy.onDidChangeContent(() => {
+				contentChangeCounter++;
+			})
+		);
 
 		assert.strictEqual(workingCopy.isModified(), true);
 
@@ -227,7 +243,6 @@ suite('UntitledScratchpadWorkingCopy', () => {
 		}
 	});
 
-
 	test('resolve - with associated resource', async () => {
 		workingCopy.dispose();
 		workingCopy = createWorkingCopy(resource, true);
@@ -252,9 +267,11 @@ suite('UntitledScratchpadWorkingCopy', () => {
 		workingCopy = createWorkingCopy();
 
 		let contentChangeCounter = 0;
-		disposables.add(workingCopy.onDidChangeContent(() => {
-			contentChangeCounter++;
-		}));
+		disposables.add(
+			workingCopy.onDidChangeContent(() => {
+				contentChangeCounter++;
+			})
+		);
 
 		await workingCopy.resolve();
 

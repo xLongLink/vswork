@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { OnboardingScenarioRegistry } from '../../common/onboardingRegistry.js';
 
 suite('OnboardingScenarioRegistry', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('includes declared and active scenarios in the descriptor catalog', () => {
@@ -16,11 +15,13 @@ suite('OnboardingScenarioRegistry', () => {
 		registry.registerDescriptor({ id: 'plain' });
 		registry.registerDescriptor({ id: 'declared', developerModeVariations: ['first'] });
 		registry.registerDescriptor({ id: 'declared', developerModeVariations: ['second'] });
-		const registration = disposables.add(registry.register({
-			id: 'active',
-			trigger: { kind: 'auto' },
-			presentation: { kind: 'test', payload: undefined },
-		}));
+		const registration = disposables.add(
+			registry.register({
+				id: 'active',
+				trigger: { kind: 'auto' },
+				presentation: { kind: 'test', payload: undefined }
+			})
+		);
 
 		assert.deepStrictEqual(registry.getScenarioDescriptors(), [
 			{ id: 'plain' },
@@ -28,15 +29,12 @@ suite('OnboardingScenarioRegistry', () => {
 			{
 				id: 'active',
 				trigger: { kind: 'auto' },
-				presentation: { kind: 'test', payload: undefined },
-			},
+				presentation: { kind: 'test', payload: undefined }
+			}
 		]);
 
 		registration.dispose();
-		assert.deepStrictEqual(registry.getScenarioDescriptors(), [
-			{ id: 'plain' },
-			{ id: 'declared', developerModeVariations: ['second'] },
-		]);
+		assert.deepStrictEqual(registry.getScenarioDescriptors(), [{ id: 'plain' }, { id: 'declared', developerModeVariations: ['second'] }]);
 	});
 
 	test('active scenarios override their persistent descriptors', () => {
@@ -46,7 +44,7 @@ suite('OnboardingScenarioRegistry', () => {
 			id: 'dynamic',
 			developerModeVariations: ['active'],
 			trigger: { kind: 'auto' } as const,
-			presentation: { kind: 'test', payload: undefined },
+			presentation: { kind: 'test', payload: undefined }
 		};
 		disposables.add(registry.register(scenario));
 

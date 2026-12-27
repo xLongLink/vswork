@@ -27,13 +27,13 @@ function createCarousel(questions: IChatQuestion[], allowSkip: boolean = true): 
 	return {
 		questions,
 		allowSkip,
-		kind: 'questionCarousel',
+		kind: 'questionCarousel'
 	};
 }
 
 function createMockContext(): IChatContentPartRenderContext {
 	return {
-		element: new class extends mock<IChatRequestViewModel>() { }(),
+		element: new (class extends mock<IChatRequestViewModel>() {})(),
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
 		elementIndex: 0,
 		container: document.createElement('div'),
@@ -44,44 +44,64 @@ function createMockContext(): IChatContentPartRenderContext {
 		treeStartIndex: 0,
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 400),
-		onDidChangeVisibility: Event.None,
+		onDidChangeVisibility: Event.None
 	};
 }
 
 function createOptions(overrides: Partial<IChatQuestionCarouselOptions> = {}): IChatQuestionCarouselOptions {
 	return {
 		...overrides,
-		onSubmit: () => { },
-		shouldAutoFocus: false,
+		onSubmit: () => {},
+		shouldAutoFocus: false
 	};
 }
 
-function renderCarousel(context: ComponentFixtureContext, carousel: IChatQuestionCarousel, standalone: boolean = false, options: Partial<IChatQuestionCarouselOptions> = {}, afterRender?: (part: ChatQuestionCarouselPart) => void, host: HTMLElement = context.container): void {
+function renderCarousel(
+	context: ComponentFixtureContext,
+	carousel: IChatQuestionCarousel,
+	standalone: boolean = false,
+	options: Partial<IChatQuestionCarouselOptions> = {},
+	afterRender?: (part: ChatQuestionCarouselPart) => void,
+	host: HTMLElement = context.container
+): void {
 	const { disposableStore } = context;
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
-		additionalServices: (reg) => {
-			reg.defineInstance(ILabelService, new class extends mock<ILabelService>() {
-				override getUriLabel(uri: URI): string { return uri.path; }
-			}());
+		additionalServices: reg => {
+			reg.defineInstance(
+				ILabelService,
+				new (class extends mock<ILabelService>() {
+					override getUriLabel(uri: URI): string {
+						return uri.path;
+					}
+				})()
+			);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
 			reg.definePartialInstance(ITerminalChatService, {
-				getTerminalInstanceByExecutionId: () => undefined,
+				getTerminalInstanceByExecutionId: () => undefined
 			});
-			reg.defineInstance(IChatInputSuggestionService, new class extends mock<IChatInputSuggestionService>() {
-				override claimAnswerSurface() { return { answer: undefined, onDidChangeAnswer: Event.None, reportInteraction: () => { }, submit: () => { }, bindAnswerBox: () => Disposable.None, focusAnswer: () => { }, dispose: () => { } }; }
-			}());
-		},
+			reg.defineInstance(
+				IChatInputSuggestionService,
+				new (class extends mock<IChatInputSuggestionService>() {
+					override claimAnswerSurface() {
+						return {
+							answer: undefined,
+							onDidChangeAnswer: Event.None,
+							reportInteraction: () => {},
+							submit: () => {},
+							bindAnswerBox: () => Disposable.None,
+							focusAnswer: () => {},
+							dispose: () => {}
+						};
+					}
+				})()
+			);
+		}
 	});
 
 	const part = disposableStore.add(
-		instantiationService.createInstance(
-			ChatQuestionCarouselPart,
-			carousel,
-			standalone ? undefined : createMockContext(),
-			createOptions(options),
-		)
+		instantiationService.createInstance(ChatQuestionCarouselPart, carousel, standalone ? undefined : createMockContext(), createOptions(options))
 	);
 
 	host.style.width = '400px';
@@ -119,7 +139,7 @@ async function renderLayoutCarousel(
 	context: ComponentFixtureContext,
 	carousel: IChatQuestionCarousel,
 	expectedLayout: (layout: ICarouselLayout) => boolean,
-	afterRender?: (part: ChatQuestionCarouselPart) => void,
+	afterRender?: (part: ChatQuestionCarouselPart) => void
 ): Promise<void> {
 	renderCarousel(context, carousel, false, {}, afterRender);
 	const card = context.container.querySelector<HTMLElement>('.chat-question-carousel-container')!;
@@ -132,16 +152,27 @@ async function renderLayoutCarousel(
 	let previousLayout = '';
 	await waitForFixtureCondition(() => {
 		const layoutState = {
-			card, title, body, content, answers,
-			maxHeight: Math.min(420, dom.getWindow(card).innerHeight * 0.45),
+			card,
+			title,
+			body,
+			content,
+			answers,
+			maxHeight: Math.min(420, dom.getWindow(card).innerHeight * 0.45)
 		};
-		const layout = [card.clientHeight, title.clientHeight, body.clientHeight, content.clientHeight, content.scrollHeight, content.scrollTop, footer.offsetHeight, validation.offsetHeight].join(',');
+		const layout = [
+			card.clientHeight,
+			title.clientHeight,
+			body.clientHeight,
+			content.clientHeight,
+			content.scrollHeight,
+			content.scrollTop,
+			footer.offsetHeight,
+			validation.offsetHeight
+		].join(',');
 		const stable = layout === previousLayout;
 		previousLayout = layout;
 		const bodyLaidOut = body.clientHeight > 0 || card.classList.contains('chat-question-carousel-collapsed');
-		return stable && bodyLaidOut &&
-			footer.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom &&
-			expectedLayout(layoutState);
+		return stable && bodyLaidOut && footer.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom && expectedLayout(layoutState);
 	}, 'Question carousel did not reach the expected height allocation');
 }
 
@@ -162,7 +193,7 @@ const textQuestion: IChatQuestion = {
 	type: 'text',
 	title: 'Project name',
 	message: 'What is the name of your project?',
-	defaultValue: 'my-project',
+	defaultValue: 'my-project'
 };
 
 const singleSelectQuestion: IChatQuestion = {
@@ -174,9 +205,9 @@ const singleSelectQuestion: IChatQuestion = {
 		{ id: 'ts', label: 'TypeScript - Strongly typed JavaScript', value: 'typescript' },
 		{ id: 'js', label: 'JavaScript - Dynamic scripting language', value: 'javascript' },
 		{ id: 'py', label: 'Python - General purpose language', value: 'python' },
-		{ id: 'rs', label: 'Rust - Systems programming', value: 'rust' },
+		{ id: 'rs', label: 'Rust - Systems programming', value: 'rust' }
 	],
-	defaultValue: 'ts',
+	defaultValue: 'ts'
 };
 
 const multiSelectQuestion: IChatQuestion = {
@@ -188,9 +219,9 @@ const multiSelectQuestion: IChatQuestion = {
 		{ id: 'lint', label: 'Linting', value: 'linting' },
 		{ id: 'fmt', label: 'Formatting', value: 'formatting' },
 		{ id: 'test', label: 'Testing', value: 'testing' },
-		{ id: 'ci', label: 'CI/CD Pipeline', value: 'ci' },
+		{ id: 'ci', label: 'CI/CD Pipeline', value: 'ci' }
 	],
-	defaultValue: ['lint', 'fmt'],
+	defaultValue: ['lint', 'fmt']
 };
 
 const markdownLinksQuestion: IChatQuestion = {
@@ -198,46 +229,50 @@ const markdownLinksQuestion: IChatQuestion = {
 	type: 'text',
 	title: 'Review results',
 	message: new MarkdownString('**Review the [VS Code documentation](https://code.visualstudio.com/docs) before continuing.**'),
-	detailedMessage: new MarkdownString([
-		'### [Related resources](https://code.visualstudio.com/docs)',
-		'',
-		'Read the [extension guide](https://code.visualstudio.com/api/get-started/your-first-extension) for more information.',
-		'',
-		'- **[VS Code repository](https://github.com/microsoft/vscode)**',
-		'- [Extension API](https://code.visualstudio.com/api)',
-	].join('\n')),
+	detailedMessage: new MarkdownString(
+		[
+			'### [Related resources](https://code.visualstudio.com/docs)',
+			'',
+			'Read the [extension guide](https://code.visualstudio.com/api/get-started/your-first-extension) for more information.',
+			'',
+			'- **[VS Code repository](https://github.com/microsoft/vscode)**',
+			'- [Extension API](https://code.visualstudio.com/api)'
+		].join('\n')
+	)
 };
 
 const planReviewQuestion: IChatQuestion = {
 	id: 'plan-review',
 	type: 'singleSelect',
 	title: 'Which approach should I take?',
-	detailedMessage: new MarkdownString([
-		'I found two ways to fix the flaky test. Both keep the public API unchanged.',
-		'',
-		'| Approach | Risk | Effort |',
-		'| --- | --- | --- |',
-		'| Retry the request in the helper | Low, hides real failures | Small |',
-		'| Wait for the server to report ready before starting | Medium, touches startup | Medium |',
-		'',
-		'The second option is what I would pick, **unless** you need the fix in this release:',
-		'',
-		'- It removes the race instead of masking it',
-		'- It adds one `ready` event to the server',
-		'',
-		'Let me know which one you prefer.',
-	].join('\n')),
+	detailedMessage: new MarkdownString(
+		[
+			'I found two ways to fix the flaky test. Both keep the public API unchanged.',
+			'',
+			'| Approach | Risk | Effort |',
+			'| --- | --- | --- |',
+			'| Retry the request in the helper | Low, hides real failures | Small |',
+			'| Wait for the server to report ready before starting | Medium, touches startup | Medium |',
+			'',
+			'The second option is what I would pick, **unless** you need the fix in this release:',
+			'',
+			'- It removes the race instead of masking it',
+			'- It adds one `ready` event to the server',
+			'',
+			'Let me know which one you prefer.'
+		].join('\n')
+	),
 	options: [
 		{ id: 'retry', label: 'Retry in the helper', value: 'retry' },
-		{ id: 'ready', label: 'Wait for ready', value: 'ready' },
+		{ id: 'ready', label: 'Wait for ready', value: 'ready' }
 	],
-	required: true,
+	required: true
 };
 
 // Boolean schema fields from MCP elicitation and the agent host are emitted as a required true/false single select.
 const booleanOptions: IChatQuestion['options'] = [
 	{ id: 'true', label: 'True', value: 'true' },
-	{ id: 'false', label: 'False', value: 'false' },
+	{ id: 'false', label: 'False', value: 'false' }
 ];
 
 const deleteBranchesQuestion: IChatQuestion = {
@@ -246,7 +281,7 @@ const deleteBranchesQuestion: IChatQuestion = {
 	title: 'Delete these 14 branches?',
 	options: booleanOptions,
 	allowFreeformInput: false,
-	required: true,
+	required: true
 };
 
 const publishDashboardQuestion: IChatQuestion = {
@@ -255,7 +290,7 @@ const publishDashboardQuestion: IChatQuestion = {
 	title: 'Publish the dashboard changes?',
 	message: 'Both queries passed validation. May I publish them to the shared dashboard?',
 	options: booleanOptions,
-	allowFreeformInput: true,
+	allowFreeformInput: true
 };
 
 const experimentGateQuestion: IChatQuestion = {
@@ -265,7 +300,7 @@ const experimentGateQuestion: IChatQuestion = {
 	description: 'Users in the control group keep the current layout until the experiment concludes.',
 	options: booleanOptions,
 	allowFreeformInput: false,
-	required: true,
+	required: true
 };
 
 const rolloutQuestion: IChatQuestion = {
@@ -275,9 +310,9 @@ const rolloutQuestion: IChatQuestion = {
 	options: [
 		{ id: 'canary', label: 'Canary rollout', value: 'canary' },
 		{ id: 'staged', label: 'Staged rollout', value: 'staged' },
-		{ id: 'all', label: 'Everyone at once', value: 'all' },
+		{ id: 'all', label: 'Everyone at once', value: 'all' }
 	],
-	allowFreeformInput: false,
+	allowFreeformInput: false
 };
 
 const telemetryQuestion: IChatQuestion = {
@@ -287,9 +322,9 @@ const telemetryQuestion: IChatQuestion = {
 	options: [
 		{ id: 'exposure', label: 'Exposure events', value: 'exposure' },
 		{ id: 'interaction', label: 'Interaction events', value: 'interaction' },
-		{ id: 'performance', label: 'Performance timings', value: 'performance' },
+		{ id: 'performance', label: 'Performance timings', value: 'performance' }
 	],
-	allowFreeformInput: false,
+	allowFreeformInput: false
 };
 
 const longContextMessage = [
@@ -300,9 +335,9 @@ const longContextMessage = [
 		'- Rename `build/lib/release.ts` to `build/lib/publish.ts` and update every import of `releaseVersion()`',
 		'- Replace the `--legacy-publish` flag in `scripts/nightly.sh` with the new `--channel` option',
 		'- Remove the deprecated `product.json#quality` fallback used by `getProductQuality()`',
-		'- Regenerate the lockfile so `pnpm-lock.yaml` matches the updated workspace manifests',
+		'- Regenerate the lockfile so `pnpm-lock.yaml` matches the updated workspace manifests'
 	].join('\n'),
-	'None of these steps can be undone automatically once the changes are pushed. If you are unsure, I can open a draft pull request first so the team can review it before anything is merged.',
+	'None of these steps can be undone automatically once the changes are pushed. If you are unsure, I can open a draft pull request first so the team can review it before anything is merged.'
 ].join('\n\n');
 
 const longContextQuestion: IChatQuestion = {
@@ -313,25 +348,27 @@ const longContextQuestion: IChatQuestion = {
 		{ id: 'apply', label: 'Apply the changes directly to the main branch and push them right away', value: 'apply' },
 		{ id: 'draft', label: 'Open a draft pull request so the whole team can review the changes first', value: 'draft' },
 		{ id: 'split', label: 'Split the work into smaller pull requests, one for each affected area', value: 'split' },
-		{ id: 'cancel', label: 'Do not make any changes and keep the repository exactly as it is today', value: 'cancel' },
+		{ id: 'cancel', label: 'Do not make any changes and keep the repository exactly as it is today', value: 'cancel' }
 	],
-	allowFreeformInput: true,
+	allowFreeformInput: true
 };
 
-const harnessSwitchQuestions: IChatQuestion[] = [{
-	id: 'reason',
-	type: 'singleSelect',
-	title: 'Why did you switch harnesses?',
-	options: [
-		{ id: 'preferLocal', label: 'I prefer the Local experience', value: 'preferLocal' },
-		{ id: 'missingFeature', label: 'A feature I need was unavailable', value: 'missingFeature' },
-		{ id: 'performance', label: 'Copilot was too slow', value: 'performance' },
-		{ id: 'reliability', label: 'Copilot did not work as expected', value: 'reliability' },
-		{ id: 'other', label: 'Something else', value: 'other' },
-	],
-	allowFreeformInput: false,
-	required: true,
-}];
+const harnessSwitchQuestions: IChatQuestion[] = [
+	{
+		id: 'reason',
+		type: 'singleSelect',
+		title: 'Why did you switch harnesses?',
+		options: [
+			{ id: 'preferLocal', label: 'I prefer the Local experience', value: 'preferLocal' },
+			{ id: 'missingFeature', label: 'A feature I need was unavailable', value: 'missingFeature' },
+			{ id: 'performance', label: 'Copilot was too slow', value: 'performance' },
+			{ id: 'reliability', label: 'Copilot did not work as expected', value: 'reliability' },
+			{ id: 'other', label: 'Something else', value: 'other' }
+		],
+		allowFreeformInput: false,
+		required: true
+	}
+];
 
 function createHarnessSwitchCarousel(): ChatQuestionCarouselData {
 	return new ChatQuestionCarouselData(harnessSwitchQuestions, true, 'fixture.harnessSwitchSurvey');
@@ -343,15 +380,15 @@ const harnessSwitchCarouselOptions: Partial<IChatQuestionCarouselOptions> = {
 		message: 'Thanks, your feedback has been recorded.',
 		description: new MarkdownString('Have specific feedback? [Share it on GitHub](https://github.com/microsoft/vscode/issues).'),
 		dismissLabel: 'Dismiss Feedback Acknowledgement',
-		onDidDismiss: () => { },
-	},
+		onDidDismiss: () => {}
+	}
 };
 
 const deploymentDescription = [
 	'Review the requirements before choosing a deployment strategy. The application serves several regions and must remain available during the rollout.',
 	'This release updates the database, background workers, and public API. Old and new clients must continue working while the release is in progress.',
 	'Monitor error rates, latency, and resource usage before increasing traffic. A rollback must preserve customer data and active requests.',
-	'Choose the approach that gives the team the best balance of safety and delivery speed.',
+	'Choose the approach that gives the team the best balance of safety and delivery speed.'
 ].join('\n\n');
 
 function createDeploymentCarousel(optionCount: number, description: string | undefined = deploymentDescription): ChatQuestionCarouselData {
@@ -367,264 +404,304 @@ function createDeploymentCarousel(optionCount: number, description: string | und
 		'Recreate deployment',
 		'Staged rollout',
 		'Gradual traffic shift',
-		'Maintenance window',
+		'Maintenance window'
 	];
-	return new ChatQuestionCarouselData([{
-		id: 'strategy',
-		type: 'singleSelect',
-		title: 'How should we deploy this release?',
-		description,
-		options: labels.slice(0, optionCount).map((label, index) => ({ id: `strategy-${index}`, label, value: `strategy-${index}` })),
-		allowFreeformInput: false,
-	}, {
-		id: 'reviewer',
-		type: 'text',
-		title: 'Who should review the release?',
-	}], true);
+	return new ChatQuestionCarouselData(
+		[
+			{
+				id: 'strategy',
+				type: 'singleSelect',
+				title: 'How should we deploy this release?',
+				description,
+				options: labels.slice(0, optionCount).map((label, index) => ({ id: `strategy-${index}`, label, value: `strategy-${index}` })),
+				allowFreeformInput: false
+			},
+			{
+				id: 'reviewer',
+				type: 'text',
+				title: 'Who should review the release?'
+			}
+		],
+		true
+	);
 }
 
 // ============================================================================
 // Fixtures
 // ============================================================================
 
-const defaultThemes = ['darkModern', 'light2026', 'darkPlus', 'lightPlus', 'visualStudioDark', 'visualStudioLight', 'darkHighContrast', 'lightHighContrast'] as const;
+const defaultThemes = [
+	'darkModern',
+	'light2026',
+	'darkPlus',
+	'lightPlus',
+	'visualStudioDark',
+	'visualStudioLight',
+	'darkHighContrast',
+	'lightHighContrast'
+] as const;
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	SingleTextQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([textQuestion])),
-	}),
-
-	SingleSelectQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([singleSelectQuestion])),
-	}),
-
-	AgentSessionsSingleSelectQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: defaultThemes,
-		expectedVisualDescriptions: ['The custom answer editor is a single, uniform input surface without an inset panel-colored editor area or gutters.'],
-		virtualTime: { enabled: false },
-		render: context => renderAgentSessionsCarousel(context, createCarousel([singleSelectQuestion])),
-	}),
-
-	AgentSessionsBooleanCustomAnswer: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: defaultThemes,
-		expectedVisualDescriptions: ['Yes and No appear as vertical options above the custom answer editor, which uses the same input frame as other single-select questions.'],
-		virtualTime: { enabled: false },
-		render: context => renderAgentSessionsCarousel(context, createCarousel([publishDashboardQuestion])),
-	}),
-
-	MultiSelectQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([multiSelectQuestion])),
-	}),
-
-	BooleanQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => {
-			const carousel = createCarousel([deleteBranchesQuestion]);
-			carousel.message = new MarkdownString([
-				'These branches have already been merged into `main`:',
-				'',
-				'- `connor/fix-terminal-links`',
-				'- `connor/chat-carousel-fixtures`',
-				'- `alex/update-codicons`',
-			].join('\n'));
-			renderCarousel(context, carousel);
-		},
-	}),
-
-	MultiStepWithBoolean: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([
-			experimentGateQuestion,
-			rolloutQuestion,
-			telemetryQuestion,
-		])),
-	}),
-
-	LongContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => {
-			const carousel = createCarousel([longContextQuestion]);
-			carousel.message = new MarkdownString(longContextMessage);
-			renderCarousel(context, carousel);
-		},
-	}),
-
-	MultipleQuestions: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([
-			textQuestion,
-			singleSelectQuestion,
-			multiSelectQuestion,
-		])),
-	}),
-
-	LongBodyOverflow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		expectedVisualDescriptions: ['The pinned title is followed by a single scrolling body containing the long question details and all answers, with the navigation footer below it.'],
-		render: context => renderLayoutCarousel(context, createDeploymentCarousel(12), hasOverflowingBody),
-	}),
-
-	CarouselMessageOverflow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => {
-			const carousel = createDeploymentCarousel(12, '');
-			carousel.message = new MarkdownString(deploymentDescription);
-			return renderLayoutCarousel(context, carousel, hasOverflowingBody);
-		},
-	}),
-
-	AnswersBorrowUnusedHeight: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		expectedVisualDescriptions: ['With no question details, the card is available to the seven fully visible answers without scrolling.'],
-		render: context => renderLayoutCarousel(context, createDeploymentCarousel(7, ''), layout =>
-			hasFullyVisibleBody(layout) && layout.answers.offsetHeight > layout.maxHeight / 2),
-	}),
-
-	CompactQuestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderLayoutCarousel(context, createDeploymentCarousel(2, ''), layout =>
-			hasFullyVisibleBody(layout) && layout.card.offsetHeight < layout.maxHeight),
-	}),
-
-	CollapsedQuestions: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => {
-			const carousel = createDeploymentCarousel(12);
-			carousel.draftCollapsed = true;
-			return renderLayoutCarousel(context, carousel, ({ title, content }) => title.clientHeight > 0 && content.clientHeight === 0);
-		},
-	}),
-
-	ValidationError: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderLayoutCarousel(context, createCarousel([{
-			id: 'owner',
-			type: 'text',
-			title: 'Who owns this release?',
-			description: deploymentDescription,
-			detailedMessage: new MarkdownString('Provide a release owner before continuing.'),
-			required: true,
-		}], false), ({ title, content }) =>
-			title.clientHeight > 0 && content.clientHeight > 0 &&
-			context.container.querySelector<HTMLElement>('.chat-question-validation-message')!.offsetHeight > 0,
-			part => {
-				const submit = part.domNode.querySelector<HTMLElement>('.chat-question-submit-button');
-				if (!submit) {
-					throw new Error('Expected a Submit button');
-				}
-				submit.click();
-			}),
-	}),
-
-	CompletedConversation: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => {
-			const carousel = createCarousel(Array.from({ length: 10 }, (_, index) => ({
-				id: `review-${index}`,
-				type: 'text',
-				title: `Release checklist item ${index + 1}`,
-			})));
-			carousel.answerPresentation = 'conversation';
-			carousel.isUsed = true;
-			carousel.data = Object.fromEntries(carousel.questions.map(question => [question.id, 'Reviewed and approved']));
-			renderCarousel(context, carousel);
-		},
-	}),
-
-	ExpandedCompletedConversation: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: async context => {
-			const carousel = createDeploymentCarousel(12, '');
-			carousel.questions.splice(1);
-			carousel.answerPresentation = 'conversation';
-			carousel.isUsed = true;
-			carousel.data = { strategy: { selectedValue: 'strategy-0' } };
-			renderCarousel(context, carousel, false, {}, part => {
-				const answer = part.domNode.querySelector<HTMLElement>('.chat-question-answer-collapsible .monaco-button');
-				if (!answer) {
-					throw new Error('Expected an expandable answer');
-				}
-				answer.click();
-			});
-			await waitForFixtureCondition(() => {
-				const card = context.container.querySelector<HTMLElement>('.chat-question-carousel-container')!;
-				const options = card.querySelectorAll('.chat-question-summary-option');
-				return options.length === 12 && card.clientHeight > Math.min(420, dom.getWindow(card).innerHeight * 0.45);
-			}, 'Completed answer options must expand beyond the interactive height limit');
-		},
-	}),
-
-	HarnessSwitchSurveyReason: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderCarousel(context, createHarnessSwitchCarousel(), true, harnessSwitchCarouselOptions),
-	}),
-
-	HarnessSwitchSurveySubmitted: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderCarousel(context, createHarnessSwitchCarousel(), true, harnessSwitchCarouselOptions, part => {
-			const option = part.domNode.querySelector<HTMLElement>('.chat-question-list-item');
-			if (!option) {
-				throw new Error('Expected the harness switch survey reason option.');
-			}
-			option.click();
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		SingleTextQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([textQuestion]))
 		}),
-	}),
 
-	NoSkip: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([singleSelectQuestion], false)),
-	}),
+		SingleSelectQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([singleSelectQuestion]))
+		}),
 
-	MarkdownLinks: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Links use theme-provided colors. In high-contrast themes, all links in the carousel message, bold question title, detailed heading, paragraph, and list are underlined. Normal themes retain their existing link styling.'],
-		render: (context) => {
-			const carousel = createCarousel([markdownLinksQuestion]);
-			carousel.message = new MarkdownString('See **[question guidance](https://code.visualstudio.com/docs/copilot/chat/chat-agent-mode)**.');
-			renderCarousel(context, carousel);
-		},
-	}),
+		AgentSessionsSingleSelectQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: defaultThemes,
+			expectedVisualDescriptions: ['The custom answer editor is a single, uniform input surface without an inset panel-colored editor area or gutters.'],
+			virtualTime: { enabled: false },
+			render: context => renderAgentSessionsCarousel(context, createCarousel([singleSelectQuestion]))
+		}),
 
-	MarkdownTableAndParagraphs: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderCarousel(context, createCarousel([planReviewQuestion])),
-	}),
+		AgentSessionsBooleanCustomAnswer: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: defaultThemes,
+			expectedVisualDescriptions: [
+				'Yes and No appear as vertical options above the custom answer editor, which uses the same input frame as other single-select questions.'
+			],
+			virtualTime: { enabled: false },
+			render: context => renderAgentSessionsCarousel(context, createCarousel([publishDashboardQuestion]))
+		}),
 
-	SubmittedSummary: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => {
-			const carousel = createCarousel([textQuestion, singleSelectQuestion, multiSelectQuestion]);
-			carousel.isUsed = true;
-			carousel.data = {
-				'project-name': 'my-app',
-				'language': { selectedValue: 'typescript', freeformValue: undefined },
-				'features': { selectedValues: ['linting', 'formatting'], freeformValue: undefined },
-			};
-			renderCarousel(context, carousel);
-		},
-	}),
+		MultiSelectQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([multiSelectQuestion]))
+		}),
 
-	SkippedSummary: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => {
-			const carousel = createCarousel([textQuestion, singleSelectQuestion]);
-			carousel.isUsed = true;
-			carousel.data = {};
-			renderCarousel(context, carousel);
-		},
-	}),
-});
+		BooleanQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => {
+				const carousel = createCarousel([deleteBranchesQuestion]);
+				carousel.message = new MarkdownString(
+					[
+						'These branches have already been merged into `main`:',
+						'',
+						'- `connor/fix-terminal-links`',
+						'- `connor/chat-carousel-fixtures`',
+						'- `alex/update-codicons`'
+					].join('\n')
+				);
+				renderCarousel(context, carousel);
+			}
+		}),
+
+		MultiStepWithBoolean: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([experimentGateQuestion, rolloutQuestion, telemetryQuestion]))
+		}),
+
+		LongContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => {
+				const carousel = createCarousel([longContextQuestion]);
+				carousel.message = new MarkdownString(longContextMessage);
+				renderCarousel(context, carousel);
+			}
+		}),
+
+		MultipleQuestions: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([textQuestion, singleSelectQuestion, multiSelectQuestion]))
+		}),
+
+		LongBodyOverflow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			expectedVisualDescriptions: [
+				'The pinned title is followed by a single scrolling body containing the long question details and all answers, with the navigation footer below it.'
+			],
+			render: context => renderLayoutCarousel(context, createDeploymentCarousel(12), hasOverflowingBody)
+		}),
+
+		CarouselMessageOverflow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context => {
+				const carousel = createDeploymentCarousel(12, '');
+				carousel.message = new MarkdownString(deploymentDescription);
+				return renderLayoutCarousel(context, carousel, hasOverflowingBody);
+			}
+		}),
+
+		AnswersBorrowUnusedHeight: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			expectedVisualDescriptions: ['With no question details, the card is available to the seven fully visible answers without scrolling.'],
+			render: context =>
+				renderLayoutCarousel(
+					context,
+					createDeploymentCarousel(7, ''),
+					layout => hasFullyVisibleBody(layout) && layout.answers.offsetHeight > layout.maxHeight / 2
+				)
+		}),
+
+		CompactQuestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderLayoutCarousel(
+					context,
+					createDeploymentCarousel(2, ''),
+					layout => hasFullyVisibleBody(layout) && layout.card.offsetHeight < layout.maxHeight
+				)
+		}),
+
+		CollapsedQuestions: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context => {
+				const carousel = createDeploymentCarousel(12);
+				carousel.draftCollapsed = true;
+				return renderLayoutCarousel(context, carousel, ({ title, content }) => title.clientHeight > 0 && content.clientHeight === 0);
+			}
+		}),
+
+		ValidationError: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderLayoutCarousel(
+					context,
+					createCarousel(
+						[
+							{
+								id: 'owner',
+								type: 'text',
+								title: 'Who owns this release?',
+								description: deploymentDescription,
+								detailedMessage: new MarkdownString('Provide a release owner before continuing.'),
+								required: true
+							}
+						],
+						false
+					),
+					({ title, content }) =>
+						title.clientHeight > 0 &&
+						content.clientHeight > 0 &&
+						context.container.querySelector<HTMLElement>('.chat-question-validation-message')!.offsetHeight > 0,
+					part => {
+						const submit = part.domNode.querySelector<HTMLElement>('.chat-question-submit-button');
+						if (!submit) {
+							throw new Error('Expected a Submit button');
+						}
+						submit.click();
+					}
+				)
+		}),
+
+		CompletedConversation: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => {
+				const carousel = createCarousel(
+					Array.from({ length: 10 }, (_, index) => ({
+						id: `review-${index}`,
+						type: 'text',
+						title: `Release checklist item ${index + 1}`
+					}))
+				);
+				carousel.answerPresentation = 'conversation';
+				carousel.isUsed = true;
+				carousel.data = Object.fromEntries(carousel.questions.map(question => [question.id, 'Reviewed and approved']));
+				renderCarousel(context, carousel);
+			}
+		}),
+
+		ExpandedCompletedConversation: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: async context => {
+				const carousel = createDeploymentCarousel(12, '');
+				carousel.questions.splice(1);
+				carousel.answerPresentation = 'conversation';
+				carousel.isUsed = true;
+				carousel.data = { strategy: { selectedValue: 'strategy-0' } };
+				renderCarousel(context, carousel, false, {}, part => {
+					const answer = part.domNode.querySelector<HTMLElement>('.chat-question-answer-collapsible .monaco-button');
+					if (!answer) {
+						throw new Error('Expected an expandable answer');
+					}
+					answer.click();
+				});
+				await waitForFixtureCondition(() => {
+					const card = context.container.querySelector<HTMLElement>('.chat-question-carousel-container')!;
+					const options = card.querySelectorAll('.chat-question-summary-option');
+					return options.length === 12 && card.clientHeight > Math.min(420, dom.getWindow(card).innerHeight * 0.45);
+				}, 'Completed answer options must expand beyond the interactive height limit');
+			}
+		}),
+
+		HarnessSwitchSurveyReason: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createHarnessSwitchCarousel(), true, harnessSwitchCarouselOptions)
+		}),
+
+		HarnessSwitchSurveySubmitted: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderCarousel(context, createHarnessSwitchCarousel(), true, harnessSwitchCarouselOptions, part => {
+					const option = part.domNode.querySelector<HTMLElement>('.chat-question-list-item');
+					if (!option) {
+						throw new Error('Expected the harness switch survey reason option.');
+					}
+					option.click();
+				})
+		}),
+
+		NoSkip: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([singleSelectQuestion], false))
+		}),
+
+		MarkdownLinks: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Links use theme-provided colors. In high-contrast themes, all links in the carousel message, bold question title, detailed heading, paragraph, and list are underlined. Normal themes retain their existing link styling.'
+			],
+			render: context => {
+				const carousel = createCarousel([markdownLinksQuestion]);
+				carousel.message = new MarkdownString('See **[question guidance](https://code.visualstudio.com/docs/copilot/chat/chat-agent-mode)**.');
+				renderCarousel(context, carousel);
+			}
+		}),
+
+		MarkdownTableAndParagraphs: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderCarousel(context, createCarousel([planReviewQuestion]))
+		}),
+
+		SubmittedSummary: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => {
+				const carousel = createCarousel([textQuestion, singleSelectQuestion, multiSelectQuestion]);
+				carousel.isUsed = true;
+				carousel.data = {
+					'project-name': 'my-app',
+					'language': { selectedValue: 'typescript', freeformValue: undefined },
+					'features': { selectedValues: ['linting', 'formatting'], freeformValue: undefined }
+				};
+				renderCarousel(context, carousel);
+			}
+		}),
+
+		SkippedSummary: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => {
+				const carousel = createCarousel([textQuestion, singleSelectQuestion]);
+				carousel.isUsed = true;
+				carousel.data = {};
+				renderCarousel(context, carousel);
+			}
+		})
+	}
+);

@@ -120,7 +120,6 @@ export interface IKeybindingsRegistry {
  * Stores all built-in and extension-provided keybindings (but not ones that user defines themselves)
  */
 class KeybindingsRegistryImpl implements IKeybindingsRegistry {
-
 	private _coreKeybindings: LinkedList<IKeybindingItem>;
 	private _coreKeybindingRules: LinkedList<IKeybindingRule>;
 	private _extensionKeybindings: IKeybindingItem[];
@@ -180,7 +179,11 @@ class KeybindingsRegistryImpl implements IKeybindingsRegistry {
 		}
 
 		const removeRule = this._coreKeybindingRules.push(rule);
-		result.add(toDisposable(() => { removeRule(); }));
+		result.add(
+			toDisposable(() => {
+				removeRule();
+			})
+		);
 
 		return result;
 	}
@@ -208,10 +211,7 @@ class KeybindingsRegistryImpl implements IKeybindingsRegistry {
 	}
 
 	public registerCommandAndKeybindingRule(desc: ICommandAndKeybindingRule): IDisposable {
-		return combinedDisposable(
-			this.registerKeybindingRule(desc),
-			CommandsRegistry.registerCommand(desc)
-		);
+		return combinedDisposable(this.registerKeybindingRule(desc), CommandsRegistry.registerCommand(desc));
 	}
 
 	public registerKeybindingAlias(alias: IKeybindingAlias): IDisposable {
@@ -222,7 +222,16 @@ class KeybindingsRegistryImpl implements IKeybindingsRegistry {
 		return Array.from(this._keybindingAliases);
 	}
 
-	private _registerDefaultKeybinding(keybinding: Keybinding, commandId: string, commandArgs: any, weight1: number, weight2: number, when: ContextKeyExpression | null | undefined, systemWide: boolean | undefined, repeat: ContextKeyExpression | undefined): IDisposable {
+	private _registerDefaultKeybinding(
+		keybinding: Keybinding,
+		commandId: string,
+		commandArgs: any,
+		weight1: number,
+		weight2: number,
+		when: ContextKeyExpression | null | undefined,
+		systemWide: boolean | undefined,
+		repeat: ContextKeyExpression | undefined
+	): IDisposable {
 		const remove = this._coreKeybindings.push({
 			keybinding: keybinding,
 			command: commandId,

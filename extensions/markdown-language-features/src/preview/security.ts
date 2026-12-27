@@ -6,7 +6,6 @@
 import * as vscode from 'vscode';
 import { MarkdownPreviewManager } from './previewManager';
 
-
 export const enum MarkdownPreviewSecurityLevel {
 	Strict = 0,
 	AllowInsecureContent = 1,
@@ -34,10 +33,7 @@ export class ExtensionContentSecurityPolicyArbiter implements ContentSecurityPol
 	readonly #globalState: vscode.Memento;
 	readonly #workspaceState: vscode.Memento;
 
-	constructor(
-		globalState: vscode.Memento,
-		workspaceState: vscode.Memento
-	) {
+	constructor(globalState: vscode.Memento, workspaceState: vscode.Memento) {
 		this.#globalState = globalState;
 		this.#workspaceState = workspaceState;
 	}
@@ -90,14 +86,10 @@ export class ExtensionContentSecurityPolicyArbiter implements ContentSecurityPol
 }
 
 export class PreviewSecuritySelector {
-
 	readonly #cspArbiter: ContentSecurityPolicyArbiter;
 	readonly #webviewManager: MarkdownPreviewManager;
 
-	public constructor(
-		cspArbiter: ContentSecurityPolicyArbiter,
-		webviewManager: MarkdownPreviewManager
-	) {
+	public constructor(cspArbiter: ContentSecurityPolicyArbiter, webviewManager: MarkdownPreviewManager) {
 		this.#cspArbiter = cspArbiter;
 		this.#webviewManager = webviewManager;
 	}
@@ -116,34 +108,43 @@ export class PreviewSecuritySelector {
 			[
 				{
 					type: MarkdownPreviewSecurityLevel.Strict,
-					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.Strict) + vscode.l10n.t("Strict"),
-					description: vscode.l10n.t("Only load secure content"),
-				}, {
+					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.Strict) + vscode.l10n.t('Strict'),
+					description: vscode.l10n.t('Only load secure content')
+				},
+				{
 					type: MarkdownPreviewSecurityLevel.AllowInsecureLocalContent,
-					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowInsecureLocalContent) + vscode.l10n.t("Allow insecure local content"),
-					description: vscode.l10n.t("Enable loading content over http served from localhost"),
-				}, {
+					label:
+						markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowInsecureLocalContent) +
+						vscode.l10n.t('Allow insecure local content'),
+					description: vscode.l10n.t('Enable loading content over http served from localhost')
+				},
+				{
 					type: MarkdownPreviewSecurityLevel.AllowInsecureContent,
-					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowInsecureContent) + vscode.l10n.t("Allow insecure content"),
-					description: vscode.l10n.t("Enable loading content over http"),
-				}, {
+					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowInsecureContent) + vscode.l10n.t('Allow insecure content'),
+					description: vscode.l10n.t('Enable loading content over http')
+				},
+				{
 					type: MarkdownPreviewSecurityLevel.AllowScriptsAndAllContent,
-					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowScriptsAndAllContent) + vscode.l10n.t("Disable"),
-					description: vscode.l10n.t("Allow all content and script execution. Not recommended"),
-				}, {
+					label: markActiveWhen(currentSecurityLevel === MarkdownPreviewSecurityLevel.AllowScriptsAndAllContent) + vscode.l10n.t('Disable'),
+					description: vscode.l10n.t('Allow all content and script execution. Not recommended')
+				},
+				{
 					type: 'moreinfo',
-					label: vscode.l10n.t("More Information"),
+					label: vscode.l10n.t('More Information'),
 					description: ''
-				}, {
+				},
+				{
 					type: 'toggle',
 					label: this.#cspArbiter.shouldDisableSecurityWarnings()
-						? vscode.l10n.t("Enable preview security warnings in this workspace")
-						: vscode.l10n.t("Disable preview security warning in this workspace"),
-					description: vscode.l10n.t("Does not affect the content security level")
-				},
-			], {
-			placeHolder: vscode.l10n.t("Select security settings for Markdown previews in this workspace"),
-		});
+						? vscode.l10n.t('Enable preview security warnings in this workspace')
+						: vscode.l10n.t('Disable preview security warning in this workspace'),
+					description: vscode.l10n.t('Does not affect the content security level')
+				}
+			],
+			{
+				placeHolder: vscode.l10n.t('Select security settings for Markdown previews in this workspace')
+			}
+		);
 		if (!selection) {
 			return;
 		}

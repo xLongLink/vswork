@@ -14,26 +14,33 @@ import { AbstractChatResponseFileChangesService, IChatResponseFileChangesOpenCon
 export function toChatFileChangeEditorResource(diff: IEditSessionEntryDiff) {
 	return {
 		original: { resource: diff.isCreated ? undefined : diff.originalURI },
-		modified: { resource: diff.isDeleted ? undefined : diff.modifiedSnapshotURI ?? diff.modifiedURI },
-		goToFileResource: diff.modifiedURI,
+		modified: { resource: diff.isDeleted ? undefined : (diff.modifiedSnapshotURI ?? diff.modifiedURI) },
+		goToFileResource: diff.modifiedURI
 	};
 }
 
 /** Opens chat-produced file changes in the standard multi-diff editor. */
-export function openChatFileChanges(editorService: IEditorService, label: string, diffs: readonly IEditSessionEntryDiff[], sideBySide = false, options?: IEditorOptions): void {
+export function openChatFileChanges(
+	editorService: IEditorService,
+	label: string,
+	diffs: readonly IEditSessionEntryDiff[],
+	sideBySide = false,
+	options?: IEditorOptions
+): void {
 	const source = URI.parse(`multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`);
-	void editorService.openEditor({
-		multiDiffSource: source,
-		label,
-		resources: diffs.map(toChatFileChangeEditorResource),
-		options,
-	}, sideBySide ? SIDE_GROUP : ACTIVE_GROUP);
+	void editorService.openEditor(
+		{
+			multiDiffSource: source,
+			label,
+			resources: diffs.map(toChatFileChangeEditorResource),
+			options
+		},
+		sideBySide ? SIDE_GROUP : ACTIVE_GROUP
+	);
 }
 
 export class EditorChatResponseFileChangesService extends AbstractChatResponseFileChangesService {
-	constructor(
-		@IEditorService private readonly editorService: IEditorService,
-	) {
+	constructor(@IEditorService private readonly editorService: IEditorService) {
 		super();
 	}
 
@@ -45,6 +52,6 @@ export class EditorChatResponseFileChangesService extends AbstractChatResponseFi
 		if (!diffs?.length) {
 			return;
 		}
-		openChatFileChanges(this.editorService, localize('chatTurnPills.changes.title', "Turn File Changes"), diffs);
+		openChatFileChanges(this.editorService, localize('chatTurnPills.changes.title', 'Turn File Changes'), diffs);
 	}
 }

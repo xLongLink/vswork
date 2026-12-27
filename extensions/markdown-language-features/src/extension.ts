@@ -33,9 +33,9 @@ function startServer(context: vscode.ExtensionContext, parser: IMdParser): Promi
 	// The unbundled server is resolved like an import: the pnpm workspace usually installs it in a
 	// parent node_modules folder rather than in this extension's.
 	const serverModule = isDebugBuild
-		// For local non bundled version of vscode-markdown-languageserver
-		// ? require.resolve('vscode-markdown-languageserver/out/node/workerMain')
-		? require.resolve('vscode-markdown-languageserver/dist/node/workerMain')
+		? // For local non bundled version of vscode-markdown-languageserver
+			// ? require.resolve('vscode-markdown-languageserver/out/node/workerMain')
+			require.resolve('vscode-markdown-languageserver/dist/node/workerMain')
 		: context.asAbsolutePath('./dist/serverWorkerMain');
 
 	// The debug options for the server

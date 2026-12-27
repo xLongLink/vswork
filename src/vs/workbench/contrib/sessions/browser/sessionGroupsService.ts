@@ -15,9 +15,20 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { normalizeHexColor } from '../../../common/appearanceCustomization/appearanceValue.js';
 import { ISession, isSessionArchiveConfirmed } from '../../../services/sessions/common/session.js';
-import { IMigratedSessionsListState, onDidChangeMachineSessionsListStateExternally, readMachineSessionsListState, storeMachineSessionsListState } from '../../../services/sessions/common/sessionsListStorage.js';
+import {
+	IMigratedSessionsListState,
+	onDidChangeMachineSessionsListStateExternally,
+	readMachineSessionsListState,
+	storeMachineSessionsListState
+} from '../../../services/sessions/common/sessionsListStorage.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
-import { ISessionSectionOrderService, ISessionSectionPositions, resolveSectionOrder, restoreSectionOrderPositions, spliceSectionOrder } from '../../../services/sessions/browser/sessionSectionOrderService.js';
+import {
+	ISessionSectionOrderService,
+	ISessionSectionPositions,
+	resolveSectionOrder,
+	restoreSectionOrderPositions,
+	spliceSectionOrder
+} from '../../../services/sessions/browser/sessionSectionOrderService.js';
 
 /** Local appearance overrides for custom groups and grouping sections. */
 export interface ISessionGroupAppearance {
@@ -30,7 +41,7 @@ export interface ISessionGroupAppearance {
 function normalizeAppearancePatch(patch: ISessionGroupAppearance): ISessionGroupAppearance {
 	return {
 		...(Object.hasOwn(patch, 'icon') ? { icon: patch.icon } : {}),
-		...(Object.hasOwn(patch, 'color') ? { color: patch.color === undefined ? undefined : normalizeHexColor(patch.color) ?? patch.color } : {}),
+		...(Object.hasOwn(patch, 'color') ? { color: patch.color === undefined ? undefined : (normalizeHexColor(patch.color) ?? patch.color) } : {})
 	};
 }
 
@@ -96,7 +107,6 @@ export function getSessionGroupIdOfSection(sectionId: string): string | undefine
  * A group whose parent is not among them counts as a top-level group.
  */
 export class SessionGroupTree {
-
 	private readonly groupsById = new Map<string, ISessionGroup>();
 	private readonly subgroupsByParentId = new Map<string | undefined, readonly ISessionGroup[]>();
 
@@ -105,7 +115,10 @@ export class SessionGroupTree {
 	 * top-level groups when it is `undefined`, into their user-managed order.
 	 * They are given newest first, which is also the default order.
 	 */
-	constructor(groups: Iterable<ISessionGroup>, orderSubgroups: (subgroups: readonly ISessionGroup[], parentId: string | undefined) => readonly ISessionGroup[] = subgroups => subgroups) {
+	constructor(
+		groups: Iterable<ISessionGroup>,
+		orderSubgroups: (subgroups: readonly ISessionGroup[], parentId: string | undefined) => readonly ISessionGroup[] = subgroups => subgroups
+	) {
 		for (const group of groups) {
 			this.groupsById.set(group.id, group);
 		}
@@ -120,7 +133,13 @@ export class SessionGroupTree {
 			subgroups.push(group);
 		}
 		for (const [parentId, subgroups] of subgroupsByParentId) {
-			this.subgroupsByParentId.set(parentId, orderSubgroups(subgroups.sort((a, b) => b.createdAt - a.createdAt), parentId));
+			this.subgroupsByParentId.set(
+				parentId,
+				orderSubgroups(
+					subgroups.sort((a, b) => b.createdAt - a.createdAt),
+					parentId
+				)
+			);
 		}
 	}
 
@@ -354,7 +373,11 @@ interface ISerializedState {
  * and that remains once the last group is deleted, so they do not make the device own its state.
  */
 function isUserMadeGroupsState(state: Partial<ISerializedState> | null | undefined): boolean {
-	return !!state && ((Array.isArray(state.groups) && state.groups.length > 0) || (!!state.sectionAppearance && typeof state.sectionAppearance === 'object' && Object.keys(state.sectionAppearance).length > 0));
+	return (
+		!!state &&
+		((Array.isArray(state.groups) && state.groups.length > 0) ||
+			(!!state.sectionAppearance && typeof state.sectionAppearance === 'object' && Object.keys(state.sectionAppearance).length > 0))
+	);
 }
 
 function parseGroupsState(raw: string | undefined): Partial<ISerializedState> | undefined {
@@ -363,7 +386,7 @@ function parseGroupsState(raw: string | undefined): Partial<ISerializedState> | 
 	}
 	try {
 		const state: unknown = JSON.parse(raw);
-		return state && typeof state === 'object' ? state as Partial<ISerializedState> : undefined;
+		return state && typeof state === 'object' ? (state as Partial<ISerializedState>) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -400,11 +423,15 @@ function migrateSyncedGroupsState(syncedRaw: string, raw: string | undefined): I
 }
 
 function getValidGroups(state: Partial<ISerializedState> | undefined): ISessionGroup[] {
-	return Array.isArray(state?.groups) ? state.groups.filter((group: ISessionGroup | null | undefined): group is ISessionGroup => !!group && typeof group.id === 'string' && typeof group.name === 'string') : [];
+	return Array.isArray(state?.groups)
+		? state.groups.filter(
+				(group: ISessionGroup | null | undefined): group is ISessionGroup => !!group && typeof group.id === 'string' && typeof group.name === 'string'
+			)
+		: [];
 }
 
 function getRecord<T>(record: unknown): Record<string, T> {
-	return record && typeof record === 'object' ? record as Record<string, T> : {};
+	return record && typeof record === 'object' ? (record as Record<string, T>) : {};
 }
 
 /**
@@ -429,15 +456,17 @@ function mergeGroupsState(profileRaw: string, raw: string | undefined): IMigrate
 		groups: [...deviceGroups, ...profileGroups],
 		membership,
 		sectionMembership: { ...getRecord<string>(profile.sectionMembership), ...getRecord<string>(device?.sectionMembership) },
-		sectionAppearance: { ...getRecord<ISessionGroupAppearance>(profile.sectionAppearance), ...getRecord<ISessionGroupAppearance>(device?.sectionAppearance) },
+		sectionAppearance: {
+			...getRecord<ISessionGroupAppearance>(profile.sectionAppearance),
+			...getRecord<ISessionGroupAppearance>(device?.sectionAppearance)
+		},
 		[EXPLICITLY_UNGROUPED_FIELD]: [...ungrouped],
-		subgroupOrders: { ...getRecord<readonly string[]>(profile.subgroupOrders), ...getRecord<readonly string[]>(device?.subgroupOrders) },
+		subgroupOrders: { ...getRecord<readonly string[]>(profile.subgroupOrders), ...getRecord<readonly string[]>(device?.subgroupOrders) }
 	};
 	return { value: JSON.stringify(state), userMade: isUserMadeGroupsState(state) };
 }
 
 export class SessionGroupsService extends Disposable implements ISessionGroupsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly STORAGE_KEY = 'sessionsListControl.localGroups';
@@ -500,7 +529,7 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 		@IStorageService private readonly storageService: IStorageService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionSectionOrderService private readonly sectionOrderService: ISessionSectionOrderService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -522,138 +551,159 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 		// sessions, so its sessions disappear until the next refresh. Clearing
 		// membership here would turn that transient gap into a permanent,
 		// unrecoverable loss of the user's grouping.
-		this._register(this.sessionsManagementService.onDidChangeSessions(e => {
-			const identityChanges = new Set<string>();
-			const identitiesChanged = this.migratePreviousIdentities([...e.added, ...e.changed], identityChanges);
-			const transientMembershipChanged = new Set<string>();
-			const inFlightSessionIds = new Set(this.sessionsManagementService.getInFlightNewSessionRequests().map(session => session.sessionId));
-			for (const session of e.added) {
-				if (inFlightSessionIds.has(session.sessionId) && this.isMainComposerSession(session.sessionId) && this.capturePendingNewSessionGroup(session.sessionId)) {
-					transientMembershipChanged.add(session.sessionId);
+		this._register(
+			this.sessionsManagementService.onDidChangeSessions(e => {
+				const identityChanges = new Set<string>();
+				const identitiesChanged = this.migratePreviousIdentities([...e.added, ...e.changed], identityChanges);
+				const transientMembershipChanged = new Set<string>();
+				const inFlightSessionIds = new Set(this.sessionsManagementService.getInFlightNewSessionRequests().map(session => session.sessionId));
+				for (const session of e.added) {
+					if (
+						inFlightSessionIds.has(session.sessionId) &&
+						this.isMainComposerSession(session.sessionId) &&
+						this.capturePendingNewSessionGroup(session.sessionId)
+					) {
+						transientMembershipChanged.add(session.sessionId);
+					}
 				}
-			}
-			for (const session of e.removed) {
-				// A send of a draft slot keeps its group until its request ends, also while its session drops out of the list.
-				if (!this._slotSendSessionIds.has(session.sessionId) && this.deleteInFlightSessionGroup(session.sessionId)) {
-					transientMembershipChanged.add(session.sessionId);
+				for (const session of e.removed) {
+					// A send of a draft slot keeps its group until its request ends, also while its session drops out of the list.
+					if (!this._slotSendSessionIds.has(session.sessionId) && this.deleteInFlightSessionGroup(session.sessionId)) {
+						transientMembershipChanged.add(session.sessionId);
+					}
 				}
-			}
-			const visibleSessionIds = new Set(this.sessionsManagementService.getSessions().map(session => session.sessionId));
-			for (const sessionId of this._inFlightSessionGroups.keys()) {
-				if (!visibleSessionIds.has(sessionId) && !this._slotSendSessionIds.has(sessionId)) {
-					this._inFlightSessionGroups.delete(sessionId);
-					transientMembershipChanged.add(sessionId);
+				const visibleSessionIds = new Set(this.sessionsManagementService.getSessions().map(session => session.sessionId));
+				for (const sessionId of this._inFlightSessionGroups.keys()) {
+					if (!visibleSessionIds.has(sessionId) && !this._slotSendSessionIds.has(sessionId)) {
+						this._inFlightSessionGroups.delete(sessionId);
+						transientMembershipChanged.add(sessionId);
+					}
 				}
-			}
-			for (const sessionId of this._pendingGroupTakenSessionIds) {
-				if (!visibleSessionIds.has(sessionId)) {
-					this._pendingGroupTakenSessionIds.delete(sessionId);
+				for (const sessionId of this._pendingGroupTakenSessionIds) {
+					if (!visibleSessionIds.has(sessionId)) {
+						this._pendingGroupTakenSessionIds.delete(sessionId);
+					}
 				}
-			}
-			const changed = new Set(identityChanges);
-			const archivedStateChanged = this.removeArchivedMembership([...e.added, ...e.changed], changed);
-			this.updateDefaultPlacement(this.sessionsManagementService.getSessions(), changed);
-			if (identitiesChanged || archivedStateChanged || changed.size > 0) {
-				this.save();
-			}
-			for (const sessionId of transientMembershipChanged) {
-				changed.add(sessionId);
-			}
-			if (identitiesChanged || changed.size > 0) {
-				this._onDidChange.fire({ groupsChanged: false, membershipChanged: changed });
-			}
+				const changed = new Set(identityChanges);
+				const archivedStateChanged = this.removeArchivedMembership([...e.added, ...e.changed], changed);
+				this.updateDefaultPlacement(this.sessionsManagementService.getSessions(), changed);
+				if (identitiesChanged || archivedStateChanged || changed.size > 0) {
+					this.save();
+				}
+				for (const sessionId of transientMembershipChanged) {
+					changed.add(sessionId);
+				}
+				if (identitiesChanged || changed.size > 0) {
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: changed });
+				}
+			})
+		);
 
-		}));
+		this._register(
+			this.sessionsManagementService.onDidDeleteSession(session => {
+				const membershipDeleted = this._membership.delete(session.sessionId);
+				const ungroupedDeleted = this._explicitlyUngroupedSessionIds.delete(session.sessionId);
+				if (membershipDeleted || ungroupedDeleted) {
+					this.save();
+				}
+				if (membershipDeleted) {
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
+				}
+			})
+		);
 
-		this._register(this.sessionsManagementService.onDidDeleteSession(session => {
-			const membershipDeleted = this._membership.delete(session.sessionId);
-			const ungroupedDeleted = this._explicitlyUngroupedSessionIds.delete(session.sessionId);
-			if (membershipDeleted || ungroupedDeleted) {
-				this.save();
-			}
-			if (membershipDeleted) {
-				this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
-			}
-		}));
-
-		this._register(this.sessionsManagementService.onDidArchiveSession(session => {
-			const membershipDeleted = this._membership.delete(session.sessionId);
-			const ungroupedAdded = this.markExplicitlyUngrouped(session.sessionId);
-			if (membershipDeleted || ungroupedAdded) {
-				this.save();
-			}
-			if (membershipDeleted) {
-				this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onDidArchiveSession(session => {
+				const membershipDeleted = this._membership.delete(session.sessionId);
+				const ungroupedAdded = this.markExplicitlyUngrouped(session.sessionId);
+				if (membershipDeleted || ungroupedAdded) {
+					this.save();
+				}
+				if (membershipDeleted) {
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
+				}
+			})
+		);
 
 		// Lock the pending group onto the specific draft at send-dispatch, before
 		// the async start completes, so a later arm or a failed/concurrent send
 		// can no longer rebind it. A send into an existing session discards the
 		// draft (firing the discard handler below) before this fires. A request
 		// whose draft was published as it started took its group then already.
-		this._register(this.sessionsManagementService.onWillSendRequest(session => {
-			if (this.isMainComposerSession(session.sessionId) && this.capturePendingNewSessionGroup(session.sessionId)) {
-				this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onWillSendRequest(session => {
+				if (this.isMainComposerSession(session.sessionId) && this.capturePendingNewSessionGroup(session.sessionId)) {
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
+				}
+			})
+		);
 
 		// A send from an independent draft slot takes the slot's group when it is accepted, before the slot lets go of
 		// its draft, and keeps it until the request ends.
-		this._register(this.sessionsManagementService.onDidAcceptNewSessionRequest(({ session, owner }) => {
-			if (owner === this.sessionsManagementService.defaultNewSessionSlot) {
-				return;
-			}
-			const groupId = this._draftSlotGroups.get(owner.id);
-			if (groupId === undefined || !this._groups.has(groupId)) {
-				return;
-			}
-			this._inFlightSessionGroups.set(session.sessionId, groupId);
-			this._slotSendSessionIds.add(session.sessionId);
-			this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
-		}));
-		this._register(this.sessionsManagementService.onDidEndNewSessionRequest(({ session, started }) => {
-			this._pendingGroupTakenSessionIds.delete(session.sessionId);
-			if (!this._slotSendSessionIds.delete(session.sessionId) || started) {
-				return;
-			}
-			if (this._inFlightSessionGroups.delete(session.sessionId)) {
+		this._register(
+			this.sessionsManagementService.onDidAcceptNewSessionRequest(({ session, owner }) => {
+				if (owner === this.sessionsManagementService.defaultNewSessionSlot) {
+					return;
+				}
+				const groupId = this._draftSlotGroups.get(owner.id);
+				if (groupId === undefined || !this._groups.has(groupId)) {
+					return;
+				}
+				this._inFlightSessionGroups.set(session.sessionId, groupId);
+				this._slotSendSessionIds.add(session.sessionId);
 				this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
-			}
-		}));
+			})
+		);
+		this._register(
+			this.sessionsManagementService.onDidEndNewSessionRequest(({ session, started }) => {
+				this._pendingGroupTakenSessionIds.delete(session.sessionId);
+				if (!this._slotSendSessionIds.delete(session.sessionId) || started) {
+					return;
+				}
+				if (this._inFlightSessionGroups.delete(session.sessionId)) {
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([session.sessionId]) });
+				}
+			})
+		);
 
 		// Follow both pre-send draft replacement and committed-session graduation.
 		this._register(this.sessionsManagementService.onDidReplaceNewDraftSession(({ from, to }) => this.replaceInFlightSession(from, to)));
-		this._register(this.sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-			this.replaceInFlightSession(from, to);
-			// A session replaced by one with another ID, such as one its host hands off to another connection, continues as it
-			const changed = new Set<string>();
-			if (this.migrateIdentities([[from.sessionId, to.sessionId]], changed)) {
-				this.save();
-				this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([from.sessionId, ...changed]) });
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+				this.replaceInFlightSession(from, to);
+				// A session replaced by one with another ID, such as one its host hands off to another connection, continues as it
+				const changed = new Set<string>();
+				if (this.migrateIdentities([[from.sessionId, to.sessionId]], changed)) {
+					this.save();
+					this._onDidChange.fire({ groupsChanged: false, membershipChanged: new Set([from.sessionId, ...changed]) });
+				}
+			})
+		);
 
 		// The started session carries the committed id; record its group now.
-		this._register(this.sessionsManagementService.onDidStartSession(session => {
-			this._pendingGroupTakenSessionIds.delete(session.sessionId);
-			const groupId = this._inFlightSessionGroups.get(session.sessionId);
-			if (groupId === undefined) {
-				return;
-			}
-			this.deleteInFlightSessionGroup(session.sessionId);
-			if (this._groups.has(groupId)) {
-				this.addToGroup(session.sessionId, groupId);
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onDidStartSession(session => {
+				this._pendingGroupTakenSessionIds.delete(session.sessionId);
+				const groupId = this._inFlightSessionGroups.get(session.sessionId);
+				if (groupId === undefined) {
+					return;
+				}
+				this.deleteInFlightSessionGroup(session.sessionId);
+				if (this._groups.has(groupId)) {
+					this.addToGroup(session.sessionId, groupId);
+				}
+			})
+		);
 
 		// Abandoning the composer draft drops the not-yet-dispatched intent so it
 		// never binds an unrelated session created later.
-		this._register(this.sessionsManagementService.onDidDiscardNewSession(session => {
-			if (this.isMainComposerSession(session.sessionId)) {
-				this._pendingNewSessionGroupId = undefined;
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onDidDiscardNewSession(session => {
+				if (this.isMainComposerSession(session.sessionId)) {
+					this._pendingNewSessionGroupId = undefined;
+				}
+			})
+		);
 
 		this._register(this.sessionsManagementService.onDidMoveChat(({ from, to }) => this.onDidMoveChat(from.session, from.chat, to.session, to.chat)));
 	}
@@ -684,7 +734,11 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 			if (promotedGroupId !== undefined) {
 				this.setMembership(destination.sessionId, promotedGroupId, changed);
 				stateChanged = true;
-			} else if (!this._membership.has(destination.sessionId) && !this._inFlightSessionGroups.has(destination.sessionId) && !this._explicitlyUngroupedSessionIds.has(destination.sessionId)) {
+			} else if (
+				!this._membership.has(destination.sessionId) &&
+				!this._inFlightSessionGroups.has(destination.sessionId) &&
+				!this._explicitlyUngroupedSessionIds.has(destination.sessionId)
+			) {
 				const groupId = this._membership.get(source.sessionId);
 				if (groupId !== undefined && this._groups.has(groupId)) {
 					this.setMembership(destination.sessionId, groupId, changed);
@@ -706,7 +760,12 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 		do {
 			placed = false;
 			for (const session of sessions) {
-				if (session.isArchived.get() || this._membership.has(session.sessionId) || this._inFlightSessionGroups.has(session.sessionId) || this._explicitlyUngroupedSessionIds.has(session.sessionId)) {
+				if (
+					session.isArchived.get() ||
+					this._membership.has(session.sessionId) ||
+					this._inFlightSessionGroups.has(session.sessionId) ||
+					this._explicitlyUngroupedSessionIds.has(session.sessionId)
+				) {
 					continue;
 				}
 				const creatorResource = session.createdBySession?.get()?.session;
@@ -721,7 +780,10 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 	}
 
 	private migratePreviousIdentities(sessions: readonly ISession[], changedSessions?: Set<string>): boolean {
-		return this.migrateIdentities(sessions.flatMap(session => (session.previousIdentities ?? []).map((previous): [string, string] => [previous.sessionId, session.sessionId])), changedSessions);
+		return this.migrateIdentities(
+			sessions.flatMap(session => (session.previousIdentities ?? []).map((previous): [string, string] => [previous.sessionId, session.sessionId])),
+			changedSessions
+		);
 	}
 
 	/** Moves the custom-group membership of each `[from, to]` session ID to `to`, unless `to` has a placement of its own. */
@@ -758,9 +820,15 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 	getTree(): SessionGroupTree {
 		return new SessionGroupTree(this._groups.values(), (subgroups, parentId) => {
 			const subgroupsById = new Map(subgroups.map(group => [group.id, group]));
-			const orderedIds = parentId === undefined
-				? this.sectionOrderService.resolveOrder(subgroups.map(group => getSessionGroupSectionId(group.id))).flatMap(sectionId => getSessionGroupIdOfSection(sectionId) ?? [])
-				: resolveSectionOrder(this._childOrders.get(parentId) ?? [], subgroups.map(group => group.id));
+			const orderedIds =
+				parentId === undefined
+					? this.sectionOrderService
+							.resolveOrder(subgroups.map(group => getSessionGroupSectionId(group.id)))
+							.flatMap(sectionId => getSessionGroupIdOfSection(sectionId) ?? [])
+					: resolveSectionOrder(
+							this._childOrders.get(parentId) ?? [],
+							subgroups.map(group => group.id)
+						);
 			return orderedIds.flatMap(id => subgroupsById.get(id) ?? []);
 		});
 	}
@@ -770,7 +838,10 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 	}
 
 	createGroup(name: string, memberSessionIds?: Iterable<string>, parentId?: string): ISessionGroup {
-		const group = withParent({ id: generateUuid(), name, createdAt: Date.now() }, parentId !== undefined && this._groups.has(parentId) ? parentId : undefined);
+		const group = withParent(
+			{ id: generateUuid(), name, createdAt: Date.now() },
+			parentId !== undefined && this._groups.has(parentId) ? parentId : undefined
+		);
 		this._groups.set(group.id, group);
 
 		const membershipChanged = new Set<string>();
@@ -917,12 +988,18 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 		const order = this._childOrders.get(parentId);
 		if (this._sectionMembership.has(newSectionId)) {
 			if (order) {
-				this._childOrders.set(parentId, order.filter(id => id !== sectionId));
+				this._childOrders.set(
+					parentId,
+					order.filter(id => id !== sectionId)
+				);
 			}
 		} else {
 			this._sectionMembership.set(newSectionId, parentId);
 			if (order) {
-				this._childOrders.set(parentId, order.map(id => id === sectionId ? newSectionId : id));
+				this._childOrders.set(
+					parentId,
+					order.map(id => (id === sectionId ? newSectionId : id))
+				);
 			}
 		}
 		this.save();
@@ -1017,7 +1094,12 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 				this._childOrders.set(parentId, restoreSectionOrderPositions(this._childOrders.get(parentId) ?? [], order, restoredChildIds));
 			}
 		}
-		const archivedSessionIds = new Set(this.sessionsManagementService.getSessions().filter(session => session.isArchived.get()).map(session => session.sessionId));
+		const archivedSessionIds = new Set(
+			this.sessionsManagementService
+				.getSessions()
+				.filter(session => session.isArchived.get())
+				.map(session => session.sessionId)
+		);
 		const membershipChanged = new Set<string>();
 		for (const [sessionId, groupId] of deleted.membership) {
 			if (restoredIds.has(groupId) && !archivedSessionIds.has(sessionId) && this.getGroupOfSession(sessionId) === undefined) {
@@ -1260,7 +1342,14 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 	}
 
 	private load(): void {
-		const raw = readMachineSessionsListState(this.storageService, SessionGroupsService.STORAGE_KEY, SessionGroupsService.LEGACY_SYNCED_STORAGE_KEY, migrateSyncedGroupsState, mergeGroupsState, this.environmentService.isSessionsWindow);
+		const raw = readMachineSessionsListState(
+			this.storageService,
+			SessionGroupsService.STORAGE_KEY,
+			SessionGroupsService.LEGACY_SYNCED_STORAGE_KEY,
+			migrateSyncedGroupsState,
+			mergeGroupsState,
+			this.environmentService.isSessionsWindow
+		);
 		if (!raw) {
 			return;
 		}
@@ -1269,13 +1358,19 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 			if (Array.isArray(parsed.groups)) {
 				for (const group of parsed.groups) {
 					if (group && typeof group.id === 'string' && typeof group.name === 'string') {
-						this._groups.set(group.id, withParent({
-							id: group.id,
-							name: group.name,
-							createdAt: typeof group.createdAt === 'number' ? group.createdAt : Date.now(),
-							...(typeof group.icon === 'string' ? { icon: group.icon } : {}),
-							...(typeof group.color === 'string' ? { color: group.color } : {}),
-						}, typeof group.parentId === 'string' ? group.parentId : undefined));
+						this._groups.set(
+							group.id,
+							withParent(
+								{
+									id: group.id,
+									name: group.name,
+									createdAt: typeof group.createdAt === 'number' ? group.createdAt : Date.now(),
+									...(typeof group.icon === 'string' ? { icon: group.icon } : {}),
+									...(typeof group.color === 'string' ? { color: group.color } : {})
+								},
+								typeof group.parentId === 'string' ? group.parentId : undefined
+							)
+						);
 					}
 				}
 				this.detachInvalidParents();
@@ -1299,7 +1394,7 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 					if (appearance && (typeof appearance.icon === 'string' || typeof appearance.color === 'string')) {
 						this._sectionAppearance.set(sectionId, {
 							...(typeof appearance.icon === 'string' ? { icon: appearance.icon } : {}),
-							...(typeof appearance.color === 'string' ? { color: appearance.color } : {}),
+							...(typeof appearance.color === 'string' ? { color: appearance.color } : {})
 						});
 					}
 				}
@@ -1315,7 +1410,10 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 			if (parsed.subgroupOrders && typeof parsed.subgroupOrders === 'object') {
 				for (const [parentId, order] of Object.entries(parsed.subgroupOrders)) {
 					if (this._groups.has(parentId) && Array.isArray(order)) {
-						this._childOrders.set(parentId, order.filter((id): id is string => typeof id === 'string'));
+						this._childOrders.set(
+							parentId,
+							order.filter((id): id is string => typeof id === 'string')
+						);
 					}
 				}
 			}
@@ -1338,7 +1436,7 @@ export class SessionGroupsService extends Disposable implements ISessionGroupsSe
 			...(this._sectionMembership.size > 0 ? { sectionMembership: Object.fromEntries(this._sectionMembership) } : {}),
 			...(this._sectionAppearance.size > 0 ? { sectionAppearance: Object.fromEntries(this._sectionAppearance) } : {}),
 			[EXPLICITLY_UNGROUPED_FIELD]: [...this._explicitlyUngroupedSessionIds],
-			...(childOrders.length > 0 ? { subgroupOrders: Object.fromEntries(childOrders) } : {}),
+			...(childOrders.length > 0 ? { subgroupOrders: Object.fromEntries(childOrders) } : {})
 		};
 		storeMachineSessionsListState(this.storageService, SessionGroupsService.STORAGE_KEY, JSON.stringify(state), isUserMadeGroupsState(state));
 	}

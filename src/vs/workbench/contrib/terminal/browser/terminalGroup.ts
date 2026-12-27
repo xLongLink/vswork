@@ -39,11 +39,13 @@ class SplitPaneContainer extends Disposable {
 	private _terminalToPane: Map<ITerminalInstance, SplitPane> = new Map();
 
 	private _onDidChange: Event<number | undefined> = Event.None;
-	get onDidChange(): Event<number | undefined> { return this._onDidChange; }
+	get onDidChange(): Event<number | undefined> {
+		return this._onDidChange;
+	}
 
 	constructor(
 		private _container: HTMLElement,
-		public orientation: Orientation,
+		public orientation: Orientation
 	) {
 		super();
 		this._width = this._container.offsetWidth;
@@ -196,9 +198,9 @@ class SplitPaneContainer extends Disposable {
 	private _withDisabledLayout(innerFunction: () => void): void {
 		// Whenever manipulating views that are going to be changed immediately, disabling
 		// layout/resize events in the terminal prevent bad dimensions going to the pty.
-		this._children.forEach(c => c.instance.disableLayout = true);
+		this._children.forEach(c => (c.instance.disableLayout = true));
 		innerFunction();
-		this._children.forEach(c => c.instance.disableLayout = false);
+		this._children.forEach(c => (c.instance.disableLayout = false));
 	}
 }
 
@@ -209,7 +211,9 @@ class SplitPane implements IView {
 	orientation: Orientation | undefined;
 
 	private _onDidChange: Event<number | undefined> = Event.None;
-	get onDidChange(): Event<number | undefined> { return this._onDidChange; }
+	get onDidChange(): Event<number | undefined> {
+		return this._onDidChange;
+	}
 
 	readonly element: HTMLElement;
 
@@ -250,10 +254,14 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 
 	private _activeInstanceIndex: number = -1;
 
-	get terminalInstances(): ITerminalInstance[] { return this._terminalInstances; }
+	get terminalInstances(): ITerminalInstance[] {
+		return this._terminalInstances;
+	}
 
 	private _hadFocusOnExit: boolean = false;
-	get hadFocusOnExit(): boolean { return this._hadFocusOnExit; }
+	get hadFocusOnExit(): boolean {
+		return this._hadFocusOnExit;
+	}
 
 	private _initialRelativeSizes: number[] | undefined;
 	private _visible: boolean = false;
@@ -290,13 +298,17 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		if (this._container) {
 			this.attachToElement(this._container);
 		}
-		this._onPanelOrientationChanged.fire(this._terminalLocation === ViewContainerLocation.Panel && isHorizontal(this._panelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL);
-		this._register(toDisposable(() => {
-			if (this._container && this._groupElement) {
-				this._groupElement.remove();
-				this._groupElement = undefined;
-			}
-		}));
+		this._onPanelOrientationChanged.fire(
+			this._terminalLocation === ViewContainerLocation.Panel && isHorizontal(this._panelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL
+		);
+		this._register(
+			toDisposable(() => {
+				if (this._container && this._groupElement) {
+					this._groupElement.remove();
+					this._groupElement = undefined;
+				}
+			})
+		);
 	}
 
 	addInstance(shellLaunchConfigOrInstance: IShellLaunchConfig | ITerminalInstance, parentTerminalId?: number): void {
@@ -340,7 +352,7 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 
 	getLayoutInfo(isActive: boolean): ITerminalTabLayoutInfoById {
 		const instances = this.terminalInstances.filter(instance => isNumber(instance.persistentProcessId) && instance.shouldPersist);
-		const totalSize = instances.map(t => this._splitPaneContainer?.getPaneSize(t) || 0).reduce((total, size) => total += size, 0);
+		const totalSize = instances.map(t => this._splitPaneContainer?.getPaneSize(t) || 0).reduce((total, size) => (total += size), 0);
 		return {
 			isActive: isActive,
 			activePersistentProcessId: this.activeInstance ? this.activeInstance.persistentProcessId : undefined,
@@ -363,7 +375,7 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 				this._setActiveInstance(instance);
 				this._onDidFocusInstance.fire(instance);
 			}),
-			instance.capabilities.onDidChangeCapabilities(() => this._onDidChangeInstanceCapability.fire(instance)),
+			instance.capabilities.onDidChangeCapabilities(() => this._onDidChangeInstanceCapability.fire(instance))
 		]);
 	}
 
@@ -480,7 +492,8 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		if (!this._splitPaneContainer) {
 			this._panelPosition = this._layoutService.getPanelPosition();
 			this._terminalLocation = this._viewDescriptorService.getViewLocationById(TERMINAL_VIEW_ID)!;
-			const orientation = this._terminalLocation === ViewContainerLocation.Panel && isHorizontal(this._panelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL;
+			const orientation =
+				this._terminalLocation === ViewContainerLocation.Panel && isHorizontal(this._panelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL;
 			this._splitPaneContainer = this._instantiationService.createInstance(SplitPaneContainer, this._groupElement, orientation);
 			this.terminalInstances.forEach(instance => this._splitPaneContainer!.split(instance, this._activeInstanceIndex + 1));
 		}
@@ -541,7 +554,8 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 			const newTerminalLocation = this._viewDescriptorService.getViewLocationById(TERMINAL_VIEW_ID)!;
 			const terminalPositionChanged = newPanelPosition !== this._panelPosition || newTerminalLocation !== this._terminalLocation;
 			if (terminalPositionChanged) {
-				const newOrientation = newTerminalLocation === ViewContainerLocation.Panel && isHorizontal(newPanelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL;
+				const newOrientation =
+					newTerminalLocation === ViewContainerLocation.Panel && isHorizontal(newPanelPosition) ? Orientation.HORIZONTAL : Orientation.VERTICAL;
 				this._splitPaneContainer.setOrientation(newOrientation);
 				this._panelPosition = newPanelPosition;
 				this._terminalLocation = newTerminalLocation;
@@ -587,23 +601,21 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 			return;
 		}
 
-		const isHorizontalResize = (direction === Direction.Left || direction === Direction.Right);
+		const isHorizontalResize = direction === Direction.Left || direction === Direction.Right;
 
 		const groupOrientation = this._getOrientation();
 
 		const shouldResizePart =
-			(isHorizontalResize && groupOrientation === Orientation.VERTICAL) ||
-			(!isHorizontalResize && groupOrientation === Orientation.HORIZONTAL);
+			(isHorizontalResize && groupOrientation === Orientation.VERTICAL) || (!isHorizontalResize && groupOrientation === Orientation.HORIZONTAL);
 
 		const font = this._terminalConfigurationService.getFont(getWindow(this._groupElement));
 		// TODO: Support letter spacing and line height
-		const charSize = (isHorizontalResize ? font.charWidth : font.charHeight);
+		const charSize = isHorizontalResize ? font.charWidth : font.charHeight;
 
 		if (charSize) {
 			let resizeAmount = charSize * Constants.ResizePartCellCount;
 
 			if (shouldResizePart) {
-
 				const position = this._getPosition();
 				const shouldShrink =
 					(position === Position.LEFT && direction === Direction.Left) ||
@@ -619,7 +631,6 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 			} else {
 				this._splitPaneContainer.resizePane(this._activeInstanceIndex, direction, resizeAmount);
 			}
-
 		}
 	}
 

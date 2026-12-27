@@ -36,7 +36,7 @@ export const enum AgentPermissionRequestKind {
 	/** Write a single file. */
 	Write = 'write',
 	/** Open a URL. */
-	Url = 'url',
+	Url = 'url'
 }
 
 export interface IAgentPermissionRequestMeta {

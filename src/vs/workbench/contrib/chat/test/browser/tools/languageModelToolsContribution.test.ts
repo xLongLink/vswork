@@ -16,9 +16,12 @@ suite('LanguageModelToolsContribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createToolsService(): LanguageModelToolsService {
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService())),
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService()))
+			},
+			store
+		);
 		return store.add(instaService.createInstance(LanguageModelToolsService));
 	}
 
@@ -36,7 +39,7 @@ suite('LanguageModelToolsContribution', () => {
 		store.add(addContributedToolSetMembers(toolsService, editToolSet, ['rename', 'createFile']));
 		const membersBefore = {
 			read: Array.from(readToolSet.getTools(), tool => tool.id),
-			edit: Array.from(editToolSet.getTools(), tool => tool.id),
+			edit: Array.from(editToolSet.getTools(), tool => tool.id)
 		};
 
 		store.add(toolsService.registerToolData(makeTool('readFile', 'copilot_readFile')));
@@ -44,16 +47,19 @@ suite('LanguageModelToolsContribution', () => {
 		store.add(toolsService.registerToolData(makeTool('createFile', 'copilot_createFile')));
 		toolsService.flushToolUpdates();
 
-		assert.deepStrictEqual({
-			before: membersBefore,
-			after: {
-				read: Array.from(readToolSet.getTools(), tool => tool.id),
-				edit: Array.from(editToolSet.getTools(), tool => tool.id),
+		assert.deepStrictEqual(
+			{
+				before: membersBefore,
+				after: {
+					read: Array.from(readToolSet.getTools(), tool => tool.id),
+					edit: Array.from(editToolSet.getTools(), tool => tool.id)
+				}
 			},
-		}, {
-			before: { read: [], edit: ['core_rename'] },
-			after: { read: ['copilot_readFile', 'copilot_getErrors'], edit: ['core_rename', 'copilot_createFile'] },
-		});
+			{
+				before: { read: [], edit: ['core_rename'] },
+				after: { read: ['copilot_readFile', 'copilot_getErrors'], edit: ['core_rename', 'copilot_createFile'] }
+			}
+		);
 	});
 
 	test('adds a member tool set that is created later without any tool registration', () => {
@@ -67,10 +73,13 @@ suite('LanguageModelToolsContribution', () => {
 		const lateSet = store.add(toolsService.createToolSet(ToolDataSource.Internal, 'late-set', 'lateSet'));
 		store.add(lateSet.addTool(toolsService.getTool('copilot_readFile')!));
 
-		assert.deepStrictEqual({ before: membersBefore, after: Array.from(aggregate.getTools(), tool => tool.id) }, {
-			before: [],
-			after: ['copilot_readFile'],
-		});
+		assert.deepStrictEqual(
+			{ before: membersBefore, after: Array.from(aggregate.getTools(), tool => tool.id) },
+			{
+				before: [],
+				after: ['copilot_readFile']
+			}
+		);
 	});
 
 	test('does not create a cycle between tool sets that reference each other', () => {
@@ -82,12 +91,15 @@ suite('LanguageModelToolsContribution', () => {
 		store.add(toolsService.registerToolData(makeTool('readFile', 'copilot_readFile')));
 		toolsService.flushToolUpdates();
 
-		assert.deepStrictEqual({
-			a: Array.from(setA.getTools(), tool => tool.id),
-			b: Array.from(setB.getTools(), tool => tool.id),
-		}, {
-			a: ['copilot_readFile'],
-			b: ['copilot_readFile'],
-		});
+		assert.deepStrictEqual(
+			{
+				a: Array.from(setA.getTools(), tool => tool.id),
+				b: Array.from(setB.getTools(), tool => tool.id)
+			},
+			{
+				a: ['copilot_readFile'],
+				b: ['copilot_readFile']
+			}
+		);
 	});
 });

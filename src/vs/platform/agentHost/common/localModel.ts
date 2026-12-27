@@ -23,7 +23,10 @@ export const LocalModelUseInAutoSettingId = 'chat.copilot.localModel.useInAuto';
 
 /** The agreed safety disclosure for on-device models (the Copilot CLI and app show the same text), shown wherever the user opts in. */
 export function getLocalModelSafetyDisclosure(): string {
-	return localize('localModel.safetyDisclosure', "Local models may not use the same safety filters as GitHub Copilot-provided models and may be more susceptible to malicious instructions, especially when actions are automatically approved.");
+	return localize(
+		'localModel.safetyDisclosure',
+		'Local models may not use the same safety filters as GitHub Copilot-provided models and may be more susceptible to malicious instructions, especially when actions are automatically approved.'
+	);
 }
 
 /** Absolute path to the user's `llama-server`, the only one VS Code runs. Explicit: probe failures are shown, never bypassed. */
@@ -53,7 +56,7 @@ export const LOCAL_MODEL_MIN_GPU_MEMORY_GB_PLACEHOLDER = 64;
 // #region Status projection
 
 export const localModelDeviceConfidences = ['measured', 'estimated', 'unknown'] as const;
-export type LocalModelDeviceConfidence = typeof localModelDeviceConfidences[number];
+export type LocalModelDeviceConfidence = (typeof localModelDeviceConfidences)[number];
 
 /**
  * The GPU vendor of the device the host judges models against, from its PCI
@@ -61,40 +64,40 @@ export type LocalModelDeviceConfidence = typeof localModelDeviceConfidences[numb
  * 0x106B, `qualcomm`; anything else `other`).
  */
 export const localModelDeviceVendors = ['nvidia', 'amd', 'intel', 'apple', 'qualcomm', 'other'] as const;
-export type LocalModelDeviceVendor = typeof localModelDeviceVendors[number];
+export type LocalModelDeviceVendor = (typeof localModelDeviceVendors)[number];
 
 export const localModelCatalogStates = ['loading', 'ready', 'empty', 'unavailable'] as const;
-export type LocalModelCatalogState = typeof localModelCatalogStates[number];
+export type LocalModelCatalogState = (typeof localModelCatalogStates)[number];
 
 /** The state of the Azure ML registry query behind the catalog. */
 export const localModelPublicRegistryStates = ['loading', 'ready', 'empty', 'unavailable'] as const;
-export type LocalModelPublicRegistryState = typeof localModelPublicRegistryStates[number];
+export type LocalModelPublicRegistryState = (typeof localModelPublicRegistryStates)[number];
 
 export const localModelFitClasses = ['full', 'near'] as const;
-export type LocalModelFitClass = typeof localModelFitClasses[number];
+export type LocalModelFitClass = (typeof localModelFitClasses)[number];
 
 export const localModelServerStates = ['stopped', 'starting', 'ready', 'stopping', 'error'] as const;
-export type LocalModelServerState = typeof localModelServerStates[number];
+export type LocalModelServerState = (typeof localModelServerStates)[number];
 
 export const localModelServingProfiles = ['full-gpu', 'near-fit'] as const;
-export type LocalModelServingProfile = typeof localModelServingProfiles[number];
+export type LocalModelServingProfile = (typeof localModelServingProfiles)[number];
 
 export const localModelOperationKinds = ['setup', 'update', 'remove', 'swap'] as const;
-export type LocalModelOperationKind = typeof localModelOperationKinds[number];
+export type LocalModelOperationKind = (typeof localModelOperationKinds)[number];
 
 export const localModelOperationStates = ['running', 'paused', 'error'] as const;
-export type LocalModelOperationState = typeof localModelOperationStates[number];
+export type LocalModelOperationState = (typeof localModelOperationStates)[number];
 
 /** `consentChanged`: the resolved content or consent scope changed while paused, so the user must agree again. */
 export const localModelPausedReasons = ['user', 'quit', 'diskFull', 'network', 'consentChanged'] as const;
-export type LocalModelPausedReason = typeof localModelPausedReasons[number];
+export type LocalModelPausedReason = (typeof localModelPausedReasons)[number];
 
 export const localModelOperationPhases = ['resolving', 'checkingDevice', 'downloading', 'verifying', 'placing', 'draining', 'loading'] as const;
-export type LocalModelOperationPhase = typeof localModelOperationPhases[number];
+export type LocalModelOperationPhase = (typeof localModelOperationPhases)[number];
 
 /** `getLlamaCpp` opens the page on getting a llama.cpp build; `openSettings` opens `chat.copilot.localModel.llamaServerPath`. */
 export const localModelErrorActions = ['retry', 'stopPrevious', 'openSettings', 'getLlamaCpp'] as const;
-export type LocalModelErrorAction = typeof localModelErrorActions[number];
+export type LocalModelErrorAction = (typeof localModelErrorActions)[number];
 
 /** A user-facing failure; `message` is localized by the host. `code` stays an open string so a newer host's codes reach older clients, which show `message`. */
 export interface ILocalModelErrorV1 {
@@ -209,7 +212,7 @@ export const localModelLoadSteps = ['loading', 'warmingUp'] as const;
 
 /** Why this load attempt is a retry of a failed one. */
 export const localModelLoadRetryReasons = ['withoutSpeculativeDecoding'] as const;
-export type LocalModelLoadRetryReason = typeof localModelLoadRetryReasons[number];
+export type LocalModelLoadRetryReason = (typeof localModelLoadRetryReasons)[number];
 
 /** Present on a family only when the device's total GPU memory can't hold it at its selected context. */
 export interface ILocalModelMemoryWarningV1 {
@@ -295,9 +298,12 @@ export type LocalModelReadiness = 'preparing' | 'paused' | 'error' | 'ready' | '
  */
 export function deriveLocalModelReadiness(family: ILocalModelFamilyV1, status: Pick<ILocalModelStatusV1, 'active'>): LocalModelReadiness | undefined {
 	switch (family.operation?.state) {
-		case 'running': return 'preparing';
-		case 'paused': return 'paused';
-		case 'error': return 'error';
+		case 'running':
+			return 'preparing';
+		case 'paused':
+			return 'paused';
+		case 'error':
+			return 'error';
 	}
 	if (family.install) {
 		const active = status.active?.familyId === family.familyId ? status.active : undefined;
@@ -331,9 +337,9 @@ export const localModelActions = [
 	'remove',
 	'stopPrevious',
 	'refreshCatalog',
-	'setContextSize',
+	'setContextSize'
 ] as const;
-export type LocalModelAction = typeof localModelActions[number];
+export type LocalModelAction = (typeof localModelActions)[number];
 
 /** Actions that must carry {@link ILocalModelRequest.familyId}. */
 export const localModelFamilyActions: readonly LocalModelAction[] = ['setUp', 'makeActive', 'update', 'remove', 'setContextSize'];
@@ -433,7 +439,7 @@ export function computeLocalModelConsentScope({ family }: { readonly family: Pic
 		'model',
 		family.familyId,
 		offer ? [offer.downloadBytes, offer.peakDiskBytes, offer.licenseName ?? null, offer.licenseUrl ?? null] : null,
-		family.entry ? family.entry.modelFilesPresent : null,
+		family.entry ? family.entry.modelFilesPresent : null
 	]);
 }
 
@@ -443,7 +449,7 @@ export function computeLocalModelConsentScope({ family }: { readonly family: Pic
 
 /** How one turn actually executed, persisted on turn usage under {@link LOCAL_MODEL_META_KEY}. */
 export const localTurnExecutions = ['local', 'fallback', 'mixed', 'unknown'] as const;
-export type LocalTurnExecutionKind = typeof localTurnExecutions[number];
+export type LocalTurnExecutionKind = (typeof localTurnExecutions)[number];
 
 export interface ILocalTurnExecution {
 	readonly execution: LocalTurnExecutionKind;

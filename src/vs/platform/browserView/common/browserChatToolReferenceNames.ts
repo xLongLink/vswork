@@ -20,7 +20,7 @@ export const BrowserChatToolReferenceName = {
 	HoverElement: 'hoverElement',
 	DragElement: 'dragElement',
 	HandleDialog: 'handleDialog',
-	RunPlaywrightCode: 'runPlaywrightCode',
+	RunPlaywrightCode: 'runPlaywrightCode'
 } as const;
 
 /**

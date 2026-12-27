@@ -36,8 +36,8 @@ export function toDebugSessionAttachmentMeta(metadata: IDebugSessionAttachmentMe
 			sessionType: metadata.sessionType,
 			sessionState: metadata.sessionState,
 			...(metadata.requestType !== undefined ? { requestType: metadata.requestType } : {}),
-			...(metadata.hasConsoleOutput !== undefined ? { hasConsoleOutput: metadata.hasConsoleOutput } : {}),
-		},
+			...(metadata.hasConsoleOutput !== undefined ? { hasConsoleOutput: metadata.hasConsoleOutput } : {})
+		}
 	};
 }
 
@@ -65,7 +65,7 @@ export function getDebugSessionAttachmentMetadata(attachment: { readonly _meta?:
 		sessionType: metadata.sessionType,
 		sessionState: metadata.sessionState,
 		...(metadata.requestType !== undefined ? { requestType: metadata.requestType } : {}),
-		...(metadata.hasConsoleOutput !== undefined ? { hasConsoleOutput: metadata.hasConsoleOutput } : {}),
+		...(metadata.hasConsoleOutput !== undefined ? { hasConsoleOutput: metadata.hasConsoleOutput } : {})
 	};
 }
 
@@ -75,8 +75,8 @@ export function toDebugVariableAttachmentMeta(metadata: IDebugVariableAttachment
 			...(metadata.id !== undefined ? { id: metadata.id } : {}),
 			expression: metadata.expression,
 			value: metadata.value,
-			...(metadata.type !== undefined ? { type: metadata.type } : {}),
-		},
+			...(metadata.type !== undefined ? { type: metadata.type } : {})
+		}
 	};
 }
 
@@ -99,7 +99,7 @@ export function getDebugVariableAttachmentMetadata(attachment: { readonly _meta?
 		...(metadata.id !== undefined ? { id: metadata.id } : {}),
 		expression: metadata.expression,
 		value: metadata.value,
-		...(metadata.type !== undefined ? { type: metadata.type } : {}),
+		...(metadata.type !== undefined ? { type: metadata.type } : {})
 	};
 }
 

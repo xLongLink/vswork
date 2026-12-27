@@ -10,7 +10,13 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ILogService } from '../../../platform/log/common/log.js';
 import { MainContext, MainThreadTimelineShape, ExtHostTimelineShape, ExtHostContext } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { TimelineOptions, TimelineProviderDescriptor, ITimelineService, Timeline, WorkspaceTimelineProviderDescriptor } from '../../contrib/timeline/common/timeline.js';
+import {
+	TimelineOptions,
+	TimelineProviderDescriptor,
+	ITimelineService,
+	Timeline,
+	WorkspaceTimelineProviderDescriptor
+} from '../../contrib/timeline/common/timeline.js';
 import { revive } from '../../../base/common/marshalling.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTimeline)

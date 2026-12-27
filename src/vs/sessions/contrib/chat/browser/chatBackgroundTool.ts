@@ -24,8 +24,26 @@ import { ColorScheme, isDark, isHighContrast } from '../../../../platform/theme/
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { chatBackgroundImageExtensions, ChatBackgroundImageLayout, chatBackgroundImageLayoutValues, chatBackgroundPresets as sessionsChatBackgroundPresets, getChatBackgroundPresetLabel, ISessionsChatBackgroundService, SessionsChatBackgroundPreset } from '../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import {
+	chatBackgroundImageExtensions,
+	ChatBackgroundImageLayout,
+	chatBackgroundImageLayoutValues,
+	chatBackgroundPresets as sessionsChatBackgroundPresets,
+	getChatBackgroundPresetLabel,
+	ISessionsChatBackgroundService,
+	SessionsChatBackgroundPreset
+} from '../../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
 
@@ -43,7 +61,7 @@ const IMAGE_WRITE_TIMEOUT = 10 * 1000;
 const IMAGE_WRITE_POLL_INTERVAL = 250;
 
 const chatBackgroundPresets = [...sessionsChatBackgroundPresets, 'none'] as const;
-type ChatBackgroundPreset = typeof chatBackgroundPresets[number];
+type ChatBackgroundPreset = (typeof chatBackgroundPresets)[number];
 
 type SetChatBackgroundInput =
 	| { readonly kind: 'preset'; readonly preset: ChatBackgroundPreset; readonly layout?: ChatBackgroundImageLayout }
@@ -61,10 +79,9 @@ type ChatBackgroundOutput =
 	| { readonly kind: 'image'; readonly image: string; readonly layout: ChatBackgroundImageLayout; readonly width?: number; readonly height?: number };
 
 /** An error the model can act on. Its message is returned to the model as is. */
-class SetChatBackgroundError extends Error { }
+class SetChatBackgroundError extends Error {}
 
 export class SetChatBackgroundTool implements IToolImpl {
-
 	/** Serializes invocations so that parallel calls apply in order and report accurate previous backgrounds. */
 	private readonly sequencer = new Sequencer();
 
@@ -79,8 +96,8 @@ export class SetChatBackgroundTool implements IToolImpl {
 		@IFileService private readonly fileService: IFileService,
 		@IThemeService private readonly themeService: IThemeService,
 		@ILogService private readonly logService: ILogService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly configurationService: IConfigurationService
+	) {}
 
 	getToolData(): IToolData {
 		return {
@@ -88,15 +105,19 @@ export class SetChatBackgroundTool implements IToolImpl {
 			toolReferenceName: SetChatBackgroundToolReferenceName,
 			canBeReferencedInPrompt: false,
 			icon: Codicon.paintcan,
-			displayName: localize('setChatBackground.displayName', "Set Chat Background"),
-			userDescription: localize('setChatBackground.userDescription', "Set the chat background of the Agents window to an image or a pattern"),
+			displayName: localize('setChatBackground.displayName', 'Set Chat Background'),
+			userDescription: localize('setChatBackground.userDescription', 'Set the chat background of the Agents window to an image or a pattern'),
 			modelDescription: `Set or remove the chat background in the Agents window, or change its image layout. Applies an existing image file or a built-in background (Codicons, Koi Light, or Koi Dark); does not generate images.
 
 Use an absolute image path or one relative to the invoking chat's working directory. Call this tool only after the tool that writes or converts the image has finished, never in the same parallel batch. Supports ${chatBackgroundImageExtensions.join(', ')} up to ${MAX_IMAGE_SIZE / (1024 * 1024)} MB. Images are copied into VS Code storage.
 
 Changes persist across chats for the active color scheme, leaving the other scheme unchanged. High contrast themes hide backgrounds. Omitting layout keeps the current layout. The result includes image dimensions and the previous background for undo.`,
 			source: ToolDataSource.Internal,
-			when: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}`, true)),
+			when: ContextKeyExpr.and(
+				IsSessionsWindowContext,
+				ChatContextKeys.enabled,
+				ContextKeyExpr.equals(`config.${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}`, true)
+			),
 			runsInWorkspace: false,
 			agentHostPreferences: { defer: 'auto' },
 			inputSchema: {
@@ -105,20 +126,22 @@ Changes persist across chats for the active color scheme, leaving the other sche
 				properties: {
 					image: {
 						type: 'string',
-						description: 'Image file path, absolute or relative to your working directory.',
+						description: 'Image file path, absolute or relative to your working directory.'
 					},
 					preset: {
 						type: 'string',
 						enum: [...chatBackgroundPresets],
-						description: '"codicons" for a theme-aware pattern of VS Code icons, "koi-light" or "koi-dark" for an animated ASCII koi pond, "none" to remove the background. Not combined with image. Only the Koi presets use layout.',
+						description:
+							'"codicons" for a theme-aware pattern of VS Code icons, "koi-light" or "koi-dark" for an animated ASCII koi pond, "none" to remove the background. Not combined with image. Only the Koi presets use layout.'
 					},
 					layout: {
 						type: 'string',
 						enum: [...chatBackgroundImageLayoutValues],
-						description: 'How the image or Koi preset is laid out: repeat tiles it, stretch fills the chat, and the others place it once at its original size. Pass it alone to change the layout of the current one.',
-					},
-				},
-			},
+						description:
+							'How the image or Koi preset is laid out: repeat tiles it, stretch fills the chat, and the others place it once at its original size. Pass it alone to change the layout of the current one.'
+					}
+				}
+			}
 		};
 	}
 
@@ -131,29 +154,39 @@ Changes persist across chats for the active color scheme, leaving the other sche
 		}
 		switch (input?.kind) {
 			case 'preset':
-				return input.preset === 'none' ? {
-					invocationMessage: localize('setChatBackground.invocation.none', "Removing the chat background"),
-					pastTenseMessage: localize('setChatBackground.past.none', "Removed the chat background"),
-				} : {
-					invocationMessage: localize('setChatBackground.invocation.preset', "Setting the chat background to {0}", getChatBackgroundPresetLabel(input.preset)),
-					pastTenseMessage: localize('setChatBackground.past.preset', "Set the chat background to {0}", getChatBackgroundPresetLabel(input.preset)),
-				};
+				return input.preset === 'none'
+					? {
+							invocationMessage: localize('setChatBackground.invocation.none', 'Removing the chat background'),
+							pastTenseMessage: localize('setChatBackground.past.none', 'Removed the chat background')
+						}
+					: {
+							invocationMessage: localize(
+								'setChatBackground.invocation.preset',
+								'Setting the chat background to {0}',
+								getChatBackgroundPresetLabel(input.preset)
+							),
+							pastTenseMessage: localize(
+								'setChatBackground.past.preset',
+								'Set the chat background to {0}',
+								getChatBackgroundPresetLabel(input.preset)
+							)
+						};
 			case 'image': {
 				const name = getFileName(input.image);
 				return {
-					invocationMessage: localize('setChatBackground.invocation.image', "Setting the chat background to {0}", name),
-					pastTenseMessage: localize('setChatBackground.past.image', "Set the chat background to {0}", name),
+					invocationMessage: localize('setChatBackground.invocation.image', 'Setting the chat background to {0}', name),
+					pastTenseMessage: localize('setChatBackground.past.image', 'Set the chat background to {0}', name)
 				};
 			}
 			case 'layout':
 				return {
-					invocationMessage: localize('setChatBackground.invocation.layout', "Changing the chat background layout"),
-					pastTenseMessage: localize('setChatBackground.past.layout', "Changed the chat background layout"),
+					invocationMessage: localize('setChatBackground.invocation.layout', 'Changing the chat background layout'),
+					pastTenseMessage: localize('setChatBackground.past.layout', 'Changed the chat background layout')
 				};
 			default:
 				return {
-					invocationMessage: localize('setChatBackground.invocation', "Setting the chat background"),
-					pastTenseMessage: localize('setChatBackground.past', "Set the chat background"),
+					invocationMessage: localize('setChatBackground.invocation', 'Setting the chat background'),
+					pastTenseMessage: localize('setChatBackground.past', 'Set the chat background')
 				};
 		}
 	}
@@ -182,7 +215,9 @@ Changes persist across chats for the active color scheme, leaving the other sche
 
 	private ensureEnabled(): void {
 		if (this.configurationService.getValue<boolean>(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING) !== true) {
-			throw new SetChatBackgroundError(localize('setChatBackground.disabled', "Appearance tools are disabled by {0}.", AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING));
+			throw new SetChatBackgroundError(
+				localize('setChatBackground.disabled', 'Appearance tools are disabled by {0}.', AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING)
+			);
 		}
 	}
 
@@ -201,10 +236,10 @@ Changes persist across chats for the active color scheme, leaving the other sche
 			case 'preset':
 				if (preparedInput.preset === 'none') {
 					await this.backgroundService.clearBackground('agent', theme);
-					message = localize('setChatBackground.result.none', "Removed the chat background");
+					message = localize('setChatBackground.result.none', 'Removed the chat background');
 				} else {
 					await this.backgroundService.setBackground(preparedInput.preset, 'agent', theme);
-					message = localize('setChatBackground.result.preset', "Set the chat background to {0}", getChatBackgroundPresetLabel(preparedInput.preset));
+					message = localize('setChatBackground.result.preset', 'Set the chat background to {0}', getChatBackgroundPresetLabel(preparedInput.preset));
 				}
 				if (preparedInput.layout) {
 					if (preparedInput.preset === 'none' || preparedInput.preset === 'codicons') {
@@ -223,7 +258,7 @@ Changes persist across chats for the active color scheme, leaving the other sche
 				if (preparedInput.layout) {
 					await this.backgroundService.setBackgroundImageLayout(preparedInput.layout, 'agent', true, theme);
 				}
-				message = localize('setChatBackground.result.image', "Set the chat background to {0}", prepared.name);
+				message = localize('setChatBackground.result.image', 'Set the chat background to {0}', prepared.name);
 				break;
 			}
 			case 'layout':
@@ -231,7 +266,7 @@ Changes persist across chats for the active color scheme, leaving the other sche
 					throw new SetChatBackgroundError('There is no background image to lay out. Pass "image" together with "layout".');
 				}
 				await this.backgroundService.setBackgroundImageLayout(preparedInput.layout, 'agent', true, theme);
-				message = localize('setChatBackground.result.layout', "Changed the chat background layout");
+				message = localize('setChatBackground.result.layout', 'Changed the chat background layout');
 				break;
 		}
 		// Keep the replaced image even if nothing refers to it anymore, so the reported undo path stays valid.
@@ -246,12 +281,12 @@ Changes persist across chats for the active color scheme, leaving the other sche
 			colorScheme,
 			background,
 			previous,
-			...(notes.length ? { note: notes.join(' ') } : {}),
+			...(notes.length ? { note: notes.join(' ') } : {})
 		};
 		return {
 			content: [{ kind: 'text', value: JSON.stringify(output) }],
 			toolResultMessage: message,
-			...(image ? { toolResultDetails: [image] } : {}),
+			...(image ? { toolResultDetails: [image] } : {})
 		};
 	}
 
@@ -259,17 +294,27 @@ Changes persist across chats for the active color scheme, leaving the other sche
 	 * Returns a local image that the background can keep using, after verifying that it decodes:
 	 * a known image in place, or a copy of the agent's file in the import folder.
 	 */
-	private async prepareImage(value: string, sessionResource: URI | undefined, token: CancellationToken): Promise<{ readonly image: URI; readonly name: string; readonly size: IImageSize }> {
+	private async prepareImage(
+		value: string,
+		sessionResource: URI | undefined,
+		token: CancellationToken
+	): Promise<{ readonly image: URI; readonly name: string; readonly size: IImageSize }> {
 		const folder = this.getImportFolder();
 		const known = this.findKnownImage(value, folder);
 		const workingDirectory = known ? undefined : this.getWorkingDirectory(sessionResource);
 		const source = known ?? resolveImage(value, workingDirectory);
 		const extension = extname(source).toLowerCase();
 		if (!chatBackgroundImageExtensions.includes(extension.slice(1))) {
-			throw new SetChatBackgroundError(`${extension ? `"${extension}" images are` : 'Files without an extension are'} not supported. Use one of: ${chatBackgroundImageExtensions.join(', ')}.`);
+			throw new SetChatBackgroundError(
+				`${extension ? `"${extension}" images are` : 'Files without an extension are'} not supported. Use one of: ${chatBackgroundImageExtensions.join(', ')}.`
+			);
 		}
 		// Without a working directory, the path resolves on this machine, which may not be the one the agent runs on.
-		await this.validateFile(source, known || workingDirectory ? '' : ' No working directory is known for this call, so the path was resolved on the machine running VS Code.', token);
+		await this.validateFile(
+			source,
+			known || workingDirectory ? '' : ' No working directory is known for this call, so the path was resolved on the machine running VS Code.',
+			token
+		);
 		const imported = known ? undefined : await this.importImage(source, folder, token);
 		const image = imported?.image ?? source;
 		if (token.isCancellationRequested) {
@@ -281,7 +326,9 @@ Changes persist across chats for the active color scheme, leaving the other sche
 			size = await this.measureImage(image);
 		} catch (error) {
 			if (imported?.created) {
-				await this.fileService.del(image).catch(error => this.logService.warn('[SetChatBackgroundTool] Could not delete an invalid imported image.', error));
+				await this.fileService
+					.del(image)
+					.catch(error => this.logService.warn('[SetChatBackgroundTool] Could not delete an invalid imported image.', error));
 			}
 			throw new SetChatBackgroundError(`${toDisplayPath(source)} is not a valid ${extension.slice(1)} image.`);
 		}
@@ -305,8 +352,7 @@ Changes persist across chats for the active color scheme, leaving the other sche
 		} else {
 			return undefined;
 		}
-		const known = isEqualOrParent(candidate, folder)
-			|| this.backgroundService.getReferencedBackgroundImages().some(image => isEqual(image, candidate));
+		const known = isEqualOrParent(candidate, folder) || this.backgroundService.getReferencedBackgroundImages().some(image => isEqual(image, candidate));
 		return known ? candidate : undefined;
 	}
 
@@ -317,7 +363,7 @@ Changes persist across chats for the active color scheme, leaving the other sche
 		}
 		const match = this.sessionsManagementService.getSessionForChatResource(sessionResource);
 		const workspace = match
-			? match.chat.workspace.get() ?? match.session.workspace.get()
+			? (match.chat.workspace.get() ?? match.session.workspace.get())
 			: this.sessionsManagementService.getSession(sessionResource)?.workspace.get();
 		return workspace?.folders[0]?.workingDirectory;
 	}
@@ -330,16 +376,20 @@ Changes persist across chats for the active color scheme, leaving the other sche
 			const notFound = error instanceof Error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND;
 			stat = notFound ? await this.waitForImage(source, token) : undefined;
 			if (!stat) {
-				throw new SetChatBackgroundError(notFound
-					? `${toDisplayPath(source)} does not exist.${notFoundHint}`
-					: `Could not read ${toDisplayPath(source)}: ${error instanceof Error ? error.message : String(error)}`);
+				throw new SetChatBackgroundError(
+					notFound
+						? `${toDisplayPath(source)} does not exist.${notFoundHint}`
+						: `Could not read ${toDisplayPath(source)}: ${error instanceof Error ? error.message : String(error)}`
+				);
 			}
 		}
 		if (stat.isDirectory) {
 			throw new SetChatBackgroundError(`${toDisplayPath(source)} is a folder, not an image file.`);
 		}
 		if (stat.size > MAX_IMAGE_SIZE) {
-			throw new SetChatBackgroundError(`${toDisplayPath(source)} is ${Math.ceil(stat.size / (1024 * 1024))} MB; images can be at most ${MAX_IMAGE_SIZE / (1024 * 1024)} MB. Use a smaller or compressed image.`);
+			throw new SetChatBackgroundError(
+				`${toDisplayPath(source)} is ${Math.ceil(stat.size / (1024 * 1024))} MB; images can be at most ${MAX_IMAGE_SIZE / (1024 * 1024)} MB. Use a smaller or compressed image.`
+			);
 		}
 	}
 
@@ -402,15 +452,17 @@ Changes persist across chats for the active color scheme, leaving the other sche
 	private async pruneImportedImages(keep: URI | undefined): Promise<void> {
 		const folder = this.getImportFolder();
 		try {
-			if (!await this.fileService.exists(folder)) {
+			if (!(await this.fileService.exists(folder))) {
 				return;
 			}
 			const referenced = [...this.backgroundService.getReferencedBackgroundImages(), ...(keep ? [keep] : [])];
 			const { children = [] } = await this.fileService.resolve(folder, { resolveMetadata: true });
 			const cutoff = Date.now() - PRUNE_GRACE_PERIOD;
-			await Promise.all(children
-				.filter(child => child.isFile && child.mtime < cutoff && !referenced.some(image => isEqual(image, child.resource)))
-				.map(child => this.fileService.del(child.resource)));
+			await Promise.all(
+				children
+					.filter(child => child.isFile && child.mtime < cutoff && !referenced.some(image => isEqual(image, child.resource)))
+					.map(child => this.fileService.del(child.resource))
+			);
 		} catch (error) {
 			this.logService.warn('[SetChatBackgroundTool] Could not delete unused chat background images.', error);
 		}
@@ -431,13 +483,13 @@ Changes persist across chats for the active color scheme, leaving the other sche
 			kind: 'image',
 			image: background.image.fsPath,
 			layout: this.backgroundService.getBackgroundImageLayout(colorScheme),
-			...(size && size.width > 0 && size.height > 0 ? { width: size.width, height: size.height } : {}),
+			...(size && size.width > 0 && size.height > 0 ? { width: size.width, height: size.height } : {})
 		};
 	}
 }
 
 function parseInput(parameters: unknown): SetChatBackgroundInput {
-	const input: Record<string, unknown> = isObject(parameters) ? parameters as Record<string, unknown> : {};
+	const input: Record<string, unknown> = isObject(parameters) ? (parameters as Record<string, unknown>) : {};
 	// Models sometimes send `null` for properties they mean to omit.
 	const image = input.image ?? undefined;
 	const preset = input.preset ?? undefined;
@@ -492,8 +544,7 @@ function resolveImage(value: string, workingDirectory: URI | undefined): URI {
 	if (isFileUri) {
 		const uri = URI.parse(value);
 		// eslint-disable-next-line local/code-agent-host-uri-mapping -- wraps an absolute background-image filesystem URI using the working directory's host authority
-		return remote?.scheme === AGENT_HOST_SCHEME ? toAgentHostUri(uri, remote.authority)
-			: remote ? remote.with({ path: uri.path, fragment: '' }) : uri;
+		return remote?.scheme === AGENT_HOST_SCHEME ? toAgentHostUri(uri, remote.authority) : remote ? remote.with({ path: uri.path, fragment: '' }) : uri;
 	}
 	if (posix.isAbsolute(value) || win32.isAbsolute(value)) {
 		if (!remote) {
@@ -521,7 +572,8 @@ function getFileName(path: string): string {
 function toImportedFileName(source: URI, hash: string): string {
 	const extension = extname(source).toLowerCase();
 	const name = basename(source);
-	const stem = name.slice(0, name.length - extension.length)
+	const stem = name
+		.slice(0, name.length - extension.length)
 		.replace(/[^\w-]+/g, '-')
 		.replace(/^-+|-+$/g, '')
 		.slice(0, 48);

@@ -16,7 +16,7 @@ export const enum ChatInputNoticeLane {
 	/** Voice and dictation introductions. */
 	Onboarding = 1,
 	/** Getting-started tips. Always yields to anything else. */
-	Tip = 2,
+	Tip = 2
 }
 
 const LANE_COUNT = 3;
@@ -45,7 +45,7 @@ export interface IChatInputSurface {
 export function trackChatInputRecency(surface: IChatInputSurface): IDisposable {
 	const store = new DisposableStore();
 	const focusTracker = store.add(trackFocus(surface.focusRoot));
-	store.add(focusTracker.onDidFocus(() => surface.lastFocused = Date.now()));
+	store.add(focusTracker.onDidFocus(() => (surface.lastFocused = Date.now())));
 	return store;
 }
 
@@ -90,7 +90,7 @@ export interface IChatInputNoticeClaimOptions {
 	readonly onDidChangeLeading?: (leading: boolean) => void;
 }
 
-interface IClaim extends IChatInputNoticeClaimOptions { }
+interface IClaim extends IChatInputNoticeClaimOptions {}
 
 /**
  * Tracks which kinds of notice occupy the area above a single chat input so
@@ -102,7 +102,6 @@ interface IClaim extends IChatInputNoticeClaimOptions { }
  * categories and recency within a category are the same mechanism.
  */
 export class ChatInputNoticeHost extends Disposable {
-
 	private readonly _claims: IClaim[][] = Array.from({ length: LANE_COUNT }, () => []);
 	private readonly _leases = this._register(new DisposableMap<ChatInputNoticeLane>());
 	/** The claim currently announced as being on screen. */

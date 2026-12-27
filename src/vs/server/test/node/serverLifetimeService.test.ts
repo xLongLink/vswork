@@ -65,11 +65,16 @@ suite('ServerLifetimeService', () => {
 	test('does not exit when a consumer becomes active during shutdown', async () => {
 		let exits = 0;
 		let aborts = 0;
-		const service = ds.add(new ServerLifetimeService(
-			{ enableAutoShutdown: true, shutdownWithoutDelay: true },
-			() => { exits++; return undefined as never; },
-			new NullLogService(),
-		));
+		const service = ds.add(
+			new ServerLifetimeService(
+				{ enableAutoShutdown: true, shutdownWithoutDelay: true },
+				() => {
+					exits++;
+					return undefined as never;
+				},
+				new NullLogService()
+			)
+		);
 		const shutdownBarrier = new DeferredPromise<void>();
 		ds.add(service.onWillShutdown(event => event.join(shutdownBarrier.p)));
 		ds.add(service.onDidAbortShutdown(() => aborts++));
@@ -80,15 +85,18 @@ suite('ServerLifetimeService', () => {
 		shutdownBarrier.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			hasActiveConsumers: service.hasActiveConsumers,
-			exits,
-			aborts,
-		}, {
-			hasActiveConsumers: true,
-			exits: 0,
-			aborts: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				hasActiveConsumers: service.hasActiveConsumers,
+				exits,
+				aborts
+			},
+			{
+				hasActiveConsumers: true,
+				exits: 0,
+				aborts: 1
+			}
+		);
 		secondConsumer.dispose();
 		await timeout(0);
 		assert.strictEqual(exits, 1);
@@ -96,19 +104,26 @@ suite('ServerLifetimeService', () => {
 
 	test('does not exit when shutdown is delayed during a join', async () => {
 		let exits = 0;
-		const service = ds.add(new ServerLifetimeService(
-			{ enableAutoShutdown: true, shutdownWithoutDelay: true },
-			() => { exits++; return undefined as never; },
-			new NullLogService(),
-		));
+		const service = ds.add(
+			new ServerLifetimeService(
+				{ enableAutoShutdown: true, shutdownWithoutDelay: true },
+				() => {
+					exits++;
+					return undefined as never;
+				},
+				new NullLogService()
+			)
+		);
 		const shutdownBarrier = new DeferredPromise<void>();
 		let shutdownCount = 0;
-		ds.add(service.onWillShutdown(event => {
-			shutdownCount++;
-			if (shutdownCount === 1) {
-				event.join(shutdownBarrier.p);
-			}
-		}));
+		ds.add(
+			service.onWillShutdown(event => {
+				shutdownCount++;
+				if (shutdownCount === 1) {
+					event.join(shutdownBarrier.p);
+				}
+			})
+		);
 
 		const consumer = service.active('first');
 		consumer.dispose();
@@ -116,12 +131,15 @@ suite('ServerLifetimeService', () => {
 		shutdownBarrier.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			shutdownCount,
-			exits,
-		}, {
-			shutdownCount: 2,
-			exits: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				shutdownCount,
+				exits
+			},
+			{
+				shutdownCount: 2,
+				exits: 1
+			}
+		);
 	});
 });

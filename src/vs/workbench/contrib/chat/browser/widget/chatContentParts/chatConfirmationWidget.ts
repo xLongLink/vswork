@@ -96,7 +96,7 @@ export class ChatQueryTitlePart extends Disposable {
 		private readonly options: IChatQueryTitlePartOptions | undefined,
 		@IMarkdownRendererService private readonly _renderer: IMarkdownRendererService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IChatMarkdownAnchorService private readonly _chatMarkdownAnchorService: IChatMarkdownAnchorService,
+		@IChatMarkdownAnchorService private readonly _chatMarkdownAnchorService: IChatMarkdownAnchorService
 	) {
 		super();
 
@@ -130,7 +130,7 @@ export class ChatQueryTitlePart extends Disposable {
 			if (value) {
 				element.appendChild(dom.$('p', undefined, value.replace(/[ \t]/g, '\u00a0')));
 			}
-			return { element, dispose: () => { } };
+			return { element, dispose: () => {} };
 		}
 		const renderedTitle = this._renderer.render(markdown, this.getRenderOptions());
 		if (this.options?.parentSessionResource) {
@@ -145,14 +145,16 @@ export class ChatQueryTitlePart extends Disposable {
 	private getRenderOptions(): MarkdownRenderOptions {
 		return {
 			...this.options?.markdownRenderOptions,
-			asyncRenderCallback: () => this._onDidChangeHeight.fire(),
+			asyncRenderCallback: () => this._onDidChangeHeight.fire()
 		};
 	}
 }
 
 abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 	private _onDidClick = this._register(new Emitter<IChatConfirmationButtonClickEvent<T>>());
-	get onDidClick(): Event<IChatConfirmationButtonClickEvent<T>> { return this._onDidClick.event; }
+	get onDidClick(): Event<IChatConfirmationButtonClickEvent<T>> {
+		return this._onDidClick.event;
+	}
 
 	private _domNode: HTMLElement;
 	get domNode(): HTMLElement {
@@ -173,7 +175,7 @@ abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 		@IInstantiationService protected readonly instantiationService: IInstantiationService,
 		@IMarkdownRendererService protected readonly _markdownRendererService: IMarkdownRendererService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -184,41 +186,42 @@ abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 				dom.h('.chat-confirmation-widget-title@title'),
 				dom.h('.chat-confirmation-widget-message-container', [
 					dom.h('.chat-confirmation-widget-message@message'),
-					dom.h('.chat-buttons-container@buttonsContainer', [
-						dom.h('.chat-buttons@buttons'),
-						dom.h('.chat-toolbar@toolbar'),
-					]),
-				]),
-			]),
+					dom.h('.chat-buttons-container@buttonsContainer', [dom.h('.chat-buttons@buttons'), dom.h('.chat-toolbar@toolbar')])
+				])
+			])
 		]);
 		configureAccessibilityContainer(elements.container, title, message);
 		this._domNode = elements.root;
 
-		this._register(instantiationService.createInstance(
-			ChatQueryTitlePart,
-			elements.title,
-			title,
-			subtitle,
-			undefined,
-		));
+		this._register(instantiationService.createInstance(ChatQueryTitlePart, elements.title, title, subtitle, undefined));
 
 		this.messageElement = elements.message;
 		const messageParent = this.messageElement.parentElement;
 		const messageNextSibling = this.messageElement.nextSibling;
-		this.messageScrollable = this._register(new DomScrollableElement(this.messageElement, {
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-		}));
+		this.messageScrollable = this._register(
+			new DomScrollableElement(this.messageElement, {
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden,
+				consumeMouseWheelIfScrollbarIsNeeded: true
+			})
+		);
 		this.messageScrollable.getDomNode().classList.add('chat-confirmation-widget-message-scrollable');
 		messageParent?.insertBefore(this.messageScrollable.getDomNode(), messageNextSibling);
-		const messageResizeObserver = this._register(new dom.DisposableResizeObserver('BaseSimpleChatConfirmationWidget.message', () => this.messageScrollable.scanDomNode()));
+		const messageResizeObserver = this._register(
+			new dom.DisposableResizeObserver('BaseSimpleChatConfirmationWidget.message', () => this.messageScrollable.scanDomNode())
+		);
 		this._register(messageResizeObserver.observe(this.messageElement));
 		this._register(messageResizeObserver.observe(this.messageScrollable.getDomNode()));
 
 		// Create buttons
 		buttons.forEach(buttonData => {
-			const buttonOptions: IButtonOptions = { ...defaultButtonStyles, small: true, secondary: buttonData.isSecondary, title: buttonData.tooltip, disabled: buttonData.disabled };
+			const buttonOptions: IButtonOptions = {
+				...defaultButtonStyles,
+				small: true,
+				secondary: buttonData.isSecondary,
+				title: buttonData.tooltip,
+				disabled: buttonData.disabled
+			};
 
 			let button: IButton;
 			if (buttonData.moreActions?.some(action => !(action instanceof Separator))) {
@@ -230,17 +233,13 @@ abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 						if (action instanceof Separator) {
 							return action;
 						}
-						return this._register(new Action(
-							action.label,
-							action.label,
-							undefined,
-							!action.disabled,
-							() => {
+						return this._register(
+							new Action(action.label, action.label, undefined, !action.disabled, () => {
 								this._onDidClick.fire({ button: action, isTouchClick: false });
 								return Promise.resolve();
-							},
-						));
-					}),
+							})
+						);
+					})
 				});
 			} else {
 				button = new Button(elements.buttons, buttonOptions);
@@ -248,9 +247,11 @@ abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 
 			this._register(button);
 			button.label = buttonData.label;
-			this._register(button.onDidClick(event => this._onDidClick.fire({ button: buttonData, isTouchClick: !!event && event.type === TouchEventType.Tap })));
+			this._register(
+				button.onDidClick(event => this._onDidClick.fire({ button: buttonData, isTouchClick: !!event && event.type === TouchEventType.Tap }))
+			);
 			if (buttonData.onDidChangeDisablement) {
-				this._register(buttonData.onDidChangeDisablement(disabled => button.enabled = !disabled));
+				this._register(buttonData.onDidChangeDisablement(disabled => (button.enabled = !disabled)));
 			}
 		});
 
@@ -258,27 +259,26 @@ abstract class BaseSimpleChatConfirmationWidget<T> extends Disposable {
 		if (options?.toolbarData) {
 			const overlay = contextKeyService.createOverlay([
 				['chatConfirmationPartType', options.toolbarData.partType],
-				['chatConfirmationPartSource', options.toolbarData.partSource],
+				['chatConfirmationPartSource', options.toolbarData.partSource]
 			]);
 			const nestedInsta = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, overlay])));
-			this._register(nestedInsta.createInstance(
-				MenuWorkbenchToolBar,
-				elements.toolbar,
-				MenuId.ChatConfirmationMenu,
-				{
+			this._register(
+				nestedInsta.createInstance(MenuWorkbenchToolBar, elements.toolbar, MenuId.ChatConfirmationMenu, {
 					// buttonConfigProvider: () => ({ showLabel: false, showIcon: true }),
 					menuOptions: {
 						arg: options.toolbarData.arg,
-						shouldForwardArgs: true,
+						shouldForwardArgs: true
 					}
-				}
-			));
+				})
+			);
 		}
 	}
 
 	protected renderMessage(element: HTMLElement): void {
 		const store = new DisposableStore();
-		const messageContentResizeObserver = store.add(new dom.DisposableResizeObserver('BaseSimpleChatConfirmationWidget.messageContent', () => this.messageScrollable.scanDomNode()));
+		const messageContentResizeObserver = store.add(
+			new dom.DisposableResizeObserver('BaseSimpleChatConfirmationWidget.messageContent', () => this.messageScrollable.scanDomNode())
+		);
 		store.add(messageContentResizeObserver.observe(element));
 		this.messageContentDisposables.value = store;
 		this.messageElement.append(element);
@@ -296,7 +296,7 @@ export class SimpleChatConfirmationWidget<T> extends BaseSimpleChatConfirmationW
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(context, options, instantiationService, markdownRendererService, contextMenuService, contextKeyService);
 		this.updateMessage(options.message);
@@ -304,9 +304,7 @@ export class SimpleChatConfirmationWidget<T> extends BaseSimpleChatConfirmationW
 
 	public updateMessage(message: string | IMarkdownString): void {
 		this._renderedMessage?.remove();
-		const renderedMessage = this._register(this._markdownRendererService.render(
-			typeof message === 'string' ? new MarkdownString(message) : message,
-		));
+		const renderedMessage = this._register(this._markdownRendererService.render(typeof message === 'string' ? new MarkdownString(message) : message));
 		this.renderMessage(renderedMessage.element);
 		this._renderedMessage = renderedMessage.element;
 	}
@@ -329,7 +327,9 @@ export interface IChatConfirmationWidget2Options<T> {
 
 abstract class BaseChatConfirmationWidget<T> extends Disposable {
 	private _onDidClick = this._register(new Emitter<IChatConfirmationButtonClickEvent<T>>());
-	get onDidClick(): Event<IChatConfirmationButtonClickEvent<T>> { return this._onDidClick.event; }
+	get onDidClick(): Event<IChatConfirmationButtonClickEvent<T>> {
+		return this._onDidClick.event;
+	}
 
 	private _domNode: HTMLElement;
 	get domNode(): HTMLElement {
@@ -371,7 +371,7 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 		@IMarkdownRendererService protected readonly markdownRendererService: IMarkdownRendererService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IChatMarkdownAnchorService private readonly chatMarkdownAnchorService: IChatMarkdownAnchorService,
+		@IChatMarkdownAnchorService private readonly chatMarkdownAnchorService: IChatMarkdownAnchorService
 	) {
 		super();
 
@@ -382,39 +382,42 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 			dom.h('.chat-confirmation-widget2@root', [
 				dom.h('.chat-confirmation-widget-title', [
 					dom.h('.chat-title@title'),
-					dom.h('.chat-toolbar-container@buttonsContainer', [
-						dom.h('.chat-toolbar@toolbar'),
-					]),
+					dom.h('.chat-toolbar-container@buttonsContainer', [dom.h('.chat-toolbar@toolbar')])
 				]),
 				dom.h('.chat-confirmation-widget-message@message'),
-				dom.h('.chat-confirmation-widget-buttons', [
-					dom.h('.chat-buttons@buttons'),
-				]),
-			]),]);
+				dom.h('.chat-confirmation-widget-buttons', [dom.h('.chat-buttons@buttons')])
+			])
+		]);
 
 		configureAccessibilityContainer(elements.container, title, options.messageAriaLabel ?? message, footerBanner);
 		this._domNode = elements.root;
 		this._buttonsDomNode = elements.buttons;
 
-		this._register(instantiationService.createInstance(
-			ChatQueryTitlePart,
-			elements.title,
-			new MarkdownString(icon ? `$(${icon.id}) ${typeof title === 'string' ? title : title.value}` : typeof title === 'string' ? title : title.value),
-			subtitle,
-			undefined,
-		));
+		this._register(
+			instantiationService.createInstance(
+				ChatQueryTitlePart,
+				elements.title,
+				new MarkdownString(icon ? `$(${icon.id}) ${typeof title === 'string' ? title : title.value}` : typeof title === 'string' ? title : title.value),
+				subtitle,
+				undefined
+			)
+		);
 
 		this.messageElement = elements.message;
 		const messageParent = this.messageElement.parentElement;
 		const messageNextSibling = this.messageElement.nextSibling;
-		this.messageScrollable = this._register(new DomScrollableElement(this.messageElement, {
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-		}));
+		this.messageScrollable = this._register(
+			new DomScrollableElement(this.messageElement, {
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden,
+				consumeMouseWheelIfScrollbarIsNeeded: true
+			})
+		);
 		this.messageScrollable.getDomNode().classList.add('chat-confirmation-widget-message-scrollable');
 		messageParent?.insertBefore(this.messageScrollable.getDomNode(), messageNextSibling);
-		const messageResizeObserver = this._register(new dom.DisposableResizeObserver('BaseChatConfirmationWidget.message', () => this.messageScrollable.scanDomNode()));
+		const messageResizeObserver = this._register(
+			new dom.DisposableResizeObserver('BaseChatConfirmationWidget.message', () => this.messageScrollable.scanDomNode())
+		);
 		this._register(messageResizeObserver.observe(this.messageElement));
 		this._register(messageResizeObserver.observe(this.messageScrollable.getDomNode()));
 
@@ -434,21 +437,18 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 		if (options?.toolbarData) {
 			const overlay = contextKeyService.createOverlay([
 				['chatConfirmationPartType', options.toolbarData.partType],
-				['chatConfirmationPartSource', options.toolbarData.partSource],
+				['chatConfirmationPartSource', options.toolbarData.partSource]
 			]);
 			const nestedInsta = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, overlay])));
-			this._register(nestedInsta.createInstance(
-				MenuWorkbenchToolBar,
-				elements.toolbar,
-				MenuId.ChatConfirmationMenu,
-				{
+			this._register(
+				nestedInsta.createInstance(MenuWorkbenchToolBar, elements.toolbar, MenuId.ChatConfirmationMenu, {
 					// buttonConfigProvider: () => ({ showLabel: false, showIcon: true }),
 					menuOptions: {
 						arg: options.toolbarData.arg,
-						shouldForwardArgs: true,
+						shouldForwardArgs: true
 					}
-				}
-			));
+				})
+			);
 		}
 	}
 
@@ -462,7 +462,13 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 		}
 
 		for (const buttonData of buttons) {
-			const buttonOptions: IButtonOptions = { ...defaultButtonStyles, small: true, secondary: buttonData.isSecondary, title: buttonData.tooltip, disabled: buttonData.disabled };
+			const buttonOptions: IButtonOptions = {
+				...defaultButtonStyles,
+				small: true,
+				secondary: buttonData.isSecondary,
+				title: buttonData.tooltip,
+				disabled: buttonData.disabled
+			};
 
 			let button: IButton;
 			if (buttonData.moreActions?.some(action => !(action instanceof Separator))) {
@@ -474,17 +480,13 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 						if (action instanceof Separator) {
 							return action;
 						}
-						return this._register(new Action(
-							action.label,
-							action.label,
-							undefined,
-							!action.disabled,
-							() => {
+						return this._register(
+							new Action(action.label, action.label, undefined, !action.disabled, () => {
 								this._onDidClick.fire({ button: action, isTouchClick: false });
 								return Promise.resolve();
-							},
-						));
-					}),
+							})
+						);
+					})
 				});
 			} else {
 				button = new Button(this._buttonsDomNode, buttonOptions);
@@ -493,9 +495,11 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 			this._register(button);
 			this._buttons.push({ data: buttonData, widget: button });
 			button.label = buttonData.label;
-			this._register(button.onDidClick(event => this._onDidClick.fire({ button: buttonData, isTouchClick: !!event && event.type === TouchEventType.Tap })));
+			this._register(
+				button.onDidClick(event => this._onDidClick.fire({ button: buttonData, isTouchClick: !!event && event.type === TouchEventType.Tap }))
+			);
 			if (buttonData.onDidChangeDisablement) {
-				this._register(buttonData.onDidChangeDisablement(disabled => button.enabled = !disabled));
+				this._register(buttonData.onDidChangeDisablement(disabled => (button.enabled = !disabled)));
 			}
 		}
 
@@ -511,23 +515,26 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 		this.markdownContentPart.clear();
 
 		if (!dom.isHTMLElement(element)) {
-			const part = this._register(this.instantiationService.createInstance(ChatMarkdownContentPart,
-				{
-					kind: 'markdownContent',
-					content: typeof element === 'string' ? new MarkdownString().appendMarkdown(element) : element
-				},
-				this._context,
-				this._context.editorPool,
-				false,
-				this._context.codeBlockStartIndex,
-				this.markdownRendererService,
-				undefined,
-				() => this._context.currentWidth.get(),
-				{
-					allowInlineDiffs: true,
-					horizontalPadding: 6,
-				} satisfies IChatMarkdownContentPartOptions,
-			));
+			const part = this._register(
+				this.instantiationService.createInstance(
+					ChatMarkdownContentPart,
+					{
+						kind: 'markdownContent',
+						content: typeof element === 'string' ? new MarkdownString().appendMarkdown(element) : element
+					},
+					this._context,
+					this._context.editorPool,
+					false,
+					this._context.codeBlockStartIndex,
+					this.markdownRendererService,
+					undefined,
+					() => this._context.currentWidth.get(),
+					{
+						allowInlineDiffs: true,
+						horizontalPadding: 6
+					} satisfies IChatMarkdownContentPartOptions
+				)
+			);
 			renderFileWidgets(part.domNode, this.instantiationService, this.chatMarkdownAnchorService, this._store, this.fileWidgetOptions);
 
 			this.markdownContentPart.value = part;
@@ -536,7 +543,9 @@ abstract class BaseChatConfirmationWidget<T> extends Disposable {
 
 		dom.clearNode(this.messageElement);
 		const store = new DisposableStore();
-		const messageContentResizeObserver = store.add(new dom.DisposableResizeObserver('BaseChatConfirmationWidget.messageContent', () => this.messageScrollable.scanDomNode()));
+		const messageContentResizeObserver = store.add(
+			new dom.DisposableResizeObserver('BaseChatConfirmationWidget.messageContent', () => this.messageScrollable.scanDomNode())
+		);
 		store.add(messageContentResizeObserver.observe(element));
 		if (this.markdownContentPart.value) {
 			store.add(this.markdownContentPart.value.onDidChangeHeight(() => this.messageScrollable.scanDomNode()));
@@ -556,7 +565,7 @@ export class ChatConfirmationWidget<T> extends BaseChatConfirmationWidget<T> {
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IChatMarkdownAnchorService chatMarkdownAnchorService: IChatMarkdownAnchorService,
+		@IChatMarkdownAnchorService chatMarkdownAnchorService: IChatMarkdownAnchorService
 	) {
 		super(context, options, instantiationService, markdownRendererService, contextMenuService, contextKeyService, chatMarkdownAnchorService);
 		this.renderMessage(options.message);
@@ -564,9 +573,7 @@ export class ChatConfirmationWidget<T> extends BaseChatConfirmationWidget<T> {
 
 	public updateMessage(message: string | IMarkdownString): void {
 		this._renderedMessage?.remove();
-		const renderedMessage = this._register(this.markdownRendererService.render(
-			typeof message === 'string' ? new MarkdownString(message) : message,
-		));
+		const renderedMessage = this._register(this.markdownRendererService.render(typeof message === 'string' ? new MarkdownString(message) : message));
 		this.renderMessage(renderedMessage.element);
 		this._renderedMessage = renderedMessage.element;
 	}
@@ -579,20 +586,35 @@ export class ChatCustomConfirmationWidget<T> extends BaseChatConfirmationWidget<
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IChatMarkdownAnchorService chatMarkdownAnchorService: IChatMarkdownAnchorService,
+		@IChatMarkdownAnchorService chatMarkdownAnchorService: IChatMarkdownAnchorService
 	) {
 		super(context, options, instantiationService, markdownRendererService, contextMenuService, contextKeyService, chatMarkdownAnchorService);
 		this.renderMessage(options.message);
 	}
 }
 
-function configureAccessibilityContainer(container: HTMLElement, title: string | IMarkdownString, message?: string | IMarkdownString | HTMLElement, footerBanner?: HTMLElement): void {
+function configureAccessibilityContainer(
+	container: HTMLElement,
+	title: string | IMarkdownString,
+	message?: string | IMarkdownString | HTMLElement,
+	footerBanner?: HTMLElement
+): void {
 	container.tabIndex = 0;
 	const titleAsString = typeof title === 'string' ? title : title.value;
-	const messageAsString = typeof message === 'string' ? message : message && 'value' in message ? message.value : message && 'textContent' in message ? message.textContent : '';
+	const messageAsString =
+		typeof message === 'string' ? message : message && 'value' in message ? message.value : message && 'textContent' in message ? message.textContent : '';
 	const bannerAsString = footerBanner?.textContent?.trim() ?? '';
-	container.setAttribute('aria-label', bannerAsString
-		? localize('chat.confirmationWidget.ariaLabelWithBannerTitleMessageBanner', "Chat Confirmation Dialog {0} {1} {2}", titleAsString, messageAsString, bannerAsString)
-		: localize('chat.confirmationWidget.ariaLabel', "Chat Confirmation Dialog {0} {1}", titleAsString, messageAsString));
+	container.setAttribute(
+		'aria-label',
+		bannerAsString
+			? localize(
+					'chat.confirmationWidget.ariaLabelWithBannerTitleMessageBanner',
+					'Chat Confirmation Dialog {0} {1} {2}',
+					titleAsString,
+					messageAsString,
+					bannerAsString
+				)
+			: localize('chat.confirmationWidget.ariaLabel', 'Chat Confirmation Dialog {0} {1}', titleAsString, messageAsString)
+	);
 	container.classList.add('chat-confirmation-widget-container');
 }

@@ -5,7 +5,16 @@
 
 import { watchFile, unwatchFile, Stats } from 'fs';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { ILogMessage, IRecursiveWatcherWithSubscribe, IUniversalWatchRequest, IWatchRequestWithCorrelation, IWatcher, IWatcherErrorEvent, isWatchRequestWithCorrelation, requestFilterToString } from '../../common/watcher.js';
+import {
+	ILogMessage,
+	IRecursiveWatcherWithSubscribe,
+	IUniversalWatchRequest,
+	IWatchRequestWithCorrelation,
+	IWatcher,
+	IWatcherErrorEvent,
+	isWatchRequestWithCorrelation,
+	requestFilterToString
+} from '../../common/watcher.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { FileChangeType, IFileChange } from '../../common/files.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -20,7 +29,6 @@ interface ISuspendedWatchRequest {
 }
 
 export abstract class BaseWatcher extends Disposable implements IWatcher {
-
 	protected readonly _onDidChangeFile = this._register(new Emitter<IFileChange[]>());
 	readonly onDidChangeFile = this._onDidChangeFile.event;
 
@@ -45,11 +53,15 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 	constructor() {
 		super();
 
-		this._register(this.onDidWatchFail(request => this.suspendWatchRequest({
-			id: this.computeId(request),
-			correlationId: this.isCorrelated(request) ? request.correlationId : undefined,
-			path: request.path
-		})));
+		this._register(
+			this.onDidWatchFail(request =>
+				this.suspendWatchRequest({
+					id: this.computeId(request),
+					correlationId: this.isCorrelated(request) ? request.correlationId : undefined,
+					path: request.path
+				})
+			)
+		);
 	}
 
 	protected isCorrelated(request: IUniversalWatchRequest): request is IWatchRequestWithCorrelation {
@@ -101,7 +113,9 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 	}
 
 	private updateWatchers(delayed: boolean): Promise<void> {
-		return this.updateWatchersDelayer.trigger(() => this.doWatch(this.getNonSuspendedRequests()), delayed ? this.getUpdateWatchersDelay() : 0).catch(onUnexpectedError);
+		return this.updateWatchersDelayer
+			.trigger(() => this.doWatch(this.getNonSuspendedRequests()), delayed ? this.getUpdateWatchersDelay() : 0)
+			.catch(onUnexpectedError);
 	}
 
 	private getNonSuspendedRequests(): IUniversalWatchRequest[] {
@@ -215,15 +229,17 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 			this.warn(`fs.watchFile() failed with error ${error} on path ${request.path} (correlationId: ${request.correlationId})`);
 		}
 
-		disposables.add(toDisposable(() => {
-			this.trace(`stopping fs.watchFile() on ${request.path} (correlationId: ${request.correlationId})`);
+		disposables.add(
+			toDisposable(() => {
+				this.trace(`stopping fs.watchFile() on ${request.path} (correlationId: ${request.correlationId})`);
 
-			try {
-				unwatchFile(request.path, watchFileCallback);
-			} catch (error) {
-				this.warn(`fs.unwatchFile() failed with error ${error} on path ${request.path} (correlationId: ${request.correlationId})`);
-			}
-		}));
+				try {
+					unwatchFile(request.path, watchFileCallback);
+				} catch (error) {
+					this.warn(`fs.unwatchFile() failed with error ${error} on path ${request.path} (correlationId: ${request.correlationId})`);
+				}
+			})
+		);
 	}
 
 	private onMonitoredPathAdded(request: ISuspendedWatchRequest): void {

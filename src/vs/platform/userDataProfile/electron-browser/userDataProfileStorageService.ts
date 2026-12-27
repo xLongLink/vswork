@@ -11,12 +11,11 @@ import { IUserDataProfilesService } from '../common/userDataProfile.js';
 import { IMainProcessService } from '../../ipc/common/mainProcessService.js';
 
 export class NativeUserDataProfileStorageService extends RemoteUserDataProfileStorageService {
-
 	constructor(
 		@IMainProcessService mainProcessService: IMainProcessService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@IStorageService storageService: IStorageService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(false, mainProcessService, userDataProfilesService, storageService, logService);
 	}

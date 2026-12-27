@@ -15,7 +15,12 @@ import { IInstantiationService } from '../../../../../platform/instantiation/com
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { AgentSessionApprovalKind, AgentSessionApprovalModel, agentSessionApprovalId, IAgentSessionApprovalInfo } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import {
+	AgentSessionApprovalKind,
+	AgentSessionApprovalModel,
+	agentSessionApprovalId,
+	IAgentSessionApprovalInfo
+} from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
 import { IAgentHostFilterEntry, IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { IChat, ISession, SessionRemoteConnectionStatus, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
@@ -50,7 +55,6 @@ class PausedStorageEventsService extends InMemoryStorageService {
 }
 
 suite('BlockedSessionsIndicatorModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const storageKey = 'sessions.blockedIndicator.ignoredOccurrences';
@@ -64,21 +68,27 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const sessionsService = new TestSessionsService();
 		const filterService = new TestAgentHostFilterService(store.add(new Emitter<void>()));
 		const productService = { quality: options?.quality ?? 'insider' } as unknown as IProductService;
-		const instantiationService = new class extends mock<IInstantiationService>() { }();
-		const model = store.add(new BlockedSessionsIndicatorModel(
-			approvalModel as unknown as AgentSessionApprovalModel,
-			blockedModel as unknown as BlockedSessions,
-			ciFixModel as unknown as BlockedSessionsCIFixModel,
-			sessionsService as unknown as ISessionsService,
-			instantiationService,
-			productService,
-			options?.logService ?? new NullLogService(),
-			storageService,
-			sessionsManagementService,
-			filterService,
-		));
+		const instantiationService = new (class extends mock<IInstantiationService>() {})();
+		const model = store.add(
+			new BlockedSessionsIndicatorModel(
+				approvalModel as unknown as AgentSessionApprovalModel,
+				blockedModel as unknown as BlockedSessions,
+				ciFixModel as unknown as BlockedSessionsCIFixModel,
+				sessionsService as unknown as ISessionsService,
+				instantiationService,
+				productService,
+				options?.logService ?? new NullLogService(),
+				storageService,
+				sessionsManagementService,
+				filterService
+			)
+		);
 		// Keep the derived live so it recomputes on visibility/dismissal changes.
-		store.add(autorun(reader => { model.blockedSessions.read(reader); }));
+		store.add(
+			autorun(reader => {
+				model.blockedSessions.read(reader);
+			})
+		);
 		return { model, blockedModel, approvalModel, ciFixModel, sessionsService, storageService, sessionsManagementService, filterService };
 	}
 
@@ -104,17 +114,20 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const s2 = new TestSession('s2');
 		blockedModel.setBlocked([needsInput(s1), needsInput(s2)]);
 		sessionsService.setVisible([s1]);
-		assert.deepStrictEqual({
-			blocked: blockedIds(model),
-			unacknowledged: unacknowledgedBlockedIds(model),
-			reminders: reminderIds(model),
-			attentionCount: attentionCount(model),
-		}, {
-			blocked: ['s2'],
-			unacknowledged: ['s2'],
-			reminders: [],
-			attentionCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				blocked: blockedIds(model),
+				unacknowledged: unacknowledgedBlockedIds(model),
+				reminders: reminderIds(model),
+				attentionCount: attentionCount(model)
+			},
+			{
+				blocked: ['s2'],
+				unacknowledged: ['s2'],
+				reminders: [],
+				attentionCount: 2
+			}
+		);
 	});
 
 	test('scopes the blocked set, count and label to the selected host providers', () => {
@@ -141,13 +154,16 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const changedMembership = snapshot();
 		filterService.setSelectedProviders(undefined);
 
-		assert.deepStrictEqual({ remoteScope, groupedScope, emptyGroup, changedMembership, unscoped: snapshot() }, {
-			remoteScope: { ids: ['remote'], label: '1 session has a question' },
-			groupedScope: { ids: ['sandbox-one', 'sandbox-two'], label: '2 sessions require terminal approval' },
-			emptyGroup: { ids: [], label: undefined },
-			changedMembership: { ids: ['sandbox-two'], label: '1 session requires terminal approval' },
-			unscoped: { ids: ['remote', 'sandbox-one', 'sandbox-two'], label: '3 sessions require input' },
-		});
+		assert.deepStrictEqual(
+			{ remoteScope, groupedScope, emptyGroup, changedMembership, unscoped: snapshot() },
+			{
+				remoteScope: { ids: ['remote'], label: '1 session has a question' },
+				groupedScope: { ids: ['sandbox-one', 'sandbox-two'], label: '2 sessions require terminal approval' },
+				emptyGroup: { ids: [], label: undefined },
+				changedMembership: { ids: ['sandbox-two'], label: '1 session requires terminal approval' },
+				unscoped: { ids: ['remote', 'sandbox-one', 'sandbox-two'], label: '3 sessions require input' }
+			}
+		);
 	});
 
 	test('does not request a blink for an excluded host or when switching into its scope', () => {
@@ -159,10 +175,13 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const excluded = { ids: blockedIds(model), blink: model.consumePendingBlink(), blinkRequests };
 		filterService.setSelectedProviders(['sandbox-host']);
 
-		assert.deepStrictEqual({ excluded, selected: { ids: blockedIds(model), blink: model.consumePendingBlink(), blinkRequests } }, {
-			excluded: { ids: [], blink: false, blinkRequests: 0 },
-			selected: { ids: ['sandbox'], blink: false, blinkRequests: 0 },
-		});
+		assert.deepStrictEqual(
+			{ excluded, selected: { ids: blockedIds(model), blink: model.consumePendingBlink(), blinkRequests } },
+			{
+				excluded: { ids: [], blink: false, blinkRequests: 0 },
+				selected: { ids: ['sandbox'], blink: false, blinkRequests: 0 }
+			}
+		);
 	});
 
 	test('drops a queued blink when its host is excluded before the blink plays', () => {
@@ -188,11 +207,14 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const remoteScope = blockedIds(model);
 		filterService.setSelectedProviders(undefined);
 
-		assert.deepStrictEqual({ sandboxScope, remoteScope, unscoped: blockedIds(model) }, {
-			sandboxScope: ['sandbox'],
-			remoteScope: [],
-			unscoped: ['sandbox'],
-		});
+		assert.deepStrictEqual(
+			{ sandboxScope, remoteScope, unscoped: blockedIds(model) },
+			{
+				sandboxScope: ['sandbox'],
+				remoteScope: [],
+				unscoped: ['sandbox']
+			}
+		);
 	});
 
 	test('tracks requests arriving and resolving while their host is excluded', () => {
@@ -211,11 +233,14 @@ suite('BlockedSessionsIndicatorModel', () => {
 		blockedModel.setBlocked([]);
 		filterService.setSelectedProviders(['sandbox-host']);
 
-		assert.deepStrictEqual({ excluded, newRequest, resolved: blockedIds(model) }, {
-			excluded: [],
-			newRequest: ['sandbox'],
-			resolved: [],
-		});
+		assert.deepStrictEqual(
+			{ excluded, newRequest, resolved: blockedIds(model) },
+			{
+				excluded: [],
+				newRequest: ['sandbox'],
+				resolved: []
+			}
+		);
 	});
 
 	test('excludes sessions whose CI fix is being submitted', () => {
@@ -239,17 +264,20 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const s1 = new TestSession('s1');
 		sessionsService.setVisible([s1]);
 		blockedModel.setBlocked([needsInput(s1)]);
-		assert.deepStrictEqual({
-			blocked: blockedIds(model),
-			unacknowledged: unacknowledgedBlockedIds(model),
-			reminders: reminderIds(model),
-			blink: model.consumePendingBlink(),
-		}, {
-			blocked: [],
-			unacknowledged: [],
-			reminders: [],
-			blink: false,
-		});
+		assert.deepStrictEqual(
+			{
+				blocked: blockedIds(model),
+				unacknowledged: unacknowledgedBlockedIds(model),
+				reminders: reminderIds(model),
+				blink: model.consumePendingBlink()
+			},
+			{
+				blocked: [],
+				unacknowledged: [],
+				reminders: [],
+				blink: false
+			}
+		);
 	});
 
 	test('shows a compact reminder after leaving a viewed unresolved session', () => {
@@ -264,23 +292,26 @@ suite('BlockedSessionsIndicatorModel', () => {
 			unacknowledged: unacknowledgedBlockedIds(model),
 			reminders: reminderIds(model),
 			attentionCount: attentionCount(model),
-			blink: model.consumePendingBlink(),
+			blink: model.consumePendingBlink()
 		};
 
 		sessionsService.setVisible([]);
-		assert.deepStrictEqual({
-			visible,
-			away: {
-				blocked: blockedIds(model),
-				unacknowledged: unacknowledgedBlockedIds(model),
-				reminders: reminderIds(model),
-				attentionCount: attentionCount(model),
-				blink: model.consumePendingBlink(),
+		assert.deepStrictEqual(
+			{
+				visible,
+				away: {
+					blocked: blockedIds(model),
+					unacknowledged: unacknowledgedBlockedIds(model),
+					reminders: reminderIds(model),
+					attentionCount: attentionCount(model),
+					blink: model.consumePendingBlink()
+				}
 			},
-		}, {
-			visible: { blocked: [], unacknowledged: [], reminders: [], attentionCount: 1, blink: false },
-			away: { blocked: ['s1'], unacknowledged: [], reminders: ['s1'], attentionCount: 1, blink: false },
-		});
+			{
+				visible: { blocked: [], unacknowledged: [], reminders: [], attentionCount: 1, blink: false },
+				away: { blocked: ['s1'], unacknowledged: [], reminders: ['s1'], attentionCount: 1, blink: false }
+			}
+		);
 	});
 
 	test('keeps a viewed approval as a reminder while its chat model reloads', () => {
@@ -292,7 +323,7 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const visible = {
 			blocked: blockedIds(model),
 			unacknowledged: unacknowledgedBlockedIds(model),
-			reminders: reminderIds(model),
+			reminders: reminderIds(model)
 		};
 		sessionsService.setVisible([]);
 
@@ -301,23 +332,26 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const afterReload = {
 			blocked: blockedIds(model),
 			unacknowledged: unacknowledgedBlockedIds(model),
-			reminders: reminderIds(model),
+			reminders: reminderIds(model)
 		};
 		approvalModel.setApproval(s1.resource, approval(AgentSessionApprovalKind.Terminal, new Date(3000), 'tool-call-2'));
 
-		assert.deepStrictEqual({
-			visible,
-			afterReload,
-			afterNewApproval: {
-				blocked: blockedIds(model),
-				unacknowledged: unacknowledgedBlockedIds(model),
-				reminders: reminderIds(model),
+		assert.deepStrictEqual(
+			{
+				visible,
+				afterReload,
+				afterNewApproval: {
+					blocked: blockedIds(model),
+					unacknowledged: unacknowledgedBlockedIds(model),
+					reminders: reminderIds(model)
+				}
 			},
-		}, {
-			visible: { blocked: [], unacknowledged: [], reminders: [] },
-			afterReload: { blocked: ['s1'], unacknowledged: [], reminders: ['s1'] },
-			afterNewApproval: { blocked: ['s1'], unacknowledged: ['s1'], reminders: [] },
-		});
+			{
+				visible: { blocked: [], unacknowledged: [], reminders: [] },
+				afterReload: { blocked: ['s1'], unacknowledged: [], reminders: ['s1'] },
+				afterNewApproval: { blocked: ['s1'], unacknowledged: ['s1'], reminders: [] }
+			}
+		);
 	});
 
 	test('blinks again when an additional, not-yet-visible session becomes blocked', () => {
@@ -349,17 +383,20 @@ suite('BlockedSessionsIndicatorModel', () => {
 		blockedModel.setBlocked([needsInput(s1)]);
 		sessionsService.setVisible([s1]);
 		sessionsService.setVisible([]);
-		assert.deepStrictEqual({
-			blocked: blockedIds(model),
-			unacknowledged: unacknowledgedBlockedIds(model),
-			reminders: reminderIds(model),
-			blink: model.consumePendingBlink(),
-		}, {
-			blocked: ['s1'],
-			unacknowledged: [],
-			reminders: ['s1'],
-			blink: false,
-		});
+		assert.deepStrictEqual(
+			{
+				blocked: blockedIds(model),
+				unacknowledged: unacknowledgedBlockedIds(model),
+				reminders: reminderIds(model),
+				blink: model.consumePendingBlink()
+			},
+			{
+				blocked: ['s1'],
+				unacknowledged: [],
+				reminders: ['s1'],
+				blink: false
+			}
+		);
 	});
 
 	test('does not blink when a queued block unblocks before the blink plays', () => {
@@ -406,21 +443,24 @@ suite('BlockedSessionsIndicatorModel', () => {
 
 	test('builds the requires-input label per kind and count', () => {
 		const { model } = createModel();
-		assert.deepStrictEqual({
-			terminalOne: model.getRequiresInputLabel(1, RequiresInputKind.TerminalApproval),
-			terminalMany: model.getRequiresInputLabel(3, RequiresInputKind.TerminalApproval),
-			questionOne: model.getRequiresInputLabel(1, RequiresInputKind.Question),
-			failingCIMany: model.getRequiresInputLabel(2, RequiresInputKind.FailingCI),
-			genericOne: model.getRequiresInputLabel(1, undefined),
-			genericMany: model.getRequiresInputLabel(4, undefined),
-		}, {
-			terminalOne: '1 session requires terminal approval',
-			terminalMany: '3 sessions require terminal approval',
-			questionOne: '1 session has a question',
-			failingCIMany: '2 sessions are failing CI',
-			genericOne: '1 session requires input',
-			genericMany: '4 sessions require input',
-		});
+		assert.deepStrictEqual(
+			{
+				terminalOne: model.getRequiresInputLabel(1, RequiresInputKind.TerminalApproval),
+				terminalMany: model.getRequiresInputLabel(3, RequiresInputKind.TerminalApproval),
+				questionOne: model.getRequiresInputLabel(1, RequiresInputKind.Question),
+				failingCIMany: model.getRequiresInputLabel(2, RequiresInputKind.FailingCI),
+				genericOne: model.getRequiresInputLabel(1, undefined),
+				genericMany: model.getRequiresInputLabel(4, undefined)
+			},
+			{
+				terminalOne: '1 session requires terminal approval',
+				terminalMany: '3 sessions require terminal approval',
+				questionOne: '1 session has a question',
+				failingCIMany: '2 sessions are failing CI',
+				genericOne: '1 session requires input',
+				genericMany: '4 sessions require input'
+			}
+		);
 	});
 
 	test('dismissing an approval hides the session until a distinct approval appears', () => {
@@ -511,22 +551,25 @@ suite('BlockedSessionsIndicatorModel', () => {
 		restored.approvalModel.setApproval(input.resource, approval(AgentSessionApprovalKind.Terminal, new Date(3000), 'tool-call-2'));
 		restored.blockedModel.setBlocked([needsInput(input), failingCI(ci, 'sha2')]);
 
-		assert.deepStrictEqual({
-			storedWhileLoading,
-			beforeApproval,
-			afterApproval,
-			newOccurrences: blockedIds(restored.model),
-			storedAfterNewOccurrences: restored.storageService.get(storageKey, StorageScope.PROFILE),
-		}, {
-			storedWhileLoading: [
-				['input', { occurrenceId: 'needsInput:approval:tool-call-1', reason: BlockedSessionReason.NeedsInput }],
-				['ci', { occurrenceId: 'failingCI:sha1', reason: BlockedSessionReason.FailingCI }],
-			],
-			beforeApproval: [],
-			afterApproval: { blocked: [], blink: false },
-			newOccurrences: ['input', 'ci'],
-			storedAfterNewOccurrences: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				storedWhileLoading,
+				beforeApproval,
+				afterApproval,
+				newOccurrences: blockedIds(restored.model),
+				storedAfterNewOccurrences: restored.storageService.get(storageKey, StorageScope.PROFILE)
+			},
+			{
+				storedWhileLoading: [
+					['input', { occurrenceId: 'needsInput:approval:tool-call-1', reason: BlockedSessionReason.NeedsInput }],
+					['ci', { occurrenceId: 'failingCI:sha1', reason: BlockedSessionReason.FailingCI }]
+				],
+				beforeApproval: [],
+				afterApproval: { blocked: [], blink: false },
+				newOccurrences: ['input', 'ci'],
+				storedAfterNewOccurrences: undefined
+			}
+		);
 	});
 
 	for (const acknowledge of ['ignore', 'approve'] as const) {
@@ -564,17 +607,20 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const restored = createModel({ storageService: first.storageService });
 		restored.blockedModel.setBlocked([needsInput(session)]);
 
-		assert.deepStrictEqual({
-			blocked: blockedIds(restored.model),
-			unacknowledged: unacknowledgedBlockedIds(restored.model),
-			reminders: reminderIds(restored.model),
-			stored: restored.storageService.getObject(storageKey, StorageScope.PROFILE),
-		}, {
-			blocked: ['input'],
-			unacknowledged: [],
-			reminders: ['input'],
-			stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput, kind: 'viewed' }]],
-		});
+		assert.deepStrictEqual(
+			{
+				blocked: blockedIds(restored.model),
+				unacknowledged: unacknowledgedBlockedIds(restored.model),
+				reminders: reminderIds(restored.model),
+				stored: restored.storageService.getObject(storageKey, StorageScope.PROFILE)
+			},
+			{
+				blocked: ['input'],
+				unacknowledged: [],
+				reminders: ['input'],
+				stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput, kind: 'viewed' }]]
+			}
+		);
 	});
 
 	test('keeps restored input ignores while a provider is temporarily absent', () => {
@@ -616,11 +662,14 @@ suite('BlockedSessionsIndicatorModel', () => {
 			restored.blockedModel.setBlocked([]);
 			restored.blockedModel.setBlocked([needsInput(cached)]);
 
-			assert.deepStrictEqual({ beforeHydration, afterHydration, afterNewInput: blockedIds(restored.model) }, {
-				beforeHydration: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
-				afterHydration: [],
-				afterNewInput: ['input'],
-			});
+			assert.deepStrictEqual(
+				{ beforeHydration, afterHydration, afterNewInput: blockedIds(restored.model) },
+				{
+					beforeHydration: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
+					afterHydration: [],
+					afterNewInput: ['input']
+				}
+			);
 		});
 	}
 
@@ -646,11 +695,14 @@ suite('BlockedSessionsIndicatorModel', () => {
 			});
 			blockedModel.setBlocked([needsInput(reconnecting)]);
 
-			assert.deepStrictEqual({ whileDisconnected, afterReconnect: blockedIds(model), blink: model.consumePendingBlink() }, {
-				whileDisconnected: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
-				afterReconnect: [],
-				blink: false,
-			});
+			assert.deepStrictEqual(
+				{ whileDisconnected, afterReconnect: blockedIds(model), blink: model.consumePendingBlink() },
+				{
+					whileDisconnected: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
+					afterReconnect: [],
+					blink: false
+				}
+			);
 		});
 	}
 
@@ -672,13 +724,16 @@ suite('BlockedSessionsIndicatorModel', () => {
 		second.model.ignoreSession(sessions[0]);
 		sessions[1].isArchived.set(true, undefined);
 
-		assert.deepStrictEqual({ afterIgnores, stored: first.storageService.getObject(storageKey, StorageScope.PROFILE) }, {
-			afterIgnores: [[], []],
-			stored: [
-				['c', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
-				['a', { occurrenceId: 'failingCI:new-sha', reason: BlockedSessionReason.FailingCI }],
-			],
-		});
+		assert.deepStrictEqual(
+			{ afterIgnores, stored: first.storageService.getObject(storageKey, StorageScope.PROFILE) },
+			{
+				afterIgnores: [[], []],
+				stored: [
+					['c', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
+					['a', { occurrenceId: 'failingCI:new-sha', reason: BlockedSessionReason.FailingCI }]
+				]
+			}
+		);
 	});
 
 	test('preserves an external ignore when the same occurrence is viewed before its storage event arrives', () => {
@@ -697,32 +752,35 @@ suite('BlockedSessionsIndicatorModel', () => {
 			blocked: blockedIds(second.model),
 			unacknowledged: unacknowledgedBlockedIds(second.model),
 			reminders: reminderIds(second.model),
-			stored: storageService.getObject(storageKey, StorageScope.PROFILE),
+			stored: storageService.getObject(storageKey, StorageScope.PROFILE)
 		};
 		storageService.flushChangeEvents();
 
-		assert.deepStrictEqual({
-			beforeStorageEvent,
-			afterStorageEvent: {
-				blocked: blockedIds(second.model),
-				unacknowledged: unacknowledgedBlockedIds(second.model),
-				reminders: reminderIds(second.model),
-				stored: storageService.getObject(storageKey, StorageScope.PROFILE),
+		assert.deepStrictEqual(
+			{
+				beforeStorageEvent,
+				afterStorageEvent: {
+					blocked: blockedIds(second.model),
+					unacknowledged: unacknowledgedBlockedIds(second.model),
+					reminders: reminderIds(second.model),
+					stored: storageService.getObject(storageKey, StorageScope.PROFILE)
+				}
 			},
-		}, {
-			beforeStorageEvent: {
-				blocked: [],
-				unacknowledged: [],
-				reminders: [],
-				stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
-			},
-			afterStorageEvent: {
-				blocked: [],
-				unacknowledged: [],
-				reminders: [],
-				stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]],
-			},
-		});
+			{
+				beforeStorageEvent: {
+					blocked: [],
+					unacknowledged: [],
+					reminders: [],
+					stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]]
+				},
+				afterStorageEvent: {
+					blocked: [],
+					unacknowledged: [],
+					reminders: [],
+					stored: [['input', { occurrenceId: 'needsInput', reason: BlockedSessionReason.NeedsInput }]]
+				}
+			}
+		);
 	});
 
 	test('does not write external storage updates back or resurrect removed acknowledgements', () => {
@@ -733,22 +791,30 @@ suite('BlockedSessionsIndicatorModel', () => {
 		let changes = 0;
 		const listenerStore = store.add(new DisposableStore());
 		listenerStore.add(storageService.onDidChangeValue(StorageScope.PROFILE, storageKey, listenerStore)(() => changes++));
-		storageService.storeAll([{
-			key: storageKey,
-			value: JSON.stringify([['b', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]]),
-			scope: StorageScope.PROFILE,
-			target: StorageTarget.MACHINE,
-		}], true);
+		storageService.storeAll(
+			[
+				{
+					key: storageKey,
+					value: JSON.stringify([['b', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]]),
+					scope: StorageScope.PROFILE,
+					target: StorageTarget.MACHINE
+				}
+			],
+			true
+		);
 		const afterExternalUpdate = { blocked: blockedIds(model), changes };
 		model.ignoreSession(sessions[2]);
 
-		assert.deepStrictEqual({ afterExternalUpdate, stored: storageService.getObject(storageKey, StorageScope.PROFILE) }, {
-			afterExternalUpdate: { blocked: ['a', 'c'], changes: 1 },
-			stored: [
-				['b', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
-				['c', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
-			],
-		});
+		assert.deepStrictEqual(
+			{ afterExternalUpdate, stored: storageService.getObject(storageKey, StorageScope.PROFILE) },
+			{
+				afterExternalUpdate: { blocked: ['a', 'c'], changes: 1 },
+				stored: [
+					['b', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
+					['c', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]
+				]
+			}
+		);
 	});
 
 	for (const hasSavedIgnores of [false, true]) {
@@ -760,22 +826,27 @@ suite('BlockedSessionsIndicatorModel', () => {
 				model.ignoreSession(session);
 			}
 			const saved = [['ci-51', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]];
-			storageService.storeAll([{
-				key: storageKey,
-				value: hasSavedIgnores ? JSON.stringify(saved) : undefined,
-				scope: StorageScope.PROFILE,
-				target: StorageTarget.MACHINE,
-			}], true);
+			storageService.storeAll(
+				[
+					{
+						key: storageKey,
+						value: hasSavedIgnores ? JSON.stringify(saved) : undefined,
+						scope: StorageScope.PROFILE,
+						target: StorageTarget.MACHINE
+					}
+				],
+				true
+			);
 			const afterSwitch = blockedIds(model);
 			model.ignoreSession(sessions[0]);
 
-			assert.deepStrictEqual({ afterSwitch, stored: storageService.getObject(storageKey, StorageScope.PROFILE) }, {
-				afterSwitch: sessions.slice(0, hasSavedIgnores ? 51 : 52).map(session => session.sessionId),
-				stored: [
-					...(hasSavedIgnores ? saved : []),
-					['ci-0', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }],
-				],
-			});
+			assert.deepStrictEqual(
+				{ afterSwitch, stored: storageService.getObject(storageKey, StorageScope.PROFILE) },
+				{
+					afterSwitch: sessions.slice(0, hasSavedIgnores ? 51 : 52).map(session => session.sessionId),
+					stored: [...(hasSavedIgnores ? saved : []), ['ci-0', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]]
+				}
+			);
 		});
 	}
 
@@ -802,10 +873,13 @@ suite('BlockedSessionsIndicatorModel', () => {
 			ci.isArchived.set(false, undefined);
 			restored.blockedModel.setBlocked([needsInput(input), failingCI(ci), failingCI(retained)]);
 
-			assert.deepStrictEqual({ storedAfterArchive, afterUnarchive: blockedIds(restored.model) }, {
-				storedAfterArchive: [['retained', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]],
-				afterUnarchive: ['input', 'ci'],
-			});
+			assert.deepStrictEqual(
+				{ storedAfterArchive, afterUnarchive: blockedIds(restored.model) },
+				{
+					storedAfterArchive: [['retained', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]],
+					afterUnarchive: ['input', 'ci']
+				}
+			);
 		});
 	}
 
@@ -838,11 +912,14 @@ suite('BlockedSessionsIndicatorModel', () => {
 			const restored = createModel({ storageService: first.storageService });
 			restored.blockedModel.setBlocked(sessions.map(session => failingCI(session)));
 
-			assert.deepStrictEqual({ beforeReload, stored, afterReload: blockedIds(restored.model) }, {
-				beforeReload: [],
-				stored: sessions.slice(1).map(session => [session.sessionId, { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]),
-				afterReload: ['ci-0'],
-			});
+			assert.deepStrictEqual(
+				{ beforeReload, stored, afterReload: blockedIds(restored.model) },
+				{
+					beforeReload: [],
+					stored: sessions.slice(1).map(session => [session.sessionId, { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]),
+					afterReload: ['ci-0']
+				}
+			);
 		});
 	}
 
@@ -856,8 +933,13 @@ suite('BlockedSessionsIndicatorModel', () => {
 		model.ignoreSession(sessions[0]);
 		model.ignoreSession(sessions[50]);
 
-		assert.deepStrictEqual(storageService.getObject(storageKey, StorageScope.PROFILE),
-			[...sessions.slice(2, 50), sessions[0], sessions[50]].map(session => [session.sessionId, { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]));
+		assert.deepStrictEqual(
+			storageService.getObject(storageKey, StorageScope.PROFILE),
+			[...sessions.slice(2, 50), sessions[0], sessions[50]].map(session => [
+				session.sessionId,
+				{ occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }
+			])
+		);
 	});
 
 	test('deduplicates and bounds restored history to the latest 50 sessions', () => {
@@ -868,34 +950,50 @@ suite('BlockedSessionsIndicatorModel', () => {
 		const { model, blockedModel } = createModel({ storageService });
 		blockedModel.setBlocked(sessions.map(session => failingCI(session)));
 
-		assert.deepStrictEqual({ blocked: blockedIds(model), stored: storageService.getObject(storageKey, StorageScope.PROFILE) }, {
-			blocked: ['ci-1'],
-			stored: [...entries.slice(2), entries[0]],
-		});
+		assert.deepStrictEqual(
+			{ blocked: blockedIds(model), stored: storageService.getObject(storageKey, StorageScope.PROFILE) },
+			{
+				blocked: ['ci-1'],
+				stored: [...entries.slice(2), entries[0]]
+			}
+		);
 	});
 
-	for (const invalid of ['{', '{}', '[null]', '[["ci", null]]', '[["ci", {"occurrenceId": 1, "reason": "failingCI"}]]', '[["ci", {"occurrenceId": "sha", "reason": "invalid"}]]', '[["ci", {"occurrenceId": "sha", "reason": "failingCI", "kind": "invalid"}]]']) {
+	for (const invalid of [
+		'{',
+		'{}',
+		'[null]',
+		'[["ci", null]]',
+		'[["ci", {"occurrenceId": 1, "reason": "failingCI"}]]',
+		'[["ci", {"occurrenceId": "sha", "reason": "invalid"}]]',
+		'[["ci", {"occurrenceId": "sha", "reason": "failingCI", "kind": "invalid"}]]'
+	]) {
 		test(`logs and recovers from invalid persisted state: ${invalid}`, () => {
 			const storageService = store.add(new InMemoryStorageService());
 			storageService.store(storageKey, invalid, StorageScope.PROFILE, StorageTarget.MACHINE);
 			const warnings: string[] = [];
-			const logService = new class extends NullLogService {
-				override warn(message: string): void { warnings.push(message); }
-			};
+			const logService = new (class extends NullLogService {
+				override warn(message: string): void {
+					warnings.push(message);
+				}
+			})();
 			const { model, blockedModel } = createModel({ storageService, logService });
 			const session = new TestSession('ci');
 			blockedModel.setBlocked([failingCI(session)]);
 			model.ignoreSession(session);
 
-			assert.deepStrictEqual({
-				warnings,
-				blocked: blockedIds(model),
-				stored: storageService.getObject(storageKey, StorageScope.PROFILE),
-			}, {
-				warnings: ['[BlockedSessionsIndicator] Failed to load acknowledged occurrences'],
-				blocked: [],
-				stored: [['ci', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]],
-			});
+			assert.deepStrictEqual(
+				{
+					warnings,
+					blocked: blockedIds(model),
+					stored: storageService.getObject(storageKey, StorageScope.PROFILE)
+				},
+				{
+					warnings: ['[BlockedSessionsIndicator] Failed to load acknowledged occurrences'],
+					blocked: [],
+					stored: [['ci', { occurrenceId: 'failingCI:sha', reason: BlockedSessionReason.FailingCI }]]
+				}
+			);
 		});
 	}
 
@@ -915,7 +1013,7 @@ function failingCI(session: TestSession, headSha: string = 'sha'): IBlockedSessi
 }
 
 function approval(kind: AgentSessionApprovalKind, since: Date = new Date(), approvalId: string = `${kind}:${since.getTime()}`): IAgentSessionApprovalInfo {
-	return { approvalId, kind, label: 'npm run build', languageId: undefined, since, confirm: () => { } };
+	return { approvalId, kind, label: 'npm run build', languageId: undefined, since, confirm: () => {} };
 }
 
 class TestSession extends mock<ISession>() {
@@ -925,7 +1023,10 @@ class TestSession extends mock<ISession>() {
 	override readonly status = observableValue('status', SessionStatus.Completed);
 	override readonly remoteConnectionStatus = observableValue<SessionRemoteConnectionStatus>('remoteConnectionStatus', { kind: 'connected' });
 
-	constructor(override readonly sessionId: string, override readonly providerId: string = 'test-provider') {
+	constructor(
+		override readonly sessionId: string,
+		override readonly providerId: string = 'test-provider'
+	) {
 		super();
 		this.resource = URI.parse(`test-session:/${sessionId}`);
 		this.chats = constObservable([upcastPartial<IChat>({ resource: this.resource })]);
@@ -970,7 +1071,7 @@ class TestBlockedSessions {
 	readonly blockedSessionsWithReasons = observableValue<readonly IBlockedSession[]>('withReasons', []);
 	readonly blockedSessions = observableValue<readonly ISession[]>('blocked', []);
 
-	constructor(private readonly _sessionsManagementService: TestSessionsManagementService) { }
+	constructor(private readonly _sessionsManagementService: TestSessionsManagementService) {}
 
 	setBlocked(blocked: readonly IBlockedSession[]): void {
 		transaction(tx => {
@@ -988,7 +1089,10 @@ class TestBlockedSessions {
 			}
 			this._sessionsManagementService.setSessions([...sessions.values()]);
 			this.blockedSessionsWithReasons.set(blocked, tx);
-			this.blockedSessions.set(blocked.map(entry => entry.session), tx);
+			this.blockedSessions.set(
+				blocked.map(entry => entry.session),
+				tx
+			);
 		});
 	}
 }

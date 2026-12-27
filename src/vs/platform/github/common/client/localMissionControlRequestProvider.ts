@@ -48,8 +48,7 @@ function getMissionControlNextPagePath(apiBaseUri: string, responseUrl: string, 
 		} catch {
 			return null;
 		}
-		if (target.origin !== gitHubDotComOrigin || target.pathname !== current.pathname
-			|| target.username || target.password || target.hash) {
+		if (target.origin !== gitHubDotComOrigin || target.pathname !== current.pathname || target.username || target.password || target.hash) {
 			return null;
 		}
 		path = `/tasks${target.search}`;
@@ -98,7 +97,7 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 		private readonly transport: IGitHubTransport,
 		private readonly logService: ILogService,
 		clientToken?: CancellationToken,
-		clientError?: () => Error | undefined,
+		clientError?: () => Error | undefined
 	) {
 		super(clientToken, clientError);
 	}
@@ -110,14 +109,24 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 		CancellationToken.throwIfCanceled(cancellationToken);
 	}
 
-	protected async execute(request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken, bodyText?: string): Promise<ApiResponse<string | undefined>> {
+	protected async execute(
+		request: Omit<ApiRequest, 'body'>,
+		cancellationToken: CancellationToken,
+		bodyText?: string
+	): Promise<ApiResponse<string | undefined>> {
 		const metadata = parseRequest(request);
 		const ports = /^\/environments\/(?<environmentId>[^/?#]+)\/ports(?:\/(?<port>[1-9]\d{0,4}))?$/.exec(metadata.path)?.groups;
 		if (!ports && isEnvironmentPortsRoute(this.endpoint.apiBaseUri, metadata.path)) {
 			throw new GitHubRequestError('Invalid or unconfigured environment port operation', 'validation');
 		}
-		if (metadata.method === 'HEAD' || metadata.method === 'PUT' && !ports || metadata.redirect || metadata.responseBody === 'json'
-			|| metadata.method === 'GET' && bodyText !== undefined || /[\t]/.test(metadata.path)) {
+		if (
+			metadata.method === 'HEAD' ||
+			(metadata.method === 'PUT' && !ports) ||
+			metadata.redirect ||
+			metadata.responseBody === 'json' ||
+			(metadata.method === 'GET' && bodyText !== undefined) ||
+			/[\t]/.test(metadata.path)
+		) {
 			throw new GitHubRequestError('Invalid Mission Control operation', 'validation');
 		}
 		const feed = metadata.path === '/feed/connect';
@@ -139,40 +148,69 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 			} catch {
 				throw new GitHubRequestError('Invalid environment identifier encoding', 'validation');
 			}
-			if (/[\/\\]/.test(environmentId) || pathSegment(environmentId) !== ports.environmentId
-				|| !this.endpoint.portsApiBaseUri
-				|| (ports.port === undefined
+			if (
+				/[\/\\]/.test(environmentId) ||
+				pathSegment(environmentId) !== ports.environmentId ||
+				!this.endpoint.portsApiBaseUri ||
+				(ports.port === undefined
 					? metadata.method !== 'GET' || bodyText !== undefined
-					: Number(ports.port) > 65535 || (metadata.method === 'PUT'
-						? bodyText !== '{"visibility":"private"}'
-						: metadata.method !== 'DELETE' || bodyText !== undefined))) {
+					: Number(ports.port) > 65535 ||
+						(metadata.method === 'PUT' ? bodyText !== '{"visibility":"private"}' : metadata.method !== 'DELETE' || bodyText !== undefined))
+			) {
 				throw new GitHubRequestError('Invalid or unconfigured environment port operation', 'validation');
 			}
 		}
-		const endpoint = feed ? { ...this.endpoint, apiBaseUri: this.endpoint.feedApiBaseUri! }
-			: identity || sealing ? { ...this.endpoint, apiBaseUri: this.endpoint.identityApiBaseUri! }
-				: ports ? { ...this.endpoint, apiBaseUri: this.endpoint.portsApiBaseUri! } : this.endpoint;
+		const endpoint = feed
+			? { ...this.endpoint, apiBaseUri: this.endpoint.feedApiBaseUri! }
+			: identity || sealing
+				? { ...this.endpoint, apiBaseUri: this.endpoint.identityApiBaseUri! }
+				: ports
+					? { ...this.endpoint, apiBaseUri: this.endpoint.portsApiBaseUri! }
+					: this.endpoint;
 		// Model catalogs use the API version that exposes token-pricing metadata.
 		const apiVersion = metadata.method === 'GET' && metadata.path === '/swe/models' ? '2026-06-01' : endpoint.apiVersion;
 		const { url } = resolveReadApiUrl(endpoint.apiBaseUri, metadata.path);
 		const { mutation, sensitive, retry } = missionControlRequestPolicy(metadata);
-		let credential = await withGitHubCredentialDeadline(cancellationToken, cancellationToken => this.credentials.getCredential(cancellationToken), undefined, metadata.options?.deadline);
+		let credential = await withGitHubCredentialDeadline(
+			cancellationToken,
+			cancellationToken => this.credentials.getCredential(cancellationToken),
+			undefined,
+			metadata.options?.deadline
+		);
 		for (let attempt = 0; ; attempt++) {
 			const lifetime = new DisposableStore();
 			let dispatched = false;
 			try {
 				const combinedToken = CancellationToken.any([cancellationToken, credential.cancellationToken], lifetime);
 				CancellationToken.throwIfCanceled(combinedToken);
-				const response = await this.transport.restText(missionControlAccount(endpoint, credential.account), credential.token, {
-					domain: metadata.domain,
-					method: metadata.method, url: url.href, bodyText, accept: metadata.accept ?? 'application/json',
-					apiVersion: apiVersion ?? null, integrationId: endpoint.integrationId,
-					rateLimitResource: mutation && metadata.method === 'GET' ? 'agents:token_mint' : metadata.policy?.rateLimitResource ?? 'agents',
-					caller: metadata.options?.caller ?? 'github.missionControl', deadline: metadata.options?.deadline,
-					priority: metadata.options?.priority ?? (mutation ? 'mutation' : 'interactive'), retry, etag: !sensitive && !metadata.options?.noCache, coalesce: sensitive ? false : undefined,
-					followRedirects: false, responseBody: metadata.responseBody,
-					onDidDispatch: mutation ? () => { dispatched = true; } : undefined,
-				}, combinedToken);
+				const response = await this.transport.restText(
+					missionControlAccount(endpoint, credential.account),
+					credential.token,
+					{
+						domain: metadata.domain,
+						method: metadata.method,
+						url: url.href,
+						bodyText,
+						accept: metadata.accept ?? 'application/json',
+						apiVersion: apiVersion ?? null,
+						integrationId: endpoint.integrationId,
+						rateLimitResource: mutation && metadata.method === 'GET' ? 'agents:token_mint' : (metadata.policy?.rateLimitResource ?? 'agents'),
+						caller: metadata.options?.caller ?? 'github.missionControl',
+						deadline: metadata.options?.deadline,
+						priority: metadata.options?.priority ?? (mutation ? 'mutation' : 'interactive'),
+						retry,
+						etag: !sensitive && !metadata.options?.noCache,
+						coalesce: sensitive ? false : undefined,
+						followRedirects: false,
+						responseBody: metadata.responseBody,
+						onDidDispatch: mutation
+							? () => {
+									dispatched = true;
+								}
+							: undefined
+					},
+					combinedToken
+				);
 				CancellationToken.throwIfCanceled(combinedToken);
 				const status = response.revalidatedStatusCode ?? response.statusCode;
 				if (!asArray(metadata.expectedStatus).includes(status) || response.redirectUrl) {
@@ -180,14 +218,15 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 				}
 				const requestId = parseGitHubRequestId(response.requestId);
 				return {
-					data: response.data, status,
+					data: response.data,
+					status,
 					metadata: {
 						...(requestId !== undefined ? { requestId } : {}),
 						nextLink: nextLink(response.link),
 						nextPath: getMissionControlNextPagePath(this.endpoint.apiBaseUri, response.finalUrl, response.link),
 						serverDate: response.serverDate,
-						retryAfterSeconds: response.retryAfterSeconds,
-					},
+						retryAfterSeconds: response.retryAfterSeconds
+					}
 				};
 			} catch (error) {
 				if (!cancellationToken.isCancellationRequested && isCancellationError(error)) {
@@ -195,7 +234,12 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 				}
 				this.credentials.handleRequestError(credential, error);
 				if (metadata.method === 'GET' && error instanceof GitHubRequestError && error.statusCode === 401 && attempt === 0) {
-					const replacement = await withGitHubCredentialDeadline(cancellationToken, cancellationToken => this.credentials.getCredential(cancellationToken), undefined, metadata.options?.deadline).catch(refreshError => {
+					const replacement = await withGitHubCredentialDeadline(
+						cancellationToken,
+						cancellationToken => this.credentials.getCredential(cancellationToken),
+						undefined,
+						metadata.options?.deadline
+					).catch(refreshError => {
 						if (isCancellationError(refreshError)) {
 							refreshError = this.clientError?.() ?? refreshError;
 						}
@@ -205,7 +249,12 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 						this.logService.debug('[MissionControlClient] No replacement credential is available; reporting the original authentication refusal');
 						return undefined;
 					});
-					if (replacement && replacement.token !== credential.token && replacement.account.accountId === credential.account.accountId && replacement.account.host === credential.account.host) {
+					if (
+						replacement &&
+						replacement.token !== credential.token &&
+						replacement.account.accountId === credential.account.accountId &&
+						replacement.account.host === credential.account.host
+					) {
 						credential = replacement;
 						continue;
 					}
@@ -229,11 +278,22 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
 							this.logService.debug('[MissionControlClient] HTTP failure did not contain a supported error envelope');
 						}
 					}
-					throw new ApiRequestError(error.statusCode, error.kind, details, diagnostics.requestId,
-						error.responseMetadata.retryAfterSeconds, mutation && dispatched && error.statusCode >= 500 ? 'indeterminate' : undefined, diagnostics, createdTaskId);
+					throw new ApiRequestError(
+						error.statusCode,
+						error.kind,
+						details,
+						diagnostics.requestId,
+						error.responseMetadata.retryAfterSeconds,
+						mutation && dispatched && error.statusCode >= 500 ? 'indeterminate' : undefined,
+						diagnostics,
+						createdTaskId
+					);
 				}
 				if (mutation && dispatched) {
-					throw new MutationUncertainError(error instanceof RequestError ? error.kind : 'unknown', error instanceof RequestError ? error.statusCode : undefined);
+					throw new MutationUncertainError(
+						error instanceof RequestError ? error.kind : 'unknown',
+						error instanceof RequestError ? error.statusCode : undefined
+					);
 				}
 				if (error instanceof RequestError && error.kind === 'network') {
 					throw new GitHubRequestError('API network request failed', 'network');

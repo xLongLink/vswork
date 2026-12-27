@@ -19,14 +19,14 @@ export class ChatEditingTextModelContentProvider implements ITextModelContentPro
 		return URI.from({
 			scheme: ChatEditingTextModelContentProvider.scheme,
 			path,
-			query: JSON.stringify({ kind: 'doc', documentId, chatSessionResource } satisfies ChatEditingTextModelContentQueryData),
+			query: JSON.stringify({ kind: 'doc', documentId, chatSessionResource } satisfies ChatEditingTextModelContentQueryData)
 		});
 	}
 
 	constructor(
 		private readonly _chatEditingService: IChatEditingService,
-		@IModelService private readonly _modelService: IModelService,
-	) { }
+		@IModelService private readonly _modelService: IModelService
+	) {}
 
 	async provideTextContent(resource: URI): Promise<ITextModel | null> {
 		const existing = this._modelService.getModel(resource);
@@ -47,14 +47,33 @@ export class ChatEditingTextModelContentProvider implements ITextModelContentPro
 	}
 }
 
-type ChatEditingSnapshotTextModelContentQueryData = { session: UriComponents; requestId: string | undefined; undoStop: string | undefined; scheme: string; authority: string };
+type ChatEditingSnapshotTextModelContentQueryData = {
+	session: UriComponents;
+	requestId: string | undefined;
+	undoStop: string | undefined;
+	scheme: string;
+	authority: string;
+};
 
 export class ChatEditingSnapshotTextModelContentProvider implements ITextModelContentProvider {
-	public static getSnapshotFileURI(chatSessionResource: URI, requestId: string | undefined, undoStop: string | undefined, path: string, scheme: string, authority: string): URI {
+	public static getSnapshotFileURI(
+		chatSessionResource: URI,
+		requestId: string | undefined,
+		undoStop: string | undefined,
+		path: string,
+		scheme: string,
+		authority: string
+	): URI {
 		return URI.from({
 			scheme: Schemas.chatEditingSnapshotScheme,
 			path,
-			query: JSON.stringify({ session: chatSessionResource, requestId: requestId ?? '', undoStop: undoStop ?? '', scheme, authority } satisfies ChatEditingSnapshotTextModelContentQueryData),
+			query: JSON.stringify({
+				session: chatSessionResource,
+				requestId: requestId ?? '',
+				undoStop: undoStop ?? '',
+				scheme,
+				authority
+			} satisfies ChatEditingSnapshotTextModelContentQueryData)
 		});
 	}
 
@@ -86,8 +105,8 @@ export class ChatEditingSnapshotTextModelContentProvider implements ITextModelCo
 
 	constructor(
 		private readonly _chatEditingService: IChatEditingService,
-		@IModelService private readonly _modelService: IModelService,
-	) { }
+		@IModelService private readonly _modelService: IModelService
+	) {}
 
 	async provideTextContent(resource: URI): Promise<ITextModel | null> {
 		const existing = this._modelService.getModel(resource);

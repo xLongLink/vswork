@@ -17,7 +17,6 @@ import { TestLanguageConfigurationService } from '../../../../test/common/modes/
 import { ILanguageService } from '../../../../common/languages/language.js';
 
 suite('Indentation Context Processor - TypeScript/JavaScript', () => {
-
 	const languageId = Language.TypeScript;
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let serviceCollection: ServiceCollection;
@@ -29,25 +28,21 @@ suite('Indentation Context Processor - TypeScript/JavaScript', () => {
 		disposables.add(languageConfigurationService);
 		disposables.add(registerLanguage(languageService, languageId));
 		disposables.add(registerLanguageConfiguration(languageConfigurationService, languageId));
-		serviceCollection = new ServiceCollection(
-			[ILanguageService, languageService],
-			[ILanguageConfigurationService, languageConfigurationService]
-		);
+		serviceCollection = new ServiceCollection([ILanguageService, languageService], [ILanguageConfigurationService, languageConfigurationService]);
 	});
 
 	test('brackets inside of string', () => {
-
-		const model = createTextModel([
-			'const someVar = "{some text}"',
-		].join('\n'), languageId, {});
+		const model = createTextModel(['const someVar = "{some text}"'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
-			const tokens: StandardTokenTypeData[][] = [[
-				{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-				{ startIndex: 16, standardTokenType: StandardTokenType.String },
-				{ startIndex: 28, standardTokenType: StandardTokenType.String }
-			]];
+			const tokens: StandardTokenTypeData[][] = [
+				[
+					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
+					{ startIndex: 16, standardTokenType: StandardTokenType.String },
+					{ startIndex: 28, standardTokenType: StandardTokenType.String }
+				]
+			];
 			disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
 			const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 			const indentationContextProcessor = new IndentationContextProcessor(model, languageConfigurationService);
@@ -59,25 +54,22 @@ suite('Indentation Context Processor - TypeScript/JavaScript', () => {
 	});
 
 	test('brackets inside of comment', () => {
-
-		const model = createTextModel([
-			'const someVar2 = /*(a])*/',
-			'const someVar = /* [()] some other t{e}xt() */ "some text"',
-		].join('\n'), languageId, {});
+		const model = createTextModel(['const someVar2 = /*(a])*/', 'const someVar = /* [()] some other t{e}xt() */ "some text"'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
 			const tokens: StandardTokenTypeData[][] = [
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-					{ startIndex: 17, standardTokenType: StandardTokenType.Comment },
+					{ startIndex: 17, standardTokenType: StandardTokenType.Comment }
 				],
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
 					{ startIndex: 16, standardTokenType: StandardTokenType.Comment },
 					{ startIndex: 46, standardTokenType: StandardTokenType.Other },
 					{ startIndex: 47, standardTokenType: StandardTokenType.String }
-				]];
+				]
+			];
 			disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
 			const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 			const indentationContextProcessor = new IndentationContextProcessor(model, languageConfigurationService);
@@ -89,11 +81,7 @@ suite('Indentation Context Processor - TypeScript/JavaScript', () => {
 	});
 
 	test('brackets inside of regex', () => {
-
-		const model = createTextModel([
-			'const someRegex2 = /(()))]/;',
-			'const someRegex = /()a{h}{s}[(a}87(9a9()))]/;',
-		].join('\n'), languageId, {});
+		const model = createTextModel(['const someRegex2 = /(()))]/;', 'const someRegex = /()a{h}{s}[(a}87(9a9()))]/;'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
@@ -101,12 +89,12 @@ suite('Indentation Context Processor - TypeScript/JavaScript', () => {
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
 					{ startIndex: 19, standardTokenType: StandardTokenType.RegEx },
-					{ startIndex: 27, standardTokenType: StandardTokenType.Other },
+					{ startIndex: 27, standardTokenType: StandardTokenType.Other }
 				],
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
 					{ startIndex: 18, standardTokenType: StandardTokenType.RegEx },
-					{ startIndex: 44, standardTokenType: StandardTokenType.Other },
+					{ startIndex: 44, standardTokenType: StandardTokenType.Other }
 				]
 			];
 			disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
@@ -121,7 +109,6 @@ suite('Indentation Context Processor - TypeScript/JavaScript', () => {
 });
 
 suite('Processed Indent Rules Support - TypeScript/JavaScript', () => {
-
 	const languageId = Language.TypeScript;
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let serviceCollection: ServiceCollection;
@@ -133,33 +120,23 @@ suite('Processed Indent Rules Support - TypeScript/JavaScript', () => {
 		disposables.add(languageConfigurationService);
 		disposables.add(registerLanguage(languageService, languageId));
 		disposables.add(registerLanguageConfiguration(languageConfigurationService, languageId));
-		serviceCollection = new ServiceCollection(
-			[ILanguageService, languageService],
-			[ILanguageConfigurationService, languageConfigurationService]
-		);
+		serviceCollection = new ServiceCollection([ILanguageService, languageService], [ILanguageConfigurationService, languageConfigurationService]);
 	});
 
 	test('should increase', () => {
-
-		const model = createTextModel([
-			'const someVar = {',
-			'const someVar2 = "{"',
-			'const someVar3 = /*{*/'
-		].join('\n'), languageId, {});
+		const model = createTextModel(['const someVar = {', 'const someVar2 = "{"', 'const someVar3 = /*{*/'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
 			const tokens: StandardTokenTypeData[][] = [
+				[{ startIndex: 0, standardTokenType: StandardTokenType.Other }],
 				[
-					{ startIndex: 0, standardTokenType: StandardTokenType.Other }
+					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
+					{ startIndex: 17, standardTokenType: StandardTokenType.String }
 				],
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-					{ startIndex: 17, standardTokenType: StandardTokenType.String },
-				],
-				[
-					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-					{ startIndex: 17, standardTokenType: StandardTokenType.Comment },
+					{ startIndex: 17, standardTokenType: StandardTokenType.Comment }
 				]
 			];
 			disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
@@ -176,12 +153,7 @@ suite('Processed Indent Rules Support - TypeScript/JavaScript', () => {
 	});
 
 	test('should decrease', () => {
-
-		const model = createTextModel([
-			'}',
-			'"])some text}"',
-			'])*/'
-		].join('\n'), languageId, {});
+		const model = createTextModel(['}', '"])some text}"', '])*/'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
@@ -204,19 +176,12 @@ suite('Processed Indent Rules Support - TypeScript/JavaScript', () => {
 	});
 
 	test('should increase next line', () => {
-
-		const model = createTextModel([
-			'if()',
-			'const someString = "if()"',
-			'const someRegex = /if()/'
-		].join('\n'), languageId, {});
+		const model = createTextModel(['if()', 'const someString = "if()"', 'const someRegex = /if()/'].join('\n'), languageId, {});
 		disposables.add(model);
 
 		withTestCodeEditor(model, { autoIndent: 'full', serviceCollection }, (editor, viewModel, instantiationService) => {
 			const tokens: StandardTokenTypeData[][] = [
-				[
-					{ startIndex: 0, standardTokenType: StandardTokenType.Other }
-				],
+				[{ startIndex: 0, standardTokenType: StandardTokenType.Other }],
 				[
 					{ startIndex: 0, standardTokenType: StandardTokenType.Other },
 					{ startIndex: 19, standardTokenType: StandardTokenType.String }

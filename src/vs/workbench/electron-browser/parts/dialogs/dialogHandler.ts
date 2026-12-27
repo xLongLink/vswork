@@ -13,7 +13,6 @@ import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js'
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 
 export class NativeDialogHandler extends AbstractDialogHandler {
-
 	constructor(
 		@ILogService private readonly logService: ILogService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
@@ -80,10 +79,7 @@ export class NativeDialogHandler extends AbstractDialogHandler {
 			type: 'info',
 			message: title,
 			detail: `\n${details}`,
-			buttons: [
-				localize({ key: 'copy', comment: ['&& denotes a mnemonic'] }, "&&Copy"),
-				localize('okButton', "OK")
-			],
+			buttons: [localize({ key: 'copy', comment: ['&& denotes a mnemonic'] }, '&&Copy'), localize('okButton', 'OK')],
 			targetWindowId: getActiveWindow().vscodeWindowId
 		});
 

@@ -13,21 +13,18 @@ import { conditionalRegistration, requireSomeCapability } from './util/dependent
 import * as Previewer from './util/textRendering';
 
 class TypeScriptSignatureHelpProvider implements vscode.SignatureHelpProvider {
-
 	public static readonly triggerCharacters = ['(', ',', '<'];
 	public static readonly retriggerCharacters = [')'];
 
 	private readonly state = new SignatureHelpState();
 
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async provideSignatureHelp(
 		document: vscode.TextDocument,
 		position: vscode.Position,
 		token: vscode.CancellationToken,
-		context: vscode.SignatureHelpContext,
+		context: vscode.SignatureHelpContext
 	): Promise<vscode.SignatureHelp | undefined> {
 		const filepath = this.client.toOpenTsFilePath(document);
 		if (!filepath) {
@@ -64,7 +61,13 @@ class TypeScriptSignatureHelpProvider implements vscode.SignatureHelpProvider {
 	private convertSignature(item: Proto.SignatureHelpItem, baseUri: vscode.Uri) {
 		const signature = new vscode.SignatureInformation(
 			Previewer.asPlainTextWithLinks(item.prefixDisplayParts, this.client),
-			Previewer.documentationToMarkdown(item.documentation, item.tags.filter(x => x.name !== 'param'), this.client, baseUri));
+			Previewer.documentationToMarkdown(
+				item.documentation,
+				item.tags.filter(x => x.name !== 'param'),
+				this.client,
+				baseUri
+			)
+		);
 
 		let textIndex = signature.label.length;
 		const separatorLabel = Previewer.asPlainTextWithLinks(item.separatorDisplayParts, this.client);
@@ -75,7 +78,9 @@ class TypeScriptSignatureHelpProvider implements vscode.SignatureHelpProvider {
 			signature.parameters.push(
 				new vscode.ParameterInformation(
 					[textIndex, textIndex + label.length],
-					Previewer.documentationToMarkdown(parameter.documentation, [], this.client, baseUri)));
+					Previewer.documentationToMarkdown(parameter.documentation, [], this.client, baseUri)
+				)
+			);
 
 			textIndex += label.length;
 			signature.label += label;
@@ -112,15 +117,9 @@ function toTsTriggerReason(context: vscode.SignatureHelpContext): Proto.Signatur
 			return { kind: 'invoked' };
 	}
 }
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient,
-) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerSignatureHelpProvider(selector.syntax,
-			new TypeScriptSignatureHelpProvider(client), {
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient) {
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerSignatureHelpProvider(selector.syntax, new TypeScriptSignatureHelpProvider(client), {
 			triggerCharacters: TypeScriptSignatureHelpProvider.triggerCharacters,
 			retriggerCharacters: TypeScriptSignatureHelpProvider.retriggerCharacters
 		});

@@ -27,7 +27,6 @@ export interface IRemoteUserDataProfilesService {
 }
 
 class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDataProfilesService {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly initPromise: Promise<void>;
@@ -40,7 +39,7 @@ class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDat
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.initPromise = this.init();
@@ -57,7 +56,11 @@ class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDat
 			return;
 		}
 
-		this.remoteUserDataProfilesService = new UserDataProfilesService(environment.profiles.all, environment.profiles.home, connection.getChannel('userDataProfiles'));
+		this.remoteUserDataProfilesService = new UserDataProfilesService(
+			environment.profiles.all,
+			environment.profiles.home,
+			connection.getChannel('userDataProfiles')
+		);
 		this._register(this.userDataProfilesService.onDidChangeProfiles(e => this.onDidChangeLocalProfiles(e)));
 
 		// Associate current local profile with remote profile
@@ -98,7 +101,10 @@ class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDat
 		return this.getAssociatedRemoteProfile(localProfile, this.remoteUserDataProfilesService);
 	}
 
-	private async getAssociatedRemoteProfile(localProfile: IUserDataProfile, remoteUserDataProfilesService: IUserDataProfilesService): Promise<IUserDataProfile> {
+	private async getAssociatedRemoteProfile(
+		localProfile: IUserDataProfile,
+		remoteUserDataProfilesService: IUserDataProfilesService
+	): Promise<IUserDataProfile> {
 		// If the local profile is the default profile, return the remote default profile
 		if (localProfile.isDefault) {
 			return remoteUserDataProfilesService.defaultProfile;
@@ -108,7 +114,7 @@ class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDat
 		if (!profile) {
 			profile = await remoteUserDataProfilesService.createProfile(localProfile.id, localProfile.name, {
 				transient: localProfile.isTransient,
-				useDefaultFlags: localProfile.useDefaultFlags,
+				useDefaultFlags: localProfile.useDefaultFlags
 			});
 			this.setAssociatedRemoteProfiles([...this.getAssociatedRemoteProfiles(), this.userDataProfileService.currentProfile.id]);
 		}
@@ -174,7 +180,6 @@ class RemoteUserDataProfilesService extends Disposable implements IRemoteUserDat
 		}
 		this.setAssociatedRemoteProfiles(associatedRemoteProfiles);
 	}
-
 }
 
 registerSingleton(IRemoteUserDataProfilesService, RemoteUserDataProfilesService, InstantiationType.Delayed);

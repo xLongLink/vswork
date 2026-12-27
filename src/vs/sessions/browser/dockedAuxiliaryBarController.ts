@@ -4,7 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../base/common/lifecycle.js';
-import { ISashEvent, IHorizontalSashLayoutProvider, IVerticalSashLayoutProvider, Sash, SashState, Orientation as SashOrientation } from '../../base/browser/ui/sash/sash.js';
+import {
+	ISashEvent,
+	IHorizontalSashLayoutProvider,
+	IVerticalSashLayoutProvider,
+	Sash,
+	SashState,
+	Orientation as SashOrientation
+} from '../../base/browser/ui/sash/sash.js';
 import { Part } from '../../workbench/browser/part.js';
 import { SESSIONS_LIST_MINIMUM_WIDTH } from './parts/sidebarPart.js';
 import { FloatingAuxiliaryBarController } from './floatingAuxiliaryBarController.js';
@@ -38,7 +45,6 @@ export interface IDockedAuxiliaryBarHost {
 
 /** Positions and resizes desktop details beside, above, or below editor content. */
 export class DockedAuxiliaryBarController extends Disposable {
-
 	static readonly MIN_WIDTH = 220;
 	static readonly EDITOR_MIN_WIDTH = 300;
 	static readonly EDITOR_PREFERRED_WIDTH = 1000;
@@ -64,7 +70,7 @@ export class DockedAuxiliaryBarController extends Disposable {
 		private readonly editorPartContainer: HTMLElement,
 		private readonly auxiliaryBarPart: Part,
 		private readonly host: IDockedAuxiliaryBarHost,
-		private readonly floating?: { isEnabled(): boolean; createController(): FloatingAuxiliaryBarController },
+		private readonly floating?: { isEnabled(): boolean; createController(): FloatingAuxiliaryBarController }
 	) {
 		super();
 	}
@@ -162,7 +168,8 @@ export class DockedAuxiliaryBarController extends Disposable {
 
 	get floatingDetails(): FloatingAuxiliaryBarController | undefined {
 		return this.floating?.isEnabled() && this.host.isEditorAreaVisible() && this.host.isEditorVisible() && this.host.isAuxiliaryBarVisible()
-			? this._floatingController : undefined;
+			? this._floatingController
+			: undefined;
 	}
 
 	onDidOpenItem(): void {
@@ -200,8 +207,10 @@ export class DockedAuxiliaryBarController extends Disposable {
 	}
 
 	static getEffectiveHeight(requestedHeight: number, availableHeight: number): number {
-		return Math.min(availableHeight, Math.max(DockedAuxiliaryBarController.MIN_HEIGHT,
-			Math.min(requestedHeight, availableHeight - DockedAuxiliaryBarController.EDITOR_MIN_HEIGHT)));
+		return Math.min(
+			availableHeight,
+			Math.max(DockedAuxiliaryBarController.MIN_HEIGHT, Math.min(requestedHeight, availableHeight - DockedAuxiliaryBarController.EDITOR_MIN_HEIGHT))
+		);
 	}
 
 	private _disableSashes(): void {
@@ -220,32 +229,38 @@ export class DockedAuxiliaryBarController extends Disposable {
 		const provider: IHorizontalSashLayoutProvider = {
 			getHorizontalSashTop: () => this._verticalLayoutState?.sashTop ?? 0,
 			getHorizontalSashLeft: () => 0,
-			getHorizontalSashWidth: () => this.editorPartContainer.clientWidth,
+			getHorizontalSashWidth: () => this.editorPartContainer.clientWidth
 		};
-		const sash = this._horizontalSash = this._register(new Sash(this.editorPartContainer, provider, { orientation: SashOrientation.HORIZONTAL }));
-		this._register(sash.onDidStart(() => {
-			this._sashStartHeight = this._verticalLayoutState?.height ?? this.host.getHeight();
-			this._sashCollapsed = false;
-		}));
-		this._register(sash.onDidChange(event => {
-			if (this._sashCollapsed) {
-				return;
-			}
-			const delta = this.host.getPosition() === 'top' ? event.currentY - event.startY : event.startY - event.currentY;
-			const requestedHeight = this._sashStartHeight + delta;
-			if (requestedHeight < DockedAuxiliaryBarController.COLLAPSE_WIDTH) {
-				this._sashCollapsed = true;
-				this.host.hideAuxiliaryBar();
-				return;
-			}
-			const availableHeight = Math.max(0, this.editorPartContainer.clientHeight - this.host.getEditorContentTop());
-			this.host.setHeight(DockedAuxiliaryBarController.getEffectiveHeight(requestedHeight, availableHeight));
-			this.layout();
-		}));
-		this._register(sash.onDidReset(() => {
-			this.host.setHeight(DockedAuxiliaryBarController.DEFAULT_HEIGHT);
-			this.layout();
-		}));
+		const sash = (this._horizontalSash = this._register(new Sash(this.editorPartContainer, provider, { orientation: SashOrientation.HORIZONTAL })));
+		this._register(
+			sash.onDidStart(() => {
+				this._sashStartHeight = this._verticalLayoutState?.height ?? this.host.getHeight();
+				this._sashCollapsed = false;
+			})
+		);
+		this._register(
+			sash.onDidChange(event => {
+				if (this._sashCollapsed) {
+					return;
+				}
+				const delta = this.host.getPosition() === 'top' ? event.currentY - event.startY : event.startY - event.currentY;
+				const requestedHeight = this._sashStartHeight + delta;
+				if (requestedHeight < DockedAuxiliaryBarController.COLLAPSE_WIDTH) {
+					this._sashCollapsed = true;
+					this.host.hideAuxiliaryBar();
+					return;
+				}
+				const availableHeight = Math.max(0, this.editorPartContainer.clientHeight - this.host.getEditorContentTop());
+				this.host.setHeight(DockedAuxiliaryBarController.getEffectiveHeight(requestedHeight, availableHeight));
+				this.layout();
+			})
+		);
+		this._register(
+			sash.onDidReset(() => {
+				this.host.setHeight(DockedAuxiliaryBarController.DEFAULT_HEIGHT);
+				this.layout();
+			})
+		);
 	}
 
 	/** Returns the detail width that fits beside the editor content. */
@@ -286,40 +301,46 @@ export class DockedAuxiliaryBarController extends Disposable {
 			getVerticalSashLeft: () => {
 				const width = editorPartContainer.clientWidth;
 				const auxWidth = this.host.isEditorVisible()
-					? this._layoutState?.auxiliaryBarWidth ?? DockedAuxiliaryBarController.getEffectiveWidth(this.host.getWidth(), width)
+					? (this._layoutState?.auxiliaryBarWidth ?? DockedAuxiliaryBarController.getEffectiveWidth(this.host.getWidth(), width))
 					: width;
 				return this.host.getPosition() === 'left' ? auxWidth : Math.max(0, width - auxWidth);
 			},
 			getVerticalSashTop: () => this._getTop(),
-			getVerticalSashHeight: () => Math.max(0, editorPartContainer.clientHeight - this._getTop()),
+			getVerticalSashHeight: () => Math.max(0, editorPartContainer.clientHeight - this._getTop())
 		};
 
 		const sash = this._register(new Sash(editorPartContainer, layoutProvider, { orientation: SashOrientation.VERTICAL }));
 		this._sash = sash;
 
-		this._register(sash.onDidStart(() => {
-			this._sashStartWidth = this._layoutState?.auxiliaryBarWidth ?? this.host.getWidth();
-			this._sashCollapsed = false;
-		}));
-		this._register(sash.onDidChange((e: ISashEvent) => {
-			if (this._sashCollapsed) {
-				return;
-			}
-			const delta = this.host.getPosition() === 'left' ? e.currentX - e.startX : e.startX - e.currentX;
-			const width = editorPartContainer.clientWidth;
-			const requestedWidth = this._sashStartWidth + delta;
-			if (requestedWidth < DockedAuxiliaryBarController.COLLAPSE_WIDTH) {
-				this._sashCollapsed = true;
-				this.host.hideAuxiliaryBar();
-				return;
-			}
-			this.host.setWidth(DockedAuxiliaryBarController.getEffectiveWidth(requestedWidth, width));
-			this.layout();
-		}));
-		this._register(sash.onDidReset(() => {
-			this.host.setWidth(DockedAuxiliaryBarController.DEFAULT_WIDTH);
-			this.layout();
-		}));
+		this._register(
+			sash.onDidStart(() => {
+				this._sashStartWidth = this._layoutState?.auxiliaryBarWidth ?? this.host.getWidth();
+				this._sashCollapsed = false;
+			})
+		);
+		this._register(
+			sash.onDidChange((e: ISashEvent) => {
+				if (this._sashCollapsed) {
+					return;
+				}
+				const delta = this.host.getPosition() === 'left' ? e.currentX - e.startX : e.startX - e.currentX;
+				const width = editorPartContainer.clientWidth;
+				const requestedWidth = this._sashStartWidth + delta;
+				if (requestedWidth < DockedAuxiliaryBarController.COLLAPSE_WIDTH) {
+					this._sashCollapsed = true;
+					this.host.hideAuxiliaryBar();
+					return;
+				}
+				this.host.setWidth(DockedAuxiliaryBarController.getEffectiveWidth(requestedWidth, width));
+				this.layout();
+			})
+		);
+		this._register(
+			sash.onDidReset(() => {
+				this.host.setWidth(DockedAuxiliaryBarController.DEFAULT_WIDTH);
+				this.layout();
+			})
+		);
 	}
 
 	/** Top of details that are docked beside the editor content or fill the frame while it is hidden. */

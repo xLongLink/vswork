@@ -25,7 +25,6 @@ import { URITransformerService } from '../../common/extHostUriTransformerService
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('Extension host hierarchy sessions', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const resource = URI.parse('test://hierarchy/example.ts');
 	const position = { lineNumber: 1, column: 1 };
@@ -34,34 +33,50 @@ suite('Extension host hierarchy sessions', () => {
 
 	setup(() => {
 		handle = -1;
-		const proxy = new class extends mock<MainThreadLanguageFeaturesShape>() {
-			override $registerCallHierarchyProvider(value: number): void { handle = value; }
-			override $registerTypeHierarchyProvider(value: number): void { handle = value; }
-			override $unregister(): void { }
-		};
-		extHost = store.add(new ExtHostLanguageFeatures(
-			SingleProxyRPCProtocol(proxy),
-			new URITransformerService(null),
-			new class extends mock<ExtHostDocuments>() {
-				override getDocument(): vscode.TextDocument { return new class extends mock<vscode.TextDocument>() { }; }
-			},
-			new class extends mock<ExtHostCommands>() { },
-			new class extends mock<ExtHostDiagnostics>() { },
-			new NullLogService(),
-			NullApiDeprecationService,
-			new class extends mock<IExtHostTelemetry>() {
-				override onExtensionError(): boolean { return true; }
+		const proxy = new (class extends mock<MainThreadLanguageFeaturesShape>() {
+			override $registerCallHierarchyProvider(value: number): void {
+				handle = value;
 			}
-		));
+			override $registerTypeHierarchyProvider(value: number): void {
+				handle = value;
+			}
+			override $unregister(): void {}
+		})();
+		extHost = store.add(
+			new ExtHostLanguageFeatures(
+				SingleProxyRPCProtocol(proxy),
+				new URITransformerService(null),
+				new (class extends mock<ExtHostDocuments>() {
+					override getDocument(): vscode.TextDocument {
+						return new (class extends mock<vscode.TextDocument>() {})();
+					}
+				})(),
+				new (class extends mock<ExtHostCommands>() {})(),
+				new (class extends mock<ExtHostDiagnostics>() {})(),
+				new NullLogService(),
+				NullApiDeprecationService,
+				new (class extends mock<IExtHostTelemetry>() {
+					override onExtensionError(): boolean {
+						return true;
+					}
+				})()
+			)
+		);
 	});
 
 	test('does not cache call hierarchy items returned after cancellation', async () => {
 		const pending = new DeferredPromise<vscode.CallHierarchyItem>();
-		store.add(extHost.registerCallHierarchyProvider(nullExtensionDescription, { scheme: 'test' }, {
-			prepareCallHierarchy: () => pending.p,
-			provideCallHierarchyIncomingCalls: () => [],
-			provideCallHierarchyOutgoingCalls: () => []
-		}));
+		store.add(
+			extHost.registerCallHierarchyProvider(
+				nullExtensionDescription,
+				{ scheme: 'test' },
+				{
+					prepareCallHierarchy: () => pending.p,
+					provideCallHierarchyIncomingCalls: () => [],
+					provideCallHierarchyOutgoingCalls: () => []
+				}
+			)
+		);
 		const cancellation = store.add(new CancellationTokenSource());
 		const request = extHost.$prepareCallHierarchy(handle, resource, position, cancellation.token);
 		cancellation.cancel();
@@ -74,11 +89,17 @@ suite('Extension host hierarchy sessions', () => {
 
 	test('does not cache type hierarchy items returned after cancellation', async () => {
 		const pending = new DeferredPromise<vscode.TypeHierarchyItem>();
-		store.add(extHost.registerTypeHierarchyProvider(nullExtensionDescription, { scheme: 'test' }, {
-			prepareTypeHierarchy: () => pending.p,
-			provideTypeHierarchySupertypes: () => [],
-			provideTypeHierarchySubtypes: () => []
-		}));
+		store.add(
+			extHost.registerTypeHierarchyProvider(
+				nullExtensionDescription,
+				{ scheme: 'test' },
+				{
+					prepareTypeHierarchy: () => pending.p,
+					provideTypeHierarchySupertypes: () => [],
+					provideTypeHierarchySubtypes: () => []
+				}
+			)
+		);
 		const cancellation = store.add(new CancellationTokenSource());
 		const request = extHost.$prepareTypeHierarchy(handle, resource, position, cancellation.token);
 		cancellation.cancel();
@@ -90,30 +111,49 @@ suite('Extension host hierarchy sessions', () => {
 	});
 
 	test('keeps an active call hierarchy session until release', async () => {
-		store.add(extHost.registerCallHierarchyProvider(nullExtensionDescription, { scheme: 'test' }, {
-			prepareCallHierarchy: () => new CallHierarchyItem(SymbolKind.Function, 'active', '', resource, new Range(0, 0, 0, 1), new Range(0, 0, 0, 1)),
-			provideCallHierarchyIncomingCalls: () => [],
-			provideCallHierarchyOutgoingCalls: () => []
-		}));
+		store.add(
+			extHost.registerCallHierarchyProvider(
+				nullExtensionDescription,
+				{ scheme: 'test' },
+				{
+					prepareCallHierarchy: () =>
+						new CallHierarchyItem(SymbolKind.Function, 'active', '', resource, new Range(0, 0, 0, 1), new Range(0, 0, 0, 1)),
+					provideCallHierarchyIncomingCalls: () => [],
+					provideCallHierarchyOutgoingCalls: () => []
+				}
+			)
+		);
 		const result = await extHost.$prepareCallHierarchy(handle, resource, position, CancellationToken.None);
 		assert.ok(result);
 		const [item] = result;
 		assert.deepStrictEqual(await extHost.$provideCallHierarchyIncomingCalls(handle, item._sessionId, item._itemId, CancellationToken.None), []);
 		extHost.$releaseCallHierarchy(handle, item._sessionId);
-		await assert.rejects(extHost.$provideCallHierarchyIncomingCalls(handle, item._sessionId, item._itemId, CancellationToken.None), /missing call hierarchy item/);
+		await assert.rejects(
+			extHost.$provideCallHierarchyIncomingCalls(handle, item._sessionId, item._itemId, CancellationToken.None),
+			/missing call hierarchy item/
+		);
 	});
 
 	test('keeps an active type hierarchy session until release', async () => {
-		store.add(extHost.registerTypeHierarchyProvider(nullExtensionDescription, { scheme: 'test' }, {
-			prepareTypeHierarchy: () => new TypeHierarchyItem(SymbolKind.Class, 'Active', '', resource, new Range(0, 0, 0, 1), new Range(0, 0, 0, 1)),
-			provideTypeHierarchySupertypes: () => [],
-			provideTypeHierarchySubtypes: () => []
-		}));
+		store.add(
+			extHost.registerTypeHierarchyProvider(
+				nullExtensionDescription,
+				{ scheme: 'test' },
+				{
+					prepareTypeHierarchy: () => new TypeHierarchyItem(SymbolKind.Class, 'Active', '', resource, new Range(0, 0, 0, 1), new Range(0, 0, 0, 1)),
+					provideTypeHierarchySupertypes: () => [],
+					provideTypeHierarchySubtypes: () => []
+				}
+			)
+		);
 		const result = await extHost.$prepareTypeHierarchy(handle, resource, position, CancellationToken.None);
 		assert.ok(result);
 		const [item] = result;
 		assert.deepStrictEqual(await extHost.$provideTypeHierarchySupertypes(handle, item._sessionId, item._itemId, CancellationToken.None), []);
 		extHost.$releaseTypeHierarchy(handle, item._sessionId);
-		await assert.rejects(extHost.$provideTypeHierarchySupertypes(handle, item._sessionId, item._itemId, CancellationToken.None), /missing type hierarchy item/);
+		await assert.rejects(
+			extHost.$provideTypeHierarchySupertypes(handle, item._sessionId, item._itemId, CancellationToken.None),
+			/missing type hierarchy item/
+		);
 	});
 });

@@ -24,7 +24,7 @@ const setSys: (s: ts.System) => void = (ts as TsInternals).setSys;
 async function initializeSession(
 	args: readonly string[],
 	extensionUri: URI,
-	ports: { tsserver: MessagePort; sync: MessagePort; watcher: MessagePort },
+	ports: { tsserver: MessagePort; sync: MessagePort; watcher: MessagePort }
 ): Promise<void> {
 	const logLevel = parseLogLevel(findArgument(args, '--logVerbosity'));
 	const logger = new Logger(logLevel);
@@ -66,7 +66,7 @@ function parseSessionOptions(args: readonly string[], serverMode: ts.LanguageSer
 		suppressDiagnosticEvents: hasArgument(args, '--suppressDiagnosticEvents'),
 		noGetErrOnBackgroundUpdate: hasArgument(args, '--noGetErrOnBackgroundUpdate'),
 		serverMode,
-		disableAutomaticTypingAcquisition: hasArgument(args, '--disableAutomaticTypingAcquisition'),
+		disableAutomaticTypingAcquisition: hasArgument(args, '--disableAutomaticTypingAcquisition')
 	};
 }
 

@@ -30,7 +30,6 @@ export function focusWebContentsViewContainer(container: HTMLElement): void {
 
 /** Native browser content presentation without browser chrome or editor ownership. */
 export class WebContentsViewHost extends Disposable {
-
 	private _container: HTMLElement | undefined;
 	private _model: IBrowserViewModel | undefined;
 	private _editorVisible = false;
@@ -47,8 +46,12 @@ export class WebContentsViewHost extends Disposable {
 	private _focusTimeout: ReturnType<typeof setTimeout> | undefined;
 	private _screenshotSequence = 0;
 
-	get screenshotElement(): HTMLElement { return this._placeholderScreenshot; }
-	get pauseElement(): HTMLElement { return this._overlayPauseElement; }
+	get screenshotElement(): HTMLElement {
+		return this._placeholderScreenshot;
+	}
+	get pauseElement(): HTMLElement {
+		return this._overlayPauseElement;
+	}
 
 	/** Whether overlays overlap the page, which hides it behind its placeholder. */
 	private get _obscured(): boolean {
@@ -66,23 +69,25 @@ export class WebContentsViewHost extends Disposable {
 		@ILogService private readonly logService: ILogService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._dialogs = this._register(instantiationService.createInstance(BrowserDialogs));
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(BrowserDimOverlaySettingId)) {
-				this._refresh();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(BrowserDimOverlaySettingId)) {
+					this._refresh();
+				}
+			})
+		);
 
 		this._overlayManager = this._register(new BrowserOverlayManager(targetWindow));
 		const message = $('.browser-overlay-paused-message');
 		const heading = $('.browser-overlay-paused-heading');
 		const detail = $('.browser-overlay-paused-detail');
-		heading.textContent = localize('browser.overlayPauseHeading.notification', "Paused due to Notification");
-		detail.textContent = localize('browser.overlayPauseDetail.notification', "Dismiss the notification to continue using the browser.");
+		heading.textContent = localize('browser.overlayPauseHeading.notification', 'Paused due to Notification');
+		detail.textContent = localize('browser.overlayPauseDetail.notification', 'Dismiss the notification to continue using the browser.');
 		message.appendChild(heading);
 		message.appendChild(detail);
 		this._overlayPauseElement.appendChild(message);
@@ -94,18 +99,22 @@ export class WebContentsViewHost extends Disposable {
 	onContainerCreated(container: HTMLElement): void {
 		this._container = container;
 		// What moves the container by transforms, such as a card dragged in a window, hides the page meanwhile: it does not move with it
-		this._register(registerOverlayAnchor(container, {
-			setHidden: hidden => {
-				this._hiddenAsAnchor = hidden;
-				this._refresh(false, true);
-			}
-		}));
+		this._register(
+			registerOverlayAnchor(container, {
+				setHidden: hidden => {
+					this._hiddenAsAnchor = hidden;
+					this._refresh(false, true);
+				}
+			})
+		);
 		this._register(addDisposableListener(container, EventType.FOCUS, () => this.tryFocus()));
 		this._register(addDisposableListener(container, EventType.BLUR, () => this._cancelFocusTimeout()));
-		this._register(registerExternalFocusChecker(() => ({
-			hasFocus: this._model?.focused ?? false,
-			window: this._model?.focused ? this.targetWindow : undefined,
-		})));
+		this._register(
+			registerExternalFocusChecker(() => ({
+				hasFocus: this._model?.focused ?? false,
+				window: this._model?.focused ? this.targetWindow : undefined
+			}))
+		);
 		this._refreshOverlayObscured();
 	}
 
@@ -193,11 +202,7 @@ export class WebContentsViewHost extends Disposable {
 	}
 
 	private _shouldShowPage(): boolean {
-		return this._editorVisible
-			&& !this._obscured
-			&& !this._hiddenAsAnchor
-			&& !!this._model?.url
-			&& !this._model.error;
+		return this._editorVisible && !this._obscured && !this._hiddenAsAnchor && !!this._model?.url && !this._model.error;
 	}
 
 	private _refresh(restartScreenshot = false, hideImmediately = false): void {
@@ -212,7 +217,9 @@ export class WebContentsViewHost extends Disposable {
 		this._placeholderScreenshot.style.display = placeholderActive ? '' : 'none';
 		const pauseActive = !!this._model?.url && this._editorVisible && this._obscured && !this._screenshotToolOnly;
 		// Notifications always dim the page and show the banner; the setting covers other overlays.
-		const dim = pauseActive && (this._overlayTypes.has(BrowserOverlayType.Notification) || this.configurationService.getValue<boolean>(BrowserDimOverlaySettingId) !== false);
+		const dim =
+			pauseActive &&
+			(this._overlayTypes.has(BrowserOverlayType.Notification) || this.configurationService.getValue<boolean>(BrowserDimOverlaySettingId) !== false);
 		this._overlayPauseElement.classList.toggle('visible', dim);
 		if (!this._model) {
 			return;
@@ -280,9 +287,7 @@ export class WebContentsViewHost extends Disposable {
 	}
 
 	private _setBackgroundImage(buffer: VSBuffer | undefined): void {
-		this._placeholderScreenshot.style.backgroundImage = buffer
-			? `url('data:image/jpeg;base64,${encodeBase64(buffer)}')`
-			: '';
+		this._placeholderScreenshot.style.backgroundImage = buffer ? `url('data:image/jpeg;base64,${encodeBase64(buffer)}')` : '';
 	}
 
 	private async _handleKeyEvent(keyEvent: IBrowserViewKeyDownEvent): Promise<void> {

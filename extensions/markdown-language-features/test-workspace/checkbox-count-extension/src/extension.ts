@@ -40,11 +40,11 @@ export function activate(context: vscode.ExtensionContext) {
 
 			return {
 				content: {
-					uri: vscode.Uri.joinPath(context.extensionUri, 'editor', 'index.html'),
+					uri: vscode.Uri.joinPath(context.extensionUri, 'editor', 'index.html')
 				},
 				runtimeKey,
 				contentType: 'text',
-				initialHeight: 84,
+				initialHeight: 84
 			};
 		},
 
@@ -64,7 +64,7 @@ export function activate(context: vscode.ExtensionContext) {
 				transport.sendMessage({
 					type: 'taskProgress',
 					checked: progress.checked,
-					total: progress.total,
+					total: progress.total
 				});
 			};
 
@@ -82,7 +82,7 @@ export function activate(context: vscode.ExtensionContext) {
 				console.log(`Disposed checkbox-count runtime ${transport.runtimeKey}`);
 			});
 			return vscode.Disposable.from(documentListener, messageListener, disposeListener);
-		},
+		}
 	};
 
 	return {
@@ -90,9 +90,9 @@ export function activate(context: vscode.ExtensionContext) {
 			apiV2: {
 				getProvider(id) {
 					return id === providerId ? provider : undefined;
-				},
-			},
-		},
+				}
+			}
+		}
 	};
 }
 
@@ -104,6 +104,6 @@ function getTaskProgress(text: string) {
 	const tasks = Array.from(text.matchAll(/^\s*[-*+]\s+\[(?<state>[ x])\]/gim));
 	return {
 		checked: tasks.filter(task => task.groups?.state.toLowerCase() === 'x').length,
-		total: tasks.length,
+		total: tasks.length
 	};
 }

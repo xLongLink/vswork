@@ -17,7 +17,6 @@ import { ViewContainerLocation } from '../../../common/views.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 
 suite('Navigate to the view on the left or right', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -29,21 +28,40 @@ suite('Navigate to the view on the left or right', () => {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IContextKeyService, upcastPartial<IContextKeyService>({ contextMatchesRules: () => false }));
 		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({}));
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({
-			hasFocus: part => part === focused,
-			isVisible: part => order.includes(part),
-			getVisibleNeighborPart: (part, neighborDirection) => order[order.indexOf(part) + (neighborDirection === Direction.Right ? 1 : -1)],
-			focusPart: part => { focusCalls.push(`focusPart ${part}`); },
-		}));
-		const group = (name: string) => upcastPartial<IEditorGroup>({ focus: () => { focusCalls.push(`focus group ${name}`); } });
-		instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({
-			activeGroup: group('active'),
-			findGroup: () => undefined,
-		}));
-		instantiationService.stub(IPaneCompositePartService, upcastPartial<IPaneCompositePartService>({
-			getActivePaneComposite: () => ({ getId: () => 'viewlet' }) as ReturnType<IPaneCompositePartService['getActivePaneComposite']>,
-			openPaneComposite: async (id, location) => { focusCalls.push(`open ${location}`); return undefined; },
-		}));
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({
+				hasFocus: part => part === focused,
+				isVisible: part => order.includes(part),
+				getVisibleNeighborPart: (part, neighborDirection) => order[order.indexOf(part) + (neighborDirection === Direction.Right ? 1 : -1)],
+				focusPart: part => {
+					focusCalls.push(`focusPart ${part}`);
+				}
+			})
+		);
+		const group = (name: string) =>
+			upcastPartial<IEditorGroup>({
+				focus: () => {
+					focusCalls.push(`focus group ${name}`);
+				}
+			});
+		instantiationService.stub(
+			IEditorGroupsService,
+			upcastPartial<IEditorGroupsService>({
+				activeGroup: group('active'),
+				findGroup: () => undefined
+			})
+		);
+		instantiationService.stub(
+			IPaneCompositePartService,
+			upcastPartial<IPaneCompositePartService>({
+				getActivePaneComposite: () => ({ getId: () => 'viewlet' }) as ReturnType<IPaneCompositePartService['getActivePaneComposite']>,
+				openPaneComposite: async (id, location) => {
+					focusCalls.push(`open ${location}`);
+					return undefined;
+				}
+			})
+		);
 		const id = direction === Direction.Right ? NAVIGATE_VIEW_COMMANDS.right : NAVIGATE_VIEW_COMMANDS.left;
 		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor));
 		return focusCalls;
@@ -52,20 +70,23 @@ suite('Navigate to the view on the left or right', () => {
 	test('enters and leaves a visible chat part beside the editor, and skips one that is absent', async () => {
 		const withChat = [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART];
 		const withoutChat = [Parts.SIDEBAR_PART, Parts.EDITOR_PART];
-		assert.deepStrictEqual({
-			sideBarRight: await navigate(withChat, Parts.SIDEBAR_PART, Direction.Right),
-			editorLeft: await navigate(withChat, Parts.EDITOR_PART, Direction.Left),
-			chatLeft: await navigate(withChat, Parts.CHAT_PART, Direction.Left),
-			chatRight: await navigate(withChat, Parts.CHAT_PART, Direction.Right),
-			withoutChatSideBarRight: await navigate(withoutChat, Parts.SIDEBAR_PART, Direction.Right),
-			withoutChatEditorLeft: await navigate(withoutChat, Parts.EDITOR_PART, Direction.Left),
-		}, {
-			sideBarRight: [`focusPart ${Parts.CHAT_PART}`],
-			editorLeft: [`focusPart ${Parts.CHAT_PART}`],
-			chatLeft: [`open ${ViewContainerLocation.Sidebar}`],
-			chatRight: [`focusPart ${Parts.EDITOR_PART}`],
-			withoutChatSideBarRight: ['focus group active'],
-			withoutChatEditorLeft: [`open ${ViewContainerLocation.Sidebar}`],
-		});
+		assert.deepStrictEqual(
+			{
+				sideBarRight: await navigate(withChat, Parts.SIDEBAR_PART, Direction.Right),
+				editorLeft: await navigate(withChat, Parts.EDITOR_PART, Direction.Left),
+				chatLeft: await navigate(withChat, Parts.CHAT_PART, Direction.Left),
+				chatRight: await navigate(withChat, Parts.CHAT_PART, Direction.Right),
+				withoutChatSideBarRight: await navigate(withoutChat, Parts.SIDEBAR_PART, Direction.Right),
+				withoutChatEditorLeft: await navigate(withoutChat, Parts.EDITOR_PART, Direction.Left)
+			},
+			{
+				sideBarRight: [`focusPart ${Parts.CHAT_PART}`],
+				editorLeft: [`focusPart ${Parts.CHAT_PART}`],
+				chatLeft: [`open ${ViewContainerLocation.Sidebar}`],
+				chatRight: [`focusPart ${Parts.EDITOR_PART}`],
+				withoutChatSideBarRight: ['focus group active'],
+				withoutChatEditorLeft: [`open ${ViewContainerLocation.Sidebar}`]
+			}
+		);
 	});
 });

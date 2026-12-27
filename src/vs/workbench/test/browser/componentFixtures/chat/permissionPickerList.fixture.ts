@@ -41,78 +41,84 @@ function buildItems(options: PermissionPickerListFixtureOptions): IActionListIte
 		group: { title: '', icon: action.icon ?? ThemeIcon.fromId(action.checked ? Codicon.check.id : Codicon.blank.id) },
 		disabled: !action.enabled,
 		hideIcon: false,
-		label: action.label,
+		label: action.label
 	});
 
-	const actionTemplate = { class: undefined, enabled: true, tooltip: '', run: async () => { } } as const;
+	const actionTemplate = { class: undefined, enabled: true, tooltip: '', run: async () => {} } as const;
 
 	const items: IActionListItem<IActionWidgetDropdownAction>[] = [
 		makeItem({
 			...actionTemplate,
 			id: 'chat.permissions.default',
-			label: localize('permissions.default', "Default Permissions"),
+			label: localize('permissions.default', 'Default Permissions'),
 			detail: localize('permissions.default.subtext', "Asks when approval settings don't apply"),
 			icon: ThemeIcon.fromId(Codicon.shield.id),
 			checked: true,
-			inlineToggle: showToggle ? {
-				label: localize('permissions.default.sandbox.toggle', "Sandboxing for terminal"),
-				checked: sandboxOn,
-				onChange: () => { },
-			} : undefined,
+			inlineToggle: showToggle
+				? {
+						label: localize('permissions.default.sandbox.toggle', 'Sandboxing for terminal'),
+						checked: sandboxOn,
+						onChange: () => {}
+					}
+				: undefined
 		}),
 		makeItem({
 			...actionTemplate,
 			id: 'chat.permissions.autoApprove',
-			label: localize('permissions.autoApprove', "Bypass Approvals"),
-			detail: localize('permissions.autoApprove.subtext', "Runs tool calls without asking"),
+			label: localize('permissions.autoApprove', 'Bypass Approvals'),
+			detail: localize('permissions.autoApprove.subtext', 'Runs tool calls without asking'),
 			icon: ThemeIcon.fromId(Codicon.warning.id),
-			checked: false,
+			checked: false
 		}),
 		makeItem({
 			...actionTemplate,
 			id: 'chat.permissions.autopilot',
-			label: localize('permissions.autopilot', "Autopilot (Preview)"),
-			detail: localize('permissions.autopilot.subtext', "Works autonomously within permissions"),
+			label: localize('permissions.autopilot', 'Autopilot (Preview)'),
+			detail: localize('permissions.autopilot.subtext', 'Works autonomously within permissions'),
 			icon: ThemeIcon.fromId(Codicon.rocket.id),
-			checked: false,
+			checked: false
 		}),
 		{
 			label: '',
 			kind: ActionListItemKind.Separator,
 			canPreview: false,
 			disabled: false,
-			hideIcon: false,
+			hideIcon: false
 		},
 		makeItem({
 			...actionTemplate,
 			id: 'chat.permissions.learnMore',
-			label: localize('permissions.learnMore', "Learn more about permissions"),
+			label: localize('permissions.learnMore', 'Learn more about permissions'),
 			icon: ThemeIcon.fromId(Codicon.blank.id),
-			checked: false,
-		}),
+			checked: false
+		})
 	];
 	if (options.showStandaloneSandboxToggle) {
 		const checked = observableValue('sandboxToggle.checked', sandboxOn);
-		items.splice(3, 0,
+		items.splice(
+			3,
+			0,
 			{
 				label: '',
 				kind: ActionListItemKind.Separator,
 				canPreview: false,
 				disabled: false,
-				hideIcon: false,
+				hideIcon: false
 			},
 			makeItem({
 				...actionTemplate,
 				id: 'chat.permissions.sandbox',
-				label: localize('permissions.sandbox.toggle', "Sandboxing for terminal"),
+				label: localize('permissions.sandbox.toggle', 'Sandboxing for terminal'),
 				icon: ThemeIcon.fromId(Codicon.shield.id),
 				checked: false,
 				standaloneToggle: {
-					label: localize('permissions.sandbox.toggle', "Sandboxing for terminal"),
+					label: localize('permissions.sandbox.toggle', 'Sandboxing for terminal'),
 					checkedObservable: checked,
-					get checked() { return checked.get(); },
-					onChange: value => checked.set(value, undefined),
-				},
+					get checked() {
+						return checked.get();
+					},
+					onChange: value => checked.set(value, undefined)
+				}
 			})
 		);
 	}
@@ -126,19 +132,19 @@ export function renderPermissionPickerList(context: ComponentFixtureContext, opt
 
 	const items = buildItems(options);
 	const delegate: IActionListDelegate<IActionWidgetDropdownAction> = {
-		onHide: () => { },
-		onSelect: () => { },
+		onHide: () => {},
+		onSelect: () => {}
 	};
 
-	const widget = disposableStore.add(instantiationService.createInstance(
-		ActionListWidget<IActionWidgetDropdownAction>,
-		'PermissionPickerListFixture',
-		false,
-		items,
-		delegate,
-		undefined,
-		{ minWidth: 255, detailItemHeight: 44, inlineToggleItemHeight: 70, reserveSubmenuSpace: false, hideDefaultKeybindingTooltip: true },
-	));
+	const widget = disposableStore.add(
+		instantiationService.createInstance(ActionListWidget<IActionWidgetDropdownAction>, 'PermissionPickerListFixture', false, items, delegate, undefined, {
+			minWidth: 255,
+			detailItemHeight: 44,
+			inlineToggleItemHeight: 70,
+			reserveSubmenuSpace: false,
+			hideDefaultKeybindingTooltip: true
+		})
+	);
 
 	container.classList.add('monaco-workbench');
 	container.style.width = `${width}px`;
@@ -160,10 +166,17 @@ export function renderPermissionPickerList(context: ComponentFixtureContext, opt
 	widget.layout(totalHeight, width);
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/input/permissionPickerList' }, {
-	Default: defineComponentFixture({ render: context => renderPermissionPickerList(context) }),
-	SandboxToggleOff: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showSandboxToggle: true }) }),
-	SandboxToggleOn: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showSandboxToggle: true, sandboxingEnabled: true }) }),
-	CopilotSandboxToggleOff: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showStandaloneSandboxToggle: true }) }),
-	CopilotSandboxToggleOn: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showStandaloneSandboxToggle: true, sandboxingEnabled: true }) }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/input/permissionPickerList' },
+	{
+		Default: defineComponentFixture({ render: context => renderPermissionPickerList(context) }),
+		SandboxToggleOff: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showSandboxToggle: true }) }),
+		SandboxToggleOn: defineComponentFixture({
+			render: context => renderPermissionPickerList(context, { showSandboxToggle: true, sandboxingEnabled: true })
+		}),
+		CopilotSandboxToggleOff: defineComponentFixture({ render: context => renderPermissionPickerList(context, { showStandaloneSandboxToggle: true }) }),
+		CopilotSandboxToggleOn: defineComponentFixture({
+			render: context => renderPermissionPickerList(context, { showStandaloneSandboxToggle: true, sandboxingEnabled: true })
+		})
+	}
+);

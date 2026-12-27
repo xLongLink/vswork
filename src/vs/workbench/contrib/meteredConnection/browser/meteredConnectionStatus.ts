@@ -10,22 +10,23 @@ import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarA
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 
 export class MeteredConnectionStatusContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.meteredConnectionStatus';
 
 	private readonly statusBarEntry = this._register(new MutableDisposable<IStatusbarEntryAccessor>());
 
 	constructor(
 		@IMeteredConnectionService private readonly meteredConnectionService: IMeteredConnectionService,
-		@IStatusbarService private readonly statusbarService: IStatusbarService,
+		@IStatusbarService private readonly statusbarService: IStatusbarService
 	) {
 		super();
 
 		this.updateStatusBarEntry(this.meteredConnectionService.isConnectionMetered);
 
-		this._register(this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
-			this.updateStatusBarEntry(isMetered);
-		}));
+		this._register(
+			this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
+				this.updateStatusBarEntry(isMetered);
+			})
+		);
 	}
 
 	private updateStatusBarEntry(isMetered: boolean): void {
@@ -45,14 +46,17 @@ export class MeteredConnectionStatusContribution extends Disposable implements I
 
 	private getStatusBarEntry(): IStatusbarEntry {
 		return {
-			name: localize('status.meteredConnection', "Metered Connection"),
+			name: localize('status.meteredConnection', 'Metered Connection'),
 			text: '$(radio-tower)',
-			ariaLabel: localize('status.meteredConnection.ariaLabel', "Metered Connection Enabled"),
-			tooltip: localize('status.meteredConnection.tooltip', "Metered connection enabled. Some background network activity, including updates, Settings Sync, inline completions, telemetry, and automatic Git operations, is paused to reduce data usage."),
+			ariaLabel: localize('status.meteredConnection.ariaLabel', 'Metered Connection Enabled'),
+			tooltip: localize(
+				'status.meteredConnection.tooltip',
+				'Metered connection enabled. Some background network activity, including updates, Settings Sync, inline completions, telemetry, and automatic Git operations, is paused to reduce data usage.'
+			),
 			kind: 'warning',
 			command: {
 				id: 'workbench.action.configureMeteredConnection',
-				title: localize('status.meteredConnection.configure', "Configure")
+				title: localize('status.meteredConnection.configure', 'Configure')
 			},
 			showInAllWindows: true
 		};

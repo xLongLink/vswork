@@ -64,7 +64,6 @@ export function classifyViewport(width: number): ViewportClass {
  * and platform.
  */
 export class SessionsLayoutPolicy extends Disposable {
-
 	// --- Platform flags (static, read once) ---
 
 	/** Whether the current platform is iOS. */
@@ -164,7 +163,7 @@ export class SessionsLayoutPolicy extends Disposable {
 					sideBarSize: 0,
 					auxiliaryBarSize: 0,
 					panelSize: 0,
-					sessionsWidth: width,
+					sessionsWidth: width
 				};
 			case 'tablet':
 			case 'desktop':
@@ -173,7 +172,7 @@ export class SessionsLayoutPolicy extends Disposable {
 					sideBarSize: 300,
 					auxiliaryBarSize: 340,
 					panelSize: 300,
-					sessionsWidth: width - 300,
+					sessionsWidth: width - 300
 				};
 		}
 	}

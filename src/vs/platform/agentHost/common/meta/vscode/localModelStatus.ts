@@ -37,7 +37,7 @@ import {
 	type ILocalModelRowMetaV1,
 	type ILocalModelRuntimeV1,
 	type ILocalModelStatusV1,
-	type ILocalModelUsageV1,
+	type ILocalModelUsageV1
 } from '../../localModel.js';
 
 /*
@@ -55,7 +55,7 @@ const MAX_CONTEXT_OPTIONS = 8;
 type Bag = Readonly<Record<string, unknown>>;
 
 function asBag(value: unknown): Bag | undefined {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Bag : undefined;
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as Bag) : undefined;
 }
 
 function oneOf<T extends string>(values: readonly T[], value: unknown): T | undefined {
@@ -101,9 +101,7 @@ function readError(value: unknown): ILocalModelErrorV1 | undefined {
 	if (!raw || !code || !message) {
 		return undefined;
 	}
-	const actions = Array.isArray(raw.actions)
-		? raw.actions.map(action => oneOf(localModelErrorActions, action)).filter(action => action !== undefined)
-		: [];
+	const actions = Array.isArray(raw.actions) ? raw.actions.map(action => oneOf(localModelErrorActions, action)).filter(action => action !== undefined) : [];
 	return { code, message, actions: [...new Set(actions)] };
 }
 
@@ -111,11 +109,17 @@ function readDevice(value: unknown): ILocalModelDeviceV1 {
 	const raw = asBag(value);
 	const device: Mutable<ILocalModelDeviceV1> = { confidence: oneOf(localModelDeviceConfidences, raw?.confidence) ?? 'unknown' };
 	const deviceId = id(raw?.id);
-	if (deviceId) { device.id = deviceId; }
+	if (deviceId) {
+		device.id = deviceId;
+	}
 	const capacityBytes = count(raw?.capacityBytes);
-	if (capacityBytes !== undefined) { device.capacityBytes = capacityBytes; }
+	if (capacityBytes !== undefined) {
+		device.capacityBytes = capacityBytes;
+	}
 	const vendor = oneOf(localModelDeviceVendors, raw?.vendor);
-	if (vendor) { device.vendor = vendor; }
+	if (vendor) {
+		device.vendor = vendor;
+	}
 	return device;
 }
 
@@ -123,9 +127,13 @@ function readRuntime(value: unknown): ILocalModelRuntimeV1 {
 	const raw = asBag(value);
 	const runtime: Mutable<ILocalModelRuntimeV1> = {};
 	const version = boundedString(raw?.version, MAX_ID_LENGTH);
-	if (version) { runtime.version = version; }
+	if (version) {
+		runtime.version = version;
+	}
 	const backend = id(raw?.backend);
-	if (backend) { runtime.backend = backend; }
+	if (backend) {
+		runtime.backend = backend;
+	}
 	return runtime;
 }
 
@@ -135,8 +143,8 @@ function readCatalog(value: unknown): ILocalModelCatalogV1 {
 	return {
 		state: oneOf(localModelCatalogStates, raw?.state) ?? 'unavailable',
 		registries: {
-			azureml: oneOf(localModelPublicRegistryStates, registries?.azureml) ?? 'unavailable',
-		},
+			azureml: oneOf(localModelPublicRegistryStates, registries?.azureml) ?? 'unavailable'
+		}
 	};
 }
 
@@ -152,9 +160,13 @@ function readOffer(value: unknown): ILocalModelOfferV1 | undefined {
 	}
 	const offer: Mutable<ILocalModelOfferV1> = { fit, requiredGpuBytes, downloadBytes, peakDiskBytes };
 	const licenseName = boundedString(raw?.licenseName, MAX_DISPLAY_NAME_LENGTH);
-	if (licenseName) { offer.licenseName = licenseName; }
+	if (licenseName) {
+		offer.licenseName = licenseName;
+	}
 	const licenseUrl = httpsUrl(raw?.licenseUrl);
-	if (licenseUrl) { offer.licenseUrl = licenseUrl; }
+	if (licenseUrl) {
+		offer.licenseUrl = licenseUrl;
+	}
 	return offer;
 }
 
@@ -186,17 +198,29 @@ function readOperation(value: unknown): ILocalModelOperationV1 | undefined {
 	}
 	const operation: Mutable<ILocalModelOperationV1> = { id: operationId, kind, state, resumeOnStartup: bool(raw?.resumeOnStartup) ?? false };
 	const pausedReason = oneOf(localModelPausedReasons, raw?.pausedReason);
-	if (pausedReason) { operation.pausedReason = pausedReason; }
+	if (pausedReason) {
+		operation.pausedReason = pausedReason;
+	}
 	const phase = oneOf(localModelOperationPhases, raw?.phase);
-	if (phase) { operation.phase = phase; }
+	if (phase) {
+		operation.phase = phase;
+	}
 	const completedBytes = count(raw?.completedBytes);
-	if (completedBytes !== undefined) { operation.completedBytes = completedBytes; }
+	if (completedBytes !== undefined) {
+		operation.completedBytes = completedBytes;
+	}
 	const totalBytes = count(raw?.totalBytes);
-	if (totalBytes !== undefined) { operation.totalBytes = totalBytes; }
+	if (totalBytes !== undefined) {
+		operation.totalBytes = totalBytes;
+	}
 	const bytesPerSecond = rate(raw?.bytesPerSecond);
-	if (bytesPerSecond !== undefined) { operation.bytesPerSecond = bytesPerSecond; }
+	if (bytesPerSecond !== undefined) {
+		operation.bytesPerSecond = bytesPerSecond;
+	}
 	const error = readError(raw?.error);
-	if (error) { operation.error = error; }
+	if (error) {
+		operation.error = error;
+	}
 	return operation;
 }
 
@@ -243,7 +267,7 @@ function readUsage(value: unknown): ILocalModelUsageV1 {
 	return {
 		runningStreams: count(raw?.runningStreams) ?? 0,
 		boundDirectChats: count(raw?.boundDirectChats) ?? 0,
-		liveAutoRoutes: count(raw?.liveAutoRoutes) ?? 0,
+		liveAutoRoutes: count(raw?.liveAutoRoutes) ?? 0
 	};
 }
 
@@ -261,22 +285,36 @@ function readFamily(value: unknown): ILocalModelFamilyV1 | undefined {
 		autoCapable: bool(raw.autoCapable) ?? false,
 		displayName,
 		usage: readUsage(raw.usage),
-		consentGiven: bool(raw.consentGiven) ?? false,
+		consentGiven: bool(raw.consentGiven) ?? false
 	};
 	const offer = readOffer(raw.offer);
-	if (offer) { family.offer = offer; }
+	if (offer) {
+		family.offer = offer;
+	}
 	const install = readInstall(raw.install);
-	if (install) { family.install = install; }
+	if (install) {
+		family.install = install;
+	}
 	const operation = readOperation(raw.operation);
-	if (operation) { family.operation = operation; }
+	if (operation) {
+		family.operation = operation;
+	}
 	const entry = install ? undefined : readEntry(raw.entry);
-	if (entry) { family.entry = entry; }
+	if (entry) {
+		family.entry = entry;
+	}
 	const context = install ? readContext(raw.context) : undefined;
-	if (context) { family.context = context; }
+	if (context) {
+		family.context = context;
+	}
 	const memoryWarning = install ? readMemoryWarning(raw.memoryWarning) : undefined;
-	if (memoryWarning) { family.memoryWarning = memoryWarning; }
+	if (memoryWarning) {
+		family.memoryWarning = memoryWarning;
+	}
 	const readyOfferId = boundedString(raw.readyOfferId, MAX_ID_LENGTH * 2 + 1);
-	if (readyOfferId) { family.readyOfferId = readyOfferId; }
+	if (readyOfferId) {
+		family.readyOfferId = readyOfferId;
+	}
 	return family;
 }
 
@@ -289,9 +327,13 @@ function readLoad(value: unknown): ILocalModelLoadV1 | undefined {
 	}
 	const load: Mutable<ILocalModelLoadV1> = { step, startedAt };
 	const expectedMs = count(raw?.expectedMs);
-	if (expectedMs) { load.expectedMs = expectedMs; }
+	if (expectedMs) {
+		load.expectedMs = expectedMs;
+	}
 	const retry = oneOf(localModelLoadRetryReasons, raw?.retry);
-	if (retry) { load.retry = retry; }
+	if (retry) {
+		load.retry = retry;
+	}
 	return load;
 }
 
@@ -313,19 +355,33 @@ function readActive(value: unknown): ILocalModelActiveV1 | undefined {
 	}
 	const active: Mutable<ILocalModelActiveV1> = { familyId, contentId, servingGeneration, server };
 	const profile = oneOf(localModelServingProfiles, raw?.profile);
-	if (profile) { active.profile = profile; }
+	if (profile) {
+		active.profile = profile;
+	}
 	const contextTokens = count(raw?.contextTokens);
-	if (contextTokens) { active.contextTokens = contextTokens; }
+	if (contextTokens) {
+		active.contextTokens = contextTokens;
+	}
 	const autoEligible = bool(raw?.autoEligible);
-	if (autoEligible !== undefined) { active.autoEligible = autoEligible; }
+	if (autoEligible !== undefined) {
+		active.autoEligible = autoEligible;
+	}
 	const runningStreams = count(asBag(raw?.drain)?.runningStreams);
-	if (runningStreams !== undefined) { active.drain = { runningStreams }; }
+	if (runningStreams !== undefined) {
+		active.drain = { runningStreams };
+	}
 	const load = server === 'starting' ? readLoad(raw?.load) : undefined;
-	if (load) { active.load = load; }
+	if (load) {
+		active.load = load;
+	}
 	const swapTo = id(raw?.swapTo);
-	if (swapTo) { active.swapTo = swapTo; }
+	if (swapTo) {
+		active.swapTo = swapTo;
+	}
 	const error = readError(raw?.error);
-	if (error) { active.error = error; }
+	if (error) {
+		active.error = error;
+	}
 	return active;
 }
 
@@ -353,10 +409,12 @@ export function readLocalModelStatus(value: unknown): ILocalModelStatusV1 | unde
 		runtime: readRuntime(raw.runtime),
 		catalog: readCatalog(raw.catalog),
 		families,
-		useInAuto: bool(raw.useInAuto) ?? false,
+		useInAuto: bool(raw.useInAuto) ?? false
 	};
 	const active = readActive(raw.active);
-	if (active) { status.active = active; }
+	if (active) {
+		status.active = active;
+	}
 	return status;
 }
 

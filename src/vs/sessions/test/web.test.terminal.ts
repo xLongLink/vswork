@@ -8,7 +8,16 @@ import { Disposable } from '../../base/common/lifecycle.js';
 import { IProcessEnvironment } from '../../base/common/platform.js';
 import { URI } from '../../base/common/uri.js';
 import { Registry } from '../../platform/registry/common/platform.js';
-import { ITerminalBackend, ITerminalBackendRegistry, IProcessReadyEvent, IProcessProperty, ProcessPropertyType, TerminalExtensions, ITerminalProcessOptions, IShellLaunchConfig } from '../../platform/terminal/common/terminal.js';
+import {
+	ITerminalBackend,
+	ITerminalBackendRegistry,
+	IProcessReadyEvent,
+	IProcessProperty,
+	ProcessPropertyType,
+	TerminalExtensions,
+	ITerminalProcessOptions,
+	IShellLaunchConfig
+} from '../../platform/terminal/common/terminal.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
 import { ITerminalService } from '../../workbench/contrib/terminal/browser/terminal.js';
 
@@ -18,12 +27,9 @@ import { ITerminalService } from '../../workbench/contrib/terminal/browser/termi
  * point: the mobile bundle ships no terminal service.
  */
 class MockTerminalBackendContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.test.mockTerminalBackend';
 
-	constructor(
-		@ITerminalService private readonly terminalService: ITerminalService,
-	) {
+	constructor(@ITerminalService private readonly terminalService: ITerminalService) {
 		super();
 		this.registerMockTerminalBackend();
 	}
@@ -40,21 +46,34 @@ class MockTerminalBackendContribution extends Disposable implements IWorkbenchCo
 			remoteAuthority: undefined,
 			isResponsive: true,
 			whenReady: Promise.resolve(),
-			setReady: () => { },
+			setReady: () => {},
 			onDidRequestDetach: Event.None,
-			attachToProcess: async () => { throw new Error('Not supported'); },
-			attachToRevivedProcess: async () => { throw new Error('Not supported'); },
+			attachToProcess: async () => {
+				throw new Error('Not supported');
+			},
+			attachToRevivedProcess: async () => {
+				throw new Error('Not supported');
+			},
 			listProcesses: async () => [],
 			getProfiles: async () => [],
 			getDefaultSystemShell: async () => '/bin/mock-shell',
 			getShellEnvironment: async () => ({}),
-			setTerminalLayoutInfo: async () => { },
+			setTerminalLayoutInfo: async () => {},
 			getTerminalLayoutInfo: async () => undefined,
-			reduceConnectionGraceTime: async () => { },
+			reduceConnectionGraceTime: async () => {},
 			requestDetachInstance: async () => undefined,
-			acceptDetachInstanceReply: async () => { },
-			persistTerminalState: async () => { },
-			createProcess: async (_shellLaunchConfig: IShellLaunchConfig, _cwd: string | URI, _cols: number, _rows: number, _unicodeVersion: string, _env: IProcessEnvironment, _options: ITerminalProcessOptions, _shouldPersist: boolean) => {
+			acceptDetachInstanceReply: async () => {},
+			persistTerminalState: async () => {},
+			createProcess: async (
+				_shellLaunchConfig: IShellLaunchConfig,
+				_cwd: string | URI,
+				_cols: number,
+				_rows: number,
+				_unicodeVersion: string,
+				_env: IProcessEnvironment,
+				_options: ITerminalProcessOptions,
+				_shouldPersist: boolean
+			) => {
 				const onProcessData = new Emitter<string>();
 				const onProcessReady = new Emitter<IProcessReadyEvent>();
 				const onProcessExit = new Emitter<number | undefined>();
@@ -80,38 +99,39 @@ class MockTerminalBackendContribution extends Disposable implements IWorkbenchCo
 					onDidChangeProperty: onDidChangeProperty.event,
 					onProcessExit: onProcessExit.event,
 					start: async () => undefined,
-					shutdown: async () => { },
-					input: async () => { },
-					sendSignal: () => { },
-					resize: () => { },
-					clearBuffer: () => { },
-					acknowledgeDataEvent: () => { },
-					setUnicodeVersion: async () => { },
+					shutdown: async () => {},
+					input: async () => {},
+					sendSignal: () => {},
+					resize: () => {},
+					clearBuffer: () => {},
+					acknowledgeDataEvent: () => {},
+					setUnicodeVersion: async () => {},
 					getInitialCwd: async () => cwd,
 					getCwd: async () => cwd,
 					getLatency: async () => [],
-					processBinary: async () => { },
-					refreshProperty: async (property: ProcessPropertyType) => { throw new Error(`Not supported: ${property}`); },
-					updateProperty: async () => { },
-					clearUnrespondedRequest: () => { },
+					processBinary: async () => {},
+					refreshProperty: async (property: ProcessPropertyType) => {
+						throw new Error(`Not supported: ${property}`);
+					},
+					updateProperty: async () => {},
+					clearUnrespondedRequest: () => {}
 				};
 			},
 			getWslPath: async (original: string, _direction: 'unix-to-win' | 'win-to-unix') => original,
 			getEnvironment: async () => ({}),
 			getLatency: async () => [],
 			getPerformanceMarks: async () => [],
-			updateTitle: async () => { },
-			updateIcon: async () => { },
-			setNextCommandId: async () => { },
-			restartPtyHost: () => { },
-			installAutoReply: async () => { },
-			uninstallAllAutoReplies: async () => { },
+			updateTitle: async () => {},
+			updateIcon: async () => {},
+			setNextCommandId: async () => {},
+			restartPtyHost: () => {},
+			installAutoReply: async () => {},
+			uninstallAllAutoReplies: async () => {},
 			onPtyHostUnresponsive: Event.None,
 			onPtyHostResponsive: Event.None,
-			onPtyHostRestart: Event.None,
+			onPtyHostRestart: Event.None
 		};
 	}
-
 }
 
 registerWorkbenchContribution2(MockTerminalBackendContribution.ID, MockTerminalBackendContribution, WorkbenchPhase.BlockStartup);

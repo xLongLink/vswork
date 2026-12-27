@@ -60,12 +60,18 @@ export namespace AICustomizationScopes {
 	 */
 	export function fromSource(source: AICustomizationSource): AICustomizationScope {
 		switch (source) {
-			case AICustomizationSources.local: return workspace;
-			case AICustomizationSources.user: return user;
-			case AICustomizationSources.plugin: return user;
-			case AICustomizationSources.extension: return user;
-			case AICustomizationSources.builtin: return application;
-			default: return user;
+			case AICustomizationSources.local:
+				return workspace;
+			case AICustomizationSources.user:
+				return user;
+			case AICustomizationSources.plugin:
+				return user;
+			case AICustomizationSources.extension:
+				return user;
+			case AICustomizationSources.builtin:
+				return application;
+			default:
+				return user;
 		}
 	}
 }
@@ -87,10 +93,10 @@ export const AICustomizationManagementSection = {
 	Models: 'models',
 	Tools: 'tools',
 	Extensions: 'extensions',
-	HarnessSettings: 'harnessSettings',
+	HarnessSettings: 'harnessSettings'
 } as const;
 
-export type AICustomizationManagementSection = typeof AICustomizationManagementSection[keyof typeof AICustomizationManagementSection];
+export type AICustomizationManagementSection = (typeof AICustomizationManagementSection)[keyof typeof AICustomizationManagementSection];
 
 export interface IAICustomizationMarketplaceOpenTarget {
 	readonly section: AICustomizationManagementSection;
@@ -116,7 +122,7 @@ export const AICustomizationManagementCommands = {
 	CreateNewInstructions: 'aiCustomization.createNewInstructions',
 	CreateNewPrompt: 'aiCustomization.createNewPrompt',
 	GenerateDebugReport: 'aiCustomization.generateDebugReport',
-	DismissMigrationHint: 'aiCustomization.dismissMigrationHint',
+	DismissMigrationHint: 'aiCustomization.dismissMigrationHint'
 } as const;
 
 /** Returns the workspace storage key for a harness-specific migration hint dismissal. */

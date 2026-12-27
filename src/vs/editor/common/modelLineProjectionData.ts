@@ -52,8 +52,7 @@ export class ModelLineProjectionData {
 		 */
 		public breakOffsetsVisibleColumn: number[],
 		public wrappedTextIndentLength: number
-	) {
-	}
+	) {}
 
 	public getOutputLineCount(): number {
 		return this.breakOffsets.length;
@@ -127,14 +126,17 @@ export class ModelLineProjectionData {
 		return this.offsetInInputWithInjectionsToOutputPosition(inputOffsetInInputWithInjection, affinity);
 	}
 
-	private offsetInInputWithInjectionsToOutputPosition(offsetInInputWithInjections: number, affinity: PositionAffinity = PositionAffinity.None): OutputPosition {
+	private offsetInInputWithInjectionsToOutputPosition(
+		offsetInInputWithInjections: number,
+		affinity: PositionAffinity = PositionAffinity.None
+	): OutputPosition {
 		let low = 0;
 		let high = this.breakOffsets.length - 1;
 		let mid = 0;
 		let midStart = 0;
 
 		while (low <= high) {
-			mid = low + ((high - low) / 2) | 0;
+			mid = (low + (high - low) / 2) | 0;
 
 			const midStop = this.breakOffsets[mid];
 			midStart = mid > 0 ? this.breakOffsets[mid - 1] : 0;
@@ -180,8 +182,7 @@ export class ModelLineProjectionData {
 			if (outputLineIndex > 0 && outputOffset === this.getMinOutputOffset(outputLineIndex)) {
 				return new OutputPosition(outputLineIndex - 1, this.getMaxOutputOffset(outputLineIndex - 1));
 			}
-		}
-		else if (affinity === PositionAffinity.Right) {
+		} else if (affinity === PositionAffinity.Right) {
 			const maxOutputLineIndex = this.getOutputLineCount() - 1;
 			if (outputLineIndex < maxOutputLineIndex && outputOffset === this.getMaxOutputOffset(outputLineIndex)) {
 				return new OutputPosition(outputLineIndex + 1, this.getMinOutputOffset(outputLineIndex + 1));
@@ -206,8 +207,10 @@ export class ModelLineProjectionData {
 		}
 
 		if (affinity === PositionAffinity.None) {
-			if (offsetInInputWithInjections === injectedText.offsetInInputWithInjections + injectedText.length
-				&& hasRightCursorStop(this.injectionOptions![injectedText.injectedTextIndex].cursorStops)) {
+			if (
+				offsetInInputWithInjections === injectedText.offsetInInputWithInjections + injectedText.length &&
+				hasRightCursorStop(this.injectionOptions![injectedText.injectedTextIndex].cursorStops)
+			) {
 				return injectedText.offsetInInputWithInjections + injectedText.length;
 			} else {
 				let result = injectedText.offsetInInputWithInjections;
@@ -264,7 +267,9 @@ export class ModelLineProjectionData {
 		};
 	}
 
-	private getInjectedTextAtOffset(offsetInInputWithInjections: number): { injectedTextIndex: number; offsetInInputWithInjections: number; length: number } | undefined {
+	private getInjectedTextAtOffset(
+		offsetInInputWithInjections: number
+	): { injectedTextIndex: number; offsetInInputWithInjections: number; length: number } | undefined {
 		const injectionOffsets = this.injectionOffsets;
 		const injectionOptions = this.injectionOptions;
 
@@ -298,16 +303,20 @@ export class ModelLineProjectionData {
 }
 
 function hasRightCursorStop(cursorStop: InjectedTextCursorStops | null | undefined): boolean {
-	if (cursorStop === null || cursorStop === undefined) { return true; }
+	if (cursorStop === null || cursorStop === undefined) {
+		return true;
+	}
 	return cursorStop === InjectedTextCursorStops.Right || cursorStop === InjectedTextCursorStops.Both;
 }
 function hasLeftCursorStop(cursorStop: InjectedTextCursorStops | null | undefined): boolean {
-	if (cursorStop === null || cursorStop === undefined) { return true; }
+	if (cursorStop === null || cursorStop === undefined) {
+		return true;
+	}
 	return cursorStop === InjectedTextCursorStops.Left || cursorStop === InjectedTextCursorStops.Both;
 }
 
 export class InjectedText {
-	constructor(public readonly options: InjectedTextOptions) { }
+	constructor(public readonly options: InjectedTextOptions) {}
 }
 
 export class OutputPosition {
@@ -334,7 +343,16 @@ export interface ILineBreaksComputerContext {
 }
 
 export interface ILineBreaksComputerFactory {
-	createLineBreaksComputer(context: ILineBreaksComputerContext, fontInfo: FontInfo, tabSize: number, wrappingColumn: number, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', wrapOnEscapedLineFeeds: boolean, useTwoCellFullwidthCharacters: boolean): ILineBreaksComputer;
+	createLineBreaksComputer(
+		context: ILineBreaksComputerContext,
+		fontInfo: FontInfo,
+		tabSize: number,
+		wrappingColumn: number,
+		wrappingIndent: WrappingIndent,
+		wordBreak: 'normal' | 'keepAll',
+		wrapOnEscapedLineFeeds: boolean,
+		useTwoCellFullwidthCharacters: boolean
+	): ILineBreaksComputer;
 }
 
 export interface ILineBreaksComputer {

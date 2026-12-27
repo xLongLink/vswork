@@ -5,10 +5,21 @@
 
 import { localize } from '../../../../../../../nls.js';
 import { IStringDictionary } from '../../../../../../../base/common/collections.js';
-import { COPILOT_HYDRA_FUSION_MAX_MODEL_ID, COPILOT_HYDRA_FUSION_MODEL_ID, isCopilotHydraFusionModelId } from '../../../../../../../platform/agentHost/common/copilotCliConfig.js';
+import {
+	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
+	COPILOT_HYDRA_FUSION_MODEL_ID,
+	isCopilotHydraFusionModelId
+} from '../../../../../../../platform/agentHost/common/copilotCliConfig.js';
 import { COPILOT_CLI_AGENT_PROVIDER_ID } from '../../../../../../../platform/agentHost/common/agent.js';
 import { getFusionAutoModeTierLabel } from '../../../../../../../platform/agentHost/common/autoModeTiers.js';
-import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService, IModelControlEntry, isAutoLanguageModel, isUserProvidedModel } from '../../../../common/languageModels.js';
+import {
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelsService,
+	IModelControlEntry,
+	isAutoLanguageModel,
+	isUserProvidedModel
+} from '../../../../common/languageModels.js';
 import { ChatEntitlement } from '../../../../../../services/chat/common/chatEntitlementService.js';
 
 export function isAutoModel(model: ILanguageModelChatMetadataAndIdentifier): boolean {
@@ -20,11 +31,19 @@ export function isModelRouter(model: ILanguageModelChatMetadataAndIdentifier): b
 	return model.metadata.modelRouterRoutes !== undefined;
 }
 
-export function isPendingLegacyAutoModel(model: ILanguageModelChatMetadataAndIdentifier | undefined, languageModelsService: ILanguageModelsService, liveCatalog?: readonly ILanguageModelChatMetadataAndIdentifier[]): boolean {
-	return !!model && isAutoModel(model) && !model.metadata.autoModelFusion
-		&& !isUserProvidedModel(model, languageModelsService)
-		&& !languageModelsService.getLanguageModelIds().includes(model.identifier)
-		&& !liveCatalog?.some(candidate => candidate.identifier === model.identifier);
+export function isPendingLegacyAutoModel(
+	model: ILanguageModelChatMetadataAndIdentifier | undefined,
+	languageModelsService: ILanguageModelsService,
+	liveCatalog?: readonly ILanguageModelChatMetadataAndIdentifier[]
+): boolean {
+	return (
+		!!model &&
+		isAutoModel(model) &&
+		!model.metadata.autoModelFusion &&
+		!isUserProvidedModel(model, languageModelsService) &&
+		!languageModelsService.getLanguageModelIds().includes(model.identifier) &&
+		!liveCatalog?.some(candidate => candidate.identifier === model.identifier)
+	);
 }
 
 /**
@@ -37,14 +56,14 @@ export function isHydraFusionModel(model: ILanguageModelChatMetadataAndIdentifie
 }
 
 export function isModelComparisonSupported(model: ILanguageModelChatMetadataAndIdentifier): boolean {
-	return !!model.metadata.autoModelFusion || !isAutoModel(model) && !isHydraFusionModel(model);
+	return !!model.metadata.autoModelFusion || (!isAutoModel(model) && !isHydraFusionModel(model));
 }
 
 /** The label of a HydraFusion model as one of HydraFusion's own tiers, outside Fusion. */
 export function getHydraFusionTierLabel(hydraFusionModelId: string): string {
 	return hydraFusionModelId === COPILOT_HYDRA_FUSION_MAX_MODEL_ID
-		? localize('chat.modelPicker.hydraFusionMaxTier', "Max")
-		: localize('chat.modelPicker.hydraFusionDefaultTier', "Default");
+		? localize('chat.modelPicker.hydraFusionMaxTier', 'Max')
+		: localize('chat.modelPicker.hydraFusionDefaultTier', 'Default');
 }
 
 export function getFusionTierLabel(auto: ILanguageModelChatMetadata | undefined, hydraFusionModelId: string): string | undefined {
@@ -57,7 +76,7 @@ export function getFusionTierLabel(auto: ILanguageModelChatMetadata | undefined,
 	if (providerTier) {
 		return providerTier.enumItemLabels?.[providerTier.enum!.indexOf(hydraFusionModelId)] ?? getFusionAutoModeTierLabel(hydraFusionModelId);
 	}
-	return hydraFusionModelId === COPILOT_HYDRA_FUSION_MAX_MODEL_ID ? localize('chat.modelPicker.fusionMax', "Max") : undefined;
+	return hydraFusionModelId === COPILOT_HYDRA_FUSION_MAX_MODEL_ID ? localize('chat.modelPicker.fusionMax', 'Max') : undefined;
 }
 
 /**
@@ -70,9 +89,7 @@ export function getRoutingModelBadge(metadata: ILanguageModelChatMetadata, tier:
 		return metadata.detail;
 	}
 	const discountPercent = getFusionDiscountPercent(metadata, tier);
-	return discountPercent !== undefined
-		? localize('chat.modelPicker.fusionTierDiscountBadge', "{0}% discount", discountPercent)
-		: undefined;
+	return discountPercent !== undefined ? localize('chat.modelPicker.fusionTierDiscountBadge', '{0}% discount', discountPercent) : undefined;
 }
 
 /** The discount Copilot Fusion offers at the given effort level, if any. Undefined for other models. */
@@ -85,9 +102,21 @@ export function isHydraFusionUpgradeOnly(entitlement: ChatEntitlement): boolean 
 	return entitlement === ChatEntitlement.Free || entitlement === ChatEntitlement.EDU;
 }
 
-export function filterModelPickerModelsForEntitlement(models: ILanguageModelChatMetadataAndIdentifier[], entitlement: ChatEntitlement, languageModelsService: ILanguageModelsService): ILanguageModelChatMetadataAndIdentifier[];
-export function filterModelPickerModelsForEntitlement(models: readonly ILanguageModelChatMetadataAndIdentifier[], entitlement: ChatEntitlement, languageModelsService: ILanguageModelsService): readonly ILanguageModelChatMetadataAndIdentifier[];
-export function filterModelPickerModelsForEntitlement(models: readonly ILanguageModelChatMetadataAndIdentifier[], entitlement: ChatEntitlement, languageModelsService: ILanguageModelsService): readonly ILanguageModelChatMetadataAndIdentifier[] {
+export function filterModelPickerModelsForEntitlement(
+	models: ILanguageModelChatMetadataAndIdentifier[],
+	entitlement: ChatEntitlement,
+	languageModelsService: ILanguageModelsService
+): ILanguageModelChatMetadataAndIdentifier[];
+export function filterModelPickerModelsForEntitlement(
+	models: readonly ILanguageModelChatMetadataAndIdentifier[],
+	entitlement: ChatEntitlement,
+	languageModelsService: ILanguageModelsService
+): readonly ILanguageModelChatMetadataAndIdentifier[];
+export function filterModelPickerModelsForEntitlement(
+	models: readonly ILanguageModelChatMetadataAndIdentifier[],
+	entitlement: ChatEntitlement,
+	languageModelsService: ILanguageModelsService
+): readonly ILanguageModelChatMetadataAndIdentifier[] {
 	return isHydraFusionUpgradeOnly(entitlement)
 		? models.filter(model => !isHydraFusionModel(model) || isUserProvidedModel(model, languageModelsService))
 		: models;
@@ -97,14 +126,16 @@ export function filterModelPickerControlModelsForEntitlement(
 	controlModels: IStringDictionary<IModelControlEntry>,
 	models: readonly ILanguageModelChatMetadataAndIdentifier[],
 	entitlement: ChatEntitlement,
-	languageModelsService: ILanguageModelsService,
+	languageModelsService: ILanguageModelsService
 ): IStringDictionary<IModelControlEntry> {
 	if (!isHydraFusionUpgradeOnly(entitlement)) {
 		return controlModels;
 	}
 	const hydraFusion = controlModels[COPILOT_HYDRA_FUSION_MODEL_ID];
 	// One upsell stands for every HydraFusion model, so it takes the base model's name.
-	const liveHydraFusion = models.find(model => model.metadata.id === COPILOT_HYDRA_FUSION_MODEL_ID && isHydraFusionModel(model) && !isUserProvidedModel(model, languageModelsService));
+	const liveHydraFusion = models.find(
+		model => model.metadata.id === COPILOT_HYDRA_FUSION_MODEL_ID && isHydraFusionModel(model) && !isUserProvidedModel(model, languageModelsService)
+	);
 	// Fusion presents HydraFusion as its tiers, so there is no model of its own to upsell.
 	const fusion = models.some(model => model.metadata.autoModelFusion && !isUserProvidedModel(model, languageModelsService));
 	if (!liveHydraFusion || fusion) {
@@ -122,8 +153,8 @@ export function filterModelPickerControlModelsForEntitlement(
 			label: hydraFusion?.label ?? liveHydraFusion.metadata.name,
 			featured: true,
 			exists: false,
-			minVSCodeVersion: undefined,
-		},
+			minVSCodeVersion: undefined
+		}
 	};
 }
 
@@ -138,15 +169,15 @@ export function getPriceCategoryLabel(priceCategory: string | undefined): string
 	}
 	switch (priceCategory) {
 		case 'low':
-			return localize('chat.priceCategory.low', "Low cost");
+			return localize('chat.priceCategory.low', 'Low cost');
 		case 'medium':
-			return localize('chat.priceCategory.medium', "Medium cost");
+			return localize('chat.priceCategory.medium', 'Medium cost');
 		case 'high':
-			return localize('chat.priceCategory.high', "High cost");
+			return localize('chat.priceCategory.high', 'High cost');
 		case 'very_high':
-			return localize('chat.priceCategory.veryHigh', "Very high cost");
+			return localize('chat.priceCategory.veryHigh', 'Very high cost');
 		default:
-			return localize('chat.priceCategory.unknown', "{0} cost", priceCategory.charAt(0).toUpperCase() + priceCategory.slice(1));
+			return localize('chat.priceCategory.unknown', '{0} cost', priceCategory.charAt(0).toUpperCase() + priceCategory.slice(1));
 	}
 }
 
@@ -160,21 +191,19 @@ export function getCategoryLabel(category: string | undefined): string | undefin
 		case '':
 			return undefined;
 		case 'lightweight':
-			return localize('chat.category.lightweight', "Lightweight");
+			return localize('chat.category.lightweight', 'Lightweight');
 		case 'versatile':
-			return localize('chat.category.versatile', "Versatile");
+			return localize('chat.category.versatile', 'Versatile');
 		case 'powerful':
-			return localize('chat.category.powerful', "Powerful");
+			return localize('chat.category.powerful', 'Powerful');
 		default:
-			return typeof category === 'string'
-				? category.charAt(0).toUpperCase() + category.slice(1)
-				: undefined;
+			return typeof category === 'string' ? category.charAt(0).toUpperCase() + category.slice(1) : undefined;
 	}
 }
 
 export const enum ModelPickerUnavailableReason {
 	Restricted = 'restricted',
-	SetupRequired = 'setupRequired',
+	SetupRequired = 'setupRequired'
 }
 
 export function modelPickerRequiresSetup(context: {
@@ -182,10 +211,9 @@ export function modelPickerRequiresSetup(context: {
 	readonly anonymous: boolean;
 	readonly hasByokModels: boolean;
 }): boolean {
-	return context.entitlement === ChatEntitlement.Available
-		|| (context.entitlement === ChatEntitlement.Unknown
-			&& !context.anonymous
-			&& !context.hasByokModels);
+	return (
+		context.entitlement === ChatEntitlement.Available || (context.entitlement === ChatEntitlement.Unknown && !context.anonymous && !context.hasByokModels)
+	);
 }
 
 export function getModelPickerUnavailableReason(context: {

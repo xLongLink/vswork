@@ -42,11 +42,10 @@ class TestTaskService extends TaskService {
 }
 
 suite('Task system readiness', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let commandsBeforeTest: ReturnType<typeof CommandsRegistry.getCommands>;
-	setup(() => commandsBeforeTest = CommandsRegistry.getCommands());
+	setup(() => (commandsBeforeTest = CommandsRegistry.getCommands()));
 	teardown(() => {
 		sinon.restore();
 		const commands = CommandsRegistry.getCommands();
@@ -58,12 +57,15 @@ suite('Task system readiness', function () {
 
 	function createTaskService(remoteAuthority: string | undefined) {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IWorkbenchEnvironmentService, new class extends mock<IWorkbenchEnvironmentService>() {
-			override readonly remoteAuthority = remoteAuthority;
-		});
+		instantiationService.stub(
+			IWorkbenchEnvironmentService,
+			new (class extends mock<IWorkbenchEnvironmentService>() {
+				override readonly remoteAuthority = remoteAuthority;
+			})()
+		);
 		instantiationService.stub(IOutputService, { getChannel: () => undefined });
 		instantiationService.stub(IWorkspaceEditingService, { onWillRemoveFolders: Event.None });
-		instantiationService.stub(IConfigurationResolverService, { contributeVariable: () => { } });
+		instantiationService.stub(IConfigurationResolverService, { contributeVariable: () => {} });
 		instantiationService.stub(ITerminalService, { whenConnected: Promise.resolve(), instances: [] });
 		const registerCommand = sinon.spy(CommandsRegistry, 'registerCommand');
 		let taskService: TestTaskService;
@@ -86,14 +88,14 @@ suite('Task system readiness', function () {
 			context: undefined,
 			uriProvider: path => URI.file(path),
 			resolveVariables: async () => undefined,
-			findExecutable: async () => undefined,
+			findExecutable: async () => undefined
 		};
 	}
 
 	test('removal before initial remote readiness does not release the readiness promise', async () => {
 		const { taskService } = createTaskService('test-remote');
 		let ready = false;
-		const readiness = taskService.whenTaskSystemReady.then(() => ready = true);
+		const readiness = taskService.whenTaskSystemReady.then(() => (ready = true));
 		taskService.registerTaskSystem(Schemas.file, taskSystemInfo(Platform.Platform.Windows));
 		taskService.removeTaskSystem(Schemas.file);
 		await timeout(0);
@@ -155,26 +157,43 @@ suite('Task system readiness', function () {
 				await pending.p;
 			};
 			const launches: Task[] = [];
-			instantiationService.stub(ITaskService, new class extends mock<ITaskService>() {
-				override readonly isReconnected = true;
-				override readonly hasTaskSystemInfo = true;
-				override readonly onDidChangeTaskSystemInfo = Event.None;
-				override async getWorkspaceTasks() {
-					if (preparation === 'discovery') {
-						await pause();
+			instantiationService.stub(
+				ITaskService,
+				new (class extends mock<ITaskService>() {
+					override readonly isReconnected = true;
+					override readonly hasTaskSystemInfo = true;
+					override readonly onDidChangeTaskSystemInfo = Event.None;
+					override async getWorkspaceTasks() {
+						if (preparation === 'discovery') {
+							await pause();
+						}
+						return new Map<string, IWorkspaceFolderTaskResult>();
 					}
-					return new Map<string, IWorkspaceFolderTaskResult>();
-				}
-				override async run(task: Task | undefined) {
-					if (task) {
-						launches.push(task);
+					override async run(task: Task | undefined) {
+						if (task) {
+							launches.push(task);
+						}
+						return { exitCode: 0 };
 					}
-					return { exitCode: 0 };
-				}
-			});
-			const task = new ContributedTask('automatic', {
-				kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Workspace, workspaceFolder: undefined
-			}, 'automatic', 'test', { type: 'test', _key: 'automatic' }, {}, false, { runOn: RunOnOptions.folderOpen }, {});
+				})()
+			);
+			const task = new ContributedTask(
+				'automatic',
+				{
+					kind: TaskSourceKind.Extension,
+					label: 'test',
+					extension: 'test',
+					scope: TaskScope.Workspace,
+					workspaceFolder: undefined
+				},
+				'automatic',
+				'test',
+				{ type: 'test', _key: 'automatic' },
+				{},
+				false,
+				{ runOn: RunOnOptions.folderOpen },
+				{}
+			);
 			sinon.stub(RunAutomaticTasks.prototype, '_findAutoTasks' as keyof RunAutomaticTasks).value(() => ({
 				tasks: preparation === 'resolution' ? [pause().then(() => task)] : [task],
 				taskNames: [task._label],
@@ -224,5 +243,4 @@ suite('Task system readiness', function () {
 			assert.deepStrictEqual({ eventListeners, discoveryCalls: getWorkspaceTasks.callCount }, { eventListeners: 0, discoveryCalls: 0 });
 		});
 	}
-
 });

@@ -41,7 +41,6 @@ import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 // a "creative" way of adding custom UI into the chat input part
 // without knowing/modifying its dom-structure
 class StatusPlaceholder extends Action2 {
-
 	static readonly Id = 'inlineChatWidget.statusPlaceholder';
 	static readonly CtxHasStatus = new RawContextKey<boolean>('inlineChatHasStatus', false);
 
@@ -59,13 +58,12 @@ class StatusPlaceholder extends Action2 {
 		});
 	}
 
-	run() { }
+	run() {}
 }
 
 registerAction2(StatusPlaceholder);
 
 export class InlineChatZoneWidget extends ZoneWidget {
-
 	static readonly #options: IOptions = {
 		showFrame: true,
 		frameWidth: 1,
@@ -76,7 +74,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		className: 'inline-chat-widget',
 		keepEditorSelection: true,
 		showInHiddenAreas: true,
-		ordinal: 50000,
+		ordinal: 50000
 	};
 
 	static readonly #instances = new Set<InlineChatZoneWidget>();
@@ -122,7 +120,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		@IInstantiationService instaService: IInstantiationService,
 		@IActionViewItemService actionViewItemService: IActionViewItemService,
 		@ILogService logService: ILogService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(editors.editor, InlineChatZoneWidget.#options);
 		this.notebookEditor = editors.notebookEditor;
@@ -136,11 +134,13 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		this.#terminationMarkdownContainer = $('div.markdown-scroll-container');
 		this.#terminationMarkdownMessage = $('div.markdown-message');
 		this.#terminationMarkdownContainer.appendChild(this.#terminationMarkdownMessage);
-		this.#terminationMarkdownScrollable = this._disposables.add(new DomScrollableElement(this.#terminationMarkdownContainer, {
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-		}));
+		this.#terminationMarkdownScrollable = this._disposables.add(
+			new DomScrollableElement(this.#terminationMarkdownContainer, {
+				consumeMouseWheelIfScrollbarIsNeeded: true,
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto
+			})
+		);
 		this.#terminationCard.appendChild(this.#terminationMarkdownScrollable.getDomNode());
 
 		// Toolbar row
@@ -153,62 +153,79 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		this.#ctxCursorPosition = CTX_INLINE_CHAT_OUTER_CURSOR_POSITION.bindTo(contextKeyService);
 		this.#ctxHasStatus = StatusPlaceholder.CtxHasStatus.bindTo(contextKeyService);
 
-		this._disposables.add(toDisposable(() => {
-			this.#ctxCursorPosition.reset();
-			this.#ctxHasStatus.reset();
-		}));
+		this._disposables.add(
+			toDisposable(() => {
+				this.#ctxCursorPosition.reset();
+				this.#ctxHasStatus.reset();
+			})
+		);
 
-		this._disposables.add(autorun(r => {
-			this.#ctxHasStatus.set(!!this.status.read(r));
-		}));
+		this._disposables.add(
+			autorun(r => {
+				this.#ctxHasStatus.set(!!this.status.read(r));
+			})
+		);
 
 		// Track this instance so the singleton factory can dispatch by DOM containment
 		InlineChatZoneWidget.#instances.add(this);
-		this._disposables.add(toDisposable(() => {
-			InlineChatZoneWidget.#instances.delete(this);
-			if (InlineChatZoneWidget.#instances.size === 0) {
-				InlineChatZoneWidget.#factoryRegistration?.dispose();
-				InlineChatZoneWidget.#factoryRegistration = undefined;
-			}
-		}));
-		this._disposables.add(autorun(r => {
-			this.status.read(r);
-			InlineChatZoneWidget.#statusDidChange.fire();
-		}));
+		this._disposables.add(
+			toDisposable(() => {
+				InlineChatZoneWidget.#instances.delete(this);
+				if (InlineChatZoneWidget.#instances.size === 0) {
+					InlineChatZoneWidget.#factoryRegistration?.dispose();
+					InlineChatZoneWidget.#factoryRegistration = undefined;
+				}
+			})
+		);
+		this._disposables.add(
+			autorun(r => {
+				this.status.read(r);
+				InlineChatZoneWidget.#statusDidChange.fire();
+			})
+		);
 
 		// Register a single factory for the status placeholder action. Multiple zone widget
 		// instances can coexist (one per editor) so the factory uses DOM containment to find
 		// the owning widget and observe its status.
 		if (!InlineChatZoneWidget.#factoryRegistration) {
-			InlineChatZoneWidget.#factoryRegistration = actionViewItemService.register(MenuId.ChatInput, StatusPlaceholder.Id, (action, options) => {
-				const item = new class extends ActionViewItem {
-					override render(container: HTMLElement): void {
-						super.render(container);
-						container.classList.add('status-placeholder');
-						// Defer the DOM-based widget lookup to the next animation frame
-						// because actionbar calls render() before appending the element
-						// to the DOM, so closest() would fail during render().
-						const targetWindow = getWindow(container);
-						let handle = targetWindow.requestAnimationFrame(() => {
-							handle = 0;
-							const widget = InlineChatZoneWidget.#findByDom(container);
-							if (widget) {
-								this._store.add(autorun(r => {
-									const value = widget.status.read(r) ?? '';
-									this.action.label = value;
-									this.updateLabel();
-								}));
-							}
-						});
-						this._store.add(toDisposable(() => {
-							if (handle) {
-								targetWindow.cancelAnimationFrame(handle);
-							}
-						}));
-					}
-				}(undefined, action, { ...options, icon: false, label: true });
-				return item;
-			}, InlineChatZoneWidget.#statusDidChange.event);
+			InlineChatZoneWidget.#factoryRegistration = actionViewItemService.register(
+				MenuId.ChatInput,
+				StatusPlaceholder.Id,
+				(action, options) => {
+					const item = new (class extends ActionViewItem {
+						override render(container: HTMLElement): void {
+							super.render(container);
+							container.classList.add('status-placeholder');
+							// Defer the DOM-based widget lookup to the next animation frame
+							// because actionbar calls render() before appending the element
+							// to the DOM, so closest() would fail during render().
+							const targetWindow = getWindow(container);
+							let handle = targetWindow.requestAnimationFrame(() => {
+								handle = 0;
+								const widget = InlineChatZoneWidget.#findByDom(container);
+								if (widget) {
+									this._store.add(
+										autorun(r => {
+											const value = widget.status.read(r) ?? '';
+											this.action.label = value;
+											this.updateLabel();
+										})
+									);
+								}
+							});
+							this._store.add(
+								toDisposable(() => {
+									if (handle) {
+										targetWindow.cancelAnimationFrame(handle);
+									}
+								})
+							);
+						}
+					})(undefined, action, { ...options, icon: false, label: true });
+					return item;
+				},
+				InlineChatZoneWidget.#statusDidChange.event
+			);
 		}
 
 		this.widget = instaService.createInstance(EditorBasedInlineChatWidget, location, this.editor, {
@@ -222,7 +239,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
 				clear: clearDelegate,
 				...options,
 				rendererOptions: {
-					renderTextEditsAsSummary: (uri) => {
+					renderTextEditsAsSummary: uri => {
 						// render when dealing with the current file in the editor
 						return isEqual(uri, editors.editor.getModel()?.uri);
 					},
@@ -235,35 +252,47 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		this._disposables.add(this.widget);
 
 		let revealFn: (() => void) | undefined;
-		this._disposables.add(this.widget.chatWidget.onWillMaybeChangeHeight(() => {
-			if (this.position) {
-				revealFn = this.#createZoneAndScrollRestoreFn(this.position);
-			}
-		}));
-		this._disposables.add(this.widget.onDidChangeHeight(() => {
-			if (this.position && !this._usesResizeHeight) {
-				// only relayout when visible
-				revealFn ??= this.#createZoneAndScrollRestoreFn(this.position);
-				const height = this.#computeHeight();
-				this._relayout(height.linesValue);
-				revealFn?.();
-				revealFn = undefined;
-			}
-		}));
+		this._disposables.add(
+			this.widget.chatWidget.onWillMaybeChangeHeight(() => {
+				if (this.position) {
+					revealFn = this.#createZoneAndScrollRestoreFn(this.position);
+				}
+			})
+		);
+		this._disposables.add(
+			this.widget.onDidChangeHeight(() => {
+				if (this.position && !this._usesResizeHeight) {
+					// only relayout when visible
+					revealFn ??= this.#createZoneAndScrollRestoreFn(this.position);
+					const height = this.#computeHeight();
+					this._relayout(height.linesValue);
+					revealFn?.();
+					revealFn = undefined;
+				}
+			})
+		);
 
 		this.create();
 
-		this._disposables.add(autorun(r => {
-			const isBusy = this.widget.requestInProgress.read(r);
-			this.domNode.firstElementChild?.classList.toggle('busy', isBusy);
-		}));
+		this._disposables.add(
+			autorun(r => {
+				const isBusy = this.widget.requestInProgress.read(r);
+				this.domNode.firstElementChild?.classList.toggle('busy', isBusy);
+			})
+		);
 
-		this._disposables.add(addDisposableListener(this.domNode, 'click', e => {
-			if (!this.editor.hasWidgetFocus() && !this.widget.hasFocus()) {
-				this.editor.focus();
-			}
-		}, true));
-
+		this._disposables.add(
+			addDisposableListener(
+				this.domNode,
+				'click',
+				e => {
+					if (!this.editor.hasWidgetFocus() && !this.widget.hasFocus()) {
+						this.editor.focus();
+					}
+				},
+				true
+			)
+		);
 
 		// todo@jrieken listen ONLY when showing
 		const updateCursorIsAboveContextKey = () => {
@@ -283,7 +312,6 @@ export class InlineChatZoneWidget extends ZoneWidget {
 	}
 
 	protected override _fillContainer(container: HTMLElement): void {
-
 		container.style.setProperty('--vscode-inlineChat-background', 'var(--vscode-editor-background)');
 
 		container.appendChild(this.widget.domNode);
@@ -293,9 +321,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
 	showTerminationCard(message: string | IMarkdownString, instaService: IInstantiationService): void {
 		this.#terminationStore.clear();
 
-		const markdownMessage = typeof message === 'string'
-			? new MarkdownString(message, { supportThemeIcons: true })
-			: message;
+		const markdownMessage = typeof message === 'string' ? new MarkdownString(message, { supportThemeIcons: true }) : message;
 		const text = renderAsPlaintext(typeof message === 'string' ? new MarkdownString(message) : message);
 
 		// Markdown rendering with $(info) icon prefix in scrollable area
@@ -308,23 +334,27 @@ export class InlineChatZoneWidget extends ZoneWidget {
 		// Toolbar - focus the owning editor before running any action so that
 		// EditorAction2-based actions resolve the correct editor instance.
 		const editor = this.editor;
-		const actionRunner = this.#terminationStore.add(new class extends ActionRunner {
-			protected override async runAction(action: IAction, context?: unknown): Promise<void> {
-				editor.focus();
-				return super.runAction(action, context);
-			}
-		});
+		const actionRunner = this.#terminationStore.add(
+			new (class extends ActionRunner {
+				protected override async runAction(action: IAction, context?: unknown): Promise<void> {
+					editor.focus();
+					return super.runAction(action, context);
+				}
+			})()
+		);
 		this.#terminationToolbar.replaceChildren();
-		this.#terminationStore.add(instaService.createInstance(MenuWorkbenchToolBar, this.#terminationToolbar, MenuId.ChatEditorInlineExecute, {
-			telemetrySource: 'inlineChatZone.terminationToolbar',
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			actionRunner,
-			toolbarOptions: {
-				primaryGroup: () => true,
-				useSeparatorsInPrimaryActions: true
-			},
-			menuOptions: { renderShortTitle: true },
-		}));
+		this.#terminationStore.add(
+			instaService.createInstance(MenuWorkbenchToolBar, this.#terminationToolbar, MenuId.ChatEditorInlineExecute, {
+				telemetrySource: 'inlineChatZone.terminationToolbar',
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				actionRunner,
+				toolbarOptions: {
+					primaryGroup: () => true,
+					useSeparatorsInPrimaryActions: true
+				},
+				menuOptions: { renderShortTitle: true }
+			})
+		);
 
 		// Flip visibility
 		this.widget.domNode.style.display = 'none';
@@ -361,7 +391,6 @@ export class InlineChatZoneWidget extends ZoneWidget {
 	}
 
 	protected override _doLayout(heightInPixel: number): void {
-
 		this.#updatePadding();
 
 		const info = this.editor.getLayoutInfo();
@@ -450,7 +479,6 @@ export class InlineChatZoneWidget extends ZoneWidget {
 	}
 
 	#createZoneAndScrollRestoreFn(position: Position): () => void {
-
 		const scrollState = StableEditorBottomScrollState.capture(this.editor);
 
 		const lineNumber = position.lineNumber <= 1 ? 1 : 1 + position.lineNumber;
@@ -467,7 +495,7 @@ export class InlineChatZoneWidget extends ZoneWidget {
 			let newScrollTop = zoneTop;
 			let forceScrollTop = false;
 
-			if (lineBottom >= (scrollTop + editorHeight)) {
+			if (lineBottom >= scrollTop + editorHeight) {
 				// revealing the top of the zone would push out the line we are interested in and
 				// therefore we keep the line in the viewport
 				newScrollTop = lineBottom - editorHeight;

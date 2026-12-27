@@ -89,11 +89,15 @@ export class OtlpHttpForwarder extends Disposable implements IOutboundForwarder 
 	constructor(
 		private readonly _options: IOtlpHttpForwarderOptions,
 		private readonly _logService: ILogService,
-		private readonly _fetchFn?: typeof globalThis.fetch,
+		private readonly _fetchFn?: typeof globalThis.fetch
 	) {
 		super();
 		this._resolvedEndpoint = resolveOtlpTracesEndpoint(_options.endpoint);
-		this._register(toDisposable(() => { this._disposed = true; }));
+		this._register(
+			toDisposable(() => {
+				this._disposed = true;
+			})
+		);
 	}
 
 	forwardRaw(body: Buffer, contentType: string): void {
@@ -106,7 +110,9 @@ export class OtlpHttpForwarder extends Disposable implements IOutboundForwarder 
 	async flush(): Promise<void> {
 		try {
 			await this._queue.queue(() => Promise.resolve());
-		} catch { /* never throws */ }
+		} catch {
+			/* never throws */
+		}
 	}
 
 	private async _sendOnce(body: Buffer, contentType: string): Promise<void> {
@@ -117,10 +123,10 @@ export class OtlpHttpForwarder extends Disposable implements IOutboundForwarder 
 					headers: {
 						'content-type': contentType,
 						'content-length': String(body.length),
-						...(this._options.headers ?? {}),
+						...(this._options.headers ?? {})
 					},
 					body: Uint8Array.from(body).buffer,
-					signal: AbortSignal.timeout(this._options.timeoutMs ?? 10_000),
+					signal: AbortSignal.timeout(this._options.timeoutMs ?? 10_000)
 				});
 				await response.arrayBuffer();
 				if (!response.ok) {
@@ -134,16 +140,20 @@ export class OtlpHttpForwarder extends Disposable implements IOutboundForwarder 
 			const headers: Record<string, string> = {
 				'content-type': contentType,
 				'content-length': String(body.length),
-				...(this._options.headers ?? {}),
+				...(this._options.headers ?? {})
 			};
-			await postOnce(mod, {
-				host: url.hostname,
-				port: url.port ? Number(url.port) : (isHttps ? 443 : 80),
-				path: url.pathname + (url.search ?? ''),
-				method: 'POST',
-				headers,
-				timeoutMs: this._options.timeoutMs ?? 10_000,
-			}, body);
+			await postOnce(
+				mod,
+				{
+					host: url.hostname,
+					port: url.port ? Number(url.port) : isHttps ? 443 : 80,
+					path: url.pathname + (url.search ?? ''),
+					method: 'POST',
+					headers,
+					timeoutMs: this._options.timeoutMs ?? 10_000
+				},
+				body
+			);
 		} catch (err) {
 			this._logService.warn(`[agentHost-otel] forward to ${this._resolvedEndpoint} failed: ${err instanceof Error ? err.message : String(err)}`);
 		}
@@ -167,9 +177,12 @@ function postOnce(mod: typeof http | typeof https, options: IPostOptions, body: 
 			path: options.path,
 			method: options.method,
 			headers: options.headers,
-			timeout: options.timeoutMs,
+			timeout: options.timeoutMs
 		});
-		const onError = (err: Error) => { req.destroy(); reject(err); };
+		const onError = (err: Error) => {
+			req.destroy();
+			reject(err);
+		};
 		req.on('error', onError);
 		req.on('timeout', () => onError(new Error(`request timeout after ${options.timeoutMs}ms`)));
 		req.on('response', res => {
@@ -209,10 +222,14 @@ export class FileForwarder extends Disposable implements IOutboundForwarder {
 
 	constructor(
 		private readonly _options: IFileForwarderOptions,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
-		this._register(toDisposable(() => { this._disposed = true; }));
+		this._register(
+			toDisposable(() => {
+				this._disposed = true;
+			})
+		);
 	}
 
 	forwardSpans(result: IDecodeResult): void {
@@ -226,7 +243,9 @@ export class FileForwarder extends Disposable implements IOutboundForwarder {
 	async flush(): Promise<void> {
 		try {
 			await this._queue.queue(() => Promise.resolve());
-		} catch { /* never throws */ }
+		} catch {
+			/* never throws */
+		}
 	}
 
 	private async _append(lines: string): Promise<void> {
@@ -263,7 +282,11 @@ export class ConsoleForwarder extends Disposable implements IOutboundForwarder {
 
 	constructor(private readonly _logService: ILogService) {
 		super();
-		this._register(toDisposable(() => { this._disposed = true; }));
+		this._register(
+			toDisposable(() => {
+				this._disposed = true;
+			})
+		);
 	}
 
 	forwardSpans(result: IDecodeResult): void {

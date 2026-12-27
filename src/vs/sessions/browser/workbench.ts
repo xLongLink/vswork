@@ -9,16 +9,55 @@ import './media/workbench.css';
 import './media/phoneLayout.css';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
 import { Emitter, Event, setGlobalLeakWarningThreshold } from '../../base/common/event.js';
-import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, scheduleAtNextAnimationFrame } from '../../base/browser/dom.js';
+import {
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	EventType,
+	getActiveDocument,
+	getActiveElement,
+	getClientArea,
+	getWindow,
+	getWindowId,
+	getWindows,
+	IDimension,
+	isAncestorUsingFlowTo,
+	isHTMLElement,
+	size,
+	Dimension,
+	runWhenWindowIdle,
+	scheduleAtNextAnimationFrame
+} from '../../base/browser/dom.js';
 import { DeferredPromise, RunOnceScheduler } from '../../base/common/async.js';
 import { isFullscreen, onDidChangeFullscreen, isChrome, isFirefox, isSafari } from '../../base/browser/browser.js';
 import { mark } from '../../base/common/performance.js';
 import { onUnexpectedError, setUnexpectedErrorHandler } from '../../base/common/errors.js';
 import { isWindows, isLinux, isWeb, isNative, isMacintosh, isIOS } from '../../base/common/platform.js';
-import { Parts, Position, PanelAlignment, IWorkbenchLayoutService, SINGLE_WINDOW_PARTS, MULTI_WINDOW_PARTS, IPartVisibilityChangeEvent, positionToString, LayoutSettings, ModernUIDensity, IPartsLayoutState } from '../../workbench/services/layout/browser/layoutService.js';
+import {
+	Parts,
+	Position,
+	PanelAlignment,
+	IWorkbenchLayoutService,
+	SINGLE_WINDOW_PARTS,
+	MULTI_WINDOW_PARTS,
+	IPartVisibilityChangeEvent,
+	positionToString,
+	LayoutSettings,
+	ModernUIDensity,
+	IPartsLayoutState
+} from '../../workbench/services/layout/browser/layoutService.js';
 import { ILayoutOffsetInfo } from '../../platform/layout/browser/layoutService.js';
 import { Part, relayoutWorkbenchParts, updateSashEndpoints } from '../../workbench/browser/part.js';
-import { Direction, ISerializableView, ISerializedGrid, ISerializedLeafNode, ISerializedNode, IViewSize, Orientation, SerializableGrid, Sizing } from '../../base/browser/ui/grid/grid.js';
+import {
+	Direction,
+	ISerializableView,
+	ISerializedGrid,
+	ISerializedLeafNode,
+	ISerializedNode,
+	IViewSize,
+	Orientation,
+	SerializableGrid,
+	Sizing
+} from '../../base/browser/ui/grid/grid.js';
 import { IEditorGroupsService } from '../../workbench/services/editor/common/editorGroupsService.js';
 import { ContentPart } from '../../workbench/browser/parts/editor/contentPart.js';
 import { IEditorService } from '../../workbench/services/editor/common/editorService.js';
@@ -62,7 +101,11 @@ import { NotificationsStatus } from '../../workbench/browser/parts/notifications
 import { registerNotificationCommands } from '../../workbench/browser/parts/notifications/notificationsCommands.js';
 import { CommandsRegistry } from '../../platform/commands/common/commands.js';
 import { NotificationsToasts } from '../../workbench/browser/parts/notifications/notificationsToasts.js';
-import { COMPACT_NOTIFICATION_ROW_HEIGHT, DEFAULT_NOTIFICATION_ROW_HEIGHT, setNotificationRowHeight } from '../../workbench/browser/parts/notifications/notificationsViewer.js';
+import {
+	COMPACT_NOTIFICATION_ROW_HEIGHT,
+	DEFAULT_NOTIFICATION_ROW_HEIGHT,
+	setNotificationRowHeight
+} from '../../workbench/browser/parts/notifications/notificationsViewer.js';
 import { IMarkdownRendererService } from '../../platform/markdown/browser/markdownRenderer.js';
 import { EditorMarkdownCodeBlockRenderer } from '../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
 import { SyncDescriptor } from '../../platform/instantiation/common/descriptors.js';
@@ -74,11 +117,23 @@ import { MenuActivityBarSize } from '../../workbench/browser/parts/activitybar/m
 import { CustomViewAllowsPanelContext, CustomViewVisibleContext, EditorMaximizedContext } from '../common/agentsWindowContextKeys.js';
 import { SessionsLayoutPolicy, ViewportClass } from './layoutPolicy.js';
 import { ChatLayoutPresentation } from '../common/chatLayout.js';
-import { AGENTS_CARD_SURFACE_CLASS, AGENTS_PART_CARD_CLASS, getSessionsPartFrameInset, getSidePaneFrameInset } from '../../workbench/browser/parts/sessions/agentsPartCard.js';
+import {
+	AGENTS_CARD_SURFACE_CLASS,
+	AGENTS_PART_CARD_CLASS,
+	getSessionsPartFrameInset,
+	getSidePaneFrameInset
+} from '../../workbench/browser/parts/sessions/agentsPartCard.js';
 import { MobileNavigationStack } from './mobileNavigationStack.js';
-import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID, registerMobileSheetNavigation } from '../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
+import {
+	CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID,
+	registerMobileSheetNavigation
+} from '../../workbench/contrib/sessions/browser/mobile/mobileSheetNavigation.js';
 import { MobileTitlebarPart } from './parts/mobile/mobileTitlebarPart.js';
-import { observeSessionActivityBarSize, registerSessionActivityBarExternalHost, SessionActivityBarColumn } from '../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import {
+	observeSessionActivityBarSize,
+	registerSessionActivityBarExternalHost,
+	SessionActivityBarColumn
+} from '../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
 import { getMobileViewportDimension, IMobileVisualViewport } from './parts/mobile/mobileVisualViewport.js';
 import { autorun, derived, IObservable } from '../../base/common/observable.js';
 import { ISessionsService } from '../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -95,7 +150,11 @@ import { ISizeService } from '../../platform/theme/common/sizeService.js';
 import { agentsPanelsSpacing } from '../../platform/theme/common/sizeRegistry.js';
 import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
 import { createMainWindowInstantiationService } from '../../workbench/services/sessions/browser/sessionHost.js';
-import { AgentWorkbenchLayout, ISessionsHostLayoutService, ISessionsHostSidePane } from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
+import {
+	AgentWorkbenchLayout,
+	ISessionsHostLayoutService,
+	ISessionsHostSidePane
+} from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 
 // Two virtual rows share the item padding and button focus margins around 44px touch targets.
 const PHONE_NOTIFICATION_ROW_HEIGHT = 56;
@@ -171,7 +230,7 @@ interface IPartSizesState {
 }
 
 /** Opaque per-transition capture returned by `Workbench._prepareSideBarResize`. */
-export interface ISideBarResizeContext { }
+export interface ISideBarResizeContext {}
 
 /** Current visibility state of the side pane and its constituent parts. */
 export interface ISidePaneState {
@@ -305,14 +364,16 @@ export { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID };
  * Fires `onDidAddContainer` with the container of each auxiliary window that opens, until the window closes, as the
  * standard workbench's layout does.
  */
-export function addAuxiliaryWindowContainers(auxiliaryWindowService: Pick<IAuxiliaryWindowService, 'onDidOpenAuxiliaryWindow'>, onDidAddContainer: Emitter<{ container: HTMLElement; disposables: DisposableStore }>): IDisposable {
+export function addAuxiliaryWindowContainers(
+	auxiliaryWindowService: Pick<IAuxiliaryWindowService, 'onDidOpenAuxiliaryWindow'>,
+	onDidAddContainer: Emitter<{ container: HTMLElement; disposables: DisposableStore }>
+): IDisposable {
 	return auxiliaryWindowService.onDidOpenAuxiliaryWindow(({ window, disposables }) => {
 		onDidAddContainer.fire({ container: window.container, disposables: disposables.add(new DisposableStore()) });
 	});
 }
 
 export abstract class Workbench extends Disposable implements IAgentWorkbenchLayoutService, ISessionsHostLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 	abstract readonly agentWorkbenchLayout: AgentWorkbenchLayout;
 
@@ -412,7 +473,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	}
 
 	private _mainContainerDimension!: IDimension;
-	get mainContainerDimension(): IDimension { return this._mainContainerDimension; }
+	get mainContainerDimension(): IDimension {
+		return this._mainContainerDimension;
+	}
 
 	get activeContainerDimension(): IDimension {
 		return this.getContainerDimension(this.activeContainer);
@@ -605,7 +668,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		// Listen on unhandled rejection events
 		// Note: intentionally not registered as disposable to handle
 		//       errors that can occur during shutdown phase.
-		mainWindow.addEventListener('unhandledrejection', (event) => {
+		mainWindow.addEventListener('unhandledrejection', event => {
 			// See https://developer.mozilla.org/en-US/docs/Web/API/PromiseRejectionEvent
 			onUnexpectedError(event.reason);
 
@@ -648,7 +711,13 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 				};
 				updatePanelSpacing();
 				this._register(sizeService.onDidChangeSizes(updatePanelSpacing));
-				this.chatLayoutPresentation = this._register(new ChatLayoutPresentation(configurationService, this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop, this.layoutPolicy.isPhoneLayout));
+				this.chatLayoutPresentation = this._register(
+					new ChatLayoutPresentation(
+						configurationService,
+						this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop,
+						this.layoutPolicy.isPhoneLayout
+					)
+				);
 				const hostService = accessor.get(IHostService);
 				const hoverService = accessor.get(IHoverService);
 				const dialogService = accessor.get(IDialogService);
@@ -657,15 +726,22 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 				// The configuration service is created before the workbench services
 				// and needs the instantiation service to report settings write errors.
-				if (typeof (configurationService as IConfigurationService & { acquireInstantiationService?(i: IInstantiationService): void }).acquireInstantiationService === 'function') {
-					(configurationService as IConfigurationService & { acquireInstantiationService(i: IInstantiationService): void }).acquireInstantiationService(instantiationService);
+				if (
+					typeof (configurationService as IConfigurationService & { acquireInstantiationService?(i: IInstantiationService): void })
+						.acquireInstantiationService === 'function'
+				) {
+					(
+						configurationService as IConfigurationService & { acquireInstantiationService(i: IInstantiationService): void }
+					).acquireInstantiationService(instantiationService);
 				}
 
 				// Set code block renderer for markdown rendering
 				markdownRendererService.setDefaultCodeBlockRenderer(instantiationService.createInstance(EditorMarkdownCodeBlockRenderer));
 
 				// Default Hover Delegate must be registered before creating any workbench/layout components
-				setHoverDelegateFactory((placement, enableInstantHover) => instantiationService.createInstance(WorkbenchHoverDelegate, placement, { instantHover: enableInstantHover }, {}));
+				setHoverDelegateFactory((placement, enableInstantHover) =>
+					instantiationService.createInstance(WorkbenchHoverDelegate, placement, { instantHover: enableInstantHover }, {})
+				);
 				setBaseLayerHoverDelegate(hoverService);
 
 				// Layout
@@ -680,16 +756,20 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 				// Editor Maximized Context Key
 				const editorMaximizedContext = EditorMaximizedContext.bindTo(accessor.get(IContextKeyService));
-				this._register(this.onDidChangeEditorMaximized(() => {
-					editorMaximizedContext.set(this.isEditorMaximized());
-				}));
+				this._register(
+					this.onDidChangeEditorMaximized(() => {
+						editorMaximizedContext.set(this.isEditorMaximized());
+					})
+				);
 
 				// Phone Layout Context Key
 				const contextKeyService = accessor.get(IContextKeyService);
 				const isPhoneLayoutCtx = IsPhoneLayoutContext.bindTo(contextKeyService);
-				this._register(autorun(reader => {
-					isPhoneLayoutCtx.set(this.layoutPolicy.viewportClass.read(reader) === 'phone');
-				}));
+				this._register(
+					autorun(reader => {
+						isPhoneLayoutCtx.set(this.layoutPolicy.viewportClass.read(reader) === 'phone');
+					})
+				);
 
 				DesktopLayoutContext.bindTo(contextKeyService).set(this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop);
 				this.logWindowLayout(accessor.get(ITelemetryService));
@@ -772,32 +852,44 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return instantiationService;
 	}
 
-	private registerListeners(lifecycleService: ILifecycleService, storageService: IStorageService, configurationService: IConfigurationService, hostService: IHostService, dialogService: IDialogService): void {
+	private registerListeners(
+		lifecycleService: ILifecycleService,
+		storageService: IStorageService,
+		configurationService: IConfigurationService,
+		hostService: IHostService,
+		dialogService: IDialogService
+	): void {
 		// Command: close the mobile sidebar drawer (no-op outside phone layout).
 		// Routes through the proper close path so the mobile nav/history stack
 		// stays in sync (avoids extra Android back-button presses).
-		this._register(CommandsRegistry.registerCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID, () => {
-			if (this.layoutPolicy.viewportClass.get() === 'phone') {
-				this.closeMobileSidebarDrawer();
-			}
-		}));
+		this._register(
+			CommandsRegistry.registerCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID, () => {
+				if (this.layoutPolicy.viewportClass.get() === 'phone') {
+					this.closeMobileSidebarDrawer();
+				}
+			})
+		);
 
 		// Configuration changes
 		this.updateLayoutDensity(configurationService);
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			this.updateFontAliasing(e, configurationService);
-			if (e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY)) {
-				this.updateLayoutDensity(configurationService);
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				this.updateFontAliasing(e, configurationService);
+				if (e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY)) {
+					this.updateLayoutDensity(configurationService);
+				}
+			})
+		);
 
 		// Font Info
 		if (isNative) {
-			this._register(storageService.onWillSaveState(e => {
-				if (e.reason === WillSaveStateReason.SHUTDOWN) {
-					this.storeFontInfo(storageService);
-				}
-			}));
+			this._register(
+				storageService.onWillSaveState(e => {
+					if (e.reason === WillSaveStateReason.SHUTDOWN) {
+						this.storeFontInfo(storageService);
+					}
+				})
+			);
 		} else {
 			this._register(lifecycleService.onWillShutdown(() => this.storeFontInfo(storageService)));
 		}
@@ -807,17 +899,21 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// Lifecycle
 		this._register(lifecycleService.onWillShutdown(event => this._onWillShutdown.fire(event)));
-		this._register(lifecycleService.onDidShutdown(() => {
-			this._onDidShutdown.fire();
-			this.dispose();
-		}));
+		this._register(
+			lifecycleService.onDidShutdown(() => {
+				this._onDidShutdown.fire();
+				this.dispose();
+			})
+		);
 
 		// Flush storage on window focus loss
-		this._register(hostService.onDidChangeFocus(focus => {
-			if (!focus) {
-				storageService.flush();
-			}
-		}));
+		this._register(
+			hostService.onDidChangeFocus(focus => {
+				if (!focus) {
+					storageService.flush();
+				}
+			})
+		);
 
 		// Dialogs showing/hiding
 		this._register(dialogService.onWillShowDialog(() => this.mainContainer.classList.add('modal-dialog-visible')));
@@ -867,7 +963,10 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			}
 		}
 
-		FontMeasurements.readFontInfo(mainWindow, createBareFontInfoFromRawSettings(configurationService.getValue('editor'), PixelRatio.getInstance(mainWindow).value));
+		FontMeasurements.readFontInfo(
+			mainWindow,
+			createBareFontInfoFromRawSettings(configurationService.getValue('editor'), PixelRatio.getInstance(mainWindow).value)
+		);
 	}
 
 	private storeFontInfo(storageService: IStorageService): void {
@@ -895,7 +994,10 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	}
 
 	private _loadPanelAlignment(storageService: IStorageService): AgentPanelAlignment {
-		if (this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && storageService.get(Workbench._PANEL_ALIGNMENT_KEY, StorageScope.PROFILE) === 'center') {
+		if (
+			this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop &&
+			storageService.get(Workbench._PANEL_ALIGNMENT_KEY, StorageScope.PROFILE) === 'center'
+		) {
 			return 'center';
 		}
 		return 'justify';
@@ -926,14 +1028,19 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			return;
 		}
 
-		this.storageService.store(Workbench._PART_VISIBILITY_KEY, JSON.stringify({
-			editor: this.partVisibility.editor,
-			auxiliaryBar: this.partVisibility.auxiliaryBar,
-			sidebar: this.partVisibility.sidebar,
-			// Only the desktop layout persists panel visibility at the workbench
-			// level; the mobile layout tracks it per session instead.
-			panel: this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop ? this.partVisibility.panel : undefined,
-		}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		this.storageService.store(
+			Workbench._PART_VISIBILITY_KEY,
+			JSON.stringify({
+				editor: this.partVisibility.editor,
+				auxiliaryBar: this.partVisibility.auxiliaryBar,
+				sidebar: this.partVisibility.sidebar,
+				// Only the desktop layout persists panel visibility at the workbench
+				// level; the mobile layout tracks it per session instead.
+				panel: this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop ? this.partVisibility.panel : undefined
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private _loadPartSizes(storageService: IStorageService): IPartSizesState {
@@ -969,7 +1076,12 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		const detailsPosition = this.getDetailsPosition();
 		const visibleStackedDetails = editorNodeVisible && this.partVisibility.auxiliaryBar && (detailsPosition === 'top' || detailsPosition === 'bottom');
 		// Only visible stacked Details share a user-sized editor width while editor content is hidden.
-		if (this._isEditorPartAtDefaultWidth || (this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && !this.partVisibility.editor && !visibleStackedDetails) || editorWidth === undefined || editorWidth < EDITOR_PART_MINIMUM_WIDTH) {
+		if (
+			this._isEditorPartAtDefaultWidth ||
+			(this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && !this.partVisibility.editor && !visibleStackedDetails) ||
+			editorWidth === undefined ||
+			editorWidth < EDITOR_PART_MINIMUM_WIDTH
+		) {
 			editorWidth = savedEditorWidth;
 		} else {
 			// Track the latest good width so a later shutdown-time squeeze falls back to it.
@@ -982,7 +1094,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			sessions: this._persistedGridViewSize(this.sessionsPartView, 'width', this._effectiveVisible(Parts.SESSIONS_PART)),
 			editor: editorWidth,
 			auxiliaryBarHeight: this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop ? this.getDockedAuxiliaryBarHeight() : undefined,
-			panel: this._persistedGridViewSize(this.panelPartView, 'height', this._effectiveVisible(Parts.PANEL_PART)),
+			panel: this._persistedGridViewSize(this.panelPartView, 'height', this._effectiveVisible(Parts.PANEL_PART))
 		};
 
 		this.storageService.store(Workbench._PART_SIZES_KEY, JSON.stringify(sizes), StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -990,10 +1102,17 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 	//#endregion
 
-	private renderWorkbench(instantiationService: IInstantiationService, notificationService: NotificationService, storageService: IStorageService, configurationService: IConfigurationService): void {
+	private renderWorkbench(
+		instantiationService: IInstantiationService,
+		notificationService: NotificationService,
+		storageService: IStorageService,
+		configurationService: IConfigurationService
+	): void {
 		// ARIA & Signals
 		setARIAContainer(this.mainContainer);
-		setProgressAccessibilitySignalScheduler((msDelayTime: number, msLoopTime?: number) => instantiationService.createInstance(AccessibilityProgressSignalScheduler, msDelayTime, msLoopTime));
+		setProgressAccessibilitySignalScheduler((msDelayTime: number, msLoopTime?: number) =>
+			instantiationService.createInstance(AccessibilityProgressSignalScheduler, msDelayTime, msLoopTime)
+		);
 
 		// Initialize viewport classification before building layout classes
 		const initialDimension = getClientArea(this.parent);
@@ -1047,7 +1166,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			{ id: Parts.TITLEBAR_PART, role: 'none', classes: ['titlebar'] },
 			{ id: Parts.SIDEBAR_PART, role: 'none', classes: ['sidebar', 'left'] },
 			{ id: Parts.AUXILIARYBAR_PART, role: 'none', classes: ['auxiliarybar', 'basepanel', 'right'] },
-			{ id: Parts.PANEL_PART, role: 'none', classes: ['panel', 'basepanel', positionToString(this.getPanelPosition())] },
+			{ id: Parts.PANEL_PART, role: 'none', classes: ['panel', 'basepanel', positionToString(this.getPanelPosition())] }
 		]) {
 			const partContainer = this.createPartContainer(id, role, classes);
 
@@ -1077,27 +1196,31 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		const mobileTitlebar = this.mobileTopBarDisposables.add(this.createMobileTitlebarPart(this.mainWindowInstantiationService));
 		this.mobileTopBarElement = mobileTitlebar.element;
 		this.focusMobileTopBar = () => mobileTitlebar.focus();
-		this.mobileTopBarDisposables.add(toDisposable(() => this.focusMobileTopBar = undefined));
+		this.mobileTopBarDisposables.add(toDisposable(() => (this.focusMobileTopBar = undefined)));
 
 		// Hamburger: toggle sidebar drawer overlay
-		this.mobileTopBarDisposables.add(mobileTitlebar.onDidClickHamburger(() => {
-			this.toggleMobileSidebarDrawer();
-		}));
+		this.mobileTopBarDisposables.add(
+			mobileTitlebar.onDidClickHamburger(() => {
+				this.toggleMobileSidebarDrawer();
+			})
+		);
 
 		// New session: open new chat view and dismiss the sidebar drawer
 		// so the new session view becomes visible. createMobileTitlebar() is
 		// only invoked in phone layout, so closing the drawer here is safe.
-		this.mobileTopBarDisposables.add(mobileTitlebar.onDidClickNewSession(() => {
-			this.sessionsService.openNewSession();
-			this.closeMobileSidebarDrawer();
-			this.sessionsService.focusActiveSession();
-		}));
+		this.mobileTopBarDisposables.add(
+			mobileTitlebar.onDidClickNewSession(() => {
+				this.sessionsService.openNewSession();
+				this.closeMobileSidebarDrawer();
+				this.sessionsService.focusActiveSession();
+			})
+		);
 	}
 
 	private _mainWindowInstantiationService: IInstantiationService | undefined;
 	/** The instantiation service of the main window's parts, created once. */
 	private get mainWindowInstantiationService(): IInstantiationService {
-		return this._mainWindowInstantiationService ??= this._register(createMainWindowInstantiationService(this.instantiationService));
+		return (this._mainWindowInstantiationService ??= this._register(createMainWindowInstantiationService(this.instantiationService)));
 	}
 
 	protected createMobileTitlebarPart(instantiationService: IInstantiationService): MobileTitlebarPart {
@@ -1139,10 +1262,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		}
 	}
 
-	private createNotificationsHandlers(
-		instantiationService: IInstantiationService,
-		notificationService: NotificationService
-	): void {
+	private createNotificationsHandlers(instantiationService: IInstantiationService, notificationService: NotificationService): void {
 		this.registerNotificationRowHeight();
 
 		// Instantiate Notification components
@@ -1155,14 +1275,18 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		}
 
 		// Visibility
-		this._register(notificationsCenter.onDidChangeVisibility(() => {
-			notificationsStatus.update(notificationsCenter.isVisible, notificationsToasts.isVisible);
-			notificationsToasts.update(notificationsCenter.isVisible);
-		}));
+		this._register(
+			notificationsCenter.onDidChangeVisibility(() => {
+				notificationsStatus.update(notificationsCenter.isVisible, notificationsToasts.isVisible);
+				notificationsToasts.update(notificationsCenter.isVisible);
+			})
+		);
 
-		this._register(notificationsToasts.onDidChangeVisibility(() => {
-			notificationsStatus.update(notificationsCenter.isVisible, notificationsToasts.isVisible);
-		}));
+		this._register(
+			notificationsToasts.onDidChangeVisibility(() => {
+				notificationsStatus.update(notificationsCenter.isVisible, notificationsToasts.isVisible);
+			})
+		);
 
 		// Register Commands
 		this._register(registerNotificationCommands(notificationsCenter, notificationsToasts, notificationService.model));
@@ -1180,9 +1304,11 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	}
 
 	private registerNotificationRowHeight(): void {
-		this._register(autorun(reader => {
-			setNotificationRowHeight(this.layoutPolicy.isPhoneLayout.read(reader) ? PHONE_NOTIFICATION_ROW_HEIGHT : COMPACT_NOTIFICATION_ROW_HEIGHT);
-		}));
+		this._register(
+			autorun(reader => {
+				setNotificationRowHeight(this.layoutPolicy.isPhoneLayout.read(reader) ? PHONE_NOTIFICATION_ROW_HEIGHT : COMPACT_NOTIFICATION_ROW_HEIGHT);
+			})
+		);
 		this._register(toDisposable(() => setNotificationRowHeight(DEFAULT_NOTIFICATION_ROW_HEIGHT)));
 	}
 
@@ -1295,9 +1421,11 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		this.setRestored();
 
 		// Set lifecycle phase to `Eventually` after a short delay and when idle (min 2.5sec, max 5sec)
-		const eventuallyPhaseScheduler = this._register(new RunOnceScheduler(() => {
-			this._register(runWhenWindowIdle(mainWindow, () => lifecycleService.phase = LifecyclePhase.Eventually, 2500));
-		}, 2500));
+		const eventuallyPhaseScheduler = this._register(
+			new RunOnceScheduler(() => {
+				this._register(runWhenWindowIdle(mainWindow, () => (lifecycleService.phase = LifecyclePhase.Eventually), 2500));
+			}, 2500)
+		);
 		eventuallyPhaseScheduler.schedule();
 	}
 
@@ -1306,7 +1434,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		const partsToRestore: { location: ViewContainerLocation; visible: boolean }[] = [
 			{ location: ViewContainerLocation.Sidebar, visible: this.partVisibility.sidebar },
 			{ location: ViewContainerLocation.Panel, visible: this._effectiveVisible(Parts.PANEL_PART) },
-			{ location: ViewContainerLocation.AuxiliaryBar, visible: this.partVisibility.auxiliaryBar },
+			{ location: ViewContainerLocation.AuxiliaryBar, visible: this.partVisibility.auxiliaryBar }
 		];
 
 		for (const { location, visible } of partsToRestore) {
@@ -1324,7 +1452,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	//#region Initialization
 
 	private registerEditorTabHeightClass(): void {
-		const updateCompactHeight = () => this.mainContainer.classList.toggle('editor-tabs-compact-height', this.editorGroupService.partOptions.tabHeight === 'compact');
+		const updateCompactHeight = () =>
+			this.mainContainer.classList.toggle('editor-tabs-compact-height', this.editorGroupService.partOptions.tabHeight === 'compact');
 		updateCompactHeight();
 		this._register(this.editorGroupService.onDidChangeEditorPartOptions(updateCompactHeight));
 	}
@@ -1376,9 +1505,11 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		this.sessionActivityBarSizeKey = SessionActivityBarSizeContext.bindTo(accessor.get(IContextKeyService));
 		// Derived so that viewport changes that keep the phone state do not reapply the custom view and move focus.
 		const isPhoneLayout = derived(reader => this.layoutPolicy.viewportClass.read(reader) === 'phone');
-		this._register(autorun(reader => {
-			this._applyCustomViewGridVisibility(this.customViewService.activeCustomViewOpen.read(reader)?.descriptor, isPhoneLayout.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._applyCustomViewGridVisibility(this.customViewService.activeCustomViewOpen.read(reader)?.descriptor, isPhoneLayout.read(reader));
+			})
+		);
 
 		// Editor opens should only affect the main editor part when
 		// they actually target one of the main editor groups. Modal
@@ -1539,8 +1670,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		});
 	}
 
-	protected _restoreAuxiliaryBarWidth(_width: number): void { }
-	protected _restoreAuxiliaryBarHeight(_height: number): void { }
+	protected _restoreAuxiliaryBarWidth(_width: number): void {}
+	protected _restoreAuxiliaryBarHeight(_height: number): void {}
 
 	/**
 	 * Reads a part's size from the workbench grid for persistence. For visible
@@ -1585,19 +1716,24 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return editorVisible;
 	}
 
-	protected _topRightSectionChildren(sessionsNode: ISerializedNode, editorNode: ISerializedNode, auxiliaryBarNode: ISerializedNode, customViewGridNode: ISerializedNode): ISerializedNode[] {
+	protected _topRightSectionChildren(
+		sessionsNode: ISerializedNode,
+		editorNode: ISerializedNode,
+		auxiliaryBarNode: ISerializedNode,
+		customViewGridNode: ISerializedNode
+	): ISerializedNode[] {
 		return [sessionsNode, editorNode, auxiliaryBarNode, customViewGridNode];
 	}
 
 	/** Attach any per-layout controllers once the editor part container exists. */
-	protected _attachSidePane(): void { }
+	protected _attachSidePane(): void {}
 	/** Lay out any docked overlay. */
-	protected _layoutSidePane(): void { }
-	protected _prepareAuxiliaryBarFocus(): void { }
+	protected _layoutSidePane(): void {}
+	protected _prepareAuxiliaryBarFocus(): void {}
 	/** React to a whole-grid change (e.g. a sash drag) after the grid rebuilds. */
-	protected _onGridDidChange(): void { }
+	protected _onGridDidChange(): void {}
 	/** React to the editor grid node being resized to `nodeWidth`. */
-	protected _onEditorNodeResized(_nodeWidth: number): void { }
+	protected _onEditorNodeResized(_nodeWidth: number): void {}
 
 	/** Run editor-node work with the reveal-sync suspended (no-op for the grid layout). */
 	protected _runWithEditorResizeSyncSuspended(fn: () => void): void {
@@ -1619,7 +1755,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		}
 	}
 
-	protected _onWillHideAuxiliaryBar(_hidden: boolean): void { }
+	protected _onWillHideAuxiliaryBar(_hidden: boolean): void {}
 
 	protected _applyAuxiliaryBarVisibility(hidden: boolean, _source?: 'resize'): void {
 		// Skipped before the grid exists: during startup the layout controller (a
@@ -1645,19 +1781,21 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return {};
 	}
 
-	protected _applySideBarResize(_hidden: boolean, _context: ISideBarResizeContext): void { }
+	protected _applySideBarResize(_hidden: boolean, _context: ISideBarResizeContext): void {}
 
 	//#endregion
 
 	private registerLayoutListeners(isIOSWindow = isIOS): void {
 		// Fullscreen changes
-		this._register(onDidChangeFullscreen(windowId => {
-			if (windowId === getWindowId(mainWindow)) {
-				this.mainWindowFullscreen = isFullscreen(mainWindow);
-				this.updateFullscreenClass();
-				this.layout();
-			}
-		}));
+		this._register(
+			onDidChangeFullscreen(windowId => {
+				if (windowId === getWindowId(mainWindow)) {
+					this.mainWindowFullscreen = isFullscreen(mainWindow);
+					this.updateFullscreenClass();
+					this.layout();
+				}
+			})
+		);
 
 		// NativeWindow / BrowserWindow owns resize, except on iOS where it observes the visual viewport.
 		if (isIOSWindow) {
@@ -1666,11 +1804,13 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		const visualViewport = getWindow(this.parent).visualViewport;
 		if (visualViewport && !isIOSWindow) {
-			this._register(addDisposableListener(visualViewport, 'resize', () => {
-				if (this.layoutPolicy.viewportClass.get() === 'phone') {
-					this.layout();
-				}
-			}));
+			this._register(
+				addDisposableListener(visualViewport, 'resize', () => {
+					if (this.layoutPolicy.viewportClass.get() === 'phone') {
+						this.layout();
+					}
+				})
+			);
 		}
 	}
 
@@ -1717,36 +1857,36 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		};
 
 		if (this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop) {
-			const column = this.sessionActivityBarColumn = this._register(this._createSessionActivityBarColumn());
+			const column = (this.sessionActivityBarColumn = this._register(this._createSessionActivityBarColumn()));
 			const updateColumnWidth = () => this.mainContainer.style.setProperty('--session-activity-bar-column-width', `${column.minimumWidth}px`);
 			this._register(column.onDidChange(updateColumnWidth));
 			updateColumnWidth();
-			const size = this.sessionActivityBarSize = observeSessionActivityBarSize(this, this.storageService, this._register(new DisposableStore()));
-			this._register(autorun(reader => {
-				const value = size.read(reader);
-				this.sessionActivityBarSizeKey?.set(value);
-				column.setLayout(this._sessionActivityBarColumnGap(), this.isModernUICompact(), value);
-			}));
+			const size = (this.sessionActivityBarSize = observeSessionActivityBarSize(this, this.storageService, this._register(new DisposableStore())));
+			this._register(
+				autorun(reader => {
+					const value = size.read(reader);
+					this.sessionActivityBarSizeKey?.set(value);
+					column.setLayout(this._sessionActivityBarColumnGap(), this.isModernUICompact(), value);
+				})
+			);
 			viewMap[SessionActivityBarColumn.ID] = column;
 			this._register(registerSessionActivityBarExternalHost(this.mainContainer, column));
 		}
 
 		const fromJSON = ({ type }: { type: string }) => viewMap[type];
-		const workbenchGrid = SerializableGrid.deserialize(
-			this.createGridDescriptor(),
-			{ fromJSON },
-			{ proportionalLayout: false }
-		);
+		const workbenchGrid = SerializableGrid.deserialize(this.createGridDescriptor(), { fromJSON }, { proportionalLayout: false });
 
 		this.mainContainer.prepend(workbenchGrid.element);
 		this.mainContainer.setAttribute('role', 'application');
 		this.workbenchGrid = workbenchGrid;
 		this.workbenchGrid.edgeSnapping = this.mainWindowFullscreen;
 		this._updateSessionsSidePaneDivider();
-		this._register(this.workbenchGrid.onDidChange(() => {
-			this._updateSessionsSidePaneDivider();
-			this._onGridDidChange();
-		}));
+		this._register(
+			this.workbenchGrid.onDidChange(() => {
+				this._updateSessionsSidePaneDivider();
+				this._onGridDidChange();
+			})
+		);
 		this._registerGridMaximizationListener();
 		this._registerSessionActivityBarColumn();
 
@@ -1758,63 +1898,67 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// Listen for part visibility changes (for parts in grid)
 		for (const part of [titleBar, panelPart, sideBar, auxiliaryBarPart, sessionsPart, editorPart]) {
-			this._register(part.onDidVisibilityChange(visible => {
-				// A custom view renders over these parts without changing what the layout
-				// wants them to be, so its grid updates must not feed back into the
-				// desired state — otherwise there is nothing left to restore.
-				if (this._applyingCustomViewGridVisibility) {
-					return;
-				}
+			this._register(
+				part.onDidVisibilityChange(visible => {
+					// A custom view renders over these parts without changing what the layout
+					// wants them to be, so its grid updates must not feed back into the
+					// desired state — otherwise there is nothing left to restore.
+					if (this._applyingCustomViewGridVisibility) {
+						return;
+					}
 
-				// The editor part's grid-view visibility is fully owned by
-				// `_onEditorPartGridVisibilityChange`: in the mobile layout it maps to
-				// the editor visibility and raises the part-visibility event; desktop
-				// (whose editor-part view also hosts the docked auxiliary bar) overrides it
-				// so the shared node becoming visible for the detail neither reveals the
-				// editor content nor fires a bogus editor-part-visible event.
-				if (part === editorPart) {
-					this._onEditorPartGridVisibilityChange(visible);
+					// The editor part's grid-view visibility is fully owned by
+					// `_onEditorPartGridVisibilityChange`: in the mobile layout it maps to
+					// the editor visibility and raises the part-visibility event; desktop
+					// (whose editor-part view also hosts the docked auxiliary bar) overrides it
+					// so the shared node becoming visible for the detail neither reveals the
+					// editor content nor fires a bogus editor-part-visible event.
+					if (part === editorPart) {
+						this._onEditorPartGridVisibilityChange(visible);
+						this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
+						return;
+					}
+
+					if (part === sideBar) {
+						this.setSideBarHidden(!visible);
+					} else if (part === panelPart) {
+						this.setPanelHidden(!visible);
+					} else if (part === auxiliaryBarPart) {
+						this.setAuxiliaryBarHidden(!visible);
+					} else if (part === sessionsPart) {
+						this.setSessionsHidden(!visible);
+					}
+
+					this._onDidChangePartVisibility.fire({ partId: part.getId(), visible });
 					this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
-					return;
-				}
-
-				if (part === sideBar) {
-					this.setSideBarHidden(!visible);
-				} else if (part === panelPart) {
-					this.setPanelHidden(!visible);
-				} else if (part === auxiliaryBarPart) {
-					this.setAuxiliaryBarHidden(!visible);
-				} else if (part === sessionsPart) {
-					this.setSessionsHidden(!visible);
-				}
-
-				this._onDidChangePartVisibility.fire({ partId: part.getId(), visible });
-				this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
-			}));
+				})
+			);
 		}
 
 		this._register(registerMobileSheetNavigation(this.mainContainer, dismiss => this.mobileNavStack.registerSheet(dismiss)));
 
 		// Wire up mobile nav stack: back-button pops close the corresponding part
-		this._register(this.mobileNavStack.onDidPop(layer => {
-			switch (layer) {
-				case 'sidebar':
-					this.closeMobileSidebarDrawer();
-					break;
-				case 'panel':
-					this.setPanelHidden(true);
-					break;
-				case 'auxbar':
-					this.setAuxiliaryBarHidden(true);
-					break;
-				case 'customView':
-					this.customViewService.hideCustomView();
-					break;
-				case 'editor':
-					// Editor modal close is handled by the editor service
-					break;
-			}
-		}));
+		this._register(
+			this.mobileNavStack.onDidPop(layer => {
+				switch (layer) {
+					case 'sidebar':
+						this.closeMobileSidebarDrawer();
+						break;
+					case 'panel':
+						this.setPanelHidden(true);
+						break;
+					case 'auxbar':
+						this.setAuxiliaryBarHidden(true);
+						break;
+					case 'customView':
+						this.customViewService.hideCustomView();
+						break;
+					case 'editor':
+						// Editor modal close is handled by the editor service
+						break;
+				}
+			})
+		);
 	}
 
 	/**
@@ -1826,9 +1970,11 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	}
 
 	private _registerGridMaximizationListener(): void {
-		this._register(this.workbenchGrid.onDidChangeViewMaximized(() => {
-			this._fireDidChangePartVisibility(Parts.PANEL_PART, this.isVisible(Parts.PANEL_PART));
-		}));
+		this._register(
+			this.workbenchGrid.onDidChangeViewMaximized(() => {
+				this._fireDidChangePartVisibility(Parts.PANEL_PART, this.isVisible(Parts.PANEL_PART));
+			})
+		);
 	}
 
 	/**
@@ -1839,7 +1985,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return new SessionActivityBarColumn(
 			this._isSessionActivityBarColumnActive(),
 			observableConfigValue(SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING, false, this.configurationService),
-			() => logSettingExperimentTrigger(this.telemetryService, SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING),
+			() => logSettingExperimentTrigger(this.telemetryService, SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING)
 		);
 	}
 
@@ -1876,15 +2022,19 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 				}
 			}
 		};
-		this._register(autorun(reader => {
-			column.occupied.read(reader);
-			scheduler.value ??= scheduleAtNextAnimationFrame(getWindow(this.mainContainer), apply);
-		}));
-		this._register(this.workbenchGrid.onDidChangeViewMaximized(maximized => {
-			if (!maximized) {
-				apply();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				column.occupied.read(reader);
+				scheduler.value ??= scheduleAtNextAnimationFrame(getWindow(this.mainContainer), apply);
+			})
+		);
+		this._register(
+			this.workbenchGrid.onDidChangeViewMaximized(maximized => {
+				if (!maximized) {
+					apply();
+				}
+			})
+		);
 	}
 
 	private _updateSessionsSidePaneDivider(): void {
@@ -1946,21 +2096,16 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	 * in the grid via partVisibility defaults.
 	 */
 	private createDesktopGridDescriptor(width: number, height: number): ISerializedGrid {
-
 		// Default sizes from layout policy
 		const sizes = this.layoutPolicy.getPartSizes(width, height);
 		// For hidden parts, still provide a reasonable cached size for when they're shown later.
 		// Saved sizes from a previous session take precedence over policy defaults.
 		const defaultSideBarSize = this._defaultSideBarSize(sizes.sideBarSize);
-		const sideBarSize = this._savedPartSizes.sidebar
-			?? (this.partVisibility.sidebar ? defaultSideBarSize : Math.max(defaultSideBarSize, 250));
-		const defaultAuxiliaryBarSize = this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop
-			? this.getDockedAuxiliaryBarWidth()
-			: sizes.auxiliaryBarSize;
-		const auxiliaryBarSize = this._savedPartSizes.auxiliaryBar
-			?? (this.partVisibility.auxiliaryBar ? defaultAuxiliaryBarSize : Math.max(defaultAuxiliaryBarSize, 300));
-		const panelSize = this._savedPartSizes.panel
-			?? (this.partVisibility.panel ? sizes.panelSize : Math.max(sizes.panelSize, 250));
+		const sideBarSize = this._savedPartSizes.sidebar ?? (this.partVisibility.sidebar ? defaultSideBarSize : Math.max(defaultSideBarSize, 250));
+		const defaultAuxiliaryBarSize = this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop ? this.getDockedAuxiliaryBarWidth() : sizes.auxiliaryBarSize;
+		const auxiliaryBarSize =
+			this._savedPartSizes.auxiliaryBar ?? (this.partVisibility.auxiliaryBar ? defaultAuxiliaryBarSize : Math.max(defaultAuxiliaryBarSize, 300));
+		const panelSize = this._savedPartSizes.panel ?? (this.partVisibility.panel ? sizes.panelSize : Math.max(sizes.panelSize, 250));
 		// Fall back to a comfortable default when there is no saved editor width — or
 		// when a stale/corrupt sub-minimum value (e.g. a `0` persisted while the editor
 		// node was transiently squeezed to nothing by the high-priority sessions part)
@@ -1978,8 +2123,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		// is preserved across reloads. Fall back to the remainder of the right
 		// section, which the grid distributes proportionally when the saved
 		// sizes don't fit the current container.
-		const sessionsWidth = this._savedPartSizes.sessions
-			?? Math.max(0, rightSectionWidth - effectiveAuxBarWidth - effectiveEditorWidth);
+		const sessionsWidth = this._savedPartSizes.sessions ?? Math.max(0, rightSectionWidth - effectiveAuxBarWidth - effectiveEditorWidth);
 
 		const contentHeight = Math.max(0, height - titleBarHeight);
 		const topRightHeight = Math.max(0, contentHeight - panelSize);
@@ -2039,12 +2183,16 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// The last column of the content row, at the right of the side pane, or of the chat while the side pane is
 		// closed; shown once the strip of the active chat is in it.
-		const sessionActivityBarColumnNodes: ISerializedLeafNode[] = this.sessionActivityBarColumn ? [{
-			type: 'leaf',
-			data: { type: SessionActivityBarColumn.ID },
-			size: this.sessionActivityBarColumn.minimumWidth,
-			visible: false
-		}] : [];
+		const sessionActivityBarColumnNodes: ISerializedLeafNode[] = this.sessionActivityBarColumn
+			? [
+					{
+						type: 'leaf',
+						data: { type: SessionActivityBarColumn.ID },
+						size: this.sessionActivityBarColumn.minimumWidth,
+						visible: false
+					}
+				]
+			: [];
 
 		// Top right section: Chat Bar | Editor [| Auxiliary Bar] | Custom View Grid (horizontal).
 		// When docked, the auxiliary bar is inside the editor part and
@@ -2058,12 +2206,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		if (this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && this.getPanelAlignment() === 'center') {
 			const chatColumn: ISerializedNode = {
 				type: 'branch',
-				data: [
-					{ ...sessionsNode, size: topRightHeight },
-					panelNode,
-				],
+				data: [{ ...sessionsNode, size: topRightHeight }, panelNode],
 				size: sessionsWidth,
-				visible: sessionsNode.visible === false && panelNode.visible === false ? false : undefined,
+				visible: sessionsNode.visible === false && panelNode.visible === false ? false : undefined
 			};
 
 			return {
@@ -2077,9 +2222,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 							data: [
 								sideBarNode,
 								...this._topRightSectionChildren(chatColumn, editorNode, auxiliaryBarNode, customViewGridNode),
-								...sessionActivityBarColumnNodes,
+								...sessionActivityBarColumnNodes
 							],
-							size: contentHeight,
+							size: contentHeight
 						}
 					]
 				},
@@ -2107,10 +2252,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			root: {
 				type: 'branch',
 				size: width,
-				data: [
-					titleBarNode,
-					contentSection
-				]
+				data: [titleBarNode, contentSection]
 			},
 			orientation: Orientation.VERTICAL,
 			width,
@@ -2127,17 +2269,14 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	protected _previousViewportClass: string | undefined;
 
 	layout(): void {
-		const layoutViewportDimension = getClientArea(
-			this.mainWindowFullscreen ? mainWindow.document.body : this.parent
-		);
+		const layoutViewportDimension = getClientArea(this.mainWindowFullscreen ? mainWindow.document.body : this.parent);
 
 		// Update viewport classification and toggle mobile CSS classes
 		const previousClass = this._previousViewportClass;
 		this.layoutPolicy.update(layoutViewportDimension.width, layoutViewportDimension.height);
 		const currentClass = this.layoutPolicy.viewportClass.get();
-		this._mainContainerDimension = currentClass === 'phone'
-			? getMobileViewportDimension(layoutViewportDimension, getWindow(this.parent).visualViewport)
-			: layoutViewportDimension;
+		this._mainContainerDimension =
+			currentClass === 'phone' ? getMobileViewportDimension(layoutViewportDimension, getWindow(this.parent).visualViewport) : layoutViewportDimension;
 		this.mainContainer.classList.toggle(LayoutClasses.PHONE_LAYOUT, currentClass === 'phone');
 		this.mainContainer.classList.toggle(LayoutClasses.MODERN_UI_COMPACT, this.isModernUICompact());
 
@@ -2196,7 +2335,6 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		size(this.mainContainer, this._mainContainerDimension.width, this._mainContainerDimension.height);
 
-
 		this._layoutGrid();
 
 		// Dock + layout the auxiliary bar inside the editor part so the
@@ -2226,11 +2364,12 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		// Keep the desktop grid margin stable when sidebar visibility changes.
 		const gridGutterW = this._gridGutter();
 		const gridGutterH = gridGutterW;
-		this.sessionActivityBarColumn?.setLayout(this._sessionActivityBarColumnGap(), this.isModernUICompact(), this.sessionActivityBarSize?.get() ?? MenuActivityBarSize.Compact);
-		this.workbenchGrid.layout(
-			this._mainContainerDimension.width - gridGutterW,
-			this._mainContainerDimension.height - mobileTopBarHeight - gridGutterH
+		this.sessionActivityBarColumn?.setLayout(
+			this._sessionActivityBarColumnGap(),
+			this.isModernUICompact(),
+			this.sessionActivityBarSize?.get() ?? MenuActivityBarSize.Compact
 		);
+		this.workbenchGrid.layout(this._mainContainerDimension.width - gridGutterW, this._mainContainerDimension.height - mobileTopBarHeight - gridGutterH);
 	}
 
 	handleDockedEditorPartLayout(nodeWidth: number): void {
@@ -2253,13 +2392,13 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return 0;
 	}
 
-	setDockedAuxiliaryBarWidth(_width: number): void { }
+	setDockedAuxiliaryBarWidth(_width: number): void {}
 
 	getDockedAuxiliaryBarHeight(): number {
 		return 0;
 	}
 
-	setDockedAuxiliaryBarHeight(_height: number): void { }
+	setDockedAuxiliaryBarHeight(_height: number): void {}
 
 	getPreferredEditorPartWidth(): number | undefined {
 		return undefined;
@@ -2344,12 +2483,14 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			this.mainWindowFullscreen ? LayoutClasses.FULLSCREEN : undefined,
 			this.layoutPolicy.viewportClass.get() === 'phone' ? LayoutClasses.PHONE_LAYOUT : undefined,
 			`panel-alignment-${this.getPanelAlignment()}`,
-			this.isModernUICompact() ? LayoutClasses.MODERN_UI_COMPACT : undefined,
+			this.isModernUICompact() ? LayoutClasses.MODERN_UI_COMPACT : undefined
 		]);
 	}
 
 	/** The Agents workbench always docks a side pane beside the sessions. */
-	get sidePane(): ISessionsHostSidePane { return this; }
+	get sidePane(): ISessionsHostSidePane {
+		return this;
+	}
 
 	isEditorPaneVisible(): boolean {
 		return this._effectiveVisible(Parts.EDITOR_PART) || this._effectiveVisible(Parts.AUXILIARYBAR_PART);
@@ -2475,12 +2616,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	 * rendered, so hiding the custom view restores whatever the layout
 	 * controller last asked for — including changes made while it was shown.
 	 */
-	private static readonly _CUSTOM_VIEW_EXCLUSIVE_PARTS = [
-		Parts.SESSIONS_PART,
-		Parts.EDITOR_PART,
-		Parts.AUXILIARYBAR_PART,
-		Parts.PANEL_PART
-	] as const;
+	private static readonly _CUSTOM_VIEW_EXCLUSIVE_PARTS = [Parts.SESSIONS_PART, Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART, Parts.PANEL_PART] as const;
 
 	/** The desired visibility of a part, ignoring any custom view showing over it. */
 	private _desiredVisible(part: Parts): boolean {
@@ -2580,9 +2716,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		const visible = !this.isSecondarySideBarVisible();
 		this.setAuxiliaryBarHidden(!visible);
-		alert(visible
-			? localize('auxiliaryBarVisible', "Secondary Side Bar shown")
-			: localize('auxiliaryBarHidden', "Secondary Side Bar hidden"));
+		alert(visible ? localize('auxiliaryBarVisible', 'Secondary Side Bar shown') : localize('auxiliaryBarHidden', 'Secondary Side Bar hidden'));
 	}
 
 	isSecondarySideBarVisible(): boolean {
@@ -2694,10 +2828,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		this.mainContainer.classList.toggle(LayoutClasses.SIDEBAR_HIDDEN, hidden);
 
 		// Propagate to grid
-		this.workbenchGrid.setViewVisible(
-			this.sideBarPartView,
-			!hidden,
-		);
+		this.workbenchGrid.setViewVisible(this.sideBarPartView, !hidden);
 
 		this._applySideBarResize(hidden, resizeContext);
 
@@ -2708,7 +2839,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// If sidebar becomes visible, show last active Viewlet or default viewlet
 		if (!hidden && !this.paneCompositeService.getActivePaneComposite(ViewContainerLocation.Sidebar)) {
-			const viewletToOpen = this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.Sidebar) ??
+			const viewletToOpen =
+				this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.Sidebar) ??
 				this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Sidebar)?.id;
 			if (viewletToOpen) {
 				this.paneCompositeService.openPaneComposite(viewletToOpen, ViewContainerLocation.Sidebar);
@@ -2754,7 +2886,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// If auxiliary bar becomes visible, show last active pane composite or default
 		if (!hidden && !this.paneCompositeService.getActivePaneComposite(ViewContainerLocation.AuxiliaryBar)) {
-			const paneCompositeToOpen = this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.AuxiliaryBar) ??
+			const paneCompositeToOpen =
+				this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.AuxiliaryBar) ??
 				this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.AuxiliaryBar)?.id;
 			if (paneCompositeToOpen && this._shouldOpenAuxiliaryPaneComposite(paneCompositeToOpen)) {
 				this.paneCompositeService.openPaneComposite(paneCompositeToOpen, ViewContainerLocation.AuxiliaryBar);
@@ -2793,9 +2926,10 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		}
 
 		const sidePaneWasClosed = !this.partVisibility.editor && !this.partVisibility.auxiliaryBar;
-		const panelSizeBeforeEditorReveal = !hidden && this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && this._effectiveVisible(Parts.PANEL_PART)
-			? this.workbenchGrid.getViewSize(this.panelPartView)
-			: undefined;
+		const panelSizeBeforeEditorReveal =
+			!hidden && this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && this._effectiveVisible(Parts.PANEL_PART)
+				? this.workbenchGrid.getViewSize(this.panelPartView)
+				: undefined;
 
 		// Track whether this visible state was an explicit user reveal.
 		this._editorRevealedExplicitly = !hidden && explicit;
@@ -2872,10 +3006,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		if (customViewVisible && this._effectiveVisible(Parts.PANEL_PART)) {
 			this._placeCenteredPanel(true);
 		}
-		this.workbenchGrid.setViewVisible(
-			this.panelPartView,
-			this._effectiveVisible(Parts.PANEL_PART),
-		);
+		this.workbenchGrid.setViewVisible(this.panelPartView, this._effectiveVisible(Parts.PANEL_PART));
 
 		// If panel becomes hidden, also hide the current active pane composite
 		if (hidden && this.paneCompositeService.getActivePaneComposite(ViewContainerLocation.Panel)) {
@@ -2890,7 +3021,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		// If panel becomes visible, show last active panel or default and focus it
 		if (!hidden) {
 			if (!this.paneCompositeService.getActivePaneComposite(ViewContainerLocation.Panel)) {
-				const panelToOpen = this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.Panel) ??
+				const panelToOpen =
+					this.paneCompositeService.getLastActivePaneCompositeId(ViewContainerLocation.Panel) ??
 					this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Panel)?.id;
 				if (panelToOpen) {
 					this.paneCompositeService.openPaneComposite(panelToOpen, ViewContainerLocation.Panel);
@@ -2931,7 +3063,10 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 	 * covers keep their desired visibility while it is shown, so the restore
 	 * reflects whatever the layout controller last asked for.
 	 */
-	private _applyCustomViewGridVisibility(descriptor: ICustomViewDescriptor | undefined, isPhoneLayout = this.layoutPolicy.viewportClass.get() === 'phone'): void {
+	private _applyCustomViewGridVisibility(
+		descriptor: ICustomViewDescriptor | undefined,
+		isPhoneLayout = this.layoutPolicy.viewportClass.get() === 'phone'
+	): void {
 		const visible = !!descriptor;
 		const allowsPanel = visible && this.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop && !isPhoneLayout;
 		const wasCustomViewVisible = this.partVisibility.customViewGrid;
@@ -2958,7 +3093,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		if (visible && !wasCustomViewVisible && this.workbenchGrid) {
 			this._customViewCoveredPartWidths = {
 				editor: this._editorNodeShouldBeVisible() ? this.workbenchGrid.getViewSize(this.editorPartView).width : undefined,
-				auxiliaryBar: this._effectiveVisible(Parts.AUXILIARYBAR_PART) ? this._auxiliaryBarViewSize().width : undefined,
+				auxiliaryBar: this._effectiveVisible(Parts.AUXILIARYBAR_PART) ? this._auxiliaryBarViewSize().width : undefined
 			};
 		}
 
@@ -3167,9 +3302,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 	setPanelAlignment(alignment: PanelAlignment): void {
 		if (
-			this.agentWorkbenchLayout !== AgentWorkbenchLayout.Desktop
-			|| (alignment !== 'center' && alignment !== 'justify')
-			|| alignment === this._panelAlignment
+			this.agentWorkbenchLayout !== AgentWorkbenchLayout.Desktop ||
+			(alignment !== 'center' && alignment !== 'justify') ||
+			alignment === this._panelAlignment
 		) {
 			return;
 		}
@@ -3177,7 +3312,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		const exitMaximizedPanel = alignment === 'justify' && this.isPanelMaximized();
 		const activeElement = getActiveElement();
 		const focusedGridElement = isHTMLElement(activeElement) && this.workbenchGrid.element?.contains(activeElement) ? activeElement : undefined;
-		const focusedPart = [Parts.PANEL_PART, Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART, Parts.SESSIONS_PART].find(part => this.hasFocus(part)) as SINGLE_WINDOW_PARTS | undefined;
+		const focusedPart = [Parts.PANEL_PART, Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART, Parts.SESSIONS_PART].find(part => this.hasFocus(part)) as
+			SINGLE_WINDOW_PARTS | undefined;
 		const previousAlignment = this._panelAlignment;
 		const previousMaximumEditorDimensionsOverride = this._maximumEditorDimensionsOverride;
 		const maximizedEditorWidth = exitMaximizedPanel ? this._panelMaximizedEditorState?.width : undefined;
@@ -3192,7 +3328,12 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 					const panelSize = this._viewMoveSizing(this.panelPartView, 'height');
 					// A custom view hides the chat, and the panel only moves next to a shown view.
 					const belowCustomView = this.partVisibility.customViewGrid;
-					this.workbenchGrid.moveView(this.panelPartView, panelSize, belowCustomView ? this.customViewGridPartView : this.sessionsPartView, Direction.Down);
+					this.workbenchGrid.moveView(
+						this.panelPartView,
+						panelSize,
+						belowCustomView ? this.customViewGridPartView : this.sessionsPartView,
+						Direction.Down
+					);
 					this._panelBelowCustomView = belowCustomView;
 				} else {
 					const sessionsWidth = this.workbenchGrid.isViewVisible(this.sessionsPartView)
@@ -3201,7 +3342,12 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 					const editorSize = maximizedEditorWidth ?? this._viewMoveSizing(this.editorPartView, 'width');
 					const customViewGridSize = this._viewMoveSizing(this.customViewGridPartView, 'width');
 					if (this._panelBelowCustomView) {
-						this.workbenchGrid.moveView(this.sessionsPartView, this._viewMoveSizing(this.sessionsPartView, 'width'), this.customViewGridPartView, Direction.Left);
+						this.workbenchGrid.moveView(
+							this.sessionsPartView,
+							this._viewMoveSizing(this.sessionsPartView, 'width'),
+							this.customViewGridPartView,
+							Direction.Left
+						);
 						this._panelBelowCustomView = false;
 					}
 					this.workbenchGrid.moveView(this.editorPartView, editorSize, this.sessionsPartView, Direction.Right);
@@ -3209,13 +3355,13 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 					if (typeof sessionsWidth === 'number') {
 						this.workbenchGrid.resizeView(this.sessionsPartView, {
 							width: sessionsWidth,
-							height: this.workbenchGrid.getViewSize(this.sessionsPartView).height,
+							height: this.workbenchGrid.getViewSize(this.sessionsPartView).height
 						});
 					}
 					if (typeof editorSize === 'number') {
 						this.workbenchGrid.resizeView(this.editorPartView, {
 							width: editorSize,
-							height: this.workbenchGrid.getViewSize(this.editorPartView).height,
+							height: this.workbenchGrid.getViewSize(this.editorPartView).height
 						});
 					}
 				}
@@ -3333,9 +3479,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 
 		// Return the available space for editor (excluding other parts)
 		const sidebarWidth = this.partVisibility.sidebar ? this.workbenchGrid.getViewSize(this.sideBarPartView).width : 0;
-		const auxiliaryBarWidth = this.partVisibility.auxiliaryBar
-			? this._auxiliaryBarLayoutWidth()
-			: 0;
+		const auxiliaryBarWidth = this.partVisibility.auxiliaryBar ? this._auxiliaryBarLayoutWidth() : 0;
 		const panelHeight = this.partVisibility.panel ? this.workbenchGrid.getViewSize(this.panelPartView).height : 0;
 		const titleBarHeight = this.workbenchGrid.getViewSize(this.titleBarPartView).height;
 
@@ -3368,9 +3512,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 			this._panelMaximizedEditorState = undefined;
 		} else {
 			const editorState = {
-				width: this.workbenchGrid.isViewVisible(this.editorPartView)
-					? this.workbenchGrid.getViewSize(this.editorPartView).width
-					: undefined
+				width: this.workbenchGrid.isViewVisible(this.editorPartView) ? this.workbenchGrid.getViewSize(this.editorPartView).width : undefined
 			};
 			this._runWithEditorResizeSyncSuspended(() => {
 				this.workbenchGrid.maximizeView(this.panelPartView, [this.titleBarPartView, this.sideBarPartView]);
@@ -3397,7 +3539,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 		return false;
 	}
 
-	setEditorHiddenByChat(_hidden: boolean): void { }
+	setEditorHiddenByChat(_hidden: boolean): void {}
 
 	toggleMaximizedAuxiliaryBar(): void {
 		// No-op: Maximize not supported in this layout
@@ -3444,16 +3586,14 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
 				editor: this.partVisibility.editor,
 				panel: this.partVisibility.panel,
 				sessions: this.partVisibility.sessions,
-				customViewGrid: this.partVisibility.customViewGrid,
+				customViewGrid: this.partVisibility.customViewGrid
 			};
 
 			// Save the editor part size so it can be restored on un-maximize.
 			// While maximized the layout controller forces the auxiliary bar
 			// (Changes) visible, which shrinks the editor; without restoring the
 			// size the editor would not return to its previous width.
-			this._editorLastNonMaximizedSize = this.editorPartView
-				? this.workbenchGrid.getViewSize(this.editorPartView)
-				: undefined;
+			this._editorLastNonMaximizedSize = this.editorPartView ? this.workbenchGrid.getViewSize(this.editorPartView) : undefined;
 
 			// Ensure editor is visible
 			if (!this.partVisibility.editor) {

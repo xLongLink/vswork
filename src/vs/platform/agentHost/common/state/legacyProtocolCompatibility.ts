@@ -40,9 +40,7 @@ export function normalizeLegacyTurnError(turn: CompatibleTurn): Turn {
 	const finalPart = turn.responseParts[turn.responseParts.length - 1];
 	return {
 		...normalizedTurn,
-		responseParts: finalPart?.kind === ResponsePartKind.Error
-			? turn.responseParts
-			: [...turn.responseParts, { kind: ResponsePartKind.Error, error }],
+		responseParts: finalPart?.kind === ResponsePartKind.Error ? turn.responseParts : [...turn.responseParts, { kind: ResponsePartKind.Error, error }]
 	};
 }
 
@@ -51,9 +49,7 @@ export function normalizeLegacyTurnError(turn: CompatibleTurn): Turn {
  */
 export function normalizeLegacyChatStateErrors(state: ChatState): ChatState {
 	const turns = state.turns.map(normalizeLegacyTurnError);
-	return turns.some((turn, index) => turn !== state.turns[index])
-		? { ...state, turns }
-		: state;
+	return turns.some((turn, index) => turn !== state.turns[index]) ? { ...state, turns } : state;
 }
 
 /**
@@ -70,16 +66,14 @@ export function normalizeLegacyActionEnvelope(envelope: CompatibleActionEnvelope
 					...envelope,
 					action: {
 						...normalizedAction,
-						part: { kind: ResponsePartKind.Error, error },
-					},
+						part: { kind: ResponsePartKind.Error, error }
+					}
 				};
 			}
 			return { ...envelope, action };
 		case ActionType.ChatTurnsLoaded: {
 			const turns = action.turns.map(normalizeLegacyTurnError);
-			return turns.some((turn, index) => turn !== action.turns[index])
-				? { ...envelope, action: { ...action, turns } }
-				: { ...envelope, action };
+			return turns.some((turn, index) => turn !== action.turns[index]) ? { ...envelope, action: { ...action, turns } } : { ...envelope, action };
 		}
 		default:
 			return { ...envelope, action };

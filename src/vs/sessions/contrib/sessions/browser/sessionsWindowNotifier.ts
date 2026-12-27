@@ -26,7 +26,6 @@ import { ISessionComparisonService } from '../../../../workbench/contrib/session
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionsWindowNotifier extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsWindowNotifier';
 
 	private readonly _statusListeners = this._register(new DisposableMap<string>());
@@ -41,7 +40,7 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IChatService private readonly _chatService: IChatService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@ISessionComparisonService private readonly _sessionComparisonService: ISessionComparisonService,
+		@ISessionComparisonService private readonly _sessionComparisonService: ISessionComparisonService
 	) {
 		super();
 
@@ -49,56 +48,60 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 			this._trackSession(session);
 		}
 
-		this._register(this._sessionsManagementService.onDidChangeSessions(event => {
-			for (const session of event.removed) {
-				this._statusListeners.deleteAndDispose(session.sessionId);
-				this._clearNotification(session.resource);
-			}
-			for (const session of event.added) {
-				this._trackSession(session);
-			}
-		}));
+		this._register(
+			this._sessionsManagementService.onDidChangeSessions(event => {
+				for (const session of event.removed) {
+					this._statusListeners.deleteAndDispose(session.sessionId);
+					this._clearNotification(session.resource);
+				}
+				for (const session of event.added) {
+					this._trackSession(session);
+				}
+			})
+		);
 		const sessionsChanged = observableSignalFromEvent(this, this._sessionsManagementService.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			const tracked = new Set<ISession>();
-			for (const comparison of this._sessionComparisonService.comparisons.read(reader)) {
-				if (comparison.archivedAt !== undefined) {
-					continue;
-				}
-				for (const participant of comparison.participants) {
-					if (!participant.sessionResource || !participant.chatResource) {
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				const tracked = new Set<ISession>();
+				for (const comparison of this._sessionComparisonService.comparisons.read(reader)) {
+					if (comparison.archivedAt !== undefined) {
 						continue;
 					}
-					const session = this._sessionsManagementService.getSession(participant.sessionResource);
-					if (!session || tracked.has(session)) {
-						continue;
-					}
-					tracked.add(session);
-					let listeners = this._chatStatusListeners.get(session);
-					if (!listeners) {
-						this._chatStatusListeners.set(session, listeners = new DisposableMap<IChat>());
-					}
-					// Replacing aggregate notifications must cover ordinary peers as well as comparison participants.
-					const chats = new Set(session.chats.read(reader));
-					for (const chat of chats) {
-						if (!listeners.has(chat)) {
-							listeners.set(chat, this._createStatusListener(session, chat));
+					for (const participant of comparison.participants) {
+						if (!participant.sessionResource || !participant.chatResource) {
+							continue;
 						}
-					}
-					for (const chat of listeners.keys()) {
-						if (!chats.has(chat)) {
-							listeners.deleteAndDispose(chat);
+						const session = this._sessionsManagementService.getSession(participant.sessionResource);
+						if (!session || tracked.has(session)) {
+							continue;
+						}
+						tracked.add(session);
+						let listeners = this._chatStatusListeners.get(session);
+						if (!listeners) {
+							this._chatStatusListeners.set(session, (listeners = new DisposableMap<IChat>()));
+						}
+						// Replacing aggregate notifications must cover ordinary peers as well as comparison participants.
+						const chats = new Set(session.chats.read(reader));
+						for (const chat of chats) {
+							if (!listeners.has(chat)) {
+								listeners.set(chat, this._createStatusListener(session, chat));
+							}
+						}
+						for (const chat of listeners.keys()) {
+							if (!chats.has(chat)) {
+								listeners.deleteAndDispose(chat);
+							}
 						}
 					}
 				}
-			}
-			for (const session of this._chatStatusListeners.keys()) {
-				if (!tracked.has(session)) {
-					this._chatStatusListeners.deleteAndDispose(session);
+				for (const session of this._chatStatusListeners.keys()) {
+					if (!tracked.has(session)) {
+						this._chatStatusListeners.deleteAndDispose(session);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	/**
@@ -127,23 +130,26 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 		const store = new DisposableStore();
 		const resource = chat?.resource ?? session.resource;
 		store.add(toDisposable(() => this._clearNotification(resource)));
-		const completedNotificationScheduler = store.add(new RunOnceScheduler(() => void this._notify(session, SessionStatus.Completed, chat), this._getCompletedNotificationDelay()));
-		store.add(autorunDelta((chat ?? session).status, ({ lastValue, newValue }) => {
-			if (lastValue === undefined || lastValue === newValue
-				|| (!chat && this._hasChatStatusListeners(session))) {
-				return;
-			}
+		const completedNotificationScheduler = store.add(
+			new RunOnceScheduler(() => void this._notify(session, SessionStatus.Completed, chat), this._getCompletedNotificationDelay())
+		);
+		store.add(
+			autorunDelta((chat ?? session).status, ({ lastValue, newValue }) => {
+				if (lastValue === undefined || lastValue === newValue || (!chat && this._hasChatStatusListeners(session))) {
+					return;
+				}
 
-			this._clearNotification(resource);
-			if (newValue === SessionStatus.Completed) {
-				completedNotificationScheduler.schedule();
-			} else {
-				completedNotificationScheduler.cancel();
-			}
-			if (newValue === SessionStatus.NeedsInput || newValue === SessionStatus.Error) {
-				void this._notify(session, newValue, chat);
-			}
-		}));
+				this._clearNotification(resource);
+				if (newValue === SessionStatus.Completed) {
+					completedNotificationScheduler.schedule();
+				} else {
+					completedNotificationScheduler.cancel();
+				}
+				if (newValue === SessionStatus.NeedsInput || newValue === SessionStatus.Error) {
+					void this._notify(session, newValue, chat);
+				}
+			})
+		);
 		return store;
 	}
 
@@ -152,9 +158,7 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 			return;
 		}
 		const resource = chat?.resource ?? session.resource;
-		const setting = status === SessionStatus.NeedsInput
-			? ChatConfiguration.NotifyWindowOnConfirmation
-			: ChatConfiguration.NotifyWindowOnResponseReceived;
+		const setting = status === SessionStatus.NeedsInput ? ChatConfiguration.NotifyWindowOnConfirmation : ChatConfiguration.NotifyWindowOnResponseReceived;
 		const mode = this._configurationService.getValue<ChatNotificationMode>(setting);
 		const notifyForInactivePane = this._shouldNotifyForInactivePane(session, status, mode, chat);
 		if (this._isCoveredByChatNotifier(resource, status) && !notifyForInactivePane) {
@@ -165,7 +169,10 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 		}
 
 		const cts = new CancellationTokenSource();
-		this._activeNotifications.set(resource, toDisposable(() => cts.dispose(true)));
+		this._activeNotifications.set(
+			resource,
+			toDisposable(() => cts.dispose(true))
+		);
 
 		try {
 			// This notifier only ever runs for a session this window does not display,
@@ -173,10 +180,13 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 			// native deduplication and the toast would open the wrong window.
 			await timeout(this._getBackgroundNotificationDelay());
 			const notifyForInactivePane = this._shouldNotifyForInactivePane(session, status, mode, chat);
-			if (cts.token.isCancellationRequested || (chat ?? session).status.get() !== status
-				|| !chat && this._hasChatStatusListeners(session)
-				|| this._isCoveredByChatNotifier(resource, status) && !notifyForInactivePane
-				|| mode !== ChatNotificationMode.Always && this._hostService.hasFocus && !notifyForInactivePane) {
+			if (
+				cts.token.isCancellationRequested ||
+				(chat ?? session).status.get() !== status ||
+				(!chat && this._hasChatStatusListeners(session)) ||
+				(this._isCoveredByChatNotifier(resource, status) && !notifyForInactivePane) ||
+				(mode !== ChatNotificationMode.Always && this._hostService.hasFocus && !notifyForInactivePane)
+			) {
 				return;
 			}
 			if (!this._hostService.hasFocus) {
@@ -186,12 +196,18 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 				return;
 			}
 
-			const result = await this._hostService.showToast({
-				title: this._sanitizeOSToastText(localize('sessions.notification.title', "Session: {0}", (chat ?? session).title.get())),
-				body: this._sanitizeOSToastText(this._getNotificationBody(chat ?? session, status)),
-				actions: [localize('sessions.notification.openSession', "Open Session")],
-				dedupeKey: getChatNotificationDedupeKey(resource, status === SessionStatus.NeedsInput ? ChatNotificationKind.NeedsInput : ChatNotificationKind.Idle),
-			}, cts.token);
+			const result = await this._hostService.showToast(
+				{
+					title: this._sanitizeOSToastText(localize('sessions.notification.title', 'Session: {0}', (chat ?? session).title.get())),
+					body: this._sanitizeOSToastText(this._getNotificationBody(chat ?? session, status)),
+					actions: [localize('sessions.notification.openSession', 'Open Session')],
+					dedupeKey: getChatNotificationDedupeKey(
+						resource,
+						status === SessionStatus.NeedsInput ? ChatNotificationKind.NeedsInput : ChatNotificationKind.Idle
+					)
+				},
+				cts.token
+			);
 
 			if (result.clicked || typeof result.actionIndex === 'number') {
 				await this._hostService.focus(mainWindow, { mode: FocusMode.Force });
@@ -220,7 +236,7 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 	private _isCoveredByChatNotifier(resource: URI, status: SessionStatus): boolean {
 		const models = [
 			this._chatService.getSession(resource),
-			...[...this._chatService.chatModels.get()].filter(model => isEqual(getChatNotificationResource(model), resource)),
+			...[...this._chatService.chatModels.get()].filter(model => isEqual(getChatNotificationResource(model), resource))
 		];
 		if (status === SessionStatus.NeedsInput) {
 			return models.some(model => !!model?.requestNeedsInput.get());
@@ -236,15 +252,30 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 		const focusedHost = this._focusedSessionHostService.focusedHost.get();
 		const activeSession = focusedHost.session.get();
 		const activeChat = focusedHost.chat.get();
-		return panes.length > 1
-			&& panes.some(candidate => candidate.session.get()?.sessionId === session.sessionId && (!chat || isEqual(candidate.chat.get()?.resource, chat.resource)))
-			&& (chat ? !isEqual(activeChat?.resource, chat.resource) : activeSession?.sessionId !== session.sessionId)
-			&& !!activeSession
-			&& this._sessionComparisonService.comparisons.get().some(comparison => comparison.archivedAt === undefined
-				&& comparison.participants.some(participant => isEqual(participant.sessionResource, session.resource)
-					&& (!participant.chatResource || isEqual(participant.chatResource, chat?.resource ?? session.mainChat.get().resource)))
-				&& comparison.participants.some(participant => isEqual(participant.sessionResource, activeSession.resource)
-					&& (!participant.chatResource || isEqual(participant.chatResource, (activeChat ?? activeSession.mainChat.get()).resource))));
+		return (
+			panes.length > 1 &&
+			panes.some(
+				candidate => candidate.session.get()?.sessionId === session.sessionId && (!chat || isEqual(candidate.chat.get()?.resource, chat.resource))
+			) &&
+			(chat ? !isEqual(activeChat?.resource, chat.resource) : activeSession?.sessionId !== session.sessionId) &&
+			!!activeSession &&
+			this._sessionComparisonService.comparisons
+				.get()
+				.some(
+					comparison =>
+						comparison.archivedAt === undefined &&
+						comparison.participants.some(
+							participant =>
+								isEqual(participant.sessionResource, session.resource) &&
+								(!participant.chatResource || isEqual(participant.chatResource, chat?.resource ?? session.mainChat.get().resource))
+						) &&
+						comparison.participants.some(
+							participant =>
+								isEqual(participant.sessionResource, activeSession.resource) &&
+								(!participant.chatResource || isEqual(participant.chatResource, (activeChat ?? activeSession.mainChat.get()).resource))
+						)
+				)
+		);
 	}
 
 	private _getNotificationBody(session: ISession | IChat, status: SessionStatus): string {
@@ -252,23 +283,23 @@ export class SessionsWindowNotifier extends Disposable implements IWorkbenchCont
 		switch (status) {
 			case SessionStatus.NeedsInput:
 				return workspaceLabel
-					? localize('sessions.notification.needsInputWithWorkspace', "Attention needed in {0}.", workspaceLabel)
-					: localize('sessions.notification.needsInput', "Attention needed.");
+					? localize('sessions.notification.needsInputWithWorkspace', 'Attention needed in {0}.', workspaceLabel)
+					: localize('sessions.notification.needsInput', 'Attention needed.');
 			case SessionStatus.Completed:
 				return workspaceLabel
-					? localize('sessions.notification.completedWithWorkspace', "Completed in {0}.", workspaceLabel)
-					: localize('sessions.notification.completed', "Session completed.");
+					? localize('sessions.notification.completedWithWorkspace', 'Completed in {0}.', workspaceLabel)
+					: localize('sessions.notification.completed', 'Session completed.');
 			case SessionStatus.Error:
 				return workspaceLabel
-					? localize('sessions.notification.failedWithWorkspace', "Failed in {0}.", workspaceLabel)
-					: localize('sessions.notification.failed', "Session failed.");
+					? localize('sessions.notification.failedWithWorkspace', 'Failed in {0}.', workspaceLabel)
+					: localize('sessions.notification.failed', 'Session failed.');
 			default:
 				return '';
 		}
 	}
 
 	private _sanitizeOSToastText(text: string): string {
-		return text.replace(/`/g, '\'');
+		return text.replace(/`/g, `'`);
 	}
 
 	private _clearNotification(resource: URI): void {

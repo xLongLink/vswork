@@ -16,22 +16,25 @@ suite('BrowserRemoteTunnelService', () => {
 		const service = new BrowserRemoteTunnelService();
 		const descriptor = getSingletonServiceDescriptors().find(([id]) => id === IRemoteTunnelService)?.[1];
 
-		assert.deepStrictEqual({
-			registeredConstructor: descriptor?.ctor,
-			mode: await service.getMode(),
-			status: await service.getTunnelStatus(),
-			startStatus: await service.startTunnel({
-				active: true,
-				asService: false,
-				session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' },
-			}),
-			name: await service.getTunnelName(),
-		}, {
-			registeredConstructor: BrowserRemoteTunnelService,
-			mode: INACTIVE_TUNNEL_MODE,
-			status: { type: 'uninitialized' },
-			startStatus: { type: 'uninitialized' },
-			name: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				registeredConstructor: descriptor?.ctor,
+				mode: await service.getMode(),
+				status: await service.getTunnelStatus(),
+				startStatus: await service.startTunnel({
+					active: true,
+					asService: false,
+					session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' }
+				}),
+				name: await service.getTunnelName()
+			},
+			{
+				registeredConstructor: BrowserRemoteTunnelService,
+				mode: INACTIVE_TUNNEL_MODE,
+				status: { type: 'uninitialized' },
+				startStatus: { type: 'uninitialized' },
+				name: undefined
+			}
+		);
 	});
 });

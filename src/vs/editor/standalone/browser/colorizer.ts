@@ -27,8 +27,12 @@ export interface IColorizerElementOptions extends IColorizerOptions {
 }
 
 export class Colorizer {
-
-	public static colorizeElement(themeService: IStandaloneThemeService, languageService: ILanguageService, domNode: HTMLElement, options: IColorizerElementOptions): Promise<void> {
+	public static colorizeElement(
+		themeService: IStandaloneThemeService,
+		languageService: ILanguageService,
+		domNode: HTMLElement,
+		options: IColorizerElementOptions
+	): Promise<void> {
 		options = options || {};
 		const theme = options.theme || 'vs';
 		const mimeType = options.mimeType || domNode.getAttribute('lang') || domNode.getAttribute('data-lang');
@@ -46,10 +50,15 @@ export class Colorizer {
 			const trustedhtml = ttPolicy?.createHTML(str) ?? str;
 			domNode.innerHTML = trustedhtml as string;
 		};
-		return this.colorize(languageService, text || '', languageId, options).then(render, (err) => console.error(err));
+		return this.colorize(languageService, text || '', languageId, options).then(render, err => console.error(err));
 	}
 
-	public static async colorize(languageService: ILanguageService, text: string, languageId: string, options: IColorizerOptions | null | undefined): Promise<string> {
+	public static async colorize(
+		languageService: ILanguageService,
+		text: string,
+		languageId: string,
+		options: IColorizerOptions | null | undefined
+	): Promise<string> {
 		const languageIdCodec = languageService.languageIdCodec;
 		let tabSize = 4;
 		if (options && typeof options.tabSize === 'number') {
@@ -72,32 +81,40 @@ export class Colorizer {
 		return _fakeColorize(lines, tabSize, languageIdCodec);
 	}
 
-	public static colorizeLine(line: string, mightContainNonBasicASCII: boolean, mightContainRTL: boolean, tokens: IViewLineTokens, tabSize: number = 4): string {
+	public static colorizeLine(
+		line: string,
+		mightContainNonBasicASCII: boolean,
+		mightContainRTL: boolean,
+		tokens: IViewLineTokens,
+		tabSize: number = 4
+	): string {
 		const isBasicASCII = ViewLineRenderingData.isBasicASCII(line, mightContainNonBasicASCII);
 		const containsRTL = ViewLineRenderingData.containsRTL(line, isBasicASCII, mightContainRTL);
-		const renderResult = renderViewLine(new RenderLineInput(
-			false,
-			true,
-			line,
-			false,
-			isBasicASCII,
-			containsRTL,
-			0,
-			tokens,
-			[],
-			tabSize,
-			0,
-			0,
-			0,
-			0,
-			-1,
-			'none',
-			false,
-			false,
-			null,
-			null,
-			0
-		));
+		const renderResult = renderViewLine(
+			new RenderLineInput(
+				false,
+				true,
+				line,
+				false,
+				isBasicASCII,
+				containsRTL,
+				0,
+				tokens,
+				[],
+				tabSize,
+				0,
+				0,
+				0,
+				0,
+				-1,
+				'none',
+				false,
+				false,
+				null,
+				null,
+				0
+			)
+		);
 		return renderResult.html;
 	}
 
@@ -130,11 +147,11 @@ function _colorize(lines: string[], tabSize: number, tokenizationSupport: IToken
 function _fakeColorize(lines: string[], tabSize: number, languageIdCodec: ILanguageIdCodec): string {
 	let html: string[] = [];
 
-	const defaultMetadata = (
-		(FontStyle.None << MetadataConsts.FONT_STYLE_OFFSET)
-		| (ColorId.DefaultForeground << MetadataConsts.FOREGROUND_OFFSET)
-		| (ColorId.DefaultBackground << MetadataConsts.BACKGROUND_OFFSET)
-	) >>> 0;
+	const defaultMetadata =
+		((FontStyle.None << MetadataConsts.FONT_STYLE_OFFSET) |
+			(ColorId.DefaultForeground << MetadataConsts.FOREGROUND_OFFSET) |
+			(ColorId.DefaultBackground << MetadataConsts.BACKGROUND_OFFSET)) >>>
+		0;
 
 	const tokens = new Uint32Array(2);
 	tokens[0] = 0;
@@ -146,31 +163,33 @@ function _fakeColorize(lines: string[], tabSize: number, languageIdCodec: ILangu
 		tokens[0] = line.length;
 		const lineTokens = new LineTokens(tokens, line, languageIdCodec);
 
-		const isBasicASCII = ViewLineRenderingData.isBasicASCII(line, /* check for basic ASCII */true);
-		const containsRTL = ViewLineRenderingData.containsRTL(line, isBasicASCII, /* check for RTL */true);
-		const renderResult = renderViewLine(new RenderLineInput(
-			false,
-			true,
-			line,
-			false,
-			isBasicASCII,
-			containsRTL,
-			0,
-			lineTokens,
-			[],
-			tabSize,
-			0,
-			0,
-			0,
-			0,
-			-1,
-			'none',
-			false,
-			false,
-			null,
-			null,
-			0
-		));
+		const isBasicASCII = ViewLineRenderingData.isBasicASCII(line, /* check for basic ASCII */ true);
+		const containsRTL = ViewLineRenderingData.containsRTL(line, isBasicASCII, /* check for RTL */ true);
+		const renderResult = renderViewLine(
+			new RenderLineInput(
+				false,
+				true,
+				line,
+				false,
+				isBasicASCII,
+				containsRTL,
+				0,
+				lineTokens,
+				[],
+				tabSize,
+				0,
+				0,
+				0,
+				0,
+				-1,
+				'none',
+				false,
+				false,
+				null,
+				null,
+				0
+			)
+		);
 
 		html = html.concat(renderResult.html);
 		html.push('<br/>');
@@ -188,31 +207,33 @@ function _actualColorize(lines: string[], tabSize: number, tokenizationSupport: 
 		const tokenizeResult = tokenizationSupport.tokenizeEncoded(line, true, state);
 		LineTokens.convertToEndOffset(tokenizeResult.tokens, line.length);
 		const lineTokens = new LineTokens(tokenizeResult.tokens, line, languageIdCodec);
-		const isBasicASCII = ViewLineRenderingData.isBasicASCII(line, /* check for basic ASCII */true);
-		const containsRTL = ViewLineRenderingData.containsRTL(line, isBasicASCII, /* check for RTL */true);
-		const renderResult = renderViewLine(new RenderLineInput(
-			false,
-			true,
-			line,
-			false,
-			isBasicASCII,
-			containsRTL,
-			0,
-			lineTokens.inflate(),
-			[],
-			tabSize,
-			0,
-			0,
-			0,
-			0,
-			-1,
-			'none',
-			false,
-			false,
-			null,
-			null,
-			0
-		));
+		const isBasicASCII = ViewLineRenderingData.isBasicASCII(line, /* check for basic ASCII */ true);
+		const containsRTL = ViewLineRenderingData.containsRTL(line, isBasicASCII, /* check for RTL */ true);
+		const renderResult = renderViewLine(
+			new RenderLineInput(
+				false,
+				true,
+				line,
+				false,
+				isBasicASCII,
+				containsRTL,
+				0,
+				lineTokens.inflate(),
+				[],
+				tabSize,
+				0,
+				0,
+				0,
+				0,
+				-1,
+				'none',
+				false,
+				false,
+				null,
+				null,
+				0
+			)
+		);
 
 		html = html.concat(renderResult.html);
 		html.push('<br/>');

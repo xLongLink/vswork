@@ -15,7 +15,10 @@ suite('UriTemplate', () => {
 	 */
 	function testParsing(template: string, expectedComponents: unknown[]) {
 		const templ = UriTemplate.parse(template);
-		assert.deepStrictEqual(templ.components.filter(c => typeof c === 'object'), expectedComponents);
+		assert.deepStrictEqual(
+			templ.components.filter(c => typeof c === 'object'),
+			expectedComponents
+		);
 		return templ;
 	}
 
@@ -30,52 +33,66 @@ suite('UriTemplate', () => {
 
 	test('simple replacement', () => {
 		const templ = UriTemplate.parse('http://example.com/{var}');
-		assert.deepStrictEqual(templ.components, ['http://example.com/', {
-			expression: '{var}',
-			operator: '',
-			variables: [{ explodable: false, name: 'var', optional: false, prefixLength: undefined, repeatable: false }]
-		}, '']);
+		assert.deepStrictEqual(templ.components, [
+			'http://example.com/',
+			{
+				expression: '{var}',
+				operator: '',
+				variables: [{ explodable: false, name: 'var', optional: false, prefixLength: undefined, repeatable: false }]
+			},
+			''
+		]);
 		const result = templ.resolve({ var: 'value' });
 		assert.strictEqual(result, 'http://example.com/value');
 	});
 
 	test('parsing components correctly', () => {
 		// Simple component
-		testParsing('http://example.com/{var}', [{
-			expression: '{var}',
-			operator: '',
-			variables: [{ explodable: false, name: 'var', optional: false, prefixLength: undefined, repeatable: false }]
-		}]);
+		testParsing('http://example.com/{var}', [
+			{
+				expression: '{var}',
+				operator: '',
+				variables: [{ explodable: false, name: 'var', optional: false, prefixLength: undefined, repeatable: false }]
+			}
+		]);
 
 		// Component with operator
-		testParsing('http://example.com/{+path}', [{
-			expression: '{+path}',
-			operator: '+',
-			variables: [{ explodable: false, name: 'path', optional: false, prefixLength: undefined, repeatable: false }]
-		}]);
+		testParsing('http://example.com/{+path}', [
+			{
+				expression: '{+path}',
+				operator: '+',
+				variables: [{ explodable: false, name: 'path', optional: false, prefixLength: undefined, repeatable: false }]
+			}
+		]);
 
 		// Component with multiple variables
-		testParsing('http://example.com/{x,y}', [{
-			expression: '{x,y}',
-			operator: '',
-			variables: [
-				{ explodable: false, name: 'x', optional: false, prefixLength: undefined, repeatable: false },
-				{ explodable: false, name: 'y', optional: false, prefixLength: undefined, repeatable: false }
-			]
-		}]);
+		testParsing('http://example.com/{x,y}', [
+			{
+				expression: '{x,y}',
+				operator: '',
+				variables: [
+					{ explodable: false, name: 'x', optional: false, prefixLength: undefined, repeatable: false },
+					{ explodable: false, name: 'y', optional: false, prefixLength: undefined, repeatable: false }
+				]
+			}
+		]);
 
 		// Component with value modifiers
-		testParsing('http://example.com/{var:3}', [{
-			expression: '{var:3}',
-			operator: '',
-			variables: [{ explodable: false, name: 'var', optional: false, prefixLength: 3, repeatable: false }]
-		}]);
+		testParsing('http://example.com/{var:3}', [
+			{
+				expression: '{var:3}',
+				operator: '',
+				variables: [{ explodable: false, name: 'var', optional: false, prefixLength: 3, repeatable: false }]
+			}
+		]);
 
-		testParsing('http://example.com/{list*}', [{
-			expression: '{list*}',
-			operator: '',
-			variables: [{ explodable: true, name: 'list', optional: false, prefixLength: undefined, repeatable: true }]
-		}]);
+		testParsing('http://example.com/{list*}', [
+			{
+				expression: '{list*}',
+				operator: '',
+				variables: [{ explodable: true, name: 'list', optional: false, prefixLength: undefined, repeatable: true }]
+			}
+		]);
 
 		// Multiple components
 		testParsing('http://example.com/{x}/path/{y}', [
@@ -115,7 +132,7 @@ suite('UriTemplate', () => {
 		testResolution('resource://docs/{name}', { name: 'caf\u00e9' }, 'resource://docs/caf%C3%A9');
 		testResolution('{/name}', { name: '\u4e2d\u6587' }, '/%E4%B8%AD%E6%96%87');
 		testResolution('{?name}', { name: '\u{1f680}' }, '?name=%F0%9F%9A%80');
-		testResolution('{name}', { name: '\u00e9!\'()*' }, '%C3%A9%21%27%28%29%2A');
+		testResolution('{name}', { name: `\u00e9!'()*` }, '%C3%A9%21%27%28%29%2A');
 	});
 
 	test('prefix lengths count Unicode code points', () => {
@@ -459,19 +476,25 @@ suite('UriTemplate', () => {
 		};
 
 		// RESTful URL pattern
-		testResolution('https://{domain}/api/v1/users/{user}{/path*}{?query,page,lang}',
+		testResolution(
+			'https://{domain}/api/v1/users/{user}{/path*}{?query,page,lang}',
 			variables,
-			'https://example.com/api/v1/users/fred/path/to/resource?query=search&page=5&lang=en');
+			'https://example.com/api/v1/users/fred/path/to/resource?query=search&page=5&lang=en'
+		);
 
 		// Complex query parameters
-		testResolution('https://{domain}/search{?query,filters,coordinates*}',
+		testResolution(
+			'https://{domain}/search{?query,filters,coordinates*}',
 			variables,
-			'https://example.com/search?query=search&filters=color:blue,shape:square&lat=37.7&lon=-122.4');
+			'https://example.com/search?query=search&filters=color:blue,shape:square&lat=37.7&lon=-122.4'
+		);
 
 		// Multiple expression types
-		testResolution('https://{domain}/users/{user}/profile{.lang}{?sessionId}{#path}',
+		testResolution(
+			'https://{domain}/users/{user}/profile{.lang}{?sessionId}{#path}',
 			variables,
-			'https://example.com/users/fred/profile.en?sessionId=123abc#path,to,resource');
+			'https://example.com/users/fred/profile.en?sessionId=123abc#path,to,resource'
+		);
 	});
 
 	test('literals and escaping', () => {

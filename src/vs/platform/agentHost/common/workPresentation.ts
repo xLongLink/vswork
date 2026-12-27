@@ -33,7 +33,7 @@ export const WorkPresentationLimits = {
 	openItems: 8,
 	openItemOptions: 4,
 	mermaid: 12_000,
-	html: 64_000,
+	html: 64_000
 } as const;
 
 export type WorkPresentationKind = 'fix' | 'feature' | 'performance' | 'refactor' | 'investigation' | 'variants' | 'other';
@@ -106,15 +106,14 @@ export interface IWorkPresentation {
 }
 
 export type WorkPresentationParseResult =
-	| { readonly presentation: IWorkPresentation; readonly error?: undefined }
-	| { readonly presentation?: undefined; readonly error: string };
+	{ readonly presentation: IWorkPresentation; readonly error?: undefined } | { readonly presentation?: undefined; readonly error: string };
 
 const kinds: readonly WorkPresentationKind[] = ['fix', 'feature', 'performance', 'refactor', 'investigation', 'variants', 'other'];
 const mediaTypes: readonly WorkPresentationMediaType[] = ['image', 'video', 'mermaid', 'html'];
 const mediaRoles: readonly WorkPresentationMediaRole[] = ['before', 'after'];
 const tones: readonly WorkPresentationTone[] = ['positive', 'negative', 'neutral'];
 
-class WorkPresentationError extends Error { }
+class WorkPresentationError extends Error {}
 
 type JsonObject = { readonly [key: string]: unknown };
 
@@ -202,14 +201,14 @@ const imageMimeTypes: Readonly<Record<string, string>> = {
 	'.jpeg': 'image/jpeg',
 	'.gif': 'image/gif',
 	'.webp': 'image/webp',
-	'.svg': 'image/svg+xml',
+	'.svg': 'image/svg+xml'
 };
 
 const videoMimeTypes: Readonly<Record<string, string>> = {
 	'.mp4': 'video/mp4',
 	'.m4v': 'video/mp4',
 	'.webm': 'video/webm',
-	'.mov': 'video/quicktime',
+	'.mov': 'video/quicktime'
 };
 
 /** The MIME type of an image or video file a presentation can show, by its extension, or `undefined` for any other file. */
@@ -246,7 +245,7 @@ function parseMedia(value: unknown, field: string): IWorkPresentationMedia {
 		caption: text(item.caption, `${field}.caption`, WorkPresentationLimits.text),
 		path,
 		source,
-		role,
+		role
 	};
 }
 
@@ -255,7 +254,7 @@ function parseAction(value: unknown, field: string): IWorkPresentationAction {
 	return {
 		label: text(item.label, `${field}.label`, WorkPresentationLimits.label, true),
 		prompt: text(item.prompt, `${field}.prompt`, WorkPresentationLimits.prompt, true),
-		primary: item.primary === true || undefined,
+		primary: item.primary === true || undefined
 	};
 }
 
@@ -266,7 +265,7 @@ function parseVariant(value: unknown, field: string): IWorkPresentationVariant {
 		title: text(item.title, `${field}.title`, WorkPresentationLimits.label, true),
 		summary: text(item.summary, `${field}.summary`, WorkPresentationLimits.text),
 		media: list(item.media, `${field}.media`, WorkPresentationLimits.media, parseMedia),
-		action: item.action === undefined ? undefined : parseAction(item.action, `${field}.action`),
+		action: item.action === undefined ? undefined : parseAction(item.action, `${field}.action`)
 	};
 }
 
@@ -282,7 +281,7 @@ function parseOpenItem(value: unknown, field: string): IWorkPresentationOpenItem
 	return {
 		title: text(item.title, `${field}.title`, WorkPresentationLimits.title, true),
 		detail: text(item.detail, `${field}.detail`, WorkPresentationLimits.text),
-		options,
+		options
 	};
 }
 
@@ -292,7 +291,7 @@ function parseMetric(value: unknown, field: string): IWorkPresentationMetric {
 		label: text(item.label, `${field}.label`, WorkPresentationLimits.label, true),
 		before: text(item.before, `${field}.before`, WorkPresentationLimits.label),
 		after: text(item.after, `${field}.after`, WorkPresentationLimits.label, true),
-		tone: oneOf(item.tone, `${field}.tone`, tones),
+		tone: oneOf(item.tone, `${field}.tone`, tones)
 	};
 }
 
@@ -355,7 +354,7 @@ export function parseWorkPresentation(source: string): WorkPresentationParseResu
 				variants,
 				openItems: list(root.openItems, 'openItems', WorkPresentationLimits.openItems, parseOpenItem),
 				notes: list(root.notes, 'notes', WorkPresentationLimits.listItems, stringItem(WorkPresentationLimits.text)),
-				actions: list(root.actions, 'actions', WorkPresentationLimits.actions, parseAction),
+				actions: list(root.actions, 'actions', WorkPresentationLimits.actions, parseAction)
 			}
 		};
 	} catch (error) {
@@ -374,10 +373,13 @@ const openItemUndecided = 'No decision yet.';
  * for each item, by index, and the items they left undecided.
  */
 export function toWorkPresentationDecisionsMessage(presentation: IWorkPresentation, choices: readonly (number | undefined)[]): string {
-	return [openItemsMessageHeading, ...presentation.openItems.map((item, index) => {
-		const choice = choices[index];
-		return `${index + 1}. ${item.title}: ${choice === undefined ? openItemUndecided : item.options[choice].prompt}`;
-	})].join('\n');
+	return [
+		openItemsMessageHeading,
+		...presentation.openItems.map((item, index) => {
+			const choice = choices[index];
+			return `${index + 1}. ${item.title}: ${choice === undefined ? openItemUndecided : item.options[choice].prompt}`;
+		})
+	].join('\n');
 }
 
 /** The choices in a message from {@link toWorkPresentationDecisionsMessage}, or `undefined` when it is not one. */
@@ -418,19 +420,28 @@ export function mapWorkPresentationMediaPaths(json: string, mapResource: (resour
 	if (!isObject(root)) {
 		return json;
 	}
-	const mapMedia = (media: unknown) => Array.isArray(media) ? media.map(item => {
-		const path = isObject(item) && typeof item.path === 'string' ? item.path.trim() : undefined;
-		if (!isObject(item) || !path || !isLocalMediaPath(path)) {
-			return item;
-		}
-		return { ...item, path: mapResource(toWorkPresentationMediaUri(path)).toString() };
-	}) : media;
+	const mapMedia = (media: unknown) =>
+		Array.isArray(media)
+			? media.map(item => {
+					const path = isObject(item) && typeof item.path === 'string' ? item.path.trim() : undefined;
+					if (!isObject(item) || !path || !isLocalMediaPath(path)) {
+						return item;
+					}
+					return { ...item, path: mapResource(toWorkPresentationMediaUri(path)).toString() };
+				})
+			: media;
 	const variants = root.variants;
-	return JSON.stringify({
-		...root,
-		media: mapMedia(root.media),
-		variants: Array.isArray(variants) ? variants.map(variant => isObject(variant) ? { ...variant, media: mapMedia(variant.media) } : variant) : variants,
-	}, undefined, 2);
+	return JSON.stringify(
+		{
+			...root,
+			media: mapMedia(root.media),
+			variants: Array.isArray(variants)
+				? variants.map(variant => (isObject(variant) ? { ...variant, media: mapMedia(variant.media) } : variant))
+				: variants
+		},
+		undefined,
+		2
+	);
 }
 
 /**
@@ -449,25 +460,36 @@ const mediaInputSchema = {
 		type: {
 			type: 'string',
 			enum: [...mediaTypes],
-			description: '`image` and `video` need `path`; `mermaid` needs `source`; `html` needs the `path` of a script-free HTML file or the HTML in `source`.',
+			description:
+				'`image` and `video` need `path`; `mermaid` needs `source`; `html` needs the `path` of a script-free HTML file or the HTML in `source`.'
 		},
-		path: { type: 'string', description: 'Absolute local path of a file you created: PNG, JPEG, GIF, WebP or SVG for images, MP4 (H.264) or WebM for videos.' },
+		path: {
+			type: 'string',
+			description: 'Absolute local path of a file you created: PNG, JPEG, GIF, WebP or SVG for images, MP4 (H.264) or WebM for videos.'
+		},
 		source: { type: 'string', description: 'The Mermaid diagram, or the HTML of an `html` item without a `path`.' },
-		role: { type: 'string', enum: [...mediaRoles], description: 'Marks the state before or after the change. Give both for a fix, so the user can compare them side by side.' },
+		role: {
+			type: 'string',
+			enum: [...mediaRoles],
+			description: 'Marks the state before or after the change. Give both for a fix, so the user can compare them side by side.'
+		},
 		label: { type: 'string', description: 'A few words, such as "Before" or "Call graph".' },
-		caption: { type: 'string', description: 'One sentence about what to look for.' },
+		caption: { type: 'string', description: 'One sentence about what to look for.' }
 	},
-	required: ['type'],
+	required: ['type']
 };
 
 const actionInputSchema = {
 	type: 'object',
 	properties: {
 		label: { type: 'string', description: 'Button text in title case, such as "Create PR".' },
-		prompt: { type: 'string', description: 'The message you receive as the user\'s next message when they choose this action. Write it as an instruction you can act on directly.' },
-		primary: { type: 'boolean', description: 'Marks the recommended next step.' },
+		prompt: {
+			type: 'string',
+			description: `The message you receive as the user's next message when they choose this action. Write it as an instruction you can act on directly.`
+		},
+		primary: { type: 'boolean', description: 'Marks the recommended next step.' }
 	},
-	required: ['label', 'prompt'],
+	required: ['label', 'prompt']
 };
 
 /** The input schema of the `present_work` tool. {@link parseWorkPresentation} is the authoritative validation. */
@@ -482,12 +504,17 @@ export const workPresentationInputSchema: NonNullable<ToolDefinition['inputSchem
 			properties: {
 				number: { type: 'integer' },
 				title: { type: 'string' },
-				url: { type: 'string', description: 'An https URL.' },
-			},
+				url: { type: 'string', description: 'An https URL.' }
+			}
 		},
 		problem: { type: 'string', description: 'One sentence: what was wrong or missing, in user terms.' },
 		solution: { type: 'string', description: 'One sentence: what you changed or found.' },
-		media: { type: 'array', maxItems: WorkPresentationLimits.media, items: mediaInputSchema, description: 'Recordings, screenshots, diagrams and reports, in the order to show them.' },
+		media: {
+			type: 'array',
+			maxItems: WorkPresentationLimits.media,
+			items: mediaInputSchema,
+			description: 'Recordings, screenshots, diagrams and reports, in the order to show them.'
+		},
 		variants: {
 			type: 'array',
 			maxItems: WorkPresentationLimits.variants,
@@ -499,10 +526,10 @@ export const workPresentationInputSchema: NonNullable<ToolDefinition['inputSchem
 					title: { type: 'string' },
 					summary: { type: 'string', description: 'One sentence on its trade-off.' },
 					media: { type: 'array', items: mediaInputSchema },
-					action: actionInputSchema,
+					action: actionInputSchema
 				},
-				required: ['id', 'title'],
-			},
+				required: ['id', 'title']
+			}
 		},
 		metrics: {
 			type: 'array',
@@ -514,15 +541,15 @@ export const workPresentationInputSchema: NonNullable<ToolDefinition['inputSchem
 					label: { type: 'string' },
 					before: { type: 'string' },
 					after: { type: 'string' },
-					tone: { type: 'string', enum: [...tones], description: 'Whether the change is an improvement (`positive`) or a regression (`negative`).' },
+					tone: { type: 'string', enum: [...tones], description: 'Whether the change is an improvement (`positive`) or a regression (`negative`).' }
 				},
-				required: ['label', 'after'],
-			},
+				required: ['label', 'after']
+			}
 		},
 		openItems: {
 			type: 'array',
 			maxItems: WorkPresentationLimits.openItems,
-			description: 'What you did not resolve and the user has to decide, such as a related problem you found but did not fix. Each item gets its own options. The user picks one option per item, or none, and sends all choices as one message that lists each item\'s `title` with the chosen option\'s `prompt`.',
+			description: `What you did not resolve and the user has to decide, such as a related problem you found but did not fix. Each item gets its own options. The user picks one option per item, or none, and sends all choices as one message that lists each item's \`title\` with the chosen option's \`prompt\`.`,
 			items: {
 				type: 'object',
 				properties: {
@@ -537,18 +564,31 @@ export const workPresentationInputSchema: NonNullable<ToolDefinition['inputSchem
 							type: 'object',
 							properties: {
 								label: { type: 'string', description: 'Button text in title case, such as "Fix Now".' },
-								prompt: { type: 'string', description: 'What you will do when the user chooses this, written as an instruction you can act on directly.' },
+								prompt: {
+									type: 'string',
+									description: 'What you will do when the user chooses this, written as an instruction you can act on directly.'
+								}
 							},
-							required: ['label', 'prompt'],
-						},
-					},
+							required: ['label', 'prompt']
+						}
+					}
 				},
-				required: ['title', 'options'],
-			},
+				required: ['title', 'options']
+			}
 		},
 		changes: { type: 'array', maxItems: WorkPresentationLimits.listItems, items: { type: 'string' }, description: 'Short bullets of what changed.' },
-		notes: { type: 'array', maxItems: WorkPresentationLimits.listItems, items: { type: 'string' }, description: 'Only what should change the user\'s decision, such as a part that is unfinished or a known regression. Do not report what you tested.' },
-		actions: { type: 'array', maxItems: WorkPresentationLimits.actions, items: actionInputSchema, description: 'The next steps you expect the user to choose from, usually 2 to 4.' },
+		notes: {
+			type: 'array',
+			maxItems: WorkPresentationLimits.listItems,
+			items: { type: 'string' },
+			description: `Only what should change the user's decision, such as a part that is unfinished or a known regression. Do not report what you tested.`
+		},
+		actions: {
+			type: 'array',
+			maxItems: WorkPresentationLimits.actions,
+			items: actionInputSchema,
+			description: 'The next steps you expect the user to choose from, usually 2 to 4.'
+		}
 	},
-	required: ['title', 'solution'],
+	required: ['title', 'solution']
 };

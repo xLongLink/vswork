@@ -25,7 +25,6 @@ import { buildTestSession } from '../../common/testSessionBuilder.js';
 import { Context } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
 
 suite('Sessions list read state', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const built = buildTestSession({ id: 's1', title: 'Session' });
@@ -33,9 +32,17 @@ suite('Sessions list read state', () => {
 	const main: IChat = built.mainChat.chat;
 	const side: IChat = { ...main, resource: session.resource.with({ fragment: 'side' }) };
 
-	test('in an editor window, the list\'s read-state commands mark what the Sessions view and the chat tabs target', async () => {
-		const readMenus = () => MenuRegistry.getMenuItems(SessionItemContextMenuId).filter(isIMenuItem).filter(item => item.command.id === SESSIONS_LIST_MARK_READ_COMMAND_ID || item.command.id === SESSIONS_LIST_MARK_UNREAD_COMMAND_ID).length;
-		const listKeybindings = () => KeybindingsRegistry.getDefaultKeybindings().filter(rule => (rule.command === SESSIONS_LIST_MARK_READ_COMMAND_ID || rule.command === SESSIONS_LIST_MARK_UNREAD_COMMAND_ID) && rule.when?.serialize().includes('!isSessionsWindow')).length;
+	test(`in an editor window, the list's read-state commands mark what the Sessions view and the chat tabs target`, async () => {
+		const readMenus = () =>
+			MenuRegistry.getMenuItems(SessionItemContextMenuId)
+				.filter(isIMenuItem)
+				.filter(item => item.command.id === SESSIONS_LIST_MARK_READ_COMMAND_ID || item.command.id === SESSIONS_LIST_MARK_UNREAD_COMMAND_ID).length;
+		const listKeybindings = () =>
+			KeybindingsRegistry.getDefaultKeybindings().filter(
+				rule =>
+					(rule.command === SESSIONS_LIST_MARK_READ_COMMAND_ID || rule.command === SESSIONS_LIST_MARK_UNREAD_COMMAND_ID) &&
+					rule.when?.serialize().includes('!isSessionsWindow')
+			).length;
 		const menusBefore = readMenus();
 		const keybindingsBefore = listKeybindings();
 		// As the Agents view registers them in an editor window, once the Sessions view shows
@@ -46,31 +53,56 @@ suite('Sessions list read state', () => {
 
 		const marked: string[] = [];
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			markRead: async target => { marked.push(`read ${target.sessionId}`); },
-			markUnread: async target => { marked.push(`unread ${target.sessionId}`); },
-			markChatRead: async (_target, chat) => { marked.push(`read chat ${chat.resource.fragment}`); },
-			markChatUnread: async (_target, chat) => { marked.push(`unread chat ${chat.resource.fragment}`); },
-		}));
-		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({
-			executeCommand: async <R>(id: string, ...args: unknown[]) => instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor, ...args)) as R,
-		}));
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				markRead: async target => {
+					marked.push(`read ${target.sessionId}`);
+				},
+				markUnread: async target => {
+					marked.push(`unread ${target.sessionId}`);
+				},
+				markChatRead: async (_target, chat) => {
+					marked.push(`read chat ${chat.resource.fragment}`);
+				},
+				markChatUnread: async (_target, chat) => {
+					marked.push(`unread chat ${chat.resource.fragment}`);
+				}
+			})
+		);
+		instantiationService.stub(
+			ICommandService,
+			upcastPartial<ICommandService>({
+				executeCommand: async <R>(id: string, ...args: unknown[]) =>
+					instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor, ...args)) as R
+			})
+		);
 		// As a chat tab, a session's main chat, a session row and a selection run them
 		const commandService = instantiationService.get(ICommandService);
-		for (const [commandId, context] of [[SESSIONS_LIST_MARK_READ_COMMAND_ID, { session, chat: side }], [SESSIONS_LIST_MARK_UNREAD_COMMAND_ID, { session, chat: main }], [SESSIONS_LIST_MARK_READ_COMMAND_ID, session], [SESSIONS_LIST_MARK_UNREAD_COMMAND_ID, [session]]] as const) {
+		for (const [commandId, context] of [
+			[SESSIONS_LIST_MARK_READ_COMMAND_ID, { session, chat: side }],
+			[SESSIONS_LIST_MARK_UNREAD_COMMAND_ID, { session, chat: main }],
+			[SESSIONS_LIST_MARK_READ_COMMAND_ID, session],
+			[SESSIONS_LIST_MARK_UNREAD_COMMAND_ID, [session]]
+		] as const) {
 			await commandService.executeCommand(commandId, context);
 		}
 		registrations.dispose();
 
-		assert.deepStrictEqual({ marked, added }, {
-			marked: ['read chat side', 'unread s1', 'read s1', 'unread s1'],
-			added: { menus: 2, keybindings: 2 },
-		});
+		assert.deepStrictEqual(
+			{ marked, added },
+			{
+				marked: ['read chat side', 'unread s1', 'read s1', 'unread s1'],
+				added: { menus: 2, keybindings: 2 }
+			}
+		);
 	});
 
-	test('F2 renames in the sessions list of either window, and from a chat\'s input only in the Agents window', () => {
+	test(`F2 renames in the sessions list of either window, and from a chat's input only in the Agents window`, () => {
 		const registrations = registerSessionsListActions();
-		const rule = KeybindingsRegistry.getDefaultKeybindings().find(rule => rule.command === RENAME_SESSION_COMMAND_ID && rule.when?.keys().includes(FocusedViewContext.key));
+		const rule = KeybindingsRegistry.getDefaultKeybindings().find(
+			rule => rule.command === RENAME_SESSION_COMMAND_ID && rule.when?.keys().includes(FocusedViewContext.key)
+		);
 		const evaluate = (sessionsWindow: boolean, inList: boolean) => {
 			const context = new Context(1, null);
 			context.setValue(IsSessionsWindowContext.key, sessionsWindow);
@@ -83,7 +115,12 @@ suite('Sessions list read state', () => {
 			}
 			return !!rule?.when?.evaluate(context);
 		};
-		const result = { editorList: evaluate(false, true), editorChatInput: evaluate(false, false), agentsList: evaluate(true, true), agentsChatInput: evaluate(true, false) };
+		const result = {
+			editorList: evaluate(false, true),
+			editorChatInput: evaluate(false, false),
+			agentsList: evaluate(true, true),
+			agentsChatInput: evaluate(true, false)
+		};
 		registrations.dispose();
 
 		assert.deepStrictEqual(result, { editorList: true, editorChatInput: false, agentsList: true, agentsChatInput: true });

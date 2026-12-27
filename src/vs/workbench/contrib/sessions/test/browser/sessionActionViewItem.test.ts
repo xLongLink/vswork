@@ -25,7 +25,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '../../../../../platform/chat/common/sessionArchiveActions.js';
 import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { ARCHIVE_SESSION_COMMAND_ID, ARCHIVE_SESSION_GROUP_COMMAND_ID } from '../../common/sessionCommands.js';
-import { createSessionActionViewItemProvider, getSessionArchiveActionViewItemOptions, SessionArchiveActionViewItem } from '../../browser/sessionActionViewItem.js';
+import {
+	createSessionActionViewItemProvider,
+	getSessionArchiveActionViewItemOptions,
+	SessionArchiveActionViewItem
+} from '../../browser/sessionActionViewItem.js';
 
 suite('SessionActionViewItem', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -37,43 +41,76 @@ suite('SessionActionViewItem', () => {
 			undefined,
 			undefined,
 			undefined,
-			new class extends mock<IContextKeyService>() {
-				override contextMatchesRules(): boolean { return true; }
-			}(),
-			new class extends mock<ICommandService>() {
-				override async executeCommand(): Promise<undefined> { return undefined; }
-			}(),
+			new (class extends mock<IContextKeyService>() {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})(),
+			new (class extends mock<ICommandService>() {
+				override async executeCommand(): Promise<undefined> {
+					return undefined;
+				}
+			})()
 		);
 	}
 
-	function createArchiveActionViewItem(run: () => Promise<void>, options: IMenuEntryActionViewItemOptions = { onClickAnimation: ClickAnimation.Confetti }, viewItemType: 'base' | 'session' = 'base'): MenuEntryActionViewItem {
+	function createArchiveActionViewItem(
+		run: () => Promise<void>,
+		options: IMenuEntryActionViewItemOptions = { onClickAnimation: ClickAnimation.Confetti },
+		viewItemType: 'base' | 'session' = 'base'
+	): MenuEntryActionViewItem {
 		const action = new MenuItemAction(
 			{ id: ARCHIVE_SESSION_COMMAND_ID, title: ARCHIVE_SESSION_COMMAND_ID },
 			undefined,
 			undefined,
 			undefined,
 			undefined,
-			new class extends mock<IContextKeyService>() {
-				override contextMatchesRules(): boolean { return true; }
-			}(),
-			new class extends mock<ICommandService>() {
+			new (class extends mock<IContextKeyService>() {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})(),
+			new (class extends mock<ICommandService>() {
 				override async executeCommand<R = unknown>(): Promise<R | undefined> {
 					await run();
 					return undefined;
 				}
-			}(),
+			})()
 		);
-		const keybindingService = new class extends mock<IKeybindingService>() { }();
+		const keybindingService = new (class extends mock<IKeybindingService>() {})();
 		const notificationService = new TestNotificationService();
-		const contextKeyService = new class extends mock<IContextKeyService>() { }();
+		const contextKeyService = new (class extends mock<IContextKeyService>() {})();
 		const themeService = new TestThemeService();
-		const contextMenuService = new class extends mock<IContextMenuService>() { }();
-		const accessibilityService = new class extends TestAccessibilityService {
-			override isMotionReduced(): boolean { return false; }
-		}();
-		const viewItem = disposables.add(viewItemType === 'session'
-			? new SessionArchiveActionViewItem(action, options, new TestExperimentTriggerTelemetryService(), keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService)
-			: new MenuEntryActionViewItem(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService));
+		const contextMenuService = new (class extends mock<IContextMenuService>() {})();
+		const accessibilityService = new (class extends TestAccessibilityService {
+			override isMotionReduced(): boolean {
+				return false;
+			}
+		})();
+		const viewItem = disposables.add(
+			viewItemType === 'session'
+				? new SessionArchiveActionViewItem(
+						action,
+						options,
+						new TestExperimentTriggerTelemetryService(),
+						keybindingService,
+						notificationService,
+						contextKeyService,
+						themeService,
+						contextMenuService,
+						accessibilityService
+					)
+				: new MenuEntryActionViewItem(
+						action,
+						options,
+						keybindingService,
+						notificationService,
+						contextKeyService,
+						themeService,
+						contextMenuService,
+						accessibilityService
+					)
+		);
 		viewItem.actionRunner = disposables.add(new ActionRunner());
 		viewItem.element = dom.$('button');
 		return viewItem;
@@ -87,15 +124,18 @@ suite('SessionActionViewItem', () => {
 		instantiationService.stubInstance<SessionArchiveActionViewItem>(SessionArchiveActionViewItem, expected);
 		const provider = createSessionActionViewItemProvider(instantiationService, configurationService);
 
-		assert.deepStrictEqual({
-			archive: provider(createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID), {}),
-			archiveGroup: provider(createMenuItemAction(ARCHIVE_SESSION_GROUP_COMMAND_ID), {}),
-			other: provider(createMenuItemAction('sessions.other'), {}),
-		}, {
-			archive: expected,
-			archiveGroup: expected,
-			other: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				archive: provider(createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID), {}),
+				archiveGroup: provider(createMenuItemAction(ARCHIVE_SESSION_GROUP_COMMAND_ID), {}),
+				other: provider(createMenuItemAction('sessions.other'), {})
+			},
+			{
+				archive: expected,
+				archiveGroup: expected,
+				other: undefined
+			}
+		);
 	});
 
 	test('uses an archive action view item when disabled', () => {
@@ -104,38 +144,45 @@ suite('SessionActionViewItem', () => {
 		instantiationService.stubInstance<SessionArchiveActionViewItem>(SessionArchiveActionViewItem, expected);
 		const provider = createSessionActionViewItemProvider(instantiationService, new TestConfigurationService());
 
-		assert.deepStrictEqual([
-			provider(createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID), {}),
-			provider(createMenuItemAction(ARCHIVE_SESSION_GROUP_COMMAND_ID), {}),
-		], [expected, expected]);
+		assert.deepStrictEqual(
+			[provider(createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID), {}), provider(createMenuItemAction(ARCHIVE_SESSION_GROUP_COMMAND_ID), {})],
+			[expected, expected]
+		);
 	});
 
 	for (const reducedMotion of [false, true]) {
 		test(`reports the confetti experiment trigger when Mark as Done is clicked without confetti${reducedMotion ? ', except with reduced motion' : ''}`, async () => {
 			const telemetryService = new TestExperimentTriggerTelemetryService();
-			const viewItem = disposables.add(new SessionArchiveActionViewItem(
-				createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID),
-				getSessionArchiveActionViewItemOptions({}, new TestConfigurationService({ [SESSIONS_MARK_AS_DONE_CONFETTI_SETTING]: false })),
-				telemetryService,
-				new class extends mock<IKeybindingService>() { }(),
-				new TestNotificationService(),
-				new class extends mock<IContextKeyService>() { }(),
-				new TestThemeService(),
-				new class extends mock<IContextMenuService>() { }(),
-				new class extends TestAccessibilityService {
-					override isMotionReduced(): boolean { return reducedMotion; }
-				}(),
-			));
+			const viewItem = disposables.add(
+				new SessionArchiveActionViewItem(
+					createMenuItemAction(ARCHIVE_SESSION_COMMAND_ID),
+					getSessionArchiveActionViewItemOptions({}, new TestConfigurationService({ [SESSIONS_MARK_AS_DONE_CONFETTI_SETTING]: false })),
+					telemetryService,
+					new (class extends mock<IKeybindingService>() {})(),
+					new TestNotificationService(),
+					new (class extends mock<IContextKeyService>() {})(),
+					new TestThemeService(),
+					new (class extends mock<IContextMenuService>() {})(),
+					new (class extends TestAccessibilityService {
+						override isMotionReduced(): boolean {
+							return reducedMotion;
+						}
+					})()
+				)
+			);
 			viewItem.actionRunner = disposables.add(new ActionRunner());
 			viewItem.element = dom.$('button');
 
 			const beforeClick = [...telemetryService.triggers];
 			await viewItem.onClick(new MouseEvent('click'));
 
-			assert.deepStrictEqual({ beforeClick, afterClick: telemetryService.triggers }, {
-				beforeClick: [],
-				afterClick: reducedMotion ? [] : [`config.${SESSIONS_MARK_AS_DONE_CONFETTI_SETTING}`],
-			});
+			assert.deepStrictEqual(
+				{ beforeClick, afterClick: telemetryService.triggers },
+				{
+					beforeClick: [],
+					afterClick: reducedMotion ? [] : [`config.${SESSIONS_MARK_AS_DONE_CONFETTI_SETTING}`]
+				}
+			);
 		});
 	}
 
@@ -147,13 +194,16 @@ suite('SessionActionViewItem', () => {
 		await configurationService.setUserConfiguration(SESSIONS_MARK_AS_DONE_CONFETTI_SETTING, true);
 		const enabled = options.onClickAnimation;
 
-		assert.deepStrictEqual({
-			disabled,
-			enabled,
-		}, {
-			disabled: undefined,
-			enabled: ClickAnimation.Confetti,
-		});
+		assert.deepStrictEqual(
+			{
+				disabled,
+				enabled
+			},
+			{
+				disabled: undefined,
+				enabled: ClickAnimation.Confetti
+			}
+		);
 	});
 
 	test('keeps post-action animations limited to successful completion', async () => {
@@ -172,15 +222,18 @@ suite('SessionActionViewItem', () => {
 		await failure.error(new Error('Archive failed'));
 		await failingClick;
 
-		assert.deepStrictEqual({
-			animationBeforeSuccess,
-			animationAfterSuccess: !!animationAfterSuccess,
-			animationAfterFailure: document.body.querySelector('.animation-overlay'),
-		}, {
-			animationBeforeSuccess: null,
-			animationAfterSuccess: true,
-			animationAfterFailure: null,
-		});
+		assert.deepStrictEqual(
+			{
+				animationBeforeSuccess,
+				animationAfterSuccess: !!animationAfterSuccess,
+				animationAfterFailure: document.body.querySelector('.animation-overlay')
+			},
+			{
+				animationBeforeSuccess: null,
+				animationAfterSuccess: true,
+				animationAfterFailure: null
+			}
+		);
 	});
 
 	test('starts archive animation before action completion', async () => {
@@ -194,13 +247,16 @@ suite('SessionActionViewItem', () => {
 		const animationsAfterFailure = document.body.querySelectorAll('.animation-overlay');
 		animationBeforeCompletion?.remove();
 
-		assert.deepStrictEqual({
-			animationBeforeCompletion: !!animationBeforeCompletion,
-			animationCountAfterFailure: animationsAfterFailure.length,
-		}, {
-			animationBeforeCompletion: true,
-			animationCountAfterFailure: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				animationBeforeCompletion: !!animationBeforeCompletion,
+				animationCountAfterFailure: animationsAfterFailure.length
+			},
+			{
+				animationBeforeCompletion: true,
+				animationCountAfterFailure: 1
+			}
+		);
 	});
 
 	for (const confirmed of [false, true]) {
@@ -208,13 +264,16 @@ suite('SessionActionViewItem', () => {
 			const context = { confirmed };
 			const configurationService = new TestConfigurationService({ [SESSIONS_MARK_AS_DONE_CONFETTI_SETTING]: true });
 			let checkedContext: unknown;
-			const viewItem = createArchiveActionViewItem(async () => {
-				viewItem.dispose();
-				viewItem.setActionContext(undefined);
-			}, getSessionArchiveActionViewItemOptions({}, configurationService, value => {
-				checkedContext = value;
-				return value === context && confirmed;
-			}));
+			const viewItem = createArchiveActionViewItem(
+				async () => {
+					viewItem.dispose();
+					viewItem.setActionContext(undefined);
+				},
+				getSessionArchiveActionViewItemOptions({}, configurationService, value => {
+					checkedContext = value;
+					return value === context && confirmed;
+				})
+			);
 			viewItem.setActionContext(context);
 			await viewItem.onClick(new MouseEvent('click'));
 			const overlay = document.body.querySelector('.animation-overlay');
@@ -230,11 +289,15 @@ suite('SessionActionViewItem', () => {
 		const row = dom.append(workbench, dom.$('div'));
 		const completion = new DeferredPromise<void>();
 		const configurationService = new TestConfigurationService({ [SESSIONS_MARK_AS_DONE_CONFETTI_SETTING]: true });
-		const viewItem = createArchiveActionViewItem(() => {
-			viewItem.dispose();
-			row.remove();
-			return completion.p;
-		}, getSessionArchiveActionViewItemOptions({}, configurationService), 'session');
+		const viewItem = createArchiveActionViewItem(
+			() => {
+				viewItem.dispose();
+				row.remove();
+				return completion.p;
+			},
+			getSessionArchiveActionViewItemOptions({}, configurationService),
+			'session'
+		);
 		const button = viewItem.element!;
 		button.style.cssText = 'position: fixed; left: 120px; top: 80px; width: 48px; height: 24px; box-sizing: border-box;';
 		row.appendChild(button);
@@ -247,21 +310,24 @@ suite('SessionActionViewItem', () => {
 		const overlay = document.querySelector<HTMLElement>('.animation-overlay');
 		disposables.add(toDisposable(() => overlay?.remove()));
 		const particle = overlay?.querySelector<HTMLElement>('.animation-confetti-particle');
-		assert.deepStrictEqual({
-			animationBeforeCompletion,
-			element: viewItem.element,
-			buttonConnected: button.isConnected,
-			bounds: overlay && [overlay.style.left, overlay.style.top, overlay.style.width, overlay.style.height],
-			particleOrigin: particle && [particle.style.left, particle.style.top],
-			inheritsWorkbenchTheme: overlay?.parentElement === workbench,
-		}, {
-			animationBeforeCompletion: overlay,
-			element: undefined,
-			buttonConnected: false,
-			bounds: ['120px', '80px', '48px', '24px'],
-			particleOrigin: ['24px', '12px'],
-			inheritsWorkbenchTheme: true,
-		});
+		assert.deepStrictEqual(
+			{
+				animationBeforeCompletion,
+				element: viewItem.element,
+				buttonConnected: button.isConnected,
+				bounds: overlay && [overlay.style.left, overlay.style.top, overlay.style.width, overlay.style.height],
+				particleOrigin: particle && [particle.style.left, particle.style.top],
+				inheritsWorkbenchTheme: overlay?.parentElement === workbench
+			},
+			{
+				animationBeforeCompletion: overlay,
+				element: undefined,
+				buttonConnected: false,
+				bounds: ['120px', '80px', '48px', '24px'],
+				particleOrigin: ['24px', '12px'],
+				inheritsWorkbenchTheme: true
+			}
+		);
 	});
 
 	test('does not animate when archiving fails after disposing the view item', async () => {
@@ -274,12 +340,15 @@ suite('SessionActionViewItem', () => {
 		await failure.error(new Error('Archive failed'));
 		await click;
 
-		assert.deepStrictEqual({
-			element: viewItem.element,
-			animation: document.querySelector('.animation-overlay'),
-		}, {
-			element: undefined,
-			animation: null,
-		});
+		assert.deepStrictEqual(
+			{
+				element: viewItem.element,
+				animation: document.querySelector('.animation-overlay')
+			},
+			{
+				element: undefined,
+				animation: null
+			}
+		);
 	});
 });

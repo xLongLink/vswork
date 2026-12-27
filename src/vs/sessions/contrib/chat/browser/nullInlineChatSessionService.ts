@@ -16,7 +16,7 @@ class NullInlineChatSessionService implements IInlineChatSessionService {
 	readonly onWillStartSession: Event<IActiveCodeEditor> = Event.None;
 	readonly onDidChangeSessions: Event<this> = Event.None;
 
-	dispose(): void { }
+	dispose(): void {}
 
 	async createSession(_editor: ICodeEditor, _isNotebook: boolean, _token: CancellationToken): Promise<IInlineChatSession> {
 		throw new Error('Inline chat sessions are not supported in the sessions window');

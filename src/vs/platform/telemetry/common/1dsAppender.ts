@@ -35,15 +35,19 @@ export function applyEnvelopeDefaults(envelope: ITelemetryItem, isInternalMachin
 	if (isInternalMachine || baseData?.measurements?.['common.msftInternal'] === 1) {
 		envelope.ext.utc = envelope.ext.utc ?? {};
 		// Sets it to be internal only based on Windows UTC flagging
-		envelope.ext.utc.flags = 0x0000811ECD;
+		envelope.ext.utc.flags = 0x0000811ecd;
 	}
 }
 
 async function getClient(instrumentationKey: string, addInternalFlag?: boolean, xhrOverride?: IXHROverride): Promise<IAppInsightsCore> {
-	// eslint-disable-next-line local/code-amd-node-module
-	const oneDs = isWeb ? await importAMDNodeModule<typeof import('@microsoft/1ds-core-js')>('@microsoft/1ds-core-js', 'bundle/ms.core.min.js') : await import('@microsoft/1ds-core-js');
-	// eslint-disable-next-line local/code-amd-node-module
-	const postPlugin = isWeb ? await importAMDNodeModule<typeof import('@microsoft/1ds-post-js')>('@microsoft/1ds-post-js', 'bundle/ms.post.min.js') : await import('@microsoft/1ds-post-js');
+	const oneDs = isWeb
+		? await importAMDNodeModule<typeof import('@microsoft/1ds-core-js')>('@microsoft/1ds-core-js', 'bundle/ms.core.min.js')
+		: // eslint-disable-next-line local/code-amd-node-module
+			await import('@microsoft/1ds-core-js');
+	const postPlugin = isWeb
+		? await importAMDNodeModule<typeof import('@microsoft/1ds-post-js')>('@microsoft/1ds-post-js', 'bundle/ms.post.min.js')
+		: // eslint-disable-next-line local/code-amd-node-module
+			await import('@microsoft/1ds-post-js');
 
 	const appInsightsCore = new oneDs.AppInsightsCore();
 	const collectorChannelPlugin: PostChannel = new postPlugin.PostChannel();
@@ -56,9 +60,7 @@ async function getClient(instrumentationKey: string, addInternalFlag?: boolean, 
 		disableCookiesUsage: true,
 		disableDbgExt: true,
 		disableInstrumentationKeyValidation: true,
-		channels: [[
-			collectorChannelPlugin
-		]]
+		channels: [[collectorChannelPlugin]]
 	};
 
 	if (xhrOverride) {
@@ -81,7 +83,6 @@ async function getClient(instrumentationKey: string, addInternalFlag?: boolean, 
 
 // TODO @lramos15 maybe make more in line with src/vs/platform/telemetry/browser/appInsightsAppender.ts with caching support
 export abstract class AbstractOneDataSystemAppender implements ITelemetryAppender {
-
 	protected _aiCoreOrKey: IAppInsightsCore | string | undefined;
 	private _asyncAiCore: Promise<IAppInsightsCore> | null;
 	protected readonly endPointUrl = endpointUrl;
@@ -121,10 +122,10 @@ export abstract class AbstractOneDataSystemAppender implements ITelemetryAppende
 		}
 
 		this._asyncAiCore.then(
-			(aiClient) => {
+			aiClient => {
 				callback(aiClient);
 			},
-			(err) => {
+			err => {
 				onUnexpectedError(err);
 				console.error(err);
 			}
@@ -140,20 +141,20 @@ export abstract class AbstractOneDataSystemAppender implements ITelemetryAppende
 		const name = this._eventPrefix + '/' + eventName;
 
 		try {
-			this._withAIClient((aiClient) => {
+			this._withAIClient(aiClient => {
 				aiClient.pluginVersionString = validatedData?.properties.version ?? 'Unknown';
 				aiClient.track({
 					name,
 					baseData: { name, properties: validatedData?.properties, measurements: validatedData?.measurements }
 				});
 			});
-		} catch { }
+		} catch {}
 	}
 
 	flush(): Promise<void> {
 		if (this._aiCoreOrKey) {
 			return new Promise(resolve => {
-				this._withAIClient((aiClient) => {
+				this._withAIClient(aiClient => {
 					aiClient.unload(true, () => {
 						this._aiCoreOrKey = undefined;
 						resolve(undefined);

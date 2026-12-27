@@ -25,12 +25,10 @@ export class ChatDefaultModelNames extends Disposable {
 
 	private _namesKey = '';
 
-	constructor(
-		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-	) {
+	constructor(@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService) {
 		super();
 		this._register(this._languageModelsService.onDidChangeLanguageModels(() => this._update()));
-		this._register(toDisposable(() => publishedModels = []));
+		this._register(toDisposable(() => (publishedModels = [])));
 		this._update();
 	}
 
@@ -38,7 +36,9 @@ export class ChatDefaultModelNames extends Disposable {
 		publishedModels = getRegisteredLanguageModels(this._languageModelsService);
 		// Only what naming reads, so republishing the same models does not refresh Settings.
 		const namesKey = publishedModels
-			.map(({ metadata }) => [metadata.targetChatSessionType, metadata.id, metadata.family, metadata.version, metadata.name, metadata.autoModelFusion].join('\u0000'))
+			.map(({ metadata }) =>
+				[metadata.targetChatSessionType, metadata.id, metadata.family, metadata.version, metadata.name, metadata.autoModelFusion].join('\u0000')
+			)
 			.sort()
 			.join('\u0001');
 		if (namesKey === this._namesKey) {
@@ -47,7 +47,7 @@ export class ChatDefaultModelNames extends Disposable {
 		this._namesKey = namesKey;
 		Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).notifyConfigurationSchemaUpdated({
 			id: 'chatSidebar',
-			properties: { [ChatConfiguration.DefaultModel]: {} },
+			properties: { [ChatConfiguration.DefaultModel]: {} }
 		});
 	}
 }

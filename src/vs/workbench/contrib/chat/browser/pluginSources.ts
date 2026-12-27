@@ -24,7 +24,15 @@ import { TerminalCapability, type ITerminalCommand } from '../../../../platform/
 import { ITerminalInstance, ITerminalService } from '../../terminal/browser/terminal.js';
 import { IEnsureRepositoryOptions, IPullRepositoryOptions } from '../common/plugins/agentPluginRepositoryService.js';
 import { getGitUrlCacheSegments, getPluginCacheUri, gitRevisionCacheSuffix } from '../common/plugins/marketplaceReference.js';
-import { IGitHubPluginSource, IGitUrlPluginSource, IMarketplacePlugin, INpmPluginSource, IPipPluginSource, IPluginSourceDescriptor, PluginSourceKind } from '../common/plugins/pluginMarketplaceService.js';
+import {
+	IGitHubPluginSource,
+	IGitUrlPluginSource,
+	IMarketplacePlugin,
+	INpmPluginSource,
+	IPipPluginSource,
+	IPluginSourceDescriptor,
+	PluginSourceKind
+} from '../common/plugins/pluginMarketplaceService.js';
 import { IPluginSource } from '../common/plugins/pluginSource.js';
 import { IPluginGitService } from '../common/plugins/pluginGitService.js';
 
@@ -60,8 +68,8 @@ abstract class AbstractGitPluginSource implements IPluginSource {
 		@ILogService protected readonly _logService: ILogService,
 		@INotificationService protected readonly _notificationService: INotificationService,
 		@IPluginGitService protected readonly _pluginGit: IPluginGitService,
-		@IProgressService protected readonly _progressService: IProgressService,
-	) { }
+		@IProgressService protected readonly _progressService: IProgressService
+	) {}
 
 	abstract getInstallUri(cacheRoot: URI, descriptor: IPluginSourceDescriptor): URI;
 	abstract getLabel(descriptor: IPluginSourceDescriptor): string;
@@ -144,10 +152,10 @@ abstract class AbstractGitPluginSource implements IPluginSource {
 						location: ProgressLocation.Notification,
 						telemetry: NotificationTelemetryId.PluginRepositoryUpdate,
 						title: localize('updatingPluginSource', "Updating plugin '{0}'...", updateLabel),
-						cancellable: true,
+						cancellable: true
 					},
 					() => doUpdate(cts),
-					() => cts.dispose(true),
+					() => cts.dispose(true)
 				);
 			} finally {
 				cts.dispose();
@@ -157,7 +165,7 @@ abstract class AbstractGitPluginSource implements IPluginSource {
 			if (!options?.silent) {
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: localize('pullPluginSourceFailed', "Failed to update plugin '{0}': {1}", failureLabel, err?.message ?? String(err)),
+					message: localize('pullPluginSourceFailed', "Failed to update plugin '{0}': {1}", failureLabel, err?.message ?? String(err))
 				});
 			}
 			throw err;
@@ -174,19 +182,19 @@ abstract class AbstractGitPluginSource implements IPluginSource {
 					location: ProgressLocation.Notification,
 					telemetry: NotificationTelemetryId.PluginRepositoryClone,
 					title: progressTitle,
-					cancellable: true,
+					cancellable: true
 				},
 				async () => {
 					await this._fileService.createFolder(dirname(repoDir));
 					await this._pluginGit.cloneRepository(cloneUrl, repoDir, ref, cts.token);
 				},
-				() => cts.dispose(true),
+				() => cts.dispose(true)
 			);
 		} catch (err) {
 			this._logService.error(`[${this.kind}] Failed to clone ${cloneUrl}:`, err);
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('cloneFailed', "Failed to install plugin '{0}': {1}", failureLabel, err?.message ?? String(err)),
+				message: localize('cloneFailed', "Failed to install plugin '{0}': {1}", failureLabel, err?.message ?? String(err))
 			});
 			throw err;
 		} finally {
@@ -211,7 +219,12 @@ abstract class AbstractGitPluginSource implements IPluginSource {
 			this._logService.error(`[${this.kind}] Failed to checkout revision for '${failureLabel}':`, err);
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('checkoutPluginSourceFailed', "Failed to checkout plugin '{0}' to requested revision: {1}", failureLabel, err?.message ?? String(err)),
+				message: localize(
+					'checkoutPluginSourceFailed',
+					"Failed to checkout plugin '{0}' to requested revision: {1}",
+					failureLabel,
+					err?.message ?? String(err)
+				)
 			});
 			throw err;
 		}
@@ -332,7 +345,6 @@ export class GitUrlPluginSource extends AbstractGitPluginSource {
 	protected _displayLabel(descriptor: IPluginSourceDescriptor): string {
 		return (descriptor as IGitUrlPluginSource).url;
 	}
-
 }
 
 // ---------------------------------------------------------------------------
@@ -347,8 +359,8 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 		@ILogService protected readonly _logService: ILogService,
 		@INotificationService protected readonly _notificationService: INotificationService,
 		@IProgressService protected readonly _progressService: IProgressService,
-		@ITerminalService protected readonly _terminalService: ITerminalService,
-	) { }
+		@ITerminalService protected readonly _terminalService: ITerminalService
+	) {}
 
 	abstract getInstallUri(cacheRoot: URI, descriptor: IPluginSourceDescriptor): URI;
 	abstract getLabel(descriptor: IPluginSourceDescriptor): string;
@@ -383,7 +395,12 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 		return true;
 	}
 
-	async runInstall(installDir: URI, pluginDir: URI, plugin: IMarketplacePlugin, options?: { silent?: boolean; token?: CancellationToken }): Promise<{ pluginDir: URI } | undefined> {
+	async runInstall(
+		installDir: URI,
+		pluginDir: URI,
+		plugin: IMarketplacePlugin,
+		options?: { silent?: boolean; token?: CancellationToken }
+	): Promise<{ pluginDir: URI } | undefined> {
 		if (options?.token?.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -415,7 +432,12 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 		if (!exists) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('packagePluginNotFound', "{0} package '{1}' was not found after installation.", this._managerName, this.getLabel(plugin.sourceDescriptor)),
+				message: localize(
+					'packagePluginNotFound',
+					"{0} package '{1}' was not found after installation.",
+					this._managerName,
+					this.getLabel(plugin.sourceDescriptor)
+				)
 			});
 			return undefined;
 		}
@@ -433,10 +455,8 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 					severity: Severity.Info,
 					message: localize('confirmPluginInstallNotification', "Plugin '{0}' wants to run: {1}", pluginName, command),
 					actions: {
-						primary: [
-							new Action('installPlugin', localize('install', "Install"), undefined, true, async () => resolve(true)),
-						],
-					},
+						primary: [new Action('installPlugin', localize('install', 'Install'), undefined, true, async () => resolve(true))]
+					}
 				});
 
 				Event.once(n.onDidClose)(() => resolve(false));
@@ -446,8 +466,8 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 		const { confirmed } = await this._dialogService.confirm({
 			type: 'question',
 			message: localize('confirmPluginInstall', "Install Plugin '{0}'?", pluginName),
-			detail: localize('confirmPluginInstallDetail', "This will run the following command in a terminal:\n\n{0}", command),
-			primaryButton: localize({ key: 'confirmInstall', comment: ['&& denotes a mnemonic'] }, "&&Install"),
+			detail: localize('confirmPluginInstallDetail', 'This will run the following command in a terminal:\n\n{0}', command),
+			primaryButton: localize({ key: 'confirmInstall', comment: ['&& denotes a mnemonic'] }, '&&Install')
 		});
 		return confirmed;
 	}
@@ -460,16 +480,16 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 					location: ProgressLocation.Notification,
 					telemetry: NotificationTelemetryId.PluginPackageOperation,
 					title: progressTitle,
-					cancellable: false,
+					cancellable: false
 				},
 				async () => {
 					terminal = await this._terminalService.createTerminal({
 						config: {
-							name: localize('pluginInstallTerminal', "Plugin Install"),
+							name: localize('pluginInstallTerminal', 'Plugin Install'),
 							forceShellIntegration: true,
 							isTransient: true,
-							isFeatureTerminal: true,
-						},
+							isFeatureTerminal: true
+						}
 					});
 					await terminal.processReady;
 					this._terminalService.setActiveInstance(terminal);
@@ -478,7 +498,7 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 					await terminal.runCommand(command, true);
 					const exitCode = await commandResultPromise;
 					if (exitCode !== 0) {
-						throw new Error(localize('terminalCommandExitCode', "Command exited with code {0}", exitCode));
+						throw new Error(localize('terminalCommandExitCode', 'Command exited with code {0}', exitCode));
 					}
 				}
 			);
@@ -487,7 +507,7 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 			this._logService.error(`[${this.kind}] Terminal command failed:`, err);
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('terminalCommandFailed', "Plugin installation command failed: {0}", err?.message ?? String(err)),
+				message: localize('terminalCommandFailed', 'Plugin installation command failed: {0}', err?.message ?? String(err))
 			});
 			return { success: false, terminal };
 		}
@@ -512,9 +532,11 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
 				if (!commandDetection) {
 					return;
 				}
-				disposables.add(commandDetection.onCommandFinished((command: ITerminalCommand) => {
-					resolveAndDispose(command.exitCode ?? 0);
-				}));
+				disposables.add(
+					commandDetection.onCommandFinished((command: ITerminalCommand) => {
+						resolveAndDispose(command.exitCode ?? 0);
+					})
+				);
 			};
 
 			attachCommandFinishedListener();

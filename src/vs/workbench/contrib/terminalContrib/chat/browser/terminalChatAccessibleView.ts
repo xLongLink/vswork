@@ -43,7 +43,9 @@ export class TerminalInlineChatAccessibleView implements IAccessibleViewImplemen
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.TerminalChat,
 			{ type: AccessibleViewType.View },
-			() => { return responseContent; },
+			() => {
+				return responseContent;
+			},
 			() => {
 				controller.focus();
 			},

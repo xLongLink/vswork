@@ -10,7 +10,10 @@ import { InstantiationType, registerSingleton } from '../../../../../../platform
 import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { IUserDataProfileService } from '../../../../../services/userDataProfile/common/userDataProfile.js';
-import { AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY, migrateCustomizationEnablementToApplicationStorage } from '../../../common/customizationEnablementStorage.js';
+import {
+	AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY,
+	migrateCustomizationEnablementToApplicationStorage
+} from '../../../common/customizationEnablementStorage.js';
 
 export const IAgentHostToolSetEnablementService = createDecorator<IAgentHostToolSetEnablementService>('agentHostToolSetEnablementService');
 
@@ -123,15 +126,21 @@ export class AgentHostToolSetEnablementService extends Disposable implements IAg
 
 	constructor(
 		@IStorageService private readonly _storageService: IStorageService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
+		@IUserDataProfileService userDataProfileService: IUserDataProfileService
 	) {
 		super();
 		migrateCustomizationEnablementToApplicationStorage(this._storageService, userDataProfileService.currentProfile);
 		this._state = observableValue('agentHostToolSetEnablement', this._load());
 		const storeForListener = this._register(new DisposableStore());
-		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, STORAGE_KEY, storeForListener)(() => {
-			this._state.set(this._load(), undefined);
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				STORAGE_KEY,
+				storeForListener
+			)(() => {
+				this._state.set(this._load(), undefined);
+			})
+		);
 	}
 
 	observe(sessionType: string): IObservable<IToolEnablementState> {
@@ -219,7 +228,7 @@ export class AgentHostToolSetEnablementService extends Disposable implements IAg
 		for (const [sessionType, entry] of state) {
 			out[sessionType] = {
 				toolSets: Object.fromEntries(entry.toolSets),
-				tools: Object.fromEntries(entry.tools),
+				tools: Object.fromEntries(entry.tools)
 			};
 		}
 		this._storageService.store(STORAGE_KEY, JSON.stringify(out), StorageScope.APPLICATION, StorageTarget.MACHINE);

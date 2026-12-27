@@ -12,14 +12,17 @@ import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../.
 import { getBaseBranchLabel } from '../../../../platform/agentHost/common/agentHostGitService.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { ISessionChangesetBaseBranchCandidates, ISessionChangesetBaseBranchSelection } from '../../../services/sessions/common/session.js';
-import { createBranchPickerActionItem, getBranchPickerListOptions, IBranchPickerItem, takePinnedBranchItems } from '../../chat/browser/agentSessions/agentHost/agentHostBranchPicker.js';
+import {
+	createBranchPickerActionItem,
+	getBranchPickerListOptions,
+	IBranchPickerItem,
+	takePinnedBranchItems
+} from '../../chat/browser/agentSessions/agentHost/agentHostBranchPicker.js';
 import { BRANCH_PICKER_LOADING_LABEL } from '../../sessions/browser/chat/branchPicker.js';
 
 /** The branches a base branch submenu lists, as they load. */
 export type BaseBranchCandidatesState =
-	| { readonly kind: 'loading' }
-	| { readonly kind: 'loaded'; readonly candidates: ISessionChangesetBaseBranchCandidates }
-	| { readonly kind: 'failed' };
+	{ readonly kind: 'loading' } | { readonly kind: 'loaded'; readonly candidates: ISessionChangesetBaseBranchCandidates } | { readonly kind: 'failed' };
 
 /**
  * The submenu that compares a changeset against the branch the user picks: a loading row, or the branches grouped with
@@ -30,10 +33,14 @@ export function getBaseBranchSubmenuActions(
 	currentRef: string,
 	selection: ISessionChangesetBaseBranchSelection,
 	isCurrent: () => boolean,
-	notificationService: INotificationService,
+	notificationService: INotificationService
 ): IAction[] {
 	if (state.kind === 'loading') {
-		return [Object.assign(toAction({ id: 'loading', label: BRANCH_PICKER_LOADING_LABEL, enabled: false, run: () => { } }), { icon: ThemeIcon.modify(Codicon.loading, 'spin') })];
+		return [
+			Object.assign(toAction({ id: 'loading', label: BRANCH_PICKER_LOADING_LABEL, enabled: false, run: () => {} }), {
+				icon: ThemeIcon.modify(Codicon.loading, 'spin')
+			})
+		];
 	}
 
 	const setBaseBranch = (ref: string) => {
@@ -56,7 +63,11 @@ export function getBaseBranchSubmenuActions(
 				groups.push({ label: item.group?.title ?? '', actions: [] });
 			}
 			const ref = item.item.value;
-			groups[groups.length - 1].actions.push(Object.assign(toAction({ id: ref, label: item.item.label, checked: ref === currentRef, run: () => setBaseBranch(ref) }), { icon: Codicon.gitBranch }));
+			groups[groups.length - 1].actions.push(
+				Object.assign(toAction({ id: ref, label: item.item.label, checked: ref === currentRef, run: () => setBaseBranch(ref) }), {
+					icon: Codicon.gitBranch
+				})
+			);
 		}
 	}
 	return groups.map(({ label, actions }, index) => new SubmenuAction(`changesBaseBranchPicker.group.${index}`, label, actions));
@@ -64,7 +75,10 @@ export function getBaseBranchSubmenuActions(
 
 /** The options of a base branch submenu, which fixes its filter as it opens, before its branches are counted, and focuses it. */
 export function getBaseBranchSubmenuOptions(): IActionListOptions {
-	return { ...getBranchPickerListOptions(Number.POSITIVE_INFINITY, localize('changesBaseBranchPicker.filter', "Filter branches...")), focusFilterOnOpen: true };
+	return {
+		...getBranchPickerListOptions(Number.POSITIVE_INFINITY, localize('changesBaseBranchPicker.filter', 'Filter branches...')),
+		focusFilterOnOpen: true
+	};
 }
 
 /** The rows of `candidates`, with `currentRef` and the default branch pinned above the others. */
@@ -73,15 +87,21 @@ function getBaseBranchItems(candidates: ISessionChangesetBaseBranchCandidates, c
 	const refs = candidates.refs.includes(currentRef) ? candidates.refs : [currentRef, ...candidates.refs];
 	const items: IActionListItem<IBranchPickerItem>[] = refs.map(ref => createBranchPickerActionItem(ref, getBaseBranchLabel(ref)));
 	// Every row is listed already, so pinning creates none.
-	items.unshift(...takePinnedBranchItems(items, [
-		{
-			label: localize('changesBaseBranchPicker.currentBaseGroup', "Current Base"),
-			branches: currentRef !== candidates.defaultRef ? [{ name: currentRef, isRemote: false }] : [],
-		},
-		{
-			label: localize('changesBaseBranchPicker.defaultBranchGroup', "Default Branch"),
-			branches: [{ name: candidates.defaultRef, isRemote: false }],
-		},
-	], undefined));
+	items.unshift(
+		...takePinnedBranchItems(
+			items,
+			[
+				{
+					label: localize('changesBaseBranchPicker.currentBaseGroup', 'Current Base'),
+					branches: currentRef !== candidates.defaultRef ? [{ name: currentRef, isRemote: false }] : []
+				},
+				{
+					label: localize('changesBaseBranchPicker.defaultBranchGroup', 'Default Branch'),
+					branches: [{ name: candidates.defaultRef, isRemote: false }]
+				}
+			],
+			undefined
+		)
+	);
 	return items;
 }

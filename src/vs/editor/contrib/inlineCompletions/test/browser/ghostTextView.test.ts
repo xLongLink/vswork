@@ -29,23 +29,14 @@ suite('InlineSuggestionsView font family', () => {
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 		const instantiationService = createCodeEditorServices(store);
-		const editor = store.add(instantiationService.createInstance(
-			CodeEditorWidget,
-			container,
-			{ inlineSuggest: { fontFamily } },
-			{ contributions: [] },
-		));
+		const editor = store.add(instantiationService.createInstance(CodeEditorWidget, container, { inlineSuggest: { fontFamily } }, { contributions: [] }));
 		editor.setModel(store.add(createTextModel('')));
 
 		const existingStyles = new Set(document.head.querySelectorAll('style'));
-		store.add(instantiationService.createInstance(
-			InlineSuggestionsView,
-			editor,
-			constObservable(undefined),
-			observableValue('focusIsInMenu', false),
-		));
-		const style = Array.from(document.head.querySelectorAll('style')).find(style =>
-			!existingStyles.has(style) && style.textContent?.includes('.ghost-text-decoration-preview'));
+		store.add(instantiationService.createInstance(InlineSuggestionsView, editor, constObservable(undefined), observableValue('focusIsInMenu', false)));
+		const style = Array.from(document.head.querySelectorAll('style')).find(
+			style => !existingStyles.has(style) && style.textContent?.includes('.ghost-text-decoration-preview')
+		);
 		assert.ok(style);
 		return { editor, style };
 	}
@@ -72,11 +63,7 @@ suite('InlineSuggestionsView font family', () => {
 		const unicodeFontFamily = '"\u6e90\u30ce\u89d2\u30b4\u30b7\u30c3\u30af", monospace';
 		editor.updateOptions({ inlineSuggest: { fontFamily: unicodeFontFamily } });
 		styles.push(style.textContent?.trim());
-		assert.deepStrictEqual(styles, [
-			expectedStyles(fontFamily),
-			expectedStyles(EDITOR_FONT_DEFAULTS.fontFamily),
-			expectedStyles(unicodeFontFamily),
-		]);
+		assert.deepStrictEqual(styles, [expectedStyles(fontFamily), expectedStyles(EDITOR_FONT_DEFAULTS.fontFamily), expectedStyles(unicodeFontFamily)]);
 	});
 });
 
@@ -95,19 +82,22 @@ suite('GhostTextView', () => {
 				nes: true,
 				requestUuid: 'ghost-text-view-test',
 				languageId: context.textModel.getLanguageId(),
-				correlationId: undefined,
-			}),
+				correlationId: undefined
+			})
 		);
 		context.editor.render(true);
 		await nextAnimationFrame(getWindow(context.editor.getContainerDomNode()));
 
-		assert.deepStrictEqual({
-			scrollTop: context.editor.getScrollTop(),
-			anchorTop: context.editor.getTopForLineNumber(80, true) - context.editor.getScrollTop(),
-		}, {
-			scrollTop,
-			anchorTop,
-		});
+		assert.deepStrictEqual(
+			{
+				scrollTop: context.editor.getScrollTop(),
+				anchorTop: context.editor.getTopForLineNumber(80, true) - context.editor.getScrollTop()
+			},
+			{
+				scrollTop,
+				anchorTop
+			}
+		);
 	});
 
 	test('dismissing a multi-line insertion keeps the cursor stable', async () => {
@@ -120,13 +110,16 @@ suite('GhostTextView', () => {
 		context.editor.render(true);
 		await nextAnimationFrame(getWindow(context.editor.getContainerDomNode()));
 
-		assert.deepStrictEqual({
-			scrollTopDelta: context.editor.getScrollTop() - scrollTop,
-			cursorTop: context.editor.getTopForLineNumber(110, true) - context.editor.getScrollTop(),
-		}, {
-			scrollTopDelta: -context.insertedLineCount * context.lineHeight,
-			cursorTop,
-		});
+		assert.deepStrictEqual(
+			{
+				scrollTopDelta: context.editor.getScrollTop() - scrollTop,
+				cursorTop: context.editor.getTopForLineNumber(110, true) - context.editor.getScrollTop()
+			},
+			{
+				scrollTopDelta: -context.insertedLineCount * context.lineHeight,
+				cursorTop
+			}
+		);
 	});
 });
 
@@ -139,19 +132,19 @@ async function createInsertionViewContext(store: Pick<DisposableStore, 'add'>) {
 
 	const instantiationService = createCodeEditorServices(store);
 	const lineHeight = 20;
-	const editor = store.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			lineHeight,
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-		},
-		{ contributions: [] },
-	));
-	const textModel = store.add(createTextModel(
-		Array.from({ length: 200 }, (_, index) => `line ${String(index + 1).padStart(3, '0')} content`).join('\n')
-	));
+	const editor = store.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				lineHeight,
+				minimap: { enabled: false },
+				scrollBeyondLastLine: false
+			},
+			{ contributions: [] }
+		)
+	);
+	const textModel = store.add(createTextModel(Array.from({ length: 200 }, (_, index) => `line ${String(index + 1).padStart(3, '0')} content`).join('\n')));
 	editor.setModel(textModel);
 	editor.layout({ width: 1000, height: 500 });
 
@@ -160,27 +153,28 @@ async function createInsertionViewContext(store: Pick<DisposableStore, 'add'>) {
 	const insertionText = '\ninserted 1\ninserted 2\ninserted 3\ninserted 4\ninserted 5\ninserted 6\ninserted 7';
 	const insertedLineCount = insertionText.split('\n').length - 1;
 	const insertionRange = new Range(targetLineNumber, targetColumn, targetLineNumber, targetColumn);
-	const input = observableValue<{
-		lineNumber: number;
-		startColumn: number;
-		text: string;
-		editorType: InlineCompletionEditorType;
-	} | undefined>('input', undefined);
-	store.add(instantiationService.createInstance(
-		InlineEditsInsertionView,
-		editor,
-		input,
-		constObservable(InlineEditTabAction.Accept),
-	));
+	const input = observableValue<
+		| {
+				lineNumber: number;
+				startColumn: number;
+				text: string;
+				editorType: InlineCompletionEditorType;
+		  }
+		| undefined
+	>('input', undefined);
+	store.add(instantiationService.createInstance(InlineEditsInsertionView, editor, input, constObservable(InlineEditTabAction.Accept)));
 
 	editor.setPosition(new Position(targetLineNumber, targetColumn), 'test');
 	editor.setScrollTop(editor.getTopForLineNumber(targetLineNumber - 22, true));
-	input.set({
-		lineNumber: targetLineNumber,
-		startColumn: targetColumn,
-		text: insertionText,
-		editorType: InlineCompletionEditorType.TextEditor,
-	}, undefined);
+	input.set(
+		{
+			lineNumber: targetLineNumber,
+			startColumn: targetColumn,
+			text: insertionText,
+			editorType: InlineCompletionEditorType.TextEditor
+		},
+		undefined
+	);
 	editor.render(true);
 	const targetWindow = getWindow(editor.getContainerDomNode());
 	await nextAnimationFrame(targetWindow);
@@ -193,7 +187,7 @@ async function createInsertionViewContext(store: Pick<DisposableStore, 'add'>) {
 		lineHeight,
 		insertionText,
 		insertedLineCount,
-		insertionRange,
+		insertionRange
 	};
 }
 

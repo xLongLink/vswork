@@ -3,57 +3,98 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from '../../../base/common/async.js'; import { CancellationToken } from '../../../base/common/cancellation.js';
+import { Sequencer } from '../../../base/common/async.js';
+import { CancellationToken } from '../../../base/common/cancellation.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../base/common/map.js';
 import { waitForState } from '../../../base/common/observable.js';
 import { URI } from '../../../base/common/uri.js';
 import { GitRepository } from '../../contrib/git/browser/gitService.js';
-import { IGitExtensionDelegate, IGitService, GitRef, GitRefQuery, GitRefType, GitRepositoryState, GitBranch, GitChange, IGitRepository, GitCommitOptions } from '../../contrib/git/common/gitService.js';
+import {
+	IGitExtensionDelegate,
+	IGitService,
+	GitRef,
+	GitRefQuery,
+	GitRefType,
+	GitRepositoryState,
+	GitBranch,
+	GitChange,
+	IGitRepository,
+	GitCommitOptions
+} from '../../contrib/git/common/gitService.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostContext, ExtHostGitExtensionShape, GitRefTypeDto, GitRepositoryStateDto, MainContext, MainThreadGitExtensionShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostGitExtensionShape,
+	GitRefTypeDto,
+	GitRepositoryStateDto,
+	MainContext,
+	MainThreadGitExtensionShape
+} from '../common/extHost.protocol.js';
 
 function toGitRefType(type: GitRefTypeDto): GitRefType {
 	switch (type) {
-		case GitRefTypeDto.Head: return GitRefType.Head;
-		case GitRefTypeDto.RemoteHead: return GitRefType.RemoteHead;
-		case GitRefTypeDto.Tag: return GitRefType.Tag;
-		default: throw new Error(`Unknown GitRefType: ${type}`);
+		case GitRefTypeDto.Head:
+			return GitRefType.Head;
+		case GitRefTypeDto.RemoteHead:
+			return GitRefType.RemoteHead;
+		case GitRefTypeDto.Tag:
+			return GitRefType.Tag;
+		default:
+			throw new Error(`Unknown GitRefType: ${type}`);
 	}
 }
 
 function toGitRepositoryState(dto: GitRepositoryStateDto | undefined): GitRepositoryState {
 	return {
-		HEAD: dto?.HEAD ? {
-			type: toGitRefType(dto.HEAD.type),
-			name: dto.HEAD.name,
-			commit: dto.HEAD.commit,
-			remote: dto.HEAD.remote,
-			upstream: dto.HEAD.upstream,
-			ahead: dto.HEAD.ahead,
-			behind: dto.HEAD.behind,
-		} satisfies GitBranch : undefined,
+		HEAD: dto?.HEAD
+			? ({
+					type: toGitRefType(dto.HEAD.type),
+					name: dto.HEAD.name,
+					commit: dto.HEAD.commit,
+					remote: dto.HEAD.remote,
+					upstream: dto.HEAD.upstream,
+					ahead: dto.HEAD.ahead,
+					behind: dto.HEAD.behind
+				} satisfies GitBranch)
+			: undefined,
 		remotes: dto?.remotes ?? [],
-		mergeChanges: dto?.mergeChanges?.map(c => ({
-			uri: URI.revive(c.uri),
-			originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
-			modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined,
-		} satisfies GitChange)) ?? [],
-		indexChanges: dto?.indexChanges?.map(c => ({
-			uri: URI.revive(c.uri),
-			originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
-			modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined,
-		} satisfies GitChange)) ?? [],
-		workingTreeChanges: dto?.workingTreeChanges?.map(c => ({
-			uri: URI.revive(c.uri),
-			originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
-			modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined,
-		} satisfies GitChange)) ?? [],
-		untrackedChanges: dto?.untrackedChanges?.map(c => ({
-			uri: URI.revive(c.uri),
-			originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
-			modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined,
-		} satisfies GitChange)) ?? [],
+		mergeChanges:
+			dto?.mergeChanges?.map(
+				c =>
+					({
+						uri: URI.revive(c.uri),
+						originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
+						modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined
+					}) satisfies GitChange
+			) ?? [],
+		indexChanges:
+			dto?.indexChanges?.map(
+				c =>
+					({
+						uri: URI.revive(c.uri),
+						originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
+						modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined
+					}) satisfies GitChange
+			) ?? [],
+		workingTreeChanges:
+			dto?.workingTreeChanges?.map(
+				c =>
+					({
+						uri: URI.revive(c.uri),
+						originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
+						modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined
+					}) satisfies GitChange
+			) ?? [],
+		untrackedChanges:
+			dto?.untrackedChanges?.map(
+				c =>
+					({
+						uri: URI.revive(c.uri),
+						originalUri: c.originalUri ? URI.revive(c.originalUri) : undefined,
+						modifiedUri: c.modifiedUri ? URI.revive(c.modifiedUri) : undefined
+					}) satisfies GitChange
+			) ?? []
 	};
 }
 
@@ -133,10 +174,13 @@ export class MainThreadGitExtensionService extends Disposable implements MainThr
 			return [];
 		}
 
-		return result.map(ref => ({
-			...ref,
-			type: toGitRefType(ref.type)
-		} satisfies GitRef));
+		return result.map(
+			ref =>
+				({
+					...ref,
+					type: toGitRefType(ref.type)
+				}) satisfies GitRef
+		);
 	}
 
 	async commitFiles(root: URI, files: readonly URI[], message: string, options?: GitCommitOptions): Promise<void> {

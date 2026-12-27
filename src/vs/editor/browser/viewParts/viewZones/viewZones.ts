@@ -30,7 +30,9 @@ interface IComputedViewZoneProps {
 	minWidthInPx: number;
 }
 
-const invalidFunc = () => { throw new Error(`Invalid change accessor`); };
+const invalidFunc = () => {
+	throw new Error(`Invalid change accessor`);
+};
 
 /**
  * A view zone is a rectangle that is a section that is inserted into the editor
@@ -38,7 +40,6 @@ const invalidFunc = () => { throw new Error(`Invalid change accessor`); };
  * an implementation, etc.
  */
 export class ViewZones extends ViewPart {
-
 	private _zones: { [id: string]: IMyViewZone };
 	private _lineHeight: number;
 	private _contentWidth: number;
@@ -167,10 +168,7 @@ export class ViewZones extends ViewPart {
 				column: 1
 			}).lineNumber;
 
-			zoneAfterModelPosition = new Position(
-				validAfterLineNumber,
-				this._context.viewModel.model.getLineMaxColumn(validAfterLineNumber)
-			);
+			zoneAfterModelPosition = new Position(validAfterLineNumber, this._context.viewModel.model.getLineMaxColumn(validAfterLineNumber));
 		}
 
 		let zoneBeforeModelPosition: Position;
@@ -186,12 +184,16 @@ export class ViewZones extends ViewPart {
 			});
 		}
 
-		const viewPosition = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(zoneAfterModelPosition, zone.afterColumnAffinity, true);
+		const viewPosition = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(
+			zoneAfterModelPosition,
+			zone.afterColumnAffinity,
+			true
+		);
 		const isVisible = zone.showInHiddenAreas || this._context.viewModel.coordinatesConverter.modelPositionIsVisible(zoneBeforeModelPosition);
 		return {
 			isInHiddenArea: !isVisible,
 			afterViewLineNumber: viewPosition.lineNumber,
-			heightInPx: (isVisible ? this._heightInPixels(zone) : 0),
+			heightInPx: isVisible ? this._heightInPixels(zone) : 0,
 			minWidthInPx: this._minWidthInPixels(zone)
 		};
 	}
@@ -200,7 +202,6 @@ export class ViewZones extends ViewPart {
 		let zonesHaveChanged = false;
 
 		this._context.viewModel.changeWhitespace((whitespaceAccessor: IWhitespaceChangeAccessor) => {
-
 			const changeAccessor: IViewZoneChangeAccessor = {
 				addZone: (zone: IViewZone): string => {
 					zonesHaveChanged = true;
@@ -261,7 +262,6 @@ export class ViewZones extends ViewPart {
 		}
 
 		this._zones[myZone.whitespaceId] = myZone;
-
 
 		this.setShouldRender();
 

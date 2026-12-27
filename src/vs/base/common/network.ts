@@ -11,7 +11,6 @@ import * as paths from './path.js';
 import { IDisposable, IReference, toDisposable } from './lifecycle.js';
 
 export namespace Schemas {
-
 	/**
 	 * A schema that is used for models that exist in memory
 	 * only and that have no correspondence on a server or such.
@@ -281,13 +280,33 @@ export function getServerProductSegment(product: { quality?: string; commit?: st
 /**
  * A string pointing to a path inside the app. It should not begin with ./ or ../
  */
-export type AppResourcePath = (
-	`a${string}` | `b${string}` | `c${string}` | `d${string}` | `e${string}` | `f${string}`
-	| `g${string}` | `h${string}` | `i${string}` | `j${string}` | `k${string}` | `l${string}`
-	| `m${string}` | `n${string}` | `o${string}` | `p${string}` | `q${string}` | `r${string}`
-	| `s${string}` | `t${string}` | `u${string}` | `v${string}` | `w${string}` | `x${string}`
-	| `y${string}` | `z${string}`
-);
+export type AppResourcePath =
+	| `a${string}`
+	| `b${string}`
+	| `c${string}`
+	| `d${string}`
+	| `e${string}`
+	| `f${string}`
+	| `g${string}`
+	| `h${string}`
+	| `i${string}`
+	| `j${string}`
+	| `k${string}`
+	| `l${string}`
+	| `m${string}`
+	| `n${string}`
+	| `o${string}`
+	| `p${string}`
+	| `q${string}`
+	| `r${string}`
+	| `s${string}`
+	| `t${string}`
+	| `u${string}`
+	| `v${string}`
+	| `w${string}`
+	| `x${string}`
+	| `y${string}`
+	| `z${string}`;
 
 export const builtinExtensionsPath: AppResourcePath = 'vs/../../extensions';
 export const nodeModulesPath: AppResourcePath = 'vs/../../node_modules';
@@ -303,7 +322,6 @@ interface BrowserUriProvider {
 }
 
 class FileAccessImpl {
-
 	private static readonly FALLBACK_AUTHORITY = VSCODE_AUTHORITY;
 	private readonly browserUriProviders = new Map<string, BrowserUriProvider>();
 
@@ -352,12 +370,10 @@ class FileAccessImpl {
 		if (
 			// ...only ever for `file` resources
 			uri.scheme === Schemas.file &&
-			(
-				// ...and we run in native environments
-				platform.isNative ||
+			// ...and we run in native environments
+			(platform.isNative ||
 				// ...or web worker extensions on desktop
-				(platform.webWorkerOrigin === `${Schemas.vscodeFileResource}://${FileAccessImpl.FALLBACK_AUTHORITY}`)
-			)
+				platform.webWorkerOrigin === `${Schemas.vscodeFileResource}://${FileAccessImpl.FALLBACK_AUTHORITY}`)
 		) {
 			return uri.with({
 				scheme: Schemas.vscodeFileResource,
@@ -437,11 +453,10 @@ export const DocumentPolicyheaders: Record<string, string> = Object.freeze({
 });
 
 export namespace COI {
-
 	const coiHeaders = new Map<'3' | '2' | '1' | string, Record<string, string>>([
 		['1', { 'Cross-Origin-Opener-Policy': 'same-origin' }],
 		['2', { 'Cross-Origin-Embedder-Policy': 'require-corp' }],
-		['3', { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' }],
+		['3', { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' }]
 	]);
 
 	export const CoopAndCoep = Object.freeze(coiHeaders.get('3'));

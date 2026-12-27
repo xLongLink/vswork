@@ -5,7 +5,11 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CustomizationMarketplaceConfiguration, CustomizationMarketplaceSources, getVisibleCustomizationMarketplaceSources } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import {
+	CustomizationMarketplaceConfiguration,
+	CustomizationMarketplaceSources,
+	getVisibleCustomizationMarketplaceSources
+} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 
 suite('AICustomizationWelcomePage', () => {
@@ -18,13 +22,21 @@ suite('AICustomizationWelcomePage', () => {
 			{ marketplace: false, publicFeed: false, connectors: true, discover: false },
 			{ marketplace: true, publicFeed: false, connectors: false, discover: true },
 			{ marketplace: true, publicFeed: true, connectors: false, discover: true },
-			{ marketplace: true, publicFeed: false, connectors: true, discover: true },
+			{ marketplace: true, publicFeed: false, connectors: true, discover: true }
 		];
-		assert.deepStrictEqual(cases.map(({ marketplace, publicFeed, connectors }) =>
-			getVisibleCustomizationMarketplaceSources(new TestConfigurationService({
-				[CustomizationMarketplaceConfiguration.MarketplaceEnabled]: marketplace,
-				[CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled]: publicFeed,
-				[CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled]: connectors,
-			}), Object.values(CustomizationMarketplaceSources)).length > 0), cases.map(({ discover }) => discover));
+		assert.deepStrictEqual(
+			cases.map(
+				({ marketplace, publicFeed, connectors }) =>
+					getVisibleCustomizationMarketplaceSources(
+						new TestConfigurationService({
+							[CustomizationMarketplaceConfiguration.MarketplaceEnabled]: marketplace,
+							[CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled]: publicFeed,
+							[CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled]: connectors
+						}),
+						Object.values(CustomizationMarketplaceSources)
+					).length > 0
+			),
+			cases.map(({ discover }) => discover)
+		);
 	});
 });

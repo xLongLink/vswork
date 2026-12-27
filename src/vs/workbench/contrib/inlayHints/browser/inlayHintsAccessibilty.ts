@@ -21,10 +21,11 @@ import { IInstantiationService, ServicesAccessor } from '../../../../platform/in
 import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { Link } from '../../../../platform/opener/browser/link.js';
 
-
 export class InlayHintsAccessibility implements IEditorContribution {
-
-	static readonly IsReading = new RawContextKey<boolean>('isReadingLineWithInlayHints', false, { type: 'boolean', description: localize('isReadingLineWithInlayHints', "Whether the current line and its inlay hints are currently focused") });
+	static readonly IsReading = new RawContextKey<boolean>('isReadingLineWithInlayHints', false, {
+		type: 'boolean',
+		description: localize('isReadingLineWithInlayHints', 'Whether the current line and its inlay hints are currently focused')
+	});
 
 	static readonly ID: string = 'editor.contrib.InlayHintsAccessibility';
 
@@ -41,13 +42,13 @@ export class InlayHintsAccessibility implements IEditorContribution {
 		private readonly _editor: ICodeEditor,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IAccessibilitySignalService private readonly _accessibilitySignalService: IAccessibilitySignalService,
-		@IInstantiationService private readonly _instaService: IInstantiationService,
+		@IInstantiationService private readonly _instaService: IInstantiationService
 	) {
 		this._ariaElement = document.createElement('span');
 		this._ariaElement.style.position = 'fixed';
 		this._ariaElement.className = 'inlayhint-accessibility-element';
 		this._ariaElement.tabIndex = 0;
-		this._ariaElement.setAttribute('aria-description', localize('description', "Code with Inlay Hint Information"));
+		this._ariaElement.setAttribute('aria-description', localize('description', 'Code with Inlay Hint Information'));
 
 		this._ctxIsReading = InlayHintsAccessibility.IsReading.bindTo(contextKeyService);
 	}
@@ -65,7 +66,6 @@ export class InlayHintsAccessibility implements IEditorContribution {
 	}
 
 	private async _read(line: number, hints: InlayHintItem[]) {
-
 		this._sessionDispoosables.clear();
 
 		if (!this._ariaElement.isConnected) {
@@ -95,7 +95,6 @@ export class InlayHintsAccessibility implements IEditorContribution {
 		let tooLongToRead = false;
 
 		for (const item of hints) {
-
 			// text
 			const part = model.getValueInRange({ startLineNumber: line, startColumn: start + 1, endLineNumber: line, endColumn: item.hint.position.column });
 			if (part.length > 0) {
@@ -118,12 +117,13 @@ export class InlayHintsAccessibility implements IEditorContribution {
 			} else {
 				for (const part of label) {
 					if (part.command) {
-						const link = this._instaService.createInstance(Link, em,
+						const link = this._instaService.createInstance(
+							Link,
+							em,
 							{ href: asCommandLink(part.command), label: part.label, title: part.command.title },
 							undefined
 						);
 						this._sessionDispoosables.add(link);
-
 					} else {
 						em.innerText += part.label;
 					}
@@ -142,12 +142,12 @@ export class InlayHintsAccessibility implements IEditorContribution {
 		this._ctxIsReading.set(true);
 
 		// reset on blur
-		this._sessionDispoosables.add(dom.addDisposableListener(this._ariaElement, 'focusout', () => {
-			this._reset();
-		}));
+		this._sessionDispoosables.add(
+			dom.addDisposableListener(this._ariaElement, 'focusout', () => {
+				this._reset();
+			})
+		);
 	}
-
-
 
 	startInlayHintsReading(): void {
 		if (!this._editor.hasModel()) {
@@ -168,43 +168,44 @@ export class InlayHintsAccessibility implements IEditorContribution {
 	}
 }
 
+registerAction2(
+	class StartReadHints extends EditorAction2 {
+		constructor() {
+			super({
+				id: 'inlayHints.startReadingLineWithHint',
+				title: localize2('read.title', 'Read Line with Inlay Hints'),
+				precondition: EditorContextKeys.hasInlayHintsProvider,
+				f1: true
+			});
+		}
 
-registerAction2(class StartReadHints extends EditorAction2 {
-
-	constructor() {
-		super({
-			id: 'inlayHints.startReadingLineWithHint',
-			title: localize2('read.title', "Read Line with Inlay Hints"),
-			precondition: EditorContextKeys.hasInlayHintsProvider,
-			f1: true
-		});
+		runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor) {
+			const ctrl = InlayHintsAccessibility.get(editor);
+			ctrl?.startInlayHintsReading();
+		}
 	}
+);
 
-	runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor) {
-		const ctrl = InlayHintsAccessibility.get(editor);
-		ctrl?.startInlayHintsReading();
+registerAction2(
+	class StopReadHints extends EditorAction2 {
+		constructor() {
+			super({
+				id: 'inlayHints.stopReadingLineWithHint',
+				title: localize2('stop.title', 'Stop Inlay Hints Reading'),
+				precondition: InlayHintsAccessibility.IsReading,
+				f1: true,
+				keybinding: {
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyCode.Escape
+				}
+			});
+		}
+
+		runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor) {
+			const ctrl = InlayHintsAccessibility.get(editor);
+			ctrl?.stopInlayHintsReading();
+		}
 	}
-});
-
-registerAction2(class StopReadHints extends EditorAction2 {
-
-	constructor() {
-		super({
-			id: 'inlayHints.stopReadingLineWithHint',
-			title: localize2('stop.title', "Stop Inlay Hints Reading"),
-			precondition: InlayHintsAccessibility.IsReading,
-			f1: true,
-			keybinding: {
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyCode.Escape
-			}
-		});
-	}
-
-	runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor) {
-		const ctrl = InlayHintsAccessibility.get(editor);
-		ctrl?.stopInlayHintsReading();
-	}
-});
+);
 
 registerEditorContribution(InlayHintsAccessibility.ID, InlayHintsAccessibility, EditorContributionInstantiation.Lazy);

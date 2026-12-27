@@ -24,8 +24,8 @@ suite('formatQuestionPrompt', () => {
 		allow_freeform: false,
 		options: [
 			{ label: 'West US', value: 'westus' },
-			{ label: 'East US', value: 'eastus' },
-		],
+			{ label: 'East US', value: 'eastus' }
+		]
 	};
 
 	const multi: IVoicePendingQuestion = {
@@ -36,8 +36,8 @@ suite('formatQuestionPrompt', () => {
 		options: [
 			{ label: 'Auth', value: 'auth' },
 			{ label: 'Search', value: 'search' },
-			{ label: 'Billing', value: 'billing' },
-		],
+			{ label: 'Billing', value: 'billing' }
+		]
 	};
 
 	const text: IVoicePendingQuestion = {
@@ -45,20 +45,17 @@ suite('formatQuestionPrompt', () => {
 		type: 'text',
 		title: 'Anything else?',
 		allow_freeform: true,
-		options: [],
+		options: []
 	};
 
 	test('single select', () => {
-		assert.strictEqual(
-			formatQuestionPrompt(single, false),
-			'Which region? Options: 1, West US. 2, East US.',
-		);
+		assert.strictEqual(formatQuestionPrompt(single, false), 'Which region? Options: 1, West US. 2, East US.');
 	});
 
 	test('reads the form-level question before its short field title and options', () => {
 		assert.strictEqual(
 			formatQuestionPrompt({ ...single, title: 'Function behavior' }, false, 'What should candyFactory do?'),
-			'What should candyFactory do? Function behavior Options: 1, West US. 2, East US.',
+			'What should candyFactory do? Function behavior Options: 1, West US. 2, East US.'
 		);
 	});
 
@@ -69,22 +66,16 @@ suite('formatQuestionPrompt', () => {
 	test('asks only the first numbered field of a multi-question form', () => {
 		assert.strictEqual(
 			formatQuestionPrompt({ ...text, title: 'File name' }, false, 'What should the new file be named, and what should it contain?', 2),
-			'Please answer one question at a time. Question 1 of 2: File name',
+			'Please answer one question at a time. Question 1 of 2: File name'
 		);
 	});
 
 	test('appends the skip hint when the form allows skipping', () => {
-		assert.strictEqual(
-			formatQuestionPrompt(single, true),
-			'Which region? Options: 1, West US. 2, East US. Or say skip.',
-		);
+		assert.strictEqual(formatQuestionPrompt(single, true), 'Which region? Options: 1, West US. 2, East US. Or say skip.');
 	});
 
 	test('mentions freeform when the question allows it', () => {
-		assert.strictEqual(
-			formatQuestionPrompt(multi, false),
-			'Which features? Options: 1, Auth. 2, Search. 3, Billing. You can also give your own answer.',
-		);
+		assert.strictEqual(formatQuestionPrompt(multi, false), 'Which features? Options: 1, Auth. 2, Search. 3, Billing. You can also give your own answer.');
 	});
 
 	test('a text question is just its title', () => {
@@ -98,10 +89,7 @@ suite('formatQuestionPrompt', () => {
 	});
 
 	test('tolerates an empty title', () => {
-		assert.strictEqual(
-			formatQuestionPrompt({ ...single, title: '' }, false),
-			'Options: 1, West US. 2, East US.',
-		);
+		assert.strictEqual(formatQuestionPrompt({ ...single, title: '' }, false), 'Options: 1, West US. 2, East US.');
 	});
 
 	test('reads the ordinals it was given rather than renumbering', () => {
@@ -114,12 +102,12 @@ suite('formatQuestionPrompt', () => {
 					...single,
 					options: [
 						{ label: 'East US', value: 'eastus' },
-						{ label: 'West US', value: 'westus' },
-					],
+						{ label: 'West US', value: 'westus' }
+					]
 				},
-				false,
+				false
 			),
-			'Which region? Options: 1, East US. 2, West US.',
+			'Which region? Options: 1, East US. 2, West US.'
 		);
 	});
 });

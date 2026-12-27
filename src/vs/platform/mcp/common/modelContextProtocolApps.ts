@@ -58,7 +58,6 @@ export namespace McpApps {
 
 	export type HostMessage = HostRequest | HostResult | HostNotification;
 
-
 	/** Custom notification used for bubbling up sandbox wheel events. */
 	export interface CustomSandboxWheelNotification {
 		method: 'ui/notifications/sandbox-wheel';
@@ -70,9 +69,6 @@ export namespace McpApps {
 		};
 	}
 }
-
-/* eslint-disable local/code-no-unexternalized-strings */
-
 
 /**
  * Schema updated from the Model Context Protocol Apps repository at
@@ -87,112 +83,112 @@ export namespace McpApps {
 	 * The SDK automatically handles version negotiation during initialization.
 	 * Apps and hosts don't need to manage protocol versions manually.
 	 */
-	export const LATEST_PROTOCOL_VERSION = "2026-01-26";
+	export const LATEST_PROTOCOL_VERSION = '2026-01-26';
 
 	/**
 	 * @description Color theme preference for the host environment.
 	 */
-	export type McpUiTheme = "light" | "dark";
+	export type McpUiTheme = 'light' | 'dark';
 
 	/**
 	 * @description Display mode for UI presentation.
 	 */
-	export type McpUiDisplayMode = "inline" | "fullscreen" | "pip";
+	export type McpUiDisplayMode = 'inline' | 'fullscreen' | 'pip';
 
 	/**
 	 * @description CSS variable keys available to MCP apps for theming.
 	 */
 	export type McpUiStyleVariableKey =
 		// Background colors
-		| "--color-background-primary"
-		| "--color-background-secondary"
-		| "--color-background-tertiary"
-		| "--color-background-inverse"
-		| "--color-background-ghost"
-		| "--color-background-info"
-		| "--color-background-danger"
-		| "--color-background-success"
-		| "--color-background-warning"
-		| "--color-background-disabled"
+		| '--color-background-primary'
+		| '--color-background-secondary'
+		| '--color-background-tertiary'
+		| '--color-background-inverse'
+		| '--color-background-ghost'
+		| '--color-background-info'
+		| '--color-background-danger'
+		| '--color-background-success'
+		| '--color-background-warning'
+		| '--color-background-disabled'
 		// Text colors
-		| "--color-text-primary"
-		| "--color-text-secondary"
-		| "--color-text-tertiary"
-		| "--color-text-inverse"
-		| "--color-text-ghost"
-		| "--color-text-info"
-		| "--color-text-danger"
-		| "--color-text-success"
-		| "--color-text-warning"
-		| "--color-text-disabled"
-		| "--color-text-ghost"
+		| '--color-text-primary'
+		| '--color-text-secondary'
+		| '--color-text-tertiary'
+		| '--color-text-inverse'
+		| '--color-text-ghost'
+		| '--color-text-info'
+		| '--color-text-danger'
+		| '--color-text-success'
+		| '--color-text-warning'
+		| '--color-text-disabled'
+		| '--color-text-ghost'
 		// Border colors
-		| "--color-border-primary"
-		| "--color-border-secondary"
-		| "--color-border-tertiary"
-		| "--color-border-inverse"
-		| "--color-border-ghost"
-		| "--color-border-info"
-		| "--color-border-danger"
-		| "--color-border-success"
-		| "--color-border-warning"
-		| "--color-border-disabled"
+		| '--color-border-primary'
+		| '--color-border-secondary'
+		| '--color-border-tertiary'
+		| '--color-border-inverse'
+		| '--color-border-ghost'
+		| '--color-border-info'
+		| '--color-border-danger'
+		| '--color-border-success'
+		| '--color-border-warning'
+		| '--color-border-disabled'
 		// Ring colors
-		| "--color-ring-primary"
-		| "--color-ring-secondary"
-		| "--color-ring-inverse"
-		| "--color-ring-info"
-		| "--color-ring-danger"
-		| "--color-ring-success"
-		| "--color-ring-warning"
+		| '--color-ring-primary'
+		| '--color-ring-secondary'
+		| '--color-ring-inverse'
+		| '--color-ring-info'
+		| '--color-ring-danger'
+		| '--color-ring-success'
+		| '--color-ring-warning'
 		// Typography - Family
-		| "--font-sans"
-		| "--font-mono"
+		| '--font-sans'
+		| '--font-mono'
 		// Typography - Weight
-		| "--font-weight-normal"
-		| "--font-weight-medium"
-		| "--font-weight-semibold"
-		| "--font-weight-bold"
+		| '--font-weight-normal'
+		| '--font-weight-medium'
+		| '--font-weight-semibold'
+		| '--font-weight-bold'
 		// Typography - Text Size
-		| "--font-text-xs-size"
-		| "--font-text-sm-size"
-		| "--font-text-md-size"
-		| "--font-text-lg-size"
+		| '--font-text-xs-size'
+		| '--font-text-sm-size'
+		| '--font-text-md-size'
+		| '--font-text-lg-size'
 		// Typography - Heading Size
-		| "--font-heading-xs-size"
-		| "--font-heading-sm-size"
-		| "--font-heading-md-size"
-		| "--font-heading-lg-size"
-		| "--font-heading-xl-size"
-		| "--font-heading-2xl-size"
-		| "--font-heading-3xl-size"
+		| '--font-heading-xs-size'
+		| '--font-heading-sm-size'
+		| '--font-heading-md-size'
+		| '--font-heading-lg-size'
+		| '--font-heading-xl-size'
+		| '--font-heading-2xl-size'
+		| '--font-heading-3xl-size'
 		// Typography - Text Line Height
-		| "--font-text-xs-line-height"
-		| "--font-text-sm-line-height"
-		| "--font-text-md-line-height"
-		| "--font-text-lg-line-height"
+		| '--font-text-xs-line-height'
+		| '--font-text-sm-line-height'
+		| '--font-text-md-line-height'
+		| '--font-text-lg-line-height'
 		// Typography - Heading Line Height
-		| "--font-heading-xs-line-height"
-		| "--font-heading-sm-line-height"
-		| "--font-heading-md-line-height"
-		| "--font-heading-lg-line-height"
-		| "--font-heading-xl-line-height"
-		| "--font-heading-2xl-line-height"
-		| "--font-heading-3xl-line-height"
+		| '--font-heading-xs-line-height'
+		| '--font-heading-sm-line-height'
+		| '--font-heading-md-line-height'
+		| '--font-heading-lg-line-height'
+		| '--font-heading-xl-line-height'
+		| '--font-heading-2xl-line-height'
+		| '--font-heading-3xl-line-height'
 		// Border radius
-		| "--border-radius-xs"
-		| "--border-radius-sm"
-		| "--border-radius-md"
-		| "--border-radius-lg"
-		| "--border-radius-xl"
-		| "--border-radius-full"
+		| '--border-radius-xs'
+		| '--border-radius-sm'
+		| '--border-radius-md'
+		| '--border-radius-lg'
+		| '--border-radius-xl'
+		| '--border-radius-full'
 		// Border width
-		| "--border-width-regular"
+		| '--border-width-regular'
 		// Shadows
-		| "--shadow-hairline"
-		| "--shadow-sm"
-		| "--shadow-md"
-		| "--shadow-lg";
+		| '--shadow-hairline'
+		| '--shadow-sm'
+		| '--shadow-md'
+		| '--shadow-lg';
 
 	/**
 	 * @description Style variables for theming MCP apps.
@@ -210,7 +206,7 @@ export namespace McpApps {
 	 * @see {@link app.App.sendOpenLink} for the method that sends this request
 	 */
 	export interface McpUiOpenLinkRequest {
-		method: "ui/open-link";
+		method: 'ui/open-link';
 		params: {
 			/** @description URL to open in the host's browser */
 			url: string;
@@ -237,7 +233,7 @@ export namespace McpApps {
 	 * and ResourceLink for references the host resolves via resources/read.
 	 */
 	export interface McpUiDownloadFileRequest {
-		method: "ui/download-file";
+		method: 'ui/download-file';
 		params: {
 			/** @description Resources to download, either inline or as links for the host to resolve. */
 			contents: (MCP.EmbeddedResource | MCP.ResourceLink)[];
@@ -263,10 +259,10 @@ export namespace McpApps {
 	 * @see {@link app.App.sendMessage} for the method that sends this request
 	 */
 	export interface McpUiMessageRequest {
-		method: "ui/message";
+		method: 'ui/message';
 		params: {
 			/** @description Message role, currently only "user" is supported. */
-			role: "user";
+			role: 'user';
 			/** @description Message content blocks (text, image, etc.). */
 			content: ContentBlock[];
 		};
@@ -292,7 +288,7 @@ export namespace McpApps {
 	 * @see https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/draft/apps.mdx#sandbox-proxy
 	 */
 	export interface McpUiSandboxProxyReadyNotification {
-		method: "ui/notifications/sandbox-proxy-ready";
+		method: 'ui/notifications/sandbox-proxy-ready';
 		params: {};
 	}
 
@@ -302,7 +298,7 @@ export namespace McpApps {
 	 * @see https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/draft/apps.mdx#sandbox-proxy
 	 */
 	export interface McpUiSandboxResourceReadyNotification {
-		method: "ui/notifications/sandbox-resource-ready";
+		method: 'ui/notifications/sandbox-resource-ready';
 		params: {
 			/** @description HTML content to load into the inner iframe. */
 			html: string;
@@ -320,7 +316,7 @@ export namespace McpApps {
 	 * @see {@link app.App.sendSizeChanged} for the method to send this from Guest UI
 	 */
 	export interface McpUiSizeChangedNotification {
-		method: "ui/notifications/size-changed";
+		method: 'ui/notifications/size-changed';
 		params: {
 			/** @description New width in pixels. */
 			width?: number;
@@ -333,7 +329,7 @@ export namespace McpApps {
 	 * @description Notification containing complete tool arguments (Host -> Guest UI).
 	 */
 	export interface McpUiToolInputNotification {
-		method: "ui/notifications/tool-input";
+		method: 'ui/notifications/tool-input';
 		params: {
 			/** @description Complete tool call arguments as key-value pairs. */
 			arguments?: Record<string, unknown>;
@@ -344,7 +340,7 @@ export namespace McpApps {
 	 * @description Notification containing partial/streaming tool arguments (Host -> Guest UI).
 	 */
 	export interface McpUiToolInputPartialNotification {
-		method: "ui/notifications/tool-input-partial";
+		method: 'ui/notifications/tool-input-partial';
 		params: {
 			/** @description Partial tool call arguments (incomplete, may change). */
 			arguments?: Record<string, unknown>;
@@ -355,7 +351,7 @@ export namespace McpApps {
 	 * @description Notification containing tool execution result (Host -> Guest UI).
 	 */
 	export interface McpUiToolResultNotification {
-		method: "ui/notifications/tool-result";
+		method: 'ui/notifications/tool-result';
 		/** @description Standard MCP tool execution result. */
 		params: CallToolResult;
 	}
@@ -366,7 +362,7 @@ export namespace McpApps {
 	 * sampling error, classifier intervention, etc.).
 	 */
 	export interface McpUiToolCancelledNotification {
-		method: "ui/notifications/tool-cancelled";
+		method: 'ui/notifications/tool-cancelled';
 		params: {
 			/** @description Optional reason for the cancellation (e.g., "user action", "timeout"). */
 			reason?: string;
@@ -418,24 +414,24 @@ export namespace McpApps {
 		 */
 		containerDimensions?: (
 			| {
-				/** @description Fixed container height in pixels. */
-				height: number;
-			}
+					/** @description Fixed container height in pixels. */
+					height: number;
+			  }
 			| {
-				/** @description Maximum container height in pixels. */
-				maxHeight?: number | undefined;
-			}
+					/** @description Maximum container height in pixels. */
+					maxHeight?: number | undefined;
+			  }
 		) &
-		(
-			| {
-				/** @description Fixed container width in pixels. */
-				width: number;
-			}
-			| {
-				/** @description Maximum container width in pixels. */
-				maxWidth?: number | undefined;
-			}
-		);
+			(
+				| {
+						/** @description Fixed container width in pixels. */
+						width: number;
+				  }
+				| {
+						/** @description Maximum container width in pixels. */
+						maxWidth?: number | undefined;
+				  }
+			);
 		/** @description User's language and region preference in BCP 47 format. */
 		locale?: string;
 		/** @description User's timezone in IANA format. */
@@ -443,7 +439,7 @@ export namespace McpApps {
 		/** @description Host application identifier. */
 		userAgent?: string;
 		/** @description Platform type for responsive design decisions. */
-		platform?: "web" | "desktop" | "mobile";
+		platform?: 'web' | 'desktop' | 'mobile';
 		/** @description Device input capabilities. */
 		deviceCapabilities?: {
 			/** @description Whether the device supports touch input. */
@@ -469,7 +465,7 @@ export namespace McpApps {
 	 * @see {@link McpUiHostContext} for the full context structure
 	 */
 	export interface McpUiHostContextChangedNotification {
-		method: "ui/notifications/host-context-changed";
+		method: 'ui/notifications/host-context-changed';
 		/** @description Partial context update containing only changed fields. */
 		params: McpUiHostContext;
 	}
@@ -487,7 +483,7 @@ export namespace McpApps {
 	 * @see {@link app.App.updateModelContext} for the method that sends this request
 	 */
 	export interface McpUiUpdateModelContextRequest {
-		method: "ui/update-model-context";
+		method: 'ui/update-model-context';
 		params: {
 			/** @description Context content blocks (text, image, etc.). */
 			content?: ContentBlock[];
@@ -501,7 +497,7 @@ export namespace McpApps {
 	 * @see {@link app-bridge.AppBridge.teardownResource} for the host method that sends this
 	 */
 	export interface McpUiResourceTeardownRequest {
-		method: "ui/resource-teardown";
+		method: 'ui/resource-teardown';
 		params: {};
 	}
 
@@ -591,7 +587,7 @@ export namespace McpApps {
 	 * @see {@link app.App.connect} for the method that sends this request
 	 */
 	export interface McpUiInitializeRequest {
-		method: "ui/initialize";
+		method: 'ui/initialize';
 		params: {
 			/** @description App identification (name and version). */
 			appInfo: Implementation;
@@ -627,7 +623,7 @@ export namespace McpApps {
 	 * @see {@link app.App.connect} for the method that sends this notification
 	 */
 	export interface McpUiInitializedNotification {
-		method: "ui/notifications/initialized";
+		method: 'ui/notifications/initialized';
 		params?: {};
 	}
 
@@ -682,7 +678,7 @@ export namespace McpApps {
 	 * @see {@link app.App.requestDisplayMode} for the method that sends this request
 	 */
 	export interface McpUiRequestDisplayModeRequest {
-		method: "ui/request-display-mode";
+		method: 'ui/request-display-mode';
 		params: {
 			/** @description The display mode being requested. */
 			mode: McpUiDisplayMode;
@@ -706,7 +702,7 @@ export namespace McpApps {
 	/**
 	 * @description Tool visibility scope - who can access the tool.
 	 */
-	export type McpUiToolVisibility = "model" | "app";
+	export type McpUiToolVisibility = 'model' | 'app';
 
 	/**
 	 * @description UI-related metadata for tools.
@@ -743,34 +739,20 @@ export namespace McpApps {
 	 * }
 	 * ```
 	 */
-	export const OPEN_LINK_METHOD: McpUiOpenLinkRequest["method"] = "ui/open-link";
-	export const MESSAGE_METHOD: McpUiMessageRequest["method"] = "ui/message";
-	export const SANDBOX_PROXY_READY_METHOD: McpUiSandboxProxyReadyNotification["method"] =
-		"ui/notifications/sandbox-proxy-ready";
-	export const SANDBOX_RESOURCE_READY_METHOD: McpUiSandboxResourceReadyNotification["method"] =
-		"ui/notifications/sandbox-resource-ready";
-	export const SIZE_CHANGED_METHOD: McpUiSizeChangedNotification["method"] =
-		"ui/notifications/size-changed";
-	export const TOOL_INPUT_METHOD: McpUiToolInputNotification["method"] =
-		"ui/notifications/tool-input";
-	export const TOOL_INPUT_PARTIAL_METHOD: McpUiToolInputPartialNotification["method"] =
-		"ui/notifications/tool-input-partial";
-	export const TOOL_RESULT_METHOD: McpUiToolResultNotification["method"] =
-		"ui/notifications/tool-result";
-	export const TOOL_CANCELLED_METHOD: McpUiToolCancelledNotification["method"] =
-		"ui/notifications/tool-cancelled";
-	export const HOST_CONTEXT_CHANGED_METHOD: McpUiHostContextChangedNotification["method"] =
-		"ui/notifications/host-context-changed";
-	export const RESOURCE_TEARDOWN_METHOD: McpUiResourceTeardownRequest["method"] =
-		"ui/resource-teardown";
-	export const INITIALIZE_METHOD: McpUiInitializeRequest["method"] =
-		"ui/initialize";
-	export const INITIALIZED_METHOD: McpUiInitializedNotification["method"] =
-		"ui/notifications/initialized";
-	export const REQUEST_DISPLAY_MODE_METHOD: McpUiRequestDisplayModeRequest["method"] =
-		"ui/request-display-mode";
-	export const UPDATE_MODEL_CONTEXT_METHOD: McpUiUpdateModelContextRequest["method"] =
-		"ui/update-model-context";
-	export const DOWNLOAD_FILE_METHOD: McpUiDownloadFileRequest["method"] =
-		"ui/download-file";
+	export const OPEN_LINK_METHOD: McpUiOpenLinkRequest['method'] = 'ui/open-link';
+	export const MESSAGE_METHOD: McpUiMessageRequest['method'] = 'ui/message';
+	export const SANDBOX_PROXY_READY_METHOD: McpUiSandboxProxyReadyNotification['method'] = 'ui/notifications/sandbox-proxy-ready';
+	export const SANDBOX_RESOURCE_READY_METHOD: McpUiSandboxResourceReadyNotification['method'] = 'ui/notifications/sandbox-resource-ready';
+	export const SIZE_CHANGED_METHOD: McpUiSizeChangedNotification['method'] = 'ui/notifications/size-changed';
+	export const TOOL_INPUT_METHOD: McpUiToolInputNotification['method'] = 'ui/notifications/tool-input';
+	export const TOOL_INPUT_PARTIAL_METHOD: McpUiToolInputPartialNotification['method'] = 'ui/notifications/tool-input-partial';
+	export const TOOL_RESULT_METHOD: McpUiToolResultNotification['method'] = 'ui/notifications/tool-result';
+	export const TOOL_CANCELLED_METHOD: McpUiToolCancelledNotification['method'] = 'ui/notifications/tool-cancelled';
+	export const HOST_CONTEXT_CHANGED_METHOD: McpUiHostContextChangedNotification['method'] = 'ui/notifications/host-context-changed';
+	export const RESOURCE_TEARDOWN_METHOD: McpUiResourceTeardownRequest['method'] = 'ui/resource-teardown';
+	export const INITIALIZE_METHOD: McpUiInitializeRequest['method'] = 'ui/initialize';
+	export const INITIALIZED_METHOD: McpUiInitializedNotification['method'] = 'ui/notifications/initialized';
+	export const REQUEST_DISPLAY_MODE_METHOD: McpUiRequestDisplayModeRequest['method'] = 'ui/request-display-mode';
+	export const UPDATE_MODEL_CONTEXT_METHOD: McpUiUpdateModelContextRequest['method'] = 'ui/update-model-context';
+	export const DOWNLOAD_FILE_METHOD: McpUiDownloadFileRequest['method'] = 'ui/download-file';
 }

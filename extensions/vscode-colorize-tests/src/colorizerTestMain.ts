@@ -7,7 +7,6 @@ import * as jsoncParser from 'jsonc-parser';
 import * as vscode from 'vscode';
 
 export function activate(context: vscode.ExtensionContext): any {
-
 	const tokenTypes = ['type', 'struct', 'class', 'interface', 'enum', 'parameterType', 'function', 'variable', 'testToken'];
 	const tokenModifiers = ['static', 'abstract', 'deprecated', 'declaration', 'documentation', 'member', 'async', 'testModifier'];
 
@@ -37,16 +36,18 @@ export function activate(context: vscode.ExtensionContext): any {
 				for (const modifier of modifiers) {
 					const index = legend.tokenModifiers.indexOf(modifier);
 					if (index !== -1) {
-						tokenModifiers = tokenModifiers | 1 << index;
+						tokenModifiers = tokenModifiers | (1 << index);
 						selectedModifiers.push(modifier);
 					} else if (modifier === 'notInLegend') {
-						tokenModifiers = tokenModifiers | 1 << (legend.tokenModifiers.length + 2);
+						tokenModifiers = tokenModifiers | (1 << (legend.tokenModifiers.length + 2));
 						selectedModifiers.push(modifier);
 					}
 				}
 				builder.push(startLine, startCharacter, length, tokenType, tokenModifiers);
 
-				outputChannel.appendLine(`line: ${startLine}, character: ${startCharacter}, length ${length}, ${type} (${tokenType}), ${selectedModifiers} ${tokenModifiers.toString(2)}`);
+				outputChannel.appendLine(
+					`line: ${startLine}, character: ${startCharacter}, length ${length}, ${type} (${tokenType}), ${selectedModifiers} ${tokenModifiers.toString(2)}`
+				);
 			}
 
 			outputChannel.appendLine('---');
@@ -67,7 +68,7 @@ export function activate(context: vscode.ExtensionContext): any {
 		}
 	};
 
-
-	context.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider({ pattern: '**/*semantic-test.json' }, documentSemanticHighlightProvider, legend));
-
+	context.subscriptions.push(
+		vscode.languages.registerDocumentSemanticTokensProvider({ pattern: '**/*semantic-test.json' }, documentSemanticHighlightProvider, legend)
+	);
 }

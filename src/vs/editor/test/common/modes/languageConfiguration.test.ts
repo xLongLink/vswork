@@ -10,7 +10,6 @@ import { StandardAutoClosingPairConditional } from '../../../common/languages/la
 import { TestLanguageConfigurationService } from './testLanguageConfigurationService.js';
 
 suite('StandardAutoClosingPairConditional', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Missing notIn', () => {

@@ -16,32 +16,65 @@ import { createRegExp, escapeRegExpCharacters } from '../../../../base/common/st
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { Progress } from '../../../../platform/progress/common/progress.js';
-import { DEFAULT_MAX_SEARCH_RESULTS, ITextSearchPreviewOptions, SearchError, SearchErrorCode, serializeSearchError, TextSearchMatch } from '../common/search.js';
-import { Range, TextSearchComplete2, TextSearchCompleteMessageType, TextSearchContext2, TextSearchMatch2, TextSearchProviderOptions, TextSearchQuery2, TextSearchResult2 } from '../common/searchExtTypes.js';
+import {
+	DEFAULT_MAX_SEARCH_RESULTS,
+	ITextSearchPreviewOptions,
+	SearchError,
+	SearchErrorCode,
+	serializeSearchError,
+	TextSearchMatch
+} from '../common/search.js';
+import {
+	Range,
+	TextSearchComplete2,
+	TextSearchCompleteMessageType,
+	TextSearchContext2,
+	TextSearchMatch2,
+	TextSearchProviderOptions,
+	TextSearchQuery2,
+	TextSearchResult2
+} from '../common/searchExtTypes.js';
 import { AST as ReAST, RegExpParser, RegExpVisitor } from 'vscode-regexpp';
-import { anchorGlob, IOutputChannel, MAX_RIPGREP_SYMLINK_LOOPS, Maybe, rangeToSearchRange, RipgrepSymlinkLoopDetector, searchRangeToRange } from './ripgrepSearchUtils.js';
+import {
+	anchorGlob,
+	IOutputChannel,
+	MAX_RIPGREP_SYMLINK_LOOPS,
+	Maybe,
+	rangeToSearchRange,
+	RipgrepSymlinkLoopDetector,
+	searchRangeToRange
+} from './ripgrepSearchUtils.js';
 import type { RipgrepTextSearchOptions } from '../common/searchExtTypesInternal.js';
 import { newToOldPreviewOptions } from '../common/searchExtConversionTypes.js';
 import { rgDiskPath } from '../../../../base/node/ripgrep.js';
 
 export class RipgrepTextSearchEngine {
-
 	readonly supportsExcludeExceptions = true;
 
-	constructor(private outputChannel: IOutputChannel, private readonly _numThreads?: number | undefined) { }
+	constructor(
+		private outputChannel: IOutputChannel,
+		private readonly _numThreads?: number | undefined
+	) {}
 
-	provideTextSearchResults(query: TextSearchQuery2, options: TextSearchProviderOptions, progress: Progress<TextSearchResult2>, token: CancellationToken): Promise<TextSearchComplete2> {
-		return Promise.all(options.folderOptions.map(folderOption => {
-			const extendedOptions: RipgrepTextSearchOptions = {
-				folderOptions: folderOption,
-				numThreads: this._numThreads,
-				maxResults: options.maxResults,
-				previewOptions: options.previewOptions,
-				maxFileSize: options.maxFileSize,
-				surroundingContext: options.surroundingContext
-			};
-			return this.provideTextSearchResultsWithRgOptions(query, extendedOptions, progress, token);
-		})).then((e => {
+	provideTextSearchResults(
+		query: TextSearchQuery2,
+		options: TextSearchProviderOptions,
+		progress: Progress<TextSearchResult2>,
+		token: CancellationToken
+	): Promise<TextSearchComplete2> {
+		return Promise.all(
+			options.folderOptions.map(folderOption => {
+				const extendedOptions: RipgrepTextSearchOptions = {
+					folderOptions: folderOption,
+					numThreads: this._numThreads,
+					maxResults: options.maxResults,
+					previewOptions: options.previewOptions,
+					maxFileSize: options.maxFileSize,
+					surroundingContext: options.surroundingContext
+				};
+				return this.provideTextSearchResultsWithRgOptions(query, extendedOptions, progress, token);
+			})
+		).then(e => {
 			const complete: TextSearchComplete2 = {
 				// todo: get this to actually check
 				limitHit: e.some(complete => !!complete && complete.limitHit)
@@ -51,10 +84,15 @@ export class RipgrepTextSearchEngine {
 				complete.message = messages;
 			}
 			return complete;
-		}));
+		});
 	}
 
-	async provideTextSearchResultsWithRgOptions(query: TextSearchQuery2, options: RipgrepTextSearchOptions, progress: Progress<TextSearchResult2>, token: CancellationToken): Promise<TextSearchComplete2> {
+	async provideTextSearchResultsWithRgOptions(
+		query: TextSearchQuery2,
+		options: RipgrepTextSearchOptions,
+		progress: Progress<TextSearchResult2>,
+		token: CancellationToken
+	): Promise<TextSearchComplete2> {
 		const excludeExceptions = options.folderOptions.excludeExceptions ?? [];
 		if (!excludeExceptions.length) {
 			return this.searchWithRipgrep(query, options, progress, token);
@@ -63,10 +101,15 @@ export class RipgrepTextSearchEngine {
 		// ripgrep does not descend into excluded folders, so a second run searches the paths
 		// that exclude exceptions re-include and skips the files that the first run reported
 		const reportedPaths = new Set<string>();
-		const complete = await this.searchWithRipgrep({ ...query }, options, new Progress<TextSearchResult2>(result => {
-			reportedPaths.add(result.uri.path);
-			progress.report(result);
-		}), token);
+		const complete = await this.searchWithRipgrep(
+			{ ...query },
+			options,
+			new Progress<TextSearchResult2>(result => {
+				reportedPaths.add(result.uri.path);
+				progress.report(result);
+			}),
+			token
+		);
 		if (complete.limitHit || token.isCancellationRequested) {
 			return complete;
 		}
@@ -79,24 +122,38 @@ export class RipgrepTextSearchEngine {
 		const isReincluded = (path: string) => isExcepted(path) && !nestedFolders.some(folder => isEqualOrParent(path, folder, ignoreCase, true));
 
 		// Results are filtered after ripgrep reports them, so the search manager limits the accepted results instead
-		const exceptionComplete = await this.searchWithRipgrep({ ...query }, { ...options, maxResults: Number.MAX_SAFE_INTEGER }, new Progress<TextSearchResult2>(result => {
-			const path = relativePath(options.folderOptions.folder, result.uri);
-			if (!reportedPaths.has(result.uri.path) && path !== undefined && isReincluded(path)) {
-				progress.report(result);
-			}
-		}), token, excludeExceptions);
+		const exceptionComplete = await this.searchWithRipgrep(
+			{ ...query },
+			{ ...options, maxResults: Number.MAX_SAFE_INTEGER },
+			new Progress<TextSearchResult2>(result => {
+				const path = relativePath(options.folderOptions.folder, result.uri);
+				if (!reportedPaths.has(result.uri.path) && path !== undefined && isReincluded(path)) {
+					progress.report(result);
+				}
+			}),
+			token,
+			excludeExceptions
+		);
 
 		const messages = [...asArray(complete.message ?? []), ...asArray(exceptionComplete.message ?? [])];
 		return messages.length ? { limitHit: exceptionComplete.limitHit, message: messages } : { limitHit: exceptionComplete.limitHit };
 	}
 
-	private async searchWithRipgrep(query: TextSearchQuery2, options: RipgrepTextSearchOptions, progress: Progress<TextSearchResult2>, token: CancellationToken, excludeExceptions?: readonly string[]): Promise<TextSearchComplete2> {
-		this.outputChannel.appendLine(`provideTextSearchResults ${query.pattern}, ${JSON.stringify({
-			...options,
-			...{
-				folder: options.folderOptions.folder.toString()
-			}
-		})}`);
+	private async searchWithRipgrep(
+		query: TextSearchQuery2,
+		options: RipgrepTextSearchOptions,
+		progress: Progress<TextSearchResult2>,
+		token: CancellationToken,
+		excludeExceptions?: readonly string[]
+	): Promise<TextSearchComplete2> {
+		this.outputChannel.appendLine(
+			`provideTextSearchResults ${query.pattern}, ${JSON.stringify({
+				...options,
+				...{
+					folder: options.folderOptions.folder.toString()
+				}
+			})}`
+		);
 
 		if (!query.pattern) {
 			return { limitHit: false };
@@ -115,9 +172,7 @@ export class RipgrepTextSearchEngine {
 
 			const cwd = options.folderOptions.folder.fsPath;
 
-			const escapedArgs = rgArgs
-				.map(arg => arg.match(/^-/) ? arg : `'${arg}'`)
-				.join(' ');
+			const escapedArgs = rgArgs.map(arg => (arg.match(/^-/) ? arg : `'${arg}'`)).join(' ');
 			this.outputChannel.appendLine(`${resolvedRgDiskPath} ${escapedArgs}\n - cwd: ${cwd}`);
 
 			let rgProc: Maybe<cp.ChildProcess> = cp.spawn(resolvedRgDiskPath, rgArgs, { cwd });
@@ -128,7 +183,11 @@ export class RipgrepTextSearchEngine {
 			});
 
 			let gotResult = false;
-			const ripgrepParser = new RipgrepParser(options.maxResults ?? DEFAULT_MAX_SEARCH_RESULTS, options.folderOptions.folder, newToOldPreviewOptions(options.previewOptions));
+			const ripgrepParser = new RipgrepParser(
+				options.maxResults ?? DEFAULT_MAX_SEARCH_RESULTS,
+				options.folderOptions.folder,
+				newToOldPreviewOptions(options.previewOptions)
+			);
 
 			// When ripgrep reports too many symbolic link loops, search the folder again without following
 			// symbolic links and skip the results that were already reported
@@ -169,7 +228,7 @@ export class RipgrepTextSearchEngine {
 			});
 
 			let gotData = false;
-			rgProc.stdout!.once('data', () => gotData = true);
+			rgProc.stdout!.once('data', () => (gotData = true));
 
 			let stderr = '';
 			rgProc.stderr!.on('data', data => {
@@ -214,9 +273,18 @@ export class RipgrepTextSearchEngine {
 		});
 	}
 
-	private async searchAgainWithoutFollowingSymlinks(query: TextSearchQuery2, options: RipgrepTextSearchOptions, progress: Progress<TextSearchResult2>, token: CancellationToken, reportedPaths: readonly string[], excludeExceptions: readonly string[] | undefined): Promise<TextSearchComplete2> {
+	private async searchAgainWithoutFollowingSymlinks(
+		query: TextSearchQuery2,
+		options: RipgrepTextSearchOptions,
+		progress: Progress<TextSearchResult2>,
+		token: CancellationToken,
+		reportedPaths: readonly string[],
+		excludeExceptions: readonly string[] | undefined
+	): Promise<TextSearchComplete2> {
 		const folder = options.folderOptions.folder;
-		this.outputChannel.appendLine(`ripgrep reported more than ${MAX_RIPGREP_SYMLINK_LOOPS} symbolic link loops, searching ${folder.fsPath} again without following symbolic links`);
+		this.outputChannel.appendLine(
+			`ripgrep reported more than ${MAX_RIPGREP_SYMLINK_LOOPS} symbolic link loops, searching ${folder.fsPath} again without following symbolic links`
+		);
 
 		// ripgrep reports the results of a file in the same order every time, so skip as many results of each
 		// file as were already reported. This also covers a file whose results were only partially reported.
@@ -243,10 +311,15 @@ export class RipgrepTextSearchEngine {
 		return {
 			...complete,
 			message: [
-				...complete.message ?? [],
+				...(complete.message ?? []),
 				{
 					type: TextSearchCompleteMessageType.Warning,
-					text: localize('symlinkLoops', "Symbolic links in '{0}' were not followed because they form too many loops, so results may be incomplete. Exclude the folders that contain the loops or turn off the '{1}' setting to avoid this.", folder.fsPath, 'search.followSymlinks')
+					text: localize(
+						'symlinkLoops',
+						"Symbolic links in '{0}' were not followed because they form too many loops, so results may be incomplete. Exclude the folders that contain the loops or turn off the '{1}' setting to avoid this.",
+						folder.fsPath,
+						'search.followSymlinks'
+					)
 				}
 			]
 		};
@@ -291,7 +364,7 @@ function rgErrorMsgForDisplay(msg: string): Maybe<SearchError> {
 
 function buildRegexParseError(lines: string[]): string {
 	const errorMessage: string[] = ['Regex parse error'];
-	const pcre2ErrorLine = lines.filter(l => (l.startsWith('PCRE2:')));
+	const pcre2ErrorLine = lines.filter(l => l.startsWith('PCRE2:'));
 	if (pcre2ErrorLine.length >= 1) {
 		const pcre2ErrorMessage = pcre2ErrorLine[0].replace('PCRE2:', '');
 		if (pcre2ErrorMessage.indexOf(':') !== -1 && pcre2ErrorMessage.split(':').length >= 2) {
@@ -303,7 +376,6 @@ function buildRegexParseError(lines: string[]): string {
 	return errorMessage.join('');
 }
 
-
 export class RipgrepParser extends EventEmitter {
 	private remainder = '';
 	private isDone = false;
@@ -312,7 +384,11 @@ export class RipgrepParser extends EventEmitter {
 
 	private numResults = 0;
 
-	constructor(private maxResults: number, private root: URI, private previewOptions: ITextSearchPreviewOptions) {
+	constructor(
+		private maxResults: number,
+		private root: URI,
+		private previewOptions: ITextSearchPreviewOptions
+	) {
 		super();
 		this.stringDecoder = new StringDecoder();
 	}
@@ -324,7 +400,6 @@ export class RipgrepParser extends EventEmitter {
 	flush(): void {
 		this.handleDecodedData(this.stringDecoder.end());
 	}
-
 
 	override on(event: 'result', listener: (result: TextSearchResult2) => void): this;
 	override on(event: 'hitLimit', listener: () => void): this;
@@ -366,7 +441,6 @@ export class RipgrepParser extends EventEmitter {
 
 		this.remainder = dataStr.substring(prevIdx);
 	}
-
 
 	private handleLine(outputLine: string): void {
 		if (this.isDone || !outputLine) {
@@ -411,58 +485,51 @@ export class RipgrepParser extends EventEmitter {
 		// emit any specific submatches for that line.
 		// https://github.com/microsoft/vscode/issues/100569#issuecomment-738496991
 		if (data.submatches.length === 0) {
-			data.submatches.push(
-				fullText.length
-					? { start: 0, end: 1, match: { text: fullText[0] } }
-					: { start: 0, end: 0, match: { text: '' } }
-			);
+			data.submatches.push(fullText.length ? { start: 0, end: 1, match: { text: fullText[0] } } : { start: 0, end: 0, match: { text: '' } });
 		}
 
-		const ranges = coalesce(data.submatches.map((match, i) => {
-			if (this.hitLimit) {
-				return null;
-			}
+		const ranges = coalesce(
+			data.submatches.map((match, i) => {
+				if (this.hitLimit) {
+					return null;
+				}
 
-			this.numResults++;
-			if (this.numResults >= this.maxResults) {
-				// Finish the line, then report the result below
-				this.hitLimit = true;
-			}
+				this.numResults++;
+				if (this.numResults >= this.maxResults) {
+					// Finish the line, then report the result below
+					this.hitLimit = true;
+				}
 
-			const matchText = bytesOrTextToString(match.match);
+				const matchText = bytesOrTextToString(match.match);
 
-			const inBetweenText = fullTextBytes.slice(prevMatchEnd, match.start).toString();
-			const inBetweenStats = getNumLinesAndLastNewlineLength(inBetweenText);
-			const startCol = inBetweenStats.numLines > 0 ?
-				inBetweenStats.lastLineLength :
-				inBetweenStats.lastLineLength + prevMatchEndCol;
+				const inBetweenText = fullTextBytes.slice(prevMatchEnd, match.start).toString();
+				const inBetweenStats = getNumLinesAndLastNewlineLength(inBetweenText);
+				const startCol = inBetweenStats.numLines > 0 ? inBetweenStats.lastLineLength : inBetweenStats.lastLineLength + prevMatchEndCol;
 
-			const stats = getNumLinesAndLastNewlineLength(matchText);
-			const startLineNumber = inBetweenStats.numLines + prevMatchEndLine;
-			const endLineNumber = stats.numLines + startLineNumber;
-			const endCol = stats.numLines > 0 ?
-				stats.lastLineLength :
-				stats.lastLineLength + startCol;
+				const stats = getNumLinesAndLastNewlineLength(matchText);
+				const startLineNumber = inBetweenStats.numLines + prevMatchEndLine;
+				const endLineNumber = stats.numLines + startLineNumber;
+				const endCol = stats.numLines > 0 ? stats.lastLineLength : stats.lastLineLength + startCol;
 
-			prevMatchEnd = match.end;
-			prevMatchEndCol = endCol;
-			prevMatchEndLine = endLineNumber;
+				prevMatchEnd = match.end;
+				prevMatchEndCol = endCol;
+				prevMatchEndLine = endLineNumber;
 
-			return new Range(startLineNumber, startCol, endLineNumber, endCol);
-		}));
+				return new Range(startLineNumber, startCol, endLineNumber, endCol);
+			})
+		);
 
 		const searchRange = mapArrayOrNot(<Range[]>ranges, rangeToSearchRange);
 
 		const internalResult = new TextSearchMatch(fullText, searchRange, this.previewOptions);
 		return new TextSearchMatch2(
 			uri,
-			internalResult.rangeLocations.map(e => (
-				{
-					sourceRange: searchRangeToRange(e.source),
-					previewRange: searchRangeToRange(e.preview),
-				}
-			)),
-			internalResult.previewText);
+			internalResult.rangeLocations.map(e => ({
+				sourceRange: searchRangeToRange(e.source),
+				previewRange: searchRangeToRange(e.preview)
+			})),
+			internalResult.previewText
+		);
 	}
 
 	private createTextSearchContexts(data: IRgMatch, uri: URI): TextSearchContext2[] {
@@ -480,9 +547,7 @@ export class RipgrepParser extends EventEmitter {
 }
 
 function bytesOrTextToString(obj: any): string {
-	return obj.bytes ?
-		Buffer.from(obj.bytes, 'base64').toString() :
-		obj.text;
+	return obj.bytes ? Buffer.from(obj.bytes, 'base64').toString() : obj.text;
 }
 
 function getNumLinesAndLastNewlineLength(text: string): { numLines: number; lastLineLength: number } {
@@ -490,14 +555,12 @@ function getNumLinesAndLastNewlineLength(text: string): { numLines: number; last
 	let numLines = 0;
 	let lastNewlineIdx = -1;
 	let match: ReturnType<typeof re.exec>;
-	while (match = re.exec(text)) {
+	while ((match = re.exec(text))) {
 		numLines++;
 		lastNewlineIdx = match.index;
 	}
 
-	const lastLineLength = lastNewlineIdx >= 0 ?
-		text.length - lastNewlineIdx - 1 :
-		text.length;
+	const lastLineLength = lastNewlineIdx >= 0 ? text.length - lastNewlineIdx - 1 : text.length;
 
 	return { numLines, lastLineLength };
 }
@@ -610,23 +673,24 @@ export function getRgArgs(query: TextSearchQuery2, options: RipgrepTextSearchOpt
 }
 
 function pushIncludeAndExcludeGlobs(args: string[], options: RipgrepTextSearchOptions): void {
-	const { doubleStarIncludes, otherIncludes } = groupBy(
-		options.folderOptions.includes,
-		(include: string) => include.startsWith('**') ? 'doubleStarIncludes' : 'otherIncludes');
+	const { doubleStarIncludes, otherIncludes } = groupBy(options.folderOptions.includes, (include: string) =>
+		include.startsWith('**') ? 'doubleStarIncludes' : 'otherIncludes'
+	);
 
 	if (otherIncludes && otherIncludes.length) {
 		const uniqueOthers = new Set<string>();
-		otherIncludes.forEach(other => { uniqueOthers.add(other); });
+		otherIncludes.forEach(other => {
+			uniqueOthers.add(other);
+		});
 
 		args.push('-g', '!*');
-		uniqueOthers
-			.forEach(otherIncude => {
-				spreadGlobComponents(otherIncude)
-					.map(anchorGlob)
-					.forEach(globArg => {
-						args.push('-g', globArg);
-					});
-			});
+		uniqueOthers.forEach(otherIncude => {
+			spreadGlobComponents(otherIncude)
+				.map(anchorGlob)
+				.forEach(globArg => {
+					args.push('-g', globArg);
+				});
+		});
 	}
 
 	if (doubleStarIncludes && doubleStarIncludes.length) {
@@ -635,7 +699,8 @@ function pushIncludeAndExcludeGlobs(args: string[], options: RipgrepTextSearchOp
 		});
 	}
 
-	options.folderOptions.excludes.map(e => typeof (e) === 'string' ? e : e.pattern)
+	options.folderOptions.excludes
+		.map(e => (typeof e === 'string' ? e : e.pattern))
 		.map(anchorGlob)
 		.forEach(rgGlob => args.push('-g', `!${rgGlob}`));
 }
@@ -679,11 +744,10 @@ export function getExcludeExceptionGlobs(excludeExceptions: readonly string[], i
 function spreadGlobComponents(globComponent: string): string[] {
 	const globComponentWithBraceExpansion = performBraceExpansionForRipgrep(globComponent);
 
-	return globComponentWithBraceExpansion.flatMap((globArg) => {
+	return globComponentWithBraceExpansion.flatMap(globArg => {
 		const components = splitGlobAware(globArg, '/');
 		return components.map((_, i) => components.slice(0, i + 1).join('/'));
 	});
-
 }
 
 export function unicodeEscapesToPCRE2(pattern: string): string {
@@ -804,7 +868,7 @@ export function fixRegexNewline(pattern: string): string {
 			if (context[0] === node) {
 				context.shift();
 			}
-		},
+		}
 	});
 
 	visitor.visit(re);
@@ -894,9 +958,8 @@ function getEscapeAwareSplitStringForRipgrep(pattern: string): { fixedStart?: st
 		}
 	}
 
-
 	// we are haven't hit the last brace, so no splitting should occur. Return with pattern including changes from escaped braces.
-	return { strInBraces: fixedStart + (inBraces ? ('{' + strInBraces) : '') };
+	return { strInBraces: fixedStart + (inBraces ? '{' + strInBraces : '') };
 }
 
 /**
@@ -918,9 +981,9 @@ export function performBraceExpansionForRipgrep(pattern: string): string[] {
 
 	const ends = performBraceExpansionForRipgrep(fixedEnd);
 
-	return arr.flatMap((elem) => {
+	return arr.flatMap(elem => {
 		const start = fixedStart + elem;
-		return ends.map((end) => {
+		return ends.map(end => {
 			return start + end;
 		});
 	});

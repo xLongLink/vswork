@@ -10,7 +10,13 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IFileService, IFileStat, IFileStatWithMetadata, IResolveFileOptions, IResolveMetadataFileOptions } from '../../../../../../platform/files/common/files.js';
+import {
+	IFileService,
+	IFileStat,
+	IFileStatWithMetadata,
+	IResolveFileOptions,
+	IResolveMetadataFileOptions
+} from '../../../../../../platform/files/common/files.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
 import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
 import { TestContextService } from '../../../../../test/common/workbenchTestServices.js';
@@ -20,7 +26,6 @@ import { ConfiguredAgentPluginDiscovery } from '../../../common/plugins/agentPlu
 import { IPluginMarketplaceService } from '../../../common/plugins/pluginMarketplaceService.js';
 
 class TestConfiguredAgentPluginDiscovery extends ConfiguredAgentPluginDiscovery {
-
 	public discoverPluginSources() {
 		return this._discoverPluginSources();
 	}
@@ -52,59 +57,61 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 		targetPath?: IPath;
 	}): TestConfiguredAgentPluginDiscovery {
 		const targetPath = configuration.targetPath ?? posix;
-		return store.add(new TestConfiguredAgentPluginDiscovery(
-			new TestConfigurationService({
-				[ChatConfiguration.PluginLocations]: configuration.pluginLocations ?? {},
-				[ChatConfiguration.EnabledPlugins]: configuration.enabledPlugins ?? {},
-			}),
-			new class extends mock<IFileService>() {
-				override resolve(resource: URI, options: IResolveMetadataFileOptions): Promise<IFileStatWithMetadata>;
-				override resolve(resource: URI, options?: IResolveFileOptions): Promise<IFileStat>;
-				override resolve(resource: URI, _options?: IResolveFileOptions): Promise<IFileStatWithMetadata> {
-					return Promise.resolve({
-						resource,
-						name: '',
-						size: 0,
-						mtime: 0,
-						ctime: 0,
-						etag: '',
-						readonly: false,
-						locked: false,
-						executable: false,
-						isFile: false,
-						isDirectory: true,
-						isSymbolicLink: false,
-						children: undefined,
-					});
-				}
-			},
-			new class extends mock<IPluginMarketplaceService>() {
-				override getMarketplacePluginMetadata(): undefined {
-					return undefined;
-				}
-			},
-			new TestContextService(testWorkspace(configuration.workspaceUri)),
-			new class extends mock<IPathService>() {
-				override get path(): Promise<IPath> {
-					return Promise.resolve(targetPath);
-				}
+		return store.add(
+			new TestConfiguredAgentPluginDiscovery(
+				new TestConfigurationService({
+					[ChatConfiguration.PluginLocations]: configuration.pluginLocations ?? {},
+					[ChatConfiguration.EnabledPlugins]: configuration.enabledPlugins ?? {}
+				}),
+				new (class extends mock<IFileService>() {
+					override resolve(resource: URI, options: IResolveMetadataFileOptions): Promise<IFileStatWithMetadata>;
+					override resolve(resource: URI, options?: IResolveFileOptions): Promise<IFileStat>;
+					override resolve(resource: URI, _options?: IResolveFileOptions): Promise<IFileStatWithMetadata> {
+						return Promise.resolve({
+							resource,
+							name: '',
+							size: 0,
+							mtime: 0,
+							ctime: 0,
+							etag: '',
+							readonly: false,
+							locked: false,
+							executable: false,
+							isFile: false,
+							isDirectory: true,
+							isSymbolicLink: false,
+							children: undefined
+						});
+					}
+				})(),
+				new (class extends mock<IPluginMarketplaceService>() {
+					override getMarketplacePluginMetadata(): undefined {
+						return undefined;
+					}
+				})(),
+				new TestContextService(testWorkspace(configuration.workspaceUri)),
+				new (class extends mock<IPathService>() {
+					override get path(): Promise<IPath> {
+						return Promise.resolve(targetPath);
+					}
 
-				override userHome(options: { preferLocal: true }): URI;
-				override userHome(options?: { preferLocal: boolean }): Promise<URI>;
-				override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
-					return options?.preferLocal ? configuration.userHome : Promise.resolve(configuration.userHome);
-				}
+					override userHome(options: { preferLocal: true }): URI;
+					override userHome(options?: { preferLocal: boolean }): Promise<URI>;
+					override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
+						return options?.preferLocal ? configuration.userHome : Promise.resolve(configuration.userHome);
+					}
 
-				override fileURI(path: string): Promise<URI> {
-					return Promise.resolve(createFileUri(path, targetPath));
-				}
+					override fileURI(path: string): Promise<URI> {
+						return Promise.resolve(createFileUri(path, targetPath));
+					}
 
-				override getOperatingSystem(): Promise<undefined> {
-					return Promise.resolve(undefined);
-				}
-			},
-			new NullLogService(),
-		));
+					override getOperatingSystem(): Promise<undefined> {
+						return Promise.resolve(undefined);
+					}
+				})(),
+				new NullLogService()
+			)
+		);
 	}
 
 	test('preserves remote authority for absolute and tilde plugin locations', async () => {
@@ -115,8 +122,8 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			pluginLocations: {
 				'/opt/plugins/my-plugin': true,
 				'~/plugins/my-plugin': true,
-				'~shared/plugin': true,
-			},
+				'~shared/plugin': true
+			}
 		});
 
 		assert.deepStrictEqual(
@@ -124,8 +131,8 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			[
 				URI.from({ scheme: 'vscode-remote', authority: 'wsl+ubuntu', path: '/opt/plugins/my-plugin' }),
 				URI.from({ scheme: 'vscode-remote', authority: 'wsl+ubuntu', path: '/home/user/plugins/my-plugin' }),
-				URI.from({ scheme: 'vscode-remote', authority: 'wsl+ubuntu', path: '/workspace/~shared/plugin' }),
-			],
+				URI.from({ scheme: 'vscode-remote', authority: 'wsl+ubuntu', path: '/workspace/~shared/plugin' })
+			]
 		);
 	});
 
@@ -138,9 +145,9 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 				'C:\\plugins\\my-plugin': true,
 				'~': true,
 				'~\\plugins\\my-plugin': true,
-				'~shared\\plugin': true,
+				'~shared\\plugin': true
 			},
-			targetPath: win32,
+			targetPath: win32
 		});
 
 		assert.deepStrictEqual(
@@ -149,8 +156,8 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 				URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/plugins/my-plugin' }),
 				URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/Users/user' }),
 				URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/Users/user/plugins/my-plugin' }),
-				URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/workspace/~shared/plugin' }),
-			],
+				URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/workspace/~shared/plugin' })
+			]
 		);
 	});
 
@@ -159,11 +166,11 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			workspaceUri: URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/workspace' }),
 			userHome: URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '/C:/Users/user' }),
 			pluginLocations: { '\\\\server\\share\\plugin': true },
-			targetPath: win32,
+			targetPath: win32
 		});
 		assert.deepStrictEqual(
 			(await discovery.discoverPluginSources()).map(source => source.uri),
-			[URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '//server/share/plugin' })],
+			[URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+windows', path: '//server/share/plugin' })]
 		);
 	});
 
@@ -172,12 +179,12 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			workspaceUri: URI.file('C:\\workspace'),
 			userHome: URI.file('C:\\Users\\user'),
 			pluginLocations: { '\\\\server\\share\\plugin': true },
-			targetPath: win32,
+			targetPath: win32
 		});
 
 		assert.deepStrictEqual(
 			(await discovery.discoverPluginSources()).map(source => source.uri),
-			[URI.from({ scheme: Schemas.file, authority: 'server', path: '/share/plugin' })],
+			[URI.from({ scheme: Schemas.file, authority: 'server', path: '/share/plugin' })]
 		);
 	});
 
@@ -187,16 +194,13 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			userHome: URI.file('/home/user'),
 			pluginLocations: {
 				'/opt/plugins/my-plugin': true,
-				'relative/plugin': true,
-			},
+				'relative/plugin': true
+			}
 		});
 
 		assert.deepStrictEqual(
 			(await discovery.discoverPluginSources()).map(source => source.uri),
-			[
-				URI.file('/opt/plugins/my-plugin'),
-				URI.file('/workspace/relative/plugin'),
-			],
+			[URI.file('/opt/plugins/my-plugin'), URI.file('/workspace/relative/plugin')]
 		);
 	});
 
@@ -206,9 +210,9 @@ suite('ConfiguredAgentPluginDiscovery', () => {
 			workspaceUri: URI.from({ scheme: 'vscode-remote', authority: 'wsl+ubuntu', path: '/workspace' }),
 			userHome: remoteUserHome,
 			pluginLocations: {
-				'~/.copilot/installed-plugins/marketplace/plugin': true,
+				'~/.copilot/installed-plugins/marketplace/plugin': true
 			},
-			enabledPlugins: { 'plugin@marketplace': true },
+			enabledPlugins: { 'plugin@marketplace': true }
 		});
 
 		assert.deepStrictEqual(await discovery.discoverPluginSources(), []);

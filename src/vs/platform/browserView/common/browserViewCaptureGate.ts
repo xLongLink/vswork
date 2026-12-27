@@ -20,7 +20,6 @@ interface IHeldChanges {
  * that wait, and the screenshot is then taken again, until it is taken without such an interruption.
  */
 export class BrowserViewCaptureGate extends Disposable {
-
 	/**
 	 * How long a screenshot keeps the next one waiting at most, and a full-page screenshot also the changes to the view.
 	 * A screenshot that doesn't finish, for example because its page is busy or paused in the debugger, then cannot

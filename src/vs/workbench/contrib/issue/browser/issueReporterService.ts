@@ -35,9 +35,25 @@ export class IssueWebReporter extends BaseIssueReporterService {
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAuthenticationService authenticationService: IAuthenticationService,
 		@IOpenerService openerService: IOpenerService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
-		super(disableExtensions, data, os, product, window, true, undefined, issueFormService, themeService, fileService, fileDialogService, contextMenuService, authenticationService, openerService, logService);
+		super(
+			disableExtensions,
+			data,
+			os,
+			product,
+			window,
+			true,
+			undefined,
+			issueFormService,
+			themeService,
+			fileService,
+			fileDialogService,
+			contextMenuService,
+			authenticationService,
+			openerService,
+			logService
+		);
 
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const target = this.window.document.querySelector<HTMLElement>('.block-system .block-info');
@@ -63,7 +79,7 @@ export class IssueWebReporter extends BaseIssueReporterService {
 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 			const descriptionTextArea = <HTMLInputElement>this.getElementById('issue-title');
 			if (descriptionTextArea) {
-				descriptionTextArea.placeholder = localize('undefinedPlaceholder', "Please enter a title");
+				descriptionTextArea.placeholder = localize('undefinedPlaceholder', 'Please enter a title');
 			}
 
 			this.updateButtonStates();

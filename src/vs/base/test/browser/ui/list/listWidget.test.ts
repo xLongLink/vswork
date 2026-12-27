@@ -20,17 +20,25 @@ suite('ListWidget', function () {
 		element.style.width = '200px';
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		let templatesCount = 0;
 
 		const renderer: IListRenderer<number, void> = {
 			templateId: 'template',
-			renderTemplate() { templatesCount++; },
-			renderElement() { },
-			disposeTemplate() { templatesCount--; }
+			renderTemplate() {
+				templatesCount++;
+			},
+			renderElement() {},
+			disposeTemplate() {
+				templatesCount--;
+			}
 		};
 
 		const listWidget = store.add(new List<number>('test', element, delegate, [renderer]));
@@ -63,17 +71,25 @@ suite('ListWidget', function () {
 		element.style.width = '200px';
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 200; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 200;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		let templatesCount = 0;
 
 		const renderer: IListRenderer<number, void> = {
 			templateId: 'template',
-			renderTemplate() { templatesCount++; },
-			renderElement() { },
-			disposeTemplate() { templatesCount--; }
+			renderTemplate() {
+				templatesCount++;
+			},
+			renderElement() {},
+			disposeTemplate() {
+				templatesCount--;
+			}
 		};
 
 		const listWidget = store.add(new List<number>('test', element, delegate, [renderer]));
@@ -101,15 +117,19 @@ suite('ListWidget', function () {
 		element.style.width = '200px';
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		const renderer: IListRenderer<number, void> = {
 			templateId: 'template',
-			renderTemplate() { },
-			renderElement() { },
-			disposeTemplate() { }
+			renderTemplate() {},
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
 		const listWidget = store.add(new List<number>('test', element, delegate, [renderer]));
@@ -124,10 +144,13 @@ suite('ListWidget', function () {
 			.map(row => parseInt(row.getAttribute('data-index')!))
 			.sort((a, b) => a - b);
 
-		assert.deepStrictEqual({ selection: listWidget.getSelection(), renderedSelection }, {
-			selection: [1, 6, 8],
-			renderedSelection: [1, 6, 8]
-		});
+		assert.deepStrictEqual(
+			{ selection: listWidget.getSelection(), renderedSelection },
+			{
+				selection: [1, 6, 8],
+				renderedSelection: [1, 6, 8]
+			}
+		);
 	});
 
 	test('aria-activedescendant references a rendered element', function () {
@@ -136,24 +159,30 @@ suite('ListWidget', function () {
 		element.style.width = '200px';
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		const renderer: IListRenderer<number, void> = {
 			templateId: 'template',
-			renderTemplate() { },
-			renderElement() { },
-			disposeTemplate() { }
+			renderTemplate() {},
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
-		const listWidget = store.add(new List<number>('test', element, delegate, [renderer], {
-			accessibilityProvider: {
-				getAriaLabel: element => String(element),
-				getWidgetAriaLabel: () => 'Test list',
-				getActiveDescendantId: () => undefined
-			}
-		}));
+		const listWidget = store.add(
+			new List<number>('test', element, delegate, [renderer], {
+				accessibilityProvider: {
+					getAriaLabel: element => String(element),
+					getWidgetAriaLabel: () => 'Test list',
+					getActiveDescendantId: () => undefined
+				}
+			})
+		);
 		listWidget.layout(20);
 		listWidget.splice(0, 0, range(100));
 
@@ -172,16 +201,19 @@ suite('ListWidget', function () {
 			focusedElementRendered: element.querySelector(`#${focusedElementId}`) !== null
 		};
 
-		assert.deepStrictEqual({ beforeReveal, afterReveal }, {
-			beforeReveal: {
-				activeDescendant: null,
-				focusedElementRendered: false
-			},
-			afterReveal: {
-				activeDescendant: focusedElementId,
-				focusedElementRendered: true
+		assert.deepStrictEqual(
+			{ beforeReveal, afterReveal },
+			{
+				beforeReveal: {
+					activeDescendant: null,
+					focusedElementRendered: false
+				},
+				afterReveal: {
+					activeDescendant: focusedElementId,
+					focusedElementRendered: true
+				}
 			}
-		});
+		);
 	});
 
 	test('Tab focuses the first rendered enabled row action', function () {
@@ -192,8 +224,12 @@ suite('ListWidget', function () {
 		store.add(toDisposable(() => element.remove()));
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		const renderer: IListRenderer<number, void> = {
@@ -213,8 +249,8 @@ suite('ListWidget', function () {
 				enabledAction.tabIndex = 0;
 				container.append(ignoredAction, disabledAction, hiddenWrapper, enabledAction);
 			},
-			renderElement() { },
-			disposeTemplate() { }
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
 		const listWidget = store.add(new List<number>('test', element, delegate, [renderer]));
@@ -233,14 +269,14 @@ suite('ListWidget', function () {
 			...unthemedListStyles,
 			listHoverBackground: 'red',
 			listHoverForeground: 'white',
-			listHoverOutline: 'blue',
+			listHoverOutline: 'blue'
 		});
 
 		const hoverRules = (styleElement.textContent ?? '').split('\n').filter(rule => rule.includes('.monaco-list-row:is(:hover, .hovered)'));
 		assert.deepStrictEqual(hoverRules, [
 			'.monaco-list.test-list:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { background-color: red; }',
 			'.monaco-list.test-list:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { color:  white; }',
-			'.monaco-list.test-list .monaco-list-row:is(:hover, .hovered) { outline: 1px dashed blue; outline-offset: -1px; }',
+			'.monaco-list.test-list .monaco-list-row:is(:hover, .hovered) { outline: 1px dashed blue; outline-offset: -1px; }'
 		]);
 	});
 });

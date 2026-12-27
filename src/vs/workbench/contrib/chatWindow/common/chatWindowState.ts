@@ -6,7 +6,13 @@
 import { IObservable, ISettableObservable, derived, observableValue, transaction } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ChatWindowLayoutMode, ChatWindowSplitLayout, ChatWindowTerminalPosition, isChatWindowLayoutMode, isChatWindowSplitLayout } from './chatWindowLayout.js';
+import {
+	ChatWindowLayoutMode,
+	ChatWindowSplitLayout,
+	ChatWindowTerminalPosition,
+	isChatWindowLayoutMode,
+	isChatWindowSplitLayout
+} from './chatWindowLayout.js';
 
 /** The layout mode of a chat window until the user chooses one. */
 const DEFAULT_LAYOUT_MODE = ChatWindowLayoutMode.SideBySide;
@@ -25,8 +31,7 @@ const DEFAULTS_KEY_PREFIX = 'sessions.chatWindow.chatWithEditors';
 
 /** What chat windows were last left as, kept in the profile: a new chat window opens with it. */
 export class ChatWindowDefaults {
-
-	constructor(private readonly _storageService: IStorageService) { }
+	constructor(private readonly _storageService: IStorageService) {}
 
 	getLayoutMode(): ChatWindowLayoutMode | undefined {
 		const value = this._storageService.get(`${DEFAULTS_KEY_PREFIX}.layout`, StorageScope.PROFILE);
@@ -68,17 +73,18 @@ const MAX_REMEMBERED_CHATS = 200;
 
 /** Remembers values per chat in the workspace, under `key`, keeping those of the chats changed last. */
 class PerChatMemory<T> {
-
 	constructor(
 		private readonly _storageService: IStorageService,
 		private readonly _key: string,
-		private readonly _isValue: (value: unknown) => value is T,
-	) { }
+		private readonly _isValue: (value: unknown) => value is T
+	) {}
 
 	private _read(): [string, T][] {
 		try {
 			const stored: unknown = JSON.parse(this._storageService.get(this._key, StorageScope.WORKSPACE, '[]'));
-			return Array.isArray(stored) ? stored.filter((entry): entry is [string, T] => Array.isArray(entry) && typeof entry[0] === 'string' && this._isValue(entry[1])) : [];
+			return Array.isArray(stored)
+				? stored.filter((entry): entry is [string, T] => Array.isArray(entry) && typeof entry[0] === 'string' && this._isValue(entry[1]))
+				: [];
 		} catch {
 			return [];
 		}
@@ -113,7 +119,6 @@ function isRememberedChatLayout(value: unknown): value is IRememberedChatLayout 
 
 /** Remembers, per chat and in the workspace, how each chat last showed in a chat window. */
 export class ChatWindowChatLayouts {
-
 	/** The key chat windows of the Agents window stored them under before they were built on parts. */
 	static readonly STORAGE_KEY = 'sessions.chatWindow.chatLayouts';
 
@@ -140,13 +145,22 @@ export class ChatWindowChatLayouts {
 export type ChatWindowPartSizes = Record<string, Record<string, { readonly width: number; readonly height: number }>>;
 
 function isPartSizes(value: unknown): value is ChatWindowPartSizes {
-	return !!value && typeof value === 'object' && Object.values(value).every(sizes => !!sizes && typeof sizes === 'object'
-		&& Object.values(sizes as Record<string, Partial<{ width: unknown; height: unknown }> | undefined>).every(size => typeof size?.width === 'number' && typeof size.height === 'number'));
+	return (
+		!!value &&
+		typeof value === 'object' &&
+		Object.values(value).every(
+			sizes =>
+				!!sizes &&
+				typeof sizes === 'object' &&
+				Object.values(sizes as Record<string, Partial<{ width: unknown; height: unknown }> | undefined>).every(
+					size => typeof size?.width === 'number' && typeof size.height === 'number'
+				)
+		)
+	);
 }
 
 /** Remembers, per chat and in the workspace, the sizes the user gave the parts of its chat window, so that they come back after a reload. */
 export class ChatWindowChatSizes {
-
 	/**
 	 * The key of the sizes the user gave the parts. Those stored under {@link OLD_STORAGE_KEYS} are the sizes the parts
 	 * showed with, also those the window forced them to, and are not read: the parts take their defaults instead.
@@ -178,8 +192,8 @@ export class ChatWindowChatSizes {
 
 /** A cell of an arranged chat window, or a row or column of them, as its part grid serializes it. */
 export type ChatWindowArrangementNode =
-	{ readonly type: 'leaf'; readonly data: { readonly id: string }; readonly size: number; readonly visible?: boolean } |
-	{ readonly type: 'branch'; readonly data: readonly ChatWindowArrangementNode[]; readonly size: number; readonly visible?: boolean };
+	| { readonly type: 'leaf'; readonly data: { readonly id: string }; readonly size: number; readonly visible?: boolean }
+	| { readonly type: 'branch'; readonly data: readonly ChatWindowArrangementNode[]; readonly size: number; readonly visible?: boolean };
 
 /**
  * How the user arranged the chat and the main part of a chat window, such as the main part moved to the left of the chat:
@@ -201,25 +215,47 @@ const MAX_ARRANGEMENT_DEPTH = 16;
 
 function isArrangementNode(value: unknown, depth: number): value is ChatWindowArrangementNode {
 	const node = value as Partial<{ type: unknown; data: unknown; size: unknown; visible: unknown }> | undefined;
-	if (!node || typeof node !== 'object' || typeof node.size !== 'number' || !Number.isFinite(node.size) || node.size < 0 || (node.visible !== undefined && typeof node.visible !== 'boolean')) {
+	if (
+		!node ||
+		typeof node !== 'object' ||
+		typeof node.size !== 'number' ||
+		!Number.isFinite(node.size) ||
+		node.size < 0 ||
+		(node.visible !== undefined && typeof node.visible !== 'boolean')
+	) {
 		return false;
 	}
 	if (node.type === 'leaf') {
 		return typeof (node.data as { id?: unknown } | undefined)?.id === 'string';
 	}
-	return node.type === 'branch' && depth < MAX_ARRANGEMENT_DEPTH && Array.isArray(node.data) && node.data.length > 0 && node.data.every(child => isArrangementNode(child, depth + 1));
+	return (
+		node.type === 'branch' &&
+		depth < MAX_ARRANGEMENT_DEPTH &&
+		Array.isArray(node.data) &&
+		node.data.length > 0 &&
+		node.data.every(child => isArrangementNode(child, depth + 1))
+	);
 }
 
 function isArrangement(value: unknown): value is IChatWindowArrangement {
 	const candidate = value as Partial<IChatWindowArrangement> | undefined;
-	return candidate?.version === 1 && isChatWindowSplitLayout(candidate.splitLayout) && (candidate.orientation === 0 || candidate.orientation === 1)
-		&& typeof candidate.width === 'number' && Number.isFinite(candidate.width) && candidate.width > 0 && typeof candidate.height === 'number' && Number.isFinite(candidate.height) && candidate.height > 0
-		&& candidate.root?.type === 'branch' && isArrangementNode(candidate.root, 0);
+	return (
+		candidate?.version === 1 &&
+		isChatWindowSplitLayout(candidate.splitLayout) &&
+		(candidate.orientation === 0 || candidate.orientation === 1) &&
+		typeof candidate.width === 'number' &&
+		Number.isFinite(candidate.width) &&
+		candidate.width > 0 &&
+		typeof candidate.height === 'number' &&
+		Number.isFinite(candidate.height) &&
+		candidate.height > 0 &&
+		candidate.root?.type === 'branch' &&
+		isArrangementNode(candidate.root, 0)
+	);
 }
 
 /** Remembers, per chat and in the workspace, how the user arranged the parts of its chat window, so that they show so again after a reload. */
 export class ChatWindowChatArrangements {
-
 	static readonly STORAGE_KEY = 'sessions.chatWindow.chatArrangements';
 
 	private readonly _memory: PerChatMemory<IChatWindowArrangement>;
@@ -257,9 +293,13 @@ export interface IChatWindowRememberedLayout {
  * ({@link showChatOnly}) changes neither.
  */
 export class ChatWindowState {
-
 	/** The layout modes a chat window offers. */
-	static readonly LAYOUT_MODES: readonly ChatWindowLayoutMode[] = [ChatWindowLayoutMode.Stacked, ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.EditorOnly, ChatWindowLayoutMode.ChatOnly];
+	static readonly LAYOUT_MODES: readonly ChatWindowLayoutMode[] = [
+		ChatWindowLayoutMode.Stacked,
+		ChatWindowLayoutMode.SideBySide,
+		ChatWindowLayoutMode.EditorOnly,
+		ChatWindowLayoutMode.ChatOnly
+	];
 
 	private readonly _layoutMode: ISettableObservable<ChatWindowLayoutMode>;
 	readonly layoutMode: IObservable<ChatWindowLayoutMode>;
@@ -277,13 +317,16 @@ export class ChatWindowState {
 
 	constructor(
 		private readonly _defaults: ChatWindowDefaults,
-		private readonly _remembered?: IChatWindowRememberedLayout,
+		private readonly _remembered?: IChatWindowRememberedLayout
 	) {
 		const remembered = _remembered?.initial;
 		const mode = remembered?.mode ?? _defaults.getLayoutMode() ?? DEFAULT_LAYOUT_MODE;
 		this._layoutMode = observableValue(this, mode);
 		this.layoutMode = this._layoutMode;
-		this._lastSplitLayout = observableValue<ChatWindowSplitLayout>(this, remembered?.splitLayout ?? (isChatWindowSplitLayout(mode) ? mode : DEFAULT_LAYOUT_MODE));
+		this._lastSplitLayout = observableValue<ChatWindowSplitLayout>(
+			this,
+			remembered?.splitLayout ?? (isChatWindowSplitLayout(mode) ? mode : DEFAULT_LAYOUT_MODE)
+		);
 		this.splitLayout = derived(this, reader => {
 			const current = this._layoutMode.read(reader);
 			return isChatWindowSplitLayout(current) ? current : this._lastSplitLayout.read(reader);

@@ -20,14 +20,20 @@ import { TerminalExitReason } from '../../../../platform/terminal/common/termina
 import { Codicon } from '../../../../base/common/codicons.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 
-
-
 export const USER_TASKS_GROUP_KEY = 'settings';
 
-export const TASK_RUNNING_STATE = new RawContextKey<boolean>('taskRunning', false, nls.localize('tasks.taskRunningContext', "Whether a task is currently running."));
+export const TASK_RUNNING_STATE = new RawContextKey<boolean>(
+	'taskRunning',
+	false,
+	nls.localize('tasks.taskRunningContext', 'Whether a task is currently running.')
+);
 /** Whether the active terminal is a task terminal. */
-export const TASK_TERMINAL_ACTIVE = new RawContextKey<boolean>('taskTerminalActive', false, nls.localize('taskTerminalActive', "Whether the active terminal is a task terminal."));
-export const TASKS_CATEGORY = nls.localize2('tasksCategory', "Tasks");
+export const TASK_TERMINAL_ACTIVE = new RawContextKey<boolean>(
+	'taskTerminalActive',
+	false,
+	nls.localize('taskTerminalActive', 'Whether the active terminal is a task terminal.')
+);
+export const TASKS_CATEGORY = nls.localize2('tasksCategory', 'Tasks');
 
 export enum ShellQuoting {
 	/**
@@ -43,7 +49,7 @@ export enum ShellQuoting {
 	/**
 	 * Use weak quoting.
 	 */
-	Weak = 3,
+	Weak = 3
 }
 
 export const CUSTOMIZED_TASK_TYPE = '$customized';
@@ -70,10 +76,12 @@ export interface IShellQuotingOptions {
 	/**
 	 * The character used to do character escaping.
 	 */
-	escape?: string | {
-		escapeChar: string;
-		charsToEscape: string;
-	};
+	escape?:
+		| string
+		| {
+				escapeChar: string;
+				charsToEscape: string;
+		  };
 
 	/**
 	 * The character used for string quoting.
@@ -104,7 +112,6 @@ export interface IShellConfiguration {
 }
 
 export interface CommandOptions {
-
 	/**
 	 * The shell to use if the task is a shell command.
 	 */
@@ -168,7 +175,6 @@ export enum RevealProblemKind {
 	 */
 	Never = 1,
 
-
 	/**
 	 * Only reveals the problems panel if a problem is found.
 	 */
@@ -196,7 +202,6 @@ export namespace RevealProblemKind {
 }
 
 export enum PanelKind {
-
 	/**
 	 * Shares a panel with other tasks. This is the default.
 	 */
@@ -288,7 +293,14 @@ export interface IPresentationOptions {
 
 export namespace PresentationOptions {
 	export const defaults: IPresentationOptions = {
-		echo: true, reveal: RevealKind.Always, revealProblems: RevealProblemKind.Never, focus: false, panel: PanelKind.Shared, showReuseMessage: true, clear: false, preserveTerminalName: false
+		echo: true,
+		reveal: RevealKind.Always,
+		revealProblems: RevealProblemKind.Never,
+		focus: false,
+		panel: PanelKind.Shared,
+		showReuseMessage: true,
+		clear: false,
+		preserveTerminalName: false
 	};
 }
 
@@ -313,10 +325,14 @@ export namespace RuntimeType {
 	}
 	export function toString(value: RuntimeType): string {
 		switch (value) {
-			case RuntimeType.Shell: return 'shell';
-			case RuntimeType.Process: return 'process';
-			case RuntimeType.CustomExecution: return 'customExecution';
-			default: return 'process';
+			case RuntimeType.Shell:
+				return 'shell';
+			case RuntimeType.Process:
+				return 'process';
+			case RuntimeType.CustomExecution:
+				return 'customExecution';
+			default:
+				return 'process';
 		}
 	}
 }
@@ -339,7 +355,6 @@ export namespace CommandString {
 }
 
 export interface ICommandConfiguration {
-
 	/**
 	 * The task type
 	 */
@@ -424,9 +439,12 @@ export namespace TaskSourceKind {
 
 	export function toConfigurationTarget(kind: string): ConfigurationTarget {
 		switch (kind) {
-			case TaskSourceKind.User: return ConfigurationTarget.USER;
-			case TaskSourceKind.WorkspaceFile: return ConfigurationTarget.WORKSPACE;
-			default: return ConfigurationTarget.WORKSPACE_FOLDER;
+			case TaskSourceKind.User:
+				return ConfigurationTarget.USER;
+			case TaskSourceKind.WorkspaceFile:
+				return ConfigurationTarget.WORKSPACE;
+			default:
+				return ConfigurationTarget.WORKSPACE_FOLDER;
 		}
 	}
 }
@@ -471,7 +489,7 @@ export interface IExtensionTaskSource extends IBaseTaskSource {
 
 export interface IExtensionTaskSourceTransfer {
 	__workspaceFolder: UriComponents;
-	__definition: { type: string;[name: string]: unknown };
+	__definition: { type: string; [name: string]: unknown };
 }
 
 export interface IInMemoryTaskSource extends IBaseTaskSource {
@@ -512,7 +530,6 @@ export const enum DependsOrder {
 }
 
 export interface IConfigurationProperties {
-
 	/**
 	 * The task's name
 	 */
@@ -610,7 +627,6 @@ export namespace RunOptions {
 }
 
 export abstract class CommonTask {
-
 	/**
 	 * The task's internal id
 	 */
@@ -631,8 +647,14 @@ export abstract class CommonTask {
 
 	private _taskLoadMessages: string[] | undefined;
 
-	protected constructor(id: string, label: string | undefined, type: string | undefined, runOptions: IRunOptions,
-		configurationProperties: IConfigurationProperties, source: IBaseTaskSource) {
+	protected constructor(
+		id: string,
+		label: string | undefined,
+		type: string | undefined,
+		runOptions: IRunOptions,
+		configurationProperties: IConfigurationProperties,
+		source: IBaseTaskSource
+	) {
 		this._id = id;
 		if (label) {
 			this._label = label;
@@ -736,7 +758,6 @@ export abstract class CommonTask {
  * resolving a ConfiguringTask.
  */
 export class CustomTask extends CommonTask {
-
 	declare type: '$customized'; // CUSTOMIZED_TASK_TYPE
 
 	instance: number | undefined;
@@ -753,8 +774,16 @@ export class CustomTask extends CommonTask {
 	 */
 	command: ICommandConfiguration = {};
 
-	public constructor(id: string, source: FileBasedTaskSource, label: string, type: string, command: ICommandConfiguration | undefined,
-		hasDefinedMatchers: boolean, runOptions: IRunOptions, configurationProperties: IConfigurationProperties) {
+	public constructor(
+		id: string,
+		source: FileBasedTaskSource,
+		label: string,
+		type: string,
+		command: ICommandConfiguration | undefined,
+		hasDefinedMatchers: boolean,
+		runOptions: IRunOptions,
+		configurationProperties: IConfigurationProperties
+	) {
 		super(id, label, undefined, runOptions, configurationProperties, source);
 		this._source = source;
 		this.hasDefinedMatchers = hasDefinedMatchers;
@@ -764,7 +793,16 @@ export class CustomTask extends CommonTask {
 	}
 
 	public override clone(): CustomTask {
-		return new CustomTask(this._id, this._source, this._label, this.type, this.command, this.hasDefinedMatchers, this.runOptions, this.configurationProperties);
+		return new CustomTask(
+			this._id,
+			this._source,
+			this._label,
+			this.type,
+			this.command,
+			this.hasDefinedMatchers,
+			this.runOptions,
+			this.configurationProperties
+		);
 	}
 
 	public customizes(): KeyedTaskIdentifier | undefined {
@@ -853,7 +891,9 @@ export class CustomTask extends CommonTask {
 	}
 
 	public override getWorkspaceFileName(): string | undefined {
-		return (this._source.config.workspace && this._source.config.workspace.configuration) ? resources.basename(this._source.config.workspace.configuration) : undefined;
+		return this._source.config.workspace && this._source.config.workspace.configuration
+			? resources.basename(this._source.config.workspace.configuration)
+			: undefined;
 	}
 
 	public override getTelemetryKind(): string {
@@ -876,7 +916,6 @@ export class CustomTask extends CommonTask {
  * are stored in this
  */
 export class ConfiguringTask extends CommonTask {
-
 	/**
 	 * Indicated the source of the task (e.g. tasks.json or extension)
 	 */
@@ -884,8 +923,15 @@ export class ConfiguringTask extends CommonTask {
 
 	configures: KeyedTaskIdentifier;
 
-	public constructor(id: string, source: FileBasedTaskSource, label: string | undefined, type: string | undefined,
-		configures: KeyedTaskIdentifier, runOptions: IRunOptions, configurationProperties: IConfigurationProperties) {
+	public constructor(
+		id: string,
+		source: FileBasedTaskSource,
+		label: string | undefined,
+		type: string | undefined,
+		configures: KeyedTaskIdentifier,
+		runOptions: IRunOptions,
+		configurationProperties: IConfigurationProperties
+	) {
 		super(id, label, type, runOptions, configurationProperties, source);
 		this._source = source;
 		this.configures = configures;
@@ -904,7 +950,9 @@ export class ConfiguringTask extends CommonTask {
 	}
 
 	public override getWorkspaceFileName(): string | undefined {
-		return (this._source.config.workspace && this._source.config.workspace.configuration) ? resources.basename(this._source.config.workspace.configuration) : undefined;
+		return this._source.config.workspace && this._source.config.workspace.configuration
+			? resources.basename(this._source.config.workspace.configuration)
+			: undefined;
 	}
 
 	public override getWorkspaceFolder(): IWorkspaceFolder | undefined {
@@ -938,7 +986,6 @@ export class ConfiguringTask extends CommonTask {
  * A task from an extension created via resolveTask or provideTask
  */
 export class ContributedTask extends CommonTask {
-
 	/**
 	 * Indicated the source of the task (e.g. tasks.json or extension)
 	 * Set in the super constructor
@@ -966,9 +1013,17 @@ export class ContributedTask extends CommonTask {
 	 */
 	hide?: boolean;
 
-	public constructor(id: string, source: IExtensionTaskSource, label: string, type: string | undefined, defines: KeyedTaskIdentifier,
-		command: ICommandConfiguration, hasDefinedMatchers: boolean, runOptions: IRunOptions,
-		configurationProperties: IConfigurationProperties) {
+	public constructor(
+		id: string,
+		source: IExtensionTaskSource,
+		label: string,
+		type: string | undefined,
+		defines: KeyedTaskIdentifier,
+		command: ICommandConfiguration,
+		hasDefinedMatchers: boolean,
+		runOptions: IRunOptions,
+		configurationProperties: IConfigurationProperties
+	) {
 		super(id, label, type, runOptions, configurationProperties, source);
 		this.defines = defines;
 		this.hasDefinedMatchers = hasDefinedMatchers;
@@ -978,7 +1033,17 @@ export class ContributedTask extends CommonTask {
 	}
 
 	public override clone(): ContributedTask {
-		return new ContributedTask(this._id, this._source, this._label, this.type, this.defines, this.command, this.hasDefinedMatchers, this.runOptions, this.configurationProperties);
+		return new ContributedTask(
+			this._id,
+			this._source,
+			this._label,
+			this.type,
+			this.defines,
+			this.command,
+			this.hasDefinedMatchers,
+			this.runOptions,
+			this.configurationProperties
+		);
 	}
 
 	public override getDefinition(): KeyedTaskIdentifier {
@@ -1026,7 +1091,17 @@ export class ContributedTask extends CommonTask {
 
 	protected fromObject(object: Record<string, unknown>): ContributedTask {
 		const obj = object as unknown as ContributedTask;
-		return new ContributedTask(obj._id, obj._source, obj._label, obj.type, obj.defines, obj.command, obj.hasDefinedMatchers, obj.runOptions, obj.configurationProperties);
+		return new ContributedTask(
+			obj._id,
+			obj._source,
+			obj._label,
+			obj.type,
+			obj.defines,
+			obj.command,
+			obj.hasDefinedMatchers,
+			obj.runOptions,
+			obj.configurationProperties
+		);
 	}
 }
 
@@ -1040,8 +1115,14 @@ export class InMemoryTask extends CommonTask {
 
 	declare type: 'inMemory';
 
-	public constructor(id: string, source: IInMemoryTaskSource, label: string, type: string,
-		runOptions: IRunOptions, configurationProperties: IConfigurationProperties) {
+	public constructor(
+		id: string,
+		source: IInMemoryTaskSource,
+		label: string,
+		type: string,
+		runOptions: IRunOptions,
+		configurationProperties: IConfigurationProperties
+	) {
 		super(id, label, type, runOptions, configurationProperties, source);
 		this._source = source;
 	}
@@ -1107,7 +1188,6 @@ export interface ITaskDefinition {
 }
 
 export class TaskSorter {
-
 	private _order: Map<string, number> = new Map();
 
 	constructor(workspaceFolders: IWorkspaceFolder[]) {
@@ -1139,8 +1219,6 @@ export class TaskSorter {
 	}
 }
 
-
-
 export const enum TaskRunType {
 	SingleRun = 'singleRun',
 	Background = 'background'
@@ -1149,8 +1227,6 @@ export const enum TaskRunType {
 export interface ITaskChangedEvent {
 	kind: TaskEventKind.Changed;
 }
-
-
 
 export enum TaskEventKind {
 	/** Indicates that a task's properties or configuration have changed */
@@ -1244,7 +1320,16 @@ export interface ITaskProblemMatcherEndedEvent extends ITaskCommon {
 }
 
 export interface ITaskGeneralEvent extends ITaskCommon {
-	kind: TaskEventKind.AcquiredInput | TaskEventKind.DependsOnStarted | TaskEventKind.Active | TaskEventKind.Inactive | TaskEventKind.End | TaskEventKind.ProblemMatcherStarted | TaskEventKind.ProblemMatcherFoundErrors | TaskEventKind.CustomExecutionAccepted | TaskEventKind.CustomExecutionFinished;
+	kind:
+		| TaskEventKind.AcquiredInput
+		| TaskEventKind.DependsOnStarted
+		| TaskEventKind.Active
+		| TaskEventKind.Inactive
+		| TaskEventKind.End
+		| TaskEventKind.ProblemMatcherStarted
+		| TaskEventKind.ProblemMatcherFoundErrors
+		| TaskEventKind.CustomExecutionAccepted
+		| TaskEventKind.CustomExecutionFinished;
 	terminalId: number | undefined;
 }
 
@@ -1273,7 +1358,7 @@ export namespace TaskEvent {
 			taskName: task.configurationProperties.name,
 			runType: task.configurationProperties.isBackground ? TaskRunType.Background : TaskRunType.SingleRun,
 			group: task.configurationProperties.group,
-			__task: task,
+			__task: task
 		};
 	}
 
@@ -1282,7 +1367,7 @@ export namespace TaskEvent {
 			...common(task),
 			kind: TaskEventKind.Start,
 			terminalId,
-			resolvedVariables,
+			resolvedVariables
 		};
 	}
 
@@ -1291,7 +1376,7 @@ export namespace TaskEvent {
 			...common(task),
 			kind: TaskEventKind.ProcessStarted,
 			terminalId,
-			processId,
+			processId
 		};
 	}
 	export function processEnded(task: Task, terminalId: number | undefined, exitCode: number | undefined, durationMs?: number): ITaskProcessEndedEvent {
@@ -1300,7 +1385,7 @@ export namespace TaskEvent {
 			kind: TaskEventKind.ProcessEnded,
 			terminalId,
 			exitCode,
-			durationMs,
+			durationMs
 		};
 	}
 
@@ -1309,7 +1394,7 @@ export namespace TaskEvent {
 			...common(task),
 			kind: TaskEventKind.Inactive,
 			terminalId,
-			durationMs,
+			durationMs
 		};
 	}
 
@@ -1318,15 +1403,28 @@ export namespace TaskEvent {
 			...common(task),
 			kind: TaskEventKind.Terminated,
 			exitReason,
-			terminalId,
+			terminalId
 		};
 	}
 
-	export function general(kind: TaskEventKind.AcquiredInput | TaskEventKind.DependsOnStarted | TaskEventKind.Active | TaskEventKind.Inactive | TaskEventKind.End | TaskEventKind.ProblemMatcherStarted | TaskEventKind.ProblemMatcherFoundErrors | TaskEventKind.CustomExecutionAccepted | TaskEventKind.CustomExecutionFinished, task: Task, terminalId?: number): ITaskGeneralEvent {
+	export function general(
+		kind:
+			| TaskEventKind.AcquiredInput
+			| TaskEventKind.DependsOnStarted
+			| TaskEventKind.Active
+			| TaskEventKind.Inactive
+			| TaskEventKind.End
+			| TaskEventKind.ProblemMatcherStarted
+			| TaskEventKind.ProblemMatcherFoundErrors
+			| TaskEventKind.CustomExecutionAccepted
+			| TaskEventKind.CustomExecutionFinished,
+		task: Task,
+		terminalId?: number
+	): ITaskGeneralEvent {
 		return {
 			...common(task),
 			kind,
-			terminalId,
+			terminalId
 		};
 	}
 
@@ -1334,7 +1432,7 @@ export namespace TaskEvent {
 		return {
 			...common(task),
 			kind: TaskEventKind.ProblemMatcherEnded,
-			hasErrors,
+			hasErrors
 		};
 	}
 
@@ -1390,7 +1488,7 @@ export const enum TasksSchemaProperties {
 	Linux = 'tasks.linux',
 	ShowOutput = 'tasks.showOutput',
 	IsShellCommand = 'tasks.isShellCommand',
-	ServiceTestSetting = 'tasks.service.testSetting',
+	ServiceTestSetting = 'tasks.service.testSetting'
 }
 
 export namespace TaskDefinition {
@@ -1403,7 +1501,7 @@ export namespace TaskDefinition {
 			return KeyedTaskIdentifier.create(copy);
 		}
 
-		const literal: { type: string;[name: string]: unknown } = Object.create(null);
+		const literal: { type: string; [name: string]: unknown } = Object.create(null);
 		literal.type = definition.taskType;
 		const required: Set<string> = new Set();
 		definition.required.forEach(element => required.add(element));
@@ -1430,10 +1528,14 @@ export namespace TaskDefinition {
 							literal[property] = '';
 							break;
 						default:
-							reporter.error(nls.localize(
-								'TaskDefinition.missingRequiredProperty',
-								'Error: the task identifier \'{0}\' is missing the required property \'{1}\'. The task identifier will be ignored.', JSON.stringify(external, undefined, 0), property
-							));
+							reporter.error(
+								nls.localize(
+									'TaskDefinition.missingRequiredProperty',
+									"Error: the task identifier '{0}' is missing the required property '{1}'. The task identifier will be ignored.",
+									JSON.stringify(external, undefined, 0),
+									property
+								)
+							);
 							return undefined;
 					}
 				}

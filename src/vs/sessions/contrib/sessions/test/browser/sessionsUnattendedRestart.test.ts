@@ -11,7 +11,6 @@ import { ISession, SessionStatus } from '../../../../../workbench/services/sessi
 import { getSessionsUnattendedRestartBlocker } from '../../browser/sessionsUnattendedRestart.js';
 
 suite('getSessionsUnattendedRestartBlocker', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function session(environment: string, status: SessionStatus): ISession {
@@ -19,20 +18,26 @@ suite('getSessionsUnattendedRestartBlocker', () => {
 	}
 
 	test('blocks on sessions that a restart would interrupt', () => {
-		assert.deepStrictEqual({
-			none: getSessionsUnattendedRestartBlocker([], []),
-			notWorking: getSessionsUnattendedRestartBlocker([], [session('local', SessionStatus.Untitled), session('local', SessionStatus.Completed), session('local', SessionStatus.Error)]),
-			working: getSessionsUnattendedRestartBlocker([], [session('local', SessionStatus.InProgress)]),
-			waitingForInput: getSessionsUnattendedRestartBlocker([], [session('remote-host', SessionStatus.NeedsInput)]),
-			workingInCloud: getSessionsUnattendedRestartBlocker([], [session('cloud', SessionStatus.InProgress)]),
-			starting: getSessionsUnattendedRestartBlocker([session('cloud', SessionStatus.Untitled)], []),
-		}, {
-			none: undefined,
-			notWorking: undefined,
-			working: 'agents.sessionInProgress',
-			waitingForInput: 'agents.sessionInProgress',
-			workingInCloud: undefined,
-			starting: 'agents.requestInProgress',
-		});
+		assert.deepStrictEqual(
+			{
+				none: getSessionsUnattendedRestartBlocker([], []),
+				notWorking: getSessionsUnattendedRestartBlocker(
+					[],
+					[session('local', SessionStatus.Untitled), session('local', SessionStatus.Completed), session('local', SessionStatus.Error)]
+				),
+				working: getSessionsUnattendedRestartBlocker([], [session('local', SessionStatus.InProgress)]),
+				waitingForInput: getSessionsUnattendedRestartBlocker([], [session('remote-host', SessionStatus.NeedsInput)]),
+				workingInCloud: getSessionsUnattendedRestartBlocker([], [session('cloud', SessionStatus.InProgress)]),
+				starting: getSessionsUnattendedRestartBlocker([session('cloud', SessionStatus.Untitled)], [])
+			},
+			{
+				none: undefined,
+				notWorking: undefined,
+				working: 'agents.sessionInProgress',
+				waitingForInput: 'agents.sessionInProgress',
+				workingInCloud: undefined,
+				starting: 'agents.requestInProgress'
+			}
+		);
 	});
 });

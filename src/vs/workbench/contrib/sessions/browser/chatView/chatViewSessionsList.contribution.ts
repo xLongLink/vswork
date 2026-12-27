@@ -45,7 +45,7 @@ import { IChatViewSessionsListService } from '../../../chat/common/chatViewSessi
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	id: 'chat',
-	title: localize('chatConfigurationTitle', "Chat"),
+	title: localize('chatConfigurationTitle', 'Chat'),
 	type: 'object',
 	properties: {
 		[ChatConfiguration.ChatViewSessionsListEnabled]: {
@@ -53,9 +53,12 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: false,
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			markdownDescription: localize('chat.viewSessions.sessionsList.enabled', "Controls whether the Chat view of editor windows shows the sessions of the Agents window, with their chats, in place of its own chats. Local chats are not available while it is on."),
-		},
-	},
+			markdownDescription: localize(
+				'chat.viewSessions.sessionsList.enabled',
+				'Controls whether the Chat view of editor windows shows the sessions of the Agents window, with their chats, in place of its own chats. Local chats are not available while it is on.'
+			)
+		}
+	}
 });
 
 /** Whether the Chat view shows only its sessions, whose chats show elsewhere, such as in the chat part. */
@@ -68,7 +71,6 @@ const ChatViewSessionsOnlyContext = new RawContextKey<boolean>('chatViewSessions
  * off, everything it registered goes, and the Chat view shows its own sessions again. With it off, this creates no service.
  */
 export class ChatViewSessionsGate extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatViewSessionsGate';
 
 	constructor(
@@ -76,7 +78,7 @@ export class ChatViewSessionsGate extends Disposable implements IWorkbenchContri
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@IChatViewSessionsListService chatViewSessionsListService: IChatViewSessionsListService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
+		@IUserDataProfileService userDataProfileService: IUserDataProfileService
 	) {
 		super();
 
@@ -92,11 +94,13 @@ export class ChatViewSessionsGate extends Disposable implements IWorkbenchContri
 		this._register(AccessibleViewRegistry.register(instantiationService.createInstance(ChatViewSessionsListAccessibilityHelp)));
 
 		const enabled = chatViewSessionsListService.enabled;
-		this._register(autorun(reader => {
-			if (enabled.read(reader)) {
-				reader.store.add(instantiationService.createInstance(ChatViewSessionsListFeature));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (enabled.read(reader)) {
+					reader.store.add(instantiationService.createInstance(ChatViewSessionsListFeature));
+				}
+			})
+		);
 
 		// The old list has no Inbox: turning the list back on starts out of it. The stored Inbox belongs to the profile, so only
 		// the user setting turning off leaves it, and only where this window then shows the old list; not a workspace turning the
@@ -106,22 +110,33 @@ export class ChatViewSessionsGate extends Disposable implements IWorkbenchContri
 		// new profile's settings load as a workspace change, which only reads its value, and where they load no change, the value
 		// is already the new profile's.
 		const groupingState = instantiationService.createInstance(ChatViewSessionsGroupingState);
-		const userEnabled = () => ({ profile: userDataProfileService.currentProfile.id, enabled: configurationService.inspect<boolean>(ChatConfiguration.ChatViewSessionsListEnabled).userValue === true });
+		const userEnabled = () => ({
+			profile: userDataProfileService.currentProfile.id,
+			enabled: configurationService.inspect<boolean>(ChatConfiguration.ChatViewSessionsListEnabled).userValue === true
+		});
 		let previous = userEnabled();
-		this._register(userDataProfileService.onDidChangeCurrentProfile(e => previous = { ...previous, profile: e.profile.id }));
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			const current = userEnabled();
-			if (e.source === ConfigurationTarget.USER && current.profile === previous.profile && e.affectsConfiguration(ChatConfiguration.ChatViewSessionsListEnabled) && previous.enabled && !current.enabled && !enabled.get()) {
-				groupingState.leaveInbox();
-			}
-			previous = current;
-		}));
+		this._register(userDataProfileService.onDidChangeCurrentProfile(e => (previous = { ...previous, profile: e.profile.id })));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				const current = userEnabled();
+				if (
+					e.source === ConfigurationTarget.USER &&
+					current.profile === previous.profile &&
+					e.affectsConfiguration(ChatConfiguration.ChatViewSessionsListEnabled) &&
+					previous.enabled &&
+					!current.enabled &&
+					!enabled.get()
+				) {
+					groupingState.leaveInbox();
+				}
+				previous = current;
+			})
+		);
 	}
 }
 
 /** What shows the sessions of the Agents window in the Chat view, while {@link ChatViewSessionsGate} enables it. */
 class ChatViewSessionsListFeature extends Disposable {
-
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IEditorWindowSessionsRuntime sessionsRuntime: IEditorWindowSessionsRuntime,
@@ -132,7 +147,7 @@ class ChatViewSessionsListFeature extends Disposable {
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@IViewsService private readonly _viewsService: IViewsService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
-		@IAgentsViewProvidersService agentsViewProvidersService: IAgentsViewProvidersService,
+		@IAgentsViewProvidersService agentsViewProvidersService: IAgentsViewProvidersService
 	) {
 		super();
 
@@ -146,15 +161,22 @@ class ChatViewSessionsListFeature extends Disposable {
 		// opened last, one that the host leaves to it, such as a local chat. A session dropped on the chat opens there, in place of
 		// the chat it shows, as one picked in the list does, while no host replaces the Chat view; one dropped on a chat editor
 		// opens beside it, in its group.
-		this._register(_chatViewHostService.register({
-			sessionsList: instantiationService.createInstance(ChatViewSessionsListProvider),
-			dropTarget: {
-				// The window holds the providers only while its sessions show, not for a chat editor alone: a dragged session holds
-				// them too, so that its session is known as it drops, such as one dragged from another window
-				create: (element, chat, open) => instantiationService.createInstance(SessionChatDropTarget, element, { chat, open, holdSessions: () => agentsViewProvidersService.acquire() }),
-			},
-			sessionsOnly: true,
-		}));
+		this._register(
+			_chatViewHostService.register({
+				sessionsList: instantiationService.createInstance(ChatViewSessionsListProvider),
+				dropTarget: {
+					// The window holds the providers only while its sessions show, not for a chat editor alone: a dragged session holds
+					// them too, so that its session is known as it drops, such as one dragged from another window
+					create: (element, chat, open) =>
+						instantiationService.createInstance(SessionChatDropTarget, element, {
+							chat,
+							open,
+							holdSessions: () => agentsViewProvidersService.acquire()
+						})
+				},
+				sessionsOnly: true
+			})
+		);
 		const sessionsOnly = _chatViewHostService.sessionsOnly;
 		const sessionsOnlyContext = ChatViewSessionsOnlyContext.bindTo(contextKeyService);
 		this._register(autorun(reader => sessionsOnlyContext.set(sessionsOnly.read(reader))));
@@ -191,22 +213,30 @@ class ChatViewSessionsListFeature extends Disposable {
 			sessionsChanged.read(reader);
 			return sessionsManagementService.getSessionForChatResource(shownSession.resource);
 		});
-		this._register(autorun(reader => {
-			if (!sessionsOnly.read(reader)) {
-				reader.store.add(this._shownChatService.bind(shown, { override: true }));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (!sessionsOnly.read(reader)) {
+					reader.store.add(this._shownChatService.bind(shown, { override: true }));
+				}
+			})
+		);
 
-		const chatViewVisible = observableFromEvent(this, Event.filter(viewsService.onDidChangeViewVisibility, e => e.id === ChatViewId), () => viewsService.isViewVisible(ChatViewId));
+		const chatViewVisible = observableFromEvent(
+			this,
+			Event.filter(viewsService.onDidChangeViewVisibility, e => e.id === ChatViewId),
+			() => viewsService.isViewVisible(ChatViewId)
+		);
 		const readMarker = new ShownChatReadMarker(sessionsManagementService, this._uriIdentityService.extUri);
-		this._register(autorun(reader => {
-			const visible = !sessionsOnly.read(reader) && chatViewVisible.read(reader) ? shown.read(reader) : undefined;
-			if (visible) {
-				readMarker.update(visible.session, visible.chat, reader);
-			} else {
-				readMarker.reset();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const visible = !sessionsOnly.read(reader) && chatViewVisible.read(reader) ? shown.read(reader) : undefined;
+				if (visible) {
+					readMarker.update(visible.session, visible.chat, reader);
+				} else {
+					readMarker.reset();
+				}
+			})
+		);
 	}
 }
 
@@ -217,25 +247,63 @@ class ChatViewSessionsListFeature extends Disposable {
 function registerSessionsSidebarToggle(): IDisposable {
 	const store = new DisposableStore();
 	const inChatView = ContextKeyExpr.and(ContextKeyExpr.equals('view', ChatViewId), ChatViewSessionsOnlyContext.negate());
-	const items: { readonly command: { readonly id: string; readonly title: ILocalizedString }; readonly icon: ThemeIcon; readonly orientation: AgentSessionsViewerOrientation; readonly position: AgentSessionsViewerPosition }[] = [
-		{ command: { id: ShowAgentSessionsSidebar.ID, title: ShowAgentSessionsSidebar.TITLE }, icon: Codicon.layoutSidebarRightOff, orientation: AgentSessionsViewerOrientation.Stacked, position: AgentSessionsViewerPosition.Right },
-		{ command: { id: ShowAgentSessionsSidebar.ID, title: ShowAgentSessionsSidebar.TITLE }, icon: Codicon.layoutSidebarLeftOff, orientation: AgentSessionsViewerOrientation.Stacked, position: AgentSessionsViewerPosition.Left },
-		{ command: { id: HideAgentSessionsSidebar.ID, title: HideAgentSessionsSidebar.TITLE }, icon: Codicon.layoutSidebarRight, orientation: AgentSessionsViewerOrientation.SideBySide, position: AgentSessionsViewerPosition.Right },
-		{ command: { id: HideAgentSessionsSidebar.ID, title: HideAgentSessionsSidebar.TITLE }, icon: Codicon.layoutSidebarLeft, orientation: AgentSessionsViewerOrientation.SideBySide, position: AgentSessionsViewerPosition.Left },
+	const items: {
+		readonly command: { readonly id: string; readonly title: ILocalizedString };
+		readonly icon: ThemeIcon;
+		readonly orientation: AgentSessionsViewerOrientation;
+		readonly position: AgentSessionsViewerPosition;
+	}[] = [
+		{
+			command: { id: ShowAgentSessionsSidebar.ID, title: ShowAgentSessionsSidebar.TITLE },
+			icon: Codicon.layoutSidebarRightOff,
+			orientation: AgentSessionsViewerOrientation.Stacked,
+			position: AgentSessionsViewerPosition.Right
+		},
+		{
+			command: { id: ShowAgentSessionsSidebar.ID, title: ShowAgentSessionsSidebar.TITLE },
+			icon: Codicon.layoutSidebarLeftOff,
+			orientation: AgentSessionsViewerOrientation.Stacked,
+			position: AgentSessionsViewerPosition.Left
+		},
+		{
+			command: { id: HideAgentSessionsSidebar.ID, title: HideAgentSessionsSidebar.TITLE },
+			icon: Codicon.layoutSidebarRight,
+			orientation: AgentSessionsViewerOrientation.SideBySide,
+			position: AgentSessionsViewerPosition.Right
+		},
+		{
+			command: { id: HideAgentSessionsSidebar.ID, title: HideAgentSessionsSidebar.TITLE },
+			icon: Codicon.layoutSidebarLeft,
+			orientation: AgentSessionsViewerOrientation.SideBySide,
+			position: AgentSessionsViewerPosition.Left
+		}
 	];
 	for (const item of items) {
-		store.add(MenuRegistry.appendMenuItem(Menus.SidebarSessionsHeader, {
-			command: { ...item.command, icon: item.icon },
-			group: 'navigation',
-			order: 100,
-			when: ContextKeyExpr.and(inChatView, ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(item.orientation), ChatContextKeys.agentSessionsViewerPosition.isEqualTo(item.position)),
-		}));
-		store.add(MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
-			command: { ...item.command, icon: item.icon },
-			group: 'navigation',
-			order: 100,
-			when: ContextKeyExpr.and(ChatViewSessionsListTitleContext, ChatViewSessionsOnlyContext.negate(), ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(item.orientation), ChatContextKeys.agentSessionsViewerPosition.isEqualTo(item.position)),
-		}));
+		store.add(
+			MenuRegistry.appendMenuItem(Menus.SidebarSessionsHeader, {
+				command: { ...item.command, icon: item.icon },
+				group: 'navigation',
+				order: 100,
+				when: ContextKeyExpr.and(
+					inChatView,
+					ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(item.orientation),
+					ChatContextKeys.agentSessionsViewerPosition.isEqualTo(item.position)
+				)
+			})
+		);
+		store.add(
+			MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
+				command: { ...item.command, icon: item.icon },
+				group: 'navigation',
+				order: 100,
+				when: ContextKeyExpr.and(
+					ChatViewSessionsListTitleContext,
+					ChatViewSessionsOnlyContext.negate(),
+					ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(item.orientation),
+					ChatContextKeys.agentSessionsViewerPosition.isEqualTo(item.position)
+				)
+			})
+		);
 	}
 	return store;
 }

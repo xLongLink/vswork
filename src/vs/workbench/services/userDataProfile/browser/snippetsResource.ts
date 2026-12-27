@@ -16,7 +16,13 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { IUserDataProfile, ProfileResourceType } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
 import { ITreeItemCheckboxState, TreeItemCollapsibleState } from '../../../common/views.js';
-import { IProfileResource, IProfileResourceChildTreeItem, IProfileResourceInitializer, IProfileResourceTreeItem, IUserDataProfileService } from '../common/userDataProfile.js';
+import {
+	IProfileResource,
+	IProfileResourceChildTreeItem,
+	IProfileResourceInitializer,
+	IProfileResourceTreeItem,
+	IUserDataProfileService
+} from '../common/userDataProfile.js';
 
 interface ISnippetsContent {
 	snippets: IStringDictionary<string>;
@@ -39,14 +45,12 @@ function toSnippetResource(extUri: IExtUri, snippetsHome: URI, key: string): URI
 }
 
 export class SnippetsResourceInitializer implements IProfileResourceInitializer {
-
 	constructor(
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
 		@IFileService private readonly fileService: IFileService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async initialize(content: string): Promise<void> {
 		const snippetsContent: ISnippetsContent = JSON.parse(content);
@@ -62,13 +66,11 @@ export class SnippetsResourceInitializer implements IProfileResourceInitializer 
 }
 
 export class SnippetsResource implements IProfileResource {
-
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async getContent(profile: IUserDataProfile, excluded?: ResourceSet): Promise<string> {
 		const snippets = await this.getSnippets(profile, excluded);
@@ -125,10 +127,9 @@ export class SnippetsResource implements IProfileResource {
 }
 
 export class SnippetsResourceTreeItem implements IProfileResourceTreeItem {
-
 	readonly type = ProfileResourceType.Snippets;
 	readonly handle: string;
-	readonly label = { label: localize('snippets', "Snippets") };
+	readonly label = { label: localize('snippets', 'Snippets') };
 	readonly collapsibleState = TreeItemCollapsibleState.Collapsed;
 	checkbox: ITreeItemCheckboxState | undefined;
 
@@ -137,7 +138,7 @@ export class SnippetsResourceTreeItem implements IProfileResourceTreeItem {
 	constructor(
 		private readonly profile: IUserDataProfile,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		this.handle = this.profile.snippetsHome.toString();
 	}
@@ -151,21 +152,25 @@ export class SnippetsResourceTreeItem implements IProfileResourceTreeItem {
 			resourceUri: resource,
 			collapsibleState: TreeItemCollapsibleState.None,
 			accessibilityInformation: {
-				label: this.uriIdentityService.extUri.basename(resource),
+				label: this.uriIdentityService.extUri.basename(resource)
 			},
-			checkbox: that.checkbox ? {
-				get isChecked() { return !that.excludedSnippets.has(resource); },
-				set isChecked(value: boolean) {
-					if (value) {
-						that.excludedSnippets.delete(resource);
-					} else {
-						that.excludedSnippets.add(resource);
+			checkbox: that.checkbox
+				? {
+						get isChecked() {
+							return !that.excludedSnippets.has(resource);
+						},
+						set isChecked(value: boolean) {
+							if (value) {
+								that.excludedSnippets.delete(resource);
+							} else {
+								that.excludedSnippets.add(resource);
+							}
+						},
+						accessibilityInformation: {
+							label: localize('exclude', 'Select Snippet {0}', this.uriIdentityService.extUri.basename(resource))
+						}
 					}
-				},
-				accessibilityInformation: {
-					label: localize('exclude', "Select Snippet {0}", this.uriIdentityService.extUri.basename(resource)),
-				}
-			} : undefined,
+				: undefined,
 			command: {
 				id: API_OPEN_EDITOR_COMMAND_ID,
 				title: '',
@@ -186,7 +191,4 @@ export class SnippetsResourceTreeItem implements IProfileResourceTreeItem {
 	isFromDefaultProfile(): boolean {
 		return !this.profile.isDefault && !!this.profile.useDefaultFlags?.snippets;
 	}
-
-
 }
-

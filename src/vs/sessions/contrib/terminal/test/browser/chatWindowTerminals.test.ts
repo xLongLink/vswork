@@ -18,7 +18,14 @@ import { GroupModelChangeKind } from '../../../../../workbench/common/editor.js'
 import { IGroupModelChangeEvent } from '../../../../../workbench/common/editor/editorGroupModel.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
 import { IChatWindow, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ICreateTerminalOptions, ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalLocationOptions, ITerminalService } from '../../../../../workbench/contrib/terminal/browser/terminal.js';
+import {
+	ICreateTerminalOptions,
+	ITerminalGroup,
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalLocationOptions,
+	ITerminalService
+} from '../../../../../workbench/contrib/terminal/browser/terminal.js';
 import { TerminalEditorInput } from '../../../../../workbench/contrib/terminal/browser/terminalEditorInput.js';
 import { IContentPart, IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { ISessionHost, ISessionHostService, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
@@ -37,8 +44,12 @@ class TestGroup extends mock<IEditorGroup>() {
 	override activeEditor: EditorInput | null = null;
 	moved: EditorInput[] = [];
 	activated: EditorInput[] = [];
-	override get isEmpty() { return this.editors.length === 0; }
-	override contains(editor: EditorInput) { return this.editors.includes(editor); }
+	override get isEmpty() {
+		return this.editors.length === 0;
+	}
+	override contains(editor: EditorInput) {
+		return this.editors.includes(editor);
+	}
 	override moveEditor(editor: EditorInput, target: IEditorGroup, options?: { index?: number }): boolean {
 		this.editors = this.editors.filter(candidate => candidate !== editor);
 		if (target === this && options?.index !== undefined) {
@@ -59,18 +70,25 @@ class TestGroup extends mock<IEditorGroup>() {
 		this.activeEditor = editor;
 		this.onModelChange.fire({ kind: GroupModelChangeKind.EDITOR_OPEN, editor });
 	}
-	constructor(override readonly id: number, override readonly windowId = CHAT_WINDOW_ID) { super(); }
-	dispose() { this.onModelChange.dispose(); }
+	constructor(
+		override readonly id: number,
+		override readonly windowId = CHAT_WINDOW_ID
+	) {
+		super();
+	}
+	dispose() {
+		this.onModelChange.dispose();
+	}
 }
 
 function createPart(group: TestGroup, element = $('div')): IContentPart {
-	return new class extends mock<IContentPart>() {
+	return new (class extends mock<IContentPart>() {
 		override readonly element = element;
 		override readonly groups = [group];
 		override readonly activeGroup = group;
 		override readonly onDidAddGroup = Event.None;
 		override readonly onDidRemoveGroup = Event.None;
-	}();
+	})();
 }
 
 function editor(typeId: string, resource?: URI): EditorInput {
@@ -91,17 +109,18 @@ function terminalEditor(instance: ITerminalInstance, detached: string[]): Editor
 }
 
 function terminal(instanceId: number, options: { target?: TerminalLocation; resource?: URI; calls?: string[] } = {}): ITerminalInstance {
-	return new class extends mock<ITerminalInstance>() {
+	return new (class extends mock<ITerminalInstance>() {
 		override readonly instanceId = instanceId;
 		override readonly isDisposed = false;
 		override readonly resource = options.resource ?? URI.parse(`vscode-terminal:/1/${instanceId}`);
 		override target: TerminalLocation | undefined = options.target ?? TerminalLocation.Panel;
-		override async focusWhenReady() { options.calls?.push('focus'); }
-	}();
+		override async focusWhenReady() {
+			options.calls?.push('focus');
+		}
+	})();
 }
 
 suite('Chat window terminals', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface IEnvironmentOptions {
@@ -145,7 +164,13 @@ suite('Chat window terminals', () => {
 		const mainGroup = new TestGroup(5);
 		const terminalsGroup = new TestGroup(7);
 		const chatGroup = new TestGroup(9);
-		disposables.add({ dispose: () => { mainGroup.dispose(); terminalsGroup.dispose(); chatGroup.dispose(); } });
+		disposables.add({
+			dispose: () => {
+				mainGroup.dispose();
+				terminalsGroup.dispose();
+				chatGroup.dispose();
+			}
+		});
 		const mainPart = createPart(mainGroup);
 		const chatPart = createPart(chatGroup);
 		const chatEditor = editor('workbench.editors.viewEditor');
@@ -155,7 +180,7 @@ suite('Chat window terminals', () => {
 		const onWillClose = disposables.add(new Emitter<void>());
 		const onWillCloseParts = disposables.add(new Emitter<void>());
 		let focused = 0;
-		const window = new class extends mock<IChatWindow>() {
+		const window = new (class extends mock<IChatWindow>() {
 			override readonly windowId = options.windowId ?? CHAT_WINDOW_ID;
 			override readonly mainPart: IContentPart = mainPart;
 			override readonly chatPart: IContentPart = chatPart;
@@ -171,78 +196,127 @@ suite('Chat window terminals', () => {
 				}
 				return terminalsPart;
 			}
-			override focus() { focused++; }
-		}();
+			override focus() {
+				focused++;
+			}
+		})();
 		const windows = observableValue<readonly IChatWindow[]>('windows', []);
 
 		const instantiationService = disposables.add(new TestInstantiationService());
 		const foreground = options.foreground ?? [];
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			override get foregroundInstances() { return foreground; }
-			override getInstanceFromId(id: number) { return options.instances?.find(instance => instance.instanceId === id); }
-			override getInstanceFromResource(resource: URI | undefined) { return [...options.instances ?? [], ...options.terminals ?? [], ...options.terminal ? [options.terminal] : []].find(instance => instance.resource.toString() === resource?.toString()); }
-			override async showBackgroundTerminal(instance: ITerminalInstance) {
-				foreground.push(instance);
-				calls.push('fromBackground');
-			}
-			override moveToEditor(instance: ITerminalInstance, groupId: number) {
-				instance.target = TerminalLocation.Editor;
-				calls.push(`toEditor:${groupId}`);
-				panelGroup?.instances.splice(panelGroup.instances.indexOf(instance), 1);
-				options.onMoveToEditor?.(instance);
-				if (options.opensLater) {
-					setTimeout(() => { calls.push('opened'); terminalsGroup.open(editor('workbench.editors.terminal', instance.resource)); }, options.openDelay?.(instance) ?? 10);
-				} else if (options.opensFirst) {
-					terminalsGroup.editors.unshift(editor('workbench.editors.terminal', instance.resource));
-				} else {
-					terminalsGroup.editors.push(editor('workbench.editors.terminal', instance.resource));
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				override get foregroundInstances() {
+					return foreground;
 				}
-			}
-			override async moveToTerminalView() { calls.push('toTerminalView'); }
-			override moveToBackground(instance: ITerminalInstance) {
-				foreground.splice(foreground.indexOf(instance), 1);
-				calls.push('toBackground');
-				// Its editor closes, wherever it is
-				for (const group of [terminalsGroup, mainGroup, chatGroup]) {
-					group.editors = group.editors.filter(candidate => candidate.resource?.toString() !== instance.resource.toString());
+				override getInstanceFromId(id: number) {
+					return options.instances?.find(instance => instance.instanceId === id);
 				}
-			}
-			override async createTerminal(createOptions?: ICreateTerminalOptions) {
-				calls.push(`new:${JSON.stringify(createOptions?.location)}`);
-				return terminal(100);
-			}
-		}());
+				override getInstanceFromResource(resource: URI | undefined) {
+					return [...(options.instances ?? []), ...(options.terminals ?? []), ...(options.terminal ? [options.terminal] : [])].find(
+						instance => instance.resource.toString() === resource?.toString()
+					);
+				}
+				override async showBackgroundTerminal(instance: ITerminalInstance) {
+					foreground.push(instance);
+					calls.push('fromBackground');
+				}
+				override moveToEditor(instance: ITerminalInstance, groupId: number) {
+					instance.target = TerminalLocation.Editor;
+					calls.push(`toEditor:${groupId}`);
+					panelGroup?.instances.splice(panelGroup.instances.indexOf(instance), 1);
+					options.onMoveToEditor?.(instance);
+					if (options.opensLater) {
+						setTimeout(
+							() => {
+								calls.push('opened');
+								terminalsGroup.open(editor('workbench.editors.terminal', instance.resource));
+							},
+							options.openDelay?.(instance) ?? 10
+						);
+					} else if (options.opensFirst) {
+						terminalsGroup.editors.unshift(editor('workbench.editors.terminal', instance.resource));
+					} else {
+						terminalsGroup.editors.push(editor('workbench.editors.terminal', instance.resource));
+					}
+				}
+				override async moveToTerminalView() {
+					calls.push('toTerminalView');
+				}
+				override moveToBackground(instance: ITerminalInstance) {
+					foreground.splice(foreground.indexOf(instance), 1);
+					calls.push('toBackground');
+					// Its editor closes, wherever it is
+					for (const group of [terminalsGroup, mainGroup, chatGroup]) {
+						group.editors = group.editors.filter(candidate => candidate.resource?.toString() !== instance.resource.toString());
+					}
+				}
+				override async createTerminal(createOptions?: ICreateTerminalOptions) {
+					calls.push(`new:${JSON.stringify(createOptions?.location)}`);
+					return terminal(100);
+				}
+			})()
+		);
 		const otherWindowGroups: TestGroup[] = [];
 		const panelGroup = options.panelGroup && { instances: options.panelGroup, active: 0 };
-		instantiationService.stub(ITerminalGroupService, new class extends mock<ITerminalGroupService>() {
-			override getGroupForInstance(instance: ITerminalInstance) {
-				return panelGroup?.instances.includes(instance) ? upcastPartial<ITerminalGroup>({
-					get activeInstance() { return panelGroup.instances[panelGroup.active]; },
-					get terminalInstances() { return panelGroup.instances; },
-					setActiveInstanceByIndex: (index: number) => { calls.push(`panelActive:${panelGroup.instances[index].instanceId}`); panelGroup.active = index; },
-				}) : undefined;
-			}
-		}());
+		instantiationService.stub(
+			ITerminalGroupService,
+			new (class extends mock<ITerminalGroupService>() {
+				override getGroupForInstance(instance: ITerminalInstance) {
+					return panelGroup?.instances.includes(instance)
+						? upcastPartial<ITerminalGroup>({
+								get activeInstance() {
+									return panelGroup.instances[panelGroup.active];
+								},
+								get terminalInstances() {
+									return panelGroup.instances;
+								},
+								setActiveInstanceByIndex: (index: number) => {
+									calls.push(`panelActive:${panelGroup.instances[index].instanceId}`);
+									panelGroup.active = index;
+								}
+							})
+						: undefined;
+				}
+			})()
+		);
 		const otherGroups = Array.from({ length: options.groupsBefore ?? 0 }, (_, index) => upcastPartial<IEditorGroup>({ id: 100 + index }));
 		// The session whose chat the window shows, which changes as another chat of the window becomes active.
 		const hostSession = observableValue<ITestSessionWithChat | undefined>('hostSession', session);
 		const host = upcastPartial<ISessionHost>({ kind: SessionHostKind.ChatWindow, session: hostSession, chat: constObservable(undefined) });
 		// The hosts of other chat windows, by window id: the window's host otherwise.
 		const hostsByWindow = new Map<number, ISessionHost>();
-		instantiationService.stub(ISessionHostService, upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => hostsByWindow.get(windowId) ?? host }));
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override getGroups() { return [...otherGroups, terminalsGroup]; }
-			override get groups() { return [mainGroup, terminalsGroup, chatGroup, ...otherWindowGroups]; }
-			override readonly onDidAddGroup = Event.None;
-			override readonly onDidRemoveGroup = Event.None;
-		}());
-		instantiationService.stub(IChatWindowService, new class extends mock<IChatWindowService>() {
-			override readonly windows = windows;
-		}());
+		instantiationService.stub(
+			ISessionHostService,
+			upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => hostsByWindow.get(windowId) ?? host })
+		);
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override getGroups() {
+					return [...otherGroups, terminalsGroup];
+				}
+				override get groups() {
+					return [mainGroup, terminalsGroup, chatGroup, ...otherWindowGroups];
+				}
+				override readonly onDidAddGroup = Event.None;
+				override readonly onDidRemoveGroup = Event.None;
+			})()
+		);
+		instantiationService.stub(
+			IChatWindowService,
+			new (class extends mock<IChatWindowService>() {
+				override readonly windows = windows;
+			})()
+		);
 		const onDidChangeSessions = disposables.add(new Emitter<ISessionsChangeEvent>());
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-		}());
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+			})()
+		);
 
 		// The session each terminal is a terminal of, as the sessions' terminals track it.
 		const owners = new Map<number, string>();
@@ -250,7 +324,7 @@ suite('Chat window terminals', () => {
 			getChatWindowTerminals: async (forSession: ISession, _chat: IChat | undefined, location?: ITerminalLocationOptions) => {
 				calls.push(`terminalOf:${forSession.sessionId}:${JSON.stringify(location)}`);
 				const instance = options.terminalsOf || !options.pendingTerminal ? options.terminal : await options.pendingTerminal;
-				const instances = options.terminalsOf ? await options.terminalsOf(forSession) : options.terminals ?? (instance ? [instance] : []);
+				const instances = options.terminalsOf ? await options.terminalsOf(forSession) : (options.terminals ?? (instance ? [instance] : []));
 				instances.forEach(candidate => owners.set(candidate.instanceId, forSession.sessionId));
 				return instances;
 			},
@@ -266,14 +340,37 @@ suite('Chat window terminals', () => {
 				tracked.push(`${forSession.sessionId}:${instance.instanceId}`);
 				owners.set(instance.instanceId, forSession.sessionId);
 			},
-			getChatWindowTerminalOwner: instance => owners.get(instance.instanceId),
+			getChatWindowTerminalOwner: instance => owners.get(instance.instanceId)
 		};
 		windows.set([window], undefined);
 		const terminals = disposables.add(instantiationService.createInstance(ChatWindowTerminals, source));
-		return { calls, shownInChatWindow, tracked, owners, hostSession, hostsByWindow, window, windows, terminals, terminalsGroup, terminalsElement, mainGroup, otherWindowGroups, chatGroup, chatEditor, onWillClose, onWillCloseParts, onDidChangeSessions, session, get focused() { return focused; } };
+		return {
+			calls,
+			shownInChatWindow,
+			tracked,
+			owners,
+			hostSession,
+			hostsByWindow,
+			window,
+			windows,
+			terminals,
+			terminalsGroup,
+			terminalsElement,
+			mainGroup,
+			otherWindowGroups,
+			chatGroup,
+			chatEditor,
+			onWillClose,
+			onWillCloseParts,
+			onDidChangeSessions,
+			session,
+			get focused() {
+				return focused;
+			}
+		};
 	}
 
-	test('shows a terminal of the window\'s session in the part that holds its terminals, and gives it back to the panel, still running, as the window closes', async () => {
+	test(`shows a terminal of the window's session in the part that holds its terminals, and gives it back to the panel, still running, as the window closes`, async () => {
 		const calls: string[] = [];
 		const instance = terminal(5, { calls });
 		const environment = createEnvironment({ terminal: instance });
@@ -281,15 +378,18 @@ suite('Chat window terminals', () => {
 		const shown = await environment.terminals.show(environment.window, true);
 		environment.onWillClose.fire();
 
-		assert.deepStrictEqual({ shown, calls: [...environment.calls, ...calls], shownInChatWindow: environment.shownInChatWindow, target: instance.target }, {
-			shown: true,
-			calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground', 'focus'],
-			shownInChatWindow: ['5:true', '5:false'],
-			target: TerminalLocation.Panel,
-		});
+		assert.deepStrictEqual(
+			{ shown, calls: [...environment.calls, ...calls], shownInChatWindow: environment.shownInChatWindow, target: instance.target },
+			{
+				shown: true,
+				calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground', 'focus'],
+				shownInChatWindow: ['5:true', '5:false'],
+				target: TerminalLocation.Panel
+			}
+		);
 	});
 
-	test('terminals a window gets for a session while it switches to a chat of another session stay that session\'s: they wait in the panel, rather than showing for the other session, and show once the window shows the session again', async () => {
+	test(`terminals a window gets for a session while it switches to a chat of another session stay that session's: they wait in the panel, rather than showing for the other session, and show once the window shows the session again`, async () => {
 		const instance = terminal(5);
 		const acquired = new DeferredPromise<ITerminalInstance | undefined>();
 		const environment = createEnvironment({ pendingTerminal: acquired.p });
@@ -300,23 +400,31 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(otherSession, undefined);
 		await acquired.complete(instance);
 		const shownForOther = await showing;
-		const whileOther = { owner: environment.owners.get(5), tracked: [...environment.tracked], target: instance.target, inTerminalsPart: environment.terminalsGroup.editors.length };
+		const whileOther = {
+			owner: environment.owners.get(5),
+			tracked: [...environment.tracked],
+			target: instance.target,
+			inTerminalsPart: environment.terminalsGroup.editors.length
+		};
 		environment.hostSession.set(environment.session, undefined);
 		const shownAgain = await environment.terminals.show(environment.window, false);
 
-		assert.deepStrictEqual({ shownForOther, whileOther, shownAgain, owner: environment.owners.get(5), tracked: environment.tracked }, {
-			shownForOther: false,
-			whileOther: { owner: 'session-1', tracked: [], target: TerminalLocation.Panel, inTerminalsPart: 0 },
-			shownAgain: true,
-			owner: 'session-1',
-			tracked: ['session-1:5'],
-		});
+		assert.deepStrictEqual(
+			{ shownForOther, whileOther, shownAgain, owner: environment.owners.get(5), tracked: environment.tracked },
+			{
+				shownForOther: false,
+				whileOther: { owner: 'session-1', tracked: [], target: TerminalLocation.Panel, inTerminalsPart: 0 },
+				shownAgain: true,
+				owner: 'session-1',
+				tracked: ['session-1:5']
+			}
+		);
 	});
 
-	test('a terminal that shows for a session in an editor that opens later, while the window switches to a chat of another session, does not stay in the window: it waits in the panel, still the session\'s', async () => {
+	test(`a terminal that shows for a session in an editor that opens later, while the window switches to a chat of another session, does not stay in the window: it waits in the panel, still the session's`, async () => {
 		const instance = terminal(5);
 		const otherSession = upcastPartial<ITestSessionWithChat>({ sessionId: 'session-2' });
-		let switchSession = () => { };
+		let switchSession = () => {};
 		// The editor opens 10ms after the terminal moved; the window switches before that.
 		const environment = createEnvironment({ terminal: instance, opensLater: true, onMoveToEditor: () => setTimeout(() => switchSession(), 5) });
 		switchSession = () => environment.hostSession.set(otherSession, undefined);
@@ -324,13 +432,22 @@ suite('Chat window terminals', () => {
 		const shown = await environment.terminals.show(environment.window, false);
 		await timeout(20);
 
-		assert.deepStrictEqual({ shown, inTerminalsPart: environment.terminalsGroup.editors.length, target: instance.target, shownInChatWindow: environment.shownInChatWindow.at(-1), owner: environment.owners.get(5) }, {
-			shown: false,
-			inTerminalsPart: 0,
-			target: TerminalLocation.Panel,
-			shownInChatWindow: '5:false',
-			owner: 'session-1',
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				inTerminalsPart: environment.terminalsGroup.editors.length,
+				target: instance.target,
+				shownInChatWindow: environment.shownInChatWindow.at(-1),
+				owner: environment.owners.get(5)
+			},
+			{
+				shown: false,
+				inTerminalsPart: 0,
+				target: TerminalLocation.Panel,
+				shownInChatWindow: '5:false',
+				owner: 'session-1'
+			}
+		);
 	});
 
 	test('terminals that open in a window while it gets terminals for a session are the session the window shows, unless they are the ones it gets: one opened by New Terminal, and one of another session moved into the window', async () => {
@@ -351,11 +468,14 @@ suite('Chat window terminals', () => {
 		// The window's main part moves a terminal that opens there to the part that holds its terminals once it opened.
 		await timeout(0);
 
-		assert.deepStrictEqual({ acquired: environment.owners.get(5), created: environment.owners.get(30), moved: environment.owners.get(31) }, {
-			acquired: 'session-1',
-			created: 'session-2',
-			moved: 'session-2',
-		});
+		assert.deepStrictEqual(
+			{ acquired: environment.owners.get(5), created: environment.owners.get(30), moved: environment.owners.get(31) },
+			{
+				acquired: 'session-1',
+				created: 'session-2',
+				moved: 'session-2'
+			}
+		);
 	});
 
 	/** A terminal with no session that opens in the window while it gets terminals for its session, and its editor there. */
@@ -373,33 +493,49 @@ suite('Chat window terminals', () => {
 		return { environment, created, createdEditor, complete };
 	}
 
-	test('a terminal with no session that opens in a window while it gets terminals, and that the user moves to another chat window meanwhile, is that window\'s session\'s: the first window does not take it back', async () => {
+	test(`a terminal with no session that opens in a window while it gets terminals, and that the user moves to another chat window meanwhile, is that window's session's: the first window does not take it back`, async () => {
 		const { environment, createdEditor, complete } = openUnownedWhileAcquiring();
 		const otherChatWindowId = CHAT_WINDOW_ID + 1;
 		const otherGroup = new TestGroup(12, otherChatWindowId);
 		disposables.add({ dispose: () => otherGroup.dispose() });
 		environment.otherWindowGroups.push(otherGroup);
-		environment.hostsByWindow.set(otherChatWindowId, upcastPartial<ISessionHost>({ kind: SessionHostKind.ChatWindow, session: constObservable(upcastPartial<ITestSessionWithChat>({ sessionId: 'session-b' })), chat: constObservable(undefined) }));
-		environment.windows.set([environment.window, new class extends mock<IChatWindow>() {
-			override readonly windowId = otherChatWindowId;
-			override readonly mainPart = createPart(new TestGroup(13, otherChatWindowId));
-			override readonly terminalsPart = constObservable(undefined);
-			override readonly onWillClose = Event.None;
-			override readonly onWillCloseParts = Event.None;
-		}()], undefined);
+		environment.hostsByWindow.set(
+			otherChatWindowId,
+			upcastPartial<ISessionHost>({
+				kind: SessionHostKind.ChatWindow,
+				session: constObservable(upcastPartial<ITestSessionWithChat>({ sessionId: 'session-b' })),
+				chat: constObservable(undefined)
+			})
+		);
+		environment.windows.set(
+			[
+				environment.window,
+				new (class extends mock<IChatWindow>() {
+					override readonly windowId = otherChatWindowId;
+					override readonly mainPart = createPart(new TestGroup(13, otherChatWindowId));
+					override readonly terminalsPart = constObservable(undefined);
+					override readonly onWillClose = Event.None;
+					override readonly onWillCloseParts = Event.None;
+				})()
+			],
+			undefined
+		);
 
 		// Dragged into the other window: it closes in the first and opens in the other.
 		environment.terminalsGroup.editors = environment.terminalsGroup.editors.filter(candidate => candidate !== createdEditor);
 		otherGroup.open(createdEditor);
 		await complete();
 
-		assert.deepStrictEqual({ owner: environment.owners.get(30), tracked: environment.tracked.filter(entry => entry.endsWith(':30')) }, {
-			owner: 'session-b',
-			tracked: ['session-b:30'],
-		});
+		assert.deepStrictEqual(
+			{ owner: environment.owners.get(30), tracked: environment.tracked.filter(entry => entry.endsWith(':30')) },
+			{
+				owner: 'session-b',
+				tracked: ['session-b:30']
+			}
+		);
 	});
 
-	test('a terminal with no session that opens in a window while it gets terminals, and that the user moves out of the window meanwhile, such as to the panel or to an editor of the main window, is not the window\'s', async () => {
+	test(`a terminal with no session that opens in a window while it gets terminals, and that the user moves out of the window meanwhile, such as to the panel or to an editor of the main window, is not the window's`, async () => {
 		const outOfWindow = async (move: (environment: ReturnType<typeof createEnvironment>, createdEditor: EditorInput) => void) => {
 			const { environment, createdEditor, complete } = openUnownedWhileAcquiring();
 			move(environment, createdEditor);
@@ -407,18 +543,21 @@ suite('Chat window terminals', () => {
 			return environment.owners.get(30) ?? 'none';
 		};
 
-		assert.deepStrictEqual({
-			toPanel: await outOfWindow((environment, createdEditor) => {
-				environment.terminalsGroup.editors = environment.terminalsGroup.editors.filter(candidate => candidate !== createdEditor);
-			}),
-			toMainWindow: await outOfWindow((environment, createdEditor) => {
-				const mainWindowGroup = new TestGroup(14, mainWindow.vscodeWindowId);
-				disposables.add({ dispose: () => mainWindowGroup.dispose() });
-				environment.otherWindowGroups.push(mainWindowGroup);
-				environment.terminalsGroup.editors = environment.terminalsGroup.editors.filter(candidate => candidate !== createdEditor);
-				mainWindowGroup.open(createdEditor);
-			}),
-		}, { toPanel: 'none', toMainWindow: 'none' });
+		assert.deepStrictEqual(
+			{
+				toPanel: await outOfWindow((environment, createdEditor) => {
+					environment.terminalsGroup.editors = environment.terminalsGroup.editors.filter(candidate => candidate !== createdEditor);
+				}),
+				toMainWindow: await outOfWindow((environment, createdEditor) => {
+					const mainWindowGroup = new TestGroup(14, mainWindow.vscodeWindowId);
+					disposables.add({ dispose: () => mainWindowGroup.dispose() });
+					environment.otherWindowGroups.push(mainWindowGroup);
+					environment.terminalsGroup.editors = environment.terminalsGroup.editors.filter(candidate => candidate !== createdEditor);
+					mainWindowGroup.open(createdEditor);
+				})
+			},
+			{ toPanel: 'none', toMainWindow: 'none' }
+		);
 	});
 
 	test('terminals a window creates for two sessions at once, as it switches between their chats, are each the terminal of its own session', async () => {
@@ -435,7 +574,7 @@ suite('Chat window terminals', () => {
 				const deferred = new DeferredPromise<readonly ITerminalInstance[]>();
 				pending.set(forSession.sessionId, deferred);
 				return deferred.p.then(() => [created]);
-			},
+			}
 		});
 
 		const showingFirst = environment.terminals.show(environment.window, false);
@@ -445,18 +584,24 @@ suite('Chat window terminals', () => {
 		await pending.get('session-1')!.complete([]);
 		const shown = { first: await showingFirst, second: await showingSecond };
 
-		assert.deepStrictEqual({ shown, owners: { first: environment.owners.get(20), second: environment.owners.get(21) }, tracked: environment.tracked }, {
-			shown: { first: false, second: true },
-			owners: { first: 'session-1', second: 'session-2' },
-			tracked: ['session-2:21'],
-		});
+		assert.deepStrictEqual(
+			{ shown, owners: { first: environment.owners.get(20), second: environment.owners.get(21) }, tracked: environment.tracked },
+			{
+				shown: { first: false, second: true },
+				owners: { first: 'session-1', second: 'session-2' },
+				tracked: ['session-2:21']
+			}
+		);
 	});
 
 	test('showing, the terminals follow the session of the chat the window shows, such as a chat of another session that becomes the active one: those of the session they showed for go back to the panel, still running, and show again in their order and with their active one as its chat does', async () => {
 		const first = [terminal(5), terminal(6)];
 		const second = terminal(7);
 		const otherSession = upcastPartial<ITestSessionWithChat>({ sessionId: 'session-2' });
-		const environment = createEnvironment({ instances: [...first, second], terminalsOf: async forSession => forSession.sessionId === 'session-1' ? first : [second] });
+		const environment = createEnvironment({
+			instances: [...first, second],
+			terminalsOf: async forSession => (forSession.sessionId === 'session-1' ? first : [second])
+		});
 		const shown = () => environment.terminalsGroup.editors.map(candidate => candidate.resource?.path);
 		await environment.terminals.show(environment.window, false);
 		// The user puts the second first and activates it
@@ -469,18 +614,32 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(environment.session, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileOther, back: { shown: shown(), active: environment.terminalsGroup.activeEditor?.resource?.path, target: second.target }, owners: [...environment.owners] }, {
-			whileOther: { shown: ['/1/7'], targets: [TerminalLocation.Panel, TerminalLocation.Panel] },
-			back: { shown: ['/1/6', '/1/5'], active: '/1/6', target: TerminalLocation.Panel },
-			owners: [[5, 'session-1'], [6, 'session-1'], [7, 'session-2']],
-		});
+		assert.deepStrictEqual(
+			{
+				whileOther,
+				back: { shown: shown(), active: environment.terminalsGroup.activeEditor?.resource?.path, target: second.target },
+				owners: [...environment.owners]
+			},
+			{
+				whileOther: { shown: ['/1/7'], targets: [TerminalLocation.Panel, TerminalLocation.Panel] },
+				back: { shown: ['/1/6', '/1/5'], active: '/1/6', target: TerminalLocation.Panel },
+				owners: [
+					[5, 'session-1'],
+					[6, 'session-1'],
+					[7, 'session-2']
+				]
+			}
+		);
 	});
 
 	test('hidden, the terminals do not follow the session of the chat the window shows: nothing is got for it until they show, and then they show its terminals', async () => {
 		const first = terminal(5);
 		const second = terminal(7);
 		const otherSession = upcastPartial<ITestSessionWithChat>({ sessionId: 'session-2' });
-		const environment = createEnvironment({ instances: [first, second], terminalsOf: async forSession => forSession.sessionId === 'session-1' ? [first] : [second] });
+		const environment = createEnvironment({
+			instances: [first, second],
+			terminalsOf: async forSession => (forSession.sessionId === 'session-1' ? [first] : [second])
+		});
 		await environment.terminals.show(environment.window, false);
 		environment.terminals.hide(environment.window);
 		const callsBefore = environment.calls.length;
@@ -490,20 +649,25 @@ suite('Chat window terminals', () => {
 		const whileHidden = environment.calls.slice(callsBefore);
 		const shown = await environment.terminals.show(environment.window, false);
 
-		assert.deepStrictEqual({ whileHidden, shown, inTerminalsPart: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), first: first.target }, {
-			whileHidden: [],
-			shown: true,
-			inTerminalsPart: ['/1/7'],
-			first: TerminalLocation.Panel,
-		});
+		assert.deepStrictEqual(
+			{ whileHidden, shown, inTerminalsPart: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), first: first.target },
+			{
+				whileHidden: [],
+				shown: true,
+				inTerminalsPart: ['/1/7'],
+				first: TerminalLocation.Panel
+			}
+		);
 	});
 
-	test('switching on before the terminals of a session open, such as from A to B to C while B\'s terminal is still on its way, shows only the terminals of the last session: the others go to the panel once they open', async () => {
+	test(`switching on before the terminals of a session open, such as from A to B to C while B's terminal is still on its way, shows only the terminals of the last session: the others go to the panel once they open`, async () => {
 		const [a, b, c] = [terminal(5), terminal(6), terminal(7)];
 		const sessions = ['session-2', 'session-3'].map(sessionId => upcastPartial<ITestSessionWithChat>({ sessionId }));
 		const environment = createEnvironment({
-			instances: [a, b, c], opensLater: true, openDelay: instance => instance === b ? 50 : 10,
-			terminalsOf: async forSession => [{ 'session-1': a, 'session-2': b, 'session-3': c }[forSession.sessionId]!],
+			instances: [a, b, c],
+			opensLater: true,
+			openDelay: instance => (instance === b ? 50 : 10),
+			terminalsOf: async forSession => [{ 'session-1': a, 'session-2': b, 'session-3': c }[forSession.sessionId]!]
 		});
 		await environment.terminals.show(environment.window, false);
 
@@ -512,17 +676,22 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(sessions[1], undefined);
 		await timeout(100);
 
-		assert.deepStrictEqual({ shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), targets: [a, b, c].map(instance => instance.target) }, {
-			shown: ['/1/7'],
-			targets: [TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Editor],
-		});
+		assert.deepStrictEqual(
+			{ shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), targets: [a, b, c].map(instance => instance.target) },
+			{
+				shown: ['/1/7'],
+				targets: [TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Editor]
+			}
+		);
 	});
 
-	test('switching back before the terminals of the other session open, such as from A to B and back to A, shows A\'s terminals again without letting them go: only B\'s go to the panel once they open', async () => {
+	test(`switching back before the terminals of the other session open, such as from A to B and back to A, shows A's terminals again without letting them go: only B's go to the panel once they open`, async () => {
 		const [a, b] = [terminal(5), terminal(6)];
 		const environment = createEnvironment({
-			instances: [a, b], opensLater: true, openDelay: instance => instance === b ? 50 : 10,
-			terminalsOf: async forSession => [forSession.sessionId === 'session-1' ? a : b],
+			instances: [a, b],
+			opensLater: true,
+			openDelay: instance => (instance === b ? 50 : 10),
+			terminalsOf: async forSession => [forSession.sessionId === 'session-1' ? a : b]
 		});
 		await environment.terminals.show(environment.window, false);
 
@@ -531,18 +700,27 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(environment.session, undefined);
 		await timeout(100);
 
-		assert.deepStrictEqual({ shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), targets: [a, b].map(instance => instance.target), aLetGo: environment.shownInChatWindow.includes('5:false') }, {
-			shown: ['/1/5'],
-			targets: [TerminalLocation.Editor, TerminalLocation.Panel],
-			aLetGo: false,
-		});
+		assert.deepStrictEqual(
+			{
+				shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path),
+				targets: [a, b].map(instance => instance.target),
+				aLetGo: environment.shownInChatWindow.includes('5:false')
+			},
+			{
+				shown: ['/1/5'],
+				targets: [TerminalLocation.Editor, TerminalLocation.Panel],
+				aLetGo: false
+			}
+		);
 	});
 
 	test('a show replaced by a switch to another session leaves the terminals that show to the switch, which lets go of them once those of its session show: the terminals do not hide meanwhile, and follow a switch on to a third session', async () => {
 		const [a1, a2, b, c] = [terminal(5), terminal(6), terminal(7), terminal(8)];
 		const environment = createEnvironment({
-			instances: [a1, a2, b, c], opensLater: true, openDelay: instance => ({ 5: 5, 6: 60, 7: 80, 8: 5 })[instance.instanceId]!,
-			terminalsOf: async forSession => ({ 'session-1': [a1, a2], 'session-2': [b], 'session-3': [c] })[forSession.sessionId]!,
+			instances: [a1, a2, b, c],
+			opensLater: true,
+			openDelay: instance => ({ 5: 5, 6: 60, 7: 80, 8: 5 })[instance.instanceId]!,
+			terminalsOf: async forSession => ({ 'session-1': [a1, a2], 'session-2': [b], 'session-3': [c] })[forSession.sessionId]!
 		});
 
 		// The first of A's terminals shows while the second is still on its way, as the window switches to B.
@@ -555,11 +733,18 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(upcastPartial<ITestSessionWithChat>({ sessionId: 'session-3' }), undefined);
 		await timeout(80);
 
-		assert.deepStrictEqual({ visibleBeforeC, shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), targets: [a1, a2, b, c].map(instance => instance.target) }, {
-			visibleBeforeC: true,
-			shown: ['/1/8'],
-			targets: [TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Editor],
-		});
+		assert.deepStrictEqual(
+			{
+				visibleBeforeC,
+				shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path),
+				targets: [a1, a2, b, c].map(instance => instance.target)
+			},
+			{
+				visibleBeforeC: true,
+				shown: ['/1/8'],
+				targets: [TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Panel, TerminalLocation.Editor]
+			}
+		);
 	});
 
 	test('switching back before the terminals of the other session open keeps the order and the active one that session last showed its terminals with, rather than taking those of the session the window switched from', async () => {
@@ -567,8 +752,10 @@ suite('Chat window terminals', () => {
 		const sessionB = upcastPartial<ITestSessionWithChat>({ sessionId: 'session-2' });
 		let slow = false;
 		const environment = createEnvironment({
-			instances: [a, b1, b2], opensLater: true, openDelay: () => slow ? 60 : 5,
-			terminalsOf: async forSession => forSession.sessionId === 'session-1' ? [a] : [b1, b2],
+			instances: [a, b1, b2],
+			opensLater: true,
+			openDelay: () => (slow ? 60 : 5),
+			terminalsOf: async forSession => (forSession.sessionId === 'session-1' ? [a] : [b1, b2])
 		});
 		await environment.terminals.show(environment.window, false);
 		environment.hostSession.set(sessionB, undefined);
@@ -589,10 +776,16 @@ suite('Chat window terminals', () => {
 		environment.hostSession.set(sessionB, undefined);
 		await timeout(30);
 
-		assert.deepStrictEqual({ shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), active: environment.terminalsGroup.activeEditor?.resource?.path }, {
-			shown: ['/1/7', '/1/6'],
-			active: '/1/7',
-		});
+		assert.deepStrictEqual(
+			{
+				shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path),
+				active: environment.terminalsGroup.activeEditor?.resource?.path
+			},
+			{
+				shown: ['/1/7', '/1/6'],
+				active: '/1/7'
+			}
+		);
 	});
 
 	test('a terminal opened by New Terminal in the part that holds the terminals while they switch to another session stays: the window takes it for the session it shows once it got its terminals, also when a switch it replaced still gets those of its session', async () => {
@@ -602,7 +795,8 @@ suite('Chat window terminals', () => {
 			const pendingB = new DeferredPromise<readonly ITerminalInstance[]>();
 			const environment = createEnvironment({
 				instances: [a, b, c, created],
-				terminalsOf: forSession => forSession.sessionId === 'session-1' ? Promise.resolve([a]) : forSession.sessionId === 'session-2' ? pendingB.p : Promise.resolve([c]),
+				terminalsOf: forSession =>
+					forSession.sessionId === 'session-1' ? Promise.resolve([a]) : forSession.sessionId === 'session-2' ? pendingB.p : Promise.resolve([c])
 			});
 			await environment.terminals.show(environment.window, false);
 			environment.hostSession.set(upcastPartial<ITestSessionWithChat>({ sessionId: 'session-2' }), undefined);
@@ -617,10 +811,13 @@ suite('Chat window terminals', () => {
 			return { shown: environment.terminalsGroup.editors.map(candidate => candidate.resource?.path), owner: environment.owners.get(9) };
 		};
 
-		assert.deepStrictEqual({ toB: await run(false), toBThenC: await run(true) }, {
-			toB: { shown: ['/1/9', '/1/6'], owner: 'session-2' },
-			toBThenC: { shown: ['/1/9', '/1/7'], owner: 'session-3' },
-		});
+		assert.deepStrictEqual(
+			{ toB: await run(false), toBThenC: await run(true) },
+			{
+				toB: { shown: ['/1/9', '/1/6'], owner: 'session-2' },
+				toBThenC: { shown: ['/1/9', '/1/7'], owner: 'session-3' }
+			}
+		);
 	});
 
 	test('terminals shown again while those of an earlier show of the same session are still on their way, such as hidden and shown again at once, stay: the earlier show does not let them go', async () => {
@@ -634,11 +831,14 @@ suite('Chat window terminals', () => {
 		const shown = { first: await first, second: await second };
 		await timeout(50);
 
-		assert.deepStrictEqual({ shown, target: a.target, inTerminalsPart: environment.terminalsGroup.editors.some(candidate => candidate.resource?.path === '/1/5') }, {
-			shown: { first: false, second: true },
-			target: TerminalLocation.Editor,
-			inTerminalsPart: true,
-		});
+		assert.deepStrictEqual(
+			{ shown, target: a.target, inTerminalsPart: environment.terminalsGroup.editors.some(candidate => candidate.resource?.path === '/1/5') },
+			{
+				shown: { first: false, second: true },
+				target: TerminalLocation.Editor,
+				inTerminalsPart: true
+			}
+		);
 	});
 
 	test('shows a terminal handed to it, such as the terminal of a task, in the window, from the panel, and once only when it runs again; an unknown one does not show', async () => {
@@ -650,14 +850,17 @@ suite('Chat window terminals', () => {
 		const unknown = await terminals.showTerminal(window, 99, false);
 		terminals.release(window);
 
-		assert.deepStrictEqual({ first, again, unknown, calls, shownInChatWindow, shownInWindow: window.terminalsVisible.get() }, {
-			first: true,
-			again: true,
-			unknown: false,
-			calls: ['createPart', 'toEditor:7', 'toBackground'],
-			shownInChatWindow: ['9:true', '9:false'],
-			shownInWindow: false,
-		});
+		assert.deepStrictEqual(
+			{ first, again, unknown, calls, shownInChatWindow, shownInWindow: window.terminalsVisible.get() },
+			{
+				first: true,
+				again: true,
+				unknown: false,
+				calls: ['createPart', 'toEditor:7', 'toBackground'],
+				shownInChatWindow: ['9:true', '9:false'],
+				shownInWindow: false
+			}
+		);
 	});
 
 	test('shows a terminal of a session, such as of a task run for it, in the window that shows the session while it is the active window, such as one the task was run from; for another session, or while another window, such as the main window, is active, it does not', async () => {
@@ -673,14 +876,17 @@ suite('Chat window terminals', () => {
 		const inactive = createEnvironment({ instances: [terminal(9)], foreground: [] });
 		const notActive = await inactive.terminals.showSessionTerminal(upcastPartial<ISession>({ sessionId: 'session-1' }), 9, false);
 
-		assert.deepStrictEqual({ otherSession, shownSession, shownInWindow, calls, notActive, notActiveCalls: inactive.calls }, {
-			otherSession: false,
-			shownSession: true,
-			shownInWindow: true,
-			calls: ['createPart', 'toEditor:7', 'toBackground'],
-			notActive: false,
-			notActiveCalls: [],
-		});
+		assert.deepStrictEqual(
+			{ otherSession, shownSession, shownInWindow, calls, notActive, notActiveCalls: inactive.calls },
+			{
+				otherSession: false,
+				shownSession: true,
+				shownInWindow: true,
+				calls: ['createPart', 'toEditor:7', 'toBackground'],
+				notActive: false,
+				notActiveCalls: []
+			}
+		);
 	});
 
 	test('creates the first terminal of a chat window in the part that holds its terminals, rather than in the panel of the main window to move it, and does not move it again', async () => {
@@ -693,11 +899,14 @@ suite('Chat window terminals', () => {
 
 		const shown = await environment.terminals.show(environment.window, true);
 
-		assert.deepStrictEqual({ shown, calls: [...environment.calls, ...calls] }, {
-			shown: true,
-			// The group is the second of all groups: the terminal is created at its column, and only focused.
-			calls: ['createPart', 'terminalOf:session-1:{"viewColumn":1}', 'focus'],
-		});
+		assert.deepStrictEqual(
+			{ shown, calls: [...environment.calls, ...calls] },
+			{
+				shown: true,
+				// The group is the second of all groups: the terminal is created at its column, and only focused.
+				calls: ['createPart', 'terminalOf:session-1:{"viewColumn":1}', 'focus']
+			}
+		);
 	});
 
 	test('the terminals do not show when the session has no terminal to show', async () => {
@@ -705,7 +914,10 @@ suite('Chat window terminals', () => {
 
 		const shown = await terminals.show(window, false);
 
-		assert.deepStrictEqual({ shown, calls, visible: window.terminalsVisible.get() }, { shown: false, calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}'], visible: false });
+		assert.deepStrictEqual(
+			{ shown, calls, visible: window.terminalsVisible.get() },
+			{ shown: false, calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}'], visible: false }
+		);
 	});
 
 	test('hiding the terminals gives them back to the panel, still running, and focus in them stays in the window, in its chat', async () => {
@@ -718,12 +930,20 @@ suite('Chat window terminals', () => {
 
 		terminals.hide(window);
 
-		assert.deepStrictEqual({ visible: window.terminalsVisible.get(), calls: environment.calls, shownInChatWindow: environment.shownInChatWindow, focused: environment.focused }, {
-			visible: false,
-			calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground'],
-			shownInChatWindow: ['5:true', '5:false'],
-			focused: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				visible: window.terminalsVisible.get(),
+				calls: environment.calls,
+				shownInChatWindow: environment.shownInChatWindow,
+				focused: environment.focused
+			},
+			{
+				visible: false,
+				calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground'],
+				shownInChatWindow: ['5:true', '5:false'],
+				focused: 1
+			}
+		);
 	});
 
 	test('toggling shows the terminals, and hides them while they show; they show the same terminal again', async () => {
@@ -735,12 +955,15 @@ suite('Chat window terminals', () => {
 		const hidden = window.terminalsVisible.get();
 		await terminals.toggle(window);
 
-		assert.deepStrictEqual({ shown, hidden, shownAgain: window.terminalsVisible.get(), calls }, {
-			shown: true,
-			hidden: false,
-			shownAgain: true,
-			calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground', 'fromBackground', 'toEditor:7'],
-		});
+		assert.deepStrictEqual(
+			{ shown, hidden, shownAgain: window.terminalsVisible.get(), calls },
+			{
+				shown: true,
+				hidden: false,
+				shownAgain: true,
+				calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'toBackground', 'fromBackground', 'toEditor:7']
+			}
+		);
 	});
 
 	test('a window restored with its terminals shows a terminal of its session in the part that holds them', async () => {
@@ -753,7 +976,11 @@ suite('Chat window terminals', () => {
 
 	test('a terminal the user moved into another part of the window, such as its main part, stays there as the terminals hide and show: they show a terminal of their own in the part that holds them', async () => {
 		const instance = terminal(9, { target: TerminalLocation.Editor });
-		const { terminals, window, calls, mainGroup, terminalsGroup } = createEnvironment({ terminal: terminal(5), instances: [instance], foreground: [instance] });
+		const { terminals, window, calls, mainGroup, terminalsGroup } = createEnvironment({
+			terminal: terminal(5),
+			instances: [instance],
+			foreground: [instance]
+		});
 		await terminals.showTerminal(window, 9, false);
 		// The user moved it into the main part
 		const terminalEditor = terminalsGroup.editors.find(candidate => candidate.resource?.toString() === instance.resource.toString())!;
@@ -765,14 +992,21 @@ suite('Chat window terminals', () => {
 		const shown = { visible: window.terminalsVisible.get(), calls: [...calls] };
 		await terminals.toggle(window);
 
-		assert.deepStrictEqual({ shown, hidden: { visible: window.terminalsVisible.get(), calls: calls.slice(shown.calls.length) }, stays: mainGroup.contains(terminalEditor) && !terminalsGroup.contains(terminalEditor) }, {
-			shown: { visible: true, calls: ['terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7'] },
-			hidden: { visible: false, calls: ['toBackground'] },
-			stays: true,
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				hidden: { visible: window.terminalsVisible.get(), calls: calls.slice(shown.calls.length) },
+				stays: mainGroup.contains(terminalEditor) && !terminalsGroup.contains(terminalEditor)
+			},
+			{
+				shown: { visible: true, calls: ['terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7'] },
+				hidden: { visible: false, calls: ['toBackground'] },
+				stays: true
+			}
+		);
 	});
 
-	test('showing the terminals moves a terminal of the window that is in an editor of the main window\'s editor area from that group, not through the panel of the main window, which would show and focus it', async () => {
+	test(`showing the terminals moves a terminal of the window that is in an editor of the main window's editor area from that group, not through the panel of the main window, which would show and focus it`, async () => {
 		const instance = terminal(9, { target: TerminalLocation.Editor });
 		const { terminals, window, calls, terminalsGroup, otherWindowGroups } = createEnvironment({ instances: [instance], foreground: [instance] });
 		await terminals.showTerminal(window, 9, false);
@@ -786,13 +1020,16 @@ suite('Chat window terminals', () => {
 		await terminals.show(window, false);
 		terminals.release(window);
 
-		assert.deepStrictEqual({ calls, movedBack: terminalsGroup.moved.includes(terminalEditor) }, {
-			calls: ['toBackground'],
-			movedBack: true,
-		});
+		assert.deepStrictEqual(
+			{ calls, movedBack: terminalsGroup.moved.includes(terminalEditor) },
+			{
+				calls: ['toBackground'],
+				movedBack: true
+			}
+		);
 	});
 
-	test('a terminal of the window that another chat window shows now, such as one the user moved there, is that window\'s: showing the terminals does not take it from there', async () => {
+	test(`a terminal of the window that another chat window shows now, such as one the user moved there, is that window's: showing the terminals does not take it from there`, async () => {
 		const instance = terminal(9, { target: TerminalLocation.Editor });
 		const { terminals, window, windows, calls, terminalsGroup, otherWindowGroups } = createEnvironment({ instances: [instance], foreground: [instance] });
 		await terminals.showTerminal(window, 9, false);
@@ -800,38 +1037,65 @@ suite('Chat window terminals', () => {
 		const otherChatWindowId = CHAT_WINDOW_ID + 1;
 		const otherGroup = new TestGroup(12, otherChatWindowId);
 		const otherMainGroup = new TestGroup(13, otherChatWindowId);
-		disposables.add({ dispose: () => { otherGroup.dispose(); otherMainGroup.dispose(); } });
+		disposables.add({
+			dispose: () => {
+				otherGroup.dispose();
+				otherMainGroup.dispose();
+			}
+		});
 		otherWindowGroups.push(otherGroup);
-		windows.set([window, new class extends mock<IChatWindow>() {
-			override readonly windowId = otherChatWindowId;
-			override readonly mainPart = createPart(otherMainGroup);
-			override readonly terminalsPart = constObservable(undefined);
-			override readonly onWillClose = Event.None;
-			override readonly onWillCloseParts = Event.None;
-		}()], undefined);
+		windows.set(
+			[
+				window,
+				new (class extends mock<IChatWindow>() {
+					override readonly windowId = otherChatWindowId;
+					override readonly mainPart = createPart(otherMainGroup);
+					override readonly terminalsPart = constObservable(undefined);
+					override readonly onWillClose = Event.None;
+					override readonly onWillCloseParts = Event.None;
+				})()
+			],
+			undefined
+		);
 		terminalsGroup.moveEditor(terminalEditor, otherGroup);
 		calls.length = 0;
 
 		await terminals.show(window, false);
 		terminals.release(window);
 
-		assert.deepStrictEqual({ calls: calls.filter(call => call !== 'terminalOf:session-1:{"viewColumn":0}'), stays: otherGroup.contains(terminalEditor), movedBack: terminalsGroup.moved.includes(terminalEditor) }, {
-			calls: [],
-			stays: true,
-			movedBack: false,
-		});
+		assert.deepStrictEqual(
+			{
+				calls: calls.filter(call => call !== 'terminalOf:session-1:{"viewColumn":0}'),
+				stays: otherGroup.contains(terminalEditor),
+				movedBack: terminalsGroup.moved.includes(terminalEditor)
+			},
+			{
+				calls: [],
+				stays: true,
+				movedBack: false
+			}
+		);
 	});
 
 	test('a terminal of the session from the panel of the main window, the active one of its group there, leaves it without that group focusing another terminal there, and takes the focus only once it shows in the window', async () => {
 		const calls: string[] = [];
 		const instance = terminal(9, { calls });
 		const sibling = terminal(10, { calls });
-		const environment = createEnvironment({ terminal: instance, instances: [instance, sibling], foreground: [instance, sibling], panelGroup: [instance, sibling], opensLater: true });
+		const environment = createEnvironment({
+			terminal: instance,
+			instances: [instance, sibling],
+			foreground: [instance, sibling],
+			panelGroup: [instance, sibling],
+			opensLater: true
+		});
 
 		await environment.terminals.show(environment.window, true);
 		environment.terminals.release(environment.window);
 
-		assert.deepStrictEqual([...environment.calls, ...calls].filter(call => call !== 'toBackground'), ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'panelActive:10', 'toEditor:7', 'opened', 'focus']);
+		assert.deepStrictEqual(
+			[...environment.calls, ...calls].filter(call => call !== 'toBackground'),
+			['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'panelActive:10', 'toEditor:7', 'opened', 'focus']
+		);
 	});
 
 	test('a terminal opened in the main part moves to the part that holds the terminals; other editors stay', async () => {
@@ -843,11 +1107,14 @@ suite('Chat window terminals', () => {
 		mainGroup.open(file);
 		await timeout(0);
 
-		assert.deepStrictEqual({ moved: terminalsGroup.moved.map(candidate => candidate.typeId), left: mainGroup.editors.map(candidate => candidate.typeId), calls }, {
-			moved: ['workbench.editors.terminal'],
-			left: ['workbench.editors.files.fileEditorInput'],
-			calls: ['createPart'],
-		});
+		assert.deepStrictEqual(
+			{ moved: terminalsGroup.moved.map(candidate => candidate.typeId), left: mainGroup.editors.map(candidate => candidate.typeId), calls },
+			{
+				moved: ['workbench.editors.terminal'],
+				left: ['workbench.editors.files.fileEditorInput'],
+				calls: ['createPart']
+			}
+		);
 	});
 
 	test('a terminal the user moves into the main part from another group, such as by merging the terminals into the main part, stays there', async () => {
@@ -860,11 +1127,14 @@ suite('Chat window terminals', () => {
 		terminalsGroup.editors = terminalsGroup.editors.filter(candidate => candidate !== terminalEditor);
 		await timeout(0);
 
-		assert.deepStrictEqual({ inMain: mainGroup.contains(terminalEditor), inTerminals: terminalsGroup.contains(terminalEditor), calls }, {
-			inMain: true,
-			inTerminals: false,
-			calls: [],
-		});
+		assert.deepStrictEqual(
+			{ inMain: mainGroup.contains(terminalEditor), inTerminals: terminalsGroup.contains(terminalEditor), calls },
+			{
+				inMain: true,
+				inTerminals: false,
+				calls: []
+			}
+		);
 	});
 
 	test('another editor that opens in the part that holds the terminals, such as one dropped on it, stays there beside the terminals; the chat goes back to the chat part', async () => {
@@ -877,11 +1147,18 @@ suite('Chat window terminals', () => {
 		terminalsGroup.open(chatEditor);
 		await timeout(0);
 
-		assert.deepStrictEqual({ terminals: terminalsGroup.editors.map(candidate => candidate.typeId), main: mainGroup.moved.map(candidate => candidate.typeId), chat: chatGroup.moved.map(candidate => candidate.typeId) }, {
-			terminals: ['workbench.editors.terminal', 'workbench.editors.files.fileEditorInput'],
-			main: [],
-			chat: ['workbench.editors.viewEditor'],
-		});
+		assert.deepStrictEqual(
+			{
+				terminals: terminalsGroup.editors.map(candidate => candidate.typeId),
+				main: mainGroup.moved.map(candidate => candidate.typeId),
+				chat: chatGroup.moved.map(candidate => candidate.typeId)
+			},
+			{
+				terminals: ['workbench.editors.terminal', 'workbench.editors.files.fileEditorInput'],
+				main: [],
+				chat: ['workbench.editors.viewEditor']
+			}
+		);
 	});
 
 	test('the Add Tab entry for a terminal adds one to the terminals that show a terminal, else shows them', async () => {
@@ -890,7 +1167,13 @@ suite('Chat window terminals', () => {
 		await terminals.addTerminal(window);
 		await terminals.addTerminal(window);
 
-		assert.deepStrictEqual(calls, ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'fromBackground', 'toEditor:7', 'newOf:session-1:{"viewColumn":0}']);
+		assert.deepStrictEqual(calls, [
+			'createPart',
+			'terminalOf:session-1:{"viewColumn":0}',
+			'fromBackground',
+			'toEditor:7',
+			'newOf:session-1:{"viewColumn":0}'
+		]);
 	});
 
 	test('the terminals the window takes, such as the terminal of a task or one opened by New Terminal in the part that holds its terminals, are terminals of its session', async () => {
@@ -898,7 +1181,10 @@ suite('Chat window terminals', () => {
 		const opened = terminal(11, { target: TerminalLocation.Editor });
 		const besideChat = terminal(12, { target: TerminalLocation.Editor });
 		const inMain = terminal(13, { target: TerminalLocation.Editor });
-		const { terminals, window, terminalsGroup, chatGroup, mainGroup, tracked } = createEnvironment({ instances: [task, opened, besideChat, inMain], foreground: [task, opened, besideChat, inMain] });
+		const { terminals, window, terminalsGroup, chatGroup, mainGroup, tracked } = createEnvironment({
+			instances: [task, opened, besideChat, inMain],
+			foreground: [task, opened, besideChat, inMain]
+		});
 
 		await terminals.showTerminal(window, 9, false);
 		terminalsGroup.open(editor('workbench.editors.terminal', opened.resource));
@@ -932,12 +1218,15 @@ suite('Chat window terminals', () => {
 
 		// The editor beside the chat lets go of its terminal itself, and closes: the terminal editor service does not know
 		// it, and its closing with the part would end the terminal.
-		assert.deepStrictEqual({ beforePartsClose, detached, closed: closing.shownInChatWindow, unloaded: unloading.shownInChatWindow }, {
-			beforePartsClose: ['7:false', '6:false'],
-			detached: ['detach:6', 'dispose:6'],
-			closed: ['7:false', '6:false', '5:false'],
-			unloaded: ['6:false'],
-		});
+		assert.deepStrictEqual(
+			{ beforePartsClose, detached, closed: closing.shownInChatWindow, unloaded: unloading.shownInChatWindow },
+			{
+				beforePartsClose: ['7:false', '6:false'],
+				detached: ['detach:6', 'dispose:6'],
+				closed: ['7:false', '6:false', '5:false'],
+				unloaded: ['6:false']
+			}
+		);
 	});
 
 	test('a window shows all the terminals of its session that the session gives it, in their order, not only the first; shown again, such as in the window the chat opens in again, they show in the order and with the active one they last showed with', async () => {
@@ -954,32 +1243,46 @@ suite('Chat window terminals', () => {
 		onWillClose.fire();
 		await terminals.show(window, true);
 
-		assert.deepStrictEqual({
-			shown,
-			shownAgain: terminalsGroup.editors.map(candidate => candidate.resource?.toString()),
-			active: terminalsGroup.activeEditor?.resource?.toString(),
-			focused: calls,
-		}, {
-			shown: instances.map(instance => instance.resource.toString()),
-			shownAgain: [instances[1], instances[2], instances[0]].map(instance => instance.resource.toString()),
-			active: instances[1].resource.toString(),
-			focused: ['focus', 'focus'],
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				shownAgain: terminalsGroup.editors.map(candidate => candidate.resource?.toString()),
+				active: terminalsGroup.activeEditor?.resource?.toString(),
+				focused: calls
+			},
+			{
+				shown: instances.map(instance => instance.resource.toString()),
+				shownAgain: [instances[1], instances[2], instances[0]].map(instance => instance.resource.toString()),
+				active: instances[1].resource.toString(),
+				focused: ['focus', 'focus']
+			}
+		);
 	});
 
 	test('a window that closes while its terminals move into it takes none of the others: they stay with their session, in the panel', async () => {
 		const instances = [terminal(5), terminal(6), terminal(7)];
-		let close = () => { };
-		const { terminals, window, calls, shownInChatWindow, onWillClose } = createEnvironment({ terminals: instances, foreground: [], onMoveToEditor: instance => instance === instances[0] && close() });
+		let close = () => {};
+		const { terminals, window, calls, shownInChatWindow, onWillClose } = createEnvironment({
+			terminals: instances,
+			foreground: [],
+			onMoveToEditor: instance => instance === instances[0] && close()
+		});
 		close = () => onWillClose.fire();
 
 		const shown = await terminals.show(window, true);
 
-		assert.deepStrictEqual({ shown, moved: calls.filter(call => call.startsWith('toEditor')), takenAfterClose: shownInChatWindow.slice(1).filter(entry => entry.endsWith(':true')) }, {
-			shown: false,
-			moved: ['toEditor:7'],
-			takenAfterClose: [],
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				moved: calls.filter(call => call.startsWith('toEditor')),
+				takenAfterClose: shownInChatWindow.slice(1).filter(entry => entry.endsWith(':true'))
+			},
+			{
+				shown: false,
+				moved: ['toEditor:7'],
+				takenAfterClose: []
+			}
+		);
 	});
 
 	test('the terminals of a session keep their order in the window also where new editors open first in their group', async () => {
@@ -988,10 +1291,13 @@ suite('Chat window terminals', () => {
 
 		await terminals.show(window, false);
 
-		assert.deepStrictEqual({ order: terminalsGroup.editors.map(candidate => candidate.resource?.toString()), active: terminalsGroup.activeEditor?.resource?.toString() }, {
-			order: instances.map(instance => instance.resource.toString()),
-			active: instances[0].resource.toString(),
-		});
+		assert.deepStrictEqual(
+			{ order: terminalsGroup.editors.map(candidate => candidate.resource?.toString()), active: terminalsGroup.activeEditor?.resource?.toString() },
+			{
+				order: instances.map(instance => instance.resource.toString()),
+				active: instances[0].resource.toString()
+			}
+		);
 	});
 
 	test('the order and the active one a session last showed its terminals with go with the session once it is removed', async () => {
@@ -1004,7 +1310,10 @@ suite('Chat window terminals', () => {
 		onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 		await terminals.show(window, false);
 
-		assert.deepStrictEqual(terminalsGroup.editors.map(candidate => candidate.resource?.toString()), instances.map(instance => instance.resource.toString()));
+		assert.deepStrictEqual(
+			terminalsGroup.editors.map(candidate => candidate.resource?.toString()),
+			instances.map(instance => instance.resource.toString())
+		);
 	});
 
 	test('a window that closes while its first terminal is created does not take it: nothing moves into the window, the terminal stays with its session', async () => {
@@ -1018,7 +1327,10 @@ suite('Chat window terminals', () => {
 		const shown = await showing;
 
 		// Nor does it listen to the part that holds its terminals, for terminals to take as its own.
-		assert.deepStrictEqual({ shown, calls, shownInChatWindow, listens: terminalsGroup.onModelChange.hasListeners() }, { shown: false, calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}'], shownInChatWindow: ['5:false'], listens: false });
+		assert.deepStrictEqual(
+			{ shown, calls, shownInChatWindow, listens: terminalsGroup.onModelChange.hasListeners() },
+			{ shown: false, calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}'], shownInChatWindow: ['5:false'], listens: false }
+		);
 	});
 
 	test('a terminal created as an editor for a window that closed meanwhile goes into the background of the panel, rather than staying in an editor of another group', async () => {
@@ -1032,11 +1344,14 @@ suite('Chat window terminals', () => {
 		pending.complete(instance);
 		const shown = await showing;
 
-		assert.deepStrictEqual({ shown, calls, shownInChatWindow, target: instance.target }, {
-			shown: false,
-			calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'toBackground'],
-			shownInChatWindow: ['5:false'],
-			target: TerminalLocation.Panel,
-		});
+		assert.deepStrictEqual(
+			{ shown, calls, shownInChatWindow, target: instance.target },
+			{
+				shown: false,
+				calls: ['createPart', 'terminalOf:session-1:{"viewColumn":0}', 'toBackground'],
+				shownInChatWindow: ['5:false'],
+				target: TerminalLocation.Panel
+			}
+		);
 	});
 });

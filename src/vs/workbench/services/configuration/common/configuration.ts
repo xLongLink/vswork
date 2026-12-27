@@ -31,11 +31,29 @@ export const tasksSchemaId = 'vscode://schemas/tasks';
 export const mcpSchemaId = 'vscode://schemas/mcp';
 
 export const APPLICATION_SCOPES = [ConfigurationScope.APPLICATION, ConfigurationScope.APPLICATION_MACHINE];
-export const PROFILE_SCOPES = [ConfigurationScope.MACHINE, ConfigurationScope.WINDOW, ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE, ConfigurationScope.MACHINE_OVERRIDABLE];
+export const PROFILE_SCOPES = [
+	ConfigurationScope.MACHINE,
+	ConfigurationScope.WINDOW,
+	ConfigurationScope.RESOURCE,
+	ConfigurationScope.LANGUAGE_OVERRIDABLE,
+	ConfigurationScope.MACHINE_OVERRIDABLE
+];
 export const LOCAL_MACHINE_PROFILE_SCOPES = [ConfigurationScope.WINDOW, ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE];
 export const LOCAL_MACHINE_SCOPES = [ConfigurationScope.APPLICATION, ...LOCAL_MACHINE_PROFILE_SCOPES];
-export const REMOTE_MACHINE_SCOPES = [ConfigurationScope.MACHINE, ConfigurationScope.APPLICATION_MACHINE, ConfigurationScope.WINDOW, ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE, ConfigurationScope.MACHINE_OVERRIDABLE];
-export const WORKSPACE_SCOPES = [ConfigurationScope.WINDOW, ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE, ConfigurationScope.MACHINE_OVERRIDABLE];
+export const REMOTE_MACHINE_SCOPES = [
+	ConfigurationScope.MACHINE,
+	ConfigurationScope.APPLICATION_MACHINE,
+	ConfigurationScope.WINDOW,
+	ConfigurationScope.RESOURCE,
+	ConfigurationScope.LANGUAGE_OVERRIDABLE,
+	ConfigurationScope.MACHINE_OVERRIDABLE
+];
+export const WORKSPACE_SCOPES = [
+	ConfigurationScope.WINDOW,
+	ConfigurationScope.RESOURCE,
+	ConfigurationScope.LANGUAGE_OVERRIDABLE,
+	ConfigurationScope.MACHINE_OVERRIDABLE
+];
 export const FOLDER_SCOPES = [ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE, ConfigurationScope.MACHINE_OVERRIDABLE];
 
 export const TASKS_CONFIGURATION_KEY = 'tasks';
@@ -53,12 +71,10 @@ USER_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY] = `${MCP_CONFIGURATION_KEY
 export type ConfigurationKey = { type: 'defaults' | 'user' | 'workspaces' | 'folder'; key: string };
 
 export interface IConfigurationCache {
-
 	needsCaching(resource: URI): boolean;
 	read(key: ConfigurationKey): Promise<string>;
 	write(key: ConfigurationKey, content: string): Promise<void>;
 	remove(key: ConfigurationKey): Promise<void>;
-
 }
 
 export type RestrictedSettings = {
@@ -143,7 +159,6 @@ export interface IWorkbenchConfigurationService extends IConfigurationService {
  * A named layout whose settings apply to a window, see {@link IWorkbenchConfigurationService.setLayoutSettings}.
  */
 export interface ILayoutSettings {
-
 	/**
 	 * The name of the layout, shown to the user.
 	 */
@@ -190,7 +205,10 @@ export interface IEditableWorkspaceContextService extends IWorkbenchWorkspaceCon
 	/**
 	 * Moves a folder to another of its locations. `folder` names the folder to move, the first one by default.
 	 */
-	setFolderLocation(location: URI, options?: { readonly trusted?: boolean; readonly isCurrent?: () => boolean; readonly onApplied?: () => void; readonly folder?: URI }): Promise<boolean>;
+	setFolderLocation(
+		location: URI,
+		options?: { readonly trusted?: boolean; readonly isCurrent?: () => boolean; readonly onApplied?: () => void; readonly folder?: URI }
+	): Promise<boolean>;
 }
 
 export const TASKS_DEFAULT = '{\n\t\"version\": \"2.0.0\",\n\t\"tasks\": []\n}';

@@ -21,7 +21,7 @@ export const enum ChatNotificationKind {
 	NeedsInput = 'needsInput',
 	Idle = 'idle',
 	/** A session that a suggestion waits in, such as a suggested course correction. */
-	Attention = 'attention',
+	Attention = 'attention'
 }
 
 export function getChatNotificationDedupeKey(sessionResource: URI, kind: ChatNotificationKind): string {

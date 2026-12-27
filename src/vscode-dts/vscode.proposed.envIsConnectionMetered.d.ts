@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export namespace env {
 		/**
 		 * Whether the current network connection is metered (such as mobile data or tethering).

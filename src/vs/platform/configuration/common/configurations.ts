@@ -18,7 +18,6 @@ import * as json from '../../../base/common/json.js';
 import { PolicyName } from '../../../base/common/policy.js';
 
 export class DefaultConfiguration extends Disposable {
-
 	private readonly _onDidChangeConfiguration = this._register(new Emitter<{ defaults: ConfigurationModel; properties: string[] }>());
 	readonly onDidChangeConfiguration = this._onDidChangeConfiguration.event;
 
@@ -39,7 +38,11 @@ export class DefaultConfiguration extends Disposable {
 		// Initialized again as the window's workspace changes in place: listen only once
 		if (!this.listening) {
 			this.listening = true;
-			this._register(Registry.as<IConfigurationRegistry>(Extensions.Configuration).onDidUpdateConfiguration(({ properties, defaultsOverrides }) => this.onDidUpdateConfiguration(Array.from(properties), defaultsOverrides)));
+			this._register(
+				Registry.as<IConfigurationRegistry>(Extensions.Configuration).onDidUpdateConfiguration(({ properties, defaultsOverrides }) =>
+					this.onDidUpdateConfiguration(Array.from(properties), defaultsOverrides)
+				)
+			);
 		}
 		return this.configurationModel;
 	}
@@ -95,7 +98,6 @@ export class DefaultConfiguration extends Disposable {
 	protected getDefaultValue(_key: string, propertySchema: IRegisteredConfigurationPropertySchema): unknown {
 		return deepClone(propertySchema.default);
 	}
-
 }
 
 export interface IPolicyConfiguration {
@@ -107,20 +109,23 @@ export interface IPolicyConfiguration {
 export class NullPolicyConfiguration implements IPolicyConfiguration {
 	readonly onDidChangeConfiguration = Event.None;
 	readonly configurationModel = ConfigurationModel.createEmptyModel(new NullLogService());
-	async initialize() { return this.configurationModel; }
+	async initialize() {
+		return this.configurationModel;
+	}
 }
 
 type ParsedType = IStringDictionary<unknown> | Array<unknown>;
 
 export class PolicyConfiguration extends Disposable implements IPolicyConfiguration {
-
 	private readonly _onDidChangeConfiguration = this._register(new Emitter<ConfigurationModel>());
 	readonly onDidChangeConfiguration = this._onDidChangeConfiguration.event;
 
 	private readonly configurationRegistry: IConfigurationRegistry;
 
 	private _configurationModel: ConfigurationModel;
-	get configurationModel() { return this._configurationModel; }
+	get configurationModel() {
+		return this._configurationModel;
+	}
 
 	/** Last definition submitted per policy name; avoids redundant re-registration. */
 	private readonly _submittedPolicyDefinitions = new Map<PolicyName, PolicyDefinition>();
@@ -143,15 +148,20 @@ export class PolicyConfiguration extends Disposable implements IPolicyConfigurat
 	async initialize(): Promise<ConfigurationModel> {
 		this.logService.trace('PolicyConfiguration#initialize');
 
-		this.update(await this.updatePolicyDefinitions([
-			...this.defaultConfiguration.configurationModel.keys,
-			...Object.keys(this.configurationRegistry.getExcludedConfigurationProperties()),
-		]), false);
+		this.update(
+			await this.updatePolicyDefinitions([
+				...this.defaultConfiguration.configurationModel.keys,
+				...Object.keys(this.configurationRegistry.getExcludedConfigurationProperties())
+			]),
+			false
+		);
 		// Initialized again as the window's workspace changes in place: listen only once
 		if (!this.listening) {
 			this.listening = true;
 			this._register(this.policyService.onDidChange(policyNames => this.onDidChangePolicies(policyNames)));
-			this._register(this.defaultConfiguration.onDidChangeConfiguration(async ({ properties }) => this.update(await this.updatePolicyDefinitions(properties), true)));
+			this._register(
+				this.defaultConfiguration.onDidChangeConfiguration(async ({ properties }) => this.update(await this.updatePolicyDefinitions(properties), true))
+			);
 		}
 		return this._configurationModel;
 	}
@@ -160,7 +170,9 @@ export class PolicyConfiguration extends Disposable implements IPolicyConfigurat
 		// `configType` may be a single type or a union (e.g. `['array', 'null']`).
 		// Normalize to an array and keep only the types we can represent as policies.
 		const configTypes = Array.isArray(configType) ? configType : [configType];
-		const supportedTypes = configTypes.filter(type => type === 'string' || type === 'number' || type === 'array' || type === 'object' || type === 'boolean');
+		const supportedTypes = configTypes.filter(
+			type => type === 'string' || type === 'number' || type === 'array' || type === 'object' || type === 'boolean'
+		);
 		if (supportedTypes.length === 0) {
 			this.logService.warn(`PolicyConfiguration#updatePolicyDefinitions - policy '${policyName}' has unsupported type '${configType}'`);
 			return undefined;

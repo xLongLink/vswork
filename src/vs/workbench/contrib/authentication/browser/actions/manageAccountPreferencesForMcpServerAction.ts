@@ -19,8 +19,8 @@ export class ManageAccountPreferencesForMcpServerAction extends Action2 {
 	constructor() {
 		super({
 			id: '_manageAccountPreferencesForMcpServer',
-			title: localize2('manageAccountPreferenceForMcpServer', "Manage MCP Server Account Preferences"),
-			category: localize2('accounts', "Accounts"),
+			title: localize2('manageAccountPreferenceForMcpServer', 'Manage MCP Server Account Preferences'),
+			category: localize2('accounts', 'Accounts'),
 			f1: false
 		});
 	}
@@ -52,7 +52,7 @@ class ManageAccountPreferenceForMcpServerActionImpl {
 		@IAuthenticationQueryService private readonly _authenticationQueryService: IAuthenticationQueryService,
 		@IMcpService private readonly _mcpService: IMcpService,
 		@ILogService private readonly _logService: ILogService
-	) { }
+	) {}
 
 	async run(mcpServerId?: string, providerId?: string) {
 		if (!mcpServerId) {
@@ -68,7 +68,7 @@ class ManageAccountPreferenceForMcpServerActionImpl {
 			const mcpServerQuery = this._authenticationQueryService.mcpServer(mcpServerId);
 			const providersWithAccess = await mcpServerQuery.getProvidersWithAccess();
 			if (!providersWithAccess.length) {
-				await this._dialogService.info(localize('noAccountUsage', "This MCP server has not used any accounts yet."));
+				await this._dialogService.info(localize('noAccountUsage', 'This MCP server has not used any accounts yet.'));
 				return;
 			}
 			providerId = providersWithAccess[0]; // Default to the first provider
@@ -76,11 +76,11 @@ class ManageAccountPreferenceForMcpServerActionImpl {
 				const result = await this._quickInputService.pick(
 					providersWithAccess.map(providerId => ({
 						label: this._authenticationService.getProvider(providerId).label,
-						id: providerId,
+						id: providerId
 					})),
 					{
-						placeHolder: localize('selectProvider', "Select an authentication provider to manage account preferences for"),
-						title: localize('pickAProviderTitle', "Manage MCP Server Account Preferences")
+						placeHolder: localize('selectProvider', 'Select an authentication provider to manage account preferences for'),
+						title: localize('pickAProviderTitle', 'Manage MCP Server Account Preferences')
 					}
 				);
 				if (!result) {
@@ -108,7 +108,7 @@ class ManageAccountPreferenceForMcpServerActionImpl {
 				items.push({
 					providerId: providerId,
 					scopes: lastUsedScopes,
-					label: localize('use new account', "Use a new account..."),
+					label: localize('use new account', 'Use a new account...')
 				});
 			}
 		}
@@ -126,41 +126,50 @@ class ManageAccountPreferenceForMcpServerActionImpl {
 
 	private _createQuickPick(disposableStore: DisposableStore, mcpServerId: string, mcpServerLabel: string, providerLabel: string) {
 		const picker = disposableStore.add(this._quickInputService.createQuickPick<AccountPreferenceQuickPickItem>({ useSeparators: true }));
-		disposableStore.add(picker.onDidHide(() => {
-			disposableStore.dispose();
-		}));
+		disposableStore.add(
+			picker.onDidHide(() => {
+				disposableStore.dispose();
+			})
+		);
 		picker.placeholder = localize('placeholder v2', "Manage '{0}' account preferences for {1}...", mcpServerLabel, providerLabel);
 		picker.title = localize('title', "'{0}' Account Preferences For This Workspace", mcpServerLabel);
 		picker.sortByLabel = false;
-		disposableStore.add(picker.onDidAccept(async () => {
-			picker.hide();
-			await this._accept(mcpServerId, picker.selectedItems);
-		}));
+		disposableStore.add(
+			picker.onDidAccept(async () => {
+				picker.hide();
+				await this._accept(mcpServerId, picker.selectedItems);
+			})
+		);
 		return picker;
 	}
 
-	private _getItems(accounts: ReadonlyArray<AuthenticationSessionAccount>, providerId: string, currentAccountNamePreference: string | undefined): Array<QuickPickInput<AccountPreferenceQuickPickItem>> {
-		return accounts.map<QuickPickInput<AccountPreferenceQuickPickItem>>(a => currentAccountNamePreference === a.label
-			? {
-				label: a.label,
-				account: a,
-				providerId,
-				description: localize('currentAccount', "Current account"),
-				picked: true
-			}
-			: {
-				label: a.label,
-				account: a,
-				providerId,
-			}
+	private _getItems(
+		accounts: ReadonlyArray<AuthenticationSessionAccount>,
+		providerId: string,
+		currentAccountNamePreference: string | undefined
+	): Array<QuickPickInput<AccountPreferenceQuickPickItem>> {
+		return accounts.map<QuickPickInput<AccountPreferenceQuickPickItem>>(a =>
+			currentAccountNamePreference === a.label
+				? {
+						label: a.label,
+						account: a,
+						providerId,
+						description: localize('currentAccount', 'Current account'),
+						picked: true
+					}
+				: {
+						label: a.label,
+						account: a,
+						providerId
+					}
 		);
 	}
 
 	private _handleNoAccounts(picker: IQuickPick<IQuickPickItem, { useSeparators: true }>): IDisposable {
-		picker.validationMessage = localize('noAccounts', "No accounts are currently used by this MCP server.");
+		picker.validationMessage = localize('noAccounts', 'No accounts are currently used by this MCP server.');
 		picker.buttons = [this._quickInputService.backButton];
 		picker.show();
-		return Event.filter(picker.onDidTriggerButton, (e) => e === this._quickInputService.backButton)(() => this.run());
+		return Event.filter(picker.onDidTriggerButton, e => e === this._quickInputService.backButton)(() => this.run());
 	}
 
 	private async _accept(mcpServerId: string, selectedItems: ReadonlyArray<AccountPreferenceQuickPickItem>) {

@@ -3,7 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DecorationOptions, l10n, Position, Range, TextEditor, TextEditorChange, TextEditorDecorationType, TextEditorChangeKind, ThemeColor, Uri, window, workspace, EventEmitter, ConfigurationChangeEvent, StatusBarItem, StatusBarAlignment, Command, MarkdownString, languages, HoverProvider, CancellationToken, Hover, TextDocument } from 'vscode';
+import {
+	DecorationOptions,
+	l10n,
+	Position,
+	Range,
+	TextEditor,
+	TextEditorChange,
+	TextEditorDecorationType,
+	TextEditorChangeKind,
+	ThemeColor,
+	Uri,
+	window,
+	workspace,
+	EventEmitter,
+	ConfigurationChangeEvent,
+	StatusBarItem,
+	StatusBarAlignment,
+	Command,
+	MarkdownString,
+	languages,
+	HoverProvider,
+	CancellationToken,
+	Hover,
+	TextDocument
+} from 'vscode';
 import { Model } from './model';
 import { dispose, fromNow, getCommitShortHash, IDisposable, truncate } from './util';
 import { Repository } from './repository';
@@ -12,7 +36,11 @@ import { BlameInformation, Commit, isObjectId } from './git';
 import { fromGitUri, isGitUri, toGitUri } from './uri';
 import { emojify, ensureEmojis } from './emoji';
 import { getWorkingTreeAndIndexDiffInformation, getWorkingTreeDiffInformation } from './staging';
-import { provideSourceControlHistoryItemAvatar, provideSourceControlHistoryItemHoverCommands, provideSourceControlHistoryItemMessageLinks } from './historyItemDetailsProvider';
+import {
+	provideSourceControlHistoryItemAvatar,
+	provideSourceControlHistoryItemHoverCommands,
+	provideSourceControlHistoryItemMessageLinks
+} from './historyItemDetailsProvider';
 import type { AvatarQuery, AvatarQueryCommit } from './api/git';
 import { LRUCache } from './cache';
 import { AVATAR_SIZE, getCommitHover, getHoverCommitHashCommands, processHoverRemoteCommands } from './hover';
@@ -75,9 +103,7 @@ function isResourceBlameInformationEqual(a: ResourceBlameInformation | undefined
 		return true;
 	}
 
-	if (!a || !b ||
-		a.resource.toString() !== b.resource.toString() ||
-		a.blameInformation.length !== b.blameInformation.length) {
+	if (!a || !b || a.resource.toString() !== b.resource.toString() || a.blameInformation.length !== b.blameInformation.length) {
 		return false;
 	}
 
@@ -202,9 +228,7 @@ export class GitBlameController {
 		} satisfies BlameInformationTemplateTokens;
 
 		return template.replace(/\$\{(.+?)\}/g, (_, token) => {
-			return templateTokens.hasOwnProperty(token)
-				? templateTokens[token as keyof BlameInformationTemplateTokens]
-				: `\${${token}}`;
+			return templateTokens.hasOwnProperty(token) ? templateTokens[token as keyof BlameInformationTemplateTokens] : `\${${token}}`;
 		});
 	}
 
@@ -226,27 +250,32 @@ export class GitBlameController {
 
 				// Avatar
 				const avatarQuery = {
-					commits: [{
-						hash: blameInformation.hash,
-						authorName: blameInformation.authorName,
-						authorEmail: blameInformation.authorEmail
-					} satisfies AvatarQueryCommit],
+					commits: [
+						{
+							hash: blameInformation.hash,
+							authorName: blameInformation.authorName,
+							authorEmail: blameInformation.authorEmail
+						} satisfies AvatarQueryCommit
+					],
 					size: AVATAR_SIZE
 				} satisfies AvatarQuery;
 
 				const avatarResult = await provideSourceControlHistoryItemAvatar(this._model, repository, avatarQuery);
 				commitAvatar = avatarResult?.get(blameInformation.hash);
-			} catch { }
+			} catch {}
 
 			// Remote hover commands
 			const unpublishedCommits = await repository.getUnpublishedCommits();
 			if (!unpublishedCommits.has(blameInformation.hash)) {
-				remoteHoverCommands.push(...await provideSourceControlHistoryItemHoverCommands(this._model, repository) ?? []);
+				remoteHoverCommands.push(...((await provideSourceControlHistoryItemHoverCommands(this._model, repository)) ?? []));
 			}
 
 			// Message links
 			commitMessageWithLinks = await provideSourceControlHistoryItemMessageLinks(
-				this._model, repository, commitInformation?.message ?? blameInformation.subject ?? '');
+				this._model,
+				repository,
+				commitInformation?.message ?? blameInformation.subject ?? ''
+			);
 		}
 
 		const hash = commitInformation?.hash ?? blameInformation.hash;
@@ -256,26 +285,27 @@ export class GitBlameController {
 		const message = commitMessageWithLinks ?? commitInformation?.message ?? blameInformation.subject ?? '';
 
 		// Commands
-		const commands: Command[][] = [
-			getHoverCommitHashCommands(documentUri, hash),
-			processHoverRemoteCommands(remoteHoverCommands, hash)
-		];
+		const commands: Command[][] = [getHoverCommitHashCommands(documentUri, hash), processHoverRemoteCommands(remoteHoverCommands, hash)];
 
-		commands.push([{
-			title: `$(gear)`,
-			tooltip: l10n.t('Open Settings'),
-			command: 'workbench.action.openSettings',
-			arguments: ['git.blame']
-		}] satisfies Command[]);
+		commands.push([
+			{
+				title: `$(gear)`,
+				tooltip: l10n.t('Open Settings'),
+				command: 'workbench.action.openSettings',
+				arguments: ['git.blame']
+			}
+		] satisfies Command[]);
 
 		return getCommitHover(commitAvatar, authorName, authorEmail, authorDate, message, commitInformation?.shortStat, commands, commitInformation?.coAuthors);
 	}
 
 	private _onDidChangeConfiguration(e?: ConfigurationChangeEvent): void {
-		if (e &&
+		if (
+			e &&
 			!e.affectsConfiguration('git.blame.ignoreWhitespace') &&
 			!e.affectsConfiguration('git.blame.editorDecoration.enabled') &&
-			!e.affectsConfiguration('git.blame.statusBarItem.enabled')) {
+			!e.affectsConfiguration('git.blame.statusBarItem.enabled')
+		) {
 			return;
 		}
 
@@ -320,7 +350,11 @@ export class GitBlameController {
 				}
 
 				window.onDidChangeActiveTextEditor(e => this._updateTextEditorBlameInformation(e), this, this._enablementDisposables);
-				window.onDidChangeTextEditorSelection(e => this._updateTextEditorBlameInformation(e.textEditor, 'selection'), this, this._enablementDisposables);
+				window.onDidChangeTextEditorSelection(
+					e => this._updateTextEditorBlameInformation(e.textEditor, 'selection'),
+					this,
+					this._enablementDisposables
+				);
 				window.onDidChangeTextEditorDiffInformation(e => this._updateTextEditorBlameInformation(e.textEditor), this, this._enablementDisposables);
 			}
 		} else {
@@ -372,7 +406,7 @@ export class GitBlameController {
 		await ensureEmojis();
 
 		// Get blame information for the resource and cache it
-		const blameInformation = await repository.blame2(resource.fsPath, commit) ?? [];
+		const blameInformation = (await repository.blame2(resource.fsPath, commit)) ?? [];
 		this._repositoryBlameCache.set(repository, resource, commit, blameInformation);
 
 		return blameInformation;
@@ -403,9 +437,14 @@ export class GitBlameController {
 		// Do not show blame information when there is a single selection and it is at the beginning
 		// of the file [0, 0, 0, 0] unless the user explicitly navigates the cursor there. We do this
 		// to avoid showing blame information when the editor is not focused.
-		if (reason !== 'selection' && textEditor.selections.length === 1 &&
-			textEditor.selections[0].start.line === 0 && textEditor.selections[0].start.character === 0 &&
-			textEditor.selections[0].end.line === 0 && textEditor.selections[0].end.character === 0) {
+		if (
+			reason !== 'selection' &&
+			textEditor.selections.length === 1 &&
+			textEditor.selections[0].start.line === 0 &&
+			textEditor.selections[0].start.character === 0 &&
+			textEditor.selections[0].end.line === 0 &&
+			textEditor.selections[0].end.character === 0
+		) {
 			this.textEditorBlameInformation = undefined;
 			return;
 		}
@@ -590,10 +629,12 @@ class GitBlameEditorDecoration implements HoverProvider {
 	}
 
 	private _onDidChangeConfiguration(e?: ConfigurationChangeEvent): void {
-		if (e &&
+		if (
+			e &&
 			!e.affectsConfiguration('git.commitShortHashLength') &&
 			!e.affectsConfiguration('git.blame.editorDecoration.template') &&
-			!e.affectsConfiguration('git.blame.editorDecoration.disableHover')) {
+			!e.affectsConfiguration('git.blame.editorDecoration.disableHover')
+		) {
 			return;
 		}
 
@@ -632,9 +673,10 @@ class GitBlameEditorDecoration implements HoverProvider {
 
 		// Set decorations for the editor
 		const decorations = blameInformation.map(blame => {
-			const contentText = typeof blame.blameInformation !== 'string'
-				? this._controller.formatBlameInformationMessage(textEditor.document.uri, this._template, blame.blameInformation)
-				: blame.blameInformation;
+			const contentText =
+				typeof blame.blameInformation !== 'string'
+					? this._controller.formatBlameInformationMessage(textEditor.document.uri, this._template, blame.blameInformation)
+					: blame.blameInformation;
 
 			return this._createDecoration(blame.lineNumber, contentText);
 		});
@@ -650,7 +692,7 @@ class GitBlameEditorDecoration implements HoverProvider {
 					contentText,
 					margin: '0 0 0 50px'
 				}
-			},
+			}
 		};
 	}
 
@@ -660,9 +702,12 @@ class GitBlameEditorDecoration implements HoverProvider {
 		const config = workspace.getConfiguration('git');
 		const disableHover = config.get<boolean>('blame.editorDecoration.disableHover', false);
 		if (!disableHover && window.activeTextEditor && isResourceSchemeSupported(window.activeTextEditor.document.uri)) {
-			this._hoverDisposable = languages.registerHoverProvider({
-				pattern: window.activeTextEditor.document.uri.fsPath
-			}, this);
+			this._hoverDisposable = languages.registerHoverProvider(
+				{
+					pattern: window.activeTextEditor.document.uri.fsPath
+				},
+				this
+			);
 		}
 	}
 
@@ -691,9 +736,7 @@ class GitBlameStatusBarItem {
 	}
 
 	private _onDidChangeConfiguration(e?: ConfigurationChangeEvent): void {
-		if (e &&
-			!e.affectsConfiguration('git.commitShortHashLength') &&
-			!e.affectsConfiguration('git.blame.statusBarItem.template')) {
+		if (e && !e.affectsConfiguration('git.commitShortHashLength') && !e.affectsConfiguration('git.blame.statusBarItem.template')) {
 			return;
 		}
 
@@ -722,11 +765,13 @@ class GitBlameStatusBarItem {
 			this._statusBarItem.command = undefined;
 		} else {
 			this._statusBarItem.text = `$(git-commit) ${this._controller.formatBlameInformationMessage(
-				window.activeTextEditor.document.uri, this._template, blameInformation[0].blameInformation)}`;
+				window.activeTextEditor.document.uri,
+				this._template,
+				blameInformation[0].blameInformation
+			)}`;
 
 			this._statusBarItem.tooltip2 = (cancellationToken: CancellationToken) => {
-				return this._provideTooltip(window.activeTextEditor!.document.uri,
-					blameInformation[0].blameInformation as BlameInformation, cancellationToken);
+				return this._provideTooltip(window.activeTextEditor!.document.uri, blameInformation[0].blameInformation as BlameInformation, cancellationToken);
 			};
 
 			const uri = window.activeTextEditor.document.uri;

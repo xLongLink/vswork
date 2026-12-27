@@ -76,16 +76,18 @@ export class InstallFromSourceAction extends Action2 {
 			icon: Codicon.add,
 			precondition: ChatContextKeys.enabled,
 			f1: true,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
-					ChatContextKeys.Setup.hidden.negate(),
-					ChatContextKeys.Setup.disabledInWorkspace.negate(),
-				),
-				group: 'navigation',
-				order: 1,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					group: 'navigation',
+					order: 1
+				}
+			]
 		});
 	}
 
@@ -107,19 +109,21 @@ export class InstallFromSourceAction extends Action2 {
 			return false;
 		}
 		const inputBox = store.add(quickInputService.createInputBox());
-		store.add(autorun(reader => {
-			const sessionResource = customizationHarnessService.activeSessionResource.read(reader);
-			const harness = customizationHarnessService.getDescriptorForSession(sessionResource);
-			inputBox.title = harness
-				? localize('installPluginFromSourceForHarness', "Install Plugin from Source ({0})", harness.label)
-				: localize('installPluginFromSourceTitle', "Install Plugin from Source");
-		}));
+		store.add(
+			autorun(reader => {
+				const sessionResource = customizationHarnessService.activeSessionResource.read(reader);
+				const harness = customizationHarnessService.getDescriptorForSession(sessionResource);
+				inputBox.title = harness
+					? localize('installPluginFromSourceForHarness', 'Install Plugin from Source ({0})', harness.label)
+					: localize('installPluginFromSourceTitle', 'Install Plugin from Source');
+			})
+		);
 		const pickFolderButton: IQuickInputButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.folder),
-			tooltip: localize('pickPluginFolder', "Pick Folder"),
+			tooltip: localize('pickPluginFolder', 'Pick Folder')
 		};
-		inputBox.placeholder = localize('pluginSourcePlaceholder', "owner/repo, git URL, or local folder path");
-		inputBox.prompt = localize('pluginSourcePrompt', "Enter a GitHub repository, git URL, or local folder path to install a plugin from");
+		inputBox.placeholder = localize('pluginSourcePlaceholder', 'owner/repo, git URL, or local folder path');
+		inputBox.prompt = localize('pluginSourcePrompt', 'Enter a GitHub repository, git URL, or local folder path to install a plugin from');
 		inputBox.buttons = [pickFolderButton];
 		inputBox.ignoreFocusOut = true;
 		inputBox.show();
@@ -154,11 +158,14 @@ export class InstallFromSourceAction extends Action2 {
 				// Hide the input box so it doesn't conflict with trust/progress dialogs.
 				inputBox.hide();
 
-				const pluginId = await progressService.withProgress({
-					location: ProgressLocation.Notification,
-					title: localize('installingPluginFromSource', "Installing plugin from source..."),
-					cancellable: false,
-				}, () => operations.install({ kind: 'source', source }, CancellationToken.None));
+				const pluginId = await progressService.withProgress(
+					{
+						location: ProgressLocation.Notification,
+						title: localize('installingPluginFromSource', 'Installing plugin from source...'),
+						cancellable: false
+					},
+					() => operations.install({ kind: 'source', source }, CancellationToken.None)
+				);
 				installed = true;
 				try {
 					if (!options?.skipReveal) {
@@ -166,7 +173,7 @@ export class InstallFromSourceAction extends Action2 {
 						await commandService.executeCommand(AICustomizationManagementCommands.OpenEditor, {
 							section: AICustomizationManagementSection.Plugins,
 							sessionResource,
-							revealUri,
+							revealUri
 						});
 					}
 				} catch (error) {
@@ -177,7 +184,7 @@ export class InstallFromSourceAction extends Action2 {
 			} catch (e) {
 				// The harness rejects with a cancellation error when the user declines a confirmation.
 				if (!isCancellationError(e)) {
-					notificationService.error(localize('installFromSourceFailed', "Failed to install plugin: {0}", getErrorMessage(e)));
+					notificationService.error(localize('installFromSourceFailed', 'Failed to install plugin: {0}', getErrorMessage(e)));
 				}
 				inputBox.show();
 			} finally {
@@ -188,35 +195,43 @@ export class InstallFromSourceAction extends Action2 {
 				}
 			}
 		};
-		store.add(inputBox.onDidChangeValue(() => {
-			inputBox.validationMessage = undefined;
-		}));
-		store.add(inputBox.onDidTriggerButton(async button => {
-			if (button !== pickFolderButton || installing) {
-				return;
-			}
+		store.add(
+			inputBox.onDidChangeValue(() => {
+				inputBox.validationMessage = undefined;
+			})
+		);
+		store.add(
+			inputBox.onDidTriggerButton(async button => {
+				if (button !== pickFolderButton || installing) {
+					return;
+				}
 
-			const folder = (await fileDialogService.showOpenDialog({
-				title: localize('pickPluginFolderTitle', "Select Plugin Folder"),
-				openLabel: localize('selectPluginFolder', "Select Folder"),
-				canSelectFiles: false,
-				canSelectFolders: true,
-				canSelectMany: false,
-				availableFileSystems: [Schemas.file],
-			}))?.[0];
-			if (folder) {
-				inputBox.value = folder.fsPath;
-				await submit();
-			}
-		}));
+				const folder = (
+					await fileDialogService.showOpenDialog({
+						title: localize('pickPluginFolderTitle', 'Select Plugin Folder'),
+						openLabel: localize('selectPluginFolder', 'Select Folder'),
+						canSelectFiles: false,
+						canSelectFolders: true,
+						canSelectMany: false,
+						availableFileSystems: [Schemas.file]
+					})
+				)?.[0];
+				if (folder) {
+					inputBox.value = folder.fsPath;
+					await submit();
+				}
+			})
+		);
 		return new Promise<boolean>(resolve => {
 			store.add(toDisposable(() => resolve(installed)));
 
-			store.add(inputBox.onDidHide(() => {
-				if (!installing) {
-					store.dispose();
-				}
-			}));
+			store.add(
+				inputBox.onDidHide(() => {
+					if (!installing) {
+						store.dispose();
+					}
+				})
+			);
 
 			store.add(inputBox.onDidAccept(submit));
 		});
@@ -243,14 +258,16 @@ export const MANAGE_PLUGIN_MARKETPLACES_COMMAND_ID = 'workbench.action.chat.mana
 async function waitForMarketplaceInventory(
 	operations: ICustomizationMarketplaceOperations,
 	activeOperations: IObservable<ICustomizationMarketplaceOperations | undefined>,
-	store: DisposableStore,
+	store: DisposableStore
 ): Promise<ICustomizationInventory<ICustomizationMarketplace> | undefined> {
 	const cts = store.add(new CancellationTokenSource());
-	store.add(autorun(reader => {
-		if (activeOperations.read(reader) !== operations) {
-			cts.cancel();
-		}
-	}));
+	store.add(
+		autorun(reader => {
+			if (activeOperations.read(reader) !== operations) {
+				cts.cancel();
+			}
+		})
+	);
 	try {
 		return await whenMarketplacesListed(operations, cts.token);
 	} catch (error) {
@@ -267,10 +284,10 @@ export class AddPluginMarketplaceAction extends Action2 {
 	constructor() {
 		super({
 			id: AddPluginMarketplaceAction.ID,
-			title: localize2('addPluginMarketplace', "Add Plugin Marketplace"),
+			title: localize2('addPluginMarketplace', 'Add Plugin Marketplace'),
 			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.enabled,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -293,9 +310,13 @@ export class AddPluginMarketplaceAction extends Action2 {
 			if (!inventory) {
 				return;
 			}
-			const added = await promptMarketplaceSource(quickInputService, inventory.items.map(marketplace => marketplace.source), async source => {
-				await operations.add(source);
-			});
+			const added = await promptMarketplaceSource(
+				quickInputService,
+				inventory.items.map(marketplace => marketplace.source),
+				async source => {
+					await operations.add(source);
+				}
+			);
 			if (added) {
 				await commandService.executeCommand(ManagePluginMarketplacesAction.ID);
 			}
@@ -316,16 +337,18 @@ export class ManagePluginMarketplacesAction extends Action2 {
 			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.enabled,
 			f1: true,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
-					ChatContextKeys.Setup.hidden.negate(),
-					ChatContextKeys.Setup.disabledInWorkspace.negate(),
-				),
-				group: 'navigation',
-				order: 2,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					group: 'navigation',
+					order: 2
+				}
+			]
 		});
 	}
 
@@ -333,7 +356,7 @@ export class ManagePluginMarketplacesAction extends Action2 {
 		await accessor.get(ICommandService).executeCommand(AICustomizationManagementCommands.OpenEditor, {
 			section: AICustomizationManagementSection.Plugins,
 			sessionResource: accessor.get(ICustomizationHarnessService).activeSessionResource.get(),
-			showPluginMarketplaces: true,
+			showPluginMarketplaces: true
 		});
 	}
 }
@@ -342,21 +365,25 @@ export class ManagePluginMarketplacesAction extends Action2 {
  * Prompts for a marketplace source, validating it inline and keeping the input open
  * until `addMarketplace` succeeds. Resolves `true` once a marketplace was added.
  */
-function promptMarketplaceSource(quickInputService: IQuickInputService, configuredSources: readonly string[], addMarketplace: (source: string) => Promise<void>): Promise<boolean> {
+function promptMarketplaceSource(
+	quickInputService: IQuickInputService,
+	configuredSources: readonly string[],
+	addMarketplace: (source: string) => Promise<void>
+): Promise<boolean> {
 	const configuredIds = new Set(configuredSources.map(source => parseMarketplaceReference(source)?.canonicalId));
 	const getError = (value: string) => {
 		const reference = parseMarketplaceReference(value);
 		if (!reference) {
-			return localize('invalidMarketplaceSource', "Enter a valid GitHub repository, Git repository URL, or local repository URI.");
+			return localize('invalidMarketplaceSource', 'Enter a valid GitHub repository, Git repository URL, or local repository URI.');
 		}
-		return configuredIds.has(reference.canonicalId) ? localize('marketplaceAlreadyConfigured', "This marketplace is already configured.") : undefined;
+		return configuredIds.has(reference.canonicalId) ? localize('marketplaceAlreadyConfigured', 'This marketplace is already configured.') : undefined;
 	};
 
 	const store = new DisposableStore();
 	const inputBox = store.add(quickInputService.createInputBox());
-	inputBox.title = localize('addPluginMarketplace', "Add Plugin Marketplace");
-	inputBox.placeholder = localize('pluginMarketplaceSourcePlaceholder', "owner/repo, Git URL, or local repository URI");
-	inputBox.prompt = localize('marketplaceTrustPrompt', "Only add marketplaces you trust.");
+	inputBox.title = localize('addPluginMarketplace', 'Add Plugin Marketplace');
+	inputBox.placeholder = localize('pluginMarketplaceSourcePlaceholder', 'owner/repo, Git URL, or local repository URI');
+	inputBox.prompt = localize('marketplaceTrustPrompt', 'Only add marketplaces you trust.');
 	inputBox.ignoreFocusOut = true;
 
 	return new Promise(resolve => {
@@ -367,35 +394,39 @@ function promptMarketplaceSource(quickInputService: IQuickInputService, configur
 			inputBox.validationMessage = error;
 			return error;
 		};
-		store.add(inputBox.onDidAccept(async () => {
-			if (inputBox.busy || updateValidation(inputBox.value)) {
-				return;
-			}
-			inputBox.busy = true;
-			inputBox.enabled = false;
-			try {
-				await addMarketplace(inputBox.value.trim());
-				if (!store.isDisposed) {
-					added = true;
-					inputBox.hide();
+		store.add(
+			inputBox.onDidAccept(async () => {
+				if (inputBox.busy || updateValidation(inputBox.value)) {
+					return;
 				}
-			} catch (error) {
-				if (!store.isDisposed) {
-					inputBox.severity = Severity.Error;
-					inputBox.validationMessage = localize('addMarketplaceFailed', "Failed to add marketplace: {0}", getErrorMessage(error));
+				inputBox.busy = true;
+				inputBox.enabled = false;
+				try {
+					await addMarketplace(inputBox.value.trim());
+					if (!store.isDisposed) {
+						added = true;
+						inputBox.hide();
+					}
+				} catch (error) {
+					if (!store.isDisposed) {
+						inputBox.severity = Severity.Error;
+						inputBox.validationMessage = localize('addMarketplaceFailed', 'Failed to add marketplace: {0}', getErrorMessage(error));
+					}
+				} finally {
+					if (!store.isDisposed) {
+						inputBox.busy = false;
+						inputBox.enabled = true;
+					}
 				}
-			} finally {
-				if (!store.isDisposed) {
-					inputBox.busy = false;
-					inputBox.enabled = true;
-				}
-			}
-		}));
+			})
+		);
 		store.add(inputBox.onDidChangeValue(updateValidation));
-		store.add(inputBox.onDidHide(() => {
-			resolve(added);
-			store.dispose();
-		}));
+		store.add(
+			inputBox.onDidHide(() => {
+				resolve(added);
+				store.dispose();
+			})
+		);
 		inputBox.show();
 	});
 }

@@ -13,12 +13,7 @@ suite('ExtHostTask', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('TaskHandleDTO preserves task type', () => {
-		const task = new types.Task(
-			{ type: 'custom-type' },
-			{ uri: URI.file('/workspace'), name: 'workspace', index: 0 },
-			'my-task',
-			'custom-source'
-		);
+		const task = new types.Task({ type: 'custom-type' }, { uri: URI.file('/workspace'), name: 'workspace', index: 0 }, 'my-task', 'custom-source');
 		task._id = '12345';
 
 		const dto = TaskHandleDTO.from(task);

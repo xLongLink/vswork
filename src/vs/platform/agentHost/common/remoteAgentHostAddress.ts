@@ -7,7 +7,7 @@ import { connectionTokenQueryName } from '../../../base/common/network.js';
 
 export const enum RemoteAgentHostInputValidationError {
 	Empty = 'empty',
-	Invalid = 'invalid',
+	Invalid = 'invalid'
 }
 
 export interface IParsedRemoteAgentHostInput {
@@ -60,7 +60,7 @@ export function parseRemoteAgentHostAddress(address: string): IParsedRemoteAgent
 		return {
 			address: formatted,
 			connectionToken,
-			suggestedName: url.host,
+			suggestedName: url.host
 		};
 	} catch {
 		return undefined;

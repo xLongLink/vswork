@@ -89,9 +89,7 @@ export interface IBrowserZoomService {
 // ---------------------------------------------------------------------------
 
 /** Pre-computed map from percentage label (e.g. "125%") to index into browserZoomFactors. */
-const ZOOM_LABEL_TO_INDEX = new Map<string, number>(
-	browserZoomFactors.map((f, i) => [`${Math.round(f * 100)}%`, i])
-);
+const ZOOM_LABEL_TO_INDEX = new Map<string, number>(browserZoomFactors.map((f, i) => [`${Math.round(f * 100)}%`, i]));
 
 export class BrowserZoomService extends Disposable implements IBrowserZoomService {
 	declare readonly _serviceBrand: undefined;
@@ -112,17 +110,19 @@ export class BrowserZoomService extends Disposable implements IBrowserZoomServic
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
 		this._persistentZoomMap = this._readPersistentZoomMap();
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('workbench.browser.pageZoom')) {
-				this._onDidChangeZoom.fire({ host: undefined, isInMemoryChange: false });
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('workbench.browser.pageZoom')) {
+					this._onDidChangeZoom.fire({ host: undefined, isInMemoryChange: false });
+				}
+			})
+		);
 	}
 
 	getEffectiveZoomIndex(host: string | undefined, isInMemory: boolean): number {

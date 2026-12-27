@@ -10,16 +10,37 @@ import { ILogService } from '../../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { IToolResult, IToolResultTextPart } from '../../common/tools/languageModelToolsService.js';
-import { formatCompressionBanner, IToolResultCache, IToolResultCompressor, IToolResultFilter, isProtectedFromCompression, MIN_COMPRESSIBLE_LENGTH } from '../../common/tools/toolResultCompressor.js';
+import {
+	formatCompressionBanner,
+	IToolResultCache,
+	IToolResultCompressor,
+	IToolResultFilter,
+	isProtectedFromCompression,
+	MIN_COMPRESSIBLE_LENGTH
+} from '../../common/tools/toolResultCompressor.js';
 
 type ToolResultCompressedClassification = {
 	owner: 'meganrogge';
 	comment: 'Reports tool output compression savings.';
 	toolId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The tool whose output was compressed.' };
 	filters: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Comma-separated filter ids that fired.' };
-	beforeChars: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total text part length in UTF-16 code units before compression.' };
-	afterChars: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total text part length in UTF-16 code units after compression.' };
-	cacheHit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'True when the compressed result came from a session-memory cache hit (response dedup) rather than from filters.' };
+	beforeChars: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total text part length in UTF-16 code units before compression.';
+	};
+	afterChars: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total text part length in UTF-16 code units after compression.';
+	};
+	cacheHit: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'True when the compressed result came from a session-memory cache hit (response dedup) rather than from filters.';
+	};
 };
 
 type ToolResultCompressedEvent = {
@@ -39,7 +60,7 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -76,13 +97,17 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 		const caches = this._caches.get(toolId);
 		if (caches && caches.length > 0) {
 			for (const c of caches) {
-				try { c.observe(toolId, input); } catch (err) {
+				try {
+					c.observe(toolId, input);
+				} catch (err) {
 					this._logService.warn(`[ToolResultCompressor] cache ${c.id} threw in observe on tool ${toolId}: ${getErrorMessage(err)}`, err);
 				}
 			}
 			for (const c of caches) {
 				let hit;
-				try { hit = c.lookup(toolId, input); } catch (err) {
+				try {
+					hit = c.lookup(toolId, input);
+				} catch (err) {
 					this._logService.warn(`[ToolResultCompressor] cache ${c.id} threw in lookup on tool ${toolId}: ${getErrorMessage(err)}`, err);
 					continue;
 				}
@@ -108,14 +133,15 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 		}
 
 		const filters = this._filters.get(toolId);
-		const matchingFilters = filters?.filter(f => {
-			try {
-				return f.matches(toolId, input);
-			} catch (err) {
-				this._logService.warn(`[ToolResultCompressor] filter ${f.id} threw in matches on tool ${toolId}: ${getErrorMessage(err)}`, err);
-				return false;
-			}
-		}) ?? [];
+		const matchingFilters =
+			filters?.filter(f => {
+				try {
+					return f.matches(toolId, input);
+				} catch (err) {
+					this._logService.warn(`[ToolResultCompressor] filter ${f.id} threw in matches on tool ${toolId}: ${getErrorMessage(err)}`, err);
+					return false;
+				}
+			}) ?? [];
 		if (matchingFilters.length === 0) {
 			// No filters matched, but we may still want to record the raw output
 			// in the caches so the next read-only call can hit.
@@ -153,7 +179,7 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 
 			let current = original;
 			const partFilterIds: string[] = [];
-			for (let i = 0; i < activeFilters.length; /* manual increment */) {
+			for (let i = 0; i < activeFilters.length /* manual increment */;) {
 				const filter = activeFilters[i];
 				try {
 					const out = filter.apply(current, input);
@@ -170,7 +196,10 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 					activeFilters.splice(i, 1);
 					if (!disabledFilterIds.has(filter.id)) {
 						disabledFilterIds.add(filter.id);
-						this._logService.warn(`[ToolResultCompressor] filter ${filter.id} threw on tool ${toolId}; disabled for this pass: ${getErrorMessage(err)}`, err);
+						this._logService.warn(
+							`[ToolResultCompressor] filter ${filter.id} threw on tool ${toolId}; disabled for this pass: ${getErrorMessage(err)}`,
+							err
+						);
 					}
 				}
 			}
@@ -188,7 +217,7 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 					kind: 'text',
 					value: annotated,
 					audience: part.audience,
-					title: part.title,
+					title: part.title
 				};
 				return rewritten;
 			}
@@ -204,7 +233,7 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 
 		const finalResult: IToolResult = {
 			...result,
-			content: newContent,
+			content: newContent
 		};
 		this._recordInCaches(toolId, input, finalResult, caches);
 		return finalResult;
@@ -220,7 +249,7 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 			kind: 'text',
 			value: text,
 			audience: firstText?.audience,
-			title: firstText?.title,
+			title: firstText?.title
 		};
 		// Drop other text parts but keep non-text parts (e.g. binary data) so
 		// downstream consumers don't lose attachments.
@@ -249,15 +278,12 @@ export class ToolResultCompressorService extends Disposable implements IToolResu
 	}
 
 	private _sendTelemetry(toolId: string, filterIds: string[], beforeChars: number, afterChars: number, cacheHit: boolean) {
-		this._telemetryService.publicLog2<ToolResultCompressedEvent, ToolResultCompressedClassification>(
-			'toolResultCompressed',
-			{
-				toolId,
-				filters: filterIds.join(','),
-				beforeChars,
-				afterChars,
-				cacheHit,
-			},
-		);
+		this._telemetryService.publicLog2<ToolResultCompressedEvent, ToolResultCompressedClassification>('toolResultCompressed', {
+			toolId,
+			filters: filterIds.join(','),
+			beforeChars,
+			afterChars,
+			cacheHit
+		});
 	}
 }

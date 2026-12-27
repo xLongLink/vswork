@@ -20,8 +20,8 @@ export class LocalGitService implements ILocalGitService {
 
 	constructor(
 		@ILogService private readonly _logService: ILogService,
-		private readonly _execFile: typeof cp.execFile = cp.execFile,
-	) { }
+		private readonly _execFile: typeof cp.execFile = cp.execFile
+	) {}
 
 	private async _exec(operationId: string, args: string[], cwd?: string, options?: IGitNetworkOptions): Promise<string> {
 		if (options?.authentication && !this._supportsAuthenticationEnvironment) {
@@ -30,7 +30,9 @@ export class LocalGitService implements ILocalGitService {
 			const major = Number(match?.groups?.major);
 			const minor = Number(match?.groups?.minor);
 			if (!(major > 2 || (major === 2 && minor >= 31))) {
-				throw new Error(localize('gitAuthenticationRequiresNewerGit', "VS Code GitHub authentication requires Git 2.31 or later. Update Git and retry."));
+				throw new Error(
+					localize('gitAuthenticationRequiresNewerGit', 'VS Code GitHub authentication requires Git 2.31 or later. Update Git and retry.')
+				);
 			}
 			this._supportsAuthenticationEnvironment = true;
 		}
@@ -80,7 +82,7 @@ export class LocalGitService implements ILocalGitService {
 		const environment = { ...process.env };
 		const environmentNames = new Map(Object.keys(environment).map(key => [key.toUpperCase(), key]));
 		const configuredCountName = environmentNames.get('GIT_CONFIG_COUNT');
-		const configuredCount = Number.parseInt(configuredCountName ? environment[configuredCountName] ?? '' : '', 10);
+		const configuredCount = Number.parseInt(configuredCountName ? (environment[configuredCountName] ?? '') : '', 10);
 		const inheritedConfig: { key: string; value: string }[] = [];
 		if (Number.isInteger(configuredCount) && configuredCount >= 0) {
 			for (let index = 0; index < configuredCount; index++) {
@@ -96,11 +98,11 @@ export class LocalGitService implements ILocalGitService {
 		for (const key of Object.keys(environment)) {
 			const normalizedKey = key.toUpperCase();
 			if (
-				normalizedKey.startsWith('GIT_TRACE')
-				|| normalizedKey === 'GIT_CURL_VERBOSE'
-				|| normalizedKey === 'GIT_CONFIG_PARAMETERS'
-				|| normalizedKey === 'GIT_CONFIG_COUNT'
-				|| /^GIT_CONFIG_(?:KEY|VALUE)_\d+$/.test(normalizedKey)
+				normalizedKey.startsWith('GIT_TRACE') ||
+				normalizedKey === 'GIT_CURL_VERBOSE' ||
+				normalizedKey === 'GIT_CONFIG_PARAMETERS' ||
+				normalizedKey === 'GIT_CONFIG_COUNT' ||
+				/^GIT_CONFIG_(?:KEY|VALUE)_\d+$/.test(normalizedKey)
 			) {
 				delete environment[key];
 			}
@@ -142,7 +144,10 @@ export class LocalGitService implements ILocalGitService {
 				try {
 					await rm(targetPath, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 				} catch (cleanupError) {
-					throw new AggregateError([error, cleanupError], localize('pluginsPinnedCloneCleanupFailed', "Failed to prepare and clean up the plugin repository at '{0}'.", targetPath));
+					throw new AggregateError(
+						[error, cleanupError],
+						localize('pluginsPinnedCloneCleanupFailed', "Failed to prepare and clean up the plugin repository at '{0}'.", targetPath)
+					);
 				}
 				throw error;
 			}
@@ -235,9 +240,7 @@ export class LocalGitService implements ILocalGitService {
 	}
 
 	async checkout(operationId: string, repoPath: string, treeish: string, detached?: boolean): Promise<void> {
-		const args = detached
-			? ['checkout', '--detach', treeish]
-			: ['checkout', treeish];
+		const args = detached ? ['checkout', '--detach', treeish] : ['checkout', treeish];
 		await this._exec(operationId, args, repoPath);
 	}
 
@@ -249,13 +252,22 @@ export class LocalGitService implements ILocalGitService {
 
 		const resolvedCommit = (await this._exec(operationId, ['rev-parse', `${expectedCommit}^{commit}`], repoPath)).trim().toLowerCase();
 		if (resolvedCommit !== expectedCommit) {
-			throw new Error(localize('pluginsPinnedCommitResolutionMismatch', "Pinned plugin commit '{0}' resolved to a different commit '{1}'.", commit, resolvedCommit));
+			throw new Error(
+				localize('pluginsPinnedCommitResolutionMismatch', "Pinned plugin commit '{0}' resolved to a different commit '{1}'.", commit, resolvedCommit)
+			);
 		}
 
 		await this._exec(operationId, ['checkout', '--detach', resolvedCommit], repoPath);
 		const checkedOutCommit = (await this._exec(operationId, ['rev-parse', 'HEAD'], repoPath)).trim().toLowerCase();
 		if (checkedOutCommit !== expectedCommit) {
-			throw new Error(localize('pluginsPinnedCommitCheckoutMismatch', "Pinned plugin commit '{0}' was not checked out. The repository is at commit '{1}'.", commit, checkedOutCommit));
+			throw new Error(
+				localize(
+					'pluginsPinnedCommitCheckoutMismatch',
+					"Pinned plugin commit '{0}' was not checked out. The repository is at commit '{1}'.",
+					commit,
+					checkedOutCommit
+				)
+			);
 		}
 	}
 

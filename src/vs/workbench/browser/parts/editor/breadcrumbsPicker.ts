@@ -48,7 +48,6 @@ export interface SelectEvent {
 }
 
 export abstract class BreadcrumbsPicker<TInput, TElement> {
-
 	protected readonly _disposables = new DisposableStore();
 	protected readonly _domNode: HTMLDivElement;
 	protected _arrow!: HTMLDivElement;
@@ -67,7 +66,7 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
 		protected resource: URI,
 		@IInstantiationService protected readonly _instantiationService: IInstantiationService,
 		@IThemeService protected readonly _themeService: IThemeService,
-		@IConfigurationService protected readonly _configurationService: IConfigurationService,
+		@IConfigurationService protected readonly _configurationService: IConfigurationService
 	) {
 		this._domNode = document.createElement('div');
 		this._domNode.className = 'monaco-breadcrumbs-picker show-file-icons';
@@ -83,7 +82,6 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
 	}
 
 	async show(input: FileElement | OutlineElement2, maxHeight: number, width: number, arrowSize: number, arrowOffset: number): Promise<void> {
-
 		const theme = this._themeService.getColorTheme();
 		const color = theme.getColor(breadcrumbsPickerBackground);
 
@@ -103,19 +101,25 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
 		this._layoutInfo = { maxHeight, width, arrowSize, arrowOffset, inputHeight: 0 };
 		this._tree = this._createTree(this._treeContainer, input);
 
-		this._disposables.add(this._tree.onDidOpen(async e => {
-			const { element, editorOptions, sideBySide } = e;
-			const didReveal = await this._revealElement(element, { ...editorOptions, preserveFocus: false }, sideBySide);
-			if (!didReveal) {
-				return;
-			}
-		}));
-		this._disposables.add(this._tree.onDidChangeFocus(e => {
-			this._previewDispoables.value = this._previewElement(e.elements[0]);
-		}));
-		this._disposables.add(this._tree.onDidChangeContentHeight(() => {
-			this._layout();
-		}));
+		this._disposables.add(
+			this._tree.onDidOpen(async e => {
+				const { element, editorOptions, sideBySide } = e;
+				const didReveal = await this._revealElement(element, { ...editorOptions, preserveFocus: false }, sideBySide);
+				if (!didReveal) {
+					return;
+				}
+			})
+		);
+		this._disposables.add(
+			this._tree.onDidChangeFocus(e => {
+				this._previewDispoables.value = this._previewElement(e.elements[0]);
+			})
+		);
+		this._disposables.add(
+			this._tree.onDidChangeContentHeight(() => {
+				this._layout();
+			})
+		);
 
 		this._domNode.focus();
 		try {
@@ -127,7 +131,6 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
 	}
 
 	protected _layout(): void {
-
 		const headerHeight = 2 * this._layoutInfo.arrowSize;
 		const treeHeight = Math.min(this._layoutInfo.maxHeight - headerHeight, this._tree.contentHeight);
 		const totalHeight = treeHeight + headerHeight;
@@ -150,7 +153,6 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
 	protected abstract _createTree(container: HTMLElement, input: unknown): Tree<TInput, TElement>;
 	protected abstract _previewElement(element: unknown): IDisposable;
 	protected abstract _revealElement(element: unknown, options: IEditorOptions, sideBySide: boolean): Promise<boolean>;
-
 }
 
 //#region - Files
@@ -178,18 +180,11 @@ class FileIdentityProvider implements IIdentityProvider<IWorkspace | IWorkspaceF
 	}
 }
 
-
 class FileDataSource implements IAsyncDataSource<IWorkspace | URI, IWorkspaceFolder | IFileStat> {
-
-	constructor(
-		@IFileService private readonly _fileService: IFileService,
-	) { }
+	constructor(@IFileService private readonly _fileService: IFileService) {}
 
 	hasChildren(element: IWorkspace | URI | IWorkspaceFolder | IFileStat): boolean {
-		return URI.isUri(element)
-			|| isWorkspace(element)
-			|| isWorkspaceFolder(element)
-			|| element.isDirectory;
+		return URI.isUri(element) || isWorkspace(element) || isWorkspaceFolder(element) || element.isDirectory;
 	}
 
 	async getChildren(element: IWorkspace | URI | IWorkspaceFolder | IFileStat): Promise<(IWorkspaceFolder | IFileStat)[]> {
@@ -210,14 +205,12 @@ class FileDataSource implements IAsyncDataSource<IWorkspace | URI, IWorkspaceFol
 }
 
 class FileRenderer implements ITreeRenderer<IFileStat | IWorkspaceFolder, FuzzyScore, IResourceLabel> {
-
 	readonly templateId: string = 'FileStat';
 
 	constructor(
 		private readonly _labels: ResourceLabels,
-		@IConfigurationService private readonly _configService: IConfigurationService,
-	) { }
-
+		@IConfigurationService private readonly _configService: IConfigurationService
+	) {}
 
 	renderTemplate(container: HTMLElement): IResourceLabel {
 		return this._labels.create(container, { supportHighlights: true });
@@ -250,16 +243,14 @@ class FileRenderer implements ITreeRenderer<IFileStat | IWorkspaceFolder, FuzzyS
 }
 
 class FileNavigationLabelProvider implements IKeyboardNavigationLabelProvider<IWorkspaceFolder | IFileStat> {
-
 	getKeyboardNavigationLabel(element: IWorkspaceFolder | IFileStat): { toString(): string } {
 		return element.name;
 	}
 }
 
 class FileAccessibilityProvider implements IListAccessibilityProvider<IWorkspaceFolder | IFileStat> {
-
 	getWidgetAriaLabel(): string {
-		return localize('breadcrumbs', "Breadcrumbs");
+		return localize('breadcrumbs', 'Breadcrumbs');
 	}
 
 	getAriaLabel(element: IWorkspaceFolder | IFileStat): string | null {
@@ -268,14 +259,13 @@ class FileAccessibilityProvider implements IListAccessibilityProvider<IWorkspace
 }
 
 class FileFilter implements ITreeFilter<IWorkspaceFolder | IFileStat> {
-
 	private readonly _cachedExpressions = new Map<string, glob.IParsedExcludeExpression>();
 	private readonly _disposables = new DisposableStore();
 
 	constructor(
 		@IWorkspaceContextService private readonly _workspaceService: IWorkspaceContextService,
 		@IConfigurationService configService: IConfigurationService,
-		@IFileService fileService: IFileService,
+		@IFileService fileService: IFileService
 	) {
 		const config = BreadcrumbsConfig.FileExcludes.bindTo(configService);
 		const update = () => {
@@ -292,9 +282,7 @@ class FileFilter implements ITreeFilter<IWorkspaceFolder | IFileStat> {
 						continue;
 					}
 					// exceptions stay relative because the filter matches folder-relative paths
-					const patternAbs = pattern.indexOf('**/') !== 0 && !glob.isExcludeException(pattern)
-						? posix.join(folder.uri.path, pattern)
-						: pattern;
+					const patternAbs = pattern.indexOf('**/') !== 0 && !glob.isExcludeException(pattern) ? posix.join(folder.uri.path, pattern) : pattern;
 
 					adjustedConfig[patternAbs] = excludesConfig[pattern];
 				}
@@ -335,7 +323,7 @@ class FileFilter implements ITreeFilter<IWorkspaceFolder | IFileStat> {
 			path,
 			basename: name,
 			isDirectory: !!element.isDirectory,
-			isParentExcluded: this.isParentFolderExcluded(expression, path),
+			isParentExcluded: this.isParentFolderExcluded(expression, path)
 		}).isVisited;
 	}
 
@@ -350,7 +338,6 @@ class FileFilter implements ITreeFilter<IWorkspaceFolder | IFileStat> {
 		return false;
 	}
 }
-
 
 export class FileSorter implements ITreeSorter<IFileStat | IWorkspaceFolder> {
 	compare(a: IFileStat | IWorkspaceFolder, b: IFileStat | IWorkspaceFolder): number {
@@ -369,7 +356,6 @@ export class FileSorter implements ITreeSorter<IFileStat | IWorkspaceFolder> {
 }
 
 export class BreadcrumbsFilePicker extends BreadcrumbsPicker<IWorkspace | URI, IWorkspaceFolder | IFileStat> {
-
 	constructor(
 		parent: HTMLElement,
 		resource: URI,
@@ -377,13 +363,12 @@ export class BreadcrumbsFilePicker extends BreadcrumbsPicker<IWorkspace | URI, I
 		@IThemeService themeService: IThemeService,
 		@IConfigurationService configService: IConfigurationService,
 		@IWorkspaceContextService private readonly _workspaceService: IWorkspaceContextService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super(parent, resource, instantiationService, themeService, configService);
 	}
 
 	protected _createTree(container: HTMLElement) {
-
 		// tree icon theme specials
 		this._treeContainer.classList.add('file-icon-themable-tree');
 		this._treeContainer.classList.add('show-file-icons');
@@ -414,12 +399,13 @@ export class BreadcrumbsFilePicker extends BreadcrumbsPicker<IWorkspace | URI, I
 				showNotFoundMessage: false,
 				overrideStyles: {
 					listBackground: breadcrumbsPickerBackground
-				},
-			});
+				}
+			}
+		);
 	}
 
 	protected async _setInput(element: FileElement | OutlineElement2): Promise<void> {
-		const { uri, kind } = (element as FileElement);
+		const { uri, kind } = element as FileElement;
 		let input: IWorkspace | URI;
 		if (kind === FileKind.ROOT_FOLDER) {
 			input = this._workspaceService.getWorkspace();
@@ -464,13 +450,12 @@ export class BreadcrumbsFilePicker extends BreadcrumbsPicker<IWorkspace | URI, I
 //#region - Outline
 
 class OutlineTreeSorter<E> implements ITreeSorter<E> {
-
 	private _order: 'name' | 'type' | 'position';
 
 	constructor(
 		private comparator: IOutlineComparator<E>,
 		uri: URI | undefined,
-		@ITextResourceConfigurationService configService: ITextResourceConfigurationService,
+		@ITextResourceConfigurationService configService: ITextResourceConfigurationService
 	) {
 		this._order = configService.getValue(uri, 'breadcrumbs.symbolSortOrder');
 	}
@@ -487,9 +472,7 @@ class OutlineTreeSorter<E> implements ITreeSorter<E> {
 }
 
 export class BreadcrumbsOutlinePicker extends BreadcrumbsPicker<IOutline<unknown>, unknown> {
-
 	protected _createTree(container: HTMLElement, input: OutlineElement2) {
-
 		const { config } = input.outline;
 
 		return this._instantiationService.createInstance(
@@ -511,7 +494,6 @@ export class BreadcrumbsOutlinePicker extends BreadcrumbsPicker<IOutline<unknown
 	}
 
 	protected _setInput(input: OutlineElement2): Promise<void> {
-
 		const viewState = input.outline.captureViewState();
 		this.restoreViewState = () => {
 			super.restoreViewState();

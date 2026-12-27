@@ -9,7 +9,6 @@ import { CellExecutionUpdateType } from '../../contrib/notebook/common/notebookE
 import { ICellExecuteUpdate, ICellExecutionComplete } from '../../contrib/notebook/common/notebookExecutionStateService.js';
 
 export namespace NotebookDto {
-
 	export function toNotebookOutputItemDto(item: notebookCommon.IOutputItemDto): extHostProtocol.NotebookOutputItemDto {
 		return {
 			mime: item.mime,
@@ -88,7 +87,7 @@ export namespace NotebookDto {
 			cellKind: cell.cellKind,
 			outputs: cell.outputs.map(toNotebookOutputDto),
 			metadata: cell.metadata,
-			internalMetadata: cell.internalMetadata,
+			internalMetadata: cell.internalMetadata
 		};
 	}
 

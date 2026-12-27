@@ -3,8 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, ExtensionContext, NotebookCellKind, NotebookDocument, NotebookDocumentChangeEvent, NotebookEdit, workspace, WorkspaceEdit, type NotebookCell, type NotebookDocumentWillSaveEvent } from 'vscode';
-import { getCellMetadata, getVSCodeCellLanguageId, removeVSCodeCellLanguageId, setVSCodeCellLanguageId, sortObjectPropertiesRecursively, getNotebookMetadata } from './serializers';
+import {
+	Disposable,
+	ExtensionContext,
+	NotebookCellKind,
+	NotebookDocument,
+	NotebookDocumentChangeEvent,
+	NotebookEdit,
+	workspace,
+	WorkspaceEdit,
+	type NotebookCell,
+	type NotebookDocumentWillSaveEvent
+} from 'vscode';
+import {
+	getCellMetadata,
+	getVSCodeCellLanguageId,
+	removeVSCodeCellLanguageId,
+	setVSCodeCellLanguageId,
+	sortObjectPropertiesRecursively,
+	getNotebookMetadata
+} from './serializers';
 import { CellMetadata } from './common';
 import type * as nbformat from '@jupyterlab/nbformat';
 import { generateUuid } from './helper';
@@ -19,9 +37,9 @@ const noop = () => {
  * However when we save the ipynb, the metadata will be an empty object `{}`.
  * Now thats completely different from the metadata os being `empty/undefined` in the model.
  * As a result, when looking at things like diff view or accessing metadata, we'll see differences.
-*
-* This code ensures that the model is in sync with the ipynb file.
-*/
+ *
+ * This code ensures that the model is in sync with the ipynb file.
+ */
 export const pendingNotebookCellModelUpdates = new WeakMap<NotebookDocument, Set<Thenable<void>>>();
 export function activate(context: ExtensionContext) {
 	workspace.onDidChangeNotebookDocument(onDidChangeNotebookCells, undefined, context.subscriptions);
@@ -71,10 +89,12 @@ export function debounceOnDidChangeNotebookDocument() {
 		timer = setTimeout(triggerDebouncedNotebookDocumentChangeEvent, 200);
 	});
 
-
-	return Disposable.from(disposable, new Disposable(() => {
-		clearTimeout(timer);
-	}));
+	return Disposable.from(
+		disposable,
+		new Disposable(() => {
+			clearTimeout(timer);
+		})
+	);
 }
 
 function isSupportedNotebook(notebook: NotebookDocument) {
@@ -103,7 +123,10 @@ function cleanup(notebook: NotebookDocument, promise: PromiseLike<void>) {
 		}
 	}
 }
-function trackAndUpdateCellMetadata(notebook: NotebookDocument, updates: { cell: NotebookCell; metadata: CellMetadata & { vscode?: { languageId: string } } }[]) {
+function trackAndUpdateCellMetadata(
+	notebook: NotebookDocument,
+	updates: { cell: NotebookCell; metadata: CellMetadata & { vscode?: { languageId: string } } }[]
+) {
 	const pendingUpdates = pendingNotebookCellModelUpdates.get(notebook) ?? new Set<Thenable<void>>();
 	pendingNotebookCellModelUpdates.set(notebook, pendingUpdates);
 	const edit = new WorkspaceEdit();
@@ -147,11 +170,22 @@ function onDidChangeNotebookCells(e: NotebookDocumentChangeEventEx) {
 		metadata.metadata = metadata.metadata || {};
 		let metadataUpdated = false;
 		const hasExecutionChange = e.outputs !== undefined || e.executionSummary !== undefined;
-		if (e.executionSummary?.executionOrder && typeof e.executionSummary.success === 'boolean' && currentMetadata.execution_count !== e.executionSummary?.executionOrder) {
+		if (
+			e.executionSummary?.executionOrder &&
+			typeof e.executionSummary.success === 'boolean' &&
+			currentMetadata.execution_count !== e.executionSummary?.executionOrder
+		) {
 			metadata.execution_count = e.executionSummary.executionOrder;
 			metadataUpdated = true;
-		} else if (hasExecutionChange && !e.metadata && currentMetadata.execution_count && !e.outputs?.length
-			&& e.executionSummary?.executionOrder === undefined && e.executionSummary?.success === undefined && !e.executionSummary?.timing) {
+		} else if (
+			hasExecutionChange &&
+			!e.metadata &&
+			currentMetadata.execution_count &&
+			!e.outputs?.length &&
+			e.executionSummary?.executionOrder === undefined &&
+			e.executionSummary?.success === undefined &&
+			!e.executionSummary?.timing
+		) {
 			// Clear Outputs can reset just the execution summary when the cell already has no outputs.
 			metadata.execution_count = null;
 			metadataUpdated = true;
@@ -207,7 +241,6 @@ function onDidChangeNotebookCells(e: NotebookDocumentChangeEventEx) {
 	}
 }
 
-
 /**
  * Cell ids are required in notebooks only in notebooks with nbformat >= 4.5
  */
@@ -243,4 +276,3 @@ function generateCellId(notebook: NotebookDocument) {
 		}
 	}
 }
-

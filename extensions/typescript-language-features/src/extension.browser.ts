@@ -27,17 +27,18 @@ import { getPackageInfo } from './utils/packageInfo';
 import { isWebAndHasSharedArrayBuffers } from './utils/platform';
 
 class StaticVersionProvider implements ITypeScriptVersionProvider {
-
-	constructor(
-		private readonly _version: TypeScriptVersion
-	) { }
+	constructor(private readonly _version: TypeScriptVersion) {}
 
 	updateConfiguration(_configuration: TypeScriptServiceConfiguration): void {
 		// noop
 	}
 
-	get defaultVersion() { return this._version; }
-	get bundledVersion() { return this._version; }
+	get defaultVersion() {
+		return this._version;
+	}
+	get bundledVersion() {
+		return this._version;
+	}
 
 	readonly globalVersion = undefined;
 	readonly localVersion = undefined;
@@ -61,7 +62,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 		new TypeScriptVersion(
 			TypeScriptVersionSource.Bundled,
 			vscode.Uri.joinPath(context.extensionUri, 'dist/browser/typescript/tsserver.web.js').toString(),
-			API.fromSimpleString('5.9.0')));
+			API.fromSimpleString('5.9.0')
+		)
+	);
 
 	let experimentTelemetryReporter: IExperimentationTelemetryReporter | undefined;
 	const packageInfo = getPackageInfo(context);
@@ -74,20 +77,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 
 	const logger = new Logger();
 
-	const lazyClientHost = createLazyClientHost(context, false, {
-		pluginManager,
-		commandManager,
-		logDirectoryProvider: noopLogDirectoryProvider,
-		cancellerFactory: noopRequestCancellerFactory,
-		versionProvider,
-		processFactory: new WorkerServerProcessFactory(context.extensionUri, logger),
-		activeJsTsEditorTracker,
-		serviceConfigurationProvider: new BrowserServiceConfigurationProvider(),
-		experimentTelemetryReporter,
-		logger,
-	}, item => {
-		onCompletionAccepted.fire(item);
-	});
+	const lazyClientHost = createLazyClientHost(
+		context,
+		false,
+		{
+			pluginManager,
+			commandManager,
+			logDirectoryProvider: noopLogDirectoryProvider,
+			cancellerFactory: noopRequestCancellerFactory,
+			versionProvider,
+			processFactory: new WorkerServerProcessFactory(context.extensionUri, logger),
+			activeJsTsEditorTracker,
+			serviceConfigurationProvider: new BrowserServiceConfigurationProvider(),
+			experimentTelemetryReporter,
+			logger
+		},
+		item => {
+			onCompletionAccepted.fire(item);
+		}
+	);
 
 	registerBaseCommands(commandManager, lazyClientHost, pluginManager, activeJsTsEditorTracker);
 
@@ -97,9 +105,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 		context.subscriptions.push(module.register());
 	});
 
-	context.subscriptions.push(lazilyActivateClient(lazyClientHost, pluginManager, activeJsTsEditorTracker, async () => {
-		await startPreloadWorkspaceContentsIfNeeded(context, logger);
-	}));
+	context.subscriptions.push(
+		lazilyActivateClient(lazyClientHost, pluginManager, activeJsTsEditorTracker, async () => {
+			await startPreloadWorkspaceContentsIfNeeded(context, logger);
+		})
+	);
 
 	context.subscriptions.push(registerAtaSupport(logger));
 
@@ -115,40 +125,43 @@ async function startPreloadWorkspaceContentsIfNeeded(context: vscode.ExtensionCo
 		return;
 	}
 
-	await Promise.all(vscode.workspace.workspaceFolders.map(async folder => {
-		const workspaceUri = folder.uri;
-		if (workspaceUri.scheme !== 'vscode-vfs' || !workspaceUri.authority.startsWith('github')) {
-			logger.info(`Skipped pre loading workspace contents for repository ${workspaceUri?.toString()}`);
-			return;
-		}
+	await Promise.all(
+		vscode.workspace.workspaceFolders.map(async folder => {
+			const workspaceUri = folder.uri;
+			if (workspaceUri.scheme !== 'vscode-vfs' || !workspaceUri.authority.startsWith('github')) {
+				logger.info(`Skipped pre loading workspace contents for repository ${workspaceUri?.toString()}`);
+				return;
+			}
 
-		const loader = new RemoteWorkspaceContentsPreloader(workspaceUri, logger);
-		context.subscriptions.push(loader);
-		try {
-			await loader.triggerPreload();
-		} catch (error) {
-			console.error(error);
-		}
-	}));
+			const loader = new RemoteWorkspaceContentsPreloader(workspaceUri, logger);
+			context.subscriptions.push(loader);
+			try {
+				await loader.triggerPreload();
+			} catch (error) {
+				console.error(error);
+			}
+		})
+	);
 }
 
 class RemoteWorkspaceContentsPreloader extends Disposable {
-
 	private _preload: Promise<void> | undefined;
 
 	constructor(
 		private readonly workspaceUri: vscode.Uri,
-		private readonly logger: Logger,
+		private readonly logger: Logger
 	) {
 		super();
 
 		const fsWatcher = this._register(vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(workspaceUri, '*')));
-		this._register(fsWatcher.onDidChange(uri => {
-			if (uri.toString() === workspaceUri.toString()) {
-				this._preload = undefined;
-				this.triggerPreload();
-			}
-		}));
+		this._register(
+			fsWatcher.onDidChange(uri => {
+				if (uri.toString() === workspaceUri.toString()) {
+					this._preload = undefined;
+					this.triggerPreload();
+				}
+			})
+		);
 	}
 
 	async triggerPreload() {
@@ -165,7 +178,9 @@ class RemoteWorkspaceContentsPreloader extends Disposable {
 				this.logger.info(`Failed to load workspace content for repository ${this.workspaceUri.toString()}`);
 			}
 		} catch (error) {
-			this.logger.info(`Loading workspace content for repository ${this.workspaceUri.toString()} failed: ${error instanceof Error ? error.toString() : 'Unknown reason'}`);
+			this.logger.info(
+				`Loading workspace content for repository ${this.workspaceUri.toString()} failed: ${error instanceof Error ? error.toString() : 'Unknown reason'}`
+			);
 			console.error(error);
 		}
 	}

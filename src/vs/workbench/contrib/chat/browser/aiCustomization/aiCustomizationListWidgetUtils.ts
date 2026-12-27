@@ -42,7 +42,7 @@ export function splitPathLabel(path: string): IPathLabelParts {
 	return {
 		prefix: path.substring(0, separatorIndex),
 		suffix: path.substring(separatorIndex),
-		suffixOffset: separatorIndex,
+		suffixOffset: separatorIndex
 	};
 }
 
@@ -59,7 +59,7 @@ function getPartHighlights(highlights: readonly IHighlight[] | undefined, start:
 			result.push({
 				start: highlightStart - start,
 				end: highlightEnd - start,
-				extraClasses: highlight.extraClasses,
+				extraClasses: highlight.extraClasses
 			});
 		}
 	}

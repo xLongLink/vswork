@@ -17,14 +17,28 @@ import { IChatViewHostService, IChatViewHostShownSession } from '../../../browse
 import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
-import { AgentSessionsModel, IAgentSession, isAgentSession, isAgentSessionsModel, isLocalAgentSessionItem } from '../../../browser/agentSessions/agentSessionsModel.js';
+import {
+	AgentSessionsModel,
+	IAgentSession,
+	isAgentSession,
+	isAgentSessionsModel,
+	isLocalAgentSessionItem
+} from '../../../browser/agentSessions/agentSessionsModel.js';
 import { AgentSessionsService, IAgentSessionsService } from '../../../browser/agentSessions/agentSessionsService.js';
 import { AgentSessionsControl } from '../../../browser/agentSessions/agentSessionsControl.js';
 import { HoverPosition } from '../../../../../../base/browser/ui/hover/hoverWidget.js';
 import { IVoicePlaybackService } from '../../../common/voicePlaybackService.js';
 import { observableValue } from '../../../../../../base/common/observable.js';
 import { AgentSessionsFilter } from '../../../browser/agentSessions/agentSessionsFilter.js';
-import { ChatSessionRefreshReason, ChatSessionStatus, IChatSessionItemController, IChatSessionItem, IChatSessionItemsDelta, IChatSessionsService, localChatSessionType } from '../../../common/chatSessionsService.js';
+import {
+	ChatSessionRefreshReason,
+	ChatSessionStatus,
+	IChatSessionItemController,
+	IChatSessionItem,
+	IChatSessionItemsDelta,
+	IChatSessionsService,
+	localChatSessionType
+} from '../../../common/chatSessionsService.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { MockChatSessionsService } from '../../common/mockChatSessionsService.js';
@@ -39,7 +53,14 @@ import { TestInstantiationService } from '../../../../../../platform/instantiati
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent } from '../../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
-import { AgentSessionProviders, getAgentCanContinueIn, getAgentSessionProvider, getAgentSessionProviderDescription, getAgentSessionProviderIcon, getAgentSessionProviderName } from '../../../browser/agentSessions/agentSessions.js';
+import {
+	AgentSessionProviders,
+	getAgentCanContinueIn,
+	getAgentSessionProvider,
+	getAgentSessionProviderDescription,
+	getAgentSessionProviderIcon,
+	getAgentSessionProviderName
+} from '../../../browser/agentSessions/agentSessions.js';
 import { ILocalChatAvailabilityService, LocalChatAvailabilityService } from '../../../common/localChatAvailability.js';
 import { COPILOT_CLI_EH_SCHEME, COPILOT_CLI_LOCAL_AH_SCHEME } from '../../../browser/copilotCliEventsUri.js';
 import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '../../../../../../platform/agentHost/common/state/sessionState.js';
@@ -47,15 +68,13 @@ import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '../../../../../../platform/age
 class StaticChatSessionItemController implements IChatSessionItemController {
 	readonly onDidChangeChatSessionItems = Event.None;
 
-	constructor(
-		private sessionItems: readonly IChatSessionItem[],
-	) { }
+	constructor(private sessionItems: readonly IChatSessionItem[]) {}
 
 	get items(): readonly IChatSessionItem[] {
 		return this.sessionItems;
 	}
 
-	async refresh(): Promise<void> { }
+	async refresh(): Promise<void> {}
 
 	setItems(sessionItems: readonly IChatSessionItem[]): void {
 		this.sessionItems = sessionItems;
@@ -63,9 +82,7 @@ class StaticChatSessionItemController implements IChatSessionItemController {
 }
 
 suite('AgentSessions', () => {
-
 	suite('AgentSessionsViewModel', () => {
-
 		const disposables = new DisposableStore();
 		let mockChatSessionsService: MockChatSessionsService;
 		let mockLifecycleService: TestLifecycleService;
@@ -73,9 +90,7 @@ suite('AgentSessions', () => {
 		let instantiationService: TestInstantiationService;
 
 		function createViewModel(): AgentSessionsModel {
-			return disposables.add(instantiationService.createInstance(
-				AgentSessionsModel,
-			));
+			return disposables.add(instantiationService.createInstance(AgentSessionsModel));
 		}
 
 		function registerContribution(type: string): void {
@@ -84,37 +99,49 @@ suite('AgentSessions', () => {
 
 		function recordRefreshReasons(): (ChatSessionRefreshReason | undefined)[] {
 			const reasons: (ChatSessionRefreshReason | undefined)[] = [];
-			disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
-				onDidChangeChatSessionItems: Event.None,
-				items: [],
-				async refresh(_token, reason) {
-					reasons.push(reason);
-				},
-			}));
+			disposables.add(
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
+					onDidChangeChatSessionItems: Event.None,
+					items: [],
+					async refresh(_token, reason) {
+						reasons.push(reason);
+					}
+				})
+			);
 			return reasons;
 		}
 
 		function createSessionsControl(model: AgentSessionsModel): AgentSessionsControl {
-			instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = model;
-				override readonly onDidChangeSessionArchivedState = Event.None;
-			});
-			instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-				override readonly pendingResponseVersion = observableValue(this, 0);
-				override hasPendingResponse = () => false;
-			});
-			return disposables.add(instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
-				source: 'test',
-				overrideStyles: {},
-				filter: {
-					onDidChange: Event.None, exclude: () => false,
-					getExcludes: () => ({ providers: [], states: [], archived: false, read: false, automation: true, repositoryGroupCapped: true }),
-					isDefault: () => true, reset: () => { },
-				},
-				createNewChat: () => { },
-				getHoverPosition: () => HoverPosition.BELOW,
-				trackActiveEditorSession: () => false,
-			}));
+			instantiationService.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = model;
+					override readonly onDidChangeSessionArchivedState = Event.None;
+				})()
+			);
+			instantiationService.stub(
+				IVoicePlaybackService,
+				new (class extends mock<IVoicePlaybackService>() {
+					override readonly pendingResponseVersion = observableValue(this, 0);
+					override hasPendingResponse = () => false;
+				})()
+			);
+			return disposables.add(
+				instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
+					source: 'test',
+					overrideStyles: {},
+					filter: {
+						onDidChange: Event.None,
+						exclude: () => false,
+						getExcludes: () => ({ providers: [], states: [], archived: false, read: false, automation: true, repositoryGroupCapped: true }),
+						isDefault: () => true,
+						reset: () => {}
+					},
+					createNewChat: () => {},
+					getHoverPosition: () => HoverPosition.BELOW,
+					trackActiveEditorSession: () => false
+				})
+			);
 		}
 
 		setup(() => {
@@ -167,7 +194,7 @@ suite('AgentSessions', () => {
 				const ordinary = makeSimpleSessionItem('ordinary', { label: 'Ordinary Session' });
 				const automation = makeSimpleSessionItem('automation', {
 					label: 'Automation Run',
-					metadata: { isAutomation: true },
+					metadata: { isAutomation: true }
 				});
 				const controller = new StaticChatSessionItemController([ordinary, automation]);
 
@@ -175,15 +202,18 @@ suite('AgentSessions', () => {
 				viewModel = createViewModel();
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					visible: viewModel.sessions.map(session => session.label),
-					listCandidates: viewModel.sessionsIncludingAutomationRuns.map(session => session.label),
-					automationLookup: viewModel.getSession(automation.resource)?.label,
-				}, {
-					visible: ['Ordinary Session'],
-					listCandidates: ['Ordinary Session', 'Automation Run'],
-					automationLookup: 'Automation Run',
-				});
+				assert.deepStrictEqual(
+					{
+						visible: viewModel.sessions.map(session => session.label),
+						listCandidates: viewModel.sessionsIncludingAutomationRuns.map(session => session.label),
+						automationLookup: viewModel.getSession(automation.resource)?.label
+					},
+					{
+						visible: ['Ordinary Session'],
+						listCandidates: ['Ordinary Session', 'Automation Run'],
+						automationLookup: 'Automation Run'
+					}
+				);
 			});
 		});
 
@@ -191,43 +221,48 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const legacy = makeSimpleSessionItem('shared', {
 					resource: URI.parse('copilotcli:/shared'),
-					label: 'Legacy Automation Twin',
+					label: 'Legacy Automation Twin'
 				});
 				const automation = makeSimpleSessionItem('shared', {
 					resource: URI.parse('agent-host-copilotcli:/shared'),
 					label: 'Automation Run',
-					metadata: { isAutomation: true },
+					metadata: { isAutomation: true }
 				});
 				const ordinary = makeSimpleSessionItem('ordinary', {
 					resource: URI.parse('agent-host-copilotcli:/ordinary'),
-					label: 'Ordinary Session',
+					label: 'Ordinary Session'
 				});
 				mockChatSessionsService.registerChatSessionItemController('copilotcli', new StaticChatSessionItemController([legacy]));
 				mockChatSessionsService.registerChatSessionItemController('agent-host-copilotcli', new StaticChatSessionItemController([automation, ordinary]));
 				viewModel = createViewModel();
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					visible: viewModel.sessions.map(session => session.label),
-					listCandidates: viewModel.sessionsIncludingAutomationRuns.map(session => session.label),
-					legacyLookup: viewModel.getSession(legacy.resource)?.label,
-					automationLookup: viewModel.getSession(automation.resource)?.label,
-				}, {
-					visible: ['Ordinary Session'],
-					listCandidates: ['Automation Run', 'Ordinary Session'],
-					legacyLookup: 'Legacy Automation Twin',
-					automationLookup: 'Automation Run',
-				});
+				assert.deepStrictEqual(
+					{
+						visible: viewModel.sessions.map(session => session.label),
+						listCandidates: viewModel.sessionsIncludingAutomationRuns.map(session => session.label),
+						legacyLookup: viewModel.getSession(legacy.resource)?.label,
+						automationLookup: viewModel.getSession(automation.resource)?.label
+					},
+					{
+						visible: ['Ordinary Session'],
+						listCandidates: ['Automation Run', 'Ordinary Session'],
+						legacyLookup: 'Legacy Automation Twin',
+						automationLookup: 'Automation Run'
+					}
+				);
 			});
 		});
 
-		test('preserves a registered provider\'s sessions when a sibling provider refreshes with a partial list', async () => {
+		test(`preserves a registered provider's sessions when a sibling provider refreshes with a partial list`, async () => {
 			return runWithFakedTimers({}, async () => {
 				// Two providers registered only as item controllers (no static
 				// contribution) — mirrors the agent host (`agent-host-copilotcli`),
 				// which is neither built-in nor a static contribution.
 				const siblingController = new StaticChatSessionItemController([makeSimpleSessionItem('eh-1', { resource: URI.parse('type-eh://eh-1') })]);
-				const agentHostController = new StaticChatSessionItemController([makeSimpleSessionItem('ah-1', { resource: URI.parse('type-agenthost://ah-1') })]);
+				const agentHostController = new StaticChatSessionItemController([
+					makeSimpleSessionItem('ah-1', { resource: URI.parse('type-agenthost://ah-1') })
+				]);
 				mockChatSessionsService.registerChatSessionItemController('type-eh', siblingController);
 				mockChatSessionsService.registerChatSessionItemController('type-agenthost', agentHostController);
 				viewModel = createViewModel();
@@ -240,34 +275,47 @@ suite('AgentSessions', () => {
 				siblingController.setItems([]);
 				await viewModel.resolve('type-eh');
 
-				assert.deepStrictEqual(viewModel.sessions.map(s => s.resource.toString()), ['type-agenthost://ah-1']);
+				assert.deepStrictEqual(
+					viewModel.sessions.map(s => s.resource.toString()),
+					['type-agenthost://ah-1']
+				);
 			});
 		});
 
 		test('keeps rows of a provider that registered while a sibling provider was still activating', async () => {
 			return runWithFakedTimers({}, async () => {
 				const activated = new DeferredPromise<void>();
-				disposables.add(mockChatSessionsService.registerChatSessionItemController('type-cloud', {
-					onDidChangeChatSessionItems: Event.None,
-					items: [],
-					refresh: () => activated.p,
-				}));
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController('type-cloud', {
+						onDidChangeChatSessionItems: Event.None,
+						items: [],
+						refresh: () => activated.p
+					})
+				);
 				viewModel = createViewModel();
 				// Registration reads the provider's items once its initial refresh completes, which
 				// waits for its extension to activate.
 				mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: 'type-cloud' });
 				await timeout(1_000);
-				disposables.add(mockChatSessionsService.registerChatSessionItemController('type-agenthost', new StaticChatSessionItemController([makeSimpleSessionItem('ah-1', { resource: URI.parse('type-agenthost://ah-1') })])));
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController(
+						'type-agenthost',
+						new StaticChatSessionItemController([makeSimpleSessionItem('ah-1', { resource: URI.parse('type-agenthost://ah-1') })])
+					)
+				);
 				await viewModel.resolve('type-agenthost');
 				const beforeActivation = viewModel.sessions.map(s => s.resource.toString());
 
 				activated.complete();
 				await viewModel.resolve('type-cloud');
 
-				assert.deepStrictEqual({ beforeActivation, afterActivation: viewModel.sessions.map(s => s.resource.toString()) }, {
-					beforeActivation: ['type-agenthost://ah-1'],
-					afterActivation: ['type-agenthost://ah-1'],
-				});
+				assert.deepStrictEqual(
+					{ beforeActivation, afterActivation: viewModel.sessions.map(s => s.resource.toString()) },
+					{
+						beforeActivation: ['type-agenthost://ah-1'],
+						afterActivation: ['type-agenthost://ah-1']
+					}
+				);
 			});
 		});
 
@@ -283,7 +331,7 @@ suite('AgentSessions', () => {
 							icon: Codicon.copilot.id,
 							label: 'Stale Untitled Legacy Session',
 							status: ChatSessionStatus.Completed,
-							timing: { created: 1 },
+							timing: { created: 1 }
 						},
 						{
 							providerType: AgentSessionProviders.Background,
@@ -292,31 +340,36 @@ suite('AgentSessions', () => {
 							icon: Codicon.copilot.id,
 							label: 'Migrated Legacy Session',
 							status: ChatSessionStatus.Completed,
-							timing: { created: 2 },
-						},
+							timing: { created: 2 }
+						}
 					]),
 					StorageScope.WORKSPACE,
-					StorageTarget.MACHINE,
+					StorageTarget.MACHINE
 				);
 
 				const agentHostResource = URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path: '/session-1' });
-				disposables.add(mockChatSessionsService.registerChatSessionItemController(
-					AgentSessionProviders.AgentHostCopilot,
-					new StaticChatSessionItemController([makeSimpleSessionItem('session-1', { resource: agentHostResource, label: 'Migrated Session' })]),
-				));
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController(
+						AgentSessionProviders.AgentHostCopilot,
+						new StaticChatSessionItemController([makeSimpleSessionItem('session-1', { resource: agentHostResource, label: 'Migrated Session' })])
+					)
+				);
 
 				viewModel = createViewModel();
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					sessions: viewModel.sessions.map(session => session.resource.toString()),
-					staleUntitledLookup: viewModel.getSession(URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/untitled-stale-1' })),
-					staleLegacyLookup: viewModel.getSession(URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/session-1' })),
-				}, {
-					sessions: [agentHostResource.toString()],
-					staleUntitledLookup: undefined,
-					staleLegacyLookup: undefined,
-				});
+				assert.deepStrictEqual(
+					{
+						sessions: viewModel.sessions.map(session => session.resource.toString()),
+						staleUntitledLookup: viewModel.getSession(URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/untitled-stale-1' })),
+						staleLegacyLookup: viewModel.getSession(URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/session-1' }))
+					},
+					{
+						sessions: [agentHostResource.toString()],
+						staleUntitledLookup: undefined,
+						staleLegacyLookup: undefined
+					}
+				);
 			});
 		});
 
@@ -324,8 +377,8 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const controller = new StaticChatSessionItemController([
 					makeSimpleSessionItem('session-1', {
-						changes: { files: 2, insertions: 8, deletions: 3 },
-					}),
+						changes: { files: 2, insertions: 8, deletions: 3 }
+					})
 				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
@@ -345,9 +398,9 @@ suite('AgentSessions', () => {
 					makeSimpleSessionItem('session-1', {
 						changes: [
 							{ modifiedUri: URI.file('/first'), insertions: 3, deletions: 1 },
-							{ modifiedUri: URI.file('/second'), insertions: 5, deletions: 2 },
-						],
-					}),
+							{ modifiedUri: URI.file('/second'), insertions: 5, deletions: 2 }
+						]
+					})
 				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
@@ -378,10 +431,7 @@ suite('AgentSessions', () => {
 
 				assert.strictEqual(viewModel.sessions.length, 2);
 				const uris = viewModel.sessions.map(s => s.resource.toString()).sort();
-				assert.deepStrictEqual(uris, [
-					`${chatSessionTestType}://session-1`,
-					`${chatSessionTestType}://session-2`,
-				]);
+				assert.deepStrictEqual(uris, [`${chatSessionTestType}://session-1`, `${chatSessionTestType}://session-2`]);
 			});
 		});
 
@@ -395,17 +445,21 @@ suite('AgentSessions', () => {
 				let willResolveFired = false;
 				let didResolveFired = false;
 
-				disposables.add(viewModel.onWillResolve(provider => {
-					willResolveFired = true;
-					assert.strictEqual(typeof provider, 'string', 'onWillResolve should carry the provider');
-					assert.strictEqual(didResolveFired, false, 'onDidResolve should not fire before onWillResolve completes');
-				}));
+				disposables.add(
+					viewModel.onWillResolve(provider => {
+						willResolveFired = true;
+						assert.strictEqual(typeof provider, 'string', 'onWillResolve should carry the provider');
+						assert.strictEqual(didResolveFired, false, 'onDidResolve should not fire before onWillResolve completes');
+					})
+				);
 
-				disposables.add(viewModel.onDidResolve(provider => {
-					didResolveFired = true;
-					assert.strictEqual(typeof provider, 'string', 'onDidResolve should carry the provider');
-					assert.strictEqual(willResolveFired, true, 'onWillResolve should fire before onDidResolve');
-				}));
+				disposables.add(
+					viewModel.onDidResolve(provider => {
+						didResolveFired = true;
+						assert.strictEqual(typeof provider, 'string', 'onDidResolve should carry the provider');
+						assert.strictEqual(willResolveFired, true, 'onWillResolve should fire before onDidResolve');
+					})
+				);
 
 				await viewModel.resolve(undefined);
 
@@ -422,9 +476,11 @@ suite('AgentSessions', () => {
 				viewModel = createViewModel();
 
 				let sessionsChangedFired = false;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					sessionsChangedFired = true;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						sessionsChangedFired = true;
+					})
+				);
 
 				await viewModel.resolve(undefined);
 
@@ -437,16 +493,18 @@ suite('AgentSessions', () => {
 				const created = Date.now();
 				const lastRequestEnded = created + 1000;
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Test Session',
-					description: new MarkdownString('**Bold** description'),
-					status: ChatSessionStatus.Completed,
-					tooltip: 'Session tooltip',
-					iconPath: ThemeIcon.fromId('check'),
-					timing: { created, lastRequestStarted: created, lastRequestEnded },
-					changes: { files: 1, insertions: 10, deletions: 5 }
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Test Session',
+						description: new MarkdownString('**Bold** description'),
+						status: ChatSessionStatus.Completed,
+						tooltip: 'Session tooltip',
+						iconPath: ThemeIcon.fromId('check'),
+						timing: { created, lastRequestStarted: created, lastRequestEnded },
+						changes: { files: 1, insertions: 10, deletions: 5 }
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = createViewModel();
@@ -518,7 +576,7 @@ suite('AgentSessions', () => {
 					const initialItem = makeSimpleSessionItem('session-1', { label: 'Initial' });
 					const resolvedLabels: (string | undefined)[] = [];
 					let refreshCount = 0;
-					const controller = new class extends StaticChatSessionItemController {
+					const controller = new (class extends StaticChatSessionItemController {
 						override async refresh(): Promise<void> {
 							if (++refreshCount === 1) {
 								await initialRefresh.p;
@@ -527,9 +585,11 @@ suite('AgentSessions', () => {
 								this.setItems([{ ...initialItem, label: 'Updated' }]);
 							}
 						}
-					}([]);
+					})([]);
 					mockChatSessionsService.resolveChatSessionItem = async () => {
-						const item = mockChatSessionsService.getRegisteredChatSessionItemProviders().includes(chatSessionTestType) ? controller.items[0] : undefined;
+						const item = mockChatSessionsService.getRegisteredChatSessionItemProviders().includes(chatSessionTestType)
+							? controller.items[0]
+							: undefined;
 						resolvedLabels.push(item?.label);
 						return item;
 					};
@@ -552,22 +612,29 @@ suite('AgentSessions', () => {
 					const afterRegistration = { refreshCount, labels: viewModel.sessions.map(session => session.label), resolvedLabels: [...resolvedLabels] };
 
 					await viewModel.resolve(chatSessionTestType);
-					const afterExplicitRefresh = { refreshCount, labels: viewModel.sessions.map(session => session.label), resolvedLabels: [...resolvedLabels] };
+					const afterExplicitRefresh = {
+						refreshCount,
+						labels: viewModel.sessions.map(session => session.label),
+						resolvedLabels: [...resolvedLabels]
+					};
 
 					const removed = Event.toPromise(viewModel.onDidResolve);
 					registration.dispose();
 					mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
 					await removed;
 
-					assert.deepStrictEqual({
-						afterRegistration,
-						afterExplicitRefresh,
-						afterRemoval: { refreshCount, labels: viewModel.sessions.map(session => session.label), resolvedLabels },
-					}, {
-						afterRegistration: { refreshCount: 1, labels: ['Initial'], resolvedLabels: [undefined, 'Initial'] },
-						afterExplicitRefresh: { refreshCount: 2, labels: ['Updated'], resolvedLabels: [undefined, 'Initial', 'Updated'] },
-						afterRemoval: { refreshCount: 2, labels: [], resolvedLabels: [undefined, 'Initial', 'Updated', undefined] },
-					});
+					assert.deepStrictEqual(
+						{
+							afterRegistration,
+							afterExplicitRefresh,
+							afterRemoval: { refreshCount, labels: viewModel.sessions.map(session => session.label), resolvedLabels }
+						},
+						{
+							afterRegistration: { refreshCount: 1, labels: ['Initial'], resolvedLabels: [undefined, 'Initial'] },
+							afterExplicitRefresh: { refreshCount: 2, labels: ['Updated'], resolvedLabels: [undefined, 'Initial', 'Updated'] },
+							afterRemoval: { refreshCount: 2, labels: [], resolvedLabels: [undefined, 'Initial', 'Updated', undefined] }
+						}
+					);
 				});
 			});
 		}
@@ -576,11 +643,11 @@ suite('AgentSessions', () => {
 			test(`preserves an ${trigger} refresh across a coalesced provider notification`, async () => {
 				return runWithFakedTimers({}, async () => {
 					let refreshCount = 0;
-					const controller = new class extends StaticChatSessionItemController {
+					const controller = new (class extends StaticChatSessionItemController {
 						override async refresh(): Promise<void> {
 							this.setItems([makeSimpleSessionItem('session-1', { label: `Refresh ${++refreshCount}` })]);
 						}
-					}([]);
+					})([]);
 
 					disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 					viewModel = createViewModel();
@@ -599,160 +666,198 @@ suite('AgentSessions', () => {
 					mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
 					await reread;
 
-					assert.deepStrictEqual({
-						afterRefresh,
-						afterNotification: { refreshCount, labels: viewModel.sessions.map(session => session.label) },
-					}, {
-						afterRefresh: { refreshCount: 2, labels: ['Refresh 2'] },
-						afterNotification: { refreshCount: 2, labels: ['Refresh 2'] },
-					});
+					assert.deepStrictEqual(
+						{
+							afterRefresh,
+							afterNotification: { refreshCount, labels: viewModel.sessions.map(session => session.label) }
+						},
+						{
+							afterRefresh: { refreshCount: 2, labels: ['Refresh 2'] },
+							afterNotification: { refreshCount: 2, labels: ['Refresh 2'] }
+						}
+					);
 				});
 			});
 		}
 
-		test('initial model resolution uses an automatic refresh', () => runWithFakedTimers({}, async () => {
-			const reasons = recordRefreshReasons();
-			instantiationService.stub(IChatService, new class extends mock<IChatService>() { }());
-			const service = disposables.add(instantiationService.createInstance(AgentSessionsService));
-			await Event.toPromise(service.model.onDidResolve);
+		test('initial model resolution uses an automatic refresh', () =>
+			runWithFakedTimers({}, async () => {
+				const reasons = recordRefreshReasons();
+				instantiationService.stub(IChatService, new (class extends mock<IChatService>() {})());
+				const service = disposables.add(instantiationService.createInstance(AgentSessionsService));
+				await Event.toPromise(service.model.onDidResolve);
 
-			assert.deepStrictEqual(reasons, ['initial', 'automatic']);
-		}));
+				assert.deepStrictEqual(reasons, ['initial', 'automatic']);
+			}));
 
 		for (const source of ['availability', 'workspace', 'trust'] as const) {
-			test(`${source} changes use automatic refresh without changing explicit refresh`, () => runWithFakedTimers({}, async () => {
-				const reasons = recordRefreshReasons();
-				const workspaceChanged = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
-				const trustChanged = disposables.add(new Emitter<boolean>());
-				instantiationService.stub(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() {
-					override readonly onDidChangeWorkspaceFolders = workspaceChanged.event;
-				}());
-				instantiationService.stub(IWorkspaceTrustManagementService, new class extends mock<IWorkspaceTrustManagementService>() {
-					override readonly onDidChangeTrust = trustChanged.event;
-				}());
-				viewModel = createViewModel();
+			test(`${source} changes use automatic refresh without changing explicit refresh`, () =>
+				runWithFakedTimers({}, async () => {
+					const reasons = recordRefreshReasons();
+					const workspaceChanged = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
+					const trustChanged = disposables.add(new Emitter<boolean>());
+					instantiationService.stub(
+						IWorkspaceContextService,
+						new (class extends mock<IWorkspaceContextService>() {
+							override readonly onDidChangeWorkspaceFolders = workspaceChanged.event;
+						})()
+					);
+					instantiationService.stub(
+						IWorkspaceTrustManagementService,
+						new (class extends mock<IWorkspaceTrustManagementService>() {
+							override readonly onDidChangeTrust = trustChanged.event;
+						})()
+					);
+					viewModel = createViewModel();
 
-				const refreshed = Event.toPromise(viewModel.onDidResolve);
-				if (source === 'availability') {
-					mockChatSessionsService.fireDidChangeAvailability();
-				} else if (source === 'workspace') {
-					workspaceChanged.fire({ added: [], removed: [], changed: [] });
-				} else {
-					trustChanged.fire(true);
-				}
-				await refreshed;
-				await viewModel.resolve(chatSessionTestType);
+					const refreshed = Event.toPromise(viewModel.onDidResolve);
+					if (source === 'availability') {
+						mockChatSessionsService.fireDidChangeAvailability();
+					} else if (source === 'workspace') {
+						workspaceChanged.fire({ added: [], removed: [], changed: [] });
+					} else {
+						trustChanged.fire(true);
+					}
+					await refreshed;
+					await viewModel.resolve(chatSessionTestType);
 
-				assert.deepStrictEqual(reasons, ['initial', 'automatic', 'manual']);
-			}));
+					assert.deepStrictEqual(reasons, ['initial', 'automatic', 'manual']);
+				}));
 		}
 
-		for (const order of [['automatic', 'manual'], ['manual', 'automatic']] as const) {
-			test(`manual refresh takes precedence when coalescing ${order.join(' then ')}`, () => runWithFakedTimers({}, async () => {
-				const reasons = recordRefreshReasons();
+		for (const order of [
+			['automatic', 'manual'],
+			['manual', 'automatic']
+		] as const) {
+			test(`manual refresh takes precedence when coalescing ${order.join(' then ')}`, () =>
+				runWithFakedTimers({}, async () => {
+					const reasons = recordRefreshReasons();
+					viewModel = createViewModel();
+					const control = createSessionsControl(viewModel);
+					const refreshes = order.map(reason => control.refresh(reason));
+					mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
+					await Promise.all(refreshes);
+
+					assert.deepStrictEqual(reasons, ['initial', 'manual']);
+				}));
+		}
+
+		test('automatic control refresh still refreshes providers without a freshness policy', () =>
+			runWithFakedTimers({}, async () => {
+				let refreshCount = 0;
+				registerContribution(chatSessionTestType);
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
+						onDidChangeChatSessionItems: Event.None,
+						items: [],
+						async refresh() {
+							refreshCount++;
+						}
+					})
+				);
 				viewModel = createViewModel();
 				const control = createSessionsControl(viewModel);
-				const refreshes = order.map(reason => control.refresh(reason));
-				mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
-				await Promise.all(refreshes);
+				await control.refresh('automatic');
+				await control.refresh('automatic');
+				await control.refresh();
 
-				assert.deepStrictEqual(reasons, ['initial', 'manual']);
+				assert.strictEqual(refreshCount, 4);
 			}));
-		}
-
-		test('automatic control refresh still refreshes providers without a freshness policy', () => runWithFakedTimers({}, async () => {
-			let refreshCount = 0;
-			registerContribution(chatSessionTestType);
-			disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
-				onDidChangeChatSessionItems: Event.None,
-				items: [],
-				async refresh() { refreshCount++; },
-			}));
-			viewModel = createViewModel();
-			const control = createSessionsControl(viewModel);
-			await control.refresh('automatic');
-			await control.refresh('automatic');
-			await control.refresh();
-
-			assert.strictEqual(refreshCount, 4);
-		}));
 
 		for (const followUpRefresh of [false, true]) {
-			test(`preserves manual refresh errors consumed by a queued reread${followUpRefresh ? ' with a later successful refresh' : ''}`, () => runWithFakedTimers({}, async () => {
-				const runningStarted = new DeferredPromise<void>();
-				const finishRunning = new DeferredPromise<void>();
-				const queuedStarted = new DeferredPromise<void>();
-				const finishQueued = new DeferredPromise<void>();
-				const refreshError = new Error('refresh failed');
-				const reasons: (ChatSessionRefreshReason | undefined)[] = [];
-				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
-					onDidChangeChatSessionItems: Event.None,
-					items: [],
-					async refresh(_token, reason) {
-						reasons.push(reason);
-						if (reasons.length === 2) {
-							void runningStarted.complete();
-							await finishRunning.p;
-						} else if (reasons.length === 3) {
-							void queuedStarted.complete();
-							await finishQueued.p;
-							throw refreshError;
+			test(`preserves manual refresh errors consumed by a queued reread${followUpRefresh ? ' with a later successful refresh' : ''}`, () =>
+				runWithFakedTimers({}, async () => {
+					const runningStarted = new DeferredPromise<void>();
+					const finishRunning = new DeferredPromise<void>();
+					const queuedStarted = new DeferredPromise<void>();
+					const finishQueued = new DeferredPromise<void>();
+					const refreshError = new Error('refresh failed');
+					const reasons: (ChatSessionRefreshReason | undefined)[] = [];
+					disposables.add(
+						mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
+							onDidChangeChatSessionItems: Event.None,
+							items: [],
+							async refresh(_token, reason) {
+								reasons.push(reason);
+								if (reasons.length === 2) {
+									void runningStarted.complete();
+									await finishRunning.p;
+								} else if (reasons.length === 3) {
+									void queuedStarted.complete();
+									await finishQueued.p;
+									throw refreshError;
+								}
+							}
+						})
+					);
+					viewModel = createViewModel();
+
+					const running = viewModel.resolve(chatSessionTestType);
+					await runningStarted.p;
+					mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
+					await timeout(501);
+
+					const manual = viewModel.resolve(chatSessionTestType, error => {
+						throw error;
+					});
+					const settled = Promise.allSettled([running, manual]);
+					await finishRunning.complete();
+					await queuedStarted.p;
+					const followUp = followUpRefresh
+						? viewModel.resolve(chatSessionTestType, error => {
+								throw error;
+							})
+						: undefined;
+					await finishQueued.complete();
+					await followUp;
+					const results = await settled;
+
+					assert.deepStrictEqual(
+						{ reasons, results },
+						{
+							reasons: followUpRefresh ? ['initial', 'manual', 'manual', 'manual'] : ['initial', 'manual', 'manual'],
+							results: [
+								{ status: 'fulfilled', value: undefined },
+								{ status: 'rejected', reason: refreshError }
+							]
 						}
-					},
+					);
 				}));
-				viewModel = createViewModel();
-
-				const running = viewModel.resolve(chatSessionTestType);
-				await runningStarted.p;
-				mockChatSessionsService.fireDidChangeItemsProviders({ chatSessionType: chatSessionTestType });
-				await timeout(501);
-
-				const manual = viewModel.resolve(chatSessionTestType, error => { throw error; });
-				const settled = Promise.allSettled([running, manual]);
-				await finishRunning.complete();
-				await queuedStarted.p;
-				const followUp = followUpRefresh ? viewModel.resolve(chatSessionTestType, error => { throw error; }) : undefined;
-				await finishQueued.complete();
-				await followUp;
-				const results = await settled;
-
-				assert.deepStrictEqual({ reasons, results }, {
-					reasons: followUpRefresh ? ['initial', 'manual', 'manual', 'manual'] : ['initial', 'manual', 'manual'],
-					results: [
-						{ status: 'fulfilled', value: undefined },
-						{ status: 'rejected', reason: refreshError },
-					],
-				});
-			}));
 		}
 
-		test('reports coalesced refresh errors once to each caller', () => runWithFakedTimers({}, async () => {
-			const refreshError = new Error('refresh failed');
-			let refreshCount = 0;
-			disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
-				onDidChangeChatSessionItems: Event.None,
-				items: [],
-				async refresh() {
-					if (++refreshCount > 1) {
-						throw refreshError;
+		test('reports coalesced refresh errors once to each caller', () =>
+			runWithFakedTimers({}, async () => {
+				const refreshError = new Error('refresh failed');
+				let refreshCount = 0;
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, {
+						onDidChangeChatSessionItems: Event.None,
+						items: [],
+						async refresh() {
+							if (++refreshCount > 1) {
+								throw refreshError;
+							}
+						}
+					})
+				);
+				viewModel = createViewModel();
+				const firstErrors: unknown[] = [];
+				const secondErrors: unknown[] = [];
+
+				await Promise.all([
+					viewModel.resolve(chatSessionTestType, error => firstErrors.push(error)),
+					viewModel.resolve(chatSessionTestType, error => secondErrors.push(error))
+				]);
+
+				assert.deepStrictEqual(
+					{ refreshCount, firstErrors, secondErrors },
+					{
+						refreshCount: 2,
+						firstErrors: [refreshError],
+						secondErrors: [refreshError]
 					}
-				},
+				);
 			}));
-			viewModel = createViewModel();
-			const firstErrors: unknown[] = [];
-			const secondErrors: unknown[] = [];
-
-			await Promise.all([
-				viewModel.resolve(chatSessionTestType, error => firstErrors.push(error)),
-				viewModel.resolve(chatSessionTestType, error => secondErrors.push(error)),
-			]);
-
-			assert.deepStrictEqual({ refreshCount, firstErrors, secondErrors }, {
-				refreshCount: 2,
-				firstErrors: [refreshError],
-				secondErrors: [refreshError],
-			});
-		}));
 
 		test('should respond to onDidChangeAvailability event', async () => {
 			return runWithFakedTimers({}, async () => {
@@ -868,7 +973,9 @@ suite('AgentSessions', () => {
 							_items.push(makeSimpleSessionItem(`session-${i + 1}`));
 						}
 					},
-					get items() { return _items; }
+					get items() {
+						return _items;
+					}
 				};
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
@@ -885,11 +992,13 @@ suite('AgentSessions', () => {
 
 		test('should handle local agent session type specially', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new StaticChatSessionItemController([{
-					resource: LocalChatSessionUri.forSession('local-session'),
-					label: 'Local Session',
-					timing: makeNewSessionTiming()
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: LocalChatSessionUri.forSession('local-session'),
+						label: 'Local Session',
+						timing: makeNewSessionTiming()
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(localChatSessionType, controller);
 				viewModel = createViewModel();
@@ -905,11 +1014,13 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const resource = URI.parse('custom://my-session/path');
 
-				const controller = new StaticChatSessionItemController([{
-					resource: resource,
-					label: 'Test Session',
-					timing: makeNewSessionTiming()
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: resource,
+						label: 'Test Session',
+						timing: makeNewSessionTiming()
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = createViewModel();
@@ -927,7 +1038,9 @@ suite('AgentSessions', () => {
 
 				const controller: IChatSessionItemController = {
 					onDidChangeChatSessionItems: Event.None,
-					refresh: async () => { controllerCallCount++; },
+					refresh: async () => {
+						controllerCallCount++;
+					},
 					get items() {
 						return [makeSimpleSessionItem('session-1')];
 					}
@@ -940,11 +1053,7 @@ suite('AgentSessions', () => {
 				viewModel = createViewModel();
 
 				// Make multiple rapid resolve calls
-				const resolvePromises = [
-					viewModel.resolve(undefined),
-					viewModel.resolve(undefined),
-					viewModel.resolve(undefined)
-				];
+				const resolvePromises = [viewModel.resolve(undefined), viewModel.resolve(undefined), viewModel.resolve(undefined)];
 
 				await Promise.all(resolvePromises);
 
@@ -965,26 +1074,34 @@ suite('AgentSessions', () => {
 					onDidChangeChatSessionItems: Event.None,
 					refresh: async () => {
 						controller1CallCount++;
-						_items1 = [{
-							resource: URI.parse('test://session-1'),
-							label: `Session 1 (call ${controller1CallCount})`,
-							timing: makeNewSessionTiming()
-						}];
+						_items1 = [
+							{
+								resource: URI.parse('test://session-1'),
+								label: `Session 1 (call ${controller1CallCount})`,
+								timing: makeNewSessionTiming()
+							}
+						];
 					},
-					get items() { return _items1; }
+					get items() {
+						return _items1;
+					}
 				};
 
 				const controller2: IChatSessionItemController = {
 					onDidChangeChatSessionItems: Event.None,
 					refresh: async () => {
 						controller2CallCount++;
-						_items2 = [{
-							resource: URI.parse('test://session-2'),
-							label: `Session 2 (call ${controller2CallCount})`,
-							timing: makeNewSessionTiming()
-						}];
+						_items2 = [
+							{
+								resource: URI.parse('test://session-2'),
+								label: `Session 2 (call ${controller2CallCount})`,
+								timing: makeNewSessionTiming()
+							}
+						];
 					},
-					get items() { return _items2; }
+					get items() {
+						return _items2;
+					}
 				};
 
 				registerContribution('type-1');
@@ -1025,7 +1142,9 @@ suite('AgentSessions', () => {
 						controller1RefreshCount++;
 						_items1 = [makeSimpleSessionItem('session-1', { label: `Session 1 v${controller1RefreshCount}` })];
 					},
-					get items() { return _items1; }
+					get items() {
+						return _items1;
+					}
 				};
 
 				const controller2: IChatSessionItemController = {
@@ -1034,7 +1153,9 @@ suite('AgentSessions', () => {
 						controller2RefreshCount++;
 						_items2 = [makeSimpleSessionItem('session-2', { label: `Session 2 v${controller2RefreshCount}` })];
 					},
-					get items() { return _items2; }
+					get items() {
+						return _items2;
+					}
 				};
 
 				registerContribution('type-1');
@@ -1078,7 +1199,9 @@ suite('AgentSessions', () => {
 						resolvedProviders.push('type-1');
 						_items1 = [makeSimpleSessionItem('session-1')];
 					},
-					get items() { return _items1; }
+					get items() {
+						return _items1;
+					}
 				};
 
 				const controller2: IChatSessionItemController = {
@@ -1086,13 +1209,17 @@ suite('AgentSessions', () => {
 					refresh: async () => {
 						resolveCount++;
 						resolvedProviders.push('type-2');
-						_items2 = [{
-							resource: URI.parse('test://session-2'),
-							label: 'Session 2',
-							timing: makeNewSessionTiming()
-						}];
+						_items2 = [
+							{
+								resource: URI.parse('test://session-2'),
+								label: 'Session 2',
+								timing: makeNewSessionTiming()
+							}
+						];
 					},
-					get items() { return _items2; }
+					get items() {
+						return _items2;
+					}
 				};
 
 				registerContribution('type-1');
@@ -1134,12 +1261,12 @@ suite('AgentSessions', () => {
 				timing: makeNewSessionTiming(),
 				status: ChatSessionStatus.Completed,
 				isArchived: () => false,
-				setArchived: archived => { },
+				setArchived: archived => {},
 				isPinned: () => false,
-				setPinned: pinned => { },
+				setPinned: pinned => {},
 				isRead: () => false,
 				isMarkedUnread: () => false,
-				setRead: read => { }
+				setRead: read => {}
 			};
 
 			const remoteSession: IAgentSession = {
@@ -1152,12 +1279,12 @@ suite('AgentSessions', () => {
 				timing: makeNewSessionTiming(),
 				status: ChatSessionStatus.Completed,
 				isArchived: () => false,
-				setArchived: archived => { },
+				setArchived: archived => {},
 				isPinned: () => false,
-				setPinned: pinned => { },
+				setPinned: pinned => {},
 				isRead: () => false,
 				isMarkedUnread: () => false,
-				setRead: read => { }
+				setRead: read => {}
 			};
 
 			assert.strictEqual(isLocalAgentSessionItem(localSession), true);
@@ -1175,12 +1302,12 @@ suite('AgentSessions', () => {
 				timing: makeNewSessionTiming(),
 				status: ChatSessionStatus.Completed,
 				isArchived: () => false,
-				setArchived: archived => { },
+				setArchived: archived => {},
 				isPinned: () => false,
-				setPinned: pinned => { },
+				setPinned: pinned => {},
 				isRead: () => false,
 				isMarkedUnread: () => false,
-				setRead: read => { }
+				setRead: read => {}
 			};
 
 			// Test with a session object
@@ -1202,12 +1329,12 @@ suite('AgentSessions', () => {
 				timing: makeNewSessionTiming(),
 				status: ChatSessionStatus.Completed,
 				isArchived: () => false,
-				setArchived: archived => { },
+				setArchived: archived => {},
 				isPinned: () => false,
-				setPinned: pinned => { },
+				setPinned: pinned => {},
 				isRead: () => false,
 				isMarkedUnread: () => false,
-				setRead: read => { }
+				setRead: read => {}
 			};
 
 			// Test with actual view model
@@ -1215,9 +1342,7 @@ suite('AgentSessions', () => {
 			const lifecycleService = disposables.add(new TestLifecycleService());
 			instantiationService.stub(IChatSessionsService, new MockChatSessionsService());
 			instantiationService.stub(ILifecycleService, lifecycleService);
-			const actualViewModel = disposables.add(instantiationService.createInstance(
-				AgentSessionsModel,
-			));
+			const actualViewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 			assert.strictEqual(isAgentSessionsModel(actualViewModel), true);
 
 			// Test with session object
@@ -1243,12 +1368,12 @@ suite('AgentSessions', () => {
 				timing: makeNewSessionTiming(),
 				status: ChatSessionStatus.Completed,
 				isArchived: () => false,
-				setArchived: () => { },
+				setArchived: () => {},
 				isPinned: () => false,
-				setPinned: () => { },
+				setPinned: () => {},
 				isRead: () => false,
 				isMarkedUnread: () => false,
-				setRead: read => { },
+				setRead: read => {},
 				...overrides
 			};
 		}
@@ -1259,22 +1384,28 @@ suite('AgentSessions', () => {
 			instantiationService.stub(IChatSessionsService, mockChatSessionsService);
 			modelSessions = [];
 			onDidChangeModelSessions = disposables.add(new Emitter<void>());
-			instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = new class extends mock<IAgentSessionsService['model']>() {
-					override get sessions() { return modelSessions; }
-					override readonly onDidChangeSessions = onDidChangeModelSessions.event;
-				}();
-			}());
+			instantiationService.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = new (class extends mock<IAgentSessionsService['model']>() {
+						override get sessions() {
+							return modelSessions;
+						}
+						override readonly onDidChangeSessions = onDidChangeModelSessions.event;
+					})();
+				})()
+			);
 		});
 
 		teardown(() => {
 			disposables.clear();
 		});
 
-		test('offers no worktree folder whose sessions are all archived, shows all while the selected one\'s are, and the selected one again as one is unarchived', () => {
+		test(`offers no worktree folder whose sessions are all archived, shows all while the selected one's are, and the selected one again as one is unarchived`, () => {
 			const filterMenuId = new MenuId('agentSessionsWorktreeFilterArchivedTest');
 			let archived = new Set<string>();
-			const inFolder = (name: string, path: string) => createSession({ resource: URI.parse(`test://${name}`), metadata: { workingDirectoryPath: path }, isArchived: () => archived.has(name) });
+			const inFolder = (name: string, path: string) =>
+				createSession({ resource: URI.parse(`test://${name}`), metadata: { workingDirectoryPath: path }, isArchived: () => archived.has(name) });
 			const main = inFolder('main', '/work/vscode');
 			const first = inFolder('first', '/work/vscode.worktrees/first');
 			const second = inFolder('second', '/work/vscode.worktrees/second');
@@ -1282,12 +1413,17 @@ suite('AgentSessions', () => {
 			modelSessions = [main, first, second];
 			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId }));
 			const worktreesMenuId = MenuId.for(`${filterMenuId.id}.worktrees`);
-			const options = () => MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).map(item => `${item.command.title}${(item.command.toggled as ContextKeyExpression).serialize() === 'true' ? ' (checked)' : ''}`);
+			const options = () =>
+				MenuRegistry.getMenuItems(worktreesMenuId)
+					.filter(isIMenuItem)
+					.map(item => `${item.command.title}${(item.command.toggled as ContextKeyExpression).serialize() === 'true' ? ' (checked)' : ''}`);
 			const shown = () => [main, first, second].filter(session => !filter.exclude(session)).map(session => session.resource.authority);
 			const allArchived = options();
 			archived = new Set();
 			onDidChangeModelSessions.fire();
-			const item = MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).find(candidate => candidate.command.title === 'first')!;
+			const item = MenuRegistry.getMenuItems(worktreesMenuId)
+				.filter(isIMenuItem)
+				.find(candidate => candidate.command.title === 'first')!;
 			instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(item.command.id)!.handler(accessor));
 			const selected = { options: options(), shown: shown() };
 			archived = new Set(['first']);
@@ -1296,12 +1432,15 @@ suite('AgentSessions', () => {
 			archived = new Set();
 			onDidChangeModelSessions.fire();
 
-			assert.deepStrictEqual({ allArchived, selected, lastArchived, unarchived: { options: options(), shown: shown() } }, {
-				allArchived: [],
-				selected: { options: ['All Worktrees', 'vscode', 'first (checked)', 'second'], shown: ['first'] },
-				lastArchived: { options: ['All Worktrees (checked)', 'vscode', 'second'], shown: ['main', 'first', 'second'], isDefault: true },
-				unarchived: { options: ['All Worktrees', 'vscode', 'first (checked)', 'second'], shown: ['first'] },
-			});
+			assert.deepStrictEqual(
+				{ allArchived, selected, lastArchived, unarchived: { options: options(), shown: shown() } },
+				{
+					allArchived: [],
+					selected: { options: ['All Worktrees', 'vscode', 'first (checked)', 'second'], shown: ['first'] },
+					lastArchived: { options: ['All Worktrees (checked)', 'vscode', 'second'], shown: ['main', 'first', 'second'], isDefault: true },
+					unarchived: { options: ['All Worktrees', 'vscode', 'first (checked)', 'second'], shown: ['first'] }
+				}
+			);
 		});
 
 		test('shows the sessions of all worktree folders or of the one selected, with a single checkmark, until All Worktrees or reset', () => {
@@ -1315,18 +1454,34 @@ suite('AgentSessions', () => {
 			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId }));
 			const worktreesMenuId = MenuId.for(`${filterMenuId.id}.worktrees`);
 			const submenu = () => MenuRegistry.getMenuItems(filterMenuId).some(item => !isIMenuItem(item) && item.submenu === worktreesMenuId);
-			const checked = () => MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).filter(item => (item.command.toggled as ContextKeyExpression).serialize() === 'true').map(item => item.command.title);
+			const checked = () =>
+				MenuRegistry.getMenuItems(worktreesMenuId)
+					.filter(isIMenuItem)
+					.filter(item => (item.command.toggled as ContextKeyExpression).serialize() === 'true')
+					.map(item => item.command.title);
 			const pick = (title: string) => {
-				const item = MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).find(candidate => candidate.command.title === title)!;
+				const item = MenuRegistry.getMenuItems(worktreesMenuId)
+					.filter(isIMenuItem)
+					.find(candidate => candidate.command.title === title)!;
 				instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(item.command.id)!.handler(accessor));
 			};
 			// Chats without a folder never hide
-			const shown = () => ({ checked: checked(), shown: [main, first, second, chat].filter(session => !filter.exclude(session)).map(session => session.resource.authority), isDefault: filter.isDefault() });
+			const shown = () => ({
+				checked: checked(),
+				shown: [main, first, second, chat].filter(session => !filter.exclude(session)).map(session => session.resource.authority),
+				isDefault: filter.isDefault()
+			});
 
 			const withoutWorktrees = { submenu: submenu() };
 			modelSessions = [main, first, second, chat];
 			onDidChangeModelSessions.fire();
-			const offered = { submenu: submenu(), options: MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).map(item => item.command.title), ...shown() };
+			const offered = {
+				submenu: submenu(),
+				options: MenuRegistry.getMenuItems(worktreesMenuId)
+					.filter(isIMenuItem)
+					.map(item => item.command.title),
+				...shown()
+			};
 			pick('first');
 			const firstOnly = shown();
 			pick('second');
@@ -1343,15 +1498,18 @@ suite('AgentSessions', () => {
 			const stale = { ...shown(), shown: [main, first, chat].filter(session => !filter.exclude(session)).map(session => session.resource.authority) };
 
 			const everything = { checked: ['All Worktrees'], shown: ['main', 'first', 'second', 'chat'], isDefault: true };
-			assert.deepStrictEqual({ withoutWorktrees, offered, firstOnly, secondOnly, all, reset, stale }, {
-				withoutWorktrees: { submenu: false },
-				offered: { submenu: true, options: ['All Worktrees', 'vscode', 'first', 'second'], ...everything },
-				firstOnly: { checked: ['first'], shown: ['first', 'chat'], isDefault: false },
-				secondOnly: { checked: ['second'], shown: ['second', 'chat'], isDefault: false },
-				all: everything,
-				reset: everything,
-				stale: { checked: ['All Worktrees'], shown: ['main', 'first', 'chat'], isDefault: true },
-			});
+			assert.deepStrictEqual(
+				{ withoutWorktrees, offered, firstOnly, secondOnly, all, reset, stale },
+				{
+					withoutWorktrees: { submenu: false },
+					offered: { submenu: true, options: ['All Worktrees', 'vscode', 'first', 'second'], ...everything },
+					firstOnly: { checked: ['first'], shown: ['first', 'chat'], isDefault: false },
+					secondOnly: { checked: ['second'], shown: ['second', 'chat'], isDefault: false },
+					all: everything,
+					reset: everything,
+					stale: { checked: ['All Worktrees'], shown: ['main', 'first', 'chat'], isDefault: true }
+				}
+			);
 		});
 
 		test('tells its consumers as the selected worktree folder comes to apply or no longer does, as its sessions arrive or go', () => {
@@ -1361,7 +1519,14 @@ suite('AgentSessions', () => {
 			const first = inFolder('first', '/work/vscode.worktrees/first');
 			const second = inFolder('second', '/work/vscode.worktrees/second');
 			// A folder selected before, whose sessions are not there yet, as at startup
-			instantiationService.get(IStorageService).store('agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu', JSON.stringify({ worktree: getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase) }), StorageScope.PROFILE, StorageTarget.USER);
+			instantiationService
+				.get(IStorageService)
+				.store(
+					'agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu',
+					JSON.stringify({ worktree: getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase) }),
+					StorageScope.PROFILE,
+					StorageTarget.USER
+				);
 			modelSessions = [main, second];
 			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId }));
 			// As the Chat view's toolbar shows the list filtered
@@ -1379,12 +1544,15 @@ suite('AgentSessions', () => {
 			modelSessions = [main, second];
 			onDidChangeModelSessions.fire();
 
-			assert.deepStrictEqual({ initial, arrived, unchanged, gone: filtered }, {
-				initial: false,
-				arrived: [true],
-				unchanged: [true],
-				gone: [true, false],
-			});
+			assert.deepStrictEqual(
+				{ initial, arrived, unchanged, gone: filtered },
+				{
+					initial: false,
+					arrived: [true],
+					unchanged: [true],
+					gone: [true, false]
+				}
+			);
 		});
 
 		test('tells only of the worktree folders the user picks, not of All Worktrees nor of a stored one that applies again', () => {
@@ -1393,7 +1561,14 @@ suite('AgentSessions', () => {
 			const main = inFolder('main', '/work/vscode');
 			const first = inFolder('first', '/work/vscode.worktrees/first');
 			// Stored before, its sessions not there yet, as at startup
-			instantiationService.get(IStorageService).store('agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu', JSON.stringify({ worktree: getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase) }), StorageScope.PROFILE, StorageTarget.USER);
+			instantiationService
+				.get(IStorageService)
+				.store(
+					'agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu',
+					JSON.stringify({ worktree: getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase) }),
+					StorageScope.PROFILE,
+					StorageTarget.USER
+				);
 			modelSessions = [main];
 			const picked: string[] = [];
 			disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId, onDidPickWorktree: worktree => picked.push(worktree) }));
@@ -1402,21 +1577,32 @@ suite('AgentSessions', () => {
 			const late = [...picked];
 			const worktreesMenuId = MenuId.for(`${filterMenuId.id}.worktrees`);
 			const pick = (title: string) => {
-				const item = MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).find(candidate => candidate.command.title === title)!;
+				const item = MenuRegistry.getMenuItems(worktreesMenuId)
+					.filter(isIMenuItem)
+					.find(candidate => candidate.command.title === title)!;
 				instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(item.command.id)!.handler(accessor));
 			};
 			pick('All Worktrees');
 			pick('vscode');
 
-			assert.deepStrictEqual({ late, picks: picked }, {
-				late: [],
-				picks: [getWorktreeFilterKey(URI.file('/work/vscode'), extUriBiasedIgnorePathCase)],
-			});
+			assert.deepStrictEqual(
+				{ late, picks: picked },
+				{
+					late: [],
+					picks: [getWorktreeFilterKey(URI.file('/work/vscode'), extUriBiasedIgnorePathCase)]
+				}
+			);
 		});
 
 		test('opens the session of a picked worktree folder shown last, else its most recent one not archived, and nothing while the shown one works in it', async () => {
 			const archivedNow = new Set<string>();
-			const inFolder = (name: string, path: string, created: number, isArchived = false) => createSession({ resource: URI.parse(`test://${name}`), metadata: { workingDirectoryPath: path }, timing: { created, lastRequestStarted: undefined, lastRequestEnded: undefined }, isArchived: () => isArchived || archivedNow.has(name) });
+			const inFolder = (name: string, path: string, created: number, isArchived = false) =>
+				createSession({
+					resource: URI.parse(`test://${name}`),
+					metadata: { workingDirectoryPath: path },
+					timing: { created, lastRequestStarted: undefined, lastRequestEnded: undefined },
+					isArchived: () => isArchived || archivedNow.has(name)
+				});
 			const main = inFolder('main', '/work/vscode', 100);
 			const older = inFolder('older', '/work/vscode.worktrees/first', 10);
 			const newer = inFolder('newer', '/work/vscode.worktrees/first', 20);
@@ -1426,13 +1612,20 @@ suite('AgentSessions', () => {
 			modelSessions = [main, older, newer, archived, second];
 			const shown = observableValue<IChatViewHostShownSession | undefined>('shown', { resource: main.resource, reason: 'open' });
 			instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ shownSession: shown }));
-			instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = new class extends mock<IAgentSessionsService['model']>() {
-					override get sessions() { return modelSessions; }
-					override readonly onDidChangeSessions = onDidChangeModelSessions.event;
-				}();
-				override getSession(resource: URI) { return modelSessions.find(session => session.resource.toString() === resource.toString()); }
-			}());
+			instantiationService.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = new (class extends mock<IAgentSessionsService['model']>() {
+						override get sessions() {
+							return modelSessions;
+						}
+						override readonly onDidChangeSessions = onDidChangeModelSessions.event;
+					})();
+					override getSession(resource: URI) {
+						return modelSessions.find(session => session.resource.toString() === resource.toString());
+					}
+				})()
+			);
 			const opened: string[] = [];
 			class RecordingOpener extends AgentSessionsWorktreeOpener {
 				protected override async openAgentSession(session: IAgentSession): Promise<void> {
@@ -1458,19 +1651,27 @@ suite('AgentSessions', () => {
 			archivedNow.add('older');
 			await opener.open(first);
 			archivedNow.delete('older');
-			modelSessions = modelSessions.map(session => session === older ? inFolder('older', '/work/vscode.worktrees/second', 10) : session);
+			modelSessions = modelSessions.map(session => (session === older ? inFolder('older', '/work/vscode.worktrees/second', 10) : session));
 			await opener.open(first);
 
-			assert.deepStrictEqual({ mostRecent, remembered, alreadyShown, fallback: opened.slice(mostRecent.length + remembered.length + alreadyShown.length) }, {
-				mostRecent: ['newer'],
-				remembered: ['older'],
-				alreadyShown: [],
-				fallback: ['newer', 'newer'],
-			});
+			assert.deepStrictEqual(
+				{ mostRecent, remembered, alreadyShown, fallback: opened.slice(mostRecent.length + remembered.length + alreadyShown.length) },
+				{
+					mostRecent: ['newer'],
+					remembered: ['older'],
+					alreadyShown: [],
+					fallback: ['newer', 'newer']
+				}
+			);
 		});
 
 		test('remembers the session shown of a worktree folder also once where it works becomes known after it shows', async () => {
-			const inFolder = (name: string, path: string | undefined, created: number) => createSession({ resource: URI.parse(`test://${name}`), metadata: path ? { workingDirectoryPath: path } : undefined, timing: { created, lastRequestStarted: undefined, lastRequestEnded: undefined } });
+			const inFolder = (name: string, path: string | undefined, created: number) =>
+				createSession({
+					resource: URI.parse(`test://${name}`),
+					metadata: path ? { workingDirectoryPath: path } : undefined,
+					timing: { created, lastRequestStarted: undefined, lastRequestEnded: undefined }
+				});
 			// Shown before its first request made known where it works
 			const started = inFolder('started', undefined, 10);
 			const newer = inFolder('newer', '/work/vscode.worktrees/first', 20);
@@ -1478,13 +1679,20 @@ suite('AgentSessions', () => {
 			modelSessions = [started, newer, elsewhere];
 			const shown = observableValue<IChatViewHostShownSession | undefined>('shown', { resource: started.resource, reason: 'open' });
 			instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ shownSession: shown }));
-			instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = new class extends mock<IAgentSessionsService['model']>() {
-					override get sessions() { return modelSessions; }
-					override readonly onDidChangeSessions = onDidChangeModelSessions.event;
-				}();
-				override getSession(resource: URI) { return modelSessions.find(session => session.resource.toString() === resource.toString()); }
-			}());
+			instantiationService.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = new (class extends mock<IAgentSessionsService['model']>() {
+						override get sessions() {
+							return modelSessions;
+						}
+						override readonly onDidChangeSessions = onDidChangeModelSessions.event;
+					})();
+					override getSession(resource: URI) {
+						return modelSessions.find(session => session.resource.toString() === resource.toString());
+					}
+				})()
+			);
 			const opened: string[] = [];
 			class RecordingOpener extends AgentSessionsWorktreeOpener {
 				protected override async openAgentSession(session: IAgentSession): Promise<void> {
@@ -1507,25 +1715,39 @@ suite('AgentSessions', () => {
 			const main = inFolder('main', '/work/vscode');
 			const first = inFolder('first', '/work/vscode.worktrees/first');
 			modelSessions = [main, first];
-			instantiationService.get(IStorageService).store('agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu', JSON.stringify({ worktrees: [getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase)] }), StorageScope.PROFILE, StorageTarget.USER);
+			instantiationService
+				.get(IStorageService)
+				.store(
+					'agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu',
+					JSON.stringify({ worktrees: [getWorktreeFilterKey(URI.file('/work/vscode.worktrees/first'), extUriBiasedIgnorePathCase)] }),
+					StorageScope.PROFILE,
+					StorageTarget.USER
+				);
 			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId }));
 			const worktreesMenuId = MenuId.for(`${filterMenuId.id}.worktrees`);
-			const checked = MenuRegistry.getMenuItems(worktreesMenuId).filter(isIMenuItem).filter(item => (item.command.toggled as ContextKeyExpression).serialize() === 'true').map(item => item.command.title);
+			const checked = MenuRegistry.getMenuItems(worktreesMenuId)
+				.filter(isIMenuItem)
+				.filter(item => (item.command.toggled as ContextKeyExpression).serialize() === 'true')
+				.map(item => item.command.title);
 
-			assert.deepStrictEqual({ checked, shown: [main, first].filter(session => !filter.exclude(session)).map(session => session.resource.authority), isDefault: filter.isDefault() }, {
-				checked: ['All Worktrees'],
-				shown: ['main', 'first'],
-				isDefault: true,
-			});
+			assert.deepStrictEqual(
+				{
+					checked,
+					shown: [main, first].filter(session => !filter.exclude(session)).map(session => session.resource.authority),
+					isDefault: filter.isDefault()
+				},
+				{
+					checked: ['All Worktrees'],
+					shown: ['main', 'first'],
+					isDefault: true
+				}
+			);
 		});
 
 		ensureNoDisposablesAreLeakedInTestSuite();
 
 		test('should initialize with default excludes', () => {
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			// Default: archived sessions should NOT be excluded unless grouped by capped
 			const archivedSession = createSession({
@@ -1553,7 +1775,10 @@ suite('AgentSessions', () => {
 			const hidden = [filter.exclude(local), filter.exclude(other)];
 			hide.dispose();
 
-			assert.deepStrictEqual({ shown, hidden, again: filter.exclude(local), changes }, { shown: [false, false], hidden: [true, false], again: false, changes: 2 });
+			assert.deepStrictEqual(
+				{ shown, hidden, again: filter.exclude(local), changes },
+				{ shown: [false, false], hidden: [true, false], again: false, changes: 2 }
+			);
 		});
 
 		test('should hide automation sessions by default and persist the filter choice', () => {
@@ -1562,58 +1787,62 @@ suite('AgentSessions', () => {
 				metadata: { isAutomation: true }
 			});
 			const ordinarySession = createSession();
-			const createFilter = () => disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const createFilter = () => disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const initial = createFilter();
 			const defaults = [initial.exclude(automationSession), initial.exclude(ordinarySession)];
-			storageService.store(storageKey, JSON.stringify({
-				providers: [],
-				states: [],
-				archived: true,
-				read: false,
-				repositoryGroupCapped: true,
-				automation: false,
-			}), StorageScope.PROFILE, StorageTarget.USER);
+			storageService.store(
+				storageKey,
+				JSON.stringify({
+					providers: [],
+					states: [],
+					archived: true,
+					read: false,
+					repositoryGroupCapped: true,
+					automation: false
+				}),
+				StorageScope.PROFILE,
+				StorageTarget.USER
+			);
 			const shown = initial.exclude(automationSession);
 			initial.dispose();
 			const restored = createFilter();
 			const reloaded = restored.exclude(automationSession);
 			restored.reset();
 
-			assert.deepStrictEqual({ defaults, shown, reloaded, reset: restored.exclude(automationSession) }, {
-				defaults: [true, false],
-				shown: false,
-				reloaded: false,
-				reset: true,
-			});
+			assert.deepStrictEqual(
+				{ defaults, shown, reloaded, reset: restored.exclude(automationSession) },
+				{
+					defaults: [true, false],
+					shown: false,
+					reloaded: false,
+					reset: true
+				}
+			);
 		});
 
 		test('should keep automation sessions hidden when restoring older filter preferences', () => {
 			const storageService = instantiationService.get(IStorageService);
-			storageService.store(storageKey, JSON.stringify({
-				providers: [],
-				states: [],
-				archived: false,
-				read: false,
-				repositoryGroupCapped: true,
-			}), StorageScope.PROFILE, StorageTarget.USER);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			storageService.store(
+				storageKey,
+				JSON.stringify({
+					providers: [],
+					states: [],
+					archived: false,
+					read: false,
+					repositoryGroupCapped: true
+				}),
+				StorageScope.PROFILE,
+				StorageTarget.USER
+			);
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			assert.strictEqual(filter.exclude(createSession({ metadata: { isAutomation: true } })), true);
 		});
 
 		test('should filter out sessions from excluded provider', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session1 = createSession({
 				providerType: 'type-1',
@@ -1644,10 +1873,7 @@ suite('AgentSessions', () => {
 
 		test('should filter out multiple excluded controllers', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session1 = createSession({ providerType: 'type-1' });
 			const session2 = createSession({ providerType: 'type-2' });
@@ -1668,10 +1894,7 @@ suite('AgentSessions', () => {
 
 		test('should not exclude archived sessions when not capped', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const archivedSession = createSession({
 				resource: URI.parse('test://archived-session'),
@@ -1702,10 +1925,7 @@ suite('AgentSessions', () => {
 
 		test('should filter out sessions with excluded status', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const failedSession = createSession({
 				resource: URI.parse('test://failed-session'),
@@ -1743,10 +1963,7 @@ suite('AgentSessions', () => {
 
 		test('should filter out multiple excluded statuses', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const failedSession = createSession({ status: ChatSessionStatus.Failed });
 			const completedSession = createSession({ status: ChatSessionStatus.Completed });
@@ -1767,10 +1984,7 @@ suite('AgentSessions', () => {
 
 		test('should combine multiple filter conditions', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session1 = createSession({
 				providerType: 'type-1',
@@ -1800,15 +2014,14 @@ suite('AgentSessions', () => {
 
 		test('should emit onDidChange when excludes are updated', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			let changeEventFired = false;
-			disposables.add(filter.onDidChange(() => {
-				changeEventFired = true;
-			}));
+			disposables.add(
+				filter.onDidChange(() => {
+					changeEventFired = true;
+				})
+			);
 
 			// Update excludes
 			const excludes = {
@@ -1823,10 +2036,7 @@ suite('AgentSessions', () => {
 
 		test('should handle storage updates from other windows', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session = createSession({ providerType: 'type-1' });
 
@@ -1850,10 +2060,7 @@ suite('AgentSessions', () => {
 
 			mockChatSessionsService.registerChatSessionItemController('custom-type-1', controller);
 
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			// Filter should work with custom provider
 			const session = createSession({ providerType: 'custom-type-1' });
@@ -1861,10 +2068,7 @@ suite('AgentSessions', () => {
 		});
 
 		test('should handle providers registered after filter creation', () => {
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const chatSessionType = 'new-type';
 			const controller = new StaticChatSessionItemController([]);
@@ -1880,10 +2084,7 @@ suite('AgentSessions', () => {
 
 		test('should not exclude when all filters are disabled', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session = createSession({
 				providerType: 'type-1',
@@ -1905,10 +2106,7 @@ suite('AgentSessions', () => {
 
 		test('should handle empty provider list in storage', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session = createSession({ providerType: 'type-1' });
 
@@ -1927,15 +2125,9 @@ suite('AgentSessions', () => {
 			const storageService = instantiationService.get(IStorageService);
 
 			// Create two filters with different menu IDs
-			const filter1 = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter1 = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
-			const filter2 = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewItemContext }
-			));
+			const filter2 = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewItemContext }));
 
 			const session = createSession({ providerType: 'type-1' });
 
@@ -1960,10 +2152,7 @@ suite('AgentSessions', () => {
 			storageService.store(storageKey, 'invalid json', StorageScope.PROFILE, StorageTarget.USER);
 
 			// Filter should still be created with default excludes
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const archivedSession = createSession({ isArchived: () => true });
 			// Default behavior: archived should NOT be excluded
@@ -1972,10 +2161,7 @@ suite('AgentSessions', () => {
 
 		test('should prioritize archived check first', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const session = createSession({
 				providerType: 'type-1',
@@ -1997,10 +2183,7 @@ suite('AgentSessions', () => {
 
 		test('should handle all three status types correctly', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const completedSession = createSession({ status: ChatSessionStatus.Completed });
 			const inProgressSession = createSession({ status: ChatSessionStatus.InProgress });
@@ -2020,13 +2203,12 @@ suite('AgentSessions', () => {
 		});
 
 		test('should exclude sessions from non-allowed providers when allowedProviders is set', () => {
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{
+			const filter = disposables.add(
+				instantiationService.createInstance(AgentSessionsFilter, {
 					filterMenuId: MenuId.ViewTitle,
-					allowedProviders: [AgentSessionProviders.Background, AgentSessionProviders.Cloud],
-				}
-			));
+					allowedProviders: [AgentSessionProviders.Background, AgentSessionProviders.Cloud]
+				})
+			);
 
 			const backgroundSession = createSession({ providerType: AgentSessionProviders.Background });
 			const cloudSession = createSession({ providerType: AgentSessionProviders.Cloud });
@@ -2042,10 +2224,7 @@ suite('AgentSessions', () => {
 		});
 
 		test('should not exclude any provider when allowedProviders is not set', () => {
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
 			const claudeSession = createSession({ providerType: AgentSessionProviders.AgentHostClaude });
 			const codexSession = createSession({ providerType: AgentSessionProviders.Codex });
@@ -2058,20 +2237,19 @@ suite('AgentSessions', () => {
 
 		test('should still apply user excludes on top of allowedProviders', () => {
 			const storageService = instantiationService.get(IStorageService);
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{
+			const filter = disposables.add(
+				instantiationService.createInstance(AgentSessionsFilter, {
 					filterMenuId: MenuId.ViewTitle,
-					allowedProviders: [AgentSessionProviders.Background, AgentSessionProviders.Cloud],
-				}
-			));
+					allowedProviders: [AgentSessionProviders.Background, AgentSessionProviders.Cloud]
+				})
+			);
 
 			// User excludes Cloud via storage
 			const excludes = {
 				providers: [AgentSessionProviders.Cloud],
 				states: [],
 				archived: false,
-				read: false,
+				read: false
 			};
 			storageService.store(storageKey, JSON.stringify(excludes), StorageScope.PROFILE, StorageTarget.USER);
 
@@ -2095,20 +2273,20 @@ suite('AgentSessions', () => {
 			readonly onDidChangeChatSessionItems = Event.None;
 			readonly archiveUpdates: boolean[] = [];
 
-			constructor(private sessionItem: IChatSessionItem) { }
+			constructor(private sessionItem: IChatSessionItem) {}
 
 			get items(): readonly IChatSessionItem[] {
 				return [this.sessionItem];
 			}
 
-			async refresh(): Promise<void> { }
+			async refresh(): Promise<void> {}
 
 			setChatSessionItemArchived(_resource: URI, archived: boolean): void {
 				this.archiveUpdates.push(archived);
 			}
 
 			setProviderArchived(archived: boolean): IChatSessionItem {
-				return this.sessionItem = { ...this.sessionItem, archived };
+				return (this.sessionItem = { ...this.sessionItem, archived });
 			}
 		}
 
@@ -2158,9 +2336,11 @@ suite('AgentSessions', () => {
 
 				const session = viewModel.sessions[0];
 				let changeEventFired = false;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventFired = true;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventFired = true;
+					})
+				);
 
 				session.setArchived(true);
 				assert.strictEqual(changeEventFired, true);
@@ -2180,9 +2360,11 @@ suite('AgentSessions', () => {
 				session.setArchived(true);
 
 				let changeEventFired = false;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventFired = true;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventFired = true;
+					})
+				);
 
 				// Try to archive again with same value
 				session.setArchived(true);
@@ -2193,12 +2375,14 @@ suite('AgentSessions', () => {
 		test('should ignore stale local state for controller-owned archived state', async () => {
 			return runWithFakedTimers({}, async () => {
 				const item = makeSimpleSessionItem('session-1', { archived: true });
-				instantiationService.get(IStorageService).store(
-					'agentSessions.state.cache',
-					JSON.stringify([{ resource: item.resource.toString(), archived: false }]),
-					StorageScope.WORKSPACE,
-					StorageTarget.MACHINE,
-				);
+				instantiationService
+					.get(IStorageService)
+					.store(
+						'agentSessions.state.cache',
+						JSON.stringify([{ resource: item.resource.toString(), archived: false }]),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
 				const controller = new MutableArchiveChatSessionItemController(item);
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2207,13 +2391,16 @@ suite('AgentSessions', () => {
 				const session = viewModel.sessions[0];
 				session.setArchived(false);
 
-				assert.deepStrictEqual({
-					beforeProviderUpdate: session.isArchived(),
-					archiveUpdates: controller.archiveUpdates,
-				}, {
-					beforeProviderUpdate: true,
-					archiveUpdates: [false],
-				});
+				assert.deepStrictEqual(
+					{
+						beforeProviderUpdate: session.isArchived(),
+						archiveUpdates: controller.archiveUpdates
+					},
+					{
+						beforeProviderUpdate: true,
+						archiveUpdates: [false]
+					}
+				);
 			});
 		});
 
@@ -2228,13 +2415,16 @@ suite('AgentSessions', () => {
 				viewModel.sessions[0].setArchived(true);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					archived: viewModel.sessions[0].isArchived(),
-					archiveUpdates: controller.archiveUpdates,
-				}, {
-					archived: false,
-					archiveUpdates: [true],
-				});
+				assert.deepStrictEqual(
+					{
+						archived: viewModel.sessions[0].isArchived(),
+						archiveUpdates: controller.archiveUpdates
+					},
+					{
+						archived: false,
+						archiveUpdates: [true]
+					}
+				);
 			});
 		});
 
@@ -2259,24 +2449,29 @@ suite('AgentSessions', () => {
 				mockChatSessionsService.fireDidChangeSessionItems({ addedOrUpdated: [unchangedItem] });
 				await sessionsChanged;
 
-				assert.deepStrictEqual({
-					archived: viewModel.sessions[0].isArchived(),
-					archivedEvents,
-				}, {
-					archived: true,
-					archivedEvents: [true],
-				});
+				assert.deepStrictEqual(
+					{
+						archived: viewModel.sessions[0].isArchived(),
+						archivedEvents
+					},
+					{
+						archived: true,
+						archivedEvents: [true]
+					}
+				);
 			});
 		});
 
 		test('should preserve archived state from provider', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Test Session',
-					archived: true,
-					timing: makeNewSessionTiming()
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Test Session',
+						archived: true,
+						timing: makeNewSessionTiming()
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2290,12 +2485,14 @@ suite('AgentSessions', () => {
 
 		test('should override provider archived state with user preference', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Test Session',
-					archived: true,
-					timing: makeNewSessionTiming()
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Test Session',
+						archived: true,
+						timing: makeNewSessionTiming()
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2339,7 +2536,7 @@ suite('AgentSessions', () => {
 		function uris() {
 			return {
 				oldUri: URI.parse(`${chatSessionTestType}://legacy-1`),
-				newUri: URI.parse(`${chatSessionTestType}://current-1`),
+				newUri: URI.parse(`${chatSessionTestType}://current-1`)
 			};
 		}
 
@@ -2348,7 +2545,7 @@ suite('AgentSessions', () => {
 				resource,
 				label: `Session ${resource.path}`,
 				timing: makeNewSessionTiming(),
-				...overrides,
+				...overrides
 			};
 		}
 
@@ -2356,10 +2553,7 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const { oldUri, newUri } = uris();
 				// 1. Provider initially emits item under the legacy URI; user archives it.
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(true);
@@ -2368,14 +2562,14 @@ suite('AgentSessions', () => {
 				//    at the old URI. Host should adopt the archived state forward.
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })])
 				);
 				await viewModel.resolve(undefined);
 
 				const session = viewModel.sessions[0];
 				assert.deepStrictEqual(
 					{ resource: session.resource.toString(), archived: session.isArchived() },
-					{ resource: newUri.toString(), archived: true },
+					{ resource: newUri.toString(), archived: true }
 				);
 			});
 		});
@@ -2383,25 +2577,19 @@ suite('AgentSessions', () => {
 		test('migrates pinned state forward (not just archived)', async () => {
 			return runWithFakedTimers({}, async () => {
 				const { oldUri, newUri } = uris();
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setPinned(true);
 
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })])
 				);
 				await viewModel.resolve(undefined);
 
 				const session = viewModel.sessions[0];
-				assert.deepStrictEqual(
-					{ pinned: session.isPinned(), archived: session.isArchived() },
-					{ pinned: true, archived: false },
-				);
+				assert.deepStrictEqual({ pinned: session.isPinned(), archived: session.isArchived() }, { pinned: true, archived: false });
 			});
 		});
 
@@ -2409,10 +2597,7 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const { oldUri, newUri } = uris();
 				// Stage 1: mark the old URI explicitly as unread.
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setRead(false);
@@ -2423,7 +2608,7 @@ suite('AgentSessions', () => {
 				// state (archive, pin, read), not just archived/pinned.
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })])
 				);
 				await viewModel.resolve(undefined);
 
@@ -2436,7 +2621,7 @@ suite('AgentSessions', () => {
 				const { oldUri, newUri } = uris();
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri, archived: true })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri, archived: true })])
 				);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
@@ -2450,10 +2635,7 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const { oldUri, newUri } = uris();
 				// Stage 1: archive under old URI.
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(true);
@@ -2461,10 +2643,7 @@ suite('AgentSessions', () => {
 				// Stage 2: emit new URI (no legacyResource yet) and explicitly toggle archive
 				// so that host state is established under the new URI (setArchived no-ops on
 				// values matching the current effective state, so we toggle through true).
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(newUri)]));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(true);
 				viewModel.sessions[0].setArchived(false);
@@ -2473,7 +2652,7 @@ suite('AgentSessions', () => {
 				// Own (new) entry must win.
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })])
 				);
 				await viewModel.resolve(undefined);
 
@@ -2486,7 +2665,7 @@ suite('AgentSessions', () => {
 				const { newUri } = uris();
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: newUri, archived: false })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: newUri, archived: false })])
 				);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
@@ -2505,14 +2684,24 @@ suite('AgentSessions', () => {
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setPinned(true);
 				viewModel.sessions[0].setRead(false);
-				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new class extends StaticChatSessionItemController {
-					getPreviousSessionResource(): URI { return previous; }
-				}([makeItem(newUri)]));
+				mockChatSessionsService.registerChatSessionItemController(
+					chatSessionTestType,
+					new (class extends StaticChatSessionItemController {
+						getPreviousSessionResource(): URI {
+							return previous;
+						}
+					})([makeItem(newUri)])
+				);
 				await viewModel.resolve(undefined);
 				const session = viewModel.sessions[0];
-				assert.deepStrictEqual({ resource: session.resource.toString(), pinned: session.isPinned(), read: session.isRead() }, {
-					resource: newUri.toString(), pinned: true, read: false,
-				});
+				assert.deepStrictEqual(
+					{ resource: session.resource.toString(), pinned: session.isPinned(), read: session.isRead() },
+					{
+						resource: newUri.toString(),
+						pinned: true,
+						read: false
+					}
+				);
 			});
 		});
 
@@ -2521,10 +2710,7 @@ suite('AgentSessions', () => {
 				const { newUri } = uris();
 				// Pre-archive an item under a different scheme to seed host state there.
 				const otherScheme = URI.parse('other-scheme://legacy-1');
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(otherScheme)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(otherScheme)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(true);
@@ -2532,7 +2718,7 @@ suite('AgentSessions', () => {
 				// New emission references the other-scheme legacy URI; migration must be refused.
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: otherScheme })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: otherScheme })])
 				);
 				await viewModel.resolve(undefined);
 
@@ -2544,10 +2730,7 @@ suite('AgentSessions', () => {
 			return runWithFakedTimers({}, async () => {
 				const { oldUri, newUri } = uris();
 				// Stage 1: archive under old URI.
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(true);
@@ -2555,7 +2738,7 @@ suite('AgentSessions', () => {
 				// Stage 2: migrate to new URI.
 				mockChatSessionsService.registerChatSessionItemController(
 					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })]),
+					new StaticChatSessionItemController([makeItem(newUri, { legacyResource: oldUri })])
 				);
 				await viewModel.resolve(undefined);
 				viewModel.sessions[0].setArchived(false);
@@ -2563,10 +2746,7 @@ suite('AgentSessions', () => {
 				// Stage 3: provider re-emits the old URI (e.g. backend rollback). Its host
 				// state should be empty — the legacy entry was consumed by the migration,
 				// and setArchived(false) wrote to the new URI, not the legacy one.
-				mockChatSessionsService.registerChatSessionItemController(
-					chatSessionTestType,
-					new StaticChatSessionItemController([makeItem(oldUri)]),
-				);
+				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, new StaticChatSessionItemController([makeItem(oldUri)]));
 				await viewModel.resolve(undefined);
 
 				assert.strictEqual(viewModel.sessions[0].isArchived(), false);
@@ -2574,7 +2754,6 @@ suite('AgentSessions', () => {
 		});
 
 		suite('migrated Copilot CLI sessions', () => {
-
 			const legacyUri = URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/sess-1' });
 			const twinUri = URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path: '/sess-1' });
 
@@ -2589,7 +2768,10 @@ suite('AgentSessions', () => {
 				viewModel.sessions[0].setPinned(true);
 
 				// Migrated: the agent host lists the twin and the legacy row is deduped away.
-				mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, new StaticChatSessionItemController([makeItem(twinUri)]));
+				mockChatSessionsService.registerChatSessionItemController(
+					COPILOT_CLI_LOCAL_AH_SCHEME,
+					new StaticChatSessionItemController([makeItem(twinUri)])
+				);
 				await viewModel.resolve(undefined);
 			}
 
@@ -2602,10 +2784,13 @@ suite('AgentSessions', () => {
 					mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, new StaticChatSessionItemController([]));
 					await viewModel.resolve(undefined);
 
-					assert.deepStrictEqual({ migrated, reverted: pinnedRows() }, {
-						migrated: [{ resource: twinUri.toString(), pinned: true }],
-						reverted: [{ resource: legacyUri.toString(), pinned: true }],
-					});
+					assert.deepStrictEqual(
+						{ migrated, reverted: pinnedRows() },
+						{
+							migrated: [{ resource: twinUri.toString(), pinned: true }],
+							reverted: [{ resource: legacyUri.toString(), pinned: true }]
+						}
+					);
 				});
 			});
 
@@ -2623,7 +2808,9 @@ suite('AgentSessions', () => {
 				return runWithFakedTimers({}, async () => {
 					const legacyController = new StaticChatSessionItemController([makeItem(legacyUri)]);
 					const hostController = new StaticChatSessionItemController([]);
-					const legacyRegistration = disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_EH_SCHEME, legacyController));
+					const legacyRegistration = disposables.add(
+						mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_EH_SCHEME, legacyController)
+					);
 					disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, hostController));
 					viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 					const rows = () => viewModel.sessions.map(session => session.resource.toString());
@@ -2642,15 +2829,22 @@ suite('AgentSessions', () => {
 					legacyRegistration.dispose();
 					await viewModel.resolve(undefined);
 
-					assert.deepStrictEqual({
-						beforeDiscovery, discovered, staleLegacyRefresh, adopted, legacyProviderRemoved: rows(),
-					}, {
-						beforeDiscovery: [legacyUri.toString()],
-						discovered: [legacyUri.toString()],
-						staleLegacyRefresh: [legacyUri.toString()],
-						adopted: [twinUri.toString()],
-						legacyProviderRemoved: [twinUri.toString()],
-					});
+					assert.deepStrictEqual(
+						{
+							beforeDiscovery,
+							discovered,
+							staleLegacyRefresh,
+							adopted,
+							legacyProviderRemoved: rows()
+						},
+						{
+							beforeDiscovery: [legacyUri.toString()],
+							discovered: [legacyUri.toString()],
+							staleLegacyRefresh: [legacyUri.toString()],
+							adopted: [twinUri.toString()],
+							legacyProviderRemoved: [twinUri.toString()]
+						}
+					);
 				});
 			});
 
@@ -2658,7 +2852,7 @@ suite('AgentSessions', () => {
 				return runWithFakedTimers({}, async () => {
 					/** The real host owns archive state for the twin, which it reads from the legacy marker. */
 					class ArchivingController extends StaticChatSessionItemController {
-						setChatSessionItemArchived(): void { }
+						setChatSessionItemArchived(): void {}
 					}
 					const legacyController = new StaticChatSessionItemController([makeItem(legacyUri)]);
 					disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_EH_SCHEME, legacyController));
@@ -2668,16 +2862,22 @@ suite('AgentSessions', () => {
 
 					// The extension host is still running the conversation when the host discovers the un-opened twin.
 					legacyController.setItems([makeItem(legacyUri, { status: ChatSessionStatus.InProgress })]);
-					disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, new ArchivingController([
-						{ ...makeItem(twinUri), archived: false, metadata: { [SESSION_META_EHCLI_ADOPTABLE_KEY]: true } },
-					])));
+					disposables.add(
+						mockChatSessionsService.registerChatSessionItemController(
+							COPILOT_CLI_LOCAL_AH_SCHEME,
+							new ArchivingController([{ ...makeItem(twinUri), archived: false, metadata: { [SESSION_META_EHCLI_ADOPTABLE_KEY]: true } }])
+						)
+					);
 					await viewModel.resolve(undefined);
 
-					assert.deepStrictEqual(viewModel.sessions.map(session => ({
-						resource: session.resource.toString(),
-						status: session.status,
-						archived: session.isArchived(),
-					})), [{ resource: legacyUri.toString(), status: ChatSessionStatus.InProgress, archived: true }]);
+					assert.deepStrictEqual(
+						viewModel.sessions.map(session => ({
+							resource: session.resource.toString(),
+							status: session.status,
+							archived: session.isArchived()
+						})),
+						[{ resource: legacyUri.toString(), status: ChatSessionStatus.InProgress, archived: true }]
+					);
 				});
 			});
 
@@ -2685,12 +2885,15 @@ suite('AgentSessions', () => {
 				return runWithFakedTimers({}, async () => {
 					await pinLegacyThenMigrate();
 					const peerUri = twinUri.with({ fragment: 'new-peer' });
-					mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, new StaticChatSessionItemController([makeItem(twinUri), makeItem(peerUri)]));
+					mockChatSessionsService.registerChatSessionItemController(
+						COPILOT_CLI_LOCAL_AH_SCHEME,
+						new StaticChatSessionItemController([makeItem(twinUri), makeItem(peerUri)])
+					);
 					await viewModel.resolve(undefined);
 
 					assert.deepStrictEqual(pinnedRows(), [
 						{ resource: twinUri.toString(), pinned: true },
-						{ resource: peerUri.toString(), pinned: false },
+						{ resource: peerUri.toString(), pinned: false }
 					]);
 				});
 			});
@@ -2723,14 +2926,16 @@ suite('AgentSessions', () => {
 				const futureSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Session 1',
-					timing: futureSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Session 1',
+						timing: futureSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2755,14 +2960,16 @@ suite('AgentSessions', () => {
 				const futureSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Session 1',
-					timing: futureSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Session 1',
+						timing: futureSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2797,9 +3004,11 @@ suite('AgentSessions', () => {
 				session.setRead(false); // ensure it's unread first
 
 				let changeEventFired = false;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventFired = true;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventFired = true;
+					})
+				);
 
 				session.setRead(true);
 				assert.strictEqual(changeEventFired, true);
@@ -2819,9 +3028,11 @@ suite('AgentSessions', () => {
 				session.setRead(true);
 
 				let changeEventFired = false;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventFired = true;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventFired = true;
+					})
+				);
 
 				// Try to mark as read again with same value
 				session.setRead(true);
@@ -2855,14 +3066,16 @@ suite('AgentSessions', () => {
 				const oldSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2025, 10 /* November */, 1),
 					lastRequestStarted: Date.UTC(2025, 10 /* November */, 1),
-					lastRequestEnded: Date.UTC(2025, 10 /* November */, 2),
+					lastRequestEnded: Date.UTC(2025, 10 /* November */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://old-session'),
-					label: 'Old Session',
-					timing: oldSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://old-session'),
+						label: 'Old Session',
+						timing: oldSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2880,14 +3093,16 @@ suite('AgentSessions', () => {
 				const newSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://new-session'),
-					label: 'New Session',
-					timing: newSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://new-session'),
+						label: 'New Session',
+						timing: newSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2906,14 +3121,16 @@ suite('AgentSessions', () => {
 				const sessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2025, 10 /* November */, 1),
 					lastRequestStarted: Date.UTC(2025, 10 /* November */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 1),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 1)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-with-endtime'),
-					label: 'Session With EndTime',
-					timing: sessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-with-endtime'),
+						label: 'Session With EndTime',
+						timing: sessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2932,14 +3149,16 @@ suite('AgentSessions', () => {
 				const sessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2025, 10 /* November */, 1),
 					lastRequestStarted: Date.UTC(2025, 10 /* November */, 1),
-					lastRequestEnded: undefined,
+					lastRequestEnded: undefined
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-no-endtime'),
-					label: 'Session Without EndTime',
-					timing: sessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-no-endtime'),
+						label: 'Session Without EndTime',
+						timing: sessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2957,14 +3176,16 @@ suite('AgentSessions', () => {
 				const newSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://new-session'),
-					label: 'New Session',
-					timing: newSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://new-session'),
+						label: 'New Session',
+						timing: newSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -2990,14 +3211,16 @@ suite('AgentSessions', () => {
 				const newSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://new-session'),
-					label: 'New Session',
-					timing: newSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://new-session'),
+						label: 'New Session',
+						timing: newSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3029,14 +3252,16 @@ suite('AgentSessions', () => {
 				const newSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2026, 1 /* February */, 1),
 					lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+					lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 				};
 
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://new-session'),
-					label: 'New Session',
-					timing: newSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://new-session'),
+						label: 'New Session',
+						timing: newSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3047,9 +3272,11 @@ suite('AgentSessions', () => {
 				assert.strictEqual(session.isRead(), false);
 
 				let changeEventCount = 0;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventCount++;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventCount++;
+					})
+				);
 
 				// Archive the session (which also marks as read)
 				session.setArchived(true);
@@ -3065,15 +3292,17 @@ suite('AgentSessions', () => {
 				const oldSessionTiming: IChatSessionItem['timing'] = {
 					created: Date.UTC(2025, 10 /* November */, 1),
 					lastRequestStarted: Date.UTC(2025, 10 /* November */, 1),
-					lastRequestEnded: Date.UTC(2025, 10 /* November */, 2),
+					lastRequestEnded: Date.UTC(2025, 10 /* November */, 2)
 				};
 
 				const chatSessionType = chatSessionTestType;
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://old-session'),
-					label: 'Old Session',
-					timing: oldSessionTiming,
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://old-session'),
+						label: 'Old Session',
+						timing: oldSessionTiming
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionType, controller);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3086,9 +3315,11 @@ suite('AgentSessions', () => {
 				assert.strictEqual(session.isRead(), true);
 
 				let changeEventCount = 0;
-				disposables.add(viewModel.onDidChangeSessions(() => {
-					changeEventCount++;
-				}));
+				disposables.add(
+					viewModel.onDidChangeSessions(() => {
+						changeEventCount++;
+					})
+				);
 
 				// Archive the session
 				session.setArchived(true);
@@ -3106,7 +3337,7 @@ suite('AgentSessions', () => {
 		let viewModel: AgentSessionsModel;
 
 		class OpenChatWidgetService extends TestChatWidgetService {
-			private readonly widget = new class extends mock<IChatWidget>() { };
+			private readonly widget = new (class extends mock<IChatWidget>() {})();
 
 			constructor(private readonly openSessionResource: URI) {
 				super();
@@ -3124,13 +3355,13 @@ suite('AgentSessions', () => {
 
 			readonly mutations: { resource: string; isRead: boolean }[] = [];
 
-			constructor(private _items: IChatSessionItem[]) { }
+			constructor(private _items: IChatSessionItem[]) {}
 
 			get items(): readonly IChatSessionItem[] {
 				return this._items;
 			}
 
-			async refresh(): Promise<void> { }
+			async refresh(): Promise<void> {}
 
 			setItems(items: IChatSessionItem[]): void {
 				this._items = items;
@@ -3139,7 +3370,7 @@ suite('AgentSessions', () => {
 
 			setChatSessionItemRead(resource: URI, isRead: boolean): void {
 				this.mutations.push({ resource: resource.toString(), isRead });
-				this._items = this._items.map(item => isEqual(item.resource, resource) ? { ...item, isRead } : item);
+				this._items = this._items.map(item => (isEqual(item.resource, resource) ? { ...item, isRead } : item));
 				this._onDidChangeChatSessionItems.fire({ addedOrUpdated: this._items });
 			}
 		}
@@ -3147,7 +3378,7 @@ suite('AgentSessions', () => {
 		const sessionTiming: IChatSessionItem['timing'] = {
 			created: Date.UTC(2026, 1 /* February */, 1),
 			lastRequestStarted: Date.UTC(2026, 1 /* February */, 1),
-			lastRequestEnded: Date.UTC(2026, 1 /* February */, 2),
+			lastRequestEnded: Date.UTC(2026, 1 /* February */, 2)
 		};
 
 		setup(() => {
@@ -3168,47 +3399,56 @@ suite('AgentSessions', () => {
 		test('keeps an open session read when a later provider unread update arrives', async () => {
 			return runWithFakedTimers({}, async () => {
 				const resource = URI.parse('test-type://owned-session');
-				const controller = new ReadOwningController([{
-					resource,
-					label: 'Owned Session',
-					timing: sessionTiming,
-					isRead: true,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource,
+						label: 'Owned Session',
+						timing: sessionTiming,
+						isRead: true
+					}
+				]);
 				instantiationService.stub(IChatWidgetService, new OpenChatWidgetService(resource));
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 
-				controller.setItems([{
-					resource,
-					label: 'Owned Session',
-					timing: sessionTiming,
-					isRead: false,
-				}]);
+				controller.setItems([
+					{
+						resource,
+						label: 'Owned Session',
+						timing: sessionTiming,
+						isRead: false
+					}
+				]);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					mutations: controller.mutations,
-					isRead: viewModel.sessions[0].isRead(),
-					isMarkedUnread: viewModel.sessions[0].isMarkedUnread(),
-				}, {
-					mutations: [{ resource: 'test-type://owned-session', isRead: true }],
-					isRead: true,
-					isMarkedUnread: false,
-				});
+				assert.deepStrictEqual(
+					{
+						mutations: controller.mutations,
+						isRead: viewModel.sessions[0].isRead(),
+						isMarkedUnread: viewModel.sessions[0].isMarkedUnread()
+					},
+					{
+						mutations: [{ resource: 'test-type://owned-session', isRead: true }],
+						isRead: true,
+						isMarkedUnread: false
+					}
+				);
 			});
 		});
 
 		test('preserves an explicit unread update for an open session', async () => {
 			return runWithFakedTimers({}, async () => {
 				const resource = URI.parse('test-type://owned-session');
-				const controller = new ReadOwningController([{
-					resource,
-					label: 'Owned Session',
-					timing: sessionTiming,
-					isRead: true,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource,
+						label: 'Owned Session',
+						timing: sessionTiming,
+						isRead: true
+					}
+				]);
 				instantiationService.stub(IChatWidgetService, new OpenChatWidgetService(resource));
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
@@ -3218,26 +3458,31 @@ suite('AgentSessions', () => {
 				viewModel.sessions[0].setRead(false);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					mutations: controller.mutations,
-					isRead: viewModel.sessions[0].isRead(),
-					isMarkedUnread: viewModel.sessions[0].isMarkedUnread(),
-				}, {
-					mutations: [{ resource: 'test-type://owned-session', isRead: false }],
-					isRead: false,
-					isMarkedUnread: true,
-				});
+				assert.deepStrictEqual(
+					{
+						mutations: controller.mutations,
+						isRead: viewModel.sessions[0].isRead(),
+						isMarkedUnread: viewModel.sessions[0].isMarkedUnread()
+					},
+					{
+						mutations: [{ resource: 'test-type://owned-session', isRead: false }],
+						isRead: false,
+						isMarkedUnread: true
+					}
+				);
 			});
 		});
 
 		test('reads the provider value and routes mutations back to it', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new ReadOwningController([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					timing: sessionTiming,
-					isRead: false,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						timing: sessionTiming,
+						isRead: false
+					}
+				]);
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3245,36 +3490,41 @@ suite('AgentSessions', () => {
 
 				const initial = {
 					isRead: viewModel.sessions[0].isRead(),
-					isMarkedUnread: viewModel.sessions[0].isMarkedUnread(),
+					isMarkedUnread: viewModel.sessions[0].isMarkedUnread()
 				};
 
 				viewModel.sessions[0].setRead(true);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					initial,
-					mutations: controller.mutations,
-					afterMarkRead: {
-						isRead: viewModel.sessions[0].isRead(),
-						isMarkedUnread: viewModel.sessions[0].isMarkedUnread(),
+				assert.deepStrictEqual(
+					{
+						initial,
+						mutations: controller.mutations,
+						afterMarkRead: {
+							isRead: viewModel.sessions[0].isRead(),
+							isMarkedUnread: viewModel.sessions[0].isMarkedUnread()
+						}
 					},
-				}, {
-					initial: { isRead: false, isMarkedUnread: true },
-					mutations: [{ resource: 'test-type://owned-session', isRead: true }],
-					afterMarkRead: { isRead: true, isMarkedUnread: false },
-				});
+					{
+						initial: { isRead: false, isMarkedUnread: true },
+						mutations: [{ resource: 'test-type://owned-session', isRead: true }],
+						afterMarkRead: { isRead: true, isMarkedUnread: false }
+					}
+				);
 			});
 		});
 
 		test('provider unread wins over the local heuristics', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new ReadOwningController([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					// Old enough that the local baseline heuristic would call it read.
-					timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
-					isRead: false,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						// Old enough that the local baseline heuristic would call it read.
+						timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
+						isRead: false
+					}
+				]);
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3283,24 +3533,29 @@ suite('AgentSessions', () => {
 
 				// The migration hands the locally-read state to the provider rather
 				// than overriding it locally, keeping the provider authoritative.
-				assert.deepStrictEqual({
-					mutations: controller.mutations,
-					isRead: viewModel.sessions[0].isRead(),
-				}, {
-					mutations: [{ resource: 'test-type://owned-session', isRead: true }],
-					isRead: true,
-				});
+				assert.deepStrictEqual(
+					{
+						mutations: controller.mutations,
+						isRead: viewModel.sessions[0].isRead()
+					},
+					{
+						mutations: [{ resource: 'test-type://owned-session', isRead: true }],
+						isRead: true
+					}
+				);
 			});
 		});
 
 		test('does not migrate a session the provider already reports as read', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new ReadOwningController([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					timing: sessionTiming,
-					isRead: true,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						timing: sessionTiming,
+						isRead: true
+					}
+				]);
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3311,44 +3566,54 @@ suite('AgentSessions', () => {
 			});
 		});
 
-		test('hands a migrated Copilot CLI session\'s legacy read state to the agent host', async () => {
+		test(`hands a migrated Copilot CLI session's legacy read state to the agent host`, async () => {
 			return runWithFakedTimers({}, async () => {
 				const legacyRead = URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/read' });
 				const legacyUnread = URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: '/unread' });
-				disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_EH_SCHEME, new StaticChatSessionItemController([
-					{ resource: legacyRead, label: 'Read', timing: sessionTiming },
-					{ resource: legacyUnread, label: 'Unread', timing: sessionTiming },
-				])));
+				disposables.add(
+					mockChatSessionsService.registerChatSessionItemController(
+						COPILOT_CLI_EH_SCHEME,
+						new StaticChatSessionItemController([
+							{ resource: legacyRead, label: 'Read', timing: sessionTiming },
+							{ resource: legacyUnread, label: 'Unread', timing: sessionTiming }
+						])
+					)
+				);
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
 				await viewModel.resolve(undefined);
 				viewModel.sessions.find(session => isEqual(session.resource, legacyRead))!.setRead(true);
 				viewModel.sessions.find(session => isEqual(session.resource, legacyUnread))!.setRead(false);
 
 				// The agent host lists both twins as unread before they are opened.
-				const controller = new ReadOwningController(['/read', '/unread'].map(path => ({
-					resource: URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path }),
-					label: path,
-					timing: sessionTiming,
-					isRead: false,
-				})));
+				const controller = new ReadOwningController(
+					['/read', '/unread'].map(path => ({
+						resource: URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path }),
+						label: path,
+						timing: sessionTiming,
+						isRead: false
+					}))
+				);
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, controller));
 				await viewModel.resolve(undefined);
 				await viewModel.resolve(undefined); // pick up the provider echo
 
-				assert.deepStrictEqual({
-					mutations: controller.mutations,
-					twins: viewModel.sessions.map(session => ({ resource: session.resource.toString(), isRead: session.isRead() })),
-				}, {
-					mutations: [{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/read`, isRead: true }],
-					twins: [
-						{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/read`, isRead: true },
-						{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/unread`, isRead: false },
-					],
-				});
+				assert.deepStrictEqual(
+					{
+						mutations: controller.mutations,
+						twins: viewModel.sessions.map(session => ({ resource: session.resource.toString(), isRead: session.isRead() }))
+					},
+					{
+						mutations: [{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/read`, isRead: true }],
+						twins: [
+							{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/read`, isRead: true },
+							{ resource: `${COPILOT_CLI_LOCAL_AH_SCHEME}:/unread`, isRead: false }
+						]
+					}
+				);
 			});
 		});
 
-		test('keeps a migrated Copilot CLI session\'s read state locally until it is opened, because the host drops read toggles', async () => {
+		test(`keeps a migrated Copilot CLI session's read state locally until it is opened, because the host drops read toggles`, async () => {
 			return runWithFakedTimers({}, async () => {
 				/** Mirrors the real host: read toggles on an un-opened adoptable row are dropped. */
 				class DroppingController extends ReadOwningController {
@@ -3364,15 +3629,20 @@ suite('AgentSessions', () => {
 				const legacy = (path: string) => URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path });
 				const twin = (path: string) => URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path });
 				// Earlier window: the user marked /unread unread and read /read in the legacy list.
-				instantiationService.get(IStorageService).store('agentSessions.state.cache', JSON.stringify([
-					{ resource: legacy('/unread').toString(), read: -1 },
-					{ resource: legacy('/read').toString(), read: Date.UTC(2026, 1 /* February */, 3) },
-				]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+				instantiationService.get(IStorageService).store(
+					'agentSessions.state.cache',
+					JSON.stringify([
+						{ resource: legacy('/unread').toString(), read: -1 },
+						{ resource: legacy('/read').toString(), read: Date.UTC(2026, 1 /* February */, 3) }
+					]),
+					StorageScope.WORKSPACE,
+					StorageTarget.MACHINE
+				);
 				// The host announces both un-opened twins: /unread with its default read, /read as unread.
 				const adoptable = { [SESSION_META_EHCLI_ADOPTABLE_KEY]: true };
 				const controller = new DroppingController([
 					{ resource: twin('/unread'), label: 'Unread', timing: sessionTiming, isRead: true, metadata: adoptable },
-					{ resource: twin('/read'), label: 'Read', timing: sessionTiming, isRead: false, metadata: adoptable },
+					{ resource: twin('/read'), label: 'Read', timing: sessionTiming, isRead: false, metadata: adoptable }
 				]);
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(COPILOT_CLI_LOCAL_AH_SCHEME, controller));
 				const rows = () => viewModel.sessions.map(session => ({ resource: session.resource.toString(), isRead: session.isRead() }));
@@ -3390,27 +3660,36 @@ suite('AgentSessions', () => {
 				// one-shot hand-off now promotes the legacy read date.
 				controller.setItems([
 					{ resource: twin('/unread'), label: 'Unread', timing: sessionTiming, isRead: true },
-					{ resource: twin('/read'), label: 'Read', timing: sessionTiming, isRead: false },
+					{ resource: twin('/read'), label: 'Read', timing: sessionTiming, isRead: false }
 				]);
 				await viewModel.resolve(undefined);
 				await viewModel.resolve(undefined); // pick up the provider echo
 
-				assert.deepStrictEqual({ initial, afterMarkRead, mutationsBeforeOpen, afterOpen: rows(), mutationsAfterOpen: controller.mutations.slice(mutationsBeforeOpen.length) }, {
-					initial: [
-						{ resource: twin('/unread').toString(), isRead: false },
-						{ resource: twin('/read').toString(), isRead: true },
-					],
-					afterMarkRead: [
-						{ resource: twin('/unread').toString(), isRead: true },
-						{ resource: twin('/read').toString(), isRead: true },
-					],
-					mutationsBeforeOpen: [],
-					afterOpen: [
-						{ resource: twin('/unread').toString(), isRead: true },
-						{ resource: twin('/read').toString(), isRead: true },
-					],
-					mutationsAfterOpen: [{ resource: twin('/read').toString(), isRead: true }],
-				});
+				assert.deepStrictEqual(
+					{
+						initial,
+						afterMarkRead,
+						mutationsBeforeOpen,
+						afterOpen: rows(),
+						mutationsAfterOpen: controller.mutations.slice(mutationsBeforeOpen.length)
+					},
+					{
+						initial: [
+							{ resource: twin('/unread').toString(), isRead: false },
+							{ resource: twin('/read').toString(), isRead: true }
+						],
+						afterMarkRead: [
+							{ resource: twin('/unread').toString(), isRead: true },
+							{ resource: twin('/read').toString(), isRead: true }
+						],
+						mutationsBeforeOpen: [],
+						afterOpen: [
+							{ resource: twin('/unread').toString(), isRead: true },
+							{ resource: twin('/read').toString(), isRead: true }
+						],
+						mutationsAfterOpen: [{ resource: twin('/read').toString(), isRead: true }]
+					}
+				);
 			});
 		});
 
@@ -3419,12 +3698,14 @@ suite('AgentSessions', () => {
 				// A session carried over from a cache predating the field reports
 				// `undefined`; consuming the one-shot flag here would lose the
 				// hand-off for good.
-				const controller = new ReadOwningController([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
-					isRead: undefined,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
+						isRead: undefined
+					}
+				]);
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3432,32 +3713,39 @@ suite('AgentSessions', () => {
 
 				const beforeReport = controller.mutations.length;
 
-				controller.setItems([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
-					isRead: false,
-				}]);
+				controller.setItems([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
+						isRead: false
+					}
+				]);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					beforeReport,
-					mutations: controller.mutations,
-				}, {
-					beforeReport: 0,
-					mutations: [{ resource: 'test-type://owned-session', isRead: true }],
-				});
+				assert.deepStrictEqual(
+					{
+						beforeReport,
+						mutations: controller.mutations
+					},
+					{
+						beforeReport: 0,
+						mutations: [{ resource: 'test-type://owned-session', isRead: true }]
+					}
+				);
 			});
 		});
 
 		test('does not resurrect read state on a later refresh after marking unread', async () => {
 			return runWithFakedTimers({}, async () => {
-				const controller = new ReadOwningController([{
-					resource: URI.parse('test-type://owned-session'),
-					label: 'Owned Session',
-					timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
-					isRead: false,
-				}]);
+				const controller = new ReadOwningController([
+					{
+						resource: URI.parse('test-type://owned-session'),
+						label: 'Owned Session',
+						timing: { created: 1, lastRequestStarted: 1, lastRequestEnded: 1 },
+						isRead: false
+					}
+				]);
 
 				disposables.add(mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller));
 				viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3467,16 +3755,19 @@ suite('AgentSessions', () => {
 				viewModel.sessions[0].setRead(false);
 				await viewModel.resolve(undefined);
 
-				assert.deepStrictEqual({
-					mutations: controller.mutations,
-					isRead: viewModel.sessions[0].isRead(),
-				}, {
-					mutations: [
-						{ resource: 'test-type://owned-session', isRead: true },
-						{ resource: 'test-type://owned-session', isRead: false },
-					],
-					isRead: false,
-				});
+				assert.deepStrictEqual(
+					{
+						mutations: controller.mutations,
+						isRead: viewModel.sessions[0].isRead()
+					},
+					{
+						mutations: [
+							{ resource: 'test-type://owned-session', isRead: true },
+							{ resource: 'test-type://owned-session', isRead: false }
+						],
+						isRead: false
+					}
+				);
 			});
 		});
 	});
@@ -3508,14 +3799,18 @@ suite('AgentSessions', () => {
 				const controller: IChatSessionItemController = {
 					onDidChangeChatSessionItems: Event.None,
 					refresh: async () => {
-						_items = [{
-							resource: URI.parse('test://session-1'),
-							label: 'Test Session',
-							status: sessionStatus,
-							timing: makeNewSessionTiming()
-						}];
+						_items = [
+							{
+								resource: URI.parse('test://session-1'),
+								label: 'Test Session',
+								status: sessionStatus,
+								timing: makeNewSessionTiming()
+							}
+						];
 					},
-					get items() { return _items; }
+					get items() {
+						return _items;
+					}
 				};
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
@@ -3545,7 +3840,9 @@ suite('AgentSessions', () => {
 							_items = [];
 						}
 					},
-					get items() { return _items; }
+					get items() {
+						return _items;
+					}
 				};
 
 				mockChatSessionsService.registerChatSessionItemController(chatSessionTestType, controller);
@@ -3578,7 +3875,10 @@ suite('AgentSessions', () => {
 
 		test('should return detailed Local provider description', () => {
 			const description = getAgentSessionProviderDescription(AgentSessionProviders.Local);
-			assert.strictEqual(description, 'Run tasks within VS Code\'s long-standing proprietary agent harness. The agent works in VS Code\'s extension host, iterates via chat, and works interactively to implement changes on your main workspace.');
+			assert.strictEqual(
+				description,
+				`Run tasks within VS Code's long-standing proprietary agent harness. The agent works in VS Code's extension host, iterates via chat, and works interactively to implement changes on your main workspace.`
+			);
 		});
 
 		test('should return correct name for Background provider', () => {
@@ -3618,7 +3918,10 @@ suite('AgentSessions', () => {
 
 		test('should return detailed AgentHostCopilot provider description', () => {
 			const description = getAgentSessionProviderDescription(AgentSessionProviders.AgentHostCopilot);
-			assert.strictEqual(description, 'Run tasks using the Copilot SDK, which is the agent experience shared consistently across GitHub Copilot products. The agent works in the Agent Host, which lets sessions continue in the background, independently of an editor window.');
+			assert.strictEqual(
+				description,
+				'Run tasks using the Copilot SDK, which is the agent experience shared consistently across GitHub Copilot products. The agent works in the Agent Host, which lets sessions continue in the background, independently of an editor window.'
+			);
 		});
 
 		test('should return correct name for Growth provider', () => {
@@ -3732,12 +4035,14 @@ suite('AgentSessions', () => {
 				instantiationService.stub(ILifecycleService, disposables.add(new TestLifecycleService()));
 
 				const customIcon = ThemeIcon.fromId('beaker');
-				const controller = new StaticChatSessionItemController([{
-					resource: URI.parse('test://session-1'),
-					label: 'Test Session',
-					iconPath: customIcon,
-					timing: makeNewSessionTiming()
-				}]);
+				const controller = new StaticChatSessionItemController([
+					{
+						resource: URI.parse('test://session-1'),
+						label: 'Test Session',
+						iconPath: customIcon,
+						timing: makeNewSessionTiming()
+					}
+				]);
 
 				mockChatSessionsService.registerChatSessionItemController('custom-type', controller);
 				const viewModel = disposables.add(instantiationService.createInstance(AgentSessionsModel));
@@ -3840,12 +4145,15 @@ suite('AgentSessions', () => {
 			mockChatSessionsService = new MockChatSessionsService();
 			instantiationService = disposables.add(workbenchInstantiationService(undefined, disposables));
 			instantiationService.stub(IChatSessionsService, mockChatSessionsService);
-			instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = new class extends mock<IAgentSessionsService['model']>() {
-					override readonly sessions = [];
-					override readonly onDidChangeSessions = Event.None;
-				}();
-			}());
+			instantiationService.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = new (class extends mock<IAgentSessionsService['model']>() {
+						override readonly sessions = [];
+						override readonly onDidChangeSessions = Event.None;
+					})();
+				})()
+			);
 		});
 
 		teardown(() => {
@@ -3855,14 +4163,13 @@ suite('AgentSessions', () => {
 		ensureNoDisposablesAreLeakedInTestSuite();
 
 		test('should respond to onDidChangeAvailability', () => {
-			const filter = disposables.add(instantiationService.createInstance(
-				AgentSessionsFilter,
-				{ filterMenuId: MenuId.ViewTitle }
-			));
+			const filter = disposables.add(instantiationService.createInstance(AgentSessionsFilter, { filterMenuId: MenuId.ViewTitle }));
 
-			disposables.add(filter.onDidChange(() => {
-				// Event handler registered to verify filter responds to availability changes
-			}));
+			disposables.add(
+				filter.onDidChange(() => {
+					// Event handler registered to verify filter responds to availability changes
+				})
+			);
 
 			// Trigger availability change
 			mockChatSessionsService.fireDidChangeAvailability();
@@ -3871,7 +4178,6 @@ suite('AgentSessions', () => {
 			// We can't directly test action registration but we verified event handling
 		});
 	});
-
 }); // End of Agent Sessions suite
 
 const chatSessionTestType = 'test-type';
@@ -3894,6 +4200,6 @@ function makeNewSessionTiming(options?: {
 	return {
 		created: options?.created ?? now,
 		lastRequestStarted: options?.lastRequestStarted,
-		lastRequestEnded: options?.lastRequestEnded,
+		lastRequestEnded: options?.lastRequestEnded
 	};
 }

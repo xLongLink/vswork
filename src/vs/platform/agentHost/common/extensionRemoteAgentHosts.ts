@@ -69,8 +69,8 @@ export function toExtensionRemoteAgentHostEntry(host: IExtensionRemoteAgentHost)
 			type: RemoteAgentHostEntryType.Extension,
 			address: host.address,
 			extensionId: host.extensionId,
-			extensionDisplayName: host.extensionDisplayName,
-		},
+			extensionDisplayName: host.extensionDisplayName
+		}
 	};
 }
 
@@ -93,24 +93,34 @@ export class ExtensionRemoteAgentHostsService extends Disposable implements IExt
 
 	readonly connectableEntries = derived<readonly IRemoteAgentHostEntry[]>(this, reader => {
 		const disconnected = this._disconnectedAddresses.read(reader);
-		return this.hosts.read(reader).filter(host => !disconnected.has(host.address)).map(toExtensionRemoteAgentHostEntry);
+		return this.hosts
+			.read(reader)
+			.filter(host => !disconnected.has(host.address))
+			.map(toExtensionRemoteAgentHostEntry);
 	});
 
-	constructor(
-		@IStorageService private readonly _storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly _storageService: IStorageService) {
 		super();
 		this._updateDisconnectedAddresses(this._readDisconnectedAddresses());
-		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, DISCONNECTED_STORAGE_KEY, this._store)(() => {
-			this._updateDisconnectedAddresses(this._readDisconnectedAddresses());
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				DISCONNECTED_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._updateDisconnectedAddresses(this._readDisconnectedAddresses());
+			})
+		);
 	}
 
 	registerHost(host: IExtensionRemoteAgentHost): IDisposable {
 		const registration: IExtensionRemoteAgentHost = { ...host, address: normalizeRemoteAgentHostAddress(host.address) };
 		this._registrations.set([...this._registrations.get(), registration], undefined);
 		return toDisposable(() => {
-			this._registrations.set(this._registrations.get().filter(candidate => candidate !== registration), undefined);
+			this._registrations.set(
+				this._registrations.get().filter(candidate => candidate !== registration),
+				undefined
+			);
 		});
 	}
 

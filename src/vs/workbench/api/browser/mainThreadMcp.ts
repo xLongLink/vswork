@@ -22,7 +22,19 @@ import { McpServerPolicyValues } from '../../../platform/mcp/common/allowedMcpSe
 import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
 import { ISecretStorageService } from '../../../platform/secrets/common/secrets.js';
 import { IMcpMessageTransport, IMcpRegistry } from '../../contrib/mcp/common/mcpRegistryTypes.js';
-import { extensionPrefixedIdentifier, McpCollectionDefinition, McpCollectionProvenance, McpCollectionSortOrder, McpConnectionState, McpServerDefinition, McpServerLaunch, McpServerTransportType, McpServerTrust, mcpOAuthClientSecretStorageKey, UserInteractionRequiredError } from '../../contrib/mcp/common/mcpTypes.js';
+import {
+	extensionPrefixedIdentifier,
+	McpCollectionDefinition,
+	McpCollectionProvenance,
+	McpCollectionSortOrder,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportType,
+	McpServerTrust,
+	mcpOAuthClientSecretStorageKey,
+	UserInteractionRequiredError
+} from '../../contrib/mcp/common/mcpTypes.js';
 import { IMcpEnterpriseManagedAuthIdpConfig, mcpEnterpriseManagedAuthIdpSection } from '../../contrib/mcp/common/mcpConfiguration.js';
 import { MCP } from '../../contrib/mcp/common/modelContextProtocol.js';
 import { IAuthenticationMcpAccessService } from '../../services/authentication/browser/authenticationMcpAccessService.js';
@@ -34,11 +46,18 @@ import { ExtensionHostKind, extensionHostKindToString } from '../../services/ext
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
-import { ExtHostContext, ExtHostMcpShape, IMcpAuthenticationDetails, IMcpAuthenticationOptions, IAuthMetadataSource, MainContext, MainThreadMcpShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostMcpShape,
+	IMcpAuthenticationDetails,
+	IMcpAuthenticationOptions,
+	IAuthMetadataSource,
+	MainContext,
+	MainThreadMcpShape
+} from '../common/extHost.protocol.js';
 
 @extHostNamedCustomer(MainContext.MainThreadMcp)
 export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
-
 	private _serverIdCounter = 0;
 
 	private readonly _servers = new Map<number, ExtHostMcpServerLaunch>();
@@ -47,10 +66,15 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 	private readonly _serverPolicyValues = new Map<number, McpServerPolicyValues>();
 	private readonly _serverAuthTracking = new McpServerAuthTracker();
 	private readonly _proxy: Proxied<ExtHostMcpShape>;
-	private readonly _collectionDefinitions = this._register(new DisposableMap<string, {
-		servers: ISettableObservable<readonly McpServerDefinition[]>;
-		dispose(): void;
-	}>());
+	private readonly _collectionDefinitions = this._register(
+		new DisposableMap<
+			string,
+			{
+				servers: ISettableObservable<readonly McpServerDefinition[]>;
+				dispose(): void;
+			}
+		>()
+	);
 
 	constructor(
 		private readonly _extHostContext: IExtHostContext,
@@ -60,98 +84,108 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		@IAuthenticationMcpService private readonly authenticationMcpServersService: IAuthenticationMcpService,
 		@IAuthenticationMcpAccessService private readonly authenticationMCPServerAccessService: IAuthenticationMcpAccessService,
 		@IAuthenticationMcpUsageService private readonly authenticationMCPServerUsageService: IAuthenticationMcpUsageService,
-		@IDynamicAuthenticationProviderStorageService private readonly _dynamicAuthenticationProviderStorageService: IDynamicAuthenticationProviderStorageService,
+		@IDynamicAuthenticationProviderStorageService
+		private readonly _dynamicAuthenticationProviderStorageService: IDynamicAuthenticationProviderStorageService,
 		@IExtensionService private readonly _extensionService: IExtensionService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ISecretStorageService private readonly _secretStorageService: ISecretStorageService,
-		@IAllowedMcpServersService private readonly _allowedMcpServersService: IAllowedMcpServersService,
+		@IAllowedMcpServersService private readonly _allowedMcpServersService: IAllowedMcpServersService
 	) {
 		super();
 		this._register(_authenticationService.onDidChangeSessions(e => this._onDidChangeAuthSessions(e.providerId, e.label)));
-		const proxy = this._proxy = _extHostContext.getProxy(ExtHostContext.ExtHostMcp);
-		this._register(this._allowedMcpServersService.onDidChangeAllowedMcpServers(() => {
-			for (const [id, urls] of this._serverRequestUrls) {
-				const definition = this._serverDefinitions.get(id);
-				if (!definition) {
-					continue;
-				}
-				for (const url of urls) {
-					const allowed = this._allowedMcpServersService.isServerAllowed({ name: definition.label, url, policyValues: this._serverPolicyValues.get(id) });
-					if (allowed !== true) {
-						this.$onDidChangeState(id, { state: McpConnectionState.Kind.Error, message: allowed.value });
-						proxy.$stopMcp(id);
-						break;
+		const proxy = (this._proxy = _extHostContext.getProxy(ExtHostContext.ExtHostMcp));
+		this._register(
+			this._allowedMcpServersService.onDidChangeAllowedMcpServers(() => {
+				for (const [id, urls] of this._serverRequestUrls) {
+					const definition = this._serverDefinitions.get(id);
+					if (!definition) {
+						continue;
+					}
+					for (const url of urls) {
+						const allowed = this._allowedMcpServersService.isServerAllowed({
+							name: definition.label,
+							url,
+							policyValues: this._serverPolicyValues.get(id)
+						});
+						if (allowed !== true) {
+							this.$onDidChangeState(id, { state: McpConnectionState.Kind.Error, message: allowed.value });
+							proxy.$stopMcp(id);
+							break;
+						}
 					}
 				}
-			}
-		}));
-		this._register(this._mcpRegistry.registerDelegate({
-			// Prefer Node.js extension hosts when they're available. No CORS issues etc.
-			priority: _extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker ? 0 : 1,
-			waitForInitialProviderPromises() {
-				return proxy.$waitForInitialCollectionProviders();
-			},
-			canStart(collection, serverDefinition) {
-				if (collection.remoteAuthority !== _extHostContext.remoteAuthority) {
-					return false;
-				}
-				if (serverDefinition.launch.type === McpServerTransportType.Stdio && _extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker) {
-					return false;
-				}
-				return true;
-			},
-			async substituteVariables(serverDefinition, launch) {
-				const ser = await proxy.$substituteVariables(serverDefinition.variableReplacement?.folder?.uri, McpServerLaunch.toSerialized(launch));
-				return McpServerLaunch.fromSerialized(ser);
-			},
-			async expandEnvironmentVariables(serverDefinition, launch) {
-				if (!serverDefinition.environmentVariableExpansion) {
+			})
+		);
+		this._register(
+			this._mcpRegistry.registerDelegate({
+				// Prefer Node.js extension hosts when they're available. No CORS issues etc.
+				priority: _extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker ? 0 : 1,
+				waitForInitialProviderPromises() {
+					return proxy.$waitForInitialCollectionProviders();
+				},
+				canStart(collection, serverDefinition) {
+					if (collection.remoteAuthority !== _extHostContext.remoteAuthority) {
+						return false;
+					}
+					if (
+						serverDefinition.launch.type === McpServerTransportType.Stdio &&
+						_extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker
+					) {
+						return false;
+					}
+					return true;
+				},
+				async substituteVariables(serverDefinition, launch) {
+					const ser = await proxy.$substituteVariables(serverDefinition.variableReplacement?.folder?.uri, McpServerLaunch.toSerialized(launch));
+					return McpServerLaunch.fromSerialized(ser);
+				},
+				async expandEnvironmentVariables(serverDefinition, launch) {
+					if (!serverDefinition.environmentVariableExpansion) {
+						return launch;
+					}
+					const ser = await proxy.$expandEnvironmentVariables(McpServerLaunch.toSerialized(launch), serverDefinition.environmentVariableExpansion);
+					return McpServerLaunch.fromSerialized(ser);
+				},
+				resolvePolicyVariables: values => proxy.$resolveMcpPolicyVariables(values),
+				start: (_collection, serverDefiniton, resolveLaunch, options) => {
+					const id = ++this._serverIdCounter;
+					const launch = new ExtHostMcpServerLaunch(_extHostContext.extensionHostKind, id, proxy);
+					this._servers.set(id, launch);
+					this._serverDefinitions.set(id, serverDefiniton);
+					if (options?.policyValues) {
+						this._serverPolicyValues.set(id, options.policyValues);
+					}
+					if (resolveLaunch.type === McpServerTransportType.HTTP) {
+						this._serverRequestUrls.set(id, new Set([resolveLaunch.uri.toString(true)]));
+					}
+					proxy.$startMcp(id, {
+						launch: resolveLaunch,
+						defaultCwd: serverDefiniton.defaultCwd ?? serverDefiniton.variableReplacement?.folder?.uri,
+						errorOnUserInteraction: options?.errorOnUserInteraction
+					});
+
 					return launch;
 				}
-				const ser = await proxy.$expandEnvironmentVariables(McpServerLaunch.toSerialized(launch), serverDefinition.environmentVariableExpansion);
-				return McpServerLaunch.fromSerialized(ser);
-			},
-			resolvePolicyVariables: values => proxy.$resolveMcpPolicyVariables(values),
-			start: (_collection, serverDefiniton, resolveLaunch, options) => {
-				const id = ++this._serverIdCounter;
-				const launch = new ExtHostMcpServerLaunch(
-					_extHostContext.extensionHostKind,
-					id,
-					proxy,
-				);
-				this._servers.set(id, launch);
-				this._serverDefinitions.set(id, serverDefiniton);
-				if (options?.policyValues) {
-					this._serverPolicyValues.set(id, options.policyValues);
-				}
-				if (resolveLaunch.type === McpServerTransportType.HTTP) {
-					this._serverRequestUrls.set(id, new Set([resolveLaunch.uri.toString(true)]));
-				}
-				proxy.$startMcp(id, {
-					launch: resolveLaunch,
-					defaultCwd: serverDefiniton.defaultCwd ?? serverDefiniton.variableReplacement?.folder?.uri,
-					errorOnUserInteraction: options?.errorOnUserInteraction,
-				});
-
-				return launch;
-			},
-		}));
+			})
+		);
 
 		// Subscribe to MCP server definition changes and notify ext host
 		const onDidChangeMcpServerDefinitionsTrigger = this._register(new RunOnceScheduler(() => this._publishServerDefinitions(), 500));
-		this._register(autorun(reader => {
-			const collections = this._mcpRegistry.collections.read(reader);
-			// Read all server definitions to track changes
-			for (const collection of collections) {
-				collection.serverDefinitions.read(reader);
-			}
-			// Notify ext host that definitions changed (it will re-fetch if needed)
-			if (!onDidChangeMcpServerDefinitionsTrigger.isScheduled()) {
-				onDidChangeMcpServerDefinitionsTrigger.schedule();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const collections = this._mcpRegistry.collections.read(reader);
+				// Read all server definitions to track changes
+				for (const collection of collections) {
+					collection.serverDefinitions.read(reader);
+				}
+				// Notify ext host that definitions changed (it will re-fetch if needed)
+				if (!onDidChangeMcpServerDefinitionsTrigger.isScheduled()) {
+					onDidChangeMcpServerDefinitionsTrigger.schedule();
+				}
+			})
+		);
 
 		onDidChangeMcpServerDefinitionsTrigger.schedule();
 	}
@@ -186,20 +220,23 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 					provenance: McpCollectionProvenance.Extension,
 					source: extensionId,
 					order: McpCollectionSortOrder.Extension,
-					resolveServerLanch: collection.canResolveLaunch ? (async def => {
-						const r = await this._proxy.$resolveMcpLaunch(collection.id, def.label);
-						return r ? McpServerLaunch.fromSerialized(r) : undefined;
-					}) : undefined,
+					resolveServerLanch: collection.canResolveLaunch
+						? async def => {
+								const r = await this._proxy.$resolveMcpLaunch(collection.id, def.label);
+								return r ? McpServerLaunch.fromSerialized(r) : undefined;
+							}
+						: undefined,
 					trustBehavior: collection.isTrustedByDefault ? McpServerTrust.Kind.Trusted : McpServerTrust.Kind.TrustedOnNonce,
 					remoteAuthority: this._extHostContext.remoteAuthority,
-					serverDefinitions,
+					serverDefinitions
 				});
 			};
 
 			const whenClauseStr = mapFindFirst(this._extensionService.extensions, e =>
 				ExtensionIdentifier.equals(extensionId, e.identifier)
 					? e.contributes?.mcpServerDefinitionProviders?.find(p => extensionPrefixedIdentifier(extensionId, p.id) === collection.id)?.when
-					: undefined);
+					: undefined
+			);
 			const whenClause = whenClauseStr && ContextKeyExpr.deserialize(whenClauseStr);
 
 			if (!whenClause) {
@@ -219,7 +256,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 
 			this._collectionDefinitions.set(collection.id, {
 				servers: serverDefinitions,
-				dispose: () => store.dispose(),
+				dispose: () => store.dispose()
 			});
 		}
 	}
@@ -288,21 +325,32 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		return this._getSessionForProvider(id, server, providerId, scopes, { clientId: options.clientId }, options.errorOnUserInteraction);
 	}
 
-	async $getTokenFromServerMetadata(id: number, authDetails: IMcpAuthenticationDetails, { errorOnUserInteraction, forceNewRegistration, clientId }: IMcpAuthenticationOptions = {}): Promise<string | undefined> {
+	async $getTokenFromServerMetadata(
+		id: number,
+		authDetails: IMcpAuthenticationDetails,
+		{ errorOnUserInteraction, forceNewRegistration, clientId }: IMcpAuthenticationOptions = {}
+	): Promise<string | undefined> {
 		const server = this._serverDefinitions.get(id);
 		if (!server) {
 			return undefined;
 		}
 		const authorizationServer = URI.revive(authDetails.authorizationServer);
 		const resourceServer = authDetails.resourceMetadata?.resource ? URI.parse(authDetails.resourceMetadata.resource) : undefined;
-		const resolvedScopes = authDetails.scopes ?? authDetails.resourceMetadata?.scopes_supported ?? authDetails.authorizationServerMetadata.scopes_supported ?? [];
+		const resolvedScopes =
+			authDetails.scopes ?? authDetails.resourceMetadata?.scopes_supported ?? authDetails.authorizationServerMetadata.scopes_supported ?? [];
 
 		// Enterprise-managed servers route through an XAA / ID-JAG provider keyed by the user-configured
 		// SSO issuer instead of doing a per-server DCR against the resource's authorization server.
 		if (authDetails.enterpriseManaged) {
 			const resource = authDetails.resourceMetadata?.resource;
 			if (!resource) {
-				throw new Error(nls.localize('mcp.enterpriseManaged.missingResource', "The enterprise-managed MCP server '{0}' did not advertise a protected-resource metadata document with a 'resource' identifier.", server.label));
+				throw new Error(
+					nls.localize(
+						'mcp.enterpriseManaged.missingResource',
+						"The enterprise-managed MCP server '{0}' did not advertise a protected-resource metadata document with a 'resource' identifier.",
+						server.label
+					)
+				);
 			}
 			// Per ID-JAG (draft-ietf-oauth-identity-assertion-authz-grant), the token exchange
 			// `audience` is the *authorization server* of the resource — i.e. the issuer that will
@@ -311,7 +359,13 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 			const resourceAuthServers = authDetails.resourceMetadata?.authorization_servers ?? [];
 			const audience = resourceAuthServers[0];
 			if (!audience) {
-				throw new Error(nls.localize('mcp.enterpriseManaged.missingAS', "The enterprise-managed MCP server '{0}' did not advertise an `authorization_servers` entry in its protected-resource metadata.", server.label));
+				throw new Error(
+					nls.localize(
+						'mcp.enterpriseManaged.missingAS',
+						"The enterprise-managed MCP server '{0}' did not advertise an `authorization_servers` entry in its protected-resource metadata.",
+						server.label
+					)
+				);
 			}
 			// For XAA the scopes sent to the IdP token-exchange step are the *resource* scopes
 			// (e.g. "todos.read mcp.access"), NOT the IdP login scopes (openid/offline_access/…).
@@ -336,9 +390,21 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 					// Best-effort lookup; fall through.
 				}
 			}
-			return this._getSessionForProvider(id, server, xaaProviderId, xaaScopes, {
-				authorizationServer: issuer, clientId: resourceClientId, resource, audience, clientSecretStorageKey
-			}, errorOnUserInteraction, resourceClientSecret);
+			return this._getSessionForProvider(
+				id,
+				server,
+				xaaProviderId,
+				xaaScopes,
+				{
+					authorizationServer: issuer,
+					clientId: resourceClientId,
+					resource,
+					audience,
+					clientSecretStorageKey
+				},
+				errorOnUserInteraction,
+				resourceClientSecret
+			);
 		}
 
 		let providerId = await this._authenticationService.getOrActivateProviderIdForServer(authorizationServer, resourceServer);
@@ -381,32 +447,66 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		}
 
 		if (!providerId) {
-			const provider = await this._authenticationService.createDynamicAuthenticationProvider(authorizationServer, authDetails.authorizationServerMetadata, authDetails.resourceMetadata, resolvedClientId, clientSecret);
+			const provider = await this._authenticationService.createDynamicAuthenticationProvider(
+				authorizationServer,
+				authDetails.authorizationServerMetadata,
+				authDetails.resourceMetadata,
+				resolvedClientId,
+				clientSecret
+			);
 			if (!provider) {
 				return undefined;
 			}
 			providerId = provider.id;
 		}
 
-		return this._getSessionForProvider(id, server, providerId, resolvedScopes, {
-			authorizationServer, clientId: resolvedClientId, resource: authDetails.resourceMetadata?.resource, clientSecretStorageKey
-		}, errorOnUserInteraction, clientSecret);
+		return this._getSessionForProvider(
+			id,
+			server,
+			providerId,
+			resolvedScopes,
+			{
+				authorizationServer,
+				clientId: resolvedClientId,
+				resource: authDetails.resourceMetadata?.resource,
+				clientSecretStorageKey
+			},
+			errorOnUserInteraction,
+			clientSecret
+		);
 	}
 
 	private _ensureXaaIssuer(): URI {
 		const config = this._configurationService.getValue<IMcpEnterpriseManagedAuthIdpConfig | undefined>(mcpEnterpriseManagedAuthIdpSection) ?? {};
 		const configuredIssuer = config.issuer?.trim();
 		if (!configuredIssuer) {
-			throw new Error(nls.localize('mcp.enterpriseManaged.issuerMissing', "Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to be configured. Set it via enterprise policy (Windows Group Policy / macOS managed preferences / Linux `/etc/vscode/policy.json`) or, for local testing, by hand-editing `settings.json`."));
+			throw new Error(
+				nls.localize(
+					'mcp.enterpriseManaged.issuerMissing',
+					'Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to be configured. Set it via enterprise policy (Windows Group Policy / macOS managed preferences / Linux `/etc/vscode/policy.json`) or, for local testing, by hand-editing `settings.json`.'
+				)
+			);
 		}
 		let parsed: URI;
 		try {
 			parsed = URI.parse(configuredIssuer);
 		} catch {
-			throw new Error(nls.localize('mcp.enterpriseManaged.issuerInvalid', "Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to be a valid URL; got '{0}'.", configuredIssuer));
+			throw new Error(
+				nls.localize(
+					'mcp.enterpriseManaged.issuerInvalid',
+					"Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to be a valid URL; got '{0}'.",
+					configuredIssuer
+				)
+			);
 		}
 		if (parsed.scheme !== 'https' && parsed.scheme !== 'http') {
-			throw new Error(nls.localize('mcp.enterpriseManaged.issuerNotHttp', "Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to use the `https` or `http` scheme; got '{0}'.", configuredIssuer));
+			throw new Error(
+				nls.localize(
+					'mcp.enterpriseManaged.issuerNotHttp',
+					"Enterprise-managed MCP authentication requires `mcp.enterpriseManagedAuth.idp.issuer` to use the `https` or `http` scheme; got '{0}'.",
+					configuredIssuer
+				)
+			);
 		}
 		return parsed;
 	}
@@ -418,7 +518,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		scopes: string[],
 		authContext: IMcpServerAuthContext,
 		errorOnUserInteraction: boolean = false,
-		clientSecret?: string,
+		clientSecret?: string
 	): Promise<string | undefined> {
 		const { authorizationServer, clientId, resource, audience } = authContext;
 		const providerOptions = { authorizationServer, clientId, clientSecret, resource, audience };
@@ -439,13 +539,30 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		let session: AuthenticationSession;
 		if (sessions.length) {
 			// If we have an existing session preference, use that. If not, we'll return any valid session at the end of this function.
-			if (matchingAccountPreferenceSession && this.authenticationMCPServerAccessService.isAccessAllowedForUrl(providerId, matchingAccountPreferenceSession.account.label, server.id, mcpServerUrl)) {
-				this.authenticationMCPServerUsageService.addAccountUsage(providerId, matchingAccountPreferenceSession.account.label, scopes, server.id, server.label);
+			if (
+				matchingAccountPreferenceSession &&
+				this.authenticationMCPServerAccessService.isAccessAllowedForUrl(
+					providerId,
+					matchingAccountPreferenceSession.account.label,
+					server.id,
+					mcpServerUrl
+				)
+			) {
+				this.authenticationMCPServerUsageService.addAccountUsage(
+					providerId,
+					matchingAccountPreferenceSession.account.label,
+					scopes,
+					server.id,
+					server.label
+				);
 				this._serverAuthTracking.track(providerId, serverId, scopes, authContext);
 				return matchingAccountPreferenceSession.accessToken;
 			}
 			// If we only have one account for a single auth provider, lets just check if it's allowed and return it if it is.
-			if (!provider.supportsMultipleAccounts && this.authenticationMCPServerAccessService.isAccessAllowedForUrl(providerId, sessions[0].account.label, server.id, mcpServerUrl)) {
+			if (
+				!provider.supportsMultipleAccounts &&
+				this.authenticationMCPServerAccessService.isAccessAllowedForUrl(providerId, sessions[0].account.label, server.id, mcpServerUrl)
+			) {
 				this.authenticationMCPServerUsageService.addAccountUsage(providerId, sessions[0].account.label, scopes, server.id, server.label);
 				this._serverAuthTracking.track(providerId, serverId, scopes, authContext);
 				return sessions[0].accessToken;
@@ -468,29 +585,27 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 			session = provider.supportsMultipleAccounts
 				? await this.authenticationMcpServersService.selectSession(providerId, server.id, server.label, scopes, sessions, providerOptions)
 				: sessions[0];
-		}
-		else {
+		} else {
 			if (errorOnUserInteraction) {
 				throw new UserInteractionRequiredError('authentication');
 			}
 			const accountToCreate: AuthenticationSessionAccount | undefined = matchingAccountPreferenceSession?.account;
 			do {
-				session = await this._authenticationService.createSession(
-					providerId,
-					scopes,
-					{
-						...providerOptions,
-						activateImmediate: true,
-						account: accountToCreate
-					});
+				session = await this._authenticationService.createSession(providerId, scopes, {
+					...providerOptions,
+					activateImmediate: true,
+					account: accountToCreate
+				});
 			} while (
-				accountToCreate
-				&& accountToCreate.label !== session.account.label
-				&& !await this.continueWithIncorrectAccountPrompt(session.account.label, accountToCreate.label)
+				accountToCreate &&
+				accountToCreate.label !== session.account.label &&
+				!(await this.continueWithIncorrectAccountPrompt(session.account.label, accountToCreate.label))
 			);
 		}
 
-		this.authenticationMCPServerAccessService.updateAllowedMcpServers(providerId, session.account.label, [{ id: server.id, name: server.label, allowed: true, url: mcpServerUrl }]);
+		this.authenticationMCPServerAccessService.updateAllowedMcpServers(providerId, session.account.label, [
+			{ id: server.id, name: server.label, allowed: true, url: mcpServerUrl }
+		]);
 		this.authenticationMcpServersService.updateAccountPreference(server.id, providerId, session.account);
 		this.authenticationMCPServerUsageService.addAccountUsage(providerId, session.account.label, scopes, server.id, server.label);
 		this._serverAuthTracking.track(providerId, serverId, scopes, authContext);
@@ -499,8 +614,13 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 
 	private async continueWithIncorrectAccountPrompt(chosenAccountLabel: string, requestedAccountLabel: string): Promise<boolean> {
 		const result = await this.dialogService.prompt({
-			message: nls.localize('incorrectAccount', "Incorrect account detected"),
-			detail: nls.localize('incorrectAccountDetail', "The chosen account, {0}, does not match the requested account, {1}.", chosenAccountLabel, requestedAccountLabel),
+			message: nls.localize('incorrectAccount', 'Incorrect account detected'),
+			detail: nls.localize(
+				'incorrectAccountDetail',
+				'The chosen account, {0}, does not match the requested account, {1}.',
+				chosenAccountLabel,
+				requestedAccountLabel
+			),
 			type: Severity.Warning,
 			cancelButton: true,
 			buttons: [
@@ -512,7 +632,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 					label: nls.localize('loginWith', 'Login with {0}', requestedAccountLabel),
 					run: () => requestedAccountLabel
 				}
-			],
+			]
 		});
 
 		if (!result.result) {
@@ -544,17 +664,18 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 
 			try {
 				// Replay the original context, but resolve the current secret so rotation takes effect.
-				const clientSecret = context.clientSecretStorageKey
-					? await this._secretStorageService.get(context.clientSecretStorageKey)
-					: undefined;
+				const clientSecret = context.clientSecretStorageKey ? await this._secretStorageService.get(context.clientSecretStorageKey) : undefined;
 				await this._getSessionForProvider(serverId, serverDefinition, providerId, scopes, context, true, clientSecret);
 			} catch (e) {
 				if (UserInteractionRequiredError.is(e)) {
 					// Session is no longer valid, stop the server
-					server.pushLog(LogLevel.Warning, nls.localize('mcpAuthSessionRemoved', "Authentication session for {0} removed, stopping server", providerLabel));
+					server.pushLog(
+						LogLevel.Warning,
+						nls.localize('mcpAuthSessionRemoved', 'Authentication session for {0} removed, stopping server', providerLabel)
+					);
 					server.stop();
 				} else {
-					server.pushLog(LogLevel.Warning, nls.localize('mcpAuthRevalidationFailed', "Unable to revalidate authentication for {0}.", providerLabel));
+					server.pushLog(LogLevel.Warning, nls.localize('mcpAuthRevalidationFailed', 'Unable to revalidate authentication for {0}.', providerLabel));
 				}
 			}
 		}
@@ -564,8 +685,16 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		type McpAuthSetupClassification = {
 			owner: 'TylerLeonhardt';
 			comment: 'Tracks how MCP OAuth authentication setup was discovered and configured';
-			resourceMetadataSource: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How resource metadata was discovered (header, wellKnown, or none)' };
-			serverMetadataSource: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How authorization server metadata was discovered (resourceMetadata, wellKnown, or default)' };
+			resourceMetadataSource: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'How resource metadata was discovered (header, wellKnown, or none)';
+			};
+			serverMetadataSource: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'How authorization server metadata was discovered (resourceMetadata, wellKnown, or default)';
+			};
 		};
 		this._telemetryService.publicLog2<IAuthMetadataSource, McpAuthSetupClassification>('mcp/authSetup', data);
 	}
@@ -577,17 +706,17 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 
 		const buttons: IPromptButton<boolean | undefined>[] = [
 			{
-				label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
+				label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
 				run() {
 					return true;
-				},
+				}
 			}
 		];
 		const { result } = await this.dialogService.prompt({
 			type: Severity.Info,
 			message,
 			buttons,
-			cancelButton: true,
+			cancelButton: true
 		});
 
 		return result ?? false;
@@ -605,7 +734,6 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
 		super.dispose();
 	}
 }
-
 
 class ExtHostMcpServerLaunch extends Disposable implements IMcpMessageTransport {
 	public readonly state = observableValue<McpConnectionState>('mcpServerState', { state: McpConnectionState.Kind.Starting });
@@ -629,7 +757,8 @@ class ExtHostMcpServerLaunch extends Disposable implements IMcpMessageTransport 
 		}
 
 		if (parsed) {
-			if (Array.isArray(parsed)) { // streamable HTTP supports batching
+			if (Array.isArray(parsed)) {
+				// streamable HTTP supports batching
 				parsed.forEach(p => this._onDidReceiveMessage.fire(p));
 			} else {
 				this._onDidReceiveMessage.fire(parsed);
@@ -640,13 +769,15 @@ class ExtHostMcpServerLaunch extends Disposable implements IMcpMessageTransport 
 	constructor(
 		extHostKind: ExtensionHostKind,
 		private readonly _serverId: number,
-		private readonly _proxy: Proxied<ExtHostMcpShape>,
+		private readonly _proxy: Proxied<ExtHostMcpShape>
 	) {
 		super();
 
-		this._register(disposableTimeout(() => {
-			this.pushLog(LogLevel.Info, `Starting server from ${extensionHostKindToString(extHostKind)} extension host`);
-		}));
+		this._register(
+			disposableTimeout(() => {
+				this.pushLog(LogLevel.Info, `Starting server from ${extensionHostKindToString(extHostKind)} extension host`);
+			})
+		);
 	}
 
 	public stop(): Promise<void> {

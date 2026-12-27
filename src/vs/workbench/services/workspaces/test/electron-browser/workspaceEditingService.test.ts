@@ -54,36 +54,68 @@ class TestWorkspaceEditingService extends NativeWorkspaceEditingService {
 suite('NativeWorkspaceEditingService - extension host recovery', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function setupServices(remoteAuthority?: string, stopped = true, restartFailure?: Error, inAgentsMode = false, storageFailure?: Error, withHistory?: string[]) {
+	function setupServices(
+		remoteAuthority?: string,
+		stopped = true,
+		restartFailure?: Error,
+		inAgentsMode = false,
+		storageFailure?: Error,
+		withHistory?: string[]
+	) {
 		const calls: string[] = [];
 		const errors: (string | Error)[] = [];
 		const fileService = store.add(new FileService(new NullLogService()));
 		const backups = store.add(new TestBackupService(undefined, fileService, new NullLogService()));
-		const instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-			workingCopyBackupService: () => backups,
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService,
+				workingCopyBackupService: () => backups
+			},
+			store
+		);
 		instantiationService.stub(INativeHostService, {});
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override error(message: string | Error): void { errors.push(message); }
-		}());
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override error(message: string | Error): void {
+					errors.push(message);
+				}
+			})()
+		);
 		instantiationService.stub(INativeWorkbenchEnvironmentService, { remoteAuthority, userRoamingDataHome: URI.file('/user') });
 		instantiationService.stub(IExtensionService, {
-			stopExtensionHosts: async () => { calls.push('stop'); return stopped; },
+			stopExtensionHosts: async () => {
+				calls.push('stop');
+				return stopped;
+			},
 			startExtensionHosts: async () => {
 				calls.push('start');
 				if (restartFailure) {
 					throw restartFailure;
 				}
-			},
+			}
 		});
-		instantiationService.stub(IHostService, { reload: async () => { calls.push('reload'); } });
+		instantiationService.stub(IHostService, {
+			reload: async () => {
+				calls.push('reload');
+			}
+		});
 		const agentsModeChanged = store.add(new Emitter<boolean>());
 		instantiationService.stub(IAgentsModeService, {
-			get isActive() { return inAgentsMode; },
+			get isActive() {
+				return inAgentsMode;
+			},
 			onDidChange: agentsModeChanged.event,
-			setActive: async (active: boolean) => { calls.push(`agentsMode:${active}`); inAgentsMode = active; agentsModeChanged.fire(active); },
-			reenter: async () => { calls.push('agentsMode:reenter'); inAgentsMode = true; agentsModeChanged.fire(true); },
+			setActive: async (active: boolean) => {
+				calls.push(`agentsMode:${active}`);
+				inAgentsMode = active;
+				agentsModeChanged.fire(active);
+			},
+			reenter: async () => {
+				calls.push('agentsMode:reenter');
+				inAgentsMode = true;
+				agentsModeChanged.fire(true);
+			}
 		});
 		const contextService = instantiationService.get(IWorkspaceContextService) as TestContextService;
 		contextService.setWorkspace(testWorkspace(URI.file('/old')));
@@ -92,18 +124,27 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 		let historyService: HistoryService | undefined;
 		if (withHistory) {
 			// A real history on the window's storage, with the given history from before
-			storageService.store('history.entries', JSON.stringify(withHistory.map(path => ({ editor: { resource: URI.file(path).toString() } }))), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			storageService.store(
+				'history.entries',
+				JSON.stringify(withHistory.map(path => ({ editor: { resource: URI.file(path).toString() } }))),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 			historyService = store.add(instantiationService.createInstance(HistoryService));
 		}
 		// Like the editor window's history contribution, leaving the mode brings back the history from before it
-		store.add(agentsModeChanged.event(active => {
-			if (!active) {
-				calls.push('restoreHistory');
-				historyService?.restoreRecentlyOpened();
-			}
-		}));
+		store.add(
+			agentsModeChanged.event(active => {
+				if (!active) {
+					calls.push('restoreHistory');
+					historyService?.restoreRecentlyOpened();
+				}
+			})
+		);
 		if (storageFailure) {
-			instantiationService.stub(IStorageService, 'switch', async () => { throw storageFailure; });
+			instantiationService.stub(IStorageService, 'switch', async () => {
+				throw storageFailure;
+			});
 		} else {
 			// Like the real storage, a switch saves the state, keeps the data of the left workspace in its own storage
 			// and opens the empty storage of the new workspace: preserving the data does not copy it
@@ -128,7 +169,7 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 	for (const remoteAuthority of [undefined, 'test-remote']) {
 		test(`restarts stopped hosts after a backup drain failure (${remoteAuthority ?? 'local'})`, async () => {
 			const { service, backups, calls } = setupServices(remoteAuthority);
-			const failure = backups.failure = new Error('backup failed');
+			const failure = (backups.failure = new Error('backup failed'));
 			await assert.rejects(service.enterWorkspace(URI.file('/new.code-workspace')), error => error === failure);
 			assert.deepStrictEqual({ calls, entered: service.entered }, { calls: ['stop', 'start'], entered: false });
 		});
@@ -136,7 +177,7 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 
 	test('restarts stopped hosts after workspace entry fails', async () => {
 		const { service, calls } = setupServices();
-		const failure = service.failure = new Error('entry failed');
+		const failure = (service.failure = new Error('entry failed'));
 		await assert.rejects(service.enterWorkspace(URI.file('/new.code-workspace')), error => error === failure);
 		assert.deepStrictEqual({ calls, entered: service.entered }, { calls: ['stop', 'start'], entered: true });
 	});
@@ -144,7 +185,7 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 	test('preserves the original error if restarting hosts also fails', async () => {
 		const restartFailure = new Error('restart failed');
 		const { service, backups, calls, errors } = setupServices(undefined, true, restartFailure);
-		const failure = backups.failure = new Error('backup failed');
+		const failure = (backups.failure = new Error('backup failed'));
 		await assert.rejects(service.enterWorkspace(URI.file('/new.code-workspace')), error => error === failure);
 		assert.deepStrictEqual({ calls, errors }, { calls: ['stop', 'start'], errors: [restartFailure] });
 	});
@@ -166,7 +207,10 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 	test('leaves Agents mode after stopping hosts and before entering the workspace, and goes back into it when the workspace is not entered', async () => {
 		const { service, calls } = setupServices(undefined, true, undefined, true);
 		await service.enterWorkspace(URI.file('/new.code-workspace'));
-		assert.deepStrictEqual({ calls, entered: service.entered }, { calls: ['stop', 'agentsMode:false', 'restoreHistory', 'agentsMode:reenter', 'start'], entered: true });
+		assert.deepStrictEqual(
+			{ calls, entered: service.entered },
+			{ calls: ['stop', 'agentsMode:false', 'restoreHistory', 'agentsMode:reenter', 'start'], entered: true }
+		);
 	});
 
 	test('goes back into Agents mode, which shows the left workspace again, when the configuration was already initialized with the new workspace', async () => {
@@ -178,7 +222,7 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 
 	test('goes back into Agents mode when entering the workspace fails', async () => {
 		const { service, calls } = setupServices(undefined, true, undefined, true);
-		const failure = service.failure = new Error('entry failed');
+		const failure = (service.failure = new Error('entry failed'));
 		await assert.rejects(service.enterWorkspace(URI.file('/new.code-workspace')), error => error === failure);
 		assert.deepStrictEqual(calls, ['stop', 'agentsMode:false', 'restoreHistory', 'agentsMode:reenter', 'start']);
 	});
@@ -200,16 +244,21 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 		await service.enterWorkspace(URI.file('/other.code-workspace'));
 		const enteredOutsideMode = calls.splice(0);
 
-		assert.deepStrictEqual({ enteredFromMode, enteredOutsideMode }, {
-			// The saved history is in the storage of the left workspace: leaving the mode restores it before the storage switches
-			enteredFromMode: ['stop', 'agentsMode:false', 'restoreHistory', 'switchStorage:true', 'start'],
-			enteredOutsideMode: ['stop', 'switchStorage:true', 'start'],
-		});
+		assert.deepStrictEqual(
+			{ enteredFromMode, enteredOutsideMode },
+			{
+				// The saved history is in the storage of the left workspace: leaving the mode restores it before the storage switches
+				enteredFromMode: ['stop', 'agentsMode:false', 'restoreHistory', 'switchStorage:true', 'start'],
+				enteredOutsideMode: ['stop', 'switchStorage:true', 'start']
+			}
+		);
 	});
 
 	test('leaves the new workspace with the history from before Agents mode, like entering it outside the mode, and without the saved history', async () => {
 		const enter = async (inAgentsMode: boolean) => {
-			const { service, storageService, leftWorkspaceStorage, historyService } = setupServices(undefined, true, undefined, inAgentsMode, undefined, ['/old/a.txt']);
+			const { service, storageService, leftWorkspaceStorage, historyService } = setupServices(undefined, true, undefined, inAgentsMode, undefined, [
+				'/old/a.txt'
+			]);
 			const savedKeysIn = (get: (key: string) => string | undefined) => ['history.entries.saved'].filter(key => get(key) !== undefined);
 			const savedKeys = () => savedKeysIn(key => storageService.get(key, StorageScope.WORKSPACE));
 			historyService!.getHistory(); // load
@@ -223,20 +272,31 @@ suite('NativeWorkspaceEditingService - extension host recovery', () => {
 			await service.enterWorkspace(URI.file('/new.code-workspace'));
 
 			storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
-			const newWorkspaceHistory = (JSON.parse(storageService.get('history.entries', StorageScope.WORKSPACE) ?? '[]') as { editor: { resource: string } }[]).map(entry => URI.parse(entry.editor.resource).path);
+			const newWorkspaceHistory = (
+				JSON.parse(storageService.get('history.entries', StorageScope.WORKSPACE) ?? '[]') as { editor: { resource: string } }[]
+			).map(entry => URI.parse(entry.editor.resource).path);
 
 			return {
 				savedKeysBefore,
 				history: historyService!.getHistory().map(editor => editor.resource?.path),
 				newWorkspaceHistory,
 				savedKeysAfter: savedKeys(),
-				savedKeysLeft: savedKeysIn(key => leftWorkspaceStorage.get(key)),
+				savedKeysLeft: savedKeysIn(key => leftWorkspaceStorage.get(key))
 			};
 		};
 
-		assert.deepStrictEqual({ fromMode: await enter(true), outsideMode: await enter(false) }, {
-			fromMode: { savedKeysBefore: ['history.entries.saved'], history: ['/old/a.txt'], newWorkspaceHistory: ['/old/a.txt'], savedKeysAfter: [], savedKeysLeft: [] },
-			outsideMode: { savedKeysBefore: [], history: ['/old/a.txt'], newWorkspaceHistory: ['/old/a.txt'], savedKeysAfter: [], savedKeysLeft: [] },
-		});
+		assert.deepStrictEqual(
+			{ fromMode: await enter(true), outsideMode: await enter(false) },
+			{
+				fromMode: {
+					savedKeysBefore: ['history.entries.saved'],
+					history: ['/old/a.txt'],
+					newWorkspaceHistory: ['/old/a.txt'],
+					savedKeysAfter: [],
+					savedKeysLeft: []
+				},
+				outsideMode: { savedKeysBefore: [], history: ['/old/a.txt'], newWorkspaceHistory: ['/old/a.txt'], savedKeysAfter: [], savedKeysLeft: [] }
+			}
+		);
 	});
 });

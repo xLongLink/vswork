@@ -16,23 +16,25 @@ import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { TUNNEL_VIEW_ID } from '../../../services/remote/common/remoteExplorerService.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: TOGGLE_VIEW_ACTION_ID,
-			title: localize('remote.togglePortsView', "Toggle Forwarded Ports View"),
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: TOGGLE_VIEW_ACTION_ID,
+				title: localize('remote.togglePortsView', 'Toggle Forwarded Ports View')
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const viewsService = accessor.get(IViewsService);
-		if (viewsService.isViewVisible(TUNNEL_VIEW_ID)) {
-			viewsService.closeView(TUNNEL_VIEW_ID);
-		} else {
-			await viewsService.openView(TUNNEL_VIEW_ID, true);
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const viewsService = accessor.get(IViewsService);
+			if (viewsService.isViewVisible(TUNNEL_VIEW_ID)) {
+				viewsService.closeView(TUNNEL_VIEW_ID);
+			} else {
+				await viewsService.openView(TUNNEL_VIEW_ID, true);
+			}
 		}
 	}
-});
+);
 
 registerWorkbenchContribution2(ShowCandidateContribution.ID, ShowCandidateContribution, WorkbenchPhase.BlockRestore);
 registerWorkbenchContribution2(TunnelFactoryContribution.ID, TunnelFactoryContribution, WorkbenchPhase.BlockRestore);

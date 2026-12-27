@@ -15,7 +15,12 @@ import { ISaveOptions } from '../../../common/editor.js';
  *
  * @returns The destination, or `undefined` if the user cancelled.
  */
-export async function saveMediaFileAs(resource: URI, fileService: IFileService, fileDialogService: IFileDialogService, options: ISaveOptions | undefined): Promise<URI | undefined> {
+export async function saveMediaFileAs(
+	resource: URI,
+	fileService: IFileService,
+	fileDialogService: IFileDialogService,
+	options: ISaveOptions | undefined
+): Promise<URI | undefined> {
 	const target = await fileDialogService.pickFileToSave(resource, options?.availableFileSystems);
 	if (!target) {
 		return undefined;

@@ -63,13 +63,25 @@ export function canLog(loggerLevel: LogLevel, messageLevel: LogLevel): boolean {
 
 export function log(logger: ILogger, level: LogLevel, message: string): void {
 	switch (level) {
-		case LogLevel.Trace: logger.trace(message); break;
-		case LogLevel.Debug: logger.debug(message); break;
-		case LogLevel.Info: logger.info(message); break;
-		case LogLevel.Warning: logger.warn(message); break;
-		case LogLevel.Error: logger.error(message); break;
-		case LogLevel.Off: /* do nothing */ break;
-		default: throw new Error(`Invalid log level ${level}`);
+		case LogLevel.Trace:
+			logger.trace(message);
+			break;
+		case LogLevel.Debug:
+			logger.debug(message);
+			break;
+		case LogLevel.Info:
+			logger.info(message);
+			break;
+		case LogLevel.Warning:
+			logger.warn(message);
+			break;
+		case LogLevel.Error:
+			logger.error(message);
+			break;
+		case LogLevel.Off:
+			/* do nothing */ break;
+		default:
+			throw new Error(`Invalid log level ${level}`);
 	}
 }
 
@@ -107,30 +119,44 @@ type ConsoleMethodFn = (...args: unknown[]) => void;
  * This is intended for the use of agents to quickly instrument the code with console.logs
  * which will end up in the log service's file outputs.
  */
-export const isDevConsoleLogForwardingEnabled = false
-	// || Boolean("true") // done "weirdly" so that a lint warning prevents you from pushing this
-	;
+export const isDevConsoleLogForwardingEnabled = false;
 
+// || Boolean("true") // done "weirdly" so that a lint warning prevents you from pushing this
 let isConsoleForwarding = false;
 let isLogServiceConsoleEcho = false;
 
 function getConsoleMethod(method: ConsoleMethod): ConsoleMethodFn {
 	switch (method) {
-		case 'debug': return console.debug;
-		case 'error': return console.error;
-		case 'info': return console.info;
-		case 'log': return console.log;
-		case 'warn': return console.warn;
+		case 'debug':
+			return console.debug;
+		case 'error':
+			return console.error;
+		case 'info':
+			return console.info;
+		case 'log':
+			return console.log;
+		case 'warn':
+			return console.warn;
 	}
 }
 
 function setConsoleMethod(method: ConsoleMethod, fn: ConsoleMethodFn): void {
 	switch (method) {
-		case 'debug': console.debug = fn; break;
-		case 'error': console.error = fn; break;
-		case 'info': console.info = fn; break;
-		case 'log': console.log = fn; break;
-		case 'warn': console.warn = fn; break;
+		case 'debug':
+			console.debug = fn;
+			break;
+		case 'error':
+			console.error = fn;
+			break;
+		case 'info':
+			console.info = fn;
+			break;
+		case 'log':
+			console.log = fn;
+			break;
+		case 'warn':
+			console.warn = fn;
+			break;
 	}
 }
 
@@ -216,7 +242,7 @@ export function format(args: any, verbose: boolean = false): string {
 		if (typeof a === 'object') {
 			try {
 				a = JSON.stringify(a);
-			} catch (e) { }
+			} catch (e) {}
 		}
 
 		result += (i > 0 ? ' ' : '') + a;
@@ -235,7 +261,6 @@ export interface ILogService extends ILogger {
 }
 
 export interface ILoggerOptions {
-
 	/**
 	 * Id of the logger.
 	 */
@@ -299,7 +324,6 @@ export type DidChangeLoggersEvent = {
 };
 
 export interface ILoggerService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -384,10 +408,11 @@ export interface ILoggerService {
 }
 
 export abstract class AbstractLogger extends Disposable implements ILogger {
-
 	private level: LogLevel = DEFAULT_LOG_LEVEL;
 	private readonly _onDidChangeLogLevel: Emitter<LogLevel> = this._register(new Emitter<LogLevel>());
-	get onDidChangeLogLevel(): Event<LogLevel> { return this._onDidChangeLogLevel.event; }
+	get onDidChangeLogLevel(): Event<LogLevel> {
+		return this._onDidChangeLogLevel.event;
+	}
 
 	setLevel(level: LogLevel): void {
 		if (this.level !== level) {
@@ -420,7 +445,6 @@ export abstract class AbstractLogger extends Disposable implements ILogger {
 }
 
 export abstract class AbstractMessageLogger extends AbstractLogger implements ILogger {
-
 	constructor(private readonly logAlways?: boolean) {
 		super();
 	}
@@ -465,14 +489,12 @@ export abstract class AbstractMessageLogger extends AbstractLogger implements IL
 		}
 	}
 
-	flush(): void { }
+	flush(): void {}
 
 	protected abstract log(level: LogLevel, message: string): void;
 }
 
-
 export class ConsoleMainLogger extends AbstractLogger implements ILogger {
-
 	private useColors: boolean;
 
 	constructor(logLevel: LogLevel = DEFAULT_LOG_LEVEL) {
@@ -534,12 +556,13 @@ export class ConsoleMainLogger extends AbstractLogger implements ILogger {
 	flush(): void {
 		// noop
 	}
-
 }
 
 export class ConsoleLogger extends AbstractLogger implements ILogger {
-
-	constructor(logLevel: LogLevel = DEFAULT_LOG_LEVEL, private readonly useColors: boolean = true) {
+	constructor(
+		logLevel: LogLevel = DEFAULT_LOG_LEVEL,
+		private readonly useColors: boolean = true
+	) {
 		super();
 		this.setLevel(logLevel);
 	}
@@ -594,15 +617,16 @@ export class ConsoleLogger extends AbstractLogger implements ILogger {
 		}
 	}
 
-
 	flush(): void {
 		// noop
 	}
 }
 
 export class AdapterLogger extends AbstractLogger implements ILogger {
-
-	constructor(private readonly adapter: { log: (logLevel: LogLevel, args: any[]) => void }, logLevel: LogLevel = DEFAULT_LOG_LEVEL) {
+	constructor(
+		private readonly adapter: { log: (logLevel: LogLevel, args: any[]) => void },
+		logLevel: LogLevel = DEFAULT_LOG_LEVEL
+	) {
 		super();
 		this.setLevel(logLevel);
 	}
@@ -651,7 +675,6 @@ export class AdapterLogger extends AbstractLogger implements ILogger {
 }
 
 export class MultiplexLogger extends AbstractLogger implements ILogger {
-
 	constructor(private readonly loggers: ReadonlyArray<ILogger>) {
 		super();
 		if (loggers.length) {
@@ -713,24 +736,23 @@ export class MultiplexLogger extends AbstractLogger implements ILogger {
 type LoggerEntry = { logger: ILogger | undefined; info: Mutable<ILoggerResource> };
 
 export abstract class AbstractLoggerService extends Disposable implements ILoggerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _loggers = new ResourceMap<LoggerEntry>();
 
-	private _onDidChangeLoggers = this._register(new Emitter<{ added: ILoggerResource[]; removed: ILoggerResource[] }>);
+	private _onDidChangeLoggers = this._register(new Emitter<{ added: ILoggerResource[]; removed: ILoggerResource[] }>());
 	readonly onDidChangeLoggers = this._onDidChangeLoggers.event;
 
-	private _onDidChangeLogLevel = this._register(new Emitter<LogLevel | [URI, LogLevel]>);
+	private _onDidChangeLogLevel = this._register(new Emitter<LogLevel | [URI, LogLevel]>());
 	readonly onDidChangeLogLevel = this._onDidChangeLogLevel.event;
 
-	private _onDidChangeVisibility = this._register(new Emitter<[URI, boolean]>);
+	private _onDidChangeVisibility = this._register(new Emitter<[URI, boolean]>());
 	readonly onDidChangeVisibility = this._onDidChangeVisibility.event;
 
 	constructor(
 		protected logLevel: LogLevel,
 		private readonly logsHome: URI,
-		loggerResources?: Iterable<ILoggerResource>,
+		loggerResources?: Iterable<ILoggerResource>
 	) {
 		super();
 		if (loggerResources) {
@@ -868,16 +890,18 @@ export abstract class AbstractLoggerService extends Disposable implements ILogge
 
 export class NullLogger implements ILogger {
 	readonly onDidChangeLogLevel: Event<LogLevel> = new Emitter<LogLevel>().event;
-	setLevel(level: LogLevel): void { }
-	getLevel(): LogLevel { return LogLevel.Info; }
-	trace(message: string, ...args: unknown[]): void { }
-	debug(message: string, ...args: unknown[]): void { }
-	info(message: string, ...args: unknown[]): void { }
-	warn(message: string, ...args: unknown[]): void { }
-	error(message: string | Error, ...args: unknown[]): void { }
-	critical(message: string | Error, ...args: unknown[]): void { }
-	dispose(): void { }
-	flush(): void { }
+	setLevel(level: LogLevel): void {}
+	getLevel(): LogLevel {
+		return LogLevel.Info;
+	}
+	trace(message: string, ...args: unknown[]): void {}
+	debug(message: string, ...args: unknown[]): void {}
+	info(message: string, ...args: unknown[]): void {}
+	warn(message: string, ...args: unknown[]): void {}
+	error(message: string | Error, ...args: unknown[]): void {}
+	critical(message: string | Error, ...args: unknown[]): void {}
+	dispose(): void {}
+	flush(): void {}
 }
 
 export class NullLogService extends NullLogger implements ILogService {
@@ -908,23 +932,35 @@ export function getLogLevel(environmentService: IEnvironmentService): LogLevel {
 
 export function LogLevelToString(logLevel: LogLevel): string {
 	switch (logLevel) {
-		case LogLevel.Trace: return 'trace';
-		case LogLevel.Debug: return 'debug';
-		case LogLevel.Info: return 'info';
-		case LogLevel.Warning: return 'warn';
-		case LogLevel.Error: return 'error';
-		case LogLevel.Off: return 'off';
+		case LogLevel.Trace:
+			return 'trace';
+		case LogLevel.Debug:
+			return 'debug';
+		case LogLevel.Info:
+			return 'info';
+		case LogLevel.Warning:
+			return 'warn';
+		case LogLevel.Error:
+			return 'error';
+		case LogLevel.Off:
+			return 'off';
 	}
 }
 
 export function LogLevelToLocalizedString(logLevel: LogLevel): ILocalizedString {
 	switch (logLevel) {
-		case LogLevel.Trace: return { original: 'Trace', value: nls.localize('trace', "Trace") };
-		case LogLevel.Debug: return { original: 'Debug', value: nls.localize('debug', "Debug") };
-		case LogLevel.Info: return { original: 'Info', value: nls.localize('info', "Info") };
-		case LogLevel.Warning: return { original: 'Warning', value: nls.localize('warn', "Warning") };
-		case LogLevel.Error: return { original: 'Error', value: nls.localize('error', "Error") };
-		case LogLevel.Off: return { original: 'Off', value: nls.localize('off', "Off") };
+		case LogLevel.Trace:
+			return { original: 'Trace', value: nls.localize('trace', 'Trace') };
+		case LogLevel.Debug:
+			return { original: 'Debug', value: nls.localize('debug', 'Debug') };
+		case LogLevel.Info:
+			return { original: 'Info', value: nls.localize('info', 'Info') };
+		case LogLevel.Warning:
+			return { original: 'Warning', value: nls.localize('warn', 'Warning') };
+		case LogLevel.Error:
+			return { original: 'Error', value: nls.localize('error', 'Error') };
+		case LogLevel.Off:
+			return { original: 'Off', value: nls.localize('off', 'Off') };
 	}
 }
 

@@ -11,7 +11,16 @@ import { isLinux } from '../../../base/common/platform.js';
 import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
 import { Promises, RimRafMode } from '../../../base/node/pfs.js';
 import { IBackupMainService } from './backup.js';
-import { ISerializedBackupWorkspaces, IEmptyWindowBackupInfo, isEmptyWindowBackupInfo, deserializeWorkspaceInfos, deserializeFolderInfos, ISerializedWorkspaceBackupInfo, ISerializedFolderBackupInfo, ISerializedEmptyWindowBackupInfo } from '../node/backup.js';
+import {
+	ISerializedBackupWorkspaces,
+	IEmptyWindowBackupInfo,
+	isEmptyWindowBackupInfo,
+	deserializeWorkspaceInfos,
+	deserializeFolderInfos,
+	ISerializedWorkspaceBackupInfo,
+	ISerializedFolderBackupInfo,
+	ISerializedEmptyWindowBackupInfo
+} from '../node/backup.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
 import { IStateService } from '../../state/node/state.js';
@@ -22,7 +31,6 @@ import { isWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { createEmptyWorkspaceIdentifier } from '../../workspaces/node/workspaces.js';
 
 export class BackupMainService implements IBackupMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly backupWorkspacesMetadataStorageKey = 'backupWorkspaces';
@@ -49,9 +57,12 @@ export class BackupMainService implements IBackupMainService {
 	}
 
 	async initialize(): Promise<void> {
-
 		// read backup workspaces
-		const serializedBackupWorkspaces = this.stateService.getItem<ISerializedBackupWorkspaces>(BackupMainService.backupWorkspacesMetadataStorageKey) ?? { workspaces: [], folders: [], emptyWindows: [] };
+		const serializedBackupWorkspaces = this.stateService.getItem<ISerializedBackupWorkspaces>(BackupMainService.backupWorkspacesMetadataStorageKey) ?? {
+			workspaces: [],
+			folders: [],
+			emptyWindows: []
+		};
 
 		// validate empty workspaces backups first
 		this.emptyWindows = await this.validateEmptyWorkspaces(serializedBackupWorkspaces.emptyWindows);
@@ -122,7 +133,6 @@ export class BackupMainService implements IBackupMainService {
 	}
 
 	private async moveBackupFolder(backupPath: string, moveFromPath: string): Promise<void> {
-
 		// Target exists: make sure to convert existing backups to empty window backups
 		if (await Promises.exists(backupPath)) {
 			await this.convertToEmptyWindowBackup(backupPath);
@@ -148,7 +158,11 @@ export class BackupMainService implements IBackupMainService {
 	}
 
 	registerEmptyWindowBackup(emptyWindowInfo: IEmptyWindowBackupInfo): string {
-		if (!this.emptyWindows.some(emptyWindow => !!emptyWindow.backupFolder && this.backupPathComparer.isEqual(emptyWindow.backupFolder, emptyWindowInfo.backupFolder))) {
+		if (
+			!this.emptyWindows.some(
+				emptyWindow => !!emptyWindow.backupFolder && this.backupPathComparer.isEqual(emptyWindow.backupFolder, emptyWindowInfo.backupFolder)
+			)
+		) {
 			this.emptyWindows.push(emptyWindowInfo);
 			this.storeWorkspacesMetadata();
 		}
@@ -179,7 +193,7 @@ export class BackupMainService implements IBackupMainService {
 
 				// If the workspace has no backups, ignore it
 				if (hasBackups) {
-					if (workspace.configPath.scheme !== Schemas.file || await Promises.exists(workspace.configPath.fsPath)) {
+					if (workspace.configPath.scheme !== Schemas.file || (await Promises.exists(workspace.configPath.fsPath))) {
 						result.push(workspaceInfo);
 					} else {
 						// If the workspace has backups, but the target workspace is missing, convert backups to empty ones
@@ -212,7 +226,7 @@ export class BackupMainService implements IBackupMainService {
 
 				// If the folder has no backups, ignore it
 				if (hasBackups) {
-					if (folderURI.scheme !== Schemas.file || await Promises.exists(folderURI.fsPath)) {
+					if (folderURI.scheme !== Schemas.file || (await Promises.exists(folderURI.fsPath))) {
 						result.push(folderInfo);
 					} else {
 						// If the folder has backups, but the target workspace is missing, convert backups to empty ones
@@ -266,14 +280,17 @@ export class BackupMainService implements IBackupMainService {
 	}
 
 	private prepareNewEmptyWindowBackup(): IEmptyWindowBackupInfo {
-
 		// We are asked to prepare a new empty window backup folder.
 		// Empty windows backup folders are derived from a workspace
 		// identifier, so we generate a new empty workspace identifier
 		// until we found a unique one.
 
 		let emptyWorkspaceIdentifier = createEmptyWorkspaceIdentifier();
-		while (this.emptyWindows.some(emptyWindow => !!emptyWindow.backupFolder && this.backupPathComparer.isEqual(emptyWindow.backupFolder, emptyWorkspaceIdentifier.id))) {
+		while (
+			this.emptyWindows.some(
+				emptyWindow => !!emptyWindow.backupFolder && this.backupPathComparer.isEqual(emptyWindow.backupFolder, emptyWorkspaceIdentifier.id)
+			)
+		) {
 			emptyWorkspaceIdentifier = createEmptyWorkspaceIdentifier();
 		}
 
@@ -301,14 +318,14 @@ export class BackupMainService implements IBackupMainService {
 
 		// Workspaces with backups
 		for (const workspace of this.workspaces) {
-			if ((await this.hasBackups(workspace))) {
+			if (await this.hasBackups(workspace)) {
 				dirtyWorkspaces.push(workspace);
 			}
 		}
 
 		// Folders with backups
 		for (const folder of this.folders) {
-			if ((await this.hasBackups(folder))) {
+			if (await this.hasBackups(folder)) {
 				dirtyWorkspaces.push(folder);
 			}
 		}
@@ -358,7 +375,6 @@ export class BackupMainService implements IBackupMainService {
 		return false;
 	}
 
-
 	private storeWorkspacesMetadata(): void {
 		const serializedBackupWorkspaces: ISerializedBackupWorkspaces = {
 			workspaces: this.workspaces.map(({ workspace, remoteAuthority }) => {
@@ -374,8 +390,7 @@ export class BackupMainService implements IBackupMainService {
 				return serializedWorkspaceBackupInfo;
 			}),
 			folders: this.folders.map(({ folderUri, remoteAuthority }) => {
-				const serializedFolderBackupInfo: ISerializedFolderBackupInfo =
-				{
+				const serializedFolderBackupInfo: ISerializedFolderBackupInfo = {
 					folderUri: folderUri.toString()
 				};
 

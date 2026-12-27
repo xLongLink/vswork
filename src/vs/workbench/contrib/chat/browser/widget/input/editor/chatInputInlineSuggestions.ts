@@ -21,9 +21,10 @@ export const chatInputInlineCompletionsSetting = 'github.copilot.completions.cha
  * there. Inline suggestions can still be triggered explicitly.
  */
 export function bindChatInputInlineSuggestions(editor: ICodeEditor, configurationService: IConfigurationService): IDisposable {
-	const update = () => editor.updateOptions({
-		inlineSuggest: { enabled: configurationService.getValue<boolean>(chatInputInlineCompletionsSetting) === true },
-	});
+	const update = () =>
+		editor.updateOptions({
+			inlineSuggest: { enabled: configurationService.getValue<boolean>(chatInputInlineCompletionsSetting) === true }
+		});
 	update();
 	return configurationService.onDidChangeConfiguration(e => {
 		if (e.affectsConfiguration(chatInputInlineCompletionsSetting)) {

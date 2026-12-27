@@ -47,11 +47,16 @@ const expectedColors = {
 	border: { id: 'agentsPanel.border', value: '#303132' },
 	focusBorder: { id: 'focusBorder', value: '#7abbee' },
 	inputBorder: { id: 'agentsChatInput.border', value: '#414243' },
-	inputFocusBorder: { id: 'agentsChatInput.focusBorder', value: '#72aabb' },
+	inputFocusBorder: { id: 'agentsChatInput.focusBorder', value: '#72aabb' }
 };
 
 async function readPalette(tool: IToolImpl, token = CancellationToken.None): Promise<IThemePalette> {
-	const result = await tool.invoke({ toolId: GetThemeColorsToolId, callId: 'palette', parameters: {}, context: undefined }, async () => 0, { report: () => { } }, token);
+	const result = await tool.invoke(
+		{ toolId: GetThemeColorsToolId, callId: 'palette', parameters: {}, context: undefined },
+		async () => 0,
+		{ report: () => {} },
+		token
+	);
 	const part = result.content[0];
 	assert.ok(part?.kind === 'text' && !result.toolResultError);
 	return JSON.parse(part.value);
@@ -60,7 +65,10 @@ async function readPalette(tool: IToolImpl, token = CancellationToken.None): Pro
 suite('Sessions - Get Theme Colors tool', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createTool(themeService: IThemeService = new TestThemeService(), configuration = new TestConfigurationService({ [AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING]: true })) {
+	function createTool(
+		themeService: IThemeService = new TestThemeService(),
+		configuration = new TestConfigurationService({ [AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING]: true })
+	) {
 		disposables.add(configuration.onDidChangeConfigurationEmitter);
 		return new GetThemeColorsTool(themeService, configuration);
 	}
@@ -69,18 +77,18 @@ suite('Sessions - Get Theme Colors tool', () => {
 		[ColorScheme.DARK, false],
 		[ColorScheme.LIGHT, false],
 		[ColorScheme.HIGH_CONTRAST_DARK, true],
-		[ColorScheme.HIGH_CONTRAST_LIGHT, true],
+		[ColorScheme.HIGH_CONTRAST_LIGHT, true]
 	] as const) {
 		test(`reads prominent color roles and token IDs in ${colorScheme}`, async () => {
 			const colors = {
 				...Object.fromEntries(Object.values(expectedColors).map(({ id, value }) => [id, value])),
-				'sideBar.background': '#ff00ff',
+				'sideBar.background': '#ff00ff'
 			};
 			const tool = createTool(new TestThemeService(new TestColorTheme(colors, colorScheme)));
 
 			assert.deepStrictEqual(await readPalette(tool), {
 				theme: { name: 'test', colorScheme, isHighContrast },
-				colors: expectedColors,
+				colors: expectedColors
 			});
 		});
 	}
@@ -88,7 +96,7 @@ suite('Sessions - Get Theme Colors tool', () => {
 	test('takes a fresh effective-theme snapshot including customizations and transient tinting', async () => {
 		const theme = ColorThemeData.createUnloadedThemeForThemeType(ColorScheme.DARK, {
 			'agents.background': '#101112',
-			'activeSessionView.background': '#18191a',
+			'activeSessionView.background': '#18191a'
 		});
 		theme.label = 'Custom Night';
 		theme.setCustomColors({ 'agents.background': '#202122', 'activeSessionView.background': '#252627' });
@@ -103,36 +111,43 @@ suite('Sessions - Get Theme Colors tool', () => {
 		themeService.setTheme(new TestColorTheme({ 'agents.background': '#ffffff', 'activeSessionView.background': '#eeeeee' }, ColorScheme.LIGHT));
 		const light = await readPalette(tool);
 
-		assert.deepStrictEqual({
-			snapshots: [customized, tinted, restored, light].map(snapshot => ({
-				name: snapshot.theme.name,
-				colorScheme: snapshot.theme.colorScheme,
-				window: snapshot.colors.windowBackground.value,
-				chat: snapshot.colors.chatBackground.value,
-			})),
-			staticDescription: tool.getToolData().modelDescription === toolData.modelDescription,
-		}, {
-			snapshots: [
-				{ name: 'Custom Night', colorScheme: 'dark', window: '#202122', chat: '#252627' },
-				{ name: 'Custom Night', colorScheme: 'dark', window: '#303132', chat: '#353637' },
-				{ name: 'Custom Night', colorScheme: 'dark', window: '#202122', chat: '#252627' },
-				{ name: 'test', colorScheme: 'light', window: '#ffffff', chat: '#eeeeee' },
-			],
-			staticDescription: true,
-		});
+		assert.deepStrictEqual(
+			{
+				snapshots: [customized, tinted, restored, light].map(snapshot => ({
+					name: snapshot.theme.name,
+					colorScheme: snapshot.theme.colorScheme,
+					window: snapshot.colors.windowBackground.value,
+					chat: snapshot.colors.chatBackground.value
+				})),
+				staticDescription: tool.getToolData().modelDescription === toolData.modelDescription
+			},
+			{
+				snapshots: [
+					{ name: 'Custom Night', colorScheme: 'dark', window: '#202122', chat: '#252627' },
+					{ name: 'Custom Night', colorScheme: 'dark', window: '#303132', chat: '#353637' },
+					{ name: 'Custom Night', colorScheme: 'dark', window: '#202122', chat: '#252627' },
+					{ name: 'test', colorScheme: 'light', window: '#ffffff', chat: '#eeeeee' }
+				],
+				staticDescription: true
+			}
+		);
 	});
 
 	test('preserves alpha and explicitly reports missing colors', async () => {
-		const tool = createTool(new TestThemeService(new TestColorTheme({
-			'agentsPanel.border': '#11223380',
-			'agentsChatInput.border': '#00000000',
-		})));
+		const tool = createTool(
+			new TestThemeService(
+				new TestColorTheme({
+					'agentsPanel.border': '#11223380',
+					'agentsChatInput.border': '#00000000'
+				})
+			)
+		);
 		const result = await readPalette(tool);
 
 		assert.deepStrictEqual(result.colors, {
 			...Object.fromEntries(Object.entries(expectedColors).map(([role, { id }]) => [role, { id, value: null }])),
 			border: { id: 'agentsPanel.border', value: '#11223380' },
-			inputBorder: { id: 'agentsChatInput.border', value: '#00000000' },
+			inputBorder: { id: 'agentsChatInput.border', value: '#00000000' }
 		});
 	});
 
@@ -142,12 +157,17 @@ suite('Sessions - Get Theme Colors tool', () => {
 
 	test('rejects a stale invocation before reading theme colors when disabled', async () => {
 		const configuration = new TestConfigurationService({ [AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING]: false });
-		const tool = createTool(upcastPartial<IThemeService>({
-			getColorTheme: () => { throw new Error('A disabled tool must not read the theme.'); },
-		}), configuration);
+		const tool = createTool(
+			upcastPartial<IThemeService>({
+				getColorTheme: () => {
+					throw new Error('A disabled tool must not read the theme.');
+				}
+			}),
+			configuration
+		);
 
 		await assert.rejects(readPalette(tool), {
-			message: `Appearance tools are disabled by ${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}.`,
+			message: `Appearance tools are disabled by ${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}.`
 		});
 	});
 
@@ -158,23 +178,33 @@ suite('Sessions - Get Theme Colors tool', () => {
 		const enabled = ChatContextKeys.enabled.bindTo(context);
 		const sessionsWindow = IsSessionsWindowContext.bindTo(context);
 		const data = createTool().getToolData();
-		const available = [[false, false], [true, false], [false, true], [true, true]].map(([ai, sessions]) => {
+		const available = [
+			[false, false],
+			[true, false],
+			[false, true],
+			[true, true]
+		].map(([ai, sessions]) => {
 			enabled.set(ai);
 			sessionsWindow.set(sessions);
 			return context.contextMatchesRules(data.when);
 		});
 		await configuration.setUserConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, false);
-		configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-			affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
-			affectedKeys: new Set([AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING]),
-		}));
+		configuration.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({
+				affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
+				affectedKeys: new Set([AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING])
+			})
+		);
 		available.push(context.contextMatchesRules(data.when));
 
-		assert.deepStrictEqual({ available, clientSide: data.runsInWorkspace === false, deferred: data.agentHostPreferences?.defer }, {
-			available: [false, false, false, true, false],
-			clientSide: true,
-			deferred: 'auto',
-		});
+		assert.deepStrictEqual(
+			{ available, clientSide: data.runsInWorkspace === false, deferred: data.agentHostPreferences?.defer },
+			{
+				available: [false, false, false, true, false],
+				clientSide: true,
+				deferred: 'auto'
+			}
+		);
 	});
 
 	test('updates registration on setting changes and removes it on disposal', async () => {
@@ -188,15 +218,17 @@ suite('Sessions - Get Theme Colors tool', () => {
 			registerTool: (data, tool) => {
 				tools.set(data.id, tool);
 				return toDisposable(() => tools.delete(data.id));
-			},
+			}
 		});
 		const contribution = disposables.add(instantiationService.createInstance(GetThemeColorsToolContribution));
 		const registrationCounts = [tools.size];
 		const setEnabled = async (value: boolean) => {
 			await configuration.setUserConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, value);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
-			}));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING
+				})
+			);
 			registrationCounts.push(tools.size);
 		};
 		await setEnabled(true);
@@ -210,10 +242,13 @@ suite('Sessions - Get Theme Colors tool', () => {
 		await setEnabled(false);
 		await setEnabled(true);
 
-		assert.deepStrictEqual({ theme: palette.theme, registrationCounts, sameTool }, {
-			theme: { name: 'test', colorScheme: 'dark', isHighContrast: false },
-			registrationCounts: [0, 1, 0, 1, 0, 0],
-			sameTool: true,
-		});
+		assert.deepStrictEqual(
+			{ theme: palette.theme, registrationCounts, sameTool },
+			{
+				theme: { name: 'test', colorScheme: 'dark', isHighContrast: false },
+				registrationCounts: [0, 1, 0, 1, 0, 0],
+				sameTool: true
+			}
+		);
 	});
 });

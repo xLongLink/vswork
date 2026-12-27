@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// #region Customization Provider Types
 
 	/**
@@ -190,7 +189,11 @@ declare module 'vscode' {
 		 * @returns The list of source folders, or `undefined` when no
 		 *   folders apply for this type.
 		 */
-		provideSourceFolders?(sessionResource: Uri, type: ChatSessionCustomizationType, token: CancellationToken): ProviderResult<ChatSessionCustomizationSourceFolder[]>;
+		provideSourceFolders?(
+			sessionResource: Uri,
+			type: ChatSessionCustomizationType,
+			token: CancellationToken
+		): ProviderResult<ChatSessionCustomizationSourceFolder[]>;
 	}
 
 	/**
@@ -226,7 +229,11 @@ declare module 'vscode' {
 		 * @param provider The customization provider implementation.
 		 * @returns A disposable that unregisters the provider when disposed.
 		 */
-		export function registerChatSessionCustomizationProvider(chatSessionType: string, metadata: ChatSessionCustomizationProviderMetadata, provider: ChatSessionCustomizationProvider): Disposable;
+		export function registerChatSessionCustomizationProvider(
+			chatSessionType: string,
+			metadata: ChatSessionCustomizationProviderMetadata,
+			provider: ChatSessionCustomizationProvider
+		): Disposable;
 	}
 
 	// #endregion

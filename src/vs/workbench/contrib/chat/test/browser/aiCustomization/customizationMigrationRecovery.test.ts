@@ -11,7 +11,13 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { FileService } from '../../../../../../platform/files/common/fileService.js';
 import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { createCustomizationMigrationRecoveryPlan, listCustomizationMigrationRecoveries, prepareCustomizationMigrationRecovery, restoreCustomizationMigrationSources, updateCustomizationMigrationRecovery } from '../../../browser/aiCustomization/customizationMigrationRecovery.js';
+import {
+	createCustomizationMigrationRecoveryPlan,
+	listCustomizationMigrationRecoveries,
+	prepareCustomizationMigrationRecovery,
+	restoreCustomizationMigrationSources,
+	updateCustomizationMigrationRecovery
+} from '../../../browser/aiCustomization/customizationMigrationRecovery.js';
 import { PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 
@@ -49,7 +55,7 @@ suite('Customization migration recovery', () => {
 		const recovery = await prepareCustomizationMigrationRecovery(fileService, root, 'flow-1', { id: 'copilot', label: 'Copilot' }, [
 			{ uri: instruction, storage: PromptsStorage.user, type: PromptsType.instructions },
 			{ uri: skill, storage: PromptsStorage.local, type: PromptsType.skill },
-			{ uri: skill, storage: PromptsStorage.local, type: PromptsType.skill },
+			{ uri: skill, storage: PromptsStorage.local, type: PromptsType.skill }
 		]);
 		await fileService.writeFile(instruction, VSBuffer.fromString('changed instructions'));
 		await fileService.del(skill, { recursive: true });
@@ -58,25 +64,28 @@ suite('Customization migration recovery', () => {
 		const result = await restoreCustomizationMigrationSources(fileService, plan, true);
 		const listed = await listCustomizationMigrationRecoveries(fileService, URI.joinPath(root, '..'));
 
-		assert.deepStrictEqual({
-			sourceStates: plan.entries.map(entry => entry.state),
-			result,
-			instruction: (await fileService.readFile(instruction)).value.toString(),
-			skill: (await fileService.readFile(URI.joinPath(skill, 'SKILL.md'))).value.toString(),
-			reference: (await fileService.readFile(URI.joinPath(skill, 'reference.md'))).value.toString(),
-			sourceCount: recovery.manifest.sources.length,
-			listed: listed.recoveries.map(item => item.manifest.migrationFlowId),
-			errors: listed.errors.map(error => error.message),
-		}, {
-			sourceStates: ['changed', 'missing'],
-			result: { restored: 2, unchanged: 0 },
-			instruction: 'original instructions',
-			skill: 'original skill',
-			reference: 'original reference',
-			sourceCount: 2,
-			listed: ['flow-1'],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				sourceStates: plan.entries.map(entry => entry.state),
+				result,
+				instruction: (await fileService.readFile(instruction)).value.toString(),
+				skill: (await fileService.readFile(URI.joinPath(skill, 'SKILL.md'))).value.toString(),
+				reference: (await fileService.readFile(URI.joinPath(skill, 'reference.md'))).value.toString(),
+				sourceCount: recovery.manifest.sources.length,
+				listed: listed.recoveries.map(item => item.manifest.migrationFlowId),
+				errors: listed.errors.map(error => error.message)
+			},
+			{
+				sourceStates: ['changed', 'missing'],
+				result: { restored: 2, unchanged: 0 },
+				instruction: 'original instructions',
+				skill: 'original skill',
+				reference: 'original reference',
+				sourceCount: 2,
+				listed: ['flow-1'],
+				errors: []
+			}
+		);
 	});
 
 	test('tracks lifecycle and refuses changed sources without confirmation', async () => {
@@ -85,11 +94,11 @@ suite('Customization migration recovery', () => {
 		const source = URI.from({ scheme: Schemas.inMemory, path: '/user/agent.agent.md' });
 		await fileService.writeFile(source, VSBuffer.fromString('original'));
 		const recovery = await prepareCustomizationMigrationRecovery(fileService, root, 'flow-2', { id: 'claude', label: 'Claude' }, [
-			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent },
+			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent }
 		]);
 		await updateCustomizationMigrationRecovery(fileService, recovery.manifestResource, {
 			status: 'running',
-			sessionResource: URI.parse('ahp-session:/session-1'),
+			sessionResource: URI.parse('ahp-session:/session-1')
 		});
 		await fileService.writeFile(source, VSBuffer.fromString('changed'));
 		const plan = await createCustomizationMigrationRecoveryPlan(fileService, recovery.manifestResource);
@@ -97,17 +106,20 @@ suite('Customization migration recovery', () => {
 		await assert.rejects(() => restoreCustomizationMigrationSources(fileService, plan, false), /without confirmation/);
 		const listed = await listCustomizationMigrationRecoveries(fileService, URI.joinPath(root, '..'));
 
-		assert.deepStrictEqual({
-			state: plan.entries[0].state,
-			status: listed.recoveries[0].manifest.status,
-			sessionResource: listed.recoveries[0].manifest.sessionResource,
-			content: (await fileService.readFile(source)).value.toString(),
-		}, {
-			state: 'changed',
-			status: 'running',
-			sessionResource: 'ahp-session:/session-1',
-			content: 'changed',
-		});
+		assert.deepStrictEqual(
+			{
+				state: plan.entries[0].state,
+				status: listed.recoveries[0].manifest.status,
+				sessionResource: listed.recoveries[0].manifest.sessionResource,
+				content: (await fileService.readFile(source)).value.toString()
+			},
+			{
+				state: 'changed',
+				status: 'running',
+				sessionResource: 'ahp-session:/session-1',
+				content: 'changed'
+			}
+		);
 	});
 
 	test('preserves a source changed concurrently with restore', async () => {
@@ -117,7 +129,7 @@ suite('Customization migration recovery', () => {
 		const source = URI.from({ scheme: Schemas.inMemory, path: '/user/agent.agent.md' });
 		await fileService.writeFile(source, VSBuffer.fromString('original'));
 		const recovery = await prepareCustomizationMigrationRecovery(fileService, root, 'flow-3', { id: 'codex', label: 'Codex' }, [
-			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent },
+			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent }
 		]);
 		await fileService.writeFile(source, VSBuffer.fromString('changed before confirmation'));
 		const plan = await createCustomizationMigrationRecoveryPlan(fileService, recovery.manifestResource);
@@ -136,7 +148,7 @@ suite('Customization migration recovery', () => {
 		const source = URI.from({ scheme: Schemas.inMemory, path: '/user/agent.agent.md' });
 		await fileService.writeFile(source, VSBuffer.fromString('original'));
 		const recovery = await prepareCustomizationMigrationRecovery(fileService, root, 'flow-4', { id: 'copilot', label: 'Copilot' }, [
-			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent },
+			{ uri: source, storage: PromptsStorage.user, type: PromptsType.agent }
 		]);
 		await fileService.del(source);
 		await fileService.writeFile(URI.joinPath(source, 'nested.md'), VSBuffer.fromString('replacement'));
@@ -144,12 +156,15 @@ suite('Customization migration recovery', () => {
 
 		const result = await restoreCustomizationMigrationSources(fileService, plan, true);
 
-		assert.deepStrictEqual({
-			result,
-			content: (await fileService.readFile(source)).value.toString(),
-		}, {
-			result: { restored: 1, unchanged: 0 },
-			content: 'original',
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				content: (await fileService.readFile(source)).value.toString()
+			},
+			{
+				result: { restored: 1, unchanged: 0 },
+				content: 'original'
+			}
+		);
 	});
 });

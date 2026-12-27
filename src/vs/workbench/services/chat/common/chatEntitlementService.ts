@@ -31,37 +31,42 @@ import { Mutable } from '../../../../base/common/types.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
 import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { asGitHubAccount, IDefaultAccount, IEntitlementsData, IQuotaSnapshotData, MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID } from '../../../../base/common/defaultAccount.js';
+import {
+	asGitHubAccount,
+	IDefaultAccount,
+	IEntitlementsData,
+	IQuotaSnapshotData,
+	MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID
+} from '../../../../base/common/defaultAccount.js';
 import { isInternalAccount } from '../../../../platform/assignment/common/assignment.js';
 
 export namespace ChatEntitlementContextKeys {
-
 	export const Setup = {
-		hidden: new RawContextKey<boolean>('chatSetupHidden', false, true), 		// True when chat setup is explicitly hidden.
-		installed: new RawContextKey<boolean>('chatSetupInstalled', false, true),  	// True when the chat extension is installed and enabled.
-		disabled: new RawContextKey<boolean>('chatSetupDisabled', false, true),  	// True when the chat extension is disabled due to any other reason than workspace trust.
-		disabledInWorkspace: new RawContextKey<boolean>('chatSetupDisabledInWorkspace', false, true),	// True when chat is disabled at the workspace level via settings.
-		untrusted: new RawContextKey<boolean>('chatSetupUntrusted', false, true),  	// True when the chat extension is disabled due to workspace trust.
-		later: new RawContextKey<boolean>('chatSetupLater', false, true),  			// True when the user wants to finish setup later.
+		hidden: new RawContextKey<boolean>('chatSetupHidden', false, true), // True when chat setup is explicitly hidden.
+		installed: new RawContextKey<boolean>('chatSetupInstalled', false, true), // True when the chat extension is installed and enabled.
+		disabled: new RawContextKey<boolean>('chatSetupDisabled', false, true), // True when the chat extension is disabled due to any other reason than workspace trust.
+		disabledInWorkspace: new RawContextKey<boolean>('chatSetupDisabledInWorkspace', false, true), // True when chat is disabled at the workspace level via settings.
+		untrusted: new RawContextKey<boolean>('chatSetupUntrusted', false, true), // True when the chat extension is disabled due to workspace trust.
+		later: new RawContextKey<boolean>('chatSetupLater', false, true), // True when the user wants to finish setup later.
 		registered: new RawContextKey<boolean>('chatSetupRegistered', false, true), // True when the user has registered as Free or Pro user.
-		completed: new RawContextKey<boolean>('chatSetupCompleted', false, true)	// True when the user has completed the setup flow, regardless of the outcome.
+		completed: new RawContextKey<boolean>('chatSetupCompleted', false, true) // True when the user has completed the setup flow, regardless of the outcome.
 	};
 
 	export const Entitlement = {
-		signedOut: new RawContextKey<boolean>('chatEntitlementSignedOut', false, true), 				// True when user is signed out.
-		canSignUp: new RawContextKey<boolean>('chatPlanCanSignUp', false, true), 						// True when user can sign up to be a chat free user.
+		signedOut: new RawContextKey<boolean>('chatEntitlementSignedOut', false, true), // True when user is signed out.
+		canSignUp: new RawContextKey<boolean>('chatPlanCanSignUp', false, true), // True when user can sign up to be a chat free user.
 
-		planFree: new RawContextKey<boolean>('chatPlanFree', false, true),								// True when user is a chat free user.
-		planPro: new RawContextKey<boolean>('chatPlanPro', false, true),								// True when user is a chat pro user.
-		planEdu: new RawContextKey<boolean>('chatPlanEdu', false, true),								// True when user is a chat edu user.
-		planProPlus: new RawContextKey<boolean>('chatPlanProPlus', false, true), 						// True when user is a chat pro plus user.
-		planMax: new RawContextKey<boolean>('chatPlanMax', false, true), 								// True when user is a chat max user.
-		planBusiness: new RawContextKey<boolean>('chatPlanBusiness', false, true), 						// True when user is a chat business user.
-		planEnterprise: new RawContextKey<boolean>('chatPlanEnterprise', false, true), 					// True when user is a chat enterprise user.
+		planFree: new RawContextKey<boolean>('chatPlanFree', false, true), // True when user is a chat free user.
+		planPro: new RawContextKey<boolean>('chatPlanPro', false, true), // True when user is a chat pro user.
+		planEdu: new RawContextKey<boolean>('chatPlanEdu', false, true), // True when user is a chat edu user.
+		planProPlus: new RawContextKey<boolean>('chatPlanProPlus', false, true), // True when user is a chat pro plus user.
+		planMax: new RawContextKey<boolean>('chatPlanMax', false, true), // True when user is a chat max user.
+		planBusiness: new RawContextKey<boolean>('chatPlanBusiness', false, true), // True when user is a chat business user.
+		planEnterprise: new RawContextKey<boolean>('chatPlanEnterprise', false, true), // True when user is a chat enterprise user.
 
-		organisations: new RawContextKey<string[]>('chatEntitlementOrganisations', undefined, true), 	// The organizations the user belongs to.
-		internal: new RawContextKey<boolean>('chatEntitlementInternal', false, true), 					// True when the user is GitHub/Microsoft staff or belongs to an internal organisation.
-		sku: new RawContextKey<string>('chatEntitlementSku', undefined, true), 							// The SKU of the user.
+		organisations: new RawContextKey<string[]>('chatEntitlementOrganisations', undefined, true), // The organizations the user belongs to.
+		internal: new RawContextKey<boolean>('chatEntitlementInternal', false, true), // True when the user is GitHub/Microsoft staff or belongs to an internal organisation.
+		sku: new RawContextKey<string>('chatEntitlementSku', undefined, true) // The SKU of the user.
 	};
 
 	export const chatQuotaExceeded = new RawContextKey<boolean>('chatQuotaExceeded', false, true);
@@ -98,11 +103,10 @@ export enum ChatEntitlement {
 	/** Signed-up to Enterprise */
 	Enterprise = 9,
 	/** Signed-up to Max */
-	Max = 11,
+	Max = 11
 }
 
 export interface IChatSentiment {
-
 	/**
 	 * Whether the user has completed the setup flow or not, regardless of the outcome
 	 */
@@ -183,20 +187,17 @@ export interface IChatSetupRequirement {
  */
 export function chatRequiresSetup(context: IChatSetupRequirement): boolean {
 	return (
-		(!context.completed && !context.hasByokModels) ||			// Setup not completed (unless BYOK models are available)
-		context.disabled ||											// Extension disabled: run setup to enable
-		context.untrusted ||										// Workspace untrusted: run setup to ask for trust
-		context.entitlement === ChatEntitlement.Available ||		// Entitlement available: run setup to sign up
-		(
-			context.entitlement === ChatEntitlement.Unknown &&		// Entitlement unknown: run setup to sign in / sign up
-			!context.anonymous &&									// unless anonymous access is enabled
-			!context.hasByokModels									// unless BYOK models are available
-		)
+		(!context.completed && !context.hasByokModels) || // Setup not completed (unless BYOK models are available)
+		context.disabled || // Extension disabled: run setup to enable
+		context.untrusted || // Workspace untrusted: run setup to ask for trust
+		context.entitlement === ChatEntitlement.Available || // Entitlement available: run setup to sign up
+		(context.entitlement === ChatEntitlement.Unknown && // Entitlement unknown: run setup to sign in / sign up
+			!context.anonymous && // unless anonymous access is enabled
+			!context.hasByokModels) // unless BYOK models are available
 	);
 }
 
 export interface IChatEntitlementService {
-
 	_serviceBrand: undefined;
 
 	readonly onDidChangeEntitlement: Event<void>;
@@ -264,12 +265,14 @@ export interface IChatEntitlementService {
  * @returns Whether or not they are a paid user
  */
 export function isProUser(chatEntitlement: ChatEntitlement): boolean {
-	return chatEntitlement === ChatEntitlement.EDU ||
+	return (
+		chatEntitlement === ChatEntitlement.EDU ||
 		chatEntitlement === ChatEntitlement.Pro ||
 		chatEntitlement === ChatEntitlement.ProPlus ||
 		chatEntitlement === ChatEntitlement.Max ||
 		chatEntitlement === ChatEntitlement.Business ||
-		chatEntitlement === ChatEntitlement.Enterprise;
+		chatEntitlement === ChatEntitlement.Enterprise
+	);
 }
 
 /**
@@ -346,7 +349,12 @@ type ChatEntitlementEvent = {
 	chatDisabled: boolean;
 };
 
-function logChatEntitlements(state: IChatEntitlementContextState, configurationService: IConfigurationService, telemetryService: ITelemetryService, storageService: IStorageService): void {
+function logChatEntitlements(
+	state: IChatEntitlementContextState,
+	configurationService: IConfigurationService,
+	telemetryService: ITelemetryService,
+	storageService: IStorageService
+): void {
 	if (readSimulatedEntitlement(storageService) !== undefined) {
 		return; // never report a simulated entitlement as the actual one
 	}
@@ -375,7 +383,12 @@ type ChatAdditionalSpendActiveClassification = {
 	owner: 'pwang347';
 	comment: 'Tracks when a user enters additional spend (included quota exhausted while additional spend is enabled).';
 	entitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The current chat entitlement of the user.' };
-	additionalUsageCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of additional spend interactions used so far.' };
+	additionalUsageCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of additional spend interactions used so far.';
+	};
 };
 type ChatAdditionalSpendActiveEvent = {
 	entitlement: ChatEntitlement;
@@ -383,7 +396,6 @@ type ChatAdditionalSpendActiveEvent = {
 };
 
 export class ChatEntitlementService extends Disposable implements IChatEntitlementService {
-
 	declare _serviceBrand: undefined;
 
 	private static readonly CACHED_UBB_STORAGE_KEY = 'chat.usageBasedBilling';
@@ -399,7 +411,7 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
@@ -420,37 +432,51 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 
 		this.onDidChangeEntitlement = Event.map(
 			Event.filter(
-				this.contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([
-					ChatEntitlementContextKeys.Entitlement.planEdu.key,
-					ChatEntitlementContextKeys.Entitlement.planPro.key,
-					ChatEntitlementContextKeys.Entitlement.planBusiness.key,
-					ChatEntitlementContextKeys.Entitlement.planEnterprise.key,
-					ChatEntitlementContextKeys.Entitlement.planProPlus.key,
-					ChatEntitlementContextKeys.Entitlement.planMax.key,
-					ChatEntitlementContextKeys.Entitlement.planFree.key,
-					ChatEntitlementContextKeys.Entitlement.canSignUp.key,
-					ChatEntitlementContextKeys.Entitlement.signedOut.key,
-					ChatEntitlementContextKeys.Entitlement.organisations.key,
-					ChatEntitlementContextKeys.Entitlement.internal.key,
-					ChatEntitlementContextKeys.Entitlement.sku.key
-				])), this._store
-			), () => { }, this._store
+				this.contextKeyService.onDidChangeContext,
+				e =>
+					e.affectsSome(
+						new Set([
+							ChatEntitlementContextKeys.Entitlement.planEdu.key,
+							ChatEntitlementContextKeys.Entitlement.planPro.key,
+							ChatEntitlementContextKeys.Entitlement.planBusiness.key,
+							ChatEntitlementContextKeys.Entitlement.planEnterprise.key,
+							ChatEntitlementContextKeys.Entitlement.planProPlus.key,
+							ChatEntitlementContextKeys.Entitlement.planMax.key,
+							ChatEntitlementContextKeys.Entitlement.planFree.key,
+							ChatEntitlementContextKeys.Entitlement.canSignUp.key,
+							ChatEntitlementContextKeys.Entitlement.signedOut.key,
+							ChatEntitlementContextKeys.Entitlement.organisations.key,
+							ChatEntitlementContextKeys.Entitlement.internal.key,
+							ChatEntitlementContextKeys.Entitlement.sku.key
+						])
+					),
+				this._store
+			),
+			() => {},
+			this._store
 		);
 		this.entitlementObs = observableFromEvent(this.onDidChangeEntitlement, () => this.entitlement);
 
 		this.onDidChangeSentiment = Event.map(
 			Event.filter(
-				this.contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([
-					ChatEntitlementContextKeys.Setup.completed.key,
-					ChatEntitlementContextKeys.Setup.hidden.key,
-					ChatEntitlementContextKeys.Setup.disabled.key,
-					ChatEntitlementContextKeys.Setup.disabledInWorkspace.key,
-					ChatEntitlementContextKeys.Setup.untrusted.key,
-					ChatEntitlementContextKeys.Setup.installed.key,
-					ChatEntitlementContextKeys.Setup.later.key,
-					ChatEntitlementContextKeys.Setup.registered.key
-				])), this._store
-			), () => { }, this._store
+				this.contextKeyService.onDidChangeContext,
+				e =>
+					e.affectsSome(
+						new Set([
+							ChatEntitlementContextKeys.Setup.completed.key,
+							ChatEntitlementContextKeys.Setup.hidden.key,
+							ChatEntitlementContextKeys.Setup.disabled.key,
+							ChatEntitlementContextKeys.Setup.disabledInWorkspace.key,
+							ChatEntitlementContextKeys.Setup.untrusted.key,
+							ChatEntitlementContextKeys.Setup.installed.key,
+							ChatEntitlementContextKeys.Setup.later.key,
+							ChatEntitlementContextKeys.Setup.registered.key
+						])
+					),
+				this._store
+			),
+			() => {},
+			this._store
 		);
 		this.sentimentObs = observableFromEvent(this.onDidChangeSentiment, () => this.sentiment);
 
@@ -459,11 +485,15 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 			return;
 		}
 
-		const context = this.context = new Lazy(() => this._register(instantiationService.createInstance(ChatEntitlementContext)));
-		this.requests = new Lazy(() => this._register(instantiationService.createInstance(ChatEntitlementRequests, context.value, {
-			clearQuotas: () => this.clearQuotas(),
-			acceptQuotas: quotas => this.doAcceptQuotas(quotas)
-		})));
+		const context = (this.context = new Lazy(() => this._register(instantiationService.createInstance(ChatEntitlementContext))));
+		this.requests = new Lazy(() =>
+			this._register(
+				instantiationService.createInstance(ChatEntitlementRequests, context.value, {
+					clearQuotas: () => this.clearQuotas(),
+					acceptQuotas: quotas => this.doAcceptQuotas(quotas)
+				})
+			)
+		);
 
 		this.registerListeners();
 	}
@@ -536,29 +566,33 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 
 	private _quotas: IQuotas;
 	private quotaCopilotTrackingId: string | undefined;
-	get quotas() { return this._quotas; }
+	get quotas() {
+		return this._quotas;
+	}
 
 	private readonly chatQuotaExceededContextKey: IContextKey<boolean>;
 	private readonly completionsQuotaExceededContextKey: IContextKey<boolean>;
 
 	private ExtensionQuotaContextKeys = {
 		chatQuotaExceeded: defaultChatAgent.chatQuotaExceededContext,
-		completionsQuotaExceeded: defaultChatAgent.completionsQuotaExceededContext,
+		completionsQuotaExceeded: defaultChatAgent.completionsQuotaExceededContext
 	};
 
 	private registerListeners(): void {
 		const quotaExceededSet = new Set([this.ExtensionQuotaContextKeys.chatQuotaExceeded, this.ExtensionQuotaContextKeys.completionsQuotaExceeded]);
 
 		const cts = this._register(new MutableDisposable<CancellationTokenSource>());
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(quotaExceededSet)) {
-				if (cts.value) {
-					cts.value.cancel();
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(quotaExceededSet)) {
+					if (cts.value) {
+						cts.value.cancel();
+					}
+					cts.value = new CancellationTokenSource();
+					this.update(cts.value.token);
 				}
-				cts.value = new CancellationTokenSource();
-				this.update(cts.value.token);
-			}
-		}));
+			})
+		);
 
 		let anonymousUsage = this.anonymous;
 
@@ -576,11 +610,13 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 			}
 		};
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(CHAT_ALLOW_ANONYMOUS_CONFIGURATION_KEY)) {
-				updateAnonymousUsage();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(CHAT_ALLOW_ANONYMOUS_CONFIGURATION_KEY)) {
+					updateAnonymousUsage();
+				}
+			})
+		);
 
 		this._register(this.onDidChangeEntitlement(() => updateAnonymousUsage()));
 		this._register(this.onDidChangeSentiment(() => updateAnonymousUsage()));
@@ -604,7 +640,7 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 			completions: incomingQuotas.completions ? mergeDefinedSnapshot(cachedQuota.completions, incomingQuotas.completions) : undefined,
 			premiumChat: incomingQuotas.premiumChat ? mergeDefinedSnapshot(cachedQuota.premiumChat, incomingQuotas.premiumChat) : undefined,
 			sessionRateLimit: incomingQuotas.sessionRateLimit ? mergeDefinedSnapshot(cachedQuota.sessionRateLimit, incomingQuotas.sessionRateLimit) : undefined,
-			weeklyRateLimit: incomingQuotas.weeklyRateLimit ? mergeDefinedSnapshot(cachedQuota.weeklyRateLimit, incomingQuotas.weeklyRateLimit) : undefined,
+			weeklyRateLimit: incomingQuotas.weeklyRateLimit ? mergeDefinedSnapshot(cachedQuota.weeklyRateLimit, incomingQuotas.weeklyRateLimit) : undefined
 		};
 		this.quotaCopilotTrackingId = this.copilotTrackingId;
 		this._quotas = quotas;
@@ -633,7 +669,15 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 		const sessionRateLimitChanged = this.compareQuotas(oldQuota.sessionRateLimit, quotas.sessionRateLimit).changed.remaining;
 		const weeklyRateLimitChanged = this.compareQuotas(oldQuota.weeklyRateLimit, quotas.weeklyRateLimit).changed.remaining;
 
-		if (chatChanged.remaining || completionsChanged.remaining || premiumChatChanged.remaining || sessionRateLimitChanged || weeklyRateLimitChanged || oldQuota.usageBasedBilling !== quotas.usageBasedBilling || oldQuota.additionalUsageEnabled !== quotas.additionalUsageEnabled) {
+		if (
+			chatChanged.remaining ||
+			completionsChanged.remaining ||
+			premiumChatChanged.remaining ||
+			sessionRateLimitChanged ||
+			weeklyRateLimitChanged ||
+			oldQuota.usageBasedBilling !== quotas.usageBasedBilling ||
+			oldQuota.additionalUsageEnabled !== quotas.additionalUsageEnabled
+		) {
 			this._onDidChangeQuotaRemaining.fire();
 		}
 
@@ -646,19 +690,30 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 		}
 
 		// Track additional spend configuration changes (only when both values come from server snapshots)
-		if (oldQuota.additionalUsageEnabled !== undefined && quotas.additionalUsageEnabled !== undefined && oldQuota.additionalUsageEnabled !== quotas.additionalUsageEnabled) {
-			this.telemetryService.publicLog2<ChatAdditionalSpendConfigurationEvent, ChatAdditionalSpendConfigurationClassification>('chatAdditionalSpendConfiguration', {
-				enabled: quotas.additionalUsageEnabled ?? false,
-				entitlement: this.entitlement,
-			});
+		if (
+			oldQuota.additionalUsageEnabled !== undefined &&
+			quotas.additionalUsageEnabled !== undefined &&
+			oldQuota.additionalUsageEnabled !== quotas.additionalUsageEnabled
+		) {
+			this.telemetryService.publicLog2<ChatAdditionalSpendConfigurationEvent, ChatAdditionalSpendConfigurationClassification>(
+				'chatAdditionalSpendConfiguration',
+				{
+					enabled: quotas.additionalUsageEnabled ?? false,
+					entitlement: this.entitlement
+				}
+			);
 		}
 
 		// Track entering additional spend: included quota just exhausted while additional spend is enabled
-		if (quotas.additionalUsageEnabled && quotas.premiumChat?.percentRemaining === 0
-			&& oldQuota.premiumChat?.percentRemaining !== undefined && oldQuota.premiumChat.percentRemaining > 0) {
+		if (
+			quotas.additionalUsageEnabled &&
+			quotas.premiumChat?.percentRemaining === 0 &&
+			oldQuota.premiumChat?.percentRemaining !== undefined &&
+			oldQuota.premiumChat.percentRemaining > 0
+		) {
 			this.telemetryService.publicLog2<ChatAdditionalSpendActiveEvent, ChatAdditionalSpendActiveClassification>('chatAdditionalSpendActive', {
 				entitlement: this.entitlement,
-				additionalUsageCount: quotas.additionalUsageCount ?? 0,
+				additionalUsageCount: quotas.additionalUsageCount ?? 0
 			});
 		}
 	}
@@ -667,13 +722,14 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 		return {
 			changed: {
 				exceeded: (oldQuota?.percentRemaining === 0) !== (newQuota?.percentRemaining === 0),
-				remaining: oldQuota?.percentRemaining !== newQuota?.percentRemaining
+				remaining:
+					oldQuota?.percentRemaining !== newQuota?.percentRemaining ||
 					// Pooled or newly limited allowances can become unusable without a percentage change.
-					|| oldQuota?.hasQuota !== newQuota?.hasQuota
-					|| oldQuota?.unlimited !== newQuota?.unlimited
-					|| oldQuota?.usageBasedBilling !== newQuota?.usageBasedBilling
+					oldQuota?.hasQuota !== newQuota?.hasQuota ||
+					oldQuota?.unlimited !== newQuota?.unlimited ||
+					oldQuota?.usageBasedBilling !== newQuota?.usageBasedBilling ||
 					// Unlimited plans report a constant percentage, so consumed credits are the only signal that usage moved.
-					|| oldQuota?.creditsUsed !== newQuota?.creditsUsed
+					oldQuota?.creditsUsed !== newQuota?.creditsUsed
 			}
 		};
 	}
@@ -751,24 +807,62 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 //#region Chat Entitlement Request Service
 
 type EntitlementClassification = {
-	tid: { classification: 'EndUserPseudonymizedInformation'; purpose: 'BusinessInsight'; comment: 'The anonymized analytics id returned by the service'; endPoint: 'GoogleAnalyticsId' };
+	tid: {
+		classification: 'EndUserPseudonymizedInformation';
+		purpose: 'BusinessInsight';
+		comment: 'The anonymized analytics id returned by the service';
+		endPoint: 'GoogleAnalyticsId';
+	};
 	entitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Flag indicating the chat entitlement state' };
 	sku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The SKU of the chat entitlement' };
 	quotaChatUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited chat requests' };
 	quotaChatHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has chat quota available' };
 	quotaChatEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw chat quota entitlement count' };
-	quotaPremiumChat: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The percentage of premium chat requests remaining for the user' };
+	quotaPremiumChat: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The percentage of premium chat requests remaining for the user';
+	};
 	quotaPremiumChatUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited premium chat requests' };
-	quotaPremiumChatHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has premium chat quota available' };
-	quotaPremiumChatEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw premium chat quota entitlement count' };
-	quotaCompletions: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The percentage of completions remaining for the user' };
+	quotaPremiumChatHasQuota: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the user currently has premium chat quota available';
+	};
+	quotaPremiumChatEntitlement: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The raw premium chat quota entitlement count';
+	};
+	quotaCompletions: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The percentage of completions remaining for the user';
+	};
 	quotaCompletionsUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited completions' };
-	quotaCompletionsHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has completions quota available' };
-	quotaCompletionsEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw completions quota entitlement count' };
+	quotaCompletionsHasQuota: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the user currently has completions quota available';
+	};
+	quotaCompletionsEntitlement: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The raw completions quota entitlement count';
+	};
 	quotaResetDate: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The date the quota will reset' };
 	usageBasedBilling: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user is on usage-based billing' };
 	additionalUsageEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether overage / additional spend is enabled' };
-	additionalUsageCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of overage interactions used' };
+	additionalUsageCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of overage interactions used';
+	};
 	canUpgradePlan: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user is eligible to upgrade their plan' };
 	owner: 'bpasero';
 	comment: 'Reporting chat entitlements';
@@ -816,9 +910,12 @@ export function isChatQuotaExceeded(entitlement: ChatEntitlement, quotas: IChatE
 /** Unknown premium allowance cannot establish that a paid route is usable. */
 export function hasUsableCopilotPremiumQuota(entitlement: ChatEntitlement, quotas: IChatEntitlementService['quotas']): boolean {
 	const premium = quotas.premiumChat;
-	return isProUser(entitlement) && !!premium
-		&& (premium.unlimited || (Number.isFinite(premium.percentRemaining) && premium.percentRemaining >= 0 && premium.percentRemaining <= 100))
-		&& !isChatQuotaExceeded(entitlement, quotas);
+	return (
+		isProUser(entitlement) &&
+		!!premium &&
+		(premium.unlimited || (Number.isFinite(premium.percentRemaining) && premium.percentRemaining >= 0 && premium.percentRemaining <= 100)) &&
+		!isChatQuotaExceeded(entitlement, quotas)
+	);
 }
 
 export interface IQuotaSnapshot {
@@ -838,7 +935,6 @@ export interface IQuotaSnapshot {
 }
 
 export const enum QuotaUsageKind {
-
 	/**
 	 * Consumption measured against a known entitlement, best surfaced as a percentage.
 	 */
@@ -850,19 +946,21 @@ export const enum QuotaUsageKind {
 	CreditsUsed
 }
 
-export type IQuotaUsage = {
-	readonly kind: QuotaUsageKind.Percentage;
-	readonly usedPercentage: number;
-	/**
-	 * Credits consumed and the entitlement they are measured against. Both are
-	 * `undefined` when the plan reports no entitlement to break the percentage down into.
-	 */
-	readonly used: number | undefined;
-	readonly total: number | undefined;
-} | {
-	readonly kind: QuotaUsageKind.CreditsUsed;
-	readonly creditsUsed: number;
-};
+export type IQuotaUsage =
+	| {
+			readonly kind: QuotaUsageKind.Percentage;
+			readonly usedPercentage: number;
+			/**
+			 * Credits consumed and the entitlement they are measured against. Both are
+			 * `undefined` when the plan reports no entitlement to break the percentage down into.
+			 */
+			readonly used: number | undefined;
+			readonly total: number | undefined;
+	  }
+	| {
+			readonly kind: QuotaUsageKind.CreditsUsed;
+			readonly creditsUsed: number;
+	  };
 
 /**
  * Derives how a quota snapshot should be surfaced, so that every quota display agrees on
@@ -888,9 +986,7 @@ export function getQuotaUsage(quota: IQuotaSnapshot | undefined): IQuotaUsage | 
 	if (total !== undefined) {
 		// `creditsUsed` has no denominator, so dividing it by `entitlement` disagrees with
 		// `percentRemaining`. `quotaRemaining` shares the entitlement's basis.
-		used = Math.max(0, quota.quotaRemaining !== undefined
-			? total - quota.quotaRemaining
-			: total * (100 - quota.percentRemaining) / 100);
+		used = Math.max(0, quota.quotaRemaining !== undefined ? total - quota.quotaRemaining : (total * (100 - quota.percentRemaining)) / 100);
 	}
 
 	return {
@@ -912,7 +1008,10 @@ export interface IQuotaReset {
  * that category and wins over the coarser account-level reset, so that a quota is never
  * paired with a clock that does not govern it.
  */
-export function getQuotaReset(quota: IQuotaSnapshot | undefined, accountReset: { readonly resetDate?: string; readonly resetDateHasTime?: boolean }): IQuotaReset | undefined {
+export function getQuotaReset(
+	quota: IQuotaSnapshot | undefined,
+	accountReset: { readonly resetDate?: string; readonly resetDateHasTime?: boolean }
+): IQuotaReset | undefined {
 	if (quota?.resetAt) {
 		return { date: new Date(quota.resetAt * 1000), hasTime: true };
 	}
@@ -968,7 +1067,7 @@ export function parseQuotas(entitlementsData: IEntitlementsData): IQuotas {
 		resetDate: entitlementsData.quota_reset_date_utc ?? entitlementsData.quota_reset_date ?? entitlementsData.limited_user_reset_date,
 		resetDateHasTime: typeof entitlementsData.quota_reset_date_utc === 'string',
 		usageBasedBilling: entitlementsData.token_based_billing,
-		canUpgradePlan: entitlementsData.can_upgrade_plan,
+		canUpgradePlan: entitlementsData.can_upgrade_plan
 	};
 
 	// Legacy Free SKU Quota
@@ -981,7 +1080,10 @@ export function parseQuotas(entitlementsData: IEntitlementsData): IQuotas {
 
 	if (entitlementsData.monthly_quotas?.completions && typeof entitlementsData.limited_user_quotas?.completions === 'number') {
 		quotas.completions = {
-			percentRemaining: Math.min(100, Math.max(0, (entitlementsData.limited_user_quotas.completions / entitlementsData.monthly_quotas.completions) * 100)),
+			percentRemaining: Math.min(
+				100,
+				Math.max(0, (entitlementsData.limited_user_quotas.completions / entitlementsData.monthly_quotas.completions) * 100)
+			),
 			unlimited: false
 		};
 	}
@@ -1012,8 +1114,9 @@ export function parseQuotas(entitlementsData: IEntitlementsData): IQuotas {
 				usageBasedBilling: entitlementsData.token_based_billing,
 				resetAt: rawQuotaSnapshot.quota_reset_at || undefined,
 				entitlement: parsedEntitlement !== undefined && Number.isFinite(parsedEntitlement) && parsedEntitlement >= 0 ? parsedEntitlement : undefined,
-				quotaRemaining: parsedQuotaRemaining !== undefined && Number.isFinite(parsedQuotaRemaining) && parsedQuotaRemaining >= 0 ? parsedQuotaRemaining : undefined,
-				creditsUsed: parsedCreditsUsed !== undefined && Number.isFinite(parsedCreditsUsed) && parsedCreditsUsed >= 0 ? parsedCreditsUsed : undefined,
+				quotaRemaining:
+					parsedQuotaRemaining !== undefined && Number.isFinite(parsedQuotaRemaining) && parsedQuotaRemaining >= 0 ? parsedQuotaRemaining : undefined,
+				creditsUsed: parsedCreditsUsed !== undefined && Number.isFinite(parsedCreditsUsed) && parsedCreditsUsed >= 0 ? parsedCreditsUsed : undefined
 			};
 
 			switch (quotaType) {
@@ -1080,10 +1183,10 @@ export const SIMULATABLE_CHAT_ENTITLEMENTS = [
 	ChatEntitlement.ProPlus,
 	ChatEntitlement.Max,
 	ChatEntitlement.Business,
-	ChatEntitlement.Enterprise,
+	ChatEntitlement.Enterprise
 ] as const;
 
-export type SimulatedChatEntitlement = typeof SIMULATABLE_CHAT_ENTITLEMENTS[number];
+export type SimulatedChatEntitlement = (typeof SIMULATABLE_CHAT_ENTITLEMENTS)[number];
 
 function readSimulatedEntitlement(storageService: IStorageService): SimulatedChatEntitlement | undefined {
 	// Profile scoped like the cached entitlement context, so that both always agree
@@ -1111,7 +1214,7 @@ const SIMULATED_PLANS: { readonly [K in SimulatedChatEntitlement]: ISimulatedPla
 	[ChatEntitlement.ProPlus]: { sku: 'plus_monthly_subscriber_quota', plan: 'individual_pro', canUpgradePlan: true, premium: 1500 },
 	[ChatEntitlement.Max]: { sku: 'max_monthly_subscriber_quota', plan: 'individual_max', canUpgradePlan: false, premium: 3900 },
 	[ChatEntitlement.Business]: { sku: 'copilot_for_business_seat_quota', plan: 'business', canUpgradePlan: false, premium: 300 },
-	[ChatEntitlement.Enterprise]: { sku: 'copilot_enterprise_seat_quota', plan: 'enterprise', canUpgradePlan: false, premium: 1000 },
+	[ChatEntitlement.Enterprise]: { sku: 'copilot_enterprise_seat_quota', plan: 'enterprise', canUpgradePlan: false, premium: 1000 }
 };
 
 /**
@@ -1126,9 +1229,18 @@ export function simulateEntitlementsData(entitlement: SimulatedChatEntitlement, 
 	const now = new Date();
 	const resetDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
-	const snapshot = (allowance: number | undefined): IQuotaSnapshotData => allowance === undefined
-		? { overage_count: 0, overage_entitlement: 0, overage_permitted: false, percent_remaining: 100, unlimited: true }
-		: { overage_count: 0, overage_entitlement: 0, overage_permitted: false, percent_remaining: 75, unlimited: false, entitlement: String(allowance), quota_remaining: allowance * 0.75 };
+	const snapshot = (allowance: number | undefined): IQuotaSnapshotData =>
+		allowance === undefined
+			? { overage_count: 0, overage_entitlement: 0, overage_permitted: false, percent_remaining: 100, unlimited: true }
+			: {
+					overage_count: 0,
+					overage_entitlement: 0,
+					overage_permitted: false,
+					percent_remaining: 75,
+					unlimited: false,
+					entitlement: String(allowance),
+					quota_remaining: allowance * 0.75
+				};
 
 	return {
 		access_type_sku: plan.sku,
@@ -1144,18 +1256,19 @@ export function simulateEntitlementsData(entitlement: SimulatedChatEntitlement, 
 		token_based_billing: hasCopilot && entitlement !== ChatEntitlement.Free ? actual?.token_based_billing : undefined,
 		quota_reset_date: hasCopilot ? resetDate.toISOString().slice(0, 10) : undefined,
 		quota_reset_date_utc: hasCopilot ? resetDate.toISOString() : undefined,
-		quota_snapshots: hasCopilot ? {
-			chat: snapshot(plan.chat),
-			completions: snapshot(plan.completions),
-			premium_interactions: plan.premium !== undefined ? snapshot(plan.premium) : undefined
-		} : undefined
+		quota_snapshots: hasCopilot
+			? {
+					chat: snapshot(plan.chat),
+					completions: snapshot(plan.completions),
+					premium_interactions: plan.premium !== undefined ? snapshot(plan.premium) : undefined
+				}
+			: undefined
 	};
 }
 
 //#endregion
 
 export class ChatEntitlementRequests extends Disposable {
-
 	private state: IEntitlements;
 
 	private pendingResolveCts = new CancellationTokenSource();
@@ -1166,7 +1279,9 @@ export class ChatEntitlementRequests extends Disposable {
 	 * The entitlement that is simulated instead of the actual one, if any.
 	 * Only applies to signed-in users.
 	 */
-	get simulatedEntitlement(): SimulatedChatEntitlement | undefined { return this._simulatedEntitlement; }
+	get simulatedEntitlement(): SimulatedChatEntitlement | undefined {
+		return this._simulatedEntitlement;
+	}
 
 	private readonly _onDidChangeSimulatedEntitlement = this._register(new Emitter<void>());
 	readonly onDidChangeSimulatedEntitlement = this._onDidChangeSimulatedEntitlement.event;
@@ -1182,7 +1297,7 @@ export class ChatEntitlementRequests extends Disposable {
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
@@ -1198,16 +1313,24 @@ export class ChatEntitlementRequests extends Disposable {
 		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => this.resolve()));
 
 		// Apply simulation changes from other windows of the same profile
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, SIMULATED_ENTITLEMENT_STORAGE_KEY, this._store)(() => this.onDidChangeSimulatedEntitlementStorage()));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				SIMULATED_ENTITLEMENT_STORAGE_KEY,
+				this._store
+			)(() => this.onDidChangeSimulatedEntitlementStorage())
+		);
 
-		this._register(this.context.onDidChange(() => {
-			if (this.context.state.disabled || this.context.state.entitlement === ChatEntitlement.Unknown) {
-				// When the extension is disabled or the user is not entitled
-				// make sure to clear quotas so that any indicators are also gone
-				this.state = { entitlement: this.state.entitlement, quotas: undefined };
-				this.chatQuotasAccessor.clearQuotas();
-			}
-		}));
+		this._register(
+			this.context.onDidChange(() => {
+				if (this.context.state.disabled || this.context.state.entitlement === ChatEntitlement.Unknown) {
+					// When the extension is disabled or the user is not entitled
+					// make sure to clear quotas so that any indicators are also gone
+					this.state = { entitlement: this.state.entitlement, quotas: undefined };
+					this.chatQuotasAccessor.clearQuotas();
+				}
+			})
+		);
 	}
 
 	/**
@@ -1233,7 +1356,9 @@ export class ChatEntitlementRequests extends Disposable {
 			return;
 		}
 
-		this.logService.info(entitlement === undefined ? '[chat entitlement]: stopped simulating an entitlement' : `[chat entitlement]: simulating entitlement ${entitlement}`);
+		this.logService.info(
+			entitlement === undefined ? '[chat entitlement]: stopped simulating an entitlement' : `[chat entitlement]: simulating entitlement ${entitlement}`
+		);
 		this._simulatedEntitlement = entitlement;
 		this._onDidChangeSimulatedEntitlement.fire();
 
@@ -1244,7 +1369,7 @@ export class ChatEntitlementRequests extends Disposable {
 
 	private async resolve(): Promise<void> {
 		this.pendingResolveCts.dispose(true);
-		const cts = this.pendingResolveCts = new CancellationTokenSource();
+		const cts = (this.pendingResolveCts = new CancellationTokenSource());
 
 		const defaultAccount = await this.defaultAccountService.getDefaultAccount();
 		if (cts.token.isCancellationRequested) {
@@ -1286,9 +1411,10 @@ export class ChatEntitlementRequests extends Disposable {
 		}
 
 		const simulatedEntitlement = this._simulatedEntitlement;
-		const entitlementsData = simulatedEntitlement !== undefined
-			? simulateEntitlementsData(simulatedEntitlement, defaultAccount.entitlementsData)
-			: defaultAccount.entitlementsData;
+		const entitlementsData =
+			simulatedEntitlement !== undefined
+				? simulateEntitlementsData(simulatedEntitlement, defaultAccount.entitlementsData)
+				: defaultAccount.entitlementsData;
 		if (!entitlementsData) {
 			this.logService.trace('[chat entitlement]: no entitlements data available on default account');
 			return { entitlement: entitlementsData === null ? ChatEntitlement.Unknown : ChatEntitlement.Unresolved };
@@ -1303,7 +1429,9 @@ export class ChatEntitlementRequests extends Disposable {
 			copilotTrackingId: entitlementsData.analytics_tracking_id
 		};
 
-		this.logService.trace(`[chat entitlement]: resolved to ${entitlements.entitlement}${simulatedEntitlement !== undefined ? ' (simulated)' : ''}, quotas: ${JSON.stringify(entitlements.quotas)}`);
+		this.logService.trace(
+			`[chat entitlement]: resolved to ${entitlements.entitlement}${simulatedEntitlement !== undefined ? ' (simulated)' : ''}, quotas: ${JSON.stringify(entitlements.quotas)}`
+		);
 		if (simulatedEntitlement !== undefined) {
 			return entitlements; // never report a simulated entitlement as the actual one
 		}
@@ -1337,9 +1465,30 @@ export class ChatEntitlementRequests extends Disposable {
 		return parseQuotas(entitlementsData);
 	}
 
-	private async request(url: string, type: 'GET', body: undefined, sessions: AuthenticationSession[], token: CancellationToken, callSite: string): Promise<IRequestContext | undefined>;
-	private async request(url: string, type: 'POST', body: object, sessions: AuthenticationSession[], token: CancellationToken, callSite: string): Promise<IRequestContext | undefined>;
-	private async request(url: string, type: 'GET' | 'POST', body: object | undefined, sessions: AuthenticationSession[], token: CancellationToken, callSite: string): Promise<IRequestContext | undefined> {
+	private async request(
+		url: string,
+		type: 'GET',
+		body: undefined,
+		sessions: AuthenticationSession[],
+		token: CancellationToken,
+		callSite: string
+	): Promise<IRequestContext | undefined>;
+	private async request(
+		url: string,
+		type: 'POST',
+		body: object,
+		sessions: AuthenticationSession[],
+		token: CancellationToken,
+		callSite: string
+	): Promise<IRequestContext | undefined>;
+	private async request(
+		url: string,
+		type: 'GET' | 'POST',
+		body: object | undefined,
+		sessions: AuthenticationSession[],
+		token: CancellationToken,
+		callSite: string
+	): Promise<IRequestContext | undefined> {
 		let lastRequest: IRequestContext | undefined;
 
 		for (const session of sessions) {
@@ -1348,16 +1497,19 @@ export class ChatEntitlementRequests extends Disposable {
 			}
 
 			try {
-				const response = await this.requestService.request({
-					type,
-					url,
-					data: type === 'POST' ? JSON.stringify(body) : undefined,
-					disableCache: true,
-					headers: {
-						'Authorization': `Bearer ${session.accessToken}`
+				const response = await this.requestService.request(
+					{
+						type,
+						url,
+						data: type === 'POST' ? JSON.stringify(body) : undefined,
+						disableCache: true,
+						headers: {
+							'Authorization': `Bearer ${session.accessToken}`
+						},
+						callSite
 					},
-					callSite
-				}, token);
+					token
+				);
 
 				const status = response.res.statusCode;
 				if (status && status !== 200) {
@@ -1379,7 +1531,13 @@ export class ChatEntitlementRequests extends Disposable {
 	private update(state: IEntitlements): void {
 		this.state = state;
 
-		this.context.update({ entitlement: this.state.entitlement, organisations: this.state.organisations, isStaff: this.state.isStaff, sku: this.state.sku, copilotTrackingId: this.state.copilotTrackingId });
+		this.context.update({
+			entitlement: this.state.entitlement,
+			organisations: this.state.organisations,
+			isStaff: this.state.isStaff,
+			sku: this.state.sku,
+			copilotTrackingId: this.state.copilotTrackingId
+		});
 
 		if (state.quotas) {
 			this.chatQuotasAccessor.acceptQuotas(state.quotas);
@@ -1404,7 +1562,9 @@ export class ChatEntitlementRequests extends Disposable {
 		return this.doSignUpFree(sessions);
 	}
 
-	private async doSignUpFree(sessions: AuthenticationSession[]): Promise<true /* signed up */ | false /* already signed up */ | { errorCode: number } /* error */> {
+	private async doSignUpFree(
+		sessions: AuthenticationSession[]
+	): Promise<true /* signed up */ | false /* already signed up */ | { errorCode: number } /* error */> {
 		if (this._simulatedEntitlement !== undefined) {
 			// Never sign up the actual account while simulating (also on retries), continue as a Free user instead
 			this.logService.info('[chat entitlement]: simulating sign-up for Copilot Free');
@@ -1417,9 +1577,19 @@ export class ChatEntitlementRequests extends Disposable {
 			public_code_suggestions: 'enabled'
 		};
 
-		const response = await this.request(defaultChatAgent.entitlementSignupLimitedUrl, 'POST', body, sessions, CancellationToken.None, 'chatEntitlementService.signUpFree');
+		const response = await this.request(
+			defaultChatAgent.entitlementSignupLimitedUrl,
+			'POST',
+			body,
+			sessions,
+			CancellationToken.None,
+			'chatEntitlementService.signUpFree'
+		);
 		if (!response) {
-			const retry = await this.onUnknownSignUpError(localize('signUpNoResponseError', "No response received."), '[chat entitlement] sign-up: no response');
+			const retry = await this.onUnknownSignUpError(
+				localize('signUpNoResponseError', 'No response received.'),
+				'[chat entitlement] sign-up: no response'
+			);
 			return retry ? this.doSignUpFree(sessions) : { errorCode: 1 };
 		}
 
@@ -1430,7 +1600,10 @@ export class ChatEntitlementRequests extends Disposable {
 					if (responseText) {
 						const responseError: { message: string } = JSON.parse(responseText);
 						if (typeof responseError.message === 'string' && responseError.message) {
-							this.onUnprocessableSignUpError(`[chat entitlement] sign-up: unprocessable entity (${responseError.message})`, responseError.message);
+							this.onUnprocessableSignUpError(
+								`[chat entitlement] sign-up: unprocessable entity (${responseError.message})`,
+								responseError.message
+							);
 							return { errorCode: response.res.statusCode };
 						}
 					}
@@ -1438,7 +1611,10 @@ export class ChatEntitlementRequests extends Disposable {
 					// ignore - handled below
 				}
 			}
-			const retry = await this.onUnknownSignUpError(localize('signUpUnexpectedStatusError', "Unexpected status code {0}.", response.res.statusCode), `[chat entitlement] sign-up: unexpected status code ${response.res.statusCode}`);
+			const retry = await this.onUnknownSignUpError(
+				localize('signUpUnexpectedStatusError', 'Unexpected status code {0}.', response.res.statusCode),
+				`[chat entitlement] sign-up: unexpected status code ${response.res.statusCode}`
+			);
 			return retry ? this.doSignUpFree(sessions) : { errorCode: response.res.statusCode };
 		}
 
@@ -1450,7 +1626,10 @@ export class ChatEntitlementRequests extends Disposable {
 		}
 
 		if (!responseText) {
-			const retry = await this.onUnknownSignUpError(localize('signUpNoResponseContentsError', "Response has no contents."), '[chat entitlement] sign-up: response has no content');
+			const retry = await this.onUnknownSignUpError(
+				localize('signUpNoResponseContentsError', 'Response has no contents.'),
+				'[chat entitlement] sign-up: response has no content'
+			);
 			return retry ? this.doSignUpFree(sessions) : { errorCode: 2 };
 		}
 
@@ -1459,7 +1638,10 @@ export class ChatEntitlementRequests extends Disposable {
 			parsedResult = JSON.parse(responseText);
 			this.logService.trace(`[chat entitlement] sign-up: response is ${responseText}`);
 		} catch (err) {
-			const retry = await this.onUnknownSignUpError(localize('signUpInvalidResponseError', "Invalid response contents."), `[chat entitlement] sign-up: error parsing response (${err})`);
+			const retry = await this.onUnknownSignUpError(
+				localize('signUpInvalidResponseError', 'Invalid response contents.'),
+				`[chat entitlement] sign-up: error parsing response (${err})`
+			);
 			return retry ? this.doSignUpFree(sessions) : { errorCode: 3 };
 		}
 
@@ -1477,7 +1659,9 @@ export class ChatEntitlementRequests extends Disposable {
 	private async getSessions(): Promise<AuthenticationSession[]> {
 		const defaultAccount = await this.defaultAccountService.getDefaultAccount();
 		const account = asGitHubAccount(defaultAccount);
-		const accountSessions = account ? (await this.authenticationService.getSessions(account.authenticationProvider.id)).filter(s => s.id === account.sessionId) : [];
+		const accountSessions = account
+			? (await this.authenticationService.getSessions(account.authenticationProvider.id)).filter(s => s.id === account.sessionId)
+			: [];
 		if (accountSessions.length || defaultAccount?.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID) {
 			return accountSessions;
 		}
@@ -1490,9 +1674,9 @@ export class ChatEntitlementRequests extends Disposable {
 		if (!this.lifecycleService.willShutdown) {
 			const { confirmed } = await this.dialogService.confirm({
 				type: Severity.Error,
-				message: localize('unknownSignUpError', "An error occurred while signing up for the GitHub Copilot Free plan. Would you like to try again?"),
+				message: localize('unknownSignUpError', 'An error occurred while signing up for the GitHub Copilot Free plan. Would you like to try again?'),
 				detail,
-				primaryButton: localize('retry', "Retry")
+				primaryButton: localize('retry', 'Retry')
 			});
 
 			return confirmed;
@@ -1507,15 +1691,17 @@ export class ChatEntitlementRequests extends Disposable {
 		if (!this.lifecycleService.willShutdown) {
 			this.dialogService.prompt({
 				type: Severity.Error,
-				message: localize('unprocessableSignUpError', "An error occurred while signing up for the GitHub Copilot Free plan."),
+				message: localize('unprocessableSignUpError', 'An error occurred while signing up for the GitHub Copilot Free plan.'),
 				detail: logDetails,
 				buttons: [
 					{
-						label: localize('ok', "OK"),
-						run: () => { /* noop */ }
+						label: localize('ok', 'OK'),
+						run: () => {
+							/* noop */
+						}
 					},
 					{
-						label: localize('learnMore', "Learn More"),
+						label: localize('learnMore', 'Learn More'),
 						run: () => this.openerService.open(URI.parse(defaultChatAgent.upgradePlanUrl))
 					}
 				]
@@ -1523,7 +1709,10 @@ export class ChatEntitlementRequests extends Disposable {
 		}
 	}
 
-	async signIn(options?: { useSocialProvider?: string; additionalScopes?: readonly string[] }): Promise<{ defaultAccount?: IDefaultAccount; entitlements?: IEntitlements }> {
+	async signIn(options?: {
+		useSocialProvider?: string;
+		additionalScopes?: readonly string[];
+	}): Promise<{ defaultAccount?: IDefaultAccount; entitlements?: IEntitlements }> {
 		const defaultAccount = await this.defaultAccountService.signIn({
 			additionalScopes: options?.additionalScopes,
 			extraAuthorizeParameters: { get_started_with: 'copilot-vscode' },
@@ -1549,7 +1738,6 @@ export class ChatEntitlementRequests extends Disposable {
 //#region Context
 
 export interface IChatEntitlementContextState extends IChatSentiment {
-
 	/**
 	 * Users last known or resolved entitlement.
 	 */
@@ -1577,7 +1765,6 @@ export interface IChatEntitlementContextState extends IChatSentiment {
 }
 
 export class ChatEntitlementContext extends Disposable {
-
 	private static readonly CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY = 'chat.setupContext';
 	private static readonly CHAT_ENTITLEMENT_CONTEXT_MIGRATED_STORAGE_KEY = 'chat.setupContext.migrated.v1';
 
@@ -1607,7 +1794,9 @@ export class ChatEntitlementContext extends Disposable {
 
 	private _state: IChatEntitlementContextState;
 	private suspendedState: IChatEntitlementContextState | undefined = undefined;
-	get state(): IChatEntitlementContextState { return this.withConfiguration(this.suspendedState ?? this._state); }
+	get state(): IChatEntitlementContextState {
+		return this.withConfiguration(this.suspendedState ?? this._state);
+	}
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
@@ -1647,7 +1836,10 @@ export class ChatEntitlementContext extends Disposable {
 		this.untrustedContext = ChatEntitlementContextKeys.Setup.untrusted.bindTo(contextKeyService);
 		this.registeredContext = ChatEntitlementContextKeys.Setup.registered.bindTo(contextKeyService);
 
-		this._state = this.storageService.getObject<IChatEntitlementContextState>(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY, StorageScope.PROFILE) ?? {
+		this._state = this.storageService.getObject<IChatEntitlementContextState>(
+			ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY,
+			StorageScope.PROFILE
+		) ?? {
 			entitlement: ChatEntitlement.Unknown,
 			organisations: undefined,
 			isStaff: undefined,
@@ -1660,7 +1852,12 @@ export class ChatEntitlementContext extends Disposable {
 			this.storageService.store(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_MIGRATED_STORAGE_KEY, true, StorageScope.PROFILE, StorageTarget.MACHINE);
 			if (this._state.installed && !this._state.completed) {
 				this._state.completed = true; // treat installation signal as completed signal once
-				this.storageService.store(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY, this._state, StorageScope.PROFILE, StorageTarget.MACHINE);
+				this.storageService.store(
+					ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY,
+					this._state,
+					StorageScope.PROFILE,
+					StorageTarget.MACHINE
+				);
 			}
 		}
 
@@ -1670,11 +1867,13 @@ export class ChatEntitlementContext extends Disposable {
 	}
 
 	private registerListeners(): void {
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-				this.updateContext();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
+					this.updateContext();
+				}
+			})
+		);
 	}
 
 	private _forceHidden = false;
@@ -1701,8 +1900,27 @@ export class ChatEntitlementContext extends Disposable {
 	update(context: { completed: true }): Promise<void>;
 	update(context: { hidden: false }): Promise<void>; // legacy UI state from before we had a setting to hide, keep around to still support users who used this
 	update(context: { later: boolean }): Promise<void>;
-	update(context: { entitlement: ChatEntitlement; organisations: string[] | undefined; isStaff: boolean | undefined; sku: string | undefined; copilotTrackingId: string | undefined }): Promise<void>;
-	async update(context: { completed?: boolean; installed?: boolean; disabled?: boolean; untrusted?: boolean; disabledInWorkspace?: boolean; hidden?: false; later?: boolean; entitlement?: ChatEntitlement; organisations?: string[]; isStaff?: boolean; sku?: string; copilotTrackingId?: string }): Promise<void> {
+	update(context: {
+		entitlement: ChatEntitlement;
+		organisations: string[] | undefined;
+		isStaff: boolean | undefined;
+		sku: string | undefined;
+		copilotTrackingId: string | undefined;
+	}): Promise<void>;
+	async update(context: {
+		completed?: boolean;
+		installed?: boolean;
+		disabled?: boolean;
+		untrusted?: boolean;
+		disabledInWorkspace?: boolean;
+		hidden?: false;
+		later?: boolean;
+		entitlement?: ChatEntitlement;
+		organisations?: string[];
+		isStaff?: boolean;
+		sku?: string;
+		copilotTrackingId?: string;
+	}): Promise<void> {
 		this.logService.trace(`[chat entitlement context] update(): ${JSON.stringify(context)}`);
 
 		const oldState = JSON.stringify(this._state);
@@ -1752,10 +1970,15 @@ export class ChatEntitlementContext extends Disposable {
 			return; // state did not change
 		}
 
-		this.storageService.store(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY, {
-			...this._state,
-			later: undefined // do not persist this across restarts for now
-		}, StorageScope.PROFILE, StorageTarget.MACHINE);
+		this.storageService.store(
+			ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY,
+			{
+				...this._state,
+				later: undefined // do not persist this across restarts for now
+			},
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 
 		return this.updateContext();
 	}

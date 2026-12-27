@@ -20,10 +20,14 @@ export const LOCAL_MODEL_GET_LLAMA_CPP_URL = 'https://github.com/ggml-org/llama.
 /** The label of an error's fix, the same wherever the error shows. */
 export function getLocalModelErrorActionLabel(action: LocalModelErrorAction): string {
 	switch (action) {
-		case 'retry': return localize('localModel.errorAction.retry', "Retry");
-		case 'stopPrevious': return localize('localModel.errorAction.stopPrevious', "Stop Previous Server");
-		case 'openSettings': return localize('localModel.errorAction.openSettings', "Open Settings");
-		case 'getLlamaCpp': return localize('localModel.errorAction.getLlamaCpp', "Get llama.cpp");
+		case 'retry':
+			return localize('localModel.errorAction.retry', 'Retry');
+		case 'stopPrevious':
+			return localize('localModel.errorAction.stopPrevious', 'Stop Previous Server');
+		case 'openSettings':
+			return localize('localModel.errorAction.openSettings', 'Open Settings');
+		case 'getLlamaCpp':
+			return localize('localModel.errorAction.getLlamaCpp', 'Get llama.cpp');
 	}
 }
 
@@ -41,7 +45,11 @@ export function openLocalModelGetLlamaCpp(openerService: IOpenerService): Promis
 }
 
 /** Runs an error's fix. Retry retries operation `operationId`, or reloads the active model for a server error (also finding a newly installed llama.cpp). */
-export function runLocalModelErrorAction(action: LocalModelErrorAction, operationId: string | undefined, context: ILocalModelErrorActionContext): Promise<unknown> {
+export function runLocalModelErrorAction(
+	action: LocalModelErrorAction,
+	operationId: string | undefined,
+	context: ILocalModelErrorActionContext
+): Promise<unknown> {
 	const { connection, localModelService } = context;
 	switch (action) {
 		case 'retry':

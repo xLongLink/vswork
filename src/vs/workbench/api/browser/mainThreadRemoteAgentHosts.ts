@@ -11,12 +11,11 @@ import { MainContext, MainThreadRemoteAgentHostsShape, RemoteAgentHostDto } from
 
 @extHostNamedCustomer(MainContext.MainThreadRemoteAgentHosts)
 export class MainThreadRemoteAgentHosts extends Disposable implements MainThreadRemoteAgentHostsShape {
-
 	private readonly _registrations = this._register(new DisposableMap<number>());
 
 	constructor(
 		_extHostContext: IExtHostContext,
-		@IExtensionRemoteAgentHostsService private readonly _extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService,
+		@IExtensionRemoteAgentHostsService private readonly _extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService
 	) {
 		super();
 	}

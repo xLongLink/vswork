@@ -19,7 +19,6 @@ import { TestServiceAccessor, TestTextFileService, workbenchInstantiationService
 import { UntitledDocumentTelemetry } from '../../browser/untitledDocumentTelemetry.js';
 
 suite('UntitledDocumentTelemetry', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: TestInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -28,7 +27,10 @@ suite('UntitledDocumentTelemetry', () => {
 	setup(() => {
 		events = [];
 		instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(ITelemetryService, { ...NullTelemetryService, publicLog2: (name: string, data: Record<string, unknown>) => events.push({ name, data }) } as unknown as ITelemetryService);
+		instantiationService.stub(ITelemetryService, {
+			...NullTelemetryService,
+			publicLog2: (name: string, data: Record<string, unknown>) => events.push({ name, data })
+		} as unknown as ITelemetryService);
 		accessor = instantiationService.createInstance(TestServiceAccessor);
 		disposables.add(accessor.untitledTextEditorService as UntitledTextEditorService);
 		disposables.add(accessor.languageService.registerLanguage({ id: 'markdown' }));
@@ -73,7 +75,13 @@ suite('UntitledDocumentTelemetry', () => {
 		untouched.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual(untitledEvents('ended').map(e => [e.outcome, e.sizeBucket]), [['closedEmpty', '0'], ['closedDiscarded', '<100']]);
+		assert.deepStrictEqual(
+			untitledEvents('ended').map(e => [e.outcome, e.sizeBucket]),
+			[
+				['closedEmpty', '0'],
+				['closedDiscarded', '<100']
+			]
+		);
 		assert.strictEqual(untitledEvents('created')[0].origin, 'other');
 	});
 
@@ -90,13 +98,28 @@ suite('UntitledDocumentTelemetry', () => {
 		kept.dispose();
 		telemetry.dispose();
 
-		assert.deepStrictEqual(untitledEvents('ended').map(e => [e.outcome, e.atShutdown]), [['closedEmpty', true]]);
+		assert.deepStrictEqual(
+			untitledEvents('ended').map(e => [e.outcome, e.atShutdown]),
+			[['closedEmpty', true]]
+		);
 
 		const telemetryAfterReload = disposables.add(instantiationService.createInstance(UntitledDocumentTelemetry));
 		const restored = disposables.add(accessor.untitledTextEditorService.create({ untitledResource: kept.resource }));
 
 		assert.strictEqual(telemetryAfterReload.getUntitledDocumentId(restored.resource), keptId);
-		assert.deepStrictEqual(untitledEvents('created').at(-1), { kind: 'created', untitledDocumentId: keptId, origin: 'other', restored: true, language: 'plaintext', editorId: undefined, msSinceCreated: undefined, outcome: undefined, atShutdown: undefined, savedExt: undefined, sizeBucket: undefined });
+		assert.deepStrictEqual(untitledEvents('created').at(-1), {
+			kind: 'created',
+			untitledDocumentId: keptId,
+			origin: 'other',
+			restored: true,
+			language: 'plaintext',
+			editorId: undefined,
+			msSinceCreated: undefined,
+			outcome: undefined,
+			atShutdown: undefined,
+			savedExt: undefined,
+			sizeBucket: undefined
+		});
 	});
 
 	test('Save As reports the saved size, although it empties the document before reporting the save', async () => {
@@ -112,7 +135,10 @@ suite('UntitledDocumentTelemetry', () => {
 		model.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual(untitledEvents('ended').map(e => [e.outcome, e.savedExt, e.sizeBucket]), [['saved', '.md', '<1k']]);
+		assert.deepStrictEqual(
+			untitledEvents('ended').map(e => [e.outcome, e.savedExt, e.sizeBucket]),
+			[['saved', '.md', '<1k']]
+		);
 	});
 
 	test('initial content counts as the first edit', async () => {
@@ -123,20 +149,36 @@ suite('UntitledDocumentTelemetry', () => {
 		model.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual(untitledEvents().map(e => e.kind), ['created', 'firstEdit', 'ended']);
+		assert.deepStrictEqual(
+			untitledEvents().map(e => e.kind),
+			['created', 'firstEdit', 'ended']
+		);
 		assert.deepStrictEqual([untitledEvents('ended')[0].outcome, untitledEvents('ended')[0].sizeBucket], ['closedDiscarded', '<100']);
 	});
 
 	test('a document kept empty across a reload still reports its first edit', async () => {
 		const resource = URI.from({ scheme: 'untitled', path: 'Untitled-7' });
-		instantiationService.invokeFunction(a => a.get(IStorageService)).store('untitledDocumentTelemetry.documents', JSON.stringify({ [resource.toString()]: { id: 'kept', createdAt: Date.now(), edited: false } }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		instantiationService
+			.invokeFunction(a => a.get(IStorageService))
+			.store(
+				'untitledDocumentTelemetry.documents',
+				JSON.stringify({ [resource.toString()]: { id: 'kept', createdAt: Date.now(), edited: false } }),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		disposables.add(instantiationService.createInstance(UntitledDocumentTelemetry));
 
 		const kept = disposables.add(accessor.untitledTextEditorService.create({ untitledResource: resource }));
 		await kept.resolve();
 		kept.textEditorModel!.setValue('typed after the reload');
 
-		assert.deepStrictEqual(untitledEvents().map(e => [e.kind, e.untitledDocumentId, e.restored]), [['created', 'kept', true], ['firstEdit', 'kept', undefined]]);
+		assert.deepStrictEqual(
+			untitledEvents().map(e => [e.kind, e.untitledDocumentId, e.restored]),
+			[
+				['created', 'kept', true],
+				['firstEdit', 'kept', undefined]
+			]
+		);
 	});
 
 	test('language changes: any source for untitled documents, only the picker for other documents', async () => {
@@ -149,10 +191,19 @@ suite('UntitledDocumentTelemetry', () => {
 		file.setLanguage('markdown');
 		file.setLanguage('plaintext', ChangeLanguageAction.ID);
 
-		assert.deepStrictEqual(events.filter(e => e.name === 'documentLanguageChanged').map(e => e.data), [
-			{ from: 'plaintext', to: 'markdown', source: 'autoDetect', scheme: 'untitled', untitledDocumentId: telemetry.getUntitledDocumentId(untitled.resource) },
-			{ from: 'markdown', to: 'plaintext', source: 'picker', scheme: 'file', untitledDocumentId: undefined },
-		]);
+		assert.deepStrictEqual(
+			events.filter(e => e.name === 'documentLanguageChanged').map(e => e.data),
+			[
+				{
+					from: 'plaintext',
+					to: 'markdown',
+					source: 'autoDetect',
+					scheme: 'untitled',
+					untitledDocumentId: telemetry.getUntitledDocumentId(untitled.resource)
+				},
+				{ from: 'markdown', to: 'plaintext', source: 'picker', scheme: 'file', untitledDocumentId: undefined }
+			]
+		);
 		untitled.dispose();
 		assert.strictEqual(untitledEvents('ended')[0].language, 'markdown');
 	});

@@ -41,16 +41,13 @@ export function filterWorktreeSymlinkFolders(candidates: readonly string[], igno
 	const matchedDirectories = new Set(splitNulSeparated(matchedOutput));
 	const whollyIgnoredDirectories = new Set(splitNulSeparated(directoryOutput).filter(directory => directory.endsWith('/')));
 
-	const directories = candidates.filter(directory =>
-		ignoredDirectories.has(`${directory}/`) &&
-		matchedDirectories.has(`${directory}/`) &&
-		hasContainingDirectory(directory, whollyIgnoredDirectories)
+	const directories = candidates.filter(
+		directory =>
+			ignoredDirectories.has(`${directory}/`) && matchedDirectories.has(`${directory}/`) && hasContainingDirectory(directory, whollyIgnoredDirectories)
 	);
 	const directorySet = new Set(directories.map(directory => `${directory}/`));
 
-	return directories.filter(directory =>
-		!hasContainingDirectory(directory, directorySet, false)
-	);
+	return directories.filter(directory => !hasContainingDirectory(directory, directorySet, false));
 }
 
 /**
@@ -61,10 +58,7 @@ export async function createWorktreeSymlink(repositoryRoot: string, worktreeRoot
 	const sourcePath = path.join(repositoryRoot, folder);
 	const targetPath = path.join(worktreeRoot, folder);
 
-	const [sourceRealPath, worktreeRealPath] = await Promise.all([
-		fsPromises.realpath(sourcePath),
-		fsPromises.realpath(worktreeRoot)
-	]);
+	const [sourceRealPath, worktreeRealPath] = await Promise.all([fsPromises.realpath(sourcePath), fsPromises.realpath(worktreeRoot)]);
 	if (isDescendant(sourceRealPath, worktreeRealPath)) {
 		return 'sourceContainsWorktree';
 	}

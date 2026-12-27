@@ -6,7 +6,17 @@
 import { Event, Emitter } from '../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { INotebookKernelSourceAction, INotebookTextModel } from '../../common/notebookCommon.js';
-import { INotebookKernel, ISelectedNotebooksChangeEvent, INotebookKernelMatchResult, INotebookKernelService, INotebookTextModelLike, ISourceAction, INotebookSourceActionChangeEvent, INotebookKernelDetectionTask, IKernelSourceActionProvider } from '../../common/notebookKernelService.js';
+import {
+	INotebookKernel,
+	ISelectedNotebooksChangeEvent,
+	INotebookKernelMatchResult,
+	INotebookKernelService,
+	INotebookTextModelLike,
+	ISourceAction,
+	INotebookSourceActionChangeEvent,
+	INotebookKernelDetectionTask,
+	IKernelSourceActionProvider
+} from '../../common/notebookKernelService.js';
 import { LRUCache, ResourceMap } from '../../../../../base/common/map.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -19,7 +29,6 @@ import { Schemas } from '../../../../../base/common/network.js';
 import { getActiveWindow, runWhenWindowIdle } from '../../../../../base/browser/dom.js';
 
 class KernelInfo {
-
 	private static _logicClock = 0;
 
 	readonly kernel: INotebookKernel;
@@ -79,7 +88,6 @@ class SourceAction extends Disposable implements ISourceAction {
 				uri: this.model.uri,
 				$mid: MarshalledId.NotebookActionContext
 			});
-
 		} catch (error) {
 			console.warn(`Kernel source command failed: ${error}`);
 		}
@@ -91,7 +99,6 @@ class KernelInfoCache extends DisposableStore {
 }
 
 export class NotebookKernelService extends Disposable implements INotebookKernelService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _kernels = new Map<string, KernelInfo>();
@@ -119,7 +126,6 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 
 	private static _storageNotebookBinding = 'notebook.controller2NotebookBindings';
 
-
 	constructor(
 		@INotebookService private readonly _notebookService: INotebookService,
 		@IStorageService private readonly _storageService: IStorageService,
@@ -131,14 +137,16 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 		// auto associate kernels to new notebook documents, also emit event when
 		// a notebook has been closed (but don't update the memento)
 		this._register(_notebookService.onDidAddNotebookDocument(this._tryAutoBindNotebook, this));
-		this._register(_notebookService.onWillRemoveNotebookDocument(notebook => {
-			const id = NotebookTextModelLikeId.str(notebook);
-			const kernelId = this._notebookBindings.get(id);
-			if (kernelId && notebook.uri.scheme === Schemas.untitled) {
-				this.selectKernelForNotebook(undefined, notebook);
-			}
-			this._kernelSources.deleteAndDispose(id);
-		}));
+		this._register(
+			_notebookService.onWillRemoveNotebookDocument(notebook => {
+				const id = NotebookTextModelLikeId.str(notebook);
+				const kernelId = this._notebookBindings.get(id);
+				if (kernelId && notebook.uri.scheme === Schemas.untitled) {
+					this.selectKernelForNotebook(undefined, notebook);
+				}
+				this._kernelSources.deleteAndDispose(id);
+			})
+		);
 
 		// restore from storage
 		try {
@@ -158,9 +166,18 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 
 	private _persistMementos(): void {
 		this._persistSoonHandle?.dispose();
-		this._persistSoonHandle = runWhenWindowIdle(getActiveWindow(), () => {
-			this._storageService.store(NotebookKernelService._storageNotebookBinding, JSON.stringify(this._notebookBindings), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		}, 100);
+		this._persistSoonHandle = runWhenWindowIdle(
+			getActiveWindow(),
+			() => {
+				this._storageService.store(
+					NotebookKernelService._storageNotebookBinding,
+					JSON.stringify(this._notebookBindings),
+					StorageScope.WORKSPACE,
+					StorageTarget.MACHINE
+				);
+			},
+			100
+		);
 	}
 
 	private static _score(kernel: INotebookKernel, notebook: INotebookTextModelLike): number {
@@ -174,7 +191,6 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 	}
 
 	private _tryAutoBindNotebook(notebook: INotebookTextModel, onlyThisKernel?: INotebookKernel): void {
-
 		const id = this._notebookBindings.get(NotebookTextModelLikeId.str(notebook));
 		if (!id) {
 			// no kernel associated
@@ -221,7 +237,6 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 	}
 
 	getMatchingKernel(notebook: INotebookTextModelLike): INotebookKernelMatchResult {
-
 		// all applicable kernels
 		const kernels: { kernel: INotebookKernel; instanceAffinity: number; score: number }[] = [];
 		for (const info of this._kernels.values()) {
@@ -230,13 +245,12 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 				kernels.push({
 					score,
 					kernel: info.kernel,
-					instanceAffinity: info.notebookPriorities.get(notebook.uri) ?? 1 /* vscode.NotebookControllerPriority.Default */,
+					instanceAffinity: info.notebookPriorities.get(notebook.uri) ?? 1 /* vscode.NotebookControllerPriority.Default */
 				});
 			}
 		}
 
-		kernels
-			.sort((a, b) => b.instanceAffinity - a.instanceAffinity || a.score - b.score || a.kernel.label.localeCompare(b.kernel.label));
+		kernels.sort((a, b) => b.instanceAffinity - a.instanceAffinity || a.score - b.score || a.kernel.label.localeCompare(b.kernel.label));
 		const all = kernels.map(obj => obj.kernel);
 
 		// bound kernel
@@ -253,7 +267,9 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 			return info.selected;
 		}
 
-		const preferred = info.all.filter(kernel => this._kernels.get(kernel.id)?.notebookPriorities.get(notebook.uri) === 2 /* vscode.NotebookControllerPriority.Preferred */);
+		const preferred = info.all.filter(
+			kernel => this._kernels.get(kernel.id)?.notebookPriorities.get(notebook.uri) === 2 /* vscode.NotebookControllerPriority.Preferred */
+		);
 		if (preferred.length === 1) {
 			return preferred[0];
 		}
@@ -331,12 +347,14 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 				const isPrimary = /^primary/.test(group[0]);
 				group[1].forEach(action => {
 					const sourceAction = actionDisposables.add(new SourceAction(action, document, isPrimary));
-					actionDisposables.add(sourceAction.onDidChangeState(() => {
-						this._onDidChangeSourceActions.fire({
-							notebook: document.uri,
-							viewType: document.notebookType,
-						});
-					}));
+					actionDisposables.add(
+						sourceAction.onDidChangeState(() => {
+							this._onDidChangeSourceActions.fire({
+								notebook: document.uri,
+								viewType: document.notebookType
+							});
+						})
+					);
 					sourceActions.push(sourceAction);
 				});
 			});
@@ -344,9 +362,11 @@ export class NotebookKernelService extends Disposable implements INotebookKernel
 			this._onDidChangeSourceActions.fire({ notebook: document.uri, viewType: document.notebookType });
 		};
 
-		info.add(sourceMenu.onDidChange(() => {
-			loadActionsFromMenu(sourceMenu, notebook);
-		}));
+		info.add(
+			sourceMenu.onDidChange(() => {
+				loadActionsFromMenu(sourceMenu, notebook);
+			})
+		);
 
 		loadActionsFromMenu(sourceMenu, notebook);
 

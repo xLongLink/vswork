@@ -11,7 +11,6 @@ import { IEditorGroupView } from '../../../browser/parts/editor/editor.js';
 import { GroupModelChangeKind } from '../../../common/editor.js';
 
 export class EditorProgressIndicator extends Disposable implements IProgressIndicator {
-
 	/** The reporter that showed the progress last: only it hides the progress when done, not those it replaced. */
 	private latestReporter: object | undefined;
 
@@ -28,26 +27,23 @@ export class EditorProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	private registerListeners() {
-
 		// Stop any running progress when the active editor changes or
 		// the group becomes empty.
 		// In contrast to the composite progress indicator, we do not
 		// track active editor progress and replay it later (yet).
-		this._register(this.group.onDidModelChange(e => {
-			if (
-				e.kind === GroupModelChangeKind.EDITOR_ACTIVE ||
-				(e.kind === GroupModelChangeKind.EDITOR_CLOSE && this.group.isEmpty)
-			) {
-				this.latestReporter = undefined;
-				this.hide();
-			}
-		}));
+		this._register(
+			this.group.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_ACTIVE || (e.kind === GroupModelChangeKind.EDITOR_CLOSE && this.group.isEmpty)) {
+					this.latestReporter = undefined;
+					this.hide();
+				}
+			})
+		);
 	}
 
 	show(infinite: true, delay?: number): IProgressRunner;
 	show(total: number, delay?: number): IProgressRunner;
 	show(infiniteOrTotal: true | number, delay?: number): IProgressRunner {
-
 		// No editor open: ignore any progress reporting
 		if (this.group.isEmpty) {
 			return emptyProgressRunner;
@@ -63,7 +59,7 @@ export class EditorProgressIndicator extends Disposable implements IProgressIndi
 	private doShow(infinite: true, delay?: number): IProgressRunner;
 	private doShow(total: number, delay?: number): IProgressRunner;
 	private doShow(infiniteOrTotal: true | number, delay?: number): IProgressRunner {
-		const reporter = this.latestReporter = {};
+		const reporter = (this.latestReporter = {});
 		if (typeof infiniteOrTotal === 'boolean') {
 			this.showInfinite(delay);
 		} else {
@@ -116,7 +112,6 @@ export class EditorProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	async showWhile(promise: Promise<unknown>, delay?: number): Promise<void> {
-
 		// No editor open: ignore any progress reporting
 		if (this.group.isEmpty) {
 			try {
@@ -130,7 +125,7 @@ export class EditorProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	private async doShowWhile(promise: Promise<unknown>, delay?: number): Promise<void> {
-		const reporter = this.latestReporter = {};
+		const reporter = (this.latestReporter = {});
 		try {
 			this.showInfinite(delay);
 
@@ -144,7 +139,6 @@ export class EditorProgressIndicator extends Disposable implements IProgressIndi
 }
 
 namespace ProgressIndicatorState {
-
 	export const enum Type {
 		None,
 		Done,
@@ -158,36 +152,28 @@ namespace ProgressIndicatorState {
 	export const Infinite = { type: Type.Infinite } as const;
 
 	export class While {
-
 		readonly type = Type.While;
 
 		constructor(
 			readonly whilePromise: Promise<unknown>,
 			readonly whileStart: number,
-			readonly whileDelay: number,
-		) { }
+			readonly whileDelay: number
+		) {}
 	}
 
 	export class Work {
-
 		readonly type = Type.Work;
 
 		constructor(
 			readonly total: number | undefined,
 			readonly worked: number | undefined
-		) { }
+		) {}
 	}
 
-	export type State =
-		typeof None
-		| typeof Done
-		| typeof Infinite
-		| While
-		| Work;
+	export type State = typeof None | typeof Done | typeof Infinite | While | Work;
 }
 
 export interface IProgressScope {
-
 	/**
 	 * Fired whenever `isActive` value changed.
 	 */
@@ -200,7 +186,6 @@ export interface IProgressScope {
 }
 
 export class ScopedProgressIndicator extends Disposable implements IProgressIndicator {
-
 	private progressState: ProgressIndicatorState.State = ProgressIndicatorState.None;
 
 	constructor(
@@ -213,17 +198,18 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	registerListeners() {
-		this._register(this.scope.onDidChangeActive(() => {
-			if (this.scope.isActive) {
-				this.onDidScopeActivate();
-			} else {
-				this.onDidScopeDeactivate();
-			}
-		}));
+		this._register(
+			this.scope.onDidChangeActive(() => {
+				if (this.scope.isActive) {
+					this.onDidScopeActivate();
+				} else {
+					this.onDidScopeDeactivate();
+				}
+			})
+		);
 	}
 
 	private onDidScopeActivate(): void {
-
 		// Return early if progress state indicates that progress is done
 		if (this.progressState.type === ProgressIndicatorState.Done.type) {
 			return;
@@ -266,7 +252,6 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 	show(infinite: true, delay?: number): IProgressRunner;
 	show(total: number, delay?: number): IProgressRunner;
 	show(infiniteOrTotal: true | number, delay?: number): IProgressRunner {
-
 		// Sort out Arguments
 		if (typeof infiniteOrTotal === 'boolean') {
 			this.progressState = ProgressIndicatorState.Infinite;
@@ -276,7 +261,6 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 
 		// Active: Show Progress
 		if (this.scope.isActive) {
-
 			// Infinite: Start Progressbar and Show after Delay
 			if (this.progressState.type === ProgressIndicatorState.Type.Infinite) {
 				this.progressBar.infinite().show(delay);
@@ -292,7 +276,8 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 			total: (total: number) => {
 				this.progressState = new ProgressIndicatorState.Work(
 					total,
-					this.progressState.type === ProgressIndicatorState.Type.Work ? this.progressState.worked : undefined);
+					this.progressState.type === ProgressIndicatorState.Type.Work ? this.progressState.worked : undefined
+				);
 
 				if (this.scope.isActive) {
 					this.progressBar.total(total);
@@ -300,12 +285,14 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 			},
 
 			worked: (worked: number) => {
-
 				// Verify first that we are either not active or the progressbar has a total set
 				if (!this.scope.isActive || this.progressBar.hasTotal()) {
 					this.progressState = new ProgressIndicatorState.Work(
 						this.progressState.type === ProgressIndicatorState.Type.Work ? this.progressState.total : undefined,
-						this.progressState.type === ProgressIndicatorState.Type.Work && typeof this.progressState.worked === 'number' ? this.progressState.worked + worked : worked);
+						this.progressState.type === ProgressIndicatorState.Type.Work && typeof this.progressState.worked === 'number'
+							? this.progressState.worked + worked
+							: worked
+					);
 
 					if (this.scope.isActive) {
 						this.progressBar.worked(worked);
@@ -330,7 +317,6 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	async showWhile(promise: Promise<unknown>, delay?: number): Promise<void> {
-
 		// Join with existing running promise to ensure progress is accurate
 		if (this.progressState.type === ProgressIndicatorState.Type.While) {
 			promise = Promise.allSettled([promise, this.progressState.whilePromise]);
@@ -346,10 +332,8 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 		} catch (error) {
 			// ignore
 		} finally {
-
 			// If this is not the last promise in the list of joined promises, skip this
 			if (this.progressState.type !== ProgressIndicatorState.Type.While || this.progressState.whilePromise === promise) {
-
 				// The while promise is either null or equal the promise we last hooked on
 				this.progressState = ProgressIndicatorState.None;
 
@@ -361,7 +345,6 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 	}
 
 	private doShowWhile(delay?: number): void {
-
 		// Show Progress when active
 		if (this.scope.isActive) {
 			this.progressBar.infinite().show(delay);
@@ -370,11 +353,12 @@ export class ScopedProgressIndicator extends Disposable implements IProgressIndi
 }
 
 export abstract class AbstractProgressScope extends Disposable implements IProgressScope {
-
 	private readonly _onDidChangeActive = this._register(new Emitter<void>());
 	readonly onDidChangeActive = this._onDidChangeActive.event;
 
-	get isActive() { return this._isActive; }
+	get isActive() {
+		return this._isActive;
+	}
 
 	constructor(
 		private scopeId: string,

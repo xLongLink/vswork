@@ -37,57 +37,88 @@ suite('DocumentSymbolsOutline adapters', () => {
 		const features = instantiation.get(ILanguageFeaturesService);
 		const model = store.add(instantiateTextModel(instantiation, '# Parent\n## Child\nbody\n# Other', 'plaintext'));
 		let providerCalls = 0;
-		store.add(features.documentSymbolProvider.register('*', {
-			provideDocumentSymbols(model, token) {
-				providerCalls++;
-				const symbols: DocumentSymbol[] = [
-					{
-						name: model.getLineContent(1), detail: '', kind: SymbolKind.String, tags: [],
-						range: new Range(1, 1, 3, 5), selectionRange: new Range(1, 1, 1, 9),
-						children: [{ name: 'Child', detail: '', kind: SymbolKind.String, tags: [], range: new Range(2, 1, 3, 5), selectionRange: new Range(2, 1, 2, 9) }]
-					},
-					{ name: 'Other', detail: '', kind: SymbolKind.String, tags: [], range: new Range(4, 1, 4, 8), selectionRange: new Range(4, 1, 4, 8) }
-				];
-				return onRequest ? onRequest(token).then(() => symbols) : symbols;
-			}
-		}));
+		store.add(
+			features.documentSymbolProvider.register('*', {
+				provideDocumentSymbols(model, token) {
+					providerCalls++;
+					const symbols: DocumentSymbol[] = [
+						{
+							name: model.getLineContent(1),
+							detail: '',
+							kind: SymbolKind.String,
+							tags: [],
+							range: new Range(1, 1, 3, 5),
+							selectionRange: new Range(1, 1, 1, 9),
+							children: [
+								{
+									name: 'Child',
+									detail: '',
+									kind: SymbolKind.String,
+									tags: [],
+									range: new Range(2, 1, 3, 5),
+									selectionRange: new Range(2, 1, 2, 9)
+								}
+							]
+						},
+						{ name: 'Other', detail: '', kind: SymbolKind.String, tags: [], range: new Range(4, 1, 4, 8), selectionRange: new Range(4, 1, 4, 8) }
+					];
+					return onRequest ? onRequest(token).then(() => symbols) : symbols;
+				}
+			})
+		);
 		const outlineService = store.add(instantiation.createInstance(OutlineModelService));
 		instantiation.stub(IOutlineModelService, outlineService);
 		instantiation.stub(IMarkerDecorationsService, { onDidChangeMarker: Event.None, getLiveMarkers: () => [] });
-		instantiation.stub(ITextResourceConfigurationService, new class extends mock<ITextResourceConfigurationService>() {
-			override getValue<T>(): T { return true as T; }
-		});
+		instantiation.stub(
+			ITextResourceConfigurationService,
+			new (class extends mock<ITextResourceConfigurationService>() {
+				override getValue<T>(): T {
+					return true as T;
+				}
+			})()
+		);
 		const calls: unknown[] = [];
 		const opened: unknown[][] = [];
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override async openEditor(input: unknown, group?: unknown) {
 				opened.push([input, group]);
 				return undefined;
 			}
-		};
+		})();
 		async function create(handle: string, selection: Selection | undefined, target = OutlineTarget.OutlinePane) {
-			const navigation = store.add(new class extends Disposable implements ICustomTextEditorNavigation {
-				private readonly _onDidChangeSelection = this._register(new Emitter<void>());
-				readonly onDidChangeSelection = this._onDidChangeSelection.event;
-				private readonly _onDidDispose = this._register(new Emitter<void>());
-				readonly onDidDispose = this._onDidDispose.event;
-				readonly model = model;
-				selection = selection;
-				updateSelection(value: Selection | undefined): void {
-					this.selection = value;
-					this._onDidChangeSelection.fire();
-				}
-				async revealRange(range: Range, selection: Selection | undefined, preserveFocus: boolean): Promise<void> {
-					calls.push({ handle, range, selection, preserveFocus });
-				}
-				captureViewState() { return Disposable.None; }
-				override dispose(): void {
-					this._onDidDispose.fire();
-					super.dispose();
-				}
-			});
+			const navigation = store.add(
+				new (class extends Disposable implements ICustomTextEditorNavigation {
+					private readonly _onDidChangeSelection = this._register(new Emitter<void>());
+					readonly onDidChangeSelection = this._onDidChangeSelection.event;
+					private readonly _onDidDispose = this._register(new Emitter<void>());
+					readonly onDidDispose = this._onDidDispose.event;
+					readonly model = model;
+					selection = selection;
+					updateSelection(value: Selection | undefined): void {
+						this.selection = value;
+						this._onDidChangeSelection.fire();
+					}
+					async revealRange(range: Range, selection: Selection | undefined, preserveFocus: boolean): Promise<void> {
+						calls.push({ handle, range, selection, preserveFocus });
+					}
+					captureViewState() {
+						return Disposable.None;
+					}
+					override dispose(): void {
+						this._onDidDispose.fire();
+						super.dispose();
+					}
+				})()
+			);
 			const barrier = new Barrier();
-			const outline = store.add(instantiation.createInstance(DocumentSymbolsOutline, customTextEditorDocumentSymbolAdapter(navigation, 'test.richMarkdown', editorService), target, barrier));
+			const outline = store.add(
+				instantiation.createInstance(
+					DocumentSymbolsOutline,
+					customTextEditorDocumentSymbolAdapter(navigation, 'test.richMarkdown', editorService),
+					target,
+					barrier
+				)
+			);
 			await barrier.wait();
 			return { navigation, outline };
 		}
@@ -113,20 +144,30 @@ suite('DocumentSymbolsOutline adapters', () => {
 		const fixture = setupOutline();
 		const { outline } = await fixture.create('panel', new Selection(2, 1, 2, 1));
 		await outline.reveal(outline.activeElement!, { preserveFocus: true, pinned: true }, true, false);
-		assert.deepStrictEqual({
-			inPlaceReveals: fixture.calls,
-			opened: fixture.opened
-		}, {
-			inPlaceReveals: [],
-			opened: [[{
-				resource: fixture.model.uri,
-				options: {
-					preserveFocus: true, pinned: true, override: 'test.richMarkdown',
-					selection: new Range(2, 1, 2, 1),
-					selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport
-				}
-			}, SIDE_GROUP]]
-		});
+		assert.deepStrictEqual(
+			{
+				inPlaceReveals: fixture.calls,
+				opened: fixture.opened
+			},
+			{
+				inPlaceReveals: [],
+				opened: [
+					[
+						{
+							resource: fixture.model.uri,
+							options: {
+								preserveFocus: true,
+								pinned: true,
+								override: 'test.richMarkdown',
+								selection: new Range(2, 1, 2, 1),
+								selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport
+							}
+						},
+						SIDE_GROUP
+					]
+				]
+			}
+		);
 	});
 
 	test('selection drives breadcrumb ancestry and clearing does not remove symbols', async () => {
@@ -135,10 +176,19 @@ suite('DocumentSymbolsOutline adapters', () => {
 		assert.strictEqual(outline.isEmpty, false);
 		assert.deepStrictEqual(outline.config.breadcrumbsDataSource.getBreadcrumbElements(), []);
 		let activeChanges = 0;
-		store.add(outline.onDidChange(event => { if (event.affectOnlyActiveElement) { activeChanges++; } }));
+		store.add(
+			outline.onDidChange(event => {
+				if (event.affectOnlyActiveElement) {
+					activeChanges++;
+				}
+			})
+		);
 		navigation.updateSelection(new Selection(3, 1, 3, 1));
 		await timeout(200);
-		assert.deepStrictEqual(outline.config.breadcrumbsDataSource.getBreadcrumbElements().map(item => item.label), ['# Parent', 'Child']);
+		assert.deepStrictEqual(
+			outline.config.breadcrumbsDataSource.getBreadcrumbElements().map(item => item.label),
+			['# Parent', 'Child']
+		);
 		navigation.updateSelection(undefined);
 		await timeout(200);
 		assert.strictEqual(outline.activeElement, undefined);
@@ -197,17 +247,31 @@ suite('DocumentSymbolsOutline adapters', () => {
 	test('ordinary code editor navigation retains openCodeEditor selection, focus and side-by-side options', async () => {
 		await withAsyncTestCodeEditor('first\nsecond', {}, async editor => {
 			const calls: unknown[] = [];
-			const codeService = new class extends mock<ICodeEditorService>() {
-				override async openCodeEditor(input: unknown, source: unknown, sideBySide?: boolean) { calls.push({ input, source, sideBySide }); return editor; }
-			};
+			const codeService = new (class extends mock<ICodeEditorService>() {
+				override async openCodeEditor(input: unknown, source: unknown, sideBySide?: boolean) {
+					calls.push({ input, source, sideBySide });
+					return editor;
+				}
+			})();
 			const adapter = codeEditorDocumentSymbolAdapter(editor, codeService);
 			const range = new Range(2, 1, 2, 4);
 			await adapter.reveal(editor.getModel().uri, range, range, { preserveFocus: true, pinned: true }, true);
-			assert.deepStrictEqual(calls, [{
-				input: { resource: editor.getModel().uri, options: { preserveFocus: true, pinned: true, selection: range, selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport } },
-				source: editor, sideBySide: true
-			}]);
-			const saved = new class extends mock<ICodeEditorViewState>() { };
+			assert.deepStrictEqual(calls, [
+				{
+					input: {
+						resource: editor.getModel().uri,
+						options: {
+							preserveFocus: true,
+							pinned: true,
+							selection: range,
+							selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport
+						}
+					},
+					source: editor,
+					sideBySide: true
+				}
+			]);
+			const saved = new (class extends mock<ICodeEditorViewState>() {})();
 			const save = stub(editor, 'saveViewState').returns(saved);
 			const restore = stub(editor, 'restoreViewState');
 			const state = adapter.captureViewState();
@@ -217,9 +281,21 @@ suite('DocumentSymbolsOutline adapters', () => {
 			save.restore();
 			restore.restore();
 			const preview = adapter.preview(range);
-			assert.strictEqual(editor.getModel().getAllDecorations().some(decoration => decoration.options.description === 'document-symbols-outline-range-highlight'), true);
+			assert.strictEqual(
+				editor
+					.getModel()
+					.getAllDecorations()
+					.some(decoration => decoration.options.description === 'document-symbols-outline-range-highlight'),
+				true
+			);
 			preview.dispose();
-			assert.strictEqual(editor.getModel().getAllDecorations().some(decoration => decoration.options.description === 'document-symbols-outline-range-highlight'), false);
+			assert.strictEqual(
+				editor
+					.getModel()
+					.getAllDecorations()
+					.some(decoration => decoration.options.description === 'document-symbols-outline-range-highlight'),
+				false
+			);
 		});
 	});
 });

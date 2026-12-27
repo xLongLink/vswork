@@ -8,7 +8,16 @@ import { GLOBSTAR, GLOB_SPLIT, IRelativePattern, parse } from '../../../base/com
 import { URI } from '../../../base/common/uri.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 import type * as vscode from 'vscode';
-import { ExtHostFileSystemEventServiceShape, FileSystemEvents, IMainContext, SourceTargetPair, IWorkspaceEditDto, IWillRunFileOperationParticipation, MainContext, IRelativePatternDto } from './extHost.protocol.js';
+import {
+	ExtHostFileSystemEventServiceShape,
+	FileSystemEvents,
+	IMainContext,
+	SourceTargetPair,
+	IWorkspaceEditDto,
+	IWillRunFileOperationParticipation,
+	MainContext,
+	IRelativePatternDto
+} from './extHost.protocol.js';
 import * as typeConverter from './extHostTypeConverters.js';
 import { Disposable, WorkspaceEdit } from './extHostTypes.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
@@ -32,7 +41,6 @@ export interface FileSystemWatcherCreateOptions {
 }
 
 class FileSystemWatcher implements vscode.FileSystemWatcher {
-
 	private readonly session = Math.random();
 
 	private readonly _onDidCreate = new Emitter<vscode.Uri>();
@@ -54,7 +62,16 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 		return Boolean(this._config & 0b100);
 	}
 
-	constructor(mainContext: IMainContext, configuration: ExtHostConfigProvider, fileSystemInfo: ExtHostFileSystemInfo, workspace: IExtHostWorkspace, extension: IExtensionDescription, dispatcher: FileSystemEventDispatcher, globPattern: string | IRelativePatternDto, options: FileSystemWatcherCreateOptions) {
+	constructor(
+		mainContext: IMainContext,
+		configuration: ExtHostConfigProvider,
+		fileSystemInfo: ExtHostFileSystemInfo,
+		workspace: IExtHostWorkspace,
+		extension: IExtensionDescription,
+		dispatcher: FileSystemEventDispatcher,
+		globPattern: string | IRelativePatternDto,
+		options: FileSystemWatcherCreateOptions
+	) {
 		this._config = 0;
 		if (options.ignoreCreateEvents) {
 			this._config += 0b001;
@@ -66,9 +83,10 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 			this._config += 0b100;
 		}
 
-		const ignoreCase = typeof globPattern === 'string' ?
-			!((fileSystemInfo.getCapabilities(Schemas.file) ?? 0) & FileSystemProviderCapabilities.PathCaseSensitive) :
-			fileSystemInfo.extUri.ignorePathCasing(URI.revive(globPattern.baseUri));
+		const ignoreCase =
+			typeof globPattern === 'string'
+				? !((fileSystemInfo.getCapabilities(Schemas.file) ?? 0) & FileSystemProviderCapabilities.PathCaseSensitive)
+				: fileSystemInfo.extUri.ignorePathCasing(URI.revive(globPattern.baseUri));
 
 		// Performance: pre-lowercase pattern and paths to use fast case-sensitive
 		// matching instead of repeated case-insensitive comparisons in the hot loop.
@@ -77,9 +95,10 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 		// case-folding on every comparison.
 		let matchGlob: string | IRelativePattern = globPattern;
 		if (ignoreCase) {
-			matchGlob = typeof globPattern === 'string'
-				? globPattern.toLowerCase()
-				: { base: globPattern.base.toLowerCase(), pattern: globPattern.pattern.toLowerCase() };
+			matchGlob =
+				typeof globPattern === 'string'
+					? globPattern.toLowerCase()
+					: { base: globPattern.base.toLowerCase(), pattern: globPattern.pattern.toLowerCase() };
 		}
 		const parsedPattern = parse(matchGlob, { ignoreCase: false /* speeds up matching, but requires us to lowercase paths and patterns */ });
 
@@ -93,29 +112,50 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 		const emitters = {
 			created: options.ignoreCreateEvents ? undefined : this._onDidCreate,
 			changed: options.ignoreChangeEvents ? undefined : this._onDidChange,
-			deleted: options.ignoreDeleteEvents ? undefined : this._onDidDelete,
+			deleted: options.ignoreDeleteEvents ? undefined : this._onDidDelete
 		};
-		const subscription = dispatcher.subscribe(matchGlob, fileEventKinds.filter(kind => emitters[kind]), (session, events) => {
-			if (typeof session === 'number' && session !== this.session) {
-				return; // ignore events from other file watchers that are in correlation mode
-			}
+		const subscription = dispatcher.subscribe(
+			matchGlob,
+			fileEventKinds.filter(kind => emitters[kind]),
+			(session, events) => {
+				if (typeof session === 'number' && session !== this.session) {
+					return; // ignore events from other file watchers that are in correlation mode
+				}
 
-			for (const kind of fileEventKinds) {
-				const emitter = emitters[kind];
-				if (emitter) {
-					for (const { uri, lowerCaseFsPath } of events[kind]) {
-						if (parsedPattern(ignoreCase ? lowerCaseFsPath : uri.fsPath) && (!excludeOutOfWorkspaceEvents || workspace.getWorkspaceFolder(uri))) {
-							emitter.fire(uri);
+				for (const kind of fileEventKinds) {
+					const emitter = emitters[kind];
+					if (emitter) {
+						for (const { uri, lowerCaseFsPath } of events[kind]) {
+							if (
+								parsedPattern(ignoreCase ? lowerCaseFsPath : uri.fsPath) &&
+								(!excludeOutOfWorkspaceEvents || workspace.getWorkspaceFolder(uri))
+							) {
+								emitter.fire(uri);
+							}
 						}
 					}
 				}
 			}
-		});
+		);
 
-		this._disposable = Disposable.from(this.ensureWatching(mainContext, workspace, configuration, extension, globPattern, options, false), this._onDidCreate, this._onDidChange, this._onDidDelete, subscription);
+		this._disposable = Disposable.from(
+			this.ensureWatching(mainContext, workspace, configuration, extension, globPattern, options, false),
+			this._onDidCreate,
+			this._onDidChange,
+			this._onDidDelete,
+			subscription
+		);
 	}
 
-	private ensureWatching(mainContext: IMainContext, workspace: IExtHostWorkspace, configuration: ExtHostConfigProvider, extension: IExtensionDescription, globPattern: string | IRelativePatternDto, options: FileSystemWatcherCreateOptions, correlate: boolean | undefined): Disposable {
+	private ensureWatching(
+		mainContext: IMainContext,
+		workspace: IExtHostWorkspace,
+		configuration: ExtHostConfigProvider,
+		extension: IExtensionDescription,
+		globPattern: string | IRelativePatternDto,
+		options: FileSystemWatcherCreateOptions,
+		correlate: boolean | undefined
+	): Disposable {
 		const disposable = Disposable.from();
 
 		if (typeof globPattern === 'string') {
@@ -158,7 +198,6 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 
 		// Uncorrelated: adjust includes and excludes based on settings
 		else {
-
 			// Automatically add `files.watcherExclude` patterns when watching
 			// recursively to give users a chance to configure exclude rules
 			// for reducing the overhead of watching recursively
@@ -240,7 +279,7 @@ interface IExtensionListener<E> {
 }
 
 const fileEventKinds = ['created', 'changed', 'deleted'] as const;
-type FileEventKind = typeof fileEventKinds[number];
+type FileEventKind = (typeof fileEventKinds)[number];
 
 interface RevivedFileSystemEvent {
 	readonly uri: URI;
@@ -251,14 +290,16 @@ type FileEventBatch = Record<FileEventKind, RevivedFileSystemEvent[]>;
 type FileSystemEventListener = (session: number | undefined, events: FileEventBatch) => void;
 
 export class FileSystemEventDispatcher {
-
 	private readonly listenersByBase = new Map<string | undefined, Map<FileSystemEventListener, number>>();
 	private readonly listenerCounts = { created: 0, changed: 0, deleted: 0 };
 	private sequence = 0;
 
 	subscribe(pattern: string | IRelativePattern, kinds: readonly FileEventKind[], listener: FileSystemEventListener): Disposable {
 		// A '..' in either operand makes isEqualOrParent normalize both, so only index stable bases.
-		const base = typeof pattern === 'string' || pattern.base.includes('..') || normalize(pattern.base) !== pattern.base ? undefined : rtrim(pattern.base.toLowerCase(), sep);
+		const base =
+			typeof pattern === 'string' || pattern.base.includes('..') || normalize(pattern.base) !== pattern.base
+				? undefined
+				: rtrim(pattern.base.toLowerCase(), sep);
 		const listeners = getOrSet(this.listenersByBase, base, new Map<FileSystemEventListener, number>());
 		listeners.set(listener, this.sequence++);
 		for (const kind of kinds) {
@@ -285,7 +326,7 @@ export class FileSystemEventDispatcher {
 			if (this.listenersByBase.has(base)) {
 				let batch = batches.get(base);
 				if (!batch) {
-					batches.set(base, batch = { created: [], changed: [], deleted: [] });
+					batches.set(base, (batch = { created: [], changed: [], deleted: [] }));
 				}
 				batch[kind].push(event);
 			}
@@ -333,7 +374,6 @@ export class FileSystemEventDispatcher {
 }
 
 export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServiceShape {
-
 	private readonly _fileSystemEventDispatcher = new FileSystemEventDispatcher();
 
 	private readonly _onDidRenameFile = new Emitter<vscode.FileRenameEvent>();
@@ -357,8 +397,24 @@ export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServ
 
 	//--- file events
 
-	createFileSystemWatcher(workspace: IExtHostWorkspace, configProvider: ExtHostConfigProvider, fileSystemInfo: ExtHostFileSystemInfo, extension: IExtensionDescription, globPattern: vscode.GlobPattern, options: FileSystemWatcherCreateOptions): vscode.FileSystemWatcher {
-		return new FileSystemWatcher(this._mainContext, configProvider, fileSystemInfo, workspace, extension, this._fileSystemEventDispatcher, typeConverter.GlobPattern.from(globPattern), options);
+	createFileSystemWatcher(
+		workspace: IExtHostWorkspace,
+		configProvider: ExtHostConfigProvider,
+		fileSystemInfo: ExtHostFileSystemInfo,
+		extension: IExtensionDescription,
+		globPattern: vscode.GlobPattern,
+		options: FileSystemWatcherCreateOptions
+	): vscode.FileSystemWatcher {
+		return new FileSystemWatcher(
+			this._mainContext,
+			configProvider,
+			fileSystemInfo,
+			workspace,
+			extension,
+			this._fileSystemEventDispatcher,
+			typeConverter.GlobPattern.from(globPattern),
+			options
+		);
 	}
 
 	$onFileEvent(events: FileSystemEvents) {
@@ -384,7 +440,6 @@ export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServ
 		}
 	}
 
-
 	getOnWillRenameFileEvent(extension: IExtensionDescription): Event<vscode.FileWillRenameEvent> {
 		return this._createWillExecuteEvent(extension, this._onWillRenameFile);
 	}
@@ -399,16 +454,28 @@ export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServ
 
 	private _createWillExecuteEvent<E extends IWaitUntil>(extension: IExtensionDescription, emitter: AsyncEmitter<E>): Event<E> {
 		return (listener, thisArg, disposables) => {
-			const wrappedListener: IExtensionListener<E> = function wrapped(e: E) { listener.call(thisArg, e); };
+			const wrappedListener: IExtensionListener<E> = function wrapped(e: E) {
+				listener.call(thisArg, e);
+			};
 			wrappedListener.extension = extension;
 			return emitter.event(wrappedListener, undefined, disposables);
 		};
 	}
 
-	async $onWillRunFileOperation(operation: FileOperation, files: SourceTargetPair[], timeout: number, token: CancellationToken): Promise<IWillRunFileOperationParticipation | undefined> {
+	async $onWillRunFileOperation(
+		operation: FileOperation,
+		files: SourceTargetPair[],
+		timeout: number,
+		token: CancellationToken
+	): Promise<IWillRunFileOperationParticipation | undefined> {
 		switch (operation) {
 			case FileOperation.MOVE:
-				return await this._fireWillEvent(this._onWillRenameFile, { files: files.map(f => ({ oldUri: URI.revive(f.source!), newUri: URI.revive(f.target) })) }, timeout, token);
+				return await this._fireWillEvent(
+					this._onWillRenameFile,
+					{ files: files.map(f => ({ oldUri: URI.revive(f.source!), newUri: URI.revive(f.target) })) },
+					timeout,
+					token
+				);
 			case FileOperation.DELETE:
 				return await this._fireWillEvent(this._onWillDeleteFile, { files: files.map(f => URI.revive(f.target)) }, timeout, token);
 			case FileOperation.CREATE:
@@ -418,8 +485,12 @@ export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServ
 		return undefined;
 	}
 
-	private async _fireWillEvent<E extends IWaitUntil>(emitter: AsyncEmitter<E>, data: IWaitUntilData<E>, timeout: number, token: CancellationToken): Promise<IWillRunFileOperationParticipation | undefined> {
-
+	private async _fireWillEvent<E extends IWaitUntil>(
+		emitter: AsyncEmitter<E>,
+		data: IWaitUntilData<E>,
+		timeout: number,
+		token: CancellationToken
+	): Promise<IWillRunFileOperationParticipation | undefined> {
 		const extensionNames = new Set<string>();
 		const edits: [IExtensionDescription, WorkspaceEdit][] = [];
 
@@ -450,7 +521,7 @@ export class ExtHostFileSystemEventService implements ExtHostFileSystemEventServ
 		for (const [, edit] of edits) {
 			const { edits } = typeConverter.WorkspaceEdit.from(edit, {
 				getTextDocumentVersion: uri => this._extHostDocumentsAndEditors.getDocument(uri)?.version,
-				getNotebookDocumentVersion: () => undefined,
+				getNotebookDocumentVersion: () => undefined
 			});
 			dto.edits = dto.edits.concat(edits);
 		}

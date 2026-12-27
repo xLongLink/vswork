@@ -54,15 +54,17 @@ suite('Sessions - Chat background tool contribution', () => {
 					registered = false;
 					disposed++;
 				});
-			},
+			}
 		});
 		const contribution = disposables.add(instantiationService.createInstance(SetChatBackgroundToolContribution));
 		const initiallyRegistered = registered;
 		const setEnabled = async (value: boolean) => {
 			await configuration.setUserConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, value);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
-			}));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING
+				})
+			);
 		};
 		await setEnabled(true);
 
@@ -79,22 +81,25 @@ suite('Sessions - Chat background tool contribution', () => {
 		await setEnabled(true);
 		themeService.setTheme(new TestColorTheme({ 'agents.background': '#ffffff' }, ColorScheme.LIGHT));
 
-		assert.deepStrictEqual({
-			initiallyRegistered,
-			registrationsAfterThemeChange,
-			registeredWhileDisabled,
-			registrations: registrations.length,
-			sameTool: registrations[0].tool === registrations[1].tool,
-			registered,
-			disposed,
-		}, {
-			initiallyRegistered: false,
-			registrationsAfterThemeChange: 1,
-			registeredWhileDisabled: false,
-			registrations: 2,
-			sameTool: true,
-			registered: false,
-			disposed: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyRegistered,
+				registrationsAfterThemeChange,
+				registeredWhileDisabled,
+				registrations: registrations.length,
+				sameTool: registrations[0].tool === registrations[1].tool,
+				registered,
+				disposed
+			},
+			{
+				initiallyRegistered: false,
+				registrationsAfterThemeChange: 1,
+				registeredWhileDisabled: false,
+				registrations: 2,
+				sameTool: true,
+				registered: false,
+				disposed: 2
+			}
+		);
 	});
 });

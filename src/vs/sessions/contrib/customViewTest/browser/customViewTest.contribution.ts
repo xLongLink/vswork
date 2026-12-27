@@ -23,50 +23,48 @@ const TEST_CUSTOM_VIEW_ID = 'sessions.customView.test';
 
 /** Placeholder content used to exercise the custom view grid until real views exist. */
 class TestCustomView extends AbstractCustomView {
-
 	private static readonly ITEM_COUNT = 40;
 
-	readonly title: IObservable<string> = constObservable(localize('testCustomView.title', "Test Custom View"));
+	readonly title: IObservable<string> = constObservable(localize('testCustomView.title', 'Test Custom View'));
 	override readonly description: IObservable<string | undefined> = constObservable(
-		localize('testCustomView.description', "A placeholder view used to verify the custom view grid layout, header and scrolling."));
+		localize('testCustomView.description', 'A placeholder view used to verify the custom view grid layout, header and scrolling.')
+	);
 
 	render(container: HTMLElement): void {
 		for (let i = 0; i < TestCustomView.ITEM_COUNT; i++) {
-			container.appendChild($('.custom-view-test-item', undefined, localize('testCustomView.item', "Item {0}", i + 1)));
+			container.appendChild($('.custom-view-test-item', undefined, localize('testCustomView.item', 'Item {0}', i + 1)));
 		}
 	}
 
-	layout(_width: number, _height: number): void { }
+	layout(_width: number, _height: number): void {}
 }
 
 class TestCustomViewContribution extends Disposable {
-
 	static readonly ID = 'sessions.contrib.customViewTest';
 
-	constructor(
-		@ICustomViewService customViewService: ICustomViewService,
-	) {
+	constructor(@ICustomViewService customViewService: ICustomViewService) {
 		super();
 
-		this._register(customViewService.registerCustomView({
-			id: TEST_CUSTOM_VIEW_ID,
-			ctor: new SyncDescriptor(TestCustomView),
-			actions: { style: 'toolbar', menuId: AgentsWindowMenus.CustomViewTest },
-		}));
+		this._register(
+			customViewService.registerCustomView({
+				id: TEST_CUSTOM_VIEW_ID,
+				ctor: new SyncDescriptor(TestCustomView),
+				actions: { style: 'toolbar', menuId: AgentsWindowMenus.CustomViewTest }
+			})
+		);
 	}
 }
 
 registerWorkbenchContribution2(TestCustomViewContribution.ID, TestCustomViewContribution, WorkbenchPhase.BlockRestore);
 
 class ShowTestCustomViewAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'sessions.customView.showTestView',
-			title: localize2('showTestCustomView', "Show Test Custom View"),
+			title: localize2('showTestCustomView', 'Show Test Custom View'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: IsDevelopmentContext,
+			precondition: IsDevelopmentContext
 		});
 	}
 
@@ -76,14 +74,13 @@ class ShowTestCustomViewAction extends Action2 {
 }
 
 class HideTestCustomViewAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'sessions.customView.hideTestView',
-			title: localize2('hideTestCustomView', "Hide Test Custom View"),
+			title: localize2('hideTestCustomView', 'Hide Test Custom View'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: IsDevelopmentContext,
+			precondition: IsDevelopmentContext
 		});
 	}
 
@@ -94,18 +91,17 @@ class HideTestCustomViewAction extends Action2 {
 
 /** Sample header action so the custom view header toolbar has something to render. */
 class TestCustomViewPingAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'sessions.customView.testView.ping',
-			title: localize2('testCustomViewPing', "Ping Test Custom View"),
+			title: localize2('testCustomViewPing', 'Ping Test Custom View'),
 			icon: Codicon.debugAlt,
-			menu: [{ id: AgentsWindowMenus.CustomViewTest, group: 'navigation', order: 1 }],
+			menu: [{ id: AgentsWindowMenus.CustomViewTest, group: 'navigation', order: 1 }]
 		});
 	}
 
 	run(accessor: ServicesAccessor): void {
-		accessor.get(INotificationService).info(localize('testCustomViewPinged', "Test custom view action ran."));
+		accessor.get(INotificationService).info(localize('testCustomViewPinged', 'Test custom view action ran.'));
 	}
 }
 

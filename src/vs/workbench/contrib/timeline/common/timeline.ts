@@ -22,7 +22,6 @@ export function toKey(extension: ExtensionIdentifier | string, source: string) {
 export const TimelinePaneId = 'timeline';
 
 export interface TimelineItem {
-
 	/**
 	 * The handle of the item must be unique across all the
 	 * timeline items provided by this source.
@@ -68,7 +67,6 @@ export interface TimelineItem {
  * Signals that timelines of a provider changed.
  */
 export interface TimelineChangeEvent {
-
 	/**
 	 * The identifier of the timeline provider this event is from.
 	 */
@@ -108,7 +106,6 @@ export interface TimelineOptions {
 }
 
 export interface Timeline {
-
 	/**
 	 * The identifier of the timeline provider this timeline is from.
 	 */
@@ -126,7 +123,6 @@ export interface Timeline {
  * Provides the timelines of files and folders.
  */
 export interface TimelineProvider extends TimelineProviderDescriptor, IDisposable {
-
 	/**
 	 * Fires the files or folders whose timelines changed, or `undefined` if all of them changed.
 	 */
@@ -150,7 +146,6 @@ export interface TimelineSource {
 }
 
 export interface WorkspaceTimelineProviderDescriptor {
-
 	/**
 	 * An identifier of the source of the timeline items. This can be used to filter sources.
 	 */
@@ -163,7 +158,6 @@ export interface WorkspaceTimelineProviderDescriptor {
 }
 
 export interface TimelineProviderDescriptor extends WorkspaceTimelineProviderDescriptor {
-
 	/**
 	 * The resource scheme(s) this timeline provider is providing entries for.
 	 */

@@ -40,7 +40,6 @@ export interface MarkdownEditorSessionStart {
  * event per mode switch. Reports no content, file names or paths.
  */
 export class MarkdownEditorSessionTelemetry {
-
 	readonly #sessionId = generateUuid();
 	readonly #openedAt: number;
 	readonly #scheme: string;
@@ -58,11 +57,7 @@ export class MarkdownEditorSessionTelemetry {
 	#documentFeatures: MarkdownDocumentFeatures | undefined;
 	#ended = false;
 
-	constructor(
-		reporter: TelemetryReporter,
-		start: MarkdownEditorSessionStart,
-		now: () => number = Date.now,
-	) {
+	constructor(reporter: TelemetryReporter, start: MarkdownEditorSessionStart, now: () => number = Date.now) {
 		this.#reporter = reporter;
 		this.#now = now;
 		this.#openedAt = now();
@@ -96,12 +91,16 @@ export class MarkdownEditorSessionTelemetry {
 				"msSinceOpen": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds since the editor was opened." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent('markdownEditor.modeChanged', {
-			sessionId: this.#sessionId,
-			to: mode,
-		}, {
-			msSinceOpen: this.#now() - this.#openedAt,
-		});
+		this.#reporter.sendTelemetryEvent(
+			'markdownEditor.modeChanged',
+			{
+				sessionId: this.#sessionId,
+				to: mode
+			},
+			{
+				msSinceOpen: this.#now() - this.#openedAt
+			}
+		);
 	}
 
 	/** Records opening or executing an action in the rich Markdown editor insert menu. */
@@ -120,14 +119,18 @@ export class MarkdownEditorSessionTelemetry {
 				"msSinceOpen": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds since the editor was opened." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent('markdownEditor.insertAction', {
-			sessionId: this.#sessionId,
-			kind: event.kind,
-			trigger: event.trigger,
-			...(event.kind === 'executed' ? { actionId: event.actionId } : {}),
-		}, {
-			msSinceOpen: this.#now() - this.#openedAt,
-		});
+		this.#reporter.sendTelemetryEvent(
+			'markdownEditor.insertAction',
+			{
+				sessionId: this.#sessionId,
+				kind: event.kind,
+				trigger: event.trigger,
+				...(event.kind === 'executed' ? { actionId: event.actionId } : {})
+			},
+			{
+				msSinceOpen: this.#now() - this.#openedAt
+			}
+		);
 	}
 
 	/** Records a document change made through this editor's webview. */
@@ -183,23 +186,27 @@ export class MarkdownEditorSessionTelemetry {
 				"lifetimeMs": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds from opening to the end of the session." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent('markdownEditor.session', {
-			sessionId: this.#sessionId,
-			scheme: this.#scheme,
-			sizeBucket: this.#sizeBucket,
-			initialMode: this.#initialMode,
-			finalMode: this.#mode,
-			ended,
-			...(this.#untitledDocumentId ? { untitledDocumentId: this.#untitledDocumentId } : {}),
-			...(this.#documentFeatures ? featureProperties(this.#documentFeatures) : {}),
-		}, {
-			modeSwitches: this.#modeSwitches,
-			editCount: this.#editCount,
-			firstEditMs: this.#firstEditMs,
-			visibleMs: this.#visible.total(now),
-			focusedMs: this.#focused.total(now),
-			lifetimeMs: now - this.#openedAt,
-		});
+		this.#reporter.sendTelemetryEvent(
+			'markdownEditor.session',
+			{
+				sessionId: this.#sessionId,
+				scheme: this.#scheme,
+				sizeBucket: this.#sizeBucket,
+				initialMode: this.#initialMode,
+				finalMode: this.#mode,
+				ended,
+				...(this.#untitledDocumentId ? { untitledDocumentId: this.#untitledDocumentId } : {}),
+				...(this.#documentFeatures ? featureProperties(this.#documentFeatures) : {})
+			},
+			{
+				modeSwitches: this.#modeSwitches,
+				editCount: this.#editCount,
+				firstEditMs: this.#firstEditMs,
+				visibleMs: this.#visible.total(now),
+				focusedMs: this.#focused.total(now),
+				lifetimeMs: now - this.#openedAt
+			}
+		);
 	}
 }
 
@@ -230,7 +237,7 @@ function featureProperties(features: MarkdownDocumentFeatures): Record<string, s
 		hasTable: String(features.hasTable),
 		hasFootnote: String(features.hasFootnote),
 		hasTaskList: String(features.hasTaskList),
-		headingCountBucket: features.headingCountBucket,
+		headingCountBucket: features.headingCountBucket
 	};
 }
 

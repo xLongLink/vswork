@@ -49,14 +49,27 @@ suite('Radio', () => {
 		const selected: number[] = [];
 		disposables.add(radio.onDidSelect(index => selected.push(index)));
 		radio.focusActiveItem();
-		const initial = radio.optionElements.map(element => ({ checked: element.getAttribute('aria-checked'), tabIndex: element.tabIndex, focused: element === mainWindow.document.activeElement }));
+		const initial = radio.optionElements.map(element => ({
+			checked: element.getAttribute('aria-checked'),
+			tabIndex: element.tabIndex,
+			focused: element === mainWindow.document.activeElement
+		}));
 		radio.optionElements[0].click();
-		assert.deepStrictEqual({
-			initial, selected, checked: radio.optionElements.map(element => element.getAttribute('aria-checked')),
-		}, {
-			initial: [{ checked: 'false', tabIndex: 0, focused: true }, { checked: 'false', tabIndex: -1, focused: false }],
-			selected: [0], checked: ['true', 'false'],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				selected,
+				checked: radio.optionElements.map(element => element.getAttribute('aria-checked'))
+			},
+			{
+				initial: [
+					{ checked: 'false', tabIndex: 0, focused: true },
+					{ checked: 'false', tabIndex: -1, focused: false }
+				],
+				selected: [0],
+				checked: ['true', 'false']
+			}
+		);
 	});
 
 	for (const highContrast of [false, true]) {
@@ -89,36 +102,39 @@ suite('Radio', () => {
 			const selectedBounds = radio.optionElements[1].getBoundingClientRect();
 			const indicatorBounds = indicator.getBoundingClientRect();
 
-			assert.deepStrictEqual({
-				outline: { width: groupStyle.borderTopWidth, color: groupStyle.borderTopColor },
-				groupRadius: groupStyle.borderRadius,
-				segmentRadii: radio.optionElements.map(element => targetWindow.getComputedStyle(element).borderRadius),
-				indicatorRadius: indicatorStyle.borderRadius,
-				selectionBorder: indicatorStyle.borderTopColor,
-				selectionShadow: indicatorStyle.boxShadow,
-				neutralFill: red === green && green === blue && red > 51 && red < 255 && alpha === 255,
-				labelColors: radio.optionElements.map(element => targetWindow.getComputedStyle(element).color),
-				labelWeights: radio.optionElements.map(element => targetWindow.getComputedStyle(element).fontWeight),
-				aligned: Math.abs(selectedBounds.x - indicatorBounds.x) < 1 && Math.abs(selectedBounds.y - indicatorBounds.y) < 1,
-			}, {
-				outline: { width: '1px', color: highContrast ? 'rgb(68, 68, 68)' : 'rgb(221, 221, 221)' },
-				groupRadius: '6px',
-				segmentRadii: ['4px', '4px', '4px'],
-				indicatorRadius: '4px',
-				selectionBorder: highContrast ? 'rgb(0, 107, 189)' : 'rgba(0, 0, 0, 0)',
-				selectionShadow: 'none',
-				neutralFill: true,
-				labelColors: ['rgb(51, 51, 51)', 'rgb(51, 51, 51)', 'rgb(51, 51, 51)'],
-				labelWeights: ['400', '600', '400'],
-				aligned: true,
-			});
+			assert.deepStrictEqual(
+				{
+					outline: { width: groupStyle.borderTopWidth, color: groupStyle.borderTopColor },
+					groupRadius: groupStyle.borderRadius,
+					segmentRadii: radio.optionElements.map(element => targetWindow.getComputedStyle(element).borderRadius),
+					indicatorRadius: indicatorStyle.borderRadius,
+					selectionBorder: indicatorStyle.borderTopColor,
+					selectionShadow: indicatorStyle.boxShadow,
+					neutralFill: red === green && green === blue && red > 51 && red < 255 && alpha === 255,
+					labelColors: radio.optionElements.map(element => targetWindow.getComputedStyle(element).color),
+					labelWeights: radio.optionElements.map(element => targetWindow.getComputedStyle(element).fontWeight),
+					aligned: Math.abs(selectedBounds.x - indicatorBounds.x) < 1 && Math.abs(selectedBounds.y - indicatorBounds.y) < 1
+				},
+				{
+					outline: { width: '1px', color: highContrast ? 'rgb(68, 68, 68)' : 'rgb(221, 221, 221)' },
+					groupRadius: '6px',
+					segmentRadii: ['4px', '4px', '4px'],
+					indicatorRadius: '4px',
+					selectionBorder: highContrast ? 'rgb(0, 107, 189)' : 'rgba(0, 0, 0, 0)',
+					selectionShadow: 'none',
+					neutralFill: true,
+					labelColors: ['rgb(51, 51, 51)', 'rgb(51, 51, 51)', 'rgb(51, 51, 51)'],
+					labelWeights: ['400', '600', '400'],
+					aligned: true
+				}
+			);
 		});
 	}
 
 	test('the decorative selection indicator follows unequal options and resizes without moving buttons', async () => {
 		const radio = createRadio({
 			className: 'segmented',
-			items: ['None', 'Low', 'Medium', 'High', 'Extra High', 'Max'].map(text => ({ text })),
+			items: ['None', 'Low', 'Medium', 'High', 'Extra High', 'Max'].map(text => ({ text }))
 		});
 		radio.domNode.style.width = '276px';
 		radio.domNode.parentElement!.classList.add('monaco-reduce-motion');
@@ -126,9 +142,11 @@ suite('Radio', () => {
 		const indicator = radio.domNode.querySelector<HTMLElement>('.monaco-radio-selection')!;
 		const aligned = (index: number) => {
 			const option = radio.optionElements[index];
-			return indicator.style.translate === `${option.offsetLeft}px ${option.offsetTop}px`
-				&& indicator.style.width === `${option.offsetWidth}px`
-				&& indicator.style.height === `${option.offsetHeight}px`;
+			return (
+				indicator.style.translate === `${option.offsetLeft}px ${option.offsetTop}px` &&
+				indicator.style.width === `${option.offsetWidth}px` &&
+				indicator.style.height === `${option.offsetHeight}px`
+			);
 		};
 		const selections = radio.optionElements.map((_, index) => {
 			radio.setActiveItem(index);
@@ -136,19 +154,28 @@ suite('Radio', () => {
 		});
 		radio.domNode.style.width = '360px';
 		await nextFrame(radio);
-		assert.deepStrictEqual({ selections, resized: aligned(5), hidden: indicator.getAttribute('aria-hidden'), options: radio.optionElements.length }, {
-			selections: [true, true, true, true, true, true], resized: true, hidden: 'true', options: 6,
-		});
+		assert.deepStrictEqual(
+			{ selections, resized: aligned(5), hidden: indicator.getAttribute('aria-hidden'), options: radio.optionElements.length },
+			{
+				selections: [true, true, true, true, true, true],
+				resized: true,
+				hidden: 'true',
+				options: 6
+			}
+		);
 	});
 
 	test('items that start a row wrap the segments, slide only within a row, and are replaced with the items', async () => {
 		const radio = createRadio({
 			className: 'segmented',
-			items: [{ text: 'Low', isActive: true }, { text: 'High' }, { text: 'Alternative', startsRow: true }, { text: 'Other' }],
+			items: [{ text: 'Low', isActive: true }, { text: 'High' }, { text: 'Alternative', startsRow: true }, { text: 'Other' }]
 		});
 		radio.domNode.style.width = '400px';
 		await nextFrame(radio);
-		const rows = () => [...new Set(radio.optionElements.map(element => element.offsetTop))].map(top => radio.optionElements.filter(element => element.offsetTop === top).map(element => element.textContent));
+		const rows = () =>
+			[...new Set(radio.optionElements.map(element => element.offsetTop))].map(top =>
+				radio.optionElements.filter(element => element.offsetTop === top).map(element => element.textContent)
+			);
 		const animates = (index: number) => {
 			radio.setActiveItem(index);
 			return radio.domNode.classList.contains('animate-selection');
@@ -156,17 +183,33 @@ suite('Radio', () => {
 		const initial = { rows: rows(), withinRow: animates(1), acrossRows: animates(2), sameRow: animates(3) };
 		radio.setItems([{ text: 'One' }, { text: 'Two' }]);
 		await nextFrame(radio);
-		assert.deepStrictEqual({ ...initial, replaced: { rows: rows(), breaks: radio.domNode.querySelectorAll('.monaco-radio-row-break').length, multiRow: radio.domNode.classList.contains('multi-row') } }, {
-			rows: [['Low', 'High'], ['Alternative', 'Other']],
-			withinRow: true,
-			acrossRows: false,
-			sameRow: true,
-			replaced: { rows: [['One', 'Two']], breaks: 0, multiRow: false },
-		});
+		assert.deepStrictEqual(
+			{
+				...initial,
+				replaced: {
+					rows: rows(),
+					breaks: radio.domNode.querySelectorAll('.monaco-radio-row-break').length,
+					multiRow: radio.domNode.classList.contains('multi-row')
+				}
+			},
+			{
+				rows: [
+					['Low', 'High'],
+					['Alternative', 'Other']
+				],
+				withinRow: true,
+				acrossRows: false,
+				sameRow: true,
+				replaced: { rows: [['One', 'Two']], breaks: 0, multiRow: false }
+			}
+		);
 	});
 
 	test('press feedback shrinks the selection in place wherever it is', async () => {
-		const radio = createRadio({ className: 'segmented', items: ['None', 'Low', 'Medium', 'High', 'Max'].map(text => ({ text, isActive: text === 'Max' })) });
+		const radio = createRadio({
+			className: 'segmented',
+			items: ['None', 'Low', 'Medium', 'High', 'Max'].map(text => ({ text, isActive: text === 'Max' }))
+		});
 		radio.domNode.style.width = '320px';
 		radio.domNode.parentElement!.classList.add('monaco-reduce-motion');
 		await nextFrame(radio);
@@ -190,15 +233,18 @@ suite('Radio', () => {
 		radio.domNode.parentElement!.classList.add('monaco-reduce-motion');
 		radio.setActiveItem(2);
 		await radio.whenSelectionAnimationSettles();
-		assert.deepStrictEqual({
-			normalDuration,
-			reducedDuration: targetWindow.getComputedStyle(indicator).transitionDuration,
-			animations: indicator.getAnimations().length,
-		}, {
-			normalDuration: targetWindow.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0s' : '0.16s, 0.16s, 0.1s',
-			reducedDuration: '0s',
-			animations: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				normalDuration,
+				reducedDuration: targetWindow.getComputedStyle(indicator).transitionDuration,
+				animations: indicator.getAnimations().length
+			},
+			{
+				normalDuration: targetWindow.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0s' : '0.16s, 0.16s, 0.1s',
+				reducedDuration: '0s',
+				animations: 0
+			}
+		);
 	});
 
 	for (const dispose of [false, true]) {
@@ -213,7 +259,9 @@ suite('Radio', () => {
 			};
 			const first = animate();
 			let settled = false;
-			const pending = radio.whenSelectionAnimationSettles().then(() => { settled = true; });
+			const pending = radio.whenSelectionAnimationSettles().then(() => {
+				settled = true;
+			});
 			const second = animate();
 			first.cancel();
 			await timeout(0);
@@ -233,32 +281,36 @@ suite('Radio', () => {
 		['Low', 'Medium', 'High', 'Extra High'],
 		['Minimal', 'Low', 'Medium', 'High', 'Max'],
 		['None', 'Low', 'Medium', 'High', 'Extra High', 'Max'],
-		['Standard', '$(zap) Fast'],
+		['Standard', '$(zap) Fast']
 	]) {
 		for (const width of [200, 276]) {
 			test(`segmented option bounds stay fixed at ${width}px: ${labels.join(', ')}`, () => {
 				const radio = createRadio({
 					className: 'segmented',
-					items: labels.map(text => ({ text })),
+					items: labels.map(text => ({ text }))
 				});
 				radio.domNode.style.width = `${width}px`;
-				const measure = () => radio.optionElements.map(element => {
-					const { x, y, width, height } = element.getBoundingClientRect();
-					return { x, y, width, height };
-				});
+				const measure = () =>
+					radio.optionElements.map(element => {
+						const { x, y, width, height } = element.getBoundingClientRect();
+						return { x, y, width, height };
+					});
 				const initial = measure();
 				const selections = labels.map((_, index) => {
 					radio.optionElements[index].click();
 					return measure();
 				});
 
-				assert.deepStrictEqual({
-					laidOut: initial.every(box => box.width > 0 && box.height > 0),
-					selections,
-				}, {
-					laidOut: true,
-					selections: labels.map(() => initial),
-				});
+				assert.deepStrictEqual(
+					{
+						laidOut: initial.every(box => box.width > 0 && box.height > 0),
+						selections
+					},
+					{
+						laidOut: true,
+						selections: labels.map(() => initial)
+					}
+				);
 			});
 		}
 	}
@@ -270,45 +322,60 @@ suite('Radio', () => {
 			text: element.textContent,
 			labels: Array.from(element.querySelectorAll('[data-label]'), label => label.getAttribute('data-label')),
 			icons: element.querySelectorAll('.codicon').length,
-			ariaLabel: element.getAttribute('aria-label'),
+			ariaLabel: element.getAttribute('aria-label')
 		});
 		const initial = readLabel();
 		const override = disposables.add(radio.overrideOptionLabel(0, '$(check) Standard'));
 		const temporary = readLabel();
 		override.dispose();
 
-		assert.deepStrictEqual({ initial, temporary, restored: readLabel() }, {
-			initial: { text: 'Fast', labels: ['Fast'], icons: 1, ariaLabel: 'Fast' },
-			temporary: { text: 'Standard', labels: ['Standard'], icons: 1, ariaLabel: 'Fast' },
-			restored: { text: 'Fast', labels: ['Fast'], icons: 1, ariaLabel: 'Fast' },
-		});
+		assert.deepStrictEqual(
+			{ initial, temporary, restored: readLabel() },
+			{
+				initial: { text: 'Fast', labels: ['Fast'], icons: 1, ariaLabel: 'Fast' },
+				temporary: { text: 'Standard', labels: ['Standard'], icons: 1, ariaLabel: 'Fast' },
+				restored: { text: 'Fast', labels: ['Fast'], icons: 1, ariaLabel: 'Fast' }
+			}
+		);
 	});
 
 	test('joined radios retain shared borders and do not add label sizing', () => {
 		const radio = createRadio({ items: [{ text: 'One' }, { text: 'Two' }, { text: 'Three' }] });
-		const borders = () => radio.optionElements.map(element => {
-			const style = getWindow(element).getComputedStyle(element);
-			return [style.borderLeftWidth, style.borderRightWidth];
-		});
+		const borders = () =>
+			radio.optionElements.map(element => {
+				const style = getWindow(element).getComputedStyle(element);
+				return [style.borderLeftWidth, style.borderRightWidth];
+			});
 		const firstSelected = borders();
 		radio.setActiveItem(1);
 
-		assert.deepStrictEqual({
-			firstSelected,
-			secondSelected: borders(),
-			sizingLabels: radio.domNode.querySelectorAll('[data-label]').length,
-		}, {
-			firstSelected: [['1px', '1px'], ['0px', '0px'], ['1px', '1px']],
-			secondSelected: [['1px', '0px'], ['1px', '1px'], ['0px', '1px']],
-			sizingLabels: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				firstSelected,
+				secondSelected: borders(),
+				sizingLabels: radio.domNode.querySelectorAll('[data-label]').length
+			},
+			{
+				firstSelected: [
+					['1px', '1px'],
+					['0px', '0px'],
+					['1px', '1px']
+				],
+				secondSelected: [
+					['1px', '0px'],
+					['1px', '1px'],
+					['0px', '1px']
+				],
+				sizingLabels: 0
+			}
+		);
 	});
 
 	test('segmented arrows can move focus without selecting until Enter', () => {
 		const radio = createRadio({
 			className: 'segmented',
 			arrowKeyBehavior: 'focus',
-			items: [{ text: 'Low' }, { text: 'Medium' }, { text: 'High' }],
+			items: [{ text: 'Low' }, { text: 'Medium' }, { text: 'High' }]
 		});
 		const selected: number[] = [];
 		disposables.add(radio.onDidSelect(index => selected.push(index)));
@@ -318,19 +385,22 @@ suite('Radio', () => {
 		const beforeEnter = {
 			focused: mainWindow.document.activeElement === medium,
 			checked: radio.optionElements.map(element => element.getAttribute('aria-checked')),
-			tabIndexes: radio.optionElements.map(element => element.tabIndex),
+			tabIndexes: radio.optionElements.map(element => element.tabIndex)
 		};
 		medium.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 
-		assert.deepStrictEqual({
-			beforeEnter,
-			selected,
-			checked: radio.optionElements.map(element => element.getAttribute('aria-checked')),
-		}, {
-			beforeEnter: { focused: true, checked: ['true', 'false', 'false'], tabIndexes: [-1, 0, -1] },
-			selected: [1],
-			checked: ['false', 'true', 'false'],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeEnter,
+				selected,
+				checked: radio.optionElements.map(element => element.getAttribute('aria-checked'))
+			},
+			{
+				beforeEnter: { focused: true, checked: ['true', 'false', 'false'], tabIndexes: [-1, 0, -1] },
+				selected: [1],
+				checked: ['false', 'true', 'false']
+			}
+		);
 	});
 
 	test('activation fires for clicks on both selected and unselected items without changing selection events', () => {
@@ -346,11 +416,14 @@ suite('Radio', () => {
 		assert.deepStrictEqual(events, ['activated:0', 'selected:1', 'activated:1', 'activated:1']);
 	});
 
-	for (const [key, keyCode] of [['Enter', 13], [' ', 32]] as const) {
+	for (const [key, keyCode] of [
+		['Enter', 13],
+		[' ', 32]
+	] as const) {
 		test(`${key === ' ' ? 'Space' : key} activates both selected and unselected items exactly once`, () => {
 			const radio = createRadio({
 				arrowKeyBehavior: 'focus',
-				items: [{ text: 'One' }, { text: 'Two' }],
+				items: [{ text: 'One' }, { text: 'Two' }]
 			});
 			const events: string[] = [];
 			disposables.add(radio.onDidSelect(index => events.push(`selected:${index}`)));
@@ -367,7 +440,7 @@ suite('Radio', () => {
 		test(`arrows in ${arrowKeyBehavior} mode skip disabled items and never activate`, () => {
 			const radio = createRadio({
 				arrowKeyBehavior,
-				items: [{ text: 'One' }, { text: 'Two', disabled: true }, { text: 'Three' }],
+				items: [{ text: 'One' }, { text: 'Two', disabled: true }, { text: 'Three' }]
 			});
 			const selected: number[] = [];
 			const activated: number[] = [];
@@ -378,17 +451,20 @@ suite('Radio', () => {
 			const focusedAfterArrow = mainWindow.document.activeElement === radio.optionElements[2];
 			radio.optionElements[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39, bubbles: true }));
 
-			assert.deepStrictEqual({
-				selected,
-				activated,
-				focusedAfterArrow,
-				focusedAfterWrap: mainWindow.document.activeElement === radio.optionElements[0],
-			}, {
-				selected: arrowKeyBehavior === 'select' ? [2, 0] : [],
-				activated: [],
-				focusedAfterArrow: true,
-				focusedAfterWrap: true,
-			});
+			assert.deepStrictEqual(
+				{
+					selected,
+					activated,
+					focusedAfterArrow,
+					focusedAfterWrap: mainWindow.document.activeElement === radio.optionElements[0]
+				},
+				{
+					selected: arrowKeyBehavior === 'select' ? [2, 0] : [],
+					activated: [],
+					focusedAfterArrow: true,
+					focusedAfterWrap: true
+				}
+			);
 		});
 	}
 
@@ -418,21 +494,24 @@ suite('Radio', () => {
 		const focusedItem = {
 			focused: mainWindow.document.activeElement === radio.optionElements[1],
 			tabIndexes: radio.optionElements.map(element => element.tabIndex),
-			checked: radio.optionElements.map(element => element.getAttribute('aria-checked')),
+			checked: radio.optionElements.map(element => element.getAttribute('aria-checked'))
 		};
 		radio.focusActiveItem();
 
-		assert.deepStrictEqual({
-			focusedItem,
-			events,
-			activeFocused: mainWindow.document.activeElement === radio.optionElements[0],
-			tabIndexes: radio.optionElements.map(element => element.tabIndex),
-		}, {
-			focusedItem: { focused: true, tabIndexes: [-1, 0], checked: ['true', 'false'] },
-			events: [],
-			activeFocused: true,
-			tabIndexes: [0, -1],
-		});
+		assert.deepStrictEqual(
+			{
+				focusedItem,
+				events,
+				activeFocused: mainWindow.document.activeElement === radio.optionElements[0],
+				tabIndexes: radio.optionElements.map(element => element.tabIndex)
+			},
+			{
+				focusedItem: { focused: true, tabIndexes: [-1, 0], checked: ['true', 'false'] },
+				events: [],
+				activeFocused: true,
+				tabIndexes: [0, -1]
+			}
+		);
 	});
 
 	test('replaced and disposed buttons no longer select or activate', () => {
@@ -454,6 +533,9 @@ suite('Radio', () => {
 		const radio = createRadio({ items: [{ text: 'One' }] });
 		assert.throws(() => radio.focusItem(-1), /Invalid Index/);
 		assert.throws(() => radio.focusItem(1), /Invalid Index/);
-		assert.deepStrictEqual(radio.optionElements.map(element => element.tabIndex), [0]);
+		assert.deepStrictEqual(
+			radio.optionElements.map(element => element.tabIndex),
+			[0]
+		);
 	});
 });

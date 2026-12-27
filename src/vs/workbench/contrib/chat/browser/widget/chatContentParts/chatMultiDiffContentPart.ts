@@ -63,14 +63,12 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 		@IEditorService private readonly editorService: IEditorService,
 		@IThemeService private readonly themeService: IThemeService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
 		this.readOnly = content.readOnly ?? false;
-		this.diffData = isObservable(this.content.multiDiffData)
-			? this.content.multiDiffData.map(d => d)
-			: constObservable(this.content.multiDiffData);
+		this.diffData = isObservable(this.content.multiDiffData) ? this.content.multiDiffData.map(d => d) : constObservable(this.content.multiDiffData);
 
 		const headerDomNode = $('.checkpoint-file-changes-summary-header');
 		this.domNode = $('.checkpoint-file-changes-summary', undefined, headerDomNode);
@@ -84,12 +82,13 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 	private renderHeader(container: HTMLElement): IDisposable {
 		const viewListButtonContainer = container.appendChild($('.chat-file-changes-label'));
 		const viewListButton = new ButtonWithIcon(viewListButtonContainer, {});
-		this._register(autorun(reader => {
-			const fileCount = this.diffData.read(reader).resources.length;
-			viewListButton.label = fileCount === 1
-				? localize('chatMultiDiff.oneFile', 'Changed 1 file')
-				: localize('chatMultiDiff.manyFiles', 'Changed {0} files', fileCount);
-		}));
+		this._register(
+			autorun(reader => {
+				const fileCount = this.diffData.read(reader).resources.length;
+				viewListButton.label =
+					fileCount === 1 ? localize('chatMultiDiff.oneFile', 'Changed 1 file') : localize('chatMultiDiff.manyFiles', 'Changed {0} files', fileCount);
+			})
+		);
 
 		const setExpansionState = () => {
 			viewListButton.icon = this.isCollapsed ? Codicon.chevronRight : Codicon.chevronDown;
@@ -99,10 +98,12 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 
 		const disposables = new DisposableStore();
 		disposables.add(viewListButton);
-		disposables.add(viewListButton.onDidClick(() => {
-			this.isCollapsed = !this.isCollapsed;
-			setExpansionState();
-		}));
+		disposables.add(
+			viewListButton.onDidClick(() => {
+				this.isCollapsed = !this.isCollapsed;
+				setExpansionState();
+			})
+		);
 		if (!this.readOnly) {
 			disposables.add(this.renderViewAllFileChangesButton(viewListButton.element));
 		}
@@ -115,18 +116,14 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 		button.classList.add(...ThemeIcon.asClassNameArray(Codicon.diffMultiple));
 		button.title = localize('chatMultiDiff.openAllChanges', 'Open Changes');
 
-		return dom.addDisposableListener(button, 'click', (e) => {
+		return dom.addDisposableListener(button, 'click', e => {
 			const source = URI.parse(`multi-diff-editor:${new Date().getMilliseconds().toString() + Math.random().toString()}`);
 			const { title, resources } = this.diffData.get();
 			const input = this.instantiationService.createInstance(
 				MultiDiffEditorInput,
 				source,
 				title || 'Multi-Diff',
-				resources.map(resource => new MultiDiffEditorItem(
-					resource.originalUri,
-					resource.modifiedUri,
-					resource.goToFileUri
-				)),
+				resources.map(resource => new MultiDiffEditorItem(resource.originalUri, resource.modifiedUri, resource.goToFileUri)),
 				false
 			);
 			const sideBySide = e.altKey;
@@ -140,9 +137,7 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 		const disposables = new DisposableStore();
 
 		const type = getChatSessionType(this._element.sessionResource);
-		const overlay = this.contextKeyService.createOverlay([
-			[ChatContextKeys.agentSessionType.key, type]
-		]);
+		const overlay = this.contextKeyService.createOverlay([[ChatContextKeys.agentSessionType.key, type]]);
 		const nestedInsta = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, overlay])));
 
 		const marshalledUri = {
@@ -150,20 +145,17 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 			$mid: MarshalledId.Uri
 		};
 
-		disposables.add(nestedInsta.createInstance(
-			MenuWorkbenchToolBar,
-			buttonsContainer,
-			MenuId.ChatMultiDiffContext,
-			{
+		disposables.add(
+			nestedInsta.createInstance(MenuWorkbenchToolBar, buttonsContainer, MenuId.ChatMultiDiffContext, {
 				menuOptions: {
 					arg: marshalledUri,
-					shouldForwardArgs: true,
+					shouldForwardArgs: true
 				},
 				toolbarOptions: {
-					primaryGroup: () => true,
-				},
-			}
-		));
+					primaryGroup: () => true
+				}
+			})
+		);
 
 		return disposables;
 	}
@@ -175,104 +167,113 @@ export class ChatMultiDiffContentPart extends Disposable implements IChatContent
 		store.add(createFileIconThemableTreeContainerScope(listContainer, this.themeService));
 		const resourceLabels = store.add(this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: Event.None }));
 
-		this.list = store.add(this.instantiationService.createInstance(
-			WorkbenchList<IChatMultiDiffItem>,
-			'ChatMultiDiffList',
-			listContainer,
-			new ChatMultiDiffListDelegate(),
-			[this.instantiationService.createInstance(ChatMultiDiffListRenderer, resourceLabels)],
-			{
-				identityProvider: {
-					getId: (element: IChatMultiDiffItem) => element.uri.toString()
-				},
-				setRowLineHeight: true,
-				horizontalScrolling: false,
-				supportDynamicHeights: false,
-				mouseSupport: !this.readOnly,
-				alwaysConsumeMouseWheel: false,
-				accessibilityProvider: {
-					getAriaLabel: (element: IChatMultiDiffItem) => element.uri.path,
-					getWidgetAriaLabel: () => localize('chatMultiDiffList', "File Changes")
+		this.list = store.add(
+			this.instantiationService.createInstance(
+				WorkbenchList<IChatMultiDiffItem>,
+				'ChatMultiDiffList',
+				listContainer,
+				new ChatMultiDiffListDelegate(),
+				[this.instantiationService.createInstance(ChatMultiDiffListRenderer, resourceLabels)],
+				{
+					identityProvider: {
+						getId: (element: IChatMultiDiffItem) => element.uri.toString()
+					},
+					setRowLineHeight: true,
+					horizontalScrolling: false,
+					supportDynamicHeights: false,
+					mouseSupport: !this.readOnly,
+					alwaysConsumeMouseWheel: false,
+					accessibilityProvider: {
+						getAriaLabel: (element: IChatMultiDiffItem) => element.uri.path,
+						getWidgetAriaLabel: () => localize('chatMultiDiffList', 'File Changes')
+					}
 				}
-			}
-		));
+			)
+		);
 
-		this._register(autorun(reader => {
-			const { resources } = this.diffData.read(reader);
+		this._register(
+			autorun(reader => {
+				const { resources } = this.diffData.read(reader);
 
-			const items: IChatMultiDiffItem[] = [];
-			for (const resource of resources) {
-				const uri = resource.modifiedUri || resource.originalUri || resource.goToFileUri;
-				if (!uri) {
-					continue;
+				const items: IChatMultiDiffItem[] = [];
+				for (const resource of resources) {
+					const uri = resource.modifiedUri || resource.originalUri || resource.goToFileUri;
+					if (!uri) {
+						continue;
+					}
+
+					const item: IChatMultiDiffItem = { uri };
+
+					if (resource.originalUri && resource.modifiedUri) {
+						item.diff = {
+							originalURI: resource.originalUri,
+							modifiedURI: resource.modifiedUri,
+							isFinal: true,
+							quitEarly: false,
+							identical: false,
+							added: resource.added || 0,
+							removed: resource.removed || 0,
+							isBusy: false
+						};
+					}
+					items.push(item);
 				}
 
-				const item: IChatMultiDiffItem = { uri };
+				this.list.splice(0, this.list.length, items);
 
-				if (resource.originalUri && resource.modifiedUri) {
-					item.diff = {
-						originalURI: resource.originalUri,
-						modifiedURI: resource.modifiedUri,
-						isFinal: true,
-						quitEarly: false,
-						identical: false,
-						added: resource.added || 0,
-						removed: resource.removed || 0,
-						isBusy: false,
-					};
-				}
-				items.push(item);
-			}
-
-			this.list.splice(0, this.list.length, items);
-
-			const height = Math.min(items.length, MAX_ITEMS_SHOWN) * ELEMENT_HEIGHT;
-			this.list.layout(height);
-			listContainer.style.height = `${height}px`;
-		}));
-
+				const height = Math.min(items.length, MAX_ITEMS_SHOWN) * ELEMENT_HEIGHT;
+				this.list.layout(height);
+				listContainer.style.height = `${height}px`;
+			})
+		);
 
 		if (!this.readOnly) {
-			store.add(this.list.onDidOpen((e) => {
-				if (!e.element) {
-					return;
-				}
-
-				const altKey = (dom.isMouseEvent(e.browserEvent) || dom.isKeyboardEvent(e.browserEvent)) && e.browserEvent.altKey;
-				const openInDiffEditorByDefault = this.configurationService.getValue<boolean>(ChatConfiguration.OpenChangedFileInDiffEditor);
-				const openInDiffEditor = altKey ? !openInDiffEditorByDefault : openInDiffEditorByDefault;
-
-				if (e.element.diff && !openInDiffEditor) {
-					const fileURI = ChatEditingSnapshotTextModelContentProvider.getOriginalFileURI(e.element.diff.modifiedURI);
-					if (fileURI) {
-						this.editorService.openEditor({ resource: fileURI, options: { preserveFocus: true } });
+			store.add(
+				this.list.onDidOpen(e => {
+					if (!e.element) {
 						return;
 					}
-					// The file's origin cannot be recovered (e.g. legacy snapshot URIs):
-					// fall back to the diff editor.
-				}
 
-				if (e.element.diff) {
-					this.editorService.openEditor({
-						original: { resource: e.element.diff.originalURI },
-						modified: { resource: e.element.diff.modifiedURI },
-						options: { preserveFocus: true }
-					});
-				} else {
-					const fileURI = ChatEditingSnapshotTextModelContentProvider.getOriginalFileURI(e.element.uri) ?? e.element.uri;
-					this.editorService.openEditor({
-						resource: fileURI,
-						options: { preserveFocus: true }
-					});
-				}
-			}));
+					const altKey = (dom.isMouseEvent(e.browserEvent) || dom.isKeyboardEvent(e.browserEvent)) && e.browserEvent.altKey;
+					const openInDiffEditorByDefault = this.configurationService.getValue<boolean>(ChatConfiguration.OpenChangedFileInDiffEditor);
+					const openInDiffEditor = altKey ? !openInDiffEditorByDefault : openInDiffEditorByDefault;
+
+					if (e.element.diff && !openInDiffEditor) {
+						const fileURI = ChatEditingSnapshotTextModelContentProvider.getOriginalFileURI(e.element.diff.modifiedURI);
+						if (fileURI) {
+							this.editorService.openEditor({ resource: fileURI, options: { preserveFocus: true } });
+							return;
+						}
+						// The file's origin cannot be recovered (e.g. legacy snapshot URIs):
+						// fall back to the diff editor.
+					}
+
+					if (e.element.diff) {
+						this.editorService.openEditor({
+							original: { resource: e.element.diff.originalURI },
+							modified: { resource: e.element.diff.modifiedURI },
+							options: { preserveFocus: true }
+						});
+					} else {
+						const fileURI = ChatEditingSnapshotTextModelContentProvider.getOriginalFileURI(e.element.uri) ?? e.element.uri;
+						this.editorService.openEditor({
+							resource: fileURI,
+							options: { preserveFocus: true }
+						});
+					}
+				})
+			);
 		}
 
 		return store;
 	}
 
 	hasSameContent(other: IChatRendererContent): boolean {
-		return other.kind === 'multiDiffData' && this.diffData.get().resources.length === (isObservable(other.multiDiffData) ? other.multiDiffData.get().resources.length : other.multiDiffData.resources.length);
+		return (
+			other.kind === 'multiDiffData' &&
+			this.diffData.get().resources.length ===
+				(isObservable(other.multiDiffData) ? other.multiDiffData.get().resources.length : other.multiDiffData.resources.length)
+		);
 	}
 
 	addDisposable(disposable: IDisposable): void {
@@ -301,7 +302,7 @@ class ChatMultiDiffListRenderer implements IListRenderer<IChatMultiDiffItem, ICh
 
 	readonly templateId: string = ChatMultiDiffListRenderer.TEMPLATE_ID;
 
-	constructor(private labels: ResourceLabels) { }
+	constructor(private labels: ResourceLabels) {}
 
 	renderTemplate(container: HTMLElement): IChatMultiDiffItemTemplate {
 		const label = this.labels.create(container, { supportHighlights: true, supportIcons: true });
@@ -330,7 +331,10 @@ class ChatMultiDiffListRenderer implements IListRenderer<IChatMultiDiffItem, ICh
 			const removedElement = changesSummary.appendChild($('.deletions'));
 			removedElement.textContent = `-${element.diff.removed}`;
 
-			changesSummary.setAttribute('aria-label', localize('chatEditingSession.fileCounts', '{0} lines added, {1} lines removed', element.diff.added, element.diff.removed));
+			changesSummary.setAttribute(
+				'aria-label',
+				localize('chatEditingSession.fileCounts', '{0} lines added, {1} lines removed', element.diff.added, element.diff.removed)
+			);
 
 			templateData.changesElement = changesSummary;
 		}

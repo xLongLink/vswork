@@ -12,7 +12,7 @@ import type { GitHubClient, GitHubRepository } from '@vscode/internal-github';
 import { isInCodespaces } from './pushErrorHandler.js';
 
 function sanitizeRepositoryName(value: string): string {
-	return value.trim().replace(/[^a-z0-9_.]/ig, '-');
+	return value.trim().replace(/[^a-z0-9_.]/gi, '-');
 }
 
 function getPick<T extends vscode.QuickPickItem>(quickpick: vscode.QuickPick<T>): Promise<T | undefined> {
@@ -80,8 +80,20 @@ export async function publishRepository(gitAPI: GitAPI, githubService: GitHubSer
 			quickpick.items = [];
 		} else {
 			quickpick.items = [
-				{ label: `$(repo) Publish to GitHub private repository`, description: `$(github) ${owner}/${sanitizedRepo}`, alwaysShow: true, repo: sanitizedRepo, isPrivate: true },
-				{ label: `$(repo) Publish to GitHub public repository`, description: `$(github) ${owner}/${sanitizedRepo}`, alwaysShow: true, repo: sanitizedRepo, isPrivate: false },
+				{
+					label: `$(repo) Publish to GitHub private repository`,
+					description: `$(github) ${owner}/${sanitizedRepo}`,
+					alwaysShow: true,
+					repo: sanitizedRepo,
+					isPrivate: true
+				},
+				{
+					label: `$(repo) Publish to GitHub public repository`,
+					description: `$(github) ${owner}/${sanitizedRepo}`,
+					alwaysShow: true,
+					repo: sanitizedRepo,
+					isPrivate: false
+				}
 			];
 		}
 	};
@@ -139,9 +151,7 @@ export async function publishRepository(gitAPI: GitAPI, githubService: GitHubSer
 			try {
 				quickpick.busy = true;
 
-				const children = (await vscode.workspace.fs.readDirectory(folder))
-					.map(([name]) => name)
-					.filter(name => name !== '.git');
+				const children = (await vscode.workspace.fs.readDirectory(folder)).map(([name]) => name).filter(name => name !== '.git');
 
 				quickpick.items = children.map(name => ({ label: name }));
 				quickpick.selectedItems = quickpick.items;
@@ -170,58 +180,61 @@ export async function publishRepository(gitAPI: GitAPI, githubService: GitHubSer
 		}
 	}
 
-	const githubRepository = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, cancellable: false, title: 'Publish to GitHub' }, async progress => {
-		progress.report({
-			message: isPrivate
-				? vscode.l10n.t('Publishing to a private GitHub repository')
-				: vscode.l10n.t('Publishing to a public GitHub repository'),
-			increment: 25
-		});
-
-		let createdGithubRepository: GitHubRepository | undefined = undefined;
-
-		if (isInCodespaces()) {
-			createdGithubRepository = await vscode.commands.executeCommand<GitHubRepository>('github.codespaces.publish', { name: repo!, isPrivate });
-		} else {
-			createdGithubRepository = await client.repositories.create({
-				name: repo!,
-				private: isPrivate
+	const githubRepository = await vscode.window.withProgress(
+		{ location: vscode.ProgressLocation.Notification, cancellable: false, title: 'Publish to GitHub' },
+		async progress => {
+			progress.report({
+				message: isPrivate ? vscode.l10n.t('Publishing to a private GitHub repository') : vscode.l10n.t('Publishing to a public GitHub repository'),
+				increment: 25
 			});
-		}
 
-		if (createdGithubRepository) {
-			progress.report({ message: vscode.l10n.t('Creating first commit'), increment: 25 });
+			let createdGithubRepository: GitHubRepository | undefined = undefined;
 
-			if (!repository) {
-				repository = await gitAPI.init(folder, { defaultBranch: createdGithubRepository.default_branch }) || undefined;
-
-				if (!repository) {
-					return;
-				}
-
-				await repository.commit('first commit', { all: true, postCommitCommand: null });
+			if (isInCodespaces()) {
+				createdGithubRepository = await vscode.commands.executeCommand<GitHubRepository>('github.codespaces.publish', { name: repo!, isPrivate });
+			} else {
+				createdGithubRepository = await client.repositories.create({
+					name: repo!,
+					private: isPrivate
+				});
 			}
 
-			progress.report({ message: vscode.l10n.t('Uploading files'), increment: 25 });
+			if (createdGithubRepository) {
+				progress.report({ message: vscode.l10n.t('Creating first commit'), increment: 25 });
 
-			const branch = await repository.getBranch('HEAD');
-			const protocol = vscode.workspace.getConfiguration('github').get<'https' | 'ssh'>('gitProtocol');
-			const remoteUrl = protocol === 'https' ? createdGithubRepository.clone_url : createdGithubRepository.ssh_url;
-			await repository.addRemote('origin', remoteUrl);
-			await repository.push('origin', branch.name, true);
+				if (!repository) {
+					repository = (await gitAPI.init(folder, { defaultBranch: createdGithubRepository.default_branch })) || undefined;
+
+					if (!repository) {
+						return;
+					}
+
+					await repository.commit('first commit', { all: true, postCommitCommand: null });
+				}
+
+				progress.report({ message: vscode.l10n.t('Uploading files'), increment: 25 });
+
+				const branch = await repository.getBranch('HEAD');
+				const protocol = vscode.workspace.getConfiguration('github').get<'https' | 'ssh'>('gitProtocol');
+				const remoteUrl = protocol === 'https' ? createdGithubRepository.clone_url : createdGithubRepository.ssh_url;
+				await repository.addRemote('origin', remoteUrl);
+				await repository.push('origin', branch.name, true);
+			}
+
+			return createdGithubRepository;
 		}
-
-		return createdGithubRepository;
-	});
+	);
 
 	if (!githubRepository) {
 		return;
 	}
 
 	const openOnGitHub = vscode.l10n.t('Open on GitHub');
-	vscode.window.showInformationMessage(vscode.l10n.t('Successfully published the "{0}" repository to GitHub.', `${owner}/${repo}`), openOnGitHub).then(action => {
-		if (action === openOnGitHub) {
-			vscode.commands.executeCommand('vscode.open', vscode.Uri.parse(githubRepository.html_url));
-		}
-	});
+	vscode.window
+		.showInformationMessage(vscode.l10n.t('Successfully published the "{0}" repository to GitHub.', `${owner}/${repo}`), openOnGitHub)
+		.then(action => {
+			if (action === openOnGitHub) {
+				vscode.commands.executeCommand('vscode.open', vscode.Uri.parse(githubRepository.html_url));
+			}
+		});
 }

@@ -54,7 +54,6 @@ export interface IViewLinesTextRenderer extends IViewLines, IEditorViewLineWidth
 }
 
 class LastRenderedData {
-
 	private _currentVisibleRange: Range;
 
 	constructor() {
@@ -174,7 +173,7 @@ export class ViewLines extends ViewPart implements IViewLines {
 		this._linesContent = linesContent;
 		this._textRangeRestingSpot = document.createElement('div');
 		this._visibleLines = new VisibleLinesCollection(this._context, {
-			createLine: () => new ViewLine(this._viewGpuContext, this._viewLineOptions),
+			createLine: () => new ViewLine(this._viewGpuContext, this._viewLineOptions)
 		});
 		this.domNode = this._visibleLines.domNode;
 
@@ -322,7 +321,14 @@ export class ViewLines extends ViewPart implements IViewLines {
 	public override onRevealRangeRequest(e: viewEvents.ViewRevealRangeRequestEvent): boolean {
 		// Using the future viewport here in order to handle multiple
 		// incoming reveal range requests that might all desire to be animated
-		const desiredScrollTop = this._computeScrollTopToRevealRange(this._context.viewLayout.getFutureViewport(), e.source, e.minimalReveal, e.range, e.selections, e.verticalType);
+		const desiredScrollTop = this._computeScrollTopToRevealRange(
+			this._context.viewLayout.getFutureViewport(),
+			e.source,
+			e.minimalReveal,
+			e.range,
+			e.selections,
+			e.verticalType
+		);
 
 		if (desiredScrollTop === -1) {
 			// marker to abort the reveal range request
@@ -341,16 +347,30 @@ export class ViewLines extends ViewPart implements IViewLines {
 				};
 			} else if (e.range) {
 				// We don't necessarily know the horizontal offset of this range since the line might not be in the view...
-				this._horizontalRevealRequest = new HorizontalRevealRangeRequest(e.minimalReveal, e.range.startLineNumber, e.range.startColumn, e.range.endColumn, this._context.viewLayout.getCurrentScrollTop(), newScrollPosition.scrollTop, e.scrollType);
+				this._horizontalRevealRequest = new HorizontalRevealRangeRequest(
+					e.minimalReveal,
+					e.range.startLineNumber,
+					e.range.startColumn,
+					e.range.endColumn,
+					this._context.viewLayout.getCurrentScrollTop(),
+					newScrollPosition.scrollTop,
+					e.scrollType
+				);
 			} else if (e.selections && e.selections.length > 0) {
-				this._horizontalRevealRequest = new HorizontalRevealSelectionsRequest(e.minimalReveal, e.selections, this._context.viewLayout.getCurrentScrollTop(), newScrollPosition.scrollTop, e.scrollType);
+				this._horizontalRevealRequest = new HorizontalRevealSelectionsRequest(
+					e.minimalReveal,
+					e.selections,
+					this._context.viewLayout.getCurrentScrollTop(),
+					newScrollPosition.scrollTop,
+					e.scrollType
+				);
 			}
 		} else {
 			this._horizontalRevealRequest = null;
 		}
 
 		const scrollTopDelta = Math.abs(this._context.viewLayout.getCurrentScrollTop() - newScrollPosition.scrollTop);
-		const scrollType = (scrollTopDelta <= this._lineHeight ? ScrollType.Immediate : e.scrollType);
+		const scrollType = scrollTopDelta <= this._lineHeight ? ScrollType.Immediate : e.scrollType;
 		this._context.viewModel.viewLayout.setScrollPosition(newScrollPosition, scrollType);
 
 		return true;
@@ -492,13 +512,14 @@ export class ViewLines extends ViewPart implements IViewLines {
 
 		let nextLineModelLineNumber: number = 0;
 		if (includeNewLines) {
-			nextLineModelLineNumber = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(new Position(range.startLineNumber, 1)).lineNumber;
+			nextLineModelLineNumber = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(
+				new Position(range.startLineNumber, 1)
+			).lineNumber;
 		}
 
 		const rendStartLineNumber = this._visibleLines.getStartLineNumber();
 		const rendEndLineNumber = this._visibleLines.getEndLineNumber();
 		for (let lineNumber = range.startLineNumber; lineNumber <= range.endLineNumber; lineNumber++) {
-
 			if (lineNumber < rendStartLineNumber || lineNumber > rendEndLineNumber) {
 				continue;
 			}
@@ -515,7 +536,9 @@ export class ViewLines extends ViewPart implements IViewLines {
 
 			if (includeNewLines && lineNumber < originalEndLineNumber) {
 				const currentLineModelLineNumber = nextLineModelLineNumber;
-				nextLineModelLineNumber = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(new Position(lineNumber + 1, 1)).lineNumber;
+				nextLineModelLineNumber = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(
+					new Position(lineNumber + 1, 1)
+				).lineNumber;
 
 				if (currentLineModelLineNumber !== nextLineModelLineNumber) {
 					const floatHorizontalRange = visibleRangesForLine.ranges[visibleRangesForLine.ranges.length - 1];
@@ -526,7 +549,12 @@ export class ViewLines extends ViewPart implements IViewLines {
 				}
 			}
 
-			visibleRanges[visibleRangesLen++] = new LineVisibleRanges(visibleRangesForLine.outsideRenderedLine, lineNumber, HorizontalRange.from(visibleRangesForLine.ranges), continuesInNextLine);
+			visibleRanges[visibleRangesLen++] = new LineVisibleRanges(
+				visibleRangesForLine.outsideRenderedLine,
+				lineNumber,
+				HorizontalRange.from(visibleRangesForLine.ranges),
+				continuesInNextLine
+			);
 		}
 
 		this._updateLineWidthsSlowIfDomDidLayout(domReadingContext);
@@ -698,12 +726,10 @@ export class ViewLines extends ViewPart implements IViewLines {
 		//  - this must happen after the lines are in the DOM since it might need a line that rendered just now
 		//  - it might change `scrollWidth` and `scrollLeft`
 		if (this._horizontalRevealRequest) {
-
 			const horizontalRevealRequest = this._horizontalRevealRequest;
 
 			// Check that we have the line that contains the horizontal range in the viewport
 			if (viewportData.startLineNumber <= horizontalRevealRequest.minLineNumber && horizontalRevealRequest.maxLineNumber <= viewportData.endLineNumber) {
-
 				this._horizontalRevealRequest = null;
 
 				// allow `visibleRangesForRange2` to work
@@ -718,9 +744,12 @@ export class ViewLines extends ViewPart implements IViewLines {
 						this._ensureMaxLineWidth(newScrollLeft.maxHorizontalOffset);
 					}
 					// set `scrollLeft`
-					this._context.viewModel.viewLayout.setScrollPosition({
-						scrollLeft: newScrollLeft.scrollLeft
-					}, horizontalRevealRequest.scrollType);
+					this._context.viewModel.viewLayout.setScrollPosition(
+						{
+							scrollLeft: newScrollLeft.scrollLeft
+						},
+						horizontalRevealRequest.scrollType
+					);
 				}
 			}
 		}
@@ -816,7 +845,10 @@ export class ViewLines extends ViewPart implements IViewLines {
 		this._context.viewModel.viewLayout.setScrollPosition({ scrollLeft: newScrollLeft.scrollLeft }, horizontalRevealRequest.scrollType);
 	}
 
-	private _computeScrollLeftToRevealInEditorView(horizontalRevealRequest: HorizontalRevealRequest, widthProvider?: IEditorViewLineWidthProvider): { scrollLeft: number; maxHorizontalOffset: number; hasRTL: boolean } | null | undefined {
+	private _computeScrollLeftToRevealInEditorView(
+		horizontalRevealRequest: HorizontalRevealRequest,
+		widthProvider?: IEditorViewLineWidthProvider
+	): { scrollLeft: number; maxHorizontalOffset: number; hasRTL: boolean } | null | undefined {
 		return this._computeScrollLeftToRevealCore(
 			horizontalRevealRequest,
 			(lineNumber, startColumn, endColumn) => {
@@ -831,7 +863,7 @@ export class ViewLines extends ViewPart implements IViewLines {
 				}
 				return { startX: Math.round(Math.min(a, b)), endX: Math.round(Math.max(a, b)) };
 			},
-			lineNumber => this._context.viewModel.getTextDirection(lineNumber) === TextDirection.RTL,
+			lineNumber => this._context.viewModel.getTextDirection(lineNumber) === TextDirection.RTL
 		);
 	}
 
@@ -849,7 +881,14 @@ export class ViewLines extends ViewPart implements IViewLines {
 		}
 	}
 
-	private _computeScrollTopToRevealRange(viewport: Viewport, source: string | null | undefined, minimalReveal: boolean, range: Range | null, selections: Selection[] | null, verticalType: viewEvents.VerticalRevealType): number {
+	private _computeScrollTopToRevealRange(
+		viewport: Viewport,
+		source: string | null | undefined,
+		minimalReveal: boolean,
+		range: Range | null,
+		selections: Selection[] | null,
+		verticalType: viewEvents.VerticalRevealType
+	): number {
 		const viewportStartY = viewport.top;
 		const viewportHeight = viewport.height;
 		const viewportEndY = viewportStartY + viewportHeight;
@@ -882,11 +921,11 @@ export class ViewLines extends ViewPart implements IViewLines {
 		let paddingBottom: number = 0;
 
 		if (!shouldIgnoreScrollOff) {
-			const maxLinesInViewport = (viewportHeight / this._lineHeight);
+			const maxLinesInViewport = viewportHeight / this._lineHeight;
 			const surroundingLines = Math.max(this._cursorSurroundingLines, this._stickyScrollEnabled ? this._maxNumberStickyLines : 0);
 			const context = Math.min(maxLinesInViewport / 2, surroundingLines);
 			paddingTop = context * this._lineHeight;
-			paddingBottom = Math.max(0, (context - 1)) * this._lineHeight;
+			paddingBottom = Math.max(0, context - 1) * this._lineHeight;
 		} else {
 			if (!minimalReveal) {
 				// Reveal one more line above (this case is hit when dragging)
@@ -934,7 +973,14 @@ export class ViewLines extends ViewPart implements IViewLines {
 				newScrollTop = Math.max(0, boxMiddleY - viewportHeight / 2);
 			}
 		} else {
-			newScrollTop = this._computeMinimumScrolling(viewportStartY, viewportEndY, boxStartY, boxEndY, verticalType === viewEvents.VerticalRevealType.Top, verticalType === viewEvents.VerticalRevealType.Bottom);
+			newScrollTop = this._computeMinimumScrolling(
+				viewportStartY,
+				viewportEndY,
+				boxStartY,
+				boxEndY,
+				verticalType === viewEvents.VerticalRevealType.Top,
+				verticalType === viewEvents.VerticalRevealType.Bottom
+			);
 		}
 
 		return newScrollTop;
@@ -954,7 +1000,7 @@ export class ViewLines extends ViewPart implements IViewLines {
 	private _computeScrollLeftToRevealCore(
 		horizontalRevealRequest: HorizontalRevealRequest,
 		getExtent: (lineNumber: number, startColumn: number, endColumn: number) => { startX: number; endX: number } | null | undefined,
-		isRTL: (lineNumber: number) => boolean,
+		isRTL: (lineNumber: number) => boolean
 	): { scrollLeft: number; maxHorizontalOffset: number; hasRTL: boolean } | null | undefined {
 		const viewport = this._context.viewLayout.getCurrentViewport();
 		const layoutInfo = this._context.configuration.options.get(EditorOption.layoutInfo);
@@ -1007,29 +1053,40 @@ export class ViewLines extends ViewPart implements IViewLines {
 		return { scrollLeft: newScrollLeft, maxHorizontalOffset: boxEndX, hasRTL };
 	}
 
-	private _computeScrollLeftToReveal(horizontalRevealRequest: HorizontalRevealRequest): { scrollLeft: number; maxHorizontalOffset: number; hasRTL: boolean } | null {
+	private _computeScrollLeftToReveal(
+		horizontalRevealRequest: HorizontalRevealRequest
+	): { scrollLeft: number; maxHorizontalOffset: number; hasRTL: boolean } | null {
 		// The DOM path always has rendered line spans to measure, so it never
 		// reports "not ready" (`undefined`); coalesce it to `null` for the caller.
-		return this._computeScrollLeftToRevealCore(
-			horizontalRevealRequest,
-			(lineNumber, startColumn, endColumn) => {
-				const visibleRanges = this._visibleRangesForLineRange(lineNumber, startColumn, endColumn);
-				if (!visibleRanges) {
-					return null;
-				}
-				let startX = Constants.MAX_SAFE_SMALL_INTEGER;
-				let endX = 0;
-				for (const visibleRange of visibleRanges.ranges) {
-					startX = Math.min(startX, Math.round(visibleRange.left));
-					endX = Math.max(endX, Math.round(visibleRange.left + visibleRange.width));
-				}
-				return { startX, endX };
-			},
-			lineNumber => this._lineIsRenderedRTL(lineNumber),
-		) ?? null;
+		return (
+			this._computeScrollLeftToRevealCore(
+				horizontalRevealRequest,
+				(lineNumber, startColumn, endColumn) => {
+					const visibleRanges = this._visibleRangesForLineRange(lineNumber, startColumn, endColumn);
+					if (!visibleRanges) {
+						return null;
+					}
+					let startX = Constants.MAX_SAFE_SMALL_INTEGER;
+					let endX = 0;
+					for (const visibleRange of visibleRanges.ranges) {
+						startX = Math.min(startX, Math.round(visibleRange.left));
+						endX = Math.max(endX, Math.round(visibleRange.left + visibleRange.width));
+					}
+					return { startX, endX };
+				},
+				lineNumber => this._lineIsRenderedRTL(lineNumber)
+			) ?? null
+		);
 	}
 
-	private _computeMinimumScrolling(viewportStart: number, viewportEnd: number, boxStart: number, boxEnd: number, revealAtStart?: boolean, revealAtEnd?: boolean): number {
+	private _computeMinimumScrolling(
+		viewportStart: number,
+		viewportEnd: number,
+		boxStart: number,
+		boxEnd: number,
+		revealAtStart?: boolean,
+		revealAtEnd?: boolean
+	): number {
 		viewportStart = viewportStart | 0;
 		viewportEnd = viewportEnd | 0;
 		boxStart = boxStart | 0;

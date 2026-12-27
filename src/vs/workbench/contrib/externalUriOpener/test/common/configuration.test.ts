@@ -6,14 +6,20 @@
 import assert from 'assert';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { externalUriOpenersConfigurationNode, externalUriOpenersSettingId, registerBuiltInExternalUriOpener, updateContributedOpeners } from '../../common/configuration.js';
+import {
+	externalUriOpenersConfigurationNode,
+	externalUriOpenersSettingId,
+	registerBuiltInExternalUriOpener,
+	updateContributedOpeners
+} from '../../common/configuration.js';
 
 suite('External URI opener configuration', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function getListedOpeners(): ReadonlyArray<{ id: string; description: string | undefined }> {
-		const schema = externalUriOpenersConfigurationNode.properties![externalUriOpenersSettingId].additionalProperties as { anyOf: Array<{ enum?: string[]; enumDescriptions?: string[] }> };
+		const schema = externalUriOpenersConfigurationNode.properties![externalUriOpenersSettingId].additionalProperties as {
+			anyOf: Array<{ enum?: string[]; enumDescriptions?: string[] }>;
+		};
 		const addition = schema.anyOf[schema.anyOf.length - 1];
 		return (addition.enum ?? []).map((id, i) => ({ id, description: addition.enumDescriptions?.[i] }));
 	}
@@ -25,7 +31,7 @@ suite('External URI opener configuration', () => {
 			updateContributedOpeners(['contributed', 'replaced'], ['ext.id', 'other.ext']);
 			assert.deepStrictEqual(getListedOpeners(), [
 				{ id: 'builtIn', description: 'Built-in' },
-				{ id: 'contributed', description: 'ext.id' },
+				{ id: 'contributed', description: 'ext.id' }
 			]);
 
 			updateContributedOpeners([], []);

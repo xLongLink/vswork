@@ -15,36 +15,52 @@ import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultS
 import { markOnboardingTarget } from '../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 
 export class AutomationHeaderButtonActionViewItem extends BaseActionViewItem {
-
 	private button: Button | undefined;
 
-	constructor(context: unknown, action: IAction, options: IActionViewItemOptions, private readonly secondary: boolean, private readonly onboardingTargetId?: string) {
+	constructor(
+		context: unknown,
+		action: IAction,
+		options: IActionViewItemOptions,
+		private readonly secondary: boolean,
+		private readonly onboardingTargetId?: string
+	) {
 		super(context, action, options);
 	}
 
 	override render(container: HTMLElement): void {
 		this.element = container;
 		container.classList.add('chat-pill-item');
-		const button = this.button = this._register(new Button(container, { secondary: this.secondary, ariaLabel: this._action.label, title: this._action.label, ...defaultButtonStyles }));
+		const button = (this.button = this._register(
+			new Button(container, { secondary: this.secondary, ariaLabel: this._action.label, title: this._action.label, ...defaultButtonStyles })
+		));
 		button.element.classList.add('monaco-text-button', 'chat-pill-button');
 		for (const type of [DOM.EventType.KEY_DOWN, DOM.EventType.KEY_UP]) {
-			this._register(DOM.addDisposableListener(button.element, type, event => {
-				const keyEvent = new StandardKeyboardEvent(event);
-				if (!button.enabled && (keyEvent.equals(KeyCode.Enter) || keyEvent.equals(KeyCode.Space))) {
-					DOM.EventHelper.stop(event, true);
-				}
-			}));
+			this._register(
+				DOM.addDisposableListener(button.element, type, event => {
+					const keyEvent = new StandardKeyboardEvent(event);
+					if (!button.enabled && (keyEvent.equals(KeyCode.Enter) || keyEvent.equals(KeyCode.Space))) {
+						DOM.EventHelper.stop(event, true);
+					}
+				})
+			);
 		}
-		this._register(button.onDidClick(async () => {
-			if (!button.enabled) {
-				return;
-			}
-			await this.actionRunner.run(this._action, this._context);
-		}));
+		this._register(
+			button.onDidClick(async () => {
+				if (!button.enabled) {
+					return;
+				}
+				await this.actionRunner.run(this._action, this._context);
+			})
+		);
 		if (this.onboardingTargetId) {
-			this._register(markOnboardingTarget(button.element, this.onboardingTargetId, {
-				onDidActivate: Event.map(Event.filter(button.onDidClick, () => this._action.enabled), () => undefined),
-			}));
+			this._register(
+				markOnboardingTarget(button.element, this.onboardingTargetId, {
+					onDidActivate: Event.map(
+						Event.filter(button.onDidClick, () => this._action.enabled),
+						() => undefined
+					)
+				})
+			);
 		}
 		this.updateLabel();
 		this.updateEnabled();
@@ -52,9 +68,23 @@ export class AutomationHeaderButtonActionViewItem extends BaseActionViewItem {
 
 	// Focus must restore the tab stop that `blur` removed, otherwise arrow
 	// navigation can leave the containing toolbar with no tabbable item.
-	override focus(): void { if (this.button) { this.button.element.tabIndex = 0; this.button.focus(); } }
-	override blur(): void { if (this.button) { this.button.element.tabIndex = -1; this.button.element.blur(); } }
-	override setFocusable(focusable: boolean): void { if (this.button) { this.button.element.tabIndex = focusable ? 0 : -1; } }
+	override focus(): void {
+		if (this.button) {
+			this.button.element.tabIndex = 0;
+			this.button.focus();
+		}
+	}
+	override blur(): void {
+		if (this.button) {
+			this.button.element.tabIndex = -1;
+			this.button.element.blur();
+		}
+	}
+	override setFocusable(focusable: boolean): void {
+		if (this.button) {
+			this.button.element.tabIndex = focusable ? 0 : -1;
+		}
+	}
 
 	protected override updateEnabled(): void {
 		if (this.button) {
@@ -65,7 +95,9 @@ export class AutomationHeaderButtonActionViewItem extends BaseActionViewItem {
 	}
 
 	protected override updateLabel(): void {
-		if (!this.button) { return; }
+		if (!this.button) {
+			return;
+		}
 		DOM.reset(this.button.element, this._action.label);
 	}
 }
@@ -77,43 +109,48 @@ export interface IAutomationHeaderSplitButtonActionViewItemOptions extends IActi
 }
 
 export class AutomationHeaderSplitButtonActionViewItem extends BaseActionViewItem {
-
 	private button: ButtonWithDropdown | undefined;
 
 	constructor(
 		action: IAction,
 		protected override readonly options: IAutomationHeaderSplitButtonActionViewItemOptions,
 		private readonly dropdownActions: readonly IAction[],
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super(undefined, action, options);
 	}
 
 	override render(container: HTMLElement): void {
 		this.element = container;
-		const button = this.button = this._register(new ButtonWithDropdown(container, {
-			...defaultButtonStyles,
-			secondary: true,
-			title: this._action.label,
-			contextMenuProvider: this.contextMenuService,
-			actions: this.dropdownActions,
-			actionRunner: this.options.dropdownActionRunner,
-			addPrimaryActionToDropdown: false,
-		}));
+		const button = (this.button = this._register(
+			new ButtonWithDropdown(container, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: this._action.label,
+				contextMenuProvider: this.contextMenuService,
+				actions: this.dropdownActions,
+				actionRunner: this.options.dropdownActionRunner,
+				addPrimaryActionToDropdown: false
+			})
+		));
 		button.label = this._action.label;
 		this._register(button.onDidClick(() => this.actionRunner.run(this._action, this._context)));
-		this._register(DOM.addDisposableListener(button.primaryButton.element, DOM.EventType.KEY_DOWN, event => {
-			if (new StandardKeyboardEvent(event).equals(KeyCode.RightArrow)) {
-				this.focus(true);
-				DOM.EventHelper.stop(event, true);
-			}
-		}));
-		this._register(DOM.addDisposableListener(button.dropdownButton.element, DOM.EventType.KEY_DOWN, event => {
-			if (this._action.enabled && new StandardKeyboardEvent(event).equals(KeyCode.LeftArrow)) {
-				this.focus();
-				DOM.EventHelper.stop(event, true);
-			}
-		}));
+		this._register(
+			DOM.addDisposableListener(button.primaryButton.element, DOM.EventType.KEY_DOWN, event => {
+				if (new StandardKeyboardEvent(event).equals(KeyCode.RightArrow)) {
+					this.focus(true);
+					DOM.EventHelper.stop(event, true);
+				}
+			})
+		);
+		this._register(
+			DOM.addDisposableListener(button.dropdownButton.element, DOM.EventType.KEY_DOWN, event => {
+				if (this._action.enabled && new StandardKeyboardEvent(event).equals(KeyCode.LeftArrow)) {
+					this.focus();
+					DOM.EventHelper.stop(event, true);
+				}
+			})
+		);
 		this.updateEnabled();
 	}
 

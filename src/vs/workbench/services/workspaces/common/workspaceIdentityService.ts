@@ -26,14 +26,16 @@ export class WorkspaceIdentityService implements IWorkspaceIdentityService {
 	constructor(
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IEditSessionIdentityService private readonly editSessionIdentityService: IEditSessionIdentityService
-	) { }
+	) {}
 
 	async getWorkspaceStateFolders(cancellationToken: CancellationToken): Promise<IWorkspaceStateFolder[]> {
 		const workspaceStateFolders: IWorkspaceStateFolder[] = [];
 
 		for (const workspaceFolder of this.workspaceContextService.getWorkspace().folders) {
 			const workspaceFolderIdentity = await this.editSessionIdentityService.getEditSessionIdentifier(workspaceFolder, cancellationToken);
-			if (!workspaceFolderIdentity) { continue; }
+			if (!workspaceFolderIdentity) {
+				continue;
+			}
 			workspaceStateFolders.push({ resourceUri: workspaceFolder.uri.toString(), workspaceFolderIdentity });
 		}
 
@@ -52,13 +54,14 @@ export class WorkspaceIdentityService implements IWorkspaceIdentityService {
 		const currentWorkspaceFoldersToIdentities = new Map<IWorkspaceFolder, string>();
 		for (const workspaceFolder of this.workspaceContextService.getWorkspace().folders) {
 			const workspaceFolderIdentity = await this.editSessionIdentityService.getEditSessionIdentifier(workspaceFolder, cancellationToken);
-			if (!workspaceFolderIdentity) { continue; }
+			if (!workspaceFolderIdentity) {
+				continue;
+			}
 			currentWorkspaceFoldersToIdentities.set(workspaceFolder, workspaceFolderIdentity);
 		}
 
 		// Match the current workspace folders to the incoming workspace folders
 		for (const [currentWorkspaceFolder, currentWorkspaceFolderIdentity] of currentWorkspaceFoldersToIdentities.entries()) {
-
 			// Happy case: identities do not need further disambiguation
 			const incomingWorkspaceFolder = incomingIdentitiesToIncomingWorkspaceFolders[currentWorkspaceFolderIdentity];
 			if (incomingWorkspaceFolder) {
@@ -70,7 +73,14 @@ export class WorkspaceIdentityService implements IWorkspaceIdentityService {
 			// Unhappy case: compare the identity of the current workspace folder to all incoming workspace folder identities
 			let hasCompleteMatch = false;
 			for (const [incomingIdentity, incomingFolder] of Object.entries(incomingIdentitiesToIncomingWorkspaceFolders)) {
-				if (await this.editSessionIdentityService.provideEditSessionIdentityMatch(currentWorkspaceFolder, currentWorkspaceFolderIdentity, incomingIdentity, cancellationToken) === EditSessionIdentityMatch.Complete) {
+				if (
+					(await this.editSessionIdentityService.provideEditSessionIdentityMatch(
+						currentWorkspaceFolder,
+						currentWorkspaceFolderIdentity,
+						incomingIdentity,
+						cancellationToken
+					)) === EditSessionIdentityMatch.Complete
+				) {
 					incomingToCurrentWorkspaceFolderUris[incomingFolder] = currentWorkspaceFolder.uri.toString();
 					hasCompleteMatch = true;
 					break;

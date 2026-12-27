@@ -16,29 +16,32 @@ suite('SessionsWindowUsageService', () => {
 		const firstWindow = new SessionsWindowUsageService(storageService);
 		const secondWindow = new SessionsWindowUsageService(storageService);
 
-		assert.deepStrictEqual({
-			firstWindow: {
-				hadPriorWindowOpen: firstWindow.hadPriorWindowOpen,
-				windowOpenCount: firstWindow.windowOpenCount,
+		assert.deepStrictEqual(
+			{
+				firstWindow: {
+					hadPriorWindowOpen: firstWindow.hadPriorWindowOpen,
+					windowOpenCount: firstWindow.windowOpenCount
+				},
+				secondWindow: {
+					hadPriorWindowOpen: secondWindow.hadPriorWindowOpen,
+					windowOpenCount: secondWindow.windowOpenCount
+				},
+				storedCount: storageService.getNumber('agentSessions.telemetry.summary.appLaunchCount', StorageScope.APPLICATION),
+				machineKeys: storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE)
 			},
-			secondWindow: {
-				hadPriorWindowOpen: secondWindow.hadPriorWindowOpen,
-				windowOpenCount: secondWindow.windowOpenCount,
-			},
-			storedCount: storageService.getNumber('agentSessions.telemetry.summary.appLaunchCount', StorageScope.APPLICATION),
-			machineKeys: storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
-		}, {
-			firstWindow: {
-				hadPriorWindowOpen: false,
-				windowOpenCount: 1,
-			},
-			secondWindow: {
-				hadPriorWindowOpen: true,
-				windowOpenCount: 2,
-			},
-			storedCount: 2,
-			machineKeys: ['agentSessions.telemetry.summary.appLaunchCount'],
-		});
+			{
+				firstWindow: {
+					hadPriorWindowOpen: false,
+					windowOpenCount: 1
+				},
+				secondWindow: {
+					hadPriorWindowOpen: true,
+					windowOpenCount: 2
+				},
+				storedCount: 2,
+				machineKeys: ['agentSessions.telemetry.summary.appLaunchCount']
+			}
+		);
 	});
 
 	test('recognizes launches recorded before the badge without session history', () => {
@@ -47,14 +50,17 @@ suite('SessionsWindowUsageService', () => {
 
 		const usage = new SessionsWindowUsageService(storageService);
 
-		assert.deepStrictEqual({
-			hadPriorWindowOpen: usage.hadPriorWindowOpen,
-			windowOpenCount: usage.windowOpenCount,
-			storedCount: storageService.getNumber('agentSessions.telemetry.summary.appLaunchCount', StorageScope.APPLICATION),
-		}, {
-			hadPriorWindowOpen: true,
-			windowOpenCount: 8,
-			storedCount: 8,
-		});
+		assert.deepStrictEqual(
+			{
+				hadPriorWindowOpen: usage.hadPriorWindowOpen,
+				windowOpenCount: usage.windowOpenCount,
+				storedCount: storageService.getNumber('agentSessions.telemetry.summary.appLaunchCount', StorageScope.APPLICATION)
+			},
+			{
+				hadPriorWindowOpen: true,
+				windowOpenCount: 8,
+				storedCount: 8
+			}
+		);
 	});
 });

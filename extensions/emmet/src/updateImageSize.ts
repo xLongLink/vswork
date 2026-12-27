@@ -23,16 +23,18 @@ export function updateImageSize(): Promise<boolean> | undefined {
 	}
 	const editor = window.activeTextEditor;
 
-	const allUpdatesPromise = Array.from(editor.selections).reverse().map(selection => {
-		const position = selection.isReversed ? selection.active : selection.anchor;
-		if (!isStyleSheet(editor.document.languageId)) {
-			return updateImageSizeHTML(editor, position);
-		} else {
-			return updateImageSizeCSSFile(editor, position);
-		}
-	});
+	const allUpdatesPromise = Array.from(editor.selections)
+		.reverse()
+		.map(selection => {
+			const position = selection.isReversed ? selection.active : selection.anchor;
+			if (!isStyleSheet(editor.document.languageId)) {
+				return updateImageSizeHTML(editor, position);
+			} else {
+				return updateImageSizeCSSFile(editor, position);
+			}
+		});
 
-	return Promise.all(allUpdatesPromise).then((updates) => {
+	return Promise.all(allUpdatesPromise).then(updates => {
 		return editor.edit(builder => {
 			updates.forEach(update => {
 				update.forEach((textEdit: TextEdit) => {
@@ -66,7 +68,10 @@ function updateImageSizeHTML(editor: TextEditor, position: Position): Promise<Te
 			}
 			return [];
 		})
-		.catch(err => { console.warn('Error while updating image size:', err); return []; });
+		.catch(err => {
+			console.warn('Error while updating image size:', err);
+			return [];
+		});
 }
 
 function updateImageSizeStyleTag(editor: TextEditor, position: Position): Promise<TextEdit[]> {
@@ -75,15 +80,18 @@ function updateImageSizeStyleTag(editor: TextEditor, position: Position): Promis
 		const rootNode = getRootNode(document, true);
 		const offset = document.offsetAt(position);
 		const currentNode = <HtmlNode>getFlatNode(rootNode, offset, true);
-		if (currentNode && currentNode.name === 'style'
-			&& currentNode.open && currentNode.close
-			&& currentNode.open.end < offset
-			&& currentNode.close.start > offset) {
-			const buffer = ' '.repeat(currentNode.open.end) +
-				document.getText().substring(currentNode.open.end, currentNode.close.start);
+		if (
+			currentNode &&
+			currentNode.name === 'style' &&
+			currentNode.open &&
+			currentNode.close &&
+			currentNode.open.end < offset &&
+			currentNode.close.start > offset
+		) {
+			const buffer = ' '.repeat(currentNode.open.end) + document.getText().substring(currentNode.open.end, currentNode.close.start);
 			const innerRootNode = parseStylesheet(buffer);
 			const innerNode = getFlatNode(innerRootNode, offset, true);
-			return (innerNode && innerNode.type === 'property') ? <Property>innerNode : null;
+			return innerNode && innerNode.type === 'property' ? <Property>innerNode : null;
 		}
 		return null;
 	};
@@ -98,7 +106,11 @@ function updateImageSizeCSSFile(editor: TextEditor, position: Position): Promise
 /**
  * Updates image size of context rule of stylesheet model
  */
-function updateImageSizeCSS(editor: TextEditor, position: Position, fetchNode: (editor: TextEditor, position: Position) => Property | null): Promise<TextEdit[]> {
+function updateImageSizeCSS(
+	editor: TextEditor,
+	position: Position,
+	fetchNode: (editor: TextEditor, position: Position) => Property | null
+): Promise<TextEdit[]> {
 	const node = fetchNode(editor, position);
 	const src = node && getImageSrcCSS(editor, node, position);
 
@@ -117,7 +129,10 @@ function updateImageSizeCSS(editor: TextEditor, position: Position, fetchNode: (
 			}
 			return [];
 		})
-		.catch(err => { console.warn('Error while updating image size:', err); return []; });
+		.catch(err => {
+			console.warn('Error while updating image size:', err);
+			return [];
+		});
 }
 
 /**
@@ -298,12 +313,11 @@ function findUrlToken(editor: TextEditor, node: Property, pos: Position): CssTok
  */
 function getPropertyDelimitor(editor: TextEditor, node: Property): string {
 	let anchor;
-	if (anchor = (node.previousSibling || node.parent.contentStartToken)) {
+	if ((anchor = node.previousSibling || node.parent.contentStartToken)) {
 		return editor.document.getText().substring(anchor.end, node.start);
-	} else if (anchor = (node.nextSibling || node.parent.contentEndToken)) {
+	} else if ((anchor = node.nextSibling || node.parent.contentEndToken)) {
 		return editor.document.getText().substring(node.end, anchor.start);
 	}
 
 	return '';
 }
-

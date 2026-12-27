@@ -35,8 +35,8 @@ suite('ChatTodoListWidget Accessibility', () => {
 			_serviceBrand: undefined,
 			onDidUpdateTodos: Event.None,
 			getTodos: (sessionResource: URI) => sampleTodos,
-			setTodos: (sessionResource: URI, todos: IChatTodo[]) => { },
-			migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => { }
+			setTodos: (sessionResource: URI, todos: IChatTodo[]) => {},
+			migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => {}
 		};
 
 		// Mock the configuration service
@@ -158,8 +158,8 @@ suite('ChatTodoListWidget Accessibility', () => {
 			_serviceBrand: undefined,
 			onDidUpdateTodos: Event.None,
 			getTodos: (sessionResource: URI) => [],
-			setTodos: (sessionResource: URI, todos: IChatTodo[]) => { },
-			migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => { }
+			setTodos: (sessionResource: URI, todos: IChatTodo[]) => {},
+			migrateTodos: (oldSessionResource: URI, newSessionResource: URI) => {}
 		};
 
 		const emptyConfigurationService = new TestConfigurationService();
@@ -226,8 +226,8 @@ suite('ChatTodoListWidget Accessibility', () => {
 			_serviceBrand: undefined,
 			onDidUpdateTodos: Event.None,
 			getTodos: () => [],
-			setTodos: () => { },
-			migrateTodos: () => { }
+			setTodos: () => {},
+			migrateTodos: () => {}
 		};
 		const emptyConfigurationService = new TestConfigurationService({ 'chat.todoListTool.descriptionField': true });
 		const instantiationService = workbenchInstantiationService(undefined, store);

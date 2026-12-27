@@ -48,13 +48,19 @@ import { IColorTheme, IThemeService } from '../../../../platform/theme/common/th
 import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
 
 /** for debugging */
-const _sticky = false
-	// || Boolean("true") // done "weirdly" so that a lint warning prevents you from pushing this
-	;
+const _sticky = false;
 
-
-export const CONTEXT_RENAME_INPUT_VISIBLE = new RawContextKey<boolean>('renameInputVisible', false, nls.localize('renameInputVisible', "Whether the rename input widget is visible"));
-export const CONTEXT_RENAME_INPUT_FOCUSED = new RawContextKey<boolean>('renameInputFocused', false, nls.localize('renameInputFocused', "Whether the rename input widget is focused"));
+// || Boolean("true") // done "weirdly" so that a lint warning prevents you from pushing this
+export const CONTEXT_RENAME_INPUT_VISIBLE = new RawContextKey<boolean>(
+	'renameInputVisible',
+	false,
+	nls.localize('renameInputVisible', 'Whether the rename input widget is visible')
+);
+export const CONTEXT_RENAME_INPUT_FOCUSED = new RawContextKey<boolean>(
+	'renameInputFocused',
+	false,
+	nls.localize('renameInputFocused', 'Whether the rename input widget is focused')
+);
 
 /**
  * "Source" of the new name:
@@ -62,10 +68,7 @@ export const CONTEXT_RENAME_INPUT_FOCUSED = new RawContextKey<boolean>('renameIn
  * - 'renameSuggestion' - user picked from rename suggestions
  * - 'userEditedRenameSuggestion' - user _likely_ edited a rename suggestion ("likely" because when input started being edited, a rename suggestion had focus)
  */
-export type NewNameSource =
-	| { k: 'inputField' }
-	| { k: 'renameSuggestion' }
-	| { k: 'userEditedRenameSuggestion' };
+export type NewNameSource = { k: 'inputField' } | { k: 'renameSuggestion' } | { k: 'userEditedRenameSuggestion' };
 
 /**
  * Various statistics regarding rename input field
@@ -107,7 +110,6 @@ interface IRenameWidget {
 }
 
 export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable {
-
 	// implement IContentWidget
 	readonly allowEditorOverflow: boolean = true;
 
@@ -157,7 +159,7 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		@IThemeService private readonly _themeService: IThemeService,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._visibleContextKey = CONTEXT_RENAME_INPUT_VISIBLE.bindTo(contextKeyService);
 
@@ -176,11 +178,13 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 
 		this._editor.addContentWidget(this);
 
-		this._disposables.add(this._editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.fontInfo)) {
-				this._updateFont();
-			}
-		}));
+		this._disposables.add(
+			this._editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.fontInfo)) {
+					this._updateFont();
+				}
+			})
+		);
 
 		this._disposables.add(_themeService.onDidColorThemeChange(this._updateStyles, this));
 	}
@@ -280,7 +284,8 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 			return null;
 		}
 
-		if (!this._editor.hasModel() || // @ulugbekna: shouldn't happen
+		if (
+			!this._editor.hasModel() || // @ulugbekna: shouldn't happen
 			!this._editor.getDomNode() // @ulugbekna: can happen during tests based on suggestWidget's similar predicate check
 		) {
 			return null;
@@ -297,19 +302,25 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		const lineHeight = this._editor.getOption(EditorOption.lineHeight);
 		const { totalHeight: candidateViewHeight } = RenameCandidateView.getLayoutInfo({ lineHeight });
 
-		const positionPreference = this._nPxAvailableBelow > candidateViewHeight * 6 /* approximate # of candidates to fit in (inclusive of rename input box & rename label) */
-			? [ContentWidgetPositionPreference.BELOW, ContentWidgetPositionPreference.ABOVE]
-			: [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW];
+		const positionPreference =
+			this._nPxAvailableBelow > candidateViewHeight * 6 /* approximate # of candidates to fit in (inclusive of rename input box & rename label) */
+				? [ContentWidgetPositionPreference.BELOW, ContentWidgetPositionPreference.ABOVE]
+				: [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW];
 
 		return {
 			position: this._position!,
-			preference: positionPreference,
+			preference: positionPreference
 		};
 	}
 
 	beforeRender(): IDimension | null {
 		const [accept, preview] = this._acceptKeybindings;
-		this._label!.innerText = nls.localize({ key: 'label', comment: ['placeholders are keybindings, e.g "F2 to Rename, Shift+F2 to Preview"'] }, "{0} to Rename, {1} to Preview", this._keybindingService.lookupKeybinding(accept)?.getLabel(), this._keybindingService.lookupKeybinding(preview)?.getLabel());
+		this._label!.innerText = nls.localize(
+			{ key: 'label', comment: ['placeholders are keybindings, e.g "F2 to Rename, Shift+F2 to Preview"'] },
+			'{0} to Rename, {1} to Preview',
+			this._keybindingService.lookupKeybinding(accept)?.getLabel(),
+			this._keybindingService.lookupKeybinding(preview)?.getLabel()
+		);
 
 		this._domNode!.style.minWidth = `200px`; // to prevent from widening when candidates come in
 
@@ -325,7 +336,8 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 			return;
 		}
 
-		if (!this._editor.hasModel() || // shouldn't happen
+		if (
+			!this._editor.hasModel() || // shouldn't happen
 			!this._editor.getDomNode() // can happen during tests based on suggestWidget's similar predicate check
 		) {
 			return;
@@ -348,10 +360,9 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 
 		this._renameCandidateListView.layout({
 			height: totalHeightAvailable - labelHeight - inputBoxHeight,
-			width: dom.getTotalWidth(this._inputWithButton.domNode),
+			width: dom.getTotalWidth(this._inputWithButton.domNode)
 		});
 	}
-
 
 	private _currentAcceptInput?: (wantsPreview: boolean) => void;
 	private _currentCancelInput?: (focusEditor: boolean) => void;
@@ -373,7 +384,8 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		}
 	}
 
-	focusPreviousRenameSuggestion() { // TODO@ulugbekna: this and focusNext should set the original name if no candidate is focused
+	focusPreviousRenameSuggestion() {
+		// TODO@ulugbekna: this and focusNext should set the original name if no candidate is focused
 		if (!this._renameCandidateListView?.focusPrevious()) {
 			this._inputWithButton.input.value = this._currentName!;
 		}
@@ -389,7 +401,6 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		requestRenameCandidates: undefined | ((triggerKind: NewSymbolNameTriggerKind, cts: CancellationToken) => ProviderResult<NewSymbolName[]>[]),
 		cts: CancellationTokenSource
 	): Promise<RenameWidgetResult | boolean> {
-
 		const { start: selectionStart, end: selectionEnd } = this._getSelection(where, currentName);
 
 		this._renameCts = cts;
@@ -409,15 +420,9 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 
 			this._requestRenameCandidates(currentName, false);
 
-			disposeOnDone.add(dom.addDisposableListener(
-				this._inputWithButton.button,
-				'click',
-				() => this._requestRenameCandidates(currentName, true)
-			));
-			disposeOnDone.add(dom.addDisposableListener(
-				this._inputWithButton.button,
-				dom.EventType.KEY_DOWN,
-				(e) => {
+			disposeOnDone.add(dom.addDisposableListener(this._inputWithButton.button, 'click', () => this._requestRenameCandidates(currentName, true)));
+			disposeOnDone.add(
+				dom.addDisposableListener(this._inputWithButton.button, dom.EventType.KEY_DOWN, e => {
 					const keyEvent = new StandardKeyboardEvent(e);
 
 					if (keyEvent.equals(KeyCode.Enter) || keyEvent.equals(KeyCode.Space)) {
@@ -425,8 +430,8 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 						keyEvent.preventDefault();
 						this._requestRenameCandidates(currentName, true);
 					}
-				}
-			));
+				})
+			);
 		}
 
 		this._isEditingRenameCandidate = false;
@@ -443,17 +448,20 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 
 		this._beforeFirstInputFieldEditSW.reset();
 
-
-		disposeOnDone.add(toDisposable(() => {
-			this._renameCts = undefined;
-			cts.dispose(true);
-		})); // @ulugbekna: this may result in `this.cancelInput` being called twice, but it should be safe since we set it to undefined after 1st call
-		disposeOnDone.add(toDisposable(() => {
-			if (this._renameCandidateProvidersCts !== undefined) {
-				this._renameCandidateProvidersCts.dispose(true);
-				this._renameCandidateProvidersCts = undefined;
-			}
-		}));
+		disposeOnDone.add(
+			toDisposable(() => {
+				this._renameCts = undefined;
+				cts.dispose(true);
+			})
+		); // @ulugbekna: this may result in `this.cancelInput` being called twice, but it should be safe since we set it to undefined after 1st call
+		disposeOnDone.add(
+			toDisposable(() => {
+				if (this._renameCandidateProvidersCts !== undefined) {
+					this._renameCandidateProvidersCts.dispose(true);
+					this._renameCandidateProvidersCts = undefined;
+				}
+			})
+		);
 
 		disposeOnDone.add(toDisposable(() => this._candidates.clear()));
 
@@ -464,7 +472,7 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 			this._hide();
 		});
 
-		this._currentCancelInput = (focusEditor) => {
+		this._currentCancelInput = focusEditor => {
 			this._trace('invoking _currentCancelInput');
 			this._currentAcceptInput = undefined;
 			this._currentCancelInput = undefined;
@@ -474,7 +482,7 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 			return true;
 		};
 
-		this._currentAcceptInput = (wantsPreview) => {
+		this._currentAcceptInput = wantsPreview => {
 			this._trace('invoking _currentAcceptInput');
 			assertType(this._renameCandidateListView !== undefined);
 
@@ -511,14 +519,16 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 					nRenameSuggestions,
 					timeBeforeFirstInputFieldEdit: this._timeBeforeFirstInputFieldEdit,
 					nRenameSuggestionsInvocations: this._nRenameSuggestionsInvocations,
-					hadAutomaticRenameSuggestionsInvocation: this._hadAutomaticRenameSuggestionsInvocation,
+					hadAutomaticRenameSuggestionsInvocation: this._hadAutomaticRenameSuggestionsInvocation
 				}
 			});
 		};
 
 		disposeOnDone.add(cts.token.onCancellationRequested(() => this.cancelInput(true, 'cts.token.onCancellationRequested')));
 		if (!_sticky) {
-			disposeOnDone.add(this._editor.onDidBlurEditorWidget(() => this.cancelInput(!this._domNode?.ownerDocument.hasFocus(), 'editor.onDidBlurEditorWidget')));
+			disposeOnDone.add(
+				this._editor.onDidBlurEditorWidget(() => this.cancelInput(!this._domNode?.ownerDocument.hasFocus(), 'editor.onDidBlurEditorWidget'))
+			);
 		}
 
 		this._show();
@@ -537,7 +547,6 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		assertType(this._renameCts);
 
 		if (this._inputWithButton.buttonState !== 'stop') {
-
 			this._renameCandidateProvidersCts = new CancellationTokenSource();
 
 			const triggerKind = isManuallyTriggered ? NewSymbolNameTriggerKind.Invoke : NewSymbolNameTriggerKind.Automatic;
@@ -609,9 +618,7 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		}
 
 		const newNames = namesListResults.flatMap(namesListResult =>
-			namesListResult.status === 'fulfilled' && isDefined(namesListResult.value)
-				? namesListResult.value
-				: []
+			namesListResult.status === 'fulfilled' && isDefined(namesListResult.value) ? namesListResult.value : []
 		);
 		trace(`received updateRenameCandidates results - total (unfiltered) ${newNames.length} candidates.`);
 
@@ -620,7 +627,13 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 		const distinctNames = arrays.distinct(newNames, v => v.newSymbolName);
 		trace(`distinct candidates - ${distinctNames.length} candidates.`);
 
-		const validDistinctNames = distinctNames.filter(({ newSymbolName }) => newSymbolName.trim().length > 0 && newSymbolName !== this._inputWithButton.input.value && newSymbolName !== currentName && !this._candidates.has(newSymbolName));
+		const validDistinctNames = distinctNames.filter(
+			({ newSymbolName }) =>
+				newSymbolName.trim().length > 0 &&
+				newSymbolName !== this._inputWithButton.input.value &&
+				newSymbolName !== currentName &&
+				!this._candidates.has(newSymbolName)
+		);
 		trace(`valid distinct candidates - ${newNames.length} candidates.`);
 
 		validDistinctNames.forEach(n => this._candidates.add(n.newSymbolName));
@@ -664,7 +677,6 @@ export class RenameWidget implements IRenameWidget, IContentWidget, IDisposable 
 }
 
 class RenameCandidateListView {
-
 	/** Parent node of the list widget; needed to control # of list elements visible */
 	private readonly _listContainer: HTMLDivElement;
 	private readonly _listWidget: List<NewSymbolName>;
@@ -678,7 +690,6 @@ class RenameCandidateListView {
 
 	// FIXME@ulugbekna: rewrite using event emitters
 	constructor(parent: HTMLElement, opts: { fontInfo: FontInfo; onFocusChange: (newSymbolName: string) => void; onSelectionChange: () => void }) {
-
 		this._disposables = new DisposableStore();
 
 		this._availableHeight = 0;
@@ -693,34 +704,35 @@ class RenameCandidateListView {
 
 		this._listWidget = RenameCandidateListView._createListWidget(this._listContainer, this._candidateViewHeight, opts.fontInfo);
 
-		this._disposables.add(this._listWidget.onDidChangeFocus(
-			e => {
+		this._disposables.add(
+			this._listWidget.onDidChangeFocus(e => {
 				if (e.elements.length === 1) {
 					opts.onFocusChange(e.elements[0].newSymbolName);
 				}
-			},
-			this._disposables
-		));
+			}, this._disposables)
+		);
 
-		this._disposables.add(this._listWidget.onDidChangeSelection(
-			e => {
+		this._disposables.add(
+			this._listWidget.onDidChangeSelection(e => {
 				if (e.elements.length === 1) {
 					opts.onSelectionChange();
 				}
-			},
-			this._disposables
-		));
+			}, this._disposables)
+		);
 
 		this._disposables.add(
-			this._listWidget.onDidBlur(e => { // @ulugbekna: because list widget otherwise remembers last focused element and returns it as focused element
+			this._listWidget.onDidBlur(e => {
+				// @ulugbekna: because list widget otherwise remembers last focused element and returns it as focused element
 				this._listWidget.setFocus([]);
 			})
 		);
 
-		this._listWidget.style(getListStyles({
-			listInactiveFocusForeground: quickInputListFocusForeground,
-			listInactiveFocusBackground: quickInputListFocusBackground,
-		}));
+		this._listWidget.style(
+			getListStyles({
+				listInactiveFocusForeground: quickInputListFocusForeground,
+				listInactiveFocusBackground: quickInputListFocusBackground
+			})
+		);
 	}
 
 	dispose() {
@@ -735,7 +747,6 @@ class RenameCandidateListView {
 	}
 
 	public setCandidates(candidates: NewSymbolName[]): void {
-
 		// insert candidates into list widget
 		this._listWidget.splice(0, 0, candidates);
 
@@ -749,7 +760,7 @@ class RenameCandidateListView {
 		this._listContainer.style.height = `${height}px`;
 		this._listContainer.style.width = `${width}px`;
 
-		aria.status(nls.localize('renameSuggestionsReceivedAria', "Received {0} rename suggestions", candidates.length));
+		aria.status(nls.localize('renameSuggestionsReceivedAria', 'Received {0} rename suggestions', candidates.length));
 	}
 
 	public clearCandidates(): void {
@@ -837,7 +848,7 @@ class RenameCandidateListView {
 
 	private _pickListHeight(nCandidates: number) {
 		const heightToFitAllCandidates = this._candidateViewHeight * nCandidates;
-		const MAX_N_CANDIDATES = 7;  // @ulugbekna: max # of candidates we want to show at once
+		const MAX_N_CANDIDATES = 7; // @ulugbekna: max # of candidates we want to show at once
 		const height = Math.min(heightToFitAllCandidates, this._availableHeight, this._candidateViewHeight * MAX_N_CANDIDATES);
 		return height;
 	}
@@ -852,7 +863,7 @@ class RenameCandidateListView {
 	}
 
 	private static _createListWidget(container: HTMLElement, candidateViewHeight: number, fontInfo: FontInfo) {
-		const virtualDelegate = new class implements IListVirtualDelegate<NewSymbolName> {
+		const virtualDelegate = new (class implements IListVirtualDelegate<NewSymbolName> {
 			getTemplateId(element: NewSymbolName): string {
 				return 'candidate';
 			}
@@ -860,9 +871,9 @@ class RenameCandidateListView {
 			getHeight(element: NewSymbolName): number {
 				return candidateViewHeight;
 			}
-		};
+		})();
 
-		const renderer = new class implements IListRenderer<NewSymbolName, RenameCandidateView> {
+		const renderer = new (class implements IListRenderer<NewSymbolName, RenameCandidateView> {
 			readonly templateId = 'candidate';
 
 			renderTemplate(container: HTMLElement): RenameCandidateView {
@@ -876,24 +887,17 @@ class RenameCandidateListView {
 			disposeTemplate(templateData: RenameCandidateView): void {
 				templateData.dispose();
 			}
-		};
+		})();
 
-		return new List(
-			'NewSymbolNameCandidates',
-			container,
-			virtualDelegate,
-			[renderer],
-			{
-				keyboardSupport: false, // @ulugbekna: because we handle keyboard events through proper commands & keybinding service, see `rename.ts`
-				mouseSupport: true,
-				multipleSelectionSupport: false,
-			}
-		);
+		return new List('NewSymbolNameCandidates', container, virtualDelegate, [renderer], {
+			keyboardSupport: false, // @ulugbekna: because we handle keyboard events through proper commands & keybinding service, see `rename.ts`
+			mouseSupport: true,
+			multipleSelectionSupport: false
+		});
 	}
 }
 
 class InputWithButton implements IDisposable {
-
 	private _buttonState: 'sparkle' | 'stop' | undefined;
 
 	private _domNode: HTMLDivElement | undefined;
@@ -912,7 +916,6 @@ class InputWithButton implements IDisposable {
 
 	get domNode() {
 		if (!this._domNode) {
-
 			this._domNode = document.createElement('div');
 			this._domNode.className = 'rename-input-with-button';
 			this._domNode.style.display = 'flex';
@@ -923,7 +926,7 @@ class InputWithButton implements IDisposable {
 			this._inputNode.className = 'rename-input';
 			this._inputNode.type = 'text';
 			this._inputNode.style.border = 'none';
-			this._inputNode.setAttribute('aria-label', nls.localize('renameAriaLabel', "Rename input. Type new name and press Enter to commit."));
+			this._inputNode.setAttribute('aria-label', nls.localize('renameAriaLabel', 'Rename input. Type new name and press Enter to commit.'));
 
 			this._domNode.appendChild(this._inputNode);
 
@@ -931,38 +934,46 @@ class InputWithButton implements IDisposable {
 			this._buttonNode.className = 'rename-suggestions-button';
 			this._buttonNode.setAttribute('tabindex', '0');
 
-			this._buttonGenHoverText = nls.localize('generateRenameSuggestionsButton', "Generate New Name Suggestions");
-			this._buttonCancelHoverText = nls.localize('cancelRenameSuggestionsButton', "Cancel");
+			this._buttonGenHoverText = nls.localize('generateRenameSuggestionsButton', 'Generate New Name Suggestions');
+			this._buttonCancelHoverText = nls.localize('cancelRenameSuggestionsButton', 'Cancel');
 			this._buttonHoverContent = this._buttonGenHoverText;
-			this._disposables.add(getBaseLayerHoverDelegate().setupDelayedHover(this._buttonNode, () => ({
-				content: this._buttonHoverContent,
-				style: HoverStyle.Pointer,
-			})));
+			this._disposables.add(
+				getBaseLayerHoverDelegate().setupDelayedHover(this._buttonNode, () => ({
+					content: this._buttonHoverContent,
+					style: HoverStyle.Pointer
+				}))
+			);
 
 			this._domNode.appendChild(this._buttonNode);
 
 			// notify if selection changes to cancel request to rename-suggestion providers
 
 			this._disposables.add(dom.addDisposableListener(this.input, dom.EventType.INPUT, () => this._onDidInputChange.fire()));
-			this._disposables.add(dom.addDisposableListener(this.input, dom.EventType.KEY_DOWN, (e) => {
-				const keyEvent = new StandardKeyboardEvent(e);
-				if (keyEvent.keyCode === KeyCode.LeftArrow || keyEvent.keyCode === KeyCode.RightArrow) {
-					this._onDidInputChange.fire();
-				}
-			}));
+			this._disposables.add(
+				dom.addDisposableListener(this.input, dom.EventType.KEY_DOWN, e => {
+					const keyEvent = new StandardKeyboardEvent(e);
+					if (keyEvent.keyCode === KeyCode.LeftArrow || keyEvent.keyCode === KeyCode.RightArrow) {
+						this._onDidInputChange.fire();
+					}
+				})
+			);
 			this._disposables.add(dom.addDisposableListener(this.input, dom.EventType.CLICK, () => this._onDidInputChange.fire()));
 
 			// focus "container" border instead of input box
 
-			this._disposables.add(dom.addDisposableListener(this.input, dom.EventType.FOCUS, () => {
-				this.domNode.style.outlineWidth = '1px';
-				this.domNode.style.outlineStyle = 'solid';
-				this.domNode.style.outlineOffset = '-1px';
-				this.domNode.style.outlineColor = 'var(--vscode-focusBorder)';
-			}));
-			this._disposables.add(dom.addDisposableListener(this.input, dom.EventType.BLUR, () => {
-				this.domNode.style.outline = 'none';
-			}));
+			this._disposables.add(
+				dom.addDisposableListener(this.input, dom.EventType.FOCUS, () => {
+					this.domNode.style.outlineWidth = '1px';
+					this.domNode.style.outlineStyle = 'solid';
+					this.domNode.style.outlineOffset = '-1px';
+					this.domNode.style.outlineColor = 'var(--vscode-focusBorder)';
+				})
+			);
+			this._disposables.add(
+				dom.addDisposableListener(this.input, dom.EventType.BLUR, () => {
+					this.domNode.style.outline = 'none';
+				})
+			);
 		}
 		return this._domNode;
 	}
@@ -1007,7 +1018,6 @@ class InputWithButton implements IDisposable {
 }
 
 class RenameCandidateView {
-
 	private static _PADDING: number = 2;
 
 	private readonly _domNode: HTMLElement;
@@ -1015,7 +1025,6 @@ class RenameCandidateView {
 	private readonly _label: HTMLElement;
 
 	constructor(parent: HTMLElement, fontInfo: FontInfo) {
-
 		this._domNode = document.createElement('div');
 		this._domNode.className = 'rename-box rename-candidate';
 		this._domNode.style.display = `flex`;
@@ -1057,10 +1066,9 @@ class RenameCandidateView {
 	}
 
 	public static getLayoutInfo({ lineHeight }: { lineHeight: number }): { totalHeight: number } {
-		const totalHeight = lineHeight + RenameCandidateView._PADDING * 2 /* top & bottom padding */;
+		const totalHeight = lineHeight + RenameCandidateView._PADDING * 2; /* top & bottom padding */
 		return { totalHeight };
 	}
 
-	public dispose() {
-	}
+	public dispose() {}
 }

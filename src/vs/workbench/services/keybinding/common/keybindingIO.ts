@@ -18,7 +18,6 @@ export interface IUserKeybindingItem {
 }
 
 export class KeybindingIO {
-
 	public static writeKeybindingItem(out: OutputBuilder, item: ResolvedKeybindingItem): void {
 		if (!item.resolvedKeybinding) {
 			return;
@@ -50,41 +49,30 @@ export class KeybindingIO {
 	}
 
 	public static readUserKeybindingItem(input: Object): IUserKeybindingItem {
-		const keybinding = 'key' in input && typeof input.key === 'string'
-			? KeybindingParser.parseKeybinding(input.key)
-			: null;
-		const when = 'when' in input && typeof input.when === 'string'
-			? ContextKeyExpr.deserialize(input.when)
-			: undefined;
-		const command = 'command' in input && typeof input.command === 'string'
-			? input.command
-			: null;
-		const commandArgs = 'args' in input && typeof input.args !== 'undefined'
-			? input.args
-			: undefined;
-		const systemWide = 'systemWide' in input && typeof input.systemWide === 'boolean'
-			? input.systemWide
-			: false;
+		const keybinding = 'key' in input && typeof input.key === 'string' ? KeybindingParser.parseKeybinding(input.key) : null;
+		const when = 'when' in input && typeof input.when === 'string' ? ContextKeyExpr.deserialize(input.when) : undefined;
+		const command = 'command' in input && typeof input.command === 'string' ? input.command : null;
+		const commandArgs = 'args' in input && typeof input.args !== 'undefined' ? input.args : undefined;
+		const systemWide = 'systemWide' in input && typeof input.systemWide === 'boolean' ? input.systemWide : false;
 		return {
 			keybinding,
 			command,
 			commandArgs,
 			when,
 			systemWide,
-			_sourceKey: 'key' in input && typeof input.key === 'string' ? input.key : undefined,
+			_sourceKey: 'key' in input && typeof input.key === 'string' ? input.key : undefined
 		};
 	}
 }
 
 function rightPaddedString(str: string, minChars: number): string {
 	if (str.length < minChars) {
-		return str + (new Array(minChars - str.length).join(' '));
+		return str + new Array(minChars - str.length).join(' ');
 	}
 	return str;
 }
 
 export class OutputBuilder {
-
 	private _lines: string[] = [];
 	private _currentLine: string = '';
 

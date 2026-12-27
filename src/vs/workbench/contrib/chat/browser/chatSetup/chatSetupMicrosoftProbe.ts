@@ -8,9 +8,22 @@ import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '../
 import { CancellationError, isCancellationError } from '../../../../../base/common/errors.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, observableFromEvent, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { StopWatch } from '../../../../../base/common/stopwatch.js';
-import { ChatMicrosoftAuthenticationEnabledSettingId, ChatMicrosoftAuthenticationMode, toChatMicrosoftAuthenticationMode } from '../../../../../platform/chat/common/chatSettings.js';
+import {
+	ChatMicrosoftAuthenticationEnabledSettingId,
+	ChatMicrosoftAuthenticationMode,
+	toChatMicrosoftAuthenticationMode
+} from '../../../../../platform/chat/common/chatSettings.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -52,7 +65,7 @@ export const enum MicrosoftSignInProbeOutcome {
 	Linked = 'linked',
 	NotLinked = 'notLinked',
 	NoMicrosoftAccounts = 'noMicrosoftAccounts',
-	Error = 'error',
+	Error = 'error'
 }
 
 export interface IMicrosoftSignInProbeResult {
@@ -73,11 +86,20 @@ export interface IMicrosoftSignInProbeResult {
  * @param gitHubProviderId The GitHub authentication provider that sign-in would use.
  * @throws {@link CancellationError} when `token` is cancelled; any provider failure is rethrown.
  */
-export async function probeMicrosoftSignIn(authenticationService: IAuthenticationService, gitHubProviderId: string, token: CancellationToken): Promise<IMicrosoftSignInProbeResult> {
-	const microsoftSessions = await authenticationService.getSessions(MICROSOFT_PROVIDER_ID, [ENTRA_GITHUB_AUDIENCE_SCOPE], {
-		silent: true,
-		[INCLUDE_UNAPPROVED_ACCOUNTS_OPTION]: true
-	}, true);
+export async function probeMicrosoftSignIn(
+	authenticationService: IAuthenticationService,
+	gitHubProviderId: string,
+	token: CancellationToken
+): Promise<IMicrosoftSignInProbeResult> {
+	const microsoftSessions = await authenticationService.getSessions(
+		MICROSOFT_PROVIDER_ID,
+		[ENTRA_GITHUB_AUDIENCE_SCOPE],
+		{
+			silent: true,
+			[INCLUDE_UNAPPROVED_ACCOUNTS_OPTION]: true
+		},
+		true
+	);
 	if (!microsoftSessions.length) {
 		return { outcome: MicrosoftSignInProbeOutcome.NoMicrosoftAccounts, microsoftAccounts: 0 };
 	}
@@ -85,10 +107,15 @@ export async function probeMicrosoftSignIn(authenticationService: IAuthenticatio
 	if (token.isCancellationRequested) {
 		throw new CancellationError();
 	}
-	const linked = await authenticationService.getSessions(gitHubProviderId, [], {
-		silent: true,
-		[ENTRA_EXCHANGE_PROBE_OPTION]: { subjectTokens: microsoftSessions.map(session => session.accessToken) }
-	}, true);
+	const linked = await authenticationService.getSessions(
+		gitHubProviderId,
+		[],
+		{
+			silent: true,
+			[ENTRA_EXCHANGE_PROBE_OPTION]: { subjectTokens: microsoftSessions.map(session => session.accessToken) }
+		},
+		true
+	);
 	// Checked again because the request cannot be cancelled once the provider has it: an answer for
 	// accounts that have changed since must not be reported.
 	if (token.isCancellationRequested) {
@@ -139,13 +166,26 @@ type MicrosoftSignInProbeEvent = {
 type MicrosoftSignInProbeClassification = {
 	owner: 'TylerLeonhardt';
 	comment: 'Reports whether the silent check for a Microsoft account linked to GitHub found one, to judge whether offering "Continue with Microsoft" automatically works.';
-	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether a linked account was found, none was, there were no Microsoft accounts, or the check failed.' };
-	microsoftAccounts: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many Microsoft work or school accounts were checked.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'How long the check took, in milliseconds.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether a linked account was found, none was, there were no Microsoft accounts, or the check failed.';
+	};
+	microsoftAccounts: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How many Microsoft work or school accounts were checked.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'How long the check took, in milliseconds.';
+	};
 };
 
 export class ChatMicrosoftSignInProbeService extends Disposable implements IChatMicrosoftSignInProbeService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly offerMicrosoftSignIn: IObservable<boolean>;
@@ -177,52 +217,62 @@ export class ChatMicrosoftSignInProbeService extends Disposable implements IChat
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IProductService private readonly productService: IProductService,
 		@ILogService private readonly logService: ILogService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
 		const setting = observableConfigValue<unknown>(ChatMicrosoftAuthenticationEnabledSettingId, undefined, configurationService);
 		this.mode = derived(this, reader => toChatMicrosoftAuthenticationMode(setting.read(reader)));
-		this.gitHubProviderId = observableFromEvent(this, defaultAccountService.onDidChangeDefaultAccount, () => defaultAccountService.getDefaultAccountAuthenticationProvider().id);
+		this.gitHubProviderId = observableFromEvent(
+			this,
+			defaultAccountService.onDidChangeDefaultAccount,
+			() => defaultAccountService.getDefaultAccountAuthenticationProvider().id
+		);
 		this.offered = derived(this, reader => {
 			switch (this.mode.read(reader)) {
-				case ChatMicrosoftAuthenticationMode.Always: return true;
-				case ChatMicrosoftAuthenticationMode.Never: return false;
-				default: return this.linkedGitHubProviderId.read(reader) === this.gitHubProviderId.read(reader);
+				case ChatMicrosoftAuthenticationMode.Always:
+					return true;
+				case ChatMicrosoftAuthenticationMode.Never:
+					return false;
+				default:
+					return this.linkedGitHubProviderId.read(reader) === this.gitHubProviderId.read(reader);
 			}
 		});
-		this.offerMicrosoftSignIn = derived(this, reader => this.isProbeRelevant(reader)
-			&& this.offered.read(reader));
+		this.offerMicrosoftSignIn = derived(this, reader => this.isProbeRelevant(reader) && this.offered.read(reader));
 
 		// Adding or removing a Microsoft account can change the answer either way, so whatever was found
 		// is forgotten and the accounts are probed again. Token refreshes only fire `changed` and are
 		// ignored, because probing mints a GitHub token.
 		const microsoftAccountsChanged = observableSignal(this);
 		this._register(toDisposable(() => this.accountsCancellation.dispose(true)));
-		this._register(authenticationService.onDidChangeSessions(({ providerId, event }) => {
-			if (providerId !== MICROSOFT_PROVIDER_ID || !(event.added?.length || event.removed?.length)) {
-				return;
-			}
-			this.accountsCancellation.dispose(true);
-			this.accountsCancellation = new CancellationTokenSource(this.disposed);
-			transaction(tx => {
-				this.linkedGitHubProviderId.set(undefined, tx);
-				microsoftAccountsChanged.trigger(tx);
-			});
-		}));
+		this._register(
+			authenticationService.onDidChangeSessions(({ providerId, event }) => {
+				if (providerId !== MICROSOFT_PROVIDER_ID || !(event.added?.length || event.removed?.length)) {
+					return;
+				}
+				this.accountsCancellation.dispose(true);
+				this.accountsCancellation = new CancellationTokenSource(this.disposed);
+				transaction(tx => {
+					this.linkedGitHubProviderId.set(undefined, tx);
+					microsoftAccountsChanged.trigger(tx);
+				});
+			})
+		);
 		// Signed-in users are probed too, so that a forced sign-in dialog already knows the answer when it opens.
-		this._register(autorun(reader => {
-			microsoftAccountsChanged.read(reader);
-			const mode = this.mode.read(reader);
-			if (!this.isProbeRelevant(reader)) {
-				return;
-			}
-			// The moment the arms diverge, because only `auto` checks in the background.
-			this.logExperimentTrigger();
-			if (mode === ChatMicrosoftAuthenticationMode.Auto && !this.offered.read(reader)) {
-				this.probe(this.gitHubProviderId.read(reader));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				microsoftAccountsChanged.read(reader);
+				const mode = this.mode.read(reader);
+				if (!this.isProbeRelevant(reader)) {
+					return;
+				}
+				// The moment the arms diverge, because only `auto` checks in the background.
+				this.logExperimentTrigger();
+				if (mode === ChatMicrosoftAuthenticationMode.Auto && !this.offered.read(reader)) {
+					this.probe(this.gitHubProviderId.read(reader));
+				}
+			})
+		);
 	}
 
 	notifySignInShown(): void {
@@ -237,8 +287,7 @@ export class ChatMicrosoftSignInProbeService extends Disposable implements IChat
 
 	/** Whether "Continue with Microsoft" can matter at all, in any mode: independent of the experiment arm. */
 	private isProbeRelevant(reader: IReader | undefined): boolean {
-		return !this.chatEntitlementService.sentimentObs.read(reader).hidden
-			&& !!this.productService.defaultChatAgent?.provider.microsoft?.id;
+		return !this.chatEntitlementService.sentimentObs.read(reader).hidden && !!this.productService.defaultChatAgent?.provider.microsoft?.id;
 	}
 
 	/**
@@ -281,15 +330,14 @@ export class ChatMicrosoftSignInProbeService extends Disposable implements IChat
 		this.telemetryService.publicLog2<MicrosoftSignInProbeEvent, MicrosoftSignInProbeClassification>('chatSetup.microsoftSignInProbe', {
 			outcome: result.outcome,
 			microsoftAccounts: result.microsoftAccounts,
-			durationMs: Math.round(durationMs),
+			durationMs: Math.round(durationMs)
 		});
 	}
 }
 
 /** Creates {@link IChatMicrosoftSignInProbeService} after startup, so it can probe before a dialog needs the answer. */
 export class ChatMicrosoftSignInProbeContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatMicrosoftSignInProbe';
 
-	constructor(@IChatMicrosoftSignInProbeService _microsoftSignInProbeService: IChatMicrosoftSignInProbeService) { }
+	constructor(@IChatMicrosoftSignInProbeService _microsoftSignInProbeService: IChatMicrosoftSignInProbeService) {}
 }

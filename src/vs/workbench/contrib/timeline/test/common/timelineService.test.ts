@@ -29,7 +29,9 @@ suite('TimelineService', () => {
 				return null;
 			}
 		});
-		const service = store.add(new TimelineService(new NullLogService(), viewsService, new TestConfigurationService(), store.add(new MockContextKeyService())));
+		const service = store.add(
+			new TimelineService(new NullLogService(), viewsService, new TestConfigurationService(), store.add(new MockContextKeyService()))
+		);
 		store.add(service.onDidChangeUri(uri => events.push(`onDidChangeUri ${uri?.path}`)));
 
 		const result = service.setUri(URI.file('/timeline.txt'));
@@ -39,11 +41,15 @@ suite('TimelineService', () => {
 		assert.deepStrictEqual(events, [`openView ${TimelinePaneId}`, 'opened', 'onDidChangeUri /timeline.txt']);
 	});
 	test('removing one kind of provider with a shared id reloads the other kind', () => {
-		const service = store.add(new TimelineService(new NullLogService(), upcastPartial<IViewsService>({}), new TestConfigurationService(), store.add(new MockContextKeyService())));
+		const service = store.add(
+			new TimelineService(new NullLogService(), upcastPartial<IViewsService>({}), new TestConfigurationService(), store.add(new MockContextKeyService()))
+		);
 		const events: TimelineProvidersChangeEvent[] = [];
 		store.add(service.onDidChangeProviders(e => events.push(e)));
-		const registerFile = () => service.registerTimelineProvider({ id: 'shared', label: 'Shared', scheme: 'file', provideTimeline: async () => undefined, dispose() { } });
-		const registerWorkspace = () => service.registerWorkspaceTimelineProvider({ id: 'shared', label: 'Shared', provideWorkspaceTimeline: async () => undefined, dispose() { } });
+		const registerFile = () =>
+			service.registerTimelineProvider({ id: 'shared', label: 'Shared', scheme: 'file', provideTimeline: async () => undefined, dispose() {} });
+		const registerWorkspace = () =>
+			service.registerWorkspaceTimelineProvider({ id: 'shared', label: 'Shared', provideWorkspaceTimeline: async () => undefined, dispose() {} });
 
 		const file = registerFile();
 		const workspace = registerWorkspace();
@@ -58,9 +64,12 @@ suite('TimelineService', () => {
 		file2.dispose();
 		workspace2.dispose();
 
-		assert.deepStrictEqual({ workspaceRemoved, fileRemoved: events }, {
-			workspaceRemoved: [{ removed: ['shared'], added: ['shared'] }, { removed: ['shared'] }],
-			fileRemoved: [{ removed: ['shared'], added: ['shared'] }, { removed: ['shared'] }],
-		});
+		assert.deepStrictEqual(
+			{ workspaceRemoved, fileRemoved: events },
+			{
+				workspaceRemoved: [{ removed: ['shared'], added: ['shared'] }, { removed: ['shared'] }],
+				fileRemoved: [{ removed: ['shared'], added: ['shared'] }, { removed: ['shared'] }]
+			}
+		);
 	});
 });

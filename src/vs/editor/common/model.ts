@@ -19,7 +19,17 @@ import { IWordAtPosition } from './core/wordHelper.js';
 import { FormattingOptions } from './languages.js';
 import { ILanguageSelection } from './languages/language.js';
 import { IBracketPairsTextModelPart } from './textModelBracketPairs.js';
-import { IModelContentChangedEvent, IModelDecorationsChangedEvent, IModelLanguageChangedEvent, IModelLanguageConfigurationChangedEvent, IModelOptionsChangedEvent, IModelTokensChangedEvent, LineInjectedText, ModelFontChangedEvent, ModelLineHeightChangedEvent } from './textModelEvents.js';
+import {
+	IModelContentChangedEvent,
+	IModelDecorationsChangedEvent,
+	IModelLanguageChangedEvent,
+	IModelLanguageConfigurationChangedEvent,
+	IModelOptionsChangedEvent,
+	IModelTokensChangedEvent,
+	LineInjectedText,
+	ModelFontChangedEvent,
+	ModelLineHeightChangedEvent
+} from './textModelEvents.js';
 import { IModelContentChange } from './model/mirrorTextModel.js';
 import { IGuidesTextModelPart } from './textModelGuides.js';
 import { ITokenizationTextModelPart } from './tokenizationTextModelPart.js';
@@ -46,7 +56,7 @@ export enum OverviewRulerLane {
 export enum GlyphMarginLane {
 	Left = 1,
 	Center = 2,
-	Right = 3,
+	Right = 3
 }
 
 export interface IGlyphMarginLanesModel {
@@ -298,13 +308,13 @@ export interface IModelDecorationOptions {
 	/**
 	 * If set, this decoration will not be rendered for comment tokens.
 	 * @internal
-	*/
+	 */
 	hideInCommentTokens?: boolean | null;
 
 	/**
 	 * If set, this decoration will not be rendered for string tokens.
 	 * @internal
-	*/
+	 */
 	hideInStringTokens?: boolean | null;
 
 	/**
@@ -325,12 +335,12 @@ export interface IModelDecorationOptions {
 export enum TextDirection {
 	LTR = 0,
 
-	RTL = 1,
+	RTL = 1
 }
 
 /**
  * Configures text that is injected into the view without changing the underlying document.
-*/
+ */
 export interface InjectedTextOptions {
 	/**
 	 * Sets the text to inject. Must be a single line.
@@ -339,7 +349,7 @@ export interface InjectedTextOptions {
 
 	/**
 	 * @internal
-	*/
+	 */
 	readonly tokens?: TokenArray | null;
 
 	/**
@@ -367,7 +377,7 @@ export interface InjectedTextOptions {
 	/**
 	 * Configures cursor stops around injected text.
 	 * Defaults to {@link InjectedTextCursorStops.Both}.
-	*/
+	 */
 	readonly cursorStops?: InjectedTextCursorStops | null;
 }
 
@@ -613,13 +623,13 @@ export class TextModelResolvedOptions {
 	 */
 	public equals(other: TextModelResolvedOptions): boolean {
 		return (
-			this.tabSize === other.tabSize
-			&& this._indentSizeIsTabSize === other._indentSizeIsTabSize
-			&& this.indentSize === other.indentSize
-			&& this.insertSpaces === other.insertSpaces
-			&& this.defaultEOL === other.defaultEOL
-			&& this.trimAutoWhitespace === other.trimAutoWhitespace
-			&& equals(this.bracketPairColorizationOptions, other.bracketPairColorizationOptions)
+			this.tabSize === other.tabSize &&
+			this._indentSizeIsTabSize === other._indentSizeIsTabSize &&
+			this.indentSize === other.indentSize &&
+			this.insertSpaces === other.insertSpaces &&
+			this.defaultEOL === other.defaultEOL &&
+			this.trimAutoWhitespace === other.trimAutoWhitespace &&
+			equals(this.bracketPairColorizationOptions, other.bracketPairColorizationOptions)
 		);
 	}
 
@@ -631,7 +641,7 @@ export class TextModelResolvedOptions {
 			tabSize: this.tabSize !== newOpts.tabSize,
 			indentSize: this.indentSize !== newOpts.indentSize,
 			insertSpaces: this.insertSpaces !== newOpts.insertSpaces,
-			trimAutoWhitespace: this.trimAutoWhitespace !== newOpts.trimAutoWhitespace,
+			trimAutoWhitespace: this.trimAutoWhitespace !== newOpts.trimAutoWhitespace
 		};
 	}
 }
@@ -687,7 +697,7 @@ export const enum TrackedRangeStickiness {
 	AlwaysGrowsWhenTypingAtEdges = 0,
 	NeverGrowsWhenTypingAtEdges = 1,
 	GrowsOnlyWhenTypingBefore = 2,
-	GrowsOnlyWhenTypingAfter = 3,
+	GrowsOnlyWhenTypingAfter = 3
 }
 
 /**
@@ -703,14 +713,13 @@ export interface ITextSnapshot {
  * @internal
  */
 export function isITextSnapshot(obj: unknown): obj is ITextSnapshot {
-	return (!!obj && typeof (obj as ITextSnapshot).read === 'function');
+	return !!obj && typeof (obj as ITextSnapshot).read === 'function';
 }
 
 /**
  * A model.
  */
 export interface ITextModel {
-
 	/**
 	 * Gets the resource associated with this editor model.
 	 */
@@ -1002,7 +1011,15 @@ export interface ITextModel {
 	 * @param limitResultCount Limit the number of results
 	 * @return The ranges where the matches are. It is empty if not matches have been found.
 	 */
-	findMatches(searchString: string, searchOnlyEditableRange: boolean, isRegex: boolean, matchCase: boolean, wordSeparators: string | null, captureMatches: boolean, limitResultCount?: number): FindMatch[];
+	findMatches(
+		searchString: string,
+		searchOnlyEditableRange: boolean,
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		captureMatches: boolean,
+		limitResultCount?: number
+	): FindMatch[];
 	/**
 	 * Search the model.
 	 * @param searchString The string used to search. If it is a regular expression, set `isRegex` to true.
@@ -1014,7 +1031,15 @@ export interface ITextModel {
 	 * @param limitResultCount Limit the number of results
 	 * @return The ranges where the matches are. It is empty if no matches have been found.
 	 */
-	findMatches(searchString: string, searchScope: IRange | IRange[], isRegex: boolean, matchCase: boolean, wordSeparators: string | null, captureMatches: boolean, limitResultCount?: number): FindMatch[];
+	findMatches(
+		searchString: string,
+		searchScope: IRange | IRange[],
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		captureMatches: boolean,
+		limitResultCount?: number
+	): FindMatch[];
 	/**
 	 * Search the model for the next match. Loops to the beginning of the model if needed.
 	 * @param searchString The string used to search. If it is a regular expression, set `isRegex` to true.
@@ -1025,7 +1050,14 @@ export interface ITextModel {
 	 * @param captureMatches The result will contain the captured groups.
 	 * @return The range where the next match is. It is null if no next match has been found.
 	 */
-	findNextMatch(searchString: string, searchStart: IPosition, isRegex: boolean, matchCase: boolean, wordSeparators: string | null, captureMatches: boolean): FindMatch | null;
+	findNextMatch(
+		searchString: string,
+		searchStart: IPosition,
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		captureMatches: boolean
+	): FindMatch | null;
 	/**
 	 * Search the model for the previous match. Loops to the end of the model if needed.
 	 * @param searchString The string used to search. If it is a regular expression, set `isRegex` to true.
@@ -1036,8 +1068,14 @@ export interface ITextModel {
 	 * @param captureMatches The result will contain the captured groups.
 	 * @return The range where the previous match is. It is null if no previous match has been found.
 	 */
-	findPreviousMatch(searchString: string, searchStart: IPosition, isRegex: boolean, matchCase: boolean, wordSeparators: string | null, captureMatches: boolean): FindMatch | null;
-
+	findPreviousMatch(
+		searchString: string,
+		searchStart: IPosition,
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		captureMatches: boolean
+	): FindMatch | null;
 
 	/**
 	 * Get the language associated with this model.
@@ -1150,7 +1188,13 @@ export interface ITextModel {
 	 * @param filterFontDecorations If set, it will ignore font decorations.
 	 * @return An array with the decorations
 	 */
-	getLinesDecorations(startLineNumber: number, endLineNumber: number, ownerId?: number, filterOutValidation?: boolean, filterFontDecorations?: boolean): IModelDecoration[];
+	getLinesDecorations(
+		startLineNumber: number,
+		endLineNumber: number,
+		ownerId?: number,
+		filterOutValidation?: boolean,
+		filterFontDecorations?: boolean
+	): IModelDecoration[];
 
 	/**
 	 * Gets all the decorations in a range as an array. Only `startLineNumber` and `endLineNumber` from `range` are used for filtering.
@@ -1163,7 +1207,14 @@ export interface ITextModel {
 	 * @param onlyMarginDecorations If set, it will return only decorations that render in the glyph margin.
 	 * @return An array with the decorations
 	 */
-	getDecorationsInRange(range: IRange, ownerId?: number, filterOutValidation?: boolean, filterFontDecorations?: boolean, onlyMinimapDecorations?: boolean, onlyMarginDecorations?: boolean): IModelDecoration[];
+	getDecorationsInRange(
+		range: IRange,
+		ownerId?: number,
+		filterOutValidation?: boolean,
+		filterFontDecorations?: boolean,
+		onlyMinimapDecorations?: boolean,
+		onlyMarginDecorations?: boolean
+	): IModelDecoration[];
 
 	/**
 	 * Gets all the decorations as an array.
@@ -1249,7 +1300,7 @@ export interface ITextModel {
 
 	/**
 	 * @internal
-	*/
+	 */
 	edit(edit: TextEdit, options?: { reason?: TextModelEditSource }): void;
 
 	/**
@@ -1260,11 +1311,21 @@ export interface ITextModel {
 	 * @param cursorStateComputer A callback that can compute the resulting cursors state after the edit operations have been executed.
 	 * @return The cursor state returned by the `cursorStateComputer`.
 	 */
-	pushEditOperations(beforeCursorState: Selection[] | null, editOperations: IIdentifiedSingleEditOperation[], cursorStateComputer: ICursorStateComputer): Selection[] | null;
+	pushEditOperations(
+		beforeCursorState: Selection[] | null,
+		editOperations: IIdentifiedSingleEditOperation[],
+		cursorStateComputer: ICursorStateComputer
+	): Selection[] | null;
 	/**
 	 * @internal
 	 */
-	pushEditOperations(beforeCursorState: Selection[] | null, editOperations: IIdentifiedSingleEditOperation[], cursorStateComputer: ICursorStateComputer, group?: UndoRedoGroup, reason?: TextModelEditSource): Selection[] | null;
+	pushEditOperations(
+		beforeCursorState: Selection[] | null,
+		editOperations: IIdentifiedSingleEditOperation[],
+		cursorStateComputer: ICursorStateComputer,
+		group?: UndoRedoGroup,
+		reason?: TextModelEditSource
+	): Selection[] | null;
 
 	/**
 	 * Change the end of line sequence. This is the preferred way of
@@ -1341,12 +1402,12 @@ export interface ITextModel {
 	 */
 	readonly onDidChangeLineHeight: Event<ModelLineHeightChangedEvent>;
 	/**
-	* An event emitted when the font from decorations changes.
-	* This event is emitted only when adding, removing or changing a decoration
-	* and not when doing edits in the model (i.e. when decoration ranges change)
-	* @internal
-	* @event
-	*/
+	 * An event emitted when the font from decorations changes.
+	 * This event is emitted only when adding, removing or changing a decoration
+	 * and not when doing edits in the model (i.e. when decoration ranges change)
+	 * @internal
+	 * @event
+	 */
 	readonly onDidChangeFont: Event<ModelFontChangedEvent>;
 	/**
 	 * An event emitted when the model options have changed.
@@ -1423,19 +1484,19 @@ export interface ITextModel {
 	/**
 	 * Gets the column at which indentation stops at a given line.
 	 * @internal
-	*/
+	 */
 	getLineIndentColumn(lineNumber: number): number;
 
 	/**
 	 * Returns an object that can be used to query brackets.
 	 * @internal
-	*/
+	 */
 	readonly bracketPairs: IBracketPairsTextModelPart;
 
 	/**
 	 * Returns an object that can be used to query indent guides.
 	 * @internal
-	*/
+	 */
 	readonly guides: IGuidesTextModelPart;
 
 	/**
@@ -1466,28 +1527,28 @@ export interface IAttachedView {
 export const enum PositionAffinity {
 	/**
 	 * Prefers the left most position.
-	*/
+	 */
 	Left = 0,
 
 	/**
 	 * Prefers the right most position.
-	*/
+	 */
 	Right = 1,
 
 	/**
 	 * No preference.
-	*/
+	 */
 	None = 2,
 
 	/**
 	 * If the given position is on injected text, prefers the position left of it.
-	*/
+	 */
 	LeftOfInjectedText = 3,
 
 	/**
 	 * If the given position is on injected text, prefers the position right of it.
-	*/
-	RightOfInjectedText = 4,
+	 */
+	RightOfInjectedText = 4
 }
 
 /**
@@ -1523,8 +1584,8 @@ export class ValidAnnotatedEditOperation implements IIdentifiedSingleEditOperati
 		public readonly text: string | null,
 		public readonly forceMoveMarkers: boolean,
 		public readonly isAutoWhitespaceEdit: boolean,
-		public readonly _isTracked: boolean,
-	) { }
+		public readonly _isTracked: boolean
+	) {}
 }
 
 /**
@@ -1573,7 +1634,6 @@ export interface IReadonlyTextBuffer {
  * @internal
  */
 export class SearchData {
-
 	/**
 	 * The regex to search for. Always defined.
 	 */
@@ -1606,13 +1666,11 @@ export interface ITextBuffer extends IReadonlyTextBuffer, IDisposable {
  * @internal
  */
 export class ApplyEditsResult {
-
 	constructor(
 		public readonly reverseEdits: IValidEditOperation[] | null,
 		public readonly changes: IInternalModelContentChange[],
 		public readonly trimAutoWhitespaceLineNumbers: number[] | null
-	) { }
-
+	) {}
 }
 
 /**
@@ -1627,7 +1685,5 @@ export interface IInternalModelContentChange extends IModelContentChange {
  * @internal
  */
 export function shouldSynchronizeModel(model: ITextModel): boolean {
-	return (
-		!model.isTooLargeForSyncing() && !model.isForSimpleWidget
-	);
+	return !model.isTooLargeForSyncing() && !model.isForSimpleWidget;
 }

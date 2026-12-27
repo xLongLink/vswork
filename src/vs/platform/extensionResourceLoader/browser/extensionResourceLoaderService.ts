@@ -16,7 +16,6 @@ import { AbstractExtensionResourceLoaderService, IExtensionResourceLoaderService
 import { IExtensionGalleryManifestService } from '../../extensionManagement/common/extensionGalleryManifest.js';
 
 class ExtensionResourceLoaderService extends AbstractExtensionResourceLoaderService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -26,7 +25,7 @@ class ExtensionResourceLoaderService extends AbstractExtensionResourceLoaderServ
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IExtensionGalleryManifestService extensionGalleryManifestService: IExtensionGalleryManifestService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(fileService, storageService, productService, environmentService, configurationService, extensionGalleryManifestService, logService);
 	}

@@ -34,9 +34,7 @@ export function getChangesEditorFileResource(change: ISessionFileChange): URI {
  */
 export function findChangesEditorFileChange(resource: URI, changes: readonly ISessionFileChange[]): ISessionFileChange | undefined {
 	return changes.find(change => {
-		const resources = isIChatSessionFileChange2(change)
-			? [change.uri, change.modifiedUri, change.originalUri]
-			: [change.modifiedUri, change.originalUri];
+		const resources = isIChatSessionFileChange2(change) ? [change.uri, change.modifiedUri, change.originalUri] : [change.modifiedUri, change.originalUri];
 		return resources.some(candidate => candidate && isEqual(candidate, resource));
 	});
 }
@@ -58,10 +56,13 @@ function getChangesEditorDescription(uri: URI, label: string, labelService: Pick
 	return fullLabel.slice(0, lastSeparatorIndex);
 }
 
-export function getChangesEditorLabels(uri: URI, labelService: Pick<ILabelService, 'getUriBasenameLabel' | 'getUriLabel' | 'getSeparator'>): IChangesEditorLabels {
+export function getChangesEditorLabels(
+	uri: URI,
+	labelService: Pick<ILabelService, 'getUriBasenameLabel' | 'getUriLabel' | 'getSeparator'>
+): IChangesEditorLabels {
 	const label = labelService.getUriBasenameLabel(uri);
 	return {
 		label,
-		description: getChangesEditorDescription(uri, label, labelService),
+		description: getChangesEditorDescription(uri, label, labelService)
 	};
 }

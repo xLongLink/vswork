@@ -102,19 +102,33 @@ class FakeContextViewService implements Partial<IContextViewService> {
 	}
 }
 
-function createWidget(disposables: DisposableStore, motionReduced = true, contextViewService?: IContextViewService, hoverService: IHoverService = NullHoverService) {
+function createWidget(
+	disposables: DisposableStore,
+	motionReduced = true,
+	contextViewService?: IContextViewService,
+	hoverService: IHoverService = NullHoverService
+) {
 	const instantiationService = disposables.add(new TestInstantiationService());
 	const contextView = new FakeContextViewService();
 	const onDidChangeReducedMotion = disposables.add(new Emitter<void>());
-	instantiationService.stub(IContextViewService, contextViewService ?? contextView as IContextViewService);
+	instantiationService.stub(IContextViewService, contextViewService ?? (contextView as IContextViewService));
 	instantiationService.set(IKeybindingService, new MockKeybindingService());
 	instantiationService.set(IHoverService, hoverService);
 	instantiationService.set(IOpenerService, NullOpenerService);
-	instantiationService.set(IAccessibilityService, new class extends TestAccessibilityService {
-		override onDidChangeReducedMotion = onDidChangeReducedMotion.event;
-		override isMotionReduced(): boolean { return motionReduced; }
-	}());
-	instantiationService.stub(ILayoutService, { getContainer: () => document.body, mainContainer: document.body, onDidChangeMainContainer: () => ({ dispose: () => { } }) } as unknown as ILayoutService);
+	instantiationService.set(
+		IAccessibilityService,
+		new (class extends TestAccessibilityService {
+			override onDidChangeReducedMotion = onDidChangeReducedMotion.event;
+			override isMotionReduced(): boolean {
+				return motionReduced;
+			}
+		})()
+	);
+	instantiationService.stub(ILayoutService, {
+		getContainer: () => document.body,
+		mainContainer: document.body,
+		onDidChangeMainContainer: () => ({ dispose: () => {} })
+	} as unknown as ILayoutService);
 
 	const widget = disposables.add(instantiationService.createInstance(TabbedActionListWidget));
 	return {
@@ -123,7 +137,7 @@ function createWidget(disposables: DisposableStore, motionReduced = true, contex
 		setMotionReduced: (reduced: boolean) => {
 			motionReduced = reduced;
 			onDidChangeReducedMotion.fire();
-		},
+		}
 	};
 }
 
@@ -148,9 +162,9 @@ function createCollapsibleWidget(disposables: DisposableStore, motionReduced = t
 		createActionList: () => ({
 			items: ['a', 'b', 'c', 'd'].map(id => ({
 				...action(id),
-				hover: collapsed ? undefined : { content: hover, alignToParent: true, preserveVerticalPosition: true },
+				hover: collapsed ? undefined : { content: hover, alignToParent: true, preserveVerticalPosition: true }
 			})),
-			listOptions: { anchorPosition: AnchorPosition.ABOVE, persistentHover: true },
+			listOptions: { anchorPosition: AnchorPosition.ABOVE, persistentHover: true }
 		}),
 		isBodyCollapsed: () => collapsed,
 		renderFooter: container => {
@@ -159,7 +173,7 @@ function createCollapsibleWidget(disposables: DisposableStore, motionReduced = t
 			return { dispose: () => button.remove() };
 		},
 		focusFooter: () => button.focus(),
-		delegate: { onSelect: () => { }, onHide: () => { } },
+		delegate: { onSelect: () => {}, onHide: () => {} }
 	});
 	contextView.getContextViewElement().style.cssText = 'position: fixed; bottom: 32px; left: 20px;';
 	const popup = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!;
@@ -172,7 +186,7 @@ function createCollapsibleWidget(disposables: DisposableStore, motionReduced = t
 		setCollapsed: (next: boolean) => {
 			collapsed = next;
 			widget.refreshActiveList();
-		},
+		}
 	};
 }
 
@@ -200,16 +214,16 @@ function createSearchableWidget(disposables: DisposableStore, itemIds: readonly 
 				showFilter: true,
 				focusFilterOnOpen: true,
 				filterAsCombobox: true,
-				initialFilterValue: 'match',
-			},
+				initialFilterValue: 'match'
+			}
 		}),
 		delegate: {
 			onSelect: item => {
 				selected.push(item.id);
 				widget.hide();
 			},
-			onHide: () => { },
-		},
+			onHide: () => {}
+		}
 	});
 	const input = contextView.getContextViewElement().querySelector<HTMLInputElement>('input');
 	assert.ok(input);
@@ -217,7 +231,6 @@ function createSearchableWidget(disposables: DisposableStore, itemIds: readonly 
 }
 
 suite('TabbedActionListWidget', () => {
-
 	const disposables = new DisposableStore();
 	teardown(() => disposables.clear());
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -240,23 +253,26 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			tabBarActions: [
-				{ id: 'workflow', icon: Codicon.layers, tooltip: 'Compare Models', useManagedHover: true, run: () => { } },
-				{ id: 'search', icon: Codicon.search, tooltip: 'Search Models', run: () => { } },
+				{ id: 'workflow', icon: Codicon.layers, tooltip: 'Compare Models', useManagedHover: true, run: () => {} },
+				{ id: 'search', icon: Codicon.search, tooltip: 'Search Models', run: () => {} }
 			],
 			createActionList: () => ({ items: [] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
-		assert.deepStrictEqual({
-			managedHovers: setupManagedHover.getCalls().map(call => ({
-				action: call.args[1].dataset.id,
-				content: call.args[2],
-				nativeTitle: call.args[1].getAttribute('title'),
-			})),
-			searchTitle: document.querySelector<HTMLElement>('[data-id="search"]')?.title,
-		}, {
-			managedHovers: [{ action: 'workflow', content: 'Compare Models', nativeTitle: null }],
-			searchTitle: 'Search Models',
-		});
+		assert.deepStrictEqual(
+			{
+				managedHovers: setupManagedHover.getCalls().map(call => ({
+					action: call.args[1].dataset.id,
+					content: call.args[2],
+					nativeTitle: call.args[1].getAttribute('title')
+				})),
+				searchTitle: document.querySelector<HTMLElement>('[data-id="search"]')?.title
+			},
+			{
+				managedHovers: [{ action: 'workflow', content: 'Compare Models', nativeTitle: null }],
+				searchTitle: 'Search Models'
+			}
+		);
 	});
 
 	test('tab bar action behavior is disposed when the popup closes', () => {
@@ -268,15 +284,20 @@ suite('TabbedActionListWidget', () => {
 			anchor: document.body,
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
-			tabBarActions: [{
-				id: 'comparison', icon: Codicon.compare, tooltip: 'Compare Models', run: () => { },
-				render: button => {
-					renderedButton = button;
-					return toDisposable(() => disposed = true);
-				},
-			}],
+			tabBarActions: [
+				{
+					id: 'comparison',
+					icon: Codicon.compare,
+					tooltip: 'Compare Models',
+					run: () => {},
+					render: button => {
+						renderedButton = button;
+						return toDisposable(() => (disposed = true));
+					}
+				}
+			],
 			createActionList: () => ({ items: [] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const attached = renderedButton === contextView.getContextViewElement().querySelector('[data-id="comparison"]');
 		widget.hide();
@@ -290,7 +311,12 @@ suite('TabbedActionListWidget', () => {
 		const anchor = document.createElement('div');
 		document.body.appendChild(anchor);
 		document.body.style.setProperty('--vscode-toolbar-hoverBackground', 'rgb(1, 2, 3)');
-		disposables.add({ dispose: () => { anchor.remove(); document.body.style.removeProperty('--vscode-toolbar-hoverBackground'); } });
+		disposables.add({
+			dispose: () => {
+				anchor.remove();
+				document.body.style.removeProperty('--vscode-toolbar-hoverBackground');
+			}
+		});
 		let runs = 0;
 		widget.show<ITestItem>({
 			user: 'test',
@@ -299,36 +325,39 @@ suite('TabbedActionListWidget', () => {
 			initialTab: 'Models',
 			tabBarActions: [
 				{ id: 'add', icon: Codicon.add, tooltip: 'Add Models...', checked: true, disabledReason: 'Not supported here', run: () => runs++ },
-				{ id: 'search', icon: Codicon.search, tooltip: 'Search Models', checked: true, run: () => { } },
+				{ id: 'search', icon: Codicon.search, tooltip: 'Search Models', checked: true, run: () => {} }
 			],
 			createActionList: () => ({ items: [] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const button = document.querySelector<HTMLElement>('[data-id="add"]')!;
 		button.click();
-		assert.deepStrictEqual({
-			label: button.getAttribute('aria-label'),
-			disabled: button.getAttribute('aria-disabled'),
-			description: button.getAttribute('aria-description'),
-			nativeTitle: button.getAttribute('title'),
-			managedHovers: setupManagedHover.getCalls().map(call => ({ action: call.args[1].dataset.id, content: call.args[2] })),
-			disabledClass: button.classList.contains('disabled'),
-			iconOpacity: mainWindow.getComputedStyle(button.querySelector('.codicon')!).opacity,
-			checkedBackground: mainWindow.getComputedStyle(button).backgroundColor,
-			enabledCheckedBackground: mainWindow.getComputedStyle(document.querySelector<HTMLElement>('[data-id="search"]')!).backgroundColor,
-			runs,
-		}, {
-			label: 'Add Models...',
-			disabled: 'true',
-			description: 'Not supported here',
-			nativeTitle: null,
-			managedHovers: [{ action: 'add', content: 'Not supported here' }],
-			disabledClass: true,
-			iconOpacity: '0.4',
-			checkedBackground: 'rgba(0, 0, 0, 0)',
-			enabledCheckedBackground: 'rgb(1, 2, 3)',
-			runs: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				label: button.getAttribute('aria-label'),
+				disabled: button.getAttribute('aria-disabled'),
+				description: button.getAttribute('aria-description'),
+				nativeTitle: button.getAttribute('title'),
+				managedHovers: setupManagedHover.getCalls().map(call => ({ action: call.args[1].dataset.id, content: call.args[2] })),
+				disabledClass: button.classList.contains('disabled'),
+				iconOpacity: mainWindow.getComputedStyle(button.querySelector('.codicon')!).opacity,
+				checkedBackground: mainWindow.getComputedStyle(button).backgroundColor,
+				enabledCheckedBackground: mainWindow.getComputedStyle(document.querySelector<HTMLElement>('[data-id="search"]')!).backgroundColor,
+				runs
+			},
+			{
+				label: 'Add Models...',
+				disabled: 'true',
+				description: 'Not supported here',
+				nativeTitle: null,
+				managedHovers: [{ action: 'add', content: 'Not supported here' }],
+				disabledClass: true,
+				iconOpacity: '0.4',
+				checkedBackground: 'rgba(0, 0, 0, 0)',
+				enabledCheckedBackground: 'rgb(1, 2, 3)',
+				runs: 0
+			}
+		);
 	});
 
 	test('Escape from a Details radio dismisses the entire popup, including retained search', async () => {
@@ -341,23 +370,26 @@ suite('TabbedActionListWidget', () => {
 				radio = new Radio({ items: [{ text: 'Low', isActive: true }, { text: 'High' }], arrowKeyBehavior: 'focus' });
 				container.appendChild(radio.domNode);
 				return radio;
-			},
+			}
 		});
 		assert.ok(radio);
 		radio.focusActiveItem();
 		const during = {
 			details: widget.isShowingDetails,
 			mainInert: input.closest<HTMLElement>('.tabbed-action-list-main')?.inert,
-			inputConnected: input.isConnected,
+			inputConnected: input.isConnected
 		};
 		radio.optionElements[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 		await settleLayout();
 		const after = { visible: widget.isVisible, details: widget.isShowingDetails, inputConnected: input.isConnected };
-		assert.deepStrictEqual({ during, after, selected }, {
-			during: { details: true, mainInert: true, inputConnected: true },
-			after: { visible: false, details: false, inputConnected: false },
-			selected: [],
-		});
+		assert.deepStrictEqual(
+			{ during, after, selected },
+			{
+				during: { details: true, mainInert: true, inputConnected: true },
+				after: { visible: false, details: false, inputConnected: false },
+				selected: []
+			}
+		);
 	});
 
 	test('details track keyboard and pointer navigation without moving page focus', () => {
@@ -367,32 +399,43 @@ suite('TabbedActionListWidget', () => {
 		widget.showDetails({
 			label: 'Model details',
 			backLabel: 'Back',
-			render: () => ({ dispose: () => { } }),
-			focus: container => container.focus(),
+			render: () => ({ dispose: () => {} }),
+			focus: container => container.focus()
 		});
 		const page = popup.querySelector<HTMLElement>('.tabbed-action-list-details')!;
 		const keyboardEntry = popup.classList.contains('keyboard-navigation');
 		page.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 		const pointerNavigation = popup.classList.contains('keyboard-navigation');
 		page.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true }));
-		assert.deepStrictEqual({
-			keyboardEntry,
-			pointerNavigation,
-			keyboardNavigation: popup.classList.contains('keyboard-navigation'),
-			focused: document.activeElement === page,
-		}, { keyboardEntry: true, pointerNavigation: false, keyboardNavigation: true, focused: true });
+		assert.deepStrictEqual(
+			{
+				keyboardEntry,
+				pointerNavigation,
+				keyboardNavigation: popup.classList.contains('keyboard-navigation'),
+				focused: document.activeElement === page
+			},
+			{ keyboardEntry: true, pointerNavigation: false, keyboardNavigation: true, focused: true }
+		);
 	});
 
 	test('details use theme tokens for an inset keyboard-only outline', () => {
 		const rules = [...document.styleSheets, ...document.adoptedStyleSheets]
 			.flatMap(sheet => Array.from(sheet.cssRules))
-			.flatMap(rule => rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule])
+			.flatMap(rule => (rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule]))
 			.filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText.endsWith('.tabbed-action-list-details:focus'))
 			// WebKit serializes `outline: none` as `medium`, so use the longhand for disabled outlines.
-			.map(rule => ({ selector: rule.selectorText, outline: rule.style.outlineStyle === 'none' ? 'none' : rule.style.outline, offset: rule.style.outlineOffset }));
+			.map(rule => ({
+				selector: rule.selectorText,
+				outline: rule.style.outlineStyle === 'none' ? 'none' : rule.style.outline,
+				offset: rule.style.outlineOffset
+			}));
 		assert.deepStrictEqual(rules, [
 			{ selector: '.action-widget.showing-details .tabbed-action-list-details:focus', outline: 'none', offset: '' },
-			{ selector: '.action-widget.showing-details.keyboard-navigation .tabbed-action-list-details:focus', outline: 'var(--vscode-strokeThickness) solid var(--vscode-focusBorder)', offset: 'calc(-1 * var(--vscode-strokeThickness))' },
+			{
+				selector: '.action-widget.showing-details.keyboard-navigation .tabbed-action-list-details:focus',
+				outline: 'var(--vscode-strokeThickness) solid var(--vscode-focusBorder)',
+				offset: 'calc(-1 * var(--vscode-strokeThickness))'
+			}
 		]);
 	});
 
@@ -401,20 +444,23 @@ suite('TabbedActionListWidget', () => {
 		widget.showDetails({
 			label: 'Model details',
 			backLabel: 'Back',
-			renderHeader: () => ({ dispose: () => { } }),
-			render: () => ({ dispose: () => { } }),
+			renderHeader: () => ({ dispose: () => {} }),
+			render: () => ({ dispose: () => {} })
 		});
 		const popup = input.closest<HTMLElement>('.action-widget')!;
 		popup.style.setProperty('--vscode-button-border', '#0069cc');
 		const back = popup.querySelector<HTMLElement>('[role="button"][aria-label^="Back"]')!;
 		back.focus();
-		assert.deepStrictEqual({
-			inlineBorder: back.style.border,
-			borderWidth: mainWindow.getComputedStyle(back).borderTopWidth,
-			iconAction: !!back.closest('.monaco-action-bar'),
-			textButton: back.classList.contains('monaco-text-button'),
-			focused: document.activeElement === back,
-		}, { inlineBorder: '', borderWidth: '0px', iconAction: true, textButton: false, focused: true });
+		assert.deepStrictEqual(
+			{
+				inlineBorder: back.style.border,
+				borderWidth: mainWindow.getComputedStyle(back).borderTopWidth,
+				iconAction: !!back.closest('.monaco-action-bar'),
+				textButton: back.classList.contains('monaco-text-button'),
+				focused: document.activeElement === back
+			},
+			{ inlineBorder: '', borderWidth: '0px', iconAction: true, textButton: false, focused: true }
+		);
 	});
 
 	test('the Go Back keys leave details and return focus to the requested row', async () => {
@@ -425,7 +471,7 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({ items: [action('first'), action('second')] }),
-			delegate: { onSelect: () => assert.fail('Back must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Back must not select'), onHide: () => {} }
 		});
 		let radio: Radio | undefined;
 		widget.showDetails({
@@ -436,24 +482,25 @@ suite('TabbedActionListWidget', () => {
 				container.appendChild(radio.domNode);
 				return radio;
 			},
-			restoreFocus: () => widget.focusItem('second'),
+			restoreFocus: () => widget.focusItem('second')
 		});
 		assert.ok(radio);
 		radio.focusActiveItem();
-		const backKey = isWindows
-			? { key: 'ArrowLeft', keyCode: 37, altKey: true }
-			: { key: '-', keyCode: 189, ctrlKey: true, altKey: !isMacintosh };
+		const backKey = isWindows ? { key: 'ArrowLeft', keyCode: 37, altKey: true } : { key: '-', keyCode: 189, ctrlKey: true, altKey: !isMacintosh };
 		const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...backKey });
 		radio.optionElements[0].dispatchEvent(event);
 		await settleLayout();
 		const popup = contextView.getContextViewElement();
-		assert.deepStrictEqual({
-			prevented: event.defaultPrevented,
-			visible: widget.isVisible,
-			details: widget.isShowingDetails,
-			listFocused: document.activeElement === popup.querySelector('.monaco-list'),
-			focusedRow: popup.querySelector('.monaco-list-row.focused .title')?.textContent,
-		}, { prevented: true, visible: true, details: false, listFocused: true, focusedRow: 'second' });
+		assert.deepStrictEqual(
+			{
+				prevented: event.defaultPrevented,
+				visible: widget.isVisible,
+				details: widget.isShowingDetails,
+				listFocused: document.activeElement === popup.querySelector('.monaco-list'),
+				focusedRow: popup.querySelector('.monaco-list-row.focused .title')?.textContent
+			},
+			{ prevented: true, visible: true, details: false, listFocused: true, focusedRow: 'second' }
+		);
 	});
 
 	test('Left and Right belong to list rows, and the editor tab keys switch tabs', () => {
@@ -471,7 +518,7 @@ suite('TabbedActionListWidget', () => {
 				requested.push(item.item!.id);
 				return item.item?.id === 'details';
 			},
-			delegate: { onSelect: () => assert.fail('Arrows must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Arrows must not select'), onHide: () => {} }
 		});
 		const list = contextView.getContextViewElement().querySelector<HTMLElement>('.monaco-list')!;
 		const press = (init: KeyboardEventInit) => {
@@ -483,17 +530,18 @@ suite('TabbedActionListWidget', () => {
 		press({ key: 'ArrowDown', keyCode: 40 });
 		const withDetails = press({ key: 'ArrowRight', keyCode: 39 });
 		const tabsBeforeShortcut = [...tabChanges];
-		const nextTab = press(isMacintosh
-			? { key: 'ArrowRight', keyCode: 39, metaKey: true, altKey: true }
-			: { key: 'PageDown', keyCode: 34, ctrlKey: true });
-		assert.deepStrictEqual({ withoutDetails, withDetails, requested, tabsBeforeShortcut, nextTab, tabChanges }, {
-			withoutDetails: { left: false, right: false },
-			withDetails: true,
-			requested: ['plain', 'details'],
-			tabsBeforeShortcut: [],
-			nextTab: true,
-			tabChanges: ['Remote'],
-		});
+		const nextTab = press(isMacintosh ? { key: 'ArrowRight', keyCode: 39, metaKey: true, altKey: true } : { key: 'PageDown', keyCode: 34, ctrlKey: true });
+		assert.deepStrictEqual(
+			{ withoutDetails, withDetails, requested, tabsBeforeShortcut, nextTab, tabChanges },
+			{
+				withoutDetails: { left: false, right: false },
+				withDetails: true,
+				requested: ['plain', 'details'],
+				tabsBeforeShortcut: [],
+				nextTab: true,
+				tabChanges: ['Remote']
+			}
+		);
 		widget.hide();
 	});
 
@@ -510,20 +558,25 @@ suite('TabbedActionListWidget', () => {
 				items: [
 					action('promoted'),
 					{ ...action('other-models'), section: 'other', isSectionToggle: true },
-					...['a', 'b'].map(id => ({ ...action(id), section: 'other' })),
+					...['a', 'b'].map(id => ({ ...action(id), section: 'other' }))
 				],
-				listOptions: { collapsedByDefault: new Set(['other']), onDidToggleSection: (_, collapsed) => toggles.push(collapsed) },
+				listOptions: { collapsedByDefault: new Set(['other']), onDidToggleSection: (_, collapsed) => toggles.push(collapsed) }
 			}),
 			openItemDetails: item => {
 				requested.push(item.item!.id);
 				return false;
 			},
-			delegate: { onSelect: () => assert.fail('Arrows must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Arrows must not select'), onHide: () => {} }
 		});
 		const popup = contextView.getContextViewElement();
 		const list = popup.querySelector<HTMLElement>('.monaco-list')!;
 		const press = (key: 'ArrowLeft' | 'ArrowRight' | 'ArrowDown') => {
-			const event = new KeyboardEvent('keydown', { key, keyCode: key === 'ArrowLeft' ? 37 : key === 'ArrowRight' ? 39 : 40, bubbles: true, cancelable: true });
+			const event = new KeyboardEvent('keydown', {
+				key,
+				keyCode: key === 'ArrowLeft' ? 37 : key === 'ArrowRight' ? 39 : 40,
+				bubbles: true,
+				cancelable: true
+			});
 			list.dispatchEvent(event);
 			return event.defaultPrevented;
 		};
@@ -533,7 +586,7 @@ suite('TabbedActionListWidget', () => {
 			return {
 				visibleRows: focusedRow?.getAttribute('aria-setsize'),
 				focused: focusedRow?.querySelector('.title')?.textContent,
-				expanded: popup.querySelector('.monaco-list-row[aria-expanded]')?.getAttribute('aria-expanded'),
+				expanded: popup.querySelector('.monaco-list-row[aria-expanded]')?.getAttribute('aria-expanded')
 			};
 		};
 		const leftOnUnsectioned = press('ArrowLeft');
@@ -546,18 +599,21 @@ suite('TabbedActionListWidget', () => {
 		const rightOnChild = press('ArrowRight');
 		const collapseFromChild = press('ArrowLeft');
 		const afterCollapse = state();
-		assert.deepStrictEqual({ leftOnUnsectioned, leftOnCollapsed, expand, afterExpand, rightOnExpanded, rightOnChild, collapseFromChild, afterCollapse, toggles, requested }, {
-			leftOnUnsectioned: false,
-			leftOnCollapsed: false,
-			expand: true,
-			afterExpand: { visibleRows: '4', focused: 'other-models', expanded: 'true' },
-			rightOnExpanded: false,
-			rightOnChild: false,
-			collapseFromChild: true,
-			afterCollapse: { visibleRows: '2', focused: 'other-models', expanded: 'false' },
-			toggles: [false, true],
-			requested: ['a'],
-		});
+		assert.deepStrictEqual(
+			{ leftOnUnsectioned, leftOnCollapsed, expand, afterExpand, rightOnExpanded, rightOnChild, collapseFromChild, afterCollapse, toggles, requested },
+			{
+				leftOnUnsectioned: false,
+				leftOnCollapsed: false,
+				expand: true,
+				afterExpand: { visibleRows: '4', focused: 'other-models', expanded: 'true' },
+				rightOnExpanded: false,
+				rightOnChild: false,
+				collapseFromChild: true,
+				afterCollapse: { visibleRows: '2', focused: 'other-models', expanded: 'false' },
+				toggles: [false, true],
+				requested: ['a']
+			}
+		);
 		widget.hide();
 	});
 
@@ -565,7 +621,7 @@ suite('TabbedActionListWidget', () => {
 		const { widget, contextView } = createWidget(disposables);
 		let builds = 0;
 		let updated = false;
-		const item = { ...action('model'), toolbarActions: [toAction({ id: 'details', label: 'Details', run: () => { } })] };
+		const item = { ...action('model'), toolbarActions: [toAction({ id: 'details', label: 'Details', run: () => {} })] };
 		widget.show<ITestItem>({
 			user: 'test',
 			anchor: document.body,
@@ -575,15 +631,15 @@ suite('TabbedActionListWidget', () => {
 				builds++;
 				return { items: updated ? [item, action('new')] : [item] };
 			},
-			delegate: { onSelect: () => assert.fail('Details must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Details must not select'), onHide: () => {} }
 		});
 		const list = contextView.getContextViewElement().querySelector('.monaco-list');
 		let button: Button | undefined;
 		widget.showDetails({
 			label: 'Details',
 			backLabel: 'Back',
-			render: container => button = new Button(container, {}),
-			restoreFocus: () => widget.focusItemAction('model', 'details'),
+			render: container => (button = new Button(container, {})),
+			restoreFocus: () => widget.focusItemAction('model', 'details')
 		});
 		assert.ok(button);
 		button.focus();
@@ -592,14 +648,17 @@ suite('TabbedActionListWidget', () => {
 		const during = { builds, focused: button.hasFocus() };
 		contextView.getContextViewElement().querySelector<HTMLElement>('.tabbed-action-list-details-header .monaco-button')!.click();
 		await settleLayout();
-		assert.deepStrictEqual({
-			during,
-			builds,
-			visible: widget.isVisible,
-			sameList: list === contextView.getContextViewElement().querySelector('.monaco-list'),
-			focus: document.activeElement?.getAttribute('aria-label'),
-			rows: contextView.getContextViewElement().querySelectorAll('.monaco-list-row.action').length,
-		}, { during: { builds: 1, focused: true }, builds: 2, visible: true, sameList: true, focus: 'Details', rows: 2 });
+		assert.deepStrictEqual(
+			{
+				during,
+				builds,
+				visible: widget.isVisible,
+				sameList: list === contextView.getContextViewElement().querySelector('.monaco-list'),
+				focus: document.activeElement?.getAttribute('aria-label'),
+				rows: contextView.getContextViewElement().querySelectorAll('.monaco-list-row.action').length
+			},
+			{ during: { builds: 1, focused: true }, builds: 2, visible: true, sameList: true, focus: 'Details', rows: 2 }
+		);
 	});
 
 	for (const hoverTarget of ['row', 'toolbar'] as const) {
@@ -613,17 +672,17 @@ suite('TabbedActionListWidget', () => {
 				createActionList: () => ({
 					items: ['first', 'second'].map(id => ({
 						...action(id),
-						toolbarActions: [toAction({ id: 'details', label: `${id} details`, run: () => { } })],
+						toolbarActions: [toAction({ id: 'details', label: `${id} details`, run: () => {} })]
 					})),
-					listOptions: { tabThroughItemActions: true },
+					listOptions: { tabThroughItemActions: true }
 				}),
-				delegate: { onSelect: () => assert.fail('Back must not select'), onHide: () => { } },
+				delegate: { onSelect: () => assert.fail('Back must not select'), onHide: () => {} }
 			});
 			widget.showDetails({
 				label: 'Details',
 				backLabel: 'Back',
-				render: () => ({ dispose: () => { } }),
-				restoreFocus: () => widget.focusItemAction('first', 'details'),
+				render: () => ({ dispose: () => {} }),
+				restoreFocus: () => widget.focusItemAction('first', 'details')
 			});
 			const popup = contextView.getContextViewElement();
 			popup.querySelector<HTMLElement>('.tabbed-action-list-details-header .monaco-button')!.click();
@@ -632,12 +691,15 @@ suite('TabbedActionListWidget', () => {
 			const target = hoverTarget === 'toolbar' ? row.querySelector<HTMLElement>('.action-list-item-toolbar .action-label')! : row;
 			target.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, movementY: 1 }));
 			await settleLayout();
-			assert.deepStrictEqual({
-				restored,
-				visible: widget.isVisible,
-				listFocused: document.activeElement === popup.querySelector('.monaco-list'),
-				focusedRow: popup.querySelector('.monaco-list-row.focused .title')?.textContent,
-			}, { restored: 'first details', visible: true, listFocused: true, focusedRow: 'second' });
+			assert.deepStrictEqual(
+				{
+					restored,
+					visible: widget.isVisible,
+					listFocused: document.activeElement === popup.querySelector('.monaco-list'),
+					focusedRow: popup.querySelector('.monaco-list-row.focused .title')?.textContent
+				},
+				{ restored: 'first details', visible: true, listFocused: true, focusedRow: 'second' }
+			);
 		});
 	}
 
@@ -652,7 +714,7 @@ suite('TabbedActionListWidget', () => {
 				button = store.add(new Button(container, {}));
 				store.add(button.onDidClick(() => result.setCollapsed(false)));
 				return store;
-			},
+			}
 		});
 		assert.ok(button);
 		button.focus();
@@ -660,11 +722,14 @@ suite('TabbedActionListWidget', () => {
 		const during = { focused: button.hasFocus(), collapsed: result.body.inert, pageInert: !!button.element.closest('[inert]') };
 		result.contextView.getContextViewElement().querySelector<HTMLElement>('.tabbed-action-list-details-header .monaco-button')!.click();
 		await settleLayout();
-		assert.deepStrictEqual({ during, visible: result.widget.isVisible, collapsed: result.body.inert }, {
-			during: { focused: true, collapsed: true, pageInert: false },
-			visible: true,
-			collapsed: false,
-		});
+		assert.deepStrictEqual(
+			{ during, visible: result.widget.isVisible, collapsed: result.body.inert },
+			{
+				during: { focused: true, collapsed: true, pageInert: false },
+				visible: true,
+				collapsed: false
+			}
+		);
 	});
 
 	test('search Tab reaches row actions without opening a hover or selecting the row', () => {
@@ -677,23 +742,44 @@ suite('TabbedActionListWidget', () => {
 			initialTab: 'Models',
 			createActionList: () => ({
 				items: [
-					{ ...action('model'), toolbarActions: [toAction({ id: 'details', label: 'Details', run: () => { opened++; } })] },
-					{ ...action('other'), toolbarActions: [toAction({ id: 'otherDetails', label: 'Other Details', run: () => { } })] },
+					{
+						...action('model'),
+						toolbarActions: [
+							toAction({
+								id: 'details',
+								label: 'Details',
+								run: () => {
+									opened++;
+								}
+							})
+						]
+					},
+					{ ...action('other'), toolbarActions: [toAction({ id: 'otherDetails', label: 'Other Details', run: () => {} })] }
 				],
-				listOptions: { showFilter: true, filterAsCombobox: true, focusFilterOnOpen: true, tabThroughItemActions: true },
+				listOptions: { showFilter: true, filterAsCombobox: true, focusFilterOnOpen: true, tabThroughItemActions: true }
 			}),
-			delegate: { onSelect: () => assert.fail('Toolbar must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Toolbar must not select'), onHide: () => {} }
 		});
 		const input = contextView.getContextViewElement().querySelector<HTMLInputElement>('input')!;
-		const tabIndices = Array.from(contextView.getContextViewElement().querySelectorAll<HTMLElement>('.action-list-item-toolbar .action-label'), element => element.tabIndex);
+		const tabIndices = Array.from(
+			contextView.getContextViewElement().querySelectorAll<HTMLElement>('.action-list-item-toolbar .action-label'),
+			element => element.tabIndex
+		);
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true, cancelable: true }));
 		const toolbar = document.activeElement as HTMLElement;
 		const label = toolbar.ariaLabel;
 		toolbar.click();
 		toolbar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, shiftKey: true, bubbles: true, cancelable: true }));
-		assert.deepStrictEqual({ label, opened, inputFocused: document.activeElement === input, visible: widget.isVisible, tabIndices }, {
-			label: 'Details', opened: 1, inputFocused: true, visible: true, tabIndices: [0, -1],
-		});
+		assert.deepStrictEqual(
+			{ label, opened, inputFocused: document.activeElement === input, visible: widget.isVisible, tabIndices },
+			{
+				label: 'Details',
+				opened: 1,
+				inputFocused: true,
+				visible: true,
+				tabIndices: [0, -1]
+			}
+		);
 	});
 
 	test('keeps its rows when the page leaves no room beside the anchor', () => {
@@ -709,10 +795,13 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({ items: [action('first'), action('second')], listOptions: { showFilter: true } }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const rows = contextView.getContextViewElement().querySelectorAll('.monaco-list-row .title');
-		assert.deepStrictEqual(Array.from(rows, row => row.textContent), ['first', 'second']);
+		assert.deepStrictEqual(
+			Array.from(rows, row => row.textContent),
+			['first', 'second']
+		);
 	});
 
 	test('Enter activates the focused tab-bar action before document keybindings', () => {
@@ -723,9 +812,18 @@ suite('TabbedActionListWidget', () => {
 			anchor: document.body,
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
-			tabBarActions: [{ id: 'comparison', icon: Codicon.compare, tooltip: 'Compare Models', run: () => { activations++; } }],
+			tabBarActions: [
+				{
+					id: 'comparison',
+					icon: Codicon.compare,
+					tooltip: 'Compare Models',
+					run: () => {
+						activations++;
+					}
+				}
+			],
 			createActionList: () => ({ items: [action('model')] }),
-			delegate: { onSelect: () => assert.fail('The button must not select a model'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('The button must not select a model'), onHide: () => {} }
 		});
 		const button = contextView.getContextViewElement().querySelector<HTMLButtonElement>('.tabbed-action-list-tabbar-action')!;
 		button.focus();
@@ -733,9 +831,15 @@ suite('TabbedActionListWidget', () => {
 		const documentListener = sinon.spy();
 		disposables.add(addDisposableListener(getWindow(button).document, 'keydown', documentListener));
 		button.dispatchEvent(enter);
-		assert.deepStrictEqual({ activations, prevented: enter.defaultPrevented, bubbled: documentListener.called, visible: widget.isVisible }, {
-			activations: 1, prevented: true, bubbled: false, visible: true,
-		});
+		assert.deepStrictEqual(
+			{ activations, prevented: enter.defaultPrevented, bubbled: documentListener.called, visible: widget.isVisible },
+			{
+				activations: 1,
+				prevented: true,
+				bubbled: false,
+				visible: true
+			}
+		);
 	});
 
 	test('Space accepts the focused row without handling spaces in the search input', () => {
@@ -747,7 +851,12 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({ items: [action('first'), action('second')], listOptions: { showFilter: true } }),
-			delegate: { onSelect: item => { selected.push(item.id); }, onHide: () => { } },
+			delegate: {
+				onSelect: item => {
+					selected.push(item.id);
+				},
+				onHide: () => {}
+			}
 		});
 		const popup = contextView.getContextViewElement();
 		const list = popup.querySelector<HTMLElement>('.monaco-list')!;
@@ -758,27 +867,52 @@ suite('TabbedActionListWidget', () => {
 		input.focus();
 		const inputSpace = new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true, cancelable: true });
 		input.dispatchEvent(inputSpace);
-		assert.deepStrictEqual({ selected, prevented: space.defaultPrevented, inputPrevented: inputSpace.defaultPrevented, visible: widget.isVisible }, {
-			selected: ['first'], prevented: true, inputPrevented: false, visible: true,
-		});
+		assert.deepStrictEqual(
+			{ selected, prevented: space.defaultPrevented, inputPrevented: inputSpace.defaultPrevented, visible: widget.isVisible },
+			{
+				selected: ['first'],
+				prevented: true,
+				inputPrevented: false,
+				visible: true
+			}
+		);
 	});
 
 	test('rebuilding preserves toggle focus without preventing Search from focusing its input', () => {
 		const { widget, contextView } = createWidget(disposables);
 		let comparison = false;
 		let search = false;
-		const show = () => widget.show<ITestItem>({
-			user: 'test',
-			anchor: document.body,
-			tabs: [{ id: 'Models' }],
-			initialTab: 'Models',
-			tabBarActions: [
-				{ id: 'comparison', icon: Codicon.compare, tooltip: 'Compare Models', checked: comparison, preserveFocus: true, run: () => { comparison = !comparison; show(); } },
-				{ id: 'search', icon: Codicon.search, tooltip: 'Search Models', run: () => { search = true; show(); } },
-			],
-			createActionList: () => ({ items: [action('model')], listOptions: { showFilter: search, focusFilterOnOpen: search } }),
-			delegate: { onSelect: () => assert.fail('The toolbar must not select a model'), onHide: () => { } },
-		});
+		const show = () =>
+			widget.show<ITestItem>({
+				user: 'test',
+				anchor: document.body,
+				tabs: [{ id: 'Models' }],
+				initialTab: 'Models',
+				tabBarActions: [
+					{
+						id: 'comparison',
+						icon: Codicon.compare,
+						tooltip: 'Compare Models',
+						checked: comparison,
+						preserveFocus: true,
+						run: () => {
+							comparison = !comparison;
+							show();
+						}
+					},
+					{
+						id: 'search',
+						icon: Codicon.search,
+						tooltip: 'Search Models',
+						run: () => {
+							search = true;
+							show();
+						}
+					}
+				],
+				createActionList: () => ({ items: [action('model')], listOptions: { showFilter: search, focusFilterOnOpen: search } }),
+				delegate: { onSelect: () => assert.fail('The toolbar must not select a model'), onHide: () => {} }
+			});
 		show();
 		const button = (id: string) => contextView.getContextViewElement().querySelector<HTMLButtonElement>(`[data-id="${id}"]`)!;
 		const enter = () => new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true });
@@ -791,10 +925,16 @@ suite('TabbedActionListWidget', () => {
 		button('search').focus();
 		button('search').dispatchEvent(enter());
 		const popup = contextView.getContextViewElement();
-		assert.deepStrictEqual({ states, searchFocused: getWindow(popup).document.activeElement === popup.querySelector('input') }, {
-			states: [{ comparison: true, focused: true }, { comparison: false, focused: true }],
-			searchFocused: true,
-		});
+		assert.deepStrictEqual(
+			{ states, searchFocused: getWindow(popup).document.activeElement === popup.querySelector('input') },
+			{
+				states: [
+					{ comparison: true, focused: true },
+					{ comparison: false, focused: true }
+				],
+				searchFocused: true
+			}
+		);
 	});
 
 	test('Space dismisses the header hint without accepting the focused row', () => {
@@ -810,22 +950,38 @@ suite('TabbedActionListWidget', () => {
 				items: [action('model')],
 				listOptions: {
 					headerText: 'Changing models resets the prompt cache.',
-					headerDismiss: () => { dismissals++; },
-				},
+					headerDismiss: () => {
+						dismissals++;
+					}
+				}
 			}),
-			delegate: { onSelect: item => { selected.push(item.id); }, onHide: () => { } },
+			delegate: {
+				onSelect: item => {
+					selected.push(item.id);
+				},
+				onHide: () => {}
+			}
 		});
 		const popup = contextView.getContextViewElement();
 		const dismiss = popup.querySelector<HTMLElement>('.action-list-header-dismiss')!;
 		dismiss.focus();
 		dismiss.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true, cancelable: true }));
-		assert.deepStrictEqual({
-			dismissals, selected, visible: widget.isVisible,
-			headerVisible: !!popup.querySelector('.action-list-header'),
-			listFocused: getWindow(popup).document.activeElement === popup.querySelector('.monaco-list'),
-		}, {
-			dismissals: 1, selected: [], visible: true, headerVisible: false, listFocused: true,
-		});
+		assert.deepStrictEqual(
+			{
+				dismissals,
+				selected,
+				visible: widget.isVisible,
+				headerVisible: !!popup.querySelector('.action-list-header'),
+				listFocused: getWindow(popup).document.activeElement === popup.querySelector('.monaco-list')
+			},
+			{
+				dismissals: 1,
+				selected: [],
+				visible: true,
+				headerVisible: false,
+				listFocused: true
+			}
+		);
 	});
 
 	test('Enter on a row switch is left to the switch instead of selecting the row', () => {
@@ -837,9 +993,20 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({
-				items: [{ ...action('model'), inlineToggle: { label: 'Use in Auto', checked: true, onChange: checked => { changes.push(checked); } } }],
+				items: [
+					{
+						...action('model'),
+						inlineToggle: {
+							label: 'Use in Auto',
+							checked: true,
+							onChange: checked => {
+								changes.push(checked);
+							}
+						}
+					}
+				]
 			}),
-			delegate: { onSelect: () => assert.fail('The switch must not select the row'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('The switch must not select the row'), onHide: () => {} }
 		});
 		const toggle = contextView.getContextViewElement().querySelector<HTMLButtonElement>('.action-list-item-inline-toggle .monaco-switch')!;
 		toggle.focus();
@@ -849,9 +1016,15 @@ suite('TabbedActionListWidget', () => {
 		if (!enter.defaultPrevented) {
 			toggle.click();
 		}
-		assert.deepStrictEqual({ enterPrevented: enter.defaultPrevented, changes, checked: toggle.getAttribute('aria-checked'), visible: widget.isVisible }, {
-			enterPrevented: false, changes: [false], checked: 'false', visible: true,
-		});
+		assert.deepStrictEqual(
+			{ enterPrevented: enter.defaultPrevented, changes, checked: toggle.getAttribute('aria-checked'), visible: widget.isVisible },
+			{
+				enterPrevented: false,
+				changes: [false],
+				checked: 'false',
+				visible: true
+			}
+		);
 	});
 
 	test('details scroll independently and retain a fixed Back button', async () => {
@@ -866,7 +1039,7 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({ items: [action('model')], listOptions: { anchorPosition: AnchorPosition.BELOW } }),
-			delegate: { onSelect: () => assert.fail('Scrolling must not select'), onHide: () => { } },
+			delegate: { onSelect: () => assert.fail('Scrolling must not select'), onHide: () => {} }
 		});
 		widget.showDetails({
 			label: 'Details',
@@ -879,8 +1052,8 @@ suite('TabbedActionListWidget', () => {
 			},
 			render: container => {
 				container.style.height = '1200px';
-				return { dispose: () => { } };
-			},
+				return { dispose: () => {} };
+			}
 		});
 		await settleLayout();
 		const popup = contextView.getContextViewElement();
@@ -892,17 +1065,33 @@ suite('TabbedActionListWidget', () => {
 		const before = buttonBounds.top;
 		const titleBefore = title.getBoundingClientRect().top;
 		back.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', keyCode: 34, bubbles: true, cancelable: true }));
-		assert.deepStrictEqual({
-			scrolled: viewport.scrollTop > 0,
-			backStationary: back.getBoundingClientRect().top === before,
-			titleStationary: title.getBoundingClientRect().top === titleBefore,
-			iconOnly: back.textContent === '' && back.classList.contains('codicon-arrow-left'),
-			sharedIconLayout: !!back.closest('.monaco-action-bar') && iconStyle.display === 'flex' && iconStyle.alignItems === 'center'
-				&& iconStyle.paddingTop === iconStyle.paddingBottom && iconStyle.paddingLeft === iconStyle.paddingRight,
-			backLabel: back.getAttribute('aria-label'),
-			details: widget.isShowingDetails,
-			mainHidden: popup.querySelector('.tabbed-action-list-main')?.getAttribute('aria-hidden'),
-		}, { scrolled: true, backStationary: true, titleStationary: true, iconOnly: true, sharedIconLayout: true, backLabel: `Back (${getTabbedActionListKeybindingLabels(new MockKeybindingService()).back})`, details: true, mainHidden: 'true' });
+		assert.deepStrictEqual(
+			{
+				scrolled: viewport.scrollTop > 0,
+				backStationary: back.getBoundingClientRect().top === before,
+				titleStationary: title.getBoundingClientRect().top === titleBefore,
+				iconOnly: back.textContent === '' && back.classList.contains('codicon-arrow-left'),
+				sharedIconLayout:
+					!!back.closest('.monaco-action-bar') &&
+					iconStyle.display === 'flex' &&
+					iconStyle.alignItems === 'center' &&
+					iconStyle.paddingTop === iconStyle.paddingBottom &&
+					iconStyle.paddingLeft === iconStyle.paddingRight,
+				backLabel: back.getAttribute('aria-label'),
+				details: widget.isShowingDetails,
+				mainHidden: popup.querySelector('.tabbed-action-list-main')?.getAttribute('aria-hidden')
+			},
+			{
+				scrolled: true,
+				backStationary: true,
+				titleStationary: true,
+				iconOnly: true,
+				sharedIconLayout: true,
+				backLabel: `Back (${getTabbedActionListKeybindingLabels(new MockKeybindingService()).back})`,
+				details: true,
+				mainHidden: 'true'
+			}
+		);
 	});
 
 	test('details keep the height of a list taller than their own content', async () => {
@@ -920,7 +1109,7 @@ suite('TabbedActionListWidget', () => {
 			sizingTab: 'Models',
 			// The full window height lets the list outgrow the details' cap, as it does in a tall window.
 			createActionList: () => ({ items, listOptions: { anchorPosition: AnchorPosition.BELOW, useFullHeight: true } }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const popup = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!;
 		const listHeight = popup.offsetHeight;
@@ -929,13 +1118,16 @@ suite('TabbedActionListWidget', () => {
 			backLabel: 'Back',
 			render: container => {
 				container.style.height = '60px';
-				return { dispose: () => { } };
-			},
+				return { dispose: () => {} };
+			}
 		});
 		await settleLayout();
 		const detailsHeight = popup.offsetHeight;
 		widget.hideDetails();
-		assert.deepStrictEqual({ listTallerThanCap: listHeight > 400, detailsHeight, backHeight: popup.offsetHeight }, { listTallerThanCap: true, detailsHeight: listHeight, backHeight: listHeight });
+		assert.deepStrictEqual(
+			{ listTallerThanCap: listHeight > 400, detailsHeight, backHeight: popup.offsetHeight },
+			{ listTallerThanCap: true, detailsHeight: listHeight, backHeight: listHeight }
+		);
 	});
 
 	test('details stay anchored after their rendered header height settles', async () => {
@@ -947,7 +1139,7 @@ suite('TabbedActionListWidget', () => {
 			},
 			hideContextView: () => view.hide(),
 			getContextViewElement: () => view.getViewElement(),
-			layout: () => view.layout(),
+			layout: () => view.layout()
 		});
 		const { widget } = createWidget(disposables, true, service);
 		const anchor = document.createElement('button');
@@ -964,9 +1156,9 @@ suite('TabbedActionListWidget', () => {
 			isBodyCollapsed: () => true,
 			renderFooter: container => {
 				container.style.height = '24px';
-				return { dispose: () => { } };
+				return { dispose: () => {} };
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const title = document.createElement('span');
 		title.style.height = '50px';
@@ -982,20 +1174,26 @@ suite('TabbedActionListWidget', () => {
 			},
 			render: container => {
 				container.style.height = '60px';
-				return { dispose: () => { } };
+				return { dispose: () => {} };
 			},
 			focus: container => {
 				focusState = { gap: gap(), detailsVisible: !!container.parentElement?.classList.contains('showing-details') };
 				container.focus();
-			},
+			}
 		});
 		await settleLayout();
 		const before = gap();
 		title.style.height = '22px';
 		await settleLayout();
-		assert.deepStrictEqual({ focusState, before, after: gap(), visible: widget.isVisible }, {
-			focusState: { gap: 0, detailsVisible: true }, before: 0, after: 0, visible: true,
-		});
+		assert.deepStrictEqual(
+			{ focusState, before, after: gap(), visible: widget.isVisible },
+			{
+				focusState: { gap: 0, detailsVisible: true },
+				before: 0,
+				after: 0,
+				visible: true
+			}
+		);
 	});
 
 	test('show() makes the popup visible and hide() dismisses it', () => {
@@ -1010,7 +1208,7 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Local' }, { id: 'Remote' }],
 			initialTab: 'Local',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		assert.strictEqual(widget.isVisible, true);
 
@@ -1030,14 +1228,14 @@ suite('TabbedActionListWidget', () => {
 			initialTab: 'Local',
 			widgetClassNames: () => ['custom-picker', ACTION_WIDGET_DROPDOWN_MOTION_CLASS],
 			createActionList: () => ({ items: [action('item')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		};
 		const read = () => {
 			const popup = contextView.getContextViewElement().querySelector('.action-widget')!;
 			return {
 				animated: popup.classList.contains(ACTION_WIDGET_ANIMATED_CLASS),
 				dropdown: popup.classList.contains(ACTION_WIDGET_DROPDOWN_MOTION_CLASS),
-				custom: popup.classList.contains('custom-picker'),
+				custom: popup.classList.contains('custom-picker')
 			};
 		};
 		widget.show<ITestItem>(options);
@@ -1046,11 +1244,14 @@ suite('TabbedActionListWidget', () => {
 		const swapped = read();
 		widget.hide();
 		widget.show<ITestItem>(options);
-		assert.deepStrictEqual({ initial, swapped, reopened: read() }, {
-			initial: { animated: true, dropdown: true, custom: true },
-			swapped: { animated: false, dropdown: false, custom: true },
-			reopened: { animated: true, dropdown: true, custom: true },
-		});
+		assert.deepStrictEqual(
+			{ initial, swapped, reopened: read() },
+			{
+				initial: { animated: true, dropdown: true, custom: true },
+				swapped: { animated: false, dropdown: false, custom: true },
+				reopened: { animated: true, dropdown: true, custom: true }
+			}
+		);
 		widget.hide();
 	});
 
@@ -1067,7 +1268,7 @@ suite('TabbedActionListWidget', () => {
 			initialTab: 'Models',
 			contextViewLayer: 1,
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		assert.strictEqual(contextView.activeLayer, 1);
 		assert.strictEqual(contextView.activeLayer, 1);
@@ -1087,7 +1288,7 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Local' }, { id: 'Remote' }],
 			initialTab: 'Local',
 			createActionList: () => ({ items: [action('first'), action('second')] }),
-			delegate: { onSelect: item => selected.push(item.id), onHide: () => { } },
+			delegate: { onSelect: item => selected.push(item.id), onHide: () => {} }
 		});
 		const container = contextView.getContextViewElement();
 		container.style.cssText = 'position: fixed; top: 20px; left: 20px; z-index: 10000;';
@@ -1108,19 +1309,22 @@ suite('TabbedActionListWidget', () => {
 			const enter = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true });
 			input.dispatchEvent(enter);
 
-			assert.deepStrictEqual({
-				inputFocusedAfterNavigation,
-				downPrevented: down.defaultPrevented,
-				enterPrevented: enter.defaultPrevented,
-				selected,
-				visible: widget.isVisible,
-			}, {
-				inputFocusedAfterNavigation: true,
-				downPrevented: true,
-				enterPrevented: true,
-				selected: [matches[matches.length - 1]],
-				visible: false,
-			});
+			assert.deepStrictEqual(
+				{
+					inputFocusedAfterNavigation,
+					downPrevented: down.defaultPrevented,
+					enterPrevented: enter.defaultPrevented,
+					selected,
+					visible: widget.isVisible
+				},
+				{
+					inputFocusedAfterNavigation: true,
+					downPrevented: true,
+					enterPrevented: true,
+					selected: [matches[matches.length - 1]],
+					visible: false
+				}
+			);
 		});
 	}
 
@@ -1135,14 +1339,17 @@ suite('TabbedActionListWidget', () => {
 			{ key: 'ArrowDown', keyCode: 40, shiftKey: true },
 			{ key: 'a', keyCode: 65, metaKey: true },
 			{ key: 'Enter', keyCode: 13, isComposing: true },
-			{ key: 'Enter', keyCode: 229 },
+			{ key: 'Enter', keyCode: 229 }
 		].map(init => {
 			const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
 			input.dispatchEvent(event);
 			return event;
 		});
 		input.dispatchEvent(new Event('compositionstart'));
-		for (const init of [{ key: 'Enter', keyCode: 13 }, { key: 'Escape', keyCode: 27 }]) {
+		for (const init of [
+			{ key: 'Enter', keyCode: 13 },
+			{ key: 'Escape', keyCode: 27 }
+		]) {
 			const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
 			input.dispatchEvent(event);
 			events.push(event);
@@ -1151,25 +1358,28 @@ suite('TabbedActionListWidget', () => {
 		const visibleBeforeEscape = widget.isVisible;
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 
-		assert.deepStrictEqual({
-			prevented: events.filter(event => event.defaultPrevented).map(event => event.key),
-			tabChanges,
-			selected,
-			visibleBeforeEscape,
-			visibleAfterEscape: widget.isVisible,
-		}, {
-			prevented: [],
-			tabChanges: [],
-			selected: [],
-			visibleBeforeEscape: true,
-			visibleAfterEscape: false,
-		});
+		assert.deepStrictEqual(
+			{
+				prevented: events.filter(event => event.defaultPrevented).map(event => event.key),
+				tabChanges,
+				selected,
+				visibleBeforeEscape,
+				visibleAfterEscape: widget.isVisible
+			},
+			{
+				prevented: [],
+				tabChanges: [],
+				selected: [],
+				visibleBeforeEscape: true,
+				visibleAfterEscape: false
+			}
+		);
 	});
 
 	for (const scenario of [
 		{ showCheckedItemHover: true, checked: true, shown: true },
 		{ showCheckedItemHover: false, checked: true, shown: false },
-		{ showCheckedItemHover: true, checked: false, shown: false },
+		{ showCheckedItemHover: true, checked: false, shown: false }
 	]) {
 		test(`checked hover on open: ${JSON.stringify(scenario)}`, () => {
 			const { widget, contextView } = createWidget(disposables);
@@ -1184,28 +1394,34 @@ suite('TabbedActionListWidget', () => {
 				initialTab: 'Models',
 				showCheckedItemHover: scenario.showCheckedItemHover,
 				createActionList: () => ({
-					items: [action('first'), {
-						...action('active'),
-						item: { id: 'active', checked: scenario.checked },
-						hover: {
-							expandable: true,
-							content: () => {
-								renders++;
-								const content = document.createElement('div');
-								content.textContent = 'Active model details';
-								return content;
-							},
-						},
-					}],
+					items: [
+						action('first'),
+						{
+							...action('active'),
+							item: { id: 'active', checked: scenario.checked },
+							hover: {
+								expandable: true,
+								content: () => {
+									renders++;
+									const content = document.createElement('div');
+									content.textContent = 'Active model details';
+									return content;
+								}
+							}
+						}
+					]
 				}),
-				delegate: { onSelect: () => { }, onHide: () => { } },
+				delegate: { onSelect: () => {}, onHide: () => {} }
 			});
 			const panel = contextView.getContextViewElement().querySelector<HTMLElement>('.action-list-submenu-panel')!;
-			assert.deepStrictEqual({
-				shown: panel.style.display !== 'none',
-				renders,
-				focusInPanel: panel.contains(document.activeElement),
-			}, { shown: scenario.shown, renders: scenario.shown ? 1 : 0, focusInPanel: false });
+			assert.deepStrictEqual(
+				{
+					shown: panel.style.display !== 'none',
+					renders,
+					focusInPanel: panel.contains(document.activeElement)
+				},
+				{ shown: scenario.shown, renders: scenario.shown ? 1 : 0, focusInPanel: false }
+			);
 			widget.hide();
 		});
 	}
@@ -1229,9 +1445,12 @@ suite('TabbedActionListWidget', () => {
 				if (forSizing) {
 					sizingBuilds++;
 				}
-				return { items: Array.from({ length: itemCount }, (_, index) => action(`item-${index}`)), listOptions: { anchorPosition: AnchorPosition.ABOVE } };
+				return {
+					items: Array.from({ length: itemCount }, (_, index) => action(`item-${index}`)),
+					listOptions: { anchorPosition: AnchorPosition.ABOVE }
+				};
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const popup = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!;
 		const initialHeight = popup.offsetHeight;
@@ -1240,10 +1459,13 @@ suite('TabbedActionListWidget', () => {
 		widget.refreshActiveList({ preserveSize: true });
 		const preserved = { sameHeight: popup.offsetHeight === initialHeight, sizingBuilds: sizingBuilds - initialBuilds };
 		widget.refreshActiveList();
-		assert.deepStrictEqual({ preserved, remeasured: { grew: popup.offsetHeight > initialHeight, sizingBuilds: sizingBuilds - initialBuilds } }, {
-			preserved: { sameHeight: true, sizingBuilds: 0 },
-			remeasured: { grew: true, sizingBuilds: 1 },
-		});
+		assert.deepStrictEqual(
+			{ preserved, remeasured: { grew: popup.offsetHeight > initialHeight, sizingBuilds: sizingBuilds - initialBuilds } },
+			{
+				preserved: { sameHeight: true, sizingBuilds: 0 },
+				remeasured: { grew: true, sizingBuilds: 1 }
+			}
+		);
 	});
 
 	test('a refresh deferred while details are open keeps its size-preserving request', () => {
@@ -1265,27 +1487,40 @@ suite('TabbedActionListWidget', () => {
 				if (forSizing) {
 					sizingBuilds++;
 				}
-				return { items: Array.from({ length: itemCount }, (_, index) => action(`item-${index}`)), listOptions: { anchorPosition: AnchorPosition.ABOVE } };
+				return {
+					items: Array.from({ length: itemCount }, (_, index) => action(`item-${index}`)),
+					listOptions: { anchorPosition: AnchorPosition.ABOVE }
+				};
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const popup = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!;
 		const initialHeight = popup.offsetHeight;
 		const refreshWhileDetailsOpen = (options?: { preserveSize: boolean; preserveScrollPosition: boolean }) => {
-			widget.showDetails({ label: 'Details', backLabel: 'Back', render: container => { container.textContent = 'Details'; return { dispose: () => { } }; } });
+			widget.showDetails({
+				label: 'Details',
+				backLabel: 'Back',
+				render: container => {
+					container.textContent = 'Details';
+					return { dispose: () => {} };
+				}
+			});
 			itemCount++;
 			widget.refreshActiveList(options);
 			const builds = sizingBuilds;
 			widget.hideDetails();
 			return { sameHeight: popup.offsetHeight === initialHeight, sizingBuilds: sizingBuilds - builds };
 		};
-		assert.deepStrictEqual({
-			preserved: refreshWhileDetailsOpen({ preserveSize: true, preserveScrollPosition: true }),
-			remeasured: refreshWhileDetailsOpen(),
-		}, {
-			preserved: { sameHeight: true, sizingBuilds: 0 },
-			remeasured: { sameHeight: false, sizingBuilds: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				preserved: refreshWhileDetailsOpen({ preserveSize: true, preserveScrollPosition: true }),
+				remeasured: refreshWhileDetailsOpen()
+			},
+			{
+				preserved: { sameHeight: true, sizingBuilds: 0 },
+				remeasured: { sameHeight: false, sizingBuilds: 1 }
+			}
+		);
 	});
 
 	test('refresh keeps the popup open when rebuilding removes the focused card control', async () => {
@@ -1307,15 +1542,17 @@ suite('TabbedActionListWidget', () => {
 					control.remove();
 				}
 				return {
-					items: [{
-						...action('active'),
-						item: { id: 'active', checked: true },
-						hover: refreshed ? undefined : { content: control, expandable: true },
-					}],
-					listOptions: { persistentHover: true },
+					items: [
+						{
+							...action('active'),
+							item: { id: 'active', checked: true },
+							hover: refreshed ? undefined : { content: control, expandable: true }
+						}
+					],
+					listOptions: { persistentHover: true }
 				};
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const popup = contextView.getContextViewElement();
 		control.focus();
@@ -1323,11 +1560,14 @@ suite('TabbedActionListWidget', () => {
 		widget.refreshActiveList();
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			visible: widget.isVisible,
-			focusInPopup: popup.contains(document.activeElement),
-			cardClosed: popup.querySelector<HTMLElement>('.action-list-submenu-panel')?.style.display === 'none',
-		}, { visible: true, focusInPopup: true, cardClosed: true });
+		assert.deepStrictEqual(
+			{
+				visible: widget.isVisible,
+				focusInPopup: popup.contains(document.activeElement),
+				cardClosed: popup.querySelector<HTMLElement>('.action-list-submenu-panel')?.style.display === 'none'
+			},
+			{ visible: true, focusInPopup: true, cardClosed: true }
+		);
 		widget.hide();
 	});
 
@@ -1346,14 +1586,16 @@ suite('TabbedActionListWidget', () => {
 				initialTab: 'Models',
 				showCheckedItemHover: true,
 				createActionList: () => ({
-					items: [{
-						...action('model'),
-						item: { id: 'model', checked: true },
-						hover: { content: button, expandable: true },
-					}],
-					listOptions: { persistentHover: true },
+					items: [
+						{
+							...action('model'),
+							item: { id: 'model', checked: true },
+							hover: { content: button, expandable: true }
+						}
+					],
+					listOptions: { persistentHover: true }
 				}),
-				delegate: { onSelect: () => { }, onHide: () => { } },
+				delegate: { onSelect: () => {}, onHide: () => {} }
 			});
 			const popup = contextView.getContextViewElement();
 			const panel = popup.querySelector<HTMLElement>('.action-list-submenu-panel')!;
@@ -1364,14 +1606,17 @@ suite('TabbedActionListWidget', () => {
 			const afterFirstEscape = {
 				visible: widget.isVisible,
 				panelHidden: panel.style.display === 'none',
-				listFocused: popup.querySelector('.monaco-list') === document.activeElement,
+				listFocused: popup.querySelector('.monaco-list') === document.activeElement
 			};
 			document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 
-			assert.deepStrictEqual({ afterFirstEscape, visibleAfterSecondEscape: widget.isVisible }, {
-				afterFirstEscape: { visible: true, panelHidden: true, listFocused: true },
-				visibleAfterSecondEscape: false,
-			});
+			assert.deepStrictEqual(
+				{ afterFirstEscape, visibleAfterSecondEscape: widget.isVisible },
+				{
+					afterFirstEscape: { visible: true, panelHidden: true, listFocused: true },
+					visibleAfterSecondEscape: false
+				}
+			);
 		});
 	}
 
@@ -1394,11 +1639,15 @@ suite('TabbedActionListWidget', () => {
 				initialTab: 'Models',
 				showCheckedItemHover: true,
 				createActionList: () => {
-					const model = { ...action('model'), item: { id: 'model', checked: true }, hover: { content, expandable: true, preserveVerticalPosition: true } };
+					const model = {
+						...action('model'),
+						item: { id: 'model', checked: true },
+						hover: { content, expandable: true, preserveVerticalPosition: true }
+					};
 					const others = ['one', 'two', 'three'].map(action);
 					return { items: pinned ? [model, ...others] : [...others, model], listOptions: { showFilter: false, persistentHover: true } };
 				},
-				delegate: { onSelect: () => { }, onHide: () => { } },
+				delegate: { onSelect: () => {}, onHide: () => {} }
 			});
 			button.focus();
 			const popup = contextView.getContextViewElement();
@@ -1413,19 +1662,22 @@ suite('TabbedActionListWidget', () => {
 			await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => mainWindow.requestAnimationFrame(() => resolve())));
 			const after = panel.getBoundingClientRect();
 
-			assert.deepStrictEqual({
-				visible: widget.isVisible,
-				sameContent: panel.contains(content),
-				buttonFocused: document.activeElement === button,
-				stationary: Math.abs(before.x - after.x) < 1 && Math.abs(before.y - after.y) < 1,
-				animated,
-			}, {
-				visible: true,
-				sameContent: true,
-				buttonFocused: true,
-				stationary: true,
-				animated: !motionReduced && !mainWindow.matchMedia('(prefers-reduced-motion: reduce)').matches,
-			});
+			assert.deepStrictEqual(
+				{
+					visible: widget.isVisible,
+					sameContent: panel.contains(content),
+					buttonFocused: document.activeElement === button,
+					stationary: Math.abs(before.x - after.x) < 1 && Math.abs(before.y - after.y) < 1,
+					animated
+				},
+				{
+					visible: true,
+					sameContent: true,
+					buttonFocused: true,
+					stationary: true,
+					animated: !motionReduced && !mainWindow.matchMedia('(prefers-reduced-motion: reduce)').matches
+				}
+			);
 			widget.hide();
 		});
 	}
@@ -1441,9 +1693,9 @@ suite('TabbedActionListWidget', () => {
 			tabs: [{ id: 'Models' }],
 			initialTab: 'Models',
 			createActionList: () => ({
-				items: [action('model')],
+				items: [action('model')]
 			}),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		const updateItems = sinon.spy(ActionList.prototype, 'updateItems');
 		try {
@@ -1468,11 +1720,11 @@ suite('TabbedActionListWidget', () => {
 			anchor,
 			tabs: [{ id: 'Local' }, { id: 'Remote' }],
 			initialTab: 'Remote',
-			createActionList: (tab) => {
+			createActionList: tab => {
 				calls.push(tab);
 				return { items: [action(tab)] };
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		assert.deepStrictEqual(calls, ['Remote']);
@@ -1492,7 +1744,7 @@ suite('TabbedActionListWidget', () => {
 			initialTab: 'Local',
 			widgetClassNames: tab => ['picker', `tab-${tab}`, ...(dimmed ? ['dimmed'] : [])],
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const classes = () => {
@@ -1514,8 +1766,8 @@ suite('TabbedActionListWidget', () => {
 			{
 				onShow: [ACTION_WIDGET_ANIMATED_CLASS, 'picker', 'tab-Local'],
 				afterRefresh: [ACTION_WIDGET_ANIMATED_CLASS, 'dimmed', 'picker', 'tab-Local'],
-				afterTabSwitch: ['dimmed', 'picker', 'tab-Remote'],
-			},
+				afterTabSwitch: ['dimmed', 'picker', 'tab-Remote']
+			}
 		);
 	});
 
@@ -1523,13 +1775,16 @@ suite('TabbedActionListWidget', () => {
 		const { body, button } = createCollapsibleWidget(disposables, false, true);
 		body.querySelector<HTMLElement>('.monaco-button')!.focus();
 
-		assert.deepStrictEqual({
-			height: body.offsetHeight,
-			inert: body.inert,
-			visibility: mainWindow.getComputedStyle(body).visibility,
-			focused: document.activeElement === button,
-			animations: body.getAnimations().length,
-		}, { height: 0, inert: true, visibility: 'hidden', focused: true, animations: 0 });
+		assert.deepStrictEqual(
+			{
+				height: body.offsetHeight,
+				inert: body.inert,
+				visibility: mainWindow.getComputedStyle(body).visibility,
+				focused: document.activeElement === button,
+				animations: body.getAnimations().length
+			},
+			{ height: 0, inert: true, visibility: 'hidden', focused: true, animations: 0 }
+		);
 	});
 
 	for (const motionReduced of [false, true]) {
@@ -1550,7 +1805,7 @@ suite('TabbedActionListWidget', () => {
 				bodyHeight: body.offsetHeight,
 				inert: body.inert,
 				focused: document.activeElement === button,
-				visibility: mainWindow.getComputedStyle(body).visibility,
+				visibility: mainWindow.getComputedStyle(body).visibility
 			};
 
 			setCollapsed(false);
@@ -1561,31 +1816,34 @@ suite('TabbedActionListWidget', () => {
 			await settleLayout();
 			const panelBounds = panel.getBoundingClientRect();
 			const rowBounds = body.querySelector<HTMLElement>('.monaco-list-row.panel-anchor')!.getBoundingClientRect();
-			assert.deepStrictEqual({
-				collapseAnimated,
-				expandAnimated,
-				hoverDeferred,
-				hoverCentered: Math.abs(panelBounds.top + panelBounds.height / 2 - rowBounds.top - rowBounds.height / 2) < 1,
-				hoverAligned: Math.abs(panelBounds.left - popup.getBoundingClientRect().right) < 1,
-				collapsed,
-				expanded: {
-					height: popup.offsetHeight,
-					bodyHeight: body.offsetHeight,
-					listHeight: list.offsetHeight,
-					inert: body.inert,
-					focused: document.activeElement === button,
-					visibility: mainWindow.getComputedStyle(body).visibility,
-					visible: widget.isVisible,
+			assert.deepStrictEqual(
+				{
+					collapseAnimated,
+					expandAnimated,
+					hoverDeferred,
+					hoverCentered: Math.abs(panelBounds.top + panelBounds.height / 2 - rowBounds.top - rowBounds.height / 2) < 1,
+					hoverAligned: Math.abs(panelBounds.left - popup.getBoundingClientRect().right) < 1,
+					collapsed,
+					expanded: {
+						height: popup.offsetHeight,
+						bodyHeight: body.offsetHeight,
+						listHeight: list.offsetHeight,
+						inert: body.inert,
+						focused: document.activeElement === button,
+						visibility: mainWindow.getComputedStyle(body).visibility,
+						visible: widget.isVisible
+					}
 				},
-			}, {
-				collapseAnimated: !motionReduced,
-				expandAnimated: !motionReduced,
-				hoverDeferred: !motionReduced,
-				hoverCentered: true,
-				hoverAligned: true,
-				collapsed: { height: initialHeight - bodyHeight, bodyHeight: 0, inert: true, focused: true, visibility: 'hidden' },
-				expanded: { height: initialHeight, bodyHeight, listHeight, inert: false, focused: true, visibility: 'visible', visible: true },
-			});
+				{
+					collapseAnimated: !motionReduced,
+					expandAnimated: !motionReduced,
+					hoverDeferred: !motionReduced,
+					hoverCentered: true,
+					hoverAligned: true,
+					collapsed: { height: initialHeight - bodyHeight, bodyHeight: 0, inert: true, focused: true, visibility: 'hidden' },
+					expanded: { height: initialHeight, bodyHeight, listHeight, inert: false, focused: true, visibility: 'visible', visible: true }
+				}
+			);
 		});
 	}
 
@@ -1606,21 +1864,24 @@ suite('TabbedActionListWidget', () => {
 		const fromHeight = Number.parseFloat(String((expand.effect as KeyframeEffect).getKeyframes()[0].height));
 		expand.finish();
 		await settleLayout();
-		assert.deepStrictEqual({
-			intermediateHeight: halfwayHeight > 0 && halfwayHeight < initialHeight,
-			reanchored,
-			cancelled: collapse.playState,
-			fromHeight,
-			finalHeight: body.offsetHeight,
-			animating: body.classList.contains('animating'),
-		}, {
-			intermediateHeight: true,
-			reanchored: true,
-			cancelled: 'idle',
-			fromHeight: halfwayHeight,
-			finalHeight: initialHeight,
-			animating: false,
-		});
+		assert.deepStrictEqual(
+			{
+				intermediateHeight: halfwayHeight > 0 && halfwayHeight < initialHeight,
+				reanchored,
+				cancelled: collapse.playState,
+				fromHeight,
+				finalHeight: body.offsetHeight,
+				animating: body.classList.contains('animating')
+			},
+			{
+				intermediateHeight: true,
+				reanchored: true,
+				cancelled: 'idle',
+				fromHeight: halfwayHeight,
+				finalHeight: initialHeight,
+				animating: false
+			}
+		);
 	});
 
 	test('enabling reduced motion finishes an active collapse immediately', () => {
@@ -1631,12 +1892,15 @@ suite('TabbedActionListWidget', () => {
 		const collapsedHeight = body.offsetHeight;
 		setCollapsed(false);
 
-		assert.deepStrictEqual({
-			collapsedHeight,
-			expandedHeight: body.offsetHeight,
-			animations: body.getAnimations().length,
-			animating: body.classList.contains('animating'),
-		}, { collapsedHeight: 0, expandedHeight: initialHeight, animations: 0, animating: false });
+		assert.deepStrictEqual(
+			{
+				collapsedHeight,
+				expandedHeight: body.offsetHeight,
+				animations: body.getAnimations().length,
+				animating: body.classList.contains('animating')
+			},
+			{ collapsedHeight: 0, expandedHeight: initialHeight, animations: 0, animating: false }
+		);
 	});
 
 	test('hiding the popup cancels its active collapse animation', () => {
@@ -1645,11 +1909,14 @@ suite('TabbedActionListWidget', () => {
 		const [animation] = body.getAnimations();
 		widget.hide();
 
-		assert.deepStrictEqual({
-			visible: widget.isVisible,
-			playState: animation.playState,
-			animations: body.getAnimations().length,
-		}, { visible: false, playState: 'idle', animations: 0 });
+		assert.deepStrictEqual(
+			{
+				visible: widget.isVisible,
+				playState: animation.playState,
+				animations: body.getAnimations().length
+			},
+			{ visible: false, playState: 'idle', animations: 0 }
+		);
 	});
 
 	test('resizing a collapsed footer does not corrupt the expanded popup height', async () => {
@@ -1663,11 +1930,14 @@ suite('TabbedActionListWidget', () => {
 		const resizedHeight = popup.offsetHeight;
 		setCollapsed(false);
 
-		assert.deepStrictEqual({
-			resizedHeight,
-			expandedHeight: popup.offsetHeight,
-			focused: document.activeElement === button,
-		}, { resizedHeight: collapsedHeight + 60, expandedHeight, focused: true });
+		assert.deepStrictEqual(
+			{
+				resizedHeight,
+				expandedHeight: popup.offsetHeight,
+				focused: document.activeElement === button
+			},
+			{ resizedHeight: collapsedHeight + 60, expandedHeight, focused: true }
+		);
 	});
 
 	test('switching tabs animates them between their old and new widths', () => {
@@ -1683,12 +1953,12 @@ suite('TabbedActionListWidget', () => {
 			anchor,
 			tabs: [
 				{ id: 'Local', label: 'Local models', icon: Codicon.deviceDesktop },
-				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud },
+				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud }
 			],
 			initialTab: 'Local',
 			tabLabels: 'active',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.tabbed-action-list-tabstrip .monaco-button')];
@@ -1705,9 +1975,7 @@ suite('TabbedActionListWidget', () => {
 		// matters is that each rebuilt tab starts from the width its predecessor had.
 		const startWidths = tabs().map(tab => {
 			const [animation] = tab.getAnimations();
-			return animation
-				? round(parseFloat(String((animation.effect as KeyframeEffect).getKeyframes()[0].width)))
-				: undefined;
+			return animation ? round(parseFloat(String((animation.effect as KeyframeEffect).getKeyframes()[0].width))) : undefined;
 		});
 
 		assert.deepStrictEqual(startWidths, widthsBefore);
@@ -1726,19 +1994,22 @@ suite('TabbedActionListWidget', () => {
 			anchor,
 			tabs: [
 				{ id: 'Local', label: 'Local models', icon: Codicon.deviceDesktop },
-				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud },
+				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud }
 			],
 			initialTab: 'Local',
 			tabLabels: 'active',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.tabbed-action-list-tabstrip .monaco-button')];
 		tabs()[1].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 		tabs()[1].click();
 
-		assert.deepStrictEqual(tabs().filter(tab => tab.getAnimations().length > 0), []);
+		assert.deepStrictEqual(
+			tabs().filter(tab => tab.getAnimations().length > 0),
+			[]
+		);
 		widget.hide();
 	});
 
@@ -1753,19 +2024,18 @@ suite('TabbedActionListWidget', () => {
 			anchor,
 			tabs: [
 				{ id: 'Local', label: 'Local models', icon: Codicon.deviceDesktop },
-				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud },
+				{ id: 'Remote', label: 'Remote models', icon: Codicon.cloud }
 			],
 			initialTab: 'Local',
 			tabLabels: 'active',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const tabs = () => {
 			// Other tests may still have a popup mounted, and each popup also has a submenu
 			// panel that carries the same class, so read the newest one that has tabs.
-			const popups = [...document.querySelectorAll<HTMLElement>('.action-widget')]
-				.filter(popup => popup.querySelector('.tabbed-action-list-tabstrip'));
+			const popups = [...document.querySelectorAll<HTMLElement>('.action-widget')].filter(popup => popup.querySelector('.tabbed-action-list-tabstrip'));
 			const popup = popups[popups.length - 1];
 			return [...popup.querySelectorAll<HTMLElement>('.tabbed-action-list-tabstrip .monaco-button')];
 		};
@@ -1775,7 +2045,7 @@ suite('TabbedActionListWidget', () => {
 		const outgoing = tabs()[0];
 		const whileShrinking = {
 			keepsLabel: outgoing.textContent?.includes('Local models') ?? false,
-			marked: outgoing.classList.contains('label-collapsing'),
+			marked: outgoing.classList.contains('label-collapsing')
 		};
 
 		// The label is put back from the animation's finish event, which is dispatched on a
@@ -1790,13 +2060,13 @@ suite('TabbedActionListWidget', () => {
 				whileShrinking,
 				afterShrinking: {
 					keepsLabel: outgoing.textContent?.includes('Local models') ?? false,
-					marked: outgoing.classList.contains('label-collapsing'),
-				},
+					marked: outgoing.classList.contains('label-collapsing')
+				}
 			},
 			{
 				whileShrinking: { keepsLabel: true, marked: true },
-				afterShrinking: { keepsLabel: false, marked: false },
-			},
+				afterShrinking: { keepsLabel: false, marked: false }
+			}
 		);
 		widget.hide();
 	});
@@ -1812,17 +2082,16 @@ suite('TabbedActionListWidget', () => {
 			anchor,
 			tabs: [
 				{ id: 'Local', label: 'Local models', icon: Codicon.deviceDesktop },
-				{ id: 'Provider', label: 'Provider models', icon: { light: URI.file('/provider-light.svg'), dark: URI.file('/provider-dark.svg') } },
+				{ id: 'Provider', label: 'Provider models', icon: { light: URI.file('/provider-light.svg'), dark: URI.file('/provider-dark.svg') } }
 			],
 			initialTab: 'Local',
 			tabLabels: 'active',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const tabs = () => {
-			const popups = [...document.querySelectorAll<HTMLElement>('.action-widget')]
-				.filter(popup => popup.querySelector('.tabbed-action-list-tabstrip'));
+			const popups = [...document.querySelectorAll<HTMLElement>('.action-widget')].filter(popup => popup.querySelector('.tabbed-action-list-tabstrip'));
 			return [...popups[popups.length - 1].querySelectorAll<HTMLElement>('.tabbed-action-list-tabstrip .monaco-button')];
 		};
 		// The popup's container stands in for the workbench, which carries the theme class.
@@ -1831,24 +2100,34 @@ suite('TabbedActionListWidget', () => {
 			const backgroundImage = mainWindow.getComputedStyle(tab, '::before').backgroundImage;
 			return backgroundImage.includes('provider-light.svg') ? 'light' : backgroundImage.includes('provider-dark.svg') ? 'dark' : undefined;
 		};
-		const describe = () => tabs().map(tab => ({
-			text: tab.textContent,
-			codicon: !!tab.querySelector('.codicon'),
-			images: [imageIn(tab, 'light'), imageIn(tab, 'dark')],
-			opacity: mainWindow.getComputedStyle(tab, '::before').opacity,
-			// An image-only tab has no text, but must still look and act like the other tabs.
-			textButton: tab.classList.contains('monaco-text-button'),
-		}));
+		const describe = () =>
+			tabs().map(tab => ({
+				text: tab.textContent,
+				codicon: !!tab.querySelector('.codicon'),
+				images: [imageIn(tab, 'light'), imageIn(tab, 'dark')],
+				opacity: mainWindow.getComputedStyle(tab, '::before').opacity,
+				// An image-only tab has no text, but must still look and act like the other tabs.
+				textButton: tab.classList.contains('monaco-text-button')
+			}));
 		const before = describe();
 		tabs()[1].click();
 
 		// Inactive tabs mute their codicons through color, which an image can only follow by fading.
 		const codiconTab = { codicon: true, images: [undefined, undefined], opacity: '1', textButton: true };
 		const imageTab = { codicon: false, images: ['light', 'dark'], textButton: true };
-		assert.deepStrictEqual({ before, after: describe() }, {
-			before: [{ text: 'Local models', ...codiconTab }, { text: '', ...imageTab, opacity: '0.7' }],
-			after: [{ text: '', ...codiconTab }, { text: 'Provider models', ...imageTab, opacity: '1' }],
-		});
+		assert.deepStrictEqual(
+			{ before, after: describe() },
+			{
+				before: [
+					{ text: 'Local models', ...codiconTab },
+					{ text: '', ...imageTab, opacity: '0.7' }
+				],
+				after: [
+					{ text: '', ...codiconTab },
+					{ text: 'Provider models', ...imageTab, opacity: '1' }
+				]
+			}
+		);
 		widget.hide();
 	});
 
@@ -1869,12 +2148,13 @@ suite('TabbedActionListWidget', () => {
 			tabLabels: 'active',
 			overflowLabel: 'More Providers',
 			width: 240,
-			tabBarActions: [{ id: 'search', icon: Codicon.search, tooltip: 'Search', alignEnd: true, run: () => { } }],
+			tabBarActions: [{ id: 'search', icon: Codicon.search, tooltip: 'Search', alignEnd: true, run: () => {} }],
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
-		const key = (key: string, keyCode: number) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true }));
+		const key = (key: string, keyCode: number) =>
+			document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true }));
 		const describe = () => {
 			const popup = contextView.getContextViewElement();
 			const tabBar = popup.querySelector<HTMLElement>('.tabbed-action-list-tabbar')!;
@@ -1892,7 +2172,15 @@ suite('TabbedActionListWidget', () => {
 			const menu = [...popup.querySelectorAll<HTMLElement>('.tabbed-action-list-overflow-menu .action-label')].map(label => label.textContent);
 			const focusInMenu = !!document.activeElement?.closest('.tabbed-action-list-overflow-menu');
 			key('Escape', 27);
-			return { visible, menu, fits, overflowBesideTabs, focusInMenu, focusAfterEscape: document.activeElement === overflow, menuClosed: !popup.querySelector('.tabbed-action-list-overflow-menu') };
+			return {
+				visible,
+				menu,
+				fits,
+				overflowBesideTabs,
+				focusInMenu,
+				focusAfterEscape: document.activeElement === overflow,
+				menuClosed: !popup.querySelector('.tabbed-action-list-overflow-menu')
+			};
 		};
 		const { visible: barBefore, menu: menuBefore, ...stateBefore } = describe();
 
@@ -1904,25 +2192,28 @@ suite('TabbedActionListWidget', () => {
 
 		const labels = tabs.map(tab => tab.label);
 		const keyboard = { fits: true, overflowBesideTabs: true, focusInMenu: true, focusAfterEscape: true, menuClosed: true };
-		assert.deepStrictEqual({
-			stateBefore,
-			stateAfter,
-			tabChanges,
-			// The bar keeps the leading tabs and the menu lists the rest, in order.
-			orderBefore: [...barBefore, ...menuBefore],
-			hidesSome: menuBefore.length > 0,
-			// The tabs the picked one displaced from the bar join the menu.
-			orderAfter: [...barAfter.slice(0, -1), ...menuAfter, ...barAfter.slice(-1)],
-			lastOnBar: barAfter.at(-1),
-		}, {
-			stateBefore: keyboard,
-			stateAfter: keyboard,
-			tabChanges: ['provider11'],
-			orderBefore: labels,
-			hidesSome: true,
-			orderAfter: labels,
-			lastOnBar: 'Provider 11',
-		});
+		assert.deepStrictEqual(
+			{
+				stateBefore,
+				stateAfter,
+				tabChanges,
+				// The bar keeps the leading tabs and the menu lists the rest, in order.
+				orderBefore: [...barBefore, ...menuBefore],
+				hidesSome: menuBefore.length > 0,
+				// The tabs the picked one displaced from the bar join the menu.
+				orderAfter: [...barAfter.slice(0, -1), ...menuAfter, ...barAfter.slice(-1)],
+				lastOnBar: barAfter.at(-1)
+			},
+			{
+				stateBefore: keyboard,
+				stateAfter: keyboard,
+				tabChanges: ['provider11'],
+				orderBefore: labels,
+				hidesSome: true,
+				orderAfter: labels,
+				lastOnBar: 'Provider 11'
+			}
+		);
 		widget.hide();
 	});
 
@@ -1932,7 +2223,11 @@ suite('TabbedActionListWidget', () => {
 		document.body.appendChild(anchor);
 		disposables.add({ dispose: () => anchor.remove() });
 		// The first tab's label is long enough that collapsing it to its icon leaves room for more tabs.
-		const tabs = Array.from({ length: 12 }, (_, index) => ({ id: `provider${index}`, label: index === 0 ? 'Provider Zero' : `P${index}`, icon: Codicon.sparkle }));
+		const tabs = Array.from({ length: 12 }, (_, index) => ({
+			id: `provider${index}`,
+			label: index === 0 ? 'Provider Zero' : `P${index}`,
+			icon: Codicon.sparkle
+		}));
 		widget.show<ITestItem>({
 			user: 'test',
 			anchor,
@@ -1941,13 +2236,15 @@ suite('TabbedActionListWidget', () => {
 			tabLabels: 'active',
 			overflowLabel: 'More Providers',
 			width: 240,
-			tabBarActions: [{ id: 'search', icon: Codicon.search, tooltip: 'Search', alignEnd: true, run: () => { } }],
+			tabBarActions: [{ id: 'search', icon: Codicon.search, tooltip: 'Search', alignEnd: true, run: () => {} }],
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
-		const visible = () => [...contextView.getContextViewElement().querySelectorAll<HTMLElement>('.monaco-custom-radio > .monaco-button')]
-			.filter(tab => tab.style.display !== 'none');
+		const visible = () =>
+			[...contextView.getContextViewElement().querySelectorAll<HTMLElement>('.monaco-custom-radio > .monaco-button')].filter(
+				tab => tab.style.display !== 'none'
+			);
 		const before = visible().map(tab => tab.ariaLabel);
 		const last = visible().at(-1)!;
 		last.click();
@@ -1970,15 +2267,17 @@ suite('TabbedActionListWidget', () => {
 			overflowLabel: 'More Providers',
 			width: 240,
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 		await settleLayout();
 
 		const popup = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!;
 		const tabBar = popup.querySelector<HTMLElement>('.tabbed-action-list-tabbar')!;
 		const describe = () => ({
-			bar: [...popup.querySelectorAll<HTMLElement>('.monaco-custom-radio > .monaco-button')].filter(tab => tab.style.display !== 'none').map(tab => tab.ariaLabel),
-			fits: tabBar.scrollWidth <= tabBar.clientWidth,
+			bar: [...popup.querySelectorAll<HTMLElement>('.monaco-custom-radio > .monaco-button')]
+				.filter(tab => tab.style.display !== 'none')
+				.map(tab => tab.ariaLabel),
+			fits: tabBar.scrollWidth <= tabBar.clientWidth
 		});
 		const initial = describe();
 		// The refit runs on the frame after the resize is observed.
@@ -1993,7 +2292,10 @@ suite('TabbedActionListWidget', () => {
 		popup.style.removeProperty('max-width');
 		await settleRefit();
 
-		assert.deepStrictEqual({ narrowedFits: narrowed.fits, narrowedHidesMore: narrowed.bar.length < initial.bar.length, widened: describe() }, { narrowedFits: true, narrowedHidesMore: true, widened: initial });
+		assert.deepStrictEqual(
+			{ narrowedFits: narrowed.fits, narrowedHidesMore: narrowed.bar.length < initial.bar.length, widened: describe() },
+			{ narrowedFits: true, narrowedHidesMore: true, widened: initial }
+		);
 		widget.hide();
 	});
 
@@ -2015,11 +2317,9 @@ suite('TabbedActionListWidget', () => {
 				initialTab: 'Ollama',
 				sizingTab,
 				createActionList: tab => ({
-					items: tab === 'Copilot'
-						? sizingItemIds.map(action)
-						: [action('only')],
+					items: tab === 'Copilot' ? sizingItemIds.map(action) : [action('only')]
 				}),
-				delegate: { onSelect: () => { }, onHide: () => { } },
+				delegate: { onSelect: () => {}, onHide: () => {} }
 			});
 			const onShortTab = listHeight();
 			widget.refreshActiveList();
@@ -2040,13 +2340,13 @@ suite('TabbedActionListWidget', () => {
 			{
 				resizesWithoutASizingTab: unsized.onShortTab < unsized.onSizingTab,
 				shortTabTakesTheSizingTabsHeight: sized.onShortTab > unsized.onShortTab,
-				emptySizingTab: [empty.onShortTab, empty.afterRefresh],
+				emptySizingTab: [empty.onShortTab, empty.afterRefresh]
 			},
 			{
 				resizesWithoutASizingTab: true,
 				shortTabTakesTheSizingTabsHeight: true,
-				emptySizingTab: [unsized.onShortTab, unsized.onShortTab],
-			},
+				emptySizingTab: [unsized.onShortTab, unsized.onShortTab]
+			}
 		);
 	});
 
@@ -2067,27 +2367,25 @@ suite('TabbedActionListWidget', () => {
 				tabs: [{ id: 'Copilot' }, { id: 'Ollama' }],
 				initialTab: 'Ollama',
 				sizingTab: 'Copilot',
-				createActionList: tab => tab === 'Copilot'
-					? {
-						items: [
-							action('promoted'),
-							{ ...action('other-models'), isSectionToggle: true, section: 'other' },
-							...['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ ...action(id), section: 'other' })),
-						],
-						listOptions: collapsed ? { collapsedByDefault: new Set(['other']) } : undefined,
-					}
-					: { items: [action('only')] },
-				delegate: { onSelect: () => { }, onHide: () => { } },
+				createActionList: tab =>
+					tab === 'Copilot'
+						? {
+								items: [
+									action('promoted'),
+									{ ...action('other-models'), isSectionToggle: true, section: 'other' },
+									...['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ ...action(id), section: 'other' }))
+								],
+								listOptions: collapsed ? { collapsedByDefault: new Set(['other']) } : undefined
+							}
+						: { items: [action('only')] },
+				delegate: { onSelect: () => {}, onHide: () => {} }
 			});
 			const height = listHeight();
 			widget.hide();
 			return height;
 		};
 
-		assert.deepStrictEqual(
-			{ collapsedIsShorter: heightWithSection(true) < heightWithSection(false) },
-			{ collapsedIsShorter: true },
-		);
+		assert.deepStrictEqual({ collapsedIsShorter: heightWithSection(true) < heightWithSection(false) }, { collapsedIsShorter: true });
 	});
 
 	test('refreshing pins preserves collapsed sizing across tabs and search', async () => {
@@ -2113,27 +2411,33 @@ suite('TabbedActionListWidget', () => {
 					...action('model'),
 					item: { id: 'model', checked: true },
 					section: pinned ? undefined : 'other',
-					hover: { content, expandable: true },
+					hover: { content, expandable: true }
 				};
 				return {
-					items: searching && !forSizing ? ['one', 'two', 'three', 'four', 'five', 'six'].map(action) : tab === 'Copilot' ? [
-						...(pinned ? [{ kind: ActionListItemKind.Separator, label: 'Pinned' }, model] : []),
-						action('suggested'),
-						{ ...action('other-models'), section: 'other', isSectionToggle: true },
-						...(pinned ? [] : [model]),
-						...['one', 'two', 'three'].map(id => ({ ...action(id), section: 'other' })),
-					] : [action('provider-model')],
-					listOptions: { collapsedByDefault: new Set(['other']), anchorPosition: AnchorPosition.ABOVE, persistentHover: true },
+					items:
+						searching && !forSizing
+							? ['one', 'two', 'three', 'four', 'five', 'six'].map(action)
+							: tab === 'Copilot'
+								? [
+										...(pinned ? [{ kind: ActionListItemKind.Separator, label: 'Pinned' }, model] : []),
+										action('suggested'),
+										{ ...action('other-models'), section: 'other', isSectionToggle: true },
+										...(pinned ? [] : [model]),
+										...['one', 'two', 'three'].map(id => ({ ...action(id), section: 'other' }))
+									]
+								: [action('provider-model')],
+					listOptions: { collapsedByDefault: new Set(['other']), anchorPosition: AnchorPosition.ABOVE, persistentHover: true }
 				};
 			},
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		const listHeight = () => contextView.getContextViewElement().querySelector<HTMLElement>('.actionList')!.offsetHeight;
 		const initialHeight = listHeight();
 		const toggleOther = () => {
-			const row = Array.from(contextView.getContextViewElement().querySelectorAll<HTMLElement>('.monaco-list-row'))
-				.find(row => row.textContent === 'other-models');
+			const row = Array.from(contextView.getContextViewElement().querySelectorAll<HTMLElement>('.monaco-list-row')).find(
+				row => row.textContent === 'other-models'
+			);
 			assert.ok(row);
 			row.click();
 		};
@@ -2156,12 +2460,15 @@ suite('TabbedActionListWidget', () => {
 		const afterPin = listHeight();
 		widget.hide();
 
-		assert.deepStrictEqual({ afterUnpin, tabHeights, searchHeight, afterPin }, {
-			afterUnpin: initialHeight / 2,
-			tabHeights: [initialHeight / 2, initialHeight / 2],
-			searchHeight: initialHeight / 2,
-			afterPin: initialHeight,
-		});
+		assert.deepStrictEqual(
+			{ afterUnpin, tabHeights, searchHeight, afterPin },
+			{
+				afterUnpin: initialHeight / 2,
+				tabHeights: [initialHeight / 2, initialHeight / 2],
+				searchHeight: initialHeight / 2,
+				afterPin: initialHeight
+			}
+		);
 	});
 
 	for (const initialFooterHeight of [20, 80]) {
@@ -2175,24 +2482,25 @@ suite('TabbedActionListWidget', () => {
 			button.textContent = 'Toggle';
 			let currentFooterHeight = initialFooterHeight;
 
-			const show = () => widget.show<ITestItem>({
-				user: 'test',
-				anchor,
-				tabs: [{ id: 'Copilot' }, { id: 'Other' }],
-				initialTab: 'Copilot',
-				sizingTab: 'Copilot',
-				width: 300,
-				createActionList: tab => ({
-					items: (tab === 'Copilot' ? ['a', 'b', 'c', 'd', 'e', 'f'] : ['other']).map(action),
-					listOptions: { anchorPosition: AnchorPosition.ABOVE },
-				}),
-				renderFooter: container => {
-					container.style.height = `${currentFooterHeight}px`;
-					container.appendChild(button);
-					return { dispose: () => button.remove() };
-				},
-				delegate: { onSelect: () => { }, onHide: () => { } },
-			});
+			const show = () =>
+				widget.show<ITestItem>({
+					user: 'test',
+					anchor,
+					tabs: [{ id: 'Copilot' }, { id: 'Other' }],
+					initialTab: 'Copilot',
+					sizingTab: 'Copilot',
+					width: 300,
+					createActionList: tab => ({
+						items: (tab === 'Copilot' ? ['a', 'b', 'c', 'd', 'e', 'f'] : ['other']).map(action),
+						listOptions: { anchorPosition: AnchorPosition.ABOVE }
+					}),
+					renderFooter: container => {
+						container.style.height = `${currentFooterHeight}px`;
+						container.appendChild(button);
+						return { dispose: () => button.remove() };
+					},
+					delegate: { onSelect: () => {}, onHide: () => {} }
+				});
 			show();
 
 			await settleLayout();
@@ -2216,7 +2524,7 @@ suite('TabbedActionListWidget', () => {
 					listHeight: list.offsetHeight,
 					footerHeight: footer.offsetHeight,
 					focused: document.activeElement === button,
-					reanchored: contextView.layoutCount > layoutCount,
+					reanchored: contextView.layoutCount > layoutCount
 				});
 			}
 
@@ -2231,17 +2539,20 @@ suite('TabbedActionListWidget', () => {
 			await settleLayout();
 			const reopenedHeight = contextView.getContextViewElement().querySelector<HTMLElement>('.action-widget')!.offsetHeight;
 
-			assert.deepStrictEqual({ states, tabHeights, reopenedHeight }, {
-				states: heights.map(footerHeight => ({
-					height: initialHeight,
-					listHeight: initialListHeight + initialFooterHeight - footerHeight,
-					footerHeight,
-					focused: true,
-					reanchored: true,
-				})),
-				tabHeights: [initialHeight, initialHeight],
-				reopenedHeight: initialHeight + currentFooterHeight - initialFooterHeight,
-			});
+			assert.deepStrictEqual(
+				{ states, tabHeights, reopenedHeight },
+				{
+					states: heights.map(footerHeight => ({
+						height: initialHeight,
+						listHeight: initialListHeight + initialFooterHeight - footerHeight,
+						footerHeight,
+						focused: true,
+						reanchored: true
+					})),
+					tabHeights: [initialHeight, initialHeight],
+					reopenedHeight: initialHeight + currentFooterHeight - initialFooterHeight
+				}
+			);
 			widget.hide();
 		});
 	}
@@ -2252,14 +2563,15 @@ suite('TabbedActionListWidget', () => {
 		document.body.appendChild(anchor);
 		disposables.add({ dispose: () => anchor.remove() });
 
-		const showOnce = () => widget.show<ITestItem>({
-			user: 'test',
-			anchor,
-			tabs: [{ id: 'Local' }],
-			initialTab: 'Local',
-			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
-		});
+		const showOnce = () =>
+			widget.show<ITestItem>({
+				user: 'test',
+				anchor,
+				tabs: [{ id: 'Local' }],
+				initialTab: 'Local',
+				createActionList: () => ({ items: [action('a')] }),
+				delegate: { onSelect: () => {}, onHide: () => {} }
+			});
 
 		showOnce();
 		widget.hide();
@@ -2276,14 +2588,18 @@ suite('TabbedActionListWidget', () => {
 		disposables.add({ dispose: () => anchor.remove() });
 
 		let hidden = 0;
-		disposables.add(widget.onDidHide(() => { hidden++; }));
+		disposables.add(
+			widget.onDidHide(() => {
+				hidden++;
+			})
+		);
 		widget.show<ITestItem>({
 			user: 'test',
 			anchor,
 			tabs: [{ id: 'Local' }],
 			initialTab: 'Local',
 			createActionList: () => ({ items: [action('a')] }),
-			delegate: { onSelect: () => { }, onHide: () => { } },
+			delegate: { onSelect: () => {}, onHide: () => {} }
 		});
 
 		// Simulate an external dismissal (e.g. user clicked outside).

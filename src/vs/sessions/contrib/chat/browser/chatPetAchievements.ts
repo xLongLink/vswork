@@ -10,20 +10,18 @@ import { IChatPetService } from '../../../../workbench/contrib/chat/browser/chat
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionsChatPetAchievementContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.chatPetAchievements';
 
-	constructor(
-		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
-		@IChatPetService chatPetService: IChatPetService,
-	) {
+	constructor(@ISessionsManagementService sessionsManagementService: ISessionsManagementService, @IChatPetService chatPetService: IChatPetService) {
 		super();
 		chatPetService.unlockAchievement(ChatPetAchievementIds.AgentsWindowOpened);
-		this._register(sessionsManagementService.onDidSendRequest(event => {
-			chatPetService.unlockAchievement(ChatPetAchievementIds.FirstChatMessage);
-			if (hasChatPetImageAttachment(event.options.attachedContext ?? [])) {
-				chatPetService.unlockAchievement(ChatPetAchievementIds.ImageRequest);
-			}
-		}));
+		this._register(
+			sessionsManagementService.onDidSendRequest(event => {
+				chatPetService.unlockAchievement(ChatPetAchievementIds.FirstChatMessage);
+				if (hasChatPetImageAttachment(event.options.attachedContext ?? [])) {
+					chatPetService.unlockAchievement(ChatPetAchievementIds.ImageRequest);
+				}
+			})
+		);
 	}
 }

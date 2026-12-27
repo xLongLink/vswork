@@ -24,7 +24,12 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { AuthenticationSession, AuthenticationSessionAccount, IAuthenticationService } from '../../authentication/common/authentication.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { ExtensionGalleryAccountStatus, IExtensionGalleryAccount, IExtensionGalleryAccountProvider, IExtensionGalleryAccountService } from '../common/extensionGalleryAccount.js';
+import {
+	ExtensionGalleryAccountStatus,
+	IExtensionGalleryAccount,
+	IExtensionGalleryAccountProvider,
+	IExtensionGalleryAccountService
+} from '../common/extensionGalleryAccount.js';
 
 /** The authentication provider that gates Private Marketplace access. */
 type ExtensionGalleryAccessProviderId = 'github' | 'microsoft';
@@ -81,19 +86,20 @@ interface IMarketplaceProtectedResourceCache {
 
 /** Status bookkeeping and eligibility reporting shared by the provider implementations. */
 abstract class AbstractGalleryAccountProvider extends Disposable implements IExtensionGalleryAccountProvider {
-
 	protected readonly _onDidChangeAccount = this._register(new Emitter<void>());
 	readonly onDidChangeAccount: Event<void> = this._onDidChangeAccount.event;
 
 	private _accountStatus = ExtensionGalleryAccountStatus.Unknown;
-	get accountStatus(): ExtensionGalleryAccountStatus { return this._accountStatus; }
+	get accountStatus(): ExtensionGalleryAccountStatus {
+		return this._accountStatus;
+	}
 	private readonly _onDidChangeAccountStatus = this._register(new Emitter<ExtensionGalleryAccountStatus>());
 	readonly onDidChangeAccountStatus: Event<ExtensionGalleryAccountStatus> = this._onDidChangeAccountStatus.event;
 
 	constructor(
 		protected readonly authProviderId: ExtensionGalleryAccessProviderId,
 		private readonly telemetryService: ITelemetryService,
-		protected readonly logService: ILogService,
+		protected readonly logService: ILogService
 	) {
 		super();
 	}
@@ -130,12 +136,11 @@ abstract class AbstractGalleryAccountProvider extends Disposable implements IExt
 
 /** Entitlement from the default account's SKU or enterprise flag. No bearer is carried. */
 export class GitHubGalleryAccountProvider extends AbstractGalleryAccountProvider {
-
 	constructor(
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		@IProductService private readonly productService: IProductService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super('github', telemetryService, logService);
 		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => this._onDidChangeAccount.fire()));
@@ -162,8 +167,10 @@ export class GitHubGalleryAccountProvider extends AbstractGalleryAccountProvider
 
 	private checkAccess(account: IDefaultAccount): boolean {
 		this.logService.debug('[Marketplace] Checking Account SKU access for configured gallery', account.entitlementsData?.access_type_sku);
-		if (account.entitlementsData?.access_type_sku
-			&& this.productService.extensionsGallery?.accessSKUs?.includes(account.entitlementsData.access_type_sku)) {
+		if (
+			account.entitlementsData?.access_type_sku &&
+			this.productService.extensionsGallery?.accessSKUs?.includes(account.entitlementsData.access_type_sku)
+		) {
 			this.logService.debug('[Marketplace] Account has access to configured gallery');
 			return true;
 		}
@@ -175,7 +182,6 @@ export class GitHubGalleryAccountProvider extends AbstractGalleryAccountProvider
 
 /** Entitlement from the sign-in token's tenant claim; only resource-scoped bearers leave the provider. */
 export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvider {
-
 	constructor(
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
@@ -183,14 +189,16 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 		@IProductService private readonly productService: IProductService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super('microsoft', telemetryService, logService);
-		this._register(this.authenticationService.onDidChangeSessions(e => {
-			if (e.providerId === 'microsoft') {
-				this._onDidChangeAccount.fire();
-			}
-		}));
+		this._register(
+			this.authenticationService.onDidChangeSessions(e => {
+				if (e.providerId === 'microsoft') {
+					this._onDidChangeAccount.fire();
+				}
+			})
+		);
 	}
 
 	/**
@@ -262,8 +270,7 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 
 	private hasResourceScopes(scopes: readonly string[]): boolean {
 		// Microsoft authentication turns OIDC-only requests into Graph token requests.
-		return scopes.every(scope => !scope.startsWith('VSCODE_'))
-			&& scopes.some(scope => !['openid', 'email', 'profile', 'offline_access'].includes(scope));
+		return scopes.every(scope => !scope.startsWith('VSCODE_')) && scopes.some(scope => !['openid', 'email', 'profile', 'offline_access'].includes(scope));
 	}
 
 	/**
@@ -272,7 +279,10 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 	 * decides whether that server is one it will mint for — an unsupported one throws, and is
 	 * treated here as simply having no session.
 	 */
-	private async getResourceSession(session: AuthenticationSession, protectedResource: IMarketplaceProtectedResource): Promise<AuthenticationSession | undefined> {
+	private async getResourceSession(
+		session: AuthenticationSession,
+		protectedResource: IMarketplaceProtectedResource
+	): Promise<AuthenticationSession | undefined> {
 		if (!this.hasResourceScopes(protectedResource.scopes)) {
 			return undefined;
 		}
@@ -288,7 +298,10 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 		}
 	}
 
-	private async getProtectedResource(cache: IMarketplaceProtectedResourceCache, bypassNegativeCache = false): Promise<IMarketplaceProtectedResource | undefined> {
+	private async getProtectedResource(
+		cache: IMarketplaceProtectedResourceCache,
+		bypassNegativeCache = false
+	): Promise<IMarketplaceProtectedResource | undefined> {
 		if (this._store.isDisposed || this.protectedResourceCache !== cache) {
 			return undefined;
 		}
@@ -320,13 +333,16 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 		const fetcher = async (input: string, init: { method: string; headers: Record<string, string> }) => {
 			const attempt: { status?: number } = {};
 			attempts.push(attempt);
-			const context = await this.requestService.request({ type: init.method, url: input, headers: init.headers, callSite: 'extensionGalleryAccountService.discoverProtectedResource' }, CancellationToken.None);
+			const context = await this.requestService.request(
+				{ type: init.method, url: input, headers: init.headers, callSite: 'extensionGalleryAccountService.discoverProtectedResource' },
+				CancellationToken.None
+			);
 			attempt.status = context.res.statusCode;
 			return {
 				status: context.res.statusCode ?? 0,
 				statusText: '',
 				json: async (): Promise<unknown> => await asJson(context),
-				text: async (): Promise<string> => (await asText(context)) ?? '',
+				text: async (): Promise<string> => (await asText(context)) ?? ''
 			};
 		};
 		try {
@@ -335,13 +351,16 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 			if (authorizationServers === undefined) {
 				return undefined;
 			}
-			if (!Array.isArray(authorizationServers) || !authorizationServers.every(server => {
-				if (typeof server !== 'string' || !/^https:\/\/[^/]/i.test(server) || /[\s\\]/.test(server) || !URL.canParse(server)) {
-					return false;
-				}
-				const url = new URL(server);
-				return !!url.hostname && !url.username && !url.password && !url.search && !url.hash;
-			})) {
+			if (
+				!Array.isArray(authorizationServers) ||
+				!authorizationServers.every(server => {
+					if (typeof server !== 'string' || !/^https:\/\/[^/]/i.test(server) || /[\s\\]/.test(server) || !URL.canParse(server)) {
+						return false;
+					}
+					const url = new URL(server);
+					return !!url.hostname && !url.username && !url.password && !url.search && !url.hash;
+				})
+			) {
 				this.logService.warn('[Marketplace] Ignoring invalid protected resource authorization servers');
 				return undefined;
 			}
@@ -356,7 +375,9 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 				return { authorizationServer, scopes: [], invalidScopes: true };
 			}
 			if (!this.hasResourceScopes(scopes)) {
-				this.logService.warn('[Marketplace] No usable marketplace resource scopes are advertised. Requests will be rejected if the marketplace requires authentication. Contact the marketplace administrator to configure scopes_supported.');
+				this.logService.warn(
+					'[Marketplace] No usable marketplace resource scopes are advertised. Requests will be rejected if the marketplace requires authentication. Contact the marketplace administrator to configure scopes_supported.'
+				);
 			}
 			return { authorizationServer, scopes };
 		} catch {
@@ -410,10 +431,10 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 			readonly account?: AuthenticationSessionAccount;
 		}
 		const picks: IAccountPickItem[] = accounts.map(account => ({ label: account.label, account }));
-		picks.push({ label: localize('marketplace.signInDifferentAccount', "Sign in with a Different Account…") });
+		picks.push({ label: localize('marketplace.signInDifferentAccount', 'Sign in with a Different Account…') });
 
 		const pick = await this.quickInputService.pick(picks, {
-			placeHolder: localize('marketplace.pickAccount', "Select the account to use for the Extensions Marketplace")
+			placeHolder: localize('marketplace.pickAccount', 'Select the account to use for the Extensions Marketplace')
 		});
 		if (!pick) {
 			return; // cancelled
@@ -480,7 +501,6 @@ export class MicrosoftGalleryAccountProvider extends AbstractGalleryAccountProvi
 
 /** Owns the account verdict and token derived from the configured provider. */
 export class ExtensionGalleryAccountService extends Disposable implements IExtensionGalleryAccountService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private provider: IExtensionGalleryAccountProvider | undefined;
@@ -534,19 +554,21 @@ registerSingleton(IExtensionGalleryAccountService, ExtensionGalleryAccountServic
  * graph, so it can depend on authentication without forming the cycle the service must avoid.
  */
 export class ExtensionGalleryAccountProviderContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.extensionGalleryAccountProvider';
 
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IExtensionGalleryAccountService accountService: IExtensionGalleryAccountService,
+		@IExtensionGalleryAccountService accountService: IExtensionGalleryAccountService
 	) {
 		super();
-		const authProvider: ExtensionGalleryAccessProviderId = configurationService.getValue<string>(ExtensionGalleryAuthProviderConfigKey) === 'microsoft' ? 'microsoft' : 'github';
-		const provider = this._register(authProvider === 'microsoft'
-			? instantiationService.createInstance(MicrosoftGalleryAccountProvider)
-			: instantiationService.createInstance(GitHubGalleryAccountProvider));
+		const authProvider: ExtensionGalleryAccessProviderId =
+			configurationService.getValue<string>(ExtensionGalleryAuthProviderConfigKey) === 'microsoft' ? 'microsoft' : 'github';
+		const provider = this._register(
+			authProvider === 'microsoft'
+				? instantiationService.createInstance(MicrosoftGalleryAccountProvider)
+				: instantiationService.createInstance(GitHubGalleryAccountProvider)
+		);
 		accountService.setAccountProvider(provider);
 	}
 }

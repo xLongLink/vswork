@@ -32,12 +32,47 @@ import { commentThreadStateBackgroundColorVar, commentThreadStateColorVar, getCo
 import { CommentGlyphWidget } from './commentGlyphWidget.js';
 import { ICommentService } from './commentService.js';
 import { CommentedCodeGeometry, CommentThreadConnector } from './commentThreadConnector.js';
-import { commentThreadHasDraft, CommentWidgetFocus, confirmCommentThreadCollapse, createCommentThreadGlyph, getCommentThreadWidgetStateColor, ICommentThreadEditorWidget, updateCommentThreadTemplateRange } from './commentThreadEditorWidget.js';
-import { computeFloatingWidgetPlacement, EDGE_MARGIN, FloatingWidgetSizeModel, getCenteredTop, getDefaultFloatingWidgetWidth, getPlacementBesideLines, getRevealScrollTop, getRiseToShowBottom, getWidthBesideCode, IBesideLinesPlacement, ICommentThreadFloatingWidgetLayout, IFloatingWidgetChosenSize, IFloatingWidgetContentHeights, IFloatingWidgetContentWidths, IFloatingWidgetObstacle, IFloatingWidgetPlacement, IFloatingWidgetPlacementRequest, IConnectorAnchor, IRect, ISize, ISizeRange, isInTheWayOf, MIN_HEIGHT, MIN_WIDTH, rectsIntersect, shouldDockFloatingWidgets } from './commentThreadFloatingWidgetLayout.js';
+import {
+	commentThreadHasDraft,
+	CommentWidgetFocus,
+	confirmCommentThreadCollapse,
+	createCommentThreadGlyph,
+	getCommentThreadWidgetStateColor,
+	ICommentThreadEditorWidget,
+	updateCommentThreadTemplateRange
+} from './commentThreadEditorWidget.js';
+import {
+	computeFloatingWidgetPlacement,
+	EDGE_MARGIN,
+	FloatingWidgetSizeModel,
+	getCenteredTop,
+	getDefaultFloatingWidgetWidth,
+	getPlacementBesideLines,
+	getRevealScrollTop,
+	getRiseToShowBottom,
+	getWidthBesideCode,
+	IBesideLinesPlacement,
+	ICommentThreadFloatingWidgetLayout,
+	IFloatingWidgetChosenSize,
+	IFloatingWidgetContentHeights,
+	IFloatingWidgetContentWidths,
+	IFloatingWidgetObstacle,
+	IFloatingWidgetPlacement,
+	IFloatingWidgetPlacementRequest,
+	IConnectorAnchor,
+	IRect,
+	ISize,
+	ISizeRange,
+	isInTheWayOf,
+	MIN_HEIGHT,
+	MIN_WIDTH,
+	rectsIntersect,
+	shouldDockFloatingWidgets
+} from './commentThreadFloatingWidgetLayout.js';
 import { FloatingWidgetDockZone, FloatingWidgetRoom } from './commentThreadFloatingWidgetRoom.js';
 import { CommentThreadWidget } from './commentThreadWidget.js';
 
-const closeIcon = registerIcon('review-comment-close', Codicon.close, nls.localize('closeIcon', "Icon to close a floating review comment."));
+const closeIcon = registerIcon('review-comment-close', Codicon.close, nls.localize('closeIcon', 'Icon to close a floating review comment.'));
 
 const emptyRangeHighlightOptions = ModelDecorationOptions.register({
 	description: 'comment-thread-floating-range',
@@ -91,7 +126,7 @@ interface IResizeSession {
 /**
  * Where a widget is placed, and the size it is placed with.
  */
-interface ISizedFloatingWidgetPlacement extends IFloatingWidgetPlacement, ISize { }
+interface ISizedFloatingWidgetPlacement extends IFloatingWidgetPlacement, ISize {}
 
 /**
  * Where a widget may be placed, whatever its size.
@@ -110,7 +145,6 @@ type FloatingWidgetPlacementArea = Omit<IFloatingWidgetPlacementRequest, 'width'
  * its height can be changed.
  */
 export class ReviewFloatingWidget extends Disposable implements ICommentThreadEditorWidget {
-
 	private static _idPool = 0;
 	private static _frontWidget: ReviewFloatingWidget | undefined;
 
@@ -204,39 +238,47 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		this._container = dom.append(this._domNode, dom.$('.review-widget'));
 
 		this._contextKeyService = this._register(contextKeyService.createScoped(this._domNode));
-		this._scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection(
-			[IContextKeyService, this._contextKeyService]
-		)));
+		this._scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService]))
+		);
 
 		this._initialCollapsibleState = _pendingComment ? languages.CommentThreadCollapsibleState.Expanded : _commentThread.initialCollapsibleState;
 		_commentThread.initialCollapsibleState = this._initialCollapsibleState;
 
-		this._commentThreadWidget = this._register(this._scopedInstantiationService.createInstance(
-			CommentThreadWidget<IRange>,
-			this._container,
-			this.editor,
-			this._uniqueOwner,
-			this.editor.getModel()!.uri,
-			this._contextKeyService,
-			this._scopedInstantiationService,
-			this._commentThread,
-			this._pendingComment,
-			pendingEdits,
-			{ context: this.editor },
-			this._commentService.getCommentController(this._uniqueOwner)?.options,
-			{
-				actionRunner: () => updateCommentThreadTemplateRange(this._commentService, this._uniqueOwner, this._commentThread, this._commentGlyph?.getPosition().position ?? undefined),
-				collapse: () => this.collapse(true)
-			},
-			{
-				collapseAction: { label: nls.localize('label.close', "Close"), icon: closeIcon },
-				defaultTitle: nls.localize('commentThreadDefaultTitle', "Discussion"),
-				showTitleIcon: true,
-				reactionPickerInTitle: true,
-				// The reply and the thread's additional actions stay in view below the comments.
-				scrollableComments: true
-			}
-		));
+		this._commentThreadWidget = this._register(
+			this._scopedInstantiationService.createInstance(
+				CommentThreadWidget<IRange>,
+				this._container,
+				this.editor,
+				this._uniqueOwner,
+				this.editor.getModel()!.uri,
+				this._contextKeyService,
+				this._scopedInstantiationService,
+				this._commentThread,
+				this._pendingComment,
+				pendingEdits,
+				{ context: this.editor },
+				this._commentService.getCommentController(this._uniqueOwner)?.options,
+				{
+					actionRunner: () =>
+						updateCommentThreadTemplateRange(
+							this._commentService,
+							this._uniqueOwner,
+							this._commentThread,
+							this._commentGlyph?.getPosition().position ?? undefined
+						),
+					collapse: () => this.collapse(true)
+				},
+				{
+					collapseAction: { label: nls.localize('label.close', 'Close'), icon: closeIcon },
+					defaultTitle: nls.localize('commentThreadDefaultTitle', 'Discussion'),
+					showTitleIcon: true,
+					reactionPickerInTitle: true,
+					// The reply and the thread's additional actions stay in view below the comments.
+					scrollableComments: true
+				}
+			)
+		);
 
 		this._codeGeometry = this._register(new CommentedCodeGeometry(this.editor, () => this._commentThread.range));
 		this._connector = this._register(new CommentThreadConnector(this.editor, `${this._id}.connector`));
@@ -260,18 +302,22 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		this._register(dom.addDisposableListener(this._domNode, dom.EventType.POINTER_DOWN, () => this._bringToFront(), true));
 		this._register(dom.addDisposableListener(this._domNode, dom.EventType.MOUSE_WHEEL, (e: IMouseWheelEvent) => this._onMouseWheel(e), { passive: false }));
 		const focusTracker = this._register(dom.trackFocus(this._domNode));
-		this._register(focusTracker.onDidFocus(() => {
-			this._bringToFront();
-			this._connector.setActive(true);
-		}));
+		this._register(
+			focusTracker.onDidFocus(() => {
+				this._bringToFront();
+				this._connector.setActive(true);
+			})
+		);
 		this._register(focusTracker.onDidBlur(() => this._connector.setActive(false)));
 
 		this._register(this._themeService.onDidColorThemeChange(() => this._applyTheme()));
-		this._register(this.editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.fontInfo)) {
-				this._applyTheme();
-			}
-		}));
+		this._register(
+			this.editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.fontInfo)) {
+					this._applyTheme();
+				}
+			})
+		);
 		this._applyTheme();
 	}
 
@@ -349,7 +395,10 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	}
 
 	async collapse(confirm: boolean = false): Promise<boolean> {
-		if (confirm && !(await confirmCommentThreadCollapse(this._commentThreadWidget.hasUnsubmittedComments, this._configurationService, this._dialogService))) {
+		if (
+			confirm &&
+			!(await confirmCommentThreadCollapse(this._commentThreadWidget.hasUnsubmittedComments, this._configurationService, this._dialogService))
+		) {
 			return false;
 		}
 		this._commentThread.collapsibleState = languages.CommentThreadCollapsibleState.Collapsed;
@@ -357,7 +406,7 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	}
 
 	async collapseAndFocusRange(): Promise<void> {
-		if (await this.collapse(true) && Range.isIRange(this._commentThread.range) && isCodeEditor(this.editor)) {
+		if ((await this.collapse(true)) && Range.isIRange(this._commentThread.range) && isCodeEditor(this.editor)) {
 			this.editor.setSelection(this._commentThread.range);
 		}
 	}
@@ -392,7 +441,13 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 			return undefined;
 		}
 		const { width, height } = this._resizable.size;
-		return { top: this._getDocumentTop(this._layout, height), left: this._renderedLeft, width, height, codeTop: this._codeGeometry.getVerticalBounds().top };
+		return {
+			top: this._getDocumentTop(this._layout, height),
+			left: this._renderedLeft,
+			width,
+			height,
+			codeTop: this._codeGeometry.getVerticalBounds().top
+		};
 	}
 
 	override dispose(): void {
@@ -410,18 +465,22 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	}
 
 	private _bindCommentThreadListeners(): void {
-		this._commentThreadDisposables.add(this._commentThread.onDidChangeComments(async () => {
-			await this.update(this._commentThread);
-		}));
+		this._commentThreadDisposables.add(
+			this._commentThread.onDidChangeComments(async () => {
+				await this.update(this._commentThread);
+			})
+		);
 
-		this._commentThreadDisposables.add(this._commentThread.onDidChangeCollapsibleState(state => {
-			if (state === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded) {
-				this._show();
-				this._commentThreadWidget.ensureFocusIntoNewEditingComment();
-			} else if (state === languages.CommentThreadCollapsibleState.Collapsed && this._isExpanded) {
-				this._hide();
-			}
-		}));
+		this._commentThreadDisposables.add(
+			this._commentThread.onDidChangeCollapsibleState(state => {
+				if (state === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded) {
+					this._show();
+					this._commentThreadWidget.ensureFocusIntoNewEditingComment();
+				} else if (state === languages.CommentThreadCollapsibleState.Collapsed && this._isExpanded) {
+					this._hide();
+				}
+			})
+		);
 
 		if (this._initialCollapsibleState === undefined) {
 			const onDidChangeInitialCollapsibleState = this._commentThread.onDidChangeInitialCollapsibleState(state => {
@@ -500,41 +559,47 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		this._headerMiddle = 0;
 		this._setDockedState(this._shouldDock());
 
-		this._attachedDisposables.add(this.editor.onDidScrollChange(e => {
-			if (e.scrollTopChanged || e.scrollLeftChanged) {
-				this._render();
-			}
-		}));
-		this._attachedDisposables.add(this.editor.onDidLayoutChange(() => {
-			if (this._updateDocking()) {
-				return;
-			}
-			const editorSize = this._sizeModel.editorSize;
-			if (editorSize.width <= 0 || editorSize.height <= 0) {
-				// Resizing the editor doesn't resize a floating widget, unless the editor had no size when the widget was shown.
-				this._sizeModel.captureEditorSize(this._measureEditorSize());
-				this._applySize();
-			} else if (this._isDocked) {
-				// A docked widget is as wide as the editor.
-				const width = this._measureEditorSize().width;
-				if (width !== editorSize.width) {
-					this._sizeModel.captureEditorSize({ width, height: editorSize.height });
-					this._applySize();
+		this._attachedDisposables.add(
+			this.editor.onDidScrollChange(e => {
+				if (e.scrollTopChanged || e.scrollLeftChanged) {
+					this._render();
 				}
-			}
-			this._render();
-		}));
+			})
+		);
+		this._attachedDisposables.add(
+			this.editor.onDidLayoutChange(() => {
+				if (this._updateDocking()) {
+					return;
+				}
+				const editorSize = this._sizeModel.editorSize;
+				if (editorSize.width <= 0 || editorSize.height <= 0) {
+					// Resizing the editor doesn't resize a floating widget, unless the editor had no size when the widget was shown.
+					this._sizeModel.captureEditorSize(this._measureEditorSize());
+					this._applySize();
+				} else if (this._isDocked) {
+					// A docked widget is as wide as the editor.
+					const width = this._measureEditorSize().width;
+					if (width !== editorSize.width) {
+						this._sizeModel.captureEditorSize({ width, height: editorSize.height });
+						this._applySize();
+					}
+				}
+				this._render();
+			})
+		);
 		// Edits and folding can move the commented code. Wait for the editor to process them before following it.
 		this._attachedDisposables.add(this.editor.onDidChangeHiddenAreas(() => this._scheduleRender()));
 		this._attachedDisposables.add(this.editor.onDidContentSizeChange(() => this._scheduleRender()));
 		this._attachedDisposables.add(this.editor.onDidChangeModelContent(() => this._scheduleRender()));
 		// Other view zones can move the code, and the space below the code that a docked widget is in.
 		this._attachedDisposables.add(this.editor.onDidChangeViewZones(() => this._scheduleRender()));
-		this._attachedDisposables.add(this.editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.lineHeight)) {
-				this._scheduleRender();
-			}
-		}));
+		this._attachedDisposables.add(
+			this.editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.lineHeight)) {
+					this._scheduleRender();
+				}
+			})
+		);
 	}
 
 	private _detach(): void {
@@ -593,7 +658,13 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const viewportBottom = viewport.top + viewport.height;
 		const isCodeInView = code.top >= viewport.top && code.bottom <= viewportBottom;
 		let height = this._resizable.size.height;
-		if (isCodeInView && (placeWithinView || room) && !this._isDocked && !this._layout.isChosenByUser && this._getDocumentTop(this._layout, height) + height > viewportBottom - EDGE_MARGIN) {
+		if (
+			isCodeInView &&
+			(placeWithinView || room) &&
+			!this._isDocked &&
+			!this._layout.isChosenByUser &&
+			this._getDocumentTop(this._layout, height) + height > viewportBottom - EDGE_MARGIN
+		) {
 			this._placeAmongOtherWidgets(undefined, viewportBottom);
 			height = this._resizable.size.height;
 		}
@@ -636,7 +707,12 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const widthRange = this._sizeModel.getWidthRange(contentWidths);
 		const isNewComment = !this._commentThread.comments?.length;
 		const chosenSize = this._host.getLastChosenSize();
-		const preferredWidth = getDefaultFloatingWidgetWidth(this.editor.getLayoutInfo().contentWidth, bounds.right - bounds.left - 2 * EDGE_MARGIN, isNewComment, chosenSize.width);
+		const preferredWidth = getDefaultFloatingWidgetWidth(
+			this.editor.getLayoutInfo().contentWidth,
+			bounds.right - bounds.left - 2 * EDGE_MARGIN,
+			isNewComment,
+			chosenSize.width
+		);
 		const defaultWidth = this._sizeModel.getDefaultWidth(contentWidths, preferredWidth, this._commentThreadWidget.isEditing);
 		// A width that the user chose is kept where the widget is placed, rather than fit to the room or content there.
 		const isWidthChosen = chosenSize.width !== undefined;
@@ -652,10 +728,29 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		};
 		// Laying the widget out makes the browser lay it out, so its size at the default width is measured at most once.
 		let defaultSize: ISize | undefined;
-		const measureDefaultSize = () => defaultSize ??= this._layOutAtWidth(defaultWidth, widthRange, chosenSize.height);
+		const measureDefaultSize = () => (defaultSize ??= this._layOutAtWidth(defaultWidth, widthRange, chosenSize.height));
 		// A new comment goes right after its code when it can, so that it's close to where it's written.
-		let placement = code && isNewComment ? this._placeBesideCode({ ...area, ...measureDefaultSize() }, code, isWidthChosen ? defaultWidth : widthRange.min, widthRange, chosenSize.height) : undefined;
-		placement ??= code && this._placeBesideLines(area, code, defaultWidth, measureDefaultSize, isWidthChosen ? defaultWidth : contentWidths.natural, widthRange, chosenSize.height);
+		let placement =
+			code && isNewComment
+				? this._placeBesideCode(
+						{ ...area, ...measureDefaultSize() },
+						code,
+						isWidthChosen ? defaultWidth : widthRange.min,
+						widthRange,
+						chosenSize.height
+					)
+				: undefined;
+		placement ??=
+			code &&
+			this._placeBesideLines(
+				area,
+				code,
+				defaultWidth,
+				measureDefaultSize,
+				isWidthChosen ? defaultWidth : contentWidths.natural,
+				widthRange,
+				chosenSize.height
+			);
 		if (!placement) {
 			const request = { ...area, ...measureDefaultSize() };
 			placement = { ...computeFloatingWidgetPlacement(request), width: request.width, height: request.height };
@@ -664,7 +759,13 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 			return undefined;
 		}
 		const { top, left, centered, width } = placement;
-		return { offsetTop: centered ? undefined : top - this._codeGeometry.getVerticalBounds().top, left, width, height: chosenSize.height, isChosenByUser: false };
+		return {
+			offsetTop: centered ? undefined : top - this._codeGeometry.getVerticalBounds().top,
+			left,
+			width,
+			height: chosenSize.height,
+			isChosenByUser: false
+		};
 	}
 
 	/**
@@ -748,7 +849,13 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	 * @param minWidth The narrowest that the widget may be made to fit there.
 	 * @param chosenHeight The height that the user chose, or `undefined` when the widget sizes itself to its content.
 	 */
-	private _placeBesideCode(request: IFloatingWidgetPlacementRequest, code: IRect, minWidth: number, widthRange: ISizeRange, chosenHeight: number | undefined): ISizedFloatingWidgetPlacement | undefined {
+	private _placeBesideCode(
+		request: IFloatingWidgetPlacementRequest,
+		code: IRect,
+		minWidth: number,
+		widthRange: ISizeRange,
+		chosenHeight: number | undefined
+	): ISizedFloatingWidgetPlacement | undefined {
 		const width = getWidthBesideCode(code, request.height, request.width, minWidth, request.maxRight, request.obstacles);
 		if (width === undefined) {
 			return undefined;
@@ -773,11 +880,20 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	 * @param measureDefaultSize Lays the widget out at its default width, the first time only, and returns its size there.
 	 * @param chosenHeight The height that the user chose, or `undefined` when the widget sizes itself to its content.
 	 */
-	private _placeBesideLines(area: FloatingWidgetPlacementArea, code: IRect, defaultWidth: number, measureDefaultSize: () => ISize, naturalWidth: number, widthRange: ISizeRange, chosenHeight: number | undefined): ISizedFloatingWidgetPlacement | undefined {
+	private _placeBesideLines(
+		area: FloatingWidgetPlacementArea,
+		code: IRect,
+		defaultWidth: number,
+		measureDefaultSize: () => ISize,
+		naturalWidth: number,
+		widthRange: ISizeRange,
+		chosenHeight: number | undefined
+	): ISizedFloatingWidgetPlacement | undefined {
 		const maxHeight = this._sizeModel.getMaxHeight(chosenHeight);
 		const centeredTop = (height: number) => getCenteredTop(code.top, code.top + code.height, height);
 		const nearbyLines = this._codeGeometry.estimateLineRects(centeredTop(maxHeight), centeredTop(maxHeight) + maxHeight);
-		const getPlacement = (lines: readonly IRect[], top: number, height: number) => getPlacementBesideLines(lines, top, top + height, code.left + code.width, area.maxRight, defaultWidth, naturalWidth);
+		const getPlacement = (lines: readonly IRect[], top: number, height: number) =>
+			getPlacementBesideLines(lines, top, top + height, code.left + code.width, area.maxRight, defaultWidth, naturalWidth);
 		const getCenteredPlacement = (height: number) => getPlacement(nearbyLines, centeredTop(height), height);
 
 		const shortest = getCenteredPlacement(MIN_HEIGHT);
@@ -787,8 +903,12 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const tallest = getCenteredPlacement(maxHeight);
 		let beside: IBesideLinesPlacement | undefined;
 		let size: ISize | undefined;
-		if (tallest && tallest.linesRight === shortest.linesRight && tallest.width === shortest.width
-			&& computeFloatingWidgetPlacement({ ...area, width: tallest.width, height: maxHeight, linesRight: tallest.linesRight }).centered) {
+		if (
+			tallest &&
+			tallest.linesRight === shortest.linesRight &&
+			tallest.width === shortest.width &&
+			computeFloatingWidgetPlacement({ ...area, width: tallest.width, height: maxHeight, linesRight: tallest.linesRight }).centered
+		) {
 			beside = tallest;
 			size = this._layOutAtWidth(beside.width, widthRange, chosenHeight);
 		} else {
@@ -977,7 +1097,9 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	private _shouldDock(): boolean {
 		const bounds = this._getHorizontalBounds();
 		const codeAreaWidth = bounds.right - bounds.left;
-		return codeAreaWidth > 0 ? shouldDockFloatingWidgets(codeAreaWidth, this.editor.getOption(EditorOption.fontInfo).typicalHalfwidthCharacterWidth) : this._isDocked;
+		return codeAreaWidth > 0
+			? shouldDockFloatingWidgets(codeAreaWidth, this.editor.getOption(EditorOption.fontInfo).typicalHalfwidthCharacterWidth)
+			: this._isDocked;
 	}
 
 	/**
@@ -1032,7 +1154,7 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 	 * the user last gave a docked widget when it was docked.
 	 */
 	private _getChosenHeight(layout: ICommentThreadFloatingWidgetLayout): number | undefined {
-		return this._isDocked ? layout.dockedHeight ?? this._initialDockedHeight : layout.height;
+		return this._isDocked ? (layout.dockedHeight ?? this._initialDockedHeight) : layout.height;
 	}
 
 	/**
@@ -1132,10 +1254,12 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 			return;
 		}
 		const lineNumber = clamp(range.startLineNumber, 1, model.getLineCount());
-		this._emptyRangeHighlight.set([{
-			range: new Range(lineNumber, 1, lineNumber, model.getLineMaxColumn(lineNumber)),
-			options: emptyRangeHighlightOptions
-		}]);
+		this._emptyRangeHighlight.set([
+			{
+				range: new Range(lineNumber, 1, lineNumber, model.getLineMaxColumn(lineNumber)),
+				options: emptyRangeHighlightOptions
+			}
+		]);
 	}
 
 	private _onContentSizeChanged(): void {
@@ -1178,22 +1302,28 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const startY = e.clientY;
 		const headerHeight = header.offsetHeight;
 		this._domNode.classList.add('dragging');
-		this._dragMonitor.startMonitoring(header, e.pointerId, e.buttons, moveEvent => {
-			const bounds = this._getHorizontalBounds();
-			const scrollTop = this.editor.getScrollTop();
-			// Keep the title within the editor so that the widget can always be dragged back.
-			const maxTop = Math.max(0, this.editor.getLayoutInfo().height - headerHeight);
-			const top = clamp(startTop - scrollTop + moveEvent.clientY - startY, 0, maxTop) + scrollTop;
-			const left = clamp(startLeft + moveEvent.clientX - startX, bounds.left, Math.max(bounds.left, bounds.right - this._resizable.size.width));
-			// The widget is now where the user puts it, which includes any upward shift for its expanded reply.
-			this._sizeModel.clearUpwardShift();
-			this._layout = { ...startLayout, left, offsetTop: top - this._codeGeometry.getVerticalBounds().top, isChosenByUser: true };
-			this._render();
-		}, () => {
-			this._domNode.classList.remove('dragging');
-			this._storeLayout();
-			this._updateDocking();
-		});
+		this._dragMonitor.startMonitoring(
+			header,
+			e.pointerId,
+			e.buttons,
+			moveEvent => {
+				const bounds = this._getHorizontalBounds();
+				const scrollTop = this.editor.getScrollTop();
+				// Keep the title within the editor so that the widget can always be dragged back.
+				const maxTop = Math.max(0, this.editor.getLayoutInfo().height - headerHeight);
+				const top = clamp(startTop - scrollTop + moveEvent.clientY - startY, 0, maxTop) + scrollTop;
+				const left = clamp(startLeft + moveEvent.clientX - startX, bounds.left, Math.max(bounds.left, bounds.right - this._resizable.size.width));
+				// The widget is now where the user puts it, which includes any upward shift for its expanded reply.
+				this._sizeModel.clearUpwardShift();
+				this._layout = { ...startLayout, left, offsetTop: top - this._codeGeometry.getVerticalBounds().top, isChosenByUser: true };
+				this._render();
+			},
+			() => {
+				this._domNode.classList.remove('dragging');
+				this._storeLayout();
+				this._updateDocking();
+			}
+		);
 	}
 
 	private _onHeaderDoubleClick(e: MouseEvent): void {
@@ -1206,7 +1336,7 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 			// placement and size stay as they are.
 			this._host.setLastChosenSize({ ...lastChosenSize, dockedHeight: undefined });
 			this._initialDockedHeight = undefined;
-			this._layout = { ...this._layout ?? AUTOMATIC_DOCKED_LAYOUT, dockedHeight: undefined };
+			this._layout = { ...(this._layout ?? AUTOMATIC_DOCKED_LAYOUT), dockedHeight: undefined };
 			this._storeLayout();
 			this._sizeModel.resetGrowth();
 			this._applySize();
@@ -1228,7 +1358,18 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const { width, height } = this._resizable.size;
 		const top = this._getDocumentTop(this._layout, height);
 		const widthRange = this._sizeModel.getWidthRange(this._measureContentWidths());
-		this._resizeSession = { layout: this._layout, top, left: this._renderedLeft, width, height, widthRange, north: false, west: false, horizontal: false, vertical: false };
+		this._resizeSession = {
+			layout: this._layout,
+			top,
+			left: this._renderedLeft,
+			width,
+			height,
+			widthRange,
+			north: false,
+			west: false,
+			horizontal: false,
+			vertical: false
+		};
 		// The allowed height changes with the width, so the sizes are limited while handling each resize instead.
 		this._resizable.minSize = new dom.Dimension(0, 0);
 		this._resizable.maxSize = new dom.Dimension(Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
@@ -1307,9 +1448,11 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 			// The widgets that are placed or docked after this one start out at the size that the user chose, in the
 			// dimensions that the user changed.
 			const lastChosenSize = this._host.getLastChosenSize();
-			this._host.setLastChosenSize(this._isDocked
-				? { ...lastChosenSize, dockedHeight: session.vertical ? height : lastChosenSize.dockedHeight }
-				: { ...lastChosenSize, width: session.horizontal ? width : lastChosenSize.width, height: session.vertical ? height : lastChosenSize.height });
+			this._host.setLastChosenSize(
+				this._isDocked
+					? { ...lastChosenSize, dockedHeight: session.vertical ? height : lastChosenSize.dockedHeight }
+					: { ...lastChosenSize, width: session.horizontal ? width : lastChosenSize.width, height: session.vertical ? height : lastChosenSize.height }
+			);
 			if (!this._updateDocking()) {
 				this._applySize();
 				this._render();
@@ -1339,7 +1482,7 @@ export class ReviewFloatingWidget extends Disposable implements ICommentThreadEd
 		const theme = this._themeService.getColorTheme();
 		const color = getCommentThreadWidgetStateColor(this._commentThread.state, theme) ?? Color.transparent;
 		this._domNode.style.setProperty(commentThreadStateColorVar, `${color}`);
-		this._domNode.style.setProperty(commentThreadStateBackgroundColorVar, `${color.transparent(.1)}`);
+		this._domNode.style.setProperty(commentThreadStateBackgroundColorVar, `${color.transparent(0.1)}`);
 		// The outline and connector must stand out from the code even when the widget's frame is subtle.
 		this._connector.setColor(`${getCommentThreadRangeBorderColor(this._commentThread.state, theme) ?? color}`);
 		this._commentThreadWidget.applyTheme(this.editor.getOption(EditorOption.fontInfo));

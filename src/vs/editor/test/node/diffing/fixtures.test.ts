@@ -29,7 +29,6 @@ suite('diffing fixtures', () => {
 		});
 	});
 
-
 	const fixturesOutDir = FileAccess.asFileUri('vs/editor/test/node/diffing/fixtures').fsPath;
 	// We want the dir in src, so we can directly update the source files if they disagree and create invalid files to capture the previous state.
 	// This makes it very easy to update the fixtures.
@@ -46,18 +45,27 @@ suite('diffing fixtures', () => {
 		const firstContent = readFileSync(join(folderPath, firstFileName), 'utf8').replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 		const secondContent = readFileSync(join(folderPath, secondFileName), 'utf8').replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 		return {
-			folderPath, firstFileName, secondFileName, firstContent, secondContent,
+			folderPath,
+			firstFileName,
+			secondFileName,
+			firstContent,
+			secondContent,
 			firstContentLines: firstContent.split(/\n/),
 			secondContentLines: secondContent.split(/\n/),
-			ignoreTrimWhitespace: folder.indexOf('trimws') >= 0,
+			ignoreTrimWhitespace: folder.indexOf('trimws') >= 0
 		};
 	}
 
 	function runTest(folder: string, diffingAlgoName: 'legacy' | 'advanced') {
-		const { folderPath, firstFileName, secondFileName, firstContent, secondContent, firstContentLines, secondContentLines, ignoreTrimWhitespace } = readFixture(folder);
+		const { folderPath, firstFileName, secondFileName, firstContent, secondContent, firstContentLines, secondContentLines, ignoreTrimWhitespace } =
+			readFixture(folder);
 
 		const diffingAlgo = diffingAlgoName === 'legacy' ? new LegacyLinesDiffComputer() : new DefaultLinesDiffComputer();
-		const diff = diffingAlgo.computeDiff(firstContentLines, secondContentLines, { ignoreTrimWhitespace, maxComputationTimeMs: Number.MAX_SAFE_INTEGER, computeMoves: true });
+		const diff = diffingAlgo.computeDiff(firstContentLines, secondContentLines, {
+			ignoreTrimWhitespace,
+			maxComputationTimeMs: Number.MAX_SAFE_INTEGER,
+			computeMoves: true
+		});
 
 		if (diffingAlgoName === 'advanced' && !ignoreTrimWhitespace) {
 			assertDiffCorrectness(diff, firstContentLines, secondContentLines);
@@ -71,17 +79,20 @@ suite('diffing fixtures', () => {
 			return changes.map<IDetailedDiff>(c => ({
 				originalRange: c.original.toString(),
 				modifiedRange: c.modified.toString(),
-				innerChanges: c.innerChanges?.map<IDiff>(c => ({
-					originalRange: formatRange(c.originalRange, firstContentLines),
-					modifiedRange: formatRange(c.modifiedRange, secondContentLines),
-				})) || null
+				innerChanges:
+					c.innerChanges?.map<IDiff>(c => ({
+						originalRange: formatRange(c.originalRange, firstContentLines),
+						modifiedRange: formatRange(c.modifiedRange, secondContentLines)
+					})) || null
 			}));
 		}
 
 		function formatRange(range: Range, lines: string[]): string {
 			const toLastChar = range.endColumn === lines[range.endLineNumber - 1].length + 1;
 
-			return '[' + range.startLineNumber + ',' + range.startColumn + ' -> ' + range.endLineNumber + ',' + range.endColumn + (toLastChar ? ' EOL' : '') + ']';
+			return (
+				'[' + range.startLineNumber + ',' + range.startColumn + ' -> ' + range.endLineNumber + ',' + range.endColumn + (toLastChar ? ' EOL' : '') + ']'
+			);
 		}
 
 		const actualDiffingResult: DiffingResult = {
@@ -91,7 +102,7 @@ suite('diffing fixtures', () => {
 			moves: diff.moves.map(v => ({
 				originalRange: v.lineRangeMapping.original.toString(),
 				modifiedRange: v.lineRangeMapping.modified.toString(),
-				changes: getDiffs(v.changes),
+				changes: getDiffs(v.changes)
 			}))
 		};
 		if (actualDiffingResult.moves?.length === 0) {
@@ -109,7 +120,8 @@ suite('diffing fixtures', () => {
 			// Create invalid file so that this test fails on a re-run
 			writeFileSync(invalidFilePath, '');
 			throw new Error('No expected file! Expected and invalid files were written. Delete the invalid file to make the test pass.');
-		} if (existsSync(invalidFilePath)) {
+		}
+		if (existsSync(invalidFilePath)) {
 			const invalidJsonStr = readFileSync(invalidFilePath, 'utf8');
 			if (invalidJsonStr === '') {
 				// Update expected file
@@ -166,14 +178,18 @@ suite('diffing fixtures', () => {
 		const algorithms: [string, ILinesDiffComputer][] = [
 			['advanced', new DefaultLinesDiffComputer()],
 			['advanced-external', await loadExternalComputer(false)],
-			...(isElectron ? [] : [['advanced-wasm', await loadExternalComputer(true)] satisfies [string, ILinesDiffComputer]]),
+			...(isElectron ? [] : [['advanced-wasm', await loadExternalComputer(true)] satisfies [string, ILinesDiffComputer]])
 		];
 		const invalid: string[] = [];
 		for (const folder of folders) {
 			const { firstContentLines, secondContentLines } = readFixture(folder);
 			for (const [name, algorithm] of algorithms) {
 				for (const ignoreTrimWhitespace of [false, true]) {
-					const diff = algorithm.computeDiff(firstContentLines, secondContentLines, { ignoreTrimWhitespace, maxComputationTimeMs: 0, computeMoves: false });
+					const diff = algorithm.computeDiff(firstContentLines, secondContentLines, {
+						ignoreTrimWhitespace,
+						maxComputationTimeMs: 0,
+						computeMoves: false
+					});
 					const validity = verifyLinesDiff(diff, firstContentLines, secondContentLines, ignoreTrimWhitespace);
 					if (validity !== 'valid') {
 						invalid.push(`${folder} ${name} ignoreTrimWhitespace=${ignoreTrimWhitespace}: ${validity}`);
@@ -184,7 +200,7 @@ suite('diffing fixtures', () => {
 		// Known bug of the built-in algorithm: when ignoring trim whitespace, it also hides whitespace changes inside lines that were joined.
 		assert.deepStrictEqual(invalid, [
 			'invalid-diff-bug advanced ignoreTrimWhitespace=true: invalid',
-			'invalid-diff-trimws advanced ignoreTrimWhitespace=true: invalid',
+			'invalid-diff-trimws advanced ignoreTrimWhitespace=true: invalid'
 		]);
 	});
 
@@ -194,7 +210,7 @@ suite('diffing fixtures', () => {
 		const external = await loadExternalComputer(false);
 		const format = (diff: LinesDiff) => [
 			...formatChanges(diff),
-			...diff.moves.map(m => `move ${m.lineRangeMapping.original}->${m.lineRangeMapping.modified} ${formatChanges({ changes: m.changes })}`),
+			...diff.moves.map(m => `move ${m.lineRangeMapping.original}->${m.lineRangeMapping.modified} ${formatChanges({ changes: m.changes })}`)
 		];
 		const differences: string[] = [];
 		for (const folder of folders) {
@@ -217,7 +233,7 @@ suite('diffing fixtures', () => {
 			// The original is empty. The built-in algorithm replaces the empty line, the package reports a pure insertion.
 			'invalid-ranges: differs',
 			'invalid-ranges ignoreTrimWhitespace: changed lines differ',
-			'noisy-move1 ignoreTrimWhitespace: changed lines differ',
+			'noisy-move1 ignoreTrimWhitespace: changed lines differ'
 		]);
 	});
 
@@ -228,7 +244,7 @@ suite('diffing fixtures', () => {
 		const diff = external.computeDiff(original, modified, { ignoreTrimWhitespace: true, maxComputationTimeMs: 0, computeMoves: false });
 		assert.deepStrictEqual(formatChanges(diff), [
 			'[4,5)->[4,5) {[4,7 -> 4,7]->[4,7 -> 4,8]}',
-			'[6,7)->[6,7) {[6,4 -> 6,4]->[6,4 -> 6,5]} {[6,9 -> 6,10]->[6,10 -> 6,11]}',
+			'[6,7)->[6,7) {[6,4 -> 6,4]->[6,4 -> 6,5]} {[6,9 -> 6,10]->[6,10 -> 6,11]}'
 		]);
 	});
 });
@@ -272,10 +288,9 @@ function assertDiffCorrectness(diff: LinesDiff, original: string[], modified: st
 }
 
 function rangeMappingsToTextEdit(rangeMappings: readonly RangeMapping[], modified: AbstractText): TextEdit {
-	return new TextEdit(rangeMappings.map(m => {
-		return new TextReplacement(
-			m.originalRange,
-			modified.getValueOfRange(m.modifiedRange)
-		);
-	}));
+	return new TextEdit(
+		rangeMappings.map(m => {
+			return new TextReplacement(m.originalRange, modified.getValueOfRange(m.modifiedRange));
+		})
+	);
 }

@@ -54,7 +54,7 @@ export const enum SearchCommandIds {
 	FocusPreviousInputActionId = 'search.focus.previousInputBox',
 	RestrictSearchToFolderId = 'search.action.restrictSearchToFolder',
 	FindInFolderId = 'filesExplorer.findInFolder',
-	FindInWorkspaceId = 'filesExplorer.findInWorkspace',
+	FindInWorkspaceId = 'filesExplorer.findInWorkspace'
 }
 
 export const SearchContext = {
@@ -85,5 +85,5 @@ export const SearchContext = {
 	InTreeViewKey: new RawContextKey<boolean>('inTreeView', false),
 	hasAIResultProvider: new RawContextKey<boolean>('hasAIResultProviderKey', false),
 	AIResultsTitle: new RawContextKey<boolean>('aiResultsTitle', false),
-	AIResultsRequested: new RawContextKey<boolean>('aiResultsRequested', false),
+	AIResultsRequested: new RawContextKey<boolean>('aiResultsRequested', false)
 };

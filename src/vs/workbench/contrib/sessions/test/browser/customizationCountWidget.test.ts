@@ -39,10 +39,12 @@ suite('CustomizationCountWidget', () => {
 		store.add(toDisposable(() => viewport.remove()));
 		reduced = false;
 		motionChanged = store.add(new Emitter<void>());
-		const accessibilityService = new class extends TestAccessibilityService {
+		const accessibilityService = new (class extends TestAccessibilityService {
 			override onDidChangeReducedMotion = motionChanged.event;
-			override isMotionReduced() { return reduced; }
-		};
+			override isMotionReduced() {
+				return reduced;
+			}
+		})();
 		counter = store.add(new CustomizationCountWidget(container, accessibilityService));
 		counter.setCount(124);
 		await waitForIntersection(true);
@@ -50,12 +52,15 @@ suite('CustomizationCountWidget', () => {
 
 	async function waitForIntersection(visible: boolean): Promise<void> {
 		await new Promise<void>(resolve => {
-			const observer = new mainWindow.IntersectionObserver(([entry]) => {
-				if ((entry.intersectionRatio > 0) === visible) {
-					observer.disconnect();
-					resolve();
-				}
-			}, { threshold: Number.EPSILON });
+			const observer = new mainWindow.IntersectionObserver(
+				([entry]) => {
+					if (entry.intersectionRatio > 0 === visible) {
+						observer.disconnect();
+						resolve();
+					}
+				},
+				{ threshold: Number.EPSILON }
+			);
 			store.add(toDisposable(() => observer.disconnect()));
 			observer.observe(container);
 		});
@@ -69,23 +74,31 @@ suite('CustomizationCountWidget', () => {
 	const settle = () => timeout(150);
 
 	function paintedDigits(): string {
-		return [...container.querySelectorAll('.customization-count-digit')].map(digit => {
-			const viewport = digit.getBoundingClientRect();
-			const cell = [...digit.querySelectorAll('.customization-count-rail > span')].find(cell => {
-				const bounds = cell.getBoundingClientRect();
-				const center = bounds.top + bounds.height / 2;
-				return center > viewport.top && center < viewport.bottom;
-			});
-			return cell?.textContent ?? '';
-		}).join('').trim();
+		return [...container.querySelectorAll('.customization-count-digit')]
+			.map(digit => {
+				const viewport = digit.getBoundingClientRect();
+				const cell = [...digit.querySelectorAll('.customization-count-rail > span')].find(cell => {
+					const bounds = cell.getBoundingClientRect();
+					const center = bounds.top + bounds.height / 2;
+					return center > viewport.top && center < viewport.bottom;
+				});
+				return cell?.textContent ?? '';
+			})
+			.join('')
+			.trim();
 	}
 
 	test('renders initial and unchanged counts without motion', () => {
 		counter.setCount(124);
 		counter.setCount(124);
-		assert.deepStrictEqual({ value: value(), rails: rails(), animations: animations().length }, {
-			value: '124', rails: [], animations: 0,
-		});
+		assert.deepStrictEqual(
+			{ value: value(), rails: rails(), animations: animations().length },
+			{
+				value: '124',
+				rails: [],
+				animations: 0
+			}
+		);
 	});
 
 	test('rolls only changed digits upwards with an immediate accessible value', async () => {
@@ -99,17 +112,22 @@ suite('CustomizationCountWidget', () => {
 			rails: rails(),
 			decorative: container.querySelector('.customization-count-digits')?.getAttribute('aria-hidden'),
 			duration: running.map(animation => animation.effect?.getTiming().duration),
-			keyframes: running.map(animation => animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().map(frame => frame.transform) : []),
+			keyframes: running.map(animation =>
+				animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().map(frame => frame.transform) : []
+			)
 		};
 		await new Promise<void>(resolve => {
 			running[0].addEventListener('finish', () => resolve(), { once: true });
 			running[0].finish();
 		});
-		assert.deepStrictEqual({ pending, during, after: { value: value(), rails: rails(), animations: animations().length } }, {
-			pending: { value: '125', display: '124', animations: 0 },
-			during: { value: '125', rails: ['1', '2', '45'], decorative: 'true', duration: [360], keyframes: [['translateY(0px)', 'translateY(-50%)']] },
-			after: { value: '125', rails: [], animations: 0 },
-		});
+		assert.deepStrictEqual(
+			{ pending, during, after: { value: value(), rails: rails(), animations: animations().length } },
+			{
+				pending: { value: '125', display: '124', animations: 0 },
+				during: { value: '125', rails: ['1', '2', '45'], decorative: 'true', duration: [360], keyframes: [['translateY(0px)', 'translateY(-50%)']] },
+				after: { value: '125', rails: [], animations: 0 }
+			}
+		);
 	});
 
 	test('keeps unchanged digits aligned at the handoff to the reel', async () => {
@@ -126,10 +144,13 @@ suite('CustomizationCountWidget', () => {
 		await settle();
 		const columns = [...container.querySelectorAll('.customization-count-rail > span')].slice(0, 2);
 		const after = columns.map(cell => position(cell.firstChild!, 0));
-		assert.deepStrictEqual(after.map(({ left, top }, index) => [
-			Math.round((left - before[index].left) * 4),
-			Math.round((top - before[index].top) * 4),
-		]), [[0, 0], [0, 0]]);
+		assert.deepStrictEqual(
+			after.map(({ left, top }, index) => [Math.round((left - before[index].left) * 4), Math.round((top - before[index].top) * 4)]),
+			[
+				[0, 0],
+				[0, 0]
+			]
+		);
 	});
 
 	test('rolls decreases downwards and snaps to the latest count when interrupted', async () => {
@@ -139,14 +160,22 @@ suite('CustomizationCountWidget', () => {
 		const outgoing = animations();
 		const decreasing = {
 			rails: rails(),
-			keyframes: outgoing.map(animation => animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().map(frame => frame.transform) : []),
+			keyframes: outgoing.map(animation =>
+				animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().map(frame => frame.transform) : []
+			)
 		};
 		counter.setCount(125);
 		await settle();
-		assert.deepStrictEqual({ decreasing, cancelled: outgoing.map(animation => animation.playState), value: value(), rails: rails(), animations: animations().length }, {
-			decreasing: { rails: ['1', '2', '45'], keyframes: [['translateY(-50%)', 'translateY(0px)']] },
-			cancelled: ['idle'], value: '125', rails: [], animations: 0,
-		});
+		assert.deepStrictEqual(
+			{ decreasing, cancelled: outgoing.map(animation => animation.playState), value: value(), rails: rails(), animations: animations().length },
+			{
+				decreasing: { rails: ['1', '2', '45'], keyframes: [['translateY(-50%)', 'translateY(0px)']] },
+				cancelled: ['idle'],
+				value: '125',
+				rails: [],
+				animations: 0
+			}
+		);
 	});
 
 	test('ignores a transient dip and rolls once to the latest lasting value', async () => {
@@ -160,11 +189,15 @@ suite('CustomizationCountWidget', () => {
 		counter.setCount(3);
 		counter.setCount(6);
 		await settle();
-		assert.deepStrictEqual({ dipped, restored, display: display(), rails: rails() }, {
-			dipped: { value: '3', display: '5', animations: 0 },
-			restored: { value: '5', display: '5', animations: 0 },
-			display: '6', rails: ['56'],
-		});
+		assert.deepStrictEqual(
+			{ dipped, restored, display: display(), rails: rails() },
+			{
+				dipped: { value: '3', display: '5', animations: 0 },
+				restored: { value: '5', display: '5', animations: 0 },
+				display: '6',
+				rails: ['56']
+			}
+		);
 	});
 
 	test('keeps the badge visible through a transient zero and gives a newer value its own settling window', async () => {
@@ -178,11 +211,14 @@ suite('CustomizationCountWidget', () => {
 		const lateDip = { display: display(), animations: animations().length };
 		counter.setCount(6);
 		await settle();
-		assert.deepStrictEqual({ zero, lateDip, rails: rails() }, {
-			zero: { count: '', visible: true, display: '5' },
-			lateDip: { display: '5', animations: 0 },
-			rails: ['56'],
-		});
+		assert.deepStrictEqual(
+			{ zero, lateDip, rails: rails() },
+			{
+				zero: { count: '', visible: true, display: '5' },
+				lateDip: { display: '5', animations: 0 },
+				rails: ['56']
+			}
+		);
 	});
 
 	test('carries and borrows across digit boundaries', async () => {
@@ -203,10 +239,13 @@ suite('CustomizationCountWidget', () => {
 		const carry = endpoints();
 		counter.setCount(99);
 		await settle();
-		assert.deepStrictEqual({ carry, borrow: endpoints() }, {
-			carry: { start: '99', end: '100' },
-			borrow: { start: '100', end: '99' },
-		});
+		assert.deepStrictEqual(
+			{ carry, borrow: endpoints() },
+			{
+				carry: { start: '99', end: '100' },
+				borrow: { start: '100', end: '99' }
+			}
+		);
 	});
 
 	test('cancels on collapse and does not roll again on reveal or while clipped', async () => {
@@ -221,20 +260,26 @@ suite('CustomizationCountWidget', () => {
 		viewport.scrollTop = 45;
 		await waitForIntersection(false);
 		counter.setCount(126);
-		assert.deepStrictEqual({ revealed, clipped: { value: value(), animations: animations().length } }, {
-			revealed: { value: '125', cancelled: ['idle'], animations: 0 },
-			clipped: { value: '126', animations: 0 },
-		});
+		assert.deepStrictEqual(
+			{ revealed, clipped: { value: value(), animations: animations().length } },
+			{
+				revealed: { value: '125', cancelled: ['idle'], animations: 0 },
+				clipped: { value: '126', animations: 0 }
+			}
+		);
 	});
 
 	test('renders zero and the first nonzero count without rolling', () => {
 		counter.setCount(0, false);
 		const empty = { value: value(), animations: animations().length };
 		counter.setCount(1);
-		assert.deepStrictEqual({ empty, restored: { value: value(), animations: animations().length } }, {
-			empty: { value: '', animations: 0 },
-			restored: { value: '1', animations: 0 },
-		});
+		assert.deepStrictEqual(
+			{ empty, restored: { value: value(), animations: animations().length } },
+			{
+				empty: { value: '', animations: 0 },
+				restored: { value: '1', animations: 0 }
+			}
+		);
 	});
 
 	test('settles a zero without blinking when reduced motion is enabled', async () => {
@@ -250,31 +295,46 @@ suite('CustomizationCountWidget', () => {
 		const recovered = state();
 		counter.setCount(0);
 		await settle();
-		assert.deepStrictEqual({ pending, recovered, settled: state() }, {
-			pending: { value: '', display: '5', visible: true, animations: 0 },
-			recovered: { value: '5', display: '5', visible: true, animations: 0 },
-			settled: { value: '', display: '', visible: false, animations: 0 },
-		});
+		assert.deepStrictEqual(
+			{ pending, recovered, settled: state() },
+			{
+				pending: { value: '', display: '5', visible: true, animations: 0 },
+				recovered: { value: '5', display: '5', visible: true, animations: 0 },
+				settled: { value: '', display: '', visible: false, animations: 0 }
+			}
+		);
 	});
 
 	test('keeps initial and switched-session discovery still until all counted categories settle', async () => {
 		const session = observableValue(store, URI.parse('test:/session-a'));
 		const skills = observableValue(store, 120);
 		const instructions = observableValue(store, 4);
-		const configs = CUSTOMIZATION_ITEMS.filter(config => config.modelSection === AICustomizationManagementSection.Skills || config.modelSection === AICustomizationManagementSection.Instructions);
+		const configs = CUSTOMIZATION_ITEMS.filter(
+			config => config.modelSection === AICustomizationManagementSection.Skills || config.modelSection === AICustomizationManagementSection.Instructions
+		);
 		let skillsPending = new DeferredPromise<void>();
 		let instructionsPending = new DeferredPromise<void>();
 		let mcpPending = new DeferredPromise<void>();
 		const mcpCount = observableValue(store, 0);
 		const mcpConfigs = CUSTOMIZATION_ITEMS.filter(config => config.isMcp);
-		store.add(observeCustomizationCount(
-			upcastPartial<ICustomizationHarnessService>({ activeSessionResource: session, activeHarness: constObservable('test') }),
-			upcastPartial<IAICustomizationItemsModel>({ whenSectionLoaded: section => (section === AICustomizationManagementSection.Skills ? skillsPending : instructionsPending).p }),
-			upcastPartial<IAgentHostCustomizationService>({ whenCustomizationsReady: async () => { await mcpPending.p; return true; } }),
-			() => [...configs, ...mcpConfigs],
-			(config, reader) => (config.isMcp ? mcpCount : config.modelSection === AICustomizationManagementSection.Skills ? skills : instructions).read(reader),
-			(count, animate) => counter.setCount(count, animate),
-		));
+		store.add(
+			observeCustomizationCount(
+				upcastPartial<ICustomizationHarnessService>({ activeSessionResource: session, activeHarness: constObservable('test') }),
+				upcastPartial<IAICustomizationItemsModel>({
+					whenSectionLoaded: section => (section === AICustomizationManagementSection.Skills ? skillsPending : instructionsPending).p
+				}),
+				upcastPartial<IAgentHostCustomizationService>({
+					whenCustomizationsReady: async () => {
+						await mcpPending.p;
+						return true;
+					}
+				}),
+				() => [...configs, ...mcpConfigs],
+				(config, reader) =>
+					(config.isMcp ? mcpCount : config.modelSection === AICustomizationManagementSection.Skills ? skills : instructions).read(reader),
+				(count, animate) => counter.setCount(count, animate)
+			)
+		);
 		await timeout(0);
 		skills.set(121, undefined);
 		const initial = { count: value(), animations: animations().length };
@@ -300,12 +360,15 @@ suite('CustomizationCountWidget', () => {
 		await timeout(0);
 		skills.set(129, undefined);
 		await settle();
-		assert.deepStrictEqual({ initial, switched, mcpSnapshot, live: { count: value(), animations: animations().length } }, {
-			initial: { count: '125', animations: 0 },
-			switched: { count: '135', animations: 0 },
-			mcpSnapshot: { count: '138', display: '138', animations: 0 },
-			live: { count: '139', animations: 1 },
-		});
+		assert.deepStrictEqual(
+			{ initial, switched, mcpSnapshot, live: { count: value(), animations: animations().length } },
+			{
+				initial: { count: '125', animations: 0 },
+				switched: { count: '135', animations: 0 },
+				mcpSnapshot: { count: '138', display: '138', animations: 0 },
+				live: { count: '139', animations: 1 }
+			}
+		);
 	});
 
 	test('keeps section and total counts still through a refetch scheduled by the first snapshot', async () => {
@@ -317,13 +380,26 @@ suite('CustomizationCountWidget', () => {
 		let sectionLoad = Promise.resolve();
 		const harness = upcastPartial<ICustomizationHarnessService>({ activeSessionResource: session, activeHarness: constObservable('test') });
 		const items = upcastPartial<IAICustomizationItemsModel>({ whenSectionLoaded: () => sectionLoad });
-		const host = upcastPartial<IAgentHostCustomizationService>({ whenCustomizationsReady: async () => { await snapshot.p; return true; } });
+		const host = upcastPartial<IAgentHostCustomizationService>({
+			whenCustomizationsReady: async () => {
+				await snapshot.p;
+				return true;
+			}
+		});
 		const sectionConfigs = CUSTOMIZATION_ITEMS.filter(config => config.modelSection === AICustomizationManagementSection.Skills);
 		const totalConfigs = [...sectionConfigs, ...CUSTOMIZATION_ITEMS.filter(config => config.isMcp)];
 		const observe = (configs: typeof sectionConfigs) => {
 			const updates: [number, boolean][] = [];
-			store.add(observeCustomizationCount(harness, items, host, () => configs, (config, reader) => (config.isMcp ? mcpCount : skills).read(reader),
-				(count, animate) => updates.push([count, animate])));
+			store.add(
+				observeCustomizationCount(
+					harness,
+					items,
+					host,
+					() => configs,
+					(config, reader) => (config.isMcp ? mcpCount : skills).read(reader),
+					(count, animate) => updates.push([count, animate])
+				)
+			);
 			return updates;
 		};
 		const sectionUpdates = observe(sectionConfigs);
@@ -337,10 +413,21 @@ suite('CustomizationCountWidget', () => {
 		await timeout(0);
 		skills.set(6, undefined);
 
-		assert.deepStrictEqual({ sectionUpdates, totalUpdates }, {
-			sectionUpdates: [[3, false], [5, false], [6, true]],
-			totalUpdates: [[4, false], [6, false], [7, true]],
-		});
+		assert.deepStrictEqual(
+			{ sectionUpdates, totalUpdates },
+			{
+				sectionUpdates: [
+					[3, false],
+					[5, false],
+					[6, true]
+				],
+				totalUpdates: [
+					[4, false],
+					[6, false],
+					[7, true]
+				]
+			}
+		);
 	});
 
 	test('stops active motion immediately when reduced motion is enabled and on disposal', async () => {
@@ -357,10 +444,20 @@ suite('CustomizationCountWidget', () => {
 		await settle();
 		const beforeDispose = animations();
 		counter.dispose();
-		assert.deepStrictEqual({ reducedState, cancelled: active.map(animation => animation.playState), disposed: beforeDispose.map(animation => animation.playState), remaining: animations().length }, {
-			reducedState: { value: '126', rails: [], animations: 0 },
-			cancelled: ['idle'], disposed: ['idle'], remaining: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				reducedState,
+				cancelled: active.map(animation => animation.playState),
+				disposed: beforeDispose.map(animation => animation.playState),
+				remaining: animations().length
+			},
+			{
+				reducedState: { value: '126', rails: [], animations: 0 },
+				cancelled: ['idle'],
+				disposed: ['idle'],
+				remaining: 0
+			}
+		);
 	});
 
 	test('stops without replaying when the header expands during motion', async () => {
@@ -370,8 +467,14 @@ suite('CustomizationCountWidget', () => {
 		const active = animations();
 		counter.setCount(125, false);
 		counter.setCount(125);
-		assert.deepStrictEqual({ value: value(), cancelled: active.map(animation => animation.playState), rails: rails(), animations: animations().length }, {
-			value: '125', cancelled: ['idle'], rails: [], animations: 0,
-		});
+		assert.deepStrictEqual(
+			{ value: value(), cancelled: active.map(animation => animation.playState), rails: rails(), animations: animations().length },
+			{
+				value: '125',
+				cancelled: ['idle'],
+				rails: [],
+				animations: 0
+			}
+		);
 	});
 });

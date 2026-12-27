@@ -3,7 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { AccountInfo, AuthenticationResult, AuthError, ClientAuthError, ClientAuthErrorCodes, PublicClientApplication, ServerError } from '@azure/msal-node';
-import { AuthenticationChallenge, AuthenticationConstraint, AuthenticationGetSessionOptions, AuthenticationProvider, AuthenticationProviderAuthenticationSessionsChangeEvent, AuthenticationProviderSessionOptions, AuthenticationSession, AuthenticationSessionAccountInformation, CancellationError, env, EventEmitter, ExtensionContext, ExtensionKind, l10n, LogOutputChannel, Uri, window } from 'vscode';
+import {
+	AuthenticationChallenge,
+	AuthenticationConstraint,
+	AuthenticationGetSessionOptions,
+	AuthenticationProvider,
+	AuthenticationProviderAuthenticationSessionsChangeEvent,
+	AuthenticationProviderSessionOptions,
+	AuthenticationSession,
+	AuthenticationSessionAccountInformation,
+	CancellationError,
+	env,
+	EventEmitter,
+	ExtensionContext,
+	ExtensionKind,
+	l10n,
+	LogOutputChannel,
+	Uri,
+	window
+} from 'vscode';
 import { azureCloud, Environment } from '../common/environment';
 import { CachedPublicClientApplicationManager } from './publicClientCache';
 import { getNativeBrokerOptions } from './cachedPublicClientApplication';
@@ -50,7 +68,6 @@ export interface IStoredSession {
 }
 
 export class MsalAuthProvider implements AuthenticationProvider {
-
 	private readonly _disposables: { dispose(): void }[];
 	private readonly _eventBufferer = new EventBufferer();
 
@@ -103,10 +120,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 			},
 			{ added: new Array<AccountInfo>(), deleted: new Array<AccountInfo>(), changed: new Array<AccountInfo>() }
 		)(e => this._handleAccountChange(e));
-		this._disposables.push(
-			this._onDidChangeSessionsEmitter,
-			accountChangeEvent
-		);
+		this._disposables.push(this._onDidChangeSessionsEmitter, accountChangeEvent);
 	}
 
 	static async create(
@@ -214,7 +228,6 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		const sessions = await this.getAllSessionsForPca(cachedPca, scopeData, options?.account, resource);
 		this._logger.info(`[getSessions] [${scopeData.scopeStr}] returned ${sessions.length} session(s)`);
 		return sessions;
-
 	}
 
 	async createSession(scopes: readonly string[], options: AuthenticationProviderSessionOptions): Promise<AuthenticationSession> {
@@ -236,7 +249,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
 			}
 			const message = userCancelled
 				? l10n.t('Having trouble logging in? Would you like to try a different way? ({0})', mode)
-				: l10n.t('You have not yet finished authorizing this extension to use your Microsoft Account. Would you like to try a different way? ({0})', mode);
+				: l10n.t(
+						'You have not yet finished authorizing this extension to use your Microsoft Account. Would you like to try a different way? ({0})',
+						mode
+					);
 			const result = await window.showWarningMessage(message, yes, no);
 			if (result !== yes) {
 				throw new CancellationError();
@@ -323,7 +339,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		this._logger.info('[removeSession]', sessionId, `attempted to remove ${promises.length} sessions`);
 	}
 
-	async getSessionsFromChallenges(constraint: AuthenticationConstraint, options: AuthenticationProviderSessionOptions): Promise<readonly AuthenticationSession[]> {
+	async getSessionsFromChallenges(
+		constraint: AuthenticationConstraint,
+		options: AuthenticationProviderSessionOptions
+	): Promise<readonly AuthenticationSession[]> {
 		this._logger.info('[getSessionsFromChallenges]', 'starting with', constraint.challenges.length, 'challenges');
 
 		// Use scopes from challenges if provided, otherwise use fallback scopes
@@ -374,7 +393,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
 			}
 			const message = userCancelled
 				? l10n.t('Having trouble logging in? Would you like to try a different way? ({0})', mode)
-				: l10n.t('You have not yet finished authorizing this extension to use your Microsoft Account. Would you like to try a different way? ({0})', mode);
+				: l10n.t(
+						'You have not yet finished authorizing this extension to use your Microsoft Account. Would you like to try a different way? ({0})',
+						mode
+					);
 			const result = await window.showWarningMessage(message, yes, no);
 			if (result !== yes) {
 				throw new CancellationError();
@@ -471,9 +493,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		accountFilter?: AuthenticationSessionAccountInformation,
 		resource?: string
 	): Promise<AuthenticationSession[]> {
-		let filteredAccounts = accountFilter
-			? cachedPca.accounts.filter(a => a.homeAccountId === accountFilter.id)
-			: cachedPca.accounts;
+		let filteredAccounts = accountFilter ? cachedPca.accounts.filter(a => a.homeAccountId === accountFilter.id) : cachedPca.accounts;
 
 		// Group accounts by homeAccountId
 		const accountGroups = new Map<string, AccountInfo[]>();
@@ -533,7 +553,9 @@ export class MsalAuthProvider implements AuthenticationProvider {
 					if (cachedPca.isBrokerAvailable && process.platform === 'darwin') {
 						redirectUri = Config.macOSBrokerRedirectUri;
 					}
-					this._logger.trace(`[getAllSessionsForPca] [${scopeData.scopeStr}] [${account.environment}] [${account.username}] acquiring token silently with${forceRefresh ? ' ' : 'out '}force refresh${claims ? ' and claims' : ''}${resource ? ' and resource' : ''}...`);
+					this._logger.trace(
+						`[getAllSessionsForPca] [${scopeData.scopeStr}] [${account.environment}] [${account.username}] acquiring token silently with${forceRefresh ? ' ' : 'out '}force refresh${claims ? ' and claims' : ''}${resource ? ' and resource' : ''}...`
+					);
 					const result = await cachedPca.acquireTokenSilent({
 						account,
 						authority,
@@ -552,7 +574,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
 					} else {
 						this._telemetryReporter.sendTelemetryErrorEvent(e);
 					}
-					this._logger.info(`[getAllSessionsForPca] [${scopeData.scopeStr}] [${account.username}] failed to acquire token silently, skipping account`, JSON.stringify(e));
+					this._logger.info(
+						`[getAllSessionsForPca] [${scopeData.scopeStr}] [${account.username}] failed to acquire token silently, skipping account`,
+						JSON.stringify(e)
+					);
 					continue;
 				}
 			}
@@ -586,7 +611,9 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		});
 		// Expected whenever an account cannot get this token without the user.
 		for (const failure of failures) {
-			this._logger.info(`[getSessionsIncludingUnapprovedAccounts] [${scopeData.scopeStr}] no silent token for an account: ${failure instanceof AuthError ? failure.errorCode : failure}`);
+			this._logger.info(
+				`[getSessionsIncludingUnapprovedAccounts] [${scopeData.scopeStr}] no silent token for an account: ${failure instanceof AuthError ? failure.errorCode : failure}`
+			);
 		}
 		this._logger.info(`[getSessionsIncludingUnapprovedAccounts] [${scopeData.scopeStr}] returned ${results.length} of ${accounts.length} session(s)`);
 		return results.map(result => {
@@ -598,10 +625,12 @@ export class MsalAuthProvider implements AuthenticationProvider {
 	/** The accounts already approved for `clientId`, without creating or persisting a client. */
 	private approvedAccountsClient(clientId: string): ISilentTokenClient | undefined {
 		const cachedPca = this._publicClientManager.getAll().find(pca => pca.clientId === clientId);
-		return cachedPca && {
-			getAllAccounts: async () => cachedPca.accounts,
-			acquireTokenSilent: request => cachedPca.acquireTokenSilent(request)
-		};
+		return (
+			cachedPca && {
+				getAllAccounts: async () => cachedPca.accounts,
+				acquireTokenSilent: request => cachedPca.acquireTokenSilent(request)
+			}
+		);
 	}
 
 	private sessionFromAuthenticationResult(result: AuthenticationResult, scopes: readonly string[]): AuthenticationSession & { idToken: string } {
@@ -612,7 +641,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 			id: result.account?.homeAccountId ?? result.uniqueId,
 			account: {
 				id: result.account?.homeAccountId ?? result.uniqueId,
-				label: result.account?.username.toLowerCase() ?? 'Unknown',
+				label: result.account?.username.toLowerCase() ?? 'Unknown'
 			},
 			scopes,
 			...(expiresAfter !== undefined && Number.isInteger(expiresAfter) && expiresAfter > 0 ? { expiresAfter } : {})
@@ -626,9 +655,9 @@ export class MsalAuthProvider implements AuthenticationProvider {
 			scopes: [],
 			account: {
 				id: account.homeAccountId,
-				label: account.username.toLowerCase(),
+				label: account.username.toLowerCase()
 			},
-			idToken: account.idToken,
+			idToken: account.idToken
 		};
 	}
 }

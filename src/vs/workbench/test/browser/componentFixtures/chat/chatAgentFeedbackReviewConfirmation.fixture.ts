@@ -15,9 +15,16 @@ import { IChatWidgetService } from '../../../../contrib/chat/browser/chat.js';
 import { IChatToolRiskAssessmentService } from '../../../../contrib/chat/browser/tools/chatToolRiskAssessmentService.js';
 import { IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentParts.js';
 import { IChatMarkdownAnchorService } from '../../../../contrib/chat/browser/widget/chatContentParts/chatMarkdownAnchorService.js';
-import { ChatToolConfirmationCarouselPart, ToolInvocationPartFactory } from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationCarouselPart.js';
+import {
+	ChatToolConfirmationCarouselPart,
+	ToolInvocationPartFactory
+} from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationCarouselPart.js';
 import { ChatToolInvocationPart } from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolInvocationPart.js';
-import { AgentFeedbackReviewCommandId, IChatAgentFeedbackReviewComment, IChatAgentFeedbackReviewConfirmationData } from '../../../../contrib/chat/common/chatService/chatService.js';
+import {
+	AgentFeedbackReviewCommandId,
+	IChatAgentFeedbackReviewComment,
+	IChatAgentFeedbackReviewConfirmationData
+} from '../../../../contrib/chat/common/chatService/chatService.js';
 import { ChatToolInvocation } from '../../../../contrib/chat/common/model/chatProgressTypes/chatToolInvocation.js';
 import { IChatResponseViewModel } from '../../../../contrib/chat/common/model/chatViewModel.js';
 import { IChatTodoListService } from '../../../../contrib/chat/common/tools/chatTodoListService.js';
@@ -35,9 +42,9 @@ import '../../../../contrib/chat/browser/widget/chatContentParts/media/chatToolC
 import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 
 function createMockContext(sessionResource: URI): IChatContentPartRenderContext {
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly sessionResource = sessionResource;
-	}();
+	})();
 	return {
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
@@ -51,7 +58,7 @@ function createMockContext(sessionResource: URI): IChatContentPartRenderContext 
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 480),
 		onDidChangeVisibility: Event.None,
-		inToolConfirmationCarousel: true,
+		inToolConfirmationCarousel: true
 	};
 }
 
@@ -60,24 +67,24 @@ function createToolInvocation(toolCallId: string): ChatToolInvocation {
 		id: 'viewUnreviewedComments',
 		source: ToolDataSource.Internal,
 		displayName: 'View Unreviewed Comments',
-		modelDescription: 'viewUnreviewedComments',
+		modelDescription: 'viewUnreviewedComments'
 	};
 	const toolSpecificData: IChatAgentFeedbackReviewConfirmationData = {
 		kind: 'agentFeedbackReviewConfirmation',
-		options: ['Reveal Selected'],
+		options: ['Reveal Selected']
 	};
 	return new ChatToolInvocation(
 		{
 			confirmationMessages: {
 				title: 'Reveal unreviewed comments?',
-				message: 'Choose which comments to reveal to the agent. Unchecked comments stay hidden.',
+				message: 'Choose which comments to reveal to the agent. Unchecked comments stay hidden.'
 			},
-			toolSpecificData,
+			toolSpecificData
 		},
 		toolData,
 		toolCallId,
 		undefined,
-		undefined,
+		undefined
 	);
 }
 
@@ -89,18 +96,18 @@ function createToolInvocation(toolCallId: string): ChatToolInvocation {
  * real feedback service.
  */
 function createCommandService(commentsBySession: ReadonlyMap<string, readonly IChatAgentFeedbackReviewComment[]>): ICommandService {
-	return new class extends mock<ICommandService>() {
+	return new (class extends mock<ICommandService>() {
 		override readonly onWillExecuteCommand = Event.None;
 		override readonly onDidExecuteCommand = Event.None;
 		override async executeCommand<R = unknown>(commandId: string, ...args: unknown[]): Promise<R | undefined> {
 			if (commandId === AgentFeedbackReviewCommandId.GetComments) {
 				const sessionResource = args[0] as URI | undefined;
 				const key = sessionResource?.toString();
-				return (key ? commentsBySession.get(key) : undefined) as unknown as R ?? ([] as unknown as R);
+				return ((key ? commentsBySession.get(key) : undefined) as unknown as R) ?? ([] as unknown as R);
 			}
 			return undefined;
 		}
-	}();
+	})();
 }
 
 function renderConfirmation(context: ComponentFixtureContext, comments: readonly IChatAgentFeedbackReviewComment[]): void {
@@ -132,40 +139,86 @@ function renderConfirmations(context: ComponentFixtureContext, commentSets: read
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerWorkbenchServices(reg);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-			reg.defineInstance(IDecorationsService, new class extends mock<IDecorationsService>() { override onDidChangeDecorations = Event.None; }());
-			reg.defineInstance(ITextFileService, new class extends mock<ITextFileService>() { override readonly untitled = new class extends mock<ITextFileService['untitled']>() { override readonly onDidChangeLabel = Event.None; }(); }());
-			reg.defineInstance(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() { override onDidChangeWorkspaceFolders = Event.None; override getWorkspace(): IWorkspace { return testIWorkspace({ id: '', folders: [], configuration: undefined }); } }());
-			reg.defineInstance(INotebookDocumentService, new class extends mock<INotebookDocumentService>() { }());
-			reg.defineInstance(IEditorService, new class extends mock<IEditorService>() { override onDidActiveEditorChange = Event.None; }());
+			reg.defineInstance(
+				IDecorationsService,
+				new (class extends mock<IDecorationsService>() {
+					override onDidChangeDecorations = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ITextFileService,
+				new (class extends mock<ITextFileService>() {
+					override readonly untitled = new (class extends mock<ITextFileService['untitled']>() {
+						override readonly onDidChangeLabel = Event.None;
+					})();
+				})()
+			);
+			reg.defineInstance(
+				IWorkspaceContextService,
+				new (class extends mock<IWorkspaceContextService>() {
+					override onDidChangeWorkspaceFolders = Event.None;
+					override getWorkspace(): IWorkspace {
+						return testIWorkspace({ id: '', folders: [], configuration: undefined });
+					}
+				})()
+			);
+			reg.defineInstance(INotebookDocumentService, new (class extends mock<INotebookDocumentService>() {})());
+			reg.defineInstance(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override onDidActiveEditorChange = Event.None;
+				})()
+			);
 			reg.defineInstance(ICommandService, createCommandService(commentsBySession));
-			reg.defineInstance(IChatTodoListService, new class extends mock<IChatTodoListService>() { override setTodos() { } }());
-			reg.defineInstance(IChatMarkdownAnchorService, new class extends mock<IChatMarkdownAnchorService>() {
-				override register() { return { dispose() { } }; }
-			}());
-			reg.defineInstance(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-				override getWidgetBySessionResource() { return undefined; }
-			}());
-			reg.defineInstance(IChatToolRiskAssessmentService, new class extends mock<IChatToolRiskAssessmentService>() { }());
-			reg.defineInstance(ILanguageModelToolsService, new class extends mock<ILanguageModelToolsService>() {
-				override getTool() { return undefined; }
-			}());
-		},
+			reg.defineInstance(
+				IChatTodoListService,
+				new (class extends mock<IChatTodoListService>() {
+					override setTodos() {}
+				})()
+			);
+			reg.defineInstance(
+				IChatMarkdownAnchorService,
+				new (class extends mock<IChatMarkdownAnchorService>() {
+					override register() {
+						return { dispose() {} };
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatWidgetService,
+				new (class extends mock<IChatWidgetService>() {
+					override getWidgetBySessionResource() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(IChatToolRiskAssessmentService, new (class extends mock<IChatToolRiskAssessmentService>() {})());
+			reg.defineInstance(
+				ILanguageModelToolsService,
+				new (class extends mock<ILanguageModelToolsService>() {
+					override getTool() {
+						return undefined;
+					}
+				})()
+			);
+		}
 	});
 
-	const toolPartFactory: ToolInvocationPartFactory = (tool) => instantiationService.createInstance(
-		ChatToolInvocationPart,
-		tool,
-		contextByToolCallId.get(tool.toolCallId)!,
-		undefined!, // renderer — unused by the agent feedback confirmation sub part
-		undefined!, // listPool — unused by the agent feedback confirmation sub part
-		undefined!, // editorPool — unused by the agent feedback confirmation sub part
-		() => 480,
-		undefined,
-		0,
-	);
+	const toolPartFactory: ToolInvocationPartFactory = tool =>
+		instantiationService.createInstance(
+			ChatToolInvocationPart,
+			tool,
+			contextByToolCallId.get(tool.toolCallId)!,
+			undefined!, // renderer — unused by the agent feedback confirmation sub part
+			undefined!, // listPool — unused by the agent feedback confirmation sub part
+			undefined!, // editorPool — unused by the agent feedback confirmation sub part
+			() => 480,
+			undefined,
+			0
+		);
 
 	const carousel = disposableStore.add(new ChatToolConfirmationCarouselPart(toolPartFactory, tools));
 
@@ -197,59 +250,58 @@ const prComment: IChatAgentFeedbackReviewComment = {
 	id: 'pr-1',
 	kindLabel: 'PR Review',
 	text: 'This function should handle the empty array case before iterating.',
-	fileUri: URI.file('/workspace/src/utils/array.ts'),
+	fileUri: URI.file('/workspace/src/utils/array.ts')
 };
 
 const agentReviewComment: IChatAgentFeedbackReviewComment = {
 	id: 'cr-1',
 	kindLabel: 'Agent Review',
 	text: 'Consider extracting this into a shared helper — it is duplicated in three places.',
-	fileUri: URI.file('/workspace/src/services/userService.ts'),
+	fileUri: URI.file('/workspace/src/services/userService.ts')
 };
 
 const longComment: IChatAgentFeedbackReviewComment = {
 	id: 'pr-2',
 	kindLabel: 'PR Review',
 	text: 'The error handling here swallows the original stack trace, which makes telemetry diagnosis difficult. Re-throw with the cause attached, or at minimum log the original error before wrapping it so we keep the callstack for the dashboard.',
-	fileUri: URI.file('/workspace/src/platform/agentHost/node/agentService.ts'),
+	fileUri: URI.file('/workspace/src/platform/agentHost/node/agentService.ts')
 };
 
 // ============================================================================
 // Fixtures
 // ============================================================================
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	SingleComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmation(ctx, [prComment]),
-	}),
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		SingleComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmation(ctx, [prComment])
+		}),
 
-	MixedKinds: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmation(ctx, [prComment, agentReviewComment]),
-	}),
+		MixedKinds: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmation(ctx, [prComment, agentReviewComment])
+		}),
 
-	ManyComments: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmation(ctx, [prComment, agentReviewComment, longComment]),
-	}),
+		ManyComments: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmation(ctx, [prComment, agentReviewComment, longComment])
+		}),
 
-	LongComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmation(ctx, [longComment]),
-	}),
+		LongComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmation(ctx, [longComment])
+		}),
 
-	Empty: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmation(ctx, []),
-	}),
+		Empty: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmation(ctx, [])
+		}),
 
-	Carousel: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderConfirmations(ctx, [
-			[prComment],
-			[longComment],
-			[prComment, agentReviewComment, longComment],
-		]),
-	}),
-});
+		Carousel: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderConfirmations(ctx, [[prComment], [longComment], [prComment, agentReviewComment, longComment]])
+		})
+	}
+);

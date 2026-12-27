@@ -33,7 +33,7 @@ export const enum ChatInputNoticeVariant {
 	/** A one-line getting-started hint. Yields to everything else. */
 	Tip = 'tip',
 	/** Quota, promo, permission and extension-provided messages. */
-	Notification = 'notification',
+	Notification = 'notification'
 }
 
 export interface IChatInputNoticeWidgetOptions {
@@ -88,7 +88,6 @@ export type IChatInputNoticeDismissOptions = Omit<IChatInputNoticeActionOptions,
  * higher-precedence content - so a producer only has to build its own content.
  */
 export class ChatInputNoticeWidget extends Disposable implements IChatInputNoticeFocusTarget {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _variant: ChatInputNoticeVariant;
@@ -117,14 +116,16 @@ export class ChatInputNoticeWidget extends Disposable implements IChatInputNotic
 
 		const onEscape = options.onEscape;
 		if (onEscape) {
-			this._register(addDisposableListener(this.domNode, EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				if (keyboardEvent.equals(KeyCode.Escape)) {
-					keyboardEvent.preventDefault();
-					keyboardEvent.stopPropagation();
-					onEscape();
-				}
-			}));
+			this._register(
+				addDisposableListener(this.domNode, EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Escape)) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						onEscape();
+					}
+				})
+			);
 		}
 	}
 
@@ -174,7 +175,7 @@ export class ChatInputNoticeWidget extends Disposable implements IChatInputNotic
 			return;
 		}
 
-		const message = localize('chatInputNotice.focusHint', "{0}. Use Shift+Tab to reach the notice.", this._ariaLabel);
+		const message = localize('chatInputNotice.focusHint', '{0}. Use Shift+Tab to reach the notice.', this._ariaLabel);
 		if (this._variant === ChatInputNoticeVariant.Tip) {
 			status(message);
 		} else {
@@ -212,7 +213,7 @@ export class ChatInputNoticeWidget extends Disposable implements IChatInputNotic
 	 * shared action infrastructure rather than being re-implemented per notice.
 	 */
 	addAction(options: IChatInputNoticeActionOptions): HTMLElement {
-		const register = <T extends IDisposable>(disposable: T): T => options.store ? options.store.add(disposable) : this._register(disposable);
+		const register = <T extends IDisposable>(disposable: T): T => (options.store ? options.store.add(disposable) : this._register(disposable));
 
 		const container = $('div');
 		container.classList.add('chat-input-notice-action');
@@ -223,7 +224,10 @@ export class ChatInputNoticeWidget extends Disposable implements IChatInputNotic
 		// it names the thing that is actually clicked, focused and styled.
 		const cssClass = [ThemeIcon.asClassName(getCompactCodicon(options.icon)), options.className].filter(Boolean).join(' ');
 		const actionBar = register(new ActionBar(container));
-		actionBar.push(register(new Action('chatInputNotice.action', options.ariaLabel, cssClass, true, async () => options.onActivate())), { icon: true, label: false });
+		actionBar.push(register(new Action('chatInputNotice.action', options.ariaLabel, cssClass, true, async () => options.onActivate())), {
+			icon: true,
+			label: false
+		});
 
 		return container;
 	}
@@ -235,9 +239,9 @@ export class ChatInputNoticeWidget extends Disposable implements IChatInputNotic
 	addDismissAction(options: IChatInputNoticeDismissOptions): HTMLElement {
 		return this.addAction({
 			...options,
-			ariaLabel: options.ariaLabel ?? localize('chatInputNotice.dismiss', "Dismiss"),
+			ariaLabel: options.ariaLabel ?? localize('chatInputNotice.dismiss', 'Dismiss'),
 			icon: Codicon.closeCompact,
-			className: [options.className, 'chat-input-notice-dismiss'].filter(Boolean).join(' '),
+			className: [options.className, 'chat-input-notice-dismiss'].filter(Boolean).join(' ')
 		});
 	}
 }

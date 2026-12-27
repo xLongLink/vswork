@@ -25,7 +25,8 @@ export class ChatPullRequestContentPart extends Disposable implements IChatConte
 		private readonly pullRequestContent: IChatPullRequestContent,
 		private readonly context: IChatContentPartRenderContext,
 		@ICommandService private readonly commandService: ICommandService,
-		@IOpenerService private readonly openerService: IOpenerService) {
+		@IOpenerService private readonly openerService: IOpenerService
+	) {
 		super();
 
 		this.domNode = dom.$('.chat-pull-request-content-part');
@@ -40,11 +41,13 @@ export class ChatPullRequestContentPart extends Disposable implements IChatConte
 		if (this.pullRequestContent.uri) {
 			titleLink.href = this.pullRequestContent.uri?.toString();
 		}
-		this._register(addDisposableListener(titleLink, 'click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.onDidClickTitle();
-		}));
+		this._register(
+			addDisposableListener(titleLink, 'click', e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.onDidClickTitle();
+			})
+		);
 	}
 
 	private onDidClickTitle(): void {

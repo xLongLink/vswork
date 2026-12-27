@@ -52,7 +52,6 @@ export function applyTextEditorOptions(options: ITextEditorOptions, editor: IEdi
 }
 
 function massageEditorViewState(options: ITextEditorOptions): object | undefined {
-
 	// Without a selection or view state, just return immediately
 	if (!options.selection || !options.viewState) {
 		return options.viewState;

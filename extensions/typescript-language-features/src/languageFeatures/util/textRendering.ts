@@ -15,10 +15,7 @@ export interface IFilePathToResourceConverter {
 	toResource(filepath: string): vscode.Uri;
 }
 
-function getTagBodyText(
-	tag: Proto.JSDocTagInfo,
-	filePathConverter: IFilePathToResourceConverter,
-): string | undefined {
+function getTagBodyText(tag: Proto.JSDocTagInfo, filePathConverter: IFilePathToResourceConverter): string | undefined {
 	if (!tag.text) {
 		return undefined;
 	}
@@ -64,10 +61,7 @@ function getTagBodyText(
 	}
 }
 
-function getTagDocumentation(
-	tag: Proto.JSDocTagInfo,
-	filePathConverter: IFilePathToResourceConverter,
-): string | undefined {
+function getTagDocumentation(tag: Proto.JSDocTagInfo, filePathConverter: IFilePathToResourceConverter): string | undefined {
 	switch (tag.name) {
 		case 'augments':
 		case 'extends':
@@ -96,7 +90,6 @@ function getTagDocumentation(
 		}
 	}
 
-
 	// Generic tag
 	const label = `*@${tag.name}*`;
 	const text = getTagBodyText(tag, filePathConverter);
@@ -109,13 +102,19 @@ function getTagDocumentation(
 function getTagBody(tag: Proto.JSDocTagInfo, filePathConverter: IFilePathToResourceConverter): Array<string> | undefined {
 	if (tag.name === 'template') {
 		const parts = tag.text;
-		if (parts && typeof (parts) !== 'string') {
-			const params = parts.filter(p => p.kind === 'typeParameterName').map(p => p.text).join(', ');
-			const docs = parts.filter(p => p.kind === 'text').map(p => convertLinkTags(p.text.replace(/^\s*-?\s*/, ''), filePathConverter)).join(' ');
+		if (parts && typeof parts !== 'string') {
+			const params = parts
+				.filter(p => p.kind === 'typeParameterName')
+				.map(p => p.text)
+				.join(', ');
+			const docs = parts
+				.filter(p => p.kind === 'text')
+				.map(p => convertLinkTags(p.text.replace(/^\s*-?\s*/, ''), filePathConverter))
+				.join(' ');
 			return params ? ['', params, docs] : undefined;
 		}
 	}
-	return (convertLinkTags(tag.text, filePathConverter)).split(/^(\S+)\s*-?\s*/);
+	return convertLinkTags(tag.text, filePathConverter).split(/^(\S+)\s*-?\s*/);
 }
 
 function asPlainText(parts: readonly Proto.SymbolDisplayPart[] | string): string {
@@ -125,20 +124,14 @@ function asPlainText(parts: readonly Proto.SymbolDisplayPart[] | string): string
 	return parts.map(part => part.text).join('');
 }
 
-export function asPlainTextWithLinks(
-	parts: readonly Proto.SymbolDisplayPart[] | string,
-	filePathConverter: IFilePathToResourceConverter,
-): string {
+export function asPlainTextWithLinks(parts: readonly Proto.SymbolDisplayPart[] | string, filePathConverter: IFilePathToResourceConverter): string {
 	return convertLinkTags(parts, filePathConverter);
 }
 
 /**
  * Convert `@link` inline tags to markdown links
  */
-function convertLinkTags(
-	parts: readonly Proto.SymbolDisplayPart[] | string | undefined,
-	filePathConverter: IFilePathToResourceConverter,
-): string {
+function convertLinkTags(parts: readonly Proto.SymbolDisplayPart[] | string | undefined, filePathConverter: IFilePathToResourceConverter): string {
 	if (!parts) {
 		return '';
 	}
@@ -213,10 +206,7 @@ function escapeMarkdownSyntaxTokensForCode(text: string): string {
 	return text.replace(/`/g, '\\$&'); // CodeQL [SM02383] This is only meant to escape backticks. The Markdown is fully sanitized after being rendered.
 }
 
-export function tagsToMarkdown(
-	tags: readonly Proto.JSDocTagInfo[],
-	filePathConverter: IFilePathToResourceConverter,
-): string {
+export function tagsToMarkdown(tags: readonly Proto.JSDocTagInfo[], filePathConverter: IFilePathToResourceConverter): string {
 	return tags.map(tag => getTagDocumentation(tag, filePathConverter)).join('  \n\n');
 }
 
@@ -224,7 +214,7 @@ export function documentationToMarkdown(
 	documentation: readonly Proto.SymbolDisplayPart[] | string,
 	tags: readonly Proto.JSDocTagInfo[],
 	filePathConverter: IFilePathToResourceConverter,
-	baseUri: vscode.Uri | undefined,
+	baseUri: vscode.Uri | undefined
 ): vscode.MarkdownString {
 	const out = new vscode.MarkdownString();
 	appendDocumentationAsMarkdown(out, documentation, tags, filePathConverter);
@@ -237,7 +227,7 @@ export function appendDocumentationAsMarkdown(
 	out: vscode.MarkdownString,
 	documentation: readonly Proto.SymbolDisplayPart[] | string | undefined,
 	tags: readonly Proto.JSDocTagInfo[] | undefined,
-	converter: IFilePathToResourceConverter,
+	converter: IFilePathToResourceConverter
 ): vscode.MarkdownString {
 	if (documentation) {
 		out.appendMarkdown(asPlainTextWithLinks(documentation, converter));

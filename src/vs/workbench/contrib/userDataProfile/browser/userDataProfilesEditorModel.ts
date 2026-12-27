@@ -10,8 +10,25 @@ import { isMarkdownString } from '../../../../base/common/htmlContent.js';
 import { localize } from '../../../../nls.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { DidChangeProfilesEvent, isUserDataProfile, IUserDataProfile, IUserDataProfilesService, ProfileResourceType, ProfileResourceTypeFlags, toUserDataProfile, UseDefaultProfileFlags } from '../../../../platform/userDataProfile/common/userDataProfile.js';
-import { IProfileResourceChildTreeItem, IProfileTemplateInfo, isProfileURL, IUserDataProfileImportExportService, IUserDataProfileManagementService, IUserDataProfileService, IUserDataProfileTemplate } from '../../../services/userDataProfile/common/userDataProfile.js';
+import {
+	DidChangeProfilesEvent,
+	isUserDataProfile,
+	IUserDataProfile,
+	IUserDataProfilesService,
+	ProfileResourceType,
+	ProfileResourceTypeFlags,
+	toUserDataProfile,
+	UseDefaultProfileFlags
+} from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import {
+	IProfileResourceChildTreeItem,
+	IProfileTemplateInfo,
+	isProfileURL,
+	IUserDataProfileImportExportService,
+	IUserDataProfileManagementService,
+	IUserDataProfileService,
+	IUserDataProfileTemplate
+} from '../../../services/userDataProfile/common/userDataProfile.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { URI } from '../../../../base/common/uri.js';
 import * as arrays from '../../../../base/common/arrays.js';
@@ -96,7 +113,6 @@ export function isProfileResourceChildElement(element: IProfileChildElement): el
 }
 
 export abstract class AbstractUserDataProfileElement extends Disposable {
-
 	protected readonly _onDidChange = this._register(new Emitter<ChangeEvent>());
 	readonly onDidChange = this._onDidChange.event;
 
@@ -116,7 +132,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 		@IUriIdentityService protected readonly uriIdentityService: IUriIdentityService,
 		@IFileService protected readonly fileService: IFileService,
 		@IWorkbenchExtensionManagementService protected readonly extensionManagementService: IWorkbenchExtensionManagementService,
-		@IInstantiationService protected readonly instantiationService: IInstantiationService,
+		@IInstantiationService protected readonly instantiationService: IInstantiationService
 	) {
 		super();
 		this._name = name;
@@ -124,34 +140,49 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 		this._flags = flags;
 		this._workspaces = workspaces;
 		this._active = isActive;
-		this._register(this.onDidChange(e => {
-			if (!e.message) {
-				this.validate();
-			}
-			this.save();
-		}));
-		this._register(this.extensionManagementService.onProfileAwareDidInstallExtensions(results => {
-			const profile = this.getProfileToWatch();
-			if (profile && results.some(r => !r.error && (r.applicationScoped || this.uriIdentityService.extUri.isEqual(r.profileLocation, profile.extensionsResource)))) {
-				this._onDidChange.fire({ extensions: true });
-			}
-		}));
-		this._register(this.extensionManagementService.onProfileAwareDidUninstallExtension(e => {
-			const profile = this.getProfileToWatch();
-			if (profile && !e.error && (e.applicationScoped || this.uriIdentityService.extUri.isEqual(e.profileLocation, profile.extensionsResource))) {
-				this._onDidChange.fire({ extensions: true });
-			}
-		}));
-		this._register(this.extensionManagementService.onProfileAwareDidUpdateExtensionMetadata(e => {
-			const profile = this.getProfileToWatch();
-			if (profile && e.local.isApplicationScoped || this.uriIdentityService.extUri.isEqual(e.profileLocation, profile?.extensionsResource)) {
-				this._onDidChange.fire({ extensions: true });
-			}
-		}));
+		this._register(
+			this.onDidChange(e => {
+				if (!e.message) {
+					this.validate();
+				}
+				this.save();
+			})
+		);
+		this._register(
+			this.extensionManagementService.onProfileAwareDidInstallExtensions(results => {
+				const profile = this.getProfileToWatch();
+				if (
+					profile &&
+					results.some(
+						r => !r.error && (r.applicationScoped || this.uriIdentityService.extUri.isEqual(r.profileLocation, profile.extensionsResource))
+					)
+				) {
+					this._onDidChange.fire({ extensions: true });
+				}
+			})
+		);
+		this._register(
+			this.extensionManagementService.onProfileAwareDidUninstallExtension(e => {
+				const profile = this.getProfileToWatch();
+				if (profile && !e.error && (e.applicationScoped || this.uriIdentityService.extUri.isEqual(e.profileLocation, profile.extensionsResource))) {
+					this._onDidChange.fire({ extensions: true });
+				}
+			})
+		);
+		this._register(
+			this.extensionManagementService.onProfileAwareDidUpdateExtensionMetadata(e => {
+				const profile = this.getProfileToWatch();
+				if ((profile && e.local.isApplicationScoped) || this.uriIdentityService.extUri.isEqual(e.profileLocation, profile?.extensionsResource)) {
+					this._onDidChange.fire({ extensions: true });
+				}
+			})
+		);
 	}
 
 	private _name = '';
-	get name(): string { return this._name; }
+	get name(): string {
+		return this._name;
+	}
 	set name(name: string) {
 		name = name.trim();
 		if (this._name !== name) {
@@ -161,7 +192,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _icon: string | undefined;
-	get icon(): string | undefined { return this._icon; }
+	get icon(): string | undefined {
+		return this._icon;
+	}
 	set icon(icon: string | undefined) {
 		if (this._icon !== icon) {
 			this._icon = icon;
@@ -170,7 +203,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _workspaces: readonly URI[] | undefined;
-	get workspaces(): readonly URI[] | undefined { return this._workspaces; }
+	get workspaces(): readonly URI[] | undefined {
+		return this._workspaces;
+	}
 	set workspaces(workspaces: readonly URI[] | undefined) {
 		if (!arrays.equals(this._workspaces, workspaces, (a, b) => a.toString() === b.toString())) {
 			this._workspaces = workspaces;
@@ -179,7 +214,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _flags: UseDefaultProfileFlags | undefined;
-	get flags(): UseDefaultProfileFlags | undefined { return this._flags; }
+	get flags(): UseDefaultProfileFlags | undefined {
+		return this._flags;
+	}
 	set flags(flags: UseDefaultProfileFlags | undefined) {
 		if (!equals(this._flags, flags)) {
 			this._flags = flags;
@@ -188,7 +225,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _active: boolean = false;
-	get active(): boolean { return this._active; }
+	get active(): boolean {
+		return this._active;
+	}
 	set active(active: boolean) {
 		if (this._active !== active) {
 			this._active = active;
@@ -197,7 +236,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _message: string | undefined;
-	get message(): string | undefined { return this._message; }
+	get message(): string | undefined {
+		return this._message;
+	}
 	set message(message: string | undefined) {
 		if (this._message !== message) {
 			this._message = message;
@@ -206,7 +247,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 	}
 
 	private _disabled: boolean = false;
-	get disabled(): boolean { return this._disabled; }
+	get disabled(): boolean {
+		return this._disabled;
+	}
 	set disabled(saving: boolean) {
 		if (this._disabled !== saving) {
 			this._disabled = saving;
@@ -230,17 +273,15 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 
 	validate(): void {
 		if (!this.name) {
-			this.message = localize('name required', "Profile name is required and must be a non-empty value.");
+			this.message = localize('name required', 'Profile name is required and must be a non-empty value.');
 			return;
 		}
 		if (this.shouldValidateName() && this.name !== this.getInitialName() && this.userDataProfilesService.profiles.some(p => p.name === this.name)) {
-			this.message = localize('profileExists', "Profile with name {0} already exists.", this.name);
+			this.message = localize('profileExists', 'Profile with name {0} already exists.', this.name);
 			return;
 		}
-		if (
-			this.flags && this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.snippets && this.flags.extensions
-		) {
-			this.message = localize('invalid configurations', "The profile should contain at least one configuration.");
+		if (this.flags && this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.snippets && this.flags.extensions) {
+			this.message = localize('invalid configurations', 'The profile should contain at least one configuration.');
 			return;
 		}
 		this.message = undefined;
@@ -256,25 +297,30 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 				ProfileResourceType.Snippets,
 				ProfileResourceType.Extensions
 			];
-			return Promise.all(resourceTypes.map<Promise<IProfileResourceTypeElement>>(async r => {
-				const children = (r === ProfileResourceType.Settings
-					|| r === ProfileResourceType.Keybindings
-					|| r === ProfileResourceType.Tasks
-					|| r === ProfileResourceType.Mcp) ? await this.getChildrenForResourceType(r) : [];
-				return {
-					handle: r,
-					checkbox: undefined,
-					resourceType: r,
-					openAction: children.length
-						? toAction({
-							id: '_open',
-							label: localize('open', "Open to the Side"),
-							class: ThemeIcon.asClassName(Codicon.goToFile),
-							run: () => children[0]?.openAction?.run()
-						})
-						: undefined
-				};
-			}));
+			return Promise.all(
+				resourceTypes.map<Promise<IProfileResourceTypeElement>>(async r => {
+					const children =
+						r === ProfileResourceType.Settings ||
+						r === ProfileResourceType.Keybindings ||
+						r === ProfileResourceType.Tasks ||
+						r === ProfileResourceType.Mcp
+							? await this.getChildrenForResourceType(r)
+							: [];
+					return {
+						handle: r,
+						checkbox: undefined,
+						resourceType: r,
+						openAction: children.length
+							? toAction({
+									id: '_open',
+									label: localize('open', 'Open to the Side'),
+									class: ThemeIcon.asClassName(Codicon.goToFile),
+									run: () => children[0]?.openAction?.run()
+								})
+							: undefined
+					};
+				})
+			);
 		}
 		return this.getChildrenForResourceType(resourceType);
 	}
@@ -309,7 +355,11 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 		return children.map<IProfileResourceTypeChildElement>(child => this.toUserDataProfileResourceChildElement(child));
 	}
 
-	protected toUserDataProfileResourceChildElement(child: IProfileResourceChildTreeItem, primaryActions?: IAction[], contextMenuActions?: IAction[]): IProfileResourceTypeChildElement {
+	protected toUserDataProfileResourceChildElement(
+		child: IProfileResourceChildTreeItem,
+		primaryActions?: IAction[],
+		contextMenuActions?: IAction[]
+	): IProfileResourceTypeChildElement {
 		return {
 			handle: child.handle,
 			checkbox: child.checkbox,
@@ -319,7 +369,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 			icon: child.themeIcon,
 			openAction: toAction({
 				id: '_openChild',
-				label: localize('open', "Open to the Side"),
+				label: localize('open', 'Open to the Side'),
 				class: ThemeIcon.asClassName(Codicon.goToFile),
 				run: async () => {
 					if (child.parent.type === ProfileResourceType.Extensions) {
@@ -331,10 +381,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 			}),
 			actions: {
 				primary: primaryActions,
-				contextMenu: contextMenuActions,
+				contextMenu: contextMenuActions
 			}
 		};
-
 	}
 
 	getInitialName(): string {
@@ -386,7 +435,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 			return;
 		}
 		const useDefaultFlags: UseDefaultProfileFlags | undefined = this.flags
-			? this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.globalState && this.flags.extensions ? undefined : this.flags
+			? this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.globalState && this.flags.extensions
+				? undefined
+				: this.flags
 			: undefined;
 
 		return await this.userDataProfileManagementService.updateProfile(profile, {
@@ -405,8 +456,9 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
 }
 
 export class UserDataProfileElement extends AbstractUserDataProfileElement {
-
-	get profile(): IUserDataProfile { return this._profile; }
+	get profile(): IUserDataProfile {
+		return this._profile;
+	}
 
 	constructor(
 		private _profile: IUserDataProfile,
@@ -422,7 +474,7 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@IFileService fileService: IFileService,
 		@IWorkbenchExtensionManagementService extensionManagementService: IWorkbenchExtensionManagementService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(
 			_profile.name,
@@ -438,30 +490,37 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 			uriIdentityService,
 			fileService,
 			extensionManagementService,
-			instantiationService,
+			instantiationService
 		);
 		this._isNewWindowProfile = this.configurationService.getValue(CONFIG_NEW_WINDOW_PROFILE) === this.profile.name;
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(CONFIG_NEW_WINDOW_PROFILE)) {
-				this.isNewWindowProfile = this.configurationService.getValue(CONFIG_NEW_WINDOW_PROFILE) === this.profile.name;
-			}
-		}
-		));
-		this._register(this.userDataProfileService.onDidChangeCurrentProfile(() => this.active = this.userDataProfileService.currentProfile.id === this.profile.id));
-		this._register(this.userDataProfilesService.onDidChangeProfiles(({ updated }) => {
-			const profile = updated.find(p => p.id === this.profile.id);
-			if (profile) {
-				this._profile = profile;
-				this.reset();
-				this._onDidChange.fire({ profile: true });
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(CONFIG_NEW_WINDOW_PROFILE)) {
+					this.isNewWindowProfile = this.configurationService.getValue(CONFIG_NEW_WINDOW_PROFILE) === this.profile.name;
+				}
+			})
+		);
+		this._register(
+			this.userDataProfileService.onDidChangeCurrentProfile(() => (this.active = this.userDataProfileService.currentProfile.id === this.profile.id))
+		);
+		this._register(
+			this.userDataProfilesService.onDidChangeProfiles(({ updated }) => {
+				const profile = updated.find(p => p.id === this.profile.id);
+				if (profile) {
+					this._profile = profile;
+					this.reset();
+					this._onDidChange.fire({ profile: true });
+				}
+			})
+		);
 		this._register(fileService.watch(this.profile.snippetsHome));
-		this._register(fileService.onDidFilesChange(e => {
-			if (e.affects(this.profile.snippetsHome)) {
-				this._onDidChange.fire({ snippets: true });
-			}
-		}));
+		this._register(
+			fileService.onDidFilesChange(e => {
+				if (e.affects(this.profile.snippetsHome)) {
+					this._onDidChange.fire({ snippets: true });
+				}
+			})
+		);
 	}
 
 	protected getProfileToWatch(): IUserDataProfile | undefined {
@@ -495,7 +554,9 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 	}
 
 	private _isNewWindowProfile: boolean = false;
-	get isNewWindowProfile(): boolean { return this._isNewWindowProfile; }
+	get isNewWindowProfile(): boolean {
+		return this._isNewWindowProfile;
+	}
 	set isNewWindowProfile(isNewWindowProfile: boolean) {
 		if (this._isNewWindowProfile !== isNewWindowProfile) {
 			this._isNewWindowProfile = isNewWindowProfile;
@@ -519,12 +580,10 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 		if (resourceType === ProfileResourceType.Extensions) {
 			const children = await this.instantiationService.createInstance(ExtensionsResourceExportTreeItem, this.profile).getChildren();
 			return children.map<IProfileResourceTypeChildElement>(child =>
-				this.toUserDataProfileResourceChildElement(
-					child,
-					undefined,
-					[{
+				this.toUserDataProfileResourceChildElement(child, undefined, [
+					{
 						id: 'applyToAllProfiles',
-						label: localize('applyToAllProfiles', "Apply Extension to all Profiles"),
+						label: localize('applyToAllProfiles', 'Apply Extension to all Profiles'),
 						checked: child.applicationScoped,
 						enabled: true,
 						class: '',
@@ -536,8 +595,9 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 								await this.extensionManagementService.toggleApplicationScope(extension, this.profile.extensionsResource);
 							}
 						}
-					}]
-				));
+					}
+				])
+			);
 		}
 		return this.getChildrenFromProfile(this.profile, resourceType);
 	}
@@ -545,15 +605,15 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
 	override getInitialName(): string {
 		return this.profile.name;
 	}
-
 }
 
 const USER_DATA_PROFILE_TEMPLATE_PREVIEW_SCHEME = 'userdataprofiletemplatepreview';
 
 export class NewProfileElement extends AbstractUserDataProfileElement {
-
 	private _copyFromTemplates = new ResourceMap<string>();
-	get copyFromTemplates(): ResourceMap<string> { return this._copyFromTemplates; }
+	get copyFromTemplates(): ResourceMap<string> {
+		return this._copyFromTemplates;
+	}
 
 	private templatePromise: CancelablePromise<void> | undefined;
 	private template: IUserDataProfileTemplate | null = null;
@@ -575,7 +635,7 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@IFileService fileService: IFileService,
 		@IWorkbenchExtensionManagementService extensionManagementService: IWorkbenchExtensionManagementService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(
 			'',
@@ -591,22 +651,26 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 			uriIdentityService,
 			fileService,
 			extensionManagementService,
-			instantiationService,
+			instantiationService
 		);
 		this.name = this.defaultName = this.getNewProfileName();
 		this._copyFrom = copyFrom;
 		this._copyFlags = this.getCopyFlagsFrom(copyFrom);
 		this.initialize();
 		this._register(this.fileService.registerProvider(USER_DATA_PROFILE_TEMPLATE_PREVIEW_SCHEME, this._register(new InMemoryFileSystemProvider())));
-		this._register(toDisposable(() => {
-			if (this.previewProfile) {
-				this.userDataProfilesService.removeProfile(this.previewProfile);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this.previewProfile) {
+					this.userDataProfilesService.removeProfile(this.previewProfile);
+				}
+			})
+		);
 	}
 
 	private _copyFrom: IUserDataProfile | URI | undefined;
-	get copyFrom(): IUserDataProfile | URI | undefined { return this._copyFrom; }
+	get copyFrom(): IUserDataProfile | URI | undefined {
+		return this._copyFrom;
+	}
 	set copyFrom(copyFrom: IUserDataProfile | URI | undefined) {
 		if (this._copyFrom !== copyFrom) {
 			this._copyFrom = copyFrom;
@@ -622,7 +686,9 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 	}
 
 	private _copyFlags: ProfileResourceTypeFlags | undefined;
-	get copyFlags(): ProfileResourceTypeFlags | undefined { return this._copyFlags; }
+	get copyFlags(): ProfileResourceTypeFlags | undefined {
+		return this._copyFlags;
+	}
 	set copyFlags(flags: ProfileResourceTypeFlags | undefined) {
 		if (!equals(this._copyFlags, flags)) {
 			this._copyFlags = flags;
@@ -632,7 +698,9 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 
 	private readonly previewProfileWatchDisposables = this._register(new DisposableStore());
 	private _previewProfile: IUserDataProfile | undefined;
-	get previewProfile(): IUserDataProfile | undefined { return this._previewProfile; }
+	get previewProfile(): IUserDataProfile | undefined {
+		return this._previewProfile;
+	}
 	set previewProfile(profile: IUserDataProfile | undefined) {
 		if (this._previewProfile !== profile) {
 			this._previewProfile = profile;
@@ -640,14 +708,16 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 			this.previewProfileWatchDisposables.clear();
 			if (this._previewProfile) {
 				this.previewProfileWatchDisposables.add(this.fileService.watch(this._previewProfile.snippetsHome));
-				this.previewProfileWatchDisposables.add(this.fileService.onDidFilesChange(e => {
-					if (!this._previewProfile) {
-						return;
-					}
-					if (e.affects(this._previewProfile.snippetsHome)) {
-						this._onDidChange.fire({ snippets: true });
-					}
-				}));
+				this.previewProfileWatchDisposables.add(
+					this.fileService.onDidFilesChange(e => {
+						if (!this._previewProfile) {
+							return;
+						}
+						if (e.affects(this._previewProfile.snippetsHome)) {
+							this._onDidChange.fire({ snippets: true });
+						}
+					})
+				);
 			}
 		}
 	}
@@ -657,14 +727,16 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 	}
 
 	private getCopyFlagsFrom(copyFrom: URI | IUserDataProfile | undefined): ProfileResourceTypeFlags | undefined {
-		return copyFrom ? {
-			settings: true,
-			keybindings: true,
-			snippets: true,
-			tasks: true,
-			extensions: true,
-			mcp: true
-		} : undefined;
+		return copyFrom
+			? {
+					settings: true,
+					keybindings: true,
+					snippets: true,
+					tasks: true,
+					extensions: true,
+					mcp: true
+				}
+			: undefined;
 	}
 
 	private async initialize(): Promise<void> {
@@ -693,7 +765,7 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 
 			if (isUserDataProfile(this.copyFrom)) {
 				if (this.defaultName === this.name) {
-					this.name = this.defaultName = localize('copy from', "{0} (Copy)", this.copyFrom.name);
+					this.name = this.defaultName = localize('copy from', '{0} (Copy)', this.copyFrom.name);
 				}
 				if (this.defaultIcon === this.icon) {
 					this.icon = this.defaultIcon = this.copyFrom.icon;
@@ -727,7 +799,7 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 	}
 
 	private getNewProfileName(): string {
-		const name = localize('untitled', "Untitled");
+		const name = localize('untitled', 'Untitled');
 		const nameRegEx = new RegExp(`${name}\\s(\\d+)`);
 		let nameIndex = 0;
 		for (const profile of this.userDataProfilesService.profiles) {
@@ -812,7 +884,10 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 		return [];
 	}
 
-	private async getChildrenFromProfileTemplate(profileTemplate: IUserDataProfileTemplate, resourceType: ProfileResourceType): Promise<IProfileResourceTypeChildElement[]> {
+	private async getChildrenFromProfileTemplate(
+		profileTemplate: IUserDataProfileTemplate,
+		resourceType: ProfileResourceType
+	): Promise<IProfileResourceTypeChildElement[]> {
 		const location = URI.from({ scheme: USER_DATA_PROFILE_TEMPLATE_PREVIEW_SCHEME, path: `/root/profiles/${profileTemplate.name}` });
 		const cacheLocation = URI.from({ scheme: USER_DATA_PROFILE_TEMPLATE_PREVIEW_SCHEME, path: `/root/cache/${profileTemplate.name}` });
 		const profile = toUserDataProfile(generateUuid(), this.name, location, cacheLocation);
@@ -876,7 +951,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
 }
 
 export class UserDataProfilesEditorModel extends EditorModel {
-
 	private static INSTANCE: UserDataProfilesEditorModel | undefined;
 	static getInstance(instantiationService: IInstantiationService): UserDataProfilesEditorModel {
 		if (!UserDataProfilesEditorModel.INSTANCE) {
@@ -923,7 +997,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
 		@IHostService private readonly hostService: IHostService,
 		@IProductService private readonly productService: IProductService,
 		@IOpenerService private readonly openerService: IOpenerService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 		for (const profile of userDataProfilesService.profiles) {
@@ -968,44 +1042,39 @@ export class UserDataProfilesEditorModel extends EditorModel {
 	private createProfileElement(profile: IUserDataProfile): [UserDataProfileElement, DisposableStore] {
 		const disposables = new DisposableStore();
 
-		const activateAction = disposables.add(new Action(
-			'userDataProfile.activate',
-			localize('active', "Use this Profile for Current Window"),
-			ThemeIcon.asClassName(Codicon.check),
-			true,
-			() => this.userDataProfileManagementService.switchProfile(profileElement.profile)
-		));
+		const activateAction = disposables.add(
+			new Action('userDataProfile.activate', localize('active', 'Use this Profile for Current Window'), ThemeIcon.asClassName(Codicon.check), true, () =>
+				this.userDataProfileManagementService.switchProfile(profileElement.profile)
+			)
+		);
 
-		const copyFromProfileAction = disposables.add(new Action(
-			'userDataProfile.copyFromProfile',
-			localize('copyFromProfile', "Duplicate..."),
-			ThemeIcon.asClassName(Codicon.copy),
-			true, () => this.createNewProfile(profileElement.profile)
-		));
+		const copyFromProfileAction = disposables.add(
+			new Action('userDataProfile.copyFromProfile', localize('copyFromProfile', 'Duplicate...'), ThemeIcon.asClassName(Codicon.copy), true, () =>
+				this.createNewProfile(profileElement.profile)
+			)
+		);
 
-		const exportAction = disposables.add(new Action(
-			'userDataProfile.export',
-			localize('export', "Export..."),
-			ThemeIcon.asClassName(Codicon.export),
-			true,
-			() => this.userDataProfileImportExportService.exportProfile(profile)
-		));
+		const exportAction = disposables.add(
+			new Action('userDataProfile.export', localize('export', 'Export...'), ThemeIcon.asClassName(Codicon.export), true, () =>
+				this.userDataProfileImportExportService.exportProfile(profile)
+			)
+		);
 
-		const deleteAction = disposables.add(new Action(
-			'userDataProfile.delete',
-			localize('delete', "Delete"),
-			ThemeIcon.asClassName(Codicon.trash),
-			true,
-			() => this.removeProfile(profileElement.profile)
-		));
+		const deleteAction = disposables.add(
+			new Action('userDataProfile.delete', localize('delete', 'Delete'), ThemeIcon.asClassName(Codicon.trash), true, () =>
+				this.removeProfile(profileElement.profile)
+			)
+		);
 
-		const newWindowAction = disposables.add(new Action(
-			'userDataProfile.newWindow',
-			localize('open new window', "Open New Window with this Profile"),
-			ThemeIcon.asClassName(Codicon.emptyWindow),
-			true,
-			() => this.openWindow(profileElement.profile)
-		));
+		const newWindowAction = disposables.add(
+			new Action(
+				'userDataProfile.newWindow',
+				localize('open new window', 'Open New Window with this Profile'),
+				ThemeIcon.asClassName(Codicon.emptyWindow),
+				true,
+				() => this.openWindow(profileElement.profile)
+			)
+		);
 
 		const primaryActions: IAction[] = [];
 		primaryActions.push(activateAction);
@@ -1018,15 +1087,16 @@ export class UserDataProfilesEditorModel extends EditorModel {
 			secondaryActions.push(deleteAction);
 		}
 
-		const profileElement = disposables.add(this.instantiationService.createInstance(UserDataProfileElement,
-			profile,
-			[[], []],
-			[primaryActions, secondaryActions]
-		));
+		const profileElement = disposables.add(
+			this.instantiationService.createInstance(UserDataProfileElement, profile, [[], []], [primaryActions, secondaryActions])
+		);
 
 		activateAction.enabled = this.userDataProfileService.currentProfile.id !== profileElement.profile.id;
-		disposables.add(this.userDataProfileService.onDidChangeCurrentProfile(() =>
-			activateAction.enabled = this.userDataProfileService.currentProfile.id !== profileElement.profile.id));
+		disposables.add(
+			this.userDataProfileService.onDidChangeCurrentProfile(
+				() => (activateAction.enabled = this.userDataProfileService.currentProfile.id !== profileElement.profile.id)
+			)
+		);
 
 		return [profileElement, disposables];
 	}
@@ -1035,9 +1105,9 @@ export class UserDataProfilesEditorModel extends EditorModel {
 		if (this.newProfileElement) {
 			const result = await this.dialogService.confirm({
 				type: 'info',
-				message: localize('new profile exists', "A new profile is already being created. Do you want to discard it and create a new one?"),
-				primaryButton: localize('discard', "Discard & Create"),
-				cancelButton: localize('cancel', "Cancel")
+				message: localize('new profile exists', 'A new profile is already being created. Do you want to discard it and create a new one?'),
+				primaryButton: localize('discard', 'Discard & Create'),
+				cancelButton: localize('cancel', 'Cancel')
 			});
 			if (!result.confirmed) {
 				return;
@@ -1060,75 +1130,75 @@ export class UserDataProfilesEditorModel extends EditorModel {
 			disposables.add(toDisposable(() => cancellationTokenSource.dispose(true)));
 			const primaryActions: Action[] = [];
 			const secondaryActions: Action[] = [];
-			const createAction = disposables.add(new Action(
-				'userDataProfile.create',
-				localize('create', "Create"),
-				undefined,
-				true,
-				() => this.saveNewProfile(false, cancellationTokenSource.token)
-			));
+			const createAction = disposables.add(
+				new Action('userDataProfile.create', localize('create', 'Create'), undefined, true, () =>
+					this.saveNewProfile(false, cancellationTokenSource.token)
+				)
+			);
 			primaryActions.push(createAction);
 			if (isWeb && copyFrom instanceof URI && isProfileURL(copyFrom)) {
-				primaryActions.push(disposables.add(new Action(
-					'userDataProfile.createInDesktop',
-					localize('import in desktop', "Create in {0}", this.productService.nameLong),
-					undefined,
-					true,
-					() => this.openerService.open(copyFrom, { openExternal: true })
-				)));
+				primaryActions.push(
+					disposables.add(
+						new Action(
+							'userDataProfile.createInDesktop',
+							localize('import in desktop', 'Create in {0}', this.productService.nameLong),
+							undefined,
+							true,
+							() => this.openerService.open(copyFrom, { openExternal: true })
+						)
+					)
+				);
 			}
-			const cancelAction = disposables.add(new Action(
-				'userDataProfile.cancel',
-				localize('cancel', "Cancel"),
-				ThemeIcon.asClassName(Codicon.trash),
-				true,
-				() => this.discardNewProfile()
-			));
+			const cancelAction = disposables.add(
+				new Action('userDataProfile.cancel', localize('cancel', 'Cancel'), ThemeIcon.asClassName(Codicon.trash), true, () => this.discardNewProfile())
+			);
 			secondaryActions.push(cancelAction);
-			const previewProfileAction = disposables.add(new Action(
-				'userDataProfile.preview',
-				localize('preview', "Preview"),
-				ThemeIcon.asClassName(Codicon.openPreview),
-				true,
-				() => this.previewNewProfile(cancellationTokenSource.token)
-			));
+			const previewProfileAction = disposables.add(
+				new Action('userDataProfile.preview', localize('preview', 'Preview'), ThemeIcon.asClassName(Codicon.openPreview), true, () =>
+					this.previewNewProfile(cancellationTokenSource.token)
+				)
+			);
 			secondaryActions.push(previewProfileAction);
-			const exportAction = disposables.add(new Action(
-				'userDataProfile.export',
-				localize('export', "Export..."),
-				ThemeIcon.asClassName(Codicon.export),
-				isUserDataProfile(copyFrom),
-				() => this.exportNewProfile(cancellationTokenSource.token)
-			));
-			this.newProfileElement = disposables.add(this.instantiationService.createInstance(NewProfileElement,
-				copyFrom,
-				[primaryActions, secondaryActions],
-				[[cancelAction], [exportAction]],
-			));
+			const exportAction = disposables.add(
+				new Action('userDataProfile.export', localize('export', 'Export...'), ThemeIcon.asClassName(Codicon.export), isUserDataProfile(copyFrom), () =>
+					this.exportNewProfile(cancellationTokenSource.token)
+				)
+			);
+			this.newProfileElement = disposables.add(
+				this.instantiationService.createInstance(NewProfileElement, copyFrom, [primaryActions, secondaryActions], [[cancelAction], [exportAction]])
+			);
 			const updateCreateActionLabel = () => {
 				if (createAction.enabled) {
-					if (this.newProfileElement?.copyFrom && this.userDataProfilesService.profiles.some(p => !p.isInternal && p.name === this.newProfileElement?.name)) {
-						createAction.label = localize('replace', "Replace");
+					if (
+						this.newProfileElement?.copyFrom &&
+						this.userDataProfilesService.profiles.some(p => !p.isInternal && p.name === this.newProfileElement?.name)
+					) {
+						createAction.label = localize('replace', 'Replace');
 					} else {
-						createAction.label = localize('create', "Create");
+						createAction.label = localize('create', 'Create');
 					}
 				}
 			};
 			updateCreateActionLabel();
-			disposables.add(this.newProfileElement.onDidChange(e => {
-				if (e.preview || e.disabled || e.message) {
-					createAction.enabled = !this.newProfileElement?.disabled && !this.newProfileElement?.message;
-					previewProfileAction.enabled = !this.newProfileElement?.previewProfile && !this.newProfileElement?.disabled && !this.newProfileElement?.message;
-				}
-				if (e.name || e.copyFrom) {
+			disposables.add(
+				this.newProfileElement.onDidChange(e => {
+					if (e.preview || e.disabled || e.message) {
+						createAction.enabled = !this.newProfileElement?.disabled && !this.newProfileElement?.message;
+						previewProfileAction.enabled =
+							!this.newProfileElement?.previewProfile && !this.newProfileElement?.disabled && !this.newProfileElement?.message;
+					}
+					if (e.name || e.copyFrom) {
+						updateCreateActionLabel();
+						exportAction.enabled = isUserDataProfile(this.newProfileElement?.copyFrom);
+					}
+				})
+			);
+			disposables.add(
+				this.userDataProfilesService.onDidChangeProfiles(e => {
 					updateCreateActionLabel();
-					exportAction.enabled = isUserDataProfile(this.newProfileElement?.copyFrom);
-				}
-			}));
-			disposables.add(this.userDataProfilesService.onDidChangeProfiles((e) => {
-				updateCreateActionLabel();
-				this.newProfileElement?.validate();
-			}));
+					this.newProfileElement?.validate();
+				})
+			);
 			this._profiles.push([this.newProfileElement, disposables]);
 			this._onDidChange.fire(this.newProfileElement);
 		}
@@ -1182,7 +1252,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
 			this.newProfileElement.copyFrom.cacheHome,
 			{
 				icon: this.newProfileElement.icon,
-				useDefaultFlags: this.newProfileElement.flags,
+				useDefaultFlags: this.newProfileElement.flags
 			},
 			this.userDataProfilesService.defaultProfile
 		);
@@ -1207,11 +1277,12 @@ export class UserDataProfilesEditorModel extends EditorModel {
 				if (!transient) {
 					profile = await this.userDataProfileManagementService.updateProfile(this.newProfileElement.previewProfile, { transient: false });
 				}
-			}
-			else {
+			} else {
 				const { flags, icon, name, copyFrom } = this.newProfileElement;
 				const useDefaultFlags: UseDefaultProfileFlags | undefined = flags
-					? flags.settings && flags.keybindings && flags.tasks && flags.globalState && flags.extensions ? undefined : flags
+					? flags.settings && flags.keybindings && flags.tasks && flags.globalState && flags.extensions
+						? undefined
+						: flags
 					: undefined;
 
 				type CreateProfileInfoClassification = {
@@ -1222,12 +1293,17 @@ export class UserDataProfilesEditorModel extends EditorModel {
 				type CreateProfileInfoEvent = {
 					source: string | undefined;
 				};
-				const createProfileTelemetryData: CreateProfileInfoEvent = { source: copyFrom instanceof URI ? 'template' : isUserDataProfile(copyFrom) ? 'profile' : copyFrom ? 'external' : undefined };
+				const createProfileTelemetryData: CreateProfileInfoEvent = {
+					source: copyFrom instanceof URI ? 'template' : isUserDataProfile(copyFrom) ? 'profile' : copyFrom ? 'external' : undefined
+				};
 
 				if (copyFrom instanceof URI) {
 					const template = await this.newProfileElement.resolveTemplate(copyFrom);
 					if (template) {
-						this.telemetryService.publicLog2<CreateProfileInfoEvent, CreateProfileInfoClassification>('userDataProfile.createFromTemplate', createProfileTelemetryData);
+						this.telemetryService.publicLog2<CreateProfileInfoEvent, CreateProfileInfoClassification>(
+							'userDataProfile.createFromTemplate',
+							createProfileTelemetryData
+						);
 						profile = await this.userDataProfileImportExportService.createProfileFromTemplate(
 							template,
 							{
@@ -1302,8 +1378,8 @@ export class UserDataProfilesEditorModel extends EditorModel {
 		const result = await this.dialogService.confirm({
 			type: 'info',
 			message: localize('deleteProfile', "Are you sure you want to delete the profile '{0}'?", profile.name),
-			primaryButton: localize('delete', "Delete"),
-			cancelButton: localize('cancel', "Cancel")
+			primaryButton: localize('delete', 'Delete'),
+			cancelButton: localize('cancel', 'Cancel')
 		});
 		if (result.confirmed) {
 			await this.userDataProfileManagementService.removeProfile(profile);

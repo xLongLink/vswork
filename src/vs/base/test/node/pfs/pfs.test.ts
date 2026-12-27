@@ -19,7 +19,6 @@ import { flakySuite, getRandomTestPath } from '../testUtils.js';
 configureFlushOnWrite(false); // speed up all unit tests by disabling flush on write
 
 flakySuite('PFS', function () {
-
 	let testDir: string;
 
 	setup(() => {
@@ -37,7 +36,7 @@ flakySuite('PFS', function () {
 
 		assert.ok(!(await Promises.exists(testFile)));
 
-		await Promises.writeFile(testFile, 'Hello World', (null!));
+		await Promises.writeFile(testFile, 'Hello World', null!);
 
 		assert.strictEqual((await fs.promises.readFile(testFile)).toString(), 'Hello World');
 	});
@@ -50,11 +49,11 @@ flakySuite('PFS', function () {
 		const testFile5 = join(testDir, 'writefile5.txt');
 
 		await Promise.all([
-			Promises.writeFile(testFile1, 'Hello World 1', (null!)),
-			Promises.writeFile(testFile2, 'Hello World 2', (null!)),
-			Promises.writeFile(testFile3, 'Hello World 3', (null!)),
-			Promises.writeFile(testFile4, 'Hello World 4', (null!)),
-			Promises.writeFile(testFile5, 'Hello World 5', (null!))
+			Promises.writeFile(testFile1, 'Hello World 1', null!),
+			Promises.writeFile(testFile2, 'Hello World 2', null!),
+			Promises.writeFile(testFile3, 'Hello World 3', null!),
+			Promises.writeFile(testFile4, 'Hello World 4', null!),
+			Promises.writeFile(testFile5, 'Hello World 5', null!)
 		]);
 		assert.strictEqual(fs.readFileSync(testFile1).toString(), 'Hello World 1');
 		assert.strictEqual(fs.readFileSync(testFile2).toString(), 'Hello World 2');
@@ -187,13 +186,19 @@ flakySuite('PFS', function () {
 		await fs.promises.writeFile(source, 'new');
 		await fs.promises.writeFile(target, 'old');
 		await Promises.renameAtomic(source, target);
-		assert.deepStrictEqual({
-			sourceExists: fs.existsSync(source),
-			target: await fs.promises.readFile(target, 'utf8'),
-		}, { sourceExists: false, target: 'new' });
+		assert.deepStrictEqual(
+			{
+				sourceExists: fs.existsSync(source),
+				target: await fs.promises.readFile(target, 'utf8')
+			},
+			{ sourceExists: false, target: 'new' }
+		);
 	});
 
-	for (const { code, suffix } of [{ code: 'EXDEV', suffix: '' }, { code: 'EINVAL', suffix: '.' }]) {
+	for (const { code, suffix } of [
+		{ code: 'EXDEV', suffix: '' },
+		{ code: 'EINVAL', suffix: '.' }
+	]) {
 		test(`atomic rename never copies on ${code} (${suffix || 'regular filename'})`, async () => {
 			const source = join(testDir, `source${suffix}`);
 			const target = join(testDir, 'target');
@@ -201,15 +206,21 @@ flakySuite('PFS', function () {
 			await fs.promises.writeFile(target, 'old');
 			const failure = Object.assign(new Error(code), { code });
 			let attempts = 0;
-			await assert.rejects(Promises.renameAtomic(source, target, undefined, async () => {
-				attempts++;
-				throw failure;
-			}), error => error === failure);
-			assert.deepStrictEqual({
-				attempts,
-				source: await fs.promises.readFile(source, 'utf8'),
-				target: await fs.promises.readFile(target, 'utf8'),
-			}, { attempts: 1, source: 'new', target: 'old' });
+			await assert.rejects(
+				Promises.renameAtomic(source, target, undefined, async () => {
+					attempts++;
+					throw failure;
+				}),
+				error => error === failure
+			);
+			assert.deepStrictEqual(
+				{
+					attempts,
+					source: await fs.promises.readFile(source, 'utf8'),
+					target: await fs.promises.readFile(target, 'utf8')
+				},
+				{ attempts: 1, source: 'new', target: 'old' }
+			);
 		});
 	}
 
@@ -225,9 +236,13 @@ flakySuite('PFS', function () {
 			}
 			await fs.promises.rename(from, to);
 		});
-		assert.deepStrictEqual({
-			attempts, target: await fs.promises.readFile(target, 'utf8'),
-		}, { attempts: 2, target: 'new' });
+		assert.deepStrictEqual(
+			{
+				attempts,
+				target: await fs.promises.readFile(target, 'utf8')
+			},
+			{ attempts: 2, target: 'new' }
+		);
 	});
 
 	test('rename without retry', async () => {
@@ -309,23 +324,22 @@ flakySuite('PFS', function () {
 	});
 
 	test('copy handles symbolic links when the reference is inside source', async () => {
-
 		// Source Folder
-		const sourceFolder = join(randomPath(testDir), 'copy-test'); 		// copy-test
-		const sourceLinkTestFolder = join(sourceFolder, 'link-test');		// copy-test/link-test
-		const sourceLinkMD5JSFolder = join(sourceLinkTestFolder, 'md5');	// copy-test/link-test/md5
-		const sourceLinkMD5JSFile = join(sourceLinkMD5JSFolder, 'md5.js');	// copy-test/link-test/md5/md5.js
+		const sourceFolder = join(randomPath(testDir), 'copy-test'); // copy-test
+		const sourceLinkTestFolder = join(sourceFolder, 'link-test'); // copy-test/link-test
+		const sourceLinkMD5JSFolder = join(sourceLinkTestFolder, 'md5'); // copy-test/link-test/md5
+		const sourceLinkMD5JSFile = join(sourceLinkMD5JSFolder, 'md5.js'); // copy-test/link-test/md5/md5.js
 		await fs.promises.mkdir(sourceLinkMD5JSFolder, { recursive: true });
 		await Promises.writeFile(sourceLinkMD5JSFile, 'Hello from MD5');
 
-		const sourceLinkMD5JSFolderLinked = join(sourceLinkTestFolder, 'md5-linked');	// copy-test/link-test/md5-linked
+		const sourceLinkMD5JSFolderLinked = join(sourceLinkTestFolder, 'md5-linked'); // copy-test/link-test/md5-linked
 		fs.symlinkSync(sourceLinkMD5JSFolder, sourceLinkMD5JSFolderLinked, 'junction');
 
 		// Target Folder
-		const targetLinkTestFolder = join(sourceFolder, 'link-test copy');				// copy-test/link-test copy
-		const targetLinkMD5JSFolder = join(targetLinkTestFolder, 'md5');				// copy-test/link-test copy/md5
-		const targetLinkMD5JSFile = join(targetLinkMD5JSFolder, 'md5.js');				// copy-test/link-test copy/md5/md5.js
-		const targetLinkMD5JSFolderLinked = join(targetLinkTestFolder, 'md5-linked');	// copy-test/link-test copy/md5-linked
+		const targetLinkTestFolder = join(sourceFolder, 'link-test copy'); // copy-test/link-test copy
+		const targetLinkMD5JSFolder = join(targetLinkTestFolder, 'md5'); // copy-test/link-test copy/md5
+		const targetLinkMD5JSFile = join(targetLinkMD5JSFolder, 'md5.js'); // copy-test/link-test copy/md5/md5.js
+		const targetLinkMD5JSFolderLinked = join(targetLinkTestFolder, 'md5-linked'); // copy-test/link-test copy/md5-linked
 
 		// Copy with `preserveSymlinks: true` and verify result
 		//
@@ -428,7 +442,10 @@ flakySuite('PFS', function () {
 		assert.ok(fs.existsSync(newDir));
 
 		const children = await Promises.readdir(parent);
-		assert.strictEqual(children.some(n => n === 'öäü'), true); // Mac always converts to NFD, so
+		assert.strictEqual(
+			children.some(n => n === 'öäü'),
+			true
+		); // Mac always converts to NFD, so
 	});
 
 	test('readdir (with file types)', async () => {
@@ -441,16 +458,28 @@ flakySuite('PFS', function () {
 
 		const children = await Promises.readdir(testDir, { withFileTypes: true });
 
-		assert.strictEqual(children.some(n => n.name === 'öäü'), true); // Mac always converts to NFD, so
-		assert.strictEqual(children.some(n => n.isDirectory()), true);
+		assert.strictEqual(
+			children.some(n => n.name === 'öäü'),
+			true
+		); // Mac always converts to NFD, so
+		assert.strictEqual(
+			children.some(n => n.isDirectory()),
+			true
+		);
 
-		assert.strictEqual(children.some(n => n.name === 'somefile.txt'), true);
-		assert.strictEqual(children.some(n => n.isFile()), true);
+		assert.strictEqual(
+			children.some(n => n.name === 'somefile.txt'),
+			true
+		);
+		assert.strictEqual(
+			children.some(n => n.isFile()),
+			true
+		);
 	});
 
 	test('writeFile (string)', async () => {
 		const smallData = 'Hello World';
-		const bigData = (new Array(100 * 1024)).join('Large String\n');
+		const bigData = new Array(100 * 1024).join('Large String\n');
 
 		return testWriteFile(smallData, smallData, bigData, bigData);
 	});
@@ -459,7 +488,7 @@ flakySuite('PFS', function () {
 		configureFlushOnWrite(true);
 		try {
 			const smallData = 'Hello World';
-			const bigData = (new Array(100 * 1024)).join('Large String\n');
+			const bigData = new Array(100 * 1024).join('Large String\n');
 
 			return await testWriteFile(smallData, smallData, bigData, bigData);
 		} finally {
@@ -469,14 +498,14 @@ flakySuite('PFS', function () {
 
 	test('writeFile (Buffer)', async () => {
 		const smallData = 'Hello World';
-		const bigData = (new Array(100 * 1024)).join('Large String\n');
+		const bigData = new Array(100 * 1024).join('Large String\n');
 
 		return testWriteFile(Buffer.from(smallData), smallData, Buffer.from(bigData), bigData);
 	});
 
 	test('writeFile (UInt8Array)', async () => {
 		const smallData = 'Hello World';
-		const bigData = (new Array(100 * 1024)).join('Large String\n');
+		const bigData = new Array(100 * 1024).join('Large String\n');
 
 		return testWriteFile(VSBuffer.fromString(smallData).buffer, smallData, VSBuffer.fromString(bigData).buffer, bigData);
 	});
@@ -519,14 +548,13 @@ flakySuite('PFS', function () {
 		writeFileSync(testFile, 'Hello World');
 		assert.strictEqual(fs.readFileSync(testFile).toString(), 'Hello World');
 
-		const largeString = (new Array(100 * 1024)).join('Large String\n');
+		const largeString = new Array(100 * 1024).join('Large String\n');
 
 		writeFileSync(testFile, largeString);
 		assert.strictEqual(fs.readFileSync(testFile).toString(), largeString);
 	});
 
 	test('realcase', async () => {
-
 		// assume case insensitive file system
 		if (process.platform === 'win32' || process.platform === 'darwin') {
 			// realcase cannot resolve 8.3 short names, such as `RUNNER~1` in a temp folder

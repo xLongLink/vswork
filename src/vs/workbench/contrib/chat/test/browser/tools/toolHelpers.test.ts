@@ -9,46 +9,54 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
 import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { resolveSymbolToolFileUri, findLineNumber, findSymbolColumn, errorResult, getChatPermissionLevelForToolInvocation, getSandboxPrecheckInputsForToolInvocation } from '../../../browser/tools/toolHelpers.js';
+import {
+	resolveSymbolToolFileUri,
+	findLineNumber,
+	findSymbolColumn,
+	errorResult,
+	getChatPermissionLevelForToolInvocation,
+	getSandboxPrecheckInputsForToolInvocation
+} from '../../../browser/tools/toolHelpers.js';
 import type { IChatService } from '../../../common/chatService/chatService.js';
 import { ChatPermissionLevel } from '../../../common/constants.js';
 import type { IChatWidgetService } from '../../../browser/chat.js';
 import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
 
 suite('Tool Helpers', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const uriIdentityService = { extUri: new ExtUri(() => false) } as Partial<IUriIdentityService> as IUriIdentityService;
 
 	function createMockWorkspaceService(folderUris: URI | readonly URI[] = URI.parse('file:///workspace')): IWorkspaceContextService {
 		const uris = URI.isUri(folderUris) ? [folderUris] : folderUris;
-		const folders = uris.map(uri => ({
-			uri,
-			toResource: (relativePath: string) => URI.joinPath(uri, relativePath),
-		} as unknown as IWorkspaceFolder));
+		const folders = uris.map(
+			uri =>
+				({
+					uri,
+					toResource: (relativePath: string) => URI.joinPath(uri, relativePath)
+				}) as unknown as IWorkspaceFolder
+		);
 		return {
 			_serviceBrand: undefined,
 			getWorkspace: () => ({ folders }),
-			getWorkspaceFolder: (uri: URI) => folders.find(folder => extUriBiasedIgnorePathCase.isEqualOrParent(uri, folder.uri)) ?? null,
+			getWorkspaceFolder: (uri: URI) => folders.find(folder => extUriBiasedIgnorePathCase.isEqualOrParent(uri, folder.uri)) ?? null
 		} as unknown as IWorkspaceContextService;
 	}
 
 	function createMockChatService(requests: readonly { id: string; modeInfo?: { permissionLevel?: ChatPermissionLevel } }[] | undefined): IChatService {
 		return {
 			_serviceBrand: undefined,
-			getSession: () => requests ? { getRequests: () => requests } : undefined,
+			getSession: () => (requests ? { getRequests: () => requests } : undefined)
 		} as unknown as IChatService;
 	}
 
 	function createMockChatWidgetService(permissionLevel: ChatPermissionLevel | undefined): IChatWidgetService {
 		return {
 			_serviceBrand: undefined,
-			getWidgetBySessionResource: () => permissionLevel === undefined ? undefined : { input: { currentModeInfo: { permissionLevel } } },
+			getWidgetBySessionResource: () => (permissionLevel === undefined ? undefined : { input: { currentModeInfo: { permissionLevel } } })
 		} as unknown as IChatWidgetService;
 	}
 
 	suite('resolveSymbolToolFileUri', () => {
-
 		test('resolves full URI string', () => {
 			const ws = createMockWorkspaceService();
 			const result = resolveSymbolToolFileUri({ symbol: 'x', lineContent: 'x', uri: 'file:///workspace/test/file.ts' }, ws, uriIdentityService);
@@ -63,7 +71,11 @@ suite('Tool Helpers', () => {
 
 		test('prefers uri over filePath', () => {
 			const ws = createMockWorkspaceService();
-			const result = resolveSymbolToolFileUri({ symbol: 'x', lineContent: 'x', uri: 'file:///workspace/explicit.ts', filePath: 'other.ts' }, ws, uriIdentityService);
+			const result = resolveSymbolToolFileUri(
+				{ symbol: 'x', lineContent: 'x', uri: 'file:///workspace/explicit.ts', filePath: 'other.ts' },
+				ws,
+				uriIdentityService
+			);
 			assert.strictEqual(result?.toString(), 'file:///workspace/explicit.ts');
 		});
 
@@ -90,14 +102,24 @@ suite('Tool Helpers', () => {
 		test('resolves uri within workingDirectory', () => {
 			const ws = createMockWorkspaceService();
 			const workingDirectory = URI.parse('file:///session-dir');
-			const result = resolveSymbolToolFileUri({ symbol: 'x', lineContent: 'x', uri: 'file:///session-dir/path.ts' }, ws, uriIdentityService, workingDirectory);
+			const result = resolveSymbolToolFileUri(
+				{ symbol: 'x', lineContent: 'x', uri: 'file:///session-dir/path.ts' },
+				ws,
+				uriIdentityService,
+				workingDirectory
+			);
 			assert.strictEqual(result?.toString(), 'file:///session-dir/path.ts');
 		});
 
 		test('rejects uri outside workingDirectory', () => {
 			const ws = createMockWorkspaceService();
 			const workingDirectory = URI.parse('file:///session-dir');
-			const result = resolveSymbolToolFileUri({ symbol: 'x', lineContent: 'x', uri: 'file:///workspace/path.ts' }, ws, uriIdentityService, workingDirectory);
+			const result = resolveSymbolToolFileUri(
+				{ symbol: 'x', lineContent: 'x', uri: 'file:///workspace/path.ts' },
+				ws,
+				uriIdentityService,
+				workingDirectory
+			);
 			assert.strictEqual(result, undefined);
 		});
 
@@ -136,7 +158,12 @@ suite('Tool Helpers', () => {
 		test('rejects filePath that escapes the workingDirectory via nested parent segments', () => {
 			const ws = createMockWorkspaceService(URI.parse('file:///workspace'));
 			const workingDirectory = URI.parse('file:///my-project');
-			const result = resolveSymbolToolFileUri({ symbol: 'x', lineContent: 'x', filePath: 'src/../../outside.ts' }, ws, uriIdentityService, workingDirectory);
+			const result = resolveSymbolToolFileUri(
+				{ symbol: 'x', lineContent: 'x', filePath: 'src/../../outside.ts' },
+				ws,
+				uriIdentityService,
+				workingDirectory
+			);
 			assert.strictEqual(result, undefined);
 		});
 
@@ -155,9 +182,13 @@ suite('Tool Helpers', () => {
 	});
 
 	suite('getChatPermissionLevelForToolInvocation', () => {
-
 		test('returns undefined when there is no chat session resource', () => {
-			const result = getChatPermissionLevelForToolInvocation(undefined, undefined, createMockChatWidgetService(ChatPermissionLevel.Default), createMockChatService([]));
+			const result = getChatPermissionLevelForToolInvocation(
+				undefined,
+				undefined,
+				createMockChatWidgetService(ChatPermissionLevel.Default),
+				createMockChatService([])
+			);
 			assert.strictEqual(result, undefined);
 		});
 
@@ -169,8 +200,8 @@ suite('Tool Helpers', () => {
 				createMockChatWidgetService(ChatPermissionLevel.Default),
 				createMockChatService([
 					{ id: 'request-1', modeInfo: { permissionLevel: ChatPermissionLevel.Default } },
-					{ id: 'request-2', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } },
-				]),
+					{ id: 'request-2', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }
+				])
 			);
 
 			assert.strictEqual(result, ChatPermissionLevel.AutoApprove);
@@ -182,7 +213,7 @@ suite('Tool Helpers', () => {
 				sessionResource,
 				'missing-request',
 				createMockChatWidgetService(ChatPermissionLevel.Autopilot),
-				createMockChatService([{ id: 'request-1', modeInfo: { permissionLevel: ChatPermissionLevel.Default } }]),
+				createMockChatService([{ id: 'request-1', modeInfo: { permissionLevel: ChatPermissionLevel.Default } }])
 			);
 
 			assert.strictEqual(result, ChatPermissionLevel.Autopilot);
@@ -196,8 +227,8 @@ suite('Tool Helpers', () => {
 				createMockChatWidgetService(undefined),
 				createMockChatService([
 					{ id: 'request-1', modeInfo: { permissionLevel: ChatPermissionLevel.Default } },
-					{ id: 'request-2', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } },
-				]),
+					{ id: 'request-2', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }
+				])
 			);
 
 			assert.strictEqual(result, ChatPermissionLevel.AutoApprove);
@@ -205,15 +236,24 @@ suite('Tool Helpers', () => {
 	});
 
 	suite('getSandboxPrecheckInputsForToolInvocation', () => {
-
 		test('returns undefined when there is no chat permission level', () => {
-			const result = getSandboxPrecheckInputsForToolInvocation(undefined, undefined, createMockChatWidgetService(ChatPermissionLevel.AutoApprove), createMockChatService([]));
+			const result = getSandboxPrecheckInputsForToolInvocation(
+				undefined,
+				undefined,
+				createMockChatWidgetService(ChatPermissionLevel.AutoApprove),
+				createMockChatService([])
+			);
 			assert.strictEqual(result, undefined);
 		});
 
 		test('returns undefined for the default chat permission level', () => {
 			const sessionResource = URI.parse('vscode-chat://session/test');
-			const result = getSandboxPrecheckInputsForToolInvocation(sessionResource, undefined, createMockChatWidgetService(ChatPermissionLevel.Default), createMockChatService([]));
+			const result = getSandboxPrecheckInputsForToolInvocation(
+				sessionResource,
+				undefined,
+				createMockChatWidgetService(ChatPermissionLevel.Default),
+				createMockChatService([])
+			);
 			assert.deepStrictEqual(result, { isDefaultApprovalPermissionEnabled: true });
 		});
 
@@ -221,18 +261,27 @@ suite('Tool Helpers', () => {
 			const sessionResource = URI.parse('vscode-chat://session/test');
 
 			assert.deepStrictEqual(
-				getSandboxPrecheckInputsForToolInvocation(sessionResource, undefined, createMockChatWidgetService(ChatPermissionLevel.AutoApprove), createMockChatService([])),
+				getSandboxPrecheckInputsForToolInvocation(
+					sessionResource,
+					undefined,
+					createMockChatWidgetService(ChatPermissionLevel.AutoApprove),
+					createMockChatService([])
+				),
 				{ isDefaultApprovalPermissionEnabled: false }
 			);
 			assert.deepStrictEqual(
-				getSandboxPrecheckInputsForToolInvocation(sessionResource, undefined, createMockChatWidgetService(ChatPermissionLevel.Autopilot), createMockChatService([])),
+				getSandboxPrecheckInputsForToolInvocation(
+					sessionResource,
+					undefined,
+					createMockChatWidgetService(ChatPermissionLevel.Autopilot),
+					createMockChatService([])
+				),
 				{ isDefaultApprovalPermissionEnabled: false }
 			);
 		});
 	});
 
 	suite('findLineNumber', () => {
-
 		test('finds exact match', () => {
 			const model = disposables.add(createTextModel('line one\nline two\nline three'));
 			assert.strictEqual(findLineNumber(model, 'line two'), 2);
@@ -265,7 +314,6 @@ suite('Tool Helpers', () => {
 	});
 
 	suite('findSymbolColumn', () => {
-
 		test('finds symbol with word boundaries', () => {
 			assert.strictEqual(findSymbolColumn('const myVar = 42;', 'myVar'), 7);
 		});
@@ -292,7 +340,6 @@ suite('Tool Helpers', () => {
 	});
 
 	suite('errorResult', () => {
-
 		test('creates result with text content', () => {
 			const result = errorResult('something went wrong');
 			const textPart = result.content.find(p => p.kind === 'text');

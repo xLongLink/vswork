@@ -17,7 +17,12 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IOnboardingTryoutHandoffService, IOnboardingTryoutRunOptions, IOnboardingTryoutWindowRequest, OnboardingTryoutWindowRequestResult } from '../../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import {
+	IOnboardingTryoutHandoffService,
+	IOnboardingTryoutRunOptions,
+	IOnboardingTryoutWindowRequest,
+	OnboardingTryoutWindowRequestResult
+} from '../../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
 import { ITelemetryData } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -26,7 +31,16 @@ import { IChatEntitlementService } from '../../../../services/chat/common/chatEn
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../../services/environment/electron-browser/environmentService.js';
 import { OnboardingTryoutService } from '../../browser/onboardingTryoutService.js';
-import { AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND, IOnboardingTryoutScenario, IOnboardingTryoutService, onboardingTryoutPresentationRegistry, OnboardingTryoutAvailability, OnboardingTryoutResult, registerOnboardingTryout, RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../../common/onboardingTryout.js';
+import {
+	AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
+	IOnboardingTryoutScenario,
+	IOnboardingTryoutService,
+	onboardingTryoutPresentationRegistry,
+	OnboardingTryoutAvailability,
+	OnboardingTryoutResult,
+	registerOnboardingTryout,
+	RUN_ONBOARDING_TRYOUT_COMMAND_ID
+} from '../../common/onboardingTryout.js';
 import { NativeOnboardingTryoutWindow } from '../../electron-browser/onboardingTryoutWindow.js';
 import { NativeOnboardingTryoutContribution } from '../../electron-browser/onboardingTryout.contribution.js';
 
@@ -47,7 +61,6 @@ class TestTryoutService extends mock<IOnboardingTryoutService>() {
 		this.runs.push({ id, token, options });
 		return this.runHandler(id, token);
 	}
-
 }
 
 class TestCommandService extends mock<ICommandService>() {
@@ -70,19 +83,34 @@ suite('NativeOnboardingTryoutWindow', () => {
 		id: 'test.agentsExample',
 		trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
 		tryout: { title: 'Example', description: 'An Agents window example.', targetWindow: 'agents' },
-		presentation: { kind: 'test', payload: undefined },
+		presentation: { kind: 'test', payload: undefined }
 	};
-	const createRequest = (tryoutId = tryout.id, requestId = '01234567-89ab-4cde-8fab-0123456789ab'): IOnboardingTryoutWindowRequest => ({ requestId, tryoutId, source: 'direct' });
+	const createRequest = (tryoutId = tryout.id, requestId = '01234567-89ab-4cde-8fab-0123456789ab'): IOnboardingTryoutWindowRequest => ({
+		requestId,
+		tryoutId,
+		source: 'direct'
+	});
 
 	test('early routing registration and availability do not initialize a coordinator or execution services', () => {
 		const instantiation = store.add(new TestInstantiationService());
 		const construction = sinon.spy(instantiation, 'createInstance');
-		const contribution = store.add(new NativeOnboardingTryoutContribution(instantiation, upcastPartial<INativeWorkbenchEnvironmentService>({ isSessionsWindow: true })));
+		const contribution = store.add(
+			new NativeOnboardingTryoutContribution(instantiation, upcastPartial<INativeWorkbenchEnvironmentService>({ isSessionsWindow: true }))
+		);
 		const availability = onboardingTryoutPresentationRegistry.get(AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND)?.getAvailability(tryout);
 		contribution.dispose();
-		assert.deepStrictEqual({ availability, constructions: construction.callCount, registered: onboardingTryoutPresentationRegistry.get(AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND) }, {
-			availability: { kind: 'ready' }, constructions: 0, registered: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				availability,
+				constructions: construction.callCount,
+				registered: onboardingTryoutPresentationRegistry.get(AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND)
+			},
+			{
+				availability: { kind: 'ready' },
+				constructions: 0,
+				registered: undefined
+			}
+		);
 	});
 
 	function createWindow(isSessionsWindow = true, whenRestored = Promise.resolve(), service?: IOnboardingTryoutService) {
@@ -98,28 +126,56 @@ suite('NativeOnboardingTryoutWindow', () => {
 		instantiationService.stub(IOnboardingTryoutService, service ?? tryoutService);
 		instantiationService.stub(ICommandService, commands);
 		instantiationService.stub(IOnboardingTryoutHandoffService, {
-			open: async request => { nativeCalls.push(request); return 'accepted'; },
-			cancel: async requestId => { nativeCancellations.push(requestId); },
-			complete: async (requestId, result) => { nativeCompletions.push({ requestId, result }); },
+			open: async request => {
+				nativeCalls.push(request);
+				return 'accepted';
+			},
+			cancel: async requestId => {
+				nativeCancellations.push(requestId);
+			},
+			complete: async (requestId, result) => {
+				nativeCompletions.push({ requestId, result });
+			}
 		});
 		instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow });
-		instantiationService.stub(INotificationService, new class extends TestNotificationService {
-			override error(error: string | Error) {
-				notificationErrors.push(error);
-				return super.error(error);
-			}
-		});
-		instantiationService.stub(ILogService, store.add(new class extends NullLogService {
-			override error(message: string | Error, ...args: unknown[]): void {
-				loggedErrors.push([message, ...args]);
-			}
-		}));
+		instantiationService.stub(
+			INotificationService,
+			new (class extends TestNotificationService {
+				override error(error: string | Error) {
+					notificationErrors.push(error);
+					return super.error(error);
+				}
+			})()
+		);
+		instantiationService.stub(
+			ILogService,
+			store.add(
+				new (class extends NullLogService {
+					override error(message: string | Error, ...args: unknown[]): void {
+						loggedErrors.push([message, ...args]);
+					}
+				})()
+			)
+		);
 		let receiver: NativeOnboardingTryoutWindow;
-		const createBridge = () => receiver = store.add(instantiationService.createInstance(NativeOnboardingTryoutWindow, whenRestored));
+		const createBridge = () => (receiver = store.add(instantiationService.createInstance(NativeOnboardingTryoutWindow, whenRestored)));
 		const bridge = createBridge();
 		const requests = { fire: (args: readonly unknown[]) => receiver.startRequest(args) };
 		const cancellations = { fire: (args: readonly unknown[]) => receiver.cancelRequest(args) };
-		return { bridge, createBridge, requests, cancellations, tryoutService, commands, nativeCalls, nativeCancellations, nativeCompletions, notificationErrors, loggedErrors, instantiationService };
+		return {
+			bridge,
+			createBridge,
+			requests,
+			cancellations,
+			tryoutService,
+			commands,
+			nativeCalls,
+			nativeCancellations,
+			nativeCompletions,
+			notificationErrors,
+			loggedErrors,
+			instantiationService
+		};
 	}
 
 	test('forwards the registered identifier and bounded source through the dedicated handoff', async () => {
@@ -129,19 +185,22 @@ suite('NativeOnboardingTryoutWindow', () => {
 		const forwarded = context.nativeCalls[0];
 		context.bridge.dispose();
 
-		assert.deepStrictEqual({
-			requestCount: context.nativeCalls.length,
-			tryoutId: forwarded?.tryoutId,
-			source: forwarded?.source,
-			validRequestId: forwarded ? isUUID(forwarded.requestId) : false,
-			runs: context.tryoutService.runs,
-		}, {
-			requestCount: 1,
-			tryoutId: tryout.id,
-			source: 'direct',
-			validRequestId: true,
-			runs: [],
-		});
+		assert.deepStrictEqual(
+			{
+				requestCount: context.nativeCalls.length,
+				tryoutId: forwarded?.tryoutId,
+				source: forwarded?.source,
+				validRequestId: forwarded ? isUUID(forwarded.requestId) : false,
+				runs: context.tryoutService.runs
+			},
+			{
+				requestCount: 1,
+				tryoutId: tryout.id,
+				source: 'direct',
+				validRequestId: true,
+				runs: []
+			}
+		);
 	});
 
 	test('preserves attribution from the source to the destination run', async () => {
@@ -152,13 +211,16 @@ suite('NativeOnboardingTryoutWindow', () => {
 		destination.requests.fire(source.nativeCalls);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			requests: source.nativeCalls,
-			runs: destination.tryoutService.runs.map(({ id, options }) => ({ id, options })),
-		}, {
-			requests: [{ requestId: options.runId, tryoutId: tryout.id, source: 'releaseNotes' }],
-			runs: [{ id: tryout.id, options }],
-		});
+		assert.deepStrictEqual(
+			{
+				requests: source.nativeCalls,
+				runs: destination.tryoutService.runs.map(({ id, options }) => ({ id, options }))
+			},
+			{
+				requests: [{ requestId: options.runId, tryoutId: tryout.id, source: 'releaseNotes' }],
+				runs: [{ id: tryout.id, options }]
+			}
+		);
 	});
 
 	for (const source of ['releaseNotes', 'externalLink'] as const) {
@@ -169,25 +231,28 @@ suite('NativeOnboardingTryoutWindow', () => {
 			const launch = new DeferredPromise<void>();
 			const finish = new DeferredPromise<void>();
 			const accepted = new DeferredPromise<OnboardingTryoutWindowRequestResult>();
-			const createService = (isSessionsWindow: boolean) => store.add(new OnboardingTryoutService(
-				store.add(new ContextKeyService(new TestConfigurationService())),
-				upcastPartial<IChatEntitlementService>({
-					onDidChangeSentiment: Event.None,
-					onDidChangeEntitlement: Event.None,
-					onDidChangeAnonymous: Event.None,
-				}),
-				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow }),
-				new class extends NullTelemetryServiceShape {
-					override publicLog2(name?: string, data?: ITelemetryData): void {
-						if (name) {
-							events.push({ isSessionsWindow, name, data });
-						}
-						if (name === 'onboarding.tryoutStarted') {
-							started.complete();
-						}
-					}
-				},
-			));
+			const createService = (isSessionsWindow: boolean) =>
+				store.add(
+					new OnboardingTryoutService(
+						store.add(new ContextKeyService(new TestConfigurationService())),
+						upcastPartial<IChatEntitlementService>({
+							onDidChangeSentiment: Event.None,
+							onDidChangeEntitlement: Event.None,
+							onDidChangeAnonymous: Event.None
+						}),
+						upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow }),
+						new (class extends NullTelemetryServiceShape {
+							override publicLog2(name?: string, data?: ITelemetryData): void {
+								if (name) {
+									events.push({ isSessionsWindow, name, data });
+								}
+								if (name === 'onboarding.tryoutStarted') {
+									started.complete();
+								}
+							}
+						})()
+					)
+				);
 			const sourceService = createService(false);
 			const destinationService = createService(true);
 			const destinationRun = sinon.spy(destinationService, 'run');
@@ -198,28 +263,39 @@ suite('NativeOnboardingTryoutWindow', () => {
 				destination.requests.fire([request]);
 				return accepted.p;
 			});
-			destination.instantiationService.stub(IOnboardingTryoutHandoffService, 'complete', async (requestId: string, result: OnboardingTryoutWindowRequestResult) => {
-				destination.nativeCompletions.push({ requestId, result });
-				await accepted.complete(result);
-			});
-			store.add(new NativeOnboardingTryoutContribution(origin.instantiationService, upcastPartial<INativeWorkbenchEnvironmentService>({ isSessionsWindow: false })));
+			destination.instantiationService.stub(
+				IOnboardingTryoutHandoffService,
+				'complete',
+				async (requestId: string, result: OnboardingTryoutWindowRequestResult) => {
+					destination.nativeCompletions.push({ requestId, result });
+					await accepted.complete(result);
+				}
+			);
+			store.add(
+				new NativeOnboardingTryoutContribution(
+					origin.instantiationService,
+					upcastPartial<INativeWorkbenchEnvironmentService>({ isSessionsWindow: false })
+				)
+			);
 			store.add(registerOnboardingTryout({ id: tryout.id, ...tryout.tryout, presentation: tryout.presentation }));
-			store.add(onboardingTryoutPresentationRegistry.register({
-				kind: tryout.presentation.kind,
-				getAvailability: () => ({ kind: 'ready' }),
-				prepare: async (_scenario, context) => {
-					prepared.complete();
-					await launch.p;
-					return {
-						kind: 'ready',
-						run: async () => {
-							context.onDidLaunch?.('prepared');
-							await finish.p;
-							return { kind: 'prepared' };
-						},
-					};
-				},
-			}));
+			store.add(
+				onboardingTryoutPresentationRegistry.register({
+					kind: tryout.presentation.kind,
+					getAvailability: () => ({ kind: 'ready' }),
+					prepare: async (_scenario, context) => {
+						prepared.complete();
+						await launch.p;
+						return {
+							kind: 'ready',
+							run: async () => {
+								context.onDidLaunch?.('prepared');
+								await finish.p;
+								return { kind: 'prepared' };
+							}
+						};
+					}
+				})
+			);
 
 			const routed = await sourceService.run(tryout.id, CancellationToken.None, { source });
 			await prepared.p;
@@ -231,34 +307,52 @@ suite('NativeOnboardingTryoutWindow', () => {
 			await destinationRun.firstCall.returnValue;
 			const request = origin.nativeCalls[0];
 
-			assert.deepStrictEqual({
-				routed,
-				beforeLaunch,
-				beforeFinish,
-				requests: origin.nativeCalls.length,
-				validRunId: isUUID(request.requestId),
-				completions: destination.nativeCompletions,
-				events: events.map(event => ({
-					...event,
-					data: {
-						...event.data,
-						...(event.data?.durationMs !== undefined ? { durationMs: typeof event.data.durationMs === 'number' && event.data.durationMs >= 0 } : {}),
-					},
-				})),
-				errors: [...origin.notificationErrors, ...destination.notificationErrors, ...origin.loggedErrors, ...destination.loggedErrors],
-			}, {
-				routed: { kind: 'routed' },
-				beforeLaunch: [],
-				beforeFinish: ['onboarding.tryoutStarted'],
-				requests: 1,
-				validRunId: true,
-				completions: [{ requestId: request.requestId, result: 'accepted' }],
-				events: [
-					{ isSessionsWindow: true, name: 'onboarding.tryoutStarted', data: { tryoutId: tryout.id, source, runId: request.requestId } },
-					{ isSessionsWindow: true, name: 'onboarding.tryoutOutcome', data: { tryoutId: tryout.id, source, runId: request.requestId, result: 'prepared', launchResult: 'prepared', guidanceOutcome: undefined, dismissReason: undefined, durationMs: true } },
-				],
-				errors: [],
-			});
+			assert.deepStrictEqual(
+				{
+					routed,
+					beforeLaunch,
+					beforeFinish,
+					requests: origin.nativeCalls.length,
+					validRunId: isUUID(request.requestId),
+					completions: destination.nativeCompletions,
+					events: events.map(event => ({
+						...event,
+						data: {
+							...event.data,
+							...(event.data?.durationMs !== undefined
+								? { durationMs: typeof event.data.durationMs === 'number' && event.data.durationMs >= 0 }
+								: {})
+						}
+					})),
+					errors: [...origin.notificationErrors, ...destination.notificationErrors, ...origin.loggedErrors, ...destination.loggedErrors]
+				},
+				{
+					routed: { kind: 'routed' },
+					beforeLaunch: [],
+					beforeFinish: ['onboarding.tryoutStarted'],
+					requests: 1,
+					validRunId: true,
+					completions: [{ requestId: request.requestId, result: 'accepted' }],
+					events: [
+						{ isSessionsWindow: true, name: 'onboarding.tryoutStarted', data: { tryoutId: tryout.id, source, runId: request.requestId } },
+						{
+							isSessionsWindow: true,
+							name: 'onboarding.tryoutOutcome',
+							data: {
+								tryoutId: tryout.id,
+								source,
+								runId: request.requestId,
+								result: 'prepared',
+								launchResult: 'prepared',
+								guidanceOutcome: undefined,
+								dismissReason: undefined,
+								durationMs: true
+							}
+						}
+					],
+					errors: []
+				}
+			);
 		});
 	}
 
@@ -291,7 +385,9 @@ suite('NativeOnboardingTryoutWindow', () => {
 	test('propagates native open failures to the shared command', async () => {
 		const context = createWindow(false);
 		const error = new Error('Window could not be opened');
-		context.instantiationService.stub(IOnboardingTryoutHandoffService, 'open', async () => { throw error; });
+		context.instantiationService.stub(IOnboardingTryoutHandoffService, 'open', async () => {
+			throw error;
+		});
 
 		await assert.rejects(context.bridge.open(tryout.id, CancellationToken.None), candidate => candidate === error);
 	});
@@ -308,17 +404,20 @@ suite('NativeOnboardingTryoutWindow', () => {
 		await restored.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			beforeRestore,
-			runs: context.tryoutService.runs.map(run => run.id),
-			completions: context.nativeCompletions,
-			errors: context.notificationErrors,
-		}, {
-			beforeRestore: 0,
-			runs: [tryout.id],
-			completions: [{ requestId: createRequest().requestId, result: 'accepted' }],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeRestore,
+				runs: context.tryoutService.runs.map(run => run.id),
+				completions: context.nativeCompletions,
+				errors: context.notificationErrors
+			},
+			{
+				beforeRestore: 0,
+				runs: [tryout.id],
+				completions: [{ requestId: createRequest().requestId, result: 'accepted' }],
+				errors: []
+			}
+		);
 	});
 
 	test('dispatches a reused-window request through the guarded service', async () => {
@@ -326,13 +425,16 @@ suite('NativeOnboardingTryoutWindow', () => {
 		context.requests.fire([createRequest()]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			runs: context.tryoutService.runs.map(run => run.id),
-			completions: context.nativeCompletions,
-		}, {
-			runs: [tryout.id],
-			completions: [{ requestId: createRequest().requestId, result: 'accepted' }],
-		});
+		assert.deepStrictEqual(
+			{
+				runs: context.tryoutService.runs.map(run => run.id),
+				completions: context.nativeCompletions
+			},
+			{
+				runs: [tryout.id],
+				completions: [{ requestId: createRequest().requestId, result: 'accepted' }]
+			}
+		);
 	});
 
 	test('does not replay a consumed initial request when the receiver is recreated', async () => {
@@ -346,10 +448,13 @@ suite('NativeOnboardingTryoutWindow', () => {
 		context.requests.fire([createRequest(tryout.id, '11234567-89ab-4cde-8fab-0123456789ab')]);
 		await timeout(0);
 
-		assert.deepStrictEqual({ runsAfterReload, runs: context.tryoutService.runs.map(run => run.id) }, {
-			runsAfterReload: 1,
-			runs: [tryout.id, tryout.id],
-		});
+		assert.deepStrictEqual(
+			{ runsAfterReload, runs: context.tryoutService.runs.map(run => run.id) },
+			{
+				runsAfterReload: 1,
+				runs: [tryout.id, tryout.id]
+			}
+		);
 	});
 
 	test('does not dispatch a pending initial request after the receiver is disposed', async () => {
@@ -360,15 +465,18 @@ suite('NativeOnboardingTryoutWindow', () => {
 		await restored.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			runs: context.tryoutService.runs,
-			completions: context.nativeCompletions,
-			errors: context.notificationErrors,
-		}, {
-			runs: [],
-			completions: [{ requestId: createRequest().requestId, result: 'cancelled' }],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				runs: context.tryoutService.runs,
+				completions: context.nativeCompletions,
+				errors: context.notificationErrors
+			},
+			{
+				runs: [],
+				completions: [{ requestId: createRequest().requestId, result: 'cancelled' }],
+				errors: []
+			}
+		);
 	});
 
 	test('does not consume destination requests in a normal workbench window', async () => {
@@ -391,18 +499,21 @@ suite('NativeOnboardingTryoutWindow', () => {
 		{ name: 'command URI', args: [createRequest('command:arbitrary.command')] },
 		{ name: 'oversized ID', args: [createRequest('a'.repeat(129))] },
 		{ name: 'extra arguments', args: [createRequest(), 'extra'] },
-		{ name: 'unregistered ID', args: [createRequest('test.unknownExample')] },
+		{ name: 'unregistered ID', args: [createRequest('test.unknownExample')] }
 	]) {
 		test(`rejects and reports ${name} without running a tryout`, async () => {
 			const context = createWindow();
 			context.requests.fire(args);
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				runs: context.tryoutService.runs,
-				notifications: context.notificationErrors.length,
-				logs: context.loggedErrors.length,
-			}, { runs: [], notifications: 1, logs: 1 });
+			assert.deepStrictEqual(
+				{
+					runs: context.tryoutService.runs,
+					notifications: context.notificationErrors.length,
+					logs: context.loggedErrors.length
+				},
+				{ runs: [], notifications: 1, logs: 1 }
+			);
 		});
 	}
 
@@ -412,17 +523,20 @@ suite('NativeOnboardingTryoutWindow', () => {
 		context.requests.fire([createRequest()]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			runs: context.tryoutService.runs,
-			completions: context.nativeCompletions,
-			notifications: context.notificationErrors.length,
-			logs: context.loggedErrors.length,
-		}, {
-			runs: [],
-			completions: [{ requestId: createRequest().requestId, result: 'rejected' }],
-			notifications: 1,
-			logs: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				runs: context.tryoutService.runs,
+				completions: context.nativeCompletions,
+				notifications: context.notificationErrors.length,
+				logs: context.loggedErrors.length
+			},
+			{
+				runs: [],
+				completions: [{ requestId: createRequest().requestId, result: 'rejected' }],
+				notifications: 1,
+				logs: 1
+			}
+		);
 	});
 
 	test('rechecks registration after waiting for restore', async () => {
@@ -433,36 +547,44 @@ suite('NativeOnboardingTryoutWindow', () => {
 		await restored.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			runs: context.tryoutService.runs,
-			completions: context.nativeCompletions,
-			notifications: context.notificationErrors.length,
-			logs: context.loggedErrors.length,
-		}, {
-			runs: [],
-			completions: [{ requestId: createRequest().requestId, result: 'rejected' }],
-			notifications: 1,
-			logs: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				runs: context.tryoutService.runs,
+				completions: context.nativeCompletions,
+				notifications: context.notificationErrors.length,
+				logs: context.loggedErrors.length
+			},
+			{
+				runs: [],
+				completions: [{ requestId: createRequest().requestId, result: 'rejected' }],
+				notifications: 1,
+				logs: 1
+			}
+		);
 	});
 
 	test('logs and reports destination run failures', async () => {
 		const context = createWindow();
 		const error = new Error('Destination run failed');
-		context.tryoutService.runHandler = async () => { throw error; };
+		context.tryoutService.runHandler = async () => {
+			throw error;
+		};
 		context.requests.fire([createRequest()]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			errors: context.notificationErrors,
-			logs: context.loggedErrors,
-		}, {
-			errors: [error.message],
-			logs: [
-				['[OnboardingTryout] Launch failed', error],
-				['[OnboardingTryout] Native handoff failed', error],
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				errors: context.notificationErrors,
+				logs: context.loggedErrors
+			},
+			{
+				errors: [error.message],
+				logs: [
+					['[OnboardingTryout] Launch failed', error],
+					['[OnboardingTryout] Native handoff failed', error]
+				]
+			}
+		);
 	});
 
 	test('the latest request supersedes one waiting for restoration', async () => {
@@ -478,16 +600,19 @@ suite('NativeOnboardingTryoutWindow', () => {
 		await restored.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			runs: context.tryoutService.runs.map(run => run.id),
-			completions: context.nativeCompletions,
-		}, {
-			runs: [otherTryout.id],
-			completions: [
-				{ requestId: first.requestId, result: 'superseded' },
-				{ requestId: second.requestId, result: 'accepted' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				runs: context.tryoutService.runs.map(run => run.id),
+				completions: context.nativeCompletions
+			},
+			{
+				runs: [otherTryout.id],
+				completions: [
+					{ requestId: first.requestId, result: 'superseded' },
+					{ requestId: second.requestId, result: 'accepted' }
+				]
+			}
+		);
 	});
 
 	test('the latest request cancels an active destination run', async () => {
@@ -513,19 +638,22 @@ suite('NativeOnboardingTryoutWindow', () => {
 		context.requests.fire([second]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			cancelled: context.tryoutService.runs[0].token.isCancellationRequested,
-			runs: context.tryoutService.runs.map(run => run.id),
-			completions: context.nativeCompletions,
-		}, {
-			cancelled: true,
-			runs: [tryout.id, otherTryout.id],
-			completions: [
-				{ requestId: first.requestId, result: 'accepted' },
-				{ requestId: first.requestId, result: 'superseded' },
-				{ requestId: second.requestId, result: 'accepted' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				cancelled: context.tryoutService.runs[0].token.isCancellationRequested,
+				runs: context.tryoutService.runs.map(run => run.id),
+				completions: context.nativeCompletions
+			},
+			{
+				cancelled: true,
+				runs: [tryout.id, otherTryout.id],
+				completions: [
+					{ requestId: first.requestId, result: 'accepted' },
+					{ requestId: first.requestId, result: 'superseded' },
+					{ requestId: second.requestId, result: 'accepted' }
+				]
+			}
+		);
 	});
 
 	test('a source cancellation stops the matching destination run', async () => {
@@ -545,12 +673,15 @@ suite('NativeOnboardingTryoutWindow', () => {
 		context.cancellations.fire([active.requestId]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			cancelled: context.tryoutService.runs[0].token.isCancellationRequested,
-			completions: context.nativeCompletions,
-		}, {
-			cancelled: true,
-			completions: [{ requestId: active.requestId, result: 'accepted' }],
-		});
+		assert.deepStrictEqual(
+			{
+				cancelled: context.tryoutService.runs[0].token.isCancellationRequested,
+				completions: context.nativeCompletions
+			},
+			{
+				cancelled: true,
+				completions: [{ requestId: active.requestId, result: 'accepted' }]
+			}
+		);
 	});
 });

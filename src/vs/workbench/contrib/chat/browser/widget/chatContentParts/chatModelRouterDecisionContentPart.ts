@@ -18,13 +18,12 @@ import { SubagentChatToolbar } from './chatSubagentOpenChat.js';
  * the same sentence, on the pill that opens that chat.
  */
 export class ChatModelRouterDecisionContentPart extends Disposable implements IChatContentPart {
-
 	readonly domNode = $('.chat-model-router-decision');
 
 	constructor(
 		private readonly content: IChatAutoModeResolutionPart & { readonly decisionChat: string },
 		context: IChatContentPartRenderContext,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		const toolbar = this._register(instantiationService.createInstance(SubagentChatToolbar, this.domNode, undefined));
@@ -34,14 +33,16 @@ export class ChatModelRouterDecisionContentPart extends Disposable implements IC
 			title: autoModeRoutingTitle(content),
 			keepChatTitle: true,
 			revealRequestId: content.decisionRequestId,
-			icon: modelRouterIcon,
+			icon: modelRouterIcon
 		});
 	}
 
 	hasSameContent(other: IChatRendererContent): boolean {
-		return other.kind === 'autoModeResolution'
-			&& other.decisionChat === this.content.decisionChat
-			&& other.decisionRequestId === this.content.decisionRequestId
-			&& autoModeRoutingTitle(other) === autoModeRoutingTitle(this.content);
+		return (
+			other.kind === 'autoModeResolution' &&
+			other.decisionChat === this.content.decisionChat &&
+			other.decisionRequestId === this.content.decisionRequestId &&
+			autoModeRoutingTitle(other) === autoModeRoutingTitle(this.content)
+		);
 	}
 }

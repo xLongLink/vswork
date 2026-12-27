@@ -59,14 +59,7 @@ const PET_HEADROOM = 64;
  * individually rather than as a single "voice on" screenshot.
  */
 export type VoiceControlState =
-	| 'dictationIdle'
-	| 'dictationRecording'
-	| 'dictationPreparing'
-	| 'voiceIdle'
-	| 'voiceConnecting'
-	| 'voiceListening'
-	| 'voiceSpeaking'
-	| 'voiceDisconnect';
+	'dictationIdle' | 'dictationRecording' | 'dictationPreparing' | 'voiceIdle' | 'voiceConnecting' | 'voiceListening' | 'voiceSpeaking' | 'voiceDisconnect';
 
 interface IVoiceControlRendering {
 	readonly icon: ThemeIcon;
@@ -84,19 +77,21 @@ const voiceControlRenderings: Record<VoiceControlState, IVoiceControlRendering> 
 	voiceConnecting: { icon: Codicon.loadingCompact },
 	voiceListening: { icon: Codicon.voiceModeCompact, containerClasses: ['voice-active', 'voice-listening'] },
 	voiceSpeaking: { icon: Codicon.voiceModeCompact, containerClasses: ['voice-active', 'voice-speaking'] },
-	voiceDisconnect: { icon: Codicon.debugDisconnectCompact, containerClasses: ['voice-active'] },
+	voiceDisconnect: { icon: Codicon.debugDisconnectCompact, containerClasses: ['voice-active'] }
 };
 
 function createFixtureChatViewModel(sessionResource: URI): IChatViewModel {
-	const model = new class extends mock<IChatModel>() {
+	const model = new (class extends mock<IChatModel>() {
 		override readonly sessionResource = sessionResource;
 		override readonly lastRequestObs = constObservable(undefined);
-		override getRequests() { return []; }
-	}();
-	return new class extends mock<IChatViewModel>() {
+		override getRequests() {
+			return [];
+		}
+	})();
+	return new (class extends mock<IChatViewModel>() {
 		override readonly sessionResource = sessionResource;
 		override readonly model = model;
-	}();
+	})();
 }
 
 export interface ChatInputFixtureOptions {
@@ -153,7 +148,24 @@ export interface ChatInputFixtureOptions {
 
 export async function renderChatInput(context: ComponentFixtureContext, fixtureOptions: ChatInputFixtureOptions = {}): Promise<void> {
 	const { container, disposableStore } = context;
-	const { artifacts = [], editingSession, todos = [], isSessionsWindow = false, value, selection, sandboxingEnabled = false, width = 500, resizeWidths = [], models = [], agentHostSessionConfig, voiceControl, focusVoiceControl, notification, pet = false, secondaryPickerLabels = ['Local', 'Default permissions'] } = fixtureOptions;
+	const {
+		artifacts = [],
+		editingSession,
+		todos = [],
+		isSessionsWindow = false,
+		value,
+		selection,
+		sandboxingEnabled = false,
+		width = 500,
+		resizeWidths = [],
+		models = [],
+		agentHostSessionConfig,
+		voiceControl,
+		focusVoiceControl,
+		notification,
+		pet = false,
+		secondaryPickerLabels = ['Local', 'Default permissions']
+	} = fixtureOptions;
 	const artifactGroups: IArtifactSourceGroup[] = artifacts.length > 0 ? [{ source: { kind: 'agent' as const }, artifacts }] : [];
 	const artifactsObs = observableValue<readonly IArtifactSourceGroup[]>('artifactGroups', artifactGroups);
 	const sessionResource = fixtureOptions.sessionResource ?? (agentHostSessionConfig ? getNewChatSessionResource(SessionType.AgentHostCopilot) : undefined);
@@ -167,77 +179,108 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
 		fileIconTheme: context.fileIconTheme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerChatFixtureServices(reg, { artifactGroups: artifactsObs, todos, notification, agentHostSessionConfig });
 			reg.define(IActionWidgetService, ActionWidgetService);
 			reg.define(IContextViewService, ContextViewService);
 			reg.define(IContextMenuService, ContextMenuService);
-			reg.defineInstance(ILayoutService, new class extends mock<ILayoutService>() {
-				override readonly mainContainer = container;
-				override readonly activeContainer = container;
-				override readonly onDidLayoutContainer = Event.None;
-				override getContainer() { return container; }
-			}());
+			reg.defineInstance(
+				ILayoutService,
+				new (class extends mock<ILayoutService>() {
+					override readonly mainContainer = container;
+					override readonly activeContainer = container;
+					override readonly onDidLayoutContainer = Event.None;
+					override getContainer() {
+						return container;
+					}
+				})()
+			);
 			if (chatPetService) {
 				reg.defineInstance(IChatPetService, chatPetService);
 			}
 			if (fixtureOptions.voiceInputMode) {
-				reg.defineInstance(IVoiceInputModeService, new class extends mock<IVoiceInputModeService>() {
-					override readonly selectedMode = constObservable<VoiceInputMode>('voice');
-					override readonly voiceAvailable = constObservable(true);
-					override readonly dictationAvailable = constObservable(true);
-					override readonly handsFree = constObservable(true);
-					override readonly simulatedVoiceState = constObservable(undefined);
-					override readonly simulatedHandsFree = constObservable(undefined);
-					override readonly simulatedVersion = constObservable(undefined);
-					override readonly simulatedHover = constObservable(false);
-				}());
-				reg.defineInstance(IVoiceSessionController, new class extends mock<IVoiceSessionController>() {
-					override readonly targetSession = constObservable<URI | undefined>(undefined);
-					override readonly hasDraftTarget = constObservable(false);
-					override readonly isConnected = constObservable(false);
-					override readonly isConnecting = constObservable(false);
-					override readonly isReconnecting = constObservable(false);
-					override readonly isMuted = constObservable(false);
-					override readonly voiceState = constObservable('idle' as const);
-				}());
-				reg.defineInstance(IMicCaptureService, new class extends mock<IMicCaptureService>() {
-					override readonly analyserNode = undefined;
-				}());
-				reg.defineInstance(ITtsPlaybackService, new class extends mock<ITtsPlaybackService>() {
-					override readonly analyserNode = undefined;
-				}());
-				reg.defineInstance(IChatSpeechToTextService, new class extends mock<IChatSpeechToTextService>() {
-					override readonly onDidChangeState = Event.None;
-					override readonly onDidChangePreparingModel = Event.None;
-					override readonly onDidChangeDownloadingModel = Event.None;
-					override readonly state = ChatSpeechToTextState.Idle;
-					override readonly isConfigured = true;
-					override readonly isPreparingModel = false;
-					override readonly isDownloadingModel = false;
-				}());
+				reg.defineInstance(
+					IVoiceInputModeService,
+					new (class extends mock<IVoiceInputModeService>() {
+						override readonly selectedMode = constObservable<VoiceInputMode>('voice');
+						override readonly voiceAvailable = constObservable(true);
+						override readonly dictationAvailable = constObservable(true);
+						override readonly handsFree = constObservable(true);
+						override readonly simulatedVoiceState = constObservable(undefined);
+						override readonly simulatedHandsFree = constObservable(undefined);
+						override readonly simulatedVersion = constObservable(undefined);
+						override readonly simulatedHover = constObservable(false);
+					})()
+				);
+				reg.defineInstance(
+					IVoiceSessionController,
+					new (class extends mock<IVoiceSessionController>() {
+						override readonly targetSession = constObservable<URI | undefined>(undefined);
+						override readonly hasDraftTarget = constObservable(false);
+						override readonly isConnected = constObservable(false);
+						override readonly isConnecting = constObservable(false);
+						override readonly isReconnecting = constObservable(false);
+						override readonly isMuted = constObservable(false);
+						override readonly voiceState = constObservable('idle' as const);
+					})()
+				);
+				reg.defineInstance(
+					IMicCaptureService,
+					new (class extends mock<IMicCaptureService>() {
+						override readonly analyserNode = undefined;
+					})()
+				);
+				reg.defineInstance(
+					ITtsPlaybackService,
+					new (class extends mock<ITtsPlaybackService>() {
+						override readonly analyserNode = undefined;
+					})()
+				);
+				reg.defineInstance(
+					IChatSpeechToTextService,
+					new (class extends mock<IChatSpeechToTextService>() {
+						override readonly onDidChangeState = Event.None;
+						override readonly onDidChangePreparingModel = Event.None;
+						override readonly onDidChangeDownloadingModel = Event.None;
+						override readonly state = ChatSpeechToTextState.Idle;
+						override readonly isConfigured = true;
+						override readonly isPreparingModel = false;
+						override readonly isDownloadingModel = false;
+					})()
+				);
 			}
 			if (models.length > 0) {
 				const modelsById = new Map(models.map(model => [model.identifier, model]));
-				reg.defineInstance(ILanguageModelsService, new class extends NullLanguageModelsService {
-					override getLanguageModelIds() { return [...modelsById.keys()]; }
-					override getLanguageModels() { return [...models]; }
-					override getVendors() {
-						return [...new Set(models.map(model => model.metadata.vendor))].map(vendor => ({
-							vendor,
-							displayName: vendor,
-							isDefault: false,
-							configuration: undefined,
-							managementCommand: undefined,
-							when: undefined,
-						}));
-					}
-					override lookupLanguageModel(modelId: string) { return modelsById.get(modelId)?.metadata; }
-					override hasResolvedVendor() { return true; }
-				}());
+				reg.defineInstance(
+					ILanguageModelsService,
+					new (class extends NullLanguageModelsService {
+						override getLanguageModelIds() {
+							return [...modelsById.keys()];
+						}
+						override getLanguageModels() {
+							return [...models];
+						}
+						override getVendors() {
+							return [...new Set(models.map(model => model.metadata.vendor))].map(vendor => ({
+								vendor,
+								displayName: vendor,
+								isDefault: false,
+								configuration: undefined,
+								managementCommand: undefined,
+								when: undefined
+							}));
+						}
+						override lookupLanguageModel(modelId: string) {
+							return modelsById.get(modelId)?.metadata;
+						}
+						override hasResolvedVendor() {
+							return true;
+						}
+					})()
+				);
 			}
 			fixtureOptions.additionalServices?.(reg);
-		},
+		}
 	});
 
 	if (fixtureOptions.sessionWorkingSet) {
@@ -249,7 +292,7 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([key]),
 				change: { keys: [key], overrides: [] },
-				affectsConfiguration: setting => setting === key,
+				affectsConfiguration: setting => setting === key
 			});
 		};
 		instantiationService.get(IChatSessionReviewPreferencesService).setKeepUndoEnabled(fixtureOptions.sessionWorkingSetReviewEnabled ?? true);
@@ -278,11 +321,19 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 	container.appendChild(session);
 
 	const menuService = instantiationService.get(IMenuService) as FixtureMenuService;
-	menuService.addItem(MenuId.ChatInput, { command: { id: 'workbench.action.chat.attachContext', title: '+', icon: Codicon.addCompact }, group: 'navigation', order: -1 });
+	menuService.addItem(MenuId.ChatInput, {
+		command: { id: 'workbench.action.chat.attachContext', title: '+', icon: Codicon.addCompact },
+		group: 'navigation',
+		order: -1
+	});
 	menuService.addItem(MenuId.ChatInput, { command: { id: 'workbench.action.chat.openModePicker', title: 'Agent' }, group: 'navigation', order: 1 });
 	menuService.addItem(MenuId.ChatInput, { command: { id: 'workbench.action.chat.openModelPicker', title: 'GPT-5.3-Codex' }, group: 'navigation', order: 3 });
 	if (!fixtureOptions.voiceInputMode || !isSessionsWindow) {
-		menuService.addItem(MenuId.ChatInput, { command: { id: 'workbench.action.chat.configureTools', title: '', icon: Codicon.settingsCompact }, group: 'navigation', order: 100 });
+		menuService.addItem(MenuId.ChatInput, {
+			command: { id: 'workbench.action.chat.configureTools', title: '', icon: Codicon.settingsCompact },
+			group: 'navigation',
+			order: 100
+		});
 	}
 	if (fixtureOptions.voiceInputMode) {
 		menuService.addItem(MenuId.ChatExecute, { command: { id: ChatVoiceInputModeAction.ID, title: 'Voice Input Mode' }, group: 'navigation', order: 2 });
@@ -290,15 +341,43 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 	if (voiceControl) {
 		// Order 2 puts the voice control between the pickers and Send, where the
 		// real dictation / Voice Mode actions are contributed.
-		menuService.addItem(MenuId.ChatExecute, { command: { id: 'fixture.voiceControl', title: 'Voice', icon: voiceControlRenderings[voiceControl].icon }, group: 'navigation', order: 2 });
+		menuService.addItem(MenuId.ChatExecute, {
+			command: { id: 'fixture.voiceControl', title: 'Voice', icon: voiceControlRenderings[voiceControl].icon },
+			group: 'navigation',
+			order: 2
+		});
 	}
-	menuService.addItem(MenuId.ChatExecute, { command: { id: 'workbench.action.chat.submit', title: 'Send', icon: Codicon.arrowUpCompact, precondition: fixtureOptions.sendEnabled === false ? ContextKeyExpr.false() : undefined }, group: 'navigation', order: 4 });
+	menuService.addItem(MenuId.ChatExecute, {
+		command: {
+			id: 'workbench.action.chat.submit',
+			title: 'Send',
+			icon: Codicon.arrowUpCompact,
+			precondition: fixtureOptions.sendEnabled === false ? ContextKeyExpr.false() : undefined
+		},
+		group: 'navigation',
+		order: 4
+	});
 	const hasCustomSecondaryPickerLabels = fixtureOptions.secondaryPickerLabels !== undefined;
-	menuService.addItem(MenuId.ChatInputSecondary, { command: { id: hasCustomSecondaryPickerLabels ? 'fixture.secondaryTarget' : 'workbench.action.chat.openSessionTargetPicker', title: secondaryPickerLabels[0] }, group: 'navigation', order: 0 });
+	menuService.addItem(MenuId.ChatInputSecondary, {
+		command: {
+			id: hasCustomSecondaryPickerLabels ? 'fixture.secondaryTarget' : 'workbench.action.chat.openSessionTargetPicker',
+			title: secondaryPickerLabels[0]
+		},
+		group: 'navigation',
+		order: 0
+	});
 	if (hasCustomSecondaryPickerLabels) {
-		menuService.addItem(MenuId.ChatInputSecondary, { command: { id: 'fixture.secondaryPermission', title: secondaryPickerLabels[1] }, group: 'navigation', order: 10 });
+		menuService.addItem(MenuId.ChatInputSecondary, {
+			command: { id: 'fixture.secondaryPermission', title: secondaryPickerLabels[1] },
+			group: 'navigation',
+			order: 10
+		});
 	} else {
-		menuService.addItem(MenuId.ChatInputSecondary, { command: { id: 'workbench.action.chat.openPermissionPicker', title: 'Default Permissions' }, group: 'navigation', order: 10 });
+		menuService.addItem(MenuId.ChatInputSecondary, {
+			command: { id: 'workbench.action.chat.openPermissionPicker', title: 'Default Permissions' },
+			group: 'navigation',
+			order: 10
+		});
 	}
 
 	const options: IChatInputPartOptions = {
@@ -315,22 +394,24 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 			? { getActiveSessionProvider: () => SessionType.AgentHostCopilot }
 			: sandboxingEnabled
 				? { getActiveSessionProvider: () => SessionType.Local }
-				: undefined,
+				: undefined
 	};
 	const styles: IChatInputStyles = {
 		overlayBackground: 'var(--vscode-editor-background)',
 		listForeground: 'var(--vscode-foreground)',
-		listBackground: 'var(--vscode-editor-background)',
+		listBackground: 'var(--vscode-editor-background)'
 	};
 
 	const inputPart = disposableStore.add(instantiationService.createInstance(ChatInputPart, ChatAgentLocation.Chat, options, styles, false));
-	const mockWidget = new class extends mock<IChatWidget>() {
+	const mockWidget = new (class extends mock<IChatWidget>() {
 		override readonly onDidChangeViewModel = new Emitter<never>().event;
-		override readonly viewModel = sessionResource ? Object.assign(createFixtureChatViewModel(sessionResource), { inputPlaceholder: fixtureOptions.placeholder }) : undefined;
+		override readonly viewModel = sessionResource
+			? Object.assign(createFixtureChatViewModel(sessionResource), { inputPlaceholder: fixtureOptions.placeholder })
+			: undefined;
 		override readonly contribs = [];
 		override readonly location = ChatAgentLocation.Chat;
 		override readonly viewContext = {};
-	}();
+	})();
 
 	inputPart.render(session, '', mockWidget);
 	if (fixtureOptions.placeholder) {
@@ -344,28 +425,39 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 
 	if (pet) {
 		// The same host `ChatWidget` registers, so the platform comes from the input part.
-		disposableStore.add(instantiationService.invokeFunction(accessor => accessor.get(IChatPetWidgetService).register(mockWidget, {
-			parent: inputPart.element,
-			dragBounds: inputPart.inputContainerElement ?? inputPart.element,
-			movementBounds: session,
-			model: constObservable(undefined),
-			hasInput: constObservable(false),
-			inputChanged: inputPart.inputEditor.onDidChangeModelContent,
-			getPlatformTop: petCenterX => inputPart.getChatPetPlatformTop(petCenterX),
-			getPlatforms: () => inputPart.getChatPetPlatforms(),
-			onDidChangePlatform: inputPart.onDidChangeChatPetHorizontalPlatforms,
-		})));
+		disposableStore.add(
+			instantiationService.invokeFunction(accessor =>
+				accessor.get(IChatPetWidgetService).register(mockWidget, {
+					parent: inputPart.element,
+					dragBounds: inputPart.inputContainerElement ?? inputPart.element,
+					movementBounds: session,
+					model: constObservable(undefined),
+					hasInput: constObservable(false),
+					inputChanged: inputPart.inputEditor.onDidChangeModelContent,
+					getPlatformTop: petCenterX => inputPart.getChatPetPlatformTop(petCenterX),
+					getPlatforms: () => inputPart.getChatPetPlatforms(),
+					onDidChangePlatform: inputPart.onDidChangeChatPetHorizontalPlatforms
+				})
+			)
+		);
 	}
 
 	inputPart.layout(width);
 	await new Promise(r => setTimeout(r, 100));
 	inputPart.layout(width);
 	if (resizeWidths.length > 0) {
-		await Promise.all(resizeWidths.map((resizeWidth, index) => new Promise<void>(resolve => setTimeout(() => {
-			container.style.width = `${resizeWidth}px`;
-			inputPart.layout(resizeWidth);
-			resolve();
-		}, index * 16))));
+		await Promise.all(
+			resizeWidths.map(
+				(resizeWidth, index) =>
+					new Promise<void>(resolve =>
+						setTimeout(() => {
+							container.style.width = `${resizeWidth}px`;
+							inputPart.layout(resizeWidth);
+							resolve();
+						}, index * 16)
+					)
+			)
+		);
 	}
 
 	if (value !== undefined) {
@@ -381,13 +473,18 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
 
 	if (editingSession) {
 		if (fixtureOptions.sessionWorkingSet) {
-			disposableStore.add(inputPart.registerSessionFileChanges(editingSession.getDiffsForFilesInSession(), constObservable({
-				enabled: constObservable(true),
-				undo: async diffs => {
-					await editingSession.reject(...diffs.map(diff => diff.modifiedURI));
-					return true;
-				},
-			})));
+			disposableStore.add(
+				inputPart.registerSessionFileChanges(
+					editingSession.getDiffsForFilesInSession(),
+					constObservable({
+						enabled: constObservable(true),
+						undo: async diffs => {
+							await editingSession.reject(...diffs.map(diff => diff.modifiedURI));
+							return true;
+						}
+					})
+				)
+			);
 		}
 		inputPart.renderChatEditingSessionState(editingSession);
 		await new Promise(r => setTimeout(r, 50));

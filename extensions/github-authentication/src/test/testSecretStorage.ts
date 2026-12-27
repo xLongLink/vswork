@@ -14,8 +14,12 @@ export class TestSecretStorage implements vscode.SecretStorage, vscode.Disposabl
 	/** Set to make every store and every delete fail, the way a locked or unavailable keychain does. */
 	writeError: Error | undefined;
 
-	async keys(): Promise<string[]> { return [...this.values.keys()]; }
-	async get(key: string): Promise<string | undefined> { return this.values.get(key); }
+	async keys(): Promise<string[]> {
+		return [...this.values.keys()];
+	}
+	async get(key: string): Promise<string | undefined> {
+		return this.values.get(key);
+	}
 
 	async store(key: string, value: string): Promise<void> {
 		if (this.writeError) {
@@ -38,7 +42,9 @@ export class TestSecretStorage implements vscode.SecretStorage, vscode.Disposabl
 		}
 	}
 
-	dispose(): void { this.changes.dispose(); }
+	dispose(): void {
+		this.changes.dispose();
+	}
 }
 
 /**
@@ -47,9 +53,9 @@ export class TestSecretStorage implements vscode.SecretStorage, vscode.Disposabl
  */
 export function holdNextWrite(secrets: TestSecretStorage): { readonly started: Promise<void>; release(): void } {
 	let release!: () => void;
-	const gate = new Promise<void>(resolve => release = resolve);
+	const gate = new Promise<void>(resolve => (release = resolve));
 	let start!: () => void;
-	const started = new Promise<void>(resolve => start = resolve);
+	const started = new Promise<void>(resolve => (start = resolve));
 	let holding = true;
 	const waitIfFirst = async () => {
 		if (holding) {
@@ -76,9 +82,9 @@ export function holdNextWrite(secrets: TestSecretStorage): { readonly started: P
  */
 export function holdNextRead(secrets: TestSecretStorage, key: string): { readonly started: Promise<void>; release(): void } {
 	let release!: () => void;
-	const gate = new Promise<void>(resolve => release = resolve);
+	const gate = new Promise<void>(resolve => (release = resolve));
 	let start!: () => void;
-	const started = new Promise<void>(resolve => start = resolve);
+	const started = new Promise<void>(resolve => (start = resolve));
 	let holding = true;
 	const read = sinon.stub(secrets, 'get').callsFake(async asked => {
 		if (holding && asked === key) {

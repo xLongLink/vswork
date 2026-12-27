@@ -26,14 +26,13 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 import { getVirtualWorkspaceAuthority } from '../../../../platform/workspace/common/virtualWorkspace.js';
 
 export class LocalHistoryTimeline extends Disposable implements IWorkbenchContribution, TimelineProvider {
-
 	static readonly ID = 'workbench.contrib.localHistoryTimeline';
 
 	private static readonly LOCAL_HISTORY_ENABLED_SETTINGS_KEY = 'workbench.localHistory.enabled';
 
 	readonly id = 'timeline.localHistory';
 
-	readonly label = localize('localHistory', "Local History");
+	readonly label = localize('localHistory', 'Local History');
 
 	readonly scheme = '*'; // we try to show local history for all schemes if possible
 
@@ -58,7 +57,6 @@ export class LocalHistoryTimeline extends Disposable implements IWorkbenchContri
 	}
 
 	private registerComponents(): void {
-
 		// Timeline (if enabled)
 		this.updateTimelineRegistration();
 
@@ -75,7 +73,6 @@ export class LocalHistoryTimeline extends Disposable implements IWorkbenchContri
 	}
 
 	private registerListeners(): void {
-
 		// History changes
 		this._register(this.workingCopyHistoryService.onDidAddEntry(e => this.onDidChangeWorkingCopyHistoryEntry(e.entry)));
 		this._register(this.workingCopyHistoryService.onDidChangeEntry(e => this.onDidChangeWorkingCopyHistoryEntry(e.entry)));
@@ -85,15 +82,16 @@ export class LocalHistoryTimeline extends Disposable implements IWorkbenchContri
 		this._register(this.workingCopyHistoryService.onDidMoveEntries(() => this.onDidChangeWorkingCopyHistoryEntry(undefined /* all entries */)));
 
 		// Configuration changes
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(LocalHistoryTimeline.LOCAL_HISTORY_ENABLED_SETTINGS_KEY)) {
-				this.updateTimelineRegistration();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(LocalHistoryTimeline.LOCAL_HISTORY_ENABLED_SETTINGS_KEY)) {
+					this.updateTimelineRegistration();
+				}
+			})
+		);
 	}
 
 	private onDidChangeWorkingCopyHistoryEntry(entry: IWorkingCopyHistoryEntry | undefined): void {
-
 		// Re-emit as timeline change event
 		this._onDidChange.fire(entry ? [entry.workingCopy.resource] : undefined);
 	}
@@ -127,7 +125,6 @@ export class LocalHistoryTimeline extends Disposable implements IWorkbenchContri
 		}
 
 		if (resource) {
-
 			// Retrieve from working copy history
 			const entries = await this.workingCopyHistoryService.getEntries(resource, token);
 
@@ -147,7 +144,10 @@ export class LocalHistoryTimeline extends Disposable implements IWorkbenchContri
 		return {
 			handle: entry.id,
 			label: SaveSourceRegistry.getSourceLabel(entry.source),
-			tooltip: new MarkdownString(`$(history) ${getLocalHistoryDateFormatter().format(entry.timestamp)}\n\n${SaveSourceRegistry.getSourceLabel(entry.source)}${entry.sourceDescription ? ` (${entry.sourceDescription})` : ``}`, { supportThemeIcons: true }),
+			tooltip: new MarkdownString(
+				`$(history) ${getLocalHistoryDateFormatter().format(entry.timestamp)}\n\n${SaveSourceRegistry.getSourceLabel(entry.source)}${entry.sourceDescription ? ` (${entry.sourceDescription})` : ``}`,
+				{ supportThemeIcons: true }
+			),
 			source: this.id,
 			timestamp: entry.timestamp,
 			themeIcon: LOCAL_HISTORY_ICON_ENTRY,

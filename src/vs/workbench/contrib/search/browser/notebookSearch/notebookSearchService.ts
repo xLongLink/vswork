@@ -12,8 +12,23 @@ import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/
 import { NotebookEditorWidget } from '../../../notebook/browser/notebookEditorWidget.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
 import { INotebookSearchService } from '../../common/notebookSearch.js';
-import { INotebookCellMatchWithModel, INotebookFileMatchWithModel, contentMatchesToTextSearchMatches, webviewMatchesToTextSearchMatches } from './searchNotebookHelpers.js';
-import { ITextQuery, QueryType, ISearchProgressItem, ISearchComplete, ISearchConfigurationProperties, createQueryResourceFilter, ISearchService, IFolderQuery, DEFAULT_MAX_SEARCH_RESULTS } from '../../../../services/search/common/search.js';
+import {
+	INotebookCellMatchWithModel,
+	INotebookFileMatchWithModel,
+	contentMatchesToTextSearchMatches,
+	webviewMatchesToTextSearchMatches
+} from './searchNotebookHelpers.js';
+import {
+	ITextQuery,
+	QueryType,
+	ISearchProgressItem,
+	ISearchComplete,
+	ISearchConfigurationProperties,
+	createQueryResourceFilter,
+	ISearchService,
+	IFolderQuery,
+	DEFAULT_MAX_SEARCH_RESULTS
+} from '../../../../services/search/common/search.js';
 import * as arrays from '../../../../../base/common/arrays.js';
 import { isNumber } from '../../../../../base/common/types.js';
 import { IEditorResolverService } from '../../../../services/editor/common/editorResolverService.js';
@@ -48,21 +63,25 @@ export class NotebookSearchService implements INotebookSearchService {
 		this.queryBuilder = instantiationService.createInstance(QueryBuilder);
 	}
 
-	notebookSearch(query: ITextQuery, token: CancellationToken | undefined, searchInstanceID: string, onProgress?: (result: ISearchProgressItem) => void): {
+	notebookSearch(
+		query: ITextQuery,
+		token: CancellationToken | undefined,
+		searchInstanceID: string,
+		onProgress?: (result: ISearchProgressItem) => void
+	): {
 		openFilesToScan: ResourceSet;
 		completeData: Promise<ISearchComplete>;
 		allScannedFiles: Promise<ResourceSet>;
 	} {
-
 		if (query.type !== QueryType.Text) {
 			return {
 				openFilesToScan: new ResourceSet(),
 				completeData: Promise.resolve({
 					messages: [],
 					limitHit: false,
-					results: [],
+					results: []
 				}),
-				allScannedFiles: Promise.resolve(new ResourceSet()),
+				allScannedFiles: Promise.resolve(new ResourceSet())
 			};
 		}
 
@@ -74,11 +93,16 @@ export class NotebookSearchService implements INotebookSearchService {
 			const localResultPromise = this.getLocalNotebookResults(query, token ?? CancellationToken.None, localNotebookWidgets, searchInstanceID);
 			const searchLocalEnd = Date.now();
 
-			const experimentalNotebooksEnabled = this.configurationService.getValue<ISearchConfigurationProperties>('search').experimental?.closedNotebookRichContentResults ?? false;
+			const experimentalNotebooksEnabled =
+				this.configurationService.getValue<ISearchConfigurationProperties>('search').experimental?.closedNotebookRichContentResults ?? false;
 
 			let closedResultsPromise: Promise<IClosedNotebookSearchResults | undefined> = Promise.resolve(undefined);
 			if (experimentalNotebooksEnabled) {
-				closedResultsPromise = this.getClosedNotebookResults(query, new ResourceSet(localNotebookFiles, uri => this.uriIdentityService.extUri.getComparisonKey(uri)), token ?? CancellationToken.None);
+				closedResultsPromise = this.getClosedNotebookResults(
+					query,
+					new ResourceSet(localNotebookFiles, uri => this.uriIdentityService.extUri.getComparisonKey(uri)),
+					token ?? CancellationToken.None
+				);
 			}
 
 			const promise = Promise.all([localResultPromise, closedResultsPromise]);
@@ -88,7 +112,7 @@ export class NotebookSearchService implements INotebookSearchService {
 					const closedNotebookResult = resolvedPromise[1];
 
 					const resolved = resolvedPromise.filter((e): e is IOpenNotebookSearchResults | IClosedNotebookSearchResults => !!e);
-					const resultArray = [...openNotebookResult.results.values(), ...closedNotebookResult?.results.values() ?? []];
+					const resultArray = [...openNotebookResult.results.values(), ...(closedNotebookResult?.results.values() ?? [])];
 					const results = arrays.coalesce(resultArray);
 					if (onProgress) {
 						results.forEach(onProgress);
@@ -97,13 +121,13 @@ export class NotebookSearchService implements INotebookSearchService {
 					return {
 						messages: [],
 						limitHit: resolved.reduce((prev, cur) => prev || cur.limitHit, false),
-						results,
+						results
 					};
 				}),
 				allScannedFiles: promise.then(resolvedPromise => {
 					const openNotebookResults = resolvedPromise[0];
 					const closedNotebookResults = resolvedPromise[1];
-					const results = arrays.coalesce([...openNotebookResults.results.keys(), ...closedNotebookResults?.results.keys() ?? []]);
+					const results = arrays.coalesce([...openNotebookResults.results.keys(), ...(closedNotebookResults?.results.keys() ?? [])]);
 					return new ResourceSet(results, uri => this.uriIdentityService.extUri.getComparisonKey(uri));
 				})
 			};
@@ -118,15 +142,15 @@ export class NotebookSearchService implements INotebookSearchService {
 
 	private async doesFileExist(includes: string[], folderQueries: IFolderQuery<URI>[], token: CancellationToken): Promise<boolean> {
 		const promises: Promise<boolean>[] = includes.map(async includePattern => {
-			const query = this.queryBuilder.file(folderQueries.map(e => e.folder), {
-				includePattern: includePattern.startsWith('/') ? includePattern : '**/' + includePattern, // todo: find cleaner way to ensure that globs match all appropriate filetypes
-				exists: true,
-				onlyFileScheme: true,
-			});
-			return this.searchService.fileSearch(
-				query,
-				token
-			).then((ret) => {
+			const query = this.queryBuilder.file(
+				folderQueries.map(e => e.folder),
+				{
+					includePattern: includePattern.startsWith('/') ? includePattern : '**/' + includePattern, // todo: find cleaner way to ensure that globs match all appropriate filetypes
+					exists: true,
+					onlyFileScheme: true
+				}
+			);
+			return this.searchService.fileSearch(query, token).then(ret => {
 				return !!ret.limitHit;
 			});
 		});
@@ -135,14 +159,11 @@ export class NotebookSearchService implements INotebookSearchService {
 	}
 
 	private async getClosedNotebookResults(textQuery: ITextQuery, scannedFiles: ResourceSet, token: CancellationToken): Promise<IClosedNotebookSearchResults> {
-
 		const userAssociations = this.editorResolverService.getAllUserAssociations();
 		const allPriorityInfo: Map<string, NotebookPriorityInfo[]> = new Map();
 		const contributedNotebookTypes = this.notebookService.getContributedNotebookTypes();
 
-
 		userAssociations.forEach(association => {
-
 			// we gather the editor associations here, but cannot check them until we actually have the files that the glob matches
 			// this is because longer patterns take precedence over shorter ones, and even if there is a user association that
 			// specifies the exact same glob as a contributed notebook type, there might be another user association that is longer/more specific
@@ -164,31 +185,36 @@ export class NotebookSearchService implements INotebookSearchService {
 			}
 		});
 
-		const promises: Promise<{
-			results: INotebookFileMatchNoModel<URI>[];
-			limitHit: boolean;
-		} | undefined>[] = [];
+		const promises: Promise<
+			| {
+					results: INotebookFileMatchNoModel<URI>[];
+					limitHit: boolean;
+			  }
+			| undefined
+		>[] = [];
 
-		contributedNotebookTypes.forEach((notebook) => {
+		contributedNotebookTypes.forEach(notebook => {
 			if (notebook.selectors.length > 0) {
-				promises.push((async () => {
-					const includes = notebook.selectors.map((selector) => {
-						const globPattern = (selector as INotebookExclusiveDocumentFilter).include || selector as glob.IRelativePattern | string;
-						return globPattern.toString();
-					});
+				promises.push(
+					(async () => {
+						const includes = notebook.selectors.map(selector => {
+							const globPattern = (selector as INotebookExclusiveDocumentFilter).include || (selector as glob.IRelativePattern | string);
+							return globPattern.toString();
+						});
 
-					const isInWorkspace = await this.doesFileExist(includes, textQuery.folderQueries, token);
-					if (isInWorkspace) {
-						const canResolve = await this.notebookService.canResolve(notebook.id);
-						if (!canResolve) {
+						const isInWorkspace = await this.doesFileExist(includes, textQuery.folderQueries, token);
+						if (isInWorkspace) {
+							const canResolve = await this.notebookService.canResolve(notebook.id);
+							if (!canResolve) {
+								return undefined;
+							}
+							const serializer = (await this.notebookService.withNotebookDataProvider(notebook.id)).serializer;
+							return await serializer.searchInNotebooks(textQuery, token, allPriorityInfo);
+						} else {
 							return undefined;
 						}
-						const serializer = (await this.notebookService.withNotebookDataProvider(notebook.id)).serializer;
-						return await serializer.searchInNotebooks(textQuery, token, allPriorityInfo);
-					} else {
-						return undefined;
-					}
-				})());
+					})()
+				);
 			}
 		});
 
@@ -223,7 +249,12 @@ export class NotebookSearchService implements INotebookSearchService {
 		};
 	}
 
-	private async getLocalNotebookResults(query: ITextQuery, token: CancellationToken, widgets: Array<NotebookEditorWidget>, searchID: string): Promise<IOpenNotebookSearchResults> {
+	private async getLocalNotebookResults(
+		query: ITextQuery,
+		token: CancellationToken,
+		widgets: Array<NotebookEditorWidget>,
+		searchID: string
+	): Promise<IOpenNotebookSearchResults> {
 		const localResults = new ResourceMap<INotebookFileMatchWithModel | null>(uri => this.uriIdentityService.extUri.getComparisonKey(uri));
 		let limitHit = false;
 
@@ -239,17 +270,22 @@ export class NotebookSearchService implements INotebookSearchService {
 				continue;
 			}
 
-			let matches = await widget
-				.find(query.contentPattern.pattern, {
+			let matches = await widget.find(
+				query.contentPattern.pattern,
+				{
 					regex: query.contentPattern.isRegExp,
 					wholeWord: query.contentPattern.isWordMatch,
 					caseSensitive: query.contentPattern.isCaseSensitive,
 					includeMarkupInput: query.contentPattern.notebookInfo?.isInNotebookMarkdownInput ?? true,
 					includeMarkupPreview: query.contentPattern.notebookInfo?.isInNotebookMarkdownPreview ?? true,
 					includeCodeInput: query.contentPattern.notebookInfo?.isInNotebookCellInput ?? true,
-					includeOutput: query.contentPattern.notebookInfo?.isInNotebookCellOutput ?? true,
-				}, token, false, true, searchID);
-
+					includeOutput: query.contentPattern.notebookInfo?.isInNotebookCellOutput ?? true
+				},
+				token,
+				false,
+				true,
+				searchID
+			);
 
 			if (matches.length) {
 				if (askMax && matches.length >= askMax) {
@@ -263,12 +299,13 @@ export class NotebookSearchService implements INotebookSearchService {
 						cell: match.cell,
 						index: match.index,
 						contentResults: contentResults,
-						webviewResults: webviewResults,
+						webviewResults: webviewResults
 					};
 				});
 
 				const fileMatch: INotebookFileMatchWithModel = {
-					resource: uri, cellResults: cellResults
+					resource: uri,
+					cellResults: cellResults
 				};
 				localResults.set(uri, fileMatch);
 			} else {
@@ -282,13 +319,8 @@ export class NotebookSearchService implements INotebookSearchService {
 		};
 	}
 
-
 	private getLocalNotebookWidgets(): Array<NotebookEditorWidget> {
 		const notebookWidgets = this.notebookEditorService.retrieveAllExistingWidgets();
-		return notebookWidgets
-			.map(widget => widget.value)
-			.filter((val): val is NotebookEditorWidget => !!val && val.hasModel());
+		return notebookWidgets.map(widget => widget.value).filter((val): val is NotebookEditorWidget => !!val && val.hasModel());
 	}
 }
-
-

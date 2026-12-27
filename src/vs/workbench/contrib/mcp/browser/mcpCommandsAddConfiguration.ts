@@ -19,7 +19,13 @@ import { ConfigurationTarget, IConfigurationService } from '../../../../platform
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
-import { IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpServerVariable, IMcpStdioServerConfiguration, McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+import {
+	IMcpRemoteServerConfiguration,
+	IMcpServerConfiguration,
+	IMcpServerVariable,
+	IMcpStdioServerConfiguration,
+	McpServerType
+} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { IAllowedMcpServersService, IGalleryMcpServerConfiguration, RegistryType } from '../../../../platform/mcp/common/mcpManagement.js';
 import { IMcpResourceScannerService } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
 import { getCopilotGlobalMcpConfigurationError } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
@@ -32,7 +38,11 @@ import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, Workbenc
 import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { IWorkbenchLocalMcpServer, IWorkbenchMcpManagementService, WorkspaceMcpConfigKind } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
+import {
+	IWorkbenchLocalMcpServer,
+	IWorkbenchMcpManagementService,
+	WorkspaceMcpConfigKind
+} from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IMcpWorkspaceInstallTargetService } from '../../../services/mcp/common/mcpWorkspaceInstallTargetService.js';
 import { IAgentHostCustomizationService } from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
@@ -56,42 +66,46 @@ export const enum AddConfigurationType {
 	NpmPackage,
 	PipPackage,
 	NuGetPackage,
-	DockerImage,
+	DockerImage
 }
 
-type AssistedConfigurationType = AddConfigurationType.NpmPackage | AddConfigurationType.PipPackage | AddConfigurationType.NuGetPackage | AddConfigurationType.DockerImage;
+type AssistedConfigurationType =
+	AddConfigurationType.NpmPackage | AddConfigurationType.PipPackage | AddConfigurationType.NuGetPackage | AddConfigurationType.DockerImage;
 
-type McpInstallTarget = { kind: 'local'; target: ConfigurationTarget | IWorkspaceFolder } | { kind: 'agentHost'; session: URI } | { kind: 'harness'; provider: ICustomizationMcpConfigurationProvider; harnessId: string };
+type McpInstallTarget =
+	| { kind: 'local'; target: ConfigurationTarget | IWorkspaceFolder }
+	| { kind: 'agentHost'; session: URI }
+	| { kind: 'harness'; provider: ICustomizationMcpConfigurationProvider; harnessId: string };
 
 export const AssistedTypes = {
 	[AddConfigurationType.NpmPackage]: {
-		title: localize('mcp.npm.title', "Enter NPM Package Name"),
-		placeholder: localize('mcp.npm.placeholder', "Package name (e.g., @org/package)"),
-		pickLabel: localize('mcp.serverType.npm', "NPM Package"),
-		pickDescription: localize('mcp.serverType.npm.description', "Install from an NPM package name"),
-		enabledConfigKey: null, // always enabled
+		title: localize('mcp.npm.title', 'Enter NPM Package Name'),
+		placeholder: localize('mcp.npm.placeholder', 'Package name (e.g., @org/package)'),
+		pickLabel: localize('mcp.serverType.npm', 'NPM Package'),
+		pickDescription: localize('mcp.serverType.npm.description', 'Install from an NPM package name'),
+		enabledConfigKey: null // always enabled
 	},
 	[AddConfigurationType.PipPackage]: {
-		title: localize('mcp.pip.title', "Enter Pip Package Name"),
-		placeholder: localize('mcp.pip.placeholder', "Package name (e.g., package-name)"),
-		pickLabel: localize('mcp.serverType.pip', "Pip Package"),
-		pickDescription: localize('mcp.serverType.pip.description', "Install from a Pip package name"),
-		enabledConfigKey: null, // always enabled
+		title: localize('mcp.pip.title', 'Enter Pip Package Name'),
+		placeholder: localize('mcp.pip.placeholder', 'Package name (e.g., package-name)'),
+		pickLabel: localize('mcp.serverType.pip', 'Pip Package'),
+		pickDescription: localize('mcp.serverType.pip.description', 'Install from a Pip package name'),
+		enabledConfigKey: null // always enabled
 	},
 	[AddConfigurationType.NuGetPackage]: {
-		title: localize('mcp.nuget.title', "Enter NuGet Package Name"),
-		placeholder: localize('mcp.nuget.placeholder', "Package name (e.g., Package.Name)"),
-		pickLabel: localize('mcp.serverType.nuget', "NuGet Package"),
-		pickDescription: localize('mcp.serverType.nuget.description', "Install from a NuGet package name"),
-		enabledConfigKey: 'chat.mcp.assisted.nuget.enabled',
+		title: localize('mcp.nuget.title', 'Enter NuGet Package Name'),
+		placeholder: localize('mcp.nuget.placeholder', 'Package name (e.g., Package.Name)'),
+		pickLabel: localize('mcp.serverType.nuget', 'NuGet Package'),
+		pickDescription: localize('mcp.serverType.nuget.description', 'Install from a NuGet package name'),
+		enabledConfigKey: 'chat.mcp.assisted.nuget.enabled'
 	},
 	[AddConfigurationType.DockerImage]: {
-		title: localize('mcp.docker.title', "Enter Docker Image Name"),
-		placeholder: localize('mcp.docker.placeholder', "Image name (e.g., mcp/imagename)"),
-		pickLabel: localize('mcp.serverType.docker', "Docker Image"),
-		pickDescription: localize('mcp.serverType.docker.description', "Install from a Docker image"),
-		enabledConfigKey: null, // always enabled
-	},
+		title: localize('mcp.docker.title', 'Enter Docker Image Name'),
+		placeholder: localize('mcp.docker.placeholder', 'Image name (e.g., mcp/imagename)'),
+		pickLabel: localize('mcp.serverType.docker', 'Docker Image'),
+		pickDescription: localize('mcp.serverType.docker.description', 'Install from a Docker image'),
+		enabledConfigKey: null // always enabled
+	}
 };
 
 const enum AddConfigurationCopilotCommand {
@@ -102,12 +116,11 @@ const enum AddConfigurationCopilotCommand {
 	ValidatePackage = 'github.copilot.chat.mcp.setup.validatePackage',
 
 	/** Returns the resolved MCP configuration. */
-	StartFlow = 'github.copilot.chat.mcp.setup.flow',
+	StartFlow = 'github.copilot.chat.mcp.setup.flow'
 }
 
 type ValidatePackageResult =
-	{ state: 'ok'; publisher: string; name?: string; version?: string }
-	| { state: 'error'; error: string; helpUri?: string; helpUriLabel?: string };
+	{ state: 'ok'; publisher: string; name?: string; version?: string } | { state: 'error'; error: string; helpUri?: string; helpUriLabel?: string };
 
 type AddServerData = {
 	packageType: string;
@@ -162,14 +175,22 @@ export class McpAddConfigurationCommand {
 		@ICustomizationHarnessService private readonly _customizationHarnessService: ICustomizationHarnessService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IMcpWorkspaceInstallTargetService private readonly _workspaceInstallTargetService: IMcpWorkspaceInstallTargetService,
-	) { }
+		@IMcpWorkspaceInstallTargetService private readonly _workspaceInstallTargetService: IMcpWorkspaceInstallTargetService
+	) {}
 
 	private async getServerType(): Promise<AddConfigurationType | undefined> {
 		type TItem = { kind: AddConfigurationType | 'browse' | 'discovery' } & IQuickPickItem;
 		const items: QuickPickInput<TItem>[] = [
-			{ kind: AddConfigurationType.Stdio, label: localize('mcp.serverType.command', "Command (stdio)"), description: localize('mcp.serverType.command.description', "Run a local command that implements the MCP protocol") },
-			{ kind: AddConfigurationType.HTTP, label: localize('mcp.serverType.http', "HTTP (HTTP or Server-Sent Events)"), description: localize('mcp.serverType.http.description', "Connect to a remote HTTP server that implements the MCP protocol") }
+			{
+				kind: AddConfigurationType.Stdio,
+				label: localize('mcp.serverType.command', 'Command (stdio)'),
+				description: localize('mcp.serverType.command.description', 'Run a local command that implements the MCP protocol')
+			},
+			{
+				kind: AddConfigurationType.HTTP,
+				label: localize('mcp.serverType.http', 'HTTP (HTTP or Server-Sent Events)'),
+				description: localize('mcp.serverType.http.description', 'Connect to a remote HTTP server that implements the MCP protocol')
+			}
 		];
 
 		let aiSupported: boolean | undefined;
@@ -180,26 +201,25 @@ export class McpAddConfigurationCommand {
 		}
 
 		if (aiSupported) {
-			items.unshift({ type: 'separator', label: localize('mcp.serverType.manual', "Manual Install") });
+			items.unshift({ type: 'separator', label: localize('mcp.serverType.manual', 'Manual Install') });
 
-			const elligableTypes = Object.entries(AssistedTypes).map(([type, { pickLabel, pickDescription, enabledConfigKey }]) => {
-				if (enabledConfigKey) {
-					const enabled = this._configurationService.getValue<boolean>(enabledConfigKey) ?? false;
-					if (!enabled) {
-						return;
+			const elligableTypes = Object.entries(AssistedTypes)
+				.map(([type, { pickLabel, pickDescription, enabledConfigKey }]) => {
+					if (enabledConfigKey) {
+						const enabled = this._configurationService.getValue<boolean>(enabledConfigKey) ?? false;
+						if (!enabled) {
+							return;
+						}
 					}
-				}
-				return {
-					kind: Number(type) as AddConfigurationType,
-					label: pickLabel,
-					description: pickDescription,
-				};
-			}).filter(x => !!x);
+					return {
+						kind: Number(type) as AddConfigurationType,
+						label: pickLabel,
+						description: pickDescription
+					};
+				})
+				.filter(x => !!x);
 
-			items.push(
-				{ type: 'separator', label: localize('mcp.serverType.copilot', "Model-Assisted") },
-				...elligableTypes
-			);
+			items.push({ type: 'separator', label: localize('mcp.serverType.copilot', 'Model-Assisted') }, ...elligableTypes);
 		}
 
 		items.push({ type: 'separator' });
@@ -208,17 +228,17 @@ export class McpAddConfigurationCommand {
 		if (discovery && typeof discovery === 'object' && allDiscoverySources.some(d => !discovery[d])) {
 			items.push({
 				kind: 'discovery',
-				label: localize('mcp.servers.discovery', "Add from another application..."),
+				label: localize('mcp.servers.discovery', 'Add from another application...')
 			});
 		}
 
 		items.push({
 			kind: 'browse',
-			label: localize('mcp.servers.browse', "Browse MCP Servers..."),
+			label: localize('mcp.servers.browse', 'Browse MCP Servers...')
 		});
 
 		const result = await this._quickInputService.pick<TItem>(items, {
-			placeHolder: localize('mcp.serverType.placeholder', "Choose the type of MCP server to add"),
+			placeHolder: localize('mcp.serverType.placeholder', 'Choose the type of MCP server to add')
 		});
 
 		if (result?.kind === 'browse') {
@@ -236,9 +256,9 @@ export class McpAddConfigurationCommand {
 
 	private async getStdioConfig(): Promise<IMcpStdioServerConfiguration | undefined> {
 		const command = await this._quickInputService.input({
-			title: localize('mcp.command.title', "Enter Command"),
-			placeHolder: localize('mcp.command.placeholder', "Command to run (with optional arguments)"),
-			ignoreFocusLost: true,
+			title: localize('mcp.command.title', 'Enter Command'),
+			placeHolder: localize('mcp.command.placeholder', 'Command to run (with optional arguments)'),
+			ignoreFocusLost: true
 		});
 
 		if (!command) {
@@ -261,9 +281,9 @@ export class McpAddConfigurationCommand {
 
 	private async getSSEConfig(): Promise<IMcpRemoteServerConfiguration | undefined> {
 		const url = await this._quickInputService.input({
-			title: localize('mcp.url.title', "Enter Server URL"),
-			placeHolder: localize('mcp.url.placeholder', "URL of the MCP server (e.g., http://localhost:3000)"),
-			ignoreFocusLost: true,
+			title: localize('mcp.url.title', 'Enter Server URL'),
+			placeHolder: localize('mcp.url.placeholder', 'URL of the MCP server (e.g., http://localhost:3000)'),
+			ignoreFocusLost: true
 		});
 
 		if (!url) {
@@ -279,10 +299,10 @@ export class McpAddConfigurationCommand {
 
 	private async getServerId(suggestion = `my-mcp-server-${generateUuid().split('-')[0]}`): Promise<string | undefined> {
 		const id = await this._quickInputService.input({
-			title: localize('mcp.serverId.title', "Enter Server ID"),
-			placeHolder: localize('mcp.serverId.placeholder', "Unique identifier for this server"),
+			title: localize('mcp.serverId.title', 'Enter Server ID'),
+			placeHolder: localize('mcp.serverId.placeholder', 'Unique identifier for this server'),
 			value: suggestion,
-			ignoreFocusLost: true,
+			ignoreFocusLost: true
 		});
 
 		return id;
@@ -299,45 +319,59 @@ export class McpAddConfigurationCommand {
 		if (provider?.label) {
 			options.push({
 				target: { kind: 'harness', provider, harnessId: harness.id },
-				label: localize('mcp.target.harnessGlobal', "Global ({0})", provider.label),
-				description: localize('mcp.target.harnessGlobal.description', "Managed by the selected agent host"),
+				label: localize('mcp.target.harnessGlobal', 'Global ({0})', provider.label),
+				description: localize('mcp.target.harnessGlobal.description', 'Managed by the selected agent host')
 			});
 		}
 		const session = this.getCurrentAgentHostSession();
 		if (session) {
 			options.push({
 				target: { kind: 'agentHost', session },
-				label: localize('mcp.target.agentHost', "Add to Current Agent Session"),
+				label: localize('mcp.target.agentHost', 'Add to Current Agent Session')
 			});
 		}
 
 		options.push({
 			target: { kind: 'local', target: ConfigurationTarget.USER_LOCAL },
-			label: localize('mcp.target.user', "Global"),
-			description: localize('mcp.target.user.description', "Available in all workspaces, runs locally"),
+			label: localize('mcp.target.user', 'Global'),
+			description: localize('mcp.target.user.description', 'Available in all workspaces, runs locally')
 		});
 
 		const raLabel = this._environmentService.remoteAuthority && this._label.getHostLabel(Schemas.vscodeRemote, this._environmentService.remoteAuthority);
 		if (raLabel) {
-			options.push({ target: { kind: 'local', target: ConfigurationTarget.USER_REMOTE }, label: localize('mcp.target.remote', "Remote"), description: localize('mcp.target..remote.description', "Available on this remote machine, runs on {0}", raLabel) });
+			options.push({
+				target: { kind: 'local', target: ConfigurationTarget.USER_REMOTE },
+				label: localize('mcp.target.remote', 'Remote'),
+				description: localize('mcp.target..remote.description', 'Available on this remote machine, runs on {0}', raLabel)
+			});
 		}
 
 		const workbenchState = this._workspaceService.getWorkbenchState();
 		const workspaceTargets = this._workspaceInstallTargetService.getTargets();
 		const isSingleFolder = workbenchState === WorkbenchState.FOLDER;
-		const target = isSingleFolder
-			? workspaceTargets.find(isWorkspaceFolder)
-			: workspaceTargets.find(target => target === ConfigurationTarget.WORKSPACE);
+		const target = isSingleFolder ? workspaceTargets.find(isWorkspaceFolder) : workspaceTargets.find(target => target === ConfigurationTarget.WORKSPACE);
 		if (target !== undefined) {
 			if (this._environmentService.remoteAuthority) {
-				options.push({ target: { kind: 'local', target }, label: localize('mcp.target.workspace', "Workspace"), description: localize('mcp.target.workspace.description.remote', "Available in this workspace, runs on {0}", raLabel) });
+				options.push({
+					target: { kind: 'local', target },
+					label: localize('mcp.target.workspace', 'Workspace'),
+					description: localize('mcp.target.workspace.description.remote', 'Available in this workspace, runs on {0}', raLabel)
+				});
 			} else {
-				options.push({ target: { kind: 'local', target }, label: localize('mcp.target.workspace', "Workspace"), description: localize('mcp.target.workspace.description', "Available in this workspace, runs locally") });
+				options.push({
+					target: { kind: 'local', target },
+					label: localize('mcp.target.workspace', 'Workspace'),
+					description: localize('mcp.target.workspace.description', 'Available in this workspace, runs locally')
+				});
 			}
 		}
 		if (workbenchState === WorkbenchState.WORKSPACE && !isSingleFolder && this._configurationService.getValue<boolean>(mcpWorkspaceRootConfig)) {
 			for (const folder of workspaceTargets.filter(isWorkspaceFolder)) {
-				options.push({ target: { kind: 'local', target: folder }, label: localize('mcp.target.workspaceFolderLabel', "Workspace ({0})", folder.name), description: localize('mcp.target.workspaceFolder', "Workspace Folder") });
+				options.push({
+					target: { kind: 'local', target: folder },
+					label: localize('mcp.target.workspaceFolderLabel', 'Workspace ({0})', folder.name),
+					description: localize('mcp.target.workspaceFolder', 'Workspace Folder')
+				});
 			}
 		}
 
@@ -346,8 +380,8 @@ export class McpAddConfigurationCommand {
 		}
 
 		const targetPick = await this._quickInputService.pick(options, {
-			title: localize('mcp.target.title', "Add MCP Server"),
-			placeHolder: localize('mcp.target.placeholder', "Select the configuration target")
+			title: localize('mcp.target.title', 'Add MCP Server'),
+			placeHolder: localize('mcp.target.placeholder', 'Select the configuration target')
 		});
 
 		return targetPick?.target;
@@ -385,13 +419,20 @@ export class McpAddConfigurationCommand {
 			if (installTarget.target === ConfigurationTarget.USER_LOCAL) {
 				const resource = await this._copilotGlobalConfigurationService.getConfigurationResource();
 				if (resource) {
-					const selected = await this._quickInputService.pick([
-						{ id: 'copilot', label: localize('mcp.target.copilotGlobal', "Copilot Global"), description: this._label.getUriLabel(resource) },
-						{ id: 'vscode', label: localize('mcp.target.userConfigurationDeprecated', "User Configuration (deprecated)"), description: this._label.getUriLabel(this._userDataProfileService.currentProfile.mcpResource) },
-					], {
-						title: localize('mcp.target.title', "Add MCP Server"),
-						placeHolder: localize('mcp.target.global.placeholder', "Select the global configuration"),
-					});
+					const selected = await this._quickInputService.pick(
+						[
+							{ id: 'copilot', label: localize('mcp.target.copilotGlobal', 'Copilot Global'), description: this._label.getUriLabel(resource) },
+							{
+								id: 'vscode',
+								label: localize('mcp.target.userConfigurationDeprecated', 'User Configuration (deprecated)'),
+								description: this._label.getUriLabel(this._userDataProfileService.currentProfile.mcpResource)
+							}
+						],
+						{
+							title: localize('mcp.target.title', 'Add MCP Server'),
+							placeHolder: localize('mcp.target.global.placeholder', 'Select the global configuration')
+						}
+					);
 					if (!selected) {
 						return undefined;
 					}
@@ -408,7 +449,7 @@ export class McpAddConfigurationCommand {
 		const packageName = await this._quickInputService.input({
 			ignoreFocusLost: true,
 			title: AssistedTypes[type].title,
-			placeHolder: AssistedTypes[type].placeholder,
+			placeHolder: AssistedTypes[type].placeholder
 		});
 
 		if (!packageName) {
@@ -419,12 +460,12 @@ export class McpAddConfigurationCommand {
 			Retry = 'retry',
 			Cancel = 'cancel',
 			Allow = 'allow',
-			OpenUri = 'openUri',
+			OpenUri = 'openUri'
 		}
 
 		const loadingQuickPickStore = new DisposableStore();
 		const loadingQuickPick = loadingQuickPickStore.add(this._quickInputService.createQuickPick<IQuickPickItem & { id: LoadAction; helpUri?: URI }>());
-		loadingQuickPick.title = localize('mcp.loading.title', "Loading package details...");
+		loadingQuickPick.title = localize('mcp.loading.title', 'Loading package details...');
 		loadingQuickPick.busy = true;
 		loadingQuickPick.ignoreFocusOut = true;
 
@@ -434,51 +475,58 @@ export class McpAddConfigurationCommand {
 			packageType: packageType!
 		});
 
-		this._commandService.executeCommand<ValidatePackageResult>(
-			AddConfigurationCopilotCommand.ValidatePackage,
-			{
+		this._commandService
+			.executeCommand<ValidatePackageResult>(AddConfigurationCopilotCommand.ValidatePackage, {
 				type: packageType,
 				name: packageName,
 				targetFormat: format,
-				targetConfig: getMcpGenerationSchema(format),
-			}
-		).then(result => {
-			if (!result || result.state === 'error') {
-				loadingQuickPick.title = result?.error || 'Unknown error loading package';
+				targetConfig: getMcpGenerationSchema(format)
+			})
+			.then(
+				result => {
+					if (!result || result.state === 'error') {
+						loadingQuickPick.title = result?.error || 'Unknown error loading package';
 
-				const items: Array<IQuickPickItem & { id: LoadAction; helpUri?: URI }> = [];
+						const items: Array<IQuickPickItem & { id: LoadAction; helpUri?: URI }> = [];
 
-				if (result?.helpUri) {
-					items.push({
-						id: LoadAction.OpenUri,
-						label: result.helpUriLabel ?? localize('mcp.error.openHelpUri', 'Open help URL'),
-						helpUri: URI.parse(result.helpUri),
-					});
+						if (result?.helpUri) {
+							items.push({
+								id: LoadAction.OpenUri,
+								label: result.helpUriLabel ?? localize('mcp.error.openHelpUri', 'Open help URL'),
+								helpUri: URI.parse(result.helpUri)
+							});
+						}
+
+						items.push(
+							{ id: LoadAction.Retry, label: localize('mcp.error.retry', 'Try a different package') },
+							{ id: LoadAction.Cancel, label: localize('cancel', 'Cancel') }
+						);
+
+						loadingQuickPick.items = items;
+					} else {
+						loadingQuickPick.title = localize(
+							'mcp.confirmPublish',
+							'Install {0}{1} from {2}?',
+							result.name ?? packageName,
+							result.version ? `@${result.version}` : '',
+							result.publisher
+						);
+						loadingQuickPick.items = [
+							{ id: LoadAction.Allow, label: localize('allow', 'Allow') },
+							{ id: LoadAction.Cancel, label: localize('cancel', 'Cancel') }
+						];
+					}
+					loadingQuickPick.busy = false;
+				},
+				() => {
+					loadingQuickPick.title = localize('mcp.package.loadFailed', 'Unable to load MCP package details. Try again.');
+					loadingQuickPick.items = [
+						{ id: LoadAction.Retry, label: localize('mcp.error.retry', 'Try a different package') },
+						{ id: LoadAction.Cancel, label: localize('cancel', 'Cancel') }
+					];
+					loadingQuickPick.busy = false;
 				}
-
-				items.push(
-					{ id: LoadAction.Retry, label: localize('mcp.error.retry', 'Try a different package') },
-					{ id: LoadAction.Cancel, label: localize('cancel', 'Cancel') },
-				);
-
-				loadingQuickPick.items = items;
-			} else {
-				loadingQuickPick.title = localize(
-					'mcp.confirmPublish', 'Install {0}{1} from {2}?',
-					result.name ?? packageName,
-					result.version ? `@${result.version}` : '',
-					result.publisher);
-				loadingQuickPick.items = [
-					{ id: LoadAction.Allow, label: localize('allow', "Allow") },
-					{ id: LoadAction.Cancel, label: localize('cancel', 'Cancel') }
-				];
-			}
-			loadingQuickPick.busy = false;
-		}, () => {
-			loadingQuickPick.title = localize('mcp.package.loadFailed', "Unable to load MCP package details. Try again.");
-			loadingQuickPick.items = [{ id: LoadAction.Retry, label: localize('mcp.error.retry', 'Try a different package') }, { id: LoadAction.Cancel, label: localize('cancel', 'Cancel') }];
-			loadingQuickPick.busy = false;
-		});
+			);
 
 		const loadingAction = await new Promise<{ id: LoadAction; helpUri?: URI } | undefined>(resolve => {
 			loadingQuickPickStore.add(loadingQuickPick.onDidAccept(() => resolve(loadingQuickPick.selectedItems[0])));
@@ -490,7 +538,9 @@ export class McpAddConfigurationCommand {
 			case LoadAction.Retry:
 				return this.getAssistedConfig(type, format);
 			case LoadAction.OpenUri:
-				if (loadingAction.helpUri) { this._openerService.open(loadingAction.helpUri); }
+				if (loadingAction.helpUri) {
+					this._openerService.open(loadingAction.helpUri);
+				}
 				return undefined;
 			case LoadAction.Allow:
 				break;
@@ -499,13 +549,10 @@ export class McpAddConfigurationCommand {
 				return undefined;
 		}
 
-		const config = await this._commandService.executeCommand<McpGeneratedConfiguration | undefined>(
-			AddConfigurationCopilotCommand.StartFlow,
-			{
-				name: packageName,
-				type: packageType
-			}
-		);
+		const config = await this._commandService.executeCommand<McpGeneratedConfiguration | undefined>(AddConfigurationCopilotCommand.StartFlow, {
+			name: packageName,
+			type: packageType
+		});
 
 		return config;
 	}
@@ -525,7 +572,7 @@ export class McpAddConfigurationCommand {
 					resource: installed.mcpResource,
 					options: {
 						selection: definition?.presentation?.origin?.range,
-						preserveFocus: true,
+						preserveFocus: true
 					}
 				});
 
@@ -574,7 +621,9 @@ export class McpAddConfigurationCommand {
 				}
 				const installTarget = destination.installTarget;
 				if (installTarget.kind === 'local' && isWorkspaceFolder(installTarget.target)) {
-					const workspaceConfig = await this._instantiationService.createInstance(McpConfigurationDestination).selectForAdd(installTarget.target, undefined, this.configurationTarget?.kind);
+					const workspaceConfig = await this._instantiationService
+						.createInstance(McpConfigurationDestination)
+						.selectForAdd(installTarget.target, undefined, this.configurationTarget?.kind);
 					if (workspaceConfig === undefined) {
 						return;
 					}
@@ -611,7 +660,12 @@ export class McpAddConfigurationCommand {
 
 		if (installTarget.kind === 'agentHost') {
 			if (Object.hasOwn(AssistedTypes, serverType) && (inputs?.length || JSON.stringify(config).includes('${input:'))) {
-				throw new Error(localize('mcp.agentHost.inputsUnsupported', "This server requires VS Code input variables. Add it to a VS Code configuration file instead of the current agent session."));
+				throw new Error(
+					localize(
+						'mcp.agentHost.inputsUnsupported',
+						'This server requires VS Code input variables. Add it to a VS Code configuration file instead of the current agent session.'
+					)
+				);
 			}
 			this._agentHostCustomizations.addMcpServer(installTarget.session, name, config);
 			return;
@@ -621,7 +675,7 @@ export class McpAddConfigurationCommand {
 		if (installTarget.kind === 'harness') {
 			const current = this._customizationHarnessService.getActiveDescriptor();
 			if (current.id !== installTarget.harnessId || current.mcpConfigurationProvider !== installTarget.provider) {
-				throw new Error(localize('mcp.target.harnessChanged', "The selected agent host changed. Start adding the server again."));
+				throw new Error(localize('mcp.target.harnessChanged', 'The selected agent host changed. Start adding the server again.'));
 			}
 			const error = getCopilotGlobalMcpConfigurationError(installable);
 			if (error) {
@@ -643,10 +697,15 @@ export class McpAddConfigurationCommand {
 				if (!Object.hasOwn(AssistedTypes, serverType)) {
 					throw new Error(error);
 				}
-				const fallback = await this._quickInputService.pick([{
-					label: localize('mcp.target.userConfigurationDeprecated', "User Configuration (deprecated)"),
-					detail: error,
-				}], { placeHolder: localize('mcp.target.vscodeRequired', "This server requires VS Code configuration"), ignoreFocusLost: true });
+				const fallback = await this._quickInputService.pick(
+					[
+						{
+							label: localize('mcp.target.userConfigurationDeprecated', 'User Configuration (deprecated)'),
+							detail: error
+						}
+					],
+					{ placeHolder: localize('mcp.target.vscodeRequired', 'This server requires VS Code configuration'), ignoreFocusLost: true }
+				);
 				if (!fallback) {
 					return;
 				}
@@ -662,14 +721,23 @@ export class McpAddConfigurationCommand {
 					await this._mcpResourceScannerService.addMcpServers([installable], resource, undefined, McpResourceFormat.CopilotGlobal);
 				}
 				await this._editorService.openEditor({ resource });
-				this._notificationService.info(localize('mcp.copilotGlobal.added', "Added MCP server '{0}' to {1}. Set any referenced environment variables on the agent-host machine before starting a new Copilot session. VS Code input variables are not supported in this file.", name, this._label.getUriLabel(resource)));
+				this._notificationService.info(
+					localize(
+						'mcp.copilotGlobal.added',
+						"Added MCP server '{0}' to {1}. Set any referenced environment variables on the agent-host machine before starting a new Copilot session. VS Code input variables are not supported in this file.",
+						name,
+						this._label.getUriLabel(resource)
+					)
+				);
 				return;
 			}
 		}
 		const workspaceConfig = isWorkspaceFolder(target)
 			? destination.workspaceConfig === undefined
 				? await this._instantiationService.createInstance(McpConfigurationDestination).selectForAdd(target, installable, this.configurationTarget?.kind)
-				: await this._instantiationService.createInstance(McpConfigurationDestination).checkGenerated(target, installable, destination.workspaceConfig, !!this.configurationTarget)
+				: await this._instantiationService
+						.createInstance(McpConfigurationDestination)
+						.checkGenerated(target, installable, destination.workspaceConfig, !!this.configurationTarget)
 			: undefined;
 		if (isWorkspaceFolder(target) && workspaceConfig === undefined) {
 			return;
@@ -678,7 +746,11 @@ export class McpAddConfigurationCommand {
 
 		if (inputValues) {
 			for (const [key, value] of Object.entries(inputValues)) {
-				await this._mcpRegistry.setSavedInput(key, (isWorkspaceFolder(target) ? ConfigurationTarget.WORKSPACE_FOLDER : target) ?? ConfigurationTarget.WORKSPACE, value);
+				await this._mcpRegistry.setSavedInput(
+					key,
+					(isWorkspaceFolder(target) ? ConfigurationTarget.WORKSPACE_FOLDER : target) ?? ConfigurationTarget.WORKSPACE,
+					value
+				);
 			}
 		}
 
@@ -702,7 +774,7 @@ export class McpAddConfigurationCommand {
 			{ id: 'install', label: localize('install.start', 'Install Server') },
 			{ id: 'show', label: localize('install.show', 'Show Configuration', name) },
 			{ id: 'rename', label: localize('install.rename', 'Rename "{0}"', name) },
-			{ id: 'cancel', label: localize('cancel', 'Cancel') },
+			{ id: 'cancel', label: localize('cancel', 'Cancel') }
 		];
 		if (showIsPrimary) {
 			[items[0], items[1]] = [items[1], items[0]];
@@ -768,17 +840,17 @@ export class McpInstallFromManifestCommand {
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IWorkbenchMcpManagementService private readonly _mcpManagementService: IWorkbenchMcpManagementService,
-		@ILogService private readonly _logService: ILogService,
-	) { }
+		@ILogService private readonly _logService: ILogService
+	) {}
 
 	async run(): Promise<void> {
 		// Step 1: Open file dialog to select the manifest file
 		const result = await this._fileDialogService.showOpenDialog({
-			title: localize('mcp.installFromManifest.title', "Select MCP Server Manifest"),
-			filters: [{ name: localize('mcp.installFromManifest.filter', "MCP Manifest"), extensions: ['json'] }],
+			title: localize('mcp.installFromManifest.title', 'Select MCP Server Manifest'),
+			filters: [{ name: localize('mcp.installFromManifest.filter', 'MCP Manifest'), extensions: ['json'] }],
 			canSelectFiles: true,
 			canSelectMany: false,
-			openLabel: mnemonicButtonLabel(localize({ key: 'mcp.installFromManifest.openLabel', comment: ['&& denotes a mnemonic'] }, "&&Install"))
+			openLabel: mnemonicButtonLabel(localize({ key: 'mcp.installFromManifest.openLabel', comment: ['&& denotes a mnemonic'] }, '&&Install'))
 		});
 
 		if (!result?.[0]) {
@@ -793,12 +865,12 @@ export class McpInstallFromManifestCommand {
 			const contents = await this._fileService.readFile(manifestUri);
 			manifest = parseJsonc(contents.value.toString());
 		} catch (e) {
-			this._notificationService.error(localize('mcp.installFromManifest.readError', "Failed to read manifest file: {0}", e.message));
+			this._notificationService.error(localize('mcp.installFromManifest.readError', 'Failed to read manifest file: {0}', e.message));
 			return;
 		}
 
 		if (!manifest || typeof manifest !== 'object') {
-			this._notificationService.error(localize('mcp.installFromManifest.invalidJson', "Invalid manifest file: expected a JSON object"));
+			this._notificationService.error(localize('mcp.installFromManifest.invalidJson', 'Invalid manifest file: expected a JSON object'));
 			return;
 		}
 
@@ -812,7 +884,9 @@ export class McpInstallFromManifestCommand {
 		} else if (Array.isArray(galleryManifest.remotes) && galleryManifest.remotes.length > 0) {
 			packageType = RegistryType.REMOTE;
 		} else {
-			this._notificationService.error(localize('mcp.installFromManifest.invalidManifest', "Invalid manifest: expected 'packages' or 'remotes' with at least one entry"));
+			this._notificationService.error(
+				localize('mcp.installFromManifest.invalidManifest', "Invalid manifest: expected 'packages' or 'remotes' with at least one entry")
+			);
 			return;
 		}
 
@@ -827,7 +901,7 @@ export class McpInstallFromManifestCommand {
 				this._logService.warn(`MCP Management Service: Warnings while installing the MCP server from ${manifestUri.path}`, notices);
 			}
 		} catch (e) {
-			this._notificationService.error(localize('mcp.installFromManifest.parseError', "Failed to parse manifest: {0}", e.message));
+			this._notificationService.error(localize('mcp.installFromManifest.parseError', 'Failed to parse manifest: {0}', e.message));
 			return;
 		}
 
@@ -835,10 +909,10 @@ export class McpInstallFromManifestCommand {
 		let name = galleryManifest.name;
 		if (!name) {
 			name = await this._quickInputService.input({
-				title: localize('mcp.installFromManifest.serverId.title', "Enter Server ID"),
-				placeHolder: localize('mcp.installFromManifest.serverId.placeholder', "Unique identifier for this server"),
+				title: localize('mcp.installFromManifest.serverId.title', 'Enter Server ID'),
+				placeHolder: localize('mcp.installFromManifest.serverId.placeholder', 'Unique identifier for this server'),
 				value: basename(manifestUri).replace(/\.json$/i, ''),
-				ignoreFocusLost: true,
+				ignoreFocusLost: true
 			});
 
 			if (!name) {
@@ -851,7 +925,7 @@ export class McpInstallFromManifestCommand {
 			await this._mcpManagementService.install({ name, config, inputs });
 			this._notificationService.info(localize('mcp.installFromManifest.success', "MCP server '{0}' installed successfully", name));
 		} catch (e) {
-			this._notificationService.error(localize('mcp.installFromManifest.installError', "Failed to install MCP server: {0}", e.message));
+			this._notificationService.error(localize('mcp.installFromManifest.installError', 'Failed to install MCP server: {0}', e.message));
 		}
 	}
 }

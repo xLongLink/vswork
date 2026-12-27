@@ -71,7 +71,6 @@ export interface IExtensionFeatureDescriptor {
 }
 
 export interface IExtensionFeaturesRegistry {
-
 	registerExtensionFeature(descriptor: IExtensionFeatureDescriptor): IDisposable;
 	getExtensionFeature(id: string): IExtensionFeatureDescriptor | undefined;
 	getExtensionFeatures(): ReadonlyArray<IExtensionFeatureDescriptor>;
@@ -97,14 +96,17 @@ export interface IExtensionFeaturesManagementService {
 
 	getAccess(extension: ExtensionIdentifier, featureId: string, justification?: string): Promise<boolean>;
 
-	readonly onDidChangeAccessData: Event<{ readonly extension: ExtensionIdentifier; readonly featureId: string; readonly accessData: IExtensionFeatureAccessData }>;
+	readonly onDidChangeAccessData: Event<{
+		readonly extension: ExtensionIdentifier;
+		readonly featureId: string;
+		readonly accessData: IExtensionFeatureAccessData;
+	}>;
 	getAllAccessDataForExtension(extension: ExtensionIdentifier): Map<string, IExtensionFeatureAccessData>;
 	getAccessData(extension: ExtensionIdentifier, featureId: string): IExtensionFeatureAccessData | undefined;
 	setStatus(extension: ExtensionIdentifier, featureId: string, status: { readonly severity: Severity; readonly message: string } | undefined): void;
 }
 
 class ExtensionFeaturesRegistry implements IExtensionFeaturesRegistry {
-
 	private readonly extensionFeatures = new Map<string, IExtensionFeatureDescriptor>();
 
 	registerExtensionFeature(descriptor: IExtensionFeatureDescriptor): IDisposable {

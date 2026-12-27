@@ -34,15 +34,31 @@ suite('ChatThinkingTitleController', () => {
 			super();
 			observers.push(this);
 		}
-		override observe(target: Element) { this.targets.add(target); }
-		override unobserve(target: Element) { this.targets.delete(target); }
-		override disconnect() { this.targets.clear(); }
+		override observe(target: Element) {
+			this.targets.add(target);
+		}
+		override unobserve(target: Element) {
+			this.targets.delete(target);
+		}
+		override disconnect() {
+			this.targets.clear();
+		}
 		emit(target: Element, intersecting: boolean): void {
 			const rect = target.getBoundingClientRect();
-			this.callback([{
-				target, time: 0, isIntersecting: intersecting, intersectionRatio: intersecting ? 1 : 0,
-				boundingClientRect: rect, rootBounds: null, intersectionRect: intersecting ? rect : new DOMRect(),
-			}], this);
+			this.callback(
+				[
+					{
+						target,
+						time: 0,
+						isIntersecting: intersecting,
+						intersectionRatio: intersecting ? 1 : 0,
+						boundingClientRect: rect,
+						rootBounds: null,
+						intersectionRect: intersecting ? rect : new DOMRect()
+					}
+				],
+				this
+			);
 		}
 	}
 
@@ -53,13 +69,15 @@ suite('ChatThinkingTitleController', () => {
 		held = undefined;
 		configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
-		service = new class extends mock<IChatThinkingTitleService>() {
-			override getCachedTitle() { return undefined; }
+		service = new (class extends mock<IChatThinkingTitleService>() {
+			override getCachedTitle() {
+				return undefined;
+			}
 			override async generateTitle(request: IChatThinkingTitleRequest, _isRelevant: () => boolean, token: CancellationToken) {
 				sent.push({ content: request.content, token });
 				return held ? held.p : `Reviewed ${request.content}`;
 			}
-		}();
+		})();
 	});
 
 	teardown(() => {
@@ -69,9 +87,13 @@ suite('ChatThinkingTitleController', () => {
 
 	async function setGenerationEnabled(enabled: boolean): Promise<void> {
 		await configuration.setUserConfiguration(ChatConfiguration.ThinkingGenerateTitles, enabled);
-		configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string) { return section === ChatConfiguration.ThinkingGenerateTitles; }
-		}());
+		configuration.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string) {
+					return section === ChatConfiguration.ThinkingGenerateTitles;
+				}
+			})()
+		);
 	}
 
 	function createChat(nativeObserver = false) {
@@ -79,7 +101,16 @@ suite('ChatThinkingTitleController', () => {
 		container.style.cssText = 'position:fixed;top:0;left:0;width:400px;height:100px;overflow:hidden';
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
-		const controller = store.add(new ChatThinkingTitleController(container, () => 0, nativeObserver ? undefined : TestIntersectionObserver, service, configuration, new NullLogService()));
+		const controller = store.add(
+			new ChatThinkingTitleController(
+				container,
+				() => 0,
+				nativeObserver ? undefined : TestIntersectionObserver,
+				service,
+				configuration,
+				new NullLogService()
+			)
+		);
 		return { container, controller };
 	}
 
@@ -89,11 +120,24 @@ suite('ChatThinkingTitleController', () => {
 		header.textContent = 'Finished thinking';
 		chat.container.appendChild(header);
 		let prepared = 0;
-		const registration = store.add(chat.controller.register(header, () => {
-			prepared++;
-			return { sessionResource: URI.parse('ahp-chat:/chat'), content };
-		}, title => header.textContent = title, newlyCompleted));
-		return { header, registration, get prepared() { return prepared; } };
+		const registration = store.add(
+			chat.controller.register(
+				header,
+				() => {
+					prepared++;
+					return { sessionResource: URI.parse('ahp-chat:/chat'), content };
+				},
+				title => (header.textContent = title),
+				newlyCompleted
+			)
+		);
+		return {
+			header,
+			registration,
+			get prepared() {
+				return prepared;
+			}
+		};
 	}
 
 	test('a large restored response never generates titles, even for visible headers', async () => {
@@ -106,9 +150,15 @@ suite('ChatThinkingTitleController', () => {
 		await clock.tickAsync(249);
 		const duringDwell = sent.length;
 		await clock.tickAsync(1);
-		assert.deepStrictEqual({ before, duringDwell, sent: sent.map(request => request.content), title: items[0].header.textContent }, {
-			before: { observers: 1, prepared: 0, sent: 0 }, duringDwell: 0, sent: [], title: 'Finished thinking',
-		});
+		assert.deepStrictEqual(
+			{ before, duringDwell, sent: sent.map(request => request.content), title: items[0].header.textContent },
+			{
+				before: { observers: 1, prepared: 0, sent: 0 },
+				duringDwell: 0,
+				sent: [],
+				title: 'Finished thinking'
+			}
+		);
 	});
 
 	test('scrolling away cancels a completion request and returning never restarts it', async () => {
@@ -125,7 +175,10 @@ suite('ChatThinkingTitleController', () => {
 		observers[0].emit(item.header, false);
 		observers[0].emit(item.header, true);
 		await clock.tickAsync(300);
-		assert.deepStrictEqual({ whileOffscreen, sent: sent.length, title: item.header.textContent }, { whileOffscreen: 0, sent: 0, title: 'Finished thinking' });
+		assert.deepStrictEqual(
+			{ whileOffscreen, sent: sent.length, title: item.header.textContent },
+			{ whileOffscreen: 0, sent: 0, title: 'Finished thinking' }
+		);
 	});
 
 	test('returning to a background chat does not generate old titles, but new completions can', async () => {
@@ -146,31 +199,44 @@ suite('ChatThinkingTitleController', () => {
 		await clock.tickAsync(0);
 		observers[0].emit(fresh.header, true);
 		await clock.tickAsync(300);
-		assert.deepStrictEqual({ hidden, beforeFreshIntersection, afterReturning, sent: sent.map(request => request.content) }, {
-			hidden: { prepared: 0, sent: 0 }, beforeFreshIntersection: 0, afterReturning: 0, sent: ['newly completed'],
-		});
+		assert.deepStrictEqual(
+			{ hidden, beforeFreshIntersection, afterReturning, sent: sent.map(request => request.content) },
+			{
+				hidden: { prepared: 0, sent: 0 },
+				beforeFreshIntersection: 0,
+				afterReturning: 0,
+				sent: ['newly completed']
+			}
+		);
 	});
 
 	for (const enabled of [true, false]) {
 		test(`restored visible headers reuse cached titles without generating (enabled=${enabled})`, async () => {
 			await setGenerationEnabled(enabled);
-			service = new class extends mock<IChatThinkingTitleService>() {
-				override getCachedTitle() { return 'Previously reviewed the implementation'; }
-				override async generateTitle(): Promise<string | undefined> { return assert.fail('Restoration must never generate titles'); }
-			}();
+			service = new (class extends mock<IChatThinkingTitleService>() {
+				override getCachedTitle() {
+					return 'Previously reviewed the implementation';
+				}
+				override async generateTitle(): Promise<string | undefined> {
+					return assert.fail('Restoration must never generate titles');
+				}
+			})();
 			const chat = createChat();
 			const item = register(chat, 'restored', false);
 			await clock.tickAsync(0);
 			observers[0].emit(item.header, true);
 			await clock.tickAsync(300);
-			assert.deepStrictEqual({ prepared: item.prepared, title: item.header.textContent }, { prepared: 1, title: 'Previously reviewed the implementation' });
+			assert.deepStrictEqual(
+				{ prepared: item.prepared, title: item.header.textContent },
+				{ prepared: 1, title: 'Previously reviewed the implementation' }
+			);
 		});
 	}
 
 	test('disabling generation cancels active work but still applies a cached title', async () => {
 		const chat = createChat();
 		const item = register(chat);
-		const result = held = new DeferredPromise<string>();
+		const result = (held = new DeferredPromise<string>());
 		await clock.tickAsync(0);
 		observers[0].emit(item.header, true);
 		await clock.tickAsync(300);
@@ -183,9 +249,15 @@ suite('ChatThinkingTitleController', () => {
 		await clock.tickAsync(0);
 		await setGenerationEnabled(true);
 		await clock.tickAsync(300);
-		assert.deepStrictEqual({ cancelled, whileDisabled, title: item.header.textContent, sent: sent.length }, {
-			cancelled: true, whileDisabled: 'Previously reviewed the implementation', title: 'Previously reviewed the implementation', sent: 1,
-		});
+		assert.deepStrictEqual(
+			{ cancelled, whileDisabled, title: item.header.textContent, sent: sent.length },
+			{
+				cancelled: true,
+				whileDisabled: 'Previously reviewed the implementation',
+				title: 'Previously reviewed the implementation',
+				sent: 1
+			}
+		);
 	});
 
 	test('enabling generation does not qualify completions that happened while disabled', async () => {
@@ -200,9 +272,13 @@ suite('ChatThinkingTitleController', () => {
 		await clock.tickAsync(0);
 		observers[0].emit(fresh.header, true);
 		await clock.tickAsync(300);
-		assert.deepStrictEqual({ sent: sent.map(request => request.content), title: item.header.textContent }, {
-			sent: ['new completion'], title: 'Finished thinking',
-		});
+		assert.deepStrictEqual(
+			{ sent: sent.map(request => request.content), title: item.header.textContent },
+			{
+				sent: ['new completion'],
+				title: 'Finished thinking'
+			}
+		);
 	});
 
 	test('a section that finishes offscreen does not generate a title when scrolled into view', async () => {
@@ -228,7 +304,10 @@ suite('ChatThinkingTitleController', () => {
 		item.registration.dispose();
 		held.complete('Late summary');
 		await clock.tickAsync(0);
-		assert.deepStrictEqual({ cancelled, title: item.header.textContent, observed: observers[0].targets.size }, { cancelled: true, title: 'Finished thinking', observed: 0 });
+		assert.deepStrictEqual(
+			{ cancelled, title: item.header.textContent, observed: observers[0].targets.size },
+			{ cancelled: true, title: 'Finished thinking', observed: 0 }
+		);
 	});
 
 	test('supports two simultaneously viewed chats without requiring focus', async () => {
@@ -280,14 +359,16 @@ suite('ChatThinkingTitleController', () => {
 	test('native viewport observation excludes offscreen headers and a background chat', async () => {
 		clock.restore();
 		const received = new DeferredPromise<void>();
-		service = new class extends mock<IChatThinkingTitleService>() {
-			override getCachedTitle() { return undefined; }
+		service = new (class extends mock<IChatThinkingTitleService>() {
+			override getCachedTitle() {
+				return undefined;
+			}
 			override async generateTitle(request: IChatThinkingTitleRequest, _isRelevant: () => boolean, token: CancellationToken) {
 				sent.push({ content: request.content, token });
 				received.complete();
 				return 'Reviewed visible reasoning';
 			}
-		}();
+		})();
 		const foreground = createChat(true);
 		const visible = register(foreground, 'visible');
 		const offscreen = register(foreground, 'offscreen');
@@ -298,8 +379,12 @@ suite('ChatThinkingTitleController', () => {
 		register(background, 'background');
 		await raceTimeout(received.p, 5000, () => assert.fail('The visible title was never requested'));
 		await timeout(300);
-		assert.deepStrictEqual({ sent: sent.map(request => request.content), title: visible.header.textContent }, {
-			sent: ['visible'], title: 'Reviewed visible reasoning',
-		});
+		assert.deepStrictEqual(
+			{ sent: sent.map(request => request.content), title: visible.header.textContent },
+			{
+				sent: ['visible'],
+				title: 'Reviewed visible reasoning'
+			}
+		);
 	});
 });

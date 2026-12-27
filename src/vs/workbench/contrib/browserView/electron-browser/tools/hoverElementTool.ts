@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, DEFAULT_ELEMENT_LABEL, errorResult, getSessionId, playwrightInvoke } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -39,11 +49,11 @@ export const HoverElementToolData: IToolData = {
 			element: {
 				type: 'string',
 				description: 'Human-readable description of the element to hover over (e.g., "navigation menu", "tooltip trigger").'
-			},
+			}
 		},
 		required: ['pageId', 'element'],
-		$comment: 'One of "ref" or "selector" is required.',
-	},
+		$comment: 'One of "ref" or "selector" is required.'
+	}
 };
 
 interface IHoverElementToolParams {
@@ -54,17 +64,15 @@ interface IHoverElementToolParams {
 }
 
 export class HoverElementTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = _context.parameters as IHoverElementToolParams;
 		const link = createBrowserPageLink(params.pageId);
 		const element = escapeMarkdownSyntaxTokens(params.element ?? DEFAULT_ELEMENT_LABEL);
 		return {
-			invocationMessage: new MarkdownString(localize('browser.hover.invocation', "Hovering over {0} in {1}", element, link)),
-			pastTenseMessage: new MarkdownString(localize('browser.hover.past', "Hovered over {0} in {1}", element, link)),
+			invocationMessage: new MarkdownString(localize('browser.hover.invocation', 'Hovering over {0} in {1}', element, link)),
+			pastTenseMessage: new MarkdownString(localize('browser.hover.past', 'Hovered over {0} in {1}', element, link))
 		};
 	}
 

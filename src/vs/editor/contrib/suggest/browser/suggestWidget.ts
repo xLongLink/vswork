@@ -25,7 +25,21 @@ import * as nls from '../../../../nls.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { activeContrastBorder, editorForeground, editorWidgetBackground, editorWidgetBorder, ifDefinedThenElse, listFocusHighlightForeground, listHighlightForeground, quickInputListFocusBackground, quickInputListFocusForeground, quickInputListFocusHighlightForeground, quickInputListFocusIconForeground, registerColor, transparent } from '../../../../platform/theme/common/colorRegistry.js';
+import {
+	activeContrastBorder,
+	editorForeground,
+	editorWidgetBackground,
+	editorWidgetBorder,
+	ifDefinedThenElse,
+	listFocusHighlightForeground,
+	listHighlightForeground,
+	quickInputListFocusBackground,
+	quickInputListFocusForeground,
+	quickInputListFocusHighlightForeground,
+	quickInputListFocusIconForeground,
+	registerColor,
+	transparent
+} from '../../../../platform/theme/common/colorRegistry.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { CompletionModel } from './completionModel.js';
 import { ResizableHTMLElement } from '../../../../base/browser/ui/resizable/resizable.js';
@@ -40,18 +54,78 @@ import { isWindows } from '../../../../base/common/platform.js';
 /**
  * Suggest widget colors
  */
-const editorSuggestWidgetBackground = registerColor('editorSuggestWidget.background', editorWidgetBackground, nls.localize('editorSuggestWidgetBackground', 'Background color of the suggest widget.'));
+const editorSuggestWidgetBackground = registerColor(
+	'editorSuggestWidget.background',
+	editorWidgetBackground,
+	nls.localize('editorSuggestWidgetBackground', 'Background color of the suggest widget.')
+);
 registerColor('editorSuggestWidget.border', editorWidgetBorder, nls.localize('editorSuggestWidgetBorder', 'Border color of the suggest widget.'));
-export const editorSuggestWidgetForeground = registerColor('editorSuggestWidget.foreground', editorForeground, nls.localize('editorSuggestWidgetForeground', 'Foreground color of the suggest widget.'));
-const editorSuggestWidgetSelectedForeground = registerColor('editorSuggestWidget.selectedForeground', { dark: quickInputListFocusForeground, light: quickInputListFocusForeground, hcDark: editorSuggestWidgetBackground, hcLight: editorSuggestWidgetBackground }, nls.localize('editorSuggestWidgetSelectedForeground', 'Foreground color of the selected entry in the suggest widget.'));
-registerColor('editorSuggestWidget.selectedIconForeground', { dark: quickInputListFocusIconForeground, light: quickInputListFocusIconForeground, hcDark: editorSuggestWidgetBackground, hcLight: editorSuggestWidgetBackground }, nls.localize('editorSuggestWidgetSelectedIconForeground', 'Icon foreground color of the selected entry in the suggest widget.'));
-export const editorSuggestWidgetSelectedBackground = registerColor('editorSuggestWidget.selectedBackground', { dark: quickInputListFocusBackground, light: quickInputListFocusBackground, hcDark: editorSuggestWidgetForeground, hcLight: editorSuggestWidgetForeground }, nls.localize('editorSuggestWidgetSelectedBackground', 'Background color of the selected entry in the suggest widget.'));
-export const editorSuggestWidgetFocusOutline = registerColor('editorSuggestWidget.focusOutline', activeContrastBorder, nls.localize('editorSuggestWidgetFocusOutline', 'Outline color of the focused (keyboard-navigated) entry in the suggest widget.'));
-registerColor('editorSuggestWidget.highlightForeground', listHighlightForeground, nls.localize('editorSuggestWidgetHighlightForeground', 'Color of the match highlights in the suggest widget.'));
+export const editorSuggestWidgetForeground = registerColor(
+	'editorSuggestWidget.foreground',
+	editorForeground,
+	nls.localize('editorSuggestWidgetForeground', 'Foreground color of the suggest widget.')
+);
+const editorSuggestWidgetSelectedForeground = registerColor(
+	'editorSuggestWidget.selectedForeground',
+	{
+		dark: quickInputListFocusForeground,
+		light: quickInputListFocusForeground,
+		hcDark: editorSuggestWidgetBackground,
+		hcLight: editorSuggestWidgetBackground
+	},
+	nls.localize('editorSuggestWidgetSelectedForeground', 'Foreground color of the selected entry in the suggest widget.')
+);
+registerColor(
+	'editorSuggestWidget.selectedIconForeground',
+	{
+		dark: quickInputListFocusIconForeground,
+		light: quickInputListFocusIconForeground,
+		hcDark: editorSuggestWidgetBackground,
+		hcLight: editorSuggestWidgetBackground
+	},
+	nls.localize('editorSuggestWidgetSelectedIconForeground', 'Icon foreground color of the selected entry in the suggest widget.')
+);
+export const editorSuggestWidgetSelectedBackground = registerColor(
+	'editorSuggestWidget.selectedBackground',
+	{
+		dark: quickInputListFocusBackground,
+		light: quickInputListFocusBackground,
+		hcDark: editorSuggestWidgetForeground,
+		hcLight: editorSuggestWidgetForeground
+	},
+	nls.localize('editorSuggestWidgetSelectedBackground', 'Background color of the selected entry in the suggest widget.')
+);
+export const editorSuggestWidgetFocusOutline = registerColor(
+	'editorSuggestWidget.focusOutline',
+	activeContrastBorder,
+	nls.localize('editorSuggestWidgetFocusOutline', 'Outline color of the focused (keyboard-navigated) entry in the suggest widget.')
+);
+registerColor(
+	'editorSuggestWidget.highlightForeground',
+	listHighlightForeground,
+	nls.localize('editorSuggestWidgetHighlightForeground', 'Color of the match highlights in the suggest widget.')
+);
 // The focused row inherits its background from Quick Input unless the theme overrides it, so match highlights must follow the same source.
-const editorSuggestWidgetFocusHighlightForegroundDefault = ifDefinedThenElse(editorSuggestWidgetSelectedBackground, listFocusHighlightForeground, quickInputListFocusHighlightForeground);
-registerColor('editorSuggestWidget.focusHighlightForeground', { dark: editorSuggestWidgetFocusHighlightForegroundDefault, light: editorSuggestWidgetFocusHighlightForegroundDefault, hcDark: editorSuggestWidgetSelectedForeground, hcLight: editorSuggestWidgetSelectedForeground }, nls.localize('editorSuggestWidgetFocusHighlightForeground', 'Color of the match highlights in the suggest widget when an item is focused.'));
-registerColor('editorSuggestWidgetStatus.foreground', transparent(editorSuggestWidgetForeground, .5), nls.localize('editorSuggestWidgetStatusForeground', 'Foreground color of the suggest widget status.'));
+const editorSuggestWidgetFocusHighlightForegroundDefault = ifDefinedThenElse(
+	editorSuggestWidgetSelectedBackground,
+	listFocusHighlightForeground,
+	quickInputListFocusHighlightForeground
+);
+registerColor(
+	'editorSuggestWidget.focusHighlightForeground',
+	{
+		dark: editorSuggestWidgetFocusHighlightForegroundDefault,
+		light: editorSuggestWidgetFocusHighlightForegroundDefault,
+		hcDark: editorSuggestWidgetSelectedForeground,
+		hcLight: editorSuggestWidgetSelectedForeground
+	},
+	nls.localize('editorSuggestWidgetFocusHighlightForeground', 'Color of the match highlights in the suggest widget when an item is focused.')
+);
+registerColor(
+	'editorSuggestWidgetStatus.foreground',
+	transparent(editorSuggestWidgetForeground, 0.5),
+	nls.localize('editorSuggestWidgetStatusForeground', 'Foreground color of the suggest widget status.')
+);
 
 const enum State {
 	Hidden,
@@ -70,7 +144,6 @@ export interface ISelectedSuggestion {
 }
 
 class PersistedWidgetSize {
-
 	private readonly _key: string;
 
 	constructor(
@@ -103,9 +176,8 @@ class PersistedWidgetSize {
 }
 
 export class SuggestWidget implements IDisposable {
-
-	private static LOADING_MESSAGE: string = nls.localize('suggestWidget.loading', "Loading...");
-	private static NO_SUGGESTIONS_MESSAGE: string = nls.localize('suggestWidget.noSuggestions', "No suggestions.");
+	private static LOADING_MESSAGE: string = nls.localize('suggestWidget.loading', 'Loading...');
+	private static NO_SUGGESTIONS_MESSAGE: string = nls.localize('suggestWidget.noSuggestions', 'No suggestions.');
 
 	private _state: State = State.Hidden;
 	private _isAuto: boolean = false;
@@ -140,7 +212,6 @@ export class SuggestWidget implements IDisposable {
 	private readonly _showTimeout = new TimeoutTimer();
 	private readonly _disposables = new DisposableStore();
 
-
 	private readonly _onDidSelect = new PauseableEmitter<ISelectedSuggestion>();
 	private readonly _onDidFocus = new PauseableEmitter<ISelectedSuggestion>();
 	private readonly _onDidHide = new Emitter<this>();
@@ -159,7 +230,7 @@ export class SuggestWidget implements IDisposable {
 		@IStorageService private readonly _storageService: IStorageService,
 		@IContextKeyService _contextKeyService: IContextKeyService,
 		@IThemeService _themeService: IThemeService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		this.element = new ResizableHTMLElement();
 		this.element.domNode.classList.add('editor-widget', 'suggest-widget');
@@ -172,47 +243,50 @@ export class SuggestWidget implements IDisposable {
 				readonly persistedSize: dom.Dimension | undefined,
 				readonly currentSize: dom.Dimension,
 				public persistHeight = false,
-				public persistWidth = false,
-			) { }
+				public persistWidth = false
+			) {}
 		}
 
 		let state: ResizeState | undefined;
-		this._disposables.add(this.element.onDidWillResize(() => {
-			this._contentWidget.lockPreference();
-			state = new ResizeState(this._persistedSize.restore(), this.element.size);
-		}));
-		this._disposables.add(this.element.onDidResize(e => {
+		this._disposables.add(
+			this.element.onDidWillResize(() => {
+				this._contentWidget.lockPreference();
+				state = new ResizeState(this._persistedSize.restore(), this.element.size);
+			})
+		);
+		this._disposables.add(
+			this.element.onDidResize(e => {
+				this._resize(e.dimension.width, e.dimension.height);
 
-			this._resize(e.dimension.width, e.dimension.height);
-
-			if (state) {
-				state.persistHeight = state.persistHeight || !!e.north || !!e.south;
-				state.persistWidth = state.persistWidth || !!e.east || !!e.west;
-			}
-
-			if (!e.done) {
-				return;
-			}
-
-			if (state) {
-				// only store width or height value that have changed and also
-				// only store changes that are above a certain threshold
-				const { itemHeight, defaultSize } = this.getLayoutInfo();
-				const threshold = Math.round(itemHeight / 2);
-				let { width, height } = this.element.size;
-				if (!state.persistHeight || Math.abs(state.currentSize.height - height) <= threshold) {
-					height = state.persistedSize?.height ?? defaultSize.height;
+				if (state) {
+					state.persistHeight = state.persistHeight || !!e.north || !!e.south;
+					state.persistWidth = state.persistWidth || !!e.east || !!e.west;
 				}
-				if (!state.persistWidth || Math.abs(state.currentSize.width - width) <= threshold) {
-					width = state.persistedSize?.width ?? defaultSize.width;
-				}
-				this._persistedSize.store(new dom.Dimension(width, height));
-			}
 
-			// reset working state
-			this._contentWidget.unlockPreference();
-			state = undefined;
-		}));
+				if (!e.done) {
+					return;
+				}
+
+				if (state) {
+					// only store width or height value that have changed and also
+					// only store changes that are above a certain threshold
+					const { itemHeight, defaultSize } = this.getLayoutInfo();
+					const threshold = Math.round(itemHeight / 2);
+					let { width, height } = this.element.size;
+					if (!state.persistHeight || Math.abs(state.currentSize.height - height) <= threshold) {
+						height = state.persistedSize?.height ?? defaultSize.height;
+					}
+					if (!state.persistWidth || Math.abs(state.currentSize.width - width) <= threshold) {
+						width = state.persistedSize?.width ?? defaultSize.width;
+					}
+					this._persistedSize.store(new dom.Dimension(width, height));
+				}
+
+				// reset working state
+				this._contentWidget.unlockPreference();
+				state = undefined;
+			})
+		);
 
 		this._messageElement = dom.append(this.element.domNode, dom.$('.message'));
 		this._listElement = dom.append(this.element.domNode, dom.$('.tree'));
@@ -224,59 +298,68 @@ export class SuggestWidget implements IDisposable {
 		const applyIconStyle = () => this.element.domNode.classList.toggle('no-icons', !this.editor.getOption(EditorOption.suggest).showIcons);
 		applyIconStyle();
 
-		const applyFitWidthStyle = () => this.element.domNode.classList.toggle('fit-width-to-details', this.editor.getOption(EditorOption.suggest).fitWidthToDetails);
+		const applyFitWidthStyle = () =>
+			this.element.domNode.classList.toggle('fit-width-to-details', this.editor.getOption(EditorOption.suggest).fitWidthToDetails);
 		applyFitWidthStyle();
 
 		const renderer = instantiationService.createInstance(ItemRenderer, this.editor);
 		this._disposables.add(renderer);
 		this._disposables.add(renderer.onDidToggleDetails(() => this.toggleDetails()));
 
-		this._list = new List('SuggestWidget', this._listElement, {
-			getHeight: (_element: CompletionItem): number => this.getLayoutInfo().itemHeight,
-			getTemplateId: (_element: CompletionItem): string => 'suggestion'
-		}, [renderer], {
-			alwaysConsumeMouseWheel: true,
-			useShadows: false,
-			mouseSupport: false,
-			multipleSelectionSupport: false,
-			accessibilityProvider: {
-				getRole: () => isWindows ? 'listitem' : 'option',
-				getWidgetAriaLabel: () => nls.localize('suggest', "Suggest"),
-				getWidgetRole: () => 'listbox',
-				getAriaLabel: (item: CompletionItem) => {
-
-					let label = item.textLabel;
-					const kindLabel = CompletionItemKinds.toLabel(item.completion.kind);
-					if (typeof item.completion.label !== 'string') {
-						const { detail, description } = item.completion.label;
-						if (detail && description) {
-							label = nls.localize('label.full', '{0} {1}, {2}, {3}', label, detail, description, kindLabel);
-						} else if (detail) {
-							label = nls.localize('label.detail', '{0} {1}, {2}', label, detail, kindLabel);
-						} else if (description) {
-							label = nls.localize('label.desc', '{0}, {1}, {2}', label, description, kindLabel);
+		this._list = new List(
+			'SuggestWidget',
+			this._listElement,
+			{
+				getHeight: (_element: CompletionItem): number => this.getLayoutInfo().itemHeight,
+				getTemplateId: (_element: CompletionItem): string => 'suggestion'
+			},
+			[renderer],
+			{
+				alwaysConsumeMouseWheel: true,
+				useShadows: false,
+				mouseSupport: false,
+				multipleSelectionSupport: false,
+				accessibilityProvider: {
+					getRole: () => (isWindows ? 'listitem' : 'option'),
+					getWidgetAriaLabel: () => nls.localize('suggest', 'Suggest'),
+					getWidgetRole: () => 'listbox',
+					getAriaLabel: (item: CompletionItem) => {
+						let label = item.textLabel;
+						const kindLabel = CompletionItemKinds.toLabel(item.completion.kind);
+						if (typeof item.completion.label !== 'string') {
+							const { detail, description } = item.completion.label;
+							if (detail && description) {
+								label = nls.localize('label.full', '{0} {1}, {2}, {3}', label, detail, description, kindLabel);
+							} else if (detail) {
+								label = nls.localize('label.detail', '{0} {1}, {2}', label, detail, kindLabel);
+							} else if (description) {
+								label = nls.localize('label.desc', '{0}, {1}, {2}', label, description, kindLabel);
+							}
+						} else {
+							label = nls.localize('label', '{0}, {1}', label, kindLabel);
 						}
-					} else {
-						label = nls.localize('label', '{0}, {1}', label, kindLabel);
-					}
-					if (!item.isResolved || !this._isDetailsVisible()) {
-						return label;
-					}
+						if (!item.isResolved || !this._isDetailsVisible()) {
+							return label;
+						}
 
-					const { documentation, detail } = item.completion;
-					const docs = strings.format(
-						'{0}{1}',
-						detail || '',
-						documentation ? (typeof documentation === 'string' ? documentation : documentation.value) : '');
+						const { documentation, detail } = item.completion;
+						const docs = strings.format(
+							'{0}{1}',
+							detail || '',
+							documentation ? (typeof documentation === 'string' ? documentation : documentation.value) : ''
+						);
 
-					return nls.localize('ariaCurrenttSuggestionReadDetails', "{0}, docs: {1}", label, docs);
-				},
+						return nls.localize('ariaCurrenttSuggestionReadDetails', '{0}, docs: {1}', label, docs);
+					}
+				}
 			}
-		});
-		this._list.style(getListStyles({
-			listInactiveFocusBackground: editorSuggestWidgetSelectedBackground,
-			listInactiveFocusOutline: editorSuggestWidgetFocusOutline
-		}));
+		);
+		this._list.style(
+			getListStyles({
+				listInactiveFocusBackground: editorSuggestWidgetSelectedBackground,
+				listInactiveFocusOutline: editorSuggestWidgetFocusOutline
+			})
+		);
 
 		this._status = instantiationService.createInstance(SuggestWidgetStatus, this.element.domNode, suggestWidgetStatusbarMenu, undefined);
 		const applyStatusBarStyle = () => this.element.domNode.classList.toggle('with-status-bar', this.editor.getOption(EditorOption.suggest).showStatusBar);
@@ -287,16 +370,21 @@ export class SuggestWidget implements IDisposable {
 		this._disposables.add(this._list.onDidChangeSelection(e => this._onListSelection(e)));
 		this._disposables.add(this._list.onDidChangeFocus(e => this._onListFocus(e)));
 		this._disposables.add(this.editor.onDidChangeCursorSelection(() => this._onCursorSelectionChanged()));
-		this._disposables.add(this.editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.suggest)) {
-				applyStatusBarStyle();
-				applyIconStyle();
-				applyFitWidthStyle();
-			}
-			if (this._completionModel && (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.suggestFontSize) || e.hasChanged(EditorOption.suggestLineHeight))) {
-				this._list.splice(0, this._list.length, this._completionModel.items);
-			}
-		}));
+		this._disposables.add(
+			this.editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.suggest)) {
+					applyStatusBarStyle();
+					applyIconStyle();
+					applyFitWidthStyle();
+				}
+				if (
+					this._completionModel &&
+					(e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.suggestFontSize) || e.hasChanged(EditorOption.suggestLineHeight))
+				) {
+					this._list.splice(0, this._list.length, this._completionModel.items);
+				}
+			})
+		);
 
 		this._ctxSuggestWidgetVisible = SuggestContext.Visible.bindTo(_contextKeyService);
 		this._ctxSuggestWidgetDetailsVisible = SuggestContext.DetailsVisible.bindTo(_contextKeyService);
@@ -309,9 +397,11 @@ export class SuggestWidget implements IDisposable {
 		this._disposables.add(detailsFocusTracker.onDidFocus(() => this._ctxSuggestWidgetDetailsFocused.set(true)));
 		this._disposables.add(detailsFocusTracker.onDidBlur(() => this._ctxSuggestWidgetDetailsFocused.set(false)));
 
-		this._disposables.add(dom.addStandardDisposableListener(this._details.widget.domNode, 'keydown', e => {
-			this._onDetailsKeydown.fire(e);
-		}));
+		this._disposables.add(
+			dom.addStandardDisposableListener(this._details.widget.domNode, 'keydown', e => {
+				this._onDetailsKeydown.fire(e);
+			})
+		);
 
 		this._disposables.add(this.editor.onMouseDown((e: IEditorMouseEvent) => this._onEditorMouseDown(e)));
 	}
@@ -411,7 +501,6 @@ export class SuggestWidget implements IDisposable {
 		const index = e.indexes[0];
 
 		if (item !== this._focusedItem) {
-
 			this._currentSuggestionDetails?.cancel();
 			this._currentSuggestionDetails = undefined;
 
@@ -434,25 +523,27 @@ export class SuggestWidget implements IDisposable {
 				}
 			});
 
-			this._currentSuggestionDetails.then(() => {
-				if (index >= this._list.length || item !== this._list.element(index)) {
-					return;
-				}
+			this._currentSuggestionDetails
+				.then(() => {
+					if (index >= this._list.length || item !== this._list.element(index)) {
+						return;
+					}
 
-				// item can have extra information, so re-render
-				this._ignoreFocusEvents = true;
-				this._list.splice(index, 1, [item]);
-				this._list.setFocus([index]);
-				this._ignoreFocusEvents = false;
+					// item can have extra information, so re-render
+					this._ignoreFocusEvents = true;
+					this._list.splice(index, 1, [item]);
+					this._list.setFocus([index]);
+					this._ignoreFocusEvents = false;
 
-				if (this._isDetailsVisible()) {
-					this._showDetails(false, false);
-				} else {
-					this.element.domNode.classList.remove('docs-side');
-				}
+					if (this._isDetailsVisible()) {
+						this._showDetails(false, false);
+					} else {
+						this.element.domNode.classList.remove('docs-side');
+					}
 
-				this.editor.setAriaOptions({ activeDescendant: this._list.getElementID(index) });
-			}).catch(onUnexpectedError);
+					this.editor.setAriaOptions({ activeDescendant: this._list.getElementID(index) });
+				})
+				.catch(onUnexpectedError);
 		}
 
 		// emit an event
@@ -460,7 +551,6 @@ export class SuggestWidget implements IDisposable {
 	}
 
 	private _setState(state: State): void {
-
 		if (this._state === state) {
 			return;
 		}
@@ -550,7 +640,6 @@ export class SuggestWidget implements IDisposable {
 	}
 
 	showSuggestions(completionModel: CompletionModel, selectionIndex: number, isFrozen: boolean, isAuto: boolean, noFocus: boolean): void {
-
 		this._contentWidget.setPosition(this.editor.getPosition());
 		this._loadingTimeout.clear();
 
@@ -693,13 +782,13 @@ export class SuggestWidget implements IDisposable {
 	}
 
 	getFocusedItem(): ISelectedSuggestion | undefined {
-		if (this._state !== State.Hidden
-			&& this._state !== State.Empty
-			&& this._state !== State.Loading
-			&& this._completionModel
-			&& this._list.getFocus().length > 0
+		if (
+			this._state !== State.Hidden &&
+			this._state !== State.Empty &&
+			this._state !== State.Loading &&
+			this._completionModel &&
+			this._list.getFocus().length > 0
 		) {
-
 			return {
 				item: this._list.getFocusedElements()[0],
 				index: this._list.getFocus()[0],
@@ -732,8 +821,10 @@ export class SuggestWidget implements IDisposable {
 			this._setDetailsVisible(false);
 			this._details.hide();
 			this.element.domNode.classList.remove('shows-details');
-
-		} else if ((canExpandCompletionItem(this._list.getFocusedElements()[0]) || this._explainMode) && (this._state === State.Open || this._state === State.Details || this._state === State.Frozen)) {
+		} else if (
+			(canExpandCompletionItem(this._list.getFocusedElements()[0]) || this._explainMode) &&
+			(this._state === State.Open || this._state === State.Details || this._state === State.Frozen)
+		) {
 			// show details widget (iff possible)
 			this._ctxSuggestWidgetDetailsVisible.set(true);
 			this._setDetailsVisible(true);
@@ -850,7 +941,6 @@ export class SuggestWidget implements IDisposable {
 			this.element.enableSashes(false, false, false, false);
 			this.element.minSize = this.element.maxSize = new dom.Dimension(width, height);
 			this._contentWidget.setPreference(ContentWidgetPositionPreference.BELOW);
-
 		} else {
 			// showing items
 
@@ -894,7 +984,10 @@ export class SuggestWidget implements IDisposable {
 			}
 
 			const forceRenderingAboveRequiredSpace = 150;
-			if ((height > maxHeightBelow && maxHeightAbove > maxHeightBelow) || (this._forceRenderingAbove && availableSpaceAbove > forceRenderingAboveRequiredSpace)) {
+			if (
+				(height > maxHeightBelow && maxHeightAbove > maxHeightBelow) ||
+				(this._forceRenderingAbove && availableSpaceAbove > forceRenderingAboveRequiredSpace)
+			) {
 				this._contentWidget.setPreference(ContentWidgetPositionPreference.ABOVE);
 				this.element.enableSashes(true, true, false, false);
 				maxHeight = maxHeightAbove;
@@ -910,15 +1003,12 @@ export class SuggestWidget implements IDisposable {
 			// Know when the height was capped to fit and remember
 			// the wanted height for later. This is required when going
 			// left to widen suggestions.
-			this._cappedHeight = height === fullHeight
-				? { wanted: this._cappedHeight?.wanted ?? size.height, capped: height }
-				: undefined;
+			this._cappedHeight = height === fullHeight ? { wanted: this._cappedHeight?.wanted ?? size.height, capped: height } : undefined;
 		}
 		this._resize(width, height);
 	}
 
 	private _resize(width: number, height: number): void {
-
 		const { width: maxWidth, height: maxHeight } = this.element.maxSize;
 		width = Math.min(maxWidth, width);
 		height = Math.min(maxHeight, height);
@@ -989,7 +1079,8 @@ export class SuggestWidget implements IDisposable {
 	getLayoutInfo() {
 		const fontInfo = this.editor.getOption(EditorOption.fontInfo);
 		const itemHeight = clamp(this.editor.getOption(EditorOption.suggestLineHeight) || fontInfo.lineHeight, 8, 1000);
-		const statusBarHeight = !this.editor.getOption(EditorOption.suggest).showStatusBar || this._state === State.Empty || this._state === State.Loading ? 0 : itemHeight;
+		const statusBarHeight =
+			!this.editor.getOption(EditorOption.suggest).showStatusBar || this._state === State.Empty || this._state === State.Loading ? 0 : itemHeight;
 		const borderWidth = this._details.widget.getLayoutInfo().borderWidth;
 		const borderHeight = 2 * borderWidth;
 
@@ -1026,7 +1117,6 @@ export class SuggestWidget implements IDisposable {
 }
 
 export class SuggestContentWidget implements IContentWidget {
-
 	readonly allowEditorOverflow = true;
 	readonly suppressMouseDown = false;
 
@@ -1040,7 +1130,7 @@ export class SuggestContentWidget implements IContentWidget {
 	constructor(
 		private readonly _widget: SuggestWidget,
 		private readonly _editor: ICodeEditor
-	) { }
+	) {}
 
 	dispose(): void {
 		if (this._added) {

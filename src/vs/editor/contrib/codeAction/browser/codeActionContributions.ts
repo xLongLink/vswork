@@ -29,9 +29,9 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 		'editor.codeActionWidget.showHeaders': {
 			type: 'boolean',
 			scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
-			description: nls.localize('showCodeActionHeaders', "Enable/disable showing group headers in the Code Action menu."),
-			default: true,
-		},
+			description: nls.localize('showCodeActionHeaders', 'Enable/disable showing group headers in the Code Action menu.'),
+			default: true
+		}
 	}
 });
 
@@ -41,9 +41,9 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 		'editor.codeActionWidget.includeNearbyQuickFixes': {
 			type: 'boolean',
 			scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
-			description: nls.localize('includeNearbyQuickFixes', "Enable/disable showing nearest Quick Fix within a line when not currently on a diagnostic."),
-			default: true,
-		},
+			description: nls.localize('includeNearbyQuickFixes', 'Enable/disable showing nearest Quick Fix within a line when not currently on a diagnostic.'),
+			default: true
+		}
 	}
 });
 
@@ -53,8 +53,15 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 		'editor.codeActions.triggerOnFocusChange': {
 			type: 'boolean',
 			scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
-			markdownDescription: nls.localize('triggerOnFocusChange', 'Enable triggering {0} when {1} is set to {2}. Code Actions must be set to {3} to be triggered for window and focus changes.', '`#editor.codeActionsOnSave#`', '`#files.autoSave#`', '`afterDelay`', '`always`'),
-			default: false,
-		},
+			markdownDescription: nls.localize(
+				'triggerOnFocusChange',
+				'Enable triggering {0} when {1} is set to {2}. Code Actions must be set to {3} to be triggered for window and focus changes.',
+				'`#editor.codeActionsOnSave#`',
+				'`#files.autoSave#`',
+				'`afterDelay`',
+				'`always`'
+			),
+			default: false
+		}
 	}
 });

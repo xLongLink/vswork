@@ -40,15 +40,24 @@ suite('SessionAttentionService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const attentionStartTimeStorageKey = 'sessions.inboxNotifications.attentionStartTime';
 
-	function createSession(id: string, status = SessionStatus.Completed, updatedAt = 100, pullRequests: readonly { number: number; owned?: boolean; state?: GitHubPullRequestState }[] = []): ISession {
+	function createSession(
+		id: string,
+		status = SessionStatus.Completed,
+		updatedAt = 100,
+		pullRequests: readonly { number: number; owned?: boolean; state?: GitHubPullRequestState }[] = []
+	): ISession {
 		const chat = upcastPartial<IChat>({ resource: URI.parse(`test:///chat/${id}`), status: observableValue('chat.status', status) });
 		const gitHubInfo: IGitHubInfo = {
-			owner: 'owner', repo: 'repo',
+			owner: 'owner',
+			repo: 'repo',
 			pullRequests: pullRequests.map(ref => ({
-				owner: 'owner', repo: 'repo', number: ref.number, state: ref.state ?? GitHubPullRequestState.Open,
+				owner: 'owner',
+				repo: 'repo',
+				number: ref.number,
+				state: ref.state ?? GitHubPullRequestState.Open,
 				uri: URI.parse(`https://github.com/owner/repo/pull/${ref.number}`),
-				createdByThisSession: ref.owned ?? true,
-			})),
+				createdByThisSession: ref.owned ?? true
+			}))
 		};
 		return upcastPartial<ISession>({
 			sessionId: id,
@@ -61,17 +70,32 @@ suite('SessionAttentionService', () => {
 			isRead: observableValue('session.read', false),
 			chats: observableValue('session.chats', [chat]),
 			artifacts: observableValue<readonly ISessionArtifact[]>('session.artifacts', []),
-			workspace: observableValue<ISessionWorkspace | undefined>('session.workspace', pullRequests.length ? {
-				uri: URI.parse(`test:///workspace/${id}`), label: id, icon: Codicon.folder,
-				folders: [{
-					root: URI.parse(`test:///workspace/${id}`), workingDirectory: URI.parse(`test:///workspace/${id}`), name: id, description: undefined,
-					gitRepository: {
-						uri: URI.parse(`test:///workspace/${id}`), workTreeUri: undefined, baseBranchName: undefined,
-						gitHubInfo: observableValue('gitHubInfo', gitHubInfo),
-					},
-				}],
-				requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-			} : undefined),
+			workspace: observableValue<ISessionWorkspace | undefined>(
+				'session.workspace',
+				pullRequests.length
+					? {
+							uri: URI.parse(`test:///workspace/${id}`),
+							label: id,
+							icon: Codicon.folder,
+							folders: [
+								{
+									root: URI.parse(`test:///workspace/${id}`),
+									workingDirectory: URI.parse(`test:///workspace/${id}`),
+									name: id,
+									description: undefined,
+									gitRepository: {
+										uri: URI.parse(`test:///workspace/${id}`),
+										workTreeUri: undefined,
+										baseBranchName: undefined,
+										gitHubInfo: observableValue('gitHubInfo', gitHubInfo)
+									}
+								}
+							],
+							requiresWorkspaceTrust: false,
+							isVirtualWorkspace: false
+						}
+					: undefined
+			)
 		});
 	}
 
@@ -85,19 +109,30 @@ suite('SessionAttentionService', () => {
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const sentiment = observableValue<IChatSentiment>('sentiment', {});
 		const sessionsManagement = upcastPartial<ISessionsManagementService>({
-			onDidChangeSessions: sessionsChanged.event, onDidDeleteSession: Event.None, onDidReplaceSession: Event.None, getSessions: () => [...sessions],
+			onDidChangeSessions: sessionsChanged.event,
+			onDidDeleteSession: Event.None,
+			onDidReplaceSession: Event.None,
+			getSessions: () => [...sessions]
 		});
-		const service = store.add(new SessionAttentionService(
-			sessionsManagement,
-			upcastPartial<IChatService>(chat),
-			upcastPartial<IGitHubService>(github),
-			storage,
-			upcastPartial<IChatEntitlementService>({ sentimentObs: sentiment }),
-			upcastPartial<IChatSessionsService>({ onDidChangeContentProviderSchemes: contentProvidersChanged.event }),
-			configuration,
-		));
+		const service = store.add(
+			new SessionAttentionService(
+				sessionsManagement,
+				upcastPartial<IChatService>(chat),
+				upcastPartial<IGitHubService>(github),
+				storage,
+				upcastPartial<IChatEntitlementService>({ sentimentObs: sentiment }),
+				upcastPartial<IChatSessionsService>({ onDidChangeContentProviderSchemes: contentProvidersChanged.event }),
+				configuration
+			)
+		);
 		return {
-			service, chat, github, sentiment, storage, contentProvidersChanged, configuration,
+			service,
+			chat,
+			github,
+			sentiment,
+			storage,
+			contentProvidersChanged,
+			configuration,
 			createListModel() {
 				return store.add(new SessionsListModelService(storage, sessionsManagement, new TestConfigurationService(), service));
 			},
@@ -107,80 +142,105 @@ suite('SessionAttentionService', () => {
 			},
 			observe() {
 				return store.add(autorun(reader => service.sessionAttention.read(reader)));
-			},
+			}
 		};
 	}
 
-	test('history cutoff starts on first visible demand and survives late history, metadata changes, new turns and restart', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const old = createSession('old', SessionStatus.Completed, Date.now() - 1);
-		const fixture = createFixture([]);
-		fixture.sentiment.set({ hidden: true }, undefined);
-		const lease = store.add(fixture.service.acquireSessionAttention());
-		const whileHidden = fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE);
-		fixture.sentiment.set({}, undefined);
-		const start = fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)!;
-		const boundary = createSession('boundary', SessionStatus.Completed, start);
-		const late = createSession('late', SessionStatus.Completed, start - 2);
-		const pending = createSession('pending', SessionStatus.NeedsInput, start - 2);
-		fixture.setSessions([old, boundary, late, pending]);
-		const historical = (service: SessionAttentionService) => [...service.sessionAttention.get()].filter(([, value]) => value.isHistoricalCompletion).map(([id]) => id);
-		const initial = historical(fixture.service);
-		(old.updatedAt as ISettableObservable<Date>).set(new Date(start + 1), undefined);
-		(old.isRead as ISettableObservable<boolean>).set(true, undefined);
-		const metadata = historical(fixture.service);
-		transaction(tx => {
-			(old.status as ISettableObservable<SessionStatus>).set(SessionStatus.InProgress, tx);
-			(old.lastTurnEnd as ISettableObservable<Date | undefined>).set(undefined, tx);
-		});
-		const working = historical(fixture.service);
-		transaction(tx => {
-			(old.status as ISettableObservable<SessionStatus>).set(SessionStatus.Completed, tx);
-			(old.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(start + 1), tx);
-		});
-		lease.dispose();
-		fixture.service.dispose();
-		await timeout(1000);
-		const restored = createFixture([old, boundary, late, pending, createSession('offline', SessionStatus.Completed, start + 500)], fixture.storage);
-		store.add(restored.service.acquireSessionAttention());
-		assert.deepStrictEqual({
-			whileHidden, initial, metadata, working, restored: historical(restored.service),
-			cutoff: restored.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE),
-			canvasCutoff: restored.storage.getNumber('sessions.inboxNotifications.completionStartTime', StorageScope.APPLICATION),
-		}, { whileHidden: undefined, initial: ['old', 'late'], metadata: ['old', 'late'], working: ['late'], restored: ['late'], cutoff: start, canvasCutoff: undefined });
-	}));
+	test('history cutoff starts on first visible demand and survives late history, metadata changes, new turns and restart', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const old = createSession('old', SessionStatus.Completed, Date.now() - 1);
+			const fixture = createFixture([]);
+			fixture.sentiment.set({ hidden: true }, undefined);
+			const lease = store.add(fixture.service.acquireSessionAttention());
+			const whileHidden = fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE);
+			fixture.sentiment.set({}, undefined);
+			const start = fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)!;
+			const boundary = createSession('boundary', SessionStatus.Completed, start);
+			const late = createSession('late', SessionStatus.Completed, start - 2);
+			const pending = createSession('pending', SessionStatus.NeedsInput, start - 2);
+			fixture.setSessions([old, boundary, late, pending]);
+			const historical = (service: SessionAttentionService) =>
+				[...service.sessionAttention.get()].filter(([, value]) => value.isHistoricalCompletion).map(([id]) => id);
+			const initial = historical(fixture.service);
+			(old.updatedAt as ISettableObservable<Date>).set(new Date(start + 1), undefined);
+			(old.isRead as ISettableObservable<boolean>).set(true, undefined);
+			const metadata = historical(fixture.service);
+			transaction(tx => {
+				(old.status as ISettableObservable<SessionStatus>).set(SessionStatus.InProgress, tx);
+				(old.lastTurnEnd as ISettableObservable<Date | undefined>).set(undefined, tx);
+			});
+			const working = historical(fixture.service);
+			transaction(tx => {
+				(old.status as ISettableObservable<SessionStatus>).set(SessionStatus.Completed, tx);
+				(old.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(start + 1), tx);
+			});
+			lease.dispose();
+			fixture.service.dispose();
+			await timeout(1000);
+			const restored = createFixture([old, boundary, late, pending, createSession('offline', SessionStatus.Completed, start + 500)], fixture.storage);
+			store.add(restored.service.acquireSessionAttention());
+			assert.deepStrictEqual(
+				{
+					whileHidden,
+					initial,
+					metadata,
+					working,
+					restored: historical(restored.service),
+					cutoff: restored.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE),
+					canvasCutoff: restored.storage.getNumber('sessions.inboxNotifications.completionStartTime', StorageScope.APPLICATION)
+				},
+				{
+					whileHidden: undefined,
+					initial: ['old', 'late'],
+					metadata: ['old', 'late'],
+					working: ['late'],
+					restored: ['late'],
+					cutoff: start,
+					canvasCutoff: undefined
+				}
+			);
+		}));
 
-	test('reading Inbox completions does not dismiss them across restart', () => runWithFakedTimers({ startTime: new Date(2026, 10, 11, 12).getTime() }, async () => {
-		const fixture = createFixture([]);
-		store.add(fixture.service.acquireSessionAttention());
-		const start = Date.now();
-		await timeout(1000);
-		const read = createSession('read', SessionStatus.Completed, Date.now());
-		const unread = createSession('unread', SessionStatus.Completed, Date.now());
-		const actionable = createSession('actionable', SessionStatus.Completed, Date.now(), [{ number: 42 }]);
-		(read.isRead as ISettableObservable<boolean>).set(true, undefined);
-		(actionable.isRead as ISettableObservable<boolean>).set(true, undefined);
-		fixture.setSessions([read, unread, actionable]);
-		const model = fixture.createListModel();
-		const initial = [read, unread, actionable].map(session => model.getInboxState(session)?.kind);
-		fixture.service.dispose();
-		await timeout(1000);
-		const restored = createFixture([read, unread, actionable], fixture.storage);
-		restored.github.setPullRequest(42, openPullRequest(42));
-		restored.github.setCIStatus(42, GitHubCIOverallStatus.Failure);
-		store.add(restored.service.acquireSessionAttention());
-		await timeout(0);
-		const restoredModel = restored.createListModel();
-		const afterRestart = [read, unread, actionable].map(session => restoredModel.getInboxState(session)?.kind);
-		await timeout(1000);
-		(read.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
-		assert.deepStrictEqual({
-			initial, afterRestart, newCompletion: restoredModel.getInboxState(read)?.kind,
-			cutoff: restored.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE),
-		}, {
-			initial: [undefined, undefined, undefined], afterRestart: [undefined, undefined, undefined],
-			newCompletion: undefined, cutoff: start,
-		});
-	}));
+	test('reading Inbox completions does not dismiss them across restart', () =>
+		runWithFakedTimers({ startTime: new Date(2026, 10, 11, 12).getTime() }, async () => {
+			const fixture = createFixture([]);
+			store.add(fixture.service.acquireSessionAttention());
+			const start = Date.now();
+			await timeout(1000);
+			const read = createSession('read', SessionStatus.Completed, Date.now());
+			const unread = createSession('unread', SessionStatus.Completed, Date.now());
+			const actionable = createSession('actionable', SessionStatus.Completed, Date.now(), [{ number: 42 }]);
+			(read.isRead as ISettableObservable<boolean>).set(true, undefined);
+			(actionable.isRead as ISettableObservable<boolean>).set(true, undefined);
+			fixture.setSessions([read, unread, actionable]);
+			const model = fixture.createListModel();
+			const initial = [read, unread, actionable].map(session => model.getInboxState(session)?.kind);
+			fixture.service.dispose();
+			await timeout(1000);
+			const restored = createFixture([read, unread, actionable], fixture.storage);
+			restored.github.setPullRequest(42, openPullRequest(42));
+			restored.github.setCIStatus(42, GitHubCIOverallStatus.Failure);
+			store.add(restored.service.acquireSessionAttention());
+			await timeout(0);
+			const restoredModel = restored.createListModel();
+			const afterRestart = [read, unread, actionable].map(session => restoredModel.getInboxState(session)?.kind);
+			await timeout(1000);
+			(read.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
+			assert.deepStrictEqual(
+				{
+					initial,
+					afterRestart,
+					newCompletion: restoredModel.getInboxState(read)?.kind,
+					cutoff: restored.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)
+				},
+				{
+					initial: [undefined, undefined, undefined],
+					afterRestart: [undefined, undefined, undefined],
+					newCompletion: undefined,
+					cutoff: start
+				}
+			);
+		}));
 
 	test('non-PR completions keep notification identities empty across metadata, model residency and new turns', () => {
 		const session = createSession('complete');
@@ -195,51 +255,61 @@ suite('SessionAttentionService', () => {
 		fixture.chat.removeSession(session.chats.get()[0].resource);
 		const unloaded = state();
 		(session.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(300), undefined);
-		assert.deepStrictEqual({ initial, resident, unloaded, next: state()?.notificationIds, loaded: fixture.chat.acquired }, {
-			initial: { tab: InboxTab.ReadyForYou, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: true },
-			resident: initial, unloaded: initial, next: [], loaded: [],
-		});
+		assert.deepStrictEqual(
+			{ initial, resident, unloaded, next: state()?.notificationIds, loaded: fixture.chat.acquired },
+			{
+				initial: { tab: InboxTab.ReadyForYou, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: true },
+				resident: initial,
+				unloaded: initial,
+				next: [],
+				loaded: []
+			}
+		);
 	});
 
-	test('reading sessions returned by activity still requires dismissal after restart', () => runWithFakedTimers({ startTime: new Date(2026, 10, 11, 12).getTime() }, async () => {
-		const fixture = createFixture([]);
-		store.add(fixture.service.acquireSessionAttention());
-		await timeout(1000);
-		const sessions = ['read', 'unread', 'explicit', 'snoozed'].map(id => createSession(id, SessionStatus.Completed, Date.now()));
-		fixture.setSessions(sessions);
-		const model = fixture.createListModel();
-		model.setInboxState(sessions, 'done');
-		await timeout(1000);
-		for (const session of sessions) {
-			(session.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
-		}
-		for (const session of [sessions[0], sessions[2], sessions[3]]) {
-			(session.isRead as ISettableObservable<boolean>).set(true, undefined);
-		}
-		model.setInboxState([sessions[2]], undefined);
-		model.setInboxState([sessions[3]], Date.now() + 100);
-		await timeout(101);
-		const before = sessions.map(session => model.getInboxState(session)?.kind);
-		model.dispose();
-		fixture.service.dispose();
-		await timeout(1000);
-		const restored = createFixture(sessions, fixture.storage);
-		store.add(restored.service.acquireSessionAttention());
-		const restoredModel = restored.createListModel();
-		const after = sessions.map(session => restoredModel.getInboxState(session)?.kind);
-		restoredModel.setInboxState([sessions[0]], 'done');
-		restoredModel.dispose();
-		const reloadedModel = restored.createListModel();
-		const dismissed = reloadedModel.getInboxState(sessions[0])?.kind;
-		await timeout(1000);
-		(sessions[0].lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
-		assert.deepStrictEqual({ before, after, dismissed, newCompletion: reloadedModel.getInboxState(sessions[0])?.kind }, {
-			before: [undefined, undefined, undefined, undefined],
-			after: [undefined, undefined, undefined, undefined],
-			dismissed: 'done',
-			newCompletion: undefined,
-		});
-	}));
+	test('reading sessions returned by activity still requires dismissal after restart', () =>
+		runWithFakedTimers({ startTime: new Date(2026, 10, 11, 12).getTime() }, async () => {
+			const fixture = createFixture([]);
+			store.add(fixture.service.acquireSessionAttention());
+			await timeout(1000);
+			const sessions = ['read', 'unread', 'explicit', 'snoozed'].map(id => createSession(id, SessionStatus.Completed, Date.now()));
+			fixture.setSessions(sessions);
+			const model = fixture.createListModel();
+			model.setInboxState(sessions, 'done');
+			await timeout(1000);
+			for (const session of sessions) {
+				(session.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
+			}
+			for (const session of [sessions[0], sessions[2], sessions[3]]) {
+				(session.isRead as ISettableObservable<boolean>).set(true, undefined);
+			}
+			model.setInboxState([sessions[2]], undefined);
+			model.setInboxState([sessions[3]], Date.now() + 100);
+			await timeout(101);
+			const before = sessions.map(session => model.getInboxState(session)?.kind);
+			model.dispose();
+			fixture.service.dispose();
+			await timeout(1000);
+			const restored = createFixture(sessions, fixture.storage);
+			store.add(restored.service.acquireSessionAttention());
+			const restoredModel = restored.createListModel();
+			const after = sessions.map(session => restoredModel.getInboxState(session)?.kind);
+			restoredModel.setInboxState([sessions[0]], 'done');
+			restoredModel.dispose();
+			const reloadedModel = restored.createListModel();
+			const dismissed = reloadedModel.getInboxState(sessions[0])?.kind;
+			await timeout(1000);
+			(sessions[0].lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now()), undefined);
+			assert.deepStrictEqual(
+				{ before, after, dismissed, newCompletion: reloadedModel.getInboxState(sessions[0])?.kind },
+				{
+					before: [undefined, undefined, undefined, undefined],
+					after: [undefined, undefined, undefined, undefined],
+					dismissed: 'done',
+					newCompletion: undefined
+				}
+			);
+		}));
 
 	test('existing completed-session triage stays current until provider activity changes', () => {
 		const session = createSession('complete');
@@ -248,12 +318,13 @@ suite('SessionAttentionService', () => {
 		const decisions: SessionInboxState[] = [
 			{ kind: 'done', activity, notificationIds: [] },
 			{ kind: 'untilActivity', activity, notificationIds: [] },
-			{ kind: 'done', activity, notificationIds: ['complete:completed:100'] },
+			{ kind: 'done', activity, notificationIds: ['complete:completed:100'] }
 		];
 		store.add(fixture.service.acquireSessionAttention());
-		const current = () => decisions.map(decision => isSessionInboxStateCurrent(
-			decision, session, Date.now(), undefined, fixture.service.sessionAttention.get().get(session.sessionId),
-		));
+		const current = () =>
+			decisions.map(decision =>
+				isSessionInboxStateCurrent(decision, session, Date.now(), undefined, fixture.service.sessionAttention.get().get(session.sessionId))
+			);
 		const baseline = current();
 		(session.isRead as ISettableObservable<boolean>).set(true, undefined);
 		fixture.chat.setRequests(session.chats.get()[0].resource, []);
@@ -261,10 +332,16 @@ suite('SessionAttentionService', () => {
 		fixture.chat.removeSession(session.chats.get()[0].resource);
 		const unloaded = current();
 		(session.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(300), undefined);
-		assert.deepStrictEqual({ baseline, resident, unloaded, nextTurn: current(), nextIds: fixture.service.sessionAttention.get().get(session.sessionId)!.notificationIds }, {
-			baseline: [true, true, true], resident: [true, true, true], unloaded: [true, true, true],
-			nextTurn: [false, false, false], nextIds: [],
-		});
+		assert.deepStrictEqual(
+			{ baseline, resident, unloaded, nextTurn: current(), nextIds: fixture.service.sessionAttention.get().get(session.sessionId)!.notificationIds },
+			{
+				baseline: [true, true, true],
+				resident: [true, true, true],
+				unloaded: [true, true, true],
+				nextTurn: [false, false, false],
+				nextIds: []
+			}
+		);
 	});
 
 	test('attention demand is ref-counted and releases polling while hidden or without demand', async () => {
@@ -272,7 +349,7 @@ suite('SessionAttentionService', () => {
 			createSession('input', SessionStatus.NeedsInput),
 			createSession('working', SessionStatus.InProgress),
 			createSession('old'),
-			createSession('pr', SessionStatus.Completed, 100, [{ number: 42 }]),
+			createSession('pr', SessionStatus.Completed, 100, [{ number: 42 }])
 		]);
 		fixture.github.setPullRequest(42, openPullRequest(42));
 		fixture.github.setCIStatus(42, GitHubCIOverallStatus.Success);
@@ -291,15 +368,20 @@ suite('SessionAttentionService', () => {
 		polling.push(fixture.github.pollingCount);
 		second.dispose();
 		polling.push(fixture.github.pollingCount);
-		assert.deepStrictEqual({ attention, polling, hidden, released: fixture.service.sessionAttention.get().size }, {
-			attention: [
-				['input', InboxTab.ReadyForYou, InboxNotificationPriority.Now, false],
-				['working', InboxTab.Working, InboxNotificationPriority.Later, false],
-				['old', InboxTab.ReadyForYou, InboxNotificationPriority.Later, true],
-				['pr', InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false],
-			],
-			polling: [0, 3, 3, 0, 3, 0], hidden: 0, released: 0,
-		});
+		assert.deepStrictEqual(
+			{ attention, polling, hidden, released: fixture.service.sessionAttention.get().size },
+			{
+				attention: [
+					['input', InboxTab.ReadyForYou, InboxNotificationPriority.Now, false],
+					['working', InboxTab.Working, InboxNotificationPriority.Later, false],
+					['old', InboxTab.ReadyForYou, InboxNotificationPriority.Later, true],
+					['pr', InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false]
+				],
+				polling: [0, 3, 3, 0, 3, 0],
+				hidden: 0,
+				released: 0
+			}
+		);
 	});
 
 	test('enabling Inbox tracks attention without visible demand and keeps it current after demand is released', async () => {
@@ -309,14 +391,16 @@ suite('SessionAttentionService', () => {
 		const list = fixture.createListModel();
 		const setEnabled = async (enabled: boolean) => {
 			await fixture.configuration.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, enabled);
-			fixture.configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectsConfiguration: key => key === SESSIONS_LIST_INBOX_ENABLED_SETTING,
-			}));
+			fixture.configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectsConfiguration: key => key === SESSIONS_LIST_INBOX_ENABLED_SETTING
+				})
+			);
 			await timeout(0);
 		};
 		const before = {
 			attention: fixture.service.sessionAttention.get().size,
-			cutoff: fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE),
+			cutoff: fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)
 		};
 		await setEnabled(true);
 		const initial = list.getInboxState(session)?.kind;
@@ -328,7 +412,7 @@ suite('SessionAttentionService', () => {
 		fixture.github.setCIStatus(42, GitHubCIOverallStatus.Failure);
 		const refreshed = {
 			state: list.getInboxState(session)?.kind,
-			tab: fixture.service.sessionAttention.get().get(session.sessionId)?.tab,
+			tab: fixture.service.sessionAttention.get().get(session.sessionId)?.tab
 		};
 		fixture.sentiment.set({ hidden: true }, undefined);
 		polling.push(fixture.github.pollingCount);
@@ -337,18 +421,24 @@ suite('SessionAttentionService', () => {
 		polling.push(fixture.github.pollingCount);
 		await setEnabled(false);
 		polling.push(fixture.github.pollingCount);
-		assert.deepStrictEqual({
-			before, initial, refreshed, polling,
-			cutoffEstablished: Number.isFinite(fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)),
-			disabled: fixture.service.sessionAttention.get().size,
-		}, {
-			before: { attention: 0, cutoff: undefined },
-			initial: 'done',
-			refreshed: { state: undefined, tab: InboxTab.ReadyForYou },
-			polling: [2, 2, 0, 3, 0],
-			cutoffEstablished: true,
-			disabled: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				initial,
+				refreshed,
+				polling,
+				cutoffEstablished: Number.isFinite(fixture.storage.getNumber(attentionStartTimeStorageKey, StorageScope.PROFILE)),
+				disabled: fixture.service.sessionAttention.get().size
+			},
+			{
+				before: { attention: 0, cutoff: undefined },
+				initial: 'done',
+				refreshed: { state: undefined, tab: InboxTab.ReadyForYou },
+				polling: [2, 2, 0, 3, 0],
+				cutoffEstablished: true,
+				disabled: 0
+			}
+		);
 	});
 
 	test('polls pull requests only for sessions that can be notified about them', async () => {
@@ -356,7 +446,7 @@ suite('SessionAttentionService', () => {
 		const fixture = createFixture([
 			busy,
 			createSession('owner', SessionStatus.Completed, 100, [{ number: 8 }]),
-			createSession('reader', SessionStatus.Completed, 200, [{ number: 8, owned: false }]),
+			createSession('reader', SessionStatus.Completed, 200, [{ number: 8, owned: false }])
 		]);
 		for (const number of [7, 8]) {
 			fixture.github.setPullRequest(number, openPullRequest(number));
@@ -375,7 +465,10 @@ suite('SessionAttentionService', () => {
 			const fixture = createFixture([createSession('input', SessionStatus.NeedsInput)]);
 			const pending = new DeferredPromise<IChatModelReference>();
 			let token: CancellationToken | undefined;
-			fixture.chat.acquire = async (_resource, value) => { token = value; return pending.p; };
+			fixture.chat.acquire = async (_resource, value) => {
+				token = value;
+				return pending.p;
+			};
 			const lease = store.add(fixture.service.acquireSessionAttention());
 			let disposed = false;
 			if (stop === 'release') {
@@ -388,7 +481,12 @@ suite('SessionAttentionService', () => {
 				fixture.service.dispose();
 			}
 			const cancelled = token?.isCancellationRequested;
-			await pending.complete({ object: upcastPartial<IChatModel>({}), dispose: () => { disposed = true; } });
+			await pending.complete({
+				object: upcastPartial<IChatModel>({}),
+				dispose: () => {
+					disposed = true;
+				}
+			});
 			await timeout(0);
 			assert.deepStrictEqual({ cancelled, disposed }, { cancelled: true, disposed: true });
 		});
@@ -399,7 +497,12 @@ suite('SessionAttentionService', () => {
 		let references = 0;
 		fixture.chat.acquire = async () => {
 			references++;
-			return { object: upcastPartial<IChatModel>({}), dispose: () => { references--; } };
+			return {
+				object: upcastPartial<IChatModel>({}),
+				dispose: () => {
+					references--;
+				}
+			};
 		};
 		const lease = store.add(fixture.service.acquireSessionAttention());
 		await timeout(0);
@@ -420,13 +523,25 @@ suite('SessionAttentionService', () => {
 		let loads = 0;
 		fixture.chat.acquire = async () => {
 			loads++;
-			return loads === 1 ? pending.p : { object: upcastPartial<IChatModel>({}), dispose: () => { disposed++; } };
+			return loads === 1
+				? pending.p
+				: {
+						object: upcastPartial<IChatModel>({}),
+						dispose: () => {
+							disposed++;
+						}
+					};
 		};
 		store.add(fixture.service.acquireSessionAttention());
 		fixture.contentProvidersChanged.fire({ added: [], removed: ['test'] });
 		fixture.contentProvidersChanged.fire({ added: ['test'], removed: [] });
 		const beforeSettlement = loads;
-		await pending.complete({ object: upcastPartial<IChatModel>({}), dispose: () => { disposed++; } });
+		await pending.complete({
+			object: upcastPartial<IChatModel>({}),
+			dispose: () => {
+				disposed++;
+			}
+		});
 		await timeout(0);
 		fixture.contentProvidersChanged.fire({ added: [], removed: ['test'] });
 		assert.deepStrictEqual({ beforeSettlement, loads, disposed }, { beforeSettlement: 1, loads: 2, disposed: 2 });
@@ -441,17 +556,26 @@ suite('SessionAttentionService', () => {
 		const fallback = ids();
 		const changed = store.add(new Emitter<IChatChangeEvent>());
 		let requests: IChatRequestModel[] = [];
-		fixture.chat.setModel(session.chats.get()[0].resource, upcastPartial<IChatModel>({
-			onDidChange: changed.event, getRequests: () => requests,
-		}));
+		fixture.chat.setModel(
+			session.chats.get()[0].resource,
+			upcastPartial<IChatModel>({
+				onDidChange: changed.event,
+				getRequests: () => requests
+			})
+		);
 		requests = [pendingRequest('r', [question('one')])];
 		changed.fire({ kind: 'addRequest', request: requests[0] });
 		const hydrated = ids();
 		requests = [pendingRequest('r', [question('two')])];
 		changed.fire({ kind: 'changedRequest', request: requests[0] });
-		assert.deepStrictEqual({ fallback, hydrated, next: ids() }, {
-			fallback: ['input:needsInput:100'], hydrated: ['input:needsInput:qc:r:one'], next: ['input:needsInput:qc:r:two'],
-		});
+		assert.deepStrictEqual(
+			{ fallback, hydrated, next: ids() },
+			{
+				fallback: ['input:needsInput:100'],
+				hydrated: ['input:needsInput:qc:r:one'],
+				next: ['input:needsInput:qc:r:two']
+			}
+		);
 	});
 
 	for (const action of ['done', 'untilActivity'] as const) {
@@ -476,16 +600,22 @@ suite('SessionAttentionService', () => {
 				store.add(restored.service.acquireSessionAttention());
 				const provisional = restoredList.getInboxState(session)?.kind;
 				restored.chat.setRequests(resource, [pendingRequest('r', [question('one')])]);
-				await pending.complete({ object: restored.chat.getSession(resource)!, dispose: () => { } });
+				await pending.complete({ object: restored.chat.getSession(resource)!, dispose: () => {} });
 				await timeout(0);
 				const hydrated = restoredList.getInboxState(session)?.kind;
 				restoredList.dispose();
 				const reloadedList = restored.createListModel();
 				const reloaded = reloadedList.getInboxState(session)?.kind;
 				restored.chat.setRequests(resource, [pendingRequest('r', [question('two')])]);
-				assert.deepStrictEqual({ provisional, hydrated, reloaded, newInput: reloadedList.getInboxState(session)?.kind }, {
-					provisional: action, hydrated: action, reloaded: action, newInput: undefined,
-				});
+				assert.deepStrictEqual(
+					{ provisional, hydrated, reloaded, newInput: reloadedList.getInboxState(session)?.kind },
+					{
+						provisional: action,
+						hydrated: action,
+						reloaded: action,
+						newInput: undefined
+					}
+				);
 			});
 		}
 
@@ -494,8 +624,8 @@ suite('SessionAttentionService', () => {
 				const session = createSession('input', SessionStatus.NeedsInput);
 				const fixture = createFixture([session]);
 				const changed = store.add(new Emitter<ChatResponseModelChangeReason>());
-				const part = (id: string) => kind === 'question' ? question(id)
-					: upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false, resolveId: id });
+				const part = (id: string) =>
+					kind === 'question' ? question(id) : upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false, resolveId: id });
 				const parts = [part('one')];
 				const request = pendingRequest('r', parts, 10, changed.event);
 				fixture.chat.setRequests(session.chats.get()[0].resource, [request]);
@@ -509,10 +639,16 @@ suite('SessionAttentionService', () => {
 				const after = list.getInboxState(session)?.kind;
 				const next = fixture.service.sessionAttention.get().get(session.sessionId)!.notificationIds;
 				lease.dispose();
-				assert.deepStrictEqual({ before, listening, after, next, released: !changed.hasListeners() }, {
-					before: action, listening: true, after: undefined,
-					next: [`input:needsInput:${kind === 'question' ? 'qc' : 'pr'}:r:two`], released: true,
-				});
+				assert.deepStrictEqual(
+					{ before, listening, after, next, released: !changed.hasListeners() },
+					{
+						before: action,
+						listening: true,
+						after: undefined,
+						next: [`input:needsInput:${kind === 'question' ? 'qc' : 'pr'}:r:two`],
+						released: true
+					}
+				);
 			});
 		}
 	}
@@ -538,7 +674,10 @@ suite('SessionAttentionService', () => {
 			fixture.chat.setRequests(resource, [pendingRequest('r', parts)]);
 			return fixture.service.sessionAttention.get().get('input')!.notificationIds[0];
 		};
-		const approval = observableValue<IChatToolInvocation.State>('approval', upcastPartial<IChatToolInvocation.State>({ type: IChatToolInvocation.StateKind.WaitingForConfirmation }));
+		const approval = observableValue<IChatToolInvocation.State>(
+			'approval',
+			upcastPartial<IChatToolInvocation.State>({ type: IChatToolInvocation.StateKind.WaitingForConfirmation })
+		);
 		const tool = upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation', toolCallId: 'tool', state: approval });
 		const execution = identity([tool]);
 		approval.set(upcastPartial<IChatToolInvocation.State>({ type: IChatToolInvocation.StateKind.WaitingForPostApproval }), undefined);
@@ -548,12 +687,18 @@ suite('SessionAttentionService', () => {
 		const nextPlan = identity([{ kind: 'markdownContent', content: { value: '' } }, upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false })]);
 		const resolvedPlan = identity([upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false, resolveId: 'plan' })]);
 		const fallbackQuestion = identity([{ ...question(''), resolveId: undefined }]);
-		assert.deepStrictEqual({ execution, result, confirmation, firstPlan, nextPlan, resolvedPlan, fallbackQuestion }, {
-			execution: 'input:needsInput:tc:r:tool:execution', result: 'input:needsInput:tc:r:tool:result',
-			confirmation: `input:needsInput:cf:r:${hash('Confirm action')}`,
-			firstPlan: 'input:needsInput:pr:r:0', nextPlan: 'input:needsInput:pr:r:1', resolvedPlan: 'input:needsInput:pr:r:plan',
-			fallbackQuestion: `input:needsInput:qc:r:${hash('q')}`,
-		});
+		assert.deepStrictEqual(
+			{ execution, result, confirmation, firstPlan, nextPlan, resolvedPlan, fallbackQuestion },
+			{
+				execution: 'input:needsInput:tc:r:tool:execution',
+				result: 'input:needsInput:tc:r:tool:result',
+				confirmation: `input:needsInput:cf:r:${hash('Confirm action')}`,
+				firstPlan: 'input:needsInput:pr:r:0',
+				nextPlan: 'input:needsInput:pr:r:1',
+				resolvedPlan: 'input:needsInput:pr:r:plan',
+				fallbackQuestion: `input:needsInput:qc:r:${hash('q')}`
+			}
+		);
 	});
 
 	test('scans waiting chats first, chooses the oldest pending request and ignores answered or hidden responses', () => {
@@ -574,12 +719,27 @@ suite('SessionAttentionService', () => {
 			upcastPartial<IChatRequestModel>({ ...hidden, isHiddenFromTranscript: true }),
 			pendingRequest('used', [{ ...question('used'), isUsed: true }]),
 			pendingRequest('empty', [{ ...question('empty'), questions: [] }]),
-			upcastPartial<IChatRequestModel>({ ...pendingRequest('cancelled', [question('cancelled')]), response: upcastPartial<IChatResponseModel>({ ...hidden.response, isCanceled: true }) }),
-			upcastPartial<IChatRequestModel>({ ...pendingRequest('complete-plan', [upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false })]), response: upcastPartial<IChatResponseModel>({ ...pendingRequest('complete-plan', [upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false })]).response, isComplete: true }) }),
+			upcastPartial<IChatRequestModel>({
+				...pendingRequest('cancelled', [question('cancelled')]),
+				response: upcastPartial<IChatResponseModel>({ ...hidden.response, isCanceled: true })
+			}),
+			upcastPartial<IChatRequestModel>({
+				...pendingRequest('complete-plan', [upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false })]),
+				response: upcastPartial<IChatResponseModel>({
+					...pendingRequest('complete-plan', [upcastPartial<IChatPlanReview>({ kind: 'planReview', isUsed: false })]).response,
+					isComplete: true
+				})
+			})
 		]);
-		assert.deepStrictEqual({ oldest, waitingOnly, ignored: ids(), acquired: fixture.chat.acquired }, {
-			oldest: ['input:needsInput:qc:old:old'], waitingOnly: ['input:needsInput:qc:new:new'], ignored: ['input:needsInput:100'], acquired: [],
-		});
+		assert.deepStrictEqual(
+			{ oldest, waitingOnly, ignored: ids(), acquired: fixture.chat.acquired },
+			{
+				oldest: ['input:needsInput:qc:old:old'],
+				waitingOnly: ['input:needsInput:qc:new:new'],
+				ignored: ['input:needsInput:100'],
+				acquired: []
+			}
+		);
 	});
 
 	test('PR attention tracks CI, drafts, Copilot review identities, merging and new completions', () => {
@@ -608,93 +768,114 @@ suite('SessionAttentionService', () => {
 		const merged = state();
 		(session.lastTurnEnd as ISettableObservable<Date | undefined>).set(new Date(Date.now() + 1), undefined);
 		const reviewId = `pr:reviewComments:owner/repo#42:${hash(threads.map(thread => [thread.id, ...thread.comments.map(comment => [comment.id, comment.updatedAt ?? comment.createdAt])]))}`;
-		assert.deepStrictEqual({ failing, passing, review, metadata, resolved, draft, merged, newCompletion: state() }, {
-			failing: [InboxTab.ReadyForYou, InboxNotificationPriority.Now, false, ['pr:failingCi:owner/repo#42:sha42']],
-			passing: [InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false, ['pr:passingCi:owner/repo#42:sha42']],
-			review: [InboxTab.ReadyForYou, InboxNotificationPriority.Now, false, ['pr:passingCi:owner/repo#42:sha42', reviewId]],
-			metadata: review,
-			resolved: [InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false, ['pr:passingCi:owner/repo#42:sha42']],
-			draft: [InboxTab.ReadyForYou, InboxNotificationPriority.Later, true, []],
-			merged: [InboxTab.ReadyForYou, InboxNotificationPriority.Next, true, ['pr:pullRequestMerged:owner/repo#42:2026-09-21T16:00:00Z']],
-			newCompletion: [InboxTab.ReadyForYou, InboxNotificationPriority.Next, false, ['pr:pullRequestMerged:owner/repo#42:2026-09-21T16:00:00Z']],
-		});
+		assert.deepStrictEqual(
+			{ failing, passing, review, metadata, resolved, draft, merged, newCompletion: state() },
+			{
+				failing: [InboxTab.ReadyForYou, InboxNotificationPriority.Now, false, ['pr:failingCi:owner/repo#42:sha42']],
+				passing: [InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false, ['pr:passingCi:owner/repo#42:sha42']],
+				review: [InboxTab.ReadyForYou, InboxNotificationPriority.Now, false, ['pr:passingCi:owner/repo#42:sha42', reviewId]],
+				metadata: review,
+				resolved: [InboxTab.ReadyToMerge, InboxNotificationPriority.Next, false, ['pr:passingCi:owner/repo#42:sha42']],
+				draft: [InboxTab.ReadyForYou, InboxNotificationPriority.Later, true, []],
+				merged: [InboxTab.ReadyForYou, InboxNotificationPriority.Next, true, ['pr:pullRequestMerged:owner/repo#42:2026-09-21T16:00:00Z']],
+				newCompletion: [InboxTab.ReadyForYou, InboxNotificationPriority.Next, false, ['pr:pullRequestMerged:owner/repo#42:2026-09-21T16:00:00Z']]
+			}
+		);
 	});
 
-	test('new PR merges return historical completions to Inbox without overriding holds or timed snoozes', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const start = Date.now();
-		const sessions = ['historical', 'cleared', 'untilActivity', 'held', 'snoozed'].map((id, index) =>
-			createSession(id, SessionStatus.Completed, start - 1000, [{ number: index + 1 }]));
-		for (const session of sessions) {
-			(session.isRead as ISettableObservable<boolean>).set(true, undefined);
-		}
-		const fixture = createFixture(sessions);
-		for (const [index] of sessions.entries()) {
-			fixture.github.setPullRequest(index + 1, {
-				...openPullRequest(index + 1), state: GitHubPullRequestState.Merged, mergedAt: new Date(start - 1).toISOString(),
-			});
-		}
-		store.add(fixture.service.acquireSessionAttention());
-		const list = fixture.createListModel();
-		const states = () => sessions.map(session => list.getInboxState(session)?.kind);
-		const historical = states();
-		list.setInboxState([sessions[1]], 'done');
-		list.setInboxState([sessions[2]], 'untilActivity');
-		list.setInboxState([sessions[3]], 'hold');
-		list.setInboxState([sessions[4]], start + 60_000);
-		for (const [index] of sessions.entries()) {
-			fixture.github.setPullRequest(index + 1, openPullRequest(index + 1));
-		}
-		const beforeMerge = states();
-		for (const [index] of sessions.entries()) {
-			fixture.github.setPullRequest(index + 1, {
-				...openPullRequest(index + 1), state: GitHubPullRequestState.Merged, mergedAt: new Date(start).toISOString(),
-			});
-		}
-		const merged = states();
-		list.setInboxState([sessions[0]], 'done');
-		const acknowledged = states();
-		list.dispose();
-		const restored = fixture.createListModel();
-		assert.deepStrictEqual({
-			historical, beforeMerge, merged, acknowledged,
-			restored: sessions.map(session => restored.getInboxState(session)?.kind),
-		}, {
-			historical: ['done', 'done', 'done', 'done', 'done'],
-			beforeMerge: ['done', 'done', 'untilActivity', 'hold', 'snoozed'],
-			merged: [undefined, undefined, undefined, 'hold', 'snoozed'],
-			acknowledged: ['done', undefined, undefined, 'hold', 'snoozed'],
-			restored: ['done', undefined, undefined, 'hold', 'snoozed'],
-		});
-	}));
-
-	for (const mergedAt of [undefined, 'invalid']) {
-		test(`historical merges with ${mergedAt === undefined ? 'missing' : 'invalid'} merge times wait for authoritative metadata`, () => runWithFakedTimers({}, async () => {
+	test('new PR merges return historical completions to Inbox without overriding holds or timed snoozes', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
 			const start = Date.now();
-			const session = createSession('pr', SessionStatus.Completed, start - 1000, [
-				{ number: 41, state: GitHubPullRequestState.Merged },
-				{ number: 42, state: GitHubPullRequestState.Merged },
-			]);
-			(session.isRead as ISettableObservable<boolean>).set(true, undefined);
-			(session.updatedAt as ISettableObservable<Date>).set(new Date(start + 1000), undefined);
-			const fixture = createFixture([session]);
+			const sessions = ['historical', 'cleared', 'untilActivity', 'held', 'snoozed'].map((id, index) =>
+				createSession(id, SessionStatus.Completed, start - 1000, [{ number: index + 1 }])
+			);
+			for (const session of sessions) {
+				(session.isRead as ISettableObservable<boolean>).set(true, undefined);
+			}
+			const fixture = createFixture(sessions);
+			for (const [index] of sessions.entries()) {
+				fixture.github.setPullRequest(index + 1, {
+					...openPullRequest(index + 1),
+					state: GitHubPullRequestState.Merged,
+					mergedAt: new Date(start - 1).toISOString()
+				});
+			}
 			store.add(fixture.service.acquireSessionAttention());
 			const list = fixture.createListModel();
-			const states = [list.getInboxState(session)?.kind];
-			fixture.github.setPullRequest(41, {
-				...openPullRequest(41), state: GitHubPullRequestState.Merged, mergedAt: new Date(start - 1).toISOString(),
-			});
-			states.push(list.getInboxState(session)?.kind);
-			const partial = {
-				...openPullRequest(42), state: GitHubPullRequestState.Merged, mergedAt, updatedAt: new Date(start + 1000).toISOString(),
-			};
-			fixture.github.setPullRequest(42, partial);
-			states.push(list.getInboxState(session)?.kind);
-			fixture.github.setPullRequest(42, { ...partial, updatedAt: new Date(start + 2000).toISOString() });
-			states.push(list.getInboxState(session)?.kind);
-			fixture.github.setPullRequest(42, { ...partial, mergedAt: new Date(start).toISOString() });
-			states.push(list.getInboxState(session)?.kind);
-			assert.deepStrictEqual(states, ['done', 'done', 'done', 'done', undefined]);
+			const states = () => sessions.map(session => list.getInboxState(session)?.kind);
+			const historical = states();
+			list.setInboxState([sessions[1]], 'done');
+			list.setInboxState([sessions[2]], 'untilActivity');
+			list.setInboxState([sessions[3]], 'hold');
+			list.setInboxState([sessions[4]], start + 60_000);
+			for (const [index] of sessions.entries()) {
+				fixture.github.setPullRequest(index + 1, openPullRequest(index + 1));
+			}
+			const beforeMerge = states();
+			for (const [index] of sessions.entries()) {
+				fixture.github.setPullRequest(index + 1, {
+					...openPullRequest(index + 1),
+					state: GitHubPullRequestState.Merged,
+					mergedAt: new Date(start).toISOString()
+				});
+			}
+			const merged = states();
+			list.setInboxState([sessions[0]], 'done');
+			const acknowledged = states();
+			list.dispose();
+			const restored = fixture.createListModel();
+			assert.deepStrictEqual(
+				{
+					historical,
+					beforeMerge,
+					merged,
+					acknowledged,
+					restored: sessions.map(session => restored.getInboxState(session)?.kind)
+				},
+				{
+					historical: ['done', 'done', 'done', 'done', 'done'],
+					beforeMerge: ['done', 'done', 'untilActivity', 'hold', 'snoozed'],
+					merged: [undefined, undefined, undefined, 'hold', 'snoozed'],
+					acknowledged: ['done', undefined, undefined, 'hold', 'snoozed'],
+					restored: ['done', undefined, undefined, 'hold', 'snoozed']
+				}
+			);
 		}));
+
+	for (const mergedAt of [undefined, 'invalid']) {
+		test(`historical merges with ${mergedAt === undefined ? 'missing' : 'invalid'} merge times wait for authoritative metadata`, () =>
+			runWithFakedTimers({}, async () => {
+				const start = Date.now();
+				const session = createSession('pr', SessionStatus.Completed, start - 1000, [
+					{ number: 41, state: GitHubPullRequestState.Merged },
+					{ number: 42, state: GitHubPullRequestState.Merged }
+				]);
+				(session.isRead as ISettableObservable<boolean>).set(true, undefined);
+				(session.updatedAt as ISettableObservable<Date>).set(new Date(start + 1000), undefined);
+				const fixture = createFixture([session]);
+				store.add(fixture.service.acquireSessionAttention());
+				const list = fixture.createListModel();
+				const states = [list.getInboxState(session)?.kind];
+				fixture.github.setPullRequest(41, {
+					...openPullRequest(41),
+					state: GitHubPullRequestState.Merged,
+					mergedAt: new Date(start - 1).toISOString()
+				});
+				states.push(list.getInboxState(session)?.kind);
+				const partial = {
+					...openPullRequest(42),
+					state: GitHubPullRequestState.Merged,
+					mergedAt,
+					updatedAt: new Date(start + 1000).toISOString()
+				};
+				fixture.github.setPullRequest(42, partial);
+				states.push(list.getInboxState(session)?.kind);
+				fixture.github.setPullRequest(42, { ...partial, updatedAt: new Date(start + 2000).toISOString() });
+				states.push(list.getInboxState(session)?.kind);
+				fixture.github.setPullRequest(42, { ...partial, mergedAt: new Date(start).toISOString() });
+				states.push(list.getInboxState(session)?.kind);
+				assert.deepStrictEqual(states, ['done', 'done', 'done', 'done', undefined]);
+			}));
 	}
 
 	test('prospective restoration uses batch PR ownership without changing archive state or polling', () => {
@@ -713,23 +894,28 @@ suite('SessionAttentionService', () => {
 			tabs: [older, newer].map(session => prospective.get(session.sessionId)?.tab),
 			archived: [older, newer].map(session => session.isArchived.get()),
 			polling: fixture.github.pollingCount,
-			currentTabs: [older, newer].map(session => fixture.service.sessionAttention.get().get(session.sessionId)?.tab),
+			currentTabs: [older, newer].map(session => fixture.service.sessionAttention.get().get(session.sessionId)?.tab)
 		};
 		transaction(tx => {
 			for (const session of [older, newer]) {
 				(session.isArchived as ISettableObservable<boolean>).set(false, tx);
 			}
 		});
-		assert.deepStrictEqual({
-			snapshot,
-			restored: [older, newer].map(session => fixture.service.sessionAttention.get().get(session.sessionId)),
-		}, {
-			snapshot: {
-				tabs: [InboxTab.ReadyForYou, InboxTab.ReadyToMerge], archived: [true, true], polling: 3,
-				currentTabs: [InboxTab.ReadyForYou, InboxTab.ReadyForYou],
+		assert.deepStrictEqual(
+			{
+				snapshot,
+				restored: [older, newer].map(session => fixture.service.sessionAttention.get().get(session.sessionId))
 			},
-			restored: [older, newer].map(session => prospective.get(session.sessionId)),
-		});
+			{
+				snapshot: {
+					tabs: [InboxTab.ReadyForYou, InboxTab.ReadyToMerge],
+					archived: [true, true],
+					polling: 3,
+					currentTabs: [InboxTab.ReadyForYou, InboxTab.ReadyForYou]
+				},
+				restored: [older, newer].map(session => prospective.get(session.sessionId))
+			}
+		);
 	});
 
 	test('PR ownership deduplicates alerts, excludes busy and archived owners, and requires all open owned PRs to pass', () => {
@@ -755,11 +941,19 @@ suite('SessionAttentionService', () => {
 		(owner.isArchived as ISettableObservable<boolean>).set(true, undefined);
 		const archivedOwner = ids('owner');
 		fixture.github.setCIStatus(42, GitHubCIOverallStatus.Success);
-		assert.deepStrictEqual({ partial, ready, failingOwner, duplicate, busyOwner, linkedFailure, archivedOwner, linkedSuccess: ids('linked') }, {
-			partial: [], ready: ['owner:passingCi:owner/repo#42:sha42,owner/repo#43:sha43'],
-			failingOwner: ['owner:failingCi:owner/repo#42:sha42'], duplicate: [], busyOwner: [],
-			linkedFailure: ['linked:failingCi:owner/repo#42:sha42'], archivedOwner: [], linkedSuccess: [],
-		});
+		assert.deepStrictEqual(
+			{ partial, ready, failingOwner, duplicate, busyOwner, linkedFailure, archivedOwner, linkedSuccess: ids('linked') },
+			{
+				partial: [],
+				ready: ['owner:passingCi:owner/repo#42:sha42,owner/repo#43:sha43'],
+				failingOwner: ['owner:failingCi:owner/repo#42:sha42'],
+				duplicate: [],
+				busyOwner: [],
+				linkedFailure: ['linked:failingCi:owner/repo#42:sha42'],
+				archivedOwner: [],
+				linkedSuccess: []
+			}
+		);
 	});
 });
 
@@ -769,8 +963,16 @@ function openPullRequest(number: number): IGitHubPullRequest {
 
 function reviewThread(login: string): IGitHubPullRequestReviewThread {
 	return upcastPartial<IGitHubPullRequestReviewThread>({
-		id: 'thread', isResolved: false,
-		comments: [upcastPartial<IGitHubPullRequestReviewThread['comments'][number]>({ id: 1, author: { login, avatarUrl: '' }, createdAt: '2026-09-21T16:00:00Z', updatedAt: '2026-09-21T16:00:00Z' })],
+		id: 'thread',
+		isResolved: false,
+		comments: [
+			upcastPartial<IGitHubPullRequestReviewThread['comments'][number]>({
+				id: 1,
+				author: { login, avatarUrl: '' },
+				createdAt: '2026-09-21T16:00:00Z',
+				updatedAt: '2026-09-21T16:00:00Z'
+			})
+		]
 	});
 }
 
@@ -778,13 +980,21 @@ function question(resolveId: string): Extract<IChatResponseModel['response']['va
 	return { kind: 'questionCarousel', resolveId, allowSkip: true, questions: [{ id: 'q', type: 'text', title: 'Question', required: true }], isUsed: false };
 }
 
-function pendingRequest(requestId: string, parts: IChatResponseModel['response']['value'], startedWaitingAt = 10, onDidChange: IChatResponseModel['onDidChange'] = Event.None): IChatRequestModel {
+function pendingRequest(
+	requestId: string,
+	parts: IChatResponseModel['response']['value'],
+	startedWaitingAt = 10,
+	onDidChange: IChatResponseModel['onDidChange'] = Event.None
+): IChatRequestModel {
 	return upcastPartial<IChatRequestModel>({
 		response: upcastPartial<IChatResponseModel>({
-			requestId, isCanceled: false, isComplete: false, onDidChange,
+			requestId,
+			isCanceled: false,
+			isComplete: false,
+			onDidChange,
 			response: upcastPartial<IChatResponseModel['response']>({ value: parts }),
-			isPendingConfirmation: observableValue('pending', { startedWaitingAt }),
-		}),
+			isPendingConfirmation: observableValue('pending', { startedWaitingAt })
+		})
 	});
 }
 
@@ -826,19 +1036,29 @@ class TestGitHubService {
 
 	private trackPolling(): IDisposable {
 		this.pollingCount++;
-		return toDisposable(() => { this.pollingCount--; });
+		return toDisposable(() => {
+			this.pollingCount--;
+		});
 	}
 
 	private pullRequestModel() {
-		return { pullRequest: observableValue<IGitHubPullRequest | undefined>('pr', undefined), refresh: async () => { }, startPolling: () => this.trackPolling() };
+		return {
+			pullRequest: observableValue<IGitHubPullRequest | undefined>('pr', undefined),
+			refresh: async () => {},
+			startPolling: () => this.trackPolling()
+		};
 	}
 
 	private ciModel() {
-		return { overallStatus: observableValue('ci', GitHubCIOverallStatus.Neutral), refresh: async () => { }, startPolling: () => this.trackPolling() };
+		return { overallStatus: observableValue('ci', GitHubCIOverallStatus.Neutral), refresh: async () => {}, startPolling: () => this.trackPolling() };
 	}
 
 	private reviewModel() {
-		return { reviewThreads: observableValue<readonly IGitHubPullRequestReviewThread[]>('reviews', []), refresh: async () => { }, startPolling: () => this.trackPolling() };
+		return {
+			reviewThreads: observableValue<readonly IGitHubPullRequestReviewThread[]>('reviews', []),
+			refresh: async () => {},
+			startPolling: () => this.trackPolling()
+		};
 	}
 
 	createPullRequestModelReference(_owner: string, _repo: string, number: number): IReference<GitHubPullRequestModel> {
@@ -847,7 +1067,7 @@ class TestGitHubService {
 			model = this.pullRequestModel();
 			this._pullRequests.set(number, model);
 		}
-		return { object: upcastPartial<GitHubPullRequestModel>(model), dispose: () => { } };
+		return { object: upcastPartial<GitHubPullRequestModel>(model), dispose: () => {} };
 	}
 
 	createPullRequestCIModelReference(_owner: string, _repo: string, number: number): IReference<GitHubPullRequestCIModel> {
@@ -856,7 +1076,7 @@ class TestGitHubService {
 			model = this.ciModel();
 			this._ci.set(number, model);
 		}
-		return { object: upcastPartial<GitHubPullRequestCIModel>(model), dispose: () => { } };
+		return { object: upcastPartial<GitHubPullRequestCIModel>(model), dispose: () => {} };
 	}
 
 	createPullRequestReviewThreadsModelReference(_owner: string, _repo: string, number: number): IReference<GitHubPullRequestReviewThreadsModel> {
@@ -865,7 +1085,7 @@ class TestGitHubService {
 			model = this.reviewModel();
 			this._reviews.set(number, model);
 		}
-		return { object: upcastPartial<GitHubPullRequestReviewThreadsModel>(model), dispose: () => { } };
+		return { object: upcastPartial<GitHubPullRequestReviewThreadsModel>(model), dispose: () => {} };
 	}
 
 	setPullRequest(number: number, value: IGitHubPullRequest): void {

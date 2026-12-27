@@ -14,7 +14,16 @@ const minimatch: typeof import('minimatch') = require('minimatch');
 const fs: typeof import('fs') = require('fs');
 const playwright: typeof import('@playwright/test') = require('@playwright/test');
 const { applyReporter } = require('../reporter.ts');
-const { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, writeWorkerReport, createTestFileClaims, trackTestFiles, distributeClaimedTestFiles }: import('../parallel.ts').Parallel = require('../parallel.ts');
+const {
+	getWorkerCount,
+	getWorkerCountForFiles,
+	removeArgument,
+	runInWorkers,
+	writeWorkerReport,
+	createTestFileClaims,
+	trackTestFiles,
+	distributeClaimedTestFiles
+}: import('../parallel.ts').Parallel = require('../parallel.ts');
 const yaserver = require('yaserver');
 const http: typeof import('http') = require('http');
 const { randomBytes } = require('crypto');
@@ -42,7 +51,21 @@ const args: {
 	help: boolean;
 } = minimist(process.argv.slice(2), {
 	boolean: ['build', 'debug', 'sequential', 'help'],
-	string: ['run', 'runList', 'grep', 'runGlob', 'browser', 'reporter', 'reporter-options', 'tfs', 'stall-timeout', 'rerun-failed-files', 'workers', 'worker', 'workerDir'],
+	string: [
+		'run',
+		'runList',
+		'grep',
+		'runGlob',
+		'browser',
+		'reporter',
+		'reporter-options',
+		'tfs',
+		'stall-timeout',
+		'rerun-failed-files',
+		'workers',
+		'worker',
+		'workerDir'
+	],
 	default: {
 		build: false,
 		browser: ['chromium', 'firefox', 'webkit'],
@@ -96,7 +119,16 @@ Options:
 }
 
 // --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
-const runList = args.runList ? new Set(fs.readFileSync(args.runList, 'utf8').split(/\r?\n/).map(line => line.trim().replace(/\\/g, '/')).filter(line => line.length > 0).map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))) : undefined;
+const runList = args.runList
+	? new Set(
+			fs
+				.readFileSync(args.runList, 'utf8')
+				.split(/\r?\n/)
+				.map(line => line.trim().replace(/\\/g, '/'))
+				.filter(line => line.length > 0)
+				.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+		)
+	: undefined;
 
 const isDebug = !!args.debug;
 const stallTimeoutMs = isDebug ? 0 : Math.max(0, Number(args['stall-timeout']) || 0) * 1000;
@@ -111,7 +143,9 @@ try {
 }
 const workersApply = args.workers !== undefined && !args.run && !args.runGlob && !args.grep && !isDebug;
 if (workerCount > 1 && !workersApply) {
-	console.log('Running in a single browser, because --workers only applies when all test files or those of --runList run, without --run, --runGlob, --grep or --debug');
+	console.log(
+		'Running in a single browser, because --workers only applies when all test files or those of --runList run, without --run, --runGlob, --grep or --debug'
+	);
 }
 
 /** this process is a worker of a parallel run, which only runs the test files it claims */
@@ -137,8 +171,13 @@ const withReporter = (function () {
 						testsuitesTitle: `${args.tfs} ${process.platform}${worker ? ` (worker ${worker.workerId})` : ''}${attempt > 1 ? ` (attempt ${attempt})` : ''}`,
 						// without a results folder, mocha-junit-reporter writes test-results.xml to the working directory
 						mochaFile: testResultsRoot
-							? path.join(testResultsRoot, `test-results/${process.platform}-${process.arch}-${browserType}-${args.tfs.toLowerCase().replace(/[^\w]/g, '-')}${workerSuffix}${attemptSuffix}-results.xml`)
-							: worker ? `test-results-${browserType}${workerSuffix}.xml` : undefined
+							? path.join(
+									testResultsRoot,
+									`test-results/${process.platform}-${process.arch}-${browserType}-${args.tfs.toLowerCase().replace(/[^\w]/g, '-')}${workerSuffix}${attemptSuffix}-results.xml`
+								)
+							: worker
+								? `test-results-${browserType}${workerSuffix}.xml`
+								: undefined
 					}
 				});
 			};
@@ -157,7 +196,6 @@ function ensureIsArray(a: string | string[]) {
 }
 
 const testModules = (async function () {
-
 	const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
 	let isDefaultModules = true;
 	let promise;
@@ -165,12 +203,13 @@ const testModules = (async function () {
 	if (args.run) {
 		// use file list (--run)
 		isDefaultModules = false;
-		promise = Promise.resolve(ensureIsArray(args.run).map(file => {
-			file = file.replace(/^src/, 'out');
-			file = file.replace(/\.ts$/, '.js');
-			return path.relative(out, file);
-		}));
-
+		promise = Promise.resolve(
+			ensureIsArray(args.run).map(file => {
+				file = file.replace(/^src/, 'out');
+				file = file.replace(/\.ts$/, '.js');
+				return path.relative(out, file);
+			})
+		);
 	} else {
 		// glob patterns (--glob)
 		const defaultGlob = '**/*.test.js';
@@ -193,7 +232,6 @@ const testModules = (async function () {
 		for (const file of files) {
 			if (!minimatch(file, excludeGlob)) {
 				modules.push(file.replace(/\.js$/, ''));
-
 			} else if (!isDefaultModules) {
 				console.warn(`DROPPING ${file} because it cannot be run inside a browser`);
 			}
@@ -223,7 +261,11 @@ async function createServer(claims: ReturnType<typeof createTestFileClaims> | un
 	const serveStatic = await yaserver.createServer({ rootDir });
 
 	/** Handles a request for a remote method call, invoking `fn` and returning the result */
-	const remoteMethod = async <T extends unknown[]>(req: import('http').IncomingMessage, response: import('http').ServerResponse, fn: (...args: T) => unknown) => {
+	const remoteMethod = async <T extends unknown[]>(
+		req: import('http').IncomingMessage,
+		response: import('http').ServerResponse,
+		fn: (...args: T) => unknown
+	) => {
 		const params = await new Promise<T>((resolve, reject) => {
 			const body: Buffer[] = [];
 			req.on('data', chunk => body.push(chunk));
@@ -343,14 +385,25 @@ async function writeIsolationFindings(page: Page, browserType: string) {
  * for the console, if any test failed, and which tests passed and failed.
 
  */
-async function runTestsInBrowser(testModules: string[], browserType: string, browserChannel: string | undefined, grep: string | undefined, attempt: number, rerunTargets: IRerunTarget[] | undefined) {
+async function runTestsInBrowser(
+	testModules: string[],
+	browserType: string,
+	browserChannel: string | undefined,
+	grep: string | undefined,
+	attempt: number,
+	rerunTargets: IRerunTarget[] | undefined
+) {
 	if (browserType !== 'chromium' && browserType !== 'firefox' && browserType !== 'webkit') {
 		throw new Error('Unknown browser: ' + browserType);
 	}
 	// a worker of a parallel run (see parallel.ts) only runs the test files it claims
 	const claims = worker ? createTestFileClaims(worker) : undefined;
 	const server = await createServer(claims);
-	const browser = await playwright[browserType].launch({ headless: !Boolean(args.debug), args: args.debug && browserType === 'chromium' ? ['--auto-open-devtools-for-tabs'] : [], channel: browserChannel });
+	const browser = await playwright[browserType].launch({
+		headless: !Boolean(args.debug),
+		args: args.debug && browserType === 'chromium' ? ['--auto-open-devtools-for-tabs'] : [],
+		channel: browserChannel
+	});
 	const context = await browser.newContext();
 	const page = await context.newPage();
 	const target = new URL(server.url + '/test/unit/browser/renderer.html');
@@ -377,7 +430,9 @@ async function runTestsInBrowser(testModules: string[], browserType: string, bro
 
 	if (claims) {
 		// the page selects the test files it claims as the other runners do, see renderer.html
-		await page.addInitScript({ content: `globalThis.parallelTestFiles = { trackTestFiles: ${trackTestFiles}, distributeTestFiles: ${distributeClaimedTestFiles} };` });
+		await page.addInitScript({
+			content: `globalThis.parallelTestFiles = { trackTestFiles: ${trackTestFiles}, distributeTestFiles: ${distributeClaimedTestFiles} };`
+		});
 	}
 
 	await page.goto(target.href);
@@ -396,7 +451,11 @@ async function runTestsInBrowser(testModules: string[], browserType: string, bro
 		consoleLogFn(msg)(msg.text(), await Promise.all(msg.args().map(async arg => await arg.jsonValue())));
 	});
 
-	withReporter(browserType, new EchoRunner(emitter, browserChannel ? `${browserType.toUpperCase()}-${browserChannel.toUpperCase()}` : browserType.toUpperCase()), attempt);
+	withReporter(
+		browserType,
+		new EchoRunner(emitter, browserChannel ? `${browserType.toUpperCase()}-${browserChannel.toUpperCase()}` : browserType.toUpperCase()),
+		attempt
+	);
 
 	const failures: IFailure[] = [];
 	const passed: IPassed[] = [];
@@ -404,7 +463,14 @@ async function runTestsInBrowser(testModules: string[], browserType: string, bro
 	emitter.on('pass', test => passed.push({ titlePath: test.titlePath, file: test.file, ambiguous: test.ambiguous }));
 	emitter.on('fail', test => {
 		if (test.file) {
-			failures.push({ title: test.fullTitle, titlePath: test.titlePath, file: test.file, type: test.type, parentTitlePath: test.parentTitlePath, ambiguous: test.ambiguous });
+			failures.push({
+				title: test.fullTitle,
+				titlePath: test.titlePath,
+				file: test.file,
+				type: test.type,
+				parentTitlePath: test.parentTitlePath,
+				ambiguous: test.ambiguous
+			});
 		} else {
 			unattributedFailures.push(test.fullTitle);
 		}
@@ -435,7 +501,7 @@ async function runTestsInBrowser(testModules: string[], browserType: string, bro
 			grep,
 			rerunTargets,
 			claimTestFiles: !!claims,
-			isolationProbes: !!process.env.VSCODE_TEST_ISOLATION_REPORT,
+			isolationProbes: !!process.env.VSCODE_TEST_ISOLATION_REPORT
 		});
 		await writeIsolationFindings(page, browserType);
 	} finally {
@@ -505,17 +571,20 @@ class TestProgress {
  */
 function startStallWatchdog(page: Page, browserType: string, progress: TestProgress) {
 	if (!stallTimeoutMs) {
-		return { dispose: async () => { } };
+		return { dispose: async () => {} };
 	}
 
 	let diagnostics: Promise<void> | undefined;
 	progress.lastEventTime = Date.now();
-	const handle = setInterval(() => {
-		if (Date.now() - progress.lastEventTime >= stallTimeoutMs) {
-			clearInterval(handle);
-			diagnostics = reportStallAndExit(page, browserType, progress);
-		}
-	}, Math.min(10_000, stallTimeoutMs));
+	const handle = setInterval(
+		() => {
+			if (Date.now() - progress.lastEventTime >= stallTimeoutMs) {
+				clearInterval(handle);
+				diagnostics = reportStallAndExit(page, browserType, progress);
+			}
+		},
+		Math.min(10_000, stallTimeoutMs)
+	);
 
 	return {
 		// Once a stall was detected the run must fail, even if the page recovers
@@ -538,7 +607,10 @@ async function reportStallAndExit(page: Page, browserType: string, progress: Tes
 		log(`  In-flight hook: ${progress.currentHook ? `${progress.currentHook.title} (started ${ago(progress.currentHook.startTime)})` : 'none'}`);
 		log(`  Last completed test: ${progress.lastCompletedTest ?? 'none'}`);
 
-		const probe = await raceTimeout(page.evaluate(() => document.readyState), 10_000);
+		const probe = await raceTimeout(
+			page.evaluate(() => document.readyState),
+			10_000
+		);
 		log(`  Page responds to evaluate(): ${probe.ok ? 'yes' : `no (${probe.error})`}`);
 
 		await dumpBrowserProcesses(browserType, log);
@@ -552,8 +624,11 @@ async function reportStallAndExit(page: Page, browserType: string, progress: Tes
 function raceTimeout(promise: Promise<unknown>, ms: number) {
 	let timer: NodeJS.Timeout;
 	return Promise.race([
-		promise.then(() => ({ ok: true, error: undefined }), err => ({ ok: false, error: String(err?.message ?? err) })),
-		new Promise<{ ok: false; error: string }>(resolve => timer = setTimeout(() => resolve({ ok: false, error: `no response within ${ms}ms` }), ms))
+		promise.then(
+			() => ({ ok: true, error: undefined }),
+			err => ({ ok: false, error: String(err?.message ?? err) })
+		),
+		new Promise<{ ok: false; error: string }>(resolve => (timer = setTimeout(() => resolve({ ok: false, error: `no response within ${ms}ms` }), ms)))
 	]).finally(() => clearTimeout(timer));
 }
 
@@ -569,10 +644,14 @@ async function dumpBrowserProcesses(browserType: string, log: (message: string) 
 
 	const execFileAsync = promisify(execFile);
 	const { stdout } = await execFileAsync('ps', ['-A', '-ww', '-o', 'pid=,ppid=,pcpu=,rss=,etime=,command='], { maxBuffer: 16 * 1024 * 1024 });
-	const all = stdout.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-		const [pid, ppid, cpu, rss, elapsed, ...command] = line.split(/\s+/);
-		return { pid: Number(pid), ppid: Number(ppid), cpu, rss, elapsed, command: command.join(' ') };
-	});
+	const all = stdout
+		.split('\n')
+		.map(line => line.trim())
+		.filter(Boolean)
+		.map(line => {
+			const [pid, ppid, cpu, rss, elapsed, ...command] = line.split(/\s+/);
+			return { pid: Number(pid), ppid: Number(ppid), cpu, rss, elapsed, command: command.join(' ') };
+		});
 
 	// The launched browser (bundled, headless shell or an installed channel) and
 	// its helpers are descendants of this process. WebKit's XPC services on macOS
@@ -609,33 +688,34 @@ async function dumpBrowserProcesses(browserType: string, log: (message: string) 
 
 	const outDir = path.join(rootDir, '.build', 'logs', 'browser-unit-stall');
 	await fs.promises.mkdir(outDir, { recursive: true });
-	await Promise.all(processes.map(async ({ pid }) => {
-		const file = path.join(outDir, `${browserType}-${pid}.sample.txt`);
-		try {
-			await execFileAsync('sample', [String(pid), '3', '-file', file], { timeout: 180_000 }); // symbolication of browser frameworks is slow
-			log(`  Wrote native stack sample of pid ${pid} to ${path.relative(rootDir, file)}`);
-		} catch (err) {
-			log(`  Failed to sample pid ${pid}: ${err.message}`);
-		}
-	}));
+	await Promise.all(
+		processes.map(async ({ pid }) => {
+			const file = path.join(outDir, `${browserType}-${pid}.sample.txt`);
+			try {
+				await execFileAsync('sample', [String(pid), '3', '-file', file], { timeout: 180_000 }); // symbolication of browser frameworks is slow
+				log(`  Wrote native stack sample of pid ${pid} to ${path.relative(rootDir, file)}`);
+			} catch (err) {
+				log(`  Failed to sample pid ${pid}: ${err.message}`);
+			}
+		})
+	);
 }
 
 class EchoRunner extends events.EventEmitter {
-
 	constructor(event: NodeJS.EventEmitter, title = '') {
 		super();
 		createStatsCollector(this);
 		event.on('start', () => this.emit('start'));
 		event.on('end', () => this.emit('end'));
-		event.on('suite', (suite) => this.emit('suite', EchoRunner.deserializeSuite(suite, title)));
-		event.on('suite end', (suite) => this.emit('suite end', EchoRunner.deserializeSuite(suite, title)));
-		event.on('test', (test) => this.emit('test', EchoRunner.deserializeRunnable(test)));
-		event.on('test end', (test) => this.emit('test end', EchoRunner.deserializeRunnable(test)));
-		event.on('hook', (hook) => this.emit('hook', EchoRunner.deserializeRunnable(hook)));
-		event.on('hook end', (hook) => this.emit('hook end', EchoRunner.deserializeRunnable(hook)));
-		event.on('pass', (test) => this.emit('pass', EchoRunner.deserializeRunnable(test)));
+		event.on('suite', suite => this.emit('suite', EchoRunner.deserializeSuite(suite, title)));
+		event.on('suite end', suite => this.emit('suite end', EchoRunner.deserializeSuite(suite, title)));
+		event.on('test', test => this.emit('test', EchoRunner.deserializeRunnable(test)));
+		event.on('test end', test => this.emit('test end', EchoRunner.deserializeRunnable(test)));
+		event.on('hook', hook => this.emit('hook', EchoRunner.deserializeRunnable(hook)));
+		event.on('hook end', hook => this.emit('hook end', EchoRunner.deserializeRunnable(hook)));
+		event.on('pass', test => this.emit('pass', EchoRunner.deserializeRunnable(test)));
 		event.on('fail', (test, err) => this.emit('fail', EchoRunner.deserializeRunnable(test, title), EchoRunner.deserializeError(err)));
-		event.on('pending', (test) => this.emit('pending', EchoRunner.deserializeRunnable(test)));
+		event.on('pending', test => this.emit('pending', EchoRunner.deserializeRunnable(test)));
 	}
 
 	static deserializeSuite(suite: Record<string, unknown>, titleExtra: string) {
@@ -656,13 +736,13 @@ class EchoRunner extends events.EventEmitter {
 	static deserializeRunnable(runnable: Record<string, unknown>, titleExtra?: string) {
 		return {
 			title: runnable.title,
-			fullTitle: () => titleExtra && runnable.fullTitle ? `${runnable.fullTitle} - /${titleExtra}/` : runnable.fullTitle,
+			fullTitle: () => (titleExtra && runnable.fullTitle ? `${runnable.fullTitle} - /${titleExtra}/` : runnable.fullTitle),
 			titlePath: () => runnable.titlePath,
 			async: runnable.async,
 			slow: () => runnable.slow,
 			speed: runnable.speed,
 			duration: runnable.duration,
-			currentRetry: () => runnable.currentRetry,
+			currentRetry: () => runnable.currentRetry
 		};
 	}
 
@@ -710,10 +790,15 @@ async function runFirstAttemptInWorkers(browserName: string, count: number) {
 		name: `Browser unit tests (${browserName})`,
 		count,
 		command: process.execPath,
-		args: [...process.execArgv, __filename, ...removeArgument(removeArgument(removeArgument(process.argv.slice(2), 'workers'), 'rerun-failed-files'), 'browser'), `--browser=${browserName}`],
+		args: [
+			...process.execArgv,
+			__filename,
+			...removeArgument(removeArgument(removeArgument(process.argv.slice(2), 'workers'), 'rerun-failed-files'), 'browser'),
+			`--browser=${browserName}`
+		]
 	});
 	// as the workers record them in runTestsInBrowser
-	const failures = (report.failures as IFailure[]);
+	const failures = report.failures as IFailure[];
 	const failed = [...failures.map(failure => failure.title), ...report.unattributedFailures];
 	return {
 		// the workers printed the reasons with their output
@@ -781,19 +866,25 @@ async function runTestsWithReruns(modules: string[], browserType: string, browse
 		}
 
 		if (result.unattributedFailures.length > 0 && maxReruns > 0) {
-			console.error(`\n[${browserName}] ${plan ? `Not counting attempt ${attempt}` : 'Not rerunning failed tests'}: ${result.unattributedFailures.length} failure(s) do not belong to a test file:\n${result.unattributedFailures.map(title => `  ${title}`).join('\n')}`);
+			console.error(
+				`\n[${browserName}] ${plan ? `Not counting attempt ${attempt}` : 'Not rerunning failed tests'}: ${result.unattributedFailures.length} failure(s) do not belong to a test file:\n${result.unattributedFailures.map(title => `  ${title}`).join('\n')}`
+			);
 		} else if (attempt <= maxReruns) {
 			plan = planRerun(targets);
-			console.log(plan.byTitle
-				? `\n[${browserName}] Rerunning ${targets.size} failed test(s) in a freshly launched browser (attempt ${attempt + 1} of ${maxReruns + 1}):\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}\n`
-				: `\n[${browserName}] Rerunning the test files of ${targets.size} failed test(s) in a freshly launched browser (attempt ${attempt + 1} of ${maxReruns + 1}):\n${plan.files.map(file => `  ${file}`).join('\n')}\n`);
+			console.log(
+				plan.byTitle
+					? `\n[${browserName}] Rerunning ${targets.size} failed test(s) in a freshly launched browser (attempt ${attempt + 1} of ${maxReruns + 1}):\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}\n`
+					: `\n[${browserName}] Rerunning the test files of ${targets.size} failed test(s) in a freshly launched browser (attempt ${attempt + 1} of ${maxReruns + 1}):\n${plan.files.map(file => `  ${file}`).join('\n')}\n`
+			);
 			attemptModules = plan.files;
 			grep = plan.grep;
 			continue;
 		}
 
 		if (plan) {
-			console.error(`\n[${browserName}] ${targets.size} failed test(s) did not pass in ${attempt} attempts:\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}`);
+			console.error(
+				`\n[${browserName}] ${targets.size} failed test(s) did not pass in ${attempt} attempts:\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}`
+			);
 		}
 		reportFlakyTests(records, browserName);
 		// the last attempt need not fail any test, for example when it did not run a failed test whose title changed
@@ -834,13 +925,16 @@ function targetsFromFailures(failures: IFailure[]) {
 function planRerun(targets: Map<string, IRerunTarget>): IRerunPlan {
 	const files = [...new Set([...targets.values()].map(target => target.file))];
 	// mocha reads a grep of the form /pattern/flags as a regular expression literal, which cannot be combined
-	const byTitle = targets.size <= MAX_RERUN_TARGETS && [...targets.values()].every(target => target.kind !== 'file') && !/^\/.*\/[gimy]{0,4}$/.test(args.grep ?? '');
+	const byTitle =
+		targets.size <= MAX_RERUN_TARGETS && [...targets.values()].every(target => target.kind !== 'file') && !/^\/.*\/[gimy]{0,4}$/.test(args.grep ?? '');
 	if (!byTitle) {
 		return { byTitle, files, grep: args.grep, targets: undefined };
 	}
 
 	// mocha matches the grep against the full title of every test
-	const selection = [...targets.values()].map(target => target.kind === 'test' ? escapeRegExp(target.titlePath.join(' ')) : `${escapeRegExp(target.titlePath.join(' '))} [\\s\\S]*`).join('|');
+	const selection = [...targets.values()]
+		.map(target => (target.kind === 'test' ? escapeRegExp(target.titlePath.join(' ')) : `${escapeRegExp(target.titlePath.join(' '))} [\\s\\S]*`))
+		.join('|');
 	return { byTitle, files, grep: args.grep ? `^(?=[\\s\\S]*(?:${args.grep}))(?:${selection})$` : `^(?:${selection})$`, targets: [...targets.values()] };
 }
 
@@ -852,23 +946,26 @@ function planRerun(targets: Map<string, IRerunTarget>): IRerunPlan {
 
  */
 function findPassedTargets(targets: Map<string, IRerunTarget>, result: { failures: IFailure[]; passed: IPassed[] }) {
-	return [...targets].filter(([, target]) => {
-		if (target.ambiguous) {
-			return false;
-		}
-		const failures = result.failures.filter(failure => failure.file === target.file);
-		const failedPaths = new Set(failures.map(failure => JSON.stringify(failure.titlePath)));
-		// A test that passes and then fails in teardown is reported both ways.
-		const passed = result.passed.filter(test => test.file === target.file && !test.ambiguous && !failedPaths.has(JSON.stringify(test.titlePath)));
-		if (target.kind === 'file') {
-			return failures.length === 0 && passed.length > 0;
-		}
-		if (target.kind === 'test') {
-			return passed.some(test => JSON.stringify(test.titlePath) === JSON.stringify(target.titlePath));
-		}
-		const isInSuite = (titlePath: string[]) => titlePath.length > target.titlePath.length && target.titlePath.every((title, index) => title === titlePath[index]);
-		return passed.some(test => isInSuite(test.titlePath)) && !failures.some(failure => isInSuite(failure.titlePath));
-	}).map(([key]) => key);
+	return [...targets]
+		.filter(([, target]) => {
+			if (target.ambiguous) {
+				return false;
+			}
+			const failures = result.failures.filter(failure => failure.file === target.file);
+			const failedPaths = new Set(failures.map(failure => JSON.stringify(failure.titlePath)));
+			// A test that passes and then fails in teardown is reported both ways.
+			const passed = result.passed.filter(test => test.file === target.file && !test.ambiguous && !failedPaths.has(JSON.stringify(test.titlePath)));
+			if (target.kind === 'file') {
+				return failures.length === 0 && passed.length > 0;
+			}
+			if (target.kind === 'test') {
+				return passed.some(test => JSON.stringify(test.titlePath) === JSON.stringify(target.titlePath));
+			}
+			const isInSuite = (titlePath: string[]) =>
+				titlePath.length > target.titlePath.length && target.titlePath.every((title, index) => title === titlePath[index]);
+			return passed.some(test => isInSuite(test.titlePath)) && !failures.some(failure => isInSuite(failure.titlePath));
+		})
+		.map(([key]) => key);
 }
 
 /**
@@ -900,7 +997,10 @@ function reportFlakyTests(records: Map<string, IRerunRecord>, browserName: strin
 
 	console.log(`\n[${browserName}] ${flaky.length} failed test(s) passed when rerun in a freshly launched browser. They are flaky:`);
 	for (const record of flaky) {
-		const failed = record.firstAttempt === record.lastAttempt ? `failed in attempt ${record.firstAttempt}` : `did not pass in attempts ${record.firstAttempt} to ${record.lastAttempt}`;
+		const failed =
+			record.firstAttempt === record.lastAttempt
+				? `failed in attempt ${record.firstAttempt}`
+				: `did not pass in attempts ${record.firstAttempt} to ${record.lastAttempt}`;
 		const message = `${describeTarget(record.target)} ${failed} and ${record.target.kind === 'file' ? 'its test file passed' : 'passed'} in attempt ${record.passedInAttempt}`;
 		console.log(`  ${message}`);
 		if (process.env.GITHUB_ACTIONS) {
@@ -926,62 +1026,65 @@ function describeTarget(target: IRerunTarget) {
 
  */
 function escapeRegExp(value: string) {
-	return value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replace(/[\n\r\u2028\u2029]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+	return value
+		.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+		.replace(/[\n\r\u2028\u2029]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
-testModules.then(async modules => {
-
-	if (runList) {
-		// the process that starts the workers reports the listed files they run
-		if (!worker) {
-			console.log(`Running the ${modules.length} browser test files of the ${runList.size} files listed in ${args.runList}`);
-		}
-		if (modules.length === 0) {
-			process.exit(0);
-		}
-	}
-
-	// With --runList, only as many workers as the listed test files that run need, see getWorkerCountForFiles
-	const workers = !workersApply ? 1 : runList ? getWorkerCountForFiles(workerCount, modules.length) : workerCount;
-
-	// run tests in selected browsers
-	const browsers = Array.isArray(args.browser)
-		? args.browser : [args.browser];
-
-	let messages: (string | undefined)[] = [];
-	let didFail = false;
-
-	try {
-		// The workers of a browser already use the CPUs, so browsers run one at a time with them, also when the cap or a short --runList leaves only one
-		if (args.sequential || workersApply) {
-			for (const browser of browsers) {
-				const [browserType, browserChannel] = browser.split('-');
-				messages.push(await runTestsWithReruns(modules, browserType, browserChannel, workers));
+testModules
+	.then(async modules => {
+		if (runList) {
+			// the process that starts the workers reports the listed files they run
+			if (!worker) {
+				console.log(`Running the ${modules.length} browser test files of the ${runList.size} files listed in ${args.runList}`);
 			}
-		} else {
-			messages = await Promise.all(browsers.map(async browser => {
-				const [browserType, browserChannel] = browser.split('-');
-				return await runTestsWithReruns(modules, browserType, browserChannel, 1);
-			}));
+			if (modules.length === 0) {
+				process.exit(0);
+			}
 		}
-	} catch (err) {
-		console.error(err);
+
+		// With --runList, only as many workers as the listed test files that run need, see getWorkerCountForFiles
+		const workers = !workersApply ? 1 : runList ? getWorkerCountForFiles(workerCount, modules.length) : workerCount;
+
+		// run tests in selected browsers
+		const browsers = Array.isArray(args.browser) ? args.browser : [args.browser];
+
+		let messages: (string | undefined)[] = [];
+		let didFail = false;
+
+		try {
+			// The workers of a browser already use the CPUs, so browsers run one at a time with them, also when the cap or a short --runList leaves only one
+			if (args.sequential || workersApply) {
+				for (const browser of browsers) {
+					const [browserType, browserChannel] = browser.split('-');
+					messages.push(await runTestsWithReruns(modules, browserType, browserChannel, workers));
+				}
+			} else {
+				messages = await Promise.all(
+					browsers.map(async browser => {
+						const [browserType, browserChannel] = browser.split('-');
+						return await runTestsWithReruns(modules, browserType, browserChannel, 1);
+					})
+				);
+			}
+		} catch (err) {
+			console.error(err);
+			if (!isDebug) {
+				process.exit(1);
+			}
+		}
+
+		// aftermath
+		for (const msg of messages) {
+			if (msg) {
+				didFail = true;
+				console.log(msg);
+			}
+		}
 		if (!isDebug) {
-			process.exit(1);
+			process.exit(didFail ? 1 : 0);
 		}
-	}
-
-	// aftermath
-	for (const msg of messages) {
-		if (msg) {
-			didFail = true;
-			console.log(msg);
-		}
-	}
-	if (!isDebug) {
-		process.exit(didFail ? 1 : 0);
-	}
-
-}).catch(err => {
-	console.error(err);
-});
+	})
+	.catch(err => {
+		console.error(err);
+	});

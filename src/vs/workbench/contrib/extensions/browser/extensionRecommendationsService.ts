@@ -4,8 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IExtensionManagementService, IExtensionGalleryService, InstallOperation, InstallExtensionResult } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionRecommendationsService, ExtensionRecommendationReason, IExtensionIgnoredRecommendationsService } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
+import {
+	IExtensionManagementService,
+	IExtensionGalleryService,
+	InstallOperation,
+	InstallExtensionResult
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	IExtensionRecommendationsService,
+	ExtensionRecommendationReason,
+	IExtensionIgnoredRecommendationsService
+} from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { shuffle } from '../../../../base/common/arrays.js';
@@ -31,7 +40,6 @@ import { IUserDataInitializationService } from '../../../services/userData/brows
 import { isString } from '../../../../base/common/types.js';
 
 export class ExtensionRecommendationsService extends Disposable implements IExtensionRecommendationsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	// Recommendations
@@ -61,7 +69,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 		@IExtensionRecommendationNotificationService private readonly extensionRecommendationNotificationService: IExtensionRecommendationNotificationService,
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IRemoteExtensionsScannerService private readonly remoteExtensionsScannerService: IRemoteExtensionsScannerService,
-		@IUserDataInitializationService private readonly userDataInitializationService: IUserDataInitializationService,
+		@IUserDataInitializationService private readonly userDataInitializationService: IUserDataInitializationService
 	) {
 		super();
 
@@ -93,8 +101,11 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 			await Promise.allSettled([
 				this.remoteExtensionsScannerService.whenExtensionsReady(),
 				this.userDataInitializationService.whenInitializationFinished(),
-				this.lifecycleService.when(LifecyclePhase.Restored)]);
-		} catch (error) { /* ignore */ }
+				this.lifecycleService.when(LifecyclePhase.Restored)
+			]);
+		} catch (error) {
+			/* ignore */
+		}
 
 		// activate all recommendations
 		await Promise.all([
@@ -107,7 +118,13 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 			this.remoteRecommendations.activate()
 		]);
 
-		this._register(Event.any(this.workspaceRecommendations.onDidChangeRecommendations, this.configBasedRecommendations.onDidChangeRecommendations, this.extensionRecommendationsManagementService.onDidChangeIgnoredRecommendations)(() => this._onDidChangeRecommendations.fire()));
+		this._register(
+			Event.any(
+				this.workspaceRecommendations.onDidChangeRecommendations,
+				this.configBasedRecommendations.onDidChangeRecommendations,
+				this.extensionRecommendationsManagementService.onDidChangeIgnoredRecommendations
+			)(() => this._onDidChangeRecommendations.fire())
+		);
 
 		this.promptWorkspaceRecommendations();
 	}
@@ -133,7 +150,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 			...this.workspaceRecommendations.recommendations,
 			...this.keymapRecommendations.recommendations,
 			...this.languageRecommendations.recommendations,
-			...this.webRecommendations.recommendations,
+			...this.webRecommendations.recommendations
 		];
 
 		for (const { extension, reason } of allRecommendations) {
@@ -174,7 +191,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 		const recommendations = [
 			...this.fileBasedRecommendations.importantRecommendations,
 			...this.configBasedRecommendations.importantRecommendations,
-			...this.exeBasedRecommendations.importantRecommendations,
+			...this.exeBasedRecommendations.importantRecommendations
 		];
 
 		const extensionIds = this.toExtensionIds(recommendations);
@@ -214,7 +231,8 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 
 	async getExeBasedRecommendations(exe?: string): Promise<{ important: string[]; others: string[] }> {
 		await this.exeBasedRecommendations.activate();
-		const { important, others } = exe ? this.exeBasedRecommendations.getRecommendations(exe)
+		const { important, others } = exe
+			? this.exeBasedRecommendations.getRecommendations(exe)
 			: { important: this.exeBasedRecommendations.importantRecommendations, others: this.exeBasedRecommendations.otherRecommendations };
 		return { important: this.toExtensionIds(important), others: this.toExtensionIds(others) };
 	}
@@ -238,7 +256,10 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 							]
 						}
 					*/
-					this.telemetryService.publicLog('extensionGallery:install:recommendations', { ...e.source.telemetryData, recommendationReason: recommendationReason.reasonId });
+					this.telemetryService.publicLog('extensionGallery:install:recommendations', {
+						...e.source.telemetryData,
+						recommendationReason: recommendationReason.reasonId
+					});
 				}
 			}
 		}
@@ -263,7 +284,10 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
 		const allowedRecommendations = [
 			...this.workspaceRecommendations.recommendations,
 			...this.configBasedRecommendations.importantRecommendations.filter(
-				recommendation => !recommendation.whenNotInstalled || recommendation.whenNotInstalled.every(id => installed.every(local => !areSameExtensions(local.identifier, { id }))))
+				recommendation =>
+					!recommendation.whenNotInstalled ||
+					recommendation.whenNotInstalled.every(id => installed.every(local => !areSameExtensions(local.identifier, { id })))
+			)
 		]
 			.map(({ extension }) => extension)
 			.filter(extension => !isString(extension) || this.isExtensionAllowedToBeRecommended(extension));

@@ -45,8 +45,8 @@ export class InlineChatSessionResolver implements IInlineChatSessionResolver {
 	constructor(
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
 		@IChatService private readonly _chatService: IChatService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {}
 
 	async resolve(token: CancellationToken, languageId: string | undefined, targetUri: URI): Promise<IInlineChatSessionResolution | undefined> {
 		if (token.isCancellationRequested) {
@@ -60,12 +60,18 @@ export class InlineChatSessionResolver implements IInlineChatSessionResolver {
 		const didAttemptAgentHost = contribution?.locations?.includes(ChatAgentLocation.EditorInline) === true;
 		if (didAttemptAgentHost) {
 			try {
-				const item = await this._chatSessionsService.createNewChatSessionItem(SessionType.AgentHostCopilot, {
-					prompt: '',
-					isEphemeral: true,
-					_meta: meta,
-				}, token);
-				modelRef = item && await this._chatService.acquireOrLoadSession(item.resource, ChatAgentLocation.EditorInline, token, 'InlineChatSessionResolver#resolve');
+				const item = await this._chatSessionsService.createNewChatSessionItem(
+					SessionType.AgentHostCopilot,
+					{
+						prompt: '',
+						isEphemeral: true,
+						_meta: meta
+					},
+					token
+				);
+				modelRef =
+					item &&
+					(await this._chatService.acquireOrLoadSession(item.resource, ChatAgentLocation.EditorInline, token, 'InlineChatSessionResolver#resolve'));
 			} catch (error) {
 				if (isCancellationError(error) || token.isCancellationRequested) {
 					throw error;
@@ -85,7 +91,7 @@ export class InlineChatSessionResolver implements IInlineChatSessionResolver {
 
 		modelRef = this._chatService.startNewLocalSession(ChatAgentLocation.EditorInline, {
 			canUseTools: false /* SEE https://github.com/microsoft/vscode/issues/279946 */,
-			sessionTypeSelectionReason: didAttemptAgentHost ? getLocalFallbackSessionTypeSelectionReason(SessionType.AgentHostCopilot, false) : undefined,
+			sessionTypeSelectionReason: didAttemptAgentHost ? getLocalFallbackSessionTypeSelectionReason(SessionType.AgentHostCopilot, false) : undefined
 		});
 		if (token.isCancellationRequested) {
 			modelRef.dispose();

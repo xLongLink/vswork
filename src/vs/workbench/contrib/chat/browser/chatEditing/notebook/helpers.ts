@@ -4,15 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { NotebookTextModel } from '../../../../notebook/common/model/notebookTextModel.js';
-import { CellEditType, ICell, ICellDto2, ICellEditOperation, ICellReplaceEdit, NotebookCellsChangeType, NotebookCellsModelMoveEvent, NotebookCellTextModelSplice, NotebookTextModelChangedEvent } from '../../../../notebook/common/notebookCommon.js';
+import {
+	CellEditType,
+	ICell,
+	ICellDto2,
+	ICellEditOperation,
+	ICellReplaceEdit,
+	NotebookCellsChangeType,
+	NotebookCellsModelMoveEvent,
+	NotebookCellTextModelSplice,
+	NotebookTextModelChangedEvent
+} from '../../../../notebook/common/notebookCommon.js';
 import { ICellDiffInfo, sortCellChanges } from './notebookCellChanges.js';
 
-
-export function adjustCellDiffForRevertingADeletedCell(originalCellIndex: number,
+export function adjustCellDiffForRevertingADeletedCell(
+	originalCellIndex: number,
 	cellDiffInfo: ICellDiffInfo[],
 	cellToInsert: ICellDto2,
 	applyEdits: typeof NotebookTextModel.prototype.applyEdits,
-	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo,
+	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo
 ): ICellDiffInfo[] {
 	cellDiffInfo = sortCellChanges(cellDiffInfo);
 	const indexOfEntry = cellDiffInfo.findIndex(d => d.originalCellIndex === originalCellIndex);
@@ -29,7 +39,7 @@ export function adjustCellDiffForRevertingADeletedCell(originalCellIndex: number
 			continue;
 		}
 		if (i === indexOfEntry) {
-			const edit: ICellReplaceEdit = { cells: [cellToInsert], count: 0, editType: CellEditType.Replace, index: modifiedCellIndex + 1, };
+			const edit: ICellReplaceEdit = { cells: [cellToInsert], count: 0, editType: CellEditType.Replace, index: modifiedCellIndex + 1 };
 			applyEdits([edit], true, undefined, () => undefined, undefined, true);
 			cellDiffInfo[i] = createModifiedCellDiffInfo(modifiedCellIndex + 1, originalCellIndex);
 			continue;
@@ -45,9 +55,10 @@ export function adjustCellDiffForRevertingADeletedCell(originalCellIndex: number
 	return cellDiffInfo;
 }
 
-export function adjustCellDiffForRevertingAnInsertedCell(modifiedCellIndex: number,
+export function adjustCellDiffForRevertingAnInsertedCell(
+	modifiedCellIndex: number,
 	cellDiffInfo: ICellDiffInfo[],
-	applyEdits: typeof NotebookTextModel.prototype.applyEdits,
+	applyEdits: typeof NotebookTextModel.prototype.applyEdits
 ): ICellDiffInfo[] {
 	if (modifiedCellIndex === -1) {
 		// Not possible.
@@ -62,21 +73,22 @@ export function adjustCellDiffForRevertingAnInsertedCell(modifiedCellIndex: numb
 			if (d.type !== 'delete' && d.modifiedCellIndex > modifiedCellIndex) {
 				return {
 					...d,
-					modifiedCellIndex: d.modifiedCellIndex - 1,
+					modifiedCellIndex: d.modifiedCellIndex - 1
 				};
 			}
 			return d;
 		});
-	const edit: ICellReplaceEdit = { cells: [], count: 1, editType: CellEditType.Replace, index: modifiedCellIndex, };
+	const edit: ICellReplaceEdit = { cells: [], count: 1, editType: CellEditType.Replace, index: modifiedCellIndex };
 	applyEdits([edit], true, undefined, () => undefined, undefined, true);
 	return cellDiffInfo;
 }
 
-export function adjustCellDiffForKeepingAnInsertedCell(modifiedCellIndex: number,
+export function adjustCellDiffForKeepingAnInsertedCell(
+	modifiedCellIndex: number,
 	cellDiffInfo: ICellDiffInfo[],
 	cellToInsert: ICellDto2,
 	applyEdits: typeof NotebookTextModel.prototype.applyEdits,
-	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo,
+	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo
 ): ICellDiffInfo[] {
 	cellDiffInfo = sortCellChanges(cellDiffInfo);
 	if (modifiedCellIndex === -1) {
@@ -111,12 +123,13 @@ export function adjustCellDiffForKeepingAnInsertedCell(modifiedCellIndex: number
 	return cellDiffInfo;
 }
 
-export function adjustCellDiffAndOriginalModelBasedOnCellAddDelete(change: NotebookCellTextModelSplice<ICell>,
+export function adjustCellDiffAndOriginalModelBasedOnCellAddDelete(
+	change: NotebookCellTextModelSplice<ICell>,
 	cellDiffInfo: ICellDiffInfo[],
 	modifiedModelCellCount: number,
 	originalModelCellCount: number,
 	applyEdits: typeof NotebookTextModel.prototype.applyEdits,
-	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo,
+	createModifiedCellDiffInfo: (modifiedCellIndex: number, originalCellIndex: number) => ICellDiffInfo
 ): ICellDiffInfo[] {
 	cellDiffInfo = sortCellChanges(cellDiffInfo);
 	const numberOfCellsInserted = change[2].length;
@@ -249,7 +262,10 @@ export function adjustCellDiffAndOriginalModelBasedOnCellAddDelete(change: Noteb
  * and generate edits for the old notebook (if required).
  * TODO@DonJayamanne Handle bulk moves (movements of more than 1 cell).
  */
-export function adjustCellDiffAndOriginalModelBasedOnCellMovements(event: NotebookCellsModelMoveEvent<ICell>, cellDiffInfo: ICellDiffInfo[]): [ICellDiffInfo[], ICellEditOperation[]] | undefined {
+export function adjustCellDiffAndOriginalModelBasedOnCellMovements(
+	event: NotebookCellsModelMoveEvent<ICell>,
+	cellDiffInfo: ICellDiffInfo[]
+): [ICellDiffInfo[], ICellEditOperation[]] | undefined {
 	const minimumIndex = Math.min(event.index, event.newIdx);
 	const maximumIndex = Math.max(event.index, event.newIdx);
 	const cellDiffs = cellDiffInfo.slice();
@@ -262,7 +278,6 @@ export function adjustCellDiffAndOriginalModelBasedOnCellMovements(event: Notebo
 	// Besides we'll be updating the values of this object in place.
 	const entryToBeMoved = { ...cellDiffs[indexOfEntry] };
 	const moveDirection = event.newIdx > event.index ? 'down' : 'up';
-
 
 	const startIndex = cellDiffs.findIndex(d => d.modifiedCellIndex === minimumIndex);
 	const endIndex = cellDiffs.findIndex(d => d.modifiedCellIndex === maximumIndex);
@@ -310,7 +325,14 @@ export function adjustCellDiffAndOriginalModelBasedOnCellMovements(event: Notebo
 		// If we're moving a new cell up/down, then we need just adjust just the modified indexes of the cells in between.
 		// If we're moving an existing up/down, then we need to adjust the original indexes as well.
 		if (typeof entryToBeMoved.originalCellIndex === 'number') {
-			entryToBeMoved.originalCellIndex = cellDiffs.slice(0, endIndex).reduce((lastOriginalIndex, diff) => typeof diff.originalCellIndex === 'number' ? Math.max(lastOriginalIndex, diff.originalCellIndex) : lastOriginalIndex, -1) + 1;
+			entryToBeMoved.originalCellIndex =
+				cellDiffs
+					.slice(0, endIndex)
+					.reduce(
+						(lastOriginalIndex, diff) =>
+							typeof diff.originalCellIndex === 'number' ? Math.max(lastOriginalIndex, diff.originalCellIndex) : lastOriginalIndex,
+						-1
+					) + 1;
 		}
 	} else {
 		cellDiffs.splice(endIndex, 1);
@@ -318,13 +340,25 @@ export function adjustCellDiffAndOriginalModelBasedOnCellMovements(event: Notebo
 		// If we're moving a new cell up/down, then we need just adjust just the modified indexes of the cells in between.
 		// If we're moving an existing up/down, then we need to adjust the original indexes as well.
 		if (typeof entryToBeMoved.originalCellIndex === 'number') {
-			entryToBeMoved.originalCellIndex = cellDiffs.slice(0, startIndex).reduce((lastOriginalIndex, diff) => typeof diff.originalCellIndex === 'number' ? Math.max(lastOriginalIndex, diff.originalCellIndex) : lastOriginalIndex, -1) + 1;
+			entryToBeMoved.originalCellIndex =
+				cellDiffs
+					.slice(0, startIndex)
+					.reduce(
+						(lastOriginalIndex, diff) =>
+							typeof diff.originalCellIndex === 'number' ? Math.max(lastOriginalIndex, diff.originalCellIndex) : lastOriginalIndex,
+						-1
+					) + 1;
 		}
 	}
 
 	// If this is a new cell that we're moving, and there are no existing cells in between, then we can just move the new cell.
 	// I.e. no need to update the original notebook model.
-	if (typeof entryToBeMoved.originalCellIndex === 'number' && originalCellsWereEffected && typeof originalCellIndex === 'number' && entryToBeMoved.originalCellIndex !== originalCellIndex) {
+	if (
+		typeof entryToBeMoved.originalCellIndex === 'number' &&
+		originalCellsWereEffected &&
+		typeof originalCellIndex === 'number' &&
+		entryToBeMoved.originalCellIndex !== originalCellIndex
+	) {
 		const edit: ICellEditOperation = {
 			editType: CellEditType.Move,
 			index: originalCellIndex,
@@ -355,16 +389,17 @@ export function isTransientIPyNbExtensionEvent(notebookKind: string, e: Notebook
 	if (notebookKind !== 'jupyter-notebook') {
 		return false;
 	}
-	if (e.rawEvents.every(event => {
-		if (event.kind !== NotebookCellsChangeType.ChangeCellMetadata) {
-			return false;
-		}
-		if (JSON.stringify(event.metadata || {}) === JSON.stringify({ execution_count: null, metadata: {} })) {
+	if (
+		e.rawEvents.every(event => {
+			if (event.kind !== NotebookCellsChangeType.ChangeCellMetadata) {
+				return false;
+			}
+			if (JSON.stringify(event.metadata || {}) === JSON.stringify({ execution_count: null, metadata: {} })) {
+				return true;
+			}
 			return true;
-		}
-		return true;
-
-	})) {
+		})
+	) {
 		return true;
 	}
 
@@ -393,5 +428,4 @@ export function calculateNotebookRewriteRatio(cellsDiff: ICellDiffInfo[], origin
 
 	const totalNumberOfLines = modifiedModel.cells.reduce((totalLines, cell) => totalLines + (cell.textModel?.getLineCount() ?? 0), 0);
 	return totalNumberOfLines === 0 ? 0 : Math.min(1, totalNumberOfUpdatedLines / totalNumberOfLines);
-
 }

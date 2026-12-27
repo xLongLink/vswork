@@ -12,7 +12,6 @@ import { IExtensionGalleryManifest, IExtensionGalleryManifestService, ExtensionG
 import { ExtensionGalleryManifestService } from './extensionGalleryManifestService.js';
 
 export class ExtensionGalleryManifestIPCService extends ExtensionGalleryManifestService implements IExtensionGalleryManifestService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _onDidChangeExtensionGalleryManifest = this._register(new Emitter<IExtensionGalleryManifest | null>());
@@ -31,7 +30,7 @@ export class ExtensionGalleryManifestIPCService extends ExtensionGalleryManifest
 	constructor(
 		server: IChannelServer<unknown>,
 		@ILogService private readonly logService: ILogService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super(productService);
 		server.registerChannel('extensionGalleryManifest', {
@@ -39,7 +38,8 @@ export class ExtensionGalleryManifestIPCService extends ExtensionGalleryManifest
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			call: async (context: any, command: string, args?: any): Promise<any> => {
 				switch (command) {
-					case 'setExtensionGalleryManifest': return Promise.resolve(this.setExtensionGalleryManifest(args[0], args[1], args[2]));
+					case 'setExtensionGalleryManifest':
+						return Promise.resolve(this.setExtensionGalleryManifest(args[0], args[1], args[2]));
 				}
 				throw new Error('Invalid call');
 			}
@@ -51,7 +51,11 @@ export class ExtensionGalleryManifestIPCService extends ExtensionGalleryManifest
 		return this._extensionGalleryManifest ?? null;
 	}
 
-	private setExtensionGalleryManifest(manifest: IExtensionGalleryManifest | null, accessToken: string | undefined, serviceIndexUrl: string | undefined): void {
+	private setExtensionGalleryManifest(
+		manifest: IExtensionGalleryManifest | null,
+		accessToken: string | undefined,
+		serviceIndexUrl: string | undefined
+	): void {
 		this.logService.trace(`[Marketplace] Setting manifest ${manifest ? 'available' : 'unavailable'}`);
 		this.setAuthorization(accessToken, serviceIndexUrl);
 		this._extensionGalleryManifest = manifest;
@@ -59,5 +63,4 @@ export class ExtensionGalleryManifestIPCService extends ExtensionGalleryManifest
 		this._onDidChangeExtensionGalleryManifestStatus.fire(this.extensionGalleryManifestStatus);
 		this.barrier.open();
 	}
-
 }

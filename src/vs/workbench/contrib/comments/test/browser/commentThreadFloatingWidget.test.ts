@@ -43,7 +43,23 @@ import { CommentMenus } from '../../browser/commentMenus.js';
 import { ICommentService } from '../../browser/commentService.js';
 import { CommentThreadConnector } from '../../browser/commentThreadConnector.js';
 import { ICommentThreadFloatingWidgetHost, ReviewFloatingWidget } from '../../browser/commentThreadFloatingWidget.js';
-import { computeFloatingWidgetPlacement, FloatingWidgetSizeModel, getCenteredTop, getConnectorPath, getConnectorPoints, getDefaultFloatingWidgetWidth, getPlacementBesideLines, getRevealScrollTop, getRowsOutlinePath, getViewZoneOffset, getWidthBesideCode, IFloatingWidgetPlacementRequest, IRect, isInTheWayOf, shouldDockFloatingWidgets } from '../../browser/commentThreadFloatingWidgetLayout.js';
+import {
+	computeFloatingWidgetPlacement,
+	FloatingWidgetSizeModel,
+	getCenteredTop,
+	getConnectorPath,
+	getConnectorPoints,
+	getDefaultFloatingWidgetWidth,
+	getPlacementBesideLines,
+	getRevealScrollTop,
+	getRowsOutlinePath,
+	getViewZoneOffset,
+	getWidthBesideCode,
+	IFloatingWidgetPlacementRequest,
+	IRect,
+	isInTheWayOf,
+	shouldDockFloatingWidgets
+} from '../../browser/commentThreadFloatingWidgetLayout.js';
 import { FloatingWidgetDockZone, FloatingWidgetRoom } from '../../browser/commentThreadFloatingWidgetRoom.js';
 import { SimpleCommentEditor } from '../../browser/simpleCommentEditor.js';
 import '../../browser/media/review.css';
@@ -56,7 +72,14 @@ suite('Comment thread floating widget', () => {
 	 * Creates an editor with a view, which view zones need, in the given container.
 	 */
 	function createEditor(disposables: Pick<DisposableStore, 'add'>, container: HTMLElement, text: string, height: number): ICodeEditor {
-		const editor = disposables.add(createCodeEditorServices(disposables).createInstance(CodeEditorWidget, container, { dimension: { width: 400, height }, lineHeight: 20 }, { contributions: [] }));
+		const editor = disposables.add(
+			createCodeEditorServices(disposables).createInstance(
+				CodeEditorWidget,
+				container,
+				{ dimension: { width: 400, height }, lineHeight: 20 },
+				{ contributions: [] }
+			)
+		);
 		editor.setModel(disposables.add(createTextModel(text)));
 		return editor;
 	}
@@ -86,7 +109,12 @@ suite('Comment thread floating widget', () => {
 	/**
 	 * Displays a real floating widget for a thread with the given comments.
 	 */
-	async function createFloatingWidget(comments: Comment[] = [], commentService: Partial<ICommentService> = {}, contextMenuService: Partial<IContextMenuService> = {}, options: IFloatingWidgetOptions = {}) {
+	async function createFloatingWidget(
+		comments: Comment[] = [],
+		commentService: Partial<ICommentService> = {},
+		contextMenuService: Partial<IContextMenuService> = {},
+		options: IFloatingWidgetOptions = {}
+	) {
 		const container = dom.append(mainWindow.document.body, dom.$('div'));
 		container.classList.add('monaco-workbench');
 		container.style.setProperty('--vscode-focusBorder', 'rgb(0, 120, 212)');
@@ -100,23 +128,25 @@ suite('Comment thread floating widget', () => {
 		instantiationService.stub(ICommentService, {
 			getCommentMenus: () => menus,
 			getCommentController: () => undefined,
-			setCurrentCommentThread: () => { },
-			setActiveEditingCommentThread: () => { },
-			setActiveCommentAndThread: async () => { },
+			setCurrentCommentThread: () => {},
+			setActiveEditingCommentThread: () => {},
+			setActiveCommentAndThread: async () => {},
 			hasReactionHandler: () => false,
-			...commentService,
+			...commentService
 		});
 		const replyModel = store.add(createTextModel(''));
 		// The reply's comment editor is a plain editor, which is moved into the reply once the reply is created.
-		const replyEditor = options.canReply ? store.add(instantiationService.createInstance(CodeEditorWidget, dom.$('div'), {}, { contributions: [] })) : undefined;
+		const replyEditor = options.canReply
+			? store.add(instantiationService.createInstance(CodeEditorWidget, dom.$('div'), {}, { contributions: [] }))
+			: undefined;
 		if (replyEditor) {
 			instantiationService.stubInstance(SimpleCommentEditor, replyEditor);
 			instantiationService.stub(ITextModelService, {
 				createModelReference: async () => ({
-					object: new class extends mock<IResolvedTextEditorModel>() {
+					object: new (class extends mock<IResolvedTextEditorModel>() {
 						override readonly textEditorModel = replyModel;
-					},
-					dispose: () => { }
+					})(),
+					dispose: () => {}
 				})
 			});
 		}
@@ -127,12 +157,25 @@ suite('Comment thread floating widget', () => {
 		}
 		let editor: ICodeEditor;
 		if (options.multiDiffEditor) {
-			editor = await createMultiDiffEditor(instantiationService, container, options.multiDiffEditor.originalText, options.text ?? 'example', options.multiDiffEditor.size);
+			editor = await createMultiDiffEditor(
+				instantiationService,
+				container,
+				options.multiDiffEditor.originalText,
+				options.text ?? 'example',
+				options.multiDiffEditor.size
+			);
 		} else {
-			editor = store.add(instantiationService.createInstance(CodeEditorWidget, view ?? container, { dimension: options.editorSize ?? { width: 1200, height: 600 }, lineHeight: 20 }, { contributions: [] }));
+			editor = store.add(
+				instantiationService.createInstance(
+					CodeEditorWidget,
+					view ?? container,
+					{ dimension: options.editorSize ?? { width: 1200, height: 600 }, lineHeight: 20 },
+					{ contributions: [] }
+				)
+			);
 			editor.setModel(store.add(createTextModel(options.text ?? 'example')));
 		}
-		const thread = new class extends mock<CommentThread<IRange>>() {
+		const thread = new (class extends mock<CommentThread<IRange>>() {
 			override readonly onDidChangeComments = VSCodeEvent.None;
 			override readonly onDidChangeCanReply = VSCodeEvent.None;
 			override readonly onDidChangeLabel = VSCodeEvent.None;
@@ -145,18 +188,20 @@ suite('Comment thread floating widget', () => {
 			override readonly canReply = !!options.canReply;
 			override readonly range = options.range;
 			override readonly resource = editor.getModel()!.uri.toString();
-			override isDocumentCommentThread(): this is CommentThread<IRange> { return true; }
-		}();
+			override isDocumentCommentThread(): this is CommentThread<IRange> {
+				return true;
+			}
+		})();
 		// The room asks for the widget's area when it makes room for it, at an animation frame after the widget is shown.
 		const room = view || options.multiDiffEditor ? store.add(new FloatingWidgetRoom(editor, () => [widget.getDocumentRect()])) : undefined;
 		const host: ICommentThreadFloatingWidgetHost = {
 			getLayout: () => undefined,
-			setLayout: () => { },
+			setLayout: () => {},
 			getLastChosenSize: () => ({}),
-			setLastChosenSize: () => { },
-			addWidget: () => toDisposable(() => { }),
+			setLastChosenSize: () => {},
+			addWidget: () => toDisposable(() => {}),
 			getOtherWidgets: () => [],
-			getRoom: () => room,
+			getRoom: () => room
 		};
 		const widget = store.add(instantiationService.createInstance(ReviewFloatingWidget, editor, 'test', thread, undefined, undefined, host));
 		await widget.display(options.range, false);
@@ -171,40 +216,60 @@ suite('Comment thread floating widget', () => {
 	 * Shows a file in the inline view of a real multi diff editor of the given size, and returns the editor of its
 	 * modified text.
 	 */
-	async function createMultiDiffEditor(instantiationService: TestInstantiationService, container: HTMLElement, originalText: string, modifiedText: string, size: dom.IDimension): Promise<ICodeEditor> {
+	async function createMultiDiffEditor(
+		instantiationService: TestInstantiationService,
+		container: HTMLElement,
+		originalText: string,
+		modifiedText: string,
+		size: dom.IDimension
+	): Promise<ICodeEditor> {
 		// Unlike test editors, the editors of a multi diff editor have every registered editor contribution, and create
 		// most of them when the window is idle. A run of all test files registers contributions that need services that
 		// this test does not provide.
 		store.add(installFakeRunWhenIdle(() => Disposable.None));
-		instantiationService.stub(IAccessibilitySignalService, new class extends mock<IAccessibilitySignalService>() { }());
+		instantiationService.stub(IAccessibilitySignalService, new (class extends mock<IAccessibilitySignalService>() {})());
 		instantiationService.stub(IActionViewItemService, new NullActionViewItemService());
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() {
-			override show() { return emptyProgressRunner; }
-		}());
+		instantiationService.stub(
+			IEditorProgressService,
+			new (class extends mock<IEditorProgressService>() {
+				override show() {
+					return emptyProgressRunner;
+				}
+			})()
+		);
 		instantiationService.stub(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		const original = instantiateTextModel(instantiationService, originalText, undefined, undefined, URI.parse('inmemory://original/file.js'));
 		const modified = instantiateTextModel(instantiationService, modifiedText, undefined, undefined, URI.parse('inmemory://modified/file.js'));
-		const document = store.add(RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-			original: new DiffItemSource(original.uri, original),
-			modified: new DiffItemSource(modified.uri, modified),
-		}, { dispose() { } }));
+		const document = store.add(
+			RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+				{
+					original: new DiffItemSource(original.uri, original),
+					modified: new DiffItemSource(modified.uri, modified)
+				},
+				{ dispose() {} }
+			)
+		);
 		// Like an editor pane, the element that the multi diff editor is shown in has the size it's laid out at.
 		const host = dom.append(container, dom.$('div'));
 		host.style.width = `${size.width}px`;
 		host.style.height = `${size.height}px`;
-		const multiDiffEditor = instantiationService.createInstance(MultiDiffEditorWidget, host, {} satisfies IWorkbenchUIElementFactory, { variant: 'noCardsNonCompact' });
+		const multiDiffEditor = instantiationService.createInstance(MultiDiffEditorWidget, host, {} satisfies IWorkbenchUIElementFactory, {
+			variant: 'noCardsNonCompact'
+		});
 		multiDiffEditor.setRenderSideBySide(false);
 		multiDiffEditor.layout(new dom.Dimension(size.width, size.height));
 		const viewModel = multiDiffEditor.createViewModel({ documents: new ValueWithChangeEvent<readonly RefCounted<IDocumentDiffItem>[]>([document]) });
 		// The diff editors release the models once the multi diff editor no longer shows them.
-		store.add(toDisposable(() => {
-			multiDiffEditor.setViewModel(undefined);
-			multiDiffEditor.dispose();
-			viewModel.dispose();
-			original.dispose();
-			modified.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				multiDiffEditor.setViewModel(undefined);
+				multiDiffEditor.dispose();
+				viewModel.dispose();
+				original.dispose();
+				modified.dispose();
+			})
+		);
 		const [item] = await waitForState(viewModel.items, items => items.length === 1);
 		await waitForState(item.diffEditorViewModel.isDiffUpToDate, isUpToDate => isUpToDate);
 		multiDiffEditor.setViewModel(viewModel);
@@ -249,7 +314,8 @@ suite('Comment thread floating widget', () => {
 			const outside = dom.append(mainWindow.document.body, dom.$('button'));
 			store.add(toDisposable(() => outside.remove()));
 
-			const pointerDown = (target: HTMLElement, button: number) => target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button, buttons: button === 0 ? 1 : 2, pointerId: 1 }));
+			const pointerDown = (target: HTMLElement, button: number) =>
+				target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button, buttons: button === 0 ? 1 : 2, pointerId: 1 }));
 			const pointerUp = () => header.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 }));
 			const canAssertFocusExit = mainWindow.document.hasFocus();
 			outside.focus();
@@ -260,9 +326,14 @@ suite('Comment thread floating widget', () => {
 			pointerDown(header, 0);
 			const focusBoundary = () => ({
 				frame: mainWindow.getComputedStyle(card).borderColor,
-				bodyOutline: mainWindow.getComputedStyle(body).outlineStyle,
+				bodyOutline: mainWindow.getComputedStyle(body).outlineStyle
 			});
-			const duringDrag = { focused: mainWindow.document.activeElement === body, active: !!container.querySelector('.comment-thread-floating-connector.active'), dragging: card.classList.contains('dragging'), boundary: focusBoundary() };
+			const duringDrag = {
+				focused: mainWindow.document.activeElement === body,
+				active: !!container.querySelector('.comment-thread-floating-connector.active'),
+				dragging: card.classList.contains('dragging'),
+				boundary: focusBoundary()
+			};
 			const initialTop = widget.getDocumentRect()!.top;
 			header.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, buttons: 1, pointerId: 1, clientY: 40 }));
 			const moved = widget.getDocumentRect()!.top > initialTop;
@@ -276,16 +347,28 @@ suite('Comment thread floating widget', () => {
 			await new Promise<void>(resolve => mainWindow.setTimeout(resolve, 0));
 			const inactiveAfterBlur = canAssertFocusExit ? !container.querySelector('.comment-thread-floating-connector.active') : undefined;
 
-			assert.deepStrictEqual({ secondaryPreservesFocus, actionPreservesFocus, duringDrag, moved, afterDrag, preservesControlFocus, inactiveAfterBlur, blurredBoundary: focusBoundary() }, {
-				secondaryPreservesFocus: true,
-				actionPreservesFocus: true,
-				duringDrag: { focused: true, active: true, dragging: true, boundary: { frame: 'rgb(0, 120, 212)', bodyOutline: 'none' } },
-				moved: true,
-				afterDrag: { focused: true, dragging: false, boundary: { frame: 'rgb(0, 120, 212)', bodyOutline: 'none' } },
-				preservesControlFocus: true,
-				inactiveAfterBlur: canAssertFocusExit ? true : undefined,
-				blurredBoundary: { frame: 'rgb(85, 85, 85)', bodyOutline: 'none' },
-			});
+			assert.deepStrictEqual(
+				{
+					secondaryPreservesFocus,
+					actionPreservesFocus,
+					duringDrag,
+					moved,
+					afterDrag,
+					preservesControlFocus,
+					inactiveAfterBlur,
+					blurredBoundary: focusBoundary()
+				},
+				{
+					secondaryPreservesFocus: true,
+					actionPreservesFocus: true,
+					duringDrag: { focused: true, active: true, dragging: true, boundary: { frame: 'rgb(0, 120, 212)', bodyOutline: 'none' } },
+					moved: true,
+					afterDrag: { focused: true, dragging: false, boundary: { frame: 'rgb(0, 120, 212)', bodyOutline: 'none' } },
+					preservesControlFocus: true,
+					inactiveAfterBlur: canAssertFocusExit ? true : undefined,
+					blurredBoundary: { frame: 'rgb(85, 85, 85)', bodyOutline: 'none' }
+				}
+			);
 		});
 	});
 
@@ -297,21 +380,36 @@ suite('Comment thread floating widget', () => {
 			const picker = message.querySelector<HTMLElement>('.toolbar-toggle-pickReactions')!;
 			const actions = message.querySelector<HTMLElement>('.comment-actions')!;
 
-			assert.deepStrictEqual({
-				titleOrder: [...message.querySelector('.comment-title')!.children].map(child => child.className),
-				pickerBeforeActions: !!(picker.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
-				pickerLeftOfActions: picker.getBoundingClientRect().right <= actions.getBoundingClientRect().left,
-			}, {
-				titleOrder: ['', 'comment-reactions picker-only', 'comment-actions'],
-				pickerBeforeActions: true,
-				pickerLeftOfActions: true,
-			});
+			assert.deepStrictEqual(
+				{
+					titleOrder: [...message.querySelector('.comment-title')!.children].map(child => child.className),
+					pickerBeforeActions: !!(picker.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING),
+					pickerLeftOfActions: picker.getBoundingClientRect().right <= actions.getBoundingClientRect().left
+				},
+				{
+					titleOrder: ['', 'comment-reactions picker-only', 'comment-actions'],
+					pickerBeforeActions: true,
+					pickerLeftOfActions: true
+				}
+			);
 		});
 
 		test('sizes its menu to the emoji', async () => {
-			const comment: Comment = { uniqueIdInThread: 1, body: 'Looks good', userName: 'Reviewer', commentReactions: [{ label: '👍', count: 0, hasReacted: false }, { label: '🎉', count: 0, hasReacted: false }] };
+			const comment: Comment = {
+				uniqueIdInThread: 1,
+				body: 'Looks good',
+				userName: 'Reviewer',
+				commentReactions: [
+					{ label: '👍', count: 0, hasReacted: false },
+					{ label: '🎉', count: 0, hasReacted: false }
+				]
+			};
 			const menuDelegates: (IContextMenuDelegate | IContextMenuMenuDelegate)[] = [];
-			const { container } = await createFloatingWidget([comment], { hasReactionHandler: () => true }, { showContextMenu: delegate => menuDelegates.push(delegate) });
+			const { container } = await createFloatingWidget(
+				[comment],
+				{ hasReactionHandler: () => true },
+				{ showContextMenu: delegate => menuDelegates.push(delegate) }
+			);
 			container.querySelector<HTMLElement>('.toolbar-toggle-pickReactions')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
 			const delegate = menuDelegates[0];
 			assert.ok(delegate.getActions);
@@ -320,13 +418,16 @@ suite('Comment thread floating widget', () => {
 			menuContainer.style.position = 'absolute';
 			const menu = store.add(new Menu(menuContainer, delegate.getActions(), {}, defaultMenuStyles));
 
-			assert.deepStrictEqual({
-				labels: [...menu.getContainer().querySelectorAll('.action-label')].map(label => label.textContent),
-				fitsEmoji: menu.getContainer().getBoundingClientRect().width < 60,
-			}, {
-				labels: ['👍', '🎉'],
-				fitsEmoji: true,
-			});
+			assert.deepStrictEqual(
+				{
+					labels: [...menu.getContainer().querySelectorAll('.action-label')].map(label => label.textContent),
+					fitsEmoji: menu.getContainer().getBoundingClientRect().width < 60
+				},
+				{
+					labels: ['👍', '🎉'],
+					fitsEmoji: true
+				}
+			);
 		});
 	});
 
@@ -358,34 +459,68 @@ suite('Comment thread floating widget', () => {
 				marginBelow: Math.round(viewRect.bottom - cardRect.bottom),
 				bottomInView: cardRect.bottom <= viewRect.bottom,
 				replyInCard: replyRect.top >= cardRect.top && replyRect.bottom <= cardRect.bottom,
-				replyHeight: replyRect.height,
+				replyHeight: replyRect.height
 			};
 		}
 
 		test('moves a floating widget up, and limits its reply, to keep the reply in a short editor', async () => {
-			const { container, editor, replyModel } = await createFloatingWidget([comment], {}, {}, { editorSize: { width: 1200, height: 300 }, text, range: new Range(10, 1, 10, 1), canReply: true });
+			const { container, editor, replyModel } = await createFloatingWidget(
+				[comment],
+				{},
+				{},
+				{ editorSize: { width: 1200, height: 300 }, text, range: new Range(10, 1, 10, 1), canReply: true }
+			);
 			const { settled, docked, marginAbove, marginBelow, replyInCard } = await writeReply(container, editor, replyModel, 30);
 
-			assert.deepStrictEqual({ settled, docked, marginAbove, marginBelow, replyInCard }, { settled: true, docked: false, marginAbove: 8, marginBelow: 8, replyInCard: true });
+			assert.deepStrictEqual(
+				{ settled, docked, marginAbove, marginBelow, replyInCard },
+				{ settled: true, docked: false, marginAbove: 8, marginBelow: 8, replyInCard: true }
+			);
 		});
 
 		test('settles once its reply is limited, in a multi diff view that is a fraction of a pixel tall', async () => {
-			const { container, editor, replyModel } = await createFloatingWidget([comment], {}, {}, { editorSize: { width: 1200, height: 900 }, viewHeight: 300.6, text, range: new Range(10, 1, 10, 1), canReply: true });
+			const { container, editor, replyModel } = await createFloatingWidget(
+				[comment],
+				{},
+				{},
+				{ editorSize: { width: 1200, height: 900 }, viewHeight: 300.6, text, range: new Range(10, 1, 10, 1), canReply: true }
+			);
 			const { settled, replyInCard, replyHeight } = await writeReply(container, editor, replyModel, 30);
 
-			assert.deepStrictEqual({ settled, replyInCard, wholePixels: Number.isInteger(replyHeight) }, { settled: true, replyInCard: true, wholePixels: true });
+			assert.deepStrictEqual(
+				{ settled, replyInCard, wholePixels: Number.isInteger(replyHeight) },
+				{ settled: true, replyInCard: true, wholePixels: true }
+			);
 		});
 
 		test('scrolls the editor down to show a docked widget as its reply grows past the bottom of the editor', async () => {
-			const { container, editor, replyModel } = await createFloatingWidget([comment], {}, {}, { editorSize: { width: 400, height: 300 }, text, range: new Range(3, 1, 3, 1), canReply: true });
+			const { container, editor, replyModel } = await createFloatingWidget(
+				[comment],
+				{},
+				{},
+				{ editorSize: { width: 400, height: 300 }, text, range: new Range(3, 1, 3, 1), canReply: true }
+			);
 			const scrollTop = editor.getScrollTop();
 			const { settled, docked, marginBelow, replyInCard } = await writeReply(container, editor, replyModel, 6);
 
-			assert.deepStrictEqual({ settled, docked, scrolled: editor.getScrollTop() > scrollTop, marginBelow, replyInCard }, { settled: true, docked: true, scrolled: true, marginBelow: 8, replyInCard: true });
+			assert.deepStrictEqual(
+				{ settled, docked, scrolled: editor.getScrollTop() > scrollTop, marginBelow, replyInCard },
+				{ settled: true, docked: true, scrolled: true, marginBelow: 8, replyInCard: true }
+			);
 		});
 
 		test('scrolls a multi diff editor down to show a docked widget as its reply grows past the end of the last file', async () => {
-			const { container, editor, replyModel } = await createFloatingWidget([comment], {}, {}, { multiDiffEditor: { size: { width: 400, height: 300 }, originalText: 'one\ntwo\nthree' }, text: 'one\n2\nthree', range: new Range(3, 1, 3, 1), canReply: true });
+			const { container, editor, replyModel } = await createFloatingWidget(
+				[comment],
+				{},
+				{},
+				{
+					multiDiffEditor: { size: { width: 400, height: 300 }, originalText: 'one\ntwo\nthree' },
+					text: 'one\n2\nthree',
+					range: new Range(3, 1, 3, 1),
+					canReply: true
+				}
+			);
 			// The multi diff editor's scroll range can end a fraction of a pixel short of the editor's content, so the widget
 			// is checked to be in view rather than at its margin from the bottom of the view.
 			const { settled, docked, bottomInView, replyInCard } = await writeReply(container, editor, replyModel, 8);
@@ -396,8 +531,17 @@ suite('Comment thread floating widget', () => {
 
 	suite('content size', () => {
 		test('shrinks to its comments once a long comment is collapsed', async () => {
-			const comment: Comment = { uniqueIdInThread: 1, body: Array.from({ length: 20 }, (_, index) => `Paragraph ${index + 1}`).join('\n\n'), userName: 'Reviewer' };
-			const { container } = await createFloatingWidget([comment], {}, {}, { editorSize: { width: 1200, height: 900 }, text: 'example', range: new Range(1, 1, 1, 1) });
+			const comment: Comment = {
+				uniqueIdInThread: 1,
+				body: Array.from({ length: 20 }, (_, index) => `Paragraph ${index + 1}`).join('\n\n'),
+				userName: 'Reviewer'
+			};
+			const { container } = await createFloatingWidget(
+				[comment],
+				{},
+				{},
+				{ editorSize: { width: 1200, height: 900 }, text: 'example', range: new Range(1, 1, 1, 1) }
+			);
 			const card = container.querySelector<HTMLElement>('.comment-thread-floating-widget')!;
 			await waitForWidgetToSettle(card);
 			const expandedHeight = card.getBoundingClientRect().height;
@@ -412,44 +556,53 @@ suite('Comment thread floating widget', () => {
 		const code: IRect[] = [{ top: 100, left: 50, width: 200, height: 20 }];
 
 		test('connects the closest point of the code to the anchor', () => {
-			assert.deepStrictEqual({
-				aboveRight: getConnectorPoints(code, { x: 400, y: 40 }),
-				right: getConnectorPoints(code, { x: 400, y: 110 }),
-				belowRight: getConnectorPoints(code, { x: 400, y: 300 }),
-				below: getConnectorPoints(code, { x: 120, y: 160 }),
-				aboveLeft: getConnectorPoints(code, { x: 10, y: 10 }),
-			}, {
-				aboveRight: { from: { x: 250, y: 100 }, to: { x: 400, y: 40 } },
-				right: { from: { x: 250, y: 110 }, to: { x: 400, y: 110 } },
-				belowRight: { from: { x: 250, y: 120 }, to: { x: 400, y: 300 } },
-				below: { from: { x: 120, y: 120 }, to: { x: 120, y: 160 } },
-				aboveLeft: { from: { x: 50, y: 100 }, to: { x: 10, y: 10 } },
-			});
+			assert.deepStrictEqual(
+				{
+					aboveRight: getConnectorPoints(code, { x: 400, y: 40 }),
+					right: getConnectorPoints(code, { x: 400, y: 110 }),
+					belowRight: getConnectorPoints(code, { x: 400, y: 300 }),
+					below: getConnectorPoints(code, { x: 120, y: 160 }),
+					aboveLeft: getConnectorPoints(code, { x: 10, y: 10 })
+				},
+				{
+					aboveRight: { from: { x: 250, y: 100 }, to: { x: 400, y: 40 } },
+					right: { from: { x: 250, y: 110 }, to: { x: 400, y: 110 } },
+					belowRight: { from: { x: 250, y: 120 }, to: { x: 400, y: 300 } },
+					below: { from: { x: 120, y: 120 }, to: { x: 120, y: 160 } },
+					aboveLeft: { from: { x: 50, y: 100 }, to: { x: 10, y: 10 } }
+				}
+			);
 		});
 
 		test('connects the closest line of code that spans several lines', () => {
 			const lines: IRect[] = [...code, { top: 120, left: 50, width: 80, height: 20 }];
-			assert.deepStrictEqual({
-				besideShorterLine: getConnectorPoints(lines, { x: 200, y: 135 }),
-				belowShorterLine: getConnectorPoints(lines, { x: 100, y: 160 }),
-				insideShorterLine: getConnectorPoints(lines, { x: 100, y: 130 }),
-			}, {
-				besideShorterLine: { from: { x: 200, y: 120 }, to: { x: 200, y: 135 } },
-				belowShorterLine: { from: { x: 100, y: 140 }, to: { x: 100, y: 160 } },
-				insideShorterLine: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					besideShorterLine: getConnectorPoints(lines, { x: 200, y: 135 }),
+					belowShorterLine: getConnectorPoints(lines, { x: 100, y: 160 }),
+					insideShorterLine: getConnectorPoints(lines, { x: 100, y: 130 })
+				},
+				{
+					besideShorterLine: { from: { x: 200, y: 120 }, to: { x: 200, y: 135 } },
+					belowShorterLine: { from: { x: 100, y: 140 }, to: { x: 100, y: 160 } },
+					insideShorterLine: undefined
+				}
+			);
 		});
 
 		test('does not connect an anchor within or on the code', () => {
-			assert.deepStrictEqual({
-				inside: getConnectorPoints(code, { x: 100, y: 110 }),
-				onEdge: getConnectorPoints(code, { x: 250, y: 105 }),
-				noCode: getConnectorPoints([], { x: 100, y: 110 }),
-			}, {
-				inside: undefined,
-				onEdge: undefined,
-				noCode: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					inside: getConnectorPoints(code, { x: 100, y: 110 }),
+					onEdge: getConnectorPoints(code, { x: 250, y: 105 }),
+					noCode: getConnectorPoints([], { x: 100, y: 110 })
+				},
+				{
+					inside: undefined,
+					onEdge: undefined,
+					noCode: undefined
+				}
+			);
 		});
 	});
 
@@ -457,31 +610,37 @@ suite('Comment thread floating widget', () => {
 		const code: IRect[] = [{ top: 100, left: 50, width: 200, height: 20 }];
 
 		test('routes the connector with right angles that enter the widget in the anchor direction', () => {
-			assert.deepStrictEqual({
-				besideBelow: getConnectorPath(code, { x: 400, y: 300, direction: 'horizontal' }, 0),
-				besideLevel: getConnectorPath(code, { x: 400, y: 110, direction: 'horizontal' }, 4),
-				belowRight: getConnectorPath(code, { x: 300, y: 200, direction: 'vertical' }, 0),
-				belowInRange: getConnectorPath(code, { x: 120, y: 160, direction: 'vertical' }, 4),
-				inside: getConnectorPath(code, { x: 100, y: 110, direction: 'horizontal' }, 4),
-			}, {
-				besideBelow: 'M 250 120 L 384 120 L 384 300 L 400 300',
-				besideLevel: 'M 250 110 L 400 110',
-				belowRight: 'M 250 120 L 250 160 L 300 160 L 300 200',
-				belowInRange: 'M 120 120 L 120 160',
-				inside: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					besideBelow: getConnectorPath(code, { x: 400, y: 300, direction: 'horizontal' }, 0),
+					besideLevel: getConnectorPath(code, { x: 400, y: 110, direction: 'horizontal' }, 4),
+					belowRight: getConnectorPath(code, { x: 300, y: 200, direction: 'vertical' }, 0),
+					belowInRange: getConnectorPath(code, { x: 120, y: 160, direction: 'vertical' }, 4),
+					inside: getConnectorPath(code, { x: 100, y: 110, direction: 'horizontal' }, 4)
+				},
+				{
+					besideBelow: 'M 250 120 L 384 120 L 384 300 L 400 300',
+					besideLevel: 'M 250 110 L 400 110',
+					belowRight: 'M 250 120 L 250 160 L 300 160 L 300 200',
+					belowInRange: 'M 120 120 L 120 160',
+					inside: undefined
+				}
+			);
 		});
 
 		test('rounds both bends without moving the endpoints', () => {
-			assert.deepStrictEqual({
-				right: getConnectorPath(code, { x: 400, y: 300, direction: 'horizontal' }, 4),
-				left: getConnectorPath(code, { x: 10, y: 40, direction: 'horizontal' }, 4),
-				below: getConnectorPath(code, { x: 300, y: 200, direction: 'vertical' }, 4),
-			}, {
-				right: 'M 250 120 L 380 120 Q 384 120 384 124 L 384 296 Q 384 300 388 300 L 400 300',
-				left: 'M 50 100 L 30 100 Q 26 100 26 96 L 26 44 Q 26 40 22 40 L 10 40',
-				below: 'M 250 120 L 250 156 Q 250 160 254 160 L 296 160 Q 300 160 300 164 L 300 200',
-			});
+			assert.deepStrictEqual(
+				{
+					right: getConnectorPath(code, { x: 400, y: 300, direction: 'horizontal' }, 4),
+					left: getConnectorPath(code, { x: 10, y: 40, direction: 'horizontal' }, 4),
+					below: getConnectorPath(code, { x: 300, y: 200, direction: 'vertical' }, 4)
+				},
+				{
+					right: 'M 250 120 L 380 120 Q 384 120 384 124 L 384 296 Q 384 300 388 300 L 400 300',
+					left: 'M 50 100 L 30 100 Q 26 100 26 96 L 26 44 Q 26 40 22 40 L 10 40',
+					below: 'M 250 120 L 250 156 Q 250 160 254 160 L 296 160 Q 300 160 300 164 L 300 200'
+				}
+			);
 		});
 
 		test('limits the radius to fit short segments', () => {
@@ -513,11 +672,14 @@ suite('Comment thread floating widget', () => {
 				connector.setActive(false);
 				return { inactive, active, blurred: colors() };
 			});
-			assert.deepStrictEqual(states, ['rgb(85, 85, 85)', 'rgb(100, 180, 100)'].map(color => ({
-				inactive: [color, color],
-				active: ['rgb(0, 120, 212)', 'rgb(0, 120, 212)'],
-				blurred: [color, color],
-			})));
+			assert.deepStrictEqual(
+				states,
+				['rgb(85, 85, 85)', 'rgb(100, 180, 100)'].map(color => ({
+					inactive: [color, color],
+					active: ['rgb(0, 120, 212)', 'rgb(0, 120, 212)'],
+					blurred: [color, color]
+				}))
+			);
 		});
 
 		test('renders rounded dashed connectors without endpoint markers', () => {
@@ -531,17 +693,20 @@ suite('Comment thread floating widget', () => {
 			connector.render([{ top: 100, left: 50, width: 200, height: 20 }], { x: 350, y: 300, direction: 'horizontal' }, { left: 0, right: 400 });
 			const overlay = container.querySelector('.comment-thread-floating-connector')!;
 			const line = overlay.querySelector('.connector-line')!;
-			assert.deepStrictEqual({
-				hiddenFromAccessibility: overlay.getAttribute('aria-hidden'),
-				endpointMarkers: overlay.querySelectorAll('circle').length,
-				curves: line.getAttribute('d')?.match(/Q/g)?.length,
-				dashes: mainWindow.getComputedStyle(line).strokeDasharray,
-			}, {
-				hiddenFromAccessibility: 'true',
-				endpointMarkers: 0,
-				curves: 2,
-				dashes: '4px, 3px',
-			});
+			assert.deepStrictEqual(
+				{
+					hiddenFromAccessibility: overlay.getAttribute('aria-hidden'),
+					endpointMarkers: overlay.querySelectorAll('circle').length,
+					curves: line.getAttribute('d')?.match(/Q/g)?.length,
+					dashes: mainWindow.getComputedStyle(line).strokeDasharray
+				},
+				{
+					hiddenFromAccessibility: 'true',
+					endpointMarkers: 0,
+					curves: 2,
+					dashes: '4px, 3px'
+				}
+			);
 		});
 	});
 
@@ -550,31 +715,37 @@ suite('Comment thread floating widget', () => {
 			const rows: IRect[] = [
 				{ top: 0, left: 0, width: 100, height: 20 },
 				{ top: 20, left: 0, width: 60, height: 20 },
-				{ top: 40, left: 0, width: 60, height: 20 },
+				{ top: 40, left: 0, width: 60, height: 20 }
 			];
-			assert.deepStrictEqual({
-				noRows: getRowsOutlinePath([], 4),
-				sharpCorners: getRowsOutlinePath(rows, 0),
-				roundedCorners: getRowsOutlinePath(rows.slice(0, 1), 4),
-			}, {
-				noRows: '',
-				sharpCorners: 'M 100 0 L 100 20 L 60 20 L 60 60 L 0 60 L 0 0 Z',
-				roundedCorners: 'M 96 0 Q 100 0 100 4 L 100 16 Q 100 20 96 20 L 4 20 Q 0 20 0 16 L 0 4 Q 0 0 4 0 Z',
-			});
+			assert.deepStrictEqual(
+				{
+					noRows: getRowsOutlinePath([], 4),
+					sharpCorners: getRowsOutlinePath(rows, 0),
+					roundedCorners: getRowsOutlinePath(rows.slice(0, 1), 4)
+				},
+				{
+					noRows: '',
+					sharpCorners: 'M 100 0 L 100 20 L 60 20 L 60 60 L 0 60 L 0 0 Z',
+					roundedCorners: 'M 96 0 Q 100 0 100 4 L 100 16 Q 100 20 96 20 L 4 20 Q 0 20 0 16 L 0 4 Q 0 0 4 0 Z'
+				}
+			);
 		});
 	});
 
 	suite('getCenteredTop', () => {
 		test('centers on the code without going above the document', () => {
-			assert.deepStrictEqual({
-				shorterThanCode: getCenteredTop(500, 700, 100),
-				tallerThanCode: getCenteredTop(500, 520, 200),
-				nearDocumentStart: getCenteredTop(20, 40, 200),
-			}, {
-				shorterThanCode: 550,
-				tallerThanCode: 410,
-				nearDocumentStart: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					shorterThanCode: getCenteredTop(500, 700, 100),
+					tallerThanCode: getCenteredTop(500, 520, 200),
+					nearDocumentStart: getCenteredTop(20, 40, 200)
+				},
+				{
+					shorterThanCode: 550,
+					tallerThanCode: 410,
+					nearDocumentStart: 0
+				}
+			);
 		});
 	});
 
@@ -594,15 +765,18 @@ suite('Comment thread floating widget', () => {
 		});
 
 		test('places the widget below the code, at the right edge of the editor, when there is no room next to it', () => {
-			assert.deepStrictEqual({
-				longCode: computeFloatingWidgetPlacement({ ...request, code: { top: 500, left: 60, width: 560, height: 40 } }),
-				indentedCode: computeFloatingWidgetPlacement({ ...request, code: { top: 500, left: 700, width: 280, height: 20 } }),
-				narrowEditor: computeFloatingWidgetPlacement({ ...request, maxRight: 500 }),
-			}, {
-				longCode: { top: 548, left: 592, centered: false },
-				indentedCode: { top: 528, left: 592, centered: false },
-				narrowEditor: { top: 548, left: 92, centered: false },
-			});
+			assert.deepStrictEqual(
+				{
+					longCode: computeFloatingWidgetPlacement({ ...request, code: { top: 500, left: 60, width: 560, height: 40 } }),
+					indentedCode: computeFloatingWidgetPlacement({ ...request, code: { top: 500, left: 700, width: 280, height: 20 } }),
+					narrowEditor: computeFloatingWidgetPlacement({ ...request, maxRight: 500 })
+				},
+				{
+					longCode: { top: 548, left: 592, centered: false },
+					indentedCode: { top: 528, left: 592, centered: false },
+					narrowEditor: { top: 548, left: 92, centered: false }
+				}
+			);
 		});
 
 		test('places the widget at the top of the document for file comments', () => {
@@ -610,139 +784,186 @@ suite('Comment thread floating widget', () => {
 		});
 
 		test('moves the widget below the widgets it would cover', () => {
-			assert.deepStrictEqual(computeFloatingWidgetPlacement({
-				...request,
-				obstacles: [
-					{ top: 300, left: 600, width: 300, height: 150, codeTop: 360 },
-					{ top: 460, left: 500, width: 300, height: 100, codeTop: 480 },
-					{ top: 0, left: 600, width: 300, height: 100, codeTop: 20 },
-				]
-			}), { top: 568, left: 592, centered: false });
+			assert.deepStrictEqual(
+				computeFloatingWidgetPlacement({
+					...request,
+					obstacles: [
+						{ top: 300, left: 600, width: 300, height: 150, codeTop: 360 },
+						{ top: 460, left: 500, width: 300, height: 100, codeTop: 480 },
+						{ top: 0, left: 600, width: 300, height: 100, codeTop: 20 }
+					]
+				}),
+				{ top: 568, left: 592, centered: false }
+			);
 		});
 
 		test('places a new comment right after the end of the code when there is room', () => {
-			assert.deepStrictEqual({
-				room: computeFloatingWidgetPlacement({ ...request, besideCode: true }),
-				noRoom: computeFloatingWidgetPlacement({ ...request, besideCode: true, code: { top: 500, left: 60, width: 560, height: 40 } }),
-				besideOtherWidget: computeFloatingWidgetPlacement({ ...request, besideCode: true, obstacles: [{ top: 480, left: 400, width: 300, height: 100, codeTop: 440 }] }),
-			}, {
-				room: { top: 500, left: 384, centered: false },
-				noRoom: { top: 548, left: 592, centered: false },
-				besideOtherWidget: { top: 588, left: 384, centered: false },
-			});
+			assert.deepStrictEqual(
+				{
+					room: computeFloatingWidgetPlacement({ ...request, besideCode: true }),
+					noRoom: computeFloatingWidgetPlacement({ ...request, besideCode: true, code: { top: 500, left: 60, width: 560, height: 40 } }),
+					besideOtherWidget: computeFloatingWidgetPlacement({
+						...request,
+						besideCode: true,
+						obstacles: [{ top: 480, left: 400, width: 300, height: 100, codeTop: 440 }]
+					})
+				},
+				{
+					room: { top: 500, left: 384, centered: false },
+					noRoom: { top: 548, left: 592, centered: false },
+					besideOtherWidget: { top: 588, left: 384, centered: false }
+				}
+			);
 		});
 
 		test('places an existing comment right after the end of the lines next to the code when there is room', () => {
-			assert.deepStrictEqual({
-				afterLines: computeFloatingWidgetPlacement({ ...request, linesRight: 400 }),
-				linesShorterThanCode: computeFloatingWidgetPlacement({ ...request, linesRight: 200 }),
-				noRoomAfterLines: computeFloatingWidgetPlacement({ ...request, linesRight: 700 }),
-			}, {
-				afterLines: { top: 420, left: 424, centered: true },
-				linesShorterThanCode: { top: 420, left: 384, centered: true },
-				noRoomAfterLines: { top: 420, left: 592, centered: true },
-			});
+			assert.deepStrictEqual(
+				{
+					afterLines: computeFloatingWidgetPlacement({ ...request, linesRight: 400 }),
+					linesShorterThanCode: computeFloatingWidgetPlacement({ ...request, linesRight: 200 }),
+					noRoomAfterLines: computeFloatingWidgetPlacement({ ...request, linesRight: 700 })
+				},
+				{
+					afterLines: { top: 420, left: 424, centered: true },
+					linesShorterThanCode: { top: 420, left: 384, centered: true },
+					noRoomAfterLines: { top: 420, left: 592, centered: true }
+				}
+			);
 		});
 
 		test('moves the widget to the closest free position above or below the widgets it would cover', () => {
-			assert.deepStrictEqual({
-				closerAbove: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 380, left: 600, width: 300, height: 300, codeTop: 600 }] }),
-				// The document ends at 1000 and can't be scrolled further, so there is no room below the other widget.
-				belowOutOfReach: computeFloatingWidgetPlacement({
-					...request,
-					height: 360,
-					code: { top: 940, left: 60, width: 300, height: 20 },
-					obstacles: [{ top: 632, left: 592, width: 400, height: 360, codeTop: 960 }],
-					scrollableHeight: 1000
-				}),
-				noFreePosition: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 0, left: 600, width: 300, height: 400, codeTop: 520 }], scrollableHeight: 400 }),
-			}, {
-				closerAbove: { top: 172, left: 592, centered: false },
-				belowOutOfReach: { top: 264, left: 592, centered: false },
-				noFreePosition: { top: 192, left: 592, centered: false },
-			});
+			assert.deepStrictEqual(
+				{
+					closerAbove: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 380, left: 600, width: 300, height: 300, codeTop: 600 }] }),
+					// The document ends at 1000 and can't be scrolled further, so there is no room below the other widget.
+					belowOutOfReach: computeFloatingWidgetPlacement({
+						...request,
+						height: 360,
+						code: { top: 940, left: 60, width: 300, height: 20 },
+						obstacles: [{ top: 632, left: 592, width: 400, height: 360, codeTop: 960 }],
+						scrollableHeight: 1000
+					}),
+					noFreePosition: computeFloatingWidgetPlacement({
+						...request,
+						obstacles: [{ top: 0, left: 600, width: 300, height: 400, codeTop: 520 }],
+						scrollableHeight: 400
+					})
+				},
+				{
+					closerAbove: { top: 172, left: 592, centered: false },
+					belowOutOfReach: { top: 264, left: 592, centered: false },
+					noFreePosition: { top: 192, left: 592, centered: false }
+				}
+			);
 		});
 
 		test('keeps the widgets in the order of their code', () => {
-			assert.deepStrictEqual({
-				aboveWidgetForLaterCode: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 340, left: 600, width: 300, height: 200, codeTop: 600 }] }),
-				belowWidgetForEarlierCode: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 480, left: 600, width: 300, height: 300, codeTop: 400 }] }),
-				noRoomOnItsSide: computeFloatingWidgetPlacement({ ...request, obstacles: [{ top: 100, left: 600, width: 300, height: 400, codeTop: 600 }] }),
-				// A widget that was moved above the code of this one doesn't keep this one from staying above the others.
-				besideMovedWidget: computeFloatingWidgetPlacement({
-					...request,
-					obstacles: [{ top: 380, left: 600, width: 300, height: 100, codeTop: 560 }, { top: 0, left: 600, width: 300, height: 100, codeTop: 600 }]
-				}),
-			}, {
-				aboveWidgetForLaterCode: { top: 132, left: 592, centered: false },
-				belowWidgetForEarlierCode: { top: 788, left: 592, centered: false },
-				noRoomOnItsSide: { top: 508, left: 592, centered: false },
-				besideMovedWidget: { top: 172, left: 592, centered: false },
-			});
+			assert.deepStrictEqual(
+				{
+					aboveWidgetForLaterCode: computeFloatingWidgetPlacement({
+						...request,
+						obstacles: [{ top: 340, left: 600, width: 300, height: 200, codeTop: 600 }]
+					}),
+					belowWidgetForEarlierCode: computeFloatingWidgetPlacement({
+						...request,
+						obstacles: [{ top: 480, left: 600, width: 300, height: 300, codeTop: 400 }]
+					}),
+					noRoomOnItsSide: computeFloatingWidgetPlacement({
+						...request,
+						obstacles: [{ top: 100, left: 600, width: 300, height: 400, codeTop: 600 }]
+					}),
+					// A widget that was moved above the code of this one doesn't keep this one from staying above the others.
+					besideMovedWidget: computeFloatingWidgetPlacement({
+						...request,
+						obstacles: [
+							{ top: 380, left: 600, width: 300, height: 100, codeTop: 560 },
+							{ top: 0, left: 600, width: 300, height: 100, codeTop: 600 }
+						]
+					})
+				},
+				{
+					aboveWidgetForLaterCode: { top: 132, left: 592, centered: false },
+					belowWidgetForEarlierCode: { top: 788, left: 592, centered: false },
+					noRoomOnItsSide: { top: 508, left: 592, centered: false },
+					besideMovedWidget: { top: 172, left: 592, centered: false }
+				}
+			);
 		});
 	});
 
 	suite('isInTheWayOf', () => {
 		test('is in the way of a widget that it covers, or that it is out of the order of their code with', () => {
 			const earlier = { top: 400, left: 600, width: 300, height: 200, codeTop: 300 };
-			assert.deepStrictEqual({
-				covering: isInTheWayOf({ top: 500, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
-				aboveForLaterCode: isInTheWayOf({ top: 100, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
-				belowForLaterCode: isInTheWayOf({ top: 700, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
-				besideForLaterCode: isInTheWayOf({ top: 100, left: 100, width: 300, height: 200, codeTop: 600 }, earlier),
-				aboveForSameCode: isInTheWayOf({ top: 100, left: 650, width: 300, height: 200, codeTop: 300 }, earlier),
-			}, {
-				covering: true,
-				aboveForLaterCode: true,
-				belowForLaterCode: false,
-				besideForLaterCode: false,
-				aboveForSameCode: false,
-			});
+			assert.deepStrictEqual(
+				{
+					covering: isInTheWayOf({ top: 500, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
+					aboveForLaterCode: isInTheWayOf({ top: 100, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
+					belowForLaterCode: isInTheWayOf({ top: 700, left: 650, width: 300, height: 200, codeTop: 600 }, earlier),
+					besideForLaterCode: isInTheWayOf({ top: 100, left: 100, width: 300, height: 200, codeTop: 600 }, earlier),
+					aboveForSameCode: isInTheWayOf({ top: 100, left: 650, width: 300, height: 200, codeTop: 300 }, earlier)
+				},
+				{
+					covering: true,
+					aboveForLaterCode: true,
+					belowForLaterCode: false,
+					besideForLaterCode: false,
+					aboveForSameCode: false
+				}
+			);
 		});
 	});
 
 	suite('getDefaultFloatingWidgetWidth', () => {
 		test('starts a new comment wider than other widgets when the editor has room for it', () => {
-			assert.deepStrictEqual({
-				existingComment: getDefaultFloatingWidgetWidth(1000, 1000, false),
-				newComment: getDefaultFloatingWidgetWidth(1000, 1000, true),
-				newCommentInWideEditor: getDefaultFloatingWidgetWidth(2000, 2000, true),
-				newCommentInNarrowEditor: getDefaultFloatingWidgetWidth(500, 500, true),
-			}, {
-				existingComment: 400,
-				newComment: 500,
-				newCommentInWideEditor: 640,
-				newCommentInNarrowEditor: 320,
-			});
+			assert.deepStrictEqual(
+				{
+					existingComment: getDefaultFloatingWidgetWidth(1000, 1000, false),
+					newComment: getDefaultFloatingWidgetWidth(1000, 1000, true),
+					newCommentInWideEditor: getDefaultFloatingWidgetWidth(2000, 2000, true),
+					newCommentInNarrowEditor: getDefaultFloatingWidgetWidth(500, 500, true)
+				},
+				{
+					existingComment: 400,
+					newComment: 500,
+					newCommentInWideEditor: 640,
+					newCommentInNarrowEditor: 320
+				}
+			);
 		});
 
 		test('starts out as wide as the user last chose, as far as the editor has room for it', () => {
-			assert.deepStrictEqual({
-				existingComment: getDefaultFloatingWidgetWidth(1000, 1000, false, 700),
-				newComment: getDefaultFloatingWidgetWidth(1000, 1000, true, 280),
-				widerThanEditor: getDefaultFloatingWidgetWidth(1000, 600, true, 700),
-			}, {
-				existingComment: 700,
-				newComment: 280,
-				widerThanEditor: 600,
-			});
+			assert.deepStrictEqual(
+				{
+					existingComment: getDefaultFloatingWidgetWidth(1000, 1000, false, 700),
+					newComment: getDefaultFloatingWidgetWidth(1000, 1000, true, 280),
+					widerThanEditor: getDefaultFloatingWidgetWidth(1000, 600, true, 700)
+				},
+				{
+					existingComment: 700,
+					newComment: 280,
+					widerThanEditor: 600
+				}
+			);
 		});
 	});
 
 	suite('shouldDockFloatingWidgets', () => {
 		test('docks the widgets when the editor is too narrow for them to leave enough columns of code beside them', () => {
 			// 20 columns of 8px characters, the gap after the code, the narrowest default width and the margin take 512px.
-			assert.deepStrictEqual({
-				tooNarrow: shouldDockFloatingWidgets(511, 8),
-				wideEnough: shouldDockFloatingWidgets(512, 8),
-				wideEnoughForSmallerFont: shouldDockFloatingWidgets(500, 7),
-				tooNarrowForLargerFont: shouldDockFloatingWidgets(540, 10),
-			}, {
-				tooNarrow: true,
-				wideEnough: false,
-				wideEnoughForSmallerFont: false,
-				tooNarrowForLargerFont: true,
-			});
+			assert.deepStrictEqual(
+				{
+					tooNarrow: shouldDockFloatingWidgets(511, 8),
+					wideEnough: shouldDockFloatingWidgets(512, 8),
+					wideEnoughForSmallerFont: shouldDockFloatingWidgets(500, 7),
+					tooNarrowForLargerFont: shouldDockFloatingWidgets(540, 10)
+				},
+				{
+					tooNarrow: true,
+					wideEnough: false,
+					wideEnoughForSmallerFont: false,
+					tooNarrowForLargerFont: true
+				}
+			);
 		});
 	});
 
@@ -753,19 +974,22 @@ suite('Comment thread floating widget', () => {
 				{ id: 'b', afterLineNumber: 5, height: 20 },
 				{ id: 'c', afterLineNumber: 5, height: 30 },
 				{ id: 'd', afterLineNumber: 5, height: 40 },
-				{ id: 'e', afterLineNumber: 8, height: 60 },
+				{ id: 'e', afterLineNumber: 8, height: 60 }
 			];
-			assert.deepStrictEqual({
-				firstAfterLine: getViewZoneOffset(zones, 'b'),
-				lastAfterLine: getViewZoneOffset(zones, 'd'),
-				aloneAfterLine: getViewZoneOffset(zones, 'e'),
-				missing: getViewZoneOffset(zones, 'f'),
-			}, {
-				firstAfterLine: { afterLineNumber: 5, offset: 0 },
-				lastAfterLine: { afterLineNumber: 5, offset: 50 },
-				aloneAfterLine: { afterLineNumber: 8, offset: 0 },
-				missing: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					firstAfterLine: getViewZoneOffset(zones, 'b'),
+					lastAfterLine: getViewZoneOffset(zones, 'd'),
+					aloneAfterLine: getViewZoneOffset(zones, 'e'),
+					missing: getViewZoneOffset(zones, 'f')
+				},
+				{
+					firstAfterLine: { afterLineNumber: 5, offset: 0 },
+					lastAfterLine: { afterLineNumber: 5, offset: 50 },
+					aloneAfterLine: { afterLineNumber: 8, offset: 0 },
+					missing: undefined
+				}
+			);
 		});
 	});
 
@@ -791,7 +1015,7 @@ suite('Comment thread floating widget', () => {
 			assert.deepStrictEqual(states, [
 				{ spaceTop: 40, nextLineTop: 120 },
 				{ spaceTop: 40, nextLineTop: 150 },
-				{ spaceTop: undefined, nextLineTop: 70 },
+				{ spaceTop: undefined, nextLineTop: 70 }
 			]);
 		});
 
@@ -809,10 +1033,13 @@ suite('Comment thread floating widget', () => {
 			first.hide();
 			const alone = { first: first.getTop(), second: second.getTop() };
 
-			assert.deepStrictEqual({ stacked, alone }, {
-				stacked: { first: 40, second: 90 },
-				alone: { first: undefined, second: 40 },
-			});
+			assert.deepStrictEqual(
+				{ stacked, alone },
+				{
+					stacked: { first: 40, second: 90 },
+					alone: { first: undefined, second: 40 }
+				}
+			);
 		});
 
 		test('changes the space a whole line at a time while asked to', () => {
@@ -826,7 +1053,12 @@ suite('Comment thread floating widget', () => {
 
 			// Lines are 20px tall.
 			const nextLineTops: number[] = [];
-			for (const [height, wholeLines] of [[50, true], [55, true], [61, true], [55, false]] as const) {
+			for (const [height, wholeLines] of [
+				[50, true],
+				[55, true],
+				[61, true],
+				[55, false]
+			] as const) {
 				zone.show(2, height, wholeLines);
 				nextLineTops.push(editor.getTopForLineNumber(3));
 			}
@@ -841,10 +1073,12 @@ suite('Comment thread floating widget', () => {
 			const view = dom.append(mainWindow.document.body, dom.$('.multiDiffEditor'));
 			disposables.add(toDisposable(() => view.remove()));
 			let content: HTMLElement | undefined;
-			const scrollView = disposables.add(new CompressedVirtualizedScrollView(view, constObservable(new dom.Dimension(400, 200)), constObservable(0), context => {
-				content = context.contentDomNode;
-				return constObservable([{ size: constObservable(1000), maxScroll: constObservable({ maxScroll: 0 }), render: () => { }, hide: () => { } }]);
-			}));
+			const scrollView = disposables.add(
+				new CompressedVirtualizedScrollView(view, constObservable(new dom.Dimension(400, 200)), constObservable(0), context => {
+					content = context.contentDomNode;
+					return constObservable([{ size: constObservable(1000), maxScroll: constObservable({ maxScroll: 0 }), render: () => {}, hide: () => {} }]);
+				})
+			);
 			view.appendChild(scrollView.domNode);
 			const editorContainer = dom.append(content!, dom.$('div'));
 			editorContainer.style.position = 'absolute';
@@ -859,85 +1093,103 @@ suite('Comment thread floating widget', () => {
 			// The browser lets the view know that its content scrolled natively.
 			content!.parentElement!.dispatchEvent(new Event('scroll'));
 
-			assert.deepStrictEqual({
-				initialTop,
-				topAfterScrollingUp,
-				topAfterScrollingDown,
-				viewScrollTop: scrollView.getScrollPosition().scrollTop,
-			}, {
-				initialTop: -50,
-				topAfterScrollingUp: -50,
-				topAfterScrollingDown: 70,
-				viewScrollTop: 120,
-			});
+			assert.deepStrictEqual(
+				{
+					initialTop,
+					topAfterScrollingUp,
+					topAfterScrollingDown,
+					viewScrollTop: scrollView.getScrollPosition().scrollTop
+				},
+				{
+					initialTop: -50,
+					topAfterScrollingUp: -50,
+					topAfterScrollingDown: 70,
+					viewScrollTop: 120
+				}
+			);
 		});
 	});
 
 	suite('getWidthBesideCode', () => {
 		test('is as wide as preferred, or as wide as there is room for after the end of the code', () => {
 			const code = { top: 500, left: 60, width: 300, height: 20 };
-			assert.deepStrictEqual({
-				room: getWidthBesideCode(code, 200, 400, 240, 1000, []),
-				lessRoom: getWidthBesideCode({ ...code, width: 500 }, 200, 560, 240, 1000, []),
-				narrowEditor: getWidthBesideCode({ ...code, width: 100 }, 200, 280, 240, 500, []),
-				tooLittleRoom: getWidthBesideCode({ ...code, width: 700 }, 200, 400, 240, 1000, []),
-				narrowerThanContent: getWidthBesideCode({ ...code, width: 500 }, 200, 560, 450, 1000, []),
-			}, {
-				room: 400,
-				lessRoom: 408,
-				narrowEditor: 280,
-				tooLittleRoom: undefined,
-				narrowerThanContent: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					room: getWidthBesideCode(code, 200, 400, 240, 1000, []),
+					lessRoom: getWidthBesideCode({ ...code, width: 500 }, 200, 560, 240, 1000, []),
+					narrowEditor: getWidthBesideCode({ ...code, width: 100 }, 200, 280, 240, 500, []),
+					tooLittleRoom: getWidthBesideCode({ ...code, width: 700 }, 200, 400, 240, 1000, []),
+					narrowerThanContent: getWidthBesideCode({ ...code, width: 500 }, 200, 560, 450, 1000, [])
+				},
+				{
+					room: 400,
+					lessRoom: 408,
+					narrowEditor: 280,
+					tooLittleRoom: undefined,
+					narrowerThanContent: undefined
+				}
+			);
 		});
 
 		test('leaves room for the widgets beside the code', () => {
 			const code = { top: 500, left: 60, width: 300, height: 20 };
-			assert.deepStrictEqual({
-				besideWidget: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 400, left: 750, width: 240, height: 150 }]),
-				tooCloseToWidget: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 650, left: 650, width: 340, height: 100 }]),
-				aboveAndBelowWidgets: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 300, left: 400, width: 300, height: 200 }, { top: 700, left: 400, width: 300, height: 100 }]),
-				widgetOverCode: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 500, left: 300, width: 200, height: 100 }]),
-			}, {
-				besideWidget: 358,
-				tooCloseToWidget: undefined,
-				aboveAndBelowWidgets: 400,
-				widgetOverCode: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					besideWidget: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 400, left: 750, width: 240, height: 150 }]),
+					tooCloseToWidget: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 650, left: 650, width: 340, height: 100 }]),
+					aboveAndBelowWidgets: getWidthBesideCode(code, 200, 400, 240, 1000, [
+						{ top: 300, left: 400, width: 300, height: 200 },
+						{ top: 700, left: 400, width: 300, height: 100 }
+					]),
+					widgetOverCode: getWidthBesideCode(code, 200, 400, 240, 1000, [{ top: 500, left: 300, width: 200, height: 100 }])
+				},
+				{
+					besideWidget: 358,
+					tooCloseToWidget: undefined,
+					aboveAndBelowWidgets: 400,
+					widgetOverCode: undefined
+				}
+			);
 		});
 	});
 
 	suite('getPlacementBesideLines', () => {
 		test('goes after the lines that leave it room, and is as wide as its content fills, up to a readable width', () => {
-			assert.deepStrictEqual({
-				shortLines: placeBesideLines([100, 300, 200]),
-				contentWiderThanRoom: placeBesideLines([100, 400, 200], { naturalWidth: 900 }),
-				readableWidth: placeBesideLines([100, 300], { maxRight: 1400, naturalWidth: 900 }),
-				codeEndsAfterLines: placeBesideLines([100, 300], { codeRight: 400 }),
-				longLineWithRoomAfterIt: placeBesideLines([100, 600, 200]),
-				lineNotNextToWidget: placeBesideLines([100, 300, 200, 700], { bottom: 60 }),
-			}, {
-				shortLines: { linesRight: 300, width: 450 },
-				contentWiderThanRoom: { linesRight: 400, width: 568 },
-				readableWidth: { linesRight: 300, width: 640 },
-				codeEndsAfterLines: { linesRight: 400, width: 450 },
-				longLineWithRoomAfterIt: { linesRight: 600, width: 368 },
-				lineNotNextToWidget: { linesRight: 300, width: 450 },
-			});
+			assert.deepStrictEqual(
+				{
+					shortLines: placeBesideLines([100, 300, 200]),
+					contentWiderThanRoom: placeBesideLines([100, 400, 200], { naturalWidth: 900 }),
+					readableWidth: placeBesideLines([100, 300], { maxRight: 1400, naturalWidth: 900 }),
+					codeEndsAfterLines: placeBesideLines([100, 300], { codeRight: 400 }),
+					longLineWithRoomAfterIt: placeBesideLines([100, 600, 200]),
+					lineNotNextToWidget: placeBesideLines([100, 300, 200, 700], { bottom: 60 })
+				},
+				{
+					shortLines: { linesRight: 300, width: 450 },
+					contentWiderThanRoom: { linesRight: 400, width: 568 },
+					readableWidth: { linesRight: 300, width: 640 },
+					codeEndsAfterLines: { linesRight: 400, width: 450 },
+					longLineWithRoomAfterIt: { linesRight: 600, width: 368 },
+					lineNotNextToWidget: { linesRight: 300, width: 450 }
+				}
+			);
 		});
 
 		test('hides a couple of lines that leave it no room after them, at its default width', () => {
-			assert.deepStrictEqual({
-				lineEndingInTheMiddle: placeBesideLines([100, 700, 200]),
-				twoLongLines: placeBesideLines([100, 700, 300, 1400]),
-				threeLongLines: placeBesideLines([700, 1400, 300, 800]),
-				codeLeavesNoRoom: placeBesideLines([100, 300], { codeRight: 700 }),
-			}, {
-				lineEndingInTheMiddle: { linesRight: 200, width: 300 },
-				twoLongLines: { linesRight: 300, width: 300 },
-				threeLongLines: undefined,
-				codeLeavesNoRoom: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					lineEndingInTheMiddle: placeBesideLines([100, 700, 200]),
+					twoLongLines: placeBesideLines([100, 700, 300, 1400]),
+					threeLongLines: placeBesideLines([700, 1400, 300, 800]),
+					codeLeavesNoRoom: placeBesideLines([100, 300], { codeRight: 700 })
+				},
+				{
+					lineEndingInTheMiddle: { linesRight: 200, width: 300 },
+					twoLongLines: { linesRight: 300, width: 300 },
+					threeLongLines: undefined,
+					codeLeavesNoRoom: undefined
+				}
+			);
 		});
 
 		function placeBesideLines(rights: number[], { bottom = rights.length * 20, codeRight = 60, maxRight = 1000, naturalWidth = 450 } = {}) {
@@ -952,30 +1204,36 @@ suite('Comment thread floating widget', () => {
 		test('scrolls only when the code or the widget is out of view', () => {
 			const code = { top: 1000, bottom: 1020 };
 			const widget = { top: 830, bottom: 1190 };
-			assert.deepStrictEqual({
-				inView: getRevealScrollTop(code, widget, 700, viewportHeight),
-				belowView: getRevealScrollTop(code, widget, 0, viewportHeight),
-			}, {
-				inView: undefined,
-				belowView: 710,
-			});
+			assert.deepStrictEqual(
+				{
+					inView: getRevealScrollTop(code, widget, 700, viewportHeight),
+					belowView: getRevealScrollTop(code, widget, 0, viewportHeight)
+				},
+				{
+					inView: undefined,
+					belowView: 710
+				}
+			);
 		});
 
 		test('shows the whole widget when it does not fit in the viewport together with the code', () => {
 			// The widget is centered on code that is taller than the viewport.
 			const tallCode = { top: 1000, bottom: 3000 };
 			const centeredWidget = { top: 1820, bottom: 2180 };
-			assert.deepStrictEqual({
-				centeredOnTallCode: getRevealScrollTop(tallCode, centeredWidget, 0, viewportHeight),
-				widgetAlreadyInView: getRevealScrollTop(tallCode, centeredWidget, 1700, viewportHeight),
-				farBelowCode: getRevealScrollTop({ top: 1000, bottom: 1020 }, { top: 2000, bottom: 2360 }, 0, viewportHeight),
-				tallerThanViewport: getRevealScrollTop(tallCode, { top: 1500, bottom: 2200 }, 0, viewportHeight),
-			}, {
-				centeredOnTallCode: 1588,
-				widgetAlreadyInView: undefined,
-				farBelowCode: 1768,
-				tallerThanViewport: 1492,
-			});
+			assert.deepStrictEqual(
+				{
+					centeredOnTallCode: getRevealScrollTop(tallCode, centeredWidget, 0, viewportHeight),
+					widgetAlreadyInView: getRevealScrollTop(tallCode, centeredWidget, 1700, viewportHeight),
+					farBelowCode: getRevealScrollTop({ top: 1000, bottom: 1020 }, { top: 2000, bottom: 2360 }, 0, viewportHeight),
+					tallerThanViewport: getRevealScrollTop(tallCode, { top: 1500, bottom: 2200 }, 0, viewportHeight)
+				},
+				{
+					centeredOnTallCode: 1588,
+					widgetAlreadyInView: undefined,
+					farBelowCode: 1768,
+					tallerThanViewport: 1492
+				}
+			);
 		});
 	});
 
@@ -993,80 +1251,95 @@ suite('Comment thread floating widget', () => {
 
 		test('can be as wide as the editor, and is shown as wide as its content fills but not too narrow, unless something is being written', () => {
 			const model = createModel();
-			assert.deepStrictEqual({
-				narrowContent: model.getWidthRange({ minimum: 100, natural: 180 }),
-				wideContent: model.getWidthRange({ minimum: 300, natural: 700 }),
-				defaultForNarrowContent: model.getDefaultWidth({ minimum: 100, natural: 180 }, 400, false),
-				defaultForNarrowContentInNarrowEditor: model.getDefaultWidth({ minimum: 100, natural: 180 }, 280, false),
-				defaultForWideContent: model.getDefaultWidth({ minimum: 300, natural: 700 }, 400, false),
-				defaultWhileEditing: model.getDefaultWidth({ minimum: 100, natural: 180 }, 400, true),
-				defaultWiderThanEditor: model.getDefaultWidth({ minimum: 300, natural: 1400 }, 1200, false),
-			}, {
-				narrowContent: { min: 240, max: 1000 },
-				wideContent: { min: 300, max: 1000 },
-				defaultForNarrowContent: 320,
-				defaultForNarrowContentInNarrowEditor: 280,
-				defaultForWideContent: 400,
-				defaultWhileEditing: 400,
-				defaultWiderThanEditor: 1000,
-			});
+			assert.deepStrictEqual(
+				{
+					narrowContent: model.getWidthRange({ minimum: 100, natural: 180 }),
+					wideContent: model.getWidthRange({ minimum: 300, natural: 700 }),
+					defaultForNarrowContent: model.getDefaultWidth({ minimum: 100, natural: 180 }, 400, false),
+					defaultForNarrowContentInNarrowEditor: model.getDefaultWidth({ minimum: 100, natural: 180 }, 280, false),
+					defaultForWideContent: model.getDefaultWidth({ minimum: 300, natural: 700 }, 400, false),
+					defaultWhileEditing: model.getDefaultWidth({ minimum: 100, natural: 180 }, 400, true),
+					defaultWiderThanEditor: model.getDefaultWidth({ minimum: 300, natural: 1400 }, 1200, false)
+				},
+				{
+					narrowContent: { min: 240, max: 1000 },
+					wideContent: { min: 300, max: 1000 },
+					defaultForNarrowContent: 320,
+					defaultForNarrowContentInNarrowEditor: 280,
+					defaultForWideContent: 400,
+					defaultWhileEditing: 400,
+					defaultWiderThanEditor: 1000
+				}
+			);
 		});
 
 		test('shows the title, reply and some comments, and is no taller than its content or the editor', () => {
 			const model = createModel();
-			assert.deepStrictEqual({
-				fewComments: model.getHeightRange({ fixed: 100, comments: 30 }),
-				manyComments: model.getHeightRange({ fixed: 100, comments: 300 }),
-				tallerThanEditor: model.getHeightRange(collapsedReply),
-			}, {
-				fewComments: { min: 130, max: 130 },
-				manyComments: { min: 140, max: 400 },
-				tallerThanEditor: { min: 140, max: 584 },
-			});
+			assert.deepStrictEqual(
+				{
+					fewComments: model.getHeightRange({ fixed: 100, comments: 30 }),
+					manyComments: model.getHeightRange({ fixed: 100, comments: 300 }),
+					tallerThanEditor: model.getHeightRange(collapsedReply)
+				},
+				{
+					fewComments: { min: 130, max: 130 },
+					manyComments: { min: 140, max: 400 },
+					tallerThanEditor: { min: 140, max: 584 }
+				}
+			);
 		});
 
 		test('sizes itself to its content, up to part of the editor, unless the user chose a height', () => {
 			const model = createModel();
 			model.updateGrowth(collapsedReply);
-			assert.deepStrictEqual({
-				auto: model.getHeight(collapsedReply, undefined),
-				autoFewComments: model.getHeight({ fixed: 100, comments: 100 }, undefined),
-				chosen: model.getHeight(collapsedReply, 500),
-				chosenTallerThanEditor: model.getHeight(collapsedReply, 900),
-			}, {
-				auto: 360,
-				autoFewComments: 200,
-				chosen: 500,
-				chosenTallerThanEditor: 584,
-			});
+			assert.deepStrictEqual(
+				{
+					auto: model.getHeight(collapsedReply, undefined),
+					autoFewComments: model.getHeight({ fixed: 100, comments: 100 }, undefined),
+					chosen: model.getHeight(collapsedReply, 500),
+					chosenTallerThanEditor: model.getHeight(collapsedReply, 900)
+				},
+				{
+					auto: 360,
+					autoFewComments: 200,
+					chosen: 500,
+					chosenTallerThanEditor: 584
+				}
+			);
 		});
 
 		test('is placed no taller than the height the user chose, as far as the editor has room for it', () => {
 			const model = createModel();
-			assert.deepStrictEqual({
-				auto: model.getMaxHeight(undefined),
-				chosenTallerThanAuto: model.getMaxHeight(500),
-				chosenTallerThanEditor: model.getMaxHeight(900),
-				chosenShorterThanMinimum: model.getMaxHeight(30),
-			}, {
-				auto: 360,
-				chosenTallerThanAuto: 500,
-				chosenTallerThanEditor: 584,
-				chosenShorterThanMinimum: 64,
-			});
+			assert.deepStrictEqual(
+				{
+					auto: model.getMaxHeight(undefined),
+					chosenTallerThanAuto: model.getMaxHeight(500),
+					chosenTallerThanEditor: model.getMaxHeight(900),
+					chosenShorterThanMinimum: model.getMaxHeight(30)
+				},
+				{
+					auto: 360,
+					chosenTallerThanAuto: 500,
+					chosenTallerThanEditor: 584,
+					chosenShorterThanMinimum: 64
+				}
+			);
 		});
 
 		test('keeps some of the comments when the widget is too short for the rest of its content', () => {
 			const model = createModel();
-			assert.deepStrictEqual({
-				fits: model.getCommentsHeight(collapsedReply, 360),
-				tooShortForReply: model.getCommentsHeight({ fixed: 180, comments: 2000 }, 134),
-				tooShortWithFewComments: model.getCommentsHeight({ fixed: 180, comments: 20 }, 134),
-			}, {
-				fits: 260,
-				tooShortForReply: 40,
-				tooShortWithFewComments: 20,
-			});
+			assert.deepStrictEqual(
+				{
+					fits: model.getCommentsHeight(collapsedReply, 360),
+					tooShortForReply: model.getCommentsHeight({ fixed: 180, comments: 2000 }, 134),
+					tooShortWithFewComments: model.getCommentsHeight({ fixed: 180, comments: 20 }, 134)
+				},
+				{
+					fits: 260,
+					tooShortForReply: 40,
+					tooShortWithFewComments: 20
+				}
+			);
 		});
 
 		test('grows down by as much as its reply grows', () => {
@@ -1076,15 +1349,23 @@ suite('Comment thread floating widget', () => {
 			const collapsed = { height: collapsedHeight, top: model.getTop(undefined, code, collapsedHeight, scrollableHeight) };
 			const growthChanged = model.updateGrowth(expandedReply);
 			const expandedHeight = model.getHeight(expandedReply, undefined);
-			const expanded = { growthChanged, height: expandedHeight, top: model.getTop(undefined, code, expandedHeight, scrollableHeight), chosenHeight: model.getHeight(expandedReply, 300) };
+			const expanded = {
+				growthChanged,
+				height: expandedHeight,
+				top: model.getTop(undefined, code, expandedHeight, scrollableHeight),
+				chosenHeight: model.getHeight(expandedReply, 300)
+			};
 			// A height chosen while the reply is expanded includes the reply.
 			model.resetGrowth();
 			model.updateGrowth(expandedReply);
-			assert.deepStrictEqual({ collapsed, expanded, chosenWhileExpanded: model.getHeight(expandedReply, 300) }, {
-				collapsed: { height: 360, top: 830 },
-				expanded: { growthChanged: true, height: 440, top: 830, chosenHeight: 380 },
-				chosenWhileExpanded: 300,
-			});
+			assert.deepStrictEqual(
+				{ collapsed, expanded, chosenWhileExpanded: model.getHeight(expandedReply, 300) },
+				{
+					collapsed: { height: 360, top: 830 },
+					expanded: { growthChanged: true, height: 440, top: 830, chosenHeight: 380 },
+					chosenWhileExpanded: 300
+				}
+			);
 		});
 
 		test('moves up to keep its grown reply within the editor until the reply is no longer grown', () => {
@@ -1131,28 +1412,34 @@ suite('Comment thread floating widget', () => {
 			model.updateGrowth(expandedReply);
 			model.fitEditorHeight(400);
 			model.resetGrowth();
-			assert.deepStrictEqual({ captured, shorter, taller, collapsed, reset: model.getRoomBelowComments(expandedReply) }, {
-				captured: { room: 364, height: 440 },
-				shorter: { room: 164, height: 384 },
-				taller: 364,
-				collapsed: 364,
-				reset: 364,
-			});
+			assert.deepStrictEqual(
+				{ captured, shorter, taller, collapsed, reset: model.getRoomBelowComments(expandedReply) },
+				{
+					captured: { room: 364, height: 440 },
+					shorter: { room: 164, height: 384 },
+					taller: 364,
+					collapsed: 364,
+					reset: 364
+				}
+			);
 		});
 
 		test('stays within the area that the editor can scroll through', () => {
 			const model = createModel();
 			model.updateGrowth(collapsedReply);
 			// The commented code is the last line of a document that can't be scrolled beyond its last line.
-			assert.deepStrictEqual({
-				belowLastLine: model.getTop(28, code, 360, 1020),
-				centeredOnLastLine: model.getTop(undefined, code, 360, 1020),
-				documentShorterThanWidget: model.getTop(28, code, 360, 300),
-			}, {
-				belowLastLine: 652,
-				centeredOnLastLine: 652,
-				documentShorterThanWidget: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					belowLastLine: model.getTop(28, code, 360, 1020),
+					centeredOnLastLine: model.getTop(undefined, code, 360, 1020),
+					documentShorterThanWidget: model.getTop(28, code, 360, 300)
+				},
+				{
+					belowLastLine: 652,
+					centeredOnLastLine: 652,
+					documentShorterThanWidget: 0
+				}
+			);
 		});
 
 		test('is limited by the editor size it captured, rather than the current one', () => {
@@ -1162,11 +1449,14 @@ suite('Comment thread floating widget', () => {
 			model.growEditorSize({ width: 800, height: 900 });
 			const grown = maxSize();
 			model.captureEditorSize({ width: 800, height: 400 });
-			assert.deepStrictEqual({ captured, grown, recaptured: maxSize() }, {
-				captured: { width: 1000, height: 584 },
-				grown: { width: 1000, height: 884 },
-				recaptured: { width: 800, height: 384 },
-			});
+			assert.deepStrictEqual(
+				{ captured, grown, recaptured: maxSize() },
+				{
+					captured: { width: 1000, height: 584 },
+					grown: { width: 1000, height: 884 },
+					recaptured: { width: 800, height: 384 }
+				}
+			);
 		});
 	});
 });

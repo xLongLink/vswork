@@ -34,11 +34,16 @@ suite('Debug - View Model', () => {
 		assert.strictEqual(model.focusedThread, undefined);
 		const session = new MockSession();
 		const thread = new Thread(session, 'myThread', 1);
-		const source = new Source({
-			name: 'internalModule.js',
-			sourceReference: 11,
-			presentationHint: 'deemphasize'
-		}, 'aDebugSessionId', mockUriIdentityService, new NullLogService());
+		const source = new Source(
+			{
+				name: 'internalModule.js',
+				sourceReference: 11,
+				presentationHint: 'deemphasize'
+			},
+			'aDebugSessionId',
+			mockUriIdentityService,
+			new NullLogService()
+		);
 		const frame = new StackFrame(thread, 1, source, 'app.js', 'normal', { startColumn: 1, startLineNumber: 1, endColumn: 1, endLineNumber: 1 }, 0, true);
 		model.setFocus(frame, thread, session, false);
 
@@ -75,18 +80,23 @@ suite('Debug - View Model', () => {
 		model.updateFocusedThreadHasMultipleStackFrames();
 		states.push(stackDepth());
 
-		assert.deepStrictEqual({ states, focusEventCount, focusedThread: model.focusedThread }, {
-			states: [true, false, true],
-			focusEventCount: 0,
-			focusedThread: thread
-		});
+		assert.deepStrictEqual(
+			{ states, focusEventCount, focusedThread: model.focusedThread },
+			{
+				states: [true, false, true],
+				focusEventCount: 0,
+				focusedThread: thread
+			}
+		);
 	});
 
 	test('focused thread stack depth refreshes when an unknown stack becomes complete', () => {
 		const session = new MockSession();
 		const thread = new Thread(session, 'myThread', 1);
 		const source = new Source({ name: 'app.js', sourceReference: 1 }, session.getId(), mockUriIdentityService, new NullLogService());
-		thread.getCallStack().push(new StackFrame(thread, 1, source, 'app.js', 'normal', { startColumn: 1, startLineNumber: 1, endColumn: 1, endLineNumber: 1 }, 0, true));
+		thread
+			.getCallStack()
+			.push(new StackFrame(thread, 1, source, 'app.js', 'normal', { startColumn: 1, startLineNumber: 1, endColumn: 1, endLineNumber: 1 }, 0, true));
 		model.setFocus(undefined, thread, session, false);
 
 		const stackDepth = () => contextKeyService.getContextKeyValue(CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES.key);

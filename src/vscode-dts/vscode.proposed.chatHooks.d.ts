@@ -4,11 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * The type of hook to execute.
 	 */
-	export type ChatHookType = 'SessionStart' | 'SessionEnd' | 'UserPromptSubmit' | 'UserPromptTransformed' | 'PreToolUse' | 'PostToolUse' | 'PreCompact' | 'SubagentStart' | 'SubagentStop' | 'Stop' | 'ErrorOccurred';
+	export type ChatHookType =
+		| 'SessionStart'
+		| 'SessionEnd'
+		| 'UserPromptSubmit'
+		| 'UserPromptTransformed'
+		| 'PreToolUse'
+		| 'PostToolUse'
+		| 'PreCompact'
+		| 'SubagentStart'
+		| 'SubagentStop'
+		| 'Stop'
+		| 'ErrorOccurred';
 
 	/**
 	 * A resolved hook command ready for execution.
@@ -112,7 +122,6 @@ declare module 'vscode' {
 	}
 
 	export interface ChatResponseStream {
-
 		/**
 		 * Push a hook execution result to this stream.
 		 * @param hookType The type of hook that was executed

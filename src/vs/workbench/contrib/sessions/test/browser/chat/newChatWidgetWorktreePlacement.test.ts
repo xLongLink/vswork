@@ -44,14 +44,13 @@ interface INewChatWidgetInternals {
 }
 
 suite('NewChatWidget new worktree placement', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createHost(initial: INewSessionTarget) {
 		const requestedTarget = observableValue<INewSessionTarget | undefined>('requestedTarget', initial);
 		const draftHost = upcastPartial<INewSessionDraftHost>({
 			requestedTarget,
-			setRequestedTarget: target => requestedTarget.set(target, undefined),
+			setRequestedTarget: target => requestedTarget.set(target, undefined)
 		});
 		return { requestedTarget, draftHost };
 	}
@@ -67,7 +66,11 @@ suite('NewChatWidget new worktree placement', () => {
 	}
 
 	const folder = URI.file('/repo');
-	const picked = (target: INewSessionTarget | undefined) => ({ placement: target?.placement, isPreference: target?.placementIsPreference, folder: target?.folderUri?.path });
+	const picked = (target: INewSessionTarget | undefined) => ({
+		placement: target?.placement,
+		isPreference: target?.placementIsPreference,
+		folder: target?.folderUri?.path
+	});
 
 	test('a New Worktree choice that is rejected restores the placement it replaced', async () => {
 		const { requestedTarget, draftHost } = createHost({ folderUri: folder, placement: 'worktree', placementIsPreference: true });
@@ -79,10 +82,13 @@ suite('NewChatWidget new worktree placement', () => {
 		await result.complete(false);
 		await done;
 
-		assert.deepStrictEqual({ during, after: picked(requestedTarget.get()) }, {
-			during: { placement: undefined, isPreference: undefined, folder: '/repo' },
-			after: { placement: 'worktree', isPreference: true, folder: '/repo' },
-		});
+		assert.deepStrictEqual(
+			{ during, after: picked(requestedTarget.get()) },
+			{
+				during: { placement: undefined, isPreference: undefined, folder: '/repo' },
+				after: { placement: 'worktree', isPreference: true, folder: '/repo' }
+			}
+		);
 	});
 
 	test('a rejected New Worktree choice does not undo a retarget, a later choice, or a disposed composer', async () => {
@@ -110,11 +116,14 @@ suite('NewChatWidget new worktree placement', () => {
 		await goneResult.complete(false);
 		await goneDone;
 
-		assert.deepStrictEqual({ retargeted: picked(retarget.requestedTarget.get()), later: picked(later.requestedTarget.get()), disposed: picked(gone.requestedTarget.get()) }, {
-			retargeted: { placement: undefined, isPreference: undefined, folder: '/other' },
-			later: { placement: undefined, isPreference: undefined, folder: '/repo' },
-			disposed: { placement: 'worktree', isPreference: undefined, folder: '/repo' },
-		});
+		assert.deepStrictEqual(
+			{ retargeted: picked(retarget.requestedTarget.get()), later: picked(later.requestedTarget.get()), disposed: picked(gone.requestedTarget.get()) },
+			{
+				retargeted: { placement: undefined, isPreference: undefined, folder: '/other' },
+				later: { placement: undefined, isPreference: undefined, folder: '/repo' },
+				disposed: { placement: 'worktree', isPreference: undefined, folder: '/repo' }
+			}
+		);
 	});
 
 	test('a rejected New Worktree choice restores only the placement when the model changed meanwhile', async () => {
@@ -127,7 +136,10 @@ suite('NewChatWidget new worktree placement', () => {
 		await result.complete(false);
 		await done;
 
-		assert.deepStrictEqual({ ...picked(requestedTarget.get()), modelId: requestedTarget.get()?.modelId }, { placement: 'worktree', isPreference: true, folder: '/repo', modelId: 'other-model' });
+		assert.deepStrictEqual(
+			{ ...picked(requestedTarget.get()), modelId: requestedTarget.get()?.modelId },
+			{ placement: 'worktree', isPreference: true, folder: '/repo', modelId: 'other-model' }
+		);
 	});
 
 	function createPlacementWidget(placement: IPendingPlacement, newWorktree: { isAvailable: boolean; isResolved: boolean }) {
@@ -137,8 +149,16 @@ suite('NewChatWidget new worktree placement', () => {
 		const { widget } = createWidget({
 			_pendingWorktreePlacement: pending,
 			_session: observableValue<ISession | undefined>('session', session) satisfies IObservable<ISession | undefined>,
-			_newWorktree: upcastPartial<NewWorktreeChoice>({ isAvailable: () => newWorktree.isAvailable, isResolved: () => newWorktree.isResolved, setSelected: async () => true }),
-			notificationService: upcastPartial<INotificationService>({ warn: message => { warnings.push(String(message)); } }),
+			_newWorktree: upcastPartial<NewWorktreeChoice>({
+				isAvailable: () => newWorktree.isAvailable,
+				isResolved: () => newWorktree.isResolved,
+				setSelected: async () => true
+			}),
+			notificationService: upcastPartial<INotificationService>({
+				warn: message => {
+					warnings.push(String(message));
+				}
+			})
 		});
 		return { widget, pending, warnings };
 	}
@@ -153,20 +173,30 @@ suite('NewChatWidget new worktree placement', () => {
 			widget._applyRequestedWorktreePlacement();
 		}
 
-		assert.deepStrictEqual({
-			remembered: { pending: remembered.pending.get(), warnings: remembered.warnings },
-			explicit: { pending: !!explicit.pending.get()?.unavailableReported, warnings: explicit.warnings.length },
-			unresolved: { pending: !!unresolved.pending.get(), warnings: unresolved.warnings },
-		}, {
-			remembered: { pending: undefined, warnings: [] },
-			explicit: { pending: true, warnings: 1 },
-			unresolved: { pending: true, warnings: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				remembered: { pending: remembered.pending.get(), warnings: remembered.warnings },
+				explicit: { pending: !!explicit.pending.get()?.unavailableReported, warnings: explicit.warnings.length },
+				unresolved: { pending: !!unresolved.pending.get(), warnings: unresolved.warnings }
+			},
+			{
+				remembered: { pending: undefined, warnings: [] },
+				explicit: { pending: true, warnings: 1 },
+				unresolved: { pending: true, warnings: [] }
+			}
+		);
 	});
 
 	/** A composer on draft `a` of `folder`, where picking an agent installs its draft, named by its type, at once, and settles once its gate opens. */
 	function createSessionTypeWidget(chosenForA: boolean) {
-		const draft = (sessionId: string) => upcastPartial<ISession>({ sessionId, status: constObservable(SessionStatus.Untitled), workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [upcastPartial<ISessionWorkspace['folders'][number]>({ root: folder })] })) });
+		const draft = (sessionId: string) =>
+			upcastPartial<ISession>({
+				sessionId,
+				status: constObservable(SessionStatus.Untitled),
+				workspace: constObservable(
+					upcastPartial<ISessionWorkspace>({ folders: [upcastPartial<ISessionWorkspace['folders'][number]>({ root: folder })] })
+				)
+			});
 		const session = observableValue<ISession | undefined>('session', draft('a'));
 		const pending = observableValue<IPendingPlacement | undefined>('pending', undefined);
 		const agent = { resolved: false, available: false };
@@ -177,7 +207,16 @@ suite('NewChatWidget new worktree placement', () => {
 			_session: session,
 			_pendingWorktreePlacement: pending,
 			_savedDraftTargetUnavailable: observableValue('savedDraftTargetUnavailable', false),
-			_newWorktree: upcastPartial<NewWorktreeChoice>({ isUserChosen: chosen, isSelected: chosen, isAvailable: () => agent.available, isResolved: () => agent.resolved, setSelected: async selected => { selections.push(selected); return true; } }),
+			_newWorktree: upcastPartial<NewWorktreeChoice>({
+				isUserChosen: chosen,
+				isSelected: chosen,
+				isAvailable: () => agent.available,
+				isResolved: () => agent.resolved,
+				setSelected: async selected => {
+					selections.push(selected);
+					return true;
+				}
+			}),
 			_onWorkspaceSelected: async (_folderUri: URI, pick: IPreferredSessionType) => {
 				const next = draft(pick.sessionTypeId);
 				session.set(next, undefined);
@@ -187,7 +226,7 @@ suite('NewChatWidget new worktree placement', () => {
 			configurationService: new TestConfigurationService({ 'chat.editorWindow.enableWorktree': true }),
 			agentsModeService: new NullAgentsModeService(),
 			uriIdentityService: upcastPartial<IUriIdentityService>({ extUri }),
-			newSessionComposerService: upcastPartial<INewSessionComposerService>({ notifyUserWorkspaceSelection: () => { } }),
+			newSessionComposerService: upcastPartial<INewSessionComposerService>({ notifyUserWorkspaceSelection: () => {} })
 		});
 		const switchTo = (sessionTypeId: string) => widget._selectSessionType(folder, { providerId: 'agents', sessionTypeId });
 		const resolve = (available: boolean) => {
@@ -224,35 +263,43 @@ suite('NewChatWidget new worktree placement', () => {
 		await workspacePicked.switchTo('b');
 		workspacePicked.widget._onUserWorkspaceSelection();
 
-		assert.deepStrictEqual({
-			bound,
-			kept: kept.resolve(true),
-			cannotIsolate: cannotIsolate.resolve(false),
-			notChosen: notChosen.resolve(true),
-			twiceBound,
-			twice: twice.resolve(true),
-			workspacePicked: workspacePicked.resolve(true),
-		}, {
-			bound: { folderUri: folder, sessionId: 'b', previousSessionId: 'a', isPreference: true },
-			kept: { selections: [true], pending: undefined },
-			cannotIsolate: { selections: [], pending: undefined },
-			notChosen: { selections: [], pending: undefined },
-			twiceBound: { folderUri: folder, sessionId: 'c', previousSessionId: 'b', isPreference: true },
-			twice: { selections: [true], pending: undefined },
-			workspacePicked: { selections: [], pending: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				bound,
+				kept: kept.resolve(true),
+				cannotIsolate: cannotIsolate.resolve(false),
+				notChosen: notChosen.resolve(true),
+				twiceBound,
+				twice: twice.resolve(true),
+				workspacePicked: workspacePicked.resolve(true)
+			},
+			{
+				bound: { folderUri: folder, sessionId: 'b', previousSessionId: 'a', isPreference: true },
+				kept: { selections: [true], pending: undefined },
+				cannotIsolate: { selections: [], pending: undefined },
+				notChosen: { selections: [], pending: undefined },
+				twiceBound: { folderUri: folder, sessionId: 'c', previousSessionId: 'b', isPreference: true },
+				twice: { selections: [true], pending: undefined },
+				workspacePicked: { selections: [], pending: undefined }
+			}
+		);
 	});
 });
 
 suite('NewChatWidget New Worktree offer', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const folder = URI.file('/repo');
 
 	/** What an editor window's composer, restricted to `folder`, offers of New Worktree with worktree support on or off. */
 	function offers(worktreeSupport: boolean) {
 		const store = disposables.add(new DisposableStore());
-		const session = upcastPartial<ISession>({ sessionId: 'draft', resource: URI.parse('agent-host-copilot:/untitled-draft'), status: constObservable(SessionStatus.Untitled), workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [upcastPartial<ISessionWorkspace['folders'][number]>({ root: folder })] })), isQuickChat: constObservable(false) });
+		const session = upcastPartial<ISession>({
+			sessionId: 'draft',
+			resource: URI.parse('agent-host-copilot:/untitled-draft'),
+			status: constObservable(SessionStatus.Untitled),
+			workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [upcastPartial<ISessionWorkspace['folders'][number]>({ root: folder })] })),
+			isQuickChat: constObservable(false)
+		});
 		const newWorktree = upcastPartial<NewWorktreeChoice>({ isAvailable: () => true, isSelected: () => false, isUserChosen: () => false });
 		const widget = Object.assign(Object.create(NewChatWidget.prototype), {
 			_store: store,
@@ -263,8 +310,11 @@ suite('NewChatWidget New Worktree offer', () => {
 			_newWorktreeCheckboxVisible: constObservable(false),
 			_pendingWorktreePlacement: constObservable(undefined),
 			contextKeyService: upcastPartial<IContextKeyService>({ onDidChangeContext: Event.None, contextMatchesRules: () => true }),
-			configurationService: new TestConfigurationService({ 'chat.editorWindow.enableWorktree': worktreeSupport, 'chat.viewSessions.sessionsList.enabled': false }),
-			agentsModeService: new NullAgentsModeService(),
+			configurationService: new TestConfigurationService({
+				'chat.editorWindow.enableWorktree': worktreeSupport,
+				'chat.viewSessions.sessionsList.enabled': false
+			}),
+			agentsModeService: new NullAgentsModeService()
 		}) as INewChatWidgetInternals;
 		const checkbox = widget._createNewWorktreeCheckboxVisible(newWorktree, constObservable([folder])).get();
 		const inPicker = widget._getPickerNewWorktree(newWorktree).isAvailable();
@@ -272,9 +322,12 @@ suite('NewChatWidget New Worktree offer', () => {
 	}
 
 	test('offers New Worktree as a checkbox and in the folder picker only with worktree support on', () => {
-		assert.deepStrictEqual({ off: offers(false), on: offers(true) }, {
-			off: { checkbox: false, inPicker: false },
-			on: { checkbox: true, inPicker: true },
-		});
+		assert.deepStrictEqual(
+			{ off: offers(false), on: offers(true) },
+			{
+				off: { checkbox: false, inPicker: false },
+				on: { checkbox: true, inPicker: true }
+			}
+		);
 	});
 });

@@ -46,8 +46,8 @@ const VOICE_SHOW_TRANSCRIPT_SETTING = 'agents.voice.showTranscript';
 function createSelectMicrophoneAction(commandService: ICommandService): IAction {
 	return toAction({
 		id: SELECT_MICROPHONE_COMMAND,
-		label: localize('mic.selectMicrophone', "Select Microphone"),
-		run: () => commandService.executeCommand(SELECT_MICROPHONE_COMMAND),
+		label: localize('mic.selectMicrophone', 'Select Microphone'),
+		run: () => commandService.executeCommand(SELECT_MICROPHONE_COMMAND)
 	});
 }
 
@@ -59,19 +59,19 @@ function createSelectMicrophoneAction(commandService: ICommandService): IAction 
 function createDisableDictationAction(commandService: ICommandService, configurationService: IConfigurationService): IAction {
 	return toAction({
 		id: 'chat.dictation.disable',
-		label: localize('dictation.disable', "Disable"),
+		label: localize('dictation.disable', 'Disable'),
 		run: async () => {
 			await commandService.executeCommand(CANCEL_DICTATION_COMMAND);
 			await configurationService.updateValue(DICTATION_ENABLED_SETTING, false);
-		},
+		}
 	});
 }
 
 function createShowDictationOnboardingAction(commandService: ICommandService): IAction {
 	return toAction({
 		id: SHOW_DICTATION_ONBOARDING_COMMAND,
-		label: localize('dictation.showIntroduction', "Show Introduction"),
-		run: () => commandService.executeCommand(SHOW_DICTATION_ONBOARDING_COMMAND),
+		label: localize('dictation.showIntroduction', 'Show Introduction'),
+		run: () => commandService.executeCommand(SHOW_DICTATION_ONBOARDING_COMMAND)
 	});
 }
 
@@ -81,13 +81,18 @@ function createShowDictationOnboardingAction(commandService: ICommandService): I
  * removes the toolbar affordance — dictation can still be launched with its
  * Cmd/Ctrl+I shortcut, and the button can be restored from Settings.
  */
-function createToggleButtonAction(configurationService: IConfigurationService, settingId: DictationSettingId.ShowButton | AgentsVoiceSettingId.ShowButton, id: string, label: string): IAction {
+function createToggleButtonAction(
+	configurationService: IConfigurationService,
+	settingId: DictationSettingId.ShowButton | AgentsVoiceSettingId.ShowButton,
+	id: string,
+	label: string
+): IAction {
 	const shown = configurationService.getValue<boolean>(settingId) !== false;
 	return toAction({
 		id,
 		label,
 		checked: shown,
-		run: () => configurationService.updateValue(settingId, !shown),
+		run: () => configurationService.updateValue(settingId, !shown)
 	});
 }
 
@@ -99,11 +104,11 @@ function createToggleButtonAction(configurationService: IConfigurationService, s
 function createDisableVoiceModeAction(commandService: ICommandService, configurationService: IConfigurationService): IAction {
 	return toAction({
 		id: 'chat.voiceMode.disable',
-		label: localize('voiceMode.disable', "Disable"),
+		label: localize('voiceMode.disable', 'Disable'),
 		run: async () => {
 			await commandService.executeCommand(VOICE_DISCONNECT_COMMAND);
 			await configurationService.updateValue(VOICE_ENABLED_SETTING, false);
-		},
+		}
 	});
 }
 
@@ -111,19 +116,33 @@ function createDisableVoiceModeAction(commandService: ICommandService, configura
  * Actions for the dictation mic button context menu. Keybinding and feature
  * disabling are grouped separately from configuration and onboarding.
  */
-export function getDictationContextMenuActions(commandService: ICommandService, configurationService: IConfigurationService, keybindingService: IKeybindingService, keybindingCommandId: string): IAction[] {
+export function getDictationContextMenuActions(
+	commandService: ICommandService,
+	configurationService: IConfigurationService,
+	keybindingService: IKeybindingService,
+	keybindingCommandId: string
+): IAction[] {
 	return Separator.join(
 		[
 			createConfigureKeybindingAction(commandService, keybindingService, keybindingCommandId),
-			createToggleButtonAction(configurationService, DictationSettingId.ShowButton, 'chat.dictation.toggleButton', localize('dictation.microphoneButton', "Microphone Button")),
-			createDisableDictationAction(commandService, configurationService),
+			createToggleButtonAction(
+				configurationService,
+				DictationSettingId.ShowButton,
+				'chat.dictation.toggleButton',
+				localize('dictation.microphoneButton', 'Microphone Button')
+			),
+			createDisableDictationAction(commandService, configurationService)
 		],
 		[
 			createDictationSettingsAction(commandService),
-			createConfigureInstructionsAction(commandService, CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID, localize('dictation.configureInstructions', "Configure Instructions")),
+			createConfigureInstructionsAction(
+				commandService,
+				CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID,
+				localize('dictation.configureInstructions', 'Configure Instructions')
+			),
 			createShowDictationOnboardingAction(commandService),
-			createSelectMicrophoneAction(commandService),
-		],
+			createSelectMicrophoneAction(commandService)
+		]
 	);
 }
 
@@ -134,24 +153,24 @@ export function getDictationContextMenuActions(commandService: ICommandService, 
 function createVoiceModeSettingsAction(commandService: ICommandService): IAction {
 	return toAction({
 		id: VOICE_OPEN_SETTINGS_COMMAND,
-		label: localize('voiceMode.openSettings', "Open Settings"),
-		run: () => commandService.executeCommand(VOICE_OPEN_SETTINGS_COMMAND),
+		label: localize('voiceMode.openSettings', 'Open Settings'),
+		run: () => commandService.executeCommand(VOICE_OPEN_SETTINGS_COMMAND)
 	});
 }
 
 function createDictationSettingsAction(commandService: ICommandService): IAction {
 	return toAction({
 		id: 'chat.dictation.openSettings',
-		label: localize('dictation.openSettings', "Open Settings"),
-		run: () => commandService.executeCommand(OPEN_SETTINGS_COMMAND, { query: DICTATION_SETTINGS_QUERY }),
+		label: localize('dictation.openSettings', 'Open Settings'),
+		run: () => commandService.executeCommand(OPEN_SETTINGS_COMMAND, { query: DICTATION_SETTINGS_QUERY })
 	});
 }
 
 function createShowVoiceModeOnboardingAction(commandService: ICommandService): IAction {
 	return toAction({
 		id: SHOW_VOICE_MODE_ONBOARDING_COMMAND,
-		label: localize('voiceMode.showIntroduction', "Show Introduction"),
-		run: () => commandService.executeCommand(SHOW_VOICE_MODE_ONBOARDING_COMMAND),
+		label: localize('voiceMode.showIntroduction', 'Show Introduction'),
+		run: () => commandService.executeCommand(SHOW_VOICE_MODE_ONBOARDING_COMMAND)
 	});
 }
 
@@ -159,7 +178,7 @@ function createConfigureInstructionsAction(commandService: ICommandService, comm
 	return toAction({
 		id: commandId,
 		label,
-		run: () => commandService.executeCommand(commandId),
+		run: () => commandService.executeCommand(commandId)
 	});
 }
 
@@ -172,9 +191,9 @@ function createToggleTranscriptAction(configurationService: IConfigurationServic
 	const shown = configurationService.getValue<boolean>(VOICE_SHOW_TRANSCRIPT_SETTING) === true;
 	return toAction({
 		id: 'chat.voiceMode.toggleTranscript',
-		label: localize('voiceMode.showTranscript', "Show Transcript"),
+		label: localize('voiceMode.showTranscript', 'Show Transcript'),
 		checked: shown,
-		run: () => configurationService.updateValue(VOICE_SHOW_TRANSCRIPT_SETTING, !shown),
+		run: () => configurationService.updateValue(VOICE_SHOW_TRANSCRIPT_SETTING, !shown)
 	});
 }
 
@@ -182,20 +201,34 @@ function createToggleTranscriptAction(configurationService: IConfigurationServic
  * Actions for the Voice Mode mic button context menu. Keybinding and feature
  * disabling are grouped separately from configuration and onboarding.
  */
-export function getVoiceModeContextMenuActions(commandService: ICommandService, configurationService: IConfigurationService, keybindingService: IKeybindingService, keybindingCommandId: string): IAction[] {
+export function getVoiceModeContextMenuActions(
+	commandService: ICommandService,
+	configurationService: IConfigurationService,
+	keybindingService: IKeybindingService,
+	keybindingCommandId: string
+): IAction[] {
 	return Separator.join(
 		[
 			createConfigureKeybindingAction(commandService, keybindingService, keybindingCommandId),
-			createToggleButtonAction(configurationService, AgentsVoiceSettingId.ShowButton, 'chat.voiceMode.toggleButton', localize('voiceMode.button', "Voice Mode Button")),
+			createToggleButtonAction(
+				configurationService,
+				AgentsVoiceSettingId.ShowButton,
+				'chat.voiceMode.toggleButton',
+				localize('voiceMode.button', 'Voice Mode Button')
+			),
 			createToggleTranscriptAction(configurationService),
-			createDisableVoiceModeAction(commandService, configurationService),
+			createDisableVoiceModeAction(commandService, configurationService)
 		],
 		[
 			createVoiceModeSettingsAction(commandService),
-			createConfigureInstructionsAction(commandService, CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID, localize('voiceMode.configureInstructions', "Configure Instructions")),
+			createConfigureInstructionsAction(
+				commandService,
+				CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID,
+				localize('voiceMode.configureInstructions', 'Configure Instructions')
+			),
 			createShowVoiceModeOnboardingAction(commandService),
-			createSelectMicrophoneAction(commandService),
-		],
+			createSelectMicrophoneAction(commandService)
+		]
 	);
 }
 
@@ -212,7 +245,7 @@ export function addMicButtonContextMenuListener(container: HTMLElement, getActio
 		const event = new StandardMouseEvent(getWindow(container), e);
 		contextMenuService.showContextMenu({
 			getAnchor: () => event,
-			getActions,
+			getActions
 		});
 	});
 }

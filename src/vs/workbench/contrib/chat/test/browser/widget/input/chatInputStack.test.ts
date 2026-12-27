@@ -6,10 +6,16 @@
 import assert from 'assert';
 import * as dom from '../../../../../../../base/browser/dom.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
-import { chatInputStackClass, ChatInputStackSlot, refreshChatInputStack, setChatInputStackInputFocused, setChatInputStackInputWorking, setChatInputStackSlot } from '../../../../browser/widget/input/chatInputStack.js';
+import {
+	chatInputStackClass,
+	ChatInputStackSlot,
+	refreshChatInputStack,
+	setChatInputStackInputFocused,
+	setChatInputStackInputWorking,
+	setChatInputStackSlot
+} from '../../../../browser/widget/input/chatInputStack.js';
 
 suite('chat input stack', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** Build a stack of slots and report which of them continue the run above. */
@@ -24,7 +30,7 @@ suite('chat input stack', () => {
 			root,
 			slots,
 			continues: () => slots.map(slot => slot.classList.contains('chat-input-stack-continues')),
-			set: (index: number, state: ChatInputStackSlot) => setChatInputStackSlot(slots[index], state),
+			set: (index: number, state: ChatInputStackSlot) => setChatInputStackSlot(slots[index], state)
 		};
 	}
 
@@ -67,11 +73,14 @@ suite('chat input stack', () => {
 		s.set(1, ChatInputStackSlot.Docked);
 		const moved = s.continues();
 
-		assert.deepStrictEqual({ before, cleared, moved }, {
-			before: [false, true, true],
-			cleared: [false, false, false],
-			moved: [false, false, true],
-		});
+		assert.deepStrictEqual(
+			{ before, cleared, moved },
+			{
+				before: [false, true, true],
+				cleared: [false, false, false],
+				moved: [false, false, true]
+			}
+		);
 	});
 
 	test('a nested stack continues the run its container is in', () => {
@@ -91,10 +100,13 @@ suite('chat input stack', () => {
 		outer.set(0, ChatInputStackSlot.Empty);
 		const afterStandDown = [first, second].map(s => s.classList.contains('chat-input-stack-continues'));
 
-		assert.deepStrictEqual({ seeded, afterStandDown }, {
-			seeded: [true, true],
-			afterStandDown: [false, false],
-		});
+		assert.deepStrictEqual(
+			{ seeded, afterStandDown },
+			{
+				seeded: [true, true],
+				afterStandDown: [false, false]
+			}
+		);
 	});
 
 	test('a slot outside a stack keeps its own frame and marks nothing', () => {
@@ -104,7 +116,8 @@ suite('chat input stack', () => {
 
 		assert.deepStrictEqual(
 			{ docked: orphan.classList.contains('chat-input-stack-docked'), continues: orphan.classList.contains('chat-input-stack-continues') },
-			{ docked: true, continues: false });
+			{ docked: true, continues: false }
+		);
 	});
 
 	test('a slot appended after another has docked still joins the run', () => {
@@ -118,7 +131,8 @@ suite('chat input stack', () => {
 
 		assert.deepStrictEqual(
 			{ beforeRefresh, afterRefresh: late.classList.contains('chat-input-stack-continues') },
-			{ beforeRefresh: false, afterRefresh: true });
+			{ beforeRefresh: false, afterRefresh: true }
+		);
 	});
 
 	test('a standalone slot ends the run, so nothing below it is squared', () => {
@@ -128,9 +142,7 @@ suite('chat input stack', () => {
 		const below = dom.append(s.root, dom.$('div'));
 		refreshChatInputStack(s.root);
 
-		assert.deepStrictEqual(
-			{ composer: s.continues()[1], below: below.classList.contains('chat-input-stack-continues') },
-			{ composer: true, below: false });
+		assert.deepStrictEqual({ composer: s.continues()[1], below: below.classList.contains('chat-input-stack-continues') }, { composer: true, below: false });
 	});
 
 	test('a docked slot removed without standing down leaves the run stale', () => {
@@ -144,7 +156,8 @@ suite('chat input stack', () => {
 
 		assert.deepStrictEqual(
 			{ afterBareRemoval: afterBareRemoval[1], afterStandDown: s.slots[1].classList.contains('chat-input-stack-continues') },
-			{ afterBareRemoval: true, afterStandDown: false });
+			{ afterBareRemoval: true, afterStandDown: false }
+		);
 	});
 
 	test('the input reports focus and progress to the stack independently', () => {
@@ -155,7 +168,7 @@ suite('chat input stack', () => {
 		const inner = input.firstElementChild as HTMLElement;
 		const state = () => ({
 			focused: s.root.classList.contains('chat-input-stack-input-focused'),
-			working: s.root.classList.contains('chat-input-stack-input-working'),
+			working: s.root.classList.contains('chat-input-stack-input-working')
 		});
 
 		setChatInputStackInputFocused(inner, true);
@@ -165,11 +178,14 @@ suite('chat input stack', () => {
 		setChatInputStackInputFocused(inner, false);
 		const blurred = state();
 
-		assert.deepStrictEqual({ focused, alsoWorking, blurred }, {
-			focused: { focused: true, working: false },
-			alsoWorking: { focused: true, working: true },
-			blurred: { focused: false, working: true },
-		});
+		assert.deepStrictEqual(
+			{ focused, alsoWorking, blurred },
+			{
+				focused: { focused: true, working: false },
+				alsoWorking: { focused: true, working: true },
+				blurred: { focused: false, working: true }
+			}
+		);
 	});
 
 	test('an input outside a stack reports nothing', () => {

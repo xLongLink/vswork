@@ -10,9 +10,7 @@ import { ILogDirectoryProvider } from './logDirectoryProvider';
 import { Lazy } from '../utils/lazy';
 
 export class NodeLogDirectoryProvider implements ILogDirectoryProvider {
-	public constructor(
-		private readonly context: vscode.ExtensionContext
-	) { }
+	public constructor(private readonly context: vscode.ExtensionContext) {}
 
 	public getNewLogDirectory(): vscode.Uri | undefined {
 		const root = this.logDirectory.value;

@@ -18,13 +18,82 @@ const LIMIT = 40;
 const USER_AGENT = 'Visual Studio Code';
 
 export class PackageJSONContribution implements IJSONContribution {
-
-	private mostDependedOn = ['lodash', 'async', 'underscore', 'request', 'commander', 'express', 'debug', 'chalk', 'colors', 'q', 'coffee-script',
-		'mkdirp', 'optimist', 'through2', 'yeoman-generator', 'moment', 'bluebird', 'glob', 'gulp-util', 'minimist', 'cheerio', 'pug', 'redis', 'node-uuid',
-		'socket', 'io', 'uglify-js', 'winston', 'through', 'fs-extra', 'handlebars', 'body-parser', 'rimraf', 'mime', 'semver', 'mongodb', 'jquery',
-		'grunt', 'connect', 'yosay', 'underscore', 'string', 'xml2js', 'ejs', 'mongoose', 'marked', 'extend', 'mocha', 'superagent', 'js-yaml', 'xtend',
-		'shelljs', 'gulp', 'yargs', 'browserify', 'minimatch', 'react', 'less', 'prompt', 'inquirer', 'ws', 'event-stream', 'inherits', 'mysql', 'esprima',
-		'jsdom', 'stylus', 'when', 'readable-stream', 'aws-sdk', 'concat-stream', 'chai', 'Thenable', 'wrench'];
+	private mostDependedOn = [
+		'lodash',
+		'async',
+		'underscore',
+		'request',
+		'commander',
+		'express',
+		'debug',
+		'chalk',
+		'colors',
+		'q',
+		'coffee-script',
+		'mkdirp',
+		'optimist',
+		'through2',
+		'yeoman-generator',
+		'moment',
+		'bluebird',
+		'glob',
+		'gulp-util',
+		'minimist',
+		'cheerio',
+		'pug',
+		'redis',
+		'node-uuid',
+		'socket',
+		'io',
+		'uglify-js',
+		'winston',
+		'through',
+		'fs-extra',
+		'handlebars',
+		'body-parser',
+		'rimraf',
+		'mime',
+		'semver',
+		'mongodb',
+		'jquery',
+		'grunt',
+		'connect',
+		'yosay',
+		'underscore',
+		'string',
+		'xml2js',
+		'ejs',
+		'mongoose',
+		'marked',
+		'extend',
+		'mocha',
+		'superagent',
+		'js-yaml',
+		'xtend',
+		'shelljs',
+		'gulp',
+		'yargs',
+		'browserify',
+		'minimatch',
+		'react',
+		'less',
+		'prompt',
+		'inquirer',
+		'ws',
+		'event-stream',
+		'inherits',
+		'mysql',
+		'esprima',
+		'jsdom',
+		'stylus',
+		'when',
+		'readable-stream',
+		'aws-sdk',
+		'concat-stream',
+		'chai',
+		'Thenable',
+		'wrench'
+	];
 
 	private knownScopes = ['@types', '@angular', '@babel', '@nuxtjs', '@vue', '@bazel'];
 
@@ -32,8 +101,10 @@ export class PackageJSONContribution implements IJSONContribution {
 		return [{ language: 'json', scheme: '*', pattern: '**/package.json' }];
 	}
 
-	public constructor(private xhr: XHRRequest, private npmCommandPath: string | undefined) {
-	}
+	public constructor(
+		private xhr: XHRRequest,
+		private npmCommandPath: string | undefined
+	) {}
 
 	public collectDefaultSuggestions(_resource: Uri, result: ISuggestionsCollector): Thenable<any> {
 		const defaultValue = {
@@ -44,7 +115,7 @@ export class PackageJSONContribution implements IJSONContribution {
 			'main': '${5:pathToMain}',
 			'dependencies': {}
 		};
-		const proposal = new CompletionItem(l10n.t("Default package.json"));
+		const proposal = new CompletionItem(l10n.t('Default package.json'));
 		proposal.kind = CompletionItemKind.Module;
 		proposal.insertText = new SnippetString(JSON.stringify(defaultValue, null, '\t'));
 		result.add(proposal);
@@ -71,7 +142,13 @@ export class PackageJSONContribution implements IJSONContribution {
 			return null;
 		}
 
-		if ((location.matches(['dependencies']) || location.matches(['devDependencies']) || location.matches(['optionalDependencies']) || location.matches(['peerDependencies']) || location.matches(['catalog']))) {
+		if (
+			location.matches(['dependencies']) ||
+			location.matches(['devDependencies']) ||
+			location.matches(['optionalDependencies']) ||
+			location.matches(['peerDependencies']) ||
+			location.matches(['catalog'])
+		) {
 			let queryUrl: string;
 			if (currentWord.length > 0) {
 				if (currentWord[0] === '@') {
@@ -97,32 +174,34 @@ export class PackageJSONContribution implements IJSONContribution {
 				return this.xhr({
 					url: queryUrl,
 					headers: { agent: USER_AGENT }
-				}).then((success) => {
-					if (success.status === 200) {
-						try {
-							const obj = JSON.parse(success.responseText);
-							if (obj && obj.objects && Array.isArray(obj.objects)) {
-								const results = <{ package: SearchPackageInfo }[]>obj.objects;
-								for (const result of results) {
-									this.processPackage(result.package, addValue, isLast, collector);
+				}).then(
+					success => {
+						if (success.status === 200) {
+							try {
+								const obj = JSON.parse(success.responseText);
+								if (obj && obj.objects && Array.isArray(obj.objects)) {
+									const results = <{ package: SearchPackageInfo }[]>obj.objects;
+									for (const result of results) {
+										this.processPackage(result.package, addValue, isLast, collector);
+									}
 								}
-
+							} catch (e) {
+								// ignore
 							}
-						} catch (e) {
-							// ignore
+							collector.setAsIncomplete();
+						} else {
+							collector.error(l10n.t('Request to the NPM repository failed: {0}', success.responseText));
+							return 0;
 						}
-						collector.setAsIncomplete();
-					} else {
-						collector.error(l10n.t("Request to the NPM repository failed: {0}", success.responseText));
+						return undefined;
+					},
+					error => {
+						collector.error(l10n.t('Request to the NPM repository failed: {0}', error.responseText));
 						return 0;
 					}
-					return undefined;
-				}, (error) => {
-					collector.error(l10n.t("Request to the NPM repository failed: {0}", error.responseText));
-					return 0;
-				});
+				);
 			} else {
-				this.mostDependedOn.forEach((name) => {
+				this.mostDependedOn.forEach(name => {
 					const insertText = new SnippetString().appendText(JSON.stringify(name));
 					if (addValue) {
 						insertText.appendText(': "').appendTabstop().appendText('"');
@@ -157,7 +236,7 @@ export class PackageJSONContribution implements IJSONContribution {
 			return this.xhr({
 				url: queryUrl,
 				headers: { agent: USER_AGENT }
-			}).then((success) => {
+			}).then(success => {
 				if (success.status === 200) {
 					try {
 						const obj = JSON.parse(success.responseText);
@@ -172,7 +251,7 @@ export class PackageJSONContribution implements IJSONContribution {
 					}
 					collector.setAsIncomplete();
 				} else {
-					collector.error(l10n.t("Request to the NPM repository failed: {0}", success.responseText));
+					collector.error(l10n.t('Request to the NPM repository failed: {0}', success.responseText));
 				}
 				return null;
 			});
@@ -185,31 +264,36 @@ export class PackageJSONContribution implements IJSONContribution {
 			return null;
 		}
 
-		if ((location.matches(['dependencies', '*']) || location.matches(['devDependencies', '*']) || location.matches(['optionalDependencies', '*']) || location.matches(['peerDependencies', '*']) || location.matches(['catalog', '*']))) {
+		if (
+			location.matches(['dependencies', '*']) ||
+			location.matches(['devDependencies', '*']) ||
+			location.matches(['optionalDependencies', '*']) ||
+			location.matches(['peerDependencies', '*']) ||
+			location.matches(['catalog', '*'])
+		) {
 			const currentKey = location.path[location.path.length - 1];
 			if (typeof currentKey === 'string') {
 				const info = await this.fetchPackageInfo(currentKey, resource);
 				if (info && info.version) {
-
 					let name = JSON.stringify(info.version);
 					let proposal = new CompletionItem(name);
 					proposal.kind = CompletionItemKind.Property;
 					proposal.insertText = name;
-					proposal.documentation = l10n.t("The currently latest version of the package");
+					proposal.documentation = l10n.t('The currently latest version of the package');
 					result.add(proposal);
 
 					name = JSON.stringify('^' + info.version);
 					proposal = new CompletionItem(name);
 					proposal.kind = CompletionItemKind.Property;
 					proposal.insertText = name;
-					proposal.documentation = l10n.t("Matches the most recent major version (1.x.x)");
+					proposal.documentation = l10n.t('Matches the most recent major version (1.x.x)');
 					result.add(proposal);
 
 					name = JSON.stringify('~' + info.version);
 					proposal = new CompletionItem(name);
 					proposal.kind = CompletionItemKind.Property;
 					proposal.insertText = name;
-					proposal.documentation = l10n.t("Matches the most recent minor version (1.2.x)");
+					proposal.documentation = l10n.t('Matches the most recent minor version (1.2.x)');
 					result.add(proposal);
 				}
 			}
@@ -217,18 +301,26 @@ export class PackageJSONContribution implements IJSONContribution {
 		return null;
 	}
 
-	private getDocumentation(description: string | undefined, version: string | undefined, time: string | undefined, homepage: string | undefined, installedVersion: string | undefined): MarkdownString {
+	private getDocumentation(
+		description: string | undefined,
+		version: string | undefined,
+		time: string | undefined,
+		homepage: string | undefined,
+		installedVersion: string | undefined
+	): MarkdownString {
 		const str = new MarkdownString();
 		if (description) {
 			str.appendText(description);
 		}
 		if (version) {
 			str.appendText('\n\n');
-			str.appendText(time ? l10n.t("Latest version: {0} published {1}", version, fromNow(Date.parse(time), true, true)) : l10n.t("Latest version: {0}", version));
+			str.appendText(
+				time ? l10n.t('Latest version: {0} published {1}', version, fromNow(Date.parse(time), true, true)) : l10n.t('Latest version: {0}', version)
+			);
 		}
 		if (installedVersion) {
 			str.appendText('\n\n');
-			str.appendText(l10n.t("Installed version: {0}", installedVersion));
+			str.appendText(l10n.t('Installed version: {0}', installedVersion));
 		}
 		if (homepage) {
 			str.appendText('\n\n');
@@ -239,7 +331,6 @@ export class PackageJSONContribution implements IJSONContribution {
 
 	public resolveSuggestion(resource: Uri | undefined, item: CompletionItem): Thenable<CompletionItem | null> | null {
 		if (item.kind === CompletionItemKind.Property && !item.documentation) {
-
 			let name = item.label;
 			if (typeof name !== 'string') {
 				name = name.label;
@@ -281,10 +372,10 @@ export class PackageJSONContribution implements IJSONContribution {
 		let info: ViewPackageInfo | undefined;
 		let installedVersion: string | undefined;
 		if (this.npmCommandPath) {
-			([info, installedVersion] = await Promise.all([
+			[info, installedVersion] = await Promise.all([
 				this.npmView(this.npmCommandPath, pack, resource),
 				this.npmListInstalledVersion(this.npmCommandPath, pack, resource)
-			]));
+			]);
 		}
 		if (!info && this.onlineEnabled()) {
 			info = await this.npmjsView(pack);
@@ -344,8 +435,7 @@ export class PackageJSONContribution implements IJSONContribution {
 				time: obj.time?.[version],
 				homepage: obj.homepage || ''
 			};
-		}
-		catch (e) {
+		} catch (e) {
 			//ignore
 		}
 		return undefined;
@@ -370,7 +460,13 @@ export class PackageJSONContribution implements IJSONContribution {
 		if (!this.isEnabled()) {
 			return null;
 		}
-		if ((location.matches(['dependencies', '*']) || location.matches(['devDependencies', '*']) || location.matches(['optionalDependencies', '*']) || location.matches(['peerDependencies', '*']) || location.matches(['catalog', '*']))) {
+		if (
+			location.matches(['dependencies', '*']) ||
+			location.matches(['devDependencies', '*']) ||
+			location.matches(['optionalDependencies', '*']) ||
+			location.matches(['peerDependencies', '*']) ||
+			location.matches(['catalog', '*'])
+		) {
 			const pack = location.path[location.path.length - 1];
 			if (typeof pack === 'string') {
 				return this.fetchPackageInfo(pack, resource).then(info => {

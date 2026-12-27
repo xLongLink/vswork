@@ -35,31 +35,40 @@ suite('MobileImageViewer', () => {
 		collection: {
 			id: 'collection',
 			title: 'Chat Images',
-			sections: [{
-				title: 'Turn 1',
-				images: [
-					{ id: 'a', name: 'first.svg', mimeType: 'image/svg+xml', data: VSBuffer.fromString('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>') },
-					{ id: 'b', name: 'second.png', mimeType: 'image/png', uri: URI.file('/missing.png'), caption: 'A caption' },
-					{ id: 'c', name: 'corrupt.png', mimeType: 'image/png', data: VSBuffer.wrap(new Uint8Array([1])) },
-				],
-			}],
+			sections: [
+				{
+					title: 'Turn 1',
+					images: [
+						{
+							id: 'a',
+							name: 'first.svg',
+							mimeType: 'image/svg+xml',
+							data: VSBuffer.fromString('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>')
+						},
+						{ id: 'b', name: 'second.png', mimeType: 'image/png', uri: URI.file('/missing.png'), caption: 'A caption' },
+						{ id: 'c', name: 'corrupt.png', mimeType: 'image/png', data: VSBuffer.wrap(new Uint8Array([1])) }
+					]
+				}
+			]
 		},
-		startIndex: 1,
+		startIndex: 1
 	};
 
 	function snapshot() {
 		const overlay = container.querySelector('.mobile-image-viewer');
-		return overlay ? {
-			label: overlay.getAttribute('aria-label'),
-			title: overlay.querySelector('.mobile-overlay-header-title')?.textContent,
-			position: overlay.querySelector('.mobile-overlay-header-subtitle')?.textContent,
-			caption: overlay.classList.contains('no-caption') ? undefined : overlay.querySelector('.mobile-image-viewer-caption')?.textContent,
-			slides: [...overlay.querySelectorAll('.mobile-image-viewer-slide')].map(slide => ({
-				name: slide.getAttribute('aria-label'),
-				hidden: slide.getAttribute('aria-hidden'),
-				state: slide.classList.contains('error') ? 'error' : slide.classList.contains('loading') ? 'loading' : 'loaded',
-			})),
-		} : undefined;
+		return overlay
+			? {
+					label: overlay.getAttribute('aria-label'),
+					title: overlay.querySelector('.mobile-overlay-header-title')?.textContent,
+					position: overlay.querySelector('.mobile-overlay-header-subtitle')?.textContent,
+					caption: overlay.classList.contains('no-caption') ? undefined : overlay.querySelector('.mobile-image-viewer-caption')?.textContent,
+					slides: [...overlay.querySelectorAll('.mobile-image-viewer-slide')].map(slide => ({
+						name: slide.getAttribute('aria-label'),
+						hidden: slide.getAttribute('aria-hidden'),
+						state: slide.classList.contains('error') ? 'error' : slide.classList.contains('loading') ? 'loading' : 'loaded'
+					}))
+				}
+			: undefined;
 	}
 
 	async function waitForSlidesToSettle(): Promise<void> {
@@ -85,16 +94,24 @@ suite('MobileImageViewer', () => {
 			const back = container.querySelector<HTMLButtonElement>('.mobile-overlay-back-btn')!;
 			const beforeClose = { viewers: container.querySelectorAll('.mobile-image-viewer').length, focused: mainWindow.document.activeElement === back };
 			back.click();
-			assert.deepStrictEqual({ beforeClose, focusRestored: mainWindow.document.activeElement === trigger }, {
-				beforeClose: { viewers: 1, focused: true }, focusRestored: true,
-			});
+			assert.deepStrictEqual(
+				{ beforeClose, focusRestored: mainWindow.document.activeElement === trigger },
+				{
+					beforeClose: { viewers: 1, focused: true },
+					focusRestored: true
+				}
+			);
 		} finally {
 			container.querySelector<HTMLButtonElement>('.mobile-overlay-back-btn')?.click();
 		}
 	});
 
 	test('opens on the requested image, reports read and decode errors, and closes on Escape', async () => {
-		const viewer = store.add(new MobileImageViewer(container, args, async () => { throw new Error('not found'); }));
+		const viewer = store.add(
+			new MobileImageViewer(container, args, async () => {
+				throw new Error('not found');
+			})
+		);
 		let closed = 0;
 		store.add(viewer.onDidDispose(() => closed++));
 		await waitForSlidesToSettle();
@@ -107,8 +124,8 @@ suite('MobileImageViewer', () => {
 			slides: [
 				{ name: 'first.svg', hidden: 'true', state: 'loaded' },
 				{ name: 'second.png', hidden: 'false', state: 'error' },
-				{ name: 'corrupt.png', hidden: 'true', state: 'error' },
-			],
+				{ name: 'corrupt.png', hidden: 'true', state: 'error' }
+			]
 		});
 
 		container.querySelector('.mobile-image-viewer')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -120,7 +137,11 @@ suite('MobileImageViewer', () => {
 		test(`${direction}: opens at the requested offset and pages immediately on consecutive arrow keys`, () => {
 			container.dir = direction;
 			container.style.cssText = 'width: 390px; height: 640px; contain: layout;';
-			const viewer = store.add(new MobileImageViewer(container, args, async () => { throw new Error('not found'); }));
+			const viewer = store.add(
+				new MobileImageViewer(container, args, async () => {
+					throw new Error('not found');
+				})
+			);
 			const track = container.querySelector<HTMLElement>('.mobile-image-viewer-track')!;
 			const back = container.querySelector<HTMLButtonElement>('.mobile-overlay-back-btn')!;
 			const position = () => [viewer.index, Math.abs(track.scrollLeft) / track.clientWidth];
@@ -130,16 +151,30 @@ suite('MobileImageViewer', () => {
 				back.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 				positions.push(position());
 			}
-			assert.deepStrictEqual(positions, [[1, 1], [2, 2], [1, 1], [0, 0]]);
+			assert.deepStrictEqual(positions, [
+				[1, 1],
+				[2, 2],
+				[1, 1],
+				[0, 0]
+			]);
 		});
 	}
 
 	test('shows an error when the browser cannot play the video', async () => {
 		const video = { id: 'clip', name: 'clip.webm', mimeType: 'video/webm', data: VSBuffer.wrap(new Uint8Array([1])) };
-		store.add(new MobileImageViewer(container, {
-			collection: { id: 'clips', title: 'Videos', sections: [{ title: '', images: [video] }] }, startIndex: 0,
-		}, async () => { throw new Error('Expected inline media'); }));
+		store.add(
+			new MobileImageViewer(
+				container,
+				{
+					collection: { id: 'clips', title: 'Videos', sections: [{ title: '', images: [video] }] },
+					startIndex: 0
+				},
+				async () => {
+					throw new Error('Expected inline media');
+				}
+			)
+		);
 		await waitForSlidesToSettle();
-		assert.strictEqual(container.querySelector('.mobile-image-viewer-error')?.textContent, 'Couldn\'t load clip.webm');
+		assert.strictEqual(container.querySelector('.mobile-image-viewer-error')?.textContent, `Couldn't load clip.webm`);
 	});
 });

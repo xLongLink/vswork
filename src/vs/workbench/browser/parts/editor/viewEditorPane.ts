@@ -40,7 +40,6 @@ interface IHiddenView extends IDisposable {
  * opens other editors in the main part of its window, not beside itself.
  */
 export class ViewEditorPane extends EditorPane {
-
 	static readonly ID = 'workbench.editor.viewEditor';
 
 	private readonly _onDidChangeSizeConstraints = this._register(new Emitter<{ width: number; height: number } | undefined>());
@@ -78,24 +77,36 @@ export class ViewEditorPane extends EditorPane {
 		super(ViewEditorPane.ID, group, telemetryService, themeService, storageService);
 
 		// The pane of the target group creates its view before this one is disposed
-		this._register(group.onWillMoveEditor(e => {
-			if (e.editor === this.input) {
-				this.saveViewState();
-			} else if (e.editor instanceof ViewEditorInput) {
-				this.hiddenViews.get(e.editor)?.view.saveViewState?.();
-			}
-		}));
-		this._register(group.onDidModelChange(e => {
-			if (e.kind === GroupModelChangeKind.EDITOR_CLOSE && e.editor instanceof ViewEditorInput) {
-				this.hiddenViews.deleteAndDispose(e.editor);
-			}
-		}));
+		this._register(
+			group.onWillMoveEditor(e => {
+				if (e.editor === this.input) {
+					this.saveViewState();
+				} else if (e.editor instanceof ViewEditorInput) {
+					this.hiddenViews.get(e.editor)?.view.saveViewState?.();
+				}
+			})
+		);
+		this._register(
+			group.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_CLOSE && e.editor instanceof ViewEditorInput) {
+					this.hiddenViews.deleteAndDispose(e.editor);
+				}
+			})
+		);
 	}
 
-	override get minimumWidth() { return this.view?.minimumWidth ?? DEFAULT_EDITOR_MIN_DIMENSIONS.width; }
-	override get maximumWidth() { return this.view?.maximumWidth ?? DEFAULT_EDITOR_MAX_DIMENSIONS.width; }
-	override get minimumHeight() { return this.view?.minimumHeight ?? DEFAULT_EDITOR_MIN_DIMENSIONS.height; }
-	override get maximumHeight() { return this.view?.maximumHeight ?? DEFAULT_EDITOR_MAX_DIMENSIONS.height; }
+	override get minimumWidth() {
+		return this.view?.minimumWidth ?? DEFAULT_EDITOR_MIN_DIMENSIONS.width;
+	}
+	override get maximumWidth() {
+		return this.view?.maximumWidth ?? DEFAULT_EDITOR_MAX_DIMENSIONS.width;
+	}
+	override get minimumHeight() {
+		return this.view?.minimumHeight ?? DEFAULT_EDITOR_MIN_DIMENSIONS.height;
+	}
+	override get maximumHeight() {
+		return this.view?.maximumHeight ?? DEFAULT_EDITOR_MAX_DIMENSIONS.height;
+	}
 
 	override get providesTitle(): boolean {
 		return !!this.view?.providesTitle && !!this.currentInput?.rendersTitle;
@@ -167,23 +178,27 @@ export class ViewEditorPane extends EditorPane {
 		// When the editor closes, the view goes before its instantiation service, as it can still create instances while it
 		// is disposed. When its group closes, the group disposes the service, a child of its own, before its editor panes
 		const viewOwnDisposables = disposables.add(new DisposableStore());
-		const viewInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection(
-			[IEditorService, this.getMainPartEditorService()]
-		)));
+		const viewInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IEditorService, this.getMainPartEditorService()]))
+		);
 
 		try {
 			const view = viewOwnDisposables.add(descriptor.createView(viewInstantiationService, input));
-			viewOwnDisposables.add(toDisposable(() => {
-				view.element.remove();
-				if (this.view === view) {
-					this.view = undefined;
-				}
-			}));
-			viewOwnDisposables.add(view.onDidChange(e => {
-				if (this.view === view) {
-					this._onDidChangeSizeConstraints.fire(e);
-				}
-			}));
+			viewOwnDisposables.add(
+				toDisposable(() => {
+					view.element.remove();
+					if (this.view === view) {
+						this.view = undefined;
+					}
+				})
+			);
+			viewOwnDisposables.add(
+				view.onDidChange(e => {
+					if (this.view === view) {
+						this._onDidChangeSizeConstraints.fire(e);
+					}
+				})
+			);
 			if (view.dragHandle) {
 				viewOwnDisposables.add(this.registerDragHandle(view.dragHandle, input));
 			}
@@ -245,29 +260,30 @@ export class ViewEditorPane extends EditorPane {
 		const disposables = new DisposableStore();
 
 		handle.draggable = true;
-		disposables.add(toDisposable(() => handle.draggable = false));
+		disposables.add(toDisposable(() => (handle.draggable = false)));
 
-		disposables.add(new DragAndDropObserver(handle, {
-			onDragStart: e => {
+		disposables.add(
+			new DragAndDropObserver(handle, {
+				onDragStart: e => {
+					// Text fields in the handle, such as a rename, keep the mouse, as does what the handle's container already declined
+					if (e.defaultPrevented || (isHTMLElement(e.target) && isEditableElement(e.target))) {
+						e.preventDefault();
+						return;
+					}
 
-				// Text fields in the handle, such as a rename, keep the mouse, as does what the handle's container already declined
-				if (e.defaultPrevented || (isHTMLElement(e.target) && isEditableElement(e.target))) {
-					e.preventDefault();
-					return;
-				}
+					// What contains the handle, such as a header, may add its own data to the drag
+					const identifier = { editor: input, groupId: this.group.id };
+					this.editorTransfer.setData([new DraggedEditorIdentifier(identifier)], DraggedEditorIdentifier.prototype);
+					if (e.dataTransfer) {
+						e.dataTransfer.effectAllowed = 'copyMove';
+						applyDragImage(e, handle, input.getName());
+					}
 
-				// What contains the handle, such as a header, may add its own data to the drag
-				const identifier = { editor: input, groupId: this.group.id };
-				this.editorTransfer.setData([new DraggedEditorIdentifier(identifier)], DraggedEditorIdentifier.prototype);
-				if (e.dataTransfer) {
-					e.dataTransfer.effectAllowed = 'copyMove';
-					applyDragImage(e, handle, input.getName());
-				}
-
-				this.instantiationService.invokeFunction(fillEditorsDragData, [identifier], e, { disableStandardTransfer: true });
-			},
-			onDragEnd: () => this.editorTransfer.clearData(DraggedEditorIdentifier.prototype)
-		}));
+					this.instantiationService.invokeFunction(fillEditorsDragData, [identifier], e, { disableStandardTransfer: true });
+				},
+				onDragEnd: () => this.editorTransfer.clearData(DraggedEditorIdentifier.prototype)
+			})
+		);
 
 		return disposables;
 	}

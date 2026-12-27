@@ -20,14 +20,7 @@ import * as extHostProtocol from '../common/extHost.protocol.js';
 import { deserializeWebviewMessage, serializeWebviewMessage } from '../common/extHostWebviewMessaging.js';
 
 export class MainThreadWebviews extends Disposable implements extHostProtocol.MainThreadWebviewsShape {
-
-	private static readonly standardSupportedLinkSchemes = new Set([
-		Schemas.http,
-		Schemas.https,
-		Schemas.mailto,
-		Schemas.vscode,
-		'vscode-insider',
-	]);
+	private static readonly standardSupportedLinkSchemes = new Set([Schemas.http, Schemas.https, Schemas.mailto, Schemas.vscode, 'vscode-insider']);
 
 	private readonly _proxy: extHostProtocol.ExtHostWebviewsShape;
 
@@ -36,7 +29,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
 	constructor(
 		context: IExtHostContext,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IProductService private readonly _productService: IProductService,
+		@IProductService private readonly _productService: IProductService
 	) {
 		super();
 
@@ -75,25 +68,34 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
 	private hookupWebviewEventDelegate(handle: extHostProtocol.WebviewHandle, webview: IWebview, options: { serializeBuffersForPostMessage: boolean }) {
 		const disposables = new DisposableStore();
 
-		disposables.add(webview.onDidClickLink((uri) => this.onDidClickLink(handle, uri)));
+		disposables.add(webview.onDidClickLink(uri => this.onDidClickLink(handle, uri)));
 
-		disposables.add(webview.onMessage((message) => {
-			const serialized = serializeWebviewMessage(message.message, options);
-			this._proxy.$onMessage(handle, serialized.message, new SerializableObjectWithBuffers(serialized.buffers));
-		}));
+		disposables.add(
+			webview.onMessage(message => {
+				const serialized = serializeWebviewMessage(message.message, options);
+				this._proxy.$onMessage(handle, serialized.message, new SerializableObjectWithBuffers(serialized.buffers));
+			})
+		);
 
 		disposables.add(webview.onMissingCsp((extension: ExtensionIdentifier) => this._proxy.$onMissingCsp(handle, extension.value)));
 
-		disposables.add(webview.onDidDispose(() => {
-			disposables.dispose();
-			this._webviews.delete(handle);
-		}));
+		disposables.add(
+			webview.onDidDispose(() => {
+				disposables.dispose();
+				this._webviews.delete(handle);
+			})
+		);
 	}
 
 	private onDidClickLink(handle: extHostProtocol.WebviewHandle, link: string): void {
 		const webview = this.getWebview(handle);
 		if (this.isSupportedLink(webview, URI.parse(link))) {
-			this._openerService.open(link, { fromUserGesture: true, allowContributedOpeners: true, allowCommands: Array.isArray(webview.contentOptions.enableCommandUris) || webview.contentOptions.enableCommandUris === true, fromWorkspace: true });
+			this._openerService.open(link, {
+				fromUserGesture: true,
+				allowContributedOpeners: true,
+				allowCommands: Array.isArray(webview.contentOptions.enableCommandUris) || webview.contentOptions.enableCommandUris === true,
+				fromWorkspace: true
+			});
 		}
 	}
 
@@ -136,7 +138,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none';">
 			</head>
-			<body>${localize('errorMessage', "An error occurred while loading view: {0}", escape(viewType))}</body>
+			<body>${localize('errorMessage', 'An error occurred while loading view: {0}', escape(viewType))}</body>
 		</html>`;
 	}
 }
@@ -144,7 +146,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
 export function reviveWebviewExtension(extensionData: extHostProtocol.WebviewExtensionDescription): WebviewExtensionDescription {
 	return {
 		id: extensionData.id,
-		location: URI.revive(extensionData.location),
+		location: URI.revive(extensionData.location)
 	};
 }
 
@@ -155,6 +157,6 @@ export function reviveWebviewContentOptions(webviewOptions: extHostProtocol.IWeb
 		forwardUntrustedKeypressEvents: true, // This is always enabled for extensions
 		enableCommandUris: webviewOptions.enableCommandUris,
 		localResourceRoots: Array.isArray(webviewOptions.localResourceRoots) ? webviewOptions.localResourceRoots.map(r => URI.revive(r)) : undefined,
-		portMapping: webviewOptions.portMapping,
+		portMapping: webviewOptions.portMapping
 	};
 }

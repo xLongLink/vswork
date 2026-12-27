@@ -34,7 +34,7 @@ export class ChatErrorContentPart extends Disposable implements IChatContentPart
 		renderer: IMarkdownRenderer,
 		@ICommandService private readonly commandService: ICommandService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -48,11 +48,18 @@ export class ChatErrorContentPart extends Disposable implements IChatContentPart
 	private renderMuteAction(mute: IChatWarningMuteAction): void {
 		const container = dom.append(this.domNode, $('.chat-input-notice-action.chat-notification-widget-action'));
 		const actionBar = this._register(new ActionBar(container));
-		actionBar.push(this._register(new Action('chatWarning.mute', mute.tooltip, ThemeIcon.asClassName(getCompactCodicon(Codicon.bellSlash)), true,
-			async () => {
-				this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: mute.commandId, from: 'chatWarning' });
-				await this.commandService.executeCommand(mute.commandId, ...(mute.commandArgs ?? []));
-			})), { icon: true, label: false });
+		actionBar.push(
+			this._register(
+				new Action('chatWarning.mute', mute.tooltip, ThemeIcon.asClassName(getCompactCodicon(Codicon.bellSlash)), true, async () => {
+					this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+						id: mute.commandId,
+						from: 'chatWarning'
+					});
+					await this.commandService.executeCommand(mute.commandId, ...(mute.commandArgs ?? []));
+				})
+			),
+			{ icon: true, label: false }
+		);
 		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), container, mute.tooltip));
 	}
 
@@ -64,11 +71,7 @@ export class ChatErrorContentPart extends Disposable implements IChatContentPart
 export class ChatErrorWidget extends Disposable {
 	public readonly domNode: HTMLElement;
 
-	constructor(
-		kind: ChatErrorLevel,
-		content: IMarkdownString,
-		renderer: IMarkdownRenderer,
-	) {
+	constructor(kind: ChatErrorLevel, content: IMarkdownString, renderer: IMarkdownRenderer) {
 		super();
 
 		this.domNode = $('.chat-notification-widget');

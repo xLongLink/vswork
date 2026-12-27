@@ -55,20 +55,28 @@ export class ChatThinkingTitleService extends Disposable implements IChatThinkin
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@IChatUtilityModelService private readonly utilityModelService: IChatUtilityModelService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(storageService.onWillSaveState(() => this.save()));
-		this._register(storageService.onDidChangeValue(StorageScope.PROFILE, cacheStorageKey, this._store)(event => {
-			if (event.external) {
-				this.cache = undefined;
-			}
-		}));
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				cacheStorageKey,
+				this._store
+			)(event => {
+				if (event.external) {
+					this.cache = undefined;
+				}
+			})
+		);
 	}
 
 	getCachedTitle(request: IChatThinkingTitleRequest): string | undefined {
 		const cache = this.load();
-		const cached = cache.get(this.getCacheKey(request)) ?? (request.legacyId ? cache.get(`${chatSessionResourceToId(request.sessionResource)}:${request.legacyId}`) : undefined);
+		const cached =
+			cache.get(this.getCacheKey(request)) ??
+			(request.legacyId ? cache.get(`${chatSessionResourceToId(request.sessionResource)}:${request.legacyId}`) : undefined);
 		return cached && Date.now() - cached.storedAt <= cacheTtlMs && (!request.isValidTitle || request.isValidTitle(cached.title)) ? cached.title : undefined;
 	}
 
@@ -94,24 +102,35 @@ export class ChatThinkingTitleService extends Disposable implements IChatThinkin
 			if (!models.length || token.isCancellationRequested || !isRelevant()) {
 				return undefined;
 			}
-			const title = (await this.utilityModelService.sendRequest({
-				purpose: 'thinkingTitle',
-				model: models[0],
-				background: true,
-				key,
-				isRelevant,
-				messages: [{
-					role: ChatMessageRole.User, content: [{
-						type: 'text', value: `Summarize the following reasoning and activity in a single sentence under 10 words.
+			const title = (
+				await this.utilityModelService.sendRequest(
+					{
+						purpose: 'thinkingTitle',
+						model: models[0],
+						background: true,
+						key,
+						isRelevant,
+						messages: [
+							{
+								role: ChatMessageRole.User,
+								content: [
+									{
+										type: 'text',
+										value: `Summarize the following reasoning and activity in a single sentence under 10 words.
 Start with a past-tense verb, such as "Reviewed", "Planned", "Analyzed", or "Updated".
 Describe what was considered or done, not that thinking occurred. Omit tool names, quotes and trailing punctuation.
 Only mention blocked or failed actions if the content explicitly says so.
 
 Content: ${content}`
-					}]
-				}],
-			}, token))?.trim();
-			if (title && !this._store.isDisposed && !title.toLowerCase().includes('can\'t assist with that')) {
+									}
+								]
+							}
+						]
+					},
+					token
+				)
+			)?.trim();
+			if (title && !this._store.isDisposed && !title.toLowerCase().includes(`can't assist with that`)) {
 				const cache = this.load();
 				const entry = { title, storedAt: Date.now() };
 				cache.delete(key);
@@ -170,8 +189,10 @@ Content: ${content}`
 		}
 		const cache = this.load();
 		const now = Date.now();
-		const entries = [...cache].filter(([, entry]) => now - entry.storedAt <= cacheTtlMs)
-			.sort((a, b) => b[1].storedAt - a[1].storedAt).slice(0, cacheMaxEntries);
+		const entries = [...cache]
+			.filter(([, entry]) => now - entry.storedAt <= cacheTtlMs)
+			.sort((a, b) => b[1].storedAt - a[1].storedAt)
+			.slice(0, cacheMaxEntries);
 		cache.clear();
 		for (const [key, entry] of entries) {
 			cache.set(key, entry);

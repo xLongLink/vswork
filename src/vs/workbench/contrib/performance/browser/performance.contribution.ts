@@ -22,11 +22,7 @@ import { PerfviewContrib, PerfviewInput } from './perfviewEditor.js';
 
 // -- startup performance view
 
-registerWorkbenchContribution2(
-	PerfviewContrib.ID,
-	PerfviewContrib,
-	{ lazy: true }
-);
+registerWorkbenchContribution2(PerfviewContrib.ID, PerfviewContrib, { lazy: true });
 
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
 	PerfviewInput.Id,
@@ -43,105 +39,107 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
 	}
 );
 
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'perfview.show',
+				title: localize2('show.label', 'Startup Performance'),
+				category: Categories.Developer,
+				f1: true
+			});
+		}
 
-registerAction2(class extends Action2 {
-
-	constructor() {
-		super({
-			id: 'perfview.show',
-			title: localize2('show.label', 'Startup Performance'),
-			category: Categories.Developer,
-			f1: true
-		});
+		run(accessor: ServicesAccessor) {
+			const editorService = accessor.get(IEditorService);
+			const contrib = PerfviewContrib.get();
+			return editorService.openEditor(contrib.getEditorInput(), { pinned: true });
+		}
 	}
+);
 
-	run(accessor: ServicesAccessor) {
-		const editorService = accessor.get(IEditorService);
-		const contrib = PerfviewContrib.get();
-		return editorService.openEditor(contrib.getEditorInput(), { pinned: true });
-	}
-});
+registerAction2(
+	class PrintServiceCycles extends Action2 {
+		constructor() {
+			super({
+				id: 'perf.insta.printAsyncCycles',
+				title: localize2('cycles', 'Print Service Cycles'),
+				category: Categories.Developer,
+				f1: true
+			});
+		}
 
-
-registerAction2(class PrintServiceCycles extends Action2 {
-
-	constructor() {
-		super({
-			id: 'perf.insta.printAsyncCycles',
-			title: localize2('cycles', 'Print Service Cycles'),
-			category: Categories.Developer,
-			f1: true
-		});
-	}
-
-	run(accessor: ServicesAccessor) {
-		const instaService = accessor.get(IInstantiationService);
-		if (instaService instanceof InstantiationService) {
-			const cycle = instaService._globalGraph?.findCycleSlow();
-			if (cycle) {
-				console.warn(`CYCLE`, cycle);
-			} else {
-				console.warn(`YEAH, no more cycles`);
+		run(accessor: ServicesAccessor) {
+			const instaService = accessor.get(IInstantiationService);
+			if (instaService instanceof InstantiationService) {
+				const cycle = instaService._globalGraph?.findCycleSlow();
+				if (cycle) {
+					console.warn(`CYCLE`, cycle);
+				} else {
+					console.warn(`YEAH, no more cycles`);
+				}
 			}
 		}
 	}
-});
+);
 
-registerAction2(class PrintServiceTraces extends Action2 {
-
-	constructor() {
-		super({
-			id: 'perf.insta.printTraces',
-			title: localize2('insta.trace', 'Print Service Traces'),
-			category: Categories.Developer,
-			f1: true
-		});
-	}
-
-	run() {
-		if (Trace.all.size === 0) {
-			console.log('Enable via `instantiationService.ts#_enableAllTracing`');
-			return;
+registerAction2(
+	class PrintServiceTraces extends Action2 {
+		constructor() {
+			super({
+				id: 'perf.insta.printTraces',
+				title: localize2('insta.trace', 'Print Service Traces'),
+				category: Categories.Developer,
+				f1: true
+			});
 		}
 
-		for (const item of Trace.all) {
-			console.log(item);
+		run() {
+			if (Trace.all.size === 0) {
+				console.log('Enable via `instantiationService.ts#_enableAllTracing`');
+				return;
+			}
+
+			for (const item of Trace.all) {
+				console.log(item);
+			}
 		}
 	}
-});
+);
 
-
-registerAction2(class PrintEventProfiling extends Action2 {
-
-	constructor() {
-		super({
-			id: 'perf.event.profiling',
-			title: localize2('emitter', 'Print Emitter Profiles'),
-			category: Categories.Developer,
-			f1: true
-		});
-	}
-
-	run(): void {
-		if (EventProfiling.all.size === 0) {
-			console.log('USE `EmitterOptions._profName` to enable profiling');
-			return;
+registerAction2(
+	class PrintEventProfiling extends Action2 {
+		constructor() {
+			super({
+				id: 'perf.event.profiling',
+				title: localize2('emitter', 'Print Emitter Profiles'),
+				category: Categories.Developer,
+				f1: true
+			});
 		}
-		for (const item of EventProfiling.all) {
-			console.log(`${item.name}: ${item.invocationCount} invocations COST ${item.elapsedOverall}ms, ${item.listenerCount} listeners, avg cost is ${item.durations.reduce((a, b) => a + b, 0) / item.durations.length}ms`);
+
+		run(): void {
+			if (EventProfiling.all.size === 0) {
+				console.log('USE `EmitterOptions._profName` to enable profiling');
+				return;
+			}
+			for (const item of EventProfiling.all) {
+				console.log(
+					`${item.name}: ${item.invocationCount} invocations COST ${item.elapsedOverall}ms, ${item.listenerCount} listeners, avg cost is ${item.durations.reduce((a, b) => a + b, 0) / item.durations.length}ms`
+				);
+			}
 		}
 	}
-});
+);
 
 // -- input latency
 
 registerWorkbenchContribution2(InputLatencyContrib.ID, InputLatencyContrib, WorkbenchPhase.Eventually);
 
-
 Registry.as<IConfigurationRegistry>(ConfigExt.Configuration).registerConfiguration({
 	id: 'performance',
 	order: 101,
-	title: localize('performanceConfigurationTitle', "Performance"),
+	title: localize('performanceConfigurationTitle', 'Performance'),
 	type: 'object',
 	properties: {
 		'telemetry.performance.inputLatencySamplingProbability': {
@@ -150,7 +148,10 @@ Registry.as<IConfigurationRegistry>(ConfigExt.Configuration).registerConfigurati
 			minimum: 0,
 			maximum: 1,
 			tags: ['experimental'],
-			markdownDescription: localize('telemetry.performance.inputLatencySamplingProbability', "Probability (0 to 1) that input latency telemetry is reported for this session. Set to 0 to disable, 1 to always report."),
+			markdownDescription: localize(
+				'telemetry.performance.inputLatencySamplingProbability',
+				'Probability (0 to 1) that input latency telemetry is reported for this session. Set to 0 to disable, 1 to always report.'
+			),
 			experiment: {
 				mode: 'auto'
 			}
@@ -159,7 +160,6 @@ Registry.as<IConfigurationRegistry>(ConfigExt.Configuration).registerConfigurati
 });
 
 // -- track leaking disposables, those that get GC'ed before having been disposed
-
 
 class DisposableTracking {
 	static readonly Id = 'perf.disposableTracking';

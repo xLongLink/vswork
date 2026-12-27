@@ -28,34 +28,44 @@ suite('Chat customization actions', () => {
 		prompt: `Create a new reusable prompt file. Ask me for the prompt name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check ${getDocumentationUrl(PromptsType.prompt)}. Finish with a file link to the generated prompt.`,
 		skill: `Create a new skill with a SKILL.md file. Ask me for the skill name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check ${getDocumentationUrl(PromptsType.skill)}. Finish with a file link to the generated skill.`,
 		agent: `Create a new custom agent file. Ask me for the agent name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check ${getDocumentationUrl(PromptsType.agent)}. Finish with a file link to the generated agent.`,
-		hook: `Create a new hook in the GitHub Copilot hooks format. Ask me for the hook name and purpose and user or workspace location. Do not ask further but come up with a first draft. Put a workspace hook in a .json file in .github/hooks at the root of the git repository, and a user hook in the hooks folder of the Copilot home: ~/.copilot/hooks by default, or $COPILOT_HOME/hooks when COPILOT_HOME is set. Follow ${COPILOT_HOOKS_REFERENCE_URL}: use "version": 1 and camelCase event names such as preToolUse, not PascalCase names such as PreToolUse. Finish with a file link to the generated hook.`,
+		hook: `Create a new hook in the GitHub Copilot hooks format. Ask me for the hook name and purpose and user or workspace location. Do not ask further but come up with a first draft. Put a workspace hook in a .json file in .github/hooks at the root of the git repository, and a user hook in the hooks folder of the Copilot home: ~/.copilot/hooks by default, or $COPILOT_HOME/hooks when COPILOT_HOME is set. Follow ${COPILOT_HOOKS_REFERENCE_URL}: use "version": 1 and camelCase event names such as preToolUse, not PascalCase names such as PreToolUse. Finish with a file link to the generated hook.`
 	};
 
 	function setup(sessionResource: URI | undefined, available = true) {
 		const calls: { commandId: string; options: IChatViewOpenOptions }[] = [];
 		const attachments: IChatRequestVariableEntry[] = [];
 		const instantiation = store.add(new TestInstantiationService());
-		const widget = new class extends mock<IChatWidget>() {
-			override readonly attachmentModel = new class extends mock<ChatAttachmentModel>() {
+		const widget = new (class extends mock<IChatWidget>() {
+			override readonly attachmentModel = new (class extends mock<ChatAttachmentModel>() {
 				override addContext(...entries: IChatRequestVariableEntry[]): void {
 					attachments.push(...entries);
 				}
-			}();
-			override readonly viewModel = sessionResource ? new class extends mock<IChatViewModel>() {
-				constructor(override readonly sessionResource: URI) { super(); }
-			}(sessionResource) : undefined;
-		}();
-		instantiation.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override async revealWidget(): Promise<IChatWidget | undefined> {
-				return available ? widget : undefined;
-			}
-		}());
-		instantiation.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<T>(commandId: string, options: IChatViewOpenOptions): Promise<T | undefined> {
-				calls.push({ commandId, options });
-				return undefined;
-			}
-		}());
+			})();
+			override readonly viewModel = sessionResource
+				? new (class extends mock<IChatViewModel>() {
+						constructor(override readonly sessionResource: URI) {
+							super();
+						}
+					})(sessionResource)
+				: undefined;
+		})();
+		instantiation.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override async revealWidget(): Promise<IChatWidget | undefined> {
+					return available ? widget : undefined;
+				}
+			})()
+		);
+		instantiation.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<T>(commandId: string, options: IChatViewOpenOptions): Promise<T | undefined> {
+					calls.push({ commandId, options });
+					return undefined;
+				}
+			})()
+		);
 		return { instantiation, calls, attachments };
 	}
 
@@ -64,15 +74,18 @@ suite('Chat customization actions', () => {
 		for (const type of types) {
 			await instantiation.invokeFunction(openCustomizationChat, type, workspaceFolder);
 		}
-		assert.deepStrictEqual(calls, types.map(type => ({
-			commandId: CHAT_OPEN_ACTION_ID,
-			options: {
-				mode: 'agent',
-				query: type === 'init' ? '/init' : `/create-${type} `,
-				isPartialQuery: type !== 'init',
-				attachFiles: [workspaceFolder],
-			},
-		})));
+		assert.deepStrictEqual(
+			calls,
+			types.map(type => ({
+				commandId: CHAT_OPEN_ACTION_ID,
+				options: {
+					mode: 'agent',
+					query: type === 'init' ? '/init' : `/create-${type} `,
+					isPartialQuery: type !== 'init',
+					attachFiles: [workspaceFolder]
+				}
+			}))
+		);
 		assert.deepStrictEqual(attachments, []);
 	});
 
@@ -82,27 +95,34 @@ suite('Chat customization actions', () => {
 			for (const type of types) {
 				await instantiation.invokeFunction(openCustomizationChat, type, workspaceFolder);
 			}
-			assert.deepStrictEqual(calls, types.map(type => ({
-				commandId: CHAT_OPEN_ACTION_ID,
-				options: {
-					mode: 'agent',
-					query: `${requests[type]}${type === 'init' ? '' : '\n'}`,
-					isPartialQuery: type !== 'init',
-					attachFiles: [workspaceFolder],
-				},
-			})));
-			assert.deepStrictEqual(attachments, types.map(type => {
-				const url = type === PromptsType.hook ? COPILOT_HOOKS_REFERENCE_URL : getDocumentationUrl(type === 'init' ? PromptsType.instructions : type);
-				const resource = URI.parse(url);
-				return {
-					kind: 'generic',
-					id: url,
-					name: 'Documentation',
-					icon: Codicon.book,
-					value: resource,
-					references: [{ reference: resource, kind: 'reference' }],
-				};
-			}));
+			assert.deepStrictEqual(
+				calls,
+				types.map(type => ({
+					commandId: CHAT_OPEN_ACTION_ID,
+					options: {
+						mode: 'agent',
+						query: `${requests[type]}${type === 'init' ? '' : '\n'}`,
+						isPartialQuery: type !== 'init',
+						attachFiles: [workspaceFolder]
+					}
+				}))
+			);
+			assert.deepStrictEqual(
+				attachments,
+				types.map(type => {
+					const url =
+						type === PromptsType.hook ? COPILOT_HOOKS_REFERENCE_URL : getDocumentationUrl(type === 'init' ? PromptsType.instructions : type);
+					const resource = URI.parse(url);
+					return {
+						kind: 'generic',
+						id: url,
+						name: 'Documentation',
+						icon: Codicon.book,
+						value: resource,
+						references: [{ reference: resource, kind: 'reference' }]
+					};
+				})
+			);
 		});
 	}
 
@@ -114,7 +134,12 @@ suite('Chat customization actions', () => {
 
 	test('welcome preferences use init only in the destination Local chat', async () => {
 		const preferences = 'Prefer concise commits.';
-		const sessionResources = [LocalChatSessionUri.forSession('local'), URI.parse('agent-host-copilotcli:/session'), URI.parse('claude-code:/session'), undefined];
+		const sessionResources = [
+			LocalChatSessionUri.forSession('local'),
+			URI.parse('agent-host-copilotcli:/session'),
+			URI.parse('claude-code:/session'),
+			undefined
+		];
 		const queries: (string | undefined)[] = [];
 		for (const resource of sessionResources) {
 			const { instantiation, calls } = setup(resource);
@@ -125,7 +150,7 @@ suite('Chat customization actions', () => {
 			`/init ${preferences}`,
 			`Generate agent customizations. ${preferences}`,
 			`Generate agent customizations. ${preferences}`,
-			`Generate agent customizations. ${preferences}`,
+			`Generate agent customizations. ${preferences}`
 		]);
 	});
 });

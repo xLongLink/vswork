@@ -23,7 +23,13 @@ function getDownloadUrl(updateUrl: string, commit: string, platform: string, qua
 	return `${updateUrl}/commit:${commit}/server-${platform}/${quality}`;
 }
 
-async function downloadVSCodeServerArchive(updateUrl: string, commit: string, quality: string, destDir: string, log: (messsage: string) => void): Promise<string> {
+async function downloadVSCodeServerArchive(
+	updateUrl: string,
+	commit: string,
+	quality: string,
+	destDir: string,
+	log: (messsage: string) => void
+): Promise<string> {
 	ensureFolderExists(destDir);
 
 	const platform = process.platform === 'win32' ? 'win32-x64' : process.platform === 'darwin' ? 'darwin' : 'linux-x64';
@@ -75,7 +81,8 @@ function unzipVSCodeServer(vscodeArchivePath: string, extractDir: string, destDi
 		if (process.platform === 'win32') {
 			cp.spawnSync('powershell.exe', [
 				'-NoProfile',
-				'-ExecutionPolicy', 'Bypass',
+				'-ExecutionPolicy',
+				'Bypass',
 				'-NonInteractive',
 				'-NoLogo',
 				'-Command',
@@ -94,8 +101,13 @@ function unzipVSCodeServer(vscodeArchivePath: string, extractDir: string, destDi
 	}
 }
 
-export async function downloadAndUnzipVSCodeServer(updateUrl: string, commit: string, quality: string = 'stable', destDir: string, log: (messsage: string) => void): Promise<string> {
-
+export async function downloadAndUnzipVSCodeServer(
+	updateUrl: string,
+	commit: string,
+	quality: string = 'stable',
+	destDir: string,
+	log: (messsage: string) => void
+): Promise<string> {
 	const extractDir = path.join(destDir, commit);
 	if (fs.existsSync(extractDir)) {
 		log(`Found ${extractDir}. Skipping download.`);

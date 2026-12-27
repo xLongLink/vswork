@@ -31,7 +31,12 @@ import { INotificationService } from '../../../../../platform/notification/commo
 import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { SessionWorkspacesEnabledContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
-import { EDIT_SESSION_GROUP_COMMAND_ID, NEW_SESSION_GROUP_COMMAND_ID, NEW_SESSION_WORKSPACE_COMMAND_ID, SessionWorkspaceEditorAvailableContext } from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
+import {
+	EDIT_SESSION_GROUP_COMMAND_ID,
+	NEW_SESSION_GROUP_COMMAND_ID,
+	NEW_SESSION_WORKSPACE_COMMAND_ID,
+	SessionWorkspaceEditorAvailableContext
+} from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
 import { AppearanceCustomizationSettings } from '../../../../../workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
@@ -43,7 +48,11 @@ import { IViewsService } from '../../../../../workbench/services/views/common/vi
 import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { ARCHIVE_SESSION_COMMAND_ID, RENAME_CHAT_COMMAND_ID, RENAME_SESSION_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	ARCHIVE_SESSION_COMMAND_ID,
+	RENAME_CHAT_COMMAND_ID,
+	RENAME_SESSION_COMMAND_ID
+} from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { SESSIONS_LIST_INBOX_TABS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { SessionView } from '../../../../../workbench/contrib/sessions/browser/parts/sessionView.js';
 import { IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
@@ -60,12 +69,22 @@ import { SessionsChatAccessibilityHelp } from '../../../chat/browser/sessionsCha
 import { SessionsList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
 import { SessionsFlatList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsFlatList.js';
 import { SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { GROUPS_SECTION_ID, QUICK_CHATS_SECTION_ID, WORKSPACES_SECTION_ID } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
+import {
+	GROUPS_SECTION_ID,
+	QUICK_CHATS_SECTION_ID,
+	WORKSPACES_SECTION_ID
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
 import { createListHarness, createTestSession, TestCommandService, TestSessionsManagementService } from './sessionsListTestUtils.js';
 import '../../browser/sessionsActions.js';
 import '../../browser/views/sessionsViewActions.js';
 import '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditor.contribution.js';
-import { ITestSessionWithChat, stubMissingSessionHostsFromSessionsService, stubPaneHost, testGridPane, stubSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionWithChat,
+	stubMissingSessionHostsFromSessionsService,
+	stubPaneHost,
+	testGridPane,
+	stubSessionsService
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 class TestQuickInputService extends mock<IQuickInputService>() {
 	result: string | undefined;
@@ -98,10 +117,18 @@ suite('Sessions rename', () => {
 		test('group double-click opens the group editor, falls back to inline rename with the appearance setting, and preserves subgroup creation', async () => {
 			const group = { id: 'group', name: 'Group', createdAt: 1 };
 			const results = [];
-			for (const [appearanceEnabled, editorAvailable] of [[true, true], [true, false], [false, true], [false, false]]) {
+			for (const [appearanceEnabled, editorAvailable] of [
+				[true, true],
+				[true, false],
+				[false, true],
+				[false, false]
+			]) {
 				const { session } = createTestSession('Session');
 				const harness = createListHarness(disposables, [session], { groups: [group], memberships: new Map([[session.sessionId, group.id]]) });
-				(harness.instantiationService.get(IConfigurationService) as TestConfigurationService).setUserConfiguration(AppearanceCustomizationSettings.ENABLED, appearanceEnabled);
+				(harness.instantiationService.get(IConfigurationService) as TestConfigurationService).setUserConfiguration(
+					AppearanceCustomizationSettings.ENABLED,
+					appearanceEnabled
+				);
 				const context = disposables.add(new ContextKeyService(harness.instantiationService.get(IConfigurationService)));
 				ChatContextKeys.enabled.bindTo(context).set(true);
 				SessionWorkspacesEnabledContext.bindTo(context).set(true);
@@ -110,11 +137,13 @@ suite('Sessions rename', () => {
 				const renamed: { groupId: string; name: string }[] = [];
 				harness.instantiationService.stub(ISessionGroupsService, 'renameGroup', (groupId: string, name: string) => renamed.push({ groupId, name }));
 				const container = harness.createContainer();
-				const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-					grouping: () => SessionsGrouping.Date,
-					sorting: () => SessionsSorting.Created,
-					onSessionOpen: () => { },
-				}));
+				const list = harness.store.add(
+					harness.instantiationService.createInstance(SessionsList, container, {
+						grouping: () => SessionsGrouping.Date,
+						sorting: () => SessionsSorting.Created,
+						onSessionOpen: () => {}
+					})
+				);
 				list.layout(300, 400);
 				const header = container.querySelector<HTMLElement>('.session-group')!;
 				dispatchDoubleClick(header.querySelector<HTMLElement>('.monaco-toolbar')!);
@@ -137,17 +166,64 @@ suite('Sessions rename', () => {
 				}
 				await timeout(0);
 				results.push({
-					appearanceEnabled, editorAvailable, toolbarOpenedEditor, toolbarStartedRename, inputValue, inputFocused, inputSurvivedDoubleClick, renamed,
-					commands: harness.commandService.calls,
+					appearanceEnabled,
+					editorAvailable,
+					toolbarOpenedEditor,
+					toolbarStartedRename,
+					inputValue,
+					inputFocused,
+					inputSurvivedDoubleClick,
+					renamed,
+					commands: harness.commandService.calls
 				});
 			}
 
 			const newSubgroup = { commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: group.id, source: 'sessionsList' }] };
 			assert.deepStrictEqual(results, [
-				{ appearanceEnabled: true, editorAvailable: true, toolbarOpenedEditor: false, toolbarStartedRename: false, inputValue: undefined, inputFocused: false, inputSurvivedDoubleClick: false, renamed: [], commands: [{ commandId: EDIT_SESSION_GROUP_COMMAND_ID, args: [group.id, 'sessionsList'] }, newSubgroup] },
-				{ appearanceEnabled: true, editorAvailable: false, toolbarOpenedEditor: false, toolbarStartedRename: false, inputValue: 'Group', inputFocused: true, inputSurvivedDoubleClick: true, renamed: [{ groupId: group.id, name: 'Renamed' }], commands: [] },
-				{ appearanceEnabled: false, editorAvailable: true, toolbarOpenedEditor: false, toolbarStartedRename: false, inputValue: undefined, inputFocused: false, inputSurvivedDoubleClick: false, renamed: [], commands: [{ commandId: EDIT_SESSION_GROUP_COMMAND_ID, args: [group.id, 'sessionsList'] }, newSubgroup] },
-				{ appearanceEnabled: false, editorAvailable: false, toolbarOpenedEditor: false, toolbarStartedRename: false, inputValue: undefined, inputFocused: false, inputSurvivedDoubleClick: false, renamed: [], commands: [] },
+				{
+					appearanceEnabled: true,
+					editorAvailable: true,
+					toolbarOpenedEditor: false,
+					toolbarStartedRename: false,
+					inputValue: undefined,
+					inputFocused: false,
+					inputSurvivedDoubleClick: false,
+					renamed: [],
+					commands: [{ commandId: EDIT_SESSION_GROUP_COMMAND_ID, args: [group.id, 'sessionsList'] }, newSubgroup]
+				},
+				{
+					appearanceEnabled: true,
+					editorAvailable: false,
+					toolbarOpenedEditor: false,
+					toolbarStartedRename: false,
+					inputValue: 'Group',
+					inputFocused: true,
+					inputSurvivedDoubleClick: true,
+					renamed: [{ groupId: group.id, name: 'Renamed' }],
+					commands: []
+				},
+				{
+					appearanceEnabled: false,
+					editorAvailable: true,
+					toolbarOpenedEditor: false,
+					toolbarStartedRename: false,
+					inputValue: undefined,
+					inputFocused: false,
+					inputSurvivedDoubleClick: false,
+					renamed: [],
+					commands: [{ commandId: EDIT_SESSION_GROUP_COMMAND_ID, args: [group.id, 'sessionsList'] }, newSubgroup]
+				},
+				{
+					appearanceEnabled: false,
+					editorAvailable: false,
+					toolbarOpenedEditor: false,
+					toolbarStartedRename: false,
+					inputValue: undefined,
+					inputFocused: false,
+					inputSurvivedDoubleClick: false,
+					renamed: [],
+					commands: []
+				}
 			]);
 		});
 
@@ -156,14 +232,16 @@ suite('Sessions rename', () => {
 			const harness = createListHarness(disposables, [session]);
 			const openCalls: URI[] = [];
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				compact: () => true,
-				onSessionOpen: resource => {
-					openCalls.push(resource);
-				},
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					compact: () => true,
+					onSessionOpen: resource => {
+						openCalls.push(resource);
+					}
+				})
+			);
 			list.layout(300, 400);
 			const title = container.querySelector<HTMLElement>('.session-item .monaco-highlighted-label');
 			assert.ok(title);
@@ -194,51 +272,57 @@ suite('Sessions rename', () => {
 			const inputGeometry = {
 				paddingLeft: inputStyle.paddingLeft,
 				inputHeight: inputStyle.height,
-				inputBoxHeight: inputBoxStyle.height,
+				inputBoxHeight: inputBoxStyle.height
 			};
 			const compactDescription = row.querySelector<HTMLElement>('.session-compact-hover-description');
 			const toolbar = row.querySelector<HTMLElement>('.session-title-toolbar');
 			assert.ok(compactDescription);
 			assert.ok(toolbar);
 			row.classList.add('hovered');
-			assert.deepStrictEqual({
-				titleRowHeight: mainWindow.getComputedStyle(titleRow).height,
-				inputAlignedWithIcon: centerInRow(inputBox) === iconCenter,
-				compactDescriptionDisplay: mainWindow.getComputedStyle(compactDescription).display,
-				hoveredToolbarDisplay: mainWindow.getComputedStyle(toolbar).display,
-			}, {
-				titleRowHeight: '16px',
-				inputAlignedWithIcon: true,
-				compactDescriptionDisplay: 'none',
-				hoveredToolbarDisplay: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					titleRowHeight: mainWindow.getComputedStyle(titleRow).height,
+					inputAlignedWithIcon: centerInRow(inputBox) === iconCenter,
+					compactDescriptionDisplay: mainWindow.getComputedStyle(compactDescription).display,
+					hoveredToolbarDisplay: mainWindow.getComputedStyle(toolbar).display
+				},
+				{
+					titleRowHeight: '16px',
+					inputAlignedWithIcon: true,
+					compactDescriptionDisplay: 'none',
+					hoveredToolbarDisplay: 'none'
+				}
+			);
 			row.classList.remove('hovered');
 			input.value = ' Renamed ';
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
 
-			assert.deepStrictEqual({
-				openCalls: openCalls.map(resource => resource.toString()),
-				inputValue,
-				inputFocused,
-				inputGeometry,
-				renamed: harness.managementService.renamed,
-				inputClosed: container.querySelector('.session-title-input input') === null,
-				defaultPrevented: doubleClick.defaultPrevented,
-				bubbled,
-			}, {
-				openCalls: [session.resource.toString()],
-				inputValue: 'First',
-				inputFocused: true,
-				inputGeometry: {
-					paddingLeft: '0px',
-					inputHeight: '20px',
-					inputBoxHeight: '22px',
+			assert.deepStrictEqual(
+				{
+					openCalls: openCalls.map(resource => resource.toString()),
+					inputValue,
+					inputFocused,
+					inputGeometry,
+					renamed: harness.managementService.renamed,
+					inputClosed: container.querySelector('.session-title-input input') === null,
+					defaultPrevented: doubleClick.defaultPrevented,
+					bubbled
 				},
-				renamed: [{ session, title: 'Renamed' }],
-				inputClosed: true,
-				defaultPrevented: true,
-				bubbled: 0,
-			});
+				{
+					openCalls: [session.resource.toString()],
+					inputValue: 'First',
+					inputFocused: true,
+					inputGeometry: {
+						paddingLeft: '0px',
+						inputHeight: '20px',
+						inputBoxHeight: '22px'
+					},
+					renamed: [{ session, title: 'Renamed' }],
+					inputClosed: true,
+					defaultPrevented: true,
+					bubbled: 0
+				}
+			);
 		});
 
 		test('reveals offscreen session and chat rename targets', () => {
@@ -249,7 +333,7 @@ suite('Sessions rename', () => {
 			});
 			const chatSessionBase = createTestSession('Session with chat').session;
 			const mainChat = chatSessionBase.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///offscreen-peer');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Offscreen peer');
@@ -260,23 +344,25 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const chatSession: ISession = {
 				...chatSessionBase,
 				createdAt: new Date(100_000),
 				updatedAt: constObservable(new Date(100_000)),
 				chats: constObservable([mainChat, peerChat]),
-				mainChat: constObservable(mainChat),
+				mainChat: constObservable(mainChat)
 			};
 			sessions.push(chatSession);
 			const harness = createListHarness(disposables, sessions);
 			const container = harness.createContainer(300, 80);
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-				onChatOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {},
+					onChatOpen: () => {}
+				})
+			);
 			list.layout(300, 80);
 
 			list.reveal(chatSession.resource);
@@ -290,14 +376,19 @@ suite('Sessions rename', () => {
 			assert.strictEqual(container.querySelector('.session-chat-item'), null);
 			assert.strictEqual(list.beginRenameChat({ session: chatSession, chat: peerChat }), true);
 
-			assert.deepStrictEqual({
-				sessionInputValue: sessionInput.value,
-				chatInputValue: container.querySelector<HTMLInputElement>('.session-chat-title-input input')?.value,
-			}, {
-				sessionInputValue: 'Session 0',
-				chatInputValue: 'Offscreen peer',
-			});
-			container.querySelector<HTMLInputElement>('.session-chat-title-input input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+			assert.deepStrictEqual(
+				{
+					sessionInputValue: sessionInput.value,
+					chatInputValue: container.querySelector<HTMLInputElement>('.session-chat-title-input input')?.value
+				},
+				{
+					sessionInputValue: 'Session 0',
+					chatInputValue: 'Offscreen peer'
+				}
+			);
+			container
+				.querySelector<HTMLInputElement>('.session-chat-title-input input')
+				?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 		});
 
 		test('double-click open completes while inline rename keeps focus', async () => {
@@ -309,22 +400,24 @@ suite('Sessions rename', () => {
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
 			const focusTarget = container.appendChild(container.ownerDocument.createElement('button'));
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: async (_resource, preserveFocus) => {
-					preserveFocusValues.push(preserveFocus);
-					const invocation = ++openInvocation;
-					await pendingOpen.p;
-					if (invocation !== openInvocation) {
-						return;
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: async (_resource, preserveFocus) => {
+						preserveFocusValues.push(preserveFocus);
+						const invocation = ++openInvocation;
+						await pendingOpen.p;
+						if (invocation !== openInvocation) {
+							return;
+						}
+						openCompleted = true;
+						if (!preserveFocus) {
+							focusTarget.focus();
+						}
 					}
-					openCompleted = true;
-					if (!preserveFocus) {
-						focusTarget.focus();
-					}
-				},
-			}));
+				})
+			);
 			list.layout(300, 400);
 			const titleRow = container.querySelector<HTMLElement>('.session-title-row');
 			assert.ok(titleRow);
@@ -337,30 +430,35 @@ suite('Sessions rename', () => {
 			pendingOpen.complete();
 			await pendingOpen.p;
 
-			assert.deepStrictEqual({
-				openCompleted,
-				preserveFocusValues,
-				inputStillOpen: container.querySelector('.session-title-input input') === input,
-				inputFocused: mainWindow.document.activeElement === input,
-				renamed: harness.managementService.renamed,
-			}, {
-				openCompleted: true,
-				preserveFocusValues: [false, true],
-				inputStillOpen: true,
-				inputFocused: true,
-				renamed: [],
-			});
+			assert.deepStrictEqual(
+				{
+					openCompleted,
+					preserveFocusValues,
+					inputStillOpen: container.querySelector('.session-title-input input') === input,
+					inputFocused: mainWindow.document.activeElement === input,
+					renamed: harness.managementService.renamed
+				},
+				{
+					openCompleted: true,
+					preserveFocusValues: [false, true],
+					inputStillOpen: true,
+					inputFocused: true,
+					renamed: []
+				}
+			);
 		});
 
 		test('rename is scoped to the unmodified title row, capability-gated, and rebound safely', () => {
 			const first = createTestSession('First', { resourceId: 'shared' });
 			const harness = createListHarness(disposables, [first.session]);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 
 			for (const selector of ['.session-icon', '.session-details-row', '.session-title-toolbar']) {
@@ -396,11 +494,13 @@ suite('Sessions rename', () => {
 			const { session } = createTestSession('First');
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 
 			assert.strictEqual(list.beginRenameSession(session), true);
@@ -412,39 +512,44 @@ suite('Sessions rename', () => {
 				inputStillOpen: container.querySelector('.session-title-input input') === input,
 				ariaInvalid: input.getAttribute('aria-invalid'),
 				validationMessage: mainWindow.document.querySelector('.monaco-inputbox-message')?.textContent,
-				renamed: [...harness.managementService.renamed],
+				renamed: [...harness.managementService.renamed]
 			};
 
 			input.value = 'Cancelled';
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 
-			assert.deepStrictEqual({
-				blankState,
-				inputClosed: container.querySelector('.session-title-input input') === null,
-				listOwnsFocus: container.contains(mainWindow.document.activeElement),
-				renamed: harness.managementService.renamed,
-			}, {
-				blankState: {
-					inputStillOpen: true,
-					ariaInvalid: 'true',
-					validationMessage: 'Title cannot be empty',
-					renamed: [],
+			assert.deepStrictEqual(
+				{
+					blankState,
+					inputClosed: container.querySelector('.session-title-input input') === null,
+					listOwnsFocus: container.contains(mainWindow.document.activeElement),
+					renamed: harness.managementService.renamed
 				},
-				inputClosed: true,
-				listOwnsFocus: true,
-				renamed: [],
-			});
+				{
+					blankState: {
+						inputStillOpen: true,
+						ariaInvalid: 'true',
+						validationMessage: 'Title cannot be empty',
+						renamed: []
+					},
+					inputClosed: true,
+					listOwnsFocus: true,
+					renamed: []
+				}
+			);
 		});
 
 		test('preserves rename drafts, focus, and selection across rerenders and clears removed targets', () => {
 			const sessionData = createTestSession('Session');
 			const sessionHarness = createListHarness(disposables, [sessionData.session]);
 			const sessionContainer = sessionHarness.createContainer();
-			const sessionList = sessionHarness.store.add(sessionHarness.instantiationService.createInstance(SessionsList, sessionContainer, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const sessionList = sessionHarness.store.add(
+				sessionHarness.instantiationService.createInstance(SessionsList, sessionContainer, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			sessionList.layout(300, 400);
 			assert.strictEqual(sessionList.beginRenameSession(sessionData.session), true);
 			const sessionInput = sessionContainer.querySelector<HTMLInputElement>('.session-title-input input');
@@ -461,7 +566,7 @@ suite('Sessions rename', () => {
 				focused: mainWindow.document.activeElement === rerenderedSessionInput,
 				selectionStart: rerenderedSessionInput?.selectionStart,
 				selectionEnd: rerenderedSessionInput?.selectionEnd,
-				selectionDirection: rerenderedSessionInput?.selectionDirection,
+				selectionDirection: rerenderedSessionInput?.selectionDirection
 			};
 
 			sessionHarness.managementService.sessions = [];
@@ -471,7 +576,7 @@ suite('Sessions rename', () => {
 
 			const baseSession = createTestSession('Session with chat').session;
 			const mainChat = baseSession.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///peer-draft');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Peer chat');
@@ -482,17 +587,19 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const chats = observableValue<readonly IChat[]>('renameDraftChats', [mainChat, peerChat]);
 			const chatSession: ISession = { ...baseSession, chats, mainChat: constObservable(mainChat) };
 			const chatHarness = createListHarness(disposables, [chatSession]);
 			const chatContainer = chatHarness.createContainer();
-			const chatList = chatHarness.store.add(chatHarness.instantiationService.createInstance(SessionsList, chatContainer, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-				onChatOpen: () => { },
-			}));
+			const chatList = chatHarness.store.add(
+				chatHarness.instantiationService.createInstance(SessionsList, chatContainer, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {},
+					onChatOpen: () => {}
+				})
+			);
 			chatList.layout(300, 400);
 			const chatTitle = chatContainer.querySelector<HTMLElement>('.session-chat-title');
 			assert.ok(chatTitle);
@@ -511,7 +618,7 @@ suite('Sessions rename', () => {
 				focused: mainWindow.document.activeElement === rerenderedChatInput,
 				selectionStart: rerenderedChatInput?.selectionStart,
 				selectionEnd: rerenderedChatInput?.selectionEnd,
-				selectionDirection: rerenderedChatInput?.selectionDirection,
+				selectionDirection: rerenderedChatInput?.selectionDirection
 			};
 
 			chats.set([mainChat], undefined);
@@ -519,31 +626,34 @@ suite('Sessions rename', () => {
 			chats.set([mainChat, peerChat], undefined);
 			chatList.refresh();
 
-			assert.deepStrictEqual({
-				sessionRerenderState,
-				sessionRenameClearedAfterRemoval: sessionContainer.querySelector('.session-title-input input') === null,
-				chatRerenderState,
-				chatRenameClearedAfterRemoval: chatContainer.querySelector('.session-chat-title-input input') === null,
-			}, {
-				sessionRerenderState: {
-					draft: 'Session draft',
-					inputRecreated: true,
-					focused: true,
-					selectionStart: 2,
-					selectionEnd: 7,
-					selectionDirection: 'forward',
+			assert.deepStrictEqual(
+				{
+					sessionRerenderState,
+					sessionRenameClearedAfterRemoval: sessionContainer.querySelector('.session-title-input input') === null,
+					chatRerenderState,
+					chatRenameClearedAfterRemoval: chatContainer.querySelector('.session-chat-title-input input') === null
 				},
-				sessionRenameClearedAfterRemoval: true,
-				chatRerenderState: {
-					draft: 'Chat draft',
-					inputRecreated: true,
-					focused: true,
-					selectionStart: 1,
-					selectionEnd: 5,
-					selectionDirection: 'forward',
-				},
-				chatRenameClearedAfterRemoval: true,
-			});
+				{
+					sessionRerenderState: {
+						draft: 'Session draft',
+						inputRecreated: true,
+						focused: true,
+						selectionStart: 2,
+						selectionEnd: 7,
+						selectionDirection: 'forward'
+					},
+					sessionRenameClearedAfterRemoval: true,
+					chatRerenderState: {
+						draft: 'Chat draft',
+						inputRecreated: true,
+						focused: true,
+						selectionStart: 1,
+						selectionEnd: 5,
+						selectionDirection: 'forward'
+					},
+					chatRenameClearedAfterRemoval: true
+				}
+			);
 		});
 
 		test('preserves inline rename focus across Inbox tab rerenders', () => {
@@ -557,11 +667,13 @@ suite('Sessions rename', () => {
 			});
 			harness.instantiationService.stub(ISessionsListModelService, 'getInboxState', () => undefined);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Inbox,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Inbox,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			assert.strictEqual(list.beginRenameSession(session), true);
 			const input = container.querySelector<HTMLInputElement>('.session-title-input input');
@@ -571,17 +683,20 @@ suite('Sessions rename', () => {
 			input.dispatchEvent(new Event('input', { bubbles: true }));
 			list.refresh();
 			const rerenderedInput = container.querySelector<HTMLInputElement>('.session-title-input input');
-			assert.deepStrictEqual({
-				draft: rerenderedInput?.value,
-				focused: mainWindow.document.activeElement === rerenderedInput,
-				selection: [rerenderedInput?.selectionStart, rerenderedInput?.selectionEnd],
-			}, { draft: 'Draft', focused: true, selection: [1, 3] });
+			assert.deepStrictEqual(
+				{
+					draft: rerenderedInput?.value,
+					focused: mainWindow.document.activeElement === rerenderedInput,
+					selection: [rerenderedInput?.selectionStart, rerenderedInput?.selectionEnd]
+				},
+				{ draft: 'Draft', focused: true, selection: [1, 3] }
+			);
 		});
 
 		test('chat title double-click renames inline with aligned input text', () => {
 			const baseSession = createTestSession('Session').session;
 			const mainChat = baseSession.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///peer');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Peer chat');
@@ -592,20 +707,22 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const session: ISession = {
 				...baseSession,
 				chats: constObservable([mainChat, peerChat]),
-				mainChat: constObservable(mainChat),
+				mainChat: constObservable(mainChat)
 			};
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-				onChatOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {},
+					onChatOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			const titleContainer = container.querySelector<HTMLElement>('.session-chat-title');
 			assert.ok(titleContainer);
@@ -620,7 +737,7 @@ suite('Sessions rename', () => {
 			const inputGeometry = {
 				paddingLeft: inputStyle.paddingLeft,
 				inputHeight: inputStyle.height,
-				inputBoxHeight: inputBoxStyle.height,
+				inputBoxHeight: inputBoxStyle.height
 			};
 			const row = input.closest<HTMLElement>('.monaco-list-row');
 			const toolbar = row?.querySelector<HTMLElement>('.session-title-toolbar');
@@ -631,27 +748,30 @@ suite('Sessions rename', () => {
 			input.value = ' Renamed peer ';
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
 
-			assert.deepStrictEqual({
-				inputGeometry,
-				hoveredToolbarDisplay,
-				renamedChats: harness.managementService.renamedChats,
-				inputClosed: container.querySelector('.session-chat-title-input input') === null,
-			}, {
-				inputGeometry: {
-					paddingLeft: '0px',
-					inputHeight: '20px',
-					inputBoxHeight: '22px',
+			assert.deepStrictEqual(
+				{
+					inputGeometry,
+					hoveredToolbarDisplay,
+					renamedChats: harness.managementService.renamedChats,
+					inputClosed: container.querySelector('.session-chat-title-input input') === null
 				},
-				hoveredToolbarDisplay: 'none',
-				renamedChats: [{ session, chatResource: peerChat.resource, title: 'Renamed peer' }],
-				inputClosed: true,
-			});
+				{
+					inputGeometry: {
+						paddingLeft: '0px',
+						inputHeight: '20px',
+						inputBoxHeight: '22px'
+					},
+					hoveredToolbarDisplay: 'none',
+					renamedChats: [{ session, chatResource: peerChat.resource, title: 'Renamed peer' }],
+					inputClosed: true
+				}
+			);
 		});
 
 		test('phone layout gives the space reserved for row actions to the rename input', () => {
 			const baseSession = createTestSession('Session').session;
 			const mainChat = baseSession.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///phone-peer');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Peer chat');
@@ -662,21 +782,23 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const session: ISession = {
 				...baseSession,
 				chats: constObservable([mainChat, peerChat]),
-				mainChat: constObservable(mainChat),
+				mainChat: constObservable(mainChat)
 			};
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
 			container.classList.add('agent-sessions-workbench', 'phone-layout');
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-				onChatOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {},
+					onChatOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			const rowLayout = (itemSelector: string, reservedSelector: string) => {
 				const item = container.querySelector<HTMLElement>(itemSelector);
@@ -685,14 +807,17 @@ suite('Sessions rename', () => {
 				assert.ok(reserved && toolbar);
 				return {
 					toolbarDisplay: mainWindow.getComputedStyle(toolbar).display,
-					reservedPaddingRight: mainWindow.getComputedStyle(reserved).paddingRight,
+					reservedPaddingRight: mainWindow.getComputedStyle(reserved).paddingRight
 				};
 			};
-			const cancelRename = (inputSelector: string) => container.querySelector<HTMLInputElement>(inputSelector)?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+			const cancelRename = (inputSelector: string) =>
+				container
+					.querySelector<HTMLInputElement>(inputSelector)
+					?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 
 			const idle = {
 				session: rowLayout('.session-item', '.session-main'),
-				chat: rowLayout('.session-chat-item', '.session-chat-title-row'),
+				chat: rowLayout('.session-chat-item', '.session-chat-title-row')
 			};
 			assert.strictEqual(list.beginRenameSession(session), true);
 			const renamingSession = rowLayout('.session-item.renaming', '.session-main');
@@ -701,24 +826,29 @@ suite('Sessions rename', () => {
 			const renamingChat = rowLayout('.session-chat-item.renaming', '.session-chat-title-row');
 			cancelRename('.session-chat-title-input input');
 
-			assert.deepStrictEqual({ idle, renamingSession, renamingChat }, {
-				idle: {
-					session: { toolbarDisplay: 'block', reservedPaddingRight: '96px' },
-					chat: { toolbarDisplay: 'block', reservedPaddingRight: '44px' },
-				},
-				renamingSession: { toolbarDisplay: 'none', reservedPaddingRight: '0px' },
-				renamingChat: { toolbarDisplay: 'none', reservedPaddingRight: '0px' },
-			});
+			assert.deepStrictEqual(
+				{ idle, renamingSession, renamingChat },
+				{
+					idle: {
+						session: { toolbarDisplay: 'block', reservedPaddingRight: '96px' },
+						chat: { toolbarDisplay: 'block', reservedPaddingRight: '44px' }
+					},
+					renamingSession: { toolbarDisplay: 'none', reservedPaddingRight: '0px' },
+					renamingChat: { toolbarDisplay: 'none', reservedPaddingRight: '0px' }
+				}
+			);
 		});
 
 		test('flat session lists do not request rename', () => {
 			const { session } = createTestSession('Flat');
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsFlatList, container, {
-				showSessionHover: false,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsFlatList, container, {
+					showSessionHover: false,
+					onSessionOpen: () => {}
+				})
+			);
 			list.setSessions([session]);
 			list.layout(100, 400);
 			const title = container.querySelector<HTMLElement>('.session-item .monaco-highlighted-label');
@@ -733,11 +863,13 @@ suite('Sessions rename', () => {
 			const { session } = createTestSession('Focused');
 			const harness = createListHarness(disposables, [session]);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			list.reveal(session.resource);
 
@@ -749,15 +881,18 @@ suite('Sessions rename', () => {
 			harness.store.add({ dispose: () => outside.remove() });
 			outside.focus();
 
-			assert.deepStrictEqual({
-				beforeFocus,
-				whileFocused,
-				afterBlur: list.getFocusedSessions(),
-			}, {
-				beforeFocus: undefined,
-				whileFocused: [session.sessionId],
-				afterBlur: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					beforeFocus,
+					whileFocused,
+					afterBlur: list.getFocusedSessions()
+				},
+				{
+					beforeFocus: undefined,
+					whileFocused: [session.sessionId],
+					afterBlur: undefined
+				}
+			);
 		});
 	});
 
@@ -765,7 +900,7 @@ suite('Sessions rename', () => {
 		function createPresentationHarness() {
 			const baseSession = createTestSession('Session').session;
 			const mainChat = baseSession.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///peer');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Peer chat');
@@ -776,7 +911,7 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const session: ISession = { ...baseSession, chats: constObservable([mainChat, peerChat]) };
 			const group = { id: 'group', name: 'Group', createdAt: 1 };
 			const harness = createListHarness(disposables, [session], { groups: [group] });
@@ -790,11 +925,13 @@ suite('Sessions rename', () => {
 				return true;
 			};
 			harness.instantiationService.stub(ISessionsListPresentation, 'editName', editName);
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			list.createSubgroup(group.id);
 			list.beginRenameGroup(group.id);
@@ -813,15 +950,15 @@ suite('Sessions rename', () => {
 					createdGroups: harness.createdGroups,
 					renamedGroups,
 					renamedSessions: harness.managementService.renamed.map(({ title }) => title),
-					renamedChats: harness.managementService.renamedChats.map(({ title }) => title),
-				}),
+					renamedChats: harness.managementService.renamedChats.map(({ title }) => title)
+				})
 			};
 		}
 
 		for (const { label, input, expected } of [
 			{ label: 'trims surrounding whitespace', input: ' \tRenamed title \n ', expected: 'Renamed title' },
 			{ label: 'rejects whitespace-only renames and defaults new group names', input: ' \t\n ', expected: undefined },
-			{ label: 'rejects empty renames and defaults new group names', input: '', expected: undefined },
+			{ label: 'rejects empty renames and defaults new group names', input: '', expected: undefined }
 		]) {
 			test(label, async () => {
 				const harness = createPresentationHarness();
@@ -832,7 +969,7 @@ suite('Sessions rename', () => {
 					createdGroups: [{ name: expected ?? 'New Group', sessionIds: [], parentId: 'group' }],
 					renamedGroups: expected ? [{ groupId: 'group', name: expected }] : [],
 					renamedSessions: expected ? [expected] : [],
-					renamedChats: expected ? [expected] : [],
+					renamedChats: expected ? [expected] : []
 				});
 			});
 		}
@@ -852,11 +989,18 @@ suite('Sessions rename', () => {
 			harness.instantiationService.stub(IContextKeyService, contextKeyService);
 			harness.instantiationService.stub(IMenuService, disposables.add(harness.instantiationService.createInstance(MenuService)));
 			const inlineEdits: SessionNameKind[] = [];
-			harness.instantiationService.stub(ISessionsListPresentation, 'editName', ((kind: SessionNameKind) => { inlineEdits.push(kind); return true; }) as ISessionsListPresentation['editName']);
+			harness.instantiationService.stub(ISessionsListPresentation, 'editName', ((kind: SessionNameKind) => {
+				inlineEdits.push(kind);
+				return true;
+			}) as ISessionsListPresentation['editName']);
 			const menus: IContextMenuDelegate[] = [];
-			harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => { menus.push(delegate); });
+			harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => {
+				menus.push(delegate);
+			});
 			const errors: unknown[] = [];
-			harness.instantiationService.stub(INotificationService, 'error', (error: unknown) => { errors.push(error); });
+			harness.instantiationService.stub(INotificationService, 'error', (error: unknown) => {
+				errors.push(error);
+			});
 			// The editor creates the group the user names, unless it fails to open
 			let failure: Error | undefined;
 			harness.commandService.executeCommand = async <T>(commandId: string, ...args: unknown[]) => {
@@ -867,11 +1011,13 @@ suite('Sessions rename', () => {
 				return (commandId === NEW_SESSION_GROUP_COMMAND_ID ? { id: 'created', name: 'Named', createdAt: 2 } : undefined) as T;
 			};
 			let grouping = SessionsGrouping.Date;
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
-				grouping: () => grouping,
-				sorting: () => SessionsSorting.Created,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
+					grouping: () => grouping,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			const showEmptySpaceMenu = () => {
 				const shown = menus.length;
@@ -891,37 +1037,40 @@ suite('Sessions rename', () => {
 			failure = undefined;
 			// Inbox lists no groups, but still offers New Workspace...
 			grouping = SessionsGrouping.Inbox;
-			const inboxEmptySpace = showEmptySpaceMenu().map(action => action.id === Separator.ID ? '---' : action.label);
+			const inboxEmptySpace = showEmptySpaceMenu().map(action => (action.id === Separator.ID ? '---' : action.label));
 
-			assert.deepStrictEqual({
-				commands: harness.commandService.calls.map(({ commandId, args }) => ({ commandId, args })),
-				emptySpace: emptySpaceActions.map(action => action.id === Separator.ID ? '---' : action.label),
-				inboxEmptySpace,
-				errors: errors.map(error => error instanceof Error ? error.message : String(error)),
-				inlineEdits,
-				createdInline: harness.createdGroups,
-				pinChanges: harness.pinChanges,
-			}, {
-				// The list says it created the groups, for telemetry
-				commands: [
-					{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [session.sessionId], parentId: undefined, source: 'sessionsList' }] },
-					{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: group.id, source: 'sessionsList' }] },
-					{ commandId: NEW_SESSION_WORKSPACE_COMMAND_ID, args: [] },
-					{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: undefined, source: 'sessionsList' }] },
-					{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: group.id, source: 'sessionsList' }] },
-				],
-				emptySpace: ['New Session', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
-				inboxEmptySpace: ['New Session', 'New Session in Folder...', '---', 'New Workspace...'],
-				// A failure to open the editor is reported, not left unhandled
-				errors: ['Could not open the Group editor'],
-				inlineEdits: [],
-				createdInline: [],
-				// Its sessions leave Pinned for the group created
-				pinChanges: [{ sessionId: session.sessionId, pinned: false }],
-			});
+			assert.deepStrictEqual(
+				{
+					commands: harness.commandService.calls.map(({ commandId, args }) => ({ commandId, args })),
+					emptySpace: emptySpaceActions.map(action => (action.id === Separator.ID ? '---' : action.label)),
+					inboxEmptySpace,
+					errors: errors.map(error => (error instanceof Error ? error.message : String(error))),
+					inlineEdits,
+					createdInline: harness.createdGroups,
+					pinChanges: harness.pinChanges
+				},
+				{
+					// The list says it created the groups, for telemetry
+					commands: [
+						{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [session.sessionId], parentId: undefined, source: 'sessionsList' }] },
+						{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: group.id, source: 'sessionsList' }] },
+						{ commandId: NEW_SESSION_WORKSPACE_COMMAND_ID, args: [] },
+						{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: undefined, source: 'sessionsList' }] },
+						{ commandId: NEW_SESSION_GROUP_COMMAND_ID, args: [{ sessionIds: [], parentId: group.id, source: 'sessionsList' }] }
+					],
+					emptySpace: ['New Session', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
+					inboxEmptySpace: ['New Session', 'New Session in Folder...', '---', 'New Workspace...'],
+					// A failure to open the editor is reported, not left unhandled
+					errors: ['Could not open the Group editor'],
+					inlineEdits: [],
+					createdInline: [],
+					// Its sessions leave Pinned for the group created
+					pinChanges: [{ sessionId: session.sessionId, pinned: false }]
+				}
+			);
 		});
 
-		test('empty space offers the sessions header\'s New menu, with its items, order and separators, in both sidebar layouts', () => {
+		test(`empty space offers the sessions header's New menu, with its items, order and separators, in both sidebar layouts`, () => {
 			// Registered here unless another suite of the run has
 			if (!CommandsRegistry.getCommand(NEW_SESSION_ACTION_ID)) {
 				disposables.add(registerAction2(NewChatInSessionsWindowAction));
@@ -937,23 +1086,33 @@ suite('Sessions rename', () => {
 				const menuService = disposables.add(harness.instantiationService.createInstance(MenuService));
 				harness.instantiationService.stub(IMenuService, menuService);
 				const shown: IContextMenuDelegate[] = [];
-				harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => { shown.push(delegate); });
+				harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => {
+					shown.push(delegate);
+				});
 				const container = harness.createContainer();
 				const navigationContainer = mainWindow.document.createElement('div');
 				const listContainer = mainWindow.document.createElement('div');
 				container.append(navigationContainer, listContainer);
-				const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, listContainer, {
-					grouping: () => SessionsGrouping.Workspace,
-					sorting: () => SessionsSorting.Created,
-					showNavigationShortcuts: () => separateNavigation,
-					navigationContainer: separateNavigation ? navigationContainer : undefined,
-					onSessionOpen: () => { },
-				}));
+				const list = harness.store.add(
+					harness.instantiationService.createInstance(SessionsList, listContainer, {
+						grouping: () => SessionsGrouping.Workspace,
+						sorting: () => SessionsSorting.Created,
+						showNavigationShortcuts: () => separateNavigation,
+						navigationContainer: separateNavigation ? navigationContainer : undefined,
+						onSessionOpen: () => {}
+					})
+				);
 				(list as unknown as { showEmptySpaceContextMenu(anchor: HTMLElement): void }).showEmptySpaceContextMenu(mainWindow.document.body);
-				const labels = (actions: readonly IAction[]) => actions.map(action => action.id === Separator.ID ? '---' : action.label);
+				const labels = (actions: readonly IAction[]) => actions.map(action => (action.id === Separator.ID ? '---' : action.label));
 				return {
 					emptySpace: labels(shown[0]?.getActions() ?? []),
-					newMenu: labels(Separator.join(...menuService.getMenuActions(Menus.SidebarSessionsNew, contextKeyService).map(([, actions]) => getFlatContextMenuActions([['', actions]])))),
+					newMenu: labels(
+						Separator.join(
+							...menuService
+								.getMenuActions(Menus.SidebarSessionsNew, contextKeyService)
+								.map(([, actions]) => getFlatContextMenuActions([['', actions]]))
+						)
+					)
 				};
 			};
 			const separate = menus(true);
@@ -961,12 +1120,20 @@ suite('Sessions rename', () => {
 			// Without the Group editor, neither offers a workspace or a group
 			const noEditor = menus(true, false);
 
-			assert.deepStrictEqual({ separate: separate.emptySpace, tree: tree.emptySpace, noEditor: noEditor.emptySpace, sameAsNewMenu: [separate, tree, noEditor].every(({ emptySpace, newMenu }) => emptySpace.join('|') === newMenu.join('|')) }, {
-				separate: ['New Session', 'New Quick Chat', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
-				tree: ['New Session', 'New Quick Chat', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
-				noEditor: ['New Session', 'New Quick Chat', 'New Session in Folder...'],
-				sameAsNewMenu: true,
-			});
+			assert.deepStrictEqual(
+				{
+					separate: separate.emptySpace,
+					tree: tree.emptySpace,
+					noEditor: noEditor.emptySpace,
+					sameAsNewMenu: [separate, tree, noEditor].every(({ emptySpace, newMenu }) => emptySpace.join('|') === newMenu.join('|'))
+				},
+				{
+					separate: ['New Session', 'New Quick Chat', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
+					tree: ['New Session', 'New Quick Chat', 'New Session in Folder...', '---', 'New Workspace...', '---', 'New Group...'],
+					noEditor: ['New Session', 'New Quick Chat', 'New Session in Folder...'],
+					sameAsNewMenu: true
+				}
+			);
 		});
 
 		test('the separate Groups and Workspaces headers offer no group or workspace creation in their context menus where the window has the Group editor, whose toolbars do, and the Chats header offers neither a group nor a quick chat', () => {
@@ -980,24 +1147,41 @@ suite('Sessions rename', () => {
 				harness.instantiationService.stub(IContextKeyService, contextKeyService);
 				harness.instantiationService.stub(IMenuService, disposables.add(harness.instantiationService.createInstance(MenuService)));
 				const menus: IContextMenuDelegate[] = [];
-				harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => { menus.push(delegate); });
-				const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
-					grouping: () => SessionsGrouping.Workspace,
-					sorting: () => SessionsSorting.Created,
-					onSessionOpen: () => { },
-				}));
-				(list as unknown as { showSectionContextMenu(section: { id: string; label: string; sessions: ISession[] }, anchor: HTMLElement): void }).showSectionContextMenu({ id: sectionId, label: sectionId, sessions: [] }, mainWindow.document.body);
+				harness.instantiationService.stub(IContextMenuService, 'showContextMenu', (delegate: IContextMenuDelegate) => {
+					menus.push(delegate);
+				});
+				const list = harness.store.add(
+					harness.instantiationService.createInstance(SessionsList, harness.createContainer(), {
+						grouping: () => SessionsGrouping.Workspace,
+						sorting: () => SessionsSorting.Created,
+						onSessionOpen: () => {}
+					})
+				);
+				(
+					list as unknown as { showSectionContextMenu(section: { id: string; label: string; sessions: ISession[] }, anchor: HTMLElement): void }
+				).showSectionContextMenu({ id: sectionId, label: sectionId, sessions: [] }, mainWindow.document.body);
 				return (menus[0]?.getActions() ?? []).map(action => action.label).filter(label => /Group|Workspace|Quick Chat/.test(label));
 			};
 
-			assert.deepStrictEqual({
-				editor: { groups: headerMenu(true, GROUPS_SECTION_ID), workspaces: headerMenu(true, WORKSPACES_SECTION_ID), chats: headerMenu(true, QUICK_CHATS_SECTION_ID) },
-				// Without the editor, the Groups header's context menu still creates a group inline
-				noEditor: { groups: headerMenu(false, GROUPS_SECTION_ID), workspaces: headerMenu(false, WORKSPACES_SECTION_ID), chats: headerMenu(false, QUICK_CHATS_SECTION_ID) },
-			}, {
-				editor: { groups: [], workspaces: [], chats: [] },
-				noEditor: { groups: ['Create Group'], workspaces: ['Create Group'], chats: [] },
-			});
+			assert.deepStrictEqual(
+				{
+					editor: {
+						groups: headerMenu(true, GROUPS_SECTION_ID),
+						workspaces: headerMenu(true, WORKSPACES_SECTION_ID),
+						chats: headerMenu(true, QUICK_CHATS_SECTION_ID)
+					},
+					// Without the editor, the Groups header's context menu still creates a group inline
+					noEditor: {
+						groups: headerMenu(false, GROUPS_SECTION_ID),
+						workspaces: headerMenu(false, WORKSPACES_SECTION_ID),
+						chats: headerMenu(false, QUICK_CHATS_SECTION_ID)
+					}
+				},
+				{
+					editor: { groups: [], workspaces: [], chats: [] },
+					noEditor: { groups: ['Create Group'], workspaces: ['Create Group'], chats: [] }
+				}
+			);
 		});
 
 		test('ignores prompted names after the list is disposed', async () => {
@@ -1010,7 +1194,7 @@ suite('Sessions rename', () => {
 				createdGroups: [],
 				renamedGroups: [],
 				renamedSessions: [],
-				renamedChats: [],
+				renamedChats: []
 			});
 		});
 	});
@@ -1051,17 +1235,20 @@ suite('Sessions rename', () => {
 			unchanged.quickInputService.result = ' Existing ';
 			await unchanged.handler(unchanged.instantiationService, unchanged.session);
 
-			assert.deepStrictEqual({
-				cancelled: cancelled.managementService.renamed,
-				whitespace: whitespace.managementService.renamed,
-				validationMessage,
-				unchanged: unchanged.managementService.renamed,
-			}, {
-				cancelled: [],
-				whitespace: [],
-				validationMessage: 'Title cannot be empty',
-				unchanged: [],
-			});
+			assert.deepStrictEqual(
+				{
+					cancelled: cancelled.managementService.renamed,
+					whitespace: whitespace.managementService.renamed,
+					validationMessage,
+					unchanged: unchanged.managementService.renamed
+				},
+				{
+					cancelled: [],
+					whitespace: [],
+					validationMessage: 'Title cannot be empty',
+					unchanged: []
+				}
+			);
 		});
 
 		test('trims changed titles and propagates provider errors', async () => {
@@ -1076,13 +1263,16 @@ suite('Sessions rename', () => {
 			await assert.rejects(async () => {
 				await failure.handler(failure.instantiationService, failure.session);
 			}, failure.managementService.renameError);
-			assert.deepStrictEqual({
-				success: success.managementService.renamed,
-				failure: failure.managementService.renamed,
-			}, {
-				success: [{ session: success.session, title: 'New title' }],
-				failure: [{ session: failure.session, title: 'Fails' }],
-			});
+			assert.deepStrictEqual(
+				{
+					success: success.managementService.renamed,
+					failure: failure.managementService.renamed
+				},
+				{
+					success: [{ session: success.session, title: 'New title' }],
+					failure: [{ session: failure.session, title: 'Fails' }]
+				}
+			);
 		});
 	});
 
@@ -1093,7 +1283,7 @@ suite('Sessions rename', () => {
 			const managementService = new TestSessionsManagementService([]);
 			const baseSession = createTestSession('Explore Jitter Issue').session;
 			const mainChat = baseSession.mainChat.get();
-			const peerChat = new class extends mock<IChat>() {
+			const peerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///grill-and-plan');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Grill and Plan');
@@ -1103,8 +1293,8 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: options.canRename ?? true, canArchive: true, canDelete: true });
-			}();
-			const otherPeerChat = new class extends mock<IChat>() {
+			})();
+			const otherPeerChat = new (class extends mock<IChat>() {
 				override readonly resource = URI.parse('test-chat:///other-peer');
 				override readonly workspace = constObservable(undefined);
 				override readonly title = constObservable('Other Peer');
@@ -1114,39 +1304,66 @@ suite('Sessions rename', () => {
 				override readonly isArchived = constObservable(false);
 				override readonly isRead = constObservable(true);
 				override readonly capabilities = constObservable({ canRename: true, canArchive: true, canDelete: true });
-			}();
+			})();
 			const chats = observableValue<readonly IChat[]>('renameChats', [mainChat, peerChat, otherPeerChat]);
 			const session: ISession = {
 				...baseSession,
 				chats,
-				mainChat: constObservable(mainChat),
+				mainChat: constObservable(mainChat)
 			};
 			const activeChat = observableValue<IChat>('renameActiveChat', peerChat);
 			const focusedChat = observableValue<IChat | undefined>('renameFocusedChat', peerChat);
 			const activeSession = upcastPartial<ITestSessionWithChat>({
 				...session,
-				activeChat,
+				activeChat
 			});
 			instantiationService.stub(IQuickInputService, quickInputService);
 			instantiationService.stub(ISessionsManagementService, managementService);
-			stubSessionsService(instantiationService, new class extends mock<ISessionsService>() {
-				readonly activeSession = constObservable<ITestSessionWithChat | undefined>(activeSession);
-			}());
+			stubSessionsService(
+				instantiationService,
+				new (class extends mock<ISessionsService>() {
+					readonly activeSession = constObservable<ITestSessionWithChat | undefined>(activeSession);
+				})()
+			);
 			stubMissingSessionHostsFromSessionsService(instantiationService);
-			instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() {
-				override getFocusedSessionView(): SessionView {
-					return upcastPartial<SessionView>({ getSession: () => activeSession, getFocusedChat: () => focusedChat.get() });
-				}
-			}());
-			instantiationService.stub(IViewsService, new class extends mock<IViewsService>() {
-				override getViewWithId() { return null; }
-			}());
-			instantiationService.stub(IUriIdentityService, new class extends mock<IUriIdentityService>() {
-				override readonly extUri = extUri;
-			}());
+			instantiationService.stub(
+				ISessionsPartService,
+				new (class extends mock<ISessionsPartService>() {
+					override getFocusedSessionView(): SessionView {
+						return upcastPartial<SessionView>({ getSession: () => activeSession, getFocusedChat: () => focusedChat.get() });
+					}
+				})()
+			);
+			instantiationService.stub(
+				IViewsService,
+				new (class extends mock<IViewsService>() {
+					override getViewWithId() {
+						return null;
+					}
+				})()
+			);
+			instantiationService.stub(
+				IUriIdentityService,
+				new (class extends mock<IUriIdentityService>() {
+					override readonly extUri = extUri;
+				})()
+			);
 			const handler = CommandsRegistry.getCommand(RENAME_CHAT_COMMAND_ID)?.handler;
 			assert.ok(handler);
-			return { handler, instantiationService, quickInputService, managementService, session, activeSession, mainChat, peerChat, otherPeerChat, activeChat, focusedChat, chats };
+			return {
+				handler,
+				instantiationService,
+				quickInputService,
+				managementService,
+				session,
+				activeSession,
+				mainChat,
+				peerChat,
+				otherPeerChat,
+				activeChat,
+				focusedChat,
+				chats
+			};
 		}
 
 		test('renames the exact peer chat with the peer title as the prompt value', async () => {
@@ -1155,17 +1372,20 @@ suite('Sessions rename', () => {
 
 			await harness.handler(harness.instantiationService, { session: harness.session, chat: harness.peerChat });
 
-			assert.deepStrictEqual({
-				inputValue: harness.quickInputService.options?.value,
-				inputPrompt: harness.quickInputService.options?.prompt,
-				renamedSessions: harness.managementService.renamed,
-				renamedChats: harness.managementService.renamedChats,
-			}, {
-				inputValue: 'Grill and Plan',
-				inputPrompt: 'New chat title',
-				renamedSessions: [],
-				renamedChats: [{ session: harness.session, chatResource: harness.peerChat.resource, title: 'Renamed Peer' }],
-			});
+			assert.deepStrictEqual(
+				{
+					inputValue: harness.quickInputService.options?.value,
+					inputPrompt: harness.quickInputService.options?.prompt,
+					renamedSessions: harness.managementService.renamed,
+					renamedChats: harness.managementService.renamedChats
+				},
+				{
+					inputValue: 'Grill and Plan',
+					inputPrompt: 'New chat title',
+					renamedSessions: [],
+					renamedChats: [{ session: harness.session, chatResource: harness.peerChat.resource, title: 'Renamed Peer' }]
+				}
+			);
 		});
 
 		test('rejects main, unsupported, untitled, cancelled, blank, and unchanged chat renames', async () => {
@@ -1190,34 +1410,30 @@ suite('Sessions rename', () => {
 			unchanged.quickInputService.result = ' Grill and Plan ';
 			await unchanged.handler(unchanged.instantiationService, { session: unchanged.session, chat: unchanged.peerChat });
 
-			assert.deepStrictEqual({
-				inputCalls: {
-					main: main.quickInputService.calls,
-					unsupported: unsupported.quickInputService.calls,
-					untitled: untitled.quickInputService.calls,
-					cancelled: cancelled.quickInputService.calls,
-					blank: blank.quickInputService.calls,
-					unchanged: unchanged.quickInputService.calls,
+			assert.deepStrictEqual(
+				{
+					inputCalls: {
+						main: main.quickInputService.calls,
+						unsupported: unsupported.quickInputService.calls,
+						untitled: untitled.quickInputService.calls,
+						cancelled: cancelled.quickInputService.calls,
+						blank: blank.quickInputService.calls,
+						unchanged: unchanged.quickInputService.calls
+					},
+					renamedChatCounts: [main, unsupported, untitled, cancelled, blank, unchanged].map(harness => harness.managementService.renamedChats.length)
 				},
-				renamedChatCounts: [
-					main,
-					unsupported,
-					untitled,
-					cancelled,
-					blank,
-					unchanged,
-				].map(harness => harness.managementService.renamedChats.length),
-			}, {
-				inputCalls: {
-					main: 0,
-					unsupported: 0,
-					untitled: 0,
-					cancelled: 1,
-					blank: 1,
-					unchanged: 1,
-				},
-				renamedChatCounts: [0, 0, 0, 0, 0, 0],
-			});
+				{
+					inputCalls: {
+						main: 0,
+						unsupported: 0,
+						untitled: 0,
+						cancelled: 1,
+						blank: 1,
+						unchanged: 1
+					},
+					renamedChatCounts: [0, 0, 0, 0, 0, 0]
+				}
+			);
 		});
 
 		test('captures the peer target and fails closed if it disappears while Quick Input is open', async () => {
@@ -1244,11 +1460,13 @@ suite('Sessions rename', () => {
 			input.complete('Renamed Peer');
 			await rename;
 
-			assert.deepStrictEqual(harness.managementService.renamedChats, [{
-				session: harness.activeSession,
-				chatResource: harness.peerChat.resource,
-				title: 'Renamed Peer',
-			}]);
+			assert.deepStrictEqual(harness.managementService.renamedChats, [
+				{
+					session: harness.activeSession,
+					chatResource: harness.peerChat.resource,
+					title: 'Renamed Peer'
+				}
+			]);
 		});
 
 		test('propagates provider errors', async () => {
@@ -1256,12 +1474,9 @@ suite('Sessions rename', () => {
 			harness.quickInputService.result = 'Renamed Peer';
 			harness.managementService.renameChatError = new Error('rename chat failed');
 
-			await assert.rejects(
-				async () => {
-					await harness.handler(harness.instantiationService, { session: harness.session, chat: harness.peerChat });
-				},
-				harness.managementService.renameChatError,
-			);
+			await assert.rejects(async () => {
+				await harness.handler(harness.instantiationService, { session: harness.session, chat: harness.peerChat });
+			}, harness.managementService.renameChatError);
 		});
 	});
 
@@ -1275,10 +1490,15 @@ suite('Sessions rename', () => {
 			instantiationService.stub(ICommandService, commandService);
 			// The view of the pane that shows the session: the grid's active pane.
 			const viewHost = upcastPartial<ISessionHost>({ kind: SessionHostKind.Pane });
-			stubSessionsService(instantiationService, new class extends mock<ISessionsService>() {
-				readonly activeSession = constObservable<ITestSessionWithChat | undefined>(session);
-				override getPaneOfHost(host: ISessionHost) { return host === viewHost ? testGridPane(session) : undefined; }
-			});
+			stubSessionsService(
+				instantiationService,
+				new (class extends mock<ISessionsService>() {
+					readonly activeSession = constObservable<ITestSessionWithChat | undefined>(session);
+					override getPaneOfHost(host: ISessionHost) {
+						return host === viewHost ? testGridPane(session) : undefined;
+					}
+				})()
+			);
 			stubMissingSessionHostsFromSessionsService(instantiationService);
 			const view = upcastPartial<SessionView>({
 				host: viewHost,
@@ -1286,11 +1506,16 @@ suite('Sessions rename', () => {
 				startTitleEditing: () => {
 					inlineRenameCalls++;
 					return inlineRename ?? false;
-				},
+				}
 			});
-			instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() {
-				override getActiveSessionView() { return view; }
-			});
+			instantiationService.stub(
+				ISessionsPartService,
+				new (class extends mock<ISessionsPartService>() {
+					override getActiveSessionView() {
+						return view;
+					}
+				})()
+			);
 			// The arguments of the header's menu: of a pane of the grid, or, for a session no pane of the grid shows, of a header
 			// elsewhere, such as a chat editor's.
 			const menuArgs = stubPaneHost(instantiationService, inlineRename === undefined ? { grid: false, session } : { grid: true, session, view });
@@ -1314,17 +1539,20 @@ suite('Sessions rename', () => {
 			const withoutSession = createHeaderHarness(true);
 			await withoutSession.handler(withoutSession.instantiationService, undefined);
 
-			assert.deepStrictEqual({
-				inline: { calls: inline.inlineRenameCalls(), prompts: inline.commandService.calls },
-				headerUnavailable: { calls: headerUnavailable.inlineRenameCalls(), prompts: headerUnavailable.commandService.calls },
-				noView: { calls: noView.inlineRenameCalls(), prompts: noView.commandService.calls },
-				withoutSession: { calls: withoutSession.inlineRenameCalls(), prompts: withoutSession.commandService.calls },
-			}, {
-				inline: { calls: 1, prompts: [] },
-				headerUnavailable: { calls: 1, prompts: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [headerUnavailable.session] }] },
-				noView: { calls: 0, prompts: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [noView.session] }] },
-				withoutSession: { calls: 1, prompts: [] },
-			});
+			assert.deepStrictEqual(
+				{
+					inline: { calls: inline.inlineRenameCalls(), prompts: inline.commandService.calls },
+					headerUnavailable: { calls: headerUnavailable.inlineRenameCalls(), prompts: headerUnavailable.commandService.calls },
+					noView: { calls: noView.inlineRenameCalls(), prompts: noView.commandService.calls },
+					withoutSession: { calls: withoutSession.inlineRenameCalls(), prompts: withoutSession.commandService.calls }
+				},
+				{
+					inline: { calls: 1, prompts: [] },
+					headerUnavailable: { calls: 1, prompts: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [headerUnavailable.session] }] },
+					noView: { calls: 0, prompts: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [noView.session] }] },
+					withoutSession: { calls: 1, prompts: [] }
+				}
+			);
 		});
 	});
 
@@ -1337,19 +1565,31 @@ suite('Sessions rename', () => {
 			instantiationService.stub(IChatViewFactory, { newSessionInput: undefined });
 			instantiationService.stub(IAccessibilityService, { isScreenReaderOptimized: () => false });
 			let fallbackFocusCount = 0;
-			const fallbackView = new class extends mock<SessionView>() {
-				override focus(): void { fallbackFocusCount++; }
-			};
-			const activeSession = new class extends mock<ITestSessionWithChat>() {
+			const fallbackView = new (class extends mock<SessionView>() {
+				override focus(): void {
+					fallbackFocusCount++;
+				}
+			})();
+			const activeSession = new (class extends mock<ITestSessionWithChat>() {
 				override readonly sessionId = 'active';
-			};
-			instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() {
-				override getSessionView() { return fallbackView; }
-				override getActiveSessionView() { return fallbackView; }
-			});
-			stubSessionsService(instantiationService, new class extends mock<ISessionsService>() {
-				readonly activeSession = constObservable<ITestSessionWithChat | undefined>(activeSession);
-			});
+			})();
+			instantiationService.stub(
+				ISessionsPartService,
+				new (class extends mock<ISessionsPartService>() {
+					override getSessionView() {
+						return fallbackView;
+					}
+					override getActiveSessionView() {
+						return fallbackView;
+					}
+				})()
+			);
+			stubSessionsService(
+				instantiationService,
+				new (class extends mock<ISessionsService>() {
+					readonly activeSession = constObservable<ITestSessionWithChat | undefined>(activeSession);
+				})()
+			);
 			stubMissingSessionHostsFromSessionsService(instantiationService);
 			instantiationService.stub(IAgentHostFilterService, { selectedHost: undefined });
 			const configurationService = new TestConfigurationService();
@@ -1377,23 +1617,29 @@ suite('Sessions rename', () => {
 			const content = provider.provideContent();
 			provider.onClose();
 
-			assert.deepStrictEqual({
-				sessionRename: content.split('\n').find(line => line.startsWith('Focus a session row and invoke Rename')),
-				chatRename: content.split('\n').find(line => line.startsWith('Focus a non-main chat tab or nested row')),
-				hasArchiveKeybinding: content.includes(`<keybinding:${ARCHIVE_SESSION_COMMAND_ID}>`),
-				hasGlobalArchivedFilter: content.includes('Sessions list Filter menu') && content.includes('archived sessions and nested chats') && content.includes('A check mark means archived content is shown'),
-				hasPermanentDelete: content.includes('open its context menu and choose Delete'),
-				activeElement: mainWindow.document.activeElement,
-				fallbackFocusCount: fallbackFocusCount(),
-			}, {
-				sessionRename: `Focus a session row and invoke Rename<keybinding:${RENAME_SESSION_COMMAND_ID}>, or choose Rename in its context menu. Enter confirms the new title; Escape cancels. From chat input or transcript, Rename edits the header or opens a prompt.`,
-				chatRename: `Focus a non-main chat tab or nested row and invoke Rename<keybinding:${RENAME_CHAT_COMMAND_ID}>. Enter confirms the new title; Escape cancels.`,
-				hasArchiveKeybinding: true,
-				hasGlobalArchivedFilter: true,
-				hasPermanentDelete: true,
-				activeElement: origin,
-				fallbackFocusCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					sessionRename: content.split('\n').find(line => line.startsWith('Focus a session row and invoke Rename')),
+					chatRename: content.split('\n').find(line => line.startsWith('Focus a non-main chat tab or nested row')),
+					hasArchiveKeybinding: content.includes(`<keybinding:${ARCHIVE_SESSION_COMMAND_ID}>`),
+					hasGlobalArchivedFilter:
+						content.includes('Sessions list Filter menu') &&
+						content.includes('archived sessions and nested chats') &&
+						content.includes('A check mark means archived content is shown'),
+					hasPermanentDelete: content.includes('open its context menu and choose Delete'),
+					activeElement: mainWindow.document.activeElement,
+					fallbackFocusCount: fallbackFocusCount()
+				},
+				{
+					sessionRename: `Focus a session row and invoke Rename<keybinding:${RENAME_SESSION_COMMAND_ID}>, or choose Rename in its context menu. Enter confirms the new title; Escape cancels. From chat input or transcript, Rename edits the header or opens a prompt.`,
+					chatRename: `Focus a non-main chat tab or nested row and invoke Rename<keybinding:${RENAME_CHAT_COMMAND_ID}>. Enter confirms the new title; Escape cancels.`,
+					hasArchiveKeybinding: true,
+					hasGlobalArchivedFilter: true,
+					hasPermanentDelete: true,
+					activeElement: origin,
+					fallbackFocusCount: 0
+				}
+			);
 		});
 
 		test('omits the desktop customization focus command on phones', () => {

@@ -57,7 +57,6 @@ export interface IRawMixedKeyboardMapping {
 		withShiftIsDeadKey?: boolean;
 		withAltGrIsDeadKey?: boolean;
 		withShiftAltGrIsDeadKey?: boolean;
-
 	};
 }
 
@@ -76,7 +75,12 @@ export class KeymapInfo {
 	mapping: IRawMixedKeyboardMapping;
 	isUserKeyboardLayout: boolean;
 
-	constructor(public layout: IKeyboardLayoutInfo, public secondaryLayouts: IKeyboardLayoutInfo[], keyboardMapping: ISerializedMapping, isUserKeyboardLayout?: boolean) {
+	constructor(
+		public layout: IKeyboardLayoutInfo,
+		public secondaryLayouts: IKeyboardLayoutInfo[],
+		keyboardMapping: ISerializedMapping,
+		isUserKeyboardLayout?: boolean
+	) {
 		this.mapping = deserializeMapping(keyboardMapping);
 		this.isUserKeyboardLayout = !!isUserKeyboardLayout;
 		this.layout.isUserKeyboardLayout = !!isUserKeyboardLayout;

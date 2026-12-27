@@ -7,11 +7,17 @@ import assert from 'assert';
 import { DeferredPromise } from '../../common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../common/cancellation.js';
 import { CancellationError } from '../../common/errors.js';
-import { IJsonRpcNotification, IJsonRpcProtocolHandlers, IJsonRpcRequest, JsonRpcError, JsonRpcMessage, JsonRpcProtocol } from '../../common/jsonRpcProtocol.js';
+import {
+	IJsonRpcNotification,
+	IJsonRpcProtocolHandlers,
+	IJsonRpcRequest,
+	JsonRpcError,
+	JsonRpcMessage,
+	JsonRpcProtocol
+} from '../../common/jsonRpcProtocol.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('JsonRpcProtocol', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const createProtocol = (handlers: IJsonRpcProtocolHandlers = {}) => {
@@ -68,11 +74,7 @@ suite('JsonRpcProtocol', () => {
 		const cts = new CancellationTokenSource();
 		let canceledId: string | number | undefined;
 
-		const requestPromise = protocol.sendRequest(
-			{ method: 'cancel-me' },
-			cts.token,
-			id => canceledId = id,
-		);
+		const requestPromise = protocol.sendRequest({ method: 'cancel-me' }, cts.token, id => (canceledId = id));
 		const outgoingRequest = sentMessages[0] as IJsonRpcRequest;
 
 		cts.cancel();
@@ -102,14 +104,16 @@ suite('JsonRpcProtocol', () => {
 			method: 'unknown'
 		});
 
-		const expected = [{
-			jsonrpc: '2.0',
-			id: 7,
-			error: {
-				code: -32601,
-				message: 'Method not found: unknown'
+		const expected = [
+			{
+				jsonrpc: '2.0',
+				id: 7,
+				error: {
+					code: -32601,
+					message: 'Method not found: unknown'
+				}
 			}
-		}];
+		];
 		assert.deepStrictEqual(sentMessages, expected);
 		assert.deepStrictEqual(replies, expected);
 	});
@@ -133,11 +137,13 @@ suite('JsonRpcProtocol', () => {
 
 		assert.ok(receivedToken);
 		assert.strictEqual(wasCanceledDuringHandler, false);
-		const expected = [{
-			jsonrpc: '2.0',
-			id: 9,
-			result: 'compute:ok'
-		}];
+		const expected = [
+			{
+				jsonrpc: '2.0',
+				id: 9,
+				result: 'compute:ok'
+			}
+		];
 		assert.deepStrictEqual(sentMessages, expected);
 		assert.deepStrictEqual(replies, expected);
 	});
@@ -155,15 +161,17 @@ suite('JsonRpcProtocol', () => {
 			method: 'boom'
 		});
 
-		const expected = [{
-			jsonrpc: '2.0',
-			id: 'a',
-			error: {
-				code: 88,
-				message: 'bad request',
-				data: { detail: true }
+		const expected = [
+			{
+				jsonrpc: '2.0',
+				id: 'a',
+				error: {
+					code: 88,
+					message: 'bad request',
+					data: { detail: true }
+				}
 			}
-		}];
+		];
 		assert.deepStrictEqual(sentMessages, expected);
 		assert.deepStrictEqual(replies, expected);
 	});
@@ -181,14 +189,16 @@ suite('JsonRpcProtocol', () => {
 			method: 'explode'
 		});
 
-		const expected = [{
-			jsonrpc: '2.0',
-			id: 'b',
-			error: {
-				code: -32603,
-				message: 'unexpected'
+		const expected = [
+			{
+				jsonrpc: '2.0',
+				id: 'b',
+				error: {
+					code: -32603,
+					message: 'unexpected'
+				}
 			}
-		}];
+		];
 		assert.deepStrictEqual(sentMessages, expected);
 		assert.deepStrictEqual(replies, expected);
 	});

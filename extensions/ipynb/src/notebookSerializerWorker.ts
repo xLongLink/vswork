@@ -7,7 +7,6 @@ import { parentPort } from 'worker_threads';
 import { serializeNotebookToString } from './serializers';
 import type { NotebookData } from 'vscode';
 
-
 if (parentPort) {
 	parentPort.on('message', ({ id, data }: { id: string; data: NotebookData }) => {
 		if (parentPort) {

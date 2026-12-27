@@ -15,12 +15,25 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { UserDataSyncStoreClient } from '../../../../platform/userDataSync/common/userDataSyncStoreService.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { IRequestService } from '../../../../platform/request/common/request.js';
-import { IRemoteUserData, IUserData, IUserDataSyncResourceInitializer, IUserDataSyncLogService, IUserDataSyncStoreManagementService, SyncResource } from '../../../../platform/userDataSync/common/userDataSync.js';
+import {
+	IRemoteUserData,
+	IUserData,
+	IUserDataSyncResourceInitializer,
+	IUserDataSyncLogService,
+	IUserDataSyncStoreManagementService,
+	SyncResource
+} from '../../../../platform/userDataSync/common/userDataSync.js';
 import { AuthenticationSessionInfo, getCurrentAuthenticationSessionInfo } from '../../authentication/browser/authenticationService.js';
 import { getSyncAreaLabel } from '../common/userDataSync.js';
 import { isWeb } from '../../../../base/common/platform.js';
 import { Barrier, Promises } from '../../../../base/common/async.js';
-import { EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT, IExtensionGalleryService, IExtensionManagementService, IGlobalExtensionEnablementService, ILocalExtension } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT,
+	IExtensionGalleryService,
+	IExtensionManagementService,
+	IGlobalExtensionEnablementService,
+	ILocalExtension
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
 import { IExtensionService, toExtensionDescription } from '../../extensions/common/extensions.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
@@ -37,7 +50,6 @@ import { IUserDataInitializer } from '../../userData/browser/userDataInit.js';
 import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 
 export class UserDataSyncInitializer implements IUserDataInitializer {
-
 	_serviceBrand: undefined;
 
 	private readonly initialized: SyncResource[] = [];
@@ -54,7 +66,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 		@IProductService private readonly productService: IProductService,
 		@IRequestService private readonly requestService: IRequestService,
 		@ILogService private readonly logService: ILogService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		this.createUserDataSyncStoreClient().then(userDataSyncStoreClient => {
 			if (!userDataSyncStoreClient) {
@@ -83,7 +95,10 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 						return;
 					}
 
-					if (this.environmentService.options?.settingsSyncOptions?.authenticationProvider && !this.environmentService.options.settingsSyncOptions.enabled) {
+					if (
+						this.environmentService.options?.settingsSyncOptions?.authenticationProvider &&
+						!this.environmentService.options.settingsSyncOptions.enabled
+					) {
 						this.logService.trace(`Skipping initializing user data as settings sync is disabled`);
 						return;
 					}
@@ -107,7 +122,15 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 						return;
 					}
 
-					const userDataSyncStoreClient = new UserDataSyncStoreClient(userDataSyncStore.url, this.productService, this.requestService, this.logService, this.environmentService, this.fileService, this.storageService);
+					const userDataSyncStoreClient = new UserDataSyncStoreClient(
+						userDataSyncStore.url,
+						this.productService,
+						this.requestService,
+						this.logService,
+						this.environmentService,
+						this.fileService,
+						this.storageService
+					);
 					userDataSyncStoreClient.setAuthToken(authenticationSession.accessToken, authenticationSession.providerId);
 
 					const manifest = await userDataSyncStoreClient.manifest(null);
@@ -119,7 +142,6 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 
 					this.logService.info(`Using settings sync service ${userDataSyncStore.url.toString()} for initialization`);
 					return userDataSyncStoreClient;
-
 				} catch (error) {
 					this.logService.error(error);
 					return;
@@ -138,14 +160,30 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 
 		const disposables = new DisposableStore();
 		try {
-			const userDataSyncStoreClient = disposables.add(new UserDataSyncStoreClient(userDataSyncStore.url, this.productService, this.requestService, this.logService, this.environmentService, this.fileService, this.storageService));
+			const userDataSyncStoreClient = disposables.add(
+				new UserDataSyncStoreClient(
+					userDataSyncStore.url,
+					this.productService,
+					this.requestService,
+					this.logService,
+					this.environmentService,
+					this.fileService,
+					this.storageService
+				)
+			);
 			userDataSyncStoreClient.setAuthToken(authenticationSession.accessToken, authenticationSession.providerId);
 
 			// Cache global state data for global state initialization
 			this.globalStateUserData = await userDataSyncStoreClient.readResource(SyncResource.GlobalState, null);
 
 			if (this.globalStateUserData) {
-				const userDataSyncStoreType = new UserDataSyncStoreTypeSynchronizer(userDataSyncStoreClient, this.storageService, this.environmentService, this.fileService, this.logService).getSyncStoreType(this.globalStateUserData);
+				const userDataSyncStoreType = new UserDataSyncStoreTypeSynchronizer(
+					userDataSyncStoreClient,
+					this.storageService,
+					this.environmentService,
+					this.fileService,
+					this.logService
+				).getSyncStoreType(this.globalStateUserData);
 				if (userDataSyncStoreType) {
 					await this.userDataSyncStoreManagementService.switch(userDataSyncStoreType);
 
@@ -179,7 +217,10 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 	async initializeOtherResources(instantiationService: IInstantiationService): Promise<void> {
 		try {
 			this.logService.trace(`UserDataInitializationService#initializeOtherResources`);
-			await Promise.allSettled([this.initialize([SyncResource.Keybindings, SyncResource.Snippets, SyncResource.Tasks]), this.initializeExtensions(instantiationService)]);
+			await Promise.allSettled([
+				this.initialize([SyncResource.Keybindings, SyncResource.Snippets, SyncResource.Tasks]),
+				this.initializeExtensions(instantiationService)
+			]);
 		} finally {
 			this.initializationFinished.open();
 		}
@@ -242,40 +283,83 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
 			return;
 		}
 
-		await Promises.settled(syncResources.map(async syncResource => {
-			try {
-				if (this.initialized.includes(syncResource)) {
-					this.logService.info(`${getSyncAreaLabel(syncResource)} initialized already.`);
-					return;
+		await Promises.settled(
+			syncResources.map(async syncResource => {
+				try {
+					if (this.initialized.includes(syncResource)) {
+						this.logService.info(`${getSyncAreaLabel(syncResource)} initialized already.`);
+						return;
+					}
+					this.initialized.push(syncResource);
+					this.logService.trace(`Initializing ${getSyncAreaLabel(syncResource)}`);
+					const initializer = this.createSyncResourceInitializer(syncResource);
+					const userData = await userDataSyncStoreClient.readResource(
+						syncResource,
+						syncResource === SyncResource.GlobalState ? this.globalStateUserData : null
+					);
+					await initializer.initialize(userData);
+					this.logService.info(`Initialized ${getSyncAreaLabel(syncResource)}`);
+				} catch (error) {
+					this.logService.info(`Error while initializing ${getSyncAreaLabel(syncResource)}`);
+					this.logService.error(error);
 				}
-				this.initialized.push(syncResource);
-				this.logService.trace(`Initializing ${getSyncAreaLabel(syncResource)}`);
-				const initializer = this.createSyncResourceInitializer(syncResource);
-				const userData = await userDataSyncStoreClient.readResource(syncResource, syncResource === SyncResource.GlobalState ? this.globalStateUserData : null);
-				await initializer.initialize(userData);
-				this.logService.info(`Initialized ${getSyncAreaLabel(syncResource)}`);
-			} catch (error) {
-				this.logService.info(`Error while initializing ${getSyncAreaLabel(syncResource)}`);
-				this.logService.error(error);
-			}
-		}));
+			})
+		);
 	}
 
 	private createSyncResourceInitializer(syncResource: SyncResource): IUserDataSyncResourceInitializer {
 		switch (syncResource) {
-			case SyncResource.Settings: return new SettingsInitializer(this.fileService, this.userDataProfilesService, this.environmentService, this.logService, this.storageService, this.uriIdentityService);
-			case SyncResource.Keybindings: return new KeybindingsInitializer(this.fileService, this.userDataProfilesService, this.environmentService, this.logService, this.storageService, this.uriIdentityService);
-			case SyncResource.Tasks: return new TasksInitializer(this.fileService, this.userDataProfilesService, this.environmentService, this.logService, this.storageService, this.uriIdentityService);
-			case SyncResource.Snippets: return new SnippetsInitializer(this.fileService, this.userDataProfilesService, this.environmentService, this.logService, this.storageService, this.uriIdentityService);
-			case SyncResource.GlobalState: return new GlobalStateInitializer(this.storageService, this.fileService, this.userDataProfilesService, this.environmentService, this.logService, this.uriIdentityService);
+			case SyncResource.Settings:
+				return new SettingsInitializer(
+					this.fileService,
+					this.userDataProfilesService,
+					this.environmentService,
+					this.logService,
+					this.storageService,
+					this.uriIdentityService
+				);
+			case SyncResource.Keybindings:
+				return new KeybindingsInitializer(
+					this.fileService,
+					this.userDataProfilesService,
+					this.environmentService,
+					this.logService,
+					this.storageService,
+					this.uriIdentityService
+				);
+			case SyncResource.Tasks:
+				return new TasksInitializer(
+					this.fileService,
+					this.userDataProfilesService,
+					this.environmentService,
+					this.logService,
+					this.storageService,
+					this.uriIdentityService
+				);
+			case SyncResource.Snippets:
+				return new SnippetsInitializer(
+					this.fileService,
+					this.userDataProfilesService,
+					this.environmentService,
+					this.logService,
+					this.storageService,
+					this.uriIdentityService
+				);
+			case SyncResource.GlobalState:
+				return new GlobalStateInitializer(
+					this.storageService,
+					this.fileService,
+					this.userDataProfilesService,
+					this.environmentService,
+					this.logService,
+					this.uriIdentityService
+				);
 		}
 		throw new Error(`Cannot create initializer for ${syncResource}`);
 	}
-
 }
 
 class ExtensionsPreviewInitializer extends AbstractExtensionsInitializer {
-
 	private previewPromise: Promise<IExtensionsInitializerPreviewResult | null> | undefined;
 	private preview: IExtensionsInitializerPreviewResult | null = null;
 
@@ -288,9 +372,18 @@ class ExtensionsPreviewInitializer extends AbstractExtensionsInitializer {
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IUserDataSyncLogService logService: IUserDataSyncLogService,
 		@IStorageService storageService: IStorageService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
-		super(extensionManagementService, ignoredExtensionsManagementService, fileService, userDataProfilesService, environmentService, logService, storageService, uriIdentityService);
+		super(
+			extensionManagementService,
+			ignoredExtensionsManagementService,
+			fileService,
+			userDataProfilesService,
+			environmentService,
+			logService,
+			storageService,
+			uriIdentityService
+		);
 	}
 
 	getPreview(): Promise<IExtensionsInitializerPreviewResult | null> {
@@ -316,14 +409,12 @@ class ExtensionsPreviewInitializer extends AbstractExtensionsInitializer {
 }
 
 class InstalledExtensionsInitializer implements IUserDataSyncResourceInitializer {
-
 	constructor(
 		private readonly extensionsPreviewInitializer: ExtensionsPreviewInitializer,
 		@IGlobalExtensionEnablementService private readonly extensionEnablementService: IGlobalExtensionEnablementService,
 		@IExtensionStorageService private readonly extensionStorageService: IExtensionStorageService,
-		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService,
-	) {
-	}
+		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService
+	) {}
 
 	async initialize(): Promise<void> {
 		const preview = await this.extensionsPreviewInitializer.getPreview();
@@ -336,7 +427,7 @@ class InstalledExtensionsInitializer implements IUserDataSyncResourceInitializer
 			const syncExtension = preview.remoteExtensions.find(({ identifier }) => areSameExtensions(identifier, installedExtension.identifier));
 			if (syncExtension?.state) {
 				const extensionState = this.extensionStorageService.getExtensionState(installedExtension, true) || {};
-				Object.keys(syncExtension.state).forEach(key => extensionState[key] = syncExtension.state![key]);
+				Object.keys(syncExtension.state).forEach(key => (extensionState[key] = syncExtension.state![key]));
 				this.extensionStorageService.setExtensionState(installedExtension, extensionState, true);
 			}
 		}
@@ -353,16 +444,14 @@ class InstalledExtensionsInitializer implements IUserDataSyncResourceInitializer
 }
 
 class NewExtensionsInitializer implements IUserDataSyncResourceInitializer {
-
 	constructor(
 		private readonly extensionsPreviewInitializer: ExtensionsPreviewInitializer,
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IExtensionStorageService private readonly extensionStorageService: IExtensionStorageService,
 		@IExtensionGalleryService private readonly galleryService: IExtensionGalleryService,
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
-		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService,
-	) {
-	}
+		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService
+	) {}
 
 	async initialize(): Promise<void> {
 		const preview = await this.extensionsPreviewInitializer.getPreview();
@@ -384,7 +473,7 @@ class NewExtensionsInitializer implements IUserDataSyncResourceInitializer {
 				}
 				this.logService.trace(`Installing extension...`, galleryExtension.identifier.id);
 				const local = await this.extensionManagementService.installFromGallery(galleryExtension, {
-					isMachineScoped: false, /* set isMachineScoped to prevent install and sync dialog in web */
+					isMachineScoped: false /* set isMachineScoped to prevent install and sync dialog in web */,
 					donotIncludePackAndDependencies: true,
 					installGivenVersion: !!extensionToSync.version,
 					installPreReleaseVersion: extensionToSync.preRelease,

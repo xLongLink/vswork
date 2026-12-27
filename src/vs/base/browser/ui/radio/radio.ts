@@ -55,7 +55,6 @@ export interface IRadioOptions {
 }
 
 export class Radio extends Widget {
-
 	private readonly _onDidSelect = this._register(new Emitter<number>());
 	readonly onDidSelect = this._onDidSelect.event;
 
@@ -97,13 +96,17 @@ export class Radio extends Widget {
 		if (this.domNode.classList.contains('segmented')) {
 			this.selectionIndicator = $('.monaco-radio-selection', { 'aria-hidden': 'true' });
 			this.domNode.appendChild(this.selectionIndicator);
-			this.resizeObserver = this._register(new DisposableResizeObserver('Radio.selection', () => this.layoutSelectionIndicator(), getWindow(this.domNode)));
+			this.resizeObserver = this._register(
+				new DisposableResizeObserver('Radio.selection', () => this.layoutSelectionIndicator(), getWindow(this.domNode))
+			);
 			this._register(this.resizeObserver.observe(this.domNode));
-			this._register(toDisposable(() => {
-				for (const animation of this.selectionIndicator?.getAnimations() ?? []) {
-					animation.cancel();
-				}
-			}));
+			this._register(
+				toDisposable(() => {
+					for (const animation of this.selectionIndicator?.getAnimations() ?? []) {
+						animation.cancel();
+					}
+				})
+			);
 		}
 
 		this.setItems(opts.items);
@@ -140,28 +143,38 @@ export class Radio extends Widget {
 				const rowBreak = this.domNode.appendChild($('.monaco-radio-row-break', { 'aria-hidden': 'true' }));
 				disposables.add(toDisposable(() => rowBreak.remove()));
 			}
-			const button = disposables.add(new Button(this.domNode, {
-				hoverDelegate: this.hoverDelegate,
-				title: item.tooltip,
-				ariaLabel: item.ariaLabel,
-				supportIcons: true,
-			}));
+			const button = disposables.add(
+				new Button(this.domNode, {
+					hoverDelegate: this.hoverDelegate,
+					title: item.tooltip,
+					ariaLabel: item.ariaLabel,
+					supportIcons: true
+				})
+			);
 			button.element.setAttribute('role', 'radio');
 			button.enabled = !item.disabled;
-			disposables.add(button.onDidClick(() => {
-				this.selectItem(index);
-				this._onDidActivate.fire(index);
-			}));
-			disposables.add(addDisposableListener(button.element, EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
-				const delta = event.equals(KeyCode.RightArrow) || event.equals(KeyCode.DownArrow) ? 1
-					: event.equals(KeyCode.LeftArrow) || event.equals(KeyCode.UpArrow) ? -1 : 0;
-				if (delta === 0) {
-					return;
-				}
-				EventHelper.stop(e, true);
-				this.navigate(index, delta);
-			}));
+			disposables.add(
+				button.onDidClick(() => {
+					this.selectItem(index);
+					this._onDidActivate.fire(index);
+				})
+			);
+			disposables.add(
+				addDisposableListener(button.element, EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
+					const delta =
+						event.equals(KeyCode.RightArrow) || event.equals(KeyCode.DownArrow)
+							? 1
+							: event.equals(KeyCode.LeftArrow) || event.equals(KeyCode.UpArrow)
+								? -1
+								: 0;
+					if (delta === 0) {
+						return;
+					}
+					EventHelper.stop(e, true);
+					this.navigate(index, delta);
+				})
+			);
 			if (this.resizeObserver) {
 				disposables.add(this.resizeObserver.observe(button.element));
 			}
@@ -186,19 +199,23 @@ export class Radio extends Widget {
 	/** Waits for selection motion, including a newer selection that interrupts it. */
 	async whenSelectionAnimationSettles(): Promise<void> {
 		while (!this._store.isDisposed && this.selectionIndicator) {
-			const animations = this.selectionIndicator.getAnimations().filter(animation => animation.playState !== 'finished' && animation.playState !== 'idle');
+			const animations = this.selectionIndicator
+				.getAnimations()
+				.filter(animation => animation.playState !== 'finished' && animation.playState !== 'idle');
 			if (!animations.length) {
 				return;
 			}
-			await Promise.all(animations.map(async animation => {
-				try {
-					await animation.finished;
-				} catch (error) {
-					if (!(error instanceof getWindow(this.domNode).DOMException) || error.name !== 'AbortError') {
-						throw error;
+			await Promise.all(
+				animations.map(async animation => {
+					try {
+						await animation.finished;
+					} catch (error) {
+						if (!(error instanceof getWindow(this.domNode).DOMException) || error.name !== 'AbortError') {
+							throw error;
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 	}
 
@@ -302,5 +319,4 @@ export class Radio extends Widget {
 		indicator.style.translate = `${bounds.left}px ${bounds.top}px`;
 		this.selectionIndicatorBounds = bounds;
 	}
-
 }

@@ -42,26 +42,28 @@ export interface IInheritedNewSessionTarget extends Pick<ICreateNewSessionOption
  * its provider and agent where that folder offers them. Nothing without a session or a workspace, such as for a
  * quick chat, for which callers pass no session.
  */
-export function getInheritedNewSessionTarget(sessionsManagementService: ISessionsManagementService, sessionsProvidersService: ISessionsProvidersService, session: ISession | undefined): IInheritedNewSessionTarget {
+export function getInheritedNewSessionTarget(
+	sessionsManagementService: ISessionsManagementService,
+	sessionsProvidersService: ISessionsProvidersService,
+	session: ISession | undefined
+): IInheritedNewSessionTarget {
 	const activeFolderUri = session?.workspace.get()?.uri;
 	const activeProvider = activeFolderUri && session ? sessionsProvidersService.getProvider(session.providerId, session.sessionId) : undefined;
 	const devContainerSource = resolveDevContainerSourceWorkspace(activeProvider);
 	const folderUri = devContainerSource?.folderUri ?? activeFolderUri;
-	const draftRequestsDevContainer = !!session && !!activeProvider && isAgentHostProvider(activeProvider)
-		&& activeProvider.isDevContainerRequested?.(session.sessionId) === true;
+	const draftRequestsDevContainer =
+		!!session && !!activeProvider && isAgentHostProvider(activeProvider) && activeProvider.isDevContainerRequested?.(session.sessionId) === true;
 	const containerSourceProviderId = devContainerSource?.providerId ?? (draftRequestsDevContainer ? session?.providerId : undefined);
 	const inheritedTarget = inheritableSessionTarget(
 		sessionsManagementService,
-		devContainerSource && session
-			? { providerId: devContainerSource.providerId, sessionType: session.sessionType }
-			: session,
-		folderUri,
+		devContainerSource && session ? { providerId: devContainerSource.providerId, sessionType: session.sessionType } : session,
+		folderUri
 	);
 	return {
 		folderUri,
 		...(containerSourceProviderId ? { providerId: containerSourceProviderId } : {}),
 		...inheritedTarget,
-		...(containerSourceProviderId ? { requireDevContainer: true } : {}),
+		...(containerSourceProviderId ? { requireDevContainer: true } : {})
 	};
 }
 
@@ -75,11 +77,10 @@ function selectModelOfNewSession(sessionsProvidersService: ISessionsProvidersSer
 }
 
 export class NewChatInSessionsWindowAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_SESSION_ACTION_ID,
-			title: localize2('sessions.newSession.label', "New Session"),
+			title: localize2('sessions.newSession.label', 'New Session'),
 			icon: Codicon.add,
 			category: CHAT_CATEGORY,
 			f1: true,
@@ -91,14 +92,14 @@ export class NewChatInSessionsWindowAction extends Action2 {
 				mac: {
 					primary: KeyMod.CtrlCmd | KeyCode.KeyN,
 					secondary: [KeyMod.WinCtrl | KeyCode.KeyL]
-				},
+				}
 			},
 			menu: [
 				{
 					id: Menus.SidebarSessionsNew,
 					group: '1_new',
-					order: 0,
-				},
+					order: 0
+				}
 			]
 		});
 	}
@@ -106,8 +107,7 @@ export class NewChatInSessionsWindowAction extends Action2 {
 	override async run(accessor: ServicesAccessor, options?: INewSessionInAgentsWindowOptions): Promise<URI | undefined> {
 		accessor.get(INewSessionComposerService).notifyUserNavigation();
 		if (!options?.toSide && !options?.prompt && !options?.prefillPrompt && !options?.noWorkspace && !options?.agentHostProvider) {
-			const request = accessor.get(ICustomViewService).activeCustomView.get()?.openNewSession?.()
-				?? accessor.get(IWindowCanvasService).openNewSession();
+			const request = accessor.get(ICustomViewService).activeCustomView.get()?.openNewSession?.() ?? accessor.get(IWindowCanvasService).openNewSession();
 			if (request) {
 				await request;
 				return;
@@ -128,7 +128,7 @@ export class NewChatInSessionsWindowAction extends Action2 {
 			}
 			const sessionView = sessionsPartService?.getSessionView(mainWindowHost.session.get()?.sessionId);
 			if (!sessionView) {
-				throw new Error(localize('sessions.newSession.chatUnavailable', "The new session chat is unavailable."));
+				throw new Error(localize('sessions.newSession.chatUnavailable', 'The new session chat is unavailable.'));
 			}
 			if (options.prefillPrompt) {
 				sessionView.prefillInput(options.prompt);
@@ -137,20 +137,28 @@ export class NewChatInSessionsWindowAction extends Action2 {
 			}
 		};
 		if (options?.noWorkspace) {
-			const target = options.agentHostProvider ? {
-				providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
-				sessionTypeId: options.agentHostProvider,
-			} : activeSession ? {
-				providerId: activeSession.providerId,
-				sessionTypeId: activeSession.sessionType,
-			} : undefined;
+			const target = options.agentHostProvider
+				? {
+						providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+						sessionTypeId: options.agentHostProvider
+					}
+				: activeSession
+					? {
+							providerId: activeSession.providerId,
+							sessionTypeId: activeSession.sessionType
+						}
+					: undefined;
 			const availableTarget = target && sessionsManagementService.isQuickChatTargetAvailable(target) ? target : undefined;
 			if (options.agentHostProvider && !availableTarget) {
-				throw new Error(localize('sessions.newSession.agentUnavailable', "The requested Agent Host provider '{0}' is unavailable.", options.agentHostProvider));
+				throw new Error(
+					localize('sessions.newSession.agentUnavailable', "The requested Agent Host provider '{0}' is unavailable.", options.agentHostProvider)
+				);
 			}
 			const session = sessionsService.openQuickChat(availableTarget, true);
 			if (options.agentHostProvider && !session) {
-				throw new Error(localize('sessions.newSession.creationFailed', "Could not create a session for Agent Host provider '{0}'.", options.agentHostProvider));
+				throw new Error(
+					localize('sessions.newSession.creationFailed', "Could not create a session for Agent Host provider '{0}'.", options.agentHostProvider)
+				);
 			}
 			if (session && options.modelId) {
 				selectModelOfNewSession(accessor.get(ISessionsProvidersService), session, options.modelId);
@@ -174,7 +182,7 @@ export class NewChatInSessionsWindowAction extends Action2 {
 		}
 		const { session } = await sessionsService.openNewSession({
 			toSide: options?.toSide,
-			...getInheritedNewSessionTarget(sessionsManagementService, accessor.get(ISessionsProvidersService), isQuickChat ? undefined : activeSession),
+			...getInheritedNewSessionTarget(sessionsManagementService, accessor.get(ISessionsProvidersService), isQuickChat ? undefined : activeSession)
 		});
 		sendPrompt();
 		return session?.resource;

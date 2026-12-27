@@ -55,11 +55,9 @@ class TestTerminal extends Disposable implements Partial<ITerminalInstance> {
 
 	private readonly _onDisposed = this._register(new Emitter<ITerminalInstance>());
 	readonly onDisposed = this._onDisposed.event;
-
 }
 
 class TestTask extends CommonTask {
-
 	constructor() {
 		super('test', undefined, undefined, {}, {}, { kind: '', label: '' });
 	}
@@ -147,25 +145,37 @@ suite('Task Terminal Status', () => {
 			const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 			const xterm = store.add(new TerminalCtor({ allowProposedApi: true, logger: TestXtermLogger }));
 			const marks = store.add(new BufferMarkCapability(xterm));
-			const collector = store.add(new WatchingProblemCollector([{
-				owner: `task${instanceId}`,
-				applyTo: ApplyToKind.allDocuments,
-				fileLocation: FileLocationKind.Relative,
-				filePrefix: '/workspace',
-				pattern: { regexp: /^(.*):(\d+): (.*)$/, file: 1, line: 2, message: 3 },
-				watching: { activeOnStart: false, beginsPattern: { regexp: /^begin$/ }, endsPattern: { regexp: /^end$/ } }
-			}], store.add(new MarkerService()), upcastPartial<IModelService>({
-				onModelAdded: Event.None,
-				onModelRemoved: Event.None,
-				getModels: () => []
-			})));
-			taskTerminalStatus.addTerminal(testTask, upcastPartial<ITerminalInstance>({
-				instanceId,
-				statusList: store.add(new TerminalStatusList(new TestConfigurationService())),
-				onDisposed: Event.None,
-				registerMarker: offset => xterm.registerMarker(offset),
-				addBufferMarker: properties => marks.addMark(properties)
-			}), collector);
+			const collector = store.add(
+				new WatchingProblemCollector(
+					[
+						{
+							owner: `task${instanceId}`,
+							applyTo: ApplyToKind.allDocuments,
+							fileLocation: FileLocationKind.Relative,
+							filePrefix: '/workspace',
+							pattern: { regexp: /^(.*):(\d+): (.*)$/, file: 1, line: 2, message: 3 },
+							watching: { activeOnStart: false, beginsPattern: { regexp: /^begin$/ }, endsPattern: { regexp: /^end$/ } }
+						}
+					],
+					store.add(new MarkerService()),
+					upcastPartial<IModelService>({
+						onModelAdded: Event.None,
+						onModelRemoved: Event.None,
+						getModels: () => []
+					})
+				)
+			);
+			taskTerminalStatus.addTerminal(
+				testTask,
+				upcastPartial<ITerminalInstance>({
+					instanceId,
+					statusList: store.add(new TerminalStatusList(new TestConfigurationService())),
+					onDisposed: Event.None,
+					registerMarker: offset => xterm.registerMarker(offset),
+					addBufferMarker: properties => marks.addMark(properties)
+				}),
+				collector
+			);
 			const lineData = store.add(new LineDataEventAddon());
 			xterm.loadAddon(lineData);
 			store.add(lineData.onLineData(line => collector.processLine(line)));
@@ -189,10 +199,7 @@ suite('Task Terminal Status', () => {
 			await first.write('a.ts:1: first error\r\nend\r\n');
 			await second.write('b.ts:1: second error\r\nend\r\n');
 
-			deepStrictEqual([
-				Array.from(first.marks.markers(), marker => marker.line),
-				Array.from(second.marks.markers(), marker => marker.line)
-			], [[2], [4]]);
+			deepStrictEqual([Array.from(first.marks.markers(), marker => marker.line), Array.from(second.marks.markers(), marker => marker.line)], [[2], [4]]);
 		});
 
 		test('a clean background task does not invalidate another terminal marker', async () => {
@@ -204,10 +211,13 @@ suite('Task Terminal Status', () => {
 			await first.write('end\r\n');
 			await second.write('b.ts:1: second error\r\nend\r\n');
 
-			deepStrictEqual({
-				firstMarkers: first.xterm.markers.map(marker => marker.line),
-				secondMarks: Array.from(second.marks.markers(), marker => marker.line)
-			}, { firstMarkers: [], secondMarks: [3] });
+			deepStrictEqual(
+				{
+					firstMarkers: first.xterm.markers.map(marker => marker.line),
+					secondMarks: Array.from(second.marks.markers(), marker => marker.line)
+				},
+				{ firstMarkers: [], secondMarks: [3] }
+			);
 		});
 	});
 });

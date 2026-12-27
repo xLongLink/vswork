@@ -4,14 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ICompletedSpanData, ISpanEventRecord, SpanStatusCode } from '../../common/spanData.js';
-import {
-	IOtlpAnyValue,
-	IOtlpEvent,
-	IOtlpExportTraceServiceRequest,
-	IOtlpKeyValue,
-	IOtlpSpan,
-	OtlpStatusCode,
-} from './otlpJsonTypes.js';
+import { IOtlpAnyValue, IOtlpEvent, IOtlpExportTraceServiceRequest, IOtlpKeyValue, IOtlpSpan, OtlpStatusCode } from './otlpJsonTypes.js';
 
 type AttrValue = string | number | boolean | string[];
 
@@ -130,7 +123,7 @@ function decodeSpan(span: IOtlpSpan | undefined, resourceAttrs: Record<string, A
 		endTime,
 		status,
 		attributes,
-		events,
+		events
 	};
 }
 
@@ -149,7 +142,7 @@ function decodeEvent(ev: IOtlpEvent | undefined): ISpanEventRecord | undefined {
 	return {
 		name: ev.name ?? '',
 		timestamp,
-		attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
+		attributes: Object.keys(attributes).length > 0 ? attributes : undefined
 	};
 }
 

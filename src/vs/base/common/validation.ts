@@ -59,17 +59,24 @@ class TypeofValidator<TKey extends keyof TypeOfMap> extends ValidatorBase<TypeOf
 }
 
 const vStringValidator = new TypeofValidator('string');
-export function vString(): ValidatorBase<string> { return vStringValidator; }
+export function vString(): ValidatorBase<string> {
+	return vStringValidator;
+}
 
 const vNumberValidator = new TypeofValidator('number');
-export function vNumber(): ValidatorBase<number> { return vNumberValidator; }
+export function vNumber(): ValidatorBase<number> {
+	return vNumberValidator;
+}
 
 const vBooleanValidator = new TypeofValidator('boolean');
-export function vBoolean(): ValidatorBase<boolean> { return vBooleanValidator; }
+export function vBoolean(): ValidatorBase<boolean> {
+	return vBooleanValidator;
+}
 
 const vObjAnyValidator = new TypeofValidator('object');
-export function vObjAny(): ValidatorBase<object> { return vObjAnyValidator; }
-
+export function vObjAny(): ValidatorBase<object> {
+	return vObjAnyValidator;
+}
 
 class UncheckedValidator<T> extends ValidatorBase<T> {
 	validate(content: unknown): { content: T; error: undefined } {
@@ -110,7 +117,7 @@ export function vUnknown(): ValidatorBase<unknown> {
 export type ObjectProperties = Record<string, unknown>;
 
 export class Optional<T extends IValidator<unknown>> {
-	constructor(public readonly validator: T) { }
+	constructor(public readonly validator: T) {}
 }
 
 export function vOptionalProp<T>(validator: IValidator<T>): Optional<IValidator<T>> {
@@ -222,7 +229,7 @@ class ArrayValidator<T> extends ValidatorBase<T[]> {
 	getJSONSchema(): IJSONSchema {
 		return {
 			type: 'array',
-			items: this.validator.getJSONSchema(),
+			items: this.validator.getJSONSchema()
 		};
 	}
 }
@@ -263,7 +270,7 @@ class TupleValidator<T extends IValidator<unknown>[]> extends ValidatorBase<vTup
 	getJSONSchema(): IJSONSchema {
 		return {
 			type: 'array',
-			items: this.validators.map(validator => validator.getJSONSchema()),
+			items: this.validators.map(validator => validator.getJSONSchema())
 		};
 	}
 }
@@ -299,7 +306,7 @@ class UnionValidator<T extends IValidator<unknown>[]> extends ValidatorBase<Vali
 					return undefined;
 				}
 				return validator.getJSONSchema();
-			}),
+			})
 		};
 	}
 }
@@ -323,7 +330,7 @@ class EnumValidator<T extends string[]> extends ValidatorBase<T[number]> {
 
 	getJSONSchema(): IJSONSchema {
 		return {
-			enum: this.values,
+			enum: this.values
 		};
 	}
 }
@@ -347,7 +354,7 @@ class LiteralValidator<T extends string> extends ValidatorBase<T> {
 
 	getJSONSchema(): IJSONSchema {
 		return {
-			const: this.value,
+			const: this.value
 		};
 	}
 }

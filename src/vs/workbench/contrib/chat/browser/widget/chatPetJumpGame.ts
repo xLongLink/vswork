@@ -26,7 +26,11 @@ import { defaultButtonStyles, defaultKeybindingLabelStyles } from '../../../../.
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatPetJumpDirection, ChatPetJumpGameModel } from '../../common/chatPetJumpGame.js';
 
-export const ChatPetJumpGameFocusedContext = new RawContextKey<boolean>('chatPetJumpGameFocused', false, localize('chatPet.jump.focused', "Whether Blobby's jump game is focused"));
+export const ChatPetJumpGameFocusedContext = new RawContextKey<boolean>(
+	'chatPetJumpGameFocused',
+	false,
+	localize('chatPet.jump.focused', "Whether Blobby's jump game is focused")
+);
 
 interface IChatPetJumpGameOptions {
 	readonly bounds: HTMLElement;
@@ -74,7 +78,7 @@ export class ChatPetJumpGame extends Disposable {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.originalParent = overlay.parentElement!;
@@ -98,12 +102,15 @@ export class ChatPetJumpGame extends Disposable {
 			['{2}', KeyCode.RightArrow],
 			['{3}', KeyCode.Escape],
 			['{4}', KeyCode.KeyR],
-			['{5}', KeyCode.KeyZ],
+			['{5}', KeyCode.KeyZ]
 		]);
-		const controls = localize({
-			key: 'chatPet.jump.controlsWithKeybindings',
-			comment: ['{0}, {1}, {2}, {3}, {4}, and {5} are keybinding labels for Space, Left Arrow, Right Arrow, Escape, R, and Z.'],
-		}, "Hold {0} to charge, release to jump. {1} / {2} to hop or aim. {3} to exit. After a fall: {4} to retry, {5} to reset.");
+		const controls = localize(
+			{
+				key: 'chatPet.jump.controlsWithKeybindings',
+				comment: ['{0}, {1}, {2}, {3}, {4}, and {5} are keybinding labels for Space, Left Arrow, Right Arrow, Escape, R, and Z.']
+			},
+			'Hold {0} to charge, release to jump. {1} / {2} to hop or aim. {3} to exit. After a fall: {4} to retry, {5} to reset.'
+		);
 		for (const part of controls.split(/(\{\d+\})/g)) {
 			const keyCode = hintKeys.get(part);
 			if (keyCode !== undefined) {
@@ -127,45 +134,68 @@ export class ChatPetJumpGame extends Disposable {
 		}
 		const scopedContext = this._register(contextKeyService.createScoped(overlay));
 		ChatPetJumpGameFocusedContext.bindTo(scopedContext).set(true);
-		let label = localize('chatPet.jump.label', "Blobby's jump game. Hold Space to charge and release to jump. Use Left and Right Arrow to hop or aim. Press Escape to exit. After a fall, wait for Blobby to land. Retry or R returns to the last safe spot in the same game; Reset or Z starts a new game.");
+		let label = localize(
+			'chatPet.jump.label',
+			"Blobby's jump game. Hold Space to charge and release to jump. Use Left and Right Arrow to hop or aim. Press Escape to exit. After a fall, wait for Blobby to land. Retry or R returns to the last safe spot in the same game; Reset or Z starts a new game."
+		);
 		if (configurationService.getValue<boolean>(AccessibilityVerbositySettingId.ChatPetJumpGame)) {
 			const helpKeybinding = keybindingService.lookupKeybinding('editor.action.accessibilityHelp')?.getAriaLabel();
 			if (helpKeybinding) {
-				label = localize('chatPet.jump.helpHint', "{0} Press {1} for accessibility help.", label, helpKeybinding);
+				label = localize('chatPet.jump.helpHint', '{0} Press {1} for accessibility help.', label, helpKeybinding);
 			}
 		}
 		pet.setAttribute('aria-label', label);
 
 		const targetWindow = dom.getWindow(pet);
 		this._register(dom.addDisposableListener(overlay, dom.EventType.KEY_DOWN, (event: KeyboardEvent) => this.onKeyDown(event), true));
-		this._register(dom.addDisposableListener(overlay, dom.EventType.KEY_UP, (event: KeyboardEvent) => {
-			if (new StandardKeyboardEvent(event).keyCode === KeyCode.Space) {
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				this.model.setChargeHeld(false);
-				this.render();
-			}
-		}, true));
-		this._register(dom.addDisposableListener(pet, dom.EventType.BLUR, () => {
-			if (!this.paused) {
-				options.onExit('blur');
-			}
-		}));
-		this._register(dom.addDisposableListener(targetWindow, dom.EventType.BLUR, () => {
-			if (!this.paused) {
-				options.onExit('cancel');
-			}
-		}));
-		this._register(dom.addDisposableListener(targetWindow.document, 'visibilitychange', () => {
-			if (targetWindow.document.hidden) {
-				options.onExit('cancel');
-			}
-		}));
-		this._register(dom.addDisposableListener(targetWindow.document, dom.EventType.POINTER_DOWN, (event: PointerEvent) => {
-			if (!this.paused && !event.composedPath().includes(pet)) {
-				options.onExit('blur');
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				overlay,
+				dom.EventType.KEY_UP,
+				(event: KeyboardEvent) => {
+					if (new StandardKeyboardEvent(event).keyCode === KeyCode.Space) {
+						event.preventDefault();
+						event.stopImmediatePropagation();
+						this.model.setChargeHeld(false);
+						this.render();
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(pet, dom.EventType.BLUR, () => {
+				if (!this.paused) {
+					options.onExit('blur');
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(targetWindow, dom.EventType.BLUR, () => {
+				if (!this.paused) {
+					options.onExit('cancel');
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(targetWindow.document, 'visibilitychange', () => {
+				if (targetWindow.document.hidden) {
+					options.onExit('cancel');
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(
+				targetWindow.document,
+				dom.EventType.POINTER_DOWN,
+				(event: PointerEvent) => {
+					if (!this.paused && !event.composedPath().includes(pet)) {
+						options.onExit('blur');
+					}
+				},
+				true
+			)
+		);
 		this.layout();
 		pet.focus({ preventScroll: true });
 		this.effects.classList.toggle('keyboard-focused', pet.matches(':focus-visible'));
@@ -180,7 +210,12 @@ export class ChatPetJumpGame extends Disposable {
 	layout(): void {
 		const bounds = this.options.bounds.getBoundingClientRect();
 		const platform = this.options.platform.getBoundingClientRect();
-		if (bounds.width < this.model.petSize * 2 || bounds.height < this.model.petSize + 80 || platform.width <= 0 || !this.options.platform.checkVisibility({ checkVisibilityCSS: true })) {
+		if (
+			bounds.width < this.model.petSize * 2 ||
+			bounds.height < this.model.petSize + 80 ||
+			platform.width <= 0 ||
+			!this.options.platform.checkVisibility({ checkVisibilityCSS: true })
+		) {
 			this.options.onExit('cancel');
 			return;
 		}
@@ -252,19 +287,21 @@ export class ChatPetJumpGame extends Disposable {
 				return;
 			}
 			if (previousCharge < 1 && this.model.charge === 1) {
-				status(localize('chatPet.jump.fullCharge', "Full jump charge"));
+				status(localize('chatPet.jump.fullCharge', 'Full jump charge'));
 			}
 			if (previousPlatform === undefined && this.model.player.platform !== undefined) {
 				const platform = this.model.platforms.find(platform => platform.id === this.model.player.platform);
-				status(platform?.kind === 'crumbling'
-					? localize('chatPet.jump.landedCrumbling', "Crumbling platform. Charge your next jump before it falls. Hops: {0}.", this.model.hops)
-					: platform?.kind === 'moving'
-						? localize('chatPet.jump.landedMoving', "Moving platform. Blobby moves with it while charging. Hops: {0}.", this.model.hops)
-						: this.model.player.platform < 0
-							? localize('chatPet.jump.landedWall', "Blobby landed on a wall. Hops: {0}.", this.model.hops)
-							: this.model.player.platform === 0
-								? localize('chatPet.jump.startingPlatform', "Blobby is back on the starting platform")
-								: localize('chatPet.jump.landed', "Blobby landed on platform {0}. Hops: {1}.", this.model.player.platform, this.model.hops));
+				status(
+					platform?.kind === 'crumbling'
+						? localize('chatPet.jump.landedCrumbling', 'Crumbling platform. Charge your next jump before it falls. Hops: {0}.', this.model.hops)
+						: platform?.kind === 'moving'
+							? localize('chatPet.jump.landedMoving', 'Moving platform. Blobby moves with it while charging. Hops: {0}.', this.model.hops)
+							: this.model.player.platform < 0
+								? localize('chatPet.jump.landedWall', 'Blobby landed on a wall. Hops: {0}.', this.model.hops)
+								: this.model.player.platform === 0
+									? localize('chatPet.jump.startingPlatform', 'Blobby is back on the starting platform')
+									: localize('chatPet.jump.landed', 'Blobby landed on platform {0}. Hops: {1}.', this.model.player.platform, this.model.hops)
+				);
 			}
 			this.render();
 			this.scheduleFrame();
@@ -357,8 +394,8 @@ export class ChatPetJumpGame extends Disposable {
 		}
 		this.highScore = Math.max(this.highScore, valid ? stored : 0, this.model.hops);
 		this.displayedHops = this.model.hops;
-		this.hopsLabel.textContent = localize('chatPet.jump.hops', "Hops: {0}", this.displayedHops);
-		this.highScoreLabel.textContent = localize('chatPet.jump.highScore', "High score: {0}", this.highScore);
+		this.hopsLabel.textContent = localize('chatPet.jump.hops', 'Hops: {0}', this.displayedHops);
+		this.highScoreLabel.textContent = localize('chatPet.jump.highScore', 'High score: {0}', this.highScore);
 		if (!valid || this.highScore > stored) {
 			this.storageService.store(HIGH_SCORE_STORAGE_KEY, this.highScore, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		}
@@ -407,13 +444,34 @@ export class ChatPetJumpGame extends Disposable {
 
 	getHelp(): string {
 		return [
-			localize('chatPet.jump.help.overview', "Blobby's jump game starts when you activate the pet while it is sitting on the new-session welcome text. You can also choose Play Jump Game from the pet's context menu to move to that perch and start, including with reduced motion enabled. The randomly generated platforms belong only to the game. Your session, draft, and workspace are not changed."),
-			localize('chatPet.jump.help.controls', "Hold Space to charge a jump, then release it to launch. Blobby crouches as the charge builds. A longer charge jumps higher and farther. Left and Right Arrow make short hops; while holding Space, they choose the jump direction and turn Blobby's crouched pose. The direction is locked during flight. Walls bounce Blobby back. Missing a platform can drop Blobby onto a lower one. Falling past the starting platform ends the run and lets Blobby finish falling onto the input or another surface. If no surface catches Blobby, the normal respawn plays. Once Blobby has landed and recovered, Retry and Reset appear above the pet. Retry or R teleports Blobby to the last safe spot before the fall in the same game, restoring the platforms and progress from that point with no jump charge. All crumbling platforms are restored, including ones that fell earlier in the run. A crumbling launch platform gets a fresh timer. Reset or Z teleports Blobby to the start of a new game with new platforms and zero hops. The shortcuts work only while Blobby or a recovery button is focused. Tab or the arrow keys move between the buttons; Enter or Space activates the focused button. Your high score is kept. The recovery prompt and its shortcuts disappear after five idle seconds. Hovering or focusing a recovery button pauses this timeout, and leaving the buttons starts a new five-second timeout. With screen reader optimization enabled, the prompt stays until you dismiss it or choose an action. Press Escape to dismiss the prompt."),
-			localize('chatPet.jump.help.camera', "The camera follows Blobby up and down. The platforms scroll, but the workbench does not. The charge bar is visible only while holding Space on a platform. Landings and a full charge are announced."),
-			localize('chatPet.jump.help.difficulty', "As you climb, ledges become narrower. Moving ledges have arrow markings and carry Blobby while charging. Broken-line ledges crumble shortly after landing, then fall away; charge and leave before their remaining solid line disappears. Later sections add solid walls. Aim toward a wall to reflect your jump onto a nearby narrow ledge; hitting a side reverses horizontal travel without changing the vertical speed. The platforms and crumble timers pause with accessibility help and the accessible view."),
-			localize('chatPet.jump.help.score', "The top-right counter shows Hops, with High score underneath. Landing on a platform higher than any you have reached in this run adds one hop. Returning to old platforms or hopping in place does not add points. Only the high score is saved on this device; every run starts at zero."),
-			localize('chatPet.jump.help.view', "Inspect your height, charge, and nearby platforms with <keybinding:editor.action.accessibleView>. The game pauses while accessibility help or the accessible view is open."),
-			localize('chatPet.jump.help.exit', "Press Escape to leave the game and restore Blobby to its perch. Tab away, click into the input, or start typing to fade the platforms away and let Blobby fall straight down onto the surfaces below. Tabbing away or clicking into an empty input also offers Retry and Reset after landing, without moving input focus. Typing dismisses recovery. The new-session content fades out visually while playing and returns on exit; its layout and draft are unchanged."),
+			localize(
+				'chatPet.jump.help.overview',
+				"Blobby's jump game starts when you activate the pet while it is sitting on the new-session welcome text. You can also choose Play Jump Game from the pet's context menu to move to that perch and start, including with reduced motion enabled. The randomly generated platforms belong only to the game. Your session, draft, and workspace are not changed."
+			),
+			localize(
+				'chatPet.jump.help.controls',
+				"Hold Space to charge a jump, then release it to launch. Blobby crouches as the charge builds. A longer charge jumps higher and farther. Left and Right Arrow make short hops; while holding Space, they choose the jump direction and turn Blobby's crouched pose. The direction is locked during flight. Walls bounce Blobby back. Missing a platform can drop Blobby onto a lower one. Falling past the starting platform ends the run and lets Blobby finish falling onto the input or another surface. If no surface catches Blobby, the normal respawn plays. Once Blobby has landed and recovered, Retry and Reset appear above the pet. Retry or R teleports Blobby to the last safe spot before the fall in the same game, restoring the platforms and progress from that point with no jump charge. All crumbling platforms are restored, including ones that fell earlier in the run. A crumbling launch platform gets a fresh timer. Reset or Z teleports Blobby to the start of a new game with new platforms and zero hops. The shortcuts work only while Blobby or a recovery button is focused. Tab or the arrow keys move between the buttons; Enter or Space activates the focused button. Your high score is kept. The recovery prompt and its shortcuts disappear after five idle seconds. Hovering or focusing a recovery button pauses this timeout, and leaving the buttons starts a new five-second timeout. With screen reader optimization enabled, the prompt stays until you dismiss it or choose an action. Press Escape to dismiss the prompt."
+			),
+			localize(
+				'chatPet.jump.help.camera',
+				'The camera follows Blobby up and down. The platforms scroll, but the workbench does not. The charge bar is visible only while holding Space on a platform. Landings and a full charge are announced.'
+			),
+			localize(
+				'chatPet.jump.help.difficulty',
+				'As you climb, ledges become narrower. Moving ledges have arrow markings and carry Blobby while charging. Broken-line ledges crumble shortly after landing, then fall away; charge and leave before their remaining solid line disappears. Later sections add solid walls. Aim toward a wall to reflect your jump onto a nearby narrow ledge; hitting a side reverses horizontal travel without changing the vertical speed. The platforms and crumble timers pause with accessibility help and the accessible view.'
+			),
+			localize(
+				'chatPet.jump.help.score',
+				'The top-right counter shows Hops, with High score underneath. Landing on a platform higher than any you have reached in this run adds one hop. Returning to old platforms or hopping in place does not add points. Only the high score is saved on this device; every run starts at zero.'
+			),
+			localize(
+				'chatPet.jump.help.view',
+				'Inspect your height, charge, and nearby platforms with <keybinding:editor.action.accessibleView>. The game pauses while accessibility help or the accessible view is open.'
+			),
+			localize(
+				'chatPet.jump.help.exit',
+				'Press Escape to leave the game and restore Blobby to its perch. Tab away, click into the input, or start typing to fade the platforms away and let Blobby fall straight down onto the surfaces below. Tabbing away or clicking into an empty input also offers Retry and Reset after landing, without moving input focus. Typing dismisses recovery. The new-session content fades out visually while playing and returns on exit; its layout and draft are unchanged.'
+			)
 		].join('\n\n');
 	}
 
@@ -422,22 +480,58 @@ export class ChatPetJumpGame extends Disposable {
 		const nearby = this.model.platforms.filter(platform => platform.height > player.height && platform.collapseProgress < 1).slice(0, 4);
 		const current = this.model.platforms.find(platform => platform.id === player.platform);
 		return [
-			localize('chatPet.jump.view.score', "Hops: {0}. High score: {1}.", this.model.hops, this.highScore),
-			localize('chatPet.jump.view.status', "Height: {0} pixels. Best height: {1} pixels. Charge: {2} percent.", Math.round(player.height), Math.round(this.model.bestHeight), Math.round(this.model.charge * 100)),
+			localize('chatPet.jump.view.score', 'Hops: {0}. High score: {1}.', this.model.hops, this.highScore),
+			localize(
+				'chatPet.jump.view.status',
+				'Height: {0} pixels. Best height: {1} pixels. Charge: {2} percent.',
+				Math.round(player.height),
+				Math.round(this.model.bestHeight),
+				Math.round(this.model.charge * 100)
+			),
 			player.platform !== undefined
-				? player.platform < 0 ? localize('chatPet.jump.view.onWall', "On top of wall {0}.", -player.platform) : localize('chatPet.jump.view.grounded', "On platform {0}.", player.platform)
-				: player.velocityY > 0 ? localize('chatPet.jump.view.rising', "Rising.") : localize('chatPet.jump.view.falling', "Falling."),
-			...(current?.kind === 'crumbling' ? [localize('chatPet.jump.view.crumbling', "This platform is crumbling: {0} percent remaining. Charge your next jump before it falls.", Math.round((1 - current.collapseProgress) * 100))] : []),
-			...nearby.map(platform => localize('chatPet.jump.view.platform', "Platform {0}: {1} pixels above, {2} pixels {3}, width {4} pixels. {5}",
-				platform.id, Math.round(platform.height - player.height), Math.round(Math.abs(platform.left + platform.width / 2 - player.x)),
-				platform.left + platform.width / 2 < player.x ? localize('chatPet.jump.left', "left") : localize('chatPet.jump.right', "right"), Math.round(platform.width),
-				platform.kind === 'moving' ? localize('chatPet.jump.view.moving', "Moving horizontally.")
-					: platform.kind === 'crumbling' ? localize('chatPet.jump.view.crumblingLedge', "Crumbles after landing.")
-						: localize('chatPet.jump.view.stable', "Stable."))),
-			...this.model.walls.filter(wall => wall.top >= player.height && wall.bottom < player.height + this.anchor).slice(0, 3).map(wall =>
-				localize('chatPet.jump.view.wall', "Wall beside platform {0}: {1} pixels {2}. Aim toward it to bank your jump.",
-					wall.id, Math.round(Math.abs(wall.left + wall.width / 2 - player.x)),
-					wall.left + wall.width / 2 < player.x ? localize('chatPet.jump.left', "left") : localize('chatPet.jump.right', "right"))),
+				? player.platform < 0
+					? localize('chatPet.jump.view.onWall', 'On top of wall {0}.', -player.platform)
+					: localize('chatPet.jump.view.grounded', 'On platform {0}.', player.platform)
+				: player.velocityY > 0
+					? localize('chatPet.jump.view.rising', 'Rising.')
+					: localize('chatPet.jump.view.falling', 'Falling.'),
+			...(current?.kind === 'crumbling'
+				? [
+						localize(
+							'chatPet.jump.view.crumbling',
+							'This platform is crumbling: {0} percent remaining. Charge your next jump before it falls.',
+							Math.round((1 - current.collapseProgress) * 100)
+						)
+					]
+				: []),
+			...nearby.map(platform =>
+				localize(
+					'chatPet.jump.view.platform',
+					'Platform {0}: {1} pixels above, {2} pixels {3}, width {4} pixels. {5}',
+					platform.id,
+					Math.round(platform.height - player.height),
+					Math.round(Math.abs(platform.left + platform.width / 2 - player.x)),
+					platform.left + platform.width / 2 < player.x ? localize('chatPet.jump.left', 'left') : localize('chatPet.jump.right', 'right'),
+					Math.round(platform.width),
+					platform.kind === 'moving'
+						? localize('chatPet.jump.view.moving', 'Moving horizontally.')
+						: platform.kind === 'crumbling'
+							? localize('chatPet.jump.view.crumblingLedge', 'Crumbles after landing.')
+							: localize('chatPet.jump.view.stable', 'Stable.')
+				)
+			),
+			...this.model.walls
+				.filter(wall => wall.top >= player.height && wall.bottom < player.height + this.anchor)
+				.slice(0, 3)
+				.map(wall =>
+					localize(
+						'chatPet.jump.view.wall',
+						'Wall beside platform {0}: {1} pixels {2}. Aim toward it to bank your jump.',
+						wall.id,
+						Math.round(Math.abs(wall.left + wall.width / 2 - player.x)),
+						wall.left + wall.width / 2 < player.x ? localize('chatPet.jump.left', 'left') : localize('chatPet.jump.right', 'right')
+					)
+				)
 		].join('\n');
 	}
 
@@ -476,50 +570,76 @@ export class ChatPetJumpGameRetry extends Disposable {
 		onReset: () => void,
 		onDismiss: () => void,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super();
-		this.container = dom.append(overlay, dom.$('.chat-pet-jump-retry', {
-			role: 'group',
-			'aria-label': localize('chatPet.jump.recovery', "Jump Game Recovery"),
-		}));
+		this.container = dom.append(
+			overlay,
+			dom.$('.chat-pet-jump-retry', {
+				role: 'group',
+				'aria-label': localize('chatPet.jump.recovery', 'Jump Game Recovery')
+			})
+		);
 		this._register(toDisposable(() => this.container.remove()));
 		const buttonBar = this._register(new ButtonBar(this.container));
 		const hoverDelegate = this._register(createInstantHoverDelegate());
 		const addButton = (label: string, description: string, key: KeyCode, run: () => void) => {
 			const button = buttonBar.addButton({
-				...defaultButtonStyles, secondary: true, small: true,
+				...defaultButtonStyles,
+				secondary: true,
+				small: true,
 				buttonSecondaryBackground: undefined,
 				buttonSecondaryHoverBackground: undefined,
-				ariaLabel: description, title: description, hoverDelegate,
+				ariaLabel: description,
+				title: description,
+				hoverDelegate
 			});
 			button.label = label;
 			const keybindingLabel = this._register(new KeybindingLabel(button.element, OS, { ...defaultKeybindingLabelStyles, disableTitle: true }));
 			keybindingLabel.element.setAttribute('aria-hidden', 'true');
 			keybindingLabel.set(keybindingService.resolveKeybinding(new KeyCodeChord(false, false, false, false, key).toKeybinding())[0]);
-			this._register(button.onDidClick(event => {
-				if (event) {
-					dom.EventHelper.stop(event, true);
-				}
-				run();
-			}));
+			this._register(
+				button.onDidClick(event => {
+					if (event) {
+						dom.EventHelper.stop(event, true);
+					}
+					run();
+				})
+			);
 		};
-		addButton(localize('chatPet.jump.retry', "Retry"), localize('chatPet.jump.retryLabel', "Retry Blobby's Jump from Before the Fall (R)"), KeyCode.KeyR, onRetry);
-		addButton(localize('chatPet.jump.reset', "Reset"), localize('chatPet.jump.resetLabel', "Reset Blobby's Jump Game to the Start (Z)"), KeyCode.KeyZ, onReset);
-		this._register(dom.addDisposableListener(overlay, dom.EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyCode.KeyR)) {
-				dom.EventHelper.stop(event, true);
-				onRetry();
-			} else if (keyboardEvent.equals(KeyCode.KeyZ)) {
-				dom.EventHelper.stop(event, true);
-				onReset();
-			} else if (keyboardEvent.equals(KeyCode.Escape)) {
-				dom.EventHelper.stop(event, true);
-				onDismiss();
-				pet.focus({ preventScroll: true });
-			}
-		}, true));
+		addButton(
+			localize('chatPet.jump.retry', 'Retry'),
+			localize('chatPet.jump.retryLabel', "Retry Blobby's Jump from Before the Fall (R)"),
+			KeyCode.KeyR,
+			onRetry
+		);
+		addButton(
+			localize('chatPet.jump.reset', 'Reset'),
+			localize('chatPet.jump.resetLabel', "Reset Blobby's Jump Game to the Start (Z)"),
+			KeyCode.KeyZ,
+			onReset
+		);
+		this._register(
+			dom.addDisposableListener(
+				overlay,
+				dom.EventType.KEY_DOWN,
+				(event: KeyboardEvent) => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.KeyR)) {
+						dom.EventHelper.stop(event, true);
+						onRetry();
+					} else if (keyboardEvent.equals(KeyCode.KeyZ)) {
+						dom.EventHelper.stop(event, true);
+						onReset();
+					} else if (keyboardEvent.equals(KeyCode.Escape)) {
+						dom.EventHelper.stop(event, true);
+						onDismiss();
+						pet.focus({ preventScroll: true });
+					}
+				},
+				true
+			)
+		);
 		this.layout();
 		const targetWindow = dom.getWindow(overlay);
 		const dismissal = this._register(new MutableDisposable());
@@ -538,14 +658,18 @@ export class ChatPetJumpGameRetry extends Disposable {
 			}, 5_000);
 			dismissal.value = toDisposable(() => targetWindow.clearTimeout(timeout));
 		};
-		this._register(dom.addDisposableListener(this.container, dom.EventType.MOUSE_ENTER, () => {
-			hovering = true;
-			dismissal.clear();
-		}));
-		this._register(dom.addDisposableListener(this.container, dom.EventType.MOUSE_LEAVE, () => {
-			hovering = false;
-			scheduleDismissal();
-		}));
+		this._register(
+			dom.addDisposableListener(this.container, dom.EventType.MOUSE_ENTER, () => {
+				hovering = true;
+				dismissal.clear();
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.container, dom.EventType.MOUSE_LEAVE, () => {
+				hovering = false;
+				scheduleDismissal();
+			})
+		);
 		const focusTracker = this._register(dom.trackFocus(this.container));
 		this._register(focusTracker.onDidFocus(() => dismissal.clear()));
 		this._register(focusTracker.onDidBlur(scheduleDismissal));

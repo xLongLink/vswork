@@ -13,8 +13,7 @@ import { getInputDynamicVariablesForWidget } from './chatVariables.js';
 
 /** Exposes a {@link IChatWidget} to the shared chat paste pipeline. */
 export class ChatWidgetPasteTarget implements IChatPasteTarget {
-
-	constructor(private readonly widget: IChatWidget) { }
+	constructor(private readonly widget: IChatWidget) {}
 
 	get sessionResource(): URI {
 		// Falls back to the input itself for a widget with no loaded session, so
@@ -31,7 +30,9 @@ export class ChatWidgetPasteTarget implements IChatPasteTarget {
 		return getInputDynamicVariablesForWidget(this.widget);
 	}
 
-	getCopiedInlinePrompt(ranges: readonly IRange[]): { readonly text: string; readonly references: readonly IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined {
+	getCopiedInlinePrompt(
+		ranges: readonly IRange[]
+	): { readonly text: string; readonly references: readonly IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined {
 		return this.widget.input.inlineAttachments?.getCopiedPrompt(ranges, getInputDynamicVariablesForWidget(this.widget));
 	}
 

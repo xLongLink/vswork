@@ -19,7 +19,6 @@ const MODAL_SIDEBAR_DEFAULT_WIDTH = 220;
  * logic in ModalEditorPart without requiring DOM or instantiation services.
  */
 class TestModalEditorSidebarHost extends Disposable {
-
 	private readonly _onDidResize = this._register(new Emitter<void>());
 	readonly onDidResize = this._onDidResize.event;
 
@@ -30,23 +29,33 @@ class TestModalEditorSidebarHost extends Disposable {
 	private readonly contextKeyService = this._register(new MockContextKeyService());
 
 	private _sidebarWidth = MODAL_SIDEBAR_DEFAULT_WIDTH;
-	get sidebarWidth(): number { return this._sidebarWidth; }
+	get sidebarWidth(): number {
+		return this._sidebarWidth;
+	}
 
 	private _hasSidebar = false;
-	get hasSidebar(): boolean { return this._hasSidebar; }
+	get hasSidebar(): boolean {
+		return this._hasSidebar;
+	}
 
 	private _sidebarVisible = true;
-	get sidebarVisible(): boolean { return this._sidebarVisible; }
+	get sidebarVisible(): boolean {
+		return this._sidebarVisible;
+	}
 
 	private _renderCount = 0;
-	get renderCount(): number { return this._renderCount; }
+	get renderCount(): number {
+		return this._renderCount;
+	}
 
 	/** Container width the modal occupies (simulates container.clientWidth). */
 	containerWidth = 800;
 
 	/** Remembered sidebar width from previous modal session (mirrors editorPart.sidebarWidth). */
 	private _customWidth: number | undefined;
-	get customWidth(): number | undefined { return this._customWidth; }
+	get customWidth(): number | undefined {
+		return this._customWidth;
+	}
 
 	constructor(customWidth?: number, sidebarHidden?: boolean) {
 		super();
@@ -140,13 +149,12 @@ class TestModalEditorSidebarHost extends Disposable {
 function stubSidebarContent(): IModalEditorSidebar {
 	return {
 		render: (_container: unknown, _onDidLayout: Event<{ readonly height: number; readonly width: number }>): IDisposable => {
-			return { dispose: () => { } };
+			return { dispose: () => {} };
 		}
 	};
 }
 
 suite('Modal Editor Sidebar', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	// --- option propagation -------------------------------------------------
@@ -179,20 +187,24 @@ suite('Modal Editor Sidebar', () => {
 
 		let firstDisposed = false;
 		const firstContent: IModalEditorSidebar = {
-			render: () => ({ dispose: () => { firstDisposed = true; } })
+			render: () => ({
+				dispose: () => {
+					firstDisposed = true;
+				}
+			})
 		};
 		host.addSidebar(firstContent);
 
 		let secondRendered = false;
 		const secondContent: IModalEditorSidebar = {
-			render: () => { secondRendered = true; return { dispose: () => { } }; }
+			render: () => {
+				secondRendered = true;
+				return { dispose: () => {} };
+			}
 		};
 		host.updateSidebarContent(secondContent);
 
-		assert.deepStrictEqual(
-			{ firstDisposed, secondRendered, renderCount: host.renderCount },
-			{ firstDisposed: true, secondRendered: true, renderCount: 2 }
-		);
+		assert.deepStrictEqual({ firstDisposed, secondRendered, renderCount: host.renderCount }, { firstDisposed: true, secondRendered: true, renderCount: 2 });
 	});
 
 	test('updateOptions adds sidebar when not present', () => {
@@ -200,10 +212,7 @@ suite('Modal Editor Sidebar', () => {
 
 		host.updateOptions({ sidebar: stubSidebarContent() });
 
-		assert.deepStrictEqual(
-			{ hasSidebar: host.hasSidebar, renderCount: host.renderCount },
-			{ hasSidebar: true, renderCount: 1 }
-		);
+		assert.deepStrictEqual({ hasSidebar: host.hasSidebar, renderCount: host.renderCount }, { hasSidebar: true, renderCount: 1 });
 	});
 
 	test('updateOptions updates sidebar content when already present', () => {
@@ -212,10 +221,7 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 		host.updateOptions({ sidebar: stubSidebarContent() });
 
-		assert.deepStrictEqual(
-			{ hasSidebar: host.hasSidebar, renderCount: host.renderCount },
-			{ hasSidebar: true, renderCount: 2 }
-		);
+		assert.deepStrictEqual({ hasSidebar: host.hasSidebar, renderCount: host.renderCount }, { hasSidebar: true, renderCount: 2 });
 	});
 
 	// --- min-size constraints -----------------------------------------------
@@ -228,10 +234,7 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 		const withSidebar = host.effectiveMinWidth;
 
-		assert.deepStrictEqual(
-			{ withoutSidebar, withSidebar },
-			{ withoutSidebar: MODAL_MIN_WIDTH, withSidebar: MODAL_MIN_WIDTH + MODAL_SIDEBAR_MIN_WIDTH }
-		);
+		assert.deepStrictEqual({ withoutSidebar, withSidebar }, { withoutSidebar: MODAL_MIN_WIDTH, withSidebar: MODAL_MIN_WIDTH + MODAL_SIDEBAR_MIN_WIDTH });
 	});
 
 	test('effectiveMinWidth reverts after sidebar removal', () => {
@@ -279,7 +282,11 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 
 		let fired = false;
-		disposables.add(host.onDidResize(() => { fired = true; }));
+		disposables.add(
+			host.onDidResize(() => {
+				fired = true;
+			})
+		);
 
 		host.resizeSidebar(10);
 
@@ -373,10 +380,7 @@ suite('Modal Editor Sidebar', () => {
 
 		host.clampWidth(1000); // 300 + 400 (MODAL_MIN_WIDTH) <= 1000
 
-		assert.deepStrictEqual(
-			{ sidebarWidth: host.sidebarWidth, customWidth: host.customWidth },
-			{ sidebarWidth: 300, customWidth: 300 }
-		);
+		assert.deepStrictEqual({ sidebarWidth: host.sidebarWidth, customWidth: host.customWidth }, { sidebarWidth: 300, customWidth: 300 });
 	});
 
 	test('clampWidth fires onDidResize when clamping', () => {
@@ -384,7 +388,11 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 
 		let fired = false;
-		disposables.add(host.onDidResize(() => { fired = true; }));
+		disposables.add(
+			host.onDidResize(() => {
+				fired = true;
+			})
+		);
 
 		host.clampWidth(600);
 
@@ -396,7 +404,11 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 
 		let fired = false;
-		disposables.add(host.onDidResize(() => { fired = true; }));
+		disposables.add(
+			host.onDidResize(() => {
+				fired = true;
+			})
+		);
 
 		host.clampWidth(1000);
 
@@ -454,10 +466,7 @@ suite('Modal Editor Sidebar', () => {
 
 		host.toggleSidebarVisible();
 
-		assert.deepStrictEqual(
-			{ visible: host.sidebarVisible, effectiveWidth: host.effectiveSidebarWidth },
-			{ visible: false, effectiveWidth: 0 }
-		);
+		assert.deepStrictEqual({ visible: host.sidebarVisible, effectiveWidth: host.effectiveSidebarWidth }, { visible: false, effectiveWidth: 0 });
 	});
 
 	test('toggleSidebarVisible twice restores sidebar', () => {
@@ -478,7 +487,11 @@ suite('Modal Editor Sidebar', () => {
 		host.addSidebar(stubSidebarContent());
 
 		let fired = false;
-		disposables.add(host.onDidResize(() => { fired = true; }));
+		disposables.add(
+			host.onDidResize(() => {
+				fired = true;
+			})
+		);
 
 		host.toggleSidebarVisible();
 
@@ -489,10 +502,7 @@ suite('Modal Editor Sidebar', () => {
 		const host = disposables.add(new TestModalEditorSidebarHost(undefined, true));
 		host.addSidebar(stubSidebarContent());
 
-		assert.deepStrictEqual(
-			{ visible: host.sidebarVisible, effectiveWidth: host.effectiveSidebarWidth },
-			{ visible: false, effectiveWidth: 0 }
-		);
+		assert.deepStrictEqual({ visible: host.sidebarVisible, effectiveWidth: host.effectiveSidebarWidth }, { visible: false, effectiveWidth: 0 });
 	});
 
 	test('hidden sidebar preserves width for when restored', () => {

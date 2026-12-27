@@ -14,7 +14,30 @@ import { RemoteLoggerChannelClient } from '../../log/common/logIpc.js';
 import { getResolvedShellEnv } from '../../shell/node/shellEnv.js';
 import { IPtyHostProcessReplayEvent } from '../common/capabilities/capabilities.js';
 import { RequestStore } from '../common/requestStore.js';
-import { HeartbeatConstants, IHeartbeatService, ITerminalLaunchResult, IProcessDataEvent, IProcessProperty, IProcessPropertyMap, IProcessReadyEvent, IPtyHostLatencyMeasurement, IPtyHostService, IPtyService, IRequestResolveVariablesEvent, ISerializedTerminalState, IShellLaunchConfig, ITerminalLaunchError, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ProcessPropertyType, TerminalIcon, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../common/terminal.js';
+import {
+	HeartbeatConstants,
+	IHeartbeatService,
+	ITerminalLaunchResult,
+	IProcessDataEvent,
+	IProcessProperty,
+	IProcessPropertyMap,
+	IProcessReadyEvent,
+	IPtyHostLatencyMeasurement,
+	IPtyHostService,
+	IPtyService,
+	IRequestResolveVariablesEvent,
+	ISerializedTerminalState,
+	IShellLaunchConfig,
+	ITerminalLaunchError,
+	ITerminalProcessOptions,
+	ITerminalProfile,
+	ITerminalsLayoutInfo,
+	ProcessPropertyType,
+	TerminalIcon,
+	TerminalIpcChannels,
+	TerminalSettingId,
+	TitleEventSource
+} from '../common/terminal.js';
 import { registerTerminalPlatformConfiguration } from '../common/terminalPlatformConfiguration.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../common/terminalProcess.js';
 import { IPtyHostConnection, IPtyHostStarter } from './ptyHost.js';
@@ -95,7 +118,7 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		private readonly _ptyHostStarter: IPtyHostStarter,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILogService private readonly _logService: ILogService,
-		@ILoggerService private readonly _loggerService: ILoggerService,
+		@ILoggerService private readonly _loggerService: ILoggerService
 	) {
 		super();
 
@@ -115,7 +138,7 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		}
 
 		if (this._ptyHostStarter.onWillShutdown) {
-			this._register(this._ptyHostStarter.onWillShutdown(() => this._wasQuitRequested = true));
+			this._register(this._ptyHostStarter.onWillShutdown(() => (this._wasQuitRequested = true)));
 		}
 	}
 
@@ -159,18 +182,20 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		this._handleHeartbeat(true);
 
 		// Handle exit
-		store.add(connection.onDidProcessExit(e => {
-			this._onPtyHostExit.fire(e.code);
-			if (!this._wasQuitRequested && !this._store.isDisposed) {
-				if (this._restartCount <= Constants.MaxRestarts) {
-					this._logService.error(`ptyHost terminated unexpectedly with code ${e.code}`);
-					this._restartCount++;
-					this.restartPtyHost();
-				} else {
-					this._logService.error(`ptyHost terminated unexpectedly with code ${e.code}, giving up`);
+		store.add(
+			connection.onDidProcessExit(e => {
+				this._onPtyHostExit.fire(e.code);
+				if (!this._wasQuitRequested && !this._store.isDisposed) {
+					if (this._restartCount <= Constants.MaxRestarts) {
+						this._logService.error(`ptyHost terminated unexpectedly with code ${e.code}`);
+						this._restartCount++;
+						this.restartPtyHost();
+					} else {
+						this._logService.error(`ptyHost terminated unexpectedly with code ${e.code}, giving up`);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Create proxy and forward events
 		const proxy = ProxyChannel.toService<IPtyService>(client.getChannel(TerminalIpcChannels.PtyHost));
@@ -189,11 +214,13 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 
 		this._onPtyHostStart.fire();
 
-		store.add(this._configurationService.onDidChangeConfiguration(async e => {
-			if (e.affectsConfiguration(TerminalSettingId.IgnoreProcessNames)) {
-				await this._refreshIgnoreProcessNames();
-			}
-		}));
+		store.add(
+			this._configurationService.onDidChangeConfiguration(async e => {
+				if (e.affectsConfiguration(TerminalSettingId.IgnoreProcessNames)) {
+					await this._refreshIgnoreProcessNames();
+				}
+			})
+		);
 		this._refreshIgnoreProcessNames();
 	}
 
@@ -211,7 +238,19 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		workspaceName: string
 	): Promise<number> {
 		const timeout = setTimeout(() => this._handleUnresponsiveCreateProcess(), HeartbeatConstants.CreateProcessTimeout);
-		const id = await this._proxy.createProcess(shellLaunchConfig, cwd, cols, rows, unicodeVersion, env, executableEnv, options, shouldPersist, workspaceId, workspaceName);
+		const id = await this._proxy.createProcess(
+			shellLaunchConfig,
+			cwd,
+			cols,
+			rows,
+			unicodeVersion,
+			env,
+			executableEnv,
+			options,
+			shouldPersist,
+			workspaceId,
+			workspaceName
+		);
 		clearTimeout(timeout);
 		return id;
 	}
@@ -306,7 +345,16 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 	}
 	async getProfiles(workspaceId: string, profiles: unknown, defaultProfile: unknown, includeDetectedProfiles: boolean = false): Promise<ITerminalProfile[]> {
 		const shellEnv = await this._resolveShellEnv();
-		return detectAvailableProfiles(profiles, defaultProfile, includeDetectedProfiles, this._configurationService, shellEnv, undefined, this._logService, this._resolveVariables.bind(this, workspaceId));
+		return detectAvailableProfiles(
+			profiles,
+			defaultProfile,
+			includeDetectedProfiles,
+			this._configurationService,
+			shellEnv,
+			undefined,
+			this._logService,
+			this._resolveVariables.bind(this, workspaceId)
+		);
 	}
 	async getEnvironment(): Promise<IProcessEnvironment> {
 		// If the pty host is yet to be launched, just return the environment of this process as it
@@ -359,7 +407,6 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 
 	async refreshProperty<T extends ProcessPropertyType>(id: number, property: T): Promise<IProcessPropertyMap[T]> {
 		return this._proxy.refreshProperty(id, property);
-
 	}
 	async updateProperty<T extends ProcessPropertyType>(id: number, property: T, value: IProcessPropertyMap[T]): Promise<void> {
 		return this._proxy.updateProperty(id, property, value);
@@ -377,7 +424,7 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		// the per-host listener store is cleared last so the on-exit signal isn't dropped on the floor.
 		this._clearHeartbeatTimeouts();
 		// Fire-and-forget: the IPC channel may already be gone; swallow rejections so we don't surface an unhandled promise.
-		this._optionalProxy?.shutdownAll().catch(() => { });
+		this._optionalProxy?.shutdownAll().catch(() => {});
 		this.__connection = undefined;
 		this.__proxy = undefined;
 		this._ptyHostStore.clear();
@@ -385,7 +432,10 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 
 	private _handleHeartbeat(isConnecting?: boolean) {
 		this._clearHeartbeatTimeouts();
-		this._heartbeatFirstTimeout = setTimeout(() => this._handleHeartbeatFirstTimeout(), isConnecting ? HeartbeatConstants.ConnectingBeatInterval : (HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier));
+		this._heartbeatFirstTimeout = setTimeout(
+			() => this._handleHeartbeatFirstTimeout(),
+			isConnecting ? HeartbeatConstants.ConnectingBeatInterval : HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier
+		);
 		if (!this._isResponsive) {
 			this._isResponsive = true;
 			this._onPtyHostResponsive.fire();
@@ -393,13 +443,18 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 	}
 
 	private _handleHeartbeatFirstTimeout() {
-		this._logService.warn(`No ptyHost heartbeat after ${HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier / 1000} seconds`);
+		this._logService.warn(`No ptyHost heartbeat after ${(HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier) / 1000} seconds`);
 		this._heartbeatFirstTimeout = undefined;
-		this._heartbeatSecondTimeout = setTimeout(() => this._handleHeartbeatSecondTimeout(), HeartbeatConstants.BeatInterval * HeartbeatConstants.SecondWaitMultiplier);
+		this._heartbeatSecondTimeout = setTimeout(
+			() => this._handleHeartbeatSecondTimeout(),
+			HeartbeatConstants.BeatInterval * HeartbeatConstants.SecondWaitMultiplier
+		);
 	}
 
 	private _handleHeartbeatSecondTimeout() {
-		this._logService.error(`No ptyHost heartbeat after ${(HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier + HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier) / 1000} seconds`);
+		this._logService.error(
+			`No ptyHost heartbeat after ${(HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier + HeartbeatConstants.BeatInterval * HeartbeatConstants.FirstWaitMultiplier) / 1000} seconds`
+		);
 		this._heartbeatSecondTimeout = undefined;
 		if (this._isResponsive) {
 			this._isResponsive = false;

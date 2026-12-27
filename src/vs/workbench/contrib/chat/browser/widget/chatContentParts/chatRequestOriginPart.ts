@@ -27,7 +27,6 @@ import { IChatModel } from '../../../common/model/chatModel.js';
 
 /** Shows where a request or side chat originated and opens its source. */
 export class ChatRequestOriginPart extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _disposeCts = new CancellationTokenSource();
@@ -41,7 +40,7 @@ export class ChatRequestOriginPart extends Disposable {
 		@IChatSideChatService private readonly _sideChatService: IChatSideChatService,
 		@IChatRequestOriginService private readonly _requestOriginService: IChatRequestOriginService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 
@@ -50,27 +49,33 @@ export class ChatRequestOriginPart extends Disposable {
 		this.domNode.tabIndex = 0;
 		this.domNode.setAttribute('role', 'button');
 		this._register(Gesture.addTarget(this.domNode));
-		this._register(hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			this.domNode,
-			requestOrigin?.delegationScope === 'session'
-				? localize('chat.requestOrigin.openSourceSession', "Open source session")
-				: localize('chat.requestOrigin.openSource', "Open source chat"),
-		));
+		this._register(
+			hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				this.domNode,
+				requestOrigin?.delegationScope === 'session'
+					? localize('chat.requestOrigin.openSourceSession', 'Open source session')
+					: localize('chat.requestOrigin.openSource', 'Open source chat')
+			)
+		);
 
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._register(dom.addDisposableListener(this.domNode, eventType, () => {
-				this._open();
-			}));
+			this._register(
+				dom.addDisposableListener(this.domNode, eventType, () => {
+					this._open();
+				})
+			);
 		}
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if ((event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) && !event.metaKey && !event.ctrlKey && !event.altKey) {
-				event.preventDefault();
-				event.stopPropagation();
-				this._open();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if ((event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+					event.preventDefault();
+					event.stopPropagation();
+					this._open();
+				}
+			})
+		);
 
 		if (requestOrigin) {
 			this._openSource = () => this._openRequestOrigin(requestOrigin);
@@ -80,9 +85,11 @@ export class ChatRequestOriginPart extends Disposable {
 
 		this._openSource = () => this._sideChatService.revealSideChatSource(sessionResource);
 		const origin = this._sideChatService.observeSideChatOrigin(sessionResource);
-		this._register(autorun(reader => {
-			this._renderSideChatOrigin(origin.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._renderSideChatOrigin(origin.read(reader));
+			})
+		);
 	}
 
 	private _renderRequestOrigin(origin: IChatRequestOrigin): void {
@@ -92,16 +99,16 @@ export class ChatRequestOriginPart extends Disposable {
 				const isFromAnotherSession = origin.delegationScope === 'session';
 				this._renderContent(
 					isFromAnotherChat
-						? localize('chat.requestOrigin.delegation.chat', "Sent from another chat")
+						? localize('chat.requestOrigin.delegation.chat', 'Sent from another chat')
 						: isFromAnotherSession
-							? localize('chat.requestOrigin.delegation.session', "Sent by another session")
-							: localize('chat.requestOrigin.delegation', "Sent by Codex from another chat"),
+							? localize('chat.requestOrigin.delegation.session', 'Sent by another session')
+							: localize('chat.requestOrigin.delegation', 'Sent by Codex from another chat'),
 					undefined,
 					isFromAnotherChat
-						? localize('chat.requestOrigin.delegationAriaLabel.chat', "Sent from another chat. Select to open the source.")
+						? localize('chat.requestOrigin.delegationAriaLabel.chat', 'Sent from another chat. Select to open the source.')
 						: isFromAnotherSession
-							? localize('chat.requestOrigin.delegationAriaLabel.session', "Sent by another session. Select to open the source.")
-							: localize('chat.requestOrigin.delegationAriaLabel', "Sent by Codex from another chat. Select to open the source chat."),
+							? localize('chat.requestOrigin.delegationAriaLabel.session', 'Sent by another session. Select to open the source.')
+							: localize('chat.requestOrigin.delegationAriaLabel', 'Sent by Codex from another chat. Select to open the source chat.')
 				);
 				break;
 			}
@@ -117,7 +124,7 @@ export class ChatRequestOriginPart extends Disposable {
 			this.domNode.removeAttribute('aria-label');
 			return;
 		}
-		const title = origin.sourceTitle ?? localize('chat.sideChatOrigin.originalConversation', "Original conversation");
+		const title = origin.sourceTitle ?? localize('chat.sideChatOrigin.originalConversation', 'Original conversation');
 		let quote: string | undefined;
 		let shouldLoadSourceSession = false;
 		if (origin.selection) {
@@ -143,7 +150,7 @@ export class ChatRequestOriginPart extends Disposable {
 				origin.sourceSessionResource,
 				ChatAgentLocation.Chat,
 				this._disposeCts.token,
-				'ChatRequestOriginPart#resolveSourceQuote',
+				'ChatRequestOriginPart#resolveSourceQuote'
 			);
 			if (!reference) {
 				return;
@@ -196,25 +203,22 @@ export class ChatRequestOriginPart extends Disposable {
 			const quoteElement = dom.$('span.chat-request-origin-quote');
 			quoteElement.textContent = quote;
 			this.domNode.appendChild(quoteElement);
-			this.domNode.setAttribute('aria-label', localize(
-				'chat.sideChatOrigin.ariaLabel',
-				"Side chat about {0}: {1}. Select to show the original message.",
-				title,
-				quote,
-			));
+			this.domNode.setAttribute(
+				'aria-label',
+				localize('chat.sideChatOrigin.ariaLabel', 'Side chat about {0}: {1}. Select to show the original message.', title, quote)
+			);
 		} else if (ariaLabel) {
 			this.domNode.setAttribute('aria-label', ariaLabel);
 		} else {
-			this.domNode.setAttribute('aria-label', localize(
-				'chat.sideChatOrigin.ariaLabelNoQuote',
-				"Side chat about {0}. Select to show the original message.",
-				title,
-			));
+			this.domNode.setAttribute(
+				'aria-label',
+				localize('chat.sideChatOrigin.ariaLabelNoQuote', 'Side chat about {0}. Select to show the original message.', title)
+			);
 		}
 	}
 
 	private async _openRequestOrigin(origin: IChatRequestOrigin): Promise<void> {
-		if (!await this._requestOriginService.open(origin)) {
+		if (!(await this._requestOriginService.open(origin))) {
 			await this._chatWidgetService.openSession(origin.sourceSessionResource);
 		}
 	}

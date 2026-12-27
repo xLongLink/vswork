@@ -25,8 +25,7 @@ export interface WebviewInputInitInfo {
 }
 
 export class WebviewInput extends EditorInput {
-
-	public async applyOptions(_options: IEditorOptions, _token: CancellationToken): Promise<void> { }
+	public async applyOptions(_options: IEditorOptions, _token: CancellationToken): Promise<void> {}
 
 	public getSelection(): IEditorPaneSelection | undefined {
 		return undefined;
@@ -69,7 +68,7 @@ export class WebviewInput extends EditorInput {
 	constructor(
 		init: WebviewInputInitInfo,
 		webview: IOverlayWebview,
-		@IThemeService private readonly _themeService: IThemeService,
+		@IThemeService private readonly _themeService: IThemeService
 	) {
 		super();
 
@@ -80,10 +79,12 @@ export class WebviewInput extends EditorInput {
 		this._iconPath = init.iconPath;
 		this._webview = webview;
 
-		this._register(_themeService.onDidColorThemeChange(() => {
-			// Potentially update icon
-			this._onDidChangeLabel.fire();
-		}));
+		this._register(
+			_themeService.onDidColorThemeChange(() => {
+				// Potentially update icon
+				this._onDidChangeLabel.fire();
+			})
+		);
 	}
 
 	override dispose() {
@@ -134,9 +135,7 @@ export class WebviewInput extends EditorInput {
 			return this._iconPath;
 		}
 
-		return isDark(this._themeService.getColorTheme().type)
-			? this._iconPath.dark
-			: (this._iconPath.light ?? this._iconPath.dark);
+		return isDark(this._themeService.getColorTheme().type) ? this._iconPath.dark : (this._iconPath.light ?? this._iconPath.dark);
 	}
 
 	public get iconPath() {
@@ -173,7 +172,9 @@ export class WebviewInput extends EditorInput {
 		return this._webview.claim(claimant, targetWindow, scopedContextKeyService);
 	}
 }
-export type WebviewIconPath = ThemeIcon | {
-	readonly light: URI;
-	readonly dark: URI;
-};
+export type WebviewIconPath =
+	| ThemeIcon
+	| {
+			readonly light: URI;
+			readonly dark: URI;
+	  };

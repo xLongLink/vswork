@@ -32,7 +32,6 @@ const CHAT_LIST_HEIGHT = 240;
 const CHAT_HOVER_WIDTH = 500;
 
 export class AgentSessionHoverWidget extends Disposable {
-
 	readonly domNode: HTMLElement;
 	private modelRef?: Promise<IChatModel | undefined>;
 	private listWidget?: ChatListWidget;
@@ -46,7 +45,7 @@ export class AgentSessionHoverWidget extends Disposable {
 		@IChatService private readonly chatService: IChatService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService,
+		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService
 	) {
 		super();
 
@@ -97,7 +96,12 @@ export class AgentSessionHoverWidget extends Disposable {
 			this.domNode.textContent = typeof tooltip === 'string' ? tooltip : tooltip.value;
 			return;
 		}
-		const modelRef = await this.chatService.acquireOrLoadSession(this.session.resource, ChatAgentLocation.Chat, this.cts.token, 'AgentSessionHoverWidget#loadModel');
+		const modelRef = await this.chatService.acquireOrLoadSession(
+			this.session.resource,
+			ChatAgentLocation.Chat,
+			this.cts.token,
+			'AgentSessionHoverWidget#loadModel'
+		);
 		if (this._store.isDisposed) {
 			modelRef?.dispose();
 			return;
@@ -132,52 +136,52 @@ export class AgentSessionHoverWidget extends Disposable {
 		this.loadingElement.remove();
 
 		// Create view model - only show last request+response pair
-		const viewModel = this._register(this.instantiationService.createInstance(
-			ChatViewModel,
-			model,
-			{ maxVisibleItems: 2 }
-		));
+		const viewModel = this._register(this.instantiationService.createInstance(ChatViewModel, model, { maxVisibleItems: 2 }));
 
 		// Create the chat list widget
 		const container = dom.append(this.contentElement, dom.$('.interactive-list'));
-		const listWidget = this._register(this.instantiationService.createInstance(
-			ChatListWidget,
-			container,
-			{
+		const listWidget = this._register(
+			this.instantiationService.createInstance(ChatListWidget, container, {
 				rendererOptions: {
 					renderStyle: 'compact',
 					noHeader: true,
 					editable: false,
 					// A read-only preview: the widget that shows the chat docks its questions and approvals, which the preview must not take
-					renderInputRequests: false,
+					renderInputRequests: false
 				},
-				currentChatMode: () => ChatModeKind.Ask,
-			}
-		));
+				currentChatMode: () => ChatModeKind.Ask
+			})
+		);
 		this.listWidget = listWidget;
 		listWidget.layout(CHAT_LIST_HEIGHT, CHAT_HOVER_WIDTH);
 		listWidget.setScrollLock(true);
 		listWidget.setViewModel(viewModel);
 		listWidget.refresh();
 
-		const viewModelScheduler = this._register(new RunOnceScheduler(() => {
-			if (this.domNode.isConnected) {
-				listWidget.refresh();
-			}
-		}, 500));
-		this._register(viewModel.onDidChange(() => {
-			if (this.domNode.isConnected && !viewModelScheduler.isScheduled()) {
-				viewModelScheduler.schedule();
-			}
-		}));
+		const viewModelScheduler = this._register(
+			new RunOnceScheduler(() => {
+				if (this.domNode.isConnected) {
+					listWidget.refresh();
+				}
+			}, 500)
+		);
+		this._register(
+			viewModel.onDidChange(() => {
+				if (this.domNode.isConnected && !viewModelScheduler.isScheduled()) {
+					viewModelScheduler.schedule();
+				}
+			})
+		);
 
 		// Handle followup clicks - open the session and accept input
-		this._register(listWidget.onDidClickFollowup(async (followup) => {
-			const widget = await this.chatWidgetService.openSession(model.sessionResource);
-			if (widget) {
-				widget.acceptInput(followup.message);
-			}
-		}));
+		this._register(
+			listWidget.onDidClickFollowup(async followup => {
+				const widget = await this.chatWidgetService.openSession(model.sessionResource);
+				if (widget) {
+					widget.acceptInput(followup.message);
+				}
+			})
+		);
 	}
 
 	private buildHeader(): void {
@@ -218,27 +222,32 @@ export class AgentSessionHoverWidget extends Disposable {
 		diffContainer.style.display = 'none';
 
 		const observed = this.agentSessionsService.model.observeSession(session.resource);
-		this._register(autorun(reader => {
-			const latest = observed.read(reader) ?? session;
-			const diff = getAgentChangesSummary(latest.changes);
-			dom.clearNode(diffContainer);
-			if (diff && hasValidDiff(latest.changes)) {
-				diffSeparator.style.display = '';
-				diffContainer.style.display = '';
-				if (diff.files > 0) {
-					dom.append(diffContainer, dom.$('span', undefined, diff.files === 1 ? localize('tooltip.file', "1 file") : localize('tooltip.files', "{0} files", diff.files)));
+		this._register(
+			autorun(reader => {
+				const latest = observed.read(reader) ?? session;
+				const diff = getAgentChangesSummary(latest.changes);
+				dom.clearNode(diffContainer);
+				if (diff && hasValidDiff(latest.changes)) {
+					diffSeparator.style.display = '';
+					diffContainer.style.display = '';
+					if (diff.files > 0) {
+						dom.append(
+							diffContainer,
+							dom.$('span', undefined, diff.files === 1 ? localize('tooltip.file', '1 file') : localize('tooltip.files', '{0} files', diff.files))
+						);
+					}
+					if (diff.insertions > 0) {
+						dom.append(diffContainer, dom.$('span.insertions', undefined, `+${diff.insertions}`));
+					}
+					if (diff.deletions > 0) {
+						dom.append(diffContainer, dom.$('span.deletions', undefined, `-${diff.deletions}`));
+					}
+				} else {
+					diffSeparator.style.display = 'none';
+					diffContainer.style.display = 'none';
 				}
-				if (diff.insertions > 0) {
-					dom.append(diffContainer, dom.$('span.insertions', undefined, `+${diff.insertions}`));
-				}
-				if (diff.deletions > 0) {
-					dom.append(diffContainer, dom.$('span.deletions', undefined, `-${diff.deletions}`));
-				}
-			} else {
-				diffSeparator.style.display = 'none';
-				diffContainer.style.display = 'none';
-			}
-		}));
+			})
+		);
 
 		// Status (only show if not completed)
 		if (session.status !== AgentSessionStatus.Completed) {
@@ -250,7 +259,7 @@ export class AgentSessionHoverWidget extends Disposable {
 		if (session.isArchived()) {
 			dom.append(detailsRow, dom.$('span.separator', undefined, '•'));
 			dom.append(detailsRow, renderIcon(Codicon.archive));
-			dom.append(detailsRow, dom.$('span', undefined, localize('tooltip.archived', "Archived")));
+			dom.append(detailsRow, dom.$('span', undefined, localize('tooltip.archived', 'Archived')));
 		}
 	}
 
@@ -265,7 +274,6 @@ export class AgentSessionHoverWidget extends Disposable {
 			const tooltip = typeof session.tooltip === 'string' ? session.tooltip : session.tooltip.value;
 			lines.push(tooltip);
 		} else {
-
 			// Description
 			if (session.description) {
 				const description = typeof session.description === 'string' ? session.description : session.description.value;
@@ -301,7 +309,7 @@ export class AgentSessionHoverWidget extends Disposable {
 		if (diff && hasValidDiff(session.changes)) {
 			const diffParts: string[] = [];
 			if (diff.files > 0) {
-				diffParts.push(diff.files === 1 ? localize('tooltip.file', "1 file") : localize('tooltip.files', "{0} files", diff.files));
+				diffParts.push(diff.files === 1 ? localize('tooltip.file', '1 file') : localize('tooltip.files', '{0} files', diff.files));
 			}
 			if (diff.insertions > 0) {
 				diffParts.push(`+${diff.insertions}`);
@@ -323,7 +331,7 @@ export class AgentSessionHoverWidget extends Disposable {
 
 		// Archived status
 		if (session.isArchived()) {
-			lines.push(`$(archive) ${localize('tooltip.archived', "Archived")}`);
+			lines.push(`$(archive) ${localize('tooltip.archived', 'Archived')}`);
 		}
 
 		return new MarkdownString(lines.join('\n\n'), { supportThemeIcons: true });
@@ -342,16 +350,16 @@ export class AgentSessionHoverWidget extends Disposable {
 		let statusLabel: string;
 		switch (status) {
 			case AgentSessionStatus.NeedsInput:
-				statusLabel = localize('agentSessionNeedsInput', "Needs Attention");
+				statusLabel = localize('agentSessionNeedsInput', 'Needs Attention');
 				break;
 			case AgentSessionStatus.InProgress:
-				statusLabel = localize('agentSessionInProgress', "In Progress");
+				statusLabel = localize('agentSessionInProgress', 'In Progress');
 				break;
 			case AgentSessionStatus.Failed:
-				statusLabel = localize('agentSessionFailed', "Failed");
+				statusLabel = localize('agentSessionFailed', 'Failed');
 				break;
 			default:
-				statusLabel = localize('agentSessionCompleted', "Completed");
+				statusLabel = localize('agentSessionCompleted', 'Completed');
 		}
 
 		return statusLabel;

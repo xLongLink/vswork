@@ -16,7 +16,6 @@ import { ISession } from '../../../../../workbench/services/sessions/common/sess
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 
 suite('SessionsOpenerParticipant', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('opens a sessions-layer resource without a legacy agent session', async () => {
@@ -24,15 +23,21 @@ suite('SessionsOpenerParticipant', () => {
 		instantiationService.stub(ILogService, new NullLogService());
 		const resource = URI.parse('agent-host-copilotcli://provider/session');
 		const session = upcastPartial<ISession>({ resource });
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			getSession: () => session,
-		}));
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				getSession: () => session
+			})
+		);
 		let opened: { resource: URI; preserveFocus: boolean | undefined } | undefined;
-		instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({
-			openSession: async (candidate, options) => {
-				opened = { resource: candidate, preserveFocus: options?.preserveFocus };
-			},
-		}));
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ISessionsService>({
+				openSession: async (candidate, options) => {
+					opened = { resource: candidate, preserveFocus: options?.preserveFocus };
+				}
+			})
+		);
 		const contribution = new SessionsOpenerParticipantContribution();
 
 		try {

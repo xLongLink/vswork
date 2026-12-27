@@ -52,7 +52,7 @@ export const enum PermissionCategory {
 	Notifications = 'notifications',
 	Sensors = 'sensors',
 	Clipboard = 'clipboard',
-	Devices = 'devices',
+	Devices = 'devices'
 }
 
 /**
@@ -98,64 +98,64 @@ export interface IPermissionCategoryDescriptor {
 export const PERMISSION_CATEGORY_DESCRIPTORS: Readonly<Record<PermissionCategory, IPermissionCategoryDescriptor>> = {
 	[PermissionCategory.Location]: {
 		category: PermissionCategory.Location,
-		label: localize('browserPermission.location.label', "Location"),
+		label: localize('browserPermission.location.label', 'Location'),
 		description: localize('browserPermission.location.description', "Access this device's geographic location"),
 		icon: Codicon.location,
 		permissions: ['geolocation', 'geolocation-approximate'],
-		defaultState: 'ask',
+		defaultState: 'ask'
 	},
 	[PermissionCategory.Camera]: {
 		category: PermissionCategory.Camera,
-		label: localize('browserPermission.camera.label', "Camera"),
-		description: localize('browserPermission.camera.description', "Capture video from cameras"),
+		label: localize('browserPermission.camera.label', 'Camera'),
+		description: localize('browserPermission.camera.description', 'Capture video from cameras'),
 		icon: Codicon.deviceCamera,
 		// `media` is shared with Microphone; disambiguated via mediaType/mediaTypes.
 		permissions: ['media'],
-		defaultState: 'ask',
+		defaultState: 'ask'
 	},
 	[PermissionCategory.Microphone]: {
 		category: PermissionCategory.Microphone,
-		label: localize('browserPermission.microphone.label', "Microphone"),
-		description: localize('browserPermission.microphone.description', "Capture audio from microphones"),
+		label: localize('browserPermission.microphone.label', 'Microphone'),
+		description: localize('browserPermission.microphone.description', 'Capture audio from microphones'),
 		icon: Codicon.mic,
 		permissions: ['media'],
-		defaultState: 'ask',
+		defaultState: 'ask'
 	},
 	[PermissionCategory.Sensors]: {
 		category: PermissionCategory.Sensors,
-		label: localize('browserPermission.sensors.label', "Sensors"),
-		description: localize('browserPermission.sensors.description', "Read motion and environmental sensors"),
+		label: localize('browserPermission.sensors.label', 'Sensors'),
+		description: localize('browserPermission.sensors.description', 'Read motion and environmental sensors'),
 		icon: Codicon.pulse,
 		permissions: ['sensors'],
-		defaultState: 'allow',
+		defaultState: 'allow'
 	},
 	[PermissionCategory.Clipboard]: {
 		category: PermissionCategory.Clipboard,
-		label: localize('browserPermission.clipboard.label', "Clipboard"),
-		description: localize('browserPermission.clipboard.description', "Read from and write to the system clipboard"),
+		label: localize('browserPermission.clipboard.label', 'Clipboard'),
+		description: localize('browserPermission.clipboard.description', 'Read from and write to the system clipboard'),
 		icon: Codicon.clippy,
 		permissions: ['clipboard-read'],
-		defaultState: 'ask',
+		defaultState: 'ask'
 	},
 	[PermissionCategory.Notifications]: {
 		category: PermissionCategory.Notifications,
-		label: localize('browserPermission.notifications.label', "Notifications"),
-		description: localize('browserPermission.notifications.description', "Display desktop notifications"),
+		label: localize('browserPermission.notifications.label', 'Notifications'),
+		description: localize('browserPermission.notifications.description', 'Display desktop notifications'),
 		icon: Codicon.bell,
 		permissions: ['notifications'],
-		defaultState: 'ask',
+		defaultState: 'ask'
 	},
 	[PermissionCategory.Devices]: {
 		category: PermissionCategory.Devices,
-		label: localize('browserPermission.devices.label', "Devices"),
-		description: localize('browserPermission.devices.description', "Request access to USB, serial, HID, and Bluetooth devices"),
+		label: localize('browserPermission.devices.label', 'Devices'),
+		description: localize('browserPermission.devices.description', 'Request access to USB, serial, HID, and Bluetooth devices'),
 		icon: Codicon.plug,
 		// Each device kind has its own native chooser; this decision only gates
 		// whether that chooser is allowed to surface. Bluetooth has no Electron
 		// permission string (it is gated in the chooser handler directly).
 		permissions: ['usb', 'serial', 'hid'],
-		defaultState: 'allow',
-	},
+		defaultState: 'allow'
+	}
 	/**
 	 * Permissions not listed here are either always allowed (see
 	 * {@link ALWAYS_ALLOWED_PERMISSIONS}) or, by default, always denied:
@@ -203,7 +203,7 @@ export const ALWAYS_ALLOWED_PERMISSIONS: ReadonlySet<string> = new Set([
 	'pointerLock',
 	'keyboardLock',
 	'fullscreen',
-	'clipboard-sanitized-write',
+	'clipboard-sanitized-write'
 ]);
 
 /** Whether a raw Electron permission string is granted unconditionally. */
@@ -216,7 +216,10 @@ export const ALL_PERMISSION_CATEGORIES: readonly PermissionCategory[] = Object.k
 
 /** The default state for each permission category. */
 const DEFAULT_PERMISSION_STATES: Readonly<Record<PermissionCategory, PermissionState>> = Object.freeze(
-	Object.fromEntries(ALL_PERMISSION_CATEGORIES.map(category => [category, PERMISSION_CATEGORY_DESCRIPTORS[category].defaultState])) as Record<PermissionCategory, PermissionState>
+	Object.fromEntries(ALL_PERMISSION_CATEGORIES.map(category => [category, PERMISSION_CATEGORY_DESCRIPTORS[category].defaultState])) as Record<
+		PermissionCategory,
+		PermissionState
+	>
 );
 
 /**
@@ -332,7 +335,6 @@ const VALID_CATEGORIES = new Set<string>(ALL_PERMISSION_CATEGORIES);
  * observe with `onDidChange`, persist with `serialize` / `hydrate`.
  */
 export class BrowserPermissionStore extends Disposable {
-
 	private readonly _data = new Map<string, Map<PermissionCategory, PermissionDecision>>();
 
 	private readonly _onDidChange = this._register(new Emitter<void>());

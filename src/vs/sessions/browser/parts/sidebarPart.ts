@@ -12,7 +12,18 @@ import { IContextMenuService } from '../../../platform/contextview/browser/conte
 import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { SIDE_BAR_TITLE_FOREGROUND, SIDE_BAR_TITLE_BORDER, SIDE_BAR_FOREGROUND, SIDE_BAR_DRAG_AND_DROP_BACKGROUND, ACTIVITY_BAR_BADGE_BACKGROUND, ACTIVITY_BAR_BADGE_FOREGROUND, ACTIVITY_BAR_TOP_FOREGROUND, ACTIVITY_BAR_TOP_ACTIVE_BORDER, ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND, ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER } from '../../../workbench/common/theme.js';
+import {
+	SIDE_BAR_TITLE_FOREGROUND,
+	SIDE_BAR_TITLE_BORDER,
+	SIDE_BAR_FOREGROUND,
+	SIDE_BAR_DRAG_AND_DROP_BACKGROUND,
+	ACTIVITY_BAR_BADGE_BACKGROUND,
+	ACTIVITY_BAR_BADGE_FOREGROUND,
+	ACTIVITY_BAR_TOP_FOREGROUND,
+	ACTIVITY_BAR_TOP_ACTIVE_BORDER,
+	ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND,
+	ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER
+} from '../../../workbench/common/theme.js';
 import { agentsPanelForeground } from '../../../workbench/contrib/sessions/common/theme.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
 import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
@@ -48,7 +59,6 @@ export const SESSIONS_LIST_MINIMUM_WIDTH = isWeb ? 270 : 170;
  * This is a simplified version of the SidebarPart for agent session contexts.
  */
 export class SidebarPart extends AbstractPaneCompositePart {
-
 	static readonly activeViewletSettingsKey = 'workbench.agentsession.sidebar.activeviewletid';
 	static readonly pinnedViewContainersKey = 'workbench.agentsession.pinnedViewlets2';
 	static readonly placeholderViewContainersKey = 'workbench.agentsession.placeholderViewlets';
@@ -75,7 +85,9 @@ export class SidebarPart extends AbstractPaneCompositePart {
 	readonly maximumWidth: number = Number.POSITIVE_INFINITY;
 	readonly minimumHeight: number = 0;
 	readonly maximumHeight: number = Number.POSITIVE_INFINITY;
-	override get snap(): boolean { return true; }
+	override get snap(): boolean {
+		return true;
+	}
 
 	readonly priority: LayoutPriority = LayoutPriority.Low;
 
@@ -109,7 +121,7 @@ export class SidebarPart extends AbstractPaneCompositePart {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IExtensionService extensionService: IExtensionService,
 		@IMenuService menuService: IMenuService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(
 			Parts.SIDEBAR_PART,
@@ -136,7 +148,7 @@ export class SidebarPart extends AbstractPaneCompositePart {
 			contextKeyService,
 			extensionService,
 			menuService,
-			configurationService,
+			configurationService
 		);
 	}
 
@@ -171,11 +183,13 @@ export class SidebarPart extends AbstractPaneCompositePart {
 				spacer.style.display = isFullscreen(mainWindow) ? 'none' : '';
 			};
 			updateSpacerVisibility();
-			this._register(onDidChangeFullscreen(windowId => {
-				if (windowId === getWindowId(mainWindow)) {
-					updateSpacerVisibility();
-				}
-			}));
+			this._register(
+				onDidChangeFullscreen(windowId => {
+					if (windowId === getWindowId(mainWindow)) {
+						updateSpacerVisibility();
+					}
+				})
+			);
 		}
 
 		return titleArea;
@@ -185,18 +199,22 @@ export class SidebarPart extends AbstractPaneCompositePart {
 		const footer = append(parent, $('.sidebar-footer.sidebar-action-list'));
 		this.footerContainer = footer;
 
-		this.footerToolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, footer, AgentsWindowMenus.SidebarFooter, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			toolbarOptions: { primaryGroup: () => true },
-			telemetrySource: 'sidebarFooter',
-		}));
+		this.footerToolbar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, footer, AgentsWindowMenus.SidebarFooter, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				toolbarOptions: { primaryGroup: () => true },
+				telemetrySource: 'sidebarFooter'
+			})
+		);
 
-		this._register(this.footerToolbar.onDidChangeMenuItems(() => {
-			if (this.previousLayoutDimensions) {
-				const { width, height, top, left } = this.previousLayoutDimensions;
-				this.layout(width, height, top, left);
-			}
-		}));
+		this._register(
+			this.footerToolbar.onDidChangeMenuItems(() => {
+				if (this.previousLayoutDimensions) {
+					const { width, height, top, left } = this.previousLayoutDimensions;
+					this.layout(width, height, top, left);
+				}
+			})
+		);
 	}
 
 	private getFooterHeight(): number {
@@ -205,11 +223,13 @@ export class SidebarPart extends AbstractPaneCompositePart {
 			return 0;
 		}
 
-		return SidebarPart.FOOTER_VERTICAL_PADDING * 2
-			+ (actionCount * SidebarPart.FOOTER_ITEM_HEIGHT)
-			+ ((actionCount - 1) * SidebarPart.FOOTER_ITEM_GAP)
-			+ SidebarPart.FOOTER_BOTTOM_MARGIN
-			+ SidebarPart.FOOTER_BORDER_TOP;
+		return (
+			SidebarPart.FOOTER_VERTICAL_PADDING * 2 +
+			actionCount * SidebarPart.FOOTER_ITEM_HEIGHT +
+			(actionCount - 1) * SidebarPart.FOOTER_ITEM_GAP +
+			SidebarPart.FOOTER_BOTTOM_MARGIN +
+			SidebarPart.FOOTER_BORDER_TOP
+		);
 	}
 
 	private updateFooterVisibility(): void {
@@ -252,11 +272,7 @@ export class SidebarPart extends AbstractPaneCompositePart {
 		const footerHeight = Math.min(height, this.getFooterHeight());
 
 		// Layout content with reduced height to account for footer
-		super.layout(
-			width,
-			height - footerHeight,
-			top, left
-		);
+		super.layout(width, height - footerHeight, top, left);
 
 		// Restore the full grid-allocated dimensions so that Part.relayout() works correctly.
 		Part.prototype.layout.call(this, width, height, top, left);
@@ -269,8 +285,8 @@ export class SidebarPart extends AbstractPaneCompositePart {
 	protected override createTitleLabel(_parent: HTMLElement): ICompositeTitleLabel {
 		// No title label in agent sessions sidebar
 		return {
-			updateTitle: () => { },
-			updateStyles: () => { }
+			updateTitle: () => {},
+			updateStyles: () => {}
 		};
 	}
 
@@ -284,7 +300,7 @@ export class SidebarPart extends AbstractPaneCompositePart {
 			orientation: ActionsOrientation.HORIZONTAL,
 			recomputeSizes: true,
 			activityHoverOptions: {
-				position: () => this.getCompositeBarPosition() === CompositeBarPosition.BOTTOM ? HoverPosition.ABOVE : HoverPosition.BELOW,
+				position: () => (this.getCompositeBarPosition() === CompositeBarPosition.BOTTOM ? HoverPosition.ABOVE : HoverPosition.BELOW)
 			},
 			fillExtraContextMenuActions: actions => {
 				if (this.getCompositeBarPosition() === CompositeBarPosition.TITLE) {

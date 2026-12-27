@@ -36,21 +36,23 @@ interface ILocalFormatHookMarkable {
  */
 export async function readLocalFormatHookEvents(uris: readonly URI[], fileService: IFileService): Promise<ResourceMap<readonly string[]>> {
 	const result = new ResourceMap<readonly string[]>();
-	await Promise.all(uris.map(async uri => {
-		if (result.has(uri)) {
-			return;
-		}
-		result.set(uri, []);
-		if (!hasReadableCustomizationContent(uri)) {
-			return;
-		}
-		try {
-			const content = await fileService.readFile(uri);
-			result.set(uri, getLocalFormatHookEvents(uri, parseJSONC(content.value.toString())));
-		} catch {
-			// Unreadable or invalid files are not marked.
-		}
-	}));
+	await Promise.all(
+		uris.map(async uri => {
+			if (result.has(uri)) {
+				return;
+			}
+			result.set(uri, []);
+			if (!hasReadableCustomizationContent(uri)) {
+				return;
+			}
+			try {
+				const content = await fileService.readFile(uri);
+				result.set(uri, getLocalFormatHookEvents(uri, parseJSONC(content.value.toString())));
+			} catch {
+				// Unreadable or invalid files are not marked.
+			}
+		})
+	);
 	return result;
 }
 
@@ -61,7 +63,12 @@ export async function readLocalFormatHookEvents(uris: readonly URI[], fileServic
  * `workspaceRootUri` (the workspace folder that contains the hook file) or next to the hook file
  * are included. Files that a script loads itself are not found.
  */
-export async function resolveHookCommandFiles(hookFileUri: URI, workspaceRootUri: URI | undefined, userHome: string, fileService: IFileService): Promise<URI[]> {
+export async function resolveHookCommandFiles(
+	hookFileUri: URI,
+	workspaceRootUri: URI | undefined,
+	userHome: string,
+	fileService: IFileService
+): Promise<URI[]> {
 	let json: unknown;
 	try {
 		json = parseJSONC((await fileService.readFile(hookFileUri)).value.toString());
@@ -80,8 +87,14 @@ export async function resolveHookCommandFiles(hookFileUri: URI, workspaceRootUri
 			const baseUri = hook.cwd ?? workspaceRootUri ?? dirname(hookFileUri);
 			for (const command of [hook.command, hook.windows, hook.linux, hook.osx]) {
 				for (const token of command ? getCommandPathTokens(command, userHome) : []) {
-					const uri = isAbsolute(token) ? URI.file(token).with({ scheme: baseUri.scheme, authority: baseUri.authority }) : joinPath(baseUri, token.replace(/\\/g, '/'));
-					if (!found.has(uri) && allowedRoots.some(root => extUriBiasedIgnorePathCase.isEqualOrParent(uri, root)) && await isRegularFile(uri, fileService)) {
+					const uri = isAbsolute(token)
+						? URI.file(token).with({ scheme: baseUri.scheme, authority: baseUri.authority })
+						: joinPath(baseUri, token.replace(/\\/g, '/'));
+					if (
+						!found.has(uri) &&
+						allowedRoots.some(root => extUriBiasedIgnorePathCase.isEqualOrParent(uri, root)) &&
+						(await isRegularFile(uri, fileService))
+					) {
 						found.set(uri, uri);
 					}
 				}
@@ -108,7 +121,10 @@ async function isRegularFile(uri: URI, fileService: IFileService): Promise<boole
 
 /** Explains that a user's own hook file is in the deprecated Local hook format and how to migrate it. */
 export function getLocalFormatHookMessage(): string {
-	return localize('localFormatHook', "This hook file uses the deprecated Local hook format and may not work in Copilot sessions. Migrate it with the agent from Migrations in a local Copilot session.");
+	return localize(
+		'localFormatHook',
+		'This hook file uses the deprecated Local hook format and may not work in Copilot sessions. Migrate it with the agent from Migrations in a local Copilot session.'
+	);
 }
 
 /**
@@ -120,7 +136,11 @@ export function getLocalFormatHookMessage(): string {
  * - Administrator, built-in and unidentified plugin hooks are not marked.
  * - Hooks that already report a problem keep it.
  */
-export async function markLocalFormatHookItems<T extends ILocalFormatHookMarkable>(items: readonly T[], plugins: readonly IAgentPlugin[], fileService: IFileService): Promise<T[]> {
+export async function markLocalFormatHookItems<T extends ILocalFormatHookMarkable>(
+	items: readonly T[],
+	plugins: readonly IAgentPlugin[],
+	fileService: IFileService
+): Promise<T[]> {
 	const candidates = items.filter(item => item.promptType === PromptsType.hook && item.status !== 'error' && item.status !== 'degraded');
 	if (candidates.length === 0) {
 		return [...items];
@@ -133,9 +153,13 @@ export async function markLocalFormatHookItems<T extends ILocalFormatHookMarkabl
 		if (item.organizationControl !== undefined || item.source === AICustomizationSources.builtin) {
 			continue;
 		}
-		const plugin = plugins.find(p => (item.pluginUri && extUriBiasedIgnorePathCase.isEqualOrParent(item.pluginUri, p.uri)) || extUriBiasedIgnorePathCase.isEqualOrParent(item.uri, p.uri));
+		const plugin = plugins.find(
+			p =>
+				(item.pluginUri && extUriBiasedIgnorePathCase.isEqualOrParent(item.pluginUri, p.uri)) ||
+				extUriBiasedIgnorePathCase.isEqualOrParent(item.uri, p.uri)
+		);
 		// A plugin hook whose plugin format is unknown is left alone rather than wrongly marked.
-		if (plugin ? plugin.format !== PluginFormat.Copilot : (!!item.pluginUri || item.source === AICustomizationSources.plugin)) {
+		if (plugin ? plugin.format !== PluginFormat.Copilot : !!item.pluginUri || item.source === AICustomizationSources.plugin) {
 			continue;
 		}
 		pluginByItem.set(item, plugin);
@@ -153,8 +177,12 @@ export async function markLocalFormatHookItems<T extends ILocalFormatHookMarkabl
 			status: 'degraded',
 			localFormatHook: true,
 			statusMessage: plugin
-				? localize('localFormatPluginHook', "The hooks in the {0} plugin use the deprecated Local hook format and may not work in Copilot sessions. Contact the plugin's publisher.", plugin.label)
-				: getLocalFormatHookMessage(),
+				? localize(
+						'localFormatPluginHook',
+						"The hooks in the {0} plugin use the deprecated Local hook format and may not work in Copilot sessions. Contact the plugin's publisher.",
+						plugin.label
+					)
+				: getLocalFormatHookMessage()
 		};
 	});
 }

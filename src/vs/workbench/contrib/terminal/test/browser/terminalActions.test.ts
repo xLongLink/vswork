@@ -34,7 +34,17 @@ import { IConfigurationResolverService } from '../../../../services/configuratio
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { AppearanceEditorInput } from '../../../../browser/appearanceCustomization/appearanceEditor.js';
-import { ITerminalServicesCollection, WorkspaceFolderCwdPair, createNewTerminal, shrinkWorkspaceFolderCwdPairs, getTerminalAppearanceOptions, ITerminalAppearanceCustomization, registerTerminalAppearanceActions, TerminalAppearanceCustomization, TerminalAppearanceMenuModality } from '../../browser/terminalActions.js';
+import {
+	ITerminalServicesCollection,
+	WorkspaceFolderCwdPair,
+	createNewTerminal,
+	shrinkWorkspaceFolderCwdPairs,
+	getTerminalAppearanceOptions,
+	ITerminalAppearanceCustomization,
+	registerTerminalAppearanceActions,
+	TerminalAppearanceCustomization,
+	TerminalAppearanceMenuModality
+} from '../../browser/terminalActions.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
@@ -43,7 +53,15 @@ import { NullTelemetryService, NullTelemetryServiceShape } from '../../../../../
 import { mixedAppearanceValue } from '../../../../browser/appearanceCustomization/appearanceCustomization.js';
 import { AppearanceCustomizationSettings } from '../../../../browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { getEditorTabContextMenuAdapter } from '../../../../browser/parts/editor/editorTabContextMenu.js';
-import { ITerminalConfigurationService, ITerminalEditingService, ITerminalEditorService, ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import {
+	ITerminalConfigurationService,
+	ITerminalEditingService,
+	ITerminalEditorService,
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalInstanceService,
+	ITerminalService
+} from '../../browser/terminal.js';
 import { InstanceContext, withTerminalAppearanceActions } from '../../browser/terminalContextMenu.js';
 import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 import { ITerminalProfileResolverService, ITerminalProfileService, TerminalCommandId } from '../../common/terminal.js';
@@ -53,16 +71,16 @@ function makeFakeFolder(name: string, uri: URI): IWorkspaceFolder {
 		name,
 		uri,
 		index: 0,
-		toResource: () => uri,
+		toResource: () => uri
 	};
 }
 
 function makePair(folder: IWorkspaceFolder, cwd?: URI | IWorkspaceFolder, isAbsolute?: boolean): WorkspaceFolderCwdPair {
 	return {
 		folder,
-		cwd: !cwd ? folder.uri : (cwd instanceof URI ? cwd : cwd.uri),
+		cwd: !cwd ? folder.uri : cwd instanceof URI ? cwd : cwd.uri,
 		isAbsolute: !!isAbsolute,
-		isOverridden: !!cwd && cwd.toString() !== folder.uri.toString(),
+		isOverridden: !!cwd && cwd.toString() !== folder.uri.toString()
 	};
 }
 
@@ -73,40 +91,111 @@ suite('terminalActions', () => {
 		teardown(() => sinon.restore());
 
 		function createTerminal(icon: TerminalIcon | undefined, color?: string, instanceId = 1): ITerminalInstance {
-			return new class extends mock<ITerminalInstance>() {
+			return new (class extends mock<ITerminalInstance>() {
 				override readonly instanceId = instanceId;
 				override readonly title = 'Build';
 				override icon = icon;
 				override color = color;
 				override resource = URI.from({ scheme: 'vscode-terminal', path: '/test/1' });
-				override async rename(name: string) { this.name = name; }
-				override async changeIcon(value: TerminalIcon | null) { this.icon = value ?? undefined; return value; }
-				override async changeColor(value: string | undefined) { this.color = value; return value; }
+				override async rename(name: string) {
+					this.name = name;
+				}
+				override async changeIcon(value: TerminalIcon | null) {
+					this.icon = value ?? undefined;
+					return value;
+				}
+				override async changeColor(value: string | undefined) {
+					this.color = value;
+					return value;
+				}
 				name = 'Build';
-			};
+			})();
 		}
 
 		function options(instances: ITerminalInstance[]) {
-			return getTerminalAppearanceOptions(instances, $('div'), 'terminal', 'command', error => { throw error; }, () => { });
+			return getTerminalAppearanceOptions(
+				instances,
+				$('div'),
+				'terminal',
+				'command',
+				error => {
+					throw error;
+				},
+				() => {}
+			);
 		}
 
 		test('the appearance items replace the Change Color... and Change Icon... items in place', () => {
 			const item = (id: string) => store.add(new Action(id));
 			const [color, icon, appearance] = [item('color'), item('icon'), item('appearance')];
-			const ids = (actions: readonly IAction[]) => actions.map(action => action instanceof Separator ? '---' : action.id);
-			deepStrictEqual({
-				tab: ids(withTerminalAppearanceActions([item(TerminalCommandId.ChangeColorActiveTab), item(TerminalCommandId.ChangeIconActiveTab), item(TerminalCommandId.RenameActiveTab)], [color, icon])),
-				editor: ids(withTerminalAppearanceActions([item('contributed'), new Separator(), item(TerminalCommandId.ChangeColor), item(TerminalCommandId.ChangeIcon), item(TerminalCommandId.Rename), item(TerminalCommandId.MoveToTerminalPanel)], [color, icon])),
-				separated: ids(withTerminalAppearanceActions([item(TerminalCommandId.ChangeColorActiveTab), item(TerminalCommandId.ChangeIconActiveTab), new Separator(), item(TerminalCommandId.Kill)], [color, icon])),
-				combinedTab: ids(withTerminalAppearanceActions([item(TerminalCommandId.ChangeColorActiveTab), item(TerminalCommandId.ChangeIconActiveTab), item(TerminalCommandId.RenameActiveTab)], [appearance])),
-				combinedEditor: ids(withTerminalAppearanceActions([item('contributed'), new Separator(), item(TerminalCommandId.ChangeColor), item(TerminalCommandId.ChangeIcon), item(TerminalCommandId.Rename)], [appearance])),
-			}, {
-				tab: ['color', 'icon'],
-				editor: ['contributed', '---', 'color', 'icon', TerminalCommandId.MoveToTerminalPanel],
-				separated: ['color', 'icon', '---', TerminalCommandId.Kill],
-				combinedTab: ['appearance'],
-				combinedEditor: ['contributed', '---', 'appearance'],
-			});
+			const ids = (actions: readonly IAction[]) => actions.map(action => (action instanceof Separator ? '---' : action.id));
+			deepStrictEqual(
+				{
+					tab: ids(
+						withTerminalAppearanceActions(
+							[
+								item(TerminalCommandId.ChangeColorActiveTab),
+								item(TerminalCommandId.ChangeIconActiveTab),
+								item(TerminalCommandId.RenameActiveTab)
+							],
+							[color, icon]
+						)
+					),
+					editor: ids(
+						withTerminalAppearanceActions(
+							[
+								item('contributed'),
+								new Separator(),
+								item(TerminalCommandId.ChangeColor),
+								item(TerminalCommandId.ChangeIcon),
+								item(TerminalCommandId.Rename),
+								item(TerminalCommandId.MoveToTerminalPanel)
+							],
+							[color, icon]
+						)
+					),
+					separated: ids(
+						withTerminalAppearanceActions(
+							[
+								item(TerminalCommandId.ChangeColorActiveTab),
+								item(TerminalCommandId.ChangeIconActiveTab),
+								new Separator(),
+								item(TerminalCommandId.Kill)
+							],
+							[color, icon]
+						)
+					),
+					combinedTab: ids(
+						withTerminalAppearanceActions(
+							[
+								item(TerminalCommandId.ChangeColorActiveTab),
+								item(TerminalCommandId.ChangeIconActiveTab),
+								item(TerminalCommandId.RenameActiveTab)
+							],
+							[appearance]
+						)
+					),
+					combinedEditor: ids(
+						withTerminalAppearanceActions(
+							[
+								item('contributed'),
+								new Separator(),
+								item(TerminalCommandId.ChangeColor),
+								item(TerminalCommandId.ChangeIcon),
+								item(TerminalCommandId.Rename)
+							],
+							[appearance]
+						)
+					)
+				},
+				{
+					tab: ['color', 'icon'],
+					editor: ['contributed', '---', 'color', 'icon', TerminalCommandId.MoveToTerminalPanel],
+					separated: ['color', 'icon', '---', TerminalCommandId.Kill],
+					combinedTab: ['appearance'],
+					combinedEditor: ['contributed', '---', 'appearance']
+				}
+			);
 		});
 
 		test('an editor tab context menu shows the rows for its clicked terminal and keeps the commands without one', () => {
@@ -118,31 +207,72 @@ suite('terminalActions', () => {
 					calls.push(`${instances.map(instance => instance.instanceId).join()} ${entryPoint} ${focusTarget.className} ${JSON.stringify(anchor)}`);
 					return [store.add(new Action('color')), store.add(new Action('icon'))].map(action => {
 						const dispose = action.dispose.bind(action);
-						return Object.assign(action, { dispose: () => { calls.push(`dispose ${action.id}`); dispose(); } }) as unknown as MenuContentAction;
+						return Object.assign(action, {
+							dispose: () => {
+								calls.push(`dispose ${action.id}`);
+								dispose();
+							}
+						}) as unknown as MenuContentAction;
 					});
 				}
 			};
 			instantiationService.stub(ITerminalAppearanceCustomization, customization);
 			store.add(registerTerminalAppearanceActions());
 			const adapter = instantiationService.createInstance(getEditorTabContextMenuAdapter(TerminalEditorInput.ID)!);
-			const editorFor = (instance: ITerminalInstance | undefined) => Object.defineProperty(Object.create(TerminalEditorInput.prototype), 'terminalInstance', { value: instance }) as TerminalEditorInput;
-			const actions = [store.add(new Action('contributed')), new Separator(), store.add(new Action(TerminalCommandId.ChangeColor)), store.add(new Action(TerminalCommandId.ChangeIcon)), store.add(new Action(TerminalCommandId.Rename))];
-			const ids = (adapted: { actions: readonly IAction[] } | undefined) => adapted?.actions.map(action => action instanceof Separator ? '---' : action.id);
+			const editorFor = (instance: ITerminalInstance | undefined) =>
+				Object.defineProperty(Object.create(TerminalEditorInput.prototype), 'terminalInstance', { value: instance }) as TerminalEditorInput;
+			const actions = [
+				store.add(new Action('contributed')),
+				new Separator(),
+				store.add(new Action(TerminalCommandId.ChangeColor)),
+				store.add(new Action(TerminalCommandId.ChangeIcon)),
+				store.add(new Action(TerminalCommandId.Rename))
+			];
+			const ids = (adapted: { actions: readonly IAction[] } | undefined) =>
+				adapted?.actions.map(action => (action instanceof Separator ? '---' : action.id));
 			// The clicked tab is not the active editor; its terminal is the target
-			const pointer = adapter.adapt({ editor: editorFor(createTerminal(Codicon.tools, undefined, 2)), actions, tab: $('div.tab'), anchor: $('div.anchor'), fromKeyboard: false });
+			const pointer = adapter.adapt({
+				editor: editorFor(createTerminal(Codicon.tools, undefined, 2)),
+				actions,
+				tab: $('div.tab'),
+				anchor: $('div.anchor'),
+				fromKeyboard: false
+			});
 			const pointerIds = ids(pointer);
 			pointer?.dispose();
-			const keyboard = adapter.adapt({ editor: editorFor(createTerminal(Codicon.tools, undefined, 3)), actions, tab: $('div.tab'), anchor: new StandardMouseEvent(mainWindow, new MouseEvent('contextmenu', { clientX: 10, clientY: 20 })), fromKeyboard: true });
+			const keyboard = adapter.adapt({
+				editor: editorFor(createTerminal(Codicon.tools, undefined, 3)),
+				actions,
+				tab: $('div.tab'),
+				anchor: new StandardMouseEvent(mainWindow, new MouseEvent('contextmenu', { clientX: 10, clientY: 20 })),
+				fromKeyboard: true
+			});
 			keyboard?.dispose();
 			const withoutInstance = adapter.adapt({ editor: editorFor(undefined), actions, tab: $('div.tab'), anchor: $('div.anchor'), fromKeyboard: false });
 			customization.enabled = false;
-			const withoutAppearanceItems = adapter.adapt({ editor: editorFor(createTerminal(Codicon.tools, undefined, 4)), actions, tab: $('div.tab'), anchor: $('div.anchor'), fromKeyboard: false });
-			deepStrictEqual({ pointerIds, calls, withoutInstance, withoutAppearanceItems }, {
-				pointerIds: ['contributed', '---', 'color', 'icon'],
-				calls: ['2 pointerContext tab undefined', 'dispose color', 'dispose icon', '3 keyboardContext tab {"x":10,"y":20}', 'dispose color', 'dispose icon'],
-				withoutInstance: undefined,
-				withoutAppearanceItems: undefined,
+			const withoutAppearanceItems = adapter.adapt({
+				editor: editorFor(createTerminal(Codicon.tools, undefined, 4)),
+				actions,
+				tab: $('div.tab'),
+				anchor: $('div.anchor'),
+				fromKeyboard: false
 			});
+			deepStrictEqual(
+				{ pointerIds, calls, withoutInstance, withoutAppearanceItems },
+				{
+					pointerIds: ['contributed', '---', 'color', 'icon'],
+					calls: [
+						'2 pointerContext tab undefined',
+						'dispose color',
+						'dispose icon',
+						'3 keyboardContext tab {"x":10,"y":20}',
+						'dispose color',
+						'dispose icon'
+					],
+					withoutInstance: undefined,
+					withoutAppearanceItems: undefined
+				}
+			);
 		});
 
 		test('aliases open the requested row for the clicked or selected terminals', async () => {
@@ -153,7 +283,7 @@ suite('terminalActions', () => {
 			instantiationService.stub(ITerminalService, {
 				activeInstance: active,
 				getInstanceFromResource: () => clicked,
-				getInstanceFromId: id => id === 1 ? active : clicked,
+				getInstanceFromId: id => (id === 1 ? active : clicked)
 			});
 			instantiationService.stub(ITerminalConfigurationService, {});
 			instantiationService.stub(ITerminalGroupService, {});
@@ -164,7 +294,9 @@ suite('terminalActions', () => {
 			instantiationService.stub(ITerminalProfileResolverService, {});
 			instantiationService.stub(ITerminalAppearanceCustomization, {
 				enabled: true,
-				show: (instances, control) => { calls.push({ instances, control }); }
+				show: (instances, control) => {
+					calls.push({ instances, control });
+				}
 			});
 			store.add(registerTerminalAppearanceActions());
 			// An inactive editor tab passes its resource; the clicked terminal is the target, not the active one
@@ -176,23 +308,32 @@ suite('terminalActions', () => {
 				await instantiationService.invokeFunction(CommandsRegistry.getCommand(id)!.handler, context[0], context);
 			}
 			deepStrictEqual(calls, [
-				{ instances: [clicked], control: 'icon' }, { instances: [clicked], control: 'color' },
-				{ instances: [active, clicked], control: 'icon' }, { instances: [active, clicked], control: 'color' },
+				{ instances: [clicked], control: 'icon' },
+				{ instances: [clicked], control: 'color' },
+				{ instances: [active, clicked], control: 'icon' },
+				{ instances: [active, clicked], control: 'color' }
 			]);
 		});
 
 		test('without the appearance items, the commands open the Change Icon... and Change Color... quick picks', async () => {
 			const instantiationService = store.add(new TestInstantiationService());
 			const calls: string[] = [];
-			const record = (instance: ITerminalInstance) => Object.assign(instance, {
-				changeIcon: async () => { calls.push(`${instance.instanceId} icon`); return undefined; },
-				changeColor: async () => { calls.push(`${instance.instanceId} color`); return undefined; },
-			});
+			const record = (instance: ITerminalInstance) =>
+				Object.assign(instance, {
+					changeIcon: async () => {
+						calls.push(`${instance.instanceId} icon`);
+						return undefined;
+					},
+					changeColor: async () => {
+						calls.push(`${instance.instanceId} color`);
+						return undefined;
+					}
+				});
 			const active = record(createTerminal(Codicon.terminal));
 			const clicked = record(createTerminal(Codicon.tools, undefined, 2));
 			instantiationService.stub(ITerminalService, {
 				activeInstance: active,
-				getInstanceFromResource: resource => resource ? clicked : undefined,
+				getInstanceFromResource: resource => (resource ? clicked : undefined)
 			});
 			instantiationService.stub(ITerminalConfigurationService, {});
 			// The inline tab's menu acts on the active terminal
@@ -204,7 +345,9 @@ suite('terminalActions', () => {
 			instantiationService.stub(ITerminalProfileResolverService, {});
 			instantiationService.stub(ITerminalAppearanceCustomization, {
 				enabled: false,
-				show: () => { calls.push('appearance'); }
+				show: () => {
+					calls.push('appearance');
+				}
 			});
 			store.add(registerTerminalAppearanceActions());
 			for (const id of [TerminalCommandId.ChangeIcon, TerminalCommandId.ChangeColor]) {
@@ -218,34 +361,52 @@ suite('terminalActions', () => {
 
 		test('multi-selection exposes mixed values and no name field', () => {
 			const result = options([createTerminal(Codicon.tools, 'terminal.ansiRed'), createTerminal(Codicon.debug, 'terminal.ansiBrightBlue')]);
-			deepStrictEqual({
-				name: result.name,
-				appearance: result.appearance,
-				count: result.targetCount,
-				capabilities: result.capabilities,
-			}, {
-				name: undefined,
-				appearance: { icon: mixedAppearanceValue, color: mixedAppearanceValue },
-				count: 2,
-				capabilities: { name: false, customColor: false, emoji: false },
-			});
+			deepStrictEqual(
+				{
+					name: result.name,
+					appearance: result.appearance,
+					count: result.targetCount,
+					capabilities: result.capabilities
+				},
+				{
+					name: undefined,
+					appearance: { icon: mixedAppearanceValue, color: mixedAppearanceValue },
+					count: 2,
+					capabilities: { name: false, customColor: false, emoji: false }
+				}
+			);
 		});
 
 		test('offers the shared bright presets and names the normal ANSI colors', () => {
 			const result = options([createTerminal(Codicon.tools)]);
-			deepStrictEqual({
-				palette: result.palette.map(color => `${color.id} ${color.label}`),
-				otherColors: result.otherColors?.map(color => `${color.id} ${color.label}`),
-			}, {
-				palette: [
-					'terminal.ansiBrightRed Red', 'terminal.ansiBrightYellow Yellow', 'terminal.ansiBrightGreen Green', 'terminal.ansiBrightCyan Cyan',
-					'terminal.ansiBrightBlue Blue', 'terminal.ansiBrightMagenta Magenta', 'terminal.ansiBrightBlack Gray', 'terminal.ansiBrightWhite White',
-				],
-				otherColors: [
-					'terminal.ansiBlack Black', 'terminal.ansiRed Dark Red', 'terminal.ansiGreen Dark Green', 'terminal.ansiYellow Dark Yellow',
-					'terminal.ansiBlue Dark Blue', 'terminal.ansiMagenta Dark Magenta', 'terminal.ansiCyan Dark Cyan', 'terminal.ansiWhite Light Gray',
-				],
-			});
+			deepStrictEqual(
+				{
+					palette: result.palette.map(color => `${color.id} ${color.label}`),
+					otherColors: result.otherColors?.map(color => `${color.id} ${color.label}`)
+				},
+				{
+					palette: [
+						'terminal.ansiBrightRed Red',
+						'terminal.ansiBrightYellow Yellow',
+						'terminal.ansiBrightGreen Green',
+						'terminal.ansiBrightCyan Cyan',
+						'terminal.ansiBrightBlue Blue',
+						'terminal.ansiBrightMagenta Magenta',
+						'terminal.ansiBrightBlack Gray',
+						'terminal.ansiBrightWhite White'
+					],
+					otherColors: [
+						'terminal.ansiBlack Black',
+						'terminal.ansiRed Dark Red',
+						'terminal.ansiGreen Dark Green',
+						'terminal.ansiYellow Dark Yellow',
+						'terminal.ansiBlue Dark Blue',
+						'terminal.ansiMagenta Dark Magenta',
+						'terminal.ansiCyan Dark Cyan',
+						'terminal.ansiWhite Light Gray'
+					]
+				}
+			);
 		});
 
 		test('a color edit preserves distinct icons across the selection', async () => {
@@ -254,10 +415,13 @@ suite('terminalActions', () => {
 			const result = options(terminals);
 			result.apply({ color: 'terminal.ansiBrightYellow' });
 			await timeout(0);
-			deepStrictEqual(terminals.map(terminal => ({ icon: terminal.icon, color: terminal.color })), [
-				{ icon: Codicon.tools, color: 'terminal.ansiBrightYellow' },
-				{ icon: profileIcon, color: 'terminal.ansiBrightYellow' },
-			]);
+			deepStrictEqual(
+				terminals.map(terminal => ({ icon: terminal.icon, color: terminal.color })),
+				[
+					{ icon: Codicon.tools, color: 'terminal.ansiBrightYellow' },
+					{ icon: profileIcon, color: 'terminal.ansiBrightYellow' }
+				]
+			);
 		});
 
 		test('resetting one property keeps the other and the name for every selected terminal', async () => {
@@ -272,16 +436,19 @@ suite('terminalActions', () => {
 			await timeout(0);
 			result.resetProperty('icon');
 			await timeout(0);
-			deepStrictEqual({ afterColorReset, afterIconReset: state() }, {
-				afterColorReset: [
-					{ icon: Codicon.tools, color: undefined, title: 'Build' },
-					{ icon: profileIcon, color: undefined, title: 'Build' },
-				],
-				afterIconReset: [
-					{ icon: undefined, color: 'terminal.ansiGreen', title: 'Build' },
-					{ icon: undefined, color: 'terminal.ansiGreen', title: 'Build' },
-				],
-			});
+			deepStrictEqual(
+				{ afterColorReset, afterIconReset: state() },
+				{
+					afterColorReset: [
+						{ icon: Codicon.tools, color: undefined, title: 'Build' },
+						{ icon: profileIcon, color: undefined, title: 'Build' }
+					],
+					afterIconReset: [
+						{ icon: undefined, color: 'terminal.ansiGreen', title: 'Build' },
+						{ icon: undefined, color: 'terminal.ansiGreen', title: 'Build' }
+					]
+				}
+			);
 		});
 		test('equal URI icons are not mixed', () => {
 			const uri = URI.file('/profile.svg');
@@ -297,29 +464,44 @@ suite('terminalActions', () => {
 			instantiationService.stub(IConfigurationService, configurationService);
 			instantiationService.stub(INotificationService, {});
 			instantiationService.stub(IContextMenuService, { onDidShowContextMenu: shown.event, onDidHideContextMenu: hidden.event });
-			instantiationService.stub(ITelemetryService, new class extends NullTelemetryServiceShape {
-				override publicLog2(name?: string, data?: object): void { events.push({ name, data }); }
-			});
+			instantiationService.stub(
+				ITelemetryService,
+				new (class extends NullTelemetryServiceShape {
+					override publicLog2(name?: string, data?: object): void {
+						events.push({ name, data });
+					}
+				})()
+			);
 			store.add(instantiationService.createInstance(TerminalAppearanceMenuModality));
 			instantiationService.stub(IEditorService, {
 				openEditor: async input => {
-					if (!(input instanceof AppearanceEditorInput)) { throw new Error('Expected appearance editor'); }
+					if (!(input instanceof AppearanceEditorInput)) {
+						throw new Error('Expected appearance editor');
+					}
 					store.add(input);
 					input.options.appearance.onClose({
-						hadChanges: false, changedParts: [], iconKind: 'default', colorKind: 'default', durationMs: 100,
-						interactionCount: 2, pointerInteractionCount: 0, keyboardInteractionCount: 0, usedIconFilter: false, usedCustomColor: false,
+						hadChanges: false,
+						changedParts: [],
+						iconKind: 'default',
+						colorKind: 'default',
+						durationMs: 100,
+						interactionCount: 2,
+						pointerInteractionCount: 0,
+						keyboardInteractionCount: 0,
+						usedIconFilter: false,
+						usedCustomColor: false
 					});
 					return undefined;
 				}
 			});
 			const customization = store.add(instantiationService.createInstance(TerminalAppearanceCustomization));
-			const terminal = new class extends mock<ITerminalInstance>() {
+			const terminal = new (class extends mock<ITerminalInstance>() {
 				override readonly target = TerminalLocation.Editor;
 				override readonly domElement = $('div');
 				override readonly resource = URI.from({ scheme: Schemas.vscodeTerminal, path: '/test/1' });
 				override readonly title = 'Build';
 				override readonly icon = Codicon.terminal;
-			};
+			})();
 			for (const pointer of [false, true]) {
 				shown.fire();
 				mainWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
@@ -341,10 +523,13 @@ suite('terminalActions', () => {
 			mainWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 			hidden.fire();
 			customization.show([terminal], undefined, true);
-			deepStrictEqual(events, ['keyboardContext', 'pointerContext', 'pointerContext', 'command', 'pointerContext'].map(entryPoint => ({
-				name: 'appearanceCustomizationDismissed',
-				data: { surface: 'terminalEditor', entryPoint, durationMs: 100, hadChanges: false },
-			})));
+			deepStrictEqual(
+				events,
+				['keyboardContext', 'pointerContext', 'pointerContext', 'command', 'pointerContext'].map(entryPoint => ({
+					name: 'appearanceCustomizationDismissed',
+					data: { surface: 'terminalEditor', entryPoint, durationMs: 100, hadChanges: false }
+				}))
+			);
 		});
 
 		test('commands return focus to where they were invoked while menus return it to the terminal tab', () => {
@@ -355,7 +540,9 @@ suite('terminalActions', () => {
 			const focusTargets: string[] = [];
 			instantiationService.stub(IEditorService, {
 				openEditor: async input => {
-					if (!(input instanceof AppearanceEditorInput)) { throw new Error('Expected appearance editor'); }
+					if (!(input instanceof AppearanceEditorInput)) {
+						throw new Error('Expected appearance editor');
+					}
 					store.add(input);
 					focusTargets.push(input.options.appearance.focusTarget.className);
 					return undefined;
@@ -366,13 +553,13 @@ suite('terminalActions', () => {
 			container.appendChild($('.tab', { 'data-resource-name': '1' }, $('.terminal-tab')));
 			const input = container.appendChild($<HTMLInputElement>('input.terminal-input'));
 			const customization = store.add(instantiationService.createInstance(TerminalAppearanceCustomization));
-			const terminal = new class extends mock<ITerminalInstance>() {
+			const terminal = new (class extends mock<ITerminalInstance>() {
 				override readonly target = TerminalLocation.Editor;
 				override readonly domElement = $('div');
 				override readonly resource = URI.from({ scheme: Schemas.vscodeTerminal, path: '/test/1' });
 				override readonly title = 'Build';
 				override readonly icon = Codicon.terminal;
-			};
+			})();
 			input.focus();
 			customization.show([terminal]);
 			customization.show([terminal], undefined, true);
@@ -386,15 +573,33 @@ suite('terminalActions', () => {
 			const events: { name: string | undefined; data: object | undefined }[] = [];
 			instantiationService.stub(IConfigurationService, new TestConfigurationService());
 			instantiationService.stub(INotificationService, {});
-			instantiationService.stub(ITelemetryService, new class extends NullTelemetryServiceShape {
-				override publicLog2(name?: string, data?: object): void { events.push({ name, data }); }
-			});
+			instantiationService.stub(
+				ITelemetryService,
+				new (class extends NullTelemetryServiceShape {
+					override publicLog2(name?: string, data?: object): void {
+						events.push({ name, data });
+					}
+				})()
+			);
 
-			const summary = { hadChanges: false, changedParts: [], iconKind: 'default', colorKind: 'default', durationMs: 100, interactionCount: 1, pointerInteractionCount: 0, keyboardInteractionCount: 0, usedIconFilter: false, usedCustomColor: false } as const;
+			const summary = {
+				hadChanges: false,
+				changedParts: [],
+				iconKind: 'default',
+				colorKind: 'default',
+				durationMs: 100,
+				interactionCount: 1,
+				pointerInteractionCount: 0,
+				keyboardInteractionCount: 0,
+				usedIconFilter: false,
+				usedCustomColor: false
+			} as const;
 			const opened: string[] = [];
 			instantiationService.stub(IEditorService, {
 				openEditor: async input => {
-					if (!(input instanceof AppearanceEditorInput)) { throw new Error('Expected appearance editor'); }
+					if (!(input instanceof AppearanceEditorInput)) {
+						throw new Error('Expected appearance editor');
+					}
 					store.add(input);
 					opened.push(input.options.appearance.focusTarget.className);
 					input.options.appearance.onClose(summary);
@@ -408,13 +613,21 @@ suite('terminalActions', () => {
 			const [keyboard] = customization.createMenuActions([terminal], $('div.keyboard-tab'), 'keyboardContext').map(action => store.add(action));
 			const beforeRun = [...opened];
 			await keyboard.run();
-			deepStrictEqual({ beforeRun, opened, labels: [pointer.label, keyboard.label], flyout: keyboard instanceof MenuContentAction, events }, {
-				beforeRun: [], opened: ['keyboard-tab'], labels: ['Edit Tab...', 'Edit Tab...'], flyout: false,
-				events: [{
-					name: 'appearanceCustomizationDismissed',
-					data: { surface: 'terminalPanel', entryPoint: 'keyboardContext', durationMs: 100, hadChanges: false },
-				}],
-			});
+			deepStrictEqual(
+				{ beforeRun, opened, labels: [pointer.label, keyboard.label], flyout: keyboard instanceof MenuContentAction, events },
+				{
+					beforeRun: [],
+					opened: ['keyboard-tab'],
+					labels: ['Edit Tab...', 'Edit Tab...'],
+					flyout: false,
+					events: [
+						{
+							name: 'appearanceCustomizationDismissed',
+							data: { surface: 'terminalPanel', entryPoint: 'keyboardContext', durationMs: 100, hadChanges: false }
+						}
+					]
+				}
+			);
 		});
 
 		test('saving the shared editor preserves untouched names and mixed appearance', async () => {
@@ -425,7 +638,9 @@ suite('terminalActions', () => {
 			let editor: AppearanceEditorInput | undefined;
 			instantiationService.stub(IEditorService, {
 				openEditor: async input => {
-					if (!(input instanceof AppearanceEditorInput)) { throw new Error('Expected appearance editor'); }
+					if (!(input instanceof AppearanceEditorInput)) {
+						throw new Error('Expected appearance editor');
+					}
 					store.add(input);
 					editor = input;
 					return undefined;
@@ -434,7 +649,9 @@ suite('terminalActions', () => {
 			const terminals = [createTerminal(Codicon.tools, 'terminal.ansiRed'), createTerminal(Codicon.debug, 'terminal.ansiBlue')];
 			const renames: (string | undefined)[] = [];
 			for (const terminal of terminals) {
-				terminal.rename = async name => { renames.push(name); };
+				terminal.rename = async name => {
+					renames.push(name);
+				};
 			}
 			const customization = store.add(instantiationService.createInstance(TerminalAppearanceCustomization));
 			const action = store.add(customization.createMenuActions(terminals, $('div'), 'keyboardContext')[0]);
@@ -443,11 +660,20 @@ suite('terminalActions', () => {
 			await options.save({ name: 'Build', icon: mixedAppearanceValue, color: 'terminal.ansiBrightYellow', submitting: false, canSubmit: true }, false);
 			const afterColor = terminals.map(terminal => ({ icon: terminal.icon, color: terminal.color }));
 			await options.save({ name: '', icon: undefined, color: undefined, submitting: false, canSubmit: true }, true);
-			deepStrictEqual({ afterColor, renames, reset: terminals.map(terminal => ({ icon: terminal.icon, color: terminal.color })) }, {
-				afterColor: [{ icon: Codicon.tools, color: 'terminal.ansiBrightYellow' }, { icon: Codicon.debug, color: 'terminal.ansiBrightYellow' }],
-				renames: [undefined, undefined],
-				reset: [{ icon: undefined, color: undefined }, { icon: undefined, color: undefined }],
-			});
+			deepStrictEqual(
+				{ afterColor, renames, reset: terminals.map(terminal => ({ icon: terminal.icon, color: terminal.color })) },
+				{
+					afterColor: [
+						{ icon: Codicon.tools, color: 'terminal.ansiBrightYellow' },
+						{ icon: Codicon.debug, color: 'terminal.ansiBrightYellow' }
+					],
+					renames: [undefined, undefined],
+					reset: [
+						{ icon: undefined, color: undefined },
+						{ icon: undefined, color: undefined }
+					]
+				}
+			);
 		});
 	});
 
@@ -514,14 +740,14 @@ suite('terminalActions', () => {
 			const instantiationService = new InstantiationService(services, true);
 			services.set(IInstantiationService, instantiationService);
 			services.set(IWorkspaceContextService, {
-				getWorkspace: () => ({ folders: [a, b] }),
+				getWorkspace: () => ({ folders: [a, b] })
 			} as unknown as IWorkspaceContextService);
 			services.set(ICommandService, {} as ICommandService);
 			services.set(IEditorGroupsService, {} as IEditorGroupsService);
 			services.set(IConfigurationService, new TestConfigurationService());
 			services.set(IConfigurationResolverService, {} as IConfigurationResolverService);
 			services.set(ILabelService, {
-				getUriLabel: (uri: URI) => uri.fsPath,
+				getUriLabel: (uri: URI) => uri.fsPath
 			} as unknown as ILabelService);
 			services.set(IModelService, {} as IModelService);
 			services.set(ILanguageService, {} as ILanguageService);
@@ -529,7 +755,7 @@ suite('terminalActions', () => {
 				pick: async (picks: Array<{ pair: WorkspaceFolderCwdPair }>) => {
 					pickCalled = true;
 					return picks[1];
-				},
+				}
 			} as unknown as IQuickInputService);
 
 			const terminalServices = {
@@ -539,17 +765,17 @@ suite('terminalActions', () => {
 					getPanelDefaultCwd: () => undefined,
 					createTerminal: async (opts: unknown) => {
 						createdOptions.push(opts);
-						return { focus: async () => { } };
+						return { focus: async () => {} };
 					},
-					setActiveInstance: () => { },
-					focusInstance: () => { },
+					setActiveInstance: () => {},
+					focusInstance: () => {}
 				},
 				configService: {
-					defaultLocation: TerminalLocation.Panel,
+					defaultLocation: TerminalLocation.Panel
 				},
 				groupService: {
-					showPanel: async () => { },
-				},
+					showPanel: async () => {}
+				}
 			} as unknown as ITerminalServicesCollection;
 
 			await instantiationService.invokeFunction(accessor => createNewTerminal(terminalServices, accessor));

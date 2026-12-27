@@ -24,7 +24,6 @@ import { IFilesConfigurationService } from '../../../services/filesConfiguration
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 
 export class ExplorerModel implements IDisposable {
-
 	private _roots!: ExplorerItem[];
 	private _listener: IDisposable;
 	private readonly _onDidChangeRoots = new Emitter<void>();
@@ -34,10 +33,14 @@ export class ExplorerModel implements IDisposable {
 		private readonly uriIdentityService: IUriIdentityService,
 		fileService: IFileService,
 		configService: IConfigurationService,
-		filesConfigService: IFilesConfigurationService,
+		filesConfigService: IFilesConfigurationService
 	) {
-		const setRoots = () => this._roots = this.contextService.getWorkspace().folders
-			.map(folder => new ExplorerItem(folder.uri, fileService, configService, filesConfigService, undefined, true, false, false, false, folder.name));
+		const setRoots = () =>
+			(this._roots = this.contextService
+				.getWorkspace()
+				.folders.map(
+					folder => new ExplorerItem(folder.uri, fileService, configService, filesConfigService, undefined, true, false, false, false, folder.name)
+				));
 		setRoots();
 
 		this._listener = this.contextService.onDidChangeWorkspaceFolders(() => {
@@ -140,7 +143,7 @@ export class ExplorerItem {
 	}
 
 	get hasNests() {
-		return !!(this.nestedChildren?.length);
+		return !!this.nestedChildren?.length;
 	}
 
 	get isDirectoryResolved(): boolean {
@@ -201,7 +204,12 @@ export class ExplorerItem {
 		// inputs are unchanged. URIs are immutable, so it is enough to compare them by reference.
 		const rootResource = this.root.resource;
 		const markedAsFiltered = this.isMarkedAsFiltered();
-		if (this._id === undefined || this._idResource !== this.resource || this._idRootResource !== rootResource || this._idMarkedAsFiltered !== markedAsFiltered) {
+		if (
+			this._id === undefined ||
+			this._idResource !== this.resource ||
+			this._idRootResource !== rootResource ||
+			this._idMarkedAsFiltered !== markedAsFiltered
+		) {
 			let id = rootResource.toString() + '::' + this.resource.toString();
 
 			if (markedAsFiltered) {
@@ -225,18 +233,40 @@ export class ExplorerItem {
 		return this === this.root;
 	}
 
-	static create(fileService: IFileService, configService: IConfigurationService, filesConfigService: IFilesConfigurationService, raw: IFileStat, parent: ExplorerItem | undefined, resolveTo?: readonly URI[]): ExplorerItem {
-		const stat = new ExplorerItem(raw.resource, fileService, configService, filesConfigService, parent, raw.isDirectory, raw.isSymbolicLink, raw.readonly, raw.locked, raw.name, raw.mtime, !raw.isFile && !raw.isDirectory);
+	static create(
+		fileService: IFileService,
+		configService: IConfigurationService,
+		filesConfigService: IFilesConfigurationService,
+		raw: IFileStat,
+		parent: ExplorerItem | undefined,
+		resolveTo?: readonly URI[]
+	): ExplorerItem {
+		const stat = new ExplorerItem(
+			raw.resource,
+			fileService,
+			configService,
+			filesConfigService,
+			parent,
+			raw.isDirectory,
+			raw.isSymbolicLink,
+			raw.readonly,
+			raw.locked,
+			raw.name,
+			raw.mtime,
+			!raw.isFile && !raw.isDirectory
+		);
 
 		// Recursively add children if present
 		if (stat.isDirectory) {
-
 			// isDirectoryResolved is a very important indicator in the stat model that tells if the folder was fully resolved
 			// the folder is fully resolved if either it has a list of children or the client requested this by using the resolveTo
 			// array of resource path to resolve.
-			stat._isDirectoryResolved = !!raw.children || (!!resolveTo && resolveTo.some((r) => {
-				return isEqualOrParent(r, stat.resource);
-			}));
+			stat._isDirectoryResolved =
+				!!raw.children ||
+				(!!resolveTo &&
+					resolveTo.some(r => {
+						return isEqualOrParent(r, stat.resource);
+					}));
 
 			// Recurse into children
 			if (raw.children) {
@@ -280,7 +310,6 @@ export class ExplorerItem {
 
 		// Merge Children if resolved
 		if (mergingDirectories && disk._isDirectoryResolved) {
-
 			// Map resource => stat
 			const oldLocalChildren = new ResourceMap<ExplorerItem>();
 			local.children.forEach(child => {
@@ -379,7 +408,8 @@ export class ExplorerItem {
 
 				const nested = this.fileNester.nest(
 					fileChildren.map(([name]) => name),
-					this.getPlatformAwareName(this.name));
+					this.getPlatformAwareName(this.name)
+				);
 
 				for (const [fileEntryName, fileEntryItem] of fileChildren) {
 					const nestedItems = nested.get(fileEntryName);
@@ -413,14 +443,24 @@ export class ExplorerItem {
 		if (!this.root._fileNester) {
 			const nestingConfig = this.configService.getValue<IFilesConfiguration>({ resource: this.root.resource }).explorer.fileNesting;
 			const patterns = Object.entries(nestingConfig.patterns)
-				.filter(entry =>
-					typeof (entry[0]) === 'string' && typeof (entry[1]) === 'string' && entry[0] && entry[1])
-				.map(([parentPattern, childrenPatterns]) =>
-					[
-						this.getPlatformAwareName(parentPattern.trim()),
-						childrenPatterns.split(',').map(p => this.getPlatformAwareName(p.trim().replace(/\u200b/g, '').trim()))
-							.filter(p => p !== '')
-					] as [string, string[]]);
+				.filter(entry => typeof entry[0] === 'string' && typeof entry[1] === 'string' && entry[0] && entry[1])
+				.map(
+					([parentPattern, childrenPatterns]) =>
+						[
+							this.getPlatformAwareName(parentPattern.trim()),
+							childrenPatterns
+								.split(',')
+								.map(p =>
+									this.getPlatformAwareName(
+										p
+											.trim()
+											.replace(/\u200b/g, '')
+											.trim()
+									)
+								)
+								.filter(p => p !== '')
+						] as [string, string[]]
+				);
 
 			this.root._fileNester = new ExplorerFileNestingTrie(patterns);
 		}
@@ -476,7 +516,6 @@ export class ExplorerItem {
 	 * so that the path property can be updated properly.
 	 */
 	rename(renamedStat: { name: string; mtime?: number }): void {
-
 		// Merge a subset of Properties that can change on rename
 		this.updateName(renamedStat.name);
 		this._mtime = renamedStat.mtime;
@@ -493,8 +532,12 @@ export class ExplorerItem {
 		// Return if path found
 		// For performance reasons try to do the comparison as fast as possible
 		const ignoreCase = !this.fileService.hasCapability(resource, FileSystemProviderCapabilities.PathCaseSensitive);
-		if (resource && this.resource.scheme === resource.scheme && equalsIgnoreCase(this.resource.authority, resource.authority) &&
-			(ignoreCase ? startsWithIgnoreCase(resource.path, this.resource.path) : resource.path.startsWith(this.resource.path))) {
+		if (
+			resource &&
+			this.resource.scheme === resource.scheme &&
+			equalsIgnoreCase(this.resource.authority, resource.authority) &&
+			(ignoreCase ? startsWithIgnoreCase(resource.path, this.resource.path) : resource.path.startsWith(this.resource.path))
+		) {
 			return this.findByPath(rtrim(resource.path, posix.sep), this.resource.path.length, ignoreCase);
 		}
 
@@ -549,7 +592,13 @@ export class ExplorerItem {
 }
 
 export class NewExplorerItem extends ExplorerItem {
-	constructor(fileService: IFileService, configService: IConfigurationService, filesConfigService: IFilesConfigurationService, parent: ExplorerItem, isDirectory: boolean) {
+	constructor(
+		fileService: IFileService,
+		configService: IConfigurationService,
+		filesConfigService: IFilesConfigurationService,
+		parent: ExplorerItem,
+		isDirectory: boolean
+	) {
 		super(URI.file(''), fileService, configService, filesConfigService, parent, isDirectory);
 		this._isDirectoryResolved = true;
 	}

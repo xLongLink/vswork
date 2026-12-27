@@ -10,12 +10,14 @@ import { ExtHostNotebookController } from './extHostNotebook.js';
 import { ExtHostNotebookEditor } from './extHostNotebookEditor.js';
 import * as vscode from 'vscode';
 
-
 export class ExtHostNotebookRenderers implements ExtHostNotebookRenderersShape {
 	private readonly _rendererMessageEmitters = new Map<string /* rendererId */, Emitter<{ editor: vscode.NotebookEditor; message: unknown }>>();
 	private readonly proxy: MainThreadNotebookRenderersShape;
 
-	constructor(mainContext: IMainContext, private readonly _extHostNotebook: ExtHostNotebookController) {
+	constructor(
+		mainContext: IMainContext,
+		private readonly _extHostNotebook: ExtHostNotebookController
+	) {
 		this.proxy = mainContext.getProxy(MainContext.MainThreadNotebookRenderers);
 	}
 
@@ -34,13 +36,14 @@ export class ExtHostNotebookRenderers implements ExtHostNotebookRenderersShape {
 				return this.getOrCreateEmitterFor(rendererId).event(listener, thisArg, disposables);
 			},
 			postMessage: (message, editorOrAlias) => {
-				if (ExtHostNotebookEditor.apiEditorsToExtHost.has(message)) { // back compat for swapped args
+				if (ExtHostNotebookEditor.apiEditorsToExtHost.has(message)) {
+					// back compat for swapped args
 					[message, editorOrAlias] = [editorOrAlias, message];
 				}
 
 				const extHostEditor = editorOrAlias && ExtHostNotebookEditor.apiEditorsToExtHost.get(editorOrAlias);
 				return this.proxy.$postMessage(extHostEditor?.id, rendererId, message);
-			},
+			}
 		};
 
 		return messaging;

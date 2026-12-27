@@ -22,7 +22,6 @@ export const ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID = 'w
  * focused. Only users who have attached such a screenshot see it, as it comes before all other chat tips.
  */
 export class AppWindowScreenshotKeybindingTip extends SystemWideKeybindingTip {
-
 	constructor(
 		@IChatTipService chatTipService: IChatTipService,
 		@IKeybindingService keybindingService: IKeybindingService,
@@ -30,27 +29,53 @@ export class AppWindowScreenshotKeybindingTip extends SystemWideKeybindingTip {
 		@IStorageService storageService: IStorageService,
 		@INotificationService notificationService: INotificationService,
 		@ILogService logService: ILogService,
-		@IAppWindowScreenshotService appWindowScreenshotService: IAppWindowScreenshotService,
+		@IAppWindowScreenshotService appWindowScreenshotService: IAppWindowScreenshotService
 	) {
-		super({
-			tipId: 'chat.appWindowScreenshotSystemWideKeybinding',
-			enableCommandId: ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID,
-			commandId: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
-			dismissedStorageKey: 'chat.appWindowScreenshots.systemWideKeybindingTipDismissed',
-			// The tip shows in the Agents window too.
-			dismissedStorageScope: StorageScope.APPLICATION_SHARED,
-			getKeybinding: () => keybindingService.lookupKeybinding(ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID),
-			isEligible: () => appWindowScreenshotService.hasCaptured,
-			copy: {
-				appendOffer: (content, keybindingLabel, enableLink) => {
-					content.appendMarkdown(localize('appWindowScreenshotKeybindingTip.offer', "**Tip:** [Enable {0} in all apps]({1}). It then attaches a screenshot of whichever app is focused.", escapeMarkdownSyntaxTokens(keybindingLabel), enableLink));
-				},
-				appendEnabled: (content, keybindingLabel, manageLink) => {
-					content.appendMarkdown(localize('appWindowScreenshotKeybindingTip.enabled', "**Shortcut enabled:** Press {0} in any app to attach a screenshot of that app. ", escapeMarkdownSyntaxTokens(keybindingLabel)));
-					content.appendLink(manageLink, localize('appWindowScreenshotKeybindingTip.manage', "Manage Shortcut"));
-				},
-				getEnabledStatus: keybindingLabel => localize('appWindowScreenshotKeybindingTip.enabledStatus', "Shortcut {0} enabled. Press it in any app to attach a screenshot of that app.", keybindingLabel),
+		super(
+			{
+				tipId: 'chat.appWindowScreenshotSystemWideKeybinding',
+				enableCommandId: ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID,
+				commandId: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
+				dismissedStorageKey: 'chat.appWindowScreenshots.systemWideKeybindingTipDismissed',
+				// The tip shows in the Agents window too.
+				dismissedStorageScope: StorageScope.APPLICATION_SHARED,
+				getKeybinding: () => keybindingService.lookupKeybinding(ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID),
+				isEligible: () => appWindowScreenshotService.hasCaptured,
+				copy: {
+					appendOffer: (content, keybindingLabel, enableLink) => {
+						content.appendMarkdown(
+							localize(
+								'appWindowScreenshotKeybindingTip.offer',
+								'**Tip:** [Enable {0} in all apps]({1}). It then attaches a screenshot of whichever app is focused.',
+								escapeMarkdownSyntaxTokens(keybindingLabel),
+								enableLink
+							)
+						);
+					},
+					appendEnabled: (content, keybindingLabel, manageLink) => {
+						content.appendMarkdown(
+							localize(
+								'appWindowScreenshotKeybindingTip.enabled',
+								'**Shortcut enabled:** Press {0} in any app to attach a screenshot of that app. ',
+								escapeMarkdownSyntaxTokens(keybindingLabel)
+							)
+						);
+						content.appendLink(manageLink, localize('appWindowScreenshotKeybindingTip.manage', 'Manage Shortcut'));
+					},
+					getEnabledStatus: keybindingLabel =>
+						localize(
+							'appWindowScreenshotKeybindingTip.enabledStatus',
+							'Shortcut {0} enabled. Press it in any app to attach a screenshot of that app.',
+							keybindingLabel
+						)
+				}
 			},
-		}, chatTipService, keybindingService, keybindingEditingService, storageService, notificationService, logService);
+			chatTipService,
+			keybindingService,
+			keybindingEditingService,
+			storageService,
+			notificationService,
+			logService
+		);
 	}
 }

@@ -8,7 +8,14 @@ import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable }
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { IAhpTerminalCommandSource, IChatTerminalOutputSource, IChatTerminalToolProgressPart, ITerminalChatService, ITerminalInstance, ITerminalService } from '../../../terminal/browser/terminal.js';
+import {
+	IAhpTerminalCommandSource,
+	IChatTerminalOutputSource,
+	IChatTerminalToolProgressPart,
+	ITerminalChatService,
+	ITerminalInstance,
+	ITerminalService
+} from '../../../terminal/browser/terminal.js';
 import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
@@ -20,7 +27,6 @@ const enum StorageKeys {
 	ToolSessionMappings = 'terminalChat.toolSessionMappings',
 	CommandIdMappings = 'terminalChat.commandIdMappings'
 }
-
 
 /**
  * Used to manage chat tool invocations and the underlying terminal instances they create/use.
@@ -74,7 +80,7 @@ export class TerminalChatService extends Disposable implements ITerminalChatServ
 		@ITerminalService private readonly _terminalService: ITerminalService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 
@@ -84,12 +90,14 @@ export class TerminalChatService extends Disposable implements ITerminalChatServ
 		this._restoreFromStorage();
 
 		// Clear session auto-approve rules when chat sessions end
-		this._register(this._chatService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				this._sessionAutoApproveRules.delete(resource);
-				this._sessionAutoApprovalEnabled.delete(resource);
-			}
-		}));
+		this._register(
+			this._chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					this._sessionAutoApproveRules.delete(resource);
+					this._sessionAutoApprovalEnabled.delete(resource);
+				}
+			})
+		);
 
 		// Update context keys when terminal instances change (registered once, not per-registration)
 		this._register(this._terminalService.onDidChangeInstances(() => this._updateHasToolTerminalContextKeys()));
@@ -117,26 +125,30 @@ export class TerminalChatService extends Disposable implements ITerminalChatServ
 		this._toolSessionIdByTerminalInstance.set(instance, terminalToolSessionId);
 		this._onDidRegisterTerminalInstanceForToolSession.fire(instance);
 		const instanceStore = new DisposableStore();
-		instanceStore.add(instance.onDisposed(() => {
-			this._terminalInstancesByToolSessionId.delete(terminalToolSessionId);
-			this._toolSessionIdByTerminalInstance.delete(instance);
-			this._terminalInstanceListenersByToolSessionId.deleteAndDispose(terminalToolSessionId);
-			this._persistToStorage();
-			this._updateHasToolTerminalContextKeys();
-		}));
-		instanceStore.add(this._chatService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				if (LocalChatSessionUri.parseLocalSessionId(resource) === terminalToolSessionId) {
-					this._terminalInstancesByToolSessionId.delete(terminalToolSessionId);
-					this._toolSessionIdByTerminalInstance.delete(instance);
-					this._terminalInstanceListenersByToolSessionId.deleteAndDispose(terminalToolSessionId);
-					// Clean up session auto approval state
-					this._sessionAutoApprovalEnabled.delete(resource);
-					this._persistToStorage();
-					this._updateHasToolTerminalContextKeys();
+		instanceStore.add(
+			instance.onDisposed(() => {
+				this._terminalInstancesByToolSessionId.delete(terminalToolSessionId);
+				this._toolSessionIdByTerminalInstance.delete(instance);
+				this._terminalInstanceListenersByToolSessionId.deleteAndDispose(terminalToolSessionId);
+				this._persistToStorage();
+				this._updateHasToolTerminalContextKeys();
+			})
+		);
+		instanceStore.add(
+			this._chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					if (LocalChatSessionUri.parseLocalSessionId(resource) === terminalToolSessionId) {
+						this._terminalInstancesByToolSessionId.delete(terminalToolSessionId);
+						this._toolSessionIdByTerminalInstance.delete(instance);
+						this._terminalInstanceListenersByToolSessionId.deleteAndDispose(terminalToolSessionId);
+						// Clean up session auto approval state
+						this._sessionAutoApprovalEnabled.delete(resource);
+						this._persistToStorage();
+						this._updateHasToolTerminalContextKeys();
+					}
 				}
-			}
-		}));
+			})
+		);
 		this._terminalInstanceListenersByToolSessionId.set(terminalToolSessionId, instanceStore);
 
 		if (isNumber(instance.shellLaunchConfig?.attachPersistentProcess?.id) || isNumber(instance.persistentProcessId)) {
@@ -164,7 +176,9 @@ export class TerminalChatService extends Disposable implements ITerminalChatServ
 		}
 
 		if (this._pendingRestoredMappings.has(terminalToolSessionId)) {
-			const instance = this._terminalService.instances.find(i => i.shellLaunchConfig.attachPersistentProcess?.id === this._pendingRestoredMappings.get(terminalToolSessionId));
+			const instance = this._terminalService.instances.find(
+				i => i.shellLaunchConfig.attachPersistentProcess?.id === this._pendingRestoredMappings.get(terminalToolSessionId)
+			);
 			if (instance) {
 				this._tryAdoptRestoredMapping(instance);
 				return instance;
@@ -346,12 +360,15 @@ export class TerminalChatService extends Disposable implements ITerminalChatServ
 				this._terminalInstancesByToolSessionId.set(toolSessionId, instance);
 				this._toolSessionIdByTerminalInstance.set(instance, toolSessionId);
 				this._onDidRegisterTerminalInstanceForToolSession.fire(instance);
-				this._terminalInstanceListenersByToolSessionId.set(toolSessionId, instance.onDisposed(() => {
-					this._terminalInstancesByToolSessionId.delete(toolSessionId);
-					this._toolSessionIdByTerminalInstance.delete(instance);
-					this._terminalInstanceListenersByToolSessionId.deleteAndDispose(toolSessionId);
-					this._persistToStorage();
-				}));
+				this._terminalInstanceListenersByToolSessionId.set(
+					toolSessionId,
+					instance.onDisposed(() => {
+						this._terminalInstancesByToolSessionId.delete(toolSessionId);
+						this._toolSessionIdByTerminalInstance.delete(instance);
+						this._terminalInstanceListenersByToolSessionId.deleteAndDispose(toolSessionId);
+						this._persistToStorage();
+					})
+				);
 				this._pendingRestoredMappings.delete(toolSessionId);
 				this._persistToStorage();
 				break;

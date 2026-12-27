@@ -26,11 +26,7 @@ interface ServerReadyAction {
 const CSI_SEQUENCE = /(?:\x1b\[|\x9b)[=?>!]?[\d;:]*["$#'* ]?[a-zA-Z@^`{}|~]/;
 const OSC_SEQUENCE = /(?:\x1b\]|\x9d).*?(?:\x1b\\|\x07|\x9c)/;
 const ESC_SEQUENCE = /\x1b(?:[ #%\(\)\*\+\-\.\/]?[a-zA-Z0-9\|}~@])/;
-const CONTROL_SEQUENCES = new RegExp('(?:' + [
-	CSI_SEQUENCE.source,
-	OSC_SEQUENCE.source,
-	ESC_SEQUENCE.source,
-].join('|') + ')', 'g');
+const CONTROL_SEQUENCES = new RegExp('(?:' + [CSI_SEQUENCE.source, OSC_SEQUENCE.source, ESC_SEQUENCE.source].join('|') + ')', 'g');
 
 /**
  * Froms vs/base/common/strings.ts in core
@@ -57,7 +53,6 @@ class Trigger {
 }
 
 class ServerReadyDetector extends vscode.Disposable {
-
 	private static detectors = new Map<vscode.DebugSession, ServerReadyDetector>();
 	private static terminalDataListener: vscode.Disposable | undefined;
 
@@ -99,7 +94,6 @@ class ServerReadyDetector extends vscode.Disposable {
 	static async startListeningTerminalData() {
 		if (!this.terminalDataListener) {
 			this.terminalDataListener = vscode.window.onDidWriteTerminalData(async e => {
-
 				// first find the detector with a matching pid
 				const pid = await e.terminal.processId;
 				const str = removeAnsiEscapeCodes(e.data);
@@ -185,10 +179,8 @@ class ServerReadyDetector extends vscode.Disposable {
 	}
 
 	private async openExternalWithUri(session: vscode.DebugSession, uri: string) {
-
 		const args: ServerReadyAction = session.configuration.serverReadyAction;
 		switch (args.action || 'openExternally') {
-
 			case 'openExternally':
 				await vscode.env.openExternal(vscode.Uri.parse(uri));
 				break;
@@ -230,7 +222,7 @@ class ServerReadyDetector extends vscode.Disposable {
 		const cts = new vscode.CancellationTokenSource();
 		const newSessionPromise = this.catchStartedDebugSession(session => session.configuration._debugServerReadySessionId === trackerId, cts.token);
 
-		if (!await this.startBrowserDebugSession(type, session, uri, trackerId)) {
+		if (!(await this.startBrowserDebugSession(type, session, uri, trackerId))) {
 			cts.cancel();
 			cts.dispose();
 			return;
@@ -258,7 +250,7 @@ class ServerReadyDetector extends vscode.Disposable {
 			request: 'launch',
 			url: uri,
 			webRoot: session.configuration.serverReadyAction.webRoot || WEB_ROOT,
-			_debugServerReadySessionId: trackerId,
+			_debugServerReadySessionId: trackerId
 		});
 	}
 
@@ -279,7 +271,7 @@ class ServerReadyDetector extends vscode.Disposable {
 		const cts = new vscode.CancellationTokenSource();
 		const newSessionPromise = this.catchStartedDebugSession(x => x.name === name, cts.token);
 
-		if (!await vscode.debug.startDebugging(session.workspaceFolder, config ?? name)) {
+		if (!(await vscode.debug.startDebugging(session.workspaceFolder, config ?? name))) {
 			cts.cancel();
 			cts.dispose();
 			return;
@@ -300,7 +292,10 @@ class ServerReadyDetector extends vscode.Disposable {
 		this.disposables.add(stopListener);
 	}
 
-	private catchStartedDebugSession(predicate: (session: vscode.DebugSession) => boolean, cancellationToken: vscode.CancellationToken): Promise<vscode.DebugSession | undefined> {
+	private catchStartedDebugSession(
+		predicate: (session: vscode.DebugSession) => boolean,
+		cancellationToken: vscode.CancellationToken
+	): Promise<vscode.DebugSession | undefined> {
 		return new Promise<vscode.DebugSession | undefined>(_resolve => {
 			const done = (value?: vscode.DebugSession) => {
 				listener.dispose();
@@ -325,73 +320,85 @@ class ServerReadyDetector extends vscode.Disposable {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-
-	context.subscriptions.push(vscode.debug.onDidStartDebugSession(session => {
-		if (session.configuration.serverReadyAction) {
-			const detector = ServerReadyDetector.start(session);
-			if (detector) {
-				ServerReadyDetector.startListeningTerminalData();
+	context.subscriptions.push(
+		vscode.debug.onDidStartDebugSession(session => {
+			if (session.configuration.serverReadyAction) {
+				const detector = ServerReadyDetector.start(session);
+				if (detector) {
+					ServerReadyDetector.startListeningTerminalData();
+				}
 			}
-		}
-	}));
+		})
+	);
 
-	context.subscriptions.push(vscode.debug.onDidTerminateDebugSession(session => {
-		ServerReadyDetector.stop(session);
-	}));
+	context.subscriptions.push(
+		vscode.debug.onDidTerminateDebugSession(session => {
+			ServerReadyDetector.stop(session);
+		})
+	);
 
 	const trackers = new Set<string>();
 
-	context.subscriptions.push(vscode.debug.registerDebugConfigurationProvider('*', {
-		resolveDebugConfigurationWithSubstitutedVariables(_folder: vscode.WorkspaceFolder | undefined, debugConfiguration: vscode.DebugConfiguration) {
-			if (debugConfiguration.type && debugConfiguration.serverReadyAction) {
-				if (!trackers.has(debugConfiguration.type)) {
-					trackers.add(debugConfiguration.type);
-					startTrackerForType(context, debugConfiguration.type);
+	context.subscriptions.push(
+		vscode.debug.registerDebugConfigurationProvider('*', {
+			resolveDebugConfigurationWithSubstitutedVariables(_folder: vscode.WorkspaceFolder | undefined, debugConfiguration: vscode.DebugConfiguration) {
+				if (debugConfiguration.type && debugConfiguration.serverReadyAction) {
+					if (!trackers.has(debugConfiguration.type)) {
+						trackers.add(debugConfiguration.type);
+						startTrackerForType(context, debugConfiguration.type);
+					}
 				}
+				return debugConfiguration;
 			}
-			return debugConfiguration;
-		}
-	}));
+		})
+	);
 }
 
 function startTrackerForType(context: vscode.ExtensionContext, type: string) {
-
 	// scan debug console output for a PORT message
-	context.subscriptions.push(vscode.debug.registerDebugAdapterTrackerFactory(type, {
-		createDebugAdapterTracker(session: vscode.DebugSession) {
-			const detector = ServerReadyDetector.start(session);
-			if (detector) {
-				let runInTerminalRequestSeq: number | undefined;
-				return {
-					onDidSendMessage: m => {
-						if (m.type === 'event' && m.event === 'output' && m.body) {
-							switch (m.body.category) {
-								case 'console':
-								case 'stderr':
-								case 'stdout':
-									if (m.body.output) {
-										detector.detectPattern(m.body.output);
-									}
-									break;
-								default:
-									break;
+	context.subscriptions.push(
+		vscode.debug.registerDebugAdapterTrackerFactory(type, {
+			createDebugAdapterTracker(session: vscode.DebugSession) {
+				const detector = ServerReadyDetector.start(session);
+				if (detector) {
+					let runInTerminalRequestSeq: number | undefined;
+					return {
+						onDidSendMessage: m => {
+							if (m.type === 'event' && m.event === 'output' && m.body) {
+								switch (m.body.category) {
+									case 'console':
+									case 'stderr':
+									case 'stdout':
+										if (m.body.output) {
+											detector.detectPattern(m.body.output);
+										}
+										break;
+									default:
+										break;
+								}
+							}
+							if (m.type === 'request' && m.command === 'runInTerminal' && m.arguments) {
+								if (m.arguments.kind === 'integrated') {
+									runInTerminalRequestSeq = m.seq; // remember this to find matching response
+								}
+							}
+						},
+						onWillReceiveMessage: m => {
+							if (
+								runInTerminalRequestSeq &&
+								m.type === 'response' &&
+								m.command === 'runInTerminal' &&
+								m.body &&
+								runInTerminalRequestSeq === m.request_seq
+							) {
+								runInTerminalRequestSeq = undefined;
+								ServerReadyDetector.rememberShellPid(session, m.body.shellProcessId);
 							}
 						}
-						if (m.type === 'request' && m.command === 'runInTerminal' && m.arguments) {
-							if (m.arguments.kind === 'integrated') {
-								runInTerminalRequestSeq = m.seq; // remember this to find matching response
-							}
-						}
-					},
-					onWillReceiveMessage: m => {
-						if (runInTerminalRequestSeq && m.type === 'response' && m.command === 'runInTerminal' && m.body && runInTerminalRequestSeq === m.request_seq) {
-							runInTerminalRequestSeq = undefined;
-							ServerReadyDetector.rememberShellPid(session, m.body.shellProcessId);
-						}
-					}
-				};
+					};
+				}
+				return undefined;
 			}
-			return undefined;
-		}
-	}));
+		})
+	);
 }

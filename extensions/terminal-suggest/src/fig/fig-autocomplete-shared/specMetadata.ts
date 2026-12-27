@@ -10,9 +10,7 @@ type FigLoadSpecFn = Fig.LoadSpec extends infer U ? (U extends Function ? U : ne
 export type LoadSpec<ArgT = ArgMeta, OptionT = OptionMeta, SubcommandT = SubcommandMeta> =
 	| Fig.SpecLocation[]
 	| Subcommand<ArgT, OptionT, SubcommandT>
-	| ((
-		...args: Parameters<FigLoadSpecFn>
-	) => Promise<Fig.SpecLocation[] | Subcommand<ArgT, OptionT, SubcommandT>>);
+	| ((...args: Parameters<FigLoadSpecFn>) => Promise<Fig.SpecLocation[] | Subcommand<ArgT, OptionT, SubcommandT>>);
 
 export type OptionMeta = Omit<Fig.Option, 'args' | 'name'>;
 export type ArgMeta = Omit<Fig.Arg, 'template' | 'generators' | 'loadSpec'> & {
@@ -20,13 +18,7 @@ export type ArgMeta = Omit<Fig.Arg, 'template' | 'generators' | 'loadSpec'> & {
 	loadSpec?: LoadSpec<ArgMeta, OptionMeta, SubcommandMeta>;
 };
 
-type SubcommandMetaExcludes =
-	| 'subcommands'
-	| 'options'
-	| 'loadSpec'
-	| 'persistentOptions'
-	| 'args'
-	| 'name';
+type SubcommandMetaExcludes = 'subcommands' | 'options' | 'loadSpec' | 'persistentOptions' | 'args' | 'name';
 export type SubcommandMeta = Omit<Fig.Subcommand, SubcommandMetaExcludes> & {
 	loadSpec?: LoadSpec<ArgMeta, OptionMeta, SubcommandMeta>;
 };
@@ -67,12 +59,12 @@ function initializeArgMeta(arg: Fig.Arg): ArgMeta {
 		...rest,
 		loadSpec: arg.loadSpec
 			? convertLoadSpec(arg.loadSpec, {
-				option: initializeOptionMeta,
-				subcommand: initializeSubcommandMeta,
-				arg: initializeArgMeta,
-			})
+					option: initializeOptionMeta,
+					subcommand: initializeSubcommandMeta,
+					arg: initializeArgMeta
+				})
 			: undefined,
-		generators: generators.map((generator) => {
+		generators: generators.map(generator => {
 			let { trigger, getQueryTerm } = generator;
 			if (generator.template) {
 				const templates = makeArray(generator.template);
@@ -82,7 +74,7 @@ function initializeArgMeta(arg: Fig.Arg): ArgMeta {
 				}
 			}
 			return { ...generator, trigger, getQueryTerm };
-		}),
+		})
 	};
 }
 
@@ -91,16 +83,16 @@ function initializeSubcommandMeta(subcommand: Fig.Subcommand): SubcommandMeta {
 		...subcommand,
 		loadSpec: subcommand.loadSpec
 			? convertLoadSpec(subcommand.loadSpec, {
-				subcommand: initializeSubcommandMeta,
-				option: initializeOptionMeta,
-				arg: initializeArgMeta,
-			})
-			: undefined,
+					subcommand: initializeSubcommandMeta,
+					option: initializeOptionMeta,
+					arg: initializeArgMeta
+				})
+			: undefined
 	};
 }
 
 export const initializeDefault: Initializer<ArgMeta, OptionMeta, SubcommandMeta> = {
 	subcommand: initializeSubcommandMeta,
 	option: initializeOptionMeta,
-	arg: initializeArgMeta,
+	arg: initializeArgMeta
 };

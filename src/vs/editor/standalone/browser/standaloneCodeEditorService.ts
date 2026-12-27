@@ -18,26 +18,24 @@ import { InstantiationType, registerSingleton } from '../../../platform/instanti
 import { IThemeService } from '../../../platform/theme/common/themeService.js';
 
 export class StandaloneCodeEditorService extends AbstractCodeEditorService {
-
 	private readonly _editorIsOpen: IContextKey<boolean>;
 	private _activeCodeEditor: ICodeEditor | null;
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IThemeService themeService: IThemeService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IThemeService themeService: IThemeService) {
 		super(themeService);
 		this._register(this.onCodeEditorAdd(() => this._checkContextKey()));
 		this._register(this.onCodeEditorRemove(() => this._checkContextKey()));
 		this._editorIsOpen = contextKeyService.createKey('editorIsOpen', false);
 		this._activeCodeEditor = null;
 
-		this._register(this.registerCodeEditorOpenHandler(async (input, source, sideBySide) => {
-			if (!source) {
-				return null;
-			}
-			return this.doOpenEditor(source, input);
-		}));
+		this._register(
+			this.registerCodeEditorOpenHandler(async (input, source, sideBySide) => {
+				if (!source) {
+					return null;
+				}
+				return this.doOpenEditor(source, input);
+			})
+		);
 	}
 
 	private _checkContextKey(): void {
@@ -59,12 +57,10 @@ export class StandaloneCodeEditorService extends AbstractCodeEditorService {
 		return this._activeCodeEditor;
 	}
 
-
 	private doOpenEditor(editor: ICodeEditor, input: ITextResourceEditorInput): ICodeEditor | null {
 		const model = this.findModel(editor, input.resource);
 		if (!model) {
 			if (input.resource) {
-
 				const schema = input.resource.scheme;
 				if (schema === Schemas.http || schema === Schemas.https) {
 					// This is a fully qualified http or https URL

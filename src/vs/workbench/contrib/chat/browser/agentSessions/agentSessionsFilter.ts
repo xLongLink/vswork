@@ -10,7 +10,13 @@ import { equals } from '../../../../../base/common/objects.js';
 import { localize } from '../../../../../nls.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { registerAction2, Action2, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { getSessionWorktreeFolder, getWorktreeFilterKey, getWorktreeFilterOptions, ISessionWorktreeFolder, IWorktreeFilterOption } from '../../common/sessionWorktreeFolders.js';
+import {
+	getSessionWorktreeFolder,
+	getWorktreeFilterKey,
+	getWorktreeFilterOptions,
+	ISessionWorktreeFolder,
+	IWorktreeFilterOption
+} from '../../common/sessionWorktreeFolders.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
@@ -35,7 +41,6 @@ export enum AgentSessionsSorting {
 }
 
 export interface IAgentSessionsFilterOptions extends Partial<IAgentSessionsFilter> {
-
 	readonly filterMenuId?: MenuId;
 
 	/**
@@ -65,7 +70,7 @@ const DEFAULT_EXCLUDES: IAgentSessionsFilterExcludes = Object.freeze({
 	archived: true as const /* archived are never excluded but toggle between expanded and collapsed */,
 	read: false as const,
 	automation: true as const,
-	repositoryGroupCapped: true as const /* when true, repo groups are capped at a limit with a "show more" item */,
+	repositoryGroupCapped: true as const /* when true, repo groups are capped at a limit with a "show more" item */
 });
 
 /** `excludes` showing the sessions of the worktree folder `worktree` alone, or of all folders where `undefined`. */
@@ -79,13 +84,12 @@ function withWorktree(excludes: IAgentSessionsFilterExcludes, worktree: string |
  * else of the repository that folder is a worktree of. Sessions without a folder, such as local chats, have none.
  */
 export function getAgentSessionWorktreeFolder(session: IAgentSession): ISessionWorktreeFolder | undefined {
-	const path = (value: unknown) => typeof value === 'string' && value ? URI.file(value) : undefined;
+	const path = (value: unknown) => (typeof value === 'string' && value ? URI.file(value) : undefined);
 	const metadata = session.metadata;
 	return getSessionWorktreeFolder(path(metadata?.worktreePath) ?? path(metadata?.workingDirectoryPath), path(metadata?.repositoryPath));
 }
 
 export class AgentSessionsFilter extends Disposable implements Required<IAgentSessionsFilter> {
-
 	private readonly STORAGE_KEY = `agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu`;
 	private readonly SORTING_STORAGE_KEY = `agentSessions.sorting`;
 
@@ -111,7 +115,7 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 		@IStorageService private readonly storageService: IStorageService,
 		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
+		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService
 	) {
 		super();
 
@@ -130,18 +134,20 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 		this._register(runOnChange(this.localChatAvailabilityService.hidden, () => this._onDidChange.fire()));
 
 		// The Worktrees submenu, and which folder's sessions show, follow the worktrees that sessions work in
-		this._register(this.agentSessionsService.model.onDidChangeSessions(() => {
-			const worktreeOptions = this.getWorktreeOptions();
-			if (!equals(worktreeOptions, this.worktreeOptions)) {
-				const selected = this.getSelectedWorktree();
-				this.worktreeOptions = worktreeOptions;
-				this.updateFilterActions();
-				// The selected folder comes to apply, as its sessions arrive, or no longer does, as they go
-				if (this.getSelectedWorktree() !== selected) {
-					this._onDidChange.fire();
+		this._register(
+			this.agentSessionsService.model.onDidChangeSessions(() => {
+				const worktreeOptions = this.getWorktreeOptions();
+				if (!equals(worktreeOptions, this.worktreeOptions)) {
+					const selected = this.getSelectedWorktree();
+					this.worktreeOptions = worktreeOptions;
+					this.updateFilterActions();
+					// The selected folder comes to apply, as its sessions arrive, or no longer does, as they go
+					if (this.getSelectedWorktree() !== selected) {
+						this._onDidChange.fire();
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	/**
@@ -149,7 +155,10 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 	 * archived is not offered, and while it is selected all folders show, until one of its sessions is unarchived.
 	 */
 	private getWorktreeOptions(): IWorktreeFilterOption[] {
-		return getWorktreeFilterOptions(this.agentSessionsService.model.sessions.filter(session => !session.isArchived()).map(getAgentSessionWorktreeFolder), this.uriIdentityService.extUri);
+		return getWorktreeFilterOptions(
+			this.agentSessionsService.model.sessions.filter(session => !session.isArchived()).map(getAgentSessionWorktreeFolder),
+			this.uriIdentityService.extUri
+		);
 	}
 
 	private updateExcludes(fromEvent: boolean): void {
@@ -158,7 +167,11 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 			if (excludedTypesRaw) {
 				try {
 					// Earlier builds stored the hidden worktree folders (`worktrees`): those show all folders again
-					const { worktrees: _hiddenWorktrees, worktree, ...stored } = JSON.parse(excludedTypesRaw) as Partial<IAgentSessionsFilterExcludes> & { readonly worktrees?: unknown };
+					const {
+						worktrees: _hiddenWorktrees,
+						worktree,
+						...stored
+					} = JSON.parse(excludedTypesRaw) as Partial<IAgentSessionsFilterExcludes> & { readonly worktrees?: unknown };
 					this.excludes = withWorktree({ ...DEFAULT_EXCLUDES, ...stored }, typeof worktree === 'string' ? worktree : undefined);
 				} catch {
 					this.excludes = { ...DEFAULT_EXCLUDES };
@@ -230,41 +243,49 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 
 	private registerSortActions(disposables: DisposableStore, menuId: MenuId): void {
 		const that = this;
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.sortByCreated.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.sortByCreated', 'Sort by Created'),
-					menu: {
-						id: menuId,
-						group: '0_sort',
-						order: 0,
-					},
-					toggled: that.currentSorting === AgentSessionsSorting.Created ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-				});
-			}
-			run(): void {
-				that.setSorting(AgentSessionsSorting.Created);
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.sortByCreated.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.sortByCreated', 'Sort by Created'),
+							menu: {
+								id: menuId,
+								group: '0_sort',
+								order: 0
+							},
+							toggled: that.currentSorting === AgentSessionsSorting.Created ? ContextKeyExpr.true() : ContextKeyExpr.false()
+						});
+					}
+					run(): void {
+						that.setSorting(AgentSessionsSorting.Created);
+					}
+				}
+			)
+		);
 
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.sortByUpdated.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.sortByUpdated', 'Sort by Updated'),
-					menu: {
-						id: menuId,
-						group: '0_sort',
-						order: 1,
-					},
-					toggled: that.currentSorting === AgentSessionsSorting.Updated ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-				});
-			}
-			run(): void {
-				that.setSorting(AgentSessionsSorting.Updated);
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.sortByUpdated.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.sortByUpdated', 'Sort by Updated'),
+							menu: {
+								id: menuId,
+								group: '0_sort',
+								order: 1
+							},
+							toggled: that.currentSorting === AgentSessionsSorting.Updated ? ContextKeyExpr.true() : ContextKeyExpr.false()
+						});
+					}
+					run(): void {
+						that.setSorting(AgentSessionsSorting.Updated);
+					}
+				}
+			)
+		);
 	}
 
 	private registerProviderActions(disposables: DisposableStore, menuId: MenuId): void {
@@ -300,29 +321,35 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 		let counter = 0;
 		for (const provider of providers) {
 			// Built-in providers keep their id; a remote agent host's or any other contributed type is named by its kind.
-			const providerKey = getAgentSessionProvider(provider.id) ? provider.id : `${isRemoteAgentHostSessionType(provider.id) ? 'remote-agent-host' : 'other'}.${getOrSet(this.providerActionIds, provider.id, this.providerActionIds.size)}`;
-			disposables.add(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: `agentSessions.filter.toggleExclude:${providerKey}.${menuId.id.toLowerCase()}`,
-						title: provider.label,
-						menu: {
-							id: menuId,
-							group: '1_providers',
-							order: counter++,
-						},
-						toggled: that.excludes.providers.includes(provider.id) ? ContextKeyExpr.false() : ContextKeyExpr.true(),
-					});
-				}
-				run(): void {
-					const providerExcludes = new Set(that.excludes.providers);
-					if (!providerExcludes.delete(provider.id)) {
-						providerExcludes.add(provider.id);
-					}
+			const providerKey = getAgentSessionProvider(provider.id)
+				? provider.id
+				: `${isRemoteAgentHostSessionType(provider.id) ? 'remote-agent-host' : 'other'}.${getOrSet(this.providerActionIds, provider.id, this.providerActionIds.size)}`;
+			disposables.add(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: `agentSessions.filter.toggleExclude:${providerKey}.${menuId.id.toLowerCase()}`,
+								title: provider.label,
+								menu: {
+									id: menuId,
+									group: '1_providers',
+									order: counter++
+								},
+								toggled: that.excludes.providers.includes(provider.id) ? ContextKeyExpr.false() : ContextKeyExpr.true()
+							});
+						}
+						run(): void {
+							const providerExcludes = new Set(that.excludes.providers);
+							if (!providerExcludes.delete(provider.id)) {
+								providerExcludes.add(provider.id);
+							}
 
-					that.storeExcludes({ ...that.excludes, providers: Array.from(providerExcludes) });
-				}
-			}));
+							that.storeExcludes({ ...that.excludes, providers: Array.from(providerExcludes) });
+						}
+					}
+				)
+			);
 		}
 	}
 
@@ -344,166 +371,196 @@ export class AgentSessionsFilter extends Disposable implements Required<IAgentSe
 			return;
 		}
 		const worktreesMenuId = MenuId.for(`${menuId.id}.worktrees`);
-		disposables.add(MenuRegistry.appendMenuItem(menuId, {
-			submenu: worktreesMenuId,
-			title: localize('agentSessions.filter.worktrees', "Worktrees"),
-			group: '1_providers',
-			order: 1000,
-		}));
+		disposables.add(
+			MenuRegistry.appendMenuItem(menuId, {
+				submenu: worktreesMenuId,
+				title: localize('agentSessions.filter.worktrees', 'Worktrees'),
+				group: '1_providers',
+				order: 1000
+			})
+		);
 		const that = this;
 		const selected = this.getSelectedWorktree();
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.allWorktrees.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.allWorktrees', "All Worktrees"),
-					menu: { id: worktreesMenuId, group: '0_all', order: 0 },
-					toggled: selected === undefined ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-				});
-			}
-			run(): void {
-				that.storeExcludes(withWorktree(that.excludes, undefined));
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.allWorktrees.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.allWorktrees', 'All Worktrees'),
+							menu: { id: worktreesMenuId, group: '0_all', order: 0 },
+							toggled: selected === undefined ? ContextKeyExpr.true() : ContextKeyExpr.false()
+						});
+					}
+					run(): void {
+						that.storeExcludes(withWorktree(that.excludes, undefined));
+					}
+				}
+			)
+		);
 		for (const [index, option] of this.worktreeOptions.entries()) {
-			disposables.add(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: `agentSessions.filter.selectWorktree.${getOrSet(that.worktreeActionIds, option.key, that.worktreeActionIds.size)}.${menuId.id.toLowerCase()}`,
-						title: option.label,
-						menu: {
-							id: worktreesMenuId,
-							group: option.isRepository ? '1_repository' : '2_worktrees',
-							order: index,
-						},
-						toggled: selected === option.key ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-					});
-				}
-				run(): void {
-					that.storeExcludes(withWorktree(that.excludes, option.key));
-					that.options.onDidPickWorktree?.(option.key);
-				}
-			}));
+			disposables.add(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: `agentSessions.filter.selectWorktree.${getOrSet(that.worktreeActionIds, option.key, that.worktreeActionIds.size)}.${menuId.id.toLowerCase()}`,
+								title: option.label,
+								menu: {
+									id: worktreesMenuId,
+									group: option.isRepository ? '1_repository' : '2_worktrees',
+									order: index
+								},
+								toggled: selected === option.key ? ContextKeyExpr.true() : ContextKeyExpr.false()
+							});
+						}
+						run(): void {
+							that.storeExcludes(withWorktree(that.excludes, option.key));
+							that.options.onDidPickWorktree?.(option.key);
+						}
+					}
+				)
+			);
 		}
 	}
 
 	private registerStateActions(disposables: DisposableStore, menuId: MenuId): void {
 		const states: { id: AgentSessionStatus; label: string }[] = [
-			{ id: AgentSessionStatus.Completed, label: localize('agentSessionStatus.completed', "Completed") },
-			{ id: AgentSessionStatus.InProgress, label: localize('agentSessionStatus.inProgress', "In Progress") },
-			{ id: AgentSessionStatus.NeedsInput, label: localize('agentSessionStatus.needsInput', "Attention Needed") },
-			{ id: AgentSessionStatus.Failed, label: localize('agentSessionStatus.failed', "Failed") },
+			{ id: AgentSessionStatus.Completed, label: localize('agentSessionStatus.completed', 'Completed') },
+			{ id: AgentSessionStatus.InProgress, label: localize('agentSessionStatus.inProgress', 'In Progress') },
+			{ id: AgentSessionStatus.NeedsInput, label: localize('agentSessionStatus.needsInput', 'Attention Needed') },
+			{ id: AgentSessionStatus.Failed, label: localize('agentSessionStatus.failed', 'Failed') }
 		];
 
 		const that = this;
 		let counter = 0;
 		for (const state of states) {
-			disposables.add(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: `agentSessions.filter.toggleExcludeState:${state.id}.${menuId.id.toLowerCase()}`,
-						title: state.label,
-						menu: {
-							id: menuId,
-							group: '2_states',
-							order: counter++,
-						},
-						toggled: that.excludes.states.includes(state.id) ? ContextKeyExpr.false() : ContextKeyExpr.true(),
-					});
-				}
-				run(): void {
-					const stateExcludes = new Set(that.excludes.states);
-					if (!stateExcludes.delete(state.id)) {
-						stateExcludes.add(state.id);
-					}
+			disposables.add(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: `agentSessions.filter.toggleExcludeState:${state.id}.${menuId.id.toLowerCase()}`,
+								title: state.label,
+								menu: {
+									id: menuId,
+									group: '2_states',
+									order: counter++
+								},
+								toggled: that.excludes.states.includes(state.id) ? ContextKeyExpr.false() : ContextKeyExpr.true()
+							});
+						}
+						run(): void {
+							const stateExcludes = new Set(that.excludes.states);
+							if (!stateExcludes.delete(state.id)) {
+								stateExcludes.add(state.id);
+							}
 
-					that.storeExcludes({ ...that.excludes, states: Array.from(stateExcludes) });
-				}
-			}));
+							that.storeExcludes({ ...that.excludes, states: Array.from(stateExcludes) });
+						}
+					}
+				)
+			);
 		}
 	}
 
 	private registerArchivedActions(disposables: DisposableStore, menuId: MenuId): void {
 		const that = this;
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.toggleExcludeArchived.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.archived', 'Archived'),
-					menu: {
-						id: menuId,
-						group: '3_props',
-						order: 1000,
-					},
-					toggled: that.excludes.archived ? ContextKeyExpr.false() : ContextKeyExpr.true(),
-				});
-			}
-			run(): void {
-				that.storeExcludes({ ...that.excludes, archived: !that.excludes.archived });
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.toggleExcludeArchived.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.archived', 'Archived'),
+							menu: {
+								id: menuId,
+								group: '3_props',
+								order: 1000
+							},
+							toggled: that.excludes.archived ? ContextKeyExpr.false() : ContextKeyExpr.true()
+						});
+					}
+					run(): void {
+						that.storeExcludes({ ...that.excludes, archived: !that.excludes.archived });
+					}
+				}
+			)
+		);
 	}
 
 	private registerReadActions(disposables: DisposableStore, menuId: MenuId): void {
 		const that = this;
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.toggleExcludeRead.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.read', 'Read'),
-					menu: {
-						id: menuId,
-						group: '3_props',
-						order: 0,
-					},
-					toggled: that.excludes.read ? ContextKeyExpr.false() : ContextKeyExpr.true(),
-				});
-			}
-			run(): void {
-				that.storeExcludes({ ...that.excludes, read: !that.excludes.read });
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.toggleExcludeRead.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.read', 'Read'),
+							menu: {
+								id: menuId,
+								group: '3_props',
+								order: 0
+							},
+							toggled: that.excludes.read ? ContextKeyExpr.false() : ContextKeyExpr.true()
+						});
+					}
+					run(): void {
+						that.storeExcludes({ ...that.excludes, read: !that.excludes.read });
+					}
+				}
+			)
+		);
 	}
 
 	private registerAutomationActions(disposables: DisposableStore, menuId: MenuId): void {
 		const that = this;
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.toggleExcludeAutomation.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.automation', "Automations"),
-					menu: {
-						id: menuId,
-						group: '3_props',
-						order: 1,
-					},
-					toggled: that.excludes.automation ? ContextKeyExpr.false() : ContextKeyExpr.true(),
-				});
-			}
-			run(): void {
-				that.storeExcludes({ ...that.excludes, automation: !that.excludes.automation });
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.toggleExcludeAutomation.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.automation', 'Automations'),
+							menu: {
+								id: menuId,
+								group: '3_props',
+								order: 1
+							},
+							toggled: that.excludes.automation ? ContextKeyExpr.false() : ContextKeyExpr.true()
+						});
+					}
+					run(): void {
+						that.storeExcludes({ ...that.excludes, automation: !that.excludes.automation });
+					}
+				}
+			)
+		);
 	}
 
 	private registerResetAction(disposables: DisposableStore, menuId: MenuId): void {
 		const that = this;
-		disposables.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `agentSessions.filter.resetExcludes.${menuId.id.toLowerCase()}`,
-					title: localize('agentSessions.filter.reset', "Reset"),
-					menu: {
-						id: menuId,
-						group: '4_reset',
-						order: 0,
-					},
-				});
-			}
-			run(): void {
-				that.reset();
-			}
-		}));
+		disposables.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `agentSessions.filter.resetExcludes.${menuId.id.toLowerCase()}`,
+							title: localize('agentSessions.filter.reset', 'Reset'),
+							menu: {
+								id: menuId,
+								group: '4_reset',
+								order: 0
+							}
+						});
+					}
+					run(): void {
+						that.reset();
+					}
+				}
+			)
+		);
 	}
 
 	isDefault(): boolean {

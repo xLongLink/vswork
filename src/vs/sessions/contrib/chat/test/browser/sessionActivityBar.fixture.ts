@@ -19,14 +19,26 @@ import { IContextViewService } from '../../../../../platform/contextview/browser
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { PromptTimelineRulerRail } from '../../../../../workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.js';
-import { ComponentFixtureAdditionalTheme, ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices, waitForFixtureCondition } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureAdditionalTheme,
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices,
+	waitForFixtureCondition
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import type { IChatWidgetFixtureHandle, IFixtureMessage } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
 import { AbstractChatView } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
 import { ChatViewSessionActivityBar } from '../../../../../workbench/contrib/sessions/browser/parts/sessionActivityBar.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { AgentWorkbenchLayout } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { AGENTS_CENTERED_CONTENT_MAX_WIDTH, AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { registerSessionActivityBarExternalHost, SessionActivityBarColumn, setSessionActivityBarSize } from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import {
+	registerSessionActivityBarExternalHost,
+	SessionActivityBarColumn,
+	setSessionActivityBarSize
+} from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
 import { MenuActivityBarSize } from '../../../../../workbench/browser/parts/activitybar/menuActivityBar.js';
 import { IStorageService, InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { Direction } from '../../../../../base/browser/ui/grid/grid.js';
@@ -34,11 +46,26 @@ import { IPartGridView, PartGrid } from '../../../../../workbench/browser/parts/
 import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISessionActivityBarActivityService, SessionActivityBarActivityService } from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import {
+	ISessionActivityBarActivityService,
+	SessionActivityBarActivityService
+} from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
 import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
 import { IconBadge } from '../../../../../workbench/services/activity/common/activity.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import { FixtureContextViewService, FixtureKeybindingService, FixtureMenuService, fixtureBrowser, fixtureCanvas, fixtureChanges, fixtureFiles, fixtureTerminal, fixtureTogglePanel, fixtureToggleSidePanel, IFixtureEntry } from '../../../../test/browser/addTabFixtureUtils.js';
+import {
+	FixtureContextViewService,
+	FixtureKeybindingService,
+	FixtureMenuService,
+	fixtureBrowser,
+	fixtureCanvas,
+	fixtureChanges,
+	fixtureFiles,
+	fixtureTerminal,
+	fixtureTogglePanel,
+	fixtureToggleSidePanel,
+	IFixtureEntry
+} from '../../../../test/browser/addTabFixtureUtils.js';
 import { SessionActivityBarGroup } from '../../../../../workbench/contrib/sessions/browser/menus.js';
 import { OPEN_PULL_REQUEST_ACTION_ID } from '../../../../../workbench/contrib/sessions/common/github/types.js';
 import { ExternalSessionBanner } from '../../../../../workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
@@ -80,7 +107,12 @@ interface IFixtureOptions {
 
 // The tab entries share the side panel toggle's group; the terminal shares the panel toggle's.
 const sidePanelGroup = (entries: readonly IFixtureEntry[]) => entries.map(entry => ({ ...entry, group: SessionActivityBarGroup.SidePanel }));
-const workspaceChatEntries = [fixtureToggleSidePanel, ...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal, fixtureTogglePanel];
+const workspaceChatEntries = [
+	fixtureToggleSidePanel,
+	...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]),
+	fixtureTerminal,
+	fixtureTogglePanel
+];
 const highContrastThemes: ['darkHighContrast', 'lightHighContrast'] = ['darkHighContrast', 'lightHighContrast'];
 
 function activityBarFixture(options: IFixtureOptions, additionalThemes?: readonly ComponentFixtureAdditionalTheme[]) {
@@ -90,80 +122,113 @@ function activityBarFixture(options: IFixtureOptions, additionalThemes?: readonl
 		// The transcript settles through native resize and scroll callbacks.
 		virtualTime: { enabled: false },
 		additionalThemes,
-		render: context => renderActivityBar(context, options),
+		render: context => renderActivityBar(context, options)
 	});
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/sessionActivityBar/' }, {
-	// Chat widths: the content gives up the activity bar's room only while the centered band would reach the strip.
-	Narrow: activityBarFixture({ width: 480 }),
-	WorkspaceChat: activityBarFixture({}, highContrastThemes),
-	NearlyWide: activityBarFixture({ width: 1000 }),
-	Wide: activityBarFixture({ width: 1280 }),
-	// Disabled, the content uses the full width, for comparison with the cases above.
-	NarrowActivityBarDisabled: activityBarFixture({ width: 480, enabled: false }),
-	WideActivityBarDisabled: activityBarFixture({ width: 1280, enabled: false }),
-	SplitGroup: activityBarFixture({ split: true }),
-	RulerTimeline: activityBarFixture({ rulerTimeline: true }, highContrastThemes),
-	RulerTimelineWide: activityBarFixture({ width: 1280, rulerTimeline: true }),
-	ExternalSessionBanner: activityBarFixture({ externalBanner: true }),
-	ExternalSessionBannerWide: activityBarFixture({ width: 1280, externalBanner: true }),
-	ChatWithoutWorkspace: activityBarFixture({ entries: [fixtureToggleSidePanel, ...sidePanelGroup([fixtureBrowser, fixtureCanvas]), fixtureTerminal, fixtureTogglePanel] }),
-	WithoutLayoutActions: activityBarFixture({ entries: [...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal] }),
-	SubmenuOpen: activityBarFixture({ openSubmenu: true }, highContrastThemes),
-	NewChanges: activityBarFixture({ newChanges: true }, highContrastThemes),
-	GitHubReferences: activityBarFixture({ githubReferenceCount: 1 }, highContrastThemes),
-	MultipleGitHubReferences: activityBarFixture({ githubReferenceCount: 2 }, highContrastThemes),
-	CheckedGitHubReferences: activityBarFixture({ githubReferenceCount: 2, githubChecked: true }, highContrastThemes),
-	Moved: activityBarFixture({ dragBy: 60 }),
-	AtBottom: activityBarFixture({ dragBy: 2000 }),
-	// A chat window: the strip in a column of its own beside the chat's card, as the main window's, at the compact size unless the normal one is chosen.
-	ChatWindowColumn: activityBarFixture({ chatWindowColumn: 'default' }, [...highContrastThemes, 'light2026']),
-	ChatWindowColumnChecked: activityBarFixture({ chatWindowColumn: 'default', githubReferenceCount: 1, githubChecked: true }, [...highContrastThemes, 'light2026']),
-	ChatWindowColumnCompact: activityBarFixture({ chatWindowColumn: 'compact' }, highContrastThemes),
-	ChatWindowColumnNormalSize: activityBarFixture({ chatWindowColumn: 'default', size: MenuActivityBarSize.Normal }),
-	ChatWindowColumnNormalSizeCompact: activityBarFixture({ chatWindowColumn: 'compact', size: MenuActivityBarSize.Normal }),
-	ChatWindowColumnNewChanges: activityBarFixture({ chatWindowColumn: 'default', newChanges: true }),
-	ChatWindowColumnWithoutLayoutActions: activityBarFixture({ chatWindowColumn: 'default', entries: [...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal] }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/sessionActivityBar/' },
+	{
+		// Chat widths: the content gives up the activity bar's room only while the centered band would reach the strip.
+		Narrow: activityBarFixture({ width: 480 }),
+		WorkspaceChat: activityBarFixture({}, highContrastThemes),
+		NearlyWide: activityBarFixture({ width: 1000 }),
+		Wide: activityBarFixture({ width: 1280 }),
+		// Disabled, the content uses the full width, for comparison with the cases above.
+		NarrowActivityBarDisabled: activityBarFixture({ width: 480, enabled: false }),
+		WideActivityBarDisabled: activityBarFixture({ width: 1280, enabled: false }),
+		SplitGroup: activityBarFixture({ split: true }),
+		RulerTimeline: activityBarFixture({ rulerTimeline: true }, highContrastThemes),
+		RulerTimelineWide: activityBarFixture({ width: 1280, rulerTimeline: true }),
+		ExternalSessionBanner: activityBarFixture({ externalBanner: true }),
+		ExternalSessionBannerWide: activityBarFixture({ width: 1280, externalBanner: true }),
+		ChatWithoutWorkspace: activityBarFixture({
+			entries: [fixtureToggleSidePanel, ...sidePanelGroup([fixtureBrowser, fixtureCanvas]), fixtureTerminal, fixtureTogglePanel]
+		}),
+		WithoutLayoutActions: activityBarFixture({
+			entries: [...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal]
+		}),
+		SubmenuOpen: activityBarFixture({ openSubmenu: true }, highContrastThemes),
+		NewChanges: activityBarFixture({ newChanges: true }, highContrastThemes),
+		GitHubReferences: activityBarFixture({ githubReferenceCount: 1 }, highContrastThemes),
+		MultipleGitHubReferences: activityBarFixture({ githubReferenceCount: 2 }, highContrastThemes),
+		CheckedGitHubReferences: activityBarFixture({ githubReferenceCount: 2, githubChecked: true }, highContrastThemes),
+		Moved: activityBarFixture({ dragBy: 60 }),
+		AtBottom: activityBarFixture({ dragBy: 2000 }),
+		// A chat window: the strip in a column of its own beside the chat's card, as the main window's, at the compact size unless the normal one is chosen.
+		ChatWindowColumn: activityBarFixture({ chatWindowColumn: 'default' }, [...highContrastThemes, 'light2026']),
+		ChatWindowColumnChecked: activityBarFixture({ chatWindowColumn: 'default', githubReferenceCount: 1, githubChecked: true }, [
+			...highContrastThemes,
+			'light2026'
+		]),
+		ChatWindowColumnCompact: activityBarFixture({ chatWindowColumn: 'compact' }, highContrastThemes),
+		ChatWindowColumnNormalSize: activityBarFixture({ chatWindowColumn: 'default', size: MenuActivityBarSize.Normal }),
+		ChatWindowColumnNormalSizeCompact: activityBarFixture({ chatWindowColumn: 'compact', size: MenuActivityBarSize.Normal }),
+		ChatWindowColumnNewChanges: activityBarFixture({ chatWindowColumn: 'default', newChanges: true }),
+		ChatWindowColumnWithoutLayoutActions: activityBarFixture({
+			chatWindowColumn: 'default',
+			entries: [...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal]
+		})
+	}
+);
 
 const HEIGHT = 500;
 const HEADER_HEIGHT = 35;
 
-const conversation: readonly IFixtureMessage[] = [{
-	user: 'Keep the Session Activity Bar clear of the conversation.',
-	assistant: [{
-		kind: 'markdown', text: [
-			'The conversation stays centered with the header and only moves aside where the activity bar would cover it.',
-			'```ts\nconst viewport = { scrollbar: "at the outer edge" };\n```',
-			...Array.from({ length: 14 }, () => 'The activity bar has its own space beside the conversation while the transcript scrolls underneath the header.'),
-		].join('\n\n')
-	}],
-}];
+const conversation: readonly IFixtureMessage[] = [
+	{
+		user: 'Keep the Session Activity Bar clear of the conversation.',
+		assistant: [
+			{
+				kind: 'markdown',
+				text: [
+					'The conversation stays centered with the header and only moves aside where the activity bar would cover it.',
+					'```ts\nconst viewport = { scrollbar: "at the outer edge" };\n```',
+					...Array.from(
+						{ length: 14 },
+						() => 'The activity bar has its own space beside the conversation while the transcript scrolls underneath the header.'
+					)
+				].join('\n\n')
+			}
+		]
+	}
+];
 
-const timelineConversation: readonly IFixtureMessage[] = ['Add a settings page', 'Validate the new settings', 'Document the settings', 'Fix the failing test'].map(user => ({
+const timelineConversation: readonly IFixtureMessage[] = [
+	'Add a settings page',
+	'Validate the new settings',
+	'Document the settings',
+	'Fix the failing test'
+].map(user => ({
 	user,
-	assistant: [{
-		kind: 'markdown',
-		text: Array.from({ length: 4 }, () => `Working on "${user.toLowerCase()}": the change is reviewed beside the conversation and the timeline marks each prompt.`).join('\n\n'),
-	}],
+	assistant: [
+		{
+			kind: 'markdown',
+			text: Array.from(
+				{ length: 4 },
+				() => `Working on "${user.toLowerCase()}": the change is reviewed beside the conversation and the timeline marks each prompt.`
+			).join('\n\n')
+		}
+	]
 }));
 
 /** A chat view without a hosted widget, so the fixture lays out the real view element and its activity bar reservation. */
 class FixtureChatView extends AbstractChatView {
 	readonly kind = 'chat';
-	protected doLayout(): void { }
-	toJSON(): object { return {}; }
-	focus(): void { }
+	protected doLayout(): void {}
+	toJSON(): object {
+		return {};
+	}
+	focus(): void {}
 }
 
 async function renderActivityBar(context: ComponentFixtureContext, options: IFixtureOptions): Promise<void> {
 	const { container, disposableStore, theme } = context;
 	const { renderChatWidget } = await import('../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
 	const width = options.width ?? 640;
-	const githubEntries: readonly IFixtureEntry[] = options.githubReferenceCount ? [
-		{ id: OPEN_PULL_REQUEST_ACTION_ID, title: 'Open Pull Request', icon: Codicon.gitPullRequest, group: SessionActivityBarGroup.SidePanel },
-	] : [];
+	const githubEntries: readonly IFixtureEntry[] = options.githubReferenceCount
+		? [{ id: OPEN_PULL_REQUEST_ACTION_ID, title: 'Open Pull Request', icon: Codicon.gitPullRequest, group: SessionActivityBarGroup.SidePanel }]
+		: [];
 	const entries = [...(options.entries ?? workspaceChatEntries), ...githubEntries];
 	container.style.width = `${width}px`;
 	container.style.height = `${HEIGHT}px`;
@@ -205,21 +270,30 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
 			reg.defineInstance(ISessionActivityBarActivityService, activityService);
 			reg.defineInstance(IKeybindingService, new FixtureKeybindingService(entries));
 			reg.defineInstance(IContextViewService, contextViewService);
-			reg.defineInstance(IConfigurationService, new TestConfigurationService({
-				[SESSION_ACTIVITY_BAR_SETTING]: options.enabled ?? true,
-				[SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING]: true,
-			}));
-			reg.defineInstance(IProductService, new class extends mock<IProductService>() {
-				override readonly nameShort = 'Code - OSS';
-			});
-			reg.defineInstance(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() {
-				override readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
-				override readonly mainContainer = container;
-				override readonly onDidLayoutMainContainer = Event.None;
-			});
-			reg.defineInstance(IEditorGroupsService, new class extends mock<IEditorGroupsService>() { }());
+			reg.defineInstance(
+				IConfigurationService,
+				new TestConfigurationService({
+					[SESSION_ACTIVITY_BAR_SETTING]: options.enabled ?? true,
+					[SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING]: true
+				})
+			);
+			reg.defineInstance(
+				IProductService,
+				new (class extends mock<IProductService>() {
+					override readonly nameShort = 'Code - OSS';
+				})()
+			);
+			reg.defineInstance(
+				IAgentWorkbenchLayoutService,
+				new (class extends mock<IAgentWorkbenchLayoutService>() {
+					override readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
+					override readonly mainContainer = container;
+					override readonly onDidLayoutMainContainer = Event.None;
+				})()
+			);
+			reg.defineInstance(IEditorGroupsService, new (class extends mock<IEditorGroupsService>() {})());
 			reg.defineInstance(IStorageService, storage);
-		},
+		}
 	});
 	menuService.commandService = instantiationService.get(ICommandService);
 	// The chat window's grid lays the chat out before it renders.
@@ -229,13 +303,22 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
 
 	const areaHeight = chatHeight - HEADER_HEIGHT;
 	const activityBar = disposableStore.add(instantiationService.createInstance(ChatViewSessionActivityBar, chatGroup));
-	activityBar.setChatActions(constObservable(githubEntries.map(entry => toAction({
-		id: entry.id,
-		label: options.githubReferenceCount === 1 ? `${entry.title} #42: Improve the activity bar` : `${entry.title} (${options.githubReferenceCount})`,
-		class: ThemeIcon.asClassName(entry.icon),
-		checked: options.githubChecked,
-		run: () => { },
-	}))));
+	activityBar.setChatActions(
+		constObservable(
+			githubEntries.map(entry =>
+				toAction({
+					id: entry.id,
+					label:
+						options.githubReferenceCount === 1
+							? `${entry.title} #42: Improve the activity bar`
+							: `${entry.title} (${options.githubReferenceCount})`,
+					class: ThemeIcon.asClassName(entry.icon),
+					checked: options.githubChecked,
+					run: () => {}
+				})
+			)
+		)
+	);
 	activityBar.layout(HEADER_HEIGHT, areaHeight);
 	// As the chat group lays it out: to the left of the strip's column.
 	const chatWidth = Math.max(0, chatSize.width - activityBar.reservedWidth.get());
@@ -249,12 +332,14 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
 	if (options.externalBanner) {
 		const banner = disposableStore.add(instantiationService.createInstance(ExternalSessionBanner, view.element, {}));
 		view.element.insertBefore(banner.domNode, widgetContainer);
-		banner.setSession(new class extends mock<ISession>() {
-			override readonly resource = URI.parse('test://external-session');
-			override readonly sessionType = 'codex';
-			override readonly isExternal = constObservable(true);
-			override readonly updatedAt = constObservable(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
-		});
+		banner.setSession(
+			new (class extends mock<ISession>() {
+				override readonly resource = URI.parse('test://external-session');
+				override readonly sessionType = 'codex';
+				override readonly isExternal = constObservable(true);
+				override readonly updatedAt = constObservable(new Date(Date.now() - 2 * 24 * 60 * 60 * 1000));
+			})()
+		);
 	}
 	// As in `ChatView`, only the external-session banner precedes the widget in normal flow.
 	const widgetHeight = areaHeight - widgetContainer.offsetTop;
@@ -262,27 +347,35 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
 	const rendererWidth = options.split ? chatWidth : Math.min(AGENTS_CENTERED_CONTENT_MAX_WIDTH, chatWidth);
 
 	let renderedChat: IChatWidgetFixtureHandle | undefined;
-	await renderChatWidget({ ...context, container: widgetContainer }, {
-		width: chatWidth,
-		height: widgetHeight,
-		contentHorizontalPadding: 48,
-		useAuxiliaryBarWrapper: false,
-		messages: options.rulerTimeline ? timelineConversation : conversation,
-		onRendered: handle => {
-			renderedChat = handle;
-			const { inputPart, listWidget } = handle;
-			if (options.rulerTimeline) {
-				// Reserve the ruler's room before the transcript settles, as mounting the timeline does.
-				widgetContainer.querySelector('.interactive-session')!.classList.add('prompt-timeline-host', 'prompt-timeline-with-rail');
+	await renderChatWidget(
+		{ ...context, container: widgetContainer },
+		{
+			width: chatWidth,
+			height: widgetHeight,
+			contentHorizontalPadding: 48,
+			useAuxiliaryBarWrapper: false,
+			messages: options.rulerTimeline ? timelineConversation : conversation,
+			onRendered: handle => {
+				renderedChat = handle;
+				const { inputPart, listWidget } = handle;
+				if (options.rulerTimeline) {
+					// Reserve the ruler's room before the transcript settles, as mounting the timeline does.
+					widgetContainer.querySelector('.interactive-session')!.classList.add('prompt-timeline-host', 'prompt-timeline-with-rail');
+				}
+				inputPart.layout(rendererWidth);
+				disposableStore.add(
+					autorun(reader => {
+						const listHeight = Math.max(0, widgetHeight - inputPart.height.read(reader));
+						listWidget.layout(listHeight, rendererWidth);
+					})
+				);
 			}
-			inputPart.layout(rendererWidth);
-			disposableStore.add(autorun(reader => {
-				const listHeight = Math.max(0, widgetHeight - inputPart.height.read(reader));
-				listWidget.layout(listHeight, rendererWidth);
-			}));
-		},
-	});
-	await waitForFixtureCondition(() => !!view.element.querySelector('.interactive-item-container.interactive-response .rendered-markdown'), 'The chat response did not render');
+		}
+	);
+	await waitForFixtureCondition(
+		() => !!view.element.querySelector('.interactive-item-container.interactive-response .rendered-markdown'),
+		'The chat response did not render'
+	);
 	const { listWidget } = renderedChat!;
 	let previousHeight = -1;
 	let stableFrames = 0;
@@ -311,7 +404,10 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
 	if (options.openSubmenu) {
 		const submenuEntry = element.querySelector<HTMLElement>('.action-label[aria-haspopup="menu"]');
 		submenuEntry?.dispatchEvent(new MouseEvent('mouseenter'));
-		await waitForFixtureCondition(() => !!container.querySelector('.fixture-context-view .monaco-menu .action-item'), 'The hovered Canvas entry did not open its submenu');
+		await waitForFixtureCondition(
+			() => !!container.querySelector('.fixture-context-view .monaco-menu .action-item'),
+			'The hovered Canvas entry did not open its submenu'
+		);
 	}
 }
 
@@ -320,7 +416,11 @@ async function renderActivityBar(context: ComponentFixtureContext, options: IFix
  * right beside it, the strip's column, as wide as the main window's, which the chat window's strip host takes at full
  * size, laid out with the chat window's gap and outer insets (none at the top, where the title row is).
  */
-function createChatWindowFrame({ container, disposableStore }: ComponentFixtureContext, density: 'default' | 'compact', size: MenuActivityBarSize): { readonly chat: HTMLElement; mount(instantiationService: IInstantiationService): { readonly width: number; readonly height: number } } {
+function createChatWindowFrame(
+	{ container, disposableStore }: ComponentFixtureContext,
+	density: 'default' | 'compact',
+	size: MenuActivityBarSize
+): { readonly chat: HTMLElement; mount(instantiationService: IInstantiationService): { readonly width: number; readonly height: number } } {
 	const gap = density === 'compact' ? 0 : AGENTS_FLOATING_PANEL_GAP;
 	container.classList.toggle('modern-ui-compact', density === 'compact');
 	const frame = append(container, $('.agents-chat-window'));
@@ -328,7 +428,9 @@ function createChatWindowFrame({ container, disposableStore }: ComponentFixtureC
 	const chat = $('.fixture-chat-window-chat');
 	chat.style.cssText = 'position: relative; width: 100%; height: 100%;';
 	const strip = $('.chat-window-strip.session-activity-bar-host');
-	disposableStore.add(registerSessionActivityBarExternalHost(frame, { element: strip, active: constObservable(true), fullSize: true, setOccupied: () => { } }));
+	disposableStore.add(
+		registerSessionActivityBarExternalHost(frame, { element: strip, active: constObservable(true), fullSize: true, setOccupied: () => {} })
+	);
 	const column = disposableStore.add(new SessionActivityBarColumn(constObservable(true)));
 	column.setLayout(gap, density === 'compact', size);
 	let chatSize = { width: 0, height: 0 };
@@ -339,19 +441,25 @@ function createChatWindowFrame({ container, disposableStore }: ComponentFixtureC
 		minimumHeight: 0,
 		maximumHeight: Number.POSITIVE_INFINITY,
 		onDidChange: Event.None,
-		layout: (w, h) => onLayout?.(w, h),
+		layout: (w, h) => onLayout?.(w, h)
 	});
 	return {
 		chat,
 		mount: instantiationService => {
 			const grid = disposableStore.add(instantiationService.createInstance(PartGrid, frame));
-			grid.addView('chat', view(chat, undefined, (w, h) => chatSize = { width: w, height: h }));
-			grid.addView('strip', view(strip, column.minimumWidth), { edge: Direction.Right }, column.minimumWidth, { edgeChrome: Direction.Right, keepsNoGap: true });
+			grid.addView(
+				'chat',
+				view(chat, undefined, (w, h) => (chatSize = { width: w, height: h }))
+			);
+			grid.addView('strip', view(strip, column.minimumWidth), { edge: Direction.Right }, column.minimumWidth, {
+				edgeChrome: Direction.Right,
+				keepsNoGap: true
+			});
 			grid.setGap(gap);
 			grid.setOuterInsets({ top: 0, right: gap, bottom: gap, left: gap });
 			grid.layout(container.clientWidth, container.clientHeight);
 			return chatSize;
-		},
+		}
 	};
 }
 
@@ -359,7 +467,11 @@ function createChatWindowFrame({ container, disposableStore }: ComponentFixtureC
  * Mounts the ruler prompt timeline on the chat as its widget contribution does. The fixture's chat is
  * composed without a `ChatWidget`, so the rail receives the transcript's prompts and scroll layout here.
  */
-async function mountRulerTimeline({ disposableStore }: ComponentFixtureContext, { model, listWidget, inputPart }: IChatWidgetFixtureHandle, widgetContainer: HTMLElement): Promise<void> {
+async function mountRulerTimeline(
+	{ disposableStore }: ComponentFixtureContext,
+	{ model, listWidget, inputPart }: IChatWidgetFixtureHandle,
+	widgetContainer: HTMLElement
+): Promise<void> {
 	const session = widgetContainer.querySelector<HTMLElement>('.interactive-session')!;
 	const rail = disposableStore.add(new PromptTimelineRulerRail());
 	session.appendChild(rail.domNode);
@@ -367,27 +479,32 @@ async function mountRulerTimeline({ disposableStore }: ComponentFixtureContext, 
 
 	const requests = model.getRequests();
 	const step = listWidget.contentHeight / requests.length;
-	rail.setTicks(requests.map((request, index) => ({
-		requestId: request.id,
-		allRequestIds: [request.id],
-		text: request.message.text,
-		timestamp: request.timestamp,
-		count: 1,
-		ariaLabel: request.message.text,
-		stat: index % 2 === 0 ? { added: 24, removed: 6, fileCount: 2 } : undefined,
-	})));
+	rail.setTicks(
+		requests.map((request, index) => ({
+			requestId: request.id,
+			allRequestIds: [request.id],
+			text: request.message.text,
+			timestamp: request.timestamp,
+			count: 1,
+			ariaLabel: request.message.text,
+			stat: index % 2 === 0 ? { added: 24, removed: 6, fileCount: 2 } : undefined
+		}))
+	);
 	rail.setActive(requests[0].id);
 	rail.setScrollLayout({
 		marks: requests.map((request, index) => ({ requestId: request.id, top: index * step })),
 		total: listWidget.contentHeight,
 		scrollTop: listWidget.scrollTop,
 		scrollHeight: listWidget.contentHeight,
-		viewportHeight: listWidget.renderHeight,
+		viewportHeight: listWidget.renderHeight
 	});
 	rail.setHostWidth(session.clientWidth);
 
 	const marks = [...rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-ruler-mark')];
-	await waitForFixtureCondition(() => marks.length === requests.length && marks.every(mark => mark.style.top !== ''), 'The prompt timeline marks were not laid out');
+	await waitForFixtureCondition(
+		() => marks.length === requests.length && marks.every(mark => mark.style.top !== ''),
+		'The prompt timeline marks were not laid out'
+	);
 	// Reveal the marks as hovering the timeline does; at rest they stay hidden.
 	const lane = rail.domNode.querySelector<HTMLElement>('.prompt-timeline-ruler-marks')!;
 	const bounds = lane.getBoundingClientRect();

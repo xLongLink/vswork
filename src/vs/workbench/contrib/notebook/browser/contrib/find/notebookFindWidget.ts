@@ -47,14 +47,13 @@ export interface IShowNotebookFindWidgetOptions {
 }
 
 export class NotebookFindContrib extends Disposable implements INotebookEditorContribution {
-
 	static readonly id: string = 'workbench.notebook.find';
 
 	private readonly _widget: Lazy<NotebookFindWidget>;
 
 	constructor(
 		private readonly notebookEditor: INotebookEditor,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -111,47 +110,67 @@ class NotebookFindWidget extends SimpleFindReplaceWidget implements INotebookEdi
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IHoverService hoverService: IHoverService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		const findSearchHistory = FindWidgetSearchHistory.getOrCreate(storageService);
 		const replaceHistory = ReplaceWidgetHistory.getOrCreate(storageService);
 
-		super(contextViewService, contextKeyService, configurationService, contextMenuService, instantiationService, hoverService, new FindReplaceState<NotebookFindFilters>(), _notebookEditor, findSearchHistory, replaceHistory);
+		super(
+			contextViewService,
+			contextKeyService,
+			configurationService,
+			contextMenuService,
+			instantiationService,
+			hoverService,
+			new FindReplaceState<NotebookFindFilters>(),
+			_notebookEditor,
+			findSearchHistory,
+			replaceHistory
+		);
 		this._findModel = new FindModel(this._notebookEditor, this._state, this._configurationService);
 
 		DOM.append(this._notebookEditor.getDomNode(), this.getDomNode());
 		this._findWidgetFocused = KEYBINDING_CONTEXT_NOTEBOOK_FIND_WIDGET_FOCUSED.bindTo(contextKeyService);
 		this._findWidgetVisible = CONTEXT_FIND_WIDGET_VISIBLE.bindTo(contextKeyService);
-		this._register(this._findInput.onKeyDown((e) => this._onFindInputKeyDown(e)));
-		this._register(this._replaceInput.onKeyDown((e) => this._onReplaceInputKeyDown(e)));
+		this._register(this._findInput.onKeyDown(e => this._onFindInputKeyDown(e)));
+		this._register(this._replaceInput.onKeyDown(e => this._onReplaceInputKeyDown(e)));
 
-		this._register(this._state.onFindReplaceStateChange((e) => {
-			this.onInputChanged();
+		this._register(
+			this._state.onFindReplaceStateChange(e => {
+				this.onInputChanged();
 
-			if (e.isSearching) {
-				if (this._state.isSearching) {
-					this._progressBar.infinite().show(PROGRESS_BAR_DELAY);
-				} else {
-					this._progressBar.stop().hide();
+				if (e.isSearching) {
+					if (this._state.isSearching) {
+						this._progressBar.infinite().show(PROGRESS_BAR_DELAY);
+					} else {
+						this._progressBar.stop().hide();
+					}
 				}
-			}
 
-			if (this._findModel.currentMatch >= 0) {
-				const currentMatch = this._findModel.getCurrentMatch();
-				this._replaceBtn.setEnabled(currentMatch.isModelMatch);
-			}
+				if (this._findModel.currentMatch >= 0) {
+					const currentMatch = this._findModel.getCurrentMatch();
+					this._replaceBtn.setEnabled(currentMatch.isModelMatch);
+				}
 
-			const matches = this._findModel.findMatches;
-			this._replaceAllBtn.setEnabled(matches.length > 0 && matches.find(match => match.webviewMatches.length > 0) === undefined);
+				const matches = this._findModel.findMatches;
+				this._replaceAllBtn.setEnabled(matches.length > 0 && matches.find(match => match.webviewMatches.length > 0) === undefined);
 
-			if (e.filters) {
-				this._findInput.updateFilterState(this._state.filters?.isModified() ?? false);
-			}
-		}));
+				if (e.filters) {
+					this._findInput.updateFilterState(this._state.filters?.isModified() ?? false);
+				}
+			})
+		);
 
-		this._register(DOM.addDisposableListener(this.getDomNode(), DOM.EventType.FOCUS, e => {
-			this._previousFocusElement = DOM.isHTMLElement(e.relatedTarget) ? e.relatedTarget : undefined;
-		}, true));
+		this._register(
+			DOM.addDisposableListener(
+				this.getDomNode(),
+				DOM.EventType.FOCUS,
+				e => {
+					this._previousFocusElement = DOM.isHTMLElement(e.relatedTarget) ? e.relatedTarget : undefined;
+				},
+				true
+			)
+		);
 	}
 
 	get findModel(): FindModel {
@@ -268,7 +287,7 @@ class NotebookFindWidget extends SimpleFindReplaceWidget implements INotebookEdi
 		});
 	}
 
-	protected findFirst(): void { }
+	protected findFirst(): void {}
 
 	protected onFocusTrackerFocus() {
 		this._findWidgetFocused.set(true);
@@ -288,8 +307,8 @@ class NotebookFindWidget extends SimpleFindReplaceWidget implements INotebookEdi
 		// throw new Error('Method not implemented.');
 	}
 
-	protected onFindInputFocusTrackerFocus(): void { }
-	protected onFindInputFocusTrackerBlur(): void { }
+	protected onFindInputFocusTrackerFocus(): void {}
+	protected onFindInputFocusTrackerBlur(): void {}
 
 	override async show(initialInput?: string, options?: IShowNotebookFindWidgetOptions): Promise<void> {
 		const searchStringUpdate = this._state.searchString !== initialInput;
@@ -405,7 +424,7 @@ class NotebookFindWidget extends SimpleFindReplaceWidget implements INotebookEdi
 			if (this._state.matchesCount >= MATCHES_LIMIT) {
 				matchesCount += '+';
 			}
-			const matchesPosition: string = this._findModel.currentMatch < 0 ? '?' : String((this._findModel.currentMatch + 1));
+			const matchesPosition: string = this._findModel.currentMatch < 0 ? '?' : String(this._findModel.currentMatch + 1);
 			label = strings.format(NLS_MATCHES_LOCATION, matchesPosition, matchesCount);
 		} else {
 			label = NLS_NO_RESULTS;
@@ -420,7 +439,7 @@ class NotebookFindWidget extends SimpleFindReplaceWidget implements INotebookEdi
 	private _getAriaLabel(label: string, currentMatch: Range | null, searchString: string): string {
 		if (label === NLS_NO_RESULTS) {
 			return searchString === ''
-				? localize('ariaSearchNoResultEmpty', "{0} found", label)
+				? localize('ariaSearchNoResultEmpty', '{0} found', label)
 				: localize('ariaSearchNoResult', "{0} found for '{1}'", label, searchString);
 		}
 

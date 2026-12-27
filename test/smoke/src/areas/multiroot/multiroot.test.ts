@@ -43,7 +43,6 @@ function createWorkspaceFile(workspacePath: string): string {
 
 export function setup(logger: Logger) {
 	describe('Multiroot', () => {
-
 		// Shared before/after handling
 		installAllHandlers(logger, opts => {
 			if (!opts.workspacePath) {
@@ -55,14 +54,7 @@ export function setup(logger: Logger) {
 
 		it('shows results from all folders', async function () {
 			const app = this.app as Application;
-			const expectedNames = [
-				'index.js',
-				'users.js',
-				'style.css',
-				'error.pug',
-				'index.pug',
-				'layout.pug'
-			];
+			const expectedNames = ['index.js', 'users.js', 'style.css', 'error.pug', 'index.pug', 'layout.pug'];
 
 			await app.workbench.quickaccess.openFileQuickAccessAndWait('*.*', 6);
 			await app.workbench.quickinput.waitForQuickInputElements(names => expectedNames.every(expectedName => names.some(name => expectedName === name)));

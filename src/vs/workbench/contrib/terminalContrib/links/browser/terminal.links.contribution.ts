@@ -37,17 +37,19 @@ registerActiveInstanceAction({
 	f1: true,
 	category,
 	precondition: TerminalContextKeys.terminalHasBeenCreated,
-	keybinding: [{
-		primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyO,
-		weight: KeybindingWeight.WorkbenchContrib + 1,
-		when: TerminalContextKeys.focus
-	}, {
-		primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG,
-		weight: KeybindingWeight.WorkbenchContrib + 1,
-		when: ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
-	},
+	keybinding: [
+		{
+			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyO,
+			weight: KeybindingWeight.WorkbenchContrib + 1,
+			when: TerminalContextKeys.focus
+		},
+		{
+			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG,
+			weight: KeybindingWeight.WorkbenchContrib + 1,
+			when: ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+		}
 	],
-	run: (activeInstance) => TerminalLinkContribution.get(activeInstance)?.showLinkQuickpick()
+	run: activeInstance => TerminalLinkContribution.get(activeInstance)?.showLinkQuickpick()
 });
 registerActiveInstanceAction({
 	id: TerminalLinksCommandId.OpenWebLink,
@@ -58,7 +60,7 @@ registerActiveInstanceAction({
 	f1: true,
 	category,
 	precondition: TerminalContextKeys.terminalHasBeenCreated,
-	run: (activeInstance) => TerminalLinkContribution.get(activeInstance)?.openRecentLink('url')
+	run: activeInstance => TerminalLinkContribution.get(activeInstance)?.openRecentLink('url')
 });
 registerActiveInstanceAction({
 	id: TerminalLinksCommandId.OpenFileLink,
@@ -66,7 +68,7 @@ registerActiveInstanceAction({
 	f1: true,
 	category,
 	precondition: TerminalContextKeys.terminalHasBeenCreated,
-	run: (activeInstance) => TerminalLinkContribution.get(activeInstance)?.openRecentLink('localFile')
+	run: activeInstance => TerminalLinkContribution.get(activeInstance)?.openRecentLink('localFile')
 });
 
 // #endregion

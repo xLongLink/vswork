@@ -29,7 +29,12 @@ export const IAgentHostNewSessionFolderService = createDecorator<IAgentHostNewSe
  * the node-side guard remains the authoritative backstop. Returns `undefined`
  * when no primary was chosen.
  */
-export function computeWorkingDirectories(primary: URI | undefined, workspaceFolders: readonly URI[], rootState: RootState | Error | undefined, provider: string): readonly URI[] | undefined {
+export function computeWorkingDirectories(
+	primary: URI | undefined,
+	workspaceFolders: readonly URI[],
+	rootState: RootState | Error | undefined,
+	provider: string
+): readonly URI[] | undefined {
 	if (!primary) {
 		return undefined;
 	}
@@ -41,7 +46,7 @@ export function computeWorkingDirectories(primary: URI | undefined, workspaceFol
 }
 
 export function supportsMultipleWorkingDirectories(rootState: RootState | Error | undefined, provider: string): boolean {
-	const agent = (rootState && !(rootState instanceof Error)) ? rootState.agents.find(a => a.provider === provider) : undefined;
+	const agent = rootState && !(rootState instanceof Error) ? rootState.agents.find(a => a.provider === provider) : undefined;
 	return !!agent?.capabilities?.multipleWorkingDirectories;
 }
 
@@ -51,7 +56,7 @@ export function supportsMultipleWorkingDirectories(rootState: RootState | Error 
  * working directory as an equal peer.
  */
 export function hasImmutablePrimaryWorkingDirectory(rootState: RootState | Error | undefined, provider: string): boolean {
-	const agent = (rootState && !(rootState instanceof Error)) ? rootState.agents.find(a => a.provider === provider) : undefined;
+	const agent = rootState && !(rootState instanceof Error) ? rootState.agents.find(a => a.provider === provider) : undefined;
 	return agent?.capabilities?.multipleWorkingDirectories?.immutablePrimary === true;
 }
 
@@ -98,7 +103,7 @@ export function resolveFolderPickerDecisionUpdate(
 	isSessionsWindow: boolean,
 	sessionIsEmpty: boolean,
 	currentSelectedFolder: URI | undefined,
-	folderExtUri: IExtUri,
+	folderExtUri: IExtUri
 ): FolderPickerDecisionUpdate {
 	if (!sessionResource || !agentHostProviderId) {
 		return { kind: 'apply', visible: false, trackedSessionResource: undefined, selectPrimary: undefined };
@@ -109,9 +114,7 @@ export function resolveFolderPickerDecisionUpdate(
 	if (!decision) {
 		// Retain across a provisional recreation of the same session; stay hidden
 		// (the default) for a freshly bound session until a decision reveals it.
-		return sameSession
-			? { kind: 'noop' }
-			: { kind: 'apply', visible: false, trackedSessionResource: sessionResource, selectPrimary: undefined };
+		return sameSession ? { kind: 'noop' } : { kind: 'apply', visible: false, trackedSessionResource: sessionResource, selectPrimary: undefined };
 	}
 	let selectPrimary: URI | undefined;
 	// Auto-select the pinned primary only before the session starts (its working
@@ -147,7 +150,7 @@ export function computeDesiredWorkingDirectories(
 	primary: URI,
 	currentWorkingDirectories: readonly URI[],
 	workspaceFolders: readonly URI[],
-	extUri: IExtUri = extUriBiasedIgnorePathCase,
+	extUri: IExtUri = extUriBiasedIgnorePathCase
 ): readonly URI[] {
 	// Set lookups avoid quadratic scans on this hot path in large multi-root workspaces.
 	const toKey = (uri: URI) => extUri.getComparisonKey(uri);
@@ -274,7 +277,7 @@ export class AgentHostNewSessionFolderService extends Disposable implements IAge
 		@IChatService chatService: IChatService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
-		@IAgentsModeService private readonly _agentsModeService: IAgentsModeService,
+		@IAgentsModeService private readonly _agentsModeService: IAgentsModeService
 	) {
 		super();
 
@@ -283,31 +286,35 @@ export class AgentHostNewSessionFolderService extends Disposable implements IAge
 		// for the session's whole lifetime (so the Folder chip keeps showing
 		// the right folder after the session has started). The window-level
 		// default ({@link _defaultFolder}) is intentionally left untouched.
-		this._register(chatService.onDidDisposeSession(e => {
-			for (const sessionResource of e.sessionResources) {
-				this.clear(sessionResource);
-			}
-		}));
+		this._register(
+			chatService.onDidDisposeSession(e => {
+				for (const sessionResource of e.sessionResources) {
+					this.clear(sessionResource);
+				}
+			})
+		);
 
 		// Clear selections for folders actually removed from the workspace while retaining the sticky default.
-		this._register(this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
-			if (e.removed.length === 0) {
-				return;
-			}
-			const extUri = this._uriIdentityService.extUri;
-			const currentFolders = this._workspaceContextService.getWorkspace().folders;
-			const staleSessions: URI[] = [];
-			for (const [sessionResource, folder] of this._folders) {
-				const wasRemoved = e.removed.some(removed => extUri.isEqual(removed.uri, folder));
-				const stillPresent = currentFolders.some(current => extUri.isEqual(current.uri, folder));
-				if (wasRemoved && !stillPresent) {
-					staleSessions.push(sessionResource);
+		this._register(
+			this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
+				if (e.removed.length === 0) {
+					return;
 				}
-			}
-			for (const sessionResource of staleSessions) {
-				this.clear(sessionResource);
-			}
-		}));
+				const extUri = this._uriIdentityService.extUri;
+				const currentFolders = this._workspaceContextService.getWorkspace().folders;
+				const staleSessions: URI[] = [];
+				for (const [sessionResource, folder] of this._folders) {
+					const wasRemoved = e.removed.some(removed => extUri.isEqual(removed.uri, folder));
+					const stillPresent = currentFolders.some(current => extUri.isEqual(current.uri, folder));
+					if (wasRemoved && !stillPresent) {
+						staleSessions.push(sessionResource);
+					}
+				}
+				for (const sessionResource of staleSessions) {
+					this.clear(sessionResource);
+				}
+			})
+		);
 	}
 
 	getFolder(sessionResource: URI): URI | undefined {
@@ -373,7 +380,11 @@ export class AgentHostNewSessionFolderService extends Disposable implements IAge
 		}
 		// In Agents mode the window shows the session's folders, not its own: a new session can still be made to work in the
 		// window's own folder, which the window then shows
-		if (explicit && this._agentsModeService.isActive && this._agentsModeService.windowFolders.some(folder => this._uriIdentityService.extUri.isEqual(folder, explicit))) {
+		if (
+			explicit &&
+			this._agentsModeService.isActive &&
+			this._agentsModeService.windowFolders.some(folder => this._uriIdentityService.extUri.isEqual(folder, explicit))
+		) {
 			return explicit;
 		}
 		return this.getDefaultFolder() ?? folders[0]?.uri;

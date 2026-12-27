@@ -14,7 +14,11 @@ import { URI } from '../../../../../base/common/uri.js';
 import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import { IChatWidgetFixtureHandle, renderChatWidget } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
 import { renderEditorTabsFixture } from '../../../../../workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { AgentsPartCard, getAgentsPartCardContentSize, getSidePaneBottomFrameInset } from '../../../../../workbench/browser/parts/sessions/agentsPartCard.js';
 import { AbstractChatView, ChatViewKind } from '../../../../../workbench/contrib/sessions/browser/parts/chatView.js';
 import { GRID_GAP_SASH_CLASS } from '../../../../../workbench/browser/parts/partGrid/partGridGap.js';
@@ -39,13 +43,22 @@ class FixtureChatView extends AbstractChatView {
 	private dimensions = { width: 0, height: 0 };
 	private widget: IChatWidgetFixtureHandle | undefined;
 
-	constructor(readonly kind: ChatViewKind, private readonly context: ComponentFixtureContext) {
+	constructor(
+		readonly kind: ChatViewKind,
+		private readonly context: ComponentFixtureContext
+	) {
 		super();
 	}
 
-	override setChat(chat: IChat): void { this.chat = chat; }
-	override setVisible(visible: boolean): void { this.widget?.listWidget.setVisible(visible); }
-	override toJSON(): object { return {}; }
+	override setChat(chat: IChat): void {
+		this.chat = chat;
+	}
+	override setVisible(visible: boolean): void {
+		this.widget?.listWidget.setVisible(visible);
+	}
+	override toJSON(): object {
+		return {};
+	}
 	override focus(): void {
 		if (this.widget) {
 			this.context.focus(this.widget.inputPart);
@@ -56,19 +69,24 @@ class FixtureChatView extends AbstractChatView {
 		assert(this.chat !== undefined, 'Expected a bound chat');
 		const { width, height } = this.dimensions;
 		assert(width > 0 && height > 0, 'Expected a laid-out chat');
-		await renderChatWidget({ ...this.context, container: this.element, disposableStore: this._store }, {
-			width,
-			height,
-			useAuxiliaryBarWrapper: false,
-			messages: [{
-				user: `Review ${this.chat.title.get().toLowerCase()}.`,
-				assistant: [{ kind: 'markdown', text: 'The implementation keeps the existing behavior. The focused tests pass.' }],
-			}],
-			onRendered: widget => {
-				this.widget = widget;
-				widget.inputPart.inputEditor.updateOptions({ cursorBlinking: 'solid' });
-			},
-		});
+		await renderChatWidget(
+			{ ...this.context, container: this.element, disposableStore: this._store },
+			{
+				width,
+				height,
+				useAuxiliaryBarWrapper: false,
+				messages: [
+					{
+						user: `Review ${this.chat.title.get().toLowerCase()}.`,
+						assistant: [{ kind: 'markdown', text: 'The implementation keeps the existing behavior. The focused tests pass.' }]
+					}
+				],
+				onRendered: widget => {
+					this.widget = widget;
+					widget.inputPart.inputEditor.updateOptions({ cursorBlinking: 'solid' });
+				}
+			}
+		);
 		this.element.style.backgroundColor = 'transparent';
 		this.doLayout(width, height);
 	}
@@ -93,17 +111,23 @@ const FIXTURE_CHAT_BACKGROUND = {
 	backgroundImage: 'linear-gradient(135deg, color-mix(in srgb, var(--vscode-textLink-foreground) 18%, transparent), transparent 55%)',
 	backgroundRepeat: 'repeat',
 	backgroundSize: '96px 96px',
-	backgroundPosition: 'left top',
+	backgroundPosition: 'left top'
 } satisfies ISessionsChatBackground;
 
-function createSidePaneFixture(context: ComponentFixtureContext, showTabs: 'multiple' | 'single'): { readonly view: ISerializableView; readonly connectedFrame: HTMLElement; readonly pillFrame: HTMLElement } {
+function createSidePaneFixture(
+	context: ComponentFixtureContext,
+	showTabs: 'multiple' | 'single'
+): { readonly view: ISerializableView; readonly connectedFrame: HTMLElement; readonly pillFrame: HTMLElement } {
 	const element = $('.sessions-grid-side-pane-fixture');
-	renderEditorTabsFixture({ ...context, container: element }, {
-		modernUI: true,
-		width: SIDE_PANE_WIDTH - AgentsPartCard.BORDER_WIDTH * 2,
-		partOptions: { showTabs },
-		editors: [{ resource: URI.file('/Changes'), icon: Codicon.diffMultiple, pinned: true, active: true }],
-	});
+	renderEditorTabsFixture(
+		{ ...context, container: element },
+		{
+			modernUI: true,
+			width: SIDE_PANE_WIDTH - AgentsPartCard.BORDER_WIDTH * 2,
+			partOptions: { showTabs },
+			editors: [{ resource: URI.file('/Changes'), icon: Codicon.diffMultiple, pinned: true, active: true }]
+		}
+	);
 	const editor = element.querySelector<HTMLElement>('.part.editor');
 	const content = element.querySelector<HTMLElement>('.part.editor > .content');
 	const frame = element.querySelector<HTMLElement>('.editor-group-container');
@@ -135,8 +159,8 @@ function createSidePaneFixture(context: ComponentFixtureContext, showTabs: 'mult
 				frame.style.height = `${contentHeight}px`;
 				editorContainer.style.height = `${Math.max(0, contentHeight - title.offsetHeight)}px`;
 			},
-			toJSON: () => ({}),
-		},
+			toJSON: () => ({})
+		}
 	};
 }
 
@@ -156,12 +180,29 @@ function createBottomPanelFixture(): { readonly view: ISerializableView; readonl
 			layout: (_width, height) => {
 				element.style.height = `calc(${height}px - var(--agents-floating-panel-gap) + var(--agents-session-frame-inset))`;
 			},
-			toJSON: () => ({}),
-		},
+			toJSON: () => ({})
+		}
 	};
 }
 
-async function renderSessionsGrid(context: ComponentFixtureContext, options: { bottomPanel?: boolean; chatTabsMode?: SessionsChatTabsMode; compactDensity?: boolean; connectedEditorTabs?: boolean; customBackground?: boolean; direction?: 'rtl'; macWindowCorners?: boolean; maximized?: boolean; multipleChats?: MultipleChatsLayout; relatedChats?: boolean; sideBySide?: boolean; sidePaneShowTabs?: 'multiple' | 'single'; sidePanel?: boolean } = {}): Promise<void> {
+async function renderSessionsGrid(
+	context: ComponentFixtureContext,
+	options: {
+		bottomPanel?: boolean;
+		chatTabsMode?: SessionsChatTabsMode;
+		compactDensity?: boolean;
+		connectedEditorTabs?: boolean;
+		customBackground?: boolean;
+		direction?: 'rtl';
+		macWindowCorners?: boolean;
+		maximized?: boolean;
+		multipleChats?: MultipleChatsLayout;
+		relatedChats?: boolean;
+		sideBySide?: boolean;
+		sidePaneShowTabs?: 'multiple' | 'single';
+		sidePanel?: boolean;
+	} = {}
+): Promise<void> {
 	if (options.direction === 'rtl') {
 		context.container.dir = 'rtl';
 	}
@@ -175,25 +216,37 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		icon: Codicon.repo,
 		folders: [],
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: true,
+		isVirtualWorkspace: true
 	});
 	const titles = options.compactDensity ? ['Codicon count', 'Add Spanish README section'] : ['Grid layout', 'Session lifecycle', 'Keyboard navigation'];
 	const multipleChatsIndex = options.compactDensity ? 1 : options.multipleChats === 'bottomRight' ? 2 : 0;
 	const sessions = (options.sideBySide ? titles.slice(0, 2) : titles).map((title, index) => {
 		const session = createTestActiveSession(`fixture-${index}`);
 		const chat: IChat = { ...session.mainChat.get(), workspace, title: constObservable(title) };
-		const sessionChats: readonly IChat[] = options.multipleChats && index === multipleChatsIndex
-			? [chat, {
-				...chat,
-				resource: chat.resource.with({ path: '/regression-tests' }),
-				title: constObservable('Regression tests'),
-				origin: options.relatedChats || options.multipleChats === 'mixedRelated' ? { kind: ChatOriginKind.SideChat, parentChat: chat.resource } : undefined,
-			}, ...(options.multipleChats === 'mixedRelated' ? [{
-				...chat,
-				resource: chat.resource.with({ path: '/documentation' }),
-				title: constObservable('Documentation'),
-			}] : [])]
-			: [chat];
+		const sessionChats: readonly IChat[] =
+			options.multipleChats && index === multipleChatsIndex
+				? [
+						chat,
+						{
+							...chat,
+							resource: chat.resource.with({ path: '/regression-tests' }),
+							title: constObservable('Regression tests'),
+							origin:
+								options.relatedChats || options.multipleChats === 'mixedRelated'
+									? { kind: ChatOriginKind.SideChat, parentChat: chat.resource }
+									: undefined
+						},
+						...(options.multipleChats === 'mixedRelated'
+							? [
+									{
+										...chat,
+										resource: chat.resource.with({ path: '/documentation' }),
+										title: constObservable('Documentation')
+									}
+								]
+							: [])
+					]
+				: [chat];
 		return {
 			...session,
 			workspace,
@@ -204,12 +257,12 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 			chats: constObservable(sessionChats),
 			openChats: constObservable(sessionChats),
 			visibleChatTabs: constObservable(sessionChats),
-			shouldShowChatTabs: constObservable(false),
+			shouldShowChatTabs: constObservable(false)
 		};
 	});
 	const [left, top, bottom] = sessions;
 	const multipleChatsSession = options.multipleChats ? sessions[multipleChatsIndex] : undefined;
-	const sessionsService = new class extends mock<ISessionsService>() {
+	const sessionsService = new (class extends mock<ISessionsService>() {
 		readonly activeSession = observableValue<ITestSessionWithChat | undefined>(this, left);
 		readonly gridShown = observableValue<readonly ITestSessionWithChat[]>(this, sessions);
 		override readonly slotPanes = testGridPanes(this.gridShown);
@@ -238,12 +291,14 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		// whose session it shows.
 		override getPaneOfHost(host: ISessionHost): ISessionGridPane | undefined {
 			const session = host.session.get();
-			return session && this.gridShown.get().some(candidate => candidate === session) ? upcastPartial<ISessionGridPane>({
-				id: session.sessionId,
-				kind: SessionGridPaneKind.Slot,
-				session: constObservable(session),
-				chat: constObservable(host.chat.get()),
-			}) : undefined;
+			return session && this.gridShown.get().some(candidate => candidate === session)
+				? upcastPartial<ISessionGridPane>({
+						id: session.sessionId,
+						kind: SessionGridPaneKind.Slot,
+						session: constObservable(session),
+						chat: constObservable(host.chat.get())
+					})
+				: undefined;
 		}
 		override isActivePane(host: ISessionHost): boolean {
 			const session = host.session.get();
@@ -272,7 +327,7 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 			assert(target !== undefined && chat !== undefined, 'Expected an existing fixture chat');
 			target.activeChat.set(chat, undefined);
 		}
-	}();
+	})();
 	const sidePaneShowTabs = options.sidePaneShowTabs ?? 'multiple';
 	const sidePane = options.sidePanel ? createSidePaneFixture(context, sidePaneShowTabs) : undefined;
 	const bottomPanel = options.bottomPanel ? createBottomPanelFixture() : undefined;
@@ -285,44 +340,52 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		chatTabsMode: options.chatTabsMode,
 		compactDensity: options.compactDensity,
 		connectedEditorTabs: options.connectedEditorTabs,
-		sidePaneShowTabs,
+		sidePaneShowTabs
 	});
 	const chats: FixtureChatView[] = [];
-	instantiationService.stub(IChatViewFactory, new class extends mock<IChatViewFactory>() {
-		override createNewChatView(isNewChatInSession: boolean): AbstractChatView {
-			return new FixtureChatView(isNewChatInSession ? 'newChatInSession' : 'newSession', context);
-		}
-		override createChatView(): AbstractChatView {
-			const view = new FixtureChatView('chat', context);
-			chats.push(view);
-			return view;
-		}
-	}());
+	instantiationService.stub(
+		IChatViewFactory,
+		new (class extends mock<IChatViewFactory>() {
+			override createNewChatView(isNewChatInSession: boolean): AbstractChatView {
+				return new FixtureChatView(isNewChatInSession ? 'newChatInSession' : 'newSession', context);
+			}
+			override createChatView(): AbstractChatView {
+				const view = new FixtureChatView('chat', context);
+				chats.push(view);
+				return view;
+			}
+		})()
+	);
 	const slots = options.compactDensity
-		? [
-			{ id: left.sessionId },
-			{ id: top.sessionId, placement: { reference: left.sessionId, direction: Direction.Down } },
-		]
+		? [{ id: left.sessionId }, { id: top.sessionId, placement: { reference: left.sessionId, direction: Direction.Down } }]
 		: [
-			{ id: left.sessionId },
-			{ id: top.sessionId },
-			...(bottom ? [{ id: bottom.sessionId, placement: { reference: top.sessionId, direction: Direction.Down } }] : []),
-		];
-	context.disposableStore.add(autorun(reader => {
-		const visible = sessionsService.gridShown.read(reader);
-		renderTestPanes(content, visible, sessionsService.activeSession.read(reader), slots.filter(slot => visible.some(session => session.sessionId === slot.id)));
-	}));
+				{ id: left.sessionId },
+				{ id: top.sessionId },
+				...(bottom ? [{ id: bottom.sessionId, placement: { reference: top.sessionId, direction: Direction.Down } }] : [])
+			];
+	context.disposableStore.add(
+		autorun(reader => {
+			const visible = sessionsService.gridShown.read(reader);
+			renderTestPanes(
+				content,
+				visible,
+				sessionsService.activeSession.read(reader),
+				slots.filter(slot => visible.some(session => session.sessionId === slot.id))
+			);
+		})
+	);
 	layout();
 	const sidePaneDivider = sidePane
-		? Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash.vertical'))
-			.find(sash => sash.closest('.monaco-grid-view') === grid.element)
+		? Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash.vertical')).find(sash => sash.closest('.monaco-grid-view') === grid.element)
 		: undefined;
 	if (sidePane) {
 		assert(sidePaneDivider !== undefined, 'Expected a Sessions/side-pane divider');
 		sidePaneDivider.classList.add('sessions-side-pane-divider');
 	}
 	const sidePaneFrame = sidePane
-		? options.connectedEditorTabs !== false && sidePaneShowTabs === 'multiple' ? sidePane.connectedFrame : sidePane.pillFrame
+		? options.connectedEditorTabs !== false && sidePaneShowTabs === 'multiple'
+			? sidePane.connectedFrame
+			: sidePane.pillFrame
 		: undefined;
 	if (bottom) {
 		const sideBySideChats = options.multipleChats === 'sideBySide' || options.multipleChats === 'mixedRelated';
@@ -352,8 +415,9 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 	}
 	await Promise.all(chats.map(chat => chat.render()));
 	if (options.multipleChats === 'sideBySide' && options.connectedEditorTabs !== false) {
-		const activeTabs = [...context.container.querySelectorAll<HTMLElement>('.session-chat-tabs-bar .chat-composite-bar-tab.active:first-child:not(.connected-tab-hidden)')]
-			.filter(tab => tab.getBoundingClientRect().width > 0);
+		const activeTabs = [
+			...context.container.querySelectorAll<HTMLElement>('.session-chat-tabs-bar .chat-composite-bar-tab.active:first-child:not(.connected-tab-hidden)')
+		].filter(tab => tab.getBoundingClientRect().width > 0);
 		for (const tab of activeTabs) {
 			const fill = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-fill');
 			const label = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label');
@@ -384,26 +448,26 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 			const textStartBuffer = rtl ? labelBounds.right - labelTextBounds.right : labelTextBounds.left - labelBounds.left;
 			const textEndBuffer = rtl ? labelTextBounds.left - labelBounds.left : labelBounds.right - labelTextBounds.right;
 			assert(
-				shoulder.content === '""'
-				&& oppositeShoulder.content === 'none'
-				&& availableSpace >= Number.parseFloat(shoulder.width) - 1 / 64
-				&& startPadding === expectedLabelPadding
-				&& endPadding === expectedLabelPadding
-				&& label.getBoundingClientRect().width >= labelTextWidth + startPadding + endPadding - 1 / 64
-				&& textStartBuffer >= startPadding - 1 / 64
-				&& textEndBuffer >= endPadding - 1 / 64
-				&& (!rtl || (
-					mainWindow.getComputedStyle(fill).borderStartStartRadius !== '0px'
-					&& connectedEdgeStyle.clipPath.startsWith('polygon(')
-					&& connectedEdgeStyle.borderInlineStartWidth !== '0px'
-					&& connectedEdgeStyle.borderInlineEndWidth !== '0px'
-					&& overflowEdge !== null
-					&& mainWindow.getComputedStyle(overflowEdge, '::after').display === 'none'
-					&& overflowRight !== undefined && overflowRight !== null
-					&& mainWindow.getComputedStyle(overflowRight).display === 'none'
-					&& Math.abs(fillBounds.right - tabListBounds.right) < 1 / 64
-					&& Math.abs(fill.getBoundingClientRect().bottom - tabsRow.getBoundingClientRect().bottom) < 1 / 64
-				)),
+				shoulder.content === '""' &&
+					oppositeShoulder.content === 'none' &&
+					availableSpace >= Number.parseFloat(shoulder.width) - 1 / 64 &&
+					startPadding === expectedLabelPadding &&
+					endPadding === expectedLabelPadding &&
+					label.getBoundingClientRect().width >= labelTextWidth + startPadding + endPadding - 1 / 64 &&
+					textStartBuffer >= startPadding - 1 / 64 &&
+					textEndBuffer >= endPadding - 1 / 64 &&
+					(!rtl ||
+						(mainWindow.getComputedStyle(fill).borderStartStartRadius !== '0px' &&
+							connectedEdgeStyle.clipPath.startsWith('polygon(') &&
+							connectedEdgeStyle.borderInlineStartWidth !== '0px' &&
+							connectedEdgeStyle.borderInlineEndWidth !== '0px' &&
+							overflowEdge !== null &&
+							mainWindow.getComputedStyle(overflowEdge, '::after').display === 'none' &&
+							overflowRight !== undefined &&
+							overflowRight !== null &&
+							mainWindow.getComputedStyle(overflowRight).display === 'none' &&
+							Math.abs(fillBounds.right - tabListBounds.right) < 1 / 64 &&
+							Math.abs(fill.getBoundingClientRect().bottom - tabsRow.getBoundingClientRect().bottom) < 1 / 64)),
 				'Expected the active connected chat tab to fit its label, retain its shoulder border, and meet its inline-end edge without a terminal shoulder'
 			);
 		}
@@ -416,7 +480,7 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const element = content.getSessionView(session.sessionId)!.element;
 		return { width: element.offsetWidth, height: element.offsetHeight };
 	});
-	const expectedChatGroupCount = options.multipleChats ? options.multipleChats === 'mixedRelated' ? 3 : 2 : 0;
+	const expectedChatGroupCount = options.multipleChats ? (options.multipleChats === 'mixedRelated' ? 3 : 2) : 0;
 	const gridGapSashes = Array.from(context.container.querySelectorAll<HTMLElement>(`.${GRID_GAP_SASH_CLASS}`));
 	const expectedGridGapSashes = options.compactDensity ? 0 : (options.maximized ? 0 : sessions.length - 1) + Math.max(0, expectedChatGroupCount - 1);
 	assert(gridGapSashes.length === expectedGridGapSashes, 'Expected every session and split-chat gutter to have a gripper');
@@ -424,9 +488,7 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const grip = mainWindow.getComputedStyle(sash, '::after');
 		const bounds = sash.getBoundingClientRect();
 		assert(
-			grip.content === '""'
-			&& Math.abs(parseFloat(grip.left) - bounds.width / 2) < 0.01
-			&& Math.abs(parseFloat(grip.top) - bounds.height / 2) < 0.01,
+			grip.content === '""' && Math.abs(parseFloat(grip.left) - bounds.width / 2) < 0.01 && Math.abs(parseFloat(grip.top) - bounds.height / 2) < 0.01,
 			'Expected every grid gripper to be centered on its sash'
 		);
 	}
@@ -438,19 +500,27 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 	if (options.compactDensity) {
 		const sessionGrid = sessionsCard.querySelector<HTMLElement>('.session-grid');
 		const separators = sessionGrid
-			? [...sessionGrid.querySelectorAll<HTMLElement>('.monaco-split-view2.separator-border > .monaco-scrollable-element > .split-view-container > .split-view-view:not(:first-child)')]
+			? [
+					...sessionGrid.querySelectorAll<HTMLElement>(
+						'.monaco-split-view2.separator-border > .monaco-scrollable-element > .split-view-container > .split-view-view:not(:first-child)'
+					)
+				]
 			: [];
 		const separatorColors = separators.map(separator => mainWindow.getComputedStyle(separator, '::before').backgroundColor);
-		const rootSplit = sessionGrid?.querySelector<HTMLElement>(':scope > .monaco-grid-view > .monaco-grid-branch-node > .monaco-split-view2.vertical.separator-border');
-		const rootSeparator = rootSplit?.querySelector<HTMLElement>(':scope > .monaco-scrollable-element > .split-view-container > .split-view-view:nth-child(2)');
+		const rootSplit = sessionGrid?.querySelector<HTMLElement>(
+			':scope > .monaco-grid-view > .monaco-grid-branch-node > .monaco-split-view2.vertical.separator-border'
+		);
+		const rootSeparator = rootSplit?.querySelector<HTMLElement>(
+			':scope > .monaco-scrollable-element > .split-view-container > .split-view-view:nth-child(2)'
+		);
 		const rootSeparatorStyle = rootSeparator ? mainWindow.getComputedStyle(rootSeparator, '::before') : undefined;
 		assert(
-			sessionGrid !== null
-			&& separators.length === sessions.length + Math.max(0, expectedChatGroupCount - 1) - 1
-			&& separatorColors.every(color => color !== 'rgba(0, 0, 0, 0)')
-			&& rootSeparatorStyle !== undefined
-			&& rootSeparatorStyle.backgroundColor !== 'rgba(0, 0, 0, 0)'
-			&& rootSeparatorStyle.height === '1px',
+			sessionGrid !== null &&
+				separators.length === sessions.length + Math.max(0, expectedChatGroupCount - 1) - 1 &&
+				separatorColors.every(color => color !== 'rgba(0, 0, 0, 0)') &&
+				rootSeparatorStyle !== undefined &&
+				rootSeparatorStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+				rootSeparatorStyle.height === '1px',
 			'Expected the compact full-width session boundary and every nested chat boundary to retain a visible separator'
 		);
 	}
@@ -459,29 +529,45 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const leaves = [...sessionsCard.querySelectorAll<HTMLElement>('.session-grid-leaf')];
 		const sessionViews = [...sessionsCard.querySelectorAll<HTMLElement>('.session-view')];
 		assert(
-			sessionsCard.classList.contains('has-chat-background')
-			&& background !== null
-			&& !background.hidden
-			&& mainWindow.getComputedStyle(background).backgroundImage !== 'none'
-			&& leaves.every(leaf => mainWindow.getComputedStyle(leaf).backgroundColor === 'rgba(0, 0, 0, 0)')
-			&& sessionViews.every(view => mainWindow.getComputedStyle(view).backgroundColor === 'rgba(0, 0, 0, 0)'),
+			sessionsCard.classList.contains('has-chat-background') &&
+				background !== null &&
+				!background.hidden &&
+				mainWindow.getComputedStyle(background).backgroundImage !== 'none' &&
+				leaves.every(leaf => mainWindow.getComputedStyle(leaf).backgroundColor === 'rgba(0, 0, 0, 0)') &&
+				sessionViews.every(view => mainWindow.getComputedStyle(view).backgroundColor === 'rgba(0, 0, 0, 0)'),
 			'Expected the custom background to remain visible inside every gapped session panel'
 		);
 	}
 	if (options.maximized) {
 		const allocation = grid.getViewSize(part);
 		const contentSize = getAgentsPartCardContentSize(allocation.width, allocation.height, false, false, false);
-		assert(sizes[0].width === contentSize.width && sizes[0].height === contentSize.height && sizes.slice(1).every(size => size.width === 0 && size.height === 0), 'Expected only the maximized pane to be visible');
+		assert(
+			sizes[0].width === contentSize.width &&
+				sizes[0].height === contentSize.height &&
+				sizes.slice(1).every(size => size.width === 0 && size.height === 0),
+			'Expected only the maximized pane to be visible'
+		);
 	} else if (options.sideBySide) {
 		assert(sizes.length === 2 && sizes.every(size => size.width > 0 && size.height === sizes[0].height), 'Expected two full-height side-by-side sessions');
 	} else if (options.compactDensity) {
 		const sessionGrid = sessionsCard.querySelector<HTMLElement>('.session-grid');
 		assert(sessionGrid !== null, 'Expected a compact session grid');
-		assert(sizes.length === 2 && sizes.every(size => size.width === sessionGrid.offsetWidth) && sizes[0].height + sizes[1].height === sessionGrid.offsetHeight, 'Expected two flush full-width compact sessions');
+		assert(
+			sizes.length === 2 && sizes.every(size => size.width === sessionGrid.offsetWidth) && sizes[0].height + sizes[1].height === sessionGrid.offsetHeight,
+			'Expected two flush full-width compact sessions'
+		);
 	} else {
-		assert(options.multipleChats === 'sideBySide' || options.multipleChats === 'mixedRelated' ? sizes[0].width > sizes[1].width : sizes[0].width < sizes[1].width, 'Expected the intended session widths');
+		assert(
+			options.multipleChats === 'sideBySide' || options.multipleChats === 'mixedRelated'
+				? sizes[0].width > sizes[1].width
+				: sizes[0].width < sizes[1].width,
+			'Expected the intended session widths'
+		);
 		const intendedNestedSplit = options.multipleChats === 'bottomRight' ? sizes[1].height < sizes[2].height : sizes[1].height > sizes[2].height;
-		assert(sizes[0].height === sizes[1].height + sizes[2].height + AGENTS_FLOATING_PANEL_GAP && intendedNestedSplit, 'Expected unequal nested splits with the configured session gap');
+		assert(
+			sizes[0].height === sizes[1].height + sizes[2].height + AGENTS_FLOATING_PANEL_GAP && intendedNestedSplit,
+			'Expected unequal nested splits with the configured session gap'
+		);
 	}
 	if (options.multipleChats) {
 		assert(multipleChatsSession !== undefined, 'Expected a split-chat session');
@@ -494,33 +580,35 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const parentFrame = mainWindow.getComputedStyle(sessionView, '::after');
 		const insetTotals = groups.map(group => {
 			const style = mainWindow.getComputedStyle(group);
-			return parseFloat(style.borderTopWidth) + parseFloat(style.borderRightWidth) + parseFloat(style.borderBottomWidth) + parseFloat(style.borderLeftWidth);
+			return (
+				parseFloat(style.borderTopWidth) + parseFloat(style.borderRightWidth) + parseFloat(style.borderBottomWidth) + parseFloat(style.borderLeftWidth)
+			);
 		});
 		if (options.compactDensity) {
 			assert(
-				chatGroups !== null
-				&& groups.length === expectedChatGroupCount
-				&& groups.every(group => group.offsetWidth > 0)
-				&& surfaces.length === expectedChatGroupCount
-				&& insetTotals.every(total => total === 0)
-				&& chatGroups.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length === 0
-				&& !sessionView.classList.contains('independent-chat-groups')
-				&& parentFrame.content === 'none'
-				&& surfaceFrames.every(frame => frame.content === 'none'),
+				chatGroups !== null &&
+					groups.length === expectedChatGroupCount &&
+					groups.every(group => group.offsetWidth > 0) &&
+					surfaces.length === expectedChatGroupCount &&
+					insetTotals.every(total => total === 0) &&
+					chatGroups.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length === 0 &&
+					!sessionView.classList.contains('independent-chat-groups') &&
+					parentFrame.content === 'none' &&
+					surfaceFrames.every(frame => frame.content === 'none'),
 				'Expected compact split chats to collapse their gaps and use shared one-stroke separators'
 			);
 		} else {
 			assert(
-				chatGroups !== null
-				&& groups.length === expectedChatGroupCount
-				&& groups.every(group => group.offsetWidth > 0)
-				&& surfaces.length === expectedChatGroupCount
-				&& insetTotals.every(total => total > 0)
-				&& chatGroups.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length === expectedChatGroupCount - 1
-				&& chatGroups.querySelectorAll('.chat-groups-view-boundary-segment').length === 0
-				&& sessionView.classList.contains('independent-chat-groups')
-				&& parentFrame.content === 'none'
-				&& surfaceFrames.every(frame => frame.content === '""' && frame.borderTopWidth === '1px' && frame.borderRadius !== '0px'),
+				chatGroups !== null &&
+					groups.length === expectedChatGroupCount &&
+					groups.every(group => group.offsetWidth > 0) &&
+					surfaces.length === expectedChatGroupCount &&
+					insetTotals.every(total => total > 0) &&
+					chatGroups.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length === expectedChatGroupCount - 1 &&
+					chatGroups.querySelectorAll('.chat-groups-view-boundary-segment').length === 0 &&
+					sessionView.classList.contains('independent-chat-groups') &&
+					parentFrame.content === 'none' &&
+					surfaceFrames.every(frame => frame.content === '""' && frame.borderTopWidth === '1px' && frame.borderRadius !== '0px'),
 				'Expected every split chat to own an independent framed surface, gap, and centered gripper'
 			);
 		}
@@ -532,21 +620,24 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const bottomLeftFrame = bottomLeftSurface ? mainWindow.getComputedStyle(bottomLeftSurface, '::after') : undefined;
 		const bottomRightFrame = bottomRightSession ? mainWindow.getComputedStyle(bottomRightSession, '::after') : undefined;
 		assert(
-			bottomLeftFrame?.borderBottomLeftRadius === '11px'
-			&& bottomLeftFrame.borderBottomRightRadius === '7px'
-			&& bottomRightFrame?.borderBottomRightRadius === '11px',
+			bottomLeftFrame?.borderBottomLeftRadius === '11px' &&
+				bottomLeftFrame.borderBottomRightRadius === '7px' &&
+				bottomRightFrame?.borderBottomRightRadius === '11px',
 			'Expected only window-facing panel corners to follow the macOS frame radius'
 		);
 	}
 	if (sidePane) {
 		assert(sidePaneDivider !== undefined, 'Expected a Sessions/side-pane divider');
 		const bounds = sessions.map(session => content.getSessionView(session.sessionId)!.element.getBoundingClientRect());
-		const left = bounds.reduce((candidate, current) => current.left < candidate.left ? current : candidate);
-		const right = bounds.reduce((candidate, current) => current.left > candidate.left ? current : candidate);
+		const left = bounds.reduce((candidate, current) => (current.left < candidate.left ? current : candidate));
+		const right = bounds.reduce((candidate, current) => (current.left > candidate.left ? current : candidate));
 		const internalGap = right.left - left.right;
 		const sidePaneBounds = sidePaneFrame!.getBoundingClientRect();
 		const sideGap = sidePaneBounds.left - Math.max(...bounds.map(bound => bound.right));
-		assert(Math.abs(internalGap - AGENTS_FLOATING_PANEL_GAP) < 0.01 && Math.abs(sideGap - internalGap) < 0.01, 'Expected the side pane and session panels to use the same visible gap');
+		assert(
+			Math.abs(internalGap - AGENTS_FLOATING_PANEL_GAP) < 0.01 && Math.abs(sideGap - internalGap) < 0.01,
+			'Expected the side pane and session panels to use the same visible gap'
+		);
 		const dividerBounds = sidePaneDivider.getBoundingClientRect();
 		const dividerCenter = (dividerBounds.left + dividerBounds.right) / 2;
 		const sideGapCenter = (Math.max(...bounds.map(bound => bound.right)) + sidePaneBounds.left) / 2;
@@ -559,8 +650,9 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 		const panelBounds = bottomPanel.frame.getBoundingClientRect();
 		const panelGap = panelBounds.top - sessionBottom;
 		const panelGapCenter = (sessionBottom + panelBounds.top) / 2;
-		const horizontalDividers = Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash.horizontal'))
-			.filter(sash => sash.closest('.monaco-grid-view') === grid.element);
+		const horizontalDividers = Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash.horizontal')).filter(
+			sash => sash.closest('.monaco-grid-view') === grid.element
+		);
 		assert(horizontalDividers.length > 0, 'Expected a bottom-panel divider');
 		const panelDivider = horizontalDividers.reduce((candidate, sash) => {
 			const candidateBounds = candidate.getBoundingClientRect();
@@ -581,133 +673,178 @@ async function renderSessionsGrid(context: ComponentFixtureContext, options: { b
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/grid/' }, {
-	SideBySide: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Two full-height session panels sit side by side. Each has a completed conversation, a chat input, and a complete one-stroke panel border. Only the active panel shows its session header at rest; inactive headers reveal on panel hover or keyboard focus. The same floating-panel gap used elsewhere in the Agents window separates the bordered panels without an additional divider, a three-dot gripper is centered in the gap, and no frame surrounds the Sessions group.'],
-		render: context => renderSessionsGrid(context, { sideBySide: true }),
-	}),
-	NestedSplits: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents workbench title bar sits above three session panels, with sidebars and panels hidden. A narrow full-height panel is on the left and two unequal-height panels are stacked on the right. Floating-panel gaps separate the sessions, each gap has a centered three-dot gripper, each session retains its complete one-stroke panel border, and no frame surrounds the Sessions group. Each panel has a completed conversation and a chat input; only the active panel shows its session header at rest.'],
-		render: context => renderSessionsGrid(context),
-	}),
-	CustomBackground: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The active panel shows a repeating custom background at full strength. Inactive panels recess that background beneath a theme-colored veil, or a solid surface in high contrast. Their session headers, input pills, and turn indicators reveal on panel hover or keyboard focus. Pills, turn indicators, transcript text, and bubble fills fade in and out when motion is enabled; reduced motion reveals them immediately, and headers remain immediate. Chat content remains above the veil. Outside high contrast, inactive transcripts are subdued at rest and brighten to full opacity on panel hover or keyboard focus, while inputs stay dimmed. Inactive request bubbles keep a faded tint at rest, with no border, while response card backgrounds are transparent. On panel hover or keyboard focus the request tint and the response cards brighten to a subdued fill, independently of the text. The solid workbench-colored floating-panel gaps separate the complete panel frames, include centered three-dot grippers, and do not show the custom background through the gutters.'],
-		render: context => renderSessionsGrid(context, { customBackground: true }),
-	}),
-	SidePanelGap: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The connected Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or inset beside the side pane and no frame surrounding the Sessions group.'],
-		render: context => renderSessionsGrid(context, { sidePanel: true }),
-	}),
-	SidePanelGapRtl: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents window renders right-to-left. The docked Changes tab keeps its leading icon inset and unobstructed tab actions, while the session cards, side pane, and panel frames remain intact.'],
-		render: context => renderSessionsGrid(context, { direction: 'rtl', sidePanel: true }),
-	}),
-	SidePanelGapRtlNoFileIcons: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		fileIconTheme: 'none',
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents window renders right-to-left without file icons. The docked Changes tab retains its leading inset and unobstructed tab actions, while the session cards, side pane, and panel frames remain intact.'],
-		render: context => renderSessionsGrid(context, { direction: 'rtl', sidePanel: true }),
-	}),
-	PillSidePanelGap: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The pill-tab Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or off-ramp spacing beside the side pane and no frame surrounding the Sessions group.'],
-		render: context => renderSessionsGrid(context, { connectedEditorTabs: false, sidePanel: true }),
-	}),
-	ConnectedSingleTabSidePanelGap: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The connected single-tab Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or off-center spacing beside the side pane and no frame surrounding the Sessions group.'],
-		render: context => renderSessionsGrid(context, { sidePaneShowTabs: 'single', sidePanel: true }),
-	}),
-	BottomPanelGap: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A fully bordered bottom panel sits below the three session panels. The same floating-panel gap separates the bottom panel from the session frames, and a three-dot gripper is centered vertically in that gap without an extra divider.'],
-		render: context => renderSessionsGrid(context, { bottomPanel: true }),
-	}),
-	JustifiedPillSideAndBottomPanelGap: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A pill-tab Changes side pane sits beside three session panels above a justified bottom panel. One consistent floating-panel gap separates every frame horizontally and vertically, and each sash gripper is centered in its gap without an extra divider.'],
-		render: context => renderSessionsGrid(context, { bottomPanel: true, connectedEditorTabs: false, sidePanel: true }),
-	}),
-	Maximized: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents workbench title bar and one fully bordered session panel are visible, with sidebars and panels hidden. Only the Grid layout session fills the available surface with its header, completed conversation, and chat input. No sibling panes, split sashes, or enclosing Sessions-group frame are visible.'],
-		render: context => renderSessionsGrid(context, { maximized: true }),
-	}),
-	MultipleChats: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents workbench shows two standalone session panels and a wide split-chat area, with sidebars and panels hidden and no enclosing group frame. Grid layout and Regression tests each own a complete rounded frame, separated by the same floating-panel gap and centered three-dot gripper used between sessions. Each chat has its own tab strip, conversation, and input, without a separate shared header above the tabs. The child in its own split pane shows its title followed by a dot and muted parent description.'],
-		render: context => renderSessionsGrid(context, { multipleChats: 'sideBySide' }),
-	}),
-	MacWindowCorners: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Two full-height session areas sit side by side in a macOS Agents window. The left session contains two independently framed chats stacked vertically, while the right session contains one chat. The lower-left chat panel and right session panel follow the nearest macOS window-corner curves; interior panel corners remain on the standard outer-surface radius. Consistent gaps and centered grippers separate the panels.'],
-		render: context => renderSessionsGrid(context, { macWindowCorners: true, multipleChats: 'stackedLeft', sideBySide: true }),
-	}),
-	RelatedChats: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The wide left area contains a parent chat and related child chat as two independently rounded and fully bordered panels. The related child chat tab places its close action near the trailing edge with a compact inset, and its active shoulder connects to its own framed body. The same floating-panel gap used between unrelated sessions separates the chats, with a centered three-dot gripper and no enclosing parent-session frame.'],
-		render: context => renderSessionsGrid(context, { multipleChats: 'sideBySide', relatedChats: true }),
-	}),
-	RelatedChatTabHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The child chat tab row has no drag-handle icon on hover. Because the child occupies a separate split pane, its tab shows the child title followed by a dot and muted parent description. There is no parent label on the right of the row or extra header above the chat tabs.'],
-		render: async context => {
-			await renderSessionsGrid(context, { multipleChats: 'sideBySide', relatedChats: true });
-			const rows = context.container.querySelectorAll<HTMLElement>('.session-chat-tabs-bar .chat-composite-bar-tabs-row');
-			assert(rows.length >= 2, 'Expected parent and child chat tab rows');
-			rows[1].classList.add('hovered');
-		},
-	}),
-	RelatedChatsRtl: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents workbench renders right-to-left with the parent and related child chat in independently rounded and fully bordered panels. Each connected chat tab retains its curved left shoulder and rounded terminal cap while its right edge flows into its own body border without an outward shoulder; the tab label remains fully visible. The related child chat close action and label follow RTL order, and the normal floating-panel gap and centered gripper separate the chats without an enclosing parent-session frame.'],
-		render: context => renderSessionsGrid(context, { direction: 'rtl', multipleChats: 'sideBySide', relatedChats: true }),
-	}),
-	MixedRelatedChats: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The wide left area contains a parent chat on the right with two chats stacked on the left. All three chats own complete rounded frames, and every internal boundary uses the same floating-panel gap and centered three-dot gripper as unrelated session panels, with no enclosing parent-session frame.'],
-		render: context => renderSessionsGrid(context, { multipleChats: 'mixedRelated' }),
-	}),
-	PillChatTabs: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The Agents workbench uses pill-style chat tabs. The wide left area contains two independently rounded and fully bordered chat panels separated by a floating-panel gap and centered three-dot gripper, matching the unrelated session panels and without an enclosing split-session frame.'],
-		render: context => renderSessionsGrid(context, { connectedEditorTabs: false, multipleChats: 'sideBySide' }),
-	}),
-	SingleChatPresentation: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The wide left area shows its parent and nested chat as two independent panels. Each chat owns a complete rounded frame, with the normal floating-panel gap and centered three-dot gripper between them and no enclosing split-session frame.'],
-		render: context => renderSessionsGrid(context, { chatTabsMode: SessionsChatTabsMode.Single, multipleChats: 'sideBySide', relatedChats: true }),
-	}),
-	NestedChatGroups: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The bottom-right area contains two independently rounded and fully bordered chats stacked vertically. The normal floating-panel gap and centered three-dot gripper separate them, matching every unrelated session boundary, and no larger frame encloses the pair.'],
-		render: context => renderSessionsGrid(context, { multipleChats: 'bottomRight' }),
-	}),
-	CompactNestedChatGroups: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The compact Agents workbench matches the reported layout: one session spans the full width above a second full-width session whose chat grid has two chats stacked on the left and one chat on the right. A continuous one-stroke horizontal divider separates the two sessions, and one-stroke horizontal and vertical dividers separate all three lower chats. There are no floating-panel gaps, rounded inner frames, or gripper dots.'],
-		render: context => renderSessionsGrid(context, { compactDensity: true, connectedEditorTabs: false, multipleChats: 'mixedRelated' }),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/grid/' },
+	{
+		SideBySide: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'Two full-height session panels sit side by side. Each has a completed conversation, a chat input, and a complete one-stroke panel border. Only the active panel shows its session header at rest; inactive headers reveal on panel hover or keyboard focus. The same floating-panel gap used elsewhere in the Agents window separates the bordered panels without an additional divider, a three-dot gripper is centered in the gap, and no frame surrounds the Sessions group.'
+			],
+			render: context => renderSessionsGrid(context, { sideBySide: true })
+		}),
+		NestedSplits: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents workbench title bar sits above three session panels, with sidebars and panels hidden. A narrow full-height panel is on the left and two unequal-height panels are stacked on the right. Floating-panel gaps separate the sessions, each gap has a centered three-dot gripper, each session retains its complete one-stroke panel border, and no frame surrounds the Sessions group. Each panel has a completed conversation and a chat input; only the active panel shows its session header at rest.'
+			],
+			render: context => renderSessionsGrid(context)
+		}),
+		CustomBackground: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The active panel shows a repeating custom background at full strength. Inactive panels recess that background beneath a theme-colored veil, or a solid surface in high contrast. Their session headers, input pills, and turn indicators reveal on panel hover or keyboard focus. Pills, turn indicators, transcript text, and bubble fills fade in and out when motion is enabled; reduced motion reveals them immediately, and headers remain immediate. Chat content remains above the veil. Outside high contrast, inactive transcripts are subdued at rest and brighten to full opacity on panel hover or keyboard focus, while inputs stay dimmed. Inactive request bubbles keep a faded tint at rest, with no border, while response card backgrounds are transparent. On panel hover or keyboard focus the request tint and the response cards brighten to a subdued fill, independently of the text. The solid workbench-colored floating-panel gaps separate the complete panel frames, include centered three-dot grippers, and do not show the custom background through the gutters.'
+			],
+			render: context => renderSessionsGrid(context, { customBackground: true })
+		}),
+		SidePanelGap: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The connected Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or inset beside the side pane and no frame surrounding the Sessions group.'
+			],
+			render: context => renderSessionsGrid(context, { sidePanel: true })
+		}),
+		SidePanelGapRtl: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents window renders right-to-left. The docked Changes tab keeps its leading icon inset and unobstructed tab actions, while the session cards, side pane, and panel frames remain intact.'
+			],
+			render: context => renderSessionsGrid(context, { direction: 'rtl', sidePanel: true })
+		}),
+		SidePanelGapRtlNoFileIcons: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			fileIconTheme: 'none',
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents window renders right-to-left without file icons. The docked Changes tab retains its leading inset and unobstructed tab actions, while the session cards, side pane, and panel frames remain intact.'
+			],
+			render: context => renderSessionsGrid(context, { direction: 'rtl', sidePanel: true })
+		}),
+		PillSidePanelGap: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The pill-tab Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or off-ramp spacing beside the side pane and no frame surrounding the Sessions group.'
+			],
+			render: context => renderSessionsGrid(context, { connectedEditorTabs: false, sidePanel: true })
+		}),
+		ConnectedSingleTabSidePanelGap: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The connected single-tab Changes side pane and all three fully bordered session panels use the same floating-panel gap. Every gap has a centered three-dot gripper, with no extra line or off-center spacing beside the side pane and no frame surrounding the Sessions group.'
+			],
+			render: context => renderSessionsGrid(context, { sidePaneShowTabs: 'single', sidePanel: true })
+		}),
+		BottomPanelGap: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A fully bordered bottom panel sits below the three session panels. The same floating-panel gap separates the bottom panel from the session frames, and a three-dot gripper is centered vertically in that gap without an extra divider.'
+			],
+			render: context => renderSessionsGrid(context, { bottomPanel: true })
+		}),
+		JustifiedPillSideAndBottomPanelGap: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A pill-tab Changes side pane sits beside three session panels above a justified bottom panel. One consistent floating-panel gap separates every frame horizontally and vertically, and each sash gripper is centered in its gap without an extra divider.'
+			],
+			render: context => renderSessionsGrid(context, { bottomPanel: true, connectedEditorTabs: false, sidePanel: true })
+		}),
+		Maximized: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents workbench title bar and one fully bordered session panel are visible, with sidebars and panels hidden. Only the Grid layout session fills the available surface with its header, completed conversation, and chat input. No sibling panes, split sashes, or enclosing Sessions-group frame are visible.'
+			],
+			render: context => renderSessionsGrid(context, { maximized: true })
+		}),
+		MultipleChats: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents workbench shows two standalone session panels and a wide split-chat area, with sidebars and panels hidden and no enclosing group frame. Grid layout and Regression tests each own a complete rounded frame, separated by the same floating-panel gap and centered three-dot gripper used between sessions. Each chat has its own tab strip, conversation, and input, without a separate shared header above the tabs. The child in its own split pane shows its title followed by a dot and muted parent description.'
+			],
+			render: context => renderSessionsGrid(context, { multipleChats: 'sideBySide' })
+		}),
+		MacWindowCorners: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'Two full-height session areas sit side by side in a macOS Agents window. The left session contains two independently framed chats stacked vertically, while the right session contains one chat. The lower-left chat panel and right session panel follow the nearest macOS window-corner curves; interior panel corners remain on the standard outer-surface radius. Consistent gaps and centered grippers separate the panels.'
+			],
+			render: context => renderSessionsGrid(context, { macWindowCorners: true, multipleChats: 'stackedLeft', sideBySide: true })
+		}),
+		RelatedChats: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The wide left area contains a parent chat and related child chat as two independently rounded and fully bordered panels. The related child chat tab places its close action near the trailing edge with a compact inset, and its active shoulder connects to its own framed body. The same floating-panel gap used between unrelated sessions separates the chats, with a centered three-dot gripper and no enclosing parent-session frame.'
+			],
+			render: context => renderSessionsGrid(context, { multipleChats: 'sideBySide', relatedChats: true })
+		}),
+		RelatedChatTabHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The child chat tab row has no drag-handle icon on hover. Because the child occupies a separate split pane, its tab shows the child title followed by a dot and muted parent description. There is no parent label on the right of the row or extra header above the chat tabs.'
+			],
+			render: async context => {
+				await renderSessionsGrid(context, { multipleChats: 'sideBySide', relatedChats: true });
+				const rows = context.container.querySelectorAll<HTMLElement>('.session-chat-tabs-bar .chat-composite-bar-tabs-row');
+				assert(rows.length >= 2, 'Expected parent and child chat tab rows');
+				rows[1].classList.add('hovered');
+			}
+		}),
+		RelatedChatsRtl: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents workbench renders right-to-left with the parent and related child chat in independently rounded and fully bordered panels. Each connected chat tab retains its curved left shoulder and rounded terminal cap while its right edge flows into its own body border without an outward shoulder; the tab label remains fully visible. The related child chat close action and label follow RTL order, and the normal floating-panel gap and centered gripper separate the chats without an enclosing parent-session frame.'
+			],
+			render: context => renderSessionsGrid(context, { direction: 'rtl', multipleChats: 'sideBySide', relatedChats: true })
+		}),
+		MixedRelatedChats: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The wide left area contains a parent chat on the right with two chats stacked on the left. All three chats own complete rounded frames, and every internal boundary uses the same floating-panel gap and centered three-dot gripper as unrelated session panels, with no enclosing parent-session frame.'
+			],
+			render: context => renderSessionsGrid(context, { multipleChats: 'mixedRelated' })
+		}),
+		PillChatTabs: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The Agents workbench uses pill-style chat tabs. The wide left area contains two independently rounded and fully bordered chat panels separated by a floating-panel gap and centered three-dot gripper, matching the unrelated session panels and without an enclosing split-session frame.'
+			],
+			render: context => renderSessionsGrid(context, { connectedEditorTabs: false, multipleChats: 'sideBySide' })
+		}),
+		SingleChatPresentation: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The wide left area shows its parent and nested chat as two independent panels. Each chat owns a complete rounded frame, with the normal floating-panel gap and centered three-dot gripper between them and no enclosing split-session frame.'
+			],
+			render: context => renderSessionsGrid(context, { chatTabsMode: SessionsChatTabsMode.Single, multipleChats: 'sideBySide', relatedChats: true })
+		}),
+		NestedChatGroups: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The bottom-right area contains two independently rounded and fully bordered chats stacked vertically. The normal floating-panel gap and centered three-dot gripper separate them, matching every unrelated session boundary, and no larger frame encloses the pair.'
+			],
+			render: context => renderSessionsGrid(context, { multipleChats: 'bottomRight' })
+		}),
+		CompactNestedChatGroups: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The compact Agents workbench matches the reported layout: one session spans the full width above a second full-width session whose chat grid has two chats stacked on the left and one chat on the right. A continuous one-stroke horizontal divider separates the two sessions, and one-stroke horizontal and vertical dividers separate all three lower chats. There are no floating-panel gaps, rounded inner frames, or gripper dots.'
+			],
+			render: context => renderSessionsGrid(context, { compactDensity: true, connectedEditorTabs: false, multipleChats: 'mixedRelated' })
+		})
+	}
+);

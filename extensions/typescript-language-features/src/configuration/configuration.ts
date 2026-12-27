@@ -54,11 +54,10 @@ export const enum SyntaxServerConfiguration {
 	Never,
 	Always,
 	/** Use a single syntax server for every request, even on desktop */
-	Auto,
+	Auto
 }
 
 export class ImplicitProjectConfiguration {
-
 	public readonly target: string | undefined;
 	public readonly module: string | undefined;
 	public readonly checkJs: boolean | undefined;
@@ -118,12 +117,14 @@ export class ImplicitProjectConfiguration {
 			return false;
 		}
 
-		return inspect.globalValue !== undefined
-			|| inspect.workspaceValue !== undefined
-			|| inspect.workspaceFolderValue !== undefined
-			|| inspect.globalLanguageValue !== undefined
-			|| inspect.workspaceLanguageValue !== undefined
-			|| inspect.workspaceFolderLanguageValue !== undefined;
+		return (
+			inspect.globalValue !== undefined ||
+			inspect.workspaceValue !== undefined ||
+			inspect.workspaceFolderValue !== undefined ||
+			inspect.globalLanguageValue !== undefined ||
+			inspect.workspaceLanguageValue !== undefined ||
+			inspect.workspaceFolderLanguageValue !== undefined
+		);
 	}
 }
 
@@ -173,9 +174,7 @@ export interface ServiceConfigurationProvider {
 const vscodeWatcherName = 'vscode';
 type vscodeWatcherName = typeof vscodeWatcherName;
 
-
 export abstract class BaseServiceConfigurationProvider implements ServiceConfigurationProvider {
-
 	public loadFromWorkspace(): TypeScriptServiceConfiguration {
 		const configuration = vscode.workspace.getConfiguration();
 		return {
@@ -204,7 +203,7 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 			enableTsServerTracing: this.readEnableTsServerTracing(),
 			localNodePath: this.readLocalNodePath(configuration),
 			globalNodePath: this.readGlobalNodePath(configuration),
-			workspaceSymbolsExcludeLibrarySymbols: this.readWorkspaceSymbolsExcludeLibrarySymbols(),
+			workspaceSymbolsExcludeLibrarySymbols: this.readWorkspaceSymbolsExcludeLibrarySymbols()
 		};
 	}
 
@@ -243,14 +242,18 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 	protected readUseSyntaxServer(configuration: vscode.WorkspaceConfiguration): SyntaxServerConfiguration {
 		const value = readUnifiedConfig<string | undefined>('tsserver.useSyntaxServer', undefined, { fallbackSection: 'typescript' });
 		switch (value) {
-			case 'never': return SyntaxServerConfiguration.Never;
-			case 'always': return SyntaxServerConfiguration.Always;
-			case 'auto': return SyntaxServerConfiguration.Auto;
+			case 'never':
+				return SyntaxServerConfiguration.Never;
+			case 'always':
+				return SyntaxServerConfiguration.Always;
+			case 'auto':
+				return SyntaxServerConfiguration.Auto;
 		}
 
 		// Fallback to deprecated setting
 		const deprecatedValue = configuration.get<boolean | string>('typescript.tsserver.useSeparateSyntaxServer', true);
-		if (deprecatedValue === 'forAllRequests') { // Undocumented setting
+		if (deprecatedValue === 'forAllRequests') {
+			// Undocumented setting
 			return SyntaxServerConfiguration.Always;
 		}
 		if (deprecatedValue === true) {
@@ -274,7 +277,7 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 			watcherExcludes['**/node_modules/*/**'] === true || // VS Code default prior to 1.94.x
 			watcherExcludes['**/node_modules/**'] === true ||
 			watcherExcludes['**/node_modules'] === true ||
-			watcherExcludes['**'] === true	 					// VS Code Watching is entirely disabled
+			watcherExcludes['**'] === true // VS Code Watching is entirely disabled
 		) {
 			return false;
 		}
@@ -290,11 +293,16 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 			return experimentalConfig.workspaceFolderValue;
 		}
 
-		return readUnifiedConfig<Proto.WatchOptions | vscodeWatcherName>('tsserver.watchOptions', vscodeWatcherName, { fallbackSection: 'typescript' }) === vscodeWatcherName;
+		return (
+			readUnifiedConfig<Proto.WatchOptions | vscodeWatcherName>('tsserver.watchOptions', vscodeWatcherName, { fallbackSection: 'typescript' }) ===
+			vscodeWatcherName
+		);
 	}
 
 	private readWatchOptions(): Proto.WatchOptions | undefined {
-		const watchOptions = readUnifiedConfig<Proto.WatchOptions | vscodeWatcherName | undefined>('tsserver.watchOptions', undefined, { fallbackSection: 'typescript' });
+		const watchOptions = readUnifiedConfig<Proto.WatchOptions | vscodeWatcherName | undefined>('tsserver.watchOptions', undefined, {
+			fallbackSection: 'typescript'
+		});
 		if (!watchOptions || watchOptions === vscodeWatcherName) {
 			return undefined;
 		}
@@ -310,7 +318,10 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 	protected readMaxTsServerMemory(): number {
 		const defaultMaxMemory = 3072;
 		const minimumMaxMemory = 128;
-		const memoryInMB = readUnifiedConfig<number>('tsserver.maxMemory', defaultMaxMemory, { fallbackSection: 'typescript', fallbackSubSectionNameOverride: 'tsserver.maxTsServerMemory' });
+		const memoryInMB = readUnifiedConfig<number>('tsserver.maxMemory', defaultMaxMemory, {
+			fallbackSection: 'typescript',
+			fallbackSubSectionNameOverride: 'tsserver.maxTsServerMemory'
+		});
 		if (!Number.isSafeInteger(memoryInMB)) {
 			return defaultMaxMemory;
 		}
@@ -324,7 +335,9 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 
 	protected readHeapSnapshot(): number {
 		const defaultNearHeapLimitSnapshotCount = 0;
-		const nearHeapLimitSnapshotCount = readUnifiedConfig<number>('tsserver.heapSnapshot', defaultNearHeapLimitSnapshotCount, { fallbackSection: 'typescript' });
+		const nearHeapLimitSnapshotCount = readUnifiedConfig<number>('tsserver.heapSnapshot', defaultNearHeapLimitSnapshotCount, {
+			fallbackSection: 'typescript'
+		});
 		if (!Number.isSafeInteger(nearHeapLimitSnapshotCount)) {
 			return defaultNearHeapLimitSnapshotCount;
 		}
@@ -335,30 +348,37 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 		const defaultHeapProfileConfiguration: TsServerHeapProfileConfiguration = {
 			enabled: false,
 			dir: undefined,
-			interval: undefined,
+			interval: undefined
 		};
 
-		const rawConfig = readUnifiedConfig<{ enabled?: unknown; dir?: unknown; interval?: unknown }>('tsserver.heapProfile', defaultHeapProfileConfiguration, { fallbackSection: 'typescript' });
+		const rawConfig = readUnifiedConfig<{ enabled?: unknown; dir?: unknown; interval?: unknown }>('tsserver.heapProfile', defaultHeapProfileConfiguration, {
+			fallbackSection: 'typescript'
+		});
 
 		const enabled = typeof rawConfig.enabled === 'boolean' ? rawConfig.enabled : false;
 		const dir = typeof rawConfig.dir === 'string' && rawConfig.dir.length > 0 ? rawConfig.dir : undefined;
-		const interval = typeof rawConfig.interval === 'number' && Number.isSafeInteger(rawConfig.interval) && rawConfig.interval > 0
-			? rawConfig.interval
-			: undefined;
+		const interval =
+			typeof rawConfig.interval === 'number' && Number.isSafeInteger(rawConfig.interval) && rawConfig.interval > 0 ? rawConfig.interval : undefined;
 
 		return {
 			enabled,
 			dir,
-			interval,
+			interval
 		};
 	}
 
 	protected readEnablePromptUseWorkspaceTsdk(): boolean {
-		return readUnifiedConfig<boolean>('tsdk.promptToUseWorkspaceVersion', false, { fallbackSection: 'typescript', fallbackSubSectionNameOverride: 'enablePromptUseWorkspaceTsdk' });
+		return readUnifiedConfig<boolean>('tsdk.promptToUseWorkspaceVersion', false, {
+			fallbackSection: 'typescript',
+			fallbackSubSectionNameOverride: 'enablePromptUseWorkspaceTsdk'
+		});
 	}
 
 	protected readEnableTsServerTracing(): boolean {
-		return readUnifiedConfig<boolean>('tsserver.tracing.enabled', false, { fallbackSection: 'typescript', fallbackSubSectionNameOverride: 'tsserver.enableTracing' });
+		return readUnifiedConfig<boolean>('tsserver.tracing.enabled', false, {
+			fallbackSection: 'typescript',
+			fallbackSubSectionNameOverride: 'tsserver.enableTracing'
+		});
 	}
 
 	private readWorkspaceSymbolsExcludeLibrarySymbols(): boolean {
@@ -370,7 +390,10 @@ export abstract class BaseServiceConfigurationProvider implements ServiceConfigu
 	}
 
 	private readWebProjectWideIntellisenseSuppressSemanticErrors(): boolean {
-		return this.readWebTypeAcquisition() && readUnifiedConfig<boolean>('tsserver.web.projectWideIntellisense.suppressSemanticErrors', false, { fallbackSection: 'typescript' });
+		return (
+			this.readWebTypeAcquisition() &&
+			readUnifiedConfig<boolean>('tsserver.web.projectWideIntellisense.suppressSemanticErrors', false, { fallbackSection: 'typescript' })
+		);
 	}
 
 	private readWebTypeAcquisition(): boolean {

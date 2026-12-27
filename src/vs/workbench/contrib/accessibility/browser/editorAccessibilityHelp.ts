@@ -18,7 +18,13 @@ import { HasSpeechProvider } from '../../speech/common/speechService.js';
 import { CommentAccessibilityHelpNLS } from '../../comments/browser/commentsAccessibility.js';
 import { CommentContextKeys } from '../../comments/common/commentContextKeys.js';
 import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../files/browser/fileConstants.js';
-import { IAccessibleViewService, IAccessibleViewContentProvider, AccessibleViewProviderId, IAccessibleViewOptions, AccessibleViewType } from '../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	IAccessibleViewService,
+	IAccessibleViewContentProvider,
+	AccessibleViewProviderId,
+	IAccessibleViewOptions,
+	AccessibleViewType
+} from '../../../../platform/accessibility/browser/accessibleView.js';
 import { AccessibilityVerbositySettingId } from './accessibilityConfiguration.js';
 import { ctxHasEditorModification, ctxHasRequestInProgress } from '../../chat/browser/chatEditing/chatEditingEditorContextKeys.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
@@ -29,18 +35,20 @@ export class EditorAccessibilityHelpContribution extends Disposable {
 	static readonly ID = 'workbench.contrib.editorAccessibilityHelp';
 	constructor() {
 		super();
-		this._register(AccessibilityHelpAction.addImplementation(90, 'editor', async accessor => {
-			const codeEditorService = accessor.get(ICodeEditorService);
-			const accessibleViewService = accessor.get(IAccessibleViewService);
-			const instantiationService = accessor.get(IInstantiationService);
-			const commandService = accessor.get(ICommandService);
-			let codeEditor = codeEditorService.getActiveCodeEditor() || codeEditorService.getFocusedCodeEditor();
-			if (!codeEditor) {
-				await commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
-				codeEditor = codeEditorService.getActiveCodeEditor()!;
-			}
-			accessibleViewService.show(instantiationService.createInstance(EditorAccessibilityHelpProvider, codeEditor));
-		}));
+		this._register(
+			AccessibilityHelpAction.addImplementation(90, 'editor', async accessor => {
+				const codeEditorService = accessor.get(ICodeEditorService);
+				const accessibleViewService = accessor.get(IAccessibleViewService);
+				const instantiationService = accessor.get(IInstantiationService);
+				const commandService = accessor.get(ICommandService);
+				let codeEditor = codeEditorService.getActiveCodeEditor() || codeEditorService.getFocusedCodeEditor();
+				if (!codeEditor) {
+					await commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
+					codeEditor = codeEditorService.getActiveCodeEditor()!;
+				}
+				accessibleViewService.show(instantiationService.createInstance(EditorAccessibilityHelpProvider, codeEditor));
+			})
+		);
 	}
 }
 
@@ -56,7 +64,7 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 	}
@@ -83,9 +91,19 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 		} else {
 			content.push(AccessibilityHelpNLS.defaultWindowTitleExcludingEditorState);
 		}
-		content.push(localize('editor.simpleFileDialogSelectInitialPath', "In the simple file dialog, the pre-filled path is selected when a screen reader is detected, so typing replaces it. Change this with the files.simpleDialog.selectInitialPath setting."));
+		content.push(
+			localize(
+				'editor.simpleFileDialogSelectInitialPath',
+				'In the simple file dialog, the pre-filled path is selected when a screen reader is detected, so typing replaces it. Change this with the files.simpleDialog.selectInitialPath setting.'
+			)
+		);
 		content.push(AccessibilityHelpNLS.toolbar);
-		content.push(localize('editorType.openToSideHelp', "In the Reopen Editor With menu, hold Alt to show alternatives labelled with (Open to the Side) after the editor name. On Windows and Linux, Shift also works. Native menus select the alternative when the menu opens; custom menus update while open. Click an entry or press Enter to run the displayed action. Editors that cannot be split do not offer this alternative for their current type. Switching editor types preserves the selection when supported by the editor."));
+		content.push(
+			localize(
+				'editorType.openToSideHelp',
+				'In the Reopen Editor With menu, hold Alt to show alternatives labelled with (Open to the Side) after the editor name. On Windows and Linux, Shift also works. Native menus select the alternative when the menu opens; custom menus update while open. Click an entry or press Enter to run the displayed action. Editors that cannot be split do not offer this alternative for their current type. Switching editor types preserves the selection when supported by the editor.'
+			)
+		);
 
 		const chatEditInfo = getChatEditInfo(this._keybindingService, this._contextKeyService, this._editor);
 		if (chatEditInfo) {
@@ -96,7 +114,6 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 		content.push(AccessibilityHelpNLS.listAlerts);
 		content.push(AccessibilityHelpNLS.announceCursorPosition);
 		content.push(AccessibilityHelpNLS.focusNotifications);
-
 
 		const chatCommandInfo = getChatCommandInfo(this._keybindingService, this._contextKeyService);
 		if (chatCommandInfo) {
@@ -113,7 +130,13 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 		content.push(AccessibilityHelpNLS.toggleSuggestionFocus);
 
 		if (!options.get(EditorOption.readOnly)) {
-			content.push(localize('editor.hideEmptyEditorHint', "In an empty editor, hide the empty editor hint for this file{0}.", '<keybinding:editor.action.hideEmptyEditorHint>'));
+			content.push(
+				localize(
+					'editor.hideEmptyEditorHint',
+					'In an empty editor, hide the empty editor hint for this file{0}.',
+					'<keybinding:editor.action.hideEmptyEditorHint>'
+				)
+			);
 			const dictationInfo = getDictationInfo(this._contextKeyService);
 			if (dictationInfo) {
 				content.push(dictationInfo);
@@ -144,13 +167,23 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
 
 /** How the arrow of the default shortcuts of Focus and Move Editor Group, which only these start, repeats them. */
 export function getEditorGroupKeyRepeatInfo(): string {
-	return localize('editor.groupKeyRepeat', "For a second after the default shortcut Ctrl+K Ctrl+arrow (Cmd+K Cmd+arrow on macOS) focuses an editor group, or Ctrl+K arrow (Cmd+K arrow on macOS) moves one, Ctrl+arrow (Cmd+arrow on macOS) or an arrow alone, respectively, does so again in that arrow's direction, and each repeat restarts the second; a remapped shortcut does not start this.");
+	return localize(
+		'editor.groupKeyRepeat',
+		"For a second after the default shortcut Ctrl+K Ctrl+arrow (Cmd+K Cmd+arrow on macOS) focuses an editor group, or Ctrl+K arrow (Cmd+K arrow on macOS) moves one, Ctrl+arrow (Cmd+arrow on macOS) or an arrow alone, respectively, does so again in that arrow's direction, and each repeat restarts the second; a remapped shortcut does not start this."
+	);
 }
 
 export function getCommentCommandInfo(keybindingService: IKeybindingService, contextKeyService: IContextKeyService, editor: ICodeEditor): string | undefined {
 	const editorContext = contextKeyService.getContext(editor.getDomNode()!);
 	if (editorContext.getValue<boolean>(CommentContextKeys.activeEditorHasCommentingRange.key)) {
-		return [CommentAccessibilityHelpNLS.intro, CommentAccessibilityHelpNLS.addComment, CommentAccessibilityHelpNLS.nextCommentThread, CommentAccessibilityHelpNLS.previousCommentThread, CommentAccessibilityHelpNLS.nextRange, CommentAccessibilityHelpNLS.previousRange].join('\n');
+		return [
+			CommentAccessibilityHelpNLS.intro,
+			CommentAccessibilityHelpNLS.addComment,
+			CommentAccessibilityHelpNLS.nextCommentThread,
+			CommentAccessibilityHelpNLS.previousCommentThread,
+			CommentAccessibilityHelpNLS.nextRange,
+			CommentAccessibilityHelpNLS.previousRange
+		].join('\n');
 	}
 	return;
 }
@@ -173,8 +206,10 @@ export function getChatEditInfo(keybindingService: IKeybindingService, contextKe
 }
 
 export function getDictationInfo(contextKeyService: IContextKeyService): string | undefined {
-	if (HasSpeechProvider.getValue(contextKeyService) ||
-		(ChatContextKeys.enabled.getValue(contextKeyService) && ChatContextKeys.speechToTextConfigured.getValue(contextKeyService))) {
+	if (
+		HasSpeechProvider.getValue(contextKeyService) ||
+		(ChatContextKeys.enabled.getValue(contextKeyService) && ChatContextKeys.speechToTextConfigured.getValue(contextKeyService))
+	) {
 		return AccessibilityHelpNLS.editorDictation;
 	}
 	return;

@@ -10,7 +10,20 @@ import { Event } from '../../../../base/common/event.js';
 import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { ByteSize, FileSystemProviderCapabilities, FileSystemProviderError, FileSystemProviderErrorCode, FileType, IFileChange, IFileDeleteOptions, IFileOverwriteOptions, IFileSystemProviderWithFileReadWriteCapability, IFileWriteOptions, IStat, createFileSystemProviderError } from '../../../../platform/files/common/files.js';
+import {
+	ByteSize,
+	FileSystemProviderCapabilities,
+	FileSystemProviderError,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileChange,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IFileWriteOptions,
+	IStat,
+	createFileSystemProviderError
+} from '../../../../platform/files/common/files.js';
 import { RepositoryRef } from '../../../../platform/github/common/client/types.js';
 import { GitTree, IContentClient } from '../../../../platform/github/common/content/content.js';
 import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
@@ -38,15 +51,12 @@ interface ITreeCacheEntry {
  * Blobs API.
  */
 export class GitHubFileSystemProvider extends Disposable implements IFileSystemProviderWithFileReadWriteCapability {
-
 	private readonly client: GitHubApiClient;
 
 	readonly onDidChangeCapabilities: Event<void> = Event.None;
 
 	readonly capabilities: FileSystemProviderCapabilities =
-		FileSystemProviderCapabilities.Readonly |
-		FileSystemProviderCapabilities.FileReadWrite |
-		FileSystemProviderCapabilities.PathCaseSensitive;
+		FileSystemProviderCapabilities.Readonly | FileSystemProviderCapabilities.FileReadWrite | FileSystemProviderCapabilities.PathCaseSensitive;
 
 	readonly onDidChangeFile: Event<readonly IFileChange[]> = Event.None;
 
@@ -69,7 +79,7 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.client = this._register(instantiationService.createInstance(GitHubApiClient));
@@ -104,7 +114,10 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 		try {
 			return await this.client.withClient((client, cancellationToken) => {
 				if (client.authorization.providerId !== 'github') {
-					throw createFileSystemProviderError(localize('githubFileSystem.accountRequired', "Select a GitHub.com account to read this repository."), FileSystemProviderErrorCode.NoPermissions);
+					throw createFileSystemProviderError(
+						localize('githubFileSystem.accountRequired', 'Select a GitHub.com account to read this repository.'),
+						FileSystemProviderErrorCode.NoPermissions
+					);
 				}
 				return task(client.content, cancellationToken);
 			});
@@ -115,13 +128,20 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 			this.logService.warn('[SessionRepoFS] GitHub filesystem read failed', error);
 			const kind = error instanceof GitHubRequestError ? error.kind : undefined;
 			if (kind === 'responseTooLarge') {
-				throw createFileSystemProviderError(localize('githubFileSystem.responseTooLarge', "The GitHub response exceeds the download limit. Clone the repository to open larger files locally."), FileSystemProviderErrorCode.FileTooLarge);
+				throw createFileSystemProviderError(
+					localize(
+						'githubFileSystem.responseTooLarge',
+						'The GitHub response exceeds the download limit. Clone the repository to open larger files locally.'
+					),
+					FileSystemProviderErrorCode.FileTooLarge
+				);
 			}
-			const code = kind === 'notFound'
-				? FileSystemProviderErrorCode.FileNotFound
-				: kind === 'authentication' || kind === 'authorization'
-					? FileSystemProviderErrorCode.NoPermissions
-					: FileSystemProviderErrorCode.Unavailable;
+			const code =
+				kind === 'notFound'
+					? FileSystemProviderErrorCode.FileNotFound
+					: kind === 'authentication' || kind === 'authorization'
+						? FileSystemProviderErrorCode.NoPermissions
+						: FileSystemProviderErrorCode.Unavailable;
 			throw createFileSystemProviderError(getErrorMessage(error), code);
 		}
 	}
@@ -132,13 +152,13 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 
 		// Check positive cache
 		const cached = this.treeCache.get(cacheKey);
-		if (cached && (Date.now() - cached.fetchedAt) < GitHubFileSystemProvider.CACHE_TTL_MS) {
+		if (cached && Date.now() - cached.fetchedAt < GitHubFileSystemProvider.CACHE_TTL_MS) {
 			return Promise.resolve(cached);
 		}
 
 		// Check negative cache (recently returned 404)
 		const notFoundAt = this.notFoundCache.get(cacheKey);
-		if (notFoundAt !== undefined && (Date.now() - notFoundAt) < GitHubFileSystemProvider.NOT_FOUND_CACHE_TTL_MS) {
+		if (notFoundAt !== undefined && Date.now() - notFoundAt < GitHubFileSystemProvider.NOT_FOUND_CACHE_TTL_MS) {
 			return Promise.reject(createFileSystemProviderError(`Tree not found for ${owner}/${repo}@${ref}`, FileSystemProviderErrorCode.FileNotFound));
 		}
 
@@ -157,14 +177,20 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 		return promise;
 	}
 
-	private async doFetchTree(client: IContentClient, repository: RepositoryRef, ref: string, cacheKey: string, cancellationToken: CancellationToken): Promise<ITreeCacheEntry> {
+	private async doFetchTree(
+		client: IContentClient,
+		repository: RepositoryRef,
+		ref: string,
+		cacheKey: string,
+		cancellationToken: CancellationToken
+	): Promise<ITreeCacheEntry> {
 		const { owner, repo } = repository;
 		this.logService.info(`[SessionRepoFS] Fetching tree for ${owner}/${repo}@${ref}`);
 		let data: GitTree;
 		try {
 			data = await client.getTree(repository, ref, cancellationToken, {
 				query: { recursive: true },
-				caller: 'githubFileSystemProvider.fetchTree',
+				caller: 'githubFileSystemProvider.fetchTree'
 			});
 		} catch (error) {
 			CancellationToken.throwIfCanceled(cancellationToken);
@@ -175,7 +201,10 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 		}
 		CancellationToken.throwIfCanceled(cancellationToken);
 		if (data.truncated) {
-			throw createFileSystemProviderError(localize('githubFileSystem.truncatedTree', "The repository tree for {0}/{1}@{2} is incomplete and cannot be displayed.", owner, repo, ref), FileSystemProviderErrorCode.Unavailable);
+			throw createFileSystemProviderError(
+				localize('githubFileSystem.truncatedTree', 'The repository tree for {0}/{1}@{2} is incomplete and cannot be displayed.', owner, repo, ref),
+				FileSystemProviderErrorCode.Unavailable
+			);
 		}
 
 		const entries = new Map<string, { type: FileType; size: number; sha: string }>();
@@ -234,7 +263,7 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 				type: entry.type,
 				ctime: 0,
 				mtime: 0,
-				size: entry.size,
+				size: entry.size
 			};
 		});
 	}
@@ -269,7 +298,14 @@ export class GitHubFileSystemProvider extends Disposable implements IFileSystemP
 
 	private checkFileSize(size: number): void {
 		if (size > GitHubFileSystemProvider.MAX_FILE_SIZE_BYTES) {
-			throw createFileSystemProviderError(localize('githubFileSystem.fileTooLarge', "This file exceeds the {0} MiB limit for GitHub repository files. Clone the repository to open it locally.", GitHubFileSystemProvider.MAX_FILE_SIZE_BYTES / ByteSize.MB), FileSystemProviderErrorCode.FileTooLarge);
+			throw createFileSystemProviderError(
+				localize(
+					'githubFileSystem.fileTooLarge',
+					'This file exceeds the {0} MiB limit for GitHub repository files. Clone the repository to open it locally.',
+					GitHubFileSystemProvider.MAX_FILE_SIZE_BYTES / ByteSize.MB
+				),
+				FileSystemProviderErrorCode.FileTooLarge
+			);
 		}
 	}
 

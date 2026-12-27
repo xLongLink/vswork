@@ -98,9 +98,7 @@ export function getSelectedToolAndToolSetsForWidget(widget: IChatWidget): ToolAn
 export class ChatVariablesService implements IChatVariablesService {
 	declare _serviceBrand: undefined;
 
-	constructor(
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-	) { }
+	constructor(@IChatWidgetService private readonly chatWidgetService: IChatWidgetService) {}
 
 	getDynamicVariables(sessionResource: URI): ReadonlyArray<IDynamicVariable> {
 		const widget = this.chatWidgetService.getWidgetBySessionResource(sessionResource);

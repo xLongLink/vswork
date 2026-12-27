@@ -34,7 +34,6 @@ import { DisposableStore } from '../../../../base/common/lifecycle.js';
 // Banner Part
 
 export class BannerPart extends Part implements IBannerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	// #region IView
@@ -52,7 +51,9 @@ export class BannerPart extends Part implements IBannerService {
 	}
 
 	private _onDidChangeSize = this._register(new Emitter<{ width: number; height: number } | undefined>());
-	override get onDidChange() { return this._onDidChangeSize.event; }
+	override get onDidChange() {
+		return this._onDidChangeSize.event;
+	}
 
 	//#endregion
 
@@ -71,7 +72,7 @@ export class BannerPart extends Part implements IBannerService {
 		@IStorageService storageService: IStorageService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super(Parts.BANNER_PART, { hasTitle: false }, themeService, storageService, layoutService);
 	}
@@ -81,11 +82,13 @@ export class BannerPart extends Part implements IBannerService {
 		this.element.tabIndex = 0;
 
 		// Restore focused action if needed
-		this._register(addDisposableListener(this.element, EventType.FOCUS, () => {
-			if (this.focusedActionIndex !== -1) {
-				this.focusActionLink();
-			}
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.FOCUS, () => {
+				if (this.focusedActionIndex !== -1) {
+					this.focusActionLink();
+				}
+			})
+		);
 
 		// Track focus
 		const scopedContextKeyService = this._register(this.contextKeyService.createScoped(this.element));
@@ -241,7 +244,7 @@ export class BannerPart extends Part implements IBannerService {
 		// Action
 		const actionBarContainer = append(this.element, $('div.action-container'));
 		this.actionBar = this.itemDisposables.add(new ActionBar(actionBarContainer));
-		const label = item.closeLabel ?? localize('closeBanner', "Close Banner");
+		const label = item.closeLabel ?? localize('closeBanner', 'Close Banner');
 		const activeItem = item;
 		const closeAction = this.itemDisposables.add(new Action('banner.close', label, ThemeIcon.asClassName(widgetClose), true, () => this.close(activeItem)));
 		this.actionBar.push(closeAction, { icon: true, label: false });
@@ -261,7 +264,6 @@ export class BannerPart extends Part implements IBannerService {
 }
 
 registerSingleton(IBannerService, BannerPart, InstantiationType.Eager);
-
 
 // Keybindings
 
@@ -300,13 +302,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	}
 });
 
-
 // Actions
 
 class FocusBannerAction extends Action2 {
-
 	static readonly ID = 'workbench.action.focusBanner';
-	static readonly LABEL = localize2('focusBanner', "Focus Banner");
+	static readonly LABEL = localize2('focusBanner', 'Focus Banner');
 
 	constructor() {
 		super({

@@ -27,7 +27,6 @@ import { submitFixCIChecks, hasActiveSessionFailedCIChecks, activeSessionCIFixRe
 export const FIX_CI_CHECKS_COMMAND_ID = 'sessions.action.fixCIChecks';
 
 class FixCIChecksAction extends Action2 {
-
 	static readonly ID = FIX_CI_CHECKS_COMMAND_ID;
 
 	constructor() {
@@ -36,13 +35,25 @@ class FixCIChecksAction extends Action2 {
 			title: localize2('fixChecks', 'Fix Checks'),
 			icon: Codicon.lightbulbAutofix,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, hasActiveSessionFailedCIChecks, activeSessionCIFixRequested.negate(), SessionIsActiveContext.negate()),
-			menu: [{
-				id: MenuId.AgentsChangesPrimaryActionSubMenu,
-				group: '5_checks',
-				order: 4,
-				when: ContextKeyExpr.and(IsSessionsWindowContext, hasActiveSessionFailedCIChecks, activeSessionCIFixRequested.negate(), SessionArtifactIntegrationsEnabledContext.negate()),
-			}],
+			precondition: ContextKeyExpr.and(
+				ChatContextKeys.enabled,
+				hasActiveSessionFailedCIChecks,
+				activeSessionCIFixRequested.negate(),
+				SessionIsActiveContext.negate()
+			),
+			menu: [
+				{
+					id: MenuId.AgentsChangesPrimaryActionSubMenu,
+					group: '5_checks',
+					order: 4,
+					when: ContextKeyExpr.and(
+						IsSessionsWindowContext,
+						hasActiveSessionFailedCIChecks,
+						activeSessionCIFixRequested.negate(),
+						SessionArtifactIntegrationsEnabledContext.negate()
+					)
+				}
+			]
 		});
 	}
 

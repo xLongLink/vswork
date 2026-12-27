@@ -42,12 +42,9 @@ perf.mark('code/didConfigureCommandlineSwitches');
 // 1) disabled via command line using either
 //    `--no-sandbox` or `--disable-chromium-sandbox` argument.
 // 2) argv.json contains `disable-chromium-sandbox: true`.
-if (args.sandbox &&
-	!args['disable-chromium-sandbox'] &&
-	!argvConfig['disable-chromium-sandbox']) {
+if (args.sandbox && !args['disable-chromium-sandbox'] && !argvConfig['disable-chromium-sandbox']) {
 	app.enableSandbox();
-} else if (app.commandLine.hasSwitch('no-sandbox') &&
-	!app.commandLine.hasSwitch('disable-gpu-sandbox')) {
+} else if (app.commandLine.hasSwitch('no-sandbox') && !app.commandLine.hasSwitch('disable-gpu-sandbox')) {
 	// Disable GPU sandbox whenever --no-sandbox is used.
 	app.commandLine.appendSwitch('disable-gpu-sandbox');
 } else {
@@ -169,7 +166,7 @@ if (userLocale) {
 // In that case, use `en` as the Electron locale.
 
 if (process.platform === 'win32' || process.platform === 'linux') {
-	const electronLocale = (!userLocale || userLocale === 'qps-ploc') ? 'en' : userLocale;
+	const electronLocale = !userLocale || userLocale === 'qps-ploc' ? 'en' : userLocale;
 	app.commandLine.appendSwitch('lang', electronLocale);
 }
 
@@ -218,10 +215,7 @@ async function onReady() {
 	perf.mark('code/mainAppReady');
 
 	try {
-		const [, nlsConfig] = await Promise.all([
-			mkdirpIgnoreError(codeCachePath),
-			resolveNlsConfiguration()
-		]);
+		const [, nlsConfig] = await Promise.all([mkdirpIgnoreError(codeCachePath), resolveNlsConfiguration()]);
 
 		await startup(codeCachePath, { ...nlsConfig, regionalLocale: app.getSystemLocale().toLowerCase() });
 	} catch (error) {
@@ -250,7 +244,6 @@ async function startup(codeCachePath: string | undefined, nlsConfig: INLSConfigu
 
 function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 	const SUPPORTED_ELECTRON_SWITCHES = [
-
 		// alias from us for --disable-gpu
 		'disable-hardware-acceleration',
 
@@ -267,7 +260,6 @@ function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 	];
 
 	if (process.platform === 'linux') {
-
 		// Force enable screen readers on Linux via this flag
 		SUPPORTED_ELECTRON_SWITCHES.push('force-renderer-accessibility');
 
@@ -276,7 +268,6 @@ function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 	}
 
 	const SUPPORTED_MAIN_PROCESS_SWITCHES = [
-
 		// Persistently enable proposed api via argv.json: https://github.com/microsoft/vscode/issues/99775
 		'enable-proposed-api',
 
@@ -287,7 +278,7 @@ function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 		'use-inmemory-secretstorage',
 
 		// Enables display tracking to restore maximized windows under RDP: https://github.com/electron/electron/issues/47016
-		'enable-rdp-display-tracking',
+		'enable-rdp-display-tracking'
 	];
 
 	// Read argv config
@@ -362,20 +353,17 @@ function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 	// `EstablishGpuChannelAsync` - Refs https://issues.chromium.org/issues/40208065
 	// `GlobalShortcutsPortal` - Enables Electron's `globalShortcut` (system-wide keybindings) on Linux Wayland via the XDG global shortcuts portal (no-op elsewhere)
 	// `UpdateCompositorMemoryPolicyOnScreenChange` - Recompute the compositor memory budget on display changes (https://chromium-review.googlesource.com/c/chromium/src/+/8594621)
-	const featuresToEnable =
-		`NetAdapterMaxBufSizeFeature:NetAdapterMaxBufSize/8192,DocumentPolicyIncludeJSCallStacksInCrashReports,EarlyEstablishGpuChannel,EstablishGpuChannelAsync,UpdateCompositorMemoryPolicyOnScreenChange${process.platform === 'linux' ? ',GlobalShortcutsPortal' : ''},${app.commandLine.getSwitchValue('enable-features')}`;
+	const featuresToEnable = `NetAdapterMaxBufSizeFeature:NetAdapterMaxBufSize/8192,DocumentPolicyIncludeJSCallStacksInCrashReports,EarlyEstablishGpuChannel,EstablishGpuChannelAsync,UpdateCompositorMemoryPolicyOnScreenChange${process.platform === 'linux' ? ',GlobalShortcutsPortal' : ''},${app.commandLine.getSwitchValue('enable-features')}`;
 	app.commandLine.appendSwitch('enable-features', featuresToEnable);
 
 	// Following features are disabled from the runtime:
 	// `CalculateNativeWinOcclusion` - Disable native window occlusion tracker (https://groups.google.com/a/chromium.org/g/embedder-dev/c/ZF3uHHyWLKw/m/VDN2hDXMAAAJ)
-	const featuresToDisable =
-		`CalculateNativeWinOcclusion,${app.commandLine.getSwitchValue('disable-features')}`;
+	const featuresToDisable = `CalculateNativeWinOcclusion,${app.commandLine.getSwitchValue('disable-features')}`;
 	app.commandLine.appendSwitch('disable-features', featuresToDisable);
 
 	// Blink features to configure.
 	// `FontMatchingCTMigration` - Siwtch font matching on macOS to Appkit (Refs https://github.com/microsoft/vscode/issues/224496#issuecomment-2270418470).
-	const blinkFeaturesToDisable =
-		`FontMatchingCTMigration,${app.commandLine.getSwitchValue('disable-blink-features')}`;
+	const blinkFeaturesToDisable = `FontMatchingCTMigration,${app.commandLine.getSwitchValue('disable-blink-features')}`;
 	app.commandLine.appendSwitch('disable-blink-features', blinkFeaturesToDisable);
 
 	// Support JS Flags
@@ -415,7 +403,6 @@ interface IArgvConfig {
 }
 
 function readArgvConfigSync(): IArgvConfig {
-
 	// Read or create the argv.json config file sync before app('ready')
 	const argvConfigPath = getArgvConfigPath();
 	let argvConfig: IArgvConfig | undefined = undefined;
@@ -439,7 +426,6 @@ function readArgvConfigSync(): IArgvConfig {
 
 function createDefaultArgvConfigSync(argvConfigPath: string): void {
 	try {
-
 		// Ensure argv config parent exists
 		const argvConfigPathDirname = path.dirname(argvConfigPath);
 		if (!fs.existsSync(argvConfigPathDirname)) {
@@ -513,9 +499,9 @@ function configureCrashReporter(): void {
 	else {
 		const appCenter = product.appCenter;
 		if (appCenter) {
-			const isWindows = (process.platform === 'win32');
-			const isLinux = (process.platform === 'linux');
-			const isDarwin = (process.platform === 'darwin');
+			const isWindows = process.platform === 'win32';
+			const isLinux = process.platform === 'linux';
+			const isDarwin = process.platform === 'darwin';
 			const crashReporterId = argvConfig['crash-reporter-id'];
 			const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 			if (crashReporterId && uuidPattern.test(crashReporterId)) {
@@ -593,15 +579,8 @@ function getJSFlags(cliArgs: NativeParsedArgs, argvConfig: IArgvConfig): string 
 
 function parseCLIArgs(): NativeParsedArgs {
 	return minimist(process.argv, {
-		string: [
-			'user-data-dir',
-			'locale',
-			'js-flags',
-			'crash-reporter-directory'
-		],
-		boolean: [
-			'disable-chromium-sandbox',
-		],
+		string: ['user-data-dir', 'locale', 'js-flags', 'crash-reporter-directory'],
+		boolean: ['disable-chromium-sandbox'],
 		default: {
 			'sandbox': true
 		},
@@ -612,7 +591,6 @@ function parseCLIArgs(): NativeParsedArgs {
 }
 
 function registerListeners(): void {
-
 	/**
 	 * macOS: when someone drops a file to the not-yet running VSCode, the open-file event fires even before
 	 * the app-ready event. We listen very early for open-file and remember this upon startup as path to open.
@@ -627,12 +605,11 @@ function registerListeners(): void {
 	 * macOS: react to open-url requests.
 	 */
 	const openUrls: string[] = [];
-	const onOpenUrl =
-		function (event: { preventDefault: () => void }, url: string) {
-			event.preventDefault();
+	const onOpenUrl = function (event: { preventDefault: () => void }, url: string) {
+		event.preventDefault();
 
-			openUrls.push(url);
-		};
+		openUrls.push(url);
+	};
 
 	app.on('will-finish-launching', function () {
 		app.on('open-url', onOpenUrl);
@@ -646,7 +623,6 @@ function registerListeners(): void {
 }
 
 function getCodeCachePath(): string | undefined {
-
 	// explicitly disabled via CLI args
 	if (process.argv.indexOf('--no-cached-data') > 0) {
 		return undefined;
@@ -711,7 +687,6 @@ function processZhLocale(appLocale: string): string {
 async function resolveNlsConfiguration(): Promise<INLSConfiguration> {
 	perf.mark('code/willResolveNlsConfiguration');
 	try {
-
 		// First, we need to test a user defined locale.
 		// If it fails we try the app locale.
 		// If that fails we fall back to English.

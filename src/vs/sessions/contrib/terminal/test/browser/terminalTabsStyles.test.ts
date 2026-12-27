@@ -24,7 +24,8 @@ suite('Sessions - Terminal Tabs Styles', () => {
 		store.add(toDisposable(() => root.remove()));
 		root.classList.add(theme, agents ? 'agent-sessions-workbench' : 'modern-ui');
 		root.classList.toggle('modern-ui-compact', compact);
-		root.style.cssText = '--vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-cornerRadius-small: 4px; --vscode-panel-background: #112233; --vscode-agentsPanel-background: #223344; --vscode-list-dropBackground: #334455;';
+		root.style.cssText =
+			'--vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-cornerRadius-small: 4px; --vscode-panel-background: #112233; --vscode-agentsPanel-background: #223344; --vscode-list-dropBackground: #334455;';
 		const panel = append(root, $('.part.panel'));
 		const paneView = append(panel, $('.monaco-pane-view'));
 		const body = append(paneView, $('.pane-body.integrated-terminal'));
@@ -55,29 +56,32 @@ suite('Sessions - Terminal Tabs Styles', () => {
 						left: style.left,
 						right: style.right,
 						width: style.width,
-						borderRadius: style.borderRadius,
+						borderRadius: style.borderRadius
 					};
 				};
 				const getListLayout = (terminal: ReturnType<typeof createTerminalList>) => ({
 					gap: terminal.row.getBoundingClientRect().top - terminal.tabs.getBoundingClientRect().top,
-					viewportHeight: terminal.list.clientHeight,
+					viewportHeight: terminal.list.clientHeight
 				});
 				const inset = compact ? 2 : 4;
-				assert.deepStrictEqual({
-					agents: getRowStyles(agents.row),
-					editor: getRowStyles(editor.row),
-					agentsLayout: getListLayout(agents),
-					editorLayout: getListLayout(editor),
-					entryPadding: mainWindow.getComputedStyle(agents.entry).paddingInline,
-					background: mainWindow.getComputedStyle(agents.listContainer).backgroundColor,
-				}, {
-					agents: { left: `${inset}px`, right: `${inset}px`, width: `${200 - 2 * inset}px`, borderRadius: '4px' },
-					editor: { left: `${inset}px`, right: `${inset}px`, width: `${200 - 2 * inset}px`, borderRadius: '4px' },
-					agentsLayout: { gap: 4, viewportHeight: 196 },
-					editorLayout: { gap: 4, viewportHeight: 196 },
-					entryPadding: '8px',
-					background: 'rgb(34, 51, 68)',
-				});
+				assert.deepStrictEqual(
+					{
+						agents: getRowStyles(agents.row),
+						editor: getRowStyles(editor.row),
+						agentsLayout: getListLayout(agents),
+						editorLayout: getListLayout(editor),
+						entryPadding: mainWindow.getComputedStyle(agents.entry).paddingInline,
+						background: mainWindow.getComputedStyle(agents.listContainer).backgroundColor
+					},
+					{
+						agents: { left: `${inset}px`, right: `${inset}px`, width: `${200 - 2 * inset}px`, borderRadius: '4px' },
+						editor: { left: `${inset}px`, right: `${inset}px`, width: `${200 - 2 * inset}px`, borderRadius: '4px' },
+						agentsLayout: { gap: 4, viewportHeight: 196 },
+						editorLayout: { gap: 4, viewportHeight: 196 },
+						entryPadding: '8px',
+						background: 'rgb(34, 51, 68)'
+					}
+				);
 			});
 		}
 	}
@@ -86,18 +90,21 @@ suite('Sessions - Terminal Tabs Styles', () => {
 		const { tabs, listContainer, row } = createTerminalList(true, false, 'vs-dark');
 		tabs.classList.remove('has-text');
 		listContainer.classList.add('drop-target');
-		assert.deepStrictEqual({
-			background: mainWindow.getComputedStyle(listContainer).backgroundColor,
-			borderRadius: mainWindow.getComputedStyle(row).borderRadius,
-			left: mainWindow.getComputedStyle(row).left,
-			right: mainWindow.getComputedStyle(row).right,
-			gap: row.getBoundingClientRect().top - tabs.getBoundingClientRect().top,
-		}, {
-			background: 'rgb(51, 68, 85)',
-			borderRadius: '4px',
-			left: '4px',
-			right: '4px',
-			gap: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				background: mainWindow.getComputedStyle(listContainer).backgroundColor,
+				borderRadius: mainWindow.getComputedStyle(row).borderRadius,
+				left: mainWindow.getComputedStyle(row).left,
+				right: mainWindow.getComputedStyle(row).right,
+				gap: row.getBoundingClientRect().top - tabs.getBoundingClientRect().top
+			},
+			{
+				background: 'rgb(51, 68, 85)',
+				borderRadius: '4px',
+				left: '4px',
+				right: '4px',
+				gap: 4
+			}
+		);
 	});
 });

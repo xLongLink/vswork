@@ -48,14 +48,16 @@ interface IPanelPartTestHarness {
 }
 
 const getCompositeBarOptions = Reflect.get(PanelPart.prototype, 'getCompositeBarOptions') as (this: IPanelPartTestHarness) => IPaneCompositeBarOptions;
-const transformContextMenuActionsForComposite = Reflect.get(PanelPart.prototype, 'transformContextMenuActionsForComposite') as (this: Pick<IPanelPartTestHarness, 'layoutService' | 'menuService' | 'contextKeyService'>, actions: IAction[]) => IAction[];
+const transformContextMenuActionsForComposite = Reflect.get(PanelPart.prototype, 'transformContextMenuActionsForComposite') as (
+	this: Pick<IPanelPartTestHarness, 'layoutService' | 'menuService' | 'contextKeyService'>,
+	actions: IAction[]
+) => IAction[];
 
 class MutableTestLayoutService extends TestLayoutService {
-
 	private readonly _visibleParts = new Map<Parts, boolean>([
 		[Parts.PANEL_PART, true],
 		[Parts.SESSIONS_PART, true],
-		[Parts.SIDEBAR_PART, true],
+		[Parts.SIDEBAR_PART, true]
 	]);
 
 	private readonly _onDidChangePartVisibility = new Emitter<IPartVisibilityChangeEvent>();
@@ -184,7 +186,6 @@ function createPanelTab(root: HTMLElement): {
 }
 
 suite('Sessions - Panel Part', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => sinon.restore());
@@ -205,18 +206,21 @@ suite('Sessions - Panel Part', () => {
 
 		assert.deepStrictEqual(layout.args, [
 			[800, 200, 400, 0],
-			[800, 200, 400, 0],
+			[800, 200, 400, 0]
 		]);
 	});
 
 	test('matches labeled panel height to editor tab density', () => {
 		const configurationService = new TestConfigurationService({
 			'window.density.editorTabHeight': 'default',
-			'workbench.panel.showLabels': true,
+			'workbench.panel.showLabels': true
 		});
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			disposables
+		);
 		const viewDescriptorService = disposables.add(instantiationService.createInstance(ViewDescriptorService));
 		instantiationService.stub(IViewDescriptorService, viewDescriptorService);
 		const panelPart = disposables.add(instantiationService.createInstance(PanelPart));
@@ -228,23 +232,26 @@ suite('Sessions - Panel Part', () => {
 		configurationService.setUserConfiguration('workbench.panel.showLabels', false);
 		const iconHeight = titleHeight?.();
 
-		assert.deepStrictEqual({ defaultHeight, compactHeight, iconHeight }, {
-			defaultHeight: 32,
-			compactHeight: 28,
-			iconHeight: undefined,
-		});
+		assert.deepStrictEqual(
+			{ defaultHeight, compactHeight, iconHeight },
+			{
+				defaultHeight: 32,
+				compactHeight: 28,
+				iconHeight: undefined
+			}
+		);
 	});
 
 	test('replaces only view container movement with panel alignment actions', async () => {
 		let alignment: 'center' | 'justify' = 'justify';
 		const commands: string[] = [];
 		const mainContainer = mainWindow.document.createElement('div');
-		const contextKeyService = new class extends mock<IContextKeyService>() {
+		const contextKeyService = new (class extends mock<IContextKeyService>() {
 			override contextMatchesRules(rules: ContextKeyExpression): boolean {
 				return rules === ContextKeyExpr.true();
 			}
-		}();
-		const commandService = new class extends mock<ICommandService>() {
+		})();
+		const commandService = new (class extends mock<ICommandService>() {
 			override async executeCommand<R = unknown>(id: string): Promise<R | undefined> {
 				commands.push(id);
 				if (id === 'workbench.action.alignPanelCenter') {
@@ -254,41 +261,47 @@ suite('Sessions - Panel Part', () => {
 				}
 				return undefined;
 			}
-		}();
-		const createAlignmentAction = (id: string, label: string, value: 'left' | 'right' | 'center' | 'justify') => new MenuItemAction(
-			{ id, title: label, toggled: alignment === value ? ContextKeyExpr.true() : ContextKeyExpr.false() },
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			contextKeyService,
-			commandService,
-		);
+		})();
+		const createAlignmentAction = (id: string, label: string, value: 'left' | 'right' | 'center' | 'justify') =>
+			new MenuItemAction(
+				{ id, title: label, toggled: alignment === value ? ContextKeyExpr.true() : ContextKeyExpr.false() },
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				contextKeyService,
+				commandService
+			);
 		const host: IPanelPartTestHarness = {
 			configurationService: {
-				getValue: () => true,
+				getValue: () => true
 			},
 			layoutService: {
 				mainContainer,
 				getPanelPosition: () => Position.BOTTOM,
-				isPanelMaximized: () => false,
+				isPanelMaximized: () => false
 			},
 			menuService: {
-				getMenuActions: () => [['1_panel', [
-					createAlignmentAction('workbench.action.alignPanelLeft', 'Left', 'left'),
-					createAlignmentAction('workbench.action.alignPanelCenter', 'Center', 'center'),
-					createAlignmentAction('workbench.action.alignPanelRight', 'Right', 'right'),
-					createAlignmentAction('workbench.action.alignPanelJustify', 'Justify', 'justify'),
-				]]],
+				getMenuActions: () => [
+					[
+						'1_panel',
+						[
+							createAlignmentAction('workbench.action.alignPanelLeft', 'Left', 'left'),
+							createAlignmentAction('workbench.action.alignPanelCenter', 'Center', 'center'),
+							createAlignmentAction('workbench.action.alignPanelRight', 'Right', 'right'),
+							createAlignmentAction('workbench.action.alignPanelJustify', 'Justify', 'justify')
+						]
+					]
+				]
 			},
 			contextKeyService,
-			fillExtraContextMenuActions: () => { },
-			transformContextMenuActionsForComposite: actions => transformContextMenuActionsForComposite.call(host, actions),
+			fillExtraContextMenuActions: () => {},
+			transformContextMenuActionsForComposite: actions => transformContextMenuActionsForComposite.call(host, actions)
 		};
 
 		const separator = new Separator();
 		const moveToAction = new SubmenuAction('moveToMenu', 'Move To', []);
-		const resetLocationAction = toAction({ id: 'resetLocationAction', label: 'Reset Location', run: () => { } });
+		const resetLocationAction = toAction({ id: 'resetLocationAction', label: 'Reset Location', run: () => {} });
 		const defaultActions = [separator, moveToAction, resetLocationAction];
 		const options = getCompositeBarOptions.call(host);
 		const initialActions = options.transformContextMenuActionsForComposite?.(defaultActions, 'workbench.panel.terminal') ?? [];
@@ -301,41 +314,44 @@ suite('Sessions - Panel Part', () => {
 		mainContainer.classList.add('phone-layout');
 		const phoneActions = options.transformContextMenuActionsForComposite?.(defaultActions, 'workbench.panel.terminal') ?? [];
 
-		assert.deepStrictEqual({
-			defaultActionsPreserved: {
-				separator: initialActions[0] === separator,
-				resetLocation: initialActions[2] === resetLocationAction,
+		assert.deepStrictEqual(
+			{
+				defaultActionsPreserved: {
+					separator: initialActions[0] === separator,
+					resetLocation: initialActions[2] === resetLocationAction
+				},
+				submenu: {
+					id: initialSubmenu.id,
+					label: initialSubmenu.label,
+					actions: initialSubmenu.actions.map(action => ({ id: action.id, label: action.label, checked: action.checked }))
+				},
+				centeredActions: centeredSubmenu.actions.map(action => ({ id: action.id, checked: action.checked })),
+				commands,
+				finalAlignment: alignment,
+				phoneActionsPreserved: phoneActions === defaultActions
 			},
-			submenu: {
-				id: initialSubmenu.id,
-				label: initialSubmenu.label,
-				actions: initialSubmenu.actions.map(action => ({ id: action.id, label: action.label, checked: action.checked })),
-			},
-			centeredActions: centeredSubmenu.actions.map(action => ({ id: action.id, checked: action.checked })),
-			commands,
-			finalAlignment: alignment,
-			phoneActionsPreserved: phoneActions === defaultActions,
-		}, {
-			defaultActionsPreserved: {
-				separator: true,
-				resetLocation: true,
-			},
-			submenu: {
-				id: 'workbench.action.panel.align',
-				label: 'Align Panel',
-				actions: [
-					{ id: 'workbench.action.alignPanelCenter', label: 'Center', checked: false },
-					{ id: 'workbench.action.alignPanelJustify', label: 'Justify', checked: true },
+			{
+				defaultActionsPreserved: {
+					separator: true,
+					resetLocation: true
+				},
+				submenu: {
+					id: 'workbench.action.panel.align',
+					label: 'Align Panel',
+					actions: [
+						{ id: 'workbench.action.alignPanelCenter', label: 'Center', checked: false },
+						{ id: 'workbench.action.alignPanelJustify', label: 'Justify', checked: true }
+					]
+				},
+				centeredActions: [
+					{ id: 'workbench.action.alignPanelCenter', checked: true },
+					{ id: 'workbench.action.alignPanelJustify', checked: false }
 				],
-			},
-			centeredActions: [
-				{ id: 'workbench.action.alignPanelCenter', checked: true },
-				{ id: 'workbench.action.alignPanelJustify', checked: false },
-			],
-			commands: ['workbench.action.alignPanelCenter', 'workbench.action.alignPanelJustify'],
-			finalAlignment: 'justify',
-			phoneActionsPreserved: true,
-		});
+				commands: ['workbench.action.alignPanelCenter', 'workbench.action.alignPanelJustify'],
+				finalAlignment: 'justify',
+				phoneActionsPreserved: true
+			}
+		);
 	});
 
 	test('keeps the panel title border override scoped to the Agents window', () => {
@@ -352,13 +368,16 @@ suite('Sessions - Panel Part', () => {
 		const workbenchTitle = createPanelTab(workbench).title;
 		const sessionsTitle = createPanelTab(sessions).title;
 
-		assert.deepStrictEqual({
-			workbenchHasBorder: parseFloat(mainWindow.getComputedStyle(workbenchTitle).borderTopWidth) > 0,
-			sessionsBorder: mainWindow.getComputedStyle(sessionsTitle).borderTopWidth,
-		}, {
-			workbenchHasBorder: true,
-			sessionsBorder: '0px',
-		});
+		assert.deepStrictEqual(
+			{
+				workbenchHasBorder: parseFloat(mainWindow.getComputedStyle(workbenchTitle).borderTopWidth) > 0,
+				sessionsBorder: mainWindow.getComputedStyle(sessionsTitle).borderTopWidth
+			},
+			{
+				workbenchHasBorder: true,
+				sessionsBorder: '0px'
+			}
+		);
 	});
 
 	test('uses the editor tab presentation for bottom panel tabs', () => {
@@ -382,18 +401,19 @@ suite('Sessions - Panel Part', () => {
 			'--modern-ui-editor-tab-border: transparent',
 			'--modern-ui-connected-tab-strip-background: #445566',
 			'--modern-ui-editor-tab-active-background: #203040',
-			'--modern-ui-editor-tab-active-foreground: #abcdef',
+			'--modern-ui-editor-tab-active-foreground: #abcdef'
 		].join(';');
 		mainWindow.document.body.appendChild(root);
 		disposables.add({ dispose: () => root.remove() });
-		const { panel, title, actionItem, actionLabel, badge, indicator, secondActionItem, secondIndicator, titleActions, titleActionItem } = createPanelTab(root);
+		const { panel, title, actionItem, actionLabel, badge, indicator, secondActionItem, secondIndicator, titleActions, titleActionItem } =
+			createPanelTab(root);
 		const targetWindow = mainWindow;
 		const getTitleActionLayout = () => {
 			const titleRect = title.getBoundingClientRect();
 			const actionItemRect = titleActionItem.getBoundingClientRect();
 			return {
 				height: titleActions.getBoundingClientRect().height,
-				centerOffset: actionItemRect.top + actionItemRect.height / 2 - (titleRect.top + titleRect.height / 2),
+				centerOffset: actionItemRect.top + actionItemRect.height / 2 - (titleRect.top + titleRect.height / 2)
 			};
 		};
 
@@ -409,7 +429,7 @@ suite('Sessions - Panel Part', () => {
 			left: targetWindow.getComputedStyle(indicator).left,
 			boxHeight: indicator.getBoundingClientRect().height,
 			boxTopOffset: indicator.getBoundingClientRect().top - title.getBoundingClientRect().top,
-			radius: targetWindow.getComputedStyle(indicator).borderRadius,
+			radius: targetWindow.getComputedStyle(indicator).borderRadius
 		};
 
 		root.classList.add('modern-ui-connected-editor-tabs');
@@ -429,7 +449,7 @@ suite('Sessions - Panel Part', () => {
 			radius: targetWindow.getComputedStyle(indicator).borderRadius,
 			leftShoulder: targetWindow.getComputedStyle(indicator, '::before').content,
 			rightShoulder: targetWindow.getComputedStyle(indicator, '::after').content,
-			firstTabOmitsLeftShoulder: actionItem === actionItem.parentElement?.firstElementChild,
+			firstTabOmitsLeftShoulder: actionItem === actionItem.parentElement?.firstElementChild
 		};
 
 		actionItem.classList.remove('checked');
@@ -441,7 +461,7 @@ suite('Sessions - Panel Part', () => {
 			leftShoulderBottom: targetWindow.getComputedStyle(secondIndicator, '::before').bottom,
 			leftShoulderBackground: targetWindow.getComputedStyle(secondIndicator, '::before').backgroundColor,
 			rightShoulderBottom: targetWindow.getComputedStyle(secondIndicator, '::after').bottom,
-			rightShoulderBackground: targetWindow.getComputedStyle(secondIndicator, '::after').backgroundColor,
+			rightShoulderBackground: targetWindow.getComputedStyle(secondIndicator, '::after').backgroundColor
 		};
 		secondActionItem.classList.remove('checked');
 		actionItem.classList.add('checked');
@@ -453,7 +473,7 @@ suite('Sessions - Panel Part', () => {
 			itemHeight: actionItem.getBoundingClientRect().height,
 			indicatorHeight: indicator.getBoundingClientRect().height,
 			indicatorTopOffset: indicator.getBoundingClientRect().top - title.getBoundingClientRect().top,
-			titleActions: getTitleActionLayout(),
+			titleActions: getTitleActionLayout()
 		};
 
 		panel.classList.remove('panel-labels');
@@ -467,82 +487,85 @@ suite('Sessions - Panel Part', () => {
 			indicatorTop: targetWindow.getComputedStyle(indicator).top,
 			indicatorBottom: targetWindow.getComputedStyle(indicator).bottom,
 			indicatorHeight: targetWindow.getComputedStyle(indicator).height,
-			indicatorRadius: targetWindow.getComputedStyle(indicator).borderRadius,
+			indicatorRadius: targetWindow.getComputedStyle(indicator).borderRadius
 		};
 
 		root.classList.remove('agent-sessions-workbench');
 		const workbenchBorderTopWidth = targetWindow.getComputedStyle(title).borderTopWidth;
 
-		assert.deepStrictEqual({ pill, connected, nonFirstConnected, compact, iconMode, workbenchBorderTopWidth }, {
-			pill: {
-				titleHeight: 32,
-				titleActions: {
-					height: 32,
-					centerOffset: 0,
+		assert.deepStrictEqual(
+			{ pill, connected, nonFirstConnected, compact, iconMode, workbenchBorderTopWidth },
+			{
+				pill: {
+					titleHeight: 32,
+					titleActions: {
+						height: 32,
+						centerOffset: 0
+					},
+					background: 'rgb(32, 48, 64)',
+					foreground: 'rgb(171, 205, 239)',
+					itemPadding: '0px 8px',
+					top: '16px',
+					right: '2px',
+					bottom: '-8px',
+					left: '2px',
+					boxHeight: 24,
+					boxTopOffset: 4,
+					radius: '4px'
 				},
-				background: 'rgb(32, 48, 64)',
-				foreground: 'rgb(171, 205, 239)',
-				itemPadding: '0px 8px',
-				top: '16px',
-				right: '2px',
-				bottom: '-8px',
-				left: '2px',
-				boxHeight: 24,
-				boxTopOffset: 4,
-				radius: '4px',
-			},
-			connected: {
-				titleHeight: 32,
-				titleBackground: 'rgb(68, 85, 102)',
-				background: 'rgb(17, 34, 51)',
-				foreground: 'rgb(171, 205, 239)',
-				labelZIndex: '2',
-				badgeDisplay: 'flex',
-				badgeZIndex: '2',
-				badgeText: '1',
-				top: '-1px',
-				bottom: '-1px',
-				borderTopColor: 'rgb(52, 86, 120)',
-				borderBottomWidth: '0px',
-				radius: '0px 7px 0px 0px',
-				leftShoulder: 'none',
-				rightShoulder: '""',
-				firstTabOmitsLeftShoulder: true,
-			},
-			nonFirstConnected: {
-				leftShoulder: '""',
-				leftShoulderBorderBottomColor: 'rgb(52, 86, 120)',
-				leftShoulderBorderBottomWidth: '1px',
-				leftShoulderBottom: '1px',
-				leftShoulderBackground: 'rgb(68, 85, 102)',
-				rightShoulderBottom: '1px',
-				rightShoulderBackground: 'rgb(68, 85, 102)',
-			},
-			compact: {
-				titleHeight: 28,
-				itemHeight: 28,
-				indicatorHeight: 24,
-				indicatorTopOffset: 2,
-				titleActions: {
-					height: 28,
-					centerOffset: 0,
+				connected: {
+					titleHeight: 32,
+					titleBackground: 'rgb(68, 85, 102)',
+					background: 'rgb(17, 34, 51)',
+					foreground: 'rgb(171, 205, 239)',
+					labelZIndex: '2',
+					badgeDisplay: 'flex',
+					badgeZIndex: '2',
+					badgeText: '1',
+					top: '-1px',
+					bottom: '-1px',
+					borderTopColor: 'rgb(52, 86, 120)',
+					borderBottomWidth: '0px',
+					radius: '0px 7px 0px 0px',
+					leftShoulder: 'none',
+					rightShoulder: '""',
+					firstTabOmitsLeftShoulder: true
 				},
-			},
-			iconMode: {
-				titleHeight: 35,
-				titleActions: {
-					height: 35,
-					centerOffset: 0,
+				nonFirstConnected: {
+					leftShoulder: '""',
+					leftShoulderBorderBottomColor: 'rgb(52, 86, 120)',
+					leftShoulderBorderBottomWidth: '1px',
+					leftShoulderBottom: '1px',
+					leftShoulderBackground: 'rgb(68, 85, 102)',
+					rightShoulderBottom: '1px',
+					rightShoulderBackground: 'rgb(68, 85, 102)'
 				},
-				titleBackground: 'rgb(17, 34, 51)',
-				itemPadding: '0px 6px',
-				indicatorTop: '13.5px',
-				indicatorBottom: '-10.5px',
-				indicatorHeight: '24px',
-				indicatorRadius: '4px',
-			},
-			workbenchBorderTopWidth: '1px',
-		});
+				compact: {
+					titleHeight: 28,
+					itemHeight: 28,
+					indicatorHeight: 24,
+					indicatorTopOffset: 2,
+					titleActions: {
+						height: 28,
+						centerOffset: 0
+					}
+				},
+				iconMode: {
+					titleHeight: 35,
+					titleActions: {
+						height: 35,
+						centerOffset: 0
+					},
+					titleBackground: 'rgb(17, 34, 51)',
+					itemPadding: '0px 6px',
+					indicatorTop: '13.5px',
+					indicatorBottom: '-10.5px',
+					indicatorHeight: '24px',
+					indicatorRadius: '4px'
+				},
+				workbenchBorderTopWidth: '1px'
+			}
+		);
 	});
 
 	test('bottom panel tabs use editor tab color customizations', () => {
@@ -564,7 +587,7 @@ suite('Sessions - Panel Part', () => {
 			'--modern-ui-editor-tab-custom-active-background: #56789a',
 			'--modern-ui-editor-tab-custom-inactive-background: #6789ab',
 			'--modern-ui-editor-tab-custom-active-border-top: #789abc',
-			'--modern-ui-editor-tab-custom-border: #89abcd',
+			'--modern-ui-editor-tab-custom-border: #89abcd'
 		].join(';');
 		mainWindow.document.body.appendChild(root);
 		disposables.add({ dispose: () => root.remove() });
@@ -582,7 +605,7 @@ suite('Sessions - Panel Part', () => {
 			top: mainWindow.getComputedStyle(indicator).borderTopColor,
 			activeBorder: mainWindow.getComputedStyle(indicator).boxShadow,
 			shoulder: mainWindow.getComputedStyle(indicator, '::after').boxShadow,
-			divider: mainWindow.getComputedStyle(divider).display,
+			divider: mainWindow.getComputedStyle(divider).display
 		});
 		const pill = read();
 		root.classList.add('modern-ui-connected-editor-tabs');
@@ -591,7 +614,7 @@ suite('Sessions - Panel Part', () => {
 		const highContrast = {
 			top: mainWindow.getComputedStyle(indicator).borderTopColor,
 			activeBorder: mainWindow.getComputedStyle(indicator).boxShadow,
-			divider: mainWindow.getComputedStyle(divider).display,
+			divider: mainWindow.getComputedStyle(divider).display
 		};
 		root.classList.remove('hc-black');
 		root.style.removeProperty('--modern-ui-editor-tab-custom-active-background');
@@ -604,49 +627,55 @@ suite('Sessions - Panel Part', () => {
 		root.style.setProperty('--vscode-editorGroupHeader-tabsBorder', '#ddeeff');
 		const themeHeaderBorder = mainWindow.getComputedStyle(indicator).borderTopColor;
 
-		assert.deepStrictEqual({ pill, connected, highContrast, restored, themeTabBorder, themeHeaderBorder }, {
-			pill: {
-				strip: 'linear-gradient(rgb(68, 85, 102), rgb(68, 85, 102))',
-				active: 'rgb(18, 52, 86)',
-				inactive: 'rgb(35, 69, 103)',
-				inactiveForeground: 'rgb(171, 205, 239)',
-				top: 'rgb(69, 103, 137)',
-				activeBorder: 'none',
-				shoulder: 'none',
-				divider: 'block',
-			},
-			connected: {
-				strip: 'none',
-				active: 'rgb(86, 120, 154)',
-				inactive: 'rgb(103, 137, 171)',
-				inactiveForeground: 'rgb(171, 205, 239)',
-				top: 'rgb(120, 154, 188)',
-				activeBorder: 'rgb(52, 86, 120) 0px -1px 0px 0px inset',
-				shoulder: 'rgb(86, 120, 154) -3.5px 3.5px 0px 3.5px',
-				divider: 'none',
-			},
-			highContrast: {
-				top: 'rgb(52, 86, 120)',
-				activeBorder: 'none',
-				divider: 'none',
-			},
-			restored: {
-				strip: 'none',
-				active: 'rgb(17, 34, 51)',
-				inactive: 'rgb(68, 85, 102)',
-				inactiveForeground: 'rgb(171, 205, 239)',
-				top: 'rgb(52, 86, 120)',
-				activeBorder: 'rgb(52, 86, 120) 0px -1px 0px 0px inset',
-				shoulder: 'rgb(17, 34, 51) -3.5px 3.5px 0px 3.5px',
-				divider: 'none',
-			},
-			themeTabBorder: 'rgb(170, 187, 204)',
-			themeHeaderBorder: 'rgb(221, 238, 255)',
-		});
+		assert.deepStrictEqual(
+			{ pill, connected, highContrast, restored, themeTabBorder, themeHeaderBorder },
+			{
+				pill: {
+					strip: 'linear-gradient(rgb(68, 85, 102), rgb(68, 85, 102))',
+					active: 'rgb(18, 52, 86)',
+					inactive: 'rgb(35, 69, 103)',
+					inactiveForeground: 'rgb(171, 205, 239)',
+					top: 'rgb(69, 103, 137)',
+					activeBorder: 'none',
+					shoulder: 'none',
+					divider: 'block'
+				},
+				connected: {
+					strip: 'none',
+					active: 'rgb(86, 120, 154)',
+					inactive: 'rgb(103, 137, 171)',
+					inactiveForeground: 'rgb(171, 205, 239)',
+					top: 'rgb(120, 154, 188)',
+					activeBorder: 'rgb(52, 86, 120) 0px -1px 0px 0px inset',
+					shoulder: 'rgb(86, 120, 154) -3.5px 3.5px 0px 3.5px',
+					divider: 'none'
+				},
+				highContrast: {
+					top: 'rgb(52, 86, 120)',
+					activeBorder: 'none',
+					divider: 'none'
+				},
+				restored: {
+					strip: 'none',
+					active: 'rgb(17, 34, 51)',
+					inactive: 'rgb(68, 85, 102)',
+					inactiveForeground: 'rgb(171, 205, 239)',
+					top: 'rgb(52, 86, 120)',
+					activeBorder: 'rgb(52, 86, 120) 0px -1px 0px 0px inset',
+					shoulder: 'rgb(17, 34, 51) -3.5px 3.5px 0px 3.5px',
+					divider: 'none'
+				},
+				themeTabBorder: 'rgb(170, 187, 204)',
+				themeHeaderBorder: 'rgb(221, 238, 255)'
+			}
+		);
 	});
 
 	test('high contrast panel tabs retain their semantic inactive foreground', () => {
-		for (const [themeClass, scheme] of [['hc-black', ColorScheme.HIGH_CONTRAST_DARK], ['hc-light', ColorScheme.HIGH_CONTRAST_LIGHT]] as const) {
+		for (const [themeClass, scheme] of [
+			['hc-black', ColorScheme.HIGH_CONTRAST_DARK],
+			['hc-light', ColorScheme.HIGH_CONTRAST_LIGHT]
+		] as const) {
 			const theme = ColorThemeData.createUnloadedThemeForThemeType(scheme);
 			const foreground = theme.getColor(PANEL_INACTIVE_TITLE_FOREGROUND)!;
 			const background = theme.getColor(editorBackground)!;
@@ -663,11 +692,15 @@ suite('Sessions - Panel Part', () => {
 			const pill = mainWindow.getComputedStyle(label).color;
 			root.classList.add('modern-ui-connected-editor-tabs');
 			const connected = mainWindow.getComputedStyle(label).color;
-			assert.deepStrictEqual({ pill, connected, meetsTextContrast: foreground.getContrastRatio(background) >= 4.5 }, {
-				pill: Color.Format.CSS.formatRGB(foreground),
-				connected: Color.Format.CSS.formatRGB(foreground),
-				meetsTextContrast: true,
-			}, themeClass);
+			assert.deepStrictEqual(
+				{ pill, connected, meetsTextContrast: foreground.getContrastRatio(background) >= 4.5 },
+				{
+					pill: Color.Format.CSS.formatRGB(foreground),
+					connected: Color.Format.CSS.formatRGB(foreground),
+					meetsTextContrast: true
+				},
+				themeClass
+			);
 		}
 	});
 
@@ -689,7 +722,7 @@ suite('Sessions - Panel Part', () => {
 						color: style.borderInlineStartColor,
 						width: style.borderInlineStartWidth,
 						radius: style.borderStartStartRadius,
-						backgroundClip: style.backgroundClip,
+						backgroundClip: style.backgroundClip
 					};
 				};
 
@@ -700,20 +733,24 @@ suite('Sessions - Panel Part', () => {
 				secondActionItem.classList.add('checked');
 				const secondTab = getLeadingEdge(secondIndicator);
 
-				assert.deepStrictEqual({ firstTab, secondTab }, {
-					firstTab: {
-						color: 'rgba(0, 0, 0, 0)',
-						width: '1px',
-						radius: '0px',
-						backgroundClip: 'border-box',
+				assert.deepStrictEqual(
+					{ firstTab, secondTab },
+					{
+						firstTab: {
+							color: 'rgba(0, 0, 0, 0)',
+							width: '1px',
+							radius: '0px',
+							backgroundClip: 'border-box'
+						},
+						secondTab: {
+							color: 'rgb(52, 86, 120)',
+							width: '1px',
+							radius: '7px',
+							backgroundClip: 'border-box'
+						}
 					},
-					secondTab: {
-						color: 'rgb(52, 86, 120)',
-						width: '1px',
-						radius: '7px',
-						backgroundClip: 'border-box',
-					},
-				}, `${direction}, compact: ${compact}`);
+					`${direction}, compact: ${compact}`
+				);
 			}
 		}
 	});

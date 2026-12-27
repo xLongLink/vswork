@@ -5,7 +5,16 @@
 
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-import { IKeyboardLayoutInfo, IKeyboardLayoutService, IKeyboardMapping, ILinuxKeyboardLayoutInfo, IMacKeyboardLayoutInfo, IMacLinuxKeyboardMapping, IWindowsKeyboardLayoutInfo, IWindowsKeyboardMapping } from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
+import {
+	IKeyboardLayoutInfo,
+	IKeyboardLayoutService,
+	IKeyboardMapping,
+	ILinuxKeyboardLayoutInfo,
+	IMacKeyboardLayoutInfo,
+	IMacLinuxKeyboardMapping,
+	IWindowsKeyboardLayoutInfo,
+	IWindowsKeyboardMapping
+} from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { CachedKeyboardMapper, IKeyboardMapper } from '../../../../platform/keyboardLayout/common/keyboardMapper.js';
@@ -20,7 +29,6 @@ import { WAYLAND_KEYMAP_SETTING_ID } from '../../../../platform/keyboardLayout/c
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 
 export class KeyboardLayoutService extends Disposable implements IKeyboardLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeKeyboardLayout = this._register(new Emitter<void>());
@@ -35,27 +43,33 @@ export class KeyboardLayoutService extends Disposable implements IKeyboardLayout
 		super();
 		this._keyboardMapper = null;
 
-		this._register(this._nativeKeyboardLayoutService.onDidChangeKeyboardLayout(async () => {
-			this._keyboardMapper = null;
-			this._onDidChangeKeyboardLayout.fire();
-		}));
-
-		this._register(_configurationService.onDidChangeConfiguration(async (e) => {
-			if (e.affectsConfiguration('keyboard')) {
+		this._register(
+			this._nativeKeyboardLayoutService.onDidChangeKeyboardLayout(async () => {
 				this._keyboardMapper = null;
 				this._onDidChangeKeyboardLayout.fire();
-			}
-			if (e.affectsConfiguration(WAYLAND_KEYMAP_SETTING_ID)) {
-				this._reportWaylandKeymapDefault();
-			}
-		}));
+			})
+		);
+
+		this._register(
+			_configurationService.onDidChangeConfiguration(async e => {
+				if (e.affectsConfiguration('keyboard')) {
+					this._keyboardMapper = null;
+					this._onDidChangeKeyboardLayout.fire();
+				}
+				if (e.affectsConfiguration(WAYLAND_KEYMAP_SETTING_ID)) {
+					this._reportWaylandKeymapDefault();
+				}
+			})
+		);
 		this._reportWaylandKeymapDefault();
 	}
 
 	private _reportWaylandKeymapDefault(): void {
 		if (OS === OperatingSystem.Linux) {
 			// Main reads a value in the user's settings itself, but only windows know the default an experiment assigns
-			this._nativeKeyboardLayoutService.setWaylandKeymapDefault(this._configurationService.inspect<boolean>(WAYLAND_KEYMAP_SETTING_ID).defaultValue !== false);
+			this._nativeKeyboardLayoutService.setWaylandKeymapDefault(
+				this._configurationService.inspect<boolean>(WAYLAND_KEYMAP_SETTING_ID).defaultValue !== false
+			);
 		}
 	}
 
@@ -78,7 +92,9 @@ export class KeyboardLayoutService extends Disposable implements IKeyboardLayout
 			return new FallbackKeyboardMapper(config.mapAltGrToCtrlAlt, OS);
 		}
 		if (!this._keyboardMapper) {
-			this._keyboardMapper = new CachedKeyboardMapper(createKeyboardMapper(this.getCurrentKeyboardLayout(), this.getRawKeyboardMapping(), config.mapAltGrToCtrlAlt));
+			this._keyboardMapper = new CachedKeyboardMapper(
+				createKeyboardMapper(this.getCurrentKeyboardLayout(), this.getRawKeyboardMapping(), config.mapAltGrToCtrlAlt)
+			);
 		}
 		return this._keyboardMapper;
 	}
@@ -122,17 +138,17 @@ function isUSStandard(_kbInfo: IKeyboardLayoutInfo | null): boolean {
 	if (OS === OperatingSystem.Linux) {
 		const kbInfo = <ILinuxKeyboardLayoutInfo>_kbInfo;
 		const layouts = kbInfo.layout.split(/,/g);
-		return (layouts[kbInfo.group] === 'us');
+		return layouts[kbInfo.group] === 'us';
 	}
 
 	if (OS === OperatingSystem.Macintosh) {
 		const kbInfo = <IMacKeyboardLayoutInfo>_kbInfo;
-		return (kbInfo.id === 'com.apple.keylayout.US');
+		return kbInfo.id === 'com.apple.keylayout.US';
 	}
 
 	if (OS === OperatingSystem.Windows) {
 		const kbInfo = <IWindowsKeyboardLayoutInfo>_kbInfo;
-		return (kbInfo.name === '00000409');
+		return kbInfo.name === '00000409';
 	}
 
 	return false;

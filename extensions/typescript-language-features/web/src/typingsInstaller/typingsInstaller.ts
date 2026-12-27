@@ -28,14 +28,19 @@ import { join } from 'path';
 import * as ts from 'typescript/lib/tsserverlibrary';
 import { NameValidationResult, validatePackageNameWorker } from './jsTyping';
 
-type InstallerResponse = ts.server.PackageInstalledResponse | ts.server.SetTypings | ts.server.InvalidateCachedTypings | ts.server.BeginInstallTypes | ts.server.EndInstallTypes | ts.server.WatchTypingLocations;
+type InstallerResponse =
+	| ts.server.PackageInstalledResponse
+	| ts.server.SetTypings
+	| ts.server.InvalidateCachedTypings
+	| ts.server.BeginInstallTypes
+	| ts.server.EndInstallTypes
+	| ts.server.WatchTypingLocations;
 
 /**
  * The "server" part of the "server/client" model. This is the part that
  * actually gets instantiated and passed to tsserver.
  */
 export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
-
 	private projectService: ts.server.ProjectService | undefined;
 
 	private requestedRegistry = false;
@@ -46,13 +51,9 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
 
 	constructor(
 		private readonly fs: ts.server.ServerHost,
-		readonly globalTypingsCacheLocation: string,
+		readonly globalTypingsCacheLocation: string
 	) {
-		this.server = WebTypingsInstallerServer.initialize(
-			(response: InstallerResponse) => this.handleResponse(response),
-			this.fs,
-			globalTypingsCacheLocation
-		);
+		this.server = WebTypingsInstallerServer.initialize((response: InstallerResponse) => this.handleResponse(response), this.fs, globalTypingsCacheLocation);
 	}
 
 	/**
@@ -99,7 +100,7 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
 		}
 
 		this.requestedRegistry = true;
-		this.server.then(s => this.typesRegistryCache = s.typesRegistry);
+		this.server.then(s => (this.typesRegistryCache = s.typesRegistry));
 		return false;
 	}
 
@@ -125,7 +126,6 @@ export class WebTypingsInstallerClient implements ts.server.ITypingsInstaller {
  * installation details handled by Nassun/Node Maintainer.
  */
 class WebTypingsInstallerServer extends ts.server.typingsInstaller.TypingsInstaller {
-
 	private static readonly typesRegistryPackageName = 'types-registry';
 
 	private constructor(
@@ -133,9 +133,15 @@ class WebTypingsInstallerServer extends ts.server.typingsInstaller.TypingsInstal
 		private readonly handleResponse: (response: InstallerResponse) => void,
 		fs: ts.server.ServerHost,
 		private readonly packageManager: PackageManager,
-		globalTypingsCachePath: string,
+		globalTypingsCachePath: string
 	) {
-		super(fs, globalTypingsCachePath, join(globalTypingsCachePath, 'fakeSafeList') as ts.Path, join(globalTypingsCachePath, 'fakeTypesMapLocation') as ts.Path, Infinity);
+		super(
+			fs,
+			globalTypingsCachePath,
+			join(globalTypingsCachePath, 'fakeSafeList') as ts.Path,
+			join(globalTypingsCachePath, 'fakeTypesMapLocation') as ts.Path,
+			Infinity
+		);
 	}
 
 	/**
@@ -148,7 +154,7 @@ class WebTypingsInstallerServer extends ts.server.typingsInstaller.TypingsInstal
 	static async initialize(
 		handleResponse: (response: InstallerResponse) => void,
 		fs: ts.server.ServerHost,
-		globalTypingsCachePath: string,
+		globalTypingsCachePath: string
 	): Promise<WebTypingsInstallerServer> {
 		const pm = new PackageManager(fs);
 		const pkgJson = join(globalTypingsCachePath, 'package.json');
@@ -176,7 +182,12 @@ class WebTypingsInstallerServer extends ts.server.typingsInstaller.TypingsInstal
 	 * Nassun, then handing Node Maintainer the updated package.json to run a
 	 * full install (modulo existing lockfiles, which can make this faster).
 	 */
-	protected override installWorker(requestId: number, packageNames: string[], cwd: string, onRequestCompleted: ts.server.typingsInstaller.RequestCompletedAction): void {
+	protected override installWorker(
+		requestId: number,
+		packageNames: string[],
+		cwd: string,
+		onRequestCompleted: ts.server.typingsInstaller.RequestCompletedAction
+	): void {
 		console.log('installWorker', requestId, cwd);
 		(async () => {
 			try {

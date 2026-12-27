@@ -33,11 +33,11 @@ export function resolveDevContainerSourceWorkspace(provider: ISessionsProvider |
 	return undefined;
 }
 
-export function resolveRemoteFolderUri(
-	folderUri: URI,
-): URI | undefined {
+export function resolveRemoteFolderUri(folderUri: URI): URI | undefined {
 	if (findDevContainerSample(folderUri)) {
-		throw new Error(localize('devContainerSample.notPrepared', "Send the first prompt to prepare this Dev Container sample before opening it in the editor."));
+		throw new Error(
+			localize('devContainerSample.notPrepared', 'Send the first prompt to prepare this Dev Container sample before opening it in the editor.')
+		);
 	}
 	if (folderUri.scheme !== AGENT_HOST_SCHEME) {
 		return folderUri;

@@ -38,9 +38,19 @@ import {
 	SessionActiveChatHasSideChatsContext,
 	SessionActiveChatResourceContext,
 	SessionActiveChatCanvasReferenceKeysContext,
-	SessionHasGitRepositoryContext,
+	SessionHasGitRepositoryContext
 } from './contextkeys.js';
-import { ChatOriginKind, getChatCapabilities, IChat, isActiveSessionStatus, isSessionCreated, isSideChatOf, ISession, isWorkspacelessQuickChat, SessionStatus } from '../../../services/sessions/common/session.js';
+import {
+	ChatOriginKind,
+	getChatCapabilities,
+	IChat,
+	isActiveSessionStatus,
+	isSessionCreated,
+	isSideChatOf,
+	ISession,
+	isWorkspacelessQuickChat,
+	SessionStatus
+} from '../../../services/sessions/common/session.js';
 import { ISessionChangesStatsCache, readChatChangesStats, readSessionChangesStats } from '../../../services/sessions/common/sessionChangesStatsCache.js';
 import { getCanvasReferenceKey } from '../../../common/canvasReference.js';
 import { IPaneViewState } from '../../../services/sessions/common/sessionPane.js';
@@ -129,7 +139,7 @@ function getBoundKeys(contextKeyService: IContextKeyService): ISessionContextKey
 			activeChatIsUntitled: SessionActiveChatIsUntitledContext.bindTo(contextKeyService),
 			activeChatResource: SessionActiveChatResourceContext.bindTo(contextKeyService),
 			activeChatCanvasReferenceKeys: SessionActiveChatCanvasReferenceKeysContext.bindTo(contextKeyService),
-			activeChatHasSideChats: SessionActiveChatHasSideChatsContext.bindTo(contextKeyService),
+			activeChatHasSideChats: SessionActiveChatHasSideChatsContext.bindTo(contextKeyService)
 		};
 		boundKeysByService.set(contextKeyService, keys);
 	}
@@ -153,13 +163,23 @@ function getBoundKeys(contextKeyService: IContextKeyService): ISessionContextKey
  * Pass the `changesStatsCache` on surfaces that render the changes pill so it can
  * be shown optimistically while the session's own changes are still loading.
  */
-export function setSessionContextKeys(session: ISession | undefined, contextKeyService: IContextKeyService, reader: IReader | undefined, changesStatsCache?: ISessionChangesStatsCache): void {
+export function setSessionContextKeys(
+	session: ISession | undefined,
+	contextKeyService: IContextKeyService,
+	reader: IReader | undefined,
+	changesStatsCache?: ISessionChangesStatsCache
+): void {
 	contextKeyService.bufferChangeEvents(() => {
 		setSessionContextKeysUnbuffered(session, contextKeyService, reader, changesStatsCache);
 	});
 }
 
-function setSessionContextKeysUnbuffered(session: ISession | undefined, contextKeyService: IContextKeyService, reader: IReader | undefined, changesStatsCache?: ISessionChangesStatsCache): void {
+function setSessionContextKeysUnbuffered(
+	session: ISession | undefined,
+	contextKeyService: IContextKeyService,
+	reader: IReader | undefined,
+	changesStatsCache?: ISessionChangesStatsCache
+): void {
 	const keys = getBoundKeys(contextKeyService);
 	keys.sessionId.set(session?.sessionId ?? '');
 	keys.providerId.set(session?.providerId ?? '');
@@ -186,7 +206,7 @@ function setSessionContextKeysUnbuffered(session: ISession | undefined, contextK
 	// is rendered from the cache. The remembered pill is dropped as soon as the
 	// session reports its own changes, even when it reports none.
 	const changesReported = changesStats !== undefined;
-	const cachedFiles = !changesReported && session ? changesStatsCache?.get(session.sessionId, reader)?.files ?? 0 : 0;
+	const cachedFiles = !changesReported && session ? (changesStatsCache?.get(session.sessionId, reader)?.files ?? 0) : 0;
 	keys.hasCachedChanges.set(!worktreePending && cachedFiles > 0);
 
 	keys.hasPullRequest.set(getSessionPullRequests(session, reader).length > 0);
@@ -200,7 +220,6 @@ function setSessionContextKeysUnbuffered(session: ISession | undefined, contextK
 	// `workspace === undefined` (which is also transiently true for a
 	// still-resolving workspace session).
 	keys.isQuickChat.set(!!session && (session.isQuickChat?.read(reader) ?? false));
-
 }
 
 /**
@@ -211,7 +230,14 @@ function setSessionContextKeysUnbuffered(session: ISession | undefined, contextK
  *
  * See {@link setSessionContextKeys} for the `reader` and `undefined` semantics.
  */
-export function setHostSessionContextKeys(session: ISession | undefined, chat: IChat | undefined, paneState: IPaneViewState | undefined, contextKeyService: IContextKeyService, reader: IReader | undefined, changesStatsCache?: ISessionChangesStatsCache): void {
+export function setHostSessionContextKeys(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	paneState: IPaneViewState | undefined,
+	contextKeyService: IContextKeyService,
+	reader: IReader | undefined,
+	changesStatsCache?: ISessionChangesStatsCache
+): void {
 	contextKeyService.bufferChangeEvents(() => {
 		setSessionContextKeysUnbuffered(session, contextKeyService, reader, changesStatsCache);
 		const keys = getBoundKeys(contextKeyService);
@@ -223,15 +249,23 @@ export function setHostSessionContextKeys(session: ISession | undefined, chat: I
 		keys.hasChanges.set(!worktreePending && !!activeChatStats && (activeChatStats.insertions > 0 || activeChatStats.deletions > 0));
 		const mainChat = session?.mainChat?.read(reader);
 		const isMainChat = mainChat && focusedChat && isEqual(mainChat.resource, focusedChat.resource);
-		const cachedFiles = activeChatStats === undefined && isMainChat && session && !isWorkspacelessQuickChat(session, focusedChat, reader) ? changesStatsCache?.get(session.sessionId, reader)?.files ?? 0 : 0;
+		const cachedFiles =
+			activeChatStats === undefined && isMainChat && session && !isWorkspacelessQuickChat(session, focusedChat, reader)
+				? (changesStatsCache?.get(session.sessionId, reader)?.files ?? 0)
+				: 0;
 		keys.hasCachedChanges.set(!worktreePending && cachedFiles > 0);
 
 		// Count committed (non-draft) chats: untitled in-composer drafts are excluded
 		// so the Chats dropdown only surfaces once a session has more than one
 		// real chat. Counts the whole chat list (open or closed) so a committed chat
 		// that was closed still keeps the menu available to reopen it.
-		const committedChatCount = session?.chats.read(reader)
-			.reduce((count, chat) => chat.status.read(reader) === SessionStatus.Untitled || chat.origin?.kind === ChatOriginKind.Tool ? count : count + 1, 0) ?? 0;
+		const committedChatCount =
+			session?.chats
+				.read(reader)
+				.reduce(
+					(count, chat) => (chat.status.read(reader) === SessionStatus.Untitled || chat.origin?.kind === ChatOriginKind.Tool ? count : count + 1),
+					0
+				) ?? 0;
 		keys.hasMultipleCommittedChats.set(committedChatCount > 1);
 
 		// The tab strip is shown when the session has more than one chat (counting
@@ -249,15 +283,23 @@ export function setHostSessionContextKeys(session: ISession | undefined, chat: I
 		const activeChat = chat;
 		const mainResource = session?.mainChat.read(reader).resource;
 		keys.activeChatResource.set(activeChat?.resource.toString() ?? '');
-		keys.activeChatCanvasReferenceKeys.set(activeChat && session ? (activeChat.canvases?.read(reader) ?? []).map(canvas => getCanvasReferenceKey({
-			providerId: session.providerId,
-			session: session.resource,
-			chat: activeChat.resource,
-			canvas: canvas.resource,
-		})) : []);
+		keys.activeChatCanvasReferenceKeys.set(
+			activeChat && session
+				? (activeChat.canvases?.read(reader) ?? []).map(canvas =>
+						getCanvasReferenceKey({
+							providerId: session.providerId,
+							session: session.resource,
+							chat: activeChat.resource,
+							canvas: canvas.resource
+						})
+					)
+				: []
+		);
 		const isNonMainChat = !!activeChat && !!mainResource && !isEqual(mainResource, activeChat.resource);
 		keys.activeChatIsClosable.set(isNonMainChat);
-		keys.activeChatCanArchive.set(!!activeChat && !(activeChat.isArchived?.read(reader) ?? false) && getChatCapabilities(activeChat, session, reader).canArchive);
+		keys.activeChatCanArchive.set(
+			!!activeChat && !(activeChat.isArchived?.read(reader) ?? false) && getChatCapabilities(activeChat, session, reader).canArchive
+		);
 		// It can be permanently deleted only when its effective capabilities allow
 		// it: the main chat and worker (subagent) chats report `canDelete: false`,
 		// so they are closeable but not deletable.

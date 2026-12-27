@@ -37,25 +37,39 @@ suite('ModelRouterDetails', () => {
 		});
 		const card = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		disposables.add(toDisposable(() => card.remove()));
-		disposables.add(instantiationService.createInstance(ModelRouterDetails, card, { routes, switching, definitionFile: file, editRouter: canEditRouter ? () => events.push('edit router') : undefined, onWillOpenDefinitionFile: () => events.push('close picker') }));
+		disposables.add(
+			instantiationService.createInstance(ModelRouterDetails, card, {
+				routes,
+				switching,
+				definitionFile: file,
+				editRouter: canEditRouter ? () => events.push('edit router') : undefined,
+				onWillOpenDefinitionFile: () => events.push('close picker')
+			})
+		);
 		return { card, events };
 	}
 
 	function snapshot({ card, events }: ReturnType<typeof render>) {
 		const text = (row: Element, part: string) => row.querySelector(`.chat-model-card-route-${part}`)?.textContent;
 		return {
-			sections: Array.from(card.querySelectorAll('.chat-model-card-section-heading'), heading => Array.from(heading.children, part => part.textContent).join(': ')),
-			routes: Array.from(card.querySelectorAll('.chat-model-card-route'), row => ({ name: text(row, 'name'), model: text(row, 'model'), settings: text(row, 'settings') })),
+			sections: Array.from(card.querySelectorAll('.chat-model-card-section-heading'), heading =>
+				Array.from(heading.children, part => part.textContent).join(': ')
+			),
+			routes: Array.from(card.querySelectorAll('.chat-model-card-route'), row => ({
+				name: text(row, 'name'),
+				model: text(row, 'model'),
+				settings: text(row, 'settings')
+			})),
 			explanations: Array.from(card.querySelectorAll('[aria-description]'), element => element.getAttribute('aria-description')),
-			events,
+			events
 		};
 	}
 
-	test('lists each route as the picker\'s list shows a model, marks the default one, says whether the router switches, and opens its file', () => {
+	test(`lists each route as the picker's list shows a model, marks the default one, says whether the router switches, and opens its file`, () => {
 		const routes: IAgentModelRouterRoute[] = [
 			{ name: 'build', model: 'Claude Opus 5.5', effort: 'high', contextTokens: 1_000_000 },
 			{ name: 'quick', model: 'Claude Haiku 5.5' },
-			{ model: 'GPT-6.1 Sol', effort: 'auto' },
+			{ model: 'GPT-6.1 Sol', effort: 'auto' }
 		];
 		const routed = render(routes, 'auto');
 		const link = routed.card.querySelector<HTMLElement>('.chat-model-card-definition-file a');
@@ -63,22 +77,35 @@ suite('ModelRouterDetails', () => {
 		// One route is not a default, and a router with errors has none to list.
 		const single = render([{ model: 'Claude Opus 5.5', effort: 'high' }]);
 		const keepsItsRoute = snapshot(render(routes, 'first-turn'));
-		assert.deepStrictEqual({ routed: snapshot(routed), link: link?.textContent, keepsItsRoute: { sections: keepsItsRoute.sections, explanation: keepsItsRoute.explanations.at(-1) }, single: snapshot(single), invalid: snapshot(render([])) }, {
-			routed: {
-				sections: ['Routes', 'Route switching: On'],
-				routes: [
-					{ name: 'build (default)', model: 'Claude Opus 5.5', settings: 'High \u00b7 1M' },
-					{ name: 'quick', model: 'Claude Haiku 5.5', settings: undefined },
-					{ name: undefined, model: 'GPT-6.1 Sol', settings: 'Auto effort' },
-				],
-				explanations: ['Used when no route clearly fits.', 'The router picks the reasoning effort when it picks this route.', 'A chat moves to another route when a message starts other work, which resets the prompt cache when the model changes.'],
-				events: ['close picker', { resource: file }],
+		assert.deepStrictEqual(
+			{
+				routed: snapshot(routed),
+				link: link?.textContent,
+				keepsItsRoute: { sections: keepsItsRoute.sections, explanation: keepsItsRoute.explanations.at(-1) },
+				single: snapshot(single),
+				invalid: snapshot(render([]))
 			},
-			link: 'daily.model-router.yaml',
-			keepsItsRoute: { sections: ['Routes', 'Route switching: Off'], explanation: 'A chat keeps the route picked for its first message.' },
-			single: { sections: ['Routes'], routes: [{ name: undefined, model: 'Claude Opus 5.5', settings: 'High' }], explanations: [], events: [] },
-			invalid: { sections: [], routes: [], explanations: [], events: [] },
-		});
+			{
+				routed: {
+					sections: ['Routes', 'Route switching: On'],
+					routes: [
+						{ name: 'build (default)', model: 'Claude Opus 5.5', settings: 'High \u00b7 1M' },
+						{ name: 'quick', model: 'Claude Haiku 5.5', settings: undefined },
+						{ name: undefined, model: 'GPT-6.1 Sol', settings: 'Auto effort' }
+					],
+					explanations: [
+						'Used when no route clearly fits.',
+						'The router picks the reasoning effort when it picks this route.',
+						'A chat moves to another route when a message starts other work, which resets the prompt cache when the model changes.'
+					],
+					events: ['close picker', { resource: file }]
+				},
+				link: 'daily.model-router.yaml',
+				keepsItsRoute: { sections: ['Routes', 'Route switching: Off'], explanation: 'A chat keeps the route picked for its first message.' },
+				single: { sections: ['Routes'], routes: [{ name: undefined, model: 'Claude Opus 5.5', settings: 'High' }], explanations: [], events: [] },
+				invalid: { sections: [], routes: [], explanations: [], events: [] }
+			}
+		);
 	});
 
 	test('links to where the router is changed rather than to its file, when the picker can open it there', () => {

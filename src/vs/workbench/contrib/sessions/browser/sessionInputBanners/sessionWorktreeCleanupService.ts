@@ -66,13 +66,23 @@ export function getWorktreeCleanupLastActivity(candidate: ISessionWorktreeCleanu
 }
 
 function getPhysicalWorktreeId(providerId: string, repository: URI, worktree: URI): string {
-	const key = (uri: URI) => (uri.scheme === Schemas.file ? extUriBiasedIgnorePathCase : extUri).getComparisonKey(extUri.removeTrailingPathSeparator(extUri.normalizePath(uri)));
+	const key = (uri: URI) =>
+		(uri.scheme === Schemas.file ? extUriBiasedIgnorePathCase : extUri).getComparisonKey(extUri.removeTrailingPathSeparator(extUri.normalizePath(uri)));
 	return JSON.stringify([providerId, key(repository), key(worktree)]);
 }
 
 function getSessionWorktreeIds(session: ISession): readonly string[] {
-	return [...new Set(session.workspace.get()?.folders.flatMap(folder => folder.gitRepository?.workTreeUri
-		? [getPhysicalWorktreeId(session.providerId, folder.gitRepository.uri, folder.gitRepository.workTreeUri)] : []) ?? [])];
+	return [
+		...new Set(
+			session.workspace
+				.get()
+				?.folders.flatMap(folder =>
+					folder.gitRepository?.workTreeUri
+						? [getPhysicalWorktreeId(session.providerId, folder.gitRepository.uri, folder.gitRepository.workTreeUri)]
+						: []
+				) ?? []
+		)
+	];
 }
 
 function groupWorktreeSessions(sessions: readonly ISession[]): readonly (readonly ISession[])[] {
@@ -100,35 +110,68 @@ export function isWorktreeCleanupBranchSupported(owner: WorktreeCleanupOwner): b
 		const { branch, worktree, repository } = owner.unlinkedWorktree;
 		return isAgentWorktreeBranch(branch, URI.parse(worktree), URI.parse(repository));
 	}
-	return getWorktreeCleanupSessions(owner).every(session => session.workspace.get()?.folders.every(folder => !folder.gitRepository?.workTreeUri
-		|| folder.gitRepository.branchName === undefined
-		|| isAgentWorktreeBranch(folder.gitRepository.branchName, folder.gitRepository.workTreeUri, folder.gitRepository.uri)) !== false);
+	return getWorktreeCleanupSessions(owner).every(
+		session =>
+			session.workspace
+				.get()
+				?.folders.every(
+					folder =>
+						!folder.gitRepository?.workTreeUri ||
+						folder.gitRepository.branchName === undefined ||
+						isAgentWorktreeBranch(folder.gitRepository.branchName, folder.gitRepository.workTreeUri, folder.gitRepository.uri)
+				) !== false
+	);
 }
 
 export function getWorktreeCleanupId(worktree: ISessionWorktreeCleanupCandidate): string {
-	return worktree.worktreeId ?? (worktree.session ? worktree.session.sessionId : `managed:${worktree.unlinkedWorktree.providerId}:${worktree.unlinkedWorktree.worktree}`);
+	return (
+		worktree.worktreeId ??
+		(worktree.session ? worktree.session.sessionId : `managed:${worktree.unlinkedWorktree.providerId}:${worktree.unlinkedWorktree.worktree}`)
+	);
 }
 
 export function getWorktreeCleanupTitle(worktree: ISessionWorktreeCleanupCandidate): string {
 	let title: string;
 	if (worktree.sessions && worktree.sessions.length > 1) {
-		title = [...new Set(worktree.sessions.flatMap(session => session.workspace.get()?.folders.flatMap(folder => folder.gitRepository?.workTreeUri
-			? [folder.gitRepository.branchName || basename(folder.gitRepository.workTreeUri)] : []) ?? []))].join(', ');
+		title = [
+			...new Set(
+				worktree.sessions.flatMap(
+					session =>
+						session.workspace
+							.get()
+							?.folders.flatMap(folder =>
+								folder.gitRepository?.workTreeUri ? [folder.gitRepository.branchName || basename(folder.gitRepository.workTreeUri)] : []
+							) ?? []
+				)
+			)
+		].join(', ');
 	} else {
-		title = worktree.session?.title.get() || (worktree.unlinkedWorktree ? worktree.unlinkedWorktree.branch || basename(URI.parse(worktree.unlinkedWorktree.worktree)) : localize('sessionWorktreeCleanup.untitled', "Untitled session"));
+		title =
+			worktree.session?.title.get() ||
+			(worktree.unlinkedWorktree
+				? worktree.unlinkedWorktree.branch || basename(URI.parse(worktree.unlinkedWorktree.worktree))
+				: localize('sessionWorktreeCleanup.untitled', 'Untitled session'));
 	}
 	return title;
 }
 
 export function getWorktreeCleanupEnvironment(worktree: ISessionWorktreeCleanupCandidate, providers: ISessionsProvidersService): ISessionEnvironment {
 	const providerId = worktree.session ? worktree.session.providerId : worktree.unlinkedWorktree.providerId;
-	return providers.getProvider(providerId, worktree.session?.sessionId)?.environment
-		?? { id: providerId, label: localize('sessionWorktreeCleanup.unknownHost', "Unavailable Host") };
+	return (
+		providers.getProvider(providerId, worktree.session?.sessionId)?.environment ?? {
+			id: providerId,
+			label: localize('sessionWorktreeCleanup.unknownHost', 'Unavailable Host')
+		}
+	);
 }
 
 function getWorktreeCleanupHosts(owner: WorktreeCleanupOwner): readonly string[] {
-	const uris = owner.unlinkedWorktree ? [URI.parse(owner.unlinkedWorktree.worktree)]
-		: getWorktreeCleanupSessions(owner).flatMap(session => session.workspace.get()?.folders.flatMap(folder => folder.gitRepository?.workTreeUri ? [folder.gitRepository.workTreeUri] : []) ?? []);
+	const uris = owner.unlinkedWorktree
+		? [URI.parse(owner.unlinkedWorktree.worktree)]
+		: getWorktreeCleanupSessions(owner).flatMap(
+				session =>
+					session.workspace.get()?.folders.flatMap(folder => (folder.gitRepository?.workTreeUri ? [folder.gitRepository.workTreeUri] : [])) ?? []
+			);
 	return [...new Set(uris.filter(uri => uri.scheme !== Schemas.file).map(uri => uri.authority || uri.scheme))];
 }
 
@@ -162,7 +205,8 @@ export interface ISessionWorktreeCleanupSuggestion {
 	dismiss(): void;
 }
 
-export type SessionWorktreeCleanupState = 'eligible' | 'active' | 'running' | 'needsInput' | 'pinned' | 'recent' | 'archived' | 'untitled' | 'error' | 'unavailable' | 'unlinked';
+export type SessionWorktreeCleanupState =
+	'eligible' | 'active' | 'running' | 'needsInput' | 'pinned' | 'recent' | 'archived' | 'untitled' | 'error' | 'unavailable' | 'unlinked';
 
 export type ISessionWorktree = ISessionWorktreeCleanupCandidate & {
 	readonly cleanupUnavailableReason?: string;
@@ -198,9 +242,22 @@ export interface ISessionWorktreeCleanupService {
 	suppressForWindow(): void;
 	setAvailableDiskSpace(availableBytes: number | undefined): void;
 	/** Publishes initial and measured worktrees progressively. forceRefresh bypasses cached results without starting a separate background scan. */
-	getWorktrees(minimumAgeDays: number, onUpdate?: (worktrees: readonly ISessionWorktree[], progress?: ISessionWorktreeMeasurementProgress) => void, token?: CancellationToken, forceRefresh?: boolean): Promise<readonly ISessionWorktree[]>;
-	refreshPendingCleanup(sessionIds: readonly string[], minimumAgeDays: number, onUpdate?: (worktrees: readonly ISessionWorktree[]) => void, token?: CancellationToken): Promise<readonly ISessionWorktree[]>;
-	cleanupWorktrees(candidates: readonly ISessionWorktreeCleanupCandidate[], onProgress?: (progress: SessionWorktreeCleanupProgress) => void): Promise<boolean>;
+	getWorktrees(
+		minimumAgeDays: number,
+		onUpdate?: (worktrees: readonly ISessionWorktree[], progress?: ISessionWorktreeMeasurementProgress) => void,
+		token?: CancellationToken,
+		forceRefresh?: boolean
+	): Promise<readonly ISessionWorktree[]>;
+	refreshPendingCleanup(
+		sessionIds: readonly string[],
+		minimumAgeDays: number,
+		onUpdate?: (worktrees: readonly ISessionWorktree[]) => void,
+		token?: CancellationToken
+	): Promise<readonly ISessionWorktree[]>;
+	cleanupWorktrees(
+		candidates: readonly ISessionWorktreeCleanupCandidate[],
+		onProgress?: (progress: SessionWorktreeCleanupProgress) => void
+	): Promise<boolean>;
 	canForceCleanup(worktree: ISessionWorktree): boolean;
 	forceCleanupWorktrees(worktrees: readonly ISessionWorktree[], onProgress?: (progress: SessionWorktreeCleanupProgress) => void): Promise<boolean>;
 }
@@ -216,21 +273,25 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 	private readonly _requestedManagedCleanups = new Set<string>();
 	private _pinnedSessionIds: ReadonlySet<string> = new Set();
 	private _lastMeasuredSessionSignature = '';
-	private _measurement: {
-		readonly sessionSignature: string;
-		readonly cancellation: CancellationTokenSource;
-		consumers: number;
-		readonly promise: Promise<readonly IMeasuredSessionWorktree[]>;
-		readonly progressListeners: Set<(progress: IWorktreeMeasurementProgress) => void>;
-		readonly getProgress: () => IWorktreeMeasurementProgress | undefined;
-	} | undefined;
+	private _measurement:
+		| {
+				readonly sessionSignature: string;
+				readonly cancellation: CancellationTokenSource;
+				consumers: number;
+				readonly promise: Promise<readonly IMeasuredSessionWorktree[]>;
+				readonly progressListeners: Set<(progress: IWorktreeMeasurementProgress) => void>;
+				readonly getProgress: () => IWorktreeMeasurementProgress | undefined;
+		  }
+		| undefined;
 	private _foregroundMeasurement: Promise<void> | undefined;
 	private _refreshPromise: Promise<void> | undefined;
-	private readonly _refreshScheduler = this._register(new RunOnceScheduler(() => {
-		if (this._activated) {
-			void this._refreshIfNeeded().catch(error => this.logService.warn('[SessionWorktreeCleanupService] Failed to refresh worktree usage', error));
-		}
-	}, 10_000));
+	private readonly _refreshScheduler = this._register(
+		new RunOnceScheduler(() => {
+			if (this._activated) {
+				void this._refreshIfNeeded().catch(error => this.logService.warn('[SessionWorktreeCleanupService] Failed to refresh worktree usage', error));
+			}
+		}, 10_000)
+	);
 	private _activated = false;
 	private _dismissed = false;
 	private _availableDiskSpace: number | undefined;
@@ -252,37 +313,52 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		@ICommandService private readonly commandService: ICommandService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IUserDataProfileStorageService private readonly userDataProfileStorageService: IUserDataProfileStorageService,
-		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
+		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService
 	) {
 		super();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (!event.affectsConfiguration(AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING)) {
-				return;
-			}
-			this._lastScanAt = -Infinity;
-			this._updateSuggestion();
-			if (!this._isEnabled()) {
-				this._refreshScheduler.cancel();
-				this._suggestion.set(undefined, undefined);
-				return;
-			}
-			if (this._activated) {
-				void this._refreshIfNeeded().catch(error => this.logService.warn('[SessionWorktreeCleanupService] Failed to refresh worktree usage', error));
-			}
-		}));
-		this._register(this.sessionsManagementService.onDidArchiveSession(() => {
-			this._updateSuggestion();
-		}));
-		this._register(this.sessionsManagementService.onDidUnarchiveSession(session => {
-			this._cleanupOperations.set(this._cleanupOperations.get().filter(operation => !getWorktreeCleanupSessions(operation.candidate).some(candidate => candidate.sessionId === session.sessionId)), undefined);
-			this._lastMeasuredWorktrees = undefined;
-			this._lastScanAt = -Infinity;
-			this._updateSuggestion();
-		}));
-		this._register(this.sessionsManagementService.onDidChangeSessions(() => {
-			this._updateSuggestion();
-			this._refreshScheduler.schedule();
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (!event.affectsConfiguration(AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING)) {
+					return;
+				}
+				this._lastScanAt = -Infinity;
+				this._updateSuggestion();
+				if (!this._isEnabled()) {
+					this._refreshScheduler.cancel();
+					this._suggestion.set(undefined, undefined);
+					return;
+				}
+				if (this._activated) {
+					void this._refreshIfNeeded().catch(error =>
+						this.logService.warn('[SessionWorktreeCleanupService] Failed to refresh worktree usage', error)
+					);
+				}
+			})
+		);
+		this._register(
+			this.sessionsManagementService.onDidArchiveSession(() => {
+				this._updateSuggestion();
+			})
+		);
+		this._register(
+			this.sessionsManagementService.onDidUnarchiveSession(session => {
+				this._cleanupOperations.set(
+					this._cleanupOperations
+						.get()
+						.filter(operation => !getWorktreeCleanupSessions(operation.candidate).some(candidate => candidate.sessionId === session.sessionId)),
+					undefined
+				);
+				this._lastMeasuredWorktrees = undefined;
+				this._lastScanAt = -Infinity;
+				this._updateSuggestion();
+			})
+		);
+		this._register(
+			this.sessionsManagementService.onDidChangeSessions(() => {
+				this._updateSuggestion();
+				this._refreshScheduler.schedule();
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -342,14 +418,21 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 			this._suggestion.set(undefined, undefined);
 			return;
 		}
-		const hasLocalWorktree = this.sessionsManagementService.getSessions({ includeHidden: true }).some(session =>
-			session.workspace.get()?.folders.some(folder => folder.gitRepository?.workTreeUri?.scheme === Schemas.file)
-		);
+		const hasLocalWorktree = this.sessionsManagementService
+			.getSessions({ includeHidden: true })
+			.some(session => session.workspace.get()?.folders.some(folder => folder.gitRepository?.workTreeUri?.scheme === Schemas.file));
 		if (hasLocalWorktree && this._availableDiskSpace !== undefined && this._availableDiskSpace < LOW_DISK_SPACE_BYTES) {
-			this._suggestion.set(this._createSuggestion({
-				description: localize('worktreeCleanup.nudge.lowDiskSpace', "Your disk is almost full ({0} available). Clean up agent session worktrees to free up space.", ByteSize.formatSize(this._availableDiskSpace)),
-				includeRecent: true,
-			}), undefined);
+			this._suggestion.set(
+				this._createSuggestion({
+					description: localize(
+						'worktreeCleanup.nudge.lowDiskSpace',
+						'Your disk is almost full ({0} available). Clean up agent session worktrees to free up space.',
+						ByteSize.formatSize(this._availableDiskSpace)
+					),
+					includeRecent: true
+				}),
+				undefined
+			);
 			return;
 		}
 		const measuredWorktrees = this._lastMeasuredSessionSignature === this._getWorktreeSessionSignature() ? this._lastMeasuredWorktrees : undefined;
@@ -359,35 +442,52 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		const totalWorktrees = candidates.reduce((total, candidate) => total + candidate.worktreeCount, 0);
 		const thresholdReached = totalWorktrees >= CLEANUP_THRESHOLD_WORKTREES || totalBytes >= CLEANUP_THRESHOLD_BYTES;
 		if (thresholdReached) {
-			const description = totalWorktrees === 1
-				? localize('worktreeCleanup.nudge.diskUsageOne', "1 agent session worktree has been inactive for at least 15 days and can be cleaned up. Estimated disk usage: {0}.", ByteSize.formatSize(totalBytes))
-				: localize('worktreeCleanup.nudge.diskUsageMany', "{0} agent session worktrees have been inactive for at least 15 days and can be cleaned up. Estimated disk usage: {1}.", totalWorktrees, ByteSize.formatSize(totalBytes));
+			const description =
+				totalWorktrees === 1
+					? localize(
+							'worktreeCleanup.nudge.diskUsageOne',
+							'1 agent session worktree has been inactive for at least 15 days and can be cleaned up. Estimated disk usage: {0}.',
+							ByteSize.formatSize(totalBytes)
+						)
+					: localize(
+							'worktreeCleanup.nudge.diskUsageMany',
+							'{0} agent session worktrees have been inactive for at least 15 days and can be cleaned up. Estimated disk usage: {1}.',
+							totalWorktrees,
+							ByteSize.formatSize(totalBytes)
+						);
 			this._suggestion.set(this._createSuggestion({ description }), undefined);
 		} else {
 			this._suggestion.set(undefined, undefined);
 		}
 	}
 
-	private async _measureWorktrees(token: CancellationToken, onProgress: (progress: IWorktreeMeasurementProgress) => void): Promise<readonly IMeasuredSessionWorktree[]> {
-		const worktreeSessions = this.sessionsManagementService.getSessions({ includeHidden: true }).filter(session =>
-			session.workspace.get()?.folders.some(folder => folder.gitRepository?.workTreeUri) === true
-			&& isWorktreeCleanupBranchSupported({ session })
-		);
+	private async _measureWorktrees(
+		token: CancellationToken,
+		onProgress: (progress: IWorktreeMeasurementProgress) => void
+	): Promise<readonly IMeasuredSessionWorktree[]> {
+		const worktreeSessions = this.sessionsManagementService
+			.getSessions({ includeHidden: true })
+			.filter(
+				session =>
+					session.workspace.get()?.folders.some(folder => folder.gitRepository?.workTreeUri) === true && isWorktreeCleanupBranchSupported({ session })
+			);
 		const groups = groupWorktreeSessions(worktreeSessions);
 		const candidates = groups.map(sessions => {
-			const sorted = [...sessions].sort((a, b) => Number(a.isArchived.get()) - Number(b.isArchived.get()) || b.updatedAt.get().getTime() - a.updatedAt.get().getTime());
+			const sorted = [...sessions].sort(
+				(a, b) => Number(a.isArchived.get()) - Number(b.isArchived.get()) || b.updatedAt.get().getTime() - a.updatedAt.get().getTime()
+			);
 			const ids = [...new Set(sessions.flatMap(getSessionWorktreeIds))].sort();
 			return {
 				session: sorted[0],
 				...(sessions.length > 1 ? { sessions, worktreeId: `worktrees:${JSON.stringify(ids)}` } : {}),
 				sizeBytes: undefined,
 				worktreeCount: ids.length,
-				isMeasuring: sorted.some(session => !session.isArchived.get()),
+				isMeasuring: sorted.some(session => !session.isArchived.get())
 			};
 		});
 		const totalWorktrees = candidates.reduce((total, candidate) => total + (candidate.isMeasuring ? candidate.worktreeCount : 0), 0);
 		let scannedWorktrees = 0;
-		const measured: (IMeasuredSessionWorktree | undefined)[] = candidates.map(candidate => candidate.isMeasuring ? candidate : undefined);
+		const measured: (IMeasuredSessionWorktree | undefined)[] = candidates.map(candidate => (candidate.isMeasuring ? candidate : undefined));
 		onProgress({ scannedWorktrees, totalWorktrees, worktrees: coalesce(measured) });
 
 		if (worktreeSessions.length === 0) {
@@ -395,14 +495,18 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		}
 
 		const limiter = new Limiter<IMeasuredSessionWorktree>(2);
-		return Promise.all(candidates.map((candidate, index) => limiter.queue(async () => {
-			const worktreeCount = candidate.isMeasuring ? candidate.worktreeCount : 0;
-			const worktree = await this._measureWorktreeGroup(candidate, token);
-			measured[index] = worktree;
-			scannedWorktrees += worktreeCount;
-			onProgress({ scannedWorktrees, totalWorktrees, worktrees: coalesce(measured) });
-			return worktree;
-		})));
+		return Promise.all(
+			candidates.map((candidate, index) =>
+				limiter.queue(async () => {
+					const worktreeCount = candidate.isMeasuring ? candidate.worktreeCount : 0;
+					const worktree = await this._measureWorktreeGroup(candidate, token);
+					measured[index] = worktree;
+					scannedWorktrees += worktreeCount;
+					onProgress({ scannedWorktrees, totalWorktrees, worktrees: coalesce(measured) });
+					return worktree;
+				})
+			)
+		);
 	}
 
 	private async _measureWorktreeGroup(candidate: IMeasuredSessionWorktree, token: CancellationToken): Promise<IMeasuredSessionWorktree> {
@@ -410,7 +514,9 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		const measuredIds = new Set<string>();
 		const results: IMeasuredSessionWorktree[] = [];
 		let overlapping = false;
-		for (const session of [...sessions].sort((a, b) => Number(a.isArchived.get()) - Number(b.isArchived.get()) || b.updatedAt.get().getTime() - a.updatedAt.get().getTime())) {
+		for (const session of [...sessions].sort(
+			(a, b) => Number(a.isArchived.get()) - Number(b.isArchived.get()) || b.updatedAt.get().getTime() - a.updatedAt.get().getTime()
+		)) {
 			const ids = getSessionWorktreeIds(session);
 			if (ids.every(id => measuredIds.has(id)) && !sessions.every(session => session.isArchived.get())) {
 				continue;
@@ -419,16 +525,21 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 			results.push(await this._measureSessionWorktree(session, token));
 			ids.forEach(id => measuredIds.add(id));
 		}
-		const status = ['failed', 'running', 'pending', 'inUse', 'skipped', 'unknown'].flatMap(state => results.flatMap(result => result.cleanupStatus?.state === state ? [result.cleanupStatus] : []))[0];
+		const status = ['failed', 'running', 'pending', 'inUse', 'skipped', 'unknown'].flatMap(state =>
+			results.flatMap(result => (result.cleanupStatus?.state === state ? [result.cleanupStatus] : []))
+		)[0];
 		return {
 			...candidate,
-			sizeBytes: !overlapping && results.every(result => result.sizeBytes !== undefined) ? results.reduce((total, result) => total + result.sizeBytes!, 0) : undefined,
+			sizeBytes:
+				!overlapping && results.every(result => result.sizeBytes !== undefined)
+					? results.reduce((total, result) => total + result.sizeBytes!, 0)
+					: undefined,
 			isMeasuring: false,
 			measurementFailed: results.some(result => result.measurementFailed),
 			cleanupStatus: status,
 			cleanupStatusError: results.find(result => result.cleanupStatusError)?.cleanupStatusError,
 			worktreeExists: results.every(result => result.worktreeExists === false) ? false : results.some(result => result.worktreeExists) ? true : undefined,
-			worktreeCheckError: results.find(result => result.worktreeCheckError)?.worktreeCheckError,
+			worktreeCheckError: results.find(result => result.worktreeCheckError)?.worktreeCheckError
 		};
 	}
 
@@ -487,10 +598,25 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 				measurementFailed = true;
 			}
 		}
-		return { session, sizeBytes: session.isArchived.get() ? undefined : sizeBytes, worktreeCount: this._countWorktrees(session), isMeasuring: false, measurementFailed: !session.isArchived.get() && measurementFailed, cleanupStatus, cleanupStatusError, worktreeExists, worktreeCheckError };
+		return {
+			session,
+			sizeBytes: session.isArchived.get() ? undefined : sizeBytes,
+			worktreeCount: this._countWorktrees(session),
+			isMeasuring: false,
+			measurementFailed: !session.isArchived.get() && measurementFailed,
+			cleanupStatus,
+			cleanupStatusError,
+			worktreeExists,
+			worktreeCheckError
+		};
 	}
 
-	async refreshPendingCleanup(sessionIds: readonly string[], minimumAgeDays: number, onUpdate?: (worktrees: readonly ISessionWorktree[]) => void, token = CancellationToken.None): Promise<readonly ISessionWorktree[]> {
+	async refreshPendingCleanup(
+		sessionIds: readonly string[],
+		minimumAgeDays: number,
+		onUpdate?: (worktrees: readonly ISessionWorktree[]) => void,
+		token = CancellationToken.None
+	): Promise<readonly ISessionWorktree[]> {
 		if (sessionIds.some(id => this._unlinkedWorktrees.some(worktree => getWorktreeCleanupId(worktree) === id))) {
 			await this._refreshManagedWorktrees(token);
 		}
@@ -502,18 +628,23 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		const pendingIds = new Set(sessionIds);
 		const updated = [...cached];
 		let published = cached;
-		await Promise.all(cached.map((worktree, index) => (pendingIds.has(getWorktreeCleanupId(worktree)) || pendingIds.has(worktree.session.sessionId)) && getWorktreeCleanupSessions(worktree).every(session => session.isArchived.get())
-			? limiter.queue(async () => {
-				updated[index] = await this._measureWorktreeGroup(worktree, token);
-				// Another full scan or refresh may have superseded this snapshot while the request ran.
-				if (this._lastMeasuredWorktrees === published) {
-					published = [...updated];
-					this._lastMeasuredWorktrees = published;
-					onUpdate?.(this._withUnlinkedWorktrees(this._withCleanupState(published, minimumAgeDays)));
-				}
-				return updated[index];
-			})
-			: worktree));
+		await Promise.all(
+			cached.map((worktree, index) =>
+				(pendingIds.has(getWorktreeCleanupId(worktree)) || pendingIds.has(worktree.session.sessionId)) &&
+				getWorktreeCleanupSessions(worktree).every(session => session.isArchived.get())
+					? limiter.queue(async () => {
+							updated[index] = await this._measureWorktreeGroup(worktree, token);
+							// Another full scan or refresh may have superseded this snapshot while the request ran.
+							if (this._lastMeasuredWorktrees === published) {
+								published = [...updated];
+								this._lastMeasuredWorktrees = published;
+								onUpdate?.(this._withUnlinkedWorktrees(this._withCleanupState(published, minimumAgeDays)));
+							}
+							return updated[index];
+						})
+					: worktree
+			)
+		);
 		return this._withUnlinkedWorktrees(this._withCleanupState(this._lastMeasuredWorktrees ?? updated, minimumAgeDays));
 	}
 
@@ -521,10 +652,22 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		if (!this.sessionsManagementService.listManagedWorktrees) {
 			return;
 		}
-		const inventory = await raceCancellationError(this.sessionsManagementService.listManagedWorktrees(this._unlinkedWorktrees.flatMap(worktree => worktree.unlinkedWorktree ?? [])), token);
-		const linkedPaths = new Set(this.sessionsManagementService.getSessions({ includeHidden: true }).flatMap(session =>
-			session.workspace.get()?.folders.flatMap(folder => folder.gitRepository?.workTreeUri
-				? [`${session.providerId}:${extUri.getComparisonKey(folder.gitRepository.workTreeUri)}`] : []) ?? []));
+		const inventory = await raceCancellationError(
+			this.sessionsManagementService.listManagedWorktrees(this._unlinkedWorktrees.flatMap(worktree => worktree.unlinkedWorktree ?? [])),
+			token
+		);
+		const linkedPaths = new Set(
+			this.sessionsManagementService
+				.getSessions({ includeHidden: true })
+				.flatMap(
+					session =>
+						session.workspace
+							.get()
+							?.folders.flatMap(folder =>
+								folder.gitRepository?.workTreeUri ? [`${session.providerId}:${extUri.getComparisonKey(folder.gitRepository.workTreeUri)}`] : []
+							) ?? []
+				)
+		);
 		const seen = new Set<string>();
 		const unlinked: ISessionWorktree[] = [];
 		for (const worktree of inventory) {
@@ -536,7 +679,15 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 			if (linkedPaths.has(path) || !isWorktreeCleanupBranchSupported({ unlinkedWorktree: worktree })) {
 				continue;
 			}
-			const entry: ISessionWorktree = { unlinkedWorktree: worktree, sizeBytes: undefined, worktreeCount: 1, cleanupState: 'unlinked', cleanupStatus: worktree.cleanupStatus, worktreeExists: true, isListedByHost: true };
+			const entry: ISessionWorktree = {
+				unlinkedWorktree: worktree,
+				sizeBytes: undefined,
+				worktreeCount: 1,
+				cleanupState: 'unlinked',
+				cleanupStatus: worktree.cleanupStatus,
+				worktreeExists: true,
+				isListedByHost: true
+			};
 			unlinked.push(entry);
 			if (worktree.cleanupStatus?.state === 'pending' || worktree.cleanupStatus?.state === 'running') {
 				this._requestedManagedCleanups.add(getWorktreeCleanupId(entry));
@@ -544,15 +695,21 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		}
 		for (const previous of this._unlinkedWorktrees) {
 			const unavailable = this._getCleanupUnavailableReason(previous) !== undefined;
-			if (previous.unlinkedWorktree && isWorktreeCleanupBranchSupported(previous)
-				&& (this._requestedManagedCleanups.has(getWorktreeCleanupId(previous)) || (unavailable && previous.worktreeExists !== false))
-				&& !seen.has(`${previous.unlinkedWorktree.providerId}:${extUri.getComparisonKey(URI.parse(previous.unlinkedWorktree.worktree))}`)
-				&& !linkedPaths.has(`${previous.unlinkedWorktree.providerId}:${extUri.getComparisonKey(URI.parse(previous.unlinkedWorktree.worktree))}`)) {
+			if (
+				previous.unlinkedWorktree &&
+				isWorktreeCleanupBranchSupported(previous) &&
+				(this._requestedManagedCleanups.has(getWorktreeCleanupId(previous)) || (unavailable && previous.worktreeExists !== false)) &&
+				!seen.has(`${previous.unlinkedWorktree.providerId}:${extUri.getComparisonKey(URI.parse(previous.unlinkedWorktree.worktree))}`) &&
+				!linkedPaths.has(`${previous.unlinkedWorktree.providerId}:${extUri.getComparisonKey(URI.parse(previous.unlinkedWorktree.worktree))}`)
+			) {
 				let worktreeExists: boolean | undefined;
 				let worktreeCheckError: string | undefined;
 				if (!unavailable) {
 					try {
-						worktreeExists = await raceCancellationError(this.sessionsManagementService.managedWorktreeExists?.(previous.unlinkedWorktree) ?? Promise.resolve(undefined), token);
+						worktreeExists = await raceCancellationError(
+							this.sessionsManagementService.managedWorktreeExists?.(previous.unlinkedWorktree) ?? Promise.resolve(undefined),
+							token
+						);
 					} catch (error) {
 						if (token.isCancellationRequested || isCancellationError(error)) {
 							throw error;
@@ -568,7 +725,13 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					worktreeExists,
 					cleanupStatus: undefined,
 					worktreeCheckError,
-					cleanupStatusError: worktreeExists === false || worktreeCheckError ? undefined : localize('worktreeCleanup.inventoryUnavailable', "This worktree is no longer listed by its host. Refresh after reconnecting to verify cleanup."),
+					cleanupStatusError:
+						worktreeExists === false || worktreeCheckError
+							? undefined
+							: localize(
+									'worktreeCleanup.inventoryUnavailable',
+									'This worktree is no longer listed by its host. Refresh after reconnecting to verify cleanup.'
+								)
 				});
 				if (worktreeExists !== undefined) {
 					this._requestedManagedCleanups.delete(getWorktreeCleanupId(previous));
@@ -587,7 +750,9 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 	private _withUnlinkedWorktrees(worktrees: readonly ISessionWorktree[]): readonly ISessionWorktree[] {
 		const combined = [...worktrees, ...this._unlinkedWorktrees].filter(isWorktreeCleanupBranchSupported).map(worktree => {
 			const cleanupUnavailableReason = this._getCleanupUnavailableReason(worktree);
-			return cleanupUnavailableReason ? { ...worktree, cleanupUnavailableReason, sizeBytes: undefined, worktreeExists: undefined, isMeasuring: false } : worktree;
+			return cleanupUnavailableReason
+				? { ...worktree, cleanupUnavailableReason, sizeBytes: undefined, worktreeExists: undefined, isMeasuring: false }
+				: worktree;
 		});
 		if (!this._isSchedulingCleanup.get()) {
 			const byId = new Map(combined.map(worktree => [getWorktreeCleanupId(worktree), worktree]));
@@ -597,7 +762,10 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 				if (worktree?.worktreeExists === false) {
 					return [];
 				}
-				if (operation.state === 'pending' && (worktree?.cleanupStatus?.state === 'failed' || worktree?.cleanupStatus?.state === 'skipped' || worktree?.cleanupStatus?.state === 'inUse')) {
+				if (
+					operation.state === 'pending' &&
+					(worktree?.cleanupStatus?.state === 'failed' || worktree?.cleanupStatus?.state === 'skipped' || worktree?.cleanupStatus?.state === 'inUse')
+				) {
 					return [{ ...operation, state: 'failed' as const, message: undefined }];
 				}
 				return [operation];
@@ -621,14 +789,27 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		return worktreeUris.size;
 	}
 
-	private async _getMeasuredWorktrees(minimumAgeDays: number, token = CancellationToken.None, onProgress?: (progress: IWorktreeMeasurementProgress) => void): Promise<readonly ISessionWorktree[]> {
+	private async _getMeasuredWorktrees(
+		minimumAgeDays: number,
+		token = CancellationToken.None,
+		onProgress?: (progress: IWorktreeMeasurementProgress) => void
+	): Promise<readonly ISessionWorktree[]> {
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
 		const measuredSessionSignature = this._getWorktreeSessionSignature();
 		const measuredWorktreeSignature = this._getWorktreeSessionSignature(false);
-		if (this._lastMeasuredWorktrees && this._lastMeasuredSessionSignature === measuredSessionSignature && Date.now() - this._lastMeasurementAt < SCAN_CACHE_DURATION_MS) {
-			await this.refreshPendingCleanup(this._lastMeasuredWorktrees.filter(worktree => worktree.session.isArchived.get()).map(worktree => worktree.session.sessionId), minimumAgeDays, undefined, token);
+		if (
+			this._lastMeasuredWorktrees &&
+			this._lastMeasuredSessionSignature === measuredSessionSignature &&
+			Date.now() - this._lastMeasurementAt < SCAN_CACHE_DURATION_MS
+		) {
+			await this.refreshPendingCleanup(
+				this._lastMeasuredWorktrees.filter(worktree => worktree.session.isArchived.get()).map(worktree => worktree.session.sessionId),
+				minimumAgeDays,
+				undefined,
+				token
+			);
 			return this._withCleanupState(this._lastMeasuredWorktrees, minimumAgeDays);
 		}
 
@@ -648,7 +829,7 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					}
 				}),
 				progressListeners,
-				getProgress: () => latestProgress,
+				getProgress: () => latestProgress
 			};
 			this._measurement = measurement;
 			measurement.promise.then(
@@ -663,7 +844,7 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					if (this._measurement === measurement) {
 						this._measurement = undefined;
 					}
-				},
+				}
 			);
 		}
 
@@ -700,7 +881,14 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		return worktrees.filter(isWorktreeCleanupBranchSupported).map(worktree => {
 			const cleanupUnavailableReason = this._getCleanupUnavailableReason(worktree);
 			if (cleanupUnavailableReason) {
-				return { ...worktree, cleanupState: 'unavailable' as const, cleanupUnavailableReason, sizeBytes: undefined, worktreeExists: undefined, isMeasuring: false };
+				return {
+					...worktree,
+					cleanupState: 'unavailable' as const,
+					cleanupUnavailableReason,
+					sizeBytes: undefined,
+					worktreeExists: undefined,
+					isMeasuring: false
+				};
 			}
 			const states = getWorktreeCleanupSessions(worktree).map(session => this._getCleanupState(session, cutoff));
 			const archived = states.every(state => state === 'archived');
@@ -712,19 +900,32 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 				worktreeExists: hasCurrentExistenceCheck ? worktree.worktreeExists : undefined,
 				worktreeCheckError: hasCurrentExistenceCheck ? worktree.worktreeCheckError : undefined,
 				...(archived ? { sizeBytes: worktree.worktreeExists === false ? 0 : undefined, isMeasuring: false, measurementFailed: false } : {}),
-				cleanupState: blocked ?? (archived ? 'archived' : worktree.measurementFailed ? 'unavailable' : active ?? states.find(state => state !== 'archived') ?? 'unavailable'),
+				cleanupState:
+					blocked ??
+					(archived
+						? 'archived'
+						: worktree.measurementFailed
+							? 'unavailable'
+							: (active ?? states.find(state => state !== 'archived') ?? 'unavailable'))
 			};
 		});
 	}
 
 	private _getWorktreeSessionSignature(includeActivity = true): string {
-		return this.sessionsManagementService.getSessions({ includeHidden: true })
-			.flatMap(session => session.workspace.get()?.folders
-				.map(folder => folder.gitRepository?.workTreeUri)
-				.filter(worktreeUri => worktreeUri !== undefined)
-				.map(worktreeUri => includeActivity
-					? `${session.sessionId}\0${worktreeUri.toString()}\0${session.updatedAt.get().getTime()}\0${session.status.get()}\0${session.isArchived.get()}\0${this._getCleanupUnavailableReason({ session }) ?? ''}`
-					: `${session.sessionId}\0${worktreeUri.toString()}`) ?? [])
+		return this.sessionsManagementService
+			.getSessions({ includeHidden: true })
+			.flatMap(
+				session =>
+					session.workspace
+						.get()
+						?.folders.map(folder => folder.gitRepository?.workTreeUri)
+						.filter(worktreeUri => worktreeUri !== undefined)
+						.map(worktreeUri =>
+							includeActivity
+								? `${session.sessionId}\0${worktreeUri.toString()}\0${session.updatedAt.get().getTime()}\0${session.status.get()}\0${session.isArchived.get()}\0${this._getCleanupUnavailableReason({ session }) ?? ''}`
+								: `${session.sessionId}\0${worktreeUri.toString()}`
+						) ?? []
+			)
 			.sort()
 			.join('\n');
 	}
@@ -758,19 +959,32 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 	}
 
 	private async _refreshPinnedSessions(): Promise<void> {
-		const pins = await Promise.all(this.userDataProfilesService.profiles.map(profile =>
-			this.userDataProfileStorageService.withProfileScopedStorageService(profile, async storage => readSessionPinnedIds(storage))));
+		const pins = await Promise.all(
+			this.userDataProfilesService.profiles.map(profile =>
+				this.userDataProfileStorageService.withProfileScopedStorageService(profile, async storage => readSessionPinnedIds(storage))
+			)
+		);
 		this._pinnedSessionIds = new Set(pins.flat());
 	}
 
 	private _isSessionPinned(session: ISession): boolean {
-		return this.sessionsListModelService.isSessionPinned(session) || this._pinnedSessionIds.has(session.sessionId)
-			|| session.previousIdentities?.some(previous => this._pinnedSessionIds.has(previous.sessionId)) === true;
+		return (
+			this.sessionsListModelService.isSessionPinned(session) ||
+			this._pinnedSessionIds.has(session.sessionId) ||
+			session.previousIdentities?.some(previous => this._pinnedSessionIds.has(previous.sessionId)) === true
+		);
 	}
 
 	private _getCleanupCandidates(worktrees: readonly ISessionWorktree[]): readonly (ISessionWorktreeCleanupCandidate & { readonly sizeBytes: number })[] {
 		return worktrees
-			.filter((worktree): worktree is ISessionWorktree & { readonly session: ISession; readonly sizeBytes: number } => !!worktree.session && worktree.cleanupState === 'eligible' && worktree.sizeBytes !== undefined && worktree.worktreeExists !== false && !worktree.worktreeCheckError)
+			.filter(
+				(worktree): worktree is ISessionWorktree & { readonly session: ISession; readonly sizeBytes: number } =>
+					!!worktree.session &&
+					worktree.cleanupState === 'eligible' &&
+					worktree.sizeBytes !== undefined &&
+					worktree.worktreeExists !== false &&
+					!worktree.worktreeCheckError
+			)
 			.map(worktree => ({ ...worktree }))
 			.sort((a, b) => a.session.updatedAt.get().getTime() - b.session.updatedAt.get().getTime());
 	}
@@ -790,7 +1004,7 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 				this.suppressForWindow();
 				await this.configurationService.updateValue(AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING, false, ConfigurationTarget.APPLICATION);
 			},
-			dismiss: () => this.suppressForWindow(),
+			dismiss: () => this.suppressForWindow()
 		};
 	}
 
@@ -799,7 +1013,12 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		this._suggestion.set(undefined, undefined);
 	}
 
-	async getWorktrees(minimumAgeDays: number, onUpdate?: (worktrees: readonly ISessionWorktree[], progress?: ISessionWorktreeMeasurementProgress) => void, token = CancellationToken.None, forceRefresh = false): Promise<readonly ISessionWorktree[]> {
+	async getWorktrees(
+		minimumAgeDays: number,
+		onUpdate?: (worktrees: readonly ISessionWorktree[], progress?: ISessionWorktreeMeasurementProgress) => void,
+		token = CancellationToken.None,
+		forceRefresh = false
+	): Promise<readonly ISessionWorktree[]> {
 		await raceCancellationError(this._refreshPinnedSessions(), token);
 		let latestWorktrees: readonly ISessionWorktree[] = this._withCleanupState(this._lastMeasuredWorktrees ?? [], minimumAgeDays);
 		let latestProgress: ISessionWorktreeMeasurementProgress | undefined;
@@ -810,23 +1029,27 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 			this._lastMeasurementAt = -Infinity;
 		}
 		if (onUpdate) {
-			const [worktrees] = await Promise.all([this._getMeasuredWorktrees(minimumAgeDays, token, progress => {
-				latestWorktrees = this._withCleanupState(progress.worktrees, minimumAgeDays);
-				latestProgress = {
-					scannedWorktrees: progress.scannedWorktrees,
-					totalWorktrees: progress.totalWorktrees,
-				};
-				onUpdate(this._withUnlinkedWorktrees(latestWorktrees), latestProgress);
-			}), inventory]);
+			const [worktrees] = await Promise.all([
+				this._getMeasuredWorktrees(minimumAgeDays, token, progress => {
+					latestWorktrees = this._withCleanupState(progress.worktrees, minimumAgeDays);
+					latestProgress = {
+						scannedWorktrees: progress.scannedWorktrees,
+						totalWorktrees: progress.totalWorktrees
+					};
+					onUpdate(this._withUnlinkedWorktrees(latestWorktrees), latestProgress);
+				}),
+				inventory
+			]);
 			const totalWorktrees = worktrees.reduce((total, worktree) => total + (worktree.session?.isArchived.get() ? 0 : worktree.worktreeCount), 0);
 			const combined = this._withUnlinkedWorktrees(worktrees);
 			onUpdate(combined, { scannedWorktrees: totalWorktrees, totalWorktrees });
 			return combined;
 		}
 		const measuredSessionSignature = this._getWorktreeSessionSignature();
-		if (this._lastMeasuredWorktrees
-			&& this._lastMeasuredSessionSignature === measuredSessionSignature
-			&& Date.now() - this._lastMeasurementAt < SCAN_CACHE_DURATION_MS
+		if (
+			this._lastMeasuredWorktrees &&
+			this._lastMeasuredSessionSignature === measuredSessionSignature &&
+			Date.now() - this._lastMeasurementAt < SCAN_CACHE_DURATION_MS
 		) {
 			await inventory;
 			return this._getWorktrees(minimumAgeDays);
@@ -834,18 +1057,29 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 
 		if (!this._foregroundMeasurement) {
 			const cancellation = new CancellationTokenSource();
-			const foregroundMeasurement = this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: localize('worktreeCleanup.measuringProgress', "Measuring agent session worktrees..."),
-				delay: 300,
-				cancellable: true,
-			}, async progress => {
-				await this._getMeasuredWorktrees(minimumAgeDays, cancellation.token, measurementProgress => {
-					progress.report({
-						message: localize('worktreeCleanup.measuringProgressCount', "Scanned {0} of {1} worktrees", measurementProgress.scannedWorktrees, measurementProgress.totalWorktrees),
-					});
-				});
-			}, () => cancellation.cancel()).finally(() => cancellation.dispose());
+			const foregroundMeasurement = this.progressService
+				.withProgress(
+					{
+						location: ProgressLocation.Notification,
+						title: localize('worktreeCleanup.measuringProgress', 'Measuring agent session worktrees...'),
+						delay: 300,
+						cancellable: true
+					},
+					async progress => {
+						await this._getMeasuredWorktrees(minimumAgeDays, cancellation.token, measurementProgress => {
+							progress.report({
+								message: localize(
+									'worktreeCleanup.measuringProgressCount',
+									'Scanned {0} of {1} worktrees',
+									measurementProgress.scannedWorktrees,
+									measurementProgress.totalWorktrees
+								)
+							});
+						});
+					},
+					() => cancellation.cancel()
+				)
+				.finally(() => cancellation.dispose());
 			this._foregroundMeasurement = foregroundMeasurement;
 			foregroundMeasurement.then(
 				() => {
@@ -857,32 +1091,53 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					if (this._foregroundMeasurement === foregroundMeasurement) {
 						this._foregroundMeasurement = undefined;
 					}
-				},
+				}
 			);
 		}
 		await Promise.all([this._foregroundMeasurement, inventory]);
 		return this._getWorktrees(minimumAgeDays);
 	}
 
-	private async _getWorktrees(minimumAgeDays: number, token = CancellationToken.None, onProgress?: (progress: IWorktreeMeasurementProgress) => void): Promise<readonly ISessionWorktree[]> {
+	private async _getWorktrees(
+		minimumAgeDays: number,
+		token = CancellationToken.None,
+		onProgress?: (progress: IWorktreeMeasurementProgress) => void
+	): Promise<readonly ISessionWorktree[]> {
 		return this._withUnlinkedWorktrees(await this._getMeasuredWorktrees(minimumAgeDays, token, onProgress));
 	}
 
 	canForceCleanup(worktree: ISessionWorktree): boolean {
-		return !this._getCleanupUnavailableReason(worktree) && isWorktreeCleanupBranchSupported(worktree) && worktree.isListedByHost !== false && worktree.worktreeExists === true && !worktree.isMeasuring && !worktree.worktreeCheckError && !worktree.cleanupStatusError
-			&& (worktree.cleanupStatus?.state === 'failed' || worktree.cleanupStatus?.state === 'skipped' || worktree.cleanupStatus?.state === 'inUse')
-			&& (worktree.unlinkedWorktree !== undefined || worktree.session.isArchived.get())
-			&& this.sessionsManagementService.canForceWorktreeCleanup?.(worktree.session ?? worktree.unlinkedWorktree) === true;
+		return (
+			!this._getCleanupUnavailableReason(worktree) &&
+			isWorktreeCleanupBranchSupported(worktree) &&
+			worktree.isListedByHost !== false &&
+			worktree.worktreeExists === true &&
+			!worktree.isMeasuring &&
+			!worktree.worktreeCheckError &&
+			!worktree.cleanupStatusError &&
+			(worktree.cleanupStatus?.state === 'failed' || worktree.cleanupStatus?.state === 'skipped' || worktree.cleanupStatus?.state === 'inUse') &&
+			(worktree.unlinkedWorktree !== undefined || worktree.session.isArchived.get()) &&
+			this.sessionsManagementService.canForceWorktreeCleanup?.(worktree.session ?? worktree.unlinkedWorktree) === true
+		);
 	}
 
 	async forceCleanupWorktrees(worktrees: readonly ISessionWorktree[], onProgress?: (progress: SessionWorktreeCleanupProgress) => void): Promise<boolean> {
 		if (worktrees.some(worktree => !this.canForceCleanup(worktree))) {
-			throw new Error(localize('worktreeCleanup.forceUnavailable', "This worktree cannot be forcibly removed. Refresh its status and check that its host supports forced cleanup."));
+			throw new Error(
+				localize(
+					'worktreeCleanup.forceUnavailable',
+					'This worktree cannot be forcibly removed. Refresh its status and check that its host supports forced cleanup.'
+				)
+			);
 		}
 		return this.cleanupWorktrees(worktrees, onProgress, true);
 	}
 
-	async cleanupWorktrees(selected: readonly ISessionWorktreeCleanupCandidate[], onProgress?: (progress: SessionWorktreeCleanupProgress) => void, force = false): Promise<boolean> {
+	async cleanupWorktrees(
+		selected: readonly ISessionWorktreeCleanupCandidate[],
+		onProgress?: (progress: SessionWorktreeCleanupProgress) => void,
+		force = false
+	): Promise<boolean> {
 		if (selected.length === 0 || this._isSchedulingCleanup.get()) {
 			return false;
 		}
@@ -894,39 +1149,61 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 		}
 	}
 
-	private async _cleanupWorktrees(selected: readonly ISessionWorktreeCleanupCandidate[], onProgress: ((progress: SessionWorktreeCleanupProgress) => void) | undefined, force: boolean): Promise<boolean> {
+	private async _cleanupWorktrees(
+		selected: readonly ISessionWorktreeCleanupCandidate[],
+		onProgress: ((progress: SessionWorktreeCleanupProgress) => void) | undefined,
+		force: boolean
+	): Promise<boolean> {
 		const unavailableReason = selected.map(candidate => this._getCleanupUnavailableReason(candidate)).find(reason => reason !== undefined);
 		if (unavailableReason) {
 			throw new Error(unavailableReason);
 		}
 		if (selected.some(candidate => !isWorktreeCleanupBranchSupported(candidate))) {
-			throw new Error(localize('worktreeCleanup.branchUnavailable', "Only worktrees on agent-managed branches can be cleaned up."));
+			throw new Error(localize('worktreeCleanup.branchUnavailable', 'Only worktrees on agent-managed branches can be cleaned up.'));
 		}
 		if (selected.some(candidate => candidate.isListedByHost === false)) {
-			throw new Error(localize('worktreeCleanup.notListed', "This worktree is no longer listed by its host. Refresh the worktree inventory before cleanup."));
+			throw new Error(
+				localize('worktreeCleanup.notListed', 'This worktree is no longer listed by its host. Refresh the worktree inventory before cleanup.')
+			);
 		}
-		const pending = new Set(this._cleanupOperations.get().filter(operation => operation.state !== 'failed').map(operation => getWorktreeCleanupId(operation.candidate)));
+		const pending = new Set(
+			this._cleanupOperations
+				.get()
+				.filter(operation => operation.state !== 'failed')
+				.map(operation => getWorktreeCleanupId(operation.candidate))
+		);
 		if (selected.some(candidate => pending.has(getWorktreeCleanupId(candidate)))) {
-			throw new Error(localize('worktreeCleanup.alreadyScheduled', "Cleanup is already scheduled for a selected worktree. Refresh its status before trying again."));
+			throw new Error(
+				localize('worktreeCleanup.alreadyScheduled', 'Cleanup is already scheduled for a selected worktree. Refresh its status before trying again.')
+			);
 		}
 
 		const worktreeCount = selected.reduce((total, candidate) => total + candidate.worktreeCount, 0);
 		const hosts = [...new Set(selected.map(candidate => getWorktreeCleanupEnvironment(candidate, this.sessionsProvidersService).label))];
 		const detail = force
-			? localize('worktreeCleanup.forceDetail', "This permanently deletes the selected worktrees and all uncommitted changes, including ignored and untracked files, without saving them. This cannot be undone. Worktrees will be removed even if another session or chat is using them or their branch changed since they were listed. Those sessions or chats may stop working. Committed changes, branches, and session history are kept.")
+			? localize(
+					'worktreeCleanup.forceDetail',
+					'This permanently deletes the selected worktrees and all uncommitted changes, including ignored and untracked files, without saving them. This cannot be undone. Worktrees will be removed even if another session or chat is using them or their branch changed since they were listed. Those sessions or chats may stop working. Committed changes, branches, and session history are kept.'
+				)
 			: selected.some(candidate => candidate.unlinkedWorktree)
-				? localize('worktreeCleanup.confirm.managedDetail', "Sessions will be marked as done. Changes are saved to their branches; ignored files are deleted. Worktrees without a session have no session history to restore.")
-				: localize('worktreeCleanup.confirm.sessionDetail', "Sessions will be marked as done. Changes are saved to their branches; ignored files are deleted. You can restore sessions later.");
+				? localize(
+						'worktreeCleanup.confirm.managedDetail',
+						'Sessions will be marked as done. Changes are saved to their branches; ignored files are deleted. Worktrees without a session have no session history to restore.'
+					)
+				: localize(
+						'worktreeCleanup.confirm.sessionDetail',
+						'Sessions will be marked as done. Changes are saved to their branches; ignored files are deleted. You can restore sessions later.'
+					);
 		const confirmation = await this.dialogService.confirm({
 			message: force
 				? worktreeCount === 1
-					? localize('worktreeCleanup.forceConfirm', "Forcibly remove {0}?", getWorktreeCleanupTitle(selected[0]))
-					: localize('worktreeCleanup.forceConfirmMany', "Forcibly remove {0} worktrees?", worktreeCount)
+					? localize('worktreeCleanup.forceConfirm', 'Forcibly remove {0}?', getWorktreeCleanupTitle(selected[0]))
+					: localize('worktreeCleanup.forceConfirmMany', 'Forcibly remove {0} worktrees?', worktreeCount)
 				: worktreeCount === 1
-					? localize('worktreeCleanup.confirm.one', "Clean up 1 worktree?")
-					: localize('worktreeCleanup.confirm.many', "Clean up {0} worktrees?", worktreeCount),
-			detail: localize('worktreeCleanup.confirm.hosts', "Machines: {0}\n\n{1}", hosts.join(', '), detail),
-			primaryButton: force ? localize('worktreeCleanup.forcePrimary', "Force Remove") : localize('worktreeCleanup.confirm.primary', "Clean Up"),
+					? localize('worktreeCleanup.confirm.one', 'Clean up 1 worktree?')
+					: localize('worktreeCleanup.confirm.many', 'Clean up {0} worktrees?', worktreeCount),
+			detail: localize('worktreeCleanup.confirm.hosts', 'Machines: {0}\n\n{1}', hosts.join(', '), detail),
+			primaryButton: force ? localize('worktreeCleanup.forcePrimary', 'Force Remove') : localize('worktreeCleanup.confirm.primary', 'Clean Up')
 		});
 		if (!confirmation.confirmed) {
 			return false;
@@ -934,14 +1211,17 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 
 		await this._refreshPinnedSessions();
 		if (selected.some(candidate => getWorktreeCleanupSessions(candidate).some(session => this._isSessionPinned(session)))) {
-			throw new Error(localize('worktreeCleanup.pinned', "A selected session is pinned in a VS Code profile. Unpin it before cleaning up its worktree."));
+			throw new Error(localize('worktreeCleanup.pinned', 'A selected session is pinned in a VS Code profile. Unpin it before cleaning up its worktree.'));
 		}
 
 		const selectedIds = new Set(selected.map(getWorktreeCleanupId));
-		this._cleanupOperations.set([
-			...this._cleanupOperations.get().filter(operation => !selectedIds.has(getWorktreeCleanupId(operation.candidate))),
-			...selected.map(candidate => ({ candidate, state: 'queued' as const })),
-		], undefined);
+		this._cleanupOperations.set(
+			[
+				...this._cleanupOperations.get().filter(operation => !selectedIds.has(getWorktreeCleanupId(operation.candidate))),
+				...selected.map(candidate => ({ candidate, state: 'queued' as const }))
+			],
+			undefined
+		);
 		onProgress?.({ state: 'started' });
 		const failures: string[] = [];
 		let failedWorktrees = 0;
@@ -960,21 +1240,28 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					}
 					const assertNotRunning = () => {
 						if (getWorktreeCleanupSessions(candidate).some(session => session.status.get() === SessionStatus.InProgress)) {
-							throw new Error(localize('worktreeCleanup.runningSession', "A session is still running. Wait for it to finish before cleaning up its worktree."));
+							throw new Error(
+								localize('worktreeCleanup.runningSession', 'A session is still running. Wait for it to finish before cleaning up its worktree.')
+							);
 						}
 					};
 					assertNotRunning();
 					if (force && getWorktreeCleanupSessions(candidate).some(session => !session.isArchived.get())) {
-						throw new Error(localize('worktreeCleanup.forceNotArchived', "Only sessions marked as done can have their worktrees forcibly removed."));
+						throw new Error(
+							localize('worktreeCleanup.forceNotArchived', 'Only sessions marked as done can have their worktrees forcibly removed.')
+						);
 					}
 					if (candidate.unlinkedWorktree) {
 						if (!this.sessionsManagementService.cleanupManagedWorktree) {
-							throw new Error(localize('worktreeCleanup.managedUnavailable', "This host does not support cleanup of worktrees without a session."));
+							throw new Error(
+								localize('worktreeCleanup.managedUnavailable', 'This host does not support cleanup of worktrees without a session.')
+							);
 						}
 						this._requestedManagedCleanups.add(getWorktreeCleanupId(candidate));
 						await this.sessionsManagementService.cleanupManagedWorktree(candidate.unlinkedWorktree, force || undefined);
-						this._unlinkedWorktrees = this._unlinkedWorktrees.map(worktree => getWorktreeCleanupId(worktree) === getWorktreeCleanupId(candidate)
-							? { ...worktree, cleanupStatus: { state: 'pending' } } : worktree);
+						this._unlinkedWorktrees = this._unlinkedWorktrees.map(worktree =>
+							getWorktreeCleanupId(worktree) === getWorktreeCleanupId(candidate) ? { ...worktree, cleanupStatus: { state: 'pending' } } : worktree
+						);
 					} else {
 						const sessions = getWorktreeCleanupSessions(candidate);
 						const alreadyArchived = sessions.every(session => session.isArchived.get());
@@ -999,15 +1286,22 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 									break;
 								}
 								const result = await this.sessionsManagementService.sessionWorktreeCleanup(session, true, force || undefined);
-								if (!result || (!force && result.state === 'unknown' && await this.sessionsManagementService.sessionWorktreeExists?.(session) !== false)) {
-									throw new Error(localize('worktreeCleanup.notScheduled', "Worktree cleanup was not confirmed. Refresh the inventory and try again."));
+								if (
+									!result ||
+									(!force && result.state === 'unknown' && (await this.sessionsManagementService.sessionWorktreeExists?.(session)) !== false)
+								) {
+									throw new Error(
+										localize('worktreeCleanup.notScheduled', 'Worktree cleanup was not confirmed. Refresh the inventory and try again.')
+									);
 								}
-								this._lastMeasuredWorktrees = this._lastMeasuredWorktrees?.map(worktree => getWorktreeCleanupId(worktree) === getWorktreeCleanupId(candidate)
-									? { ...worktree, cleanupStatus: result, cleanupStatusError: undefined }
-									: worktree);
+								this._lastMeasuredWorktrees = this._lastMeasuredWorktrees?.map(worktree =>
+									getWorktreeCleanupId(worktree) === getWorktreeCleanupId(candidate)
+										? { ...worktree, cleanupStatus: result, cleanupStatusError: undefined }
+										: worktree
+								);
 							}
 						} else if (alreadyArchived) {
-							throw new Error(localize('worktreeCleanup.retryUnavailable', "Retrying worktree cleanup is unavailable for this session."));
+							throw new Error(localize('worktreeCleanup.retryUnavailable', 'Retrying worktree cleanup is unavailable for this session.'));
 						}
 					}
 				} catch (error) {
@@ -1016,7 +1310,7 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 					if (isCancelled()) {
 						continue;
 					}
-					failures.push(localize('worktreeCleanup.sessionFailure', "{0}: {1}", getWorktreeCleanupTitle(candidate), message));
+					failures.push(localize('worktreeCleanup.sessionFailure', '{0}: {1}', getWorktreeCleanupTitle(candidate), message));
 					failedWorktrees += candidate.worktreeCount;
 					this._updateCleanupOperation(candidate, 'failed', message);
 					onProgress?.({ state: 'failed', candidate, message });
@@ -1030,28 +1324,34 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 				completedWorktrees += candidate.worktreeCount;
 				progress.report({
 					increment: candidate.worktreeCount,
-					message: localize('worktreeCleanup.cleaningProgress', "{0} of {1} worktrees scheduled", completedWorktrees, worktreeCount),
+					message: localize('worktreeCleanup.cleaningProgress', '{0} of {1} worktrees scheduled', completedWorktrees, worktreeCount)
 				});
 			}
 		};
 		if (onProgress) {
 			await schedule(Progress.None);
 		} else {
-			await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: localize('worktreeCleanup.cleaning', "Scheduling worktree cleanup..."),
-				total: worktreeCount,
-				delay: 300,
-			}, schedule);
+			await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					title: localize('worktreeCleanup.cleaning', 'Scheduling worktree cleanup...'),
+					total: worktreeCount,
+					delay: 300
+				},
+				schedule
+			);
 		}
 		this._lastScanAt = 0;
 		if (failures.length > 0) {
-			throw new Error(localize('worktreeCleanup.schedulingFailed', "Couldn't schedule cleanup for {0} worktrees.\n{1}", failedWorktrees, failures.join('\n')));
+			throw new Error(
+				localize('worktreeCleanup.schedulingFailed', "Couldn't schedule cleanup for {0} worktrees.\n{1}", failedWorktrees, failures.join('\n'))
+			);
 		}
 		if (!onProgress) {
-			const message = worktreeCount === 1
-				? localize('worktreeCleanup.archived.one', "Started cleanup for 1 worktree.")
-				: localize('worktreeCleanup.archived.many', "Started cleanup for {0} worktrees.", worktreeCount);
+			const message =
+				worktreeCount === 1
+					? localize('worktreeCleanup.archived.one', 'Started cleanup for 1 worktree.')
+					: localize('worktreeCleanup.archived.many', 'Started cleanup for {0} worktrees.', worktreeCount);
 			status(message);
 		}
 		return true;
@@ -1059,8 +1359,10 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 
 	private _updateCleanupOperation(candidate: ISessionWorktreeCleanupCandidate, state: ISessionWorktreeCleanupOperation['state'], message?: string): void {
 		const id = getWorktreeCleanupId(candidate);
-		this._cleanupOperations.set(this._cleanupOperations.get().map(operation => getWorktreeCleanupId(operation.candidate) === id
-			? { candidate, state, message } : operation), undefined);
+		this._cleanupOperations.set(
+			this._cleanupOperations.get().map(operation => (getWorktreeCleanupId(operation.candidate) === id ? { candidate, state, message } : operation)),
+			undefined
+		);
 	}
 
 	private _isEnabled(): boolean {
@@ -1068,10 +1370,16 @@ export class SessionWorktreeCleanupService extends Disposable implements ISessio
 	}
 
 	private _getCleanupUnavailableReason(owner: WorktreeCleanupOwner): string | undefined {
-		if (getWorktreeCleanupHosts(owner).length && (owner.unlinkedWorktree
-			? this.sessionsManagementService.canCleanupWorktree?.(owner.unlinkedWorktree) !== true
-			: getWorktreeCleanupSessions(owner).some(session => this.sessionsManagementService.canCleanupWorktree?.(session) !== true))) {
-			return localize('worktreeCleanup.remoteUnavailable', "Remote worktree cleanup requires a connected host with cleanup support. Connect or update the host, then refresh.");
+		if (
+			getWorktreeCleanupHosts(owner).length &&
+			(owner.unlinkedWorktree
+				? this.sessionsManagementService.canCleanupWorktree?.(owner.unlinkedWorktree) !== true
+				: getWorktreeCleanupSessions(owner).some(session => this.sessionsManagementService.canCleanupWorktree?.(session) !== true))
+		) {
+			return localize(
+				'worktreeCleanup.remoteUnavailable',
+				'Remote worktree cleanup requires a connected host with cleanup support. Connect or update the host, then refresh.'
+			);
 		}
 		return undefined;
 	}

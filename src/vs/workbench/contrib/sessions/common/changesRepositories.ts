@@ -5,7 +5,13 @@
 
 import { basename, IExtUri } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
-import { ISessionChangesetFolderFailure, ISessionFolder, ISessionGitRepository, ISessionRepository, SessionRepositoryKind } from '../../../services/sessions/common/session.js';
+import {
+	ISessionChangesetFolderFailure,
+	ISessionFolder,
+	ISessionGitRepository,
+	ISessionRepository,
+	SessionRepositoryKind
+} from '../../../services/sessions/common/session.js';
 
 /**
  * The name of `repository`, found in `folder`: the folder's name when the repository is the folder's own and its root

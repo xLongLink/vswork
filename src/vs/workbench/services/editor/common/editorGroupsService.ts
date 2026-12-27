@@ -6,7 +6,25 @@
 import { Event } from '../../../../base/common/event.js';
 import { IInstantiationService, createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
-import { IEditorPane, GroupIdentifier, EditorInputWithOptions, CloseDirection, IEditorPartOptions, IEditorPartOptionsChangeEvent, EditorsOrder, IVisibleEditorPane, IEditorCloseEvent, IUntypedEditorInput, isEditorInput, IEditorWillMoveEvent, IMatchEditorOptions, IActiveEditorChangeEvent, IFindEditorOptions, IToolbarActions, EditorCloseContext } from '../../../common/editor.js';
+import {
+	IEditorPane,
+	GroupIdentifier,
+	EditorInputWithOptions,
+	CloseDirection,
+	IEditorPartOptions,
+	IEditorPartOptionsChangeEvent,
+	EditorsOrder,
+	IVisibleEditorPane,
+	IEditorCloseEvent,
+	IUntypedEditorInput,
+	isEditorInput,
+	IEditorWillMoveEvent,
+	IMatchEditorOptions,
+	IActiveEditorChangeEvent,
+	IFindEditorOptions,
+	IToolbarActions,
+	EditorCloseContext
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorOptions, IModalEditorNavigation, IModalEditorPartOptions } from '../../../../platform/editor/common/editor.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -22,7 +40,6 @@ import { DeepPartial } from '../../../../base/common/types.js';
 export const IEditorGroupsService = createDecorator<IEditorGroupsService>('editorGroupsService');
 
 export const enum GroupActivationReason {
-
 	/**
 	 * Group was activated explicitly by user or programmatic action.
 	 */
@@ -83,7 +100,6 @@ export const enum GroupsArrangement {
 }
 
 export interface GroupLayoutArgument {
-
 	/**
 	 * Only applies when there are multiple groups
 	 * arranged next to each other in a row or column.
@@ -100,7 +116,6 @@ export interface GroupLayoutArgument {
 }
 
 export interface EditorGroupLayout {
-
 	/**
 	 * The initial orientation of the editor groups at the root.
 	 */
@@ -180,7 +195,6 @@ export function isEditorReplacement(replacement: unknown): replacement is IEdito
 }
 
 export const enum GroupsOrder {
-
 	/**
 	 * Groups sorted by creation order (oldest one first)
 	 */
@@ -198,7 +212,6 @@ export const enum GroupsOrder {
 }
 
 export interface IEditorSideGroup {
-
 	/**
 	 * Open an editor in this group.
 	 *
@@ -209,7 +222,6 @@ export interface IEditorSideGroup {
 }
 
 export interface IEditorDropTargetDelegate {
-
 	/**
 	 * A helper to figure out if the drop target contains the provided group.
 	 */
@@ -227,7 +239,6 @@ export interface IEditorDropTargetDelegate {
  * all opened editor parts.
  */
 export interface IEditorGroupsContainer {
-
 	/**
 	 * An event for when the active editor group changes. The active editor
 	 * group is the default location for new editors to open.
@@ -501,7 +512,6 @@ export interface IEditorGroupsContainer {
  * parts opened in multiple windows.
  */
 export interface IEditorPart extends IEditorGroupsContainer {
-
 	/**
 	 * Whether the part is owned by someone else than the editor parts service,
 	 * in which case it is not part of working sets.
@@ -555,7 +565,6 @@ export interface IEditorPart extends IEditorGroupsContainer {
 }
 
 export interface IAuxiliaryEditorPart extends IEditorPart {
-
 	/**
 	 * Fired right before the part closes.
 	 */
@@ -582,7 +591,6 @@ export interface IAuxiliaryEditorPart extends IEditorPart {
  * Options to create an {@link IContentPart}.
  */
 export interface ICreateEditorPartOptions {
-
 	/**
 	 * The element the part renders into. It becomes the root element of
 	 * the part, which belongs to the window the element is attached to.
@@ -630,7 +638,6 @@ export interface ICreateEditorPartOptions {
  * or of the restored state of windows: its owner keeps its state.
  */
 export interface IContentPart extends IEditorPart {
-
 	/**
 	 * The root element of the part.
 	 */
@@ -690,7 +697,6 @@ export interface IContentPart extends IEditorPart {
 }
 
 export interface IModalEditorPart extends IEditorPart {
-
 	/** Focus the modal's header actions from content rendered outside its DOM. */
 	focusToolbar(): void;
 
@@ -781,7 +787,6 @@ export interface IEditorWorkingSet {
 }
 
 export interface IResolvedEditorWorkingSet extends IDisposable {
-
 	/**
 	 * The editors of the main part's groups, in group and editor order, with an editor shown in several groups listed once.
 	 */
@@ -800,7 +805,6 @@ export interface IResolvedEditorWorkingSet extends IDisposable {
 }
 
 export interface IEditorWorkingSetOptions {
-
 	/**
 	 * Keeps the focus where it is: focus outside of the editor parts is not touched,
 	 * and focus inside of an editor part moves to the new active editor.
@@ -816,7 +820,6 @@ export interface IEditorWorkingSetOptions {
 }
 
 export interface IEditorGroupContextKeyProvider<T extends ContextKeyValue> {
-
 	/**
 	 * The context key that needs to be set for each editor group context and the global context.
 	 */
@@ -845,7 +848,6 @@ export function getWindowMainPart(editorGroupsService: Pick<IEditorGroupsService
 }
 
 export interface IEditorGroupsService extends IEditorGroupsContainer {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -971,7 +973,6 @@ export interface IActiveEditorActions {
 }
 
 export interface IEditorGroup {
-
 	/**
 	 * An event which fires whenever the underlying group model changes.
 	 */

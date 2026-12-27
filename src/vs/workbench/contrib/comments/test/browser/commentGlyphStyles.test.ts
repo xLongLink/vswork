@@ -33,7 +33,7 @@ suite('Comment Glyph Styles', () => {
 			{ className: 'line-hover', content: '"\uf13c"', fontFamily: 'product-icon-theme-font' },
 			{ className: 'comment-thread', content: '"\uf13c"', fontFamily: 'product-icon-theme-font' },
 			{ className: 'comment-thread-unresolved', content: '"\uf13c"', fontFamily: 'product-icon-theme-font' },
-			{ className: 'comment-thread-draft', content: '"\uf13c"', fontFamily: 'product-icon-theme-font' },
+			{ className: 'comment-thread-draft', content: '"\uf13c"', fontFamily: 'product-icon-theme-font' }
 		]);
 	});
 });

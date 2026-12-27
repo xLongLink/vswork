@@ -11,7 +11,6 @@ import { toDisposable } from '../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
 suite('PixelRatio', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let windowId = 10000;
 
@@ -36,10 +35,13 @@ suite('PixelRatio', () => {
 		second.registration.dispose();
 		store.add(registerWindow(second.targetWindow));
 
-		assert.deepStrictEqual({ liveMonitorPreserved, released: PixelRatio.getInstance(second.targetWindow) !== monitor }, {
-			liveMonitorPreserved: true,
-			released: true,
-		});
+		assert.deepStrictEqual(
+			{ liveMonitorPreserved, released: PixelRatio.getInstance(second.targetWindow) !== monitor },
+			{
+				liveMonitorPreserved: true,
+				released: true
+			}
+		);
 	});
 
 	test('releases a monitor after a window without a monitor closes first', () => {

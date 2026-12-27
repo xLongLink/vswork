@@ -142,11 +142,12 @@ export abstract class AbstractLineHighlightOverlay extends DynamicViewOverlay {
 			// do a first pass to render wrapped lines
 			const renderedLineWrapped = this._renderOne(ctx, false);
 			for (const cursorLineNumber of this._cursorLineNumbers) {
-
 				const coordinatesConverter = this._context.viewModel.coordinatesConverter;
 				const modelLineNumber = coordinatesConverter.convertViewPositionToModelPosition(new Position(cursorLineNumber, 1)).lineNumber;
 				const firstViewLineNumber = coordinatesConverter.convertModelPositionToViewPosition(new Position(modelLineNumber, 1)).lineNumber;
-				const lastViewLineNumber = coordinatesConverter.convertModelPositionToViewPosition(new Position(modelLineNumber, this._context.viewModel.model.getLineMaxColumn(modelLineNumber))).lineNumber;
+				const lastViewLineNumber = coordinatesConverter.convertModelPositionToViewPosition(
+					new Position(modelLineNumber, this._context.viewModel.model.getLineMaxColumn(modelLineNumber))
+				).lineNumber;
 
 				const firstLine = Math.max(firstViewLineNumber, visibleStartLineNumber);
 				const lastLine = Math.min(lastViewLineNumber, visibleEndLineNumber);
@@ -182,17 +183,14 @@ export abstract class AbstractLineHighlightOverlay extends DynamicViewOverlay {
 	}
 
 	protected _shouldRenderInMargin(): boolean {
-		return (
-			(this._renderLineHighlight === 'gutter' || this._renderLineHighlight === 'all')
-			&& (!this._renderLineHighlightOnlyWhenFocus || this._focused)
-		);
+		return (this._renderLineHighlight === 'gutter' || this._renderLineHighlight === 'all') && (!this._renderLineHighlightOnlyWhenFocus || this._focused);
 	}
 
 	protected _shouldRenderInContent(): boolean {
 		return (
-			(this._renderLineHighlight === 'line' || this._renderLineHighlight === 'all')
-			&& this._selectionIsEmpty
-			&& (!this._renderLineHighlightOnlyWhenFocus || this._focused)
+			(this._renderLineHighlight === 'line' || this._renderLineHighlight === 'all') &&
+			this._selectionIsEmpty &&
+			(!this._renderLineHighlightOnlyWhenFocus || this._focused)
 		);
 	}
 
@@ -205,7 +203,6 @@ export abstract class AbstractLineHighlightOverlay extends DynamicViewOverlay {
  * Emphasizes the current line by drawing a border around it.
  */
 export class CurrentLineHighlightOverlay extends AbstractLineHighlightOverlay {
-
 	protected _renderOne(ctx: RenderingContext, exact: boolean): string {
 		const className = 'current-line' + (this._shouldRenderInMargin() ? ' current-line-both' : '') + (exact ? ' current-line-exact' : '');
 		return `<div class="${className}" style="width:${Math.max(ctx.scrollWidth, this._contentWidth)}px;"></div>`;
@@ -223,7 +220,11 @@ export class CurrentLineHighlightOverlay extends AbstractLineHighlightOverlay {
  */
 export class CurrentLineMarginHighlightOverlay extends AbstractLineHighlightOverlay {
 	protected _renderOne(ctx: RenderingContext, exact: boolean): string {
-		const className = 'current-line' + (this._shouldRenderInMargin() ? ' current-line-margin' : '') + (this._shouldRenderOther() ? ' current-line-margin-both' : '') + (this._shouldRenderInMargin() && exact ? ' current-line-exact-margin' : '');
+		const className =
+			'current-line' +
+			(this._shouldRenderInMargin() ? ' current-line-margin' : '') +
+			(this._shouldRenderOther() ? ' current-line-margin-both' : '') +
+			(this._shouldRenderInMargin() && exact ? ' current-line-exact-margin' : '');
 		return `<div class="${className}" style="width:${this._contentLeft}px"></div>`;
 	}
 	protected _shouldRenderThis(): boolean {

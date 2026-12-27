@@ -34,10 +34,10 @@ export interface IWorkPresentationAnnotation {
 }
 
 const colors: readonly { readonly token: string; readonly fallback: string; readonly label: string }[] = [
-	{ token: '--vscode-charts-red', fallback: '#f14c4c', label: localize('chat.workPresentation.color.red', "Red") },
-	{ token: '--vscode-charts-yellow', fallback: '#cca700', label: localize('chat.workPresentation.color.yellow', "Yellow") },
-	{ token: '--vscode-charts-green', fallback: '#89d185', label: localize('chat.workPresentation.color.green', "Green") },
-	{ token: '--vscode-charts-blue', fallback: '#3794ff', label: localize('chat.workPresentation.color.blue', "Blue") },
+	{ token: '--vscode-charts-red', fallback: '#f14c4c', label: localize('chat.workPresentation.color.red', 'Red') },
+	{ token: '--vscode-charts-yellow', fallback: '#cca700', label: localize('chat.workPresentation.color.yellow', 'Yellow') },
+	{ token: '--vscode-charts-green', fallback: '#89d185', label: localize('chat.workPresentation.color.green', 'Green') },
+	{ token: '--vscode-charts-blue', fallback: '#3794ff', label: localize('chat.workPresentation.color.blue', 'Blue') }
 ];
 
 /**
@@ -46,7 +46,6 @@ const colors: readonly { readonly token: string; readonly fallback: string; read
  * the user can point at what should change instead of describing it.
  */
 export class WorkPresentationAnnotator extends Disposable {
-
 	private readonly _onDidSubmit = this._register(new Emitter<IWorkPresentationAnnotation>());
 	readonly onDidSubmit = this._onDidSubmit.event;
 
@@ -73,14 +72,16 @@ export class WorkPresentationAnnotator extends Disposable {
 		private readonly source: IWorkPresentationAnnotationSource,
 		container: HTMLElement,
 		private restoreFocus: HTMLElement | undefined,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
-		const resolvedColors = this.resolvedColors = colors.map(color => dom.getWindow(container).getComputedStyle(container).getPropertyValue(color.token).trim() || color.fallback);
+		const resolvedColors = (this.resolvedColors = colors.map(
+			color => dom.getWindow(container).getComputedStyle(container).getPropertyValue(color.token).trim() || color.fallback
+		));
 		this.lineWidth = Math.max(3, Math.round(Math.max(source.width, source.height) / 300));
 
 		this.overlay = dom.append(container, dom.$('.chat-wp-annotator'));
-		const dialog = this.dialog = dom.append(this.overlay, dom.$('.chat-wp-annotator-dialog'));
+		const dialog = (this.dialog = dom.append(this.overlay, dom.$('.chat-wp-annotator-dialog')));
 		dialog.setAttribute('role', 'dialog');
 		dialog.setAttribute('aria-modal', 'true');
 		// Focusable, so drawing on the canvas keeps focus, and with it the dialog's keys, inside the dialog.
@@ -89,15 +90,15 @@ export class WorkPresentationAnnotator extends Disposable {
 		const header = dom.append(dialog, dom.$('.chat-wp-annotator-header'));
 		const title = dom.append(header, dom.$('h2.chat-wp-annotator-title'));
 		title.id = `chat-wp-annotator-title-${Date.now()}`;
-		title.textContent = localize('chat.workPresentation.annotateTitle', "Annotate {0}", source.label);
+		title.textContent = localize('chat.workPresentation.annotateTitle', 'Annotate {0}', source.label);
 		dialog.setAttribute('aria-labelledby', title.id);
 
 		const tools = dom.append(header, dom.$('.chat-wp-annotator-tools'));
 		tools.setAttribute('role', 'toolbar');
-		tools.setAttribute('aria-label', localize('chat.workPresentation.drawingTools', "Drawing tools"));
-		this.addToolButton(tools, 'arrow', Codicon.arrowRight, localize('chat.workPresentation.tool.arrow', "Arrow"));
-		this.addToolButton(tools, 'box', Codicon.primitiveSquare, localize('chat.workPresentation.tool.box', "Box"));
-		this.addToolButton(tools, 'pen', Codicon.edit, localize('chat.workPresentation.tool.pen', "Pen"));
+		tools.setAttribute('aria-label', localize('chat.workPresentation.drawingTools', 'Drawing tools'));
+		this.addToolButton(tools, 'arrow', Codicon.arrowRight, localize('chat.workPresentation.tool.arrow', 'Arrow'));
+		this.addToolButton(tools, 'box', Codicon.primitiveSquare, localize('chat.workPresentation.tool.box', 'Box'));
+		this.addToolButton(tools, 'pen', Codicon.edit, localize('chat.workPresentation.tool.pen', 'Pen'));
 		dom.append(tools, dom.$('.chat-wp-annotator-separator')).setAttribute('aria-hidden', 'true');
 		colors.forEach((color, index) => {
 			const button = dom.append(tools, dom.$<HTMLButtonElement>('button.chat-wp-annotator-swatch'));
@@ -105,49 +106,53 @@ export class WorkPresentationAnnotator extends Disposable {
 			button.style.setProperty('--chat-wp-swatch', resolvedColors[index]);
 			button.setAttribute('aria-label', color.label);
 			this._register(this.hoverService.setupDelayedHover(button, { content: color.label }));
-			this._register(dom.addDisposableListener(button, dom.EventType.CLICK, () => {
-				this.colorIndex = index;
-				this.updateToolState();
-			}));
+			this._register(
+				dom.addDisposableListener(button, dom.EventType.CLICK, () => {
+					this.colorIndex = index;
+					this.updateToolState();
+				})
+			);
 			this.colorButtons.push(button);
 			this.focusables.push(button);
 		});
 		dom.append(tools, dom.$('.chat-wp-annotator-separator')).setAttribute('aria-hidden', 'true');
-		this.addCommandButton(tools, Codicon.discard, localize('chat.workPresentation.undo', "Undo"), () => this.undo());
-		this.addCommandButton(tools, Codicon.trash, localize('chat.workPresentation.clear', "Clear Drawing"), () => this.clear());
-		this.addCommandButton(header, Codicon.close, localize('chat.workPresentation.closeAnnotator', "Close"), () => this.close());
+		this.addCommandButton(tools, Codicon.discard, localize('chat.workPresentation.undo', 'Undo'), () => this.undo());
+		this.addCommandButton(tools, Codicon.trash, localize('chat.workPresentation.clear', 'Clear Drawing'), () => this.clear());
+		this.addCommandButton(header, Codicon.close, localize('chat.workPresentation.closeAnnotator', 'Close'), () => this.close());
 
 		const stage = dom.append(dialog, dom.$('.chat-wp-annotator-stage'));
 		this.canvas = dom.append(stage, dom.$<HTMLCanvasElement>('canvas.chat-wp-annotator-canvas'));
 		this.canvas.width = source.width;
 		this.canvas.height = source.height;
 		this.canvas.setAttribute('role', 'img');
-		this.canvas.setAttribute('aria-label', localize('chat.workPresentation.canvasLabel', "{0}. Drag to draw on it.", source.label));
+		this.canvas.setAttribute('aria-label', localize('chat.workPresentation.canvasLabel', '{0}. Drag to draw on it.', source.label));
 		this.registerPointerListeners();
 
 		const footer = dom.append(dialog, dom.$('.chat-wp-annotator-footer'));
 		this.note = dom.append(footer, dom.$<HTMLTextAreaElement>('textarea.chat-wp-annotator-note'));
 		this.note.rows = 2;
-		this.note.placeholder = localize('chat.workPresentation.notePlaceholder', "What should change? (optional)");
-		this.note.setAttribute('aria-label', localize('chat.workPresentation.noteLabel', "Feedback for the agent"));
+		this.note.placeholder = localize('chat.workPresentation.notePlaceholder', 'What should change? (optional)');
+		this.note.setAttribute('aria-label', localize('chat.workPresentation.noteLabel', 'Feedback for the agent'));
 		this.focusables.push(this.note);
 		const buttons = dom.append(footer, dom.$('.chat-wp-annotator-buttons'));
 		const submit = this._register(new Button(buttons, { ...defaultButtonStyles, supportIcons: true }));
-		submit.label = localize('chat.workPresentation.addToChat', "Add to Chat");
+		submit.label = localize('chat.workPresentation.addToChat', 'Add to Chat');
 		this._register(submit.onDidClick(() => this.submit()));
 		this.focusables.push(submit.element);
 		const cancel = this._register(new Button(buttons, { ...defaultButtonStyles, secondary: true }));
-		cancel.label = localize('chat.workPresentation.cancel', "Cancel");
+		cancel.label = localize('chat.workPresentation.cancel', 'Cancel');
 		this._register(cancel.onDidClick(() => this.close()));
 		this.focusables.push(cancel.element);
 
 		// Capture, so the dialog's keys win over its buttons, which otherwise take Escape to blur themselves.
 		this._register(dom.addDisposableListener(this.overlay, dom.EventType.KEY_DOWN, event => this.onKeyDown(event), true));
-		this._register(dom.addDisposableListener(this.overlay, dom.EventType.MOUSE_DOWN, event => {
-			if (event.target === this.overlay) {
-				this.close();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.overlay, dom.EventType.MOUSE_DOWN, event => {
+				if (event.target === this.overlay) {
+					this.close();
+				}
+			})
+		);
 
 		this.updateToolState();
 		this.redraw();
@@ -183,40 +188,42 @@ export class WorkPresentationAnnotator extends Disposable {
 	private toCanvasPoint(event: PointerEvent): IPoint {
 		const rect = this.canvas.getBoundingClientRect();
 		return {
-			x: (event.clientX - rect.left) / rect.width * this.canvas.width,
-			y: (event.clientY - rect.top) / rect.height * this.canvas.height,
+			x: ((event.clientX - rect.left) / rect.width) * this.canvas.width,
+			y: ((event.clientY - rect.top) / rect.height) * this.canvas.height
 		};
 	}
 
 	private registerPointerListeners(): void {
-		this._register(dom.addDisposableListener(this.canvas, dom.EventType.POINTER_DOWN, (event: PointerEvent) => {
-			if (event.button !== 0) {
-				return;
-			}
-			this.canvas.setPointerCapture(event.pointerId);
-			if (!dom.isAncestorOfActiveElement(this.dialog)) {
-				this.dialog.focus();
-			}
-			const point = this.toCanvasPoint(event);
-			const color = this.resolvedColors[this.colorIndex];
-			this.drawing = this.tool === 'pen'
-				? { tool: 'pen', color, points: [point] }
-				: { tool: this.tool, color, from: point, to: point };
-			this.shapes.push(this.drawing);
-			this.redraw();
-		}));
-		this._register(dom.addDisposableListener(this.canvas, dom.EventType.POINTER_MOVE, (event: PointerEvent) => {
-			if (!this.drawing) {
-				return;
-			}
-			const point = this.toCanvasPoint(event);
-			if (this.drawing.tool === 'pen') {
-				this.drawing.points.push(point);
-			} else {
-				this.drawing.to = point;
-			}
-			this.redraw();
-		}));
+		this._register(
+			dom.addDisposableListener(this.canvas, dom.EventType.POINTER_DOWN, (event: PointerEvent) => {
+				if (event.button !== 0) {
+					return;
+				}
+				this.canvas.setPointerCapture(event.pointerId);
+				if (!dom.isAncestorOfActiveElement(this.dialog)) {
+					this.dialog.focus();
+				}
+				const point = this.toCanvasPoint(event);
+				const color = this.resolvedColors[this.colorIndex];
+				this.drawing = this.tool === 'pen' ? { tool: 'pen', color, points: [point] } : { tool: this.tool, color, from: point, to: point };
+				this.shapes.push(this.drawing);
+				this.redraw();
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.canvas, dom.EventType.POINTER_MOVE, (event: PointerEvent) => {
+				if (!this.drawing) {
+					return;
+				}
+				const point = this.toCanvasPoint(event);
+				if (this.drawing.tool === 'pen') {
+					this.drawing.points.push(point);
+				} else {
+					this.drawing.to = point;
+				}
+				this.redraw();
+			})
+		);
 		const finish = (event: PointerEvent) => {
 			if (this.drawing) {
 				this.drawing = undefined;
@@ -241,7 +248,7 @@ export class WorkPresentationAnnotator extends Disposable {
 			context.strokeStyle = shape.color;
 			context.beginPath();
 			if (shape.tool === 'pen') {
-				shape.points.forEach((point, index) => index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y));
+				shape.points.forEach((point, index) => (index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y)));
 			} else if (shape.tool === 'box') {
 				context.rect(shape.from.x, shape.from.y, shape.to.x - shape.from.x, shape.to.y - shape.from.y);
 			} else {

@@ -34,7 +34,8 @@ function isSubagentPhaseContext(context: unknown): context is ISubagentPhaseCont
 
 /** A phase summary using the subagent pill's visual presentation; it opens the phase chat when there is one. */
 export class FusionPhasePillActionViewItem extends OpenSubagentChatActionViewItem {
-	private _modelCache: { modelId: string; parentSessionResource: string; model: ILanguageModelChatMetadataAndIdentifier | undefined; name: string | undefined } | undefined;
+	private _modelCache:
+		{ modelId: string; parentSessionResource: string; model: ILanguageModelChatMetadataAndIdentifier | undefined; name: string | undefined } | undefined;
 	/** The action bar's last request, applied once a chat makes the pill navigable. */
 	private _focusable: boolean | undefined;
 
@@ -117,8 +118,12 @@ export class FusionPhasePillActionViewItem extends OpenSubagentChatActionViewIte
 				}
 			}
 			this._modelCache = {
-				modelId: rawModelId, parentSessionResource, model,
-				name: model && getLanguageModelDisplayNameWithSubscriptionSource(model, getLanguageModelDisplayNameWithProvider(model, this.languageModelsService)),
+				modelId: rawModelId,
+				parentSessionResource,
+				model,
+				name:
+					model &&
+					getLanguageModelDisplayNameWithSubscriptionSource(model, getLanguageModelDisplayNameWithProvider(model, this.languageModelsService))
 			};
 		}
 		return this._modelCache;
@@ -165,24 +170,34 @@ export class FusionPhasePillActionViewItem extends OpenSubagentChatActionViewIte
 
 	private get statusLabel(): string | undefined {
 		switch (this.status) {
-			case 'running': return localize('chat.phase.running', "Phase is running");
-			case 'completed': return localize('chat.phase.completed', "Phase completed");
-			case 'failed': return localize('chat.phase.failed', "Phase failed");
-			case 'cancelled': return localize('chat.phase.cancelled', "Phase cancelled");
-			default: return undefined;
+			case 'running':
+				return localize('chat.phase.running', 'Phase is running');
+			case 'completed':
+				return localize('chat.phase.completed', 'Phase completed');
+			case 'failed':
+				return localize('chat.phase.failed', 'Phase failed');
+			case 'cancelled':
+				return localize('chat.phase.cancelled', 'Phase cancelled');
+			default:
+				return undefined;
 		}
 	}
 
 	protected override getTooltip(): string {
 		const modelName = this.modelName;
 		return [
-			localize('chat.phase.title', "Copilot Fusion phase: {0}", this.pillContext?.title ?? this.action.label),
+			localize('chat.phase.title', 'Copilot Fusion phase: {0}', this.pillContext?.title ?? this.action.label),
 			this.statusLabel,
-			modelName ? localize('chat.phase.modelTooltip', "Model: {0}", modelName) : undefined,
-		].filter(Boolean).join('\n');
+			modelName ? localize('chat.phase.modelTooltip', 'Model: {0}', modelName) : undefined
+		]
+			.filter(Boolean)
+			.join('\n');
 	}
 
 	protected override updateAriaLabel(): void {
-		this.element?.setAttribute('aria-label', [this.getTooltip().replace(/\n/g, '. '), this.activityAriaLabel, this.durationLabel].filter(Boolean).join('. '));
+		this.element?.setAttribute(
+			'aria-label',
+			[this.getTooltip().replace(/\n/g, '. '), this.activityAriaLabel, this.durationLabel].filter(Boolean).join('. ')
+		);
 	}
 }

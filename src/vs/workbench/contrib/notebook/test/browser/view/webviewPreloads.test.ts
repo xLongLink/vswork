@@ -105,14 +105,16 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 		const onRejection = (e: PromiseRejectionEvent) => rejectInit(e.reason ?? new Error('Unhandled rejection in webview preload'));
 		win.addEventListener('error', onError);
 		win.addEventListener('unhandledrejection', onRejection);
-		disposables.add(toDisposable(() => {
-			win.removeEventListener('error', onError);
-			win.removeEventListener('unhandledrejection', onRejection);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				win.removeEventListener('error', onError);
+				win.removeEventListener('unhandledrejection', onRejection);
+			})
+		);
 
 		win.acquireVsCodeApi = () => ({
 			getState: () => ({}),
-			setState: () => { },
+			setState: () => {},
 			postMessage: (msg: IPostedWebviewMessage) => {
 				postedMessages.push(msg);
 				if (msg.__vscode_notebook_message && msg.type === 'initialized') {
@@ -156,7 +158,14 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 				container.appendChild(cell);
 				return output;
 			},
-			createScrollableBox(parent: HTMLElement, id: string, overflowY: string, scrollHeight: number, clientHeight: number, scrollTop: number): HTMLElement {
+			createScrollableBox(
+				parent: HTMLElement,
+				id: string,
+				overflowY: string,
+				scrollHeight: number,
+				clientHeight: number,
+				scrollTop: number
+			): HTMLElement {
 				const box = doc.createElement('div');
 				box.id = id;
 				box.style.overflowY = overflowY;
@@ -167,7 +176,9 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 				Object.defineProperty(box, 'scrollTop', {
 					configurable: true,
 					get: () => currentScrollTop,
-					set: (v: number) => { currentScrollTop = v; }
+					set: (v: number) => {
+						currentScrollTop = v;
+					}
 				});
 				const child = doc.createElement('div');
 				child.className = 'inner-child';
@@ -235,10 +246,7 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 		tableA.scrollTop = 450;
 		const tableAFreed = wv.dispatchWheel(tableA.firstElementChild!, 100);
 
-		assert.deepStrictEqual(
-			{ scrollA, scrollB, tableBProtected, tableAFreed },
-			{ scrollA: 0, scrollB: 0, tableBProtected: 0, tableAFreed: 1 }
-		);
+		assert.deepStrictEqual({ scrollA, scrollB, tableBProtected, tableAFreed }, { scrollA: 0, scrollB: 0, tableBProtected: 0, tableAFreed: 1 });
 	});
 
 	test('downward inertia preserves 400ms window, jitter threshold, zero-delta baseline, 50ms tail timeout, and breakout', async () => {
@@ -282,8 +290,34 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 		const afterShortTimeout = wv.dispatchWheel(child, 2);
 
 		assert.deepStrictEqual(
-			{ scrollInner, within400First, within400Spike, after400Decel14, after400Zero, after400Decel10, after400Jitter18, breakout, secondScroll, keepAlive, tailEvent, afterShortTimeout },
-			{ scrollInner: 0, within400First: 0, within400Spike: 0, after400Decel14: 0, after400Zero: 0, after400Decel10: 0, after400Jitter18: 0, breakout: 1, secondScroll: 0, keepAlive: 0, tailEvent: 0, afterShortTimeout: 1 }
+			{
+				scrollInner,
+				within400First,
+				within400Spike,
+				after400Decel14,
+				after400Zero,
+				after400Decel10,
+				after400Jitter18,
+				breakout,
+				secondScroll,
+				keepAlive,
+				tailEvent,
+				afterShortTimeout
+			},
+			{
+				scrollInner: 0,
+				within400First: 0,
+				within400Spike: 0,
+				after400Decel14: 0,
+				after400Zero: 0,
+				after400Decel10: 0,
+				after400Jitter18: 0,
+				breakout: 1,
+				secondScroll: 0,
+				keepAlive: 0,
+				tailEvent: 0,
+				afterShortTimeout: 1
+			}
 		);
 	});
 
@@ -327,7 +361,7 @@ suite('Notebook Webview Preloads Wheel Scrolling', () => {
 				visibleUp: wv.dispatchWheel(visibleBox.firstElementChild!, -50),
 				visibleDown: wv.dispatchWheel(visibleBox.firstElementChild!, 50),
 				clipUp: wv.dispatchWheel(clipBox.firstElementChild!, -50),
-				clipDown: wv.dispatchWheel(clipBox.firstElementChild!, 50),
+				clipDown: wv.dispatchWheel(clipBox.firstElementChild!, 50)
 			},
 			{ hiddenUp: 1, hiddenDown: 1, visibleUp: 1, visibleDown: 1, clipUp: 1, clipDown: 1 }
 		);

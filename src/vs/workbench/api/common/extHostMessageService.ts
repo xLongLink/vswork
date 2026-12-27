@@ -15,7 +15,6 @@ function isMessageItem(item: any): item is vscode.MessageItem {
 }
 
 export class ExtHostMessageService {
-
 	private _proxy: MainThreadMessageServiceShape;
 
 	constructor(
@@ -25,12 +24,34 @@ export class ExtHostMessageService {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadMessageService);
 	}
 
-
-	showMessage(extension: IExtensionDescription, severity: Severity, message: string, optionsOrFirstItem: vscode.MessageOptions | string | undefined, rest: string[]): Promise<string | undefined>;
-	showMessage(extension: IExtensionDescription, severity: Severity, message: string, optionsOrFirstItem: vscode.MessageOptions | vscode.MessageItem | undefined, rest: vscode.MessageItem[]): Promise<vscode.MessageItem | undefined>;
-	showMessage(extension: IExtensionDescription, severity: Severity, message: string, optionsOrFirstItem: vscode.MessageOptions | vscode.MessageItem | string | undefined, rest: Array<vscode.MessageItem | string>): Promise<string | vscode.MessageItem | undefined>;
-	showMessage(extension: IExtensionDescription, severity: Severity, message: string, optionsOrFirstItem: vscode.MessageOptions | string | vscode.MessageItem | undefined, rest: Array<string | vscode.MessageItem>): Promise<string | vscode.MessageItem | undefined> {
-
+	showMessage(
+		extension: IExtensionDescription,
+		severity: Severity,
+		message: string,
+		optionsOrFirstItem: vscode.MessageOptions | string | undefined,
+		rest: string[]
+	): Promise<string | undefined>;
+	showMessage(
+		extension: IExtensionDescription,
+		severity: Severity,
+		message: string,
+		optionsOrFirstItem: vscode.MessageOptions | vscode.MessageItem | undefined,
+		rest: vscode.MessageItem[]
+	): Promise<vscode.MessageItem | undefined>;
+	showMessage(
+		extension: IExtensionDescription,
+		severity: Severity,
+		message: string,
+		optionsOrFirstItem: vscode.MessageOptions | vscode.MessageItem | string | undefined,
+		rest: Array<vscode.MessageItem | string>
+	): Promise<string | vscode.MessageItem | undefined>;
+	showMessage(
+		extension: IExtensionDescription,
+		severity: Severity,
+		message: string,
+		optionsOrFirstItem: vscode.MessageOptions | string | vscode.MessageItem | undefined,
+		rest: Array<string | vscode.MessageItem>
+	): Promise<string | vscode.MessageItem | undefined> {
 		const options: MainThreadMessageOptions = {
 			source: { identifier: extension.identifier, label: extension.displayName || extension.name }
 		};

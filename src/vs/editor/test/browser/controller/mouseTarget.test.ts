@@ -18,15 +18,19 @@ import { ViewContext } from '../../../common/viewModel/viewContext.js';
 import { testViewModel } from '../viewModel/testViewModel.js';
 
 suite('MouseTargetFactory', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('a renderer hit test on injected text reports it, like the DOM hit test', () => {
 		testViewModel(['let y = 1;'], {}, (viewModel, model, configuration) => {
-			model.deltaDecorations([], [{
-				range: new Range(1, 6, 1, 6),
-				options: { description: 'inlay-hint', after: { content: ': number' }, showIfCollapsed: true }
-			}]);
+			model.deltaDecorations(
+				[],
+				[
+					{
+						range: new Range(1, 6, 1, 6),
+						options: { description: 'inlay-hint', after: { content: ': number' }, showIfCollapsed: true }
+					}
+				]
+			);
 
 			// A renderer such as the GPU editorView paints the text itself, so the event targets the `.view-lines` container
 			const viewDomNode = document.createElement('div');
@@ -46,39 +50,48 @@ suite('MouseTargetFactory', () => {
 				viewLinesDomNode: viewLines,
 				viewLineHitTestProvider: {
 					getLineWidth: lineNumber => (viewModel.getLineMaxColumn(lineNumber) - 1) * 10,
-					getPositionAtCoordinate: (lineNumber, offset) => new Position(lineNumber, Math.round(offset / 10) + 1),
+					getPositionAtCoordinate: (lineNumber, offset) => new Position(lineNumber, Math.round(offset / 10) + 1)
 				},
-				focusTextArea: () => { },
-				dispatchTextAreaEvent: () => { },
+				focusTextArea: () => {},
+				dispatchTextAreaEvent: () => {},
 				getLastRenderData: () => new PointerHandlerLastRenderData([], null),
-				renderNow: () => { },
+				renderNow: () => {},
 				shouldSuppressMouseDownOnViewZone: () => false,
 				shouldSuppressMouseDownOnWidget: () => false,
 				getPositionFromDOMInfo: () => null,
 				visibleRangeForPosition: () => null,
-				getLineWidth: lineNumber => (viewModel.getLineMaxColumn(lineNumber) - 1) * 10,
+				getLineWidth: lineNumber => (viewModel.getLineMaxColumn(lineNumber) - 1) * 10
 			};
 			const factory = new MouseTargetFactory(new ViewContext(configuration, new TestColorTheme(), viewModel), viewHelper);
 			const { contentLeft } = configuration.options.get(EditorOption.layoutInfo);
 
 			const hitTest = (offset: number) => {
 				const x = contentLeft + offset;
-				const target = factory.createMouseTarget(new PointerHandlerLastRenderData([], null), new EditorPagePosition(0, 0, 1000, 100), new PageCoordinates(x, 5), new CoordinatesRelativeToEditor(x, 5), viewLines);
+				const target = factory.createMouseTarget(
+					new PointerHandlerLastRenderData([], null),
+					new EditorPagePosition(0, 0, 1000, 100),
+					new PageCoordinates(x, 5),
+					new CoordinatesRelativeToEditor(x, 5),
+					viewLines
+				);
 				const detail = target.type === MouseTargetType.CONTENT_TEXT ? target.detail : undefined;
 				return {
 					type: target.type,
 					position: target.position,
 					injectedText: detail?.injectedText?.options.content ?? null,
-					mightBeForeignElement: detail?.mightBeForeignElement,
+					mightBeForeignElement: detail?.mightBeForeignElement
 				};
 			};
 
 			// The view line is `let y: number = 1;`, and `: number` is view columns 6 to 14
-			assert.deepStrictEqual([hitTest(22), hitTest(98), hitTest(152)], [
-				{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 3), injectedText: null, mightBeForeignElement: false },
-				{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 6), injectedText: ': number', mightBeForeignElement: true },
-				{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 16), injectedText: null, mightBeForeignElement: false },
-			]);
+			assert.deepStrictEqual(
+				[hitTest(22), hitTest(98), hitTest(152)],
+				[
+					{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 3), injectedText: null, mightBeForeignElement: false },
+					{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 6), injectedText: ': number', mightBeForeignElement: true },
+					{ type: MouseTargetType.CONTENT_TEXT, position: new Position(1, 16), injectedText: null, mightBeForeignElement: false }
+				]
+			);
 		});
 	});
 });

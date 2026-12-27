@@ -20,13 +20,24 @@ export interface ISandboxNetworkRestrictions {
 }
 
 export function isSandboxNetworkRestrictions(value: unknown): value is ISandboxNetworkRestrictions {
-	if (!value || typeof value !== 'object' || !('sandboxEnabled' in value) || !('allowNetwork' in value)
-		|| !('allowedDomains' in value) || !('deniedDomains' in value)) {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('sandboxEnabled' in value) ||
+		!('allowNetwork' in value) ||
+		!('allowedDomains' in value) ||
+		!('deniedDomains' in value)
+	) {
 		return false;
 	}
-	return typeof value.sandboxEnabled === 'boolean' && typeof value.allowNetwork === 'boolean'
-		&& Array.isArray(value.allowedDomains) && value.allowedDomains.every(domain => typeof domain === 'string')
-		&& Array.isArray(value.deniedDomains) && value.deniedDomains.every(domain => typeof domain === 'string');
+	return (
+		typeof value.sandboxEnabled === 'boolean' &&
+		typeof value.allowNetwork === 'boolean' &&
+		Array.isArray(value.allowedDomains) &&
+		value.allowedDomains.every(domain => typeof domain === 'string') &&
+		Array.isArray(value.deniedDomains) &&
+		value.deniedDomains.every(domain => typeof domain === 'string')
+	);
 }
 
 /** Resolves local sandbox settings against the managed floor without changing saved preferences. */
@@ -36,7 +47,7 @@ export class SandboxSettingsResolutionHelper {
 		return {
 			sandboxEnabled,
 			allowNetwork: allowNetwork ?? true,
-			applyDomainRestrictions: sandboxEnabled && (allowNetwork ?? true),
+			applyDomainRestrictions: sandboxEnabled && (allowNetwork ?? true)
 		};
 	}
 
@@ -61,23 +72,20 @@ export class SandboxSettingsResolutionHelper {
 		localAllowedHosts: readonly string[] | undefined,
 		localBlockedHosts: readonly string[] | undefined,
 		managedAllowedHosts: readonly string[] | undefined,
-		managedBlockedHosts: readonly string[] | undefined,
+		managedBlockedHosts: readonly string[] | undefined
 	): { allowedHosts: string[]; blockedHosts: string[] } {
 		return {
 			allowedHosts: [...new Set(managedAllowedHosts ?? localAllowedHosts ?? [])],
-			blockedHosts: [...new Set([...(localBlockedHosts ?? []), ...(managedBlockedHosts ?? [])])],
+			blockedHosts: [...new Set([...(localBlockedHosts ?? []), ...(managedBlockedHosts ?? [])])]
 		};
 	}
 
 	/** Uses managed grant lists when present and combines denied paths; runtime enforcement remains authoritative. */
-	static resolveFileSystemPaths(
-		local: SandboxFileSystemPaths | undefined,
-		managed: SandboxFileSystemPaths | undefined,
-	): IAgentSandboxUserConfiguredPaths {
+	static resolveFileSystemPaths(local: SandboxFileSystemPaths | undefined, managed: SandboxFileSystemPaths | undefined): IAgentSandboxUserConfiguredPaths {
 		return {
 			readwritePaths: [...new Set(managed?.readwritePaths ?? local?.readwritePaths ?? [])],
 			readonlyPaths: [...new Set(managed?.readonlyPaths ?? local?.readonlyPaths ?? [])],
-			deniedPaths: [...new Set([...(local?.deniedPaths ?? []), ...(managed?.deniedPaths ?? [])])],
+			deniedPaths: [...new Set([...(local?.deniedPaths ?? []), ...(managed?.deniedPaths ?? [])])]
 		};
 	}
 }

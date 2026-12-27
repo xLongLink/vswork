@@ -21,7 +21,6 @@ import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
 import { IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../services/statusbar/browser/statusbar.js';
 
 export class ToggleDevToolsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.toggleDevTools',
@@ -50,7 +49,6 @@ export class ToggleDevToolsAction extends Action2 {
 }
 
 export class ConfigureRuntimeArgumentsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.configureRuntimeArguments',
@@ -72,7 +70,6 @@ export class ConfigureRuntimeArgumentsAction extends Action2 {
 }
 
 export class ReloadWindowWithExtensionsDisabledAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.reloadWindowWithExtensionsDisabled',
@@ -88,7 +85,6 @@ export class ReloadWindowWithExtensionsDisabledAction extends Action2 {
 }
 
 export class OpenUserDataFolderAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.revealUserDataFolder',
@@ -107,7 +103,6 @@ export class OpenUserDataFolderAction extends Action2 {
 }
 
 export class ShowGPUInfoAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.showGPUInfo',
@@ -124,7 +119,6 @@ export class ShowGPUInfoAction extends Action2 {
 }
 
 export class ShowContentTracingAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.showContentTracing',
@@ -158,7 +152,7 @@ const tracingCategories = [
 	'disabled-by-default-v8.gc_stats',
 	'disabled-by-default-devtools.timeline',
 	'disabled-by-default-network',
-	'disabled-by-default-net',
+	'disabled-by-default-net'
 ];
 
 async function startTracingSession(accessor: ServicesAccessor, options: { readonly enableHeapProfiling: boolean }): Promise<void> {
@@ -173,18 +167,22 @@ async function startTracingSession(accessor: ServicesAccessor, options: { readon
 	await nativeHostService.startTracing(categories.join(','), { enableHeapProfiling: options.enableHeapProfiling });
 
 	activeTracingEntry?.dispose();
-	activeTracingEntry = statusbarService.addEntry({
-		name: localize('startTracing.name', "Performance Trace"),
-		text: '$(record) ' + localize('startTracing.recording', "Recording trace (click to stop)"),
-		ariaLabel: localize('startTracing.ariaLabel', "Recording performance trace. Click to stop recording."),
-		tooltip: localize('startTracing.tooltip', "Click to stop recording"),
-		kind: 'error',
-		command: StopTracing.ID
-	}, 'status.tracing', StatusbarAlignment.LEFT, -Number.MAX_VALUE);
+	activeTracingEntry = statusbarService.addEntry(
+		{
+			name: localize('startTracing.name', 'Performance Trace'),
+			text: '$(record) ' + localize('startTracing.recording', 'Recording trace (click to stop)'),
+			ariaLabel: localize('startTracing.ariaLabel', 'Recording performance trace. Click to stop recording.'),
+			tooltip: localize('startTracing.tooltip', 'Click to stop recording'),
+			kind: 'error',
+			command: StopTracing.ID
+		},
+		'status.tracing',
+		StatusbarAlignment.LEFT,
+		-Number.MAX_VALUE
+	);
 }
 
 export class StartTracing extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.startTracing',
@@ -200,7 +198,6 @@ export class StartTracing extends Action2 {
 }
 
 export class StartHeapTracing extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.startHeapTracing',
@@ -216,7 +213,6 @@ export class StartHeapTracing extends Action2 {
 }
 
 export class StopTracing extends Action2 {
-
 	static readonly ID = 'workbench.action.stopTracing';
 
 	constructor() {
@@ -236,8 +232,11 @@ export class StopTracing extends Action2 {
 
 		if (!activeTracingEntry && !environmentService.args.trace) {
 			const { confirmed } = await dialogService.confirm({
-				message: localize('stopTracing.message', "No tracing session is in progress. Use 'Developer: Start Tracing' or launch with a '--trace' argument to begin tracing."),
-				primaryButton: localize({ key: 'stopTracing.button', comment: ['&& denotes a mnemonic'] }, "&&Relaunch and Enable Tracing"),
+				message: localize(
+					'stopTracing.message',
+					"No tracing session is in progress. Use 'Developer: Start Tracing' or launch with a '--trace' argument to begin tracing."
+				),
+				primaryButton: localize({ key: 'stopTracing.button', comment: ['&& denotes a mnemonic'] }, '&&Relaunch and Enable Tracing')
 			});
 
 			if (confirmed) {
@@ -247,12 +246,15 @@ export class StopTracing extends Action2 {
 			return;
 		}
 
-		await progressService.withProgress({
-			location: ProgressLocation.Dialog,
-			title: localize('stopTracing.title', "Creating trace file..."),
-			cancellable: false,
-			detail: localize('stopTracing.detail', "This can take up to one minute to complete.")
-		}, () => nativeHostService.stopTracing());
+		await progressService.withProgress(
+			{
+				location: ProgressLocation.Dialog,
+				title: localize('stopTracing.title', 'Creating trace file...'),
+				cancellable: false,
+				detail: localize('stopTracing.detail', 'This can take up to one minute to complete.')
+			},
+			() => nativeHostService.stopTracing()
+		);
 
 		activeTracingEntry?.dispose();
 		activeTracingEntry = undefined;

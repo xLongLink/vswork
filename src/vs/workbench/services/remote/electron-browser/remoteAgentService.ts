@@ -5,7 +5,11 @@
 
 import * as nls from '../../../../nls.js';
 import { IRemoteAgentService } from '../common/remoteAgentService.js';
-import { IRemoteAuthorityResolverService, RemoteConnectionType, RemoteAuthorityResolverError } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	IRemoteAuthorityResolverService,
+	RemoteConnectionType,
+	RemoteAuthorityResolverError
+} from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { AbstractRemoteAgentService } from '../common/abstractRemoteAgentService.js';
 import { ISignService } from '../../../../platform/sign/common/sign.js';
@@ -28,14 +32,13 @@ export class RemoteAgentService extends AbstractRemoteAgentService implements IR
 		@IProductService productService: IProductService,
 		@IRemoteAuthorityResolverService remoteAuthorityResolverService: IRemoteAuthorityResolverService,
 		@ISignService signService: ISignService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(remoteSocketFactoryService, userDataProfileService, environmentService, productService, remoteAuthorityResolverService, signService, logService);
 	}
 }
 
 class RemoteConnectionFailureNotificationContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.nativeRemoteConnectionFailureNotification';
 
 	constructor(
@@ -45,33 +48,31 @@ class RemoteConnectionFailureNotificationContribution implements IWorkbenchContr
 		@ITelemetryService telemetryService: ITelemetryService,
 		@INativeHostService nativeHostService: INativeHostService,
 		@IRemoteAuthorityResolverService private readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-		@IOpenerService openerService: IOpenerService,
+		@IOpenerService openerService: IOpenerService
 	) {
 		// Let's cover the case where connecting to fetch the remote extension info fails
-		this._remoteAgentService.getRawEnvironment()
-			.then(undefined, err => {
-
-				if (!RemoteAuthorityResolverError.isHandled(err)) {
-					const choices: IPromptChoice[] = [
-						{
-							label: nls.localize('devTools', "Open Developer Tools"),
-							run: () => nativeHostService.openDevTools()
-						}
-					];
-					const troubleshootingURL = this._getTroubleshootingURL();
-					if (troubleshootingURL) {
-						choices.push({
-							label: nls.localize('directUrl', "Open in browser"),
-							run: () => openerService.open(troubleshootingURL, { openExternal: true })
-						});
+		this._remoteAgentService.getRawEnvironment().then(undefined, err => {
+			if (!RemoteAuthorityResolverError.isHandled(err)) {
+				const choices: IPromptChoice[] = [
+					{
+						label: nls.localize('devTools', 'Open Developer Tools'),
+						run: () => nativeHostService.openDevTools()
 					}
-					notificationService.prompt(
-						Severity.Error,
-						nls.localize('connectionError', "Failed to connect to the remote extension host server (Error: {0})", err ? err.message : ''),
-						choices
-					);
+				];
+				const troubleshootingURL = this._getTroubleshootingURL();
+				if (troubleshootingURL) {
+					choices.push({
+						label: nls.localize('directUrl', 'Open in browser'),
+						run: () => openerService.open(troubleshootingURL, { openExternal: true })
+					});
 				}
-			});
+				notificationService.prompt(
+					Severity.Error,
+					nls.localize('connectionError', 'Failed to connect to the remote extension host server (Error: {0})', err ? err.message : ''),
+					choices
+				);
+			}
+		});
 	}
 
 	private _getTroubleshootingURL(): URI | null {
@@ -89,7 +90,10 @@ class RemoteConnectionFailureNotificationContribution implements IWorkbenchContr
 			path: `/version`
 		});
 	}
-
 }
 
-registerWorkbenchContribution2(RemoteConnectionFailureNotificationContribution.ID, RemoteConnectionFailureNotificationContribution, WorkbenchPhase.BlockRestore);
+registerWorkbenchContribution2(
+	RemoteConnectionFailureNotificationContribution.ID,
+	RemoteConnectionFailureNotificationContribution,
+	WorkbenchPhase.BlockRestore
+);

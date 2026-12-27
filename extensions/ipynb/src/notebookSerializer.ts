@@ -13,7 +13,7 @@ import { serializeNotebookToString } from './serializers';
 export abstract class NotebookSerializerBase extends vscode.Disposable implements vscode.NotebookSerializer {
 	protected disposed: boolean = false;
 	constructor(protected readonly context: vscode.ExtensionContext) {
-		super(() => { });
+		super(() => {});
 	}
 
 	override dispose() {
@@ -25,8 +25,7 @@ export abstract class NotebookSerializerBase extends vscode.Disposable implement
 		let contents = '';
 		try {
 			contents = new TextDecoder().decode(content);
-		} catch {
-		}
+		} catch {}
 
 		let json = contents && /\S/.test(contents) ? (JSON.parse(contents) as Partial<nbformat.INotebookContent>) : {};
 
@@ -56,8 +55,7 @@ export abstract class NotebookSerializerBase extends vscode.Disposable implement
 		const preferredCellLanguage = getPreferredLanguage(json.metadata);
 		// Ensure we always have a blank cell.
 		if ((json.cells || []).length === 0) {
-			json.cells = [
-			];
+			json.cells = [];
 		}
 
 		// For notebooks without metadata default the language in metadata to the preferred language.
@@ -66,10 +64,7 @@ export abstract class NotebookSerializerBase extends vscode.Disposable implement
 			json.metadata.language_info = json.metadata.language_info || { name: preferredCellLanguage };
 		}
 
-		const data = jupyterNotebookModelToNotebookData(
-			json,
-			preferredCellLanguage
-		);
+		const data = jupyterNotebookModelToNotebookData(json, preferredCellLanguage);
 		data.metadata = data.metadata || {};
 		data.metadata.indentAmount = indentAmount;
 
@@ -84,5 +79,4 @@ export abstract class NotebookSerializerBase extends vscode.Disposable implement
 		const serialized = serializeNotebookToString(data);
 		return new TextEncoder().encode(serialized);
 	}
-
 }

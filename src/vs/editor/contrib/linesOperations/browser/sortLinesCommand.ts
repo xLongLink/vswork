@@ -12,7 +12,6 @@ import { ICommand, ICursorStateComputerData, IEditOperationBuilder } from '../..
 import { ITextModel } from '../../../common/model.js';
 
 export class SortLinesCommand implements ICommand {
-
 	static _COLLATOR: Lazy<Intl.Collator> = safeIntl.Collator();
 
 	private readonly selection: Selection;
@@ -105,8 +104,5 @@ function sortLines(model: ITextModel, selection: Selection, descending: boolean)
 		return null;
 	}
 
-	return EditOperation.replace(
-		new Range(data.startLineNumber, 1, data.endLineNumber, model.getLineMaxColumn(data.endLineNumber)),
-		data.after.join('\n')
-	);
+	return EditOperation.replace(new Range(data.startLineNumber, 1, data.endLineNumber, model.getLineMaxColumn(data.endLineNumber)), data.after.join('\n'));
 }

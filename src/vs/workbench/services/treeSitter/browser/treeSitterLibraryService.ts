@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import type { Parser, Language, Query } from '@vscode/tree-sitter-wasm';
 import { IReader, ObservablePromise } from '../../../../base/common/observable.js';
 import { ITreeSitterLibraryService } from '../../../../editor/common/services/treeSitter/treeSitterLibraryService.js';
@@ -61,10 +60,7 @@ export class TreeSitterLibraryService extends Disposable implements ITreeSitterL
 			const grammarName = `tree-sitter-${languageId}`;
 
 			const wasmPath: AppResourcePath = `${languageLocation}/${grammarName}.wasm`;
-			const [treeSitter, languageFile] = await Promise.all([
-				this._treeSitterImport.value,
-				this._fileService.readFile(FileAccess.asFileUri(wasmPath))
-			]);
+			const [treeSitter, languageFile] = await Promise.all([this._treeSitterImport.value, this._fileService.readFile(FileAccess.asFileUri(wasmPath))]);
 
 			const Language = treeSitter.Language;
 			const language = await Language.load(languageFile.value.buffer);
@@ -72,44 +68,43 @@ export class TreeSitterLibraryService extends Disposable implements ITreeSitterL
 		});
 	});
 
-	private readonly _injectionQueries = new CachedFunction({ getCacheKey: JSON.stringify }, (arg: { languageId: string; kind: 'injections' | 'highlights' }) => {
-		const loadQuerySource = async () => {
-			const injectionsQueriesLocation: AppResourcePath = `vs/editor/common/languages/${arg.kind}/${arg.languageId}.scm`;
-			const uri = FileAccess.asFileUri(injectionsQueriesLocation);
-			if (!this._fileService.hasProvider(uri)) {
-				return undefined;
-			}
-			const query = await tryReadFile(this._fileService, uri);
-			if (query === undefined) {
-				return undefined;
-			}
-			return query.value.toString();
-		};
+	private readonly _injectionQueries = new CachedFunction(
+		{ getCacheKey: JSON.stringify },
+		(arg: { languageId: string; kind: 'injections' | 'highlights' }) => {
+			const loadQuerySource = async () => {
+				const injectionsQueriesLocation: AppResourcePath = `vs/editor/common/languages/${arg.kind}/${arg.languageId}.scm`;
+				const uri = FileAccess.asFileUri(injectionsQueriesLocation);
+				if (!this._fileService.hasProvider(uri)) {
+					return undefined;
+				}
+				const query = await tryReadFile(this._fileService, uri);
+				if (query === undefined) {
+					return undefined;
+				}
+				return query.value.toString();
+			};
 
-		return ObservablePromise.fromFn(async () => {
-			const [
-				querySource,
-				language,
-				treeSitter
-			] = await Promise.all([
-				loadQuerySource(),
-				this._languagesCache.get(arg.languageId).promise,
-				this._treeSitterImport.value,
-			]);
+			return ObservablePromise.fromFn(async () => {
+				const [querySource, language, treeSitter] = await Promise.all([
+					loadQuerySource(),
+					this._languagesCache.get(arg.languageId).promise,
+					this._treeSitterImport.value
+				]);
 
-			if (querySource === undefined) {
-				return null;
-			}
+				if (querySource === undefined) {
+					return null;
+				}
 
-			const Query = treeSitter.Query;
-			return new Query(language, querySource);
-		}).resolvedValue;
-	});
+				const Query = treeSitter.Query;
+				return new Query(language, querySource);
+			}).resolvedValue;
+		}
+	);
 
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IFileService private readonly _fileService: IFileService,
-		@IEnvironmentService private readonly _environmentService: IEnvironmentService,
+		@IEnvironmentService private readonly _environmentService: IEnvironmentService
 	) {
 		super();
 	}

@@ -16,7 +16,17 @@ import * as platform from '../../../../base/common/platform.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
 import * as strings from '../../../../base/common/strings.js';
 import { URI } from '../../../../base/common/uri.js';
-import { IFileQuery, IFolderQuery, IProgressMessage, ISearchEngineStats, IRawFileMatch, ISearchEngine, ISearchEngineSuccess, isFilePatternMatch, hasSiblingFn } from '../common/search.js';
+import {
+	IFileQuery,
+	IFolderQuery,
+	IProgressMessage,
+	ISearchEngineStats,
+	IRawFileMatch,
+	ISearchEngine,
+	ISearchEngineSuccess,
+	isFilePatternMatch,
+	hasSiblingFn
+} from '../common/search.js';
 import { spawnRipgrepCmd } from './ripgrepFileSearch.js';
 import { MAX_RIPGREP_SYMLINK_LOOPS, RipgrepSymlinkLoopDetector } from './ripgrepSearchUtils.js';
 import { prepareQuery } from '../../../../base/common/fuzzyScorer.js';
@@ -32,7 +42,6 @@ interface IDirectoryTree {
 }
 
 interface ITraversalOptions {
-
 	/**
 	 * Relative paths that were already reported by an earlier traversal of the folder.
 	 */
@@ -80,7 +89,10 @@ export class FileWalker {
 	private readonly nestedRootFolders = new Map<string, string[]>();
 	private globalExcludePattern: glob.ParsedExpression | undefined;
 
-	constructor(config: IFileQuery, private readonly spawnRipgrep: SpawnRipgrepCmd = spawnRipgrepCmd) {
+	constructor(
+		config: IFileQuery,
+		private readonly spawnRipgrep: SpawnRipgrepCmd = spawnRipgrepCmd
+	) {
 		this.config = config;
 		this.filePattern = config.filePattern || '';
 		const globOptions = config.ignoreGlobCase ? { ignoreCase: true } : undefined;
@@ -136,7 +148,14 @@ export class FileWalker {
 		this.killCmds.forEach(cmd => cmd());
 	}
 
-	walk(folderQueries: IFolderQuery[], extraFiles: URI[], numThreads: number | undefined, onResult: (result: IRawFileMatch) => void, onMessage: (message: IProgressMessage) => void, done: (error: Error | null, isLimitHit: boolean) => void): void {
+	walk(
+		folderQueries: IFolderQuery[],
+		extraFiles: URI[],
+		numThreads: number | undefined,
+		onResult: (result: IRawFileMatch) => void,
+		onMessage: (message: IProgressMessage) => void,
+		done: (error: Error | null, isLimitHit: boolean) => void
+	): void {
 		this.fileWalkSW = StopWatch.create(false);
 
 		// Support that the file pattern is a full path to a file that exists
@@ -158,25 +177,33 @@ export class FileWalker {
 		this.cmdSW = StopWatch.create(false);
 
 		// For each root folder
-		this.parallel<IFolderQuery, void>(folderQueries, (folderQuery: IFolderQuery, rootFolderDone: (err: Error | null, result: void) => void) => {
-			this.call(this.folderTraversal, this, folderQuery, numThreads, onResult, onMessage, (err?: Error) => {
-				if (err) {
-					const errorMessage = toErrorMessage(err);
-					console.error(errorMessage);
-					this.errors.push(errorMessage);
-					rootFolderDone(err, undefined);
-				} else {
-					rootFolderDone(null, undefined);
-				}
-			});
-		}, (errors, _result) => {
-			this.fileWalkSW!.stop();
-			const err = errors ? arrays.coalesce(errors)[0] : null;
-			done(err, this.isLimitHit);
-		});
+		this.parallel<IFolderQuery, void>(
+			folderQueries,
+			(folderQuery: IFolderQuery, rootFolderDone: (err: Error | null, result: void) => void) => {
+				this.call(this.folderTraversal, this, folderQuery, numThreads, onResult, onMessage, (err?: Error) => {
+					if (err) {
+						const errorMessage = toErrorMessage(err);
+						console.error(errorMessage);
+						this.errors.push(errorMessage);
+						rootFolderDone(err, undefined);
+					} else {
+						rootFolderDone(null, undefined);
+					}
+				});
+			},
+			(errors, _result) => {
+				this.fileWalkSW!.stop();
+				const err = errors ? arrays.coalesce(errors)[0] : null;
+				done(err, this.isLimitHit);
+			}
+		);
 	}
 
-	private parallel<T, E>(list: T[], fn: (item: T, callback: (err: Error | null, result: E | null) => void) => void, callback: (err: Array<Error | null> | null, result: E[]) => void): void {
+	private parallel<T, E>(
+		list: T[],
+		fn: (item: T, callback: (err: Error | null, result: E | null) => void) => void,
+		callback: (err: Array<Error | null> | null, result: E[]) => void
+	): void {
 		const results = new Array(list.length);
 		const errors = new Array<Error | null>(list.length);
 		let didErrorOccur = false;
@@ -215,13 +242,20 @@ export class FileWalker {
 	/**
 	 * Traverses the folder with ripgrep, followed by a run for the paths that exclude exceptions re-include.
 	 */
-	private async folderTraversal(folderQuery: IFolderQuery, numThreads: number | undefined, onResult: (result: IRawFileMatch) => void, onMessage: (message: IProgressMessage) => void, cb: (err?: Error) => void): Promise<void> {
+	private async folderTraversal(
+		folderQuery: IFolderQuery,
+		numThreads: number | undefined,
+		onResult: (result: IRawFileMatch) => void,
+		onMessage: (message: IProgressMessage) => void,
+		cb: (err?: Error) => void
+	): Promise<void> {
 		const excludeExceptions = this.folderExcludePatterns.get(folderQuery.folder.fsPath)!.exceptions;
 		if (!excludeExceptions.length) {
 			return this.cmdTraversal(folderQuery, numThreads, onResult, onMessage, cb);
 		}
 
-		const traverse = (traversal: ITraversalOptions) => new Promise<Error | undefined>(resolve => this.cmdTraversal(folderQuery, numThreads, onResult, onMessage, resolve, traversal));
+		const traverse = (traversal: ITraversalOptions) =>
+			new Promise<Error | undefined>(resolve => this.cmdTraversal(folderQuery, numThreads, onResult, onMessage, resolve, traversal));
 		const seenPaths = new Set<string>();
 		const err = await traverse({ seenPaths });
 		if (err || this.isCanceled || this.isLimitHit) {
@@ -235,7 +269,14 @@ export class FileWalker {
 		cb(exceptionRunErr);
 	}
 
-	private async cmdTraversal(folderQuery: IFolderQuery, numThreads: number | undefined, onResult: (result: IRawFileMatch) => void, onMessage: (message: IProgressMessage) => void, cb: (err?: Error) => void, traversal: ITraversalOptions = {}): Promise<void> {
+	private async cmdTraversal(
+		folderQuery: IFolderQuery,
+		numThreads: number | undefined,
+		onResult: (result: IRawFileMatch) => void,
+		onMessage: (message: IProgressMessage) => void,
+		cb: (err?: Error) => void,
+		traversal: ITraversalOptions = {}
+	): Promise<void> {
 		const rootFolder = folderQuery.folder.fsPath;
 		const isMac = platform.isMacintosh;
 		const { pathsToSkip, excludeExceptions, seenPaths } = traversal;
@@ -245,7 +286,14 @@ export class FileWalker {
 
 		let ripgrep;
 		try {
-			ripgrep = await this.spawnRipgrep(this.config, folderQuery, this.config.includePattern, this.folderExcludePatterns.get(folderQuery.folder.fsPath)!.expression, numThreads, excludeExceptions);
+			ripgrep = await this.spawnRipgrep(
+				this.config,
+				folderQuery,
+				this.config.includePattern,
+				this.folderExcludePatterns.get(folderQuery.folder.fsPath)!.expression,
+				numThreads,
+				excludeExceptions
+			);
 		} catch (err) {
 			cb(err instanceof Error ? err : new Error(String(err)));
 			return;
@@ -262,21 +310,19 @@ export class FileWalker {
 		let done = (err?: Error) => {
 			this.killCmds.delete(killCmd);
 			killCmds.delete(killCmd);
-			done = () => { };
+			done = () => {};
 			cb(err);
 		};
 
 		if (this.isCanceled) {
-			cmd.once('error', () => { });
+			cmd.once('error', () => {});
 			cmd.once('close', () => done());
 			killCmd();
 			return;
 		}
 		const noSiblingsClauses = !Object.keys(ripgrep.siblingClauses).length;
 
-		const escapedArgs = ripgrep.rgArgs.args
-			.map(arg => arg.match(/^-/) ? arg : `'${arg}'`)
-			.join(' ');
+		const escapedArgs = ripgrep.rgArgs.args.map(arg => (arg.match(/^-/) ? arg : `'${arg}'`)).join(' ');
 
 		let rgCmd = `${ripgrep.rgDiskPath} ${escapedArgs}\n - cwd: ${ripgrep.cwd}`;
 		if (ripgrep.rgArgs.siblingClauses) {
@@ -288,18 +334,25 @@ export class FileWalker {
 		// symbolic links and skip the paths that were already reported
 		const symlinkLoopDetector = folderQuery.ignoreSymlinks ? undefined : new RipgrepSymlinkLoopDetector();
 		const reportedPaths: string[] = [];
-		const reportResult = symlinkLoopDetector ? (result: IRawFileMatch) => {
-			reportedPaths.push(result.relativePath);
-			onResult(result);
-		} : onResult;
+		const reportResult = symlinkLoopDetector
+			? (result: IRawFileMatch) => {
+					reportedPaths.push(result.relativePath);
+					onResult(result);
+				}
+			: onResult;
 		let isRetrying = false;
 		const retryWithoutFollowingSymlinks = () => {
 			isRetrying = true;
 			this.killCmds.delete(killCmd);
 			killCmds.delete(killCmd);
 			killCmd();
-			onMessage({ message: `ripgrep reported more than ${MAX_RIPGREP_SYMLINK_LOOPS} symbolic link loops, searching ${rootFolder} again without following symbolic links` });
-			this.cmdTraversal({ ...folderQuery, ignoreSymlinks: true }, numThreads, onResult, onMessage, cb, { ...traversal, pathsToSkip: new Set(reportedPaths) });
+			onMessage({
+				message: `ripgrep reported more than ${MAX_RIPGREP_SYMLINK_LOOPS} symbolic link loops, searching ${rootFolder} again without following symbolic links`
+			});
+			this.cmdTraversal({ ...folderQuery, ignoreSymlinks: true }, numThreads, onResult, onMessage, cb, {
+				...traversal,
+				pathsToSkip: new Set(reportedPaths)
+			});
 		};
 
 		if (!excludeExceptions) {
@@ -307,84 +360,92 @@ export class FileWalker {
 		}
 		const excludePattern = this.folderExcludePatterns.get(rootFolder)!;
 		const isReincludedByException = excludeExceptions && this.createExceptionRunFilter(folderQuery, excludePattern);
-		this.collectStdout(cmd, 'utf8', onMessage, (err: Error | null, stdout?: string, last?: boolean) => {
-			if (isRetrying) {
-				return;
-			}
-			if (err) {
-				done(err);
-				return;
-			}
-			if (this.isLimitHit) {
-				done();
-				return;
-			}
-
-			// Mac: uses NFD unicode form on disk, but we want NFC
-			const normalized = leftover + (isMac ? normalization.normalizeNFC(stdout || '') : stdout);
-			let relativeFiles = normalized.split('\n');
-
-			if (last) {
-				const n = relativeFiles.length;
-				relativeFiles[n - 1] = relativeFiles[n - 1].trim();
-				if (!relativeFiles[n - 1]) {
-					relativeFiles.pop();
+		this.collectStdout(
+			cmd,
+			'utf8',
+			onMessage,
+			(err: Error | null, stdout?: string, last?: boolean) => {
+				if (isRetrying) {
+					return;
 				}
-			} else {
-				leftover = relativeFiles.pop() || '';
-			}
+				if (err) {
+					done(err);
+					return;
+				}
+				if (this.isLimitHit) {
+					done();
+					return;
+				}
 
-			if (relativeFiles.length && relativeFiles[0].indexOf('\n') !== -1) {
-				done(new Error('Splitting up files failed'));
-				return;
-			}
+				// Mac: uses NFD unicode form on disk, but we want NFC
+				const normalized = leftover + (isMac ? normalization.normalizeNFC(stdout || '') : stdout);
+				let relativeFiles = normalized.split('\n');
 
-			if (pathsToSkip) {
-				relativeFiles = relativeFiles.filter(relativePath => !pathsToSkip.has(relativePath));
-			}
+				if (last) {
+					const n = relativeFiles.length;
+					relativeFiles[n - 1] = relativeFiles[n - 1].trim();
+					if (!relativeFiles[n - 1]) {
+						relativeFiles.pop();
+					}
+				} else {
+					leftover = relativeFiles.pop() || '';
+				}
 
-			if (isReincludedByException) {
-				relativeFiles = relativeFiles.filter(relativePath => !seenPaths?.has(relativePath) && isReincludedByException(relativePath));
-			}
+				if (relativeFiles.length && relativeFiles[0].indexOf('\n') !== -1) {
+					done(new Error('Splitting up files failed'));
+					return;
+				}
 
-			if (seenPaths) {
-				for (const relativePath of relativeFiles) {
-					// Exception runs only report excepted paths, so only those can be reported twice
-					if (excludeExceptions || excludePattern.isExcepted(relativePath)) {
-						seenPaths.add(relativePath);
+				if (pathsToSkip) {
+					relativeFiles = relativeFiles.filter(relativePath => !pathsToSkip.has(relativePath));
+				}
+
+				if (isReincludedByException) {
+					relativeFiles = relativeFiles.filter(relativePath => !seenPaths?.has(relativePath) && isReincludedByException(relativePath));
+				}
+
+				if (seenPaths) {
+					for (const relativePath of relativeFiles) {
+						// Exception runs only report excepted paths, so only those can be reported twice
+						if (excludeExceptions || excludePattern.isExcepted(relativePath)) {
+							seenPaths.add(relativePath);
+						}
 					}
 				}
-			}
 
-			this.cmdResultCount += relativeFiles.length;
+				this.cmdResultCount += relativeFiles.length;
 
-			if (noSiblingsClauses) {
-				for (const relativePath of relativeFiles) {
-					this.matchFile(reportResult, { base: rootFolder, relativePath, searchPath: this.getSearchPath(folderQuery, relativePath) });
-					if (this.isLimitHit) {
-						killCmd();
-						break;
+				if (noSiblingsClauses) {
+					for (const relativePath of relativeFiles) {
+						this.matchFile(reportResult, { base: rootFolder, relativePath, searchPath: this.getSearchPath(folderQuery, relativePath) });
+						if (this.isLimitHit) {
+							killCmd();
+							break;
+						}
 					}
+					if (last || this.isLimitHit) {
+						done();
+					}
+
+					return;
 				}
-				if (last || this.isLimitHit) {
+
+				// TODO: Optimize siblings clauses with ripgrep here.
+				this.addDirectoryEntries(folderQuery, tree, rootFolder, relativeFiles, reportResult);
+
+				if (last) {
+					this.matchDirectoryTree(tree, rootFolder, onResult);
 					done();
 				}
-
-				return;
-			}
-
-			// TODO: Optimize siblings clauses with ripgrep here.
-			this.addDirectoryEntries(folderQuery, tree, rootFolder, relativeFiles, reportResult);
-
-			if (last) {
-				this.matchDirectoryTree(tree, rootFolder, onResult);
-				done();
-			}
-		}, symlinkLoopDetector && (stderr => {
-			if (!isRetrying && !this.isCanceled && !this.isLimitHit && symlinkLoopDetector.handleStderr(stderr)) {
-				retryWithoutFollowingSymlinks();
-			}
-		}), !excludeExceptions);
+			},
+			symlinkLoopDetector &&
+				(stderr => {
+					if (!isRetrying && !this.isCanceled && !this.isLimitHit && symlinkLoopDetector.handleStderr(stderr)) {
+						retryWithoutFollowingSymlinks();
+					}
+				}),
+			!excludeExceptions
+		);
 	}
 
 	/**
@@ -392,13 +453,15 @@ export class FileWalker {
 	 * globs to ripgrep, so it applies the includes of the query and skips nested workspace folders here.
 	 */
 	private createExceptionRunFilter(folderQuery: IFolderQuery, excludePattern: AbsoluteAndRelativeParsedExpression): (relativePath: string) => boolean {
-		const includeExpression = this.config.includePattern || folderQuery.includePattern ? { ...this.config.includePattern, ...folderQuery.includePattern } : undefined;
+		const includeExpression =
+			this.config.includePattern || folderQuery.includePattern ? { ...this.config.includePattern, ...folderQuery.includePattern } : undefined;
 		const include = includeExpression && glob.parse(includeExpression, { ignoreCase: this.config.ignoreGlobCase });
 		const nestedRootFolders = this.nestedRootFolders.get(folderQuery.folder.fsPath) ?? [];
 
-		return relativePath => excludePattern.isExcepted(relativePath)
-			&& (!include || !!include(relativePath, path.basename(relativePath)))
-			&& !nestedRootFolders.some(nestedRootFolder => isEqualOrParent(relativePath, nestedRootFolder, this.config.ignoreGlobCase));
+		return relativePath =>
+			excludePattern.isExcepted(relativePath) &&
+			(!include || !!include(relativePath, path.basename(relativePath))) &&
+			!nestedRootFolders.some(nestedRootFolder => isEqualOrParent(relativePath, nestedRootFolder, this.config.ignoreGlobCase));
 	}
 
 	/**
@@ -431,26 +494,38 @@ export class FileWalker {
 	 */
 	readStdout(cmd: childProcess.ChildProcess, encoding: BufferEncoding, cb: (err: Error | null, stdout?: string) => void): void {
 		let all = '';
-		this.collectStdout(cmd, encoding, () => { }, (err: Error | null, stdout?: string, last?: boolean) => {
-			if (err) {
-				cb(err);
-				return;
-			}
+		this.collectStdout(
+			cmd,
+			encoding,
+			() => {},
+			(err: Error | null, stdout?: string, last?: boolean) => {
+				if (err) {
+					cb(err);
+					return;
+				}
 
-			all += stdout;
-			if (last) {
-				cb(null, all);
+				all += stdout;
+				if (last) {
+					cb(null, all);
+				}
 			}
-		});
+		);
 	}
 
 	/**
 	 * @param isExistsFromExitCode whether a successful exit means that a file exists, which is not the case when the results are filtered further
 	 */
-	private collectStdout(cmd: childProcess.ChildProcess, encoding: BufferEncoding, onMessage: (message: IProgressMessage) => void, cb: (err: Error | null, stdout?: string, last?: boolean) => void, onStderr?: (stderr: string) => void, isExistsFromExitCode = true): void {
+	private collectStdout(
+		cmd: childProcess.ChildProcess,
+		encoding: BufferEncoding,
+		onMessage: (message: IProgressMessage) => void,
+		cb: (err: Error | null, stdout?: string, last?: boolean) => void,
+		onStderr?: (stderr: string) => void,
+		isExistsFromExitCode = true
+	): void {
 		let onData = (err: Error | null, stdout?: string, last?: boolean) => {
 			if (err || last) {
-				onData = () => { };
+				onData = () => {};
 
 				this.cmdSW?.stop();
 			}
@@ -461,7 +536,7 @@ export class FileWalker {
 		if (cmd.stdout) {
 			// Should be non-null, but #38195
 			this.forwardData(cmd.stdout, encoding, onData);
-			cmd.stdout.once('data', () => gotData = true);
+			cmd.stdout.once('data', () => (gotData = true));
 		} else {
 			onMessage({ message: 'stdout is null' });
 		}
@@ -525,7 +600,13 @@ export class FileWalker {
 		return tree;
 	}
 
-	private addDirectoryEntries(folderQuery: IFolderQuery, { pathToEntries }: IDirectoryTree, base: string, relativeFiles: string[], onResult: (result: IRawFileMatch) => void) {
+	private addDirectoryEntries(
+		folderQuery: IFolderQuery,
+		{ pathToEntries }: IDirectoryTree,
+		base: string,
+		relativeFiles: string[],
+		onResult: (result: IRawFileMatch) => void
+	) {
 		// Support relative paths to files from a root resource (ignores excludes)
 		const filePatternMatch = this.filePattern && relativeFiles.find(f => strings.equals(f, this.filePattern, this.config.ignoreGlobCase));
 		if (filePatternMatch) {
@@ -548,7 +629,7 @@ export class FileWalker {
 				base,
 				relativePath,
 				basename,
-				searchPath: this.getSearchPath(folderQuery, relativePath),
+				searchPath: this.getSearchPath(folderQuery, relativePath)
 			});
 		};
 		relativeFiles.forEach(add);
@@ -576,7 +657,7 @@ export class FileWalker {
 					basename,
 					isDirectory: !!sub,
 					isParentExcluded,
-					hasSibling: !strings.equals(filePattern, basename, ignoreGlobCase) ? hasSibling : undefined,
+					hasSibling: !strings.equals(filePattern, basename, ignoreGlobCase) ? hasSibling : undefined
 				});
 				if (!isVisited) {
 					continue;
@@ -673,12 +754,16 @@ export class Engine implements ISearchEngine<IRawFileMatch> {
 		this.walker = new FileWalker(config);
 	}
 
-	search(onResult: (result: IRawFileMatch) => void, onProgress: (progress: IProgressMessage) => void, done: (error: Error | null, complete: ISearchEngineSuccess) => void): void {
+	search(
+		onResult: (result: IRawFileMatch) => void,
+		onProgress: (progress: IProgressMessage) => void,
+		done: (error: Error | null, complete: ISearchEngineSuccess) => void
+	): void {
 		this.walker.walk(this.folderQueries, this.extraFiles, this.numThreads, onResult, onProgress, (err: Error | null, isLimitHit: boolean) => {
 			done(err, {
 				limitHit: isLimitHit,
 				stats: this.walker.getStats(),
-				messages: [],
+				messages: []
 			});
 		});
 	}
@@ -697,7 +782,11 @@ class AbsoluteAndRelativeParsedExpression implements glob.IExcludeTreeEvaluator 
 	private absoluteParsedExpr: glob.ParsedExpression | undefined;
 	private relativeParsedExpr: glob.IParsedExcludeExpression | undefined;
 
-	constructor(public expression: glob.IExpression, private root: string, private ignoreCase?: boolean) {
+	constructor(
+		public expression: glob.IExpression,
+		private root: string,
+		private ignoreCase?: boolean
+	) {
 		this.init(expression);
 	}
 
@@ -735,8 +824,9 @@ class AbsoluteAndRelativeParsedExpression implements glob.IExcludeTreeEvaluator 
 	 * Whether the path matches an exclude pattern, ignoring exclude exceptions.
 	 */
 	matchesExclude(_path: string, basename?: string, hasSibling?: (name: string) => boolean) {
-		return this.relativeParsedExpr?.matchesExclude(_path, basename, hasSibling) ||
-			this.absoluteParsedExpr?.(path.join(this.root, _path), basename, hasSibling);
+		return (
+			this.relativeParsedExpr?.matchesExclude(_path, basename, hasSibling) || this.absoluteParsedExpr?.(path.join(this.root, _path), basename, hasSibling)
+		);
 	}
 
 	isExcepted(_path: string, basename?: string): boolean {
@@ -786,8 +876,7 @@ function rgErrorMsgForDisplay(msg: string): string | undefined {
 		return strings.uppercaseFirstLetter(lines[lines.length - 1].trim());
 	}
 
-	if (firstLine.startsWith('error parsing glob') ||
-		firstLine.startsWith('unsupported encoding')) {
+	if (firstLine.startsWith('error parsing glob') || firstLine.startsWith('unsupported encoding')) {
 		// Uppercase first letter
 		return firstLine.charAt(0).toUpperCase() + firstLine.substr(1);
 	}

@@ -23,9 +23,21 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { AICustomizationScope, AICustomizationScopes, AICustomizationSources, IAICustomizationWorkspaceService } from '../../common/aiCustomizationWorkspaceService.js';
+import {
+	AICustomizationScope,
+	AICustomizationScopes,
+	AICustomizationSources,
+	IAICustomizationWorkspaceService
+} from '../../common/aiCustomizationWorkspaceService.js';
 import { RecordedCustomizationMarketplaceInstallState } from '../../common/customizationMarketplaceInstallService.js';
-import { ICustomizationItem, ICustomizationItemProvider, ICustomizationOrganizationControl, ICustomizationSectionNotice, ICustomizationSourceFolder, isLegacyDeliveryGroupKey } from '../../common/customizationHarnessService.js';
+import {
+	ICustomizationItem,
+	ICustomizationItemProvider,
+	ICustomizationOrganizationControl,
+	ICustomizationSectionNotice,
+	ICustomizationSourceFolder,
+	isLegacyDeliveryGroupKey
+} from '../../common/customizationHarnessService.js';
 import { parseHooksFromFile } from '../../common/promptSyntax/hookCompatibility.js';
 import { formatHookCommandLabel } from '../../common/promptSyntax/hookSchema.js';
 import { HOOK_METADATA } from '../../common/promptSyntax/hookTypes.js';
@@ -172,9 +184,7 @@ export function getFriendlyName(filename: string): string {
 		.replace(/\.agent\.md$/i, '')
 		.replace(/\.md$/i, '');
 
-	name = name
-		.replace(/[-_]/g, ' ')
-		.replace(/\b\w/g, c => c.toUpperCase());
+	name = name.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 	return name || filename;
 }
@@ -188,7 +198,7 @@ export async function expandHookFileItems(
 	hookFileItems: readonly ICustomizationHookItem[],
 	workspaceService: IAICustomizationWorkspaceService,
 	fileService: IFileService,
-	pathService: IPathService,
+	pathService: IPathService
 ): Promise<ICustomizationItem[]> {
 	const items: ICustomizationItem[] = [];
 	const activeRoot = workspaceService.getActiveProjectRoot();
@@ -218,7 +228,7 @@ export async function expandHookFileItems(
 							uri: item.uri,
 							type: PromptsType.hook,
 							name: hookMeta?.label ?? entry.originalId,
-							description: truncatedCmd || localize('hookUnset', "(unset)"),
+							description: truncatedCmd || localize('hookUnset', '(unset)'),
 							enabled: item.enabled,
 							groupKey: item.groupKey,
 							scope: item.scope,
@@ -235,7 +245,7 @@ export async function expandHookFileItems(
 							badgeTooltip: item.badgeTooltip,
 							disabledReason: item.disabledReason,
 							organizationControl: item.organizationControl,
-							userInvocable: item.userInvocable,
+							userInvocable: item.userInvocable
 						});
 					}
 				}
@@ -262,8 +272,8 @@ export async function expandHookFileItems(
 export class AICustomizationItemNormalizer {
 	constructor(
 		private readonly labelService: ILabelService,
-		private readonly productService: IProductService,
-	) { }
+		private readonly productService: IProductService
+	) {}
 
 	normalizeItems(items: readonly ICustomizationItem[], promptType: PromptsType): IAICustomizationListItem[] {
 		const uriUseCounts = new ResourceMap<number>();
@@ -273,7 +283,11 @@ export class AICustomizationItemNormalizer {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	normalizeItem(item: ICustomizationSkillItem & ICustomizationHookItem, promptType: PromptsType, uriUseCounts = new ResourceMap<number>()): IAICustomizationListItem {
+	normalizeItem(
+		item: ICustomizationSkillItem & ICustomizationHookItem,
+		promptType: PromptsType,
+		uriUseCounts = new ResourceMap<number>()
+	): IAICustomizationListItem {
 		const { source, groupKey, isBuiltin, extensionId, pluginUri } = this.inferStorageAndGroup(item);
 		const scope = this.inferScope(item, source, isBuiltin);
 		const seenCount = uriUseCounts.get(item.uri) ?? 0;
@@ -285,9 +299,10 @@ export class AICustomizationItemNormalizer {
 			id: item.isHookAction && item.itemKey ? item.itemKey : `${item.uri.toString()}${duplicateSuffix}`,
 			uri: item.uri,
 			name: item.name,
-			filename: item.uri.scheme === Schemas.file || item.uri.scheme === Schemas.vscodeRemote
-				? this.labelService.getUriLabel(item.uri, { relative: isWorkspaceItem })
-				: basename(item.uri),
+			filename:
+				item.uri.scheme === Schemas.file || item.uri.scheme === Schemas.vscodeRemote
+					? this.labelService.getUriLabel(item.uri, { relative: isWorkspaceItem })
+					: basename(item.uri),
 			description: item.description,
 			source,
 			scope,
@@ -298,7 +313,8 @@ export class AICustomizationItemNormalizer {
 			groupKey,
 			pluginUri,
 			skillBundle: item.skillBundle,
-			displayName: item.skillBundle && item.name.startsWith(item.skillBundle.namePrefix) ? item.name.slice(item.skillBundle.namePrefix.length) : item.name,
+			displayName:
+				item.skillBundle && item.name.startsWith(item.skillBundle.namePrefix) ? item.name.slice(item.skillBundle.namePrefix.length) : item.name,
 			badge: item.badge,
 			badgeTooltip: item.badgeTooltip,
 			typeIcon: promptType === PromptsType.instructions && source ? sourceToIcon(source) : undefined,
@@ -306,11 +322,17 @@ export class AICustomizationItemNormalizer {
 			extensionId,
 			status: item.status,
 			statusMessage: item.statusMessage,
-			organizationControl: item.organizationControl,
+			organizationControl: item.organizationControl
 		};
 	}
 
-	private inferStorageAndGroup(item: ICustomizationItem): { source: AICustomizationSource; groupKey?: string; isBuiltin?: boolean; extensionId?: string; pluginUri?: URI } {
+	private inferStorageAndGroup(item: ICustomizationItem): {
+		source: AICustomizationSource;
+		groupKey?: string;
+		isBuiltin?: boolean;
+		extensionId?: string;
+		pluginUri?: URI;
+	} {
 		const groupKey = isLegacyDeliveryGroupKey(item.groupKey) ? undefined : item.groupKey;
 		const hasBuiltinStorage = item.source === AICustomizationSources.builtin;
 		const isBuiltin = groupKey === BUILTIN_STORAGE || hasBuiltinStorage;
@@ -349,7 +371,13 @@ export class AICustomizationItemNormalizer {
 		return AICustomizationScopes.fromSource(source);
 	}
 
-	private inferOrigin(item: ICustomizationItem, source: AICustomizationSource, scope: AICustomizationScope, pluginUri: URI | undefined, extensionId: string | undefined): IAICustomizationListItemOrigin | undefined {
+	private inferOrigin(
+		item: ICustomizationItem,
+		source: AICustomizationSource,
+		scope: AICustomizationScope,
+		pluginUri: URI | undefined,
+		extensionId: string | undefined
+	): IAICustomizationListItemOrigin | undefined {
 		if (item.origin) {
 			return { kind: item.origin.kind, id: `${item.origin.kind}:${item.origin.label ?? ''}`, label: item.origin.label };
 		}
@@ -392,7 +420,6 @@ export class AICustomizationItemNormalizer {
  * Item source backed by a session-scoped customization item provider.
  */
 export class ItemProviderItemSource extends Disposable implements IAICustomizationItemSource {
-
 	readonly onDidAICustomizationItemsChange: Event<void>;
 	private cachedPromise: Promise<readonly ICustomizationItem[] | undefined> | undefined;
 
@@ -403,18 +430,17 @@ export class ItemProviderItemSource extends Disposable implements IAICustomizati
 		private readonly workspaceService: IAICustomizationWorkspaceService,
 		private readonly fileService: IFileService,
 		private readonly pathService: IPathService,
-		private readonly itemNormalizer: AICustomizationItemNormalizer,
+		private readonly itemNormalizer: AICustomizationItemNormalizer
 	) {
 		super();
-		this.onDidAICustomizationItemsChange = Event.any(
-			this.itemProvider.onDidChange,
-			this.promptsService.onDidChangeSkills
-		);
+		this.onDidAICustomizationItemsChange = Event.any(this.itemProvider.onDidChange, this.promptsService.onDidChangeSkills);
 
 		// Invalidate cache when provider or skills change
-		this._register(this.onDidAICustomizationItemsChange(() => {
-			this.cachedPromise = undefined;
-		}));
+		this._register(
+			this.onDidAICustomizationItemsChange(() => {
+				this.cachedPromise = undefined;
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -443,9 +469,7 @@ export class ItemProviderItemSource extends Disposable implements IAICustomizati
 			// Plugin hooks are pre-expanded by plugin manifests — skip re-expansion.
 			const toExpand = hookItems.filter(item => item.source !== AICustomizationSources.plugin);
 			const preExpanded = hookItems.filter(item => item.source === AICustomizationSources.plugin);
-			const expanded = await expandHookFileItems(
-				toExpand, this.workspaceService, this.fileService, this.pathService,
-			);
+			const expanded = await expandHookFileItems(toExpand, this.workspaceService, this.fileService, this.pathService);
 			providerItems = [...expanded, ...preExpanded];
 		} else {
 			providerItems = allItems.filter(item => item.type === promptType);
@@ -486,12 +510,16 @@ export class ItemProviderItemSource extends Disposable implements IAICustomizati
 	 * skills, so `builtinPaths` is empty and the items are returned unchanged.
 	 */
 	private async mergeBuiltinSkills(items: readonly IAICustomizationListItem[], promptType: PromptsType): Promise<IAICustomizationListItem[]> {
-		const builtinPaths: readonly { uri: URI; name?: string; description?: string }[] = await this.promptsService.listPromptFilesForStorage(PromptsType.skill, PromptsStorage.builtIn, CancellationToken.None);
+		const builtinPaths: readonly { uri: URI; name?: string; description?: string }[] = await this.promptsService.listPromptFilesForStorage(
+			PromptsType.skill,
+			PromptsStorage.builtIn,
+			CancellationToken.None
+		);
 		if (builtinPaths.length === 0) {
 			return [...items];
 		}
 
-		const builtinUris = new ResourceMap<typeof builtinPaths[number]>();
+		const builtinUris = new ResourceMap<(typeof builtinPaths)[number]>();
 		for (const p of builtinPaths) {
 			builtinUris.set(p.uri, p);
 		}
@@ -534,7 +562,7 @@ export class ItemProviderItemSource extends Disposable implements IAICustomizati
 				enabled: !disabledPromptFiles.has(p.uri),
 				extensionId: undefined,
 				pluginUri: undefined,
-				userInvocable: true,
+				userInvocable: true
 			};
 			appended.push(this.itemNormalizer.normalizeItem(builtinItem, promptType, uriUseCounts));
 		}
@@ -551,17 +579,14 @@ export class ItemProviderItemSource extends Disposable implements IAICustomizati
 			}
 		}
 
-		return items.map(item => item.description ? item : { ...item, description: descriptionsByUri.get(item.uri.toString()) });
+		return items.map(item => (item.description ? item : { ...item, description: descriptionsByUri.get(item.uri.toString()) }));
 	}
 }
 
 export class EmptyItemProviderItemSource extends Disposable implements IAICustomizationItemSource {
-
 	readonly onDidAICustomizationItemsChange = Event.None;
 
-	constructor(
-		readonly sessionResource: URI,
-	) {
+	constructor(readonly sessionResource: URI) {
 		super();
 	}
 
@@ -583,7 +608,6 @@ export class EmptyItemProviderItemSource extends Disposable implements IAICustom
 }
 
 export class PureItemProviderItemSource extends Disposable implements IAICustomizationItemSource {
-
 	readonly onDidAICustomizationItemsChange: Event<void>;
 	// Caches the raw, unfiltered items returned by the provider so each
 	// `fetchAICustomizationItems` call can apply its own `promptType` filter.
@@ -596,15 +620,17 @@ export class PureItemProviderItemSource extends Disposable implements IAICustomi
 	constructor(
 		readonly sessionResource: URI,
 		private readonly itemProvider: ICustomizationItemProvider,
-		private readonly itemNormalizer: AICustomizationItemNormalizer,
+		private readonly itemNormalizer: AICustomizationItemNormalizer
 	) {
 		super();
 		this.onDidAICustomizationItemsChange = this.itemProvider.onDidChange;
 
 		// Invalidate cache when the provider changes
-		this._register(this.itemProvider.onDidChange(() => {
-			this.cachedPromise = undefined;
-		}));
+		this._register(
+			this.itemProvider.onDidChange(() => {
+				this.cachedPromise = undefined;
+			})
+		);
 	}
 
 	async fetchProviderItems(): Promise<readonly ICustomizationItem[]> {
@@ -642,7 +668,5 @@ export class PureItemProviderItemSource extends Disposable implements IAICustomi
 		return (await this.itemProvider.provideSectionNotices?.(this.sessionResource, promptType, CancellationToken.None)) ?? [];
 	}
 }
-
-
 
 // #endregion

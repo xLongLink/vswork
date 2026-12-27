@@ -36,7 +36,6 @@ export interface INotebookVariableElement {
 }
 
 export class NotebookVariableDataSource implements IAsyncDataSource<INotebookScope, INotebookVariableElement> {
-
 	private cancellationTokenSource: CancellationTokenSource;
 
 	constructor(private readonly notebookKernelService: INotebookKernelService) {
@@ -66,7 +65,6 @@ export class NotebookVariableDataSource implements IAsyncDataSource<INotebookSco
 	private async getVariables(parent: INotebookVariableElement): Promise<INotebookVariableElement[]> {
 		const selectedKernel = this.notebookKernelService.getMatchingKernel(parent.notebook).selected;
 		if (selectedKernel && selectedKernel.hasVariableProvider) {
-
 			let children: INotebookVariableElement[] = [];
 			if (parent.hasNamedChildren) {
 				const variables = selectedKernel.provideVariables(parent.notebook.uri, parent.extHostId, 'named', 0, this.cancellationTokenSource.token);
@@ -88,7 +86,6 @@ export class NotebookVariableDataSource implements IAsyncDataSource<INotebookSco
 		const childNodes: INotebookVariableElement[] = [];
 
 		if (parent.indexedChildrenCount > variablePageSize) {
-
 			const nestedPageSize = Math.floor(Math.max(parent.indexedChildrenCount / variablePageSize, 100));
 
 			const indexedChildCountLimit = 1_000_000;
@@ -119,15 +116,20 @@ export class NotebookVariableDataSource implements IAsyncDataSource<INotebookSco
 					notebook: parent.notebook,
 					id: parent.id + `${last + 1}`,
 					extHostId: parent.extHostId,
-					name: localize('notebook.indexedChildrenLimitReached', "Display limit reached"),
+					name: localize('notebook.indexedChildrenLimitReached', 'Display limit reached'),
 					value: '',
 					indexedChildrenCount: 0,
 					hasNamedChildren: false
 				});
 			}
-		}
-		else if (parent.indexedChildrenCount > 0) {
-			const variables = kernel.provideVariables(parent.notebook.uri, parent.extHostId, 'indexed', parent.indexStart ?? 0, this.cancellationTokenSource.token);
+		} else if (parent.indexedChildrenCount > 0) {
+			const variables = kernel.provideVariables(
+				parent.notebook.uri,
+				parent.extHostId,
+				'indexed',
+				parent.indexStart ?? 0,
+				this.cancellationTokenSource.token
+			);
 
 			for await (const variable of variables) {
 				childNodes.push(this.createVariableElement(variable, parent.notebook));
@@ -135,7 +137,6 @@ export class NotebookVariableDataSource implements IAsyncDataSource<INotebookSco
 					break;
 				}
 			}
-
 		}
 		return childNodes;
 	}

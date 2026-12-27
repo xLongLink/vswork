@@ -21,26 +21,68 @@ import { localize, localize2 } from '../../../../nls.js';
 import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
 import { MenuEntryActionViewItem } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { Action2, MenuId, MenuItemAction, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID, AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID, AGENT_HOST_SYNC_CHANGESET_OPERATION_ID } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
+import {
+	AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID,
+	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
+	AGENT_HOST_SYNC_CHANGESET_OPERATION_ID
+} from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationNode,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { DIFF_VIEW_MODE_INLINE_TEMPORARY, SET_DIFF_VIEW_MODE_AUTOMATIC, SET_DIFF_VIEW_MODE_INLINE, SET_DIFF_VIEW_MODE_SIDE_BY_SIDE, TOGGLE_DIFF_SIDE_BY_SIDE } from '../../../browser/parts/editor/diffEditorCommands.js';
-import { ActiveEditorContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext, TextCompareEditorActiveContext } from '../../../common/contextkeys.js';
+import {
+	DIFF_VIEW_MODE_INLINE_TEMPORARY,
+	SET_DIFF_VIEW_MODE_AUTOMATIC,
+	SET_DIFF_VIEW_MODE_INLINE,
+	SET_DIFF_VIEW_MODE_SIDE_BY_SIDE,
+	TOGGLE_DIFF_SIDE_BY_SIDE
+} from '../../../browser/parts/editor/diffEditorCommands.js';
+import {
+	ActiveEditorContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext,
+	TextCompareEditorActiveContext
+} from '../../../common/contextkeys.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IEditorCommandsContext, IEditorPane, isEditorCommandsContext } from '../../../common/editor.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ISessionHostService } from '../../../services/sessions/browser/sessionHost.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IDiffEditorOptionsService, SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING, SessionsDiffViewModeContext, SessionsWordWrap } from '../../../services/editor/common/diffEditorOptionsService.js';
-import { IChat, ISession, ISessionChangeset, ISessionChangesetOperation, ISessionFileChange, SessionChangesetOperationScope, SessionChangesetOperationStatus, SessionStatus, UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../services/sessions/common/session.js';
+import {
+	IDiffEditorOptionsService,
+	SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING,
+	SessionsDiffViewModeContext,
+	SessionsWordWrap
+} from '../../../services/editor/common/diffEditorOptionsService.js';
+import {
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	ISessionFileChange,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	SessionStatus,
+	UNCOMMITTED_CHANGES_CHANGESET_ID
+} from '../../../services/sessions/common/session.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { readTransientState, writeTransientState } from '../../codeEditor/browser/toggleWordWrap.js';
 import { ToggleSyncSplitViewAction } from '../../multiDiffEditor/browser/actions.js';
 import { MultiDiffEditor } from '../../multiDiffEditor/browser/multiDiffEditor.js';
-import { MultiDiffEditorFileListAvailableContext, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListPositionContext, MultiDiffEditorFileListViewModeContext, TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID } from '../../multiDiffEditor/common/multiDiffEditor.js';
+import {
+	MultiDiffEditorFileListAvailableContext,
+	MultiDiffEditorFileListEnabledContext,
+	MultiDiffEditorFileListPositionContext,
+	MultiDiffEditorFileListViewModeContext,
+	TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID
+} from '../../multiDiffEditor/common/multiDiffEditor.js';
 import { Menus } from '../../sessions/browser/menus.js';
 import { resolveSessionCommandTarget } from '../../sessions/browser/sessionCommandTarget.js';
 import { getChangesOfSession, IChangesSessionObservables, IChangesViewService } from '../../sessions/common/changesViewService.js';
@@ -52,37 +94,17 @@ import { ChangesetReviewedFilesContext, ChangesetReviewSupportContext, mainWindo
 import { ISessionActionContextKeysSource, registerSessionActionContextKeyBinder } from './sessionActionContextKeys.js';
 import { CHANGESET_REVIEW_ACTION_ID, getFileActionEditorPane, IChangesEditorFileActionContext, SessionChangesEditor } from './sessionChangesEditor.js';
 
-const agentsChangesEditorActive = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	ActiveEditorContext.isEqualTo(SessionChangesEditor.ID)
-);
+const agentsChangesEditorActive = ContextKeyExpr.and(IsSessionsWindowContext, ActiveEditorContext.isEqualTo(SessionChangesEditor.ID));
 
-const desktopFileDiffEditorActive = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	DesktopDiffEditorInputActiveContext,
-	DesktopLayoutContext
-);
+const desktopFileDiffEditorActive = ContextKeyExpr.and(IsSessionsWindowContext, DesktopDiffEditorInputActiveContext, DesktopLayoutContext);
 
-const agentsTextDiffEditorActive = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	TextCompareEditorActiveContext
-);
+const agentsTextDiffEditorActive = ContextKeyExpr.and(IsSessionsWindowContext, TextCompareEditorActiveContext);
 
-const agentsMultiDiffEditorActive = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	ActiveEditorContext.isEqualTo(MultiDiffEditor.ID)
-);
+const agentsMultiDiffEditorActive = ContextKeyExpr.and(IsSessionsWindowContext, ActiveEditorContext.isEqualTo(MultiDiffEditor.ID));
 
-const agentsDiffEditorActive = ContextKeyExpr.or(
-	agentsChangesEditorActive,
-	agentsTextDiffEditorActive,
-	agentsMultiDiffEditorActive
-);
+const agentsDiffEditorActive = ContextKeyExpr.or(agentsChangesEditorActive, agentsTextDiffEditorActive, agentsMultiDiffEditorActive);
 
-const agentsMultiDiffEditorsActive = ContextKeyExpr.or(
-	agentsChangesEditorActive,
-	agentsMultiDiffEditorActive
-);
+const agentsMultiDiffEditorsActive = ContextKeyExpr.or(agentsChangesEditorActive, agentsMultiDiffEditorActive);
 
 export const desktopChangesEditorActive = ContextKeyExpr.and(agentsChangesEditorActive, DesktopLayoutContext);
 const desktopTextDiffEditorActive = ContextKeyExpr.and(agentsTextDiffEditorActive, DesktopLayoutContext);
@@ -94,38 +116,21 @@ const editorAreaVisible = MainEditorAreaVisibleContext;
 // Title-bar (tab-row) gate that does NOT require the editor content area to be
 // visible, so session-level title actions (e.g. Create Pull Request) stay available
 // when the editor area is closed but the docked tab bar is still shown.
-const desktopChangesEditorTitle = ContextKeyExpr.and(
-	desktopChangesEditorActive,
-	IsTopRightEditorGroupContext
-);
+const desktopChangesEditorTitle = ContextKeyExpr.and(desktopChangesEditorActive, IsTopRightEditorGroupContext);
 
-const desktopChangesEditorTitleVisible = ContextKeyExpr.and(
-	desktopChangesEditorTitle,
-	editorAreaVisible
-);
+const desktopChangesEditorTitleVisible = ContextKeyExpr.and(desktopChangesEditorTitle, editorAreaVisible);
 
 export const desktopDiffEditorTitle = ContextKeyExpr.and(
 	ContextKeyExpr.or(desktopChangesEditorActive, desktopFileDiffEditorActive),
 	IsTopRightEditorGroupContext
 );
 
-const desktopTextDiffEditorTitle = ContextKeyExpr.and(
-	desktopTextDiffEditorActive,
-	IsTopRightEditorGroupContext
-);
+const desktopTextDiffEditorTitle = ContextKeyExpr.and(desktopTextDiffEditorActive, IsTopRightEditorGroupContext);
 
-export const desktopMultiDiffEditorTitle = ContextKeyExpr.and(
-	agentsMultiDiffEditorActive,
-	DesktopLayoutContext,
-	IsTopRightEditorGroupContext
-);
+export const desktopMultiDiffEditorTitle = ContextKeyExpr.and(agentsMultiDiffEditorActive, DesktopLayoutContext, IsTopRightEditorGroupContext);
 
 const desktopDiffEditorTitleVisible = ContextKeyExpr.and(
-	ContextKeyExpr.or(
-		desktopChangesEditorTitle,
-		desktopTextDiffEditorTitle,
-		desktopMultiDiffEditorTitle
-	),
+	ContextKeyExpr.or(desktopChangesEditorTitle, desktopTextDiffEditorTitle, desktopMultiDiffEditorTitle),
 	editorAreaVisible
 );
 
@@ -141,7 +146,7 @@ const editorWindowChangesEditorHeader = ContextKeyExpr.and(
 	IsSessionsWindowContext.negate(),
 	ActiveEditorContext.isEqualTo(SessionChangesEditor.ID),
 	SessionChangesEditorDrawsHeaderContext,
-	ChatContextKeys.enabled,
+	ChatContextKeys.enabled
 );
 
 const changesEditorHeaderVisible = ContextKeyExpr.or(desktopChangesEditorTitleVisible, editorWindowChangesEditorHeader);
@@ -155,10 +160,7 @@ const changesEditorFileActionsAvailable = ContextKeyExpr.or(SessionChangesEditor
 export function wordWrapToggled(settingId: string) {
 	return ContextKeyExpr.or(
 		ContextKeyExpr.equals(`config.${settingId}`, 'on'),
-		ContextKeyExpr.and(
-			ContextKeyExpr.equals(`config.${settingId}`, 'inherit'),
-			ContextKeyExpr.notEquals('config.editor.wordWrap', 'off'),
-		),
+		ContextKeyExpr.and(ContextKeyExpr.equals(`config.${settingId}`, 'inherit'), ContextKeyExpr.notEquals('config.editor.wordWrap', 'off'))
 	);
 }
 
@@ -168,25 +170,29 @@ class ToggleSessionsDiffEditorWordWrapAction extends Action2 {
 	constructor() {
 		super({
 			id: ToggleSessionsDiffEditorWordWrapAction.ID,
-			title: localize2('agentSessions.diffEditorWordWrap', "Word Wrap"),
+			title: localize2('agentSessions.diffEditorWordWrap', 'Word Wrap'),
 			f1: false,
-			menu: [{
-				id: Menus.SessionsEditorTitle,
-				group: '1_diff',
-				order: 20,
-				when: ContextKeyExpr.and(desktopMultiDiffEditorTitle, MainEditorAreaVisibleContext),
-			}, {
-				id: Menus.SessionsEditorHeaderSecondary,
-				group: 'secondary/1_diff',
-				order: 20,
-				when: changesEditorHeaderVisible,
-			}, {
-				id: MenuId.EditorTitle,
-				group: '1_diff',
-				order: 20,
-				when: ContextKeyExpr.and(agentsMultiDiffEditorsActive, DesktopLayoutContext.negate()),
-			}],
-			toggled: wordWrapToggled(SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING),
+			menu: [
+				{
+					id: Menus.SessionsEditorTitle,
+					group: '1_diff',
+					order: 20,
+					when: ContextKeyExpr.and(desktopMultiDiffEditorTitle, MainEditorAreaVisibleContext)
+				},
+				{
+					id: Menus.SessionsEditorHeaderSecondary,
+					group: 'secondary/1_diff',
+					order: 20,
+					when: changesEditorHeaderVisible
+				},
+				{
+					id: MenuId.EditorTitle,
+					group: '1_diff',
+					order: 20,
+					when: ContextKeyExpr.and(agentsMultiDiffEditorsActive, DesktopLayoutContext.negate())
+				}
+			],
+			toggled: wordWrapToggled(SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING)
 		});
 	}
 
@@ -206,22 +212,14 @@ export async function toggleSessionsWordWrap(accessor: ServicesAccessor, target:
 	const codeEditorService = accessor.get(ICodeEditorService);
 	const optionsService = accessor.get(IDiffEditorOptionsService);
 	const editorService = accessor.get(IEditorService);
-	const activeEditorPane = context
-		? accessor.get(IEditorGroupsService).getGroup(context.groupId)?.activeEditorPane
-		: editorService.activeEditorPane;
+	const activeEditorPane = context ? accessor.get(IEditorGroupsService).getGroup(context.groupId)?.activeEditorPane : editorService.activeEditorPane;
 	const activeControl = activeEditorPane?.getControl();
 	const diffEditor = target === 'diffEditor' && isDiffEditor(activeControl) ? activeControl : null;
-	const codeEditor = target === 'editor' && isCodeEditor(activeControl)
-		? activeControl
-		: diffEditor?.getModifiedEditor() ?? null;
+	const codeEditor = target === 'editor' && isCodeEditor(activeControl) ? activeControl : (diffEditor?.getModifiedEditor() ?? null);
 	const wordWrap = target === 'editor' ? optionsService.editorWordWrap.get() : optionsService.diffEditorWordWrap.get();
 	const inheritedWordWrap = accessor.get(IConfigurationService).getValue<'off' | 'on' | 'wordWrapColumn' | 'bounded'>('editor.wordWrap');
-	const isWordWrapEnabled = wordWrap === 'on' || wordWrap === 'inherit' && inheritedWordWrap !== 'off';
-	const editors = codeEditor
-		? diffEditor
-			? [diffEditor.getOriginalEditor(), diffEditor.getModifiedEditor()]
-			: [codeEditor]
-		: [];
+	const isWordWrapEnabled = wordWrap === 'on' || (wordWrap === 'inherit' && inheritedWordWrap !== 'off');
+	const editors = codeEditor ? (diffEditor ? [diffEditor.getOriginalEditor(), diffEditor.getModifiedEditor()] : [codeEditor]) : [];
 	const nextWordWrap: SessionsWordWrap = isWordWrapEnabled ? 'off' : 'on';
 	if (target === 'editor') {
 		await optionsService.setEditorWordWrap(nextWordWrap);
@@ -248,26 +246,26 @@ registerAction2(ToggleSessionsDiffEditorWordWrapAction);
 const resizeAllDiffsTogether = {
 	id: ToggleSyncSplitViewAction.ID,
 	title: ToggleSyncSplitViewAction.TITLE,
-	toggled: ToggleSyncSplitViewAction.TOGGLED,
+	toggled: ToggleSyncSplitViewAction.TOGGLED
 };
 const notInlineDiffView = SessionsDiffViewModeContext.notEqualsTo('inline');
 MenuRegistry.appendMenuItem(Menus.SessionsEditorTitle, {
 	command: resizeAllDiffsTogether,
 	group: '1_diff',
 	order: 25,
-	when: ContextKeyExpr.and(desktopMultiDiffEditorTitle, MainEditorAreaVisibleContext, notInlineDiffView),
+	when: ContextKeyExpr.and(desktopMultiDiffEditorTitle, MainEditorAreaVisibleContext, notInlineDiffView)
 });
 MenuRegistry.appendMenuItem(Menus.SessionsEditorHeaderSecondary, {
 	command: resizeAllDiffsTogether,
 	group: 'secondary/1_diff',
 	order: 25,
-	when: ContextKeyExpr.and(changesEditorHeaderVisible, notInlineDiffView),
+	when: ContextKeyExpr.and(changesEditorHeaderVisible, notInlineDiffView)
 });
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	command: resizeAllDiffsTogether,
 	group: '1_diff',
 	order: 25,
-	when: ContextKeyExpr.and(agentsMultiDiffEditorsActive, DesktopLayoutContext.negate(), notInlineDiffView),
+	when: ContextKeyExpr.and(agentsMultiDiffEditorsActive, DesktopLayoutContext.negate(), notInlineDiffView)
 });
 
 class CollapseAllSessionChangesDiffsAction extends Action2 {
@@ -276,16 +274,14 @@ class CollapseAllSessionChangesDiffsAction extends Action2 {
 	constructor() {
 		super({
 			id: CollapseAllSessionChangesDiffsAction.ID,
-			title: localize2('agentSessions.collapseAllDiffs', "Collapse All Diffs"),
+			title: localize2('agentSessions.collapseAllDiffs', 'Collapse All Diffs'),
 			icon: Codicon.collapseAll,
 			f1: false,
 			menu: {
 				id: Menus.SessionsEditorHeaderSecondary,
 				group: 'secondary/1_diff',
 				order: 10,
-				when: ContextKeyExpr.and(
-					changesEditorHeaderVisible,
-					ContextKeyExpr.not('multiDiffEditorAllCollapsed'))
+				when: ContextKeyExpr.and(changesEditorHeaderVisible, ContextKeyExpr.not('multiDiffEditorAllCollapsed'))
 			}
 		});
 	}
@@ -307,7 +303,7 @@ class ExpandAllSessionChangesDiffsAction extends Action2 {
 	constructor() {
 		super({
 			id: ExpandAllSessionChangesDiffsAction.ID,
-			title: localize2('agentSessions.expandAllDiffs', "Expand All Diffs"),
+			title: localize2('agentSessions.expandAllDiffs', 'Expand All Diffs'),
 			icon: Codicon.expandAll,
 			f1: false,
 			menu: {
@@ -317,8 +313,10 @@ class ExpandAllSessionChangesDiffsAction extends Action2 {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.or(
 						ContextKeyExpr.and(desktopChangesEditorActive, IsTopRightEditorGroupContext, editorAreaVisible),
-						editorWindowChangesEditorHeader),
-					ContextKeyExpr.has('multiDiffEditorAllCollapsed'))
+						editorWindowChangesEditorHeader
+					),
+					ContextKeyExpr.has('multiDiffEditorAllCollapsed')
+				)
 			}
 		});
 	}
@@ -341,71 +339,68 @@ registerAction2(ExpandAllSessionChangesDiffsAction);
 
 MenuRegistry.appendMenuItem(Menus.SessionsEditorTitle, {
 	submenu: Menus.SessionsDiffEditorView,
-	title: localize('diffView', "Diff View"),
+	title: localize('diffView', 'Diff View'),
 	group: '1_diff',
 	order: 30,
-	when: ContextKeyExpr.and(desktopDiffEditorTitleVisible, notChangesEditor),
+	when: ContextKeyExpr.and(desktopDiffEditorTitleVisible, notChangesEditor)
 });
 MenuRegistry.appendMenuItem(Menus.SessionsEditorHeaderSecondary, {
 	submenu: Menus.SessionsDiffEditorView,
-	title: localize('diffView', "Diff View"),
+	title: localize('diffView', 'Diff View'),
 	group: 'secondary/1_diff',
 	order: 30,
-	when: changesEditorHeaderVisible,
+	when: changesEditorHeaderVisible
 });
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	submenu: Menus.SessionsDiffEditorView,
-	title: localize('diffView', "Diff View"),
+	title: localize('diffView', 'Diff View'),
 	group: '1_diff',
 	order: 10,
-	when: ContextKeyExpr.and(agentsDiffEditorActive, DesktopLayoutContext.negate()),
+	when: ContextKeyExpr.and(agentsDiffEditorActive, DesktopLayoutContext.negate())
 });
 MenuRegistry.appendMenuItem(Menus.SessionsDiffEditorView, {
 	command: {
 		id: SET_DIFF_VIEW_MODE_INLINE,
-		title: localize('diffView.inline', "Inline"),
-		toggled: SessionsDiffViewModeContext.isEqualTo('inline'),
+		title: localize('diffView.inline', 'Inline'),
+		toggled: SessionsDiffViewModeContext.isEqualTo('inline')
 	},
 	group: '1_view',
-	order: 1,
+	order: 1
 });
 MenuRegistry.appendMenuItem(Menus.SessionsDiffEditorView, {
 	command: {
 		id: SET_DIFF_VIEW_MODE_SIDE_BY_SIDE,
-		title: localize('diffView.sideBySide', "Side by Side"),
-		toggled: SessionsDiffViewModeContext.isEqualTo('sideBySide'),
+		title: localize('diffView.sideBySide', 'Side by Side'),
+		toggled: SessionsDiffViewModeContext.isEqualTo('sideBySide')
 	},
 	group: '1_view',
-	order: 2,
+	order: 2
 });
 for (const [title, when] of [
-	[localize('diffView.automaticSideBySide', "Automatic (Currently Side by Side)"), EditorContextKeys.diffEditorAutomaticRenderSideBySide],
-	[localize('diffView.automaticInline', "Automatic (Currently Inline)"), EditorContextKeys.diffEditorAutomaticRenderSideBySide.toNegated()],
+	[localize('diffView.automaticSideBySide', 'Automatic (Currently Side by Side)'), EditorContextKeys.diffEditorAutomaticRenderSideBySide],
+	[localize('diffView.automaticInline', 'Automatic (Currently Inline)'), EditorContextKeys.diffEditorAutomaticRenderSideBySide.toNegated()]
 ] as const) {
 	MenuRegistry.appendMenuItem(Menus.SessionsDiffEditorView, {
 		command: {
 			id: SET_DIFF_VIEW_MODE_AUTOMATIC,
 			title,
-			toggled: ContextKeyExpr.and(
-				SessionsDiffViewModeContext.isEqualTo('automatic'),
-				EditorContextKeys.diffEditorTemporaryInlineMode.toNegated(),
-			),
+			toggled: ContextKeyExpr.and(SessionsDiffViewModeContext.isEqualTo('automatic'), EditorContextKeys.diffEditorTemporaryInlineMode.toNegated())
 		},
 		group: '1_view',
 		order: 3,
-		when,
+		when
 	});
 }
 MenuRegistry.appendMenuItem(Menus.SessionsDiffEditorView, {
 	command: {
 		id: DIFF_VIEW_MODE_INLINE_TEMPORARY,
-		title: localize('diffView.inlineTemporary', "Inline (Temporary)"),
+		title: localize('diffView.inlineTemporary', 'Inline (Temporary)'),
 		toggled: EditorContextKeys.diffEditorTemporaryInlineMode,
-		precondition: ContextKeyExpr.false(),
+		precondition: ContextKeyExpr.false()
 	},
 	group: '1_view',
 	order: 4,
-	when: EditorContextKeys.diffEditorTemporaryInlineMode,
+	when: EditorContextKeys.diffEditorTemporaryInlineMode
 });
 
 // Where the Changes editor draws its header row itself, Toggle Files shows or hides its changed files list, with a dropdown
@@ -413,49 +408,61 @@ MenuRegistry.appendMenuItem(Menus.SessionsDiffEditorView, {
 // header row of the Agents window.
 MenuRegistry.appendMenuItem(Menus.SessionsEditorHeaderSecondary, {
 	submenu: Menus.ChangesEditorFileListToggle,
-	title: localize2('filesViewAndPosition', "Files View & Position"),
+	title: localize2('filesViewAndPosition', 'Files View & Position'),
 	icon: Codicon.listFlat,
 	isSplitButton: { excludePrimaryActionFromDropdown: true },
 	group: 'navigation',
 	order: 20,
-	when: ContextKeyExpr.and(editorWindowChangesEditorHeader, MultiDiffEditorFileListAvailableContext),
+	when: ContextKeyExpr.and(editorWindowChangesEditorHeader, MultiDiffEditorFileListAvailableContext)
 });
 MenuRegistry.appendMenuItems([
 	{
-		id: Menus.ChangesEditorFileListToggle, item: {
-			command: { id: TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID, title: localize2('toggleFileList', "Toggle Files"), icon: Codicon.listFlat, toggled: MultiDiffEditorFileListEnabledContext },
+		id: Menus.ChangesEditorFileListToggle,
+		item: {
+			command: {
+				id: TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID,
+				title: localize2('toggleFileList', 'Toggle Files'),
+				icon: Codicon.listFlat,
+				toggled: MultiDiffEditorFileListEnabledContext
+			},
 			group: 'navigation',
-			order: 1,
+			order: 1
 		}
 	},
-	...([
-		['multiDiffEditor.viewFileListAsList', localize2('fileListViewAsList', "View as List"), 'list', 1],
-		['multiDiffEditor.viewFileListAsTree', localize2('fileListViewAsTree', "View as Tree"), 'tree', 2],
-	] as const).map(([id, title, viewMode, order]) => ({
-		id: Menus.ChangesEditorFileListToggle, item: {
+	...(
+		[
+			['multiDiffEditor.viewFileListAsList', localize2('fileListViewAsList', 'View as List'), 'list', 1],
+			['multiDiffEditor.viewFileListAsTree', localize2('fileListViewAsTree', 'View as Tree'), 'tree', 2]
+		] as const
+	).map(([id, title, viewMode, order]) => ({
+		id: Menus.ChangesEditorFileListToggle,
+		item: {
 			command: { id, title, toggled: MultiDiffEditorFileListViewModeContext.isEqualTo(viewMode) },
 			group: '1_view',
-			order,
+			order
 		}
 	})),
-	...([
-		['multiDiffEditor.positionFileListLeft', localize2('fileListPositionLeft', "Left"), 'left', 1],
-		['multiDiffEditor.positionFileListRight', localize2('fileListPositionRight', "Right"), 'right', 2],
-	] as const).map(([id, title, position, order]) => ({
-		id: Menus.ChangesEditorFileListToggle, item: {
+	...(
+		[
+			['multiDiffEditor.positionFileListLeft', localize2('fileListPositionLeft', 'Left'), 'left', 1],
+			['multiDiffEditor.positionFileListRight', localize2('fileListPositionRight', 'Right'), 'right', 2]
+		] as const
+	).map(([id, title, position, order]) => ({
+		id: Menus.ChangesEditorFileListToggle,
+		item: {
 			command: { id, title, toggled: MultiDiffEditorFileListPositionContext.isEqualTo(position) },
 			group: '2_organize',
-			order,
+			order
 		}
-	})),
+	}))
 ]);
 
 // Discoverable in the command palette while a Changes diff editor is visible.
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 	command: {
 		id: TOGGLE_DIFF_SIDE_BY_SIDE,
-		title: localize2('togglePreferredDiffView', "Toggle Preferred Diff View"),
-		category: localize2('changes', "Changes"),
+		title: localize2('togglePreferredDiffView', 'Toggle Preferred Diff View'),
+		category: localize2('changes', 'Changes')
 	},
 	when: ContextKeyExpr.or(agentsDiffEditorActive, editorWindowChangesEditorHeader)
 });
@@ -477,7 +484,6 @@ function getWorkspaceResource(resource: URI, changes: readonly ISessionFileChang
  * when the same changes are shown in the generic multi-file diff editor.
  */
 class OpenChangedFileAction extends Action2 {
-
 	static readonly ID = 'workbench.agentSessions.changes.openFile';
 
 	constructor() {
@@ -490,8 +496,8 @@ class OpenChangedFileAction extends Action2 {
 				id: MenuId.MultiDiffEditorFileToolbar,
 				when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(SessionChangesEditor.ID), changesEditorFileActionsAvailable),
 				group: 'navigation',
-				order: 22,
-			},
+				order: 22
+			}
 		});
 	}
 
@@ -510,12 +516,17 @@ class OpenChangedFileAction extends Action2 {
 		if (!session) {
 			return;
 		}
-		const changes = scope?.changes ?? getChangesOfSession(changesViewService, mainWindowChangesOwner(accessor.get(ISessionHostService)), session, target.chat);
+		const changes =
+			scope?.changes ?? getChangesOfSession(changesViewService, mainWindowChangesOwner(accessor.get(ISessionHostService)), session, target.chat);
 		// From a chat window's Changes editor, in its group, not by focus; in the main window, as ever.
-		const group = editor instanceof SessionChangesEditor && !accessor.get(IEditorGroupsService).mainPart.groups.includes(editor.group) ? editor.group : undefined;
-		await accessor.get(IEditorService).openEditor({
-			resource: getWorkspaceResource(resource, changes.changesObs.get()),
-		}, group);
+		const group =
+			editor instanceof SessionChangesEditor && !accessor.get(IEditorGroupsService).mainPart.groups.includes(editor.group) ? editor.group : undefined;
+		await accessor.get(IEditorService).openEditor(
+			{
+				resource: getWorkspaceResource(resource, changes.changesObs.get())
+			},
+			group
+		);
 	}
 }
 registerAction2(OpenChangedFileAction);
@@ -530,9 +541,7 @@ registerAction2(OpenChangedFileAction);
  * actions work in either mode.
  */
 function getChangesDiffEditor(pane: IEditorPane | undefined, resource: URI): DiffEditorWidget | undefined {
-	const codeEditor = pane instanceof SessionChangesEditor || pane instanceof MultiDiffEditor
-		? pane.tryGetCodeEditor(resource)
-		: undefined;
+	const codeEditor = pane instanceof SessionChangesEditor || pane instanceof MultiDiffEditor ? pane.tryGetCodeEditor(resource) : undefined;
 	return codeEditor?.diffEditor instanceof DiffEditorWidget ? codeEditor.diffEditor : undefined;
 }
 
@@ -541,8 +550,7 @@ function getExpandedChangesDiffEditor(pane: IEditorPane | undefined, resource: U
 		pane.expand(resource);
 	} else if (pane instanceof MultiDiffEditor) {
 		const viewModel = pane.viewModel;
-		const item = viewModel?.items.read(undefined)
-			.find(item => isEqual(item.modifiedUri, resource) || isEqual(item.originalUri, resource));
+		const item = viewModel?.items.read(undefined).find(item => isEqual(item.modifiedUri, resource) || isEqual(item.originalUri, resource));
 		if (viewModel && item) {
 			viewModel.expand(item);
 		}
@@ -556,7 +564,6 @@ function getExpandedChangesDiffEditor(pane: IEditorPane | undefined, resource: U
  * counterpart to the per-region reveal controls).
  */
 class ExpandFullFileAction extends Action2 {
-
 	static readonly ID = 'workbench.agentSessions.changes.expandFullFile';
 
 	constructor() {
@@ -570,10 +577,11 @@ class ExpandFullFileAction extends Action2 {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.equals('resourceScheme', 'changes-multi-diff-source'),
 					EditorContextKeys.multiDiffEditorItemAllUnchangedRegionsShown.toNegated(),
-					changesEditorFileActionsAvailable),
+					changesEditorFileActionsAvailable
+				),
 				group: 'navigation',
-				order: 21,
-			},
+				order: 21
+			}
 		});
 	}
 
@@ -598,7 +606,6 @@ registerAction2(ExpandFullFileAction);
  * expanded.
  */
 class CollapseUnchangedRegionsAction extends Action2 {
-
 	static readonly ID = 'workbench.agentSessions.changes.collapseUnchangedRegions';
 
 	constructor() {
@@ -612,10 +619,11 @@ class CollapseUnchangedRegionsAction extends Action2 {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.equals('resourceScheme', 'changes-multi-diff-source'),
 					EditorContextKeys.multiDiffEditorItemAllUnchangedRegionsShown,
-					changesEditorFileActionsAvailable),
+					changesEditorFileActionsAvailable
+				),
 				group: 'navigation',
-				order: 21,
-			},
+				order: 21
+			}
 		});
 	}
 
@@ -635,9 +643,17 @@ registerAction2(CollapseUnchangedRegionsAction);
  * file of its changeset, `changeset` for those in the title of its Changes editor. Every scope that shows a session's
  * Changes, such as each window, binds them for its session (see {@link bindChangesetOperations}).
  */
-export const SessionChangesetOperationsContext = new RawContextKey<string[]>('sessions.changesetOperations', [], localize('sessionChangesetOperations', "The changeset operations that the changes of the session show."));
+export const SessionChangesetOperationsContext = new RawContextKey<string[]>(
+	'sessions.changesetOperations',
+	[],
+	localize('sessionChangesetOperations', 'The changeset operations that the changes of the session show.')
+);
 /** Those of {@link SessionChangesetOperationsContext} that are enabled. */
-export const SessionEnabledChangesetOperationsContext = new RawContextKey<string[]>('sessions.changesetOperationsEnabled', [], localize('sessionEnabledChangesetOperations', "The changeset operations that the changes of the session show and that are enabled."));
+export const SessionEnabledChangesetOperationsContext = new RawContextKey<string[]>(
+	'sessions.changesetOperationsEnabled',
+	[],
+	localize('sessionEnabledChangesetOperations', 'The changeset operations that the changes of the session show and that are enabled.')
+);
 
 type ChangesetOperationKind = 'resource' | 'changeset';
 
@@ -666,7 +682,12 @@ function isChangesetOperationBusy(operation: ISessionChangesetOperation): boolea
  * of its uncommitted changes (except Sync and Checkout), and for an existing session the Commit operation of the
  * changeset selected in its Changes view; the title bar's button bar omits Commit, so that it always lives here.
  */
-export function getChangesetOperations(session: ISession | undefined, chat: IChat | undefined, changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs'> & Partial<Pick<IChangesSessionObservables, 'operationsChangesetObs'>>, reader: IReader | undefined): IChangesetOperations {
+export function getChangesetOperations(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs'> & Partial<Pick<IChangesSessionObservables, 'operationsChangesetObs'>>,
+	reader: IReader | undefined
+): IChangesetOperations {
 	const entries: IChangesetOperationEntry[] = [];
 	const changeset = changes.changesetObs.read(reader);
 	for (const operation of changeset?.operations.read(reader) ?? []) {
@@ -682,29 +703,35 @@ export function getChangesetOperations(session: ISession | undefined, chat: ICha
 	let operations: readonly ISessionChangesetOperation[];
 	let hasUncommittedChanges = true;
 	if (session.status.read(reader) === SessionStatus.Untitled) {
-		titleChangeset = (chat ?? session.mainChat.read(reader)).changesets.read(reader)
+		titleChangeset = (chat ?? session.mainChat.read(reader)).changesets
+			.read(reader)
 			?.find(candidate => candidate.id === UNCOMMITTED_CHANGES_CHANGESET_ID && candidate.isEnabled.read(reader));
-		operations = titleChangeset?.operations.read(reader)
-			.filter(operation => operation.id !== AGENT_HOST_SYNC_CHANGESET_OPERATION_ID)
-			.filter(operation => operation.id !== AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID)
-			.filter(operation => operation.scopes.includes(SessionChangesetOperationScope.Changeset)) ?? [];
+		operations =
+			titleChangeset?.operations
+				.read(reader)
+				.filter(operation => operation.id !== AGENT_HOST_SYNC_CHANGESET_OPERATION_ID)
+				.filter(operation => operation.id !== AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID)
+				.filter(operation => operation.scopes.includes(SessionChangesetOperationScope.Changeset)) ?? [];
 		hasUncommittedChanges = (session.workspace.read(reader)?.folders[0]?.gitRepository?.uncommittedChanges ?? 0) > 0;
 	} else {
 		// Of one repository shown on its own, its own changeset
 		titleChangeset = changes.operationsChangesetObs?.read(reader) ?? changeset;
 		operations = titleChangeset
-			? changes.changesetOperationsObs.read(reader)
-				.filter(operation => operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID)
-				.filter(operation => operation.scopes.includes(SessionChangesetOperationScope.Changeset))
+			? changes.changesetOperationsObs
+					.read(reader)
+					.filter(operation => operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID)
+					.filter(operation => operation.scopes.includes(SessionChangesetOperationScope.Changeset))
 			: [];
 	}
-	operations.forEach((operation, order) => entries.push({
-		key: `changeset:${operation.id}`,
-		kind: 'changeset',
-		operation,
-		enabled: !isChangesetOperationBusy(operation) && !(operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID && !hasUncommittedChanges),
-		order,
-	}));
+	operations.forEach((operation, order) =>
+		entries.push({
+			key: `changeset:${operation.id}`,
+			kind: 'changeset',
+			operation,
+			enabled: !isChangesetOperationBusy(operation) && !(operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID && !hasUncommittedChanges),
+			order
+		})
+	);
 	return { entries, titleChangeset };
 }
 
@@ -715,14 +742,25 @@ function listHas(key: RawContextKey<string[]>, entry: string): ContextKeyExpress
 
 /** An action on the Changes of the Changes editor whose file toolbar or title it is invoked from, else on those of the main window's session. */
 abstract class InvokingChangesScopeAction extends Action2 {
-
 	/** The Changes the action is invoked on, from its command arguments and the services its `run` resolves. */
-	protected getInvokingChangesScope(args: readonly unknown[], editorGroupsService: IEditorGroupsService, changesViewService: IChangesViewService, sessionHostService: ISessionHostService): { readonly session: ISession | undefined; readonly chat: IChat | undefined; readonly changes: Pick<IChangesSessionObservables, 'changesObs' | 'changesetObs' | 'changesetOperationsObs' | 'operationsChangesetObs'> } {
+	protected getInvokingChangesScope(
+		args: readonly unknown[],
+		editorGroupsService: IEditorGroupsService,
+		changesViewService: IChangesViewService,
+		sessionHostService: ISessionHostService
+	): {
+		readonly session: ISession | undefined;
+		readonly chat: IChat | undefined;
+		readonly changes: Pick<IChangesSessionObservables, 'changesObs' | 'changesetObs' | 'changesetOperationsObs' | 'operationsChangesetObs'>;
+	} {
 		const fileContext = args[1] as Partial<IChangesEditorFileActionContext> | undefined;
 		const editorContext = args.find(isEditorCommandsContext);
-		const editor = fileContext?.editor instanceof SessionChangesEditor
-			? fileContext.editor
-			: editorContext ? editorGroupsService.getGroup(editorContext.groupId)?.activeEditorPane : undefined;
+		const editor =
+			fileContext?.editor instanceof SessionChangesEditor
+				? fileContext.editor
+				: editorContext
+					? editorGroupsService.getGroup(editorContext.groupId)?.activeEditorPane
+					: undefined;
 		if (editor instanceof SessionChangesEditor) {
 			return { session: editor.changesScope.session.get(), chat: editor.changesScope.chat.get(), changes: editor.changesScope.changes };
 		}
@@ -734,8 +772,8 @@ abstract class InvokingChangesScopeAction extends Action2 {
 				changesObs: changesViewService.activeSessionChangesObs,
 				changesetObs: changesViewService.activeSessionChangesetObs,
 				changesetOperationsObs: changesViewService.activeSessionChangesetOperationsObs,
-				operationsChangesetObs: changesViewService.activeSessionOperationsChangesetObs,
-			},
+				operationsChangesetObs: changesViewService.activeSessionOperationsChangesetObs
+			}
 		};
 	}
 }
@@ -748,85 +786,112 @@ function registerChangesetOperationAction({ key, kind, operation, order }: IChan
 	const shown = listHas(SessionChangesetOperationsContext, key);
 	const precondition = listHas(SessionEnabledChangesetOperationsContext, key);
 	if (kind === 'resource') {
-		return registerAction2(class extends InvokingChangesScopeAction {
+		return registerAction2(
+			class extends InvokingChangesScopeAction {
+				constructor() {
+					super({
+						id: `${CHANGESET_OPERATION_ACTION_PREFIX}${operation.id}`,
+						title: operation.label,
+						icon: operation.icon,
+						precondition,
+						f1: false,
+						menu: [
+							{
+								id: MenuId.AgentsChangeInlineToolbar,
+								group: 'navigation',
+								order,
+								when: shown
+							},
+							{
+								id: MenuId.MultiDiffEditorFileToolbar,
+								when: ContextKeyExpr.and(
+									ContextKeyExpr.equals('resourceScheme', 'changes-multi-diff-source'),
+									shown,
+									changesEditorFileActionsAvailable
+								),
+								group: 'navigation',
+								order
+							}
+						]
+					});
+				}
+
+				async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+					// The Changes view provides the resource as the third argument (it uses a custom action runner), the
+					// toolbar of a file of the Changes editor as the first, followed by the session and editor it shows in.
+					const resource = args.length === 3 ? args[2] : args[0];
+					if (!URI.isUri(resource)) {
+						return;
+					}
+					const { changes } = this.getInvokingChangesScope(
+						args,
+						accessor.get(IEditorGroupsService),
+						accessor.get(IChangesViewService),
+						accessor.get(ISessionHostService)
+					);
+					const change = changes.changesObs.get().find(candidate => isChangesFileResource(candidate, resource));
+					if (change) {
+						await changes.changesetObs.get()?.invokeOperation(operation.id, { kind: 'resource', resource: getChangesFileUri(change) });
+					}
+				}
+			}
+		);
+	}
+	const shownInChangesEditor = ContextKeyExpr.and(ActiveEditorContext.isEqualTo(SessionChangesEditor.ID), shown);
+	return registerAction2(
+		class extends InvokingChangesScopeAction {
 			constructor() {
 				super({
-					id: `${CHANGESET_OPERATION_ACTION_PREFIX}${operation.id}`,
+					id: `${CHANGES_HEADER_CHANGESET_OPERATION_ACTION_PREFIX}${operation.id}`,
 					title: operation.label,
+					tooltip: operation.description,
 					icon: operation.icon,
 					precondition,
 					f1: false,
-					menu: [{
-						id: MenuId.AgentsChangeInlineToolbar,
-						group: 'navigation',
-						order,
-						when: shown,
-					}, {
-						id: MenuId.MultiDiffEditorFileToolbar,
-						when: ContextKeyExpr.and(ContextKeyExpr.equals('resourceScheme', 'changes-multi-diff-source'), shown, changesEditorFileActionsAvailable),
-						group: 'navigation',
-						order,
-					}]
+					// The desktop Agents window shows Commit in the header row of the Changes editor, beside the changeset picker.
+					menu:
+						operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID
+							? [
+									{
+										id: Menus.SessionsEditorTitle,
+										group: 'navigation',
+										order,
+										when: ContextKeyExpr.and(shownInChangesEditor, DesktopLayoutContext.negate())
+									},
+									{
+										id: Menus.SessionsEditorHeaderSecondary,
+										group: 'navigation',
+										order,
+										when: ContextKeyExpr.and(shownInChangesEditor, DesktopLayoutContext)
+									}
+								]
+							: {
+									id: Menus.SessionsEditorTitle,
+									group: 'navigation',
+									order,
+									when: shownInChangesEditor
+								}
 				});
 			}
 
 			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-				// The Changes view provides the resource as the third argument (it uses a custom action runner), the
-				// toolbar of a file of the Changes editor as the first, followed by the session and editor it shows in.
-				const resource = args.length === 3 ? args[2] : args[0];
-				if (!URI.isUri(resource)) {
-					return;
-				}
-				const { changes } = this.getInvokingChangesScope(args, accessor.get(IEditorGroupsService), accessor.get(IChangesViewService), accessor.get(ISessionHostService));
-				const change = changes.changesObs.get().find(candidate => isChangesFileResource(candidate, resource));
-				if (change) {
-					await changes.changesetObs.get()?.invokeOperation(operation.id, { kind: 'resource', resource: getChangesFileUri(change) });
-				}
+				const { session, chat, changes } = this.getInvokingChangesScope(
+					args,
+					accessor.get(IEditorGroupsService),
+					accessor.get(IChangesViewService),
+					accessor.get(ISessionHostService)
+				);
+				await getChangesetOperations(session, chat, changes, undefined).titleChangeset?.invokeOperation(operation.id);
 			}
-		});
-	}
-	const shownInChangesEditor = ContextKeyExpr.and(ActiveEditorContext.isEqualTo(SessionChangesEditor.ID), shown);
-	return registerAction2(class extends InvokingChangesScopeAction {
-		constructor() {
-			super({
-				id: `${CHANGES_HEADER_CHANGESET_OPERATION_ACTION_PREFIX}${operation.id}`,
-				title: operation.label,
-				tooltip: operation.description,
-				icon: operation.icon,
-				precondition,
-				f1: false,
-				// The desktop Agents window shows Commit in the header row of the Changes editor, beside the changeset picker.
-				menu: operation.id === AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID ? [{
-					id: Menus.SessionsEditorTitle,
-					group: 'navigation',
-					order,
-					when: ContextKeyExpr.and(shownInChangesEditor, DesktopLayoutContext.negate()),
-				}, {
-					id: Menus.SessionsEditorHeaderSecondary,
-					group: 'navigation',
-					order,
-					when: ContextKeyExpr.and(shownInChangesEditor, DesktopLayoutContext),
-				}] : {
-					id: Menus.SessionsEditorTitle,
-					group: 'navigation',
-					order,
-					when: shownInChangesEditor,
-				}
-			});
 		}
-
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			const { session, chat, changes } = this.getInvokingChangesScope(args, accessor.get(IEditorGroupsService), accessor.get(IChangesViewService), accessor.get(ISessionHostService));
-			await getChangesetOperations(session, chat, changes, undefined).titleChangeset?.invokeOperation(operation.id);
-		}
-	});
+	);
 }
 
 /**
  * The action of each changeset operation, registered once while a scope shows it, whichever scopes show it, and shown
  * and enabled in each scope by its context keys.
  */
-const changesetOperationActions = new class {
+const changesetOperationActions = new (class {
 	private readonly _registrations = new Map<string, { count: number; readonly registration: IDisposable }>();
 
 	acquire(entry: IChangesetOperationEntry): IDisposable {
@@ -849,13 +914,19 @@ const changesetOperationActions = new class {
 			}
 		});
 	}
-};
+})();
 
 /**
  * Binds on `contextKeyService` the changeset operations that the Changes of the session of `source` show, and keeps their
  * actions registered meanwhile. The main window binds those of its session, a chat window those of the session it shows.
  */
-export function bindChangesetOperations(source: Pick<ISessionActionContextKeysSource, 'session'> & { readonly chat?: ISessionActionContextKeysSource['chat']; readonly changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs'> }, contextKeyService: IContextKeyService): IDisposable {
+export function bindChangesetOperations(
+	source: Pick<ISessionActionContextKeysSource, 'session'> & {
+		readonly chat?: ISessionActionContextKeysSource['chat'];
+		readonly changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs'>;
+	},
+	contextKeyService: IContextKeyService
+): IDisposable {
 	const shown = SessionChangesetOperationsContext.bindTo(contextKeyService);
 	const enabled = SessionEnabledChangesetOperationsContext.bindTo(contextKeyService);
 	return autorun(reader => {
@@ -881,7 +952,6 @@ class ChangesetOperationActions extends Disposable {
 registerSessionActionContextKeyBinder(ChangesetOperationActions);
 
 class CommitActionViewItem extends MenuEntryActionViewItem {
-
 	override render(container: HTMLElement): void {
 		this.options.icon = false;
 		this.options.label = true;
@@ -906,40 +976,39 @@ class CommitActionViewItem extends MenuEntryActionViewItem {
 export class ChangesHeaderChangesetOperationsActionContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessions.changesHeaderChangesetOperationsAction';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService) {
 		super();
 		for (const menu of [Menus.SessionsEditorTitle, Menus.SessionsEditorHeaderSecondary]) {
-			this._register(actionViewItemService.register(menu, CHANGES_HEADER_COMMIT_ACTION_ID, (action, options, instantiationService) => {
-				return action instanceof MenuItemAction
-					? instantiationService.createInstance(CommitActionViewItem, action, options)
-					: undefined;
-			}));
+			this._register(
+				actionViewItemService.register(menu, CHANGES_HEADER_COMMIT_ACTION_ID, (action, options, instantiationService) => {
+					return action instanceof MenuItemAction ? instantiationService.createInstance(CommitActionViewItem, action, options) : undefined;
+				})
+			);
 		}
 	}
 }
 
-
-registerWorkbenchContribution2(ChangesHeaderChangesetOperationsActionContribution.ID, ChangesHeaderChangesetOperationsActionContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+	ChangesHeaderChangesetOperationsActionContribution.ID,
+	ChangesHeaderChangesetOperationsActionContribution,
+	WorkbenchPhase.AfterRestored
+);
 
 export class ChangesetReviewAction extends Action2 {
 	constructor() {
 		super({
 			id: CHANGESET_REVIEW_ACTION_ID,
-			title: localize('changeset.viewed', "Viewed"),
+			title: localize('changeset.viewed', 'Viewed'),
 			f1: false,
 			toggled: {
-				condition: ContextKeyExpr.in(
-					SessionChangesFileResourceContext.key,
-					ChangesetReviewedFilesContext.key)
+				condition: ContextKeyExpr.in(SessionChangesFileResourceContext.key, ChangesetReviewedFilesContext.key)
 			},
 			menu: {
 				id: MenuId.MultiDiffEditorFileToolbar,
 				when: ContextKeyExpr.and(
 					ChangesetReviewSupportContext.isEqualTo(true),
 					ContextKeyExpr.equals('resourceScheme', 'changes-multi-diff-source'),
-					changesEditorFileActionsAvailable,
+					changesEditorFileActionsAvailable
 				),
 				group: 'navigation',
 				order: 100
@@ -963,7 +1032,8 @@ export class ChangesetReviewAction extends Action2 {
 		if (!session) {
 			return;
 		}
-		const changes = scope?.changes ?? getChangesOfSession(changesViewService, mainWindowChangesOwner(accessor.get(ISessionHostService)), session, target.chat);
+		const changes =
+			scope?.changes ?? getChangesOfSession(changesViewService, mainWindowChangesOwner(accessor.get(ISessionHostService)), session, target.chat);
 		if (changes.changesetObs.get()?.capabilities?.review !== true) {
 			return;
 		}
@@ -1005,13 +1075,16 @@ export const sessionsDiffEditorWordWrapConfiguration = {
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
 			markdownEnumDescriptions: [
-				localize('sessions.diffEditor.wordWrap.off', "Lines will never wrap."),
-				localize('sessions.diffEditor.wordWrap.on', "Lines will wrap at the viewport width."),
-				localize('sessions.diffEditor.wordWrap.inherit', "Lines will wrap according to the {0} setting.", '`#editor.wordWrap#`'),
+				localize('sessions.diffEditor.wordWrap.off', 'Lines will never wrap.'),
+				localize('sessions.diffEditor.wordWrap.on', 'Lines will wrap at the viewport width.'),
+				localize('sessions.diffEditor.wordWrap.inherit', 'Lines will wrap according to the {0} setting.', '`#editor.wordWrap#`')
 			],
-			description: localize('sessions.diffEditor.wordWrap', "Controls how diff editors in the Agents window and the Changes editor of sessions wrap lines."),
-		},
-	},
+			description: localize(
+				'sessions.diffEditor.wordWrap',
+				'Controls how diff editors in the Agents window and the Changes editor of sessions wrap lines.'
+			)
+		}
+	}
 } satisfies IConfigurationNode;
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration(sessionsDiffEditorWordWrapConfiguration);

@@ -21,7 +21,6 @@ import { resolveNewSessionViewV2TourVariation } from './newSessionViewV2TourVari
 import { createNewSessionViewV2Tour, NEW_SESSION_VIEW_V2_TOUR_ID } from './tours/newSessionViewV2Tour.js';
 
 class NewSessionViewV2TourContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.onboardingTours.newSessionViewV2Tour';
 
 	constructor(
@@ -34,29 +33,36 @@ class NewSessionViewV2TourContribution extends Disposable implements IWorkbenchC
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
 		@IWorkbenchAssignmentService assignmentService: IWorkbenchAssignmentService,
 		@ILogService logService: ILogService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super();
 
 		const enabledByDefault = productService.quality === 'insider';
-		const trigger = this._register(new NewSessionViewTourTrigger(
-			NEW_SESSION_VIEW_V2_TOUR_ID,
-			onboardingScenarioService,
-			sessionsService,
-			getMainWindowHost(sessionHostService).session,
-			storageService,
-			configurationService,
-			contextKeyService,
-			chatEntitlementService,
-		));
-		this._register(onboardingScenarioRegistry.register(createNewSessionViewV2Tour(
-			trigger.signal,
-			() => resolveNewSessionViewV2TourVariation(configurationService, assignmentService, logService, {
-				defaultVariation: enabledByDefault ? 'workspaceAndModel' : 'default',
-				useTreatment: !enabledByDefault,
-			}),
-			{ enabledByDefault },
-		)));
+		const trigger = this._register(
+			new NewSessionViewTourTrigger(
+				NEW_SESSION_VIEW_V2_TOUR_ID,
+				onboardingScenarioService,
+				sessionsService,
+				getMainWindowHost(sessionHostService).session,
+				storageService,
+				configurationService,
+				contextKeyService,
+				chatEntitlementService
+			)
+		);
+		this._register(
+			onboardingScenarioRegistry.register(
+				createNewSessionViewV2Tour(
+					trigger.signal,
+					() =>
+						resolveNewSessionViewV2TourVariation(configurationService, assignmentService, logService, {
+							defaultVariation: enabledByDefault ? 'workspaceAndModel' : 'default',
+							useTreatment: !enabledByDefault
+						}),
+					{ enabledByDefault }
+				)
+			)
+		);
 	}
 }
 

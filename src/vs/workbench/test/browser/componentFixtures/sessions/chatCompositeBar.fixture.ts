@@ -50,21 +50,21 @@ interface IMockChatOptions {
 
 function createMockChat(options: IMockChatOptions): IChat {
 	const resource = URI.parse(`vscode-session-chat://chat/${Math.random().toString(36).slice(2)}`);
-	return new class extends mock<IChat>() {
+	return new (class extends mock<IChat>() {
 		override readonly resource = resource;
 		override readonly title: IObservable<string> = observableValue('title', options.title);
 		override readonly status: IObservable<SessionStatus> = observableValue('status', options.status ?? SessionStatus.Completed);
 		override readonly isRead: IObservable<boolean> = observableValue('isRead', options.isRead ?? true);
 		override readonly isArchived = observableValue('isArchived', false);
 		override readonly interactivity: IObservable<ChatInteractivity> = observableValue('interactivity', options.interactivity ?? ChatInteractivity.Full);
-	}();
+	})();
 }
 
 /** A session fake with the tab strip the bar shows. */
 type IMockSession = ITestSessionWithChat & { readonly shouldShowChatTabs: IObservable<boolean> };
 
 function createMockSession(chats: readonly IChat[], activeChat: IChat, sessionTitle = 'Session'): IMockSession {
-	return new class extends mock<IMockSession>() {
+	return new (class extends mock<IMockSession>() {
 		override readonly sessionId = 'mock:session';
 		override readonly title: IObservable<string> = observableValue('title', sessionTitle);
 		override readonly openChats: IObservable<readonly IChat[]> = observableValue('openChats', chats);
@@ -79,22 +79,22 @@ function createMockSession(chats: readonly IChat[], activeChat: IChat, sessionTi
 		override readonly activeChat: IObservable<IChat> = observableValue('activeChat', activeChat);
 		override readonly capabilities: IObservable<ISessionCapabilities> = observableValue('capabilities', { supportsMultipleChats: true });
 		override readonly isCreated: IObservable<boolean> = observableValue('isCreated', true);
-		override readonly status = this.isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+		override readonly status = this.isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 		override readonly isArchived: IObservable<boolean> = observableValue('isArchived', false);
-	}();
+	})();
 }
 
 function createMockDelegate(session: IMockSession, chats: readonly IChat[], activeChat: IChat): IChatCompositeBarDelegate {
 	return {
 		session,
 		isDetached: false,
-		closePane: () => { },
+		closePane: () => {},
 		chats: observableValue('chats', chats),
 		activeChatResource: observableValue('activeChatResource', activeChat.resource.toString()),
 		mainChatResource: observableValue('mainChatResource', chats[0].resource.toString()),
 		visible: session.shouldShowChatTabs,
 		showSessionActions: session.shouldShowChatTabs,
-		openChat: () => { },
+		openChat: () => {}
 	};
 }
 
@@ -102,48 +102,95 @@ function createMockDelegate(session: IMockSession, chats: readonly IChat[], acti
 // Render helper
 // ============================================================================
 
-function renderBar(ctx: ComponentFixtureContext, chats: readonly IChat[], activeChat: IChat, options: { startEditing?: boolean; connected?: boolean; compact?: boolean; active?: boolean; width?: number; reducedMotion?: boolean } = {}): HTMLElement {
+function renderBar(
+	ctx: ComponentFixtureContext,
+	chats: readonly IChat[],
+	activeChat: IChat,
+	options: { startEditing?: boolean; connected?: boolean; compact?: boolean; active?: boolean; width?: number; reducedMotion?: boolean } = {}
+): HTMLElement {
 	const { container, disposableStore } = ctx;
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			reg.defineInstance(ISessionHost, upcastPartial<ISessionHost>({ commandContext: { sessionHostId: 'fixture-pane' } }));
 			registerWorkbenchServices(reg);
-			reg.defineInstance(IAccessibilityService, new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return options.reducedMotion ?? false; }
-			}());
-			reg.defineInstance(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-				override getStatusIcon() {
-					return { ...Codicon.sessionInProgress, color: themeColorFromId('textLink.foreground') };
-				}
-			}());
-			reg.defineInstance(IMenuService, new class extends mock<IMenuService>() {
-				override createMenu(id: MenuId): IMenu {
-					return {
-						onDidChange: Event.None,
-						dispose: () => { },
-						getActions: menuOptions => id === Menus.SessionChatTab ? [['navigation', [
-							instantiationService.createInstance(MenuItemAction, { id: 'sessions.fixture.closeChat', title: 'Close Chat', icon: Codicon.closeSmall }, undefined, menuOptions, undefined, undefined),
-						]]] : [],
-					};
-				}
-			}());
-			reg.defineInstance(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-				override async renameChat() { }
-				override async deleteChat() { return true; }
-			}());
+			reg.defineInstance(
+				IAccessibilityService,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return options.reducedMotion ?? false;
+					}
+				})()
+			);
+			reg.defineInstance(
+				ISessionsListModelService,
+				new (class extends mock<ISessionsListModelService>() {
+					override getStatusIcon() {
+						return { ...Codicon.sessionInProgress, color: themeColorFromId('textLink.foreground') };
+					}
+				})()
+			);
+			reg.defineInstance(
+				IMenuService,
+				new (class extends mock<IMenuService>() {
+					override createMenu(id: MenuId): IMenu {
+						return {
+							onDidChange: Event.None,
+							dispose: () => {},
+							getActions: menuOptions =>
+								id === Menus.SessionChatTab
+									? [
+											[
+												'navigation',
+												[
+													instantiationService.createInstance(
+														MenuItemAction,
+														{ id: 'sessions.fixture.closeChat', title: 'Close Chat', icon: Codicon.closeSmall },
+														undefined,
+														menuOptions,
+														undefined,
+														undefined
+													)
+												]
+											]
+										]
+									: []
+						};
+					}
+				})()
+			);
+			reg.defineInstance(
+				ISessionsManagementService,
+				new (class extends mock<ISessionsManagementService>() {
+					override async renameChat() {}
+					override async deleteChat() {
+						return true;
+					}
+				})()
+			);
 			// Tabs are drag sources that ask the owning provider for the referenced
 			// chat's backend resource. These fixtures mock a provider-less session,
 			// so no provider resolves and the drag offers no chat reference.
-			reg.defineInstance(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				override getProvider() { return undefined; }
-			}());
-			reg.defineInstance(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly onDidChangeEditorPartOptions = Event.None;
-				override readonly partOptions = { ...DEFAULT_EDITOR_PART_OPTIONS, tabHeight: options.compact ? 'compact' as const : 'default' as const };
-			}());
-		},
+			reg.defineInstance(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					override getProvider() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly onDidChangeEditorPartOptions = Event.None;
+					override readonly partOptions = {
+						...DEFAULT_EDITOR_PART_OPTIONS,
+						tabHeight: options.compact ? ('compact' as const) : ('default' as const)
+					};
+				})()
+			);
+		}
 	});
 
 	container.style.width = `${options.width ?? 360}px`;
@@ -193,19 +240,32 @@ async function renderStickyMessageFrame(ctx: ComponentFixtureContext, width: num
 	content.style.height = '320px';
 	content.appendChild(chatView);
 	let handle: IChatWidgetFixtureHandle | undefined;
-	await renderChatWidget({ ...ctx, container: chatView }, {
-		width: content.clientWidth,
-		height: 320,
-		listHeight: 320,
-		useAuxiliaryBarWrapper: false,
-		inputVisible: false,
-		stickyScroll: true,
-		messages: [{
-			user: 'Keep the sticky message inside the panel frame.',
-			assistant: [{ kind: 'markdown', text: Array.from({ length: 16 }, () => 'The panel outline should stay continuous on both sides while this response scrolls beneath the pinned request.').join('\n\n') }],
-		}],
-		onRendered: widget => handle = widget,
-	});
+	await renderChatWidget(
+		{ ...ctx, container: chatView },
+		{
+			width: content.clientWidth,
+			height: 320,
+			listHeight: 320,
+			useAuxiliaryBarWrapper: false,
+			inputVisible: false,
+			stickyScroll: true,
+			messages: [
+				{
+					user: 'Keep the sticky message inside the panel frame.',
+					assistant: [
+						{
+							kind: 'markdown',
+							text: Array.from(
+								{ length: 16 },
+								() => 'The panel outline should stay continuous on both sides while this response scrolls beneath the pinned request.'
+							).join('\n\n')
+						}
+					]
+				}
+			],
+			onRendered: widget => (handle = widget)
+		}
+	);
 	// The fixture helper adds a workbench stacking context that is absent from production chat views.
 	chatView.classList.remove('monaco-workbench');
 	assert(handle !== undefined, 'Expected the chat widget to render');
@@ -225,146 +285,166 @@ async function renderStickyMessageFrame(ctx: ComponentFixtureContext, width: num
 // Fixtures
 // ============================================================================
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		StickyMessageFrame: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The user message is pinned above a scrolled response beneath the connected chat tab. The panel frame remains continuous along both sides of the sticky message, with no gaps or overlap.'
+			],
+			render: ctx => renderStickyMessageFrame(ctx, 800)
+		}),
+		StickyMessageFrameNarrow: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'A narrow chat panel shows a wrapped sticky user message above the scrolled response. The connected panel outline stays visible on both sides of the pinned message.'
+			],
+			render: ctx => renderStickyMessageFrame(ctx, 360)
+		}),
+		FirstChatActive: defineComponentFixture({
+			additionalThemes: ['visualStudioDark', 'darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The first selected tab and the chat card share one continuous outline, with no clipped corner or dangling left edge.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Extend README documentation' });
+				const second = createMockChat({ title: 'Add README examples' });
+				renderBar(ctx, [main, second], main);
+			}
+		}),
 
-	StickyMessageFrame: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The user message is pinned above a scrolled response beneath the connected chat tab. The panel frame remains continuous along both sides of the sticky message, with no gaps or overlap.'],
-		render: ctx => renderStickyMessageFrame(ctx, 800),
-	}),
-	StickyMessageFrameNarrow: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['A narrow chat panel shows a wrapped sticky user message above the scrolled response. The connected panel outline stays visible on both sides of the pinned message.'],
-		render: ctx => renderStickyMessageFrame(ctx, 360),
-	}),
-	FirstChatActive: defineComponentFixture({
-		additionalThemes: ['visualStudioDark', 'darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The first selected tab and the chat card share one continuous outline, with no clipped corner or dangling left edge.'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Extend README documentation' });
-			const second = createMockChat({ title: 'Add README examples' });
-			renderBar(ctx, [main, second], main);
-		},
-	}),
+		TwoChats: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The selected chat tab has a balanced leading label inset and a compact trailing inset after its visible close action. It joins the session surface with curved shoulders and no lower border.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const second = createMockChat({ title: 'Fix login bug' });
+				renderBar(ctx, [main, second], second);
+			}
+		}),
 
-	TwoChats: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The selected chat tab has a balanced leading label inset and a compact trailing inset after its visible close action. It joins the session surface with curved shoulders and no lower border.'],
-		render: (ctx) => {
-			const main = createMockChat({ title: 'Main chat' });
-			const second = createMockChat({ title: 'Fix login bug' });
-			renderBar(ctx, [main, second], second);
-		},
-	}),
+		MixedStatuses: defineComponentFixture({
+			deferPaint: true,
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Progress, attention, and unread indicators all precede their chat titles. Close actions remain at the trailing edge.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
+				const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
+				const unread = createMockChat({ title: 'Update docs', status: SessionStatus.Completed, isRead: false });
+				renderBar(ctx, [main, working, needsInput, unread], main, { width: 640 });
+			}
+		}),
 
-	MixedStatuses: defineComponentFixture({
-		deferPaint: true,
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Progress, attention, and unread indicators all precede their chat titles. Close actions remain at the trailing edge.'],
-		render: (ctx) => {
-			const main = createMockChat({ title: 'Main chat' });
-			const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
-			const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
-			const unread = createMockChat({ title: 'Update docs', status: SessionStatus.Completed, isRead: false });
-			renderBar(ctx, [main, working, needsInput, unread], main, { width: 640 });
-		},
-	}),
+		ReadOnlyStatuses: defineComponentFixture({
+			deferPaint: true,
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Progress, attention, and unread indicators precede the read-only locks and chat titles. Close actions remain separate at the trailing edge.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress, interactivity: ChatInteractivity.ReadOnly });
+				const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput, interactivity: ChatInteractivity.ReadOnly });
+				const unread = createMockChat({ title: 'Update docs', isRead: false, interactivity: ChatInteractivity.ReadOnly });
+				renderBar(ctx, [main, working, needsInput, unread], main, { width: 640 });
+			}
+		}),
 
-	ReadOnlyStatuses: defineComponentFixture({
-		deferPaint: true,
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Progress, attention, and unread indicators precede the read-only locks and chat titles. Close actions remain separate at the trailing edge.'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Main chat' });
-			const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress, interactivity: ChatInteractivity.ReadOnly });
-			const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput, interactivity: ChatInteractivity.ReadOnly });
-			const unread = createMockChat({ title: 'Update docs', isRead: false, interactivity: ChatInteractivity.ReadOnly });
-			renderBar(ctx, [main, working, needsInput, unread], main, { width: 640 });
-		},
-	}),
+		PillMixedStatuses: defineComponentFixture({
+			deferPaint: true,
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Pill-style chat tabs show progress, attention, and unread indicators before their titles, separate from the trailing close actions.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
+				const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
+				const unread = createMockChat({ title: 'Update docs', isRead: false });
+				renderBar(ctx, [main, working, needsInput, unread], main, { width: 640, connected: false });
+			}
+		}),
 
-	PillMixedStatuses: defineComponentFixture({
-		deferPaint: true,
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Pill-style chat tabs show progress, attention, and unread indicators before their titles, separate from the trailing close actions.'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Main chat' });
-			const working = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
-			const needsInput = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
-			const unread = createMockChat({ title: 'Update docs', isRead: false });
-			renderBar(ctx, [main, working, needsInput, unread], main, { width: 640, connected: false });
-		},
-	}),
+		InProgressReducedMotion: defineComponentFixture({
+			render: ctx => {
+				const main = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
+				const second = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
+				renderBar(ctx, [main, second], main, { reducedMotion: true });
+			}
+		}),
 
-	InProgressReducedMotion: defineComponentFixture({
-		render: ctx => {
-			const main = createMockChat({ title: 'Refactor auth', status: SessionStatus.InProgress });
-			const second = createMockChat({ title: 'Add tests', status: SessionStatus.NeedsInput });
-			renderBar(ctx, [main, second], main, { reducedMotion: true });
-		},
-	}),
+		LongTitles: defineComponentFixture({
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const long = createMockChat({ title: 'Investigate flaky integration test in the notebook editor viewport' });
+				renderBar(ctx, [main, long], long);
+			}
+		}),
 
-	LongTitles: defineComponentFixture({
-		render: (ctx) => {
-			const main = createMockChat({ title: 'Main chat' });
-			const long = createMockChat({ title: 'Investigate flaky integration test in the notebook editor viewport' });
-			renderBar(ctx, [main, long], long);
-		},
-	}),
+		Renaming: defineComponentFixture({
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const second = createMockChat({ title: 'Fix login bug' });
+				renderBar(ctx, [main, second], second, { startEditing: true });
+			}
+		}),
 
-	Renaming: defineComponentFixture({
-		render: (ctx) => {
-			const main = createMockChat({ title: 'Main chat' });
-			const second = createMockChat({ title: 'Fix login bug' });
-			renderBar(ctx, [main, second], second, { startEditing: true });
-		},
-	}),
+		WithDraftChat: defineComponentFixture({
+			render: ctx => {
+				// A committed main chat alongside an in-composer draft (untitled)
+				// chat surfaces the tab strip. The draft is ordered last and its tab
+				// close button deletes the draft outright.
+				const main = createMockChat({ title: 'Investigate flaky test' });
+				const draft = createMockChat({ title: 'New Chat', status: SessionStatus.Untitled });
+				renderBar(ctx, [main, draft], draft);
+			}
+		}),
 
-	WithDraftChat: defineComponentFixture({
-		render: (ctx) => {
-			// A committed main chat alongside an in-composer draft (untitled)
-			// chat surfaces the tab strip. The draft is ordered last and its tab
-			// close button deletes the draft outright.
-			const main = createMockChat({ title: 'Investigate flaky test' });
-			const draft = createMockChat({ title: 'New Chat', status: SessionStatus.Untitled });
-			renderBar(ctx, [main, draft], draft);
-		},
-	}),
+		CompactTabs: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Compact chat tabs preserve the same balanced horizontal label spacing and compact trailing Close gutter as default density.'
+			],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const second = createMockChat({ title: 'Fix login bug' });
+				renderBar(ctx, [main, second], second, { compact: true });
+			}
+		}),
 
-	CompactTabs: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Compact chat tabs preserve the same balanced horizontal label spacing and compact trailing Close gutter as default density.'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Main chat' });
-			const second = createMockChat({ title: 'Fix login bug' });
-			renderBar(ctx, [main, second], second, { compact: true });
-		},
-	}),
+		InactiveSession: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const second = createMockChat({ title: 'Fix login bug' });
+				renderBar(ctx, [main, second], second, { active: false });
+			}
+		}),
 
-	InactiveSession: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Main chat' });
-			const second = createMockChat({ title: 'Fix login bug' });
-			renderBar(ctx, [main, second], second, { active: false });
-		},
-	}),
+		OverflowingTabs: defineComponentFixture({
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'At narrow widths, the active chat tab keeps its balanced label spacing and visible Close action while the single-row strip overflows without wrapping.'
+			],
+			render: ctx => {
+				const chats = Array.from({ length: 5 }, (_, index) => createMockChat({ title: `Investigate issue ${index + 1}` }));
+				renderBar(ctx, chats, chats[4], { width: 280 });
+			}
+		}),
 
-	OverflowingTabs: defineComponentFixture({
-		deferPaint: true,
-		expectedVisualDescriptions: ['At narrow widths, the active chat tab keeps its balanced label spacing and visible Close action while the single-row strip overflows without wrapping.'],
-		render: ctx => {
-			const chats = Array.from({ length: 5 }, (_, index) => createMockChat({ title: `Investigate issue ${index + 1}` }));
-			renderBar(ctx, chats, chats[4], { width: 280 });
-		},
-	}),
-
-	PillTabs: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => {
-			const main = createMockChat({ title: 'Main chat' });
-			const second = createMockChat({ title: 'Fix login bug' });
-			renderBar(ctx, [main, second], second, { connected: false });
-		},
-	}),
-});
+		PillTabs: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx => {
+				const main = createMockChat({ title: 'Main chat' });
+				const second = createMockChat({ title: 'Fix login bug' });
+				renderBar(ctx, [main, second], second, { connected: false });
+			}
+		})
+	}
+);

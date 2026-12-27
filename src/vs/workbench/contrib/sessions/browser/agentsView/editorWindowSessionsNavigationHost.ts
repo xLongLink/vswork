@@ -28,7 +28,6 @@ import { requestSessionWorkspaceTrust } from '../../../../services/sessions/brow
  * presenter's active chat is its active session.
  */
 export class EditorWindowSessionsNavigationHost extends Disposable implements ISessionsNavigationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly slotPanes: IObservable<readonly ISessionGridPane[]> = constObservable([]);
@@ -43,7 +42,7 @@ export class EditorWindowSessionsNavigationHost extends Disposable implements IS
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@ISessionsService private readonly _sessionsService: ISessionsService,
+		@ISessionsService private readonly _sessionsService: ISessionsService
 	) {
 		super();
 	}
@@ -97,7 +96,12 @@ export class EditorWindowSessionsNavigationHost extends Disposable implements IS
 	/** Whether the user trusts every folder the session works in, as the Agents window asks before it opens a session. */
 	async canOpenSession(session: ISession): Promise<boolean> {
 		const workspace = session.workspace.get();
-		return requestSessionWorkspaceTrust(workspace, () => workspace && this._sessionsManagementService.getRemoteHostLabel(workspace, session.providerId), this._workspaceTrustManagementService, this._workspaceTrustRequestService);
+		return requestSessionWorkspaceTrust(
+			workspace,
+			() => workspace && this._sessionsManagementService.getRemoteHostLabel(workspace, session.providerId),
+			this._workspaceTrustManagementService,
+			this._workspaceTrustRequestService
+		);
 	}
 
 	focusActiveSession(): void {
@@ -113,7 +117,12 @@ export class EditorWindowSessionsNavigationHost extends Disposable implements IS
 		// which would otherwise show their session in place of the composer
 		this._open.start();
 		const target = like && this._getNewSessionTarget(like, environmentOnly);
-		await this._sessionsService.openNewSession({ folderUri: target?.folderUri, providerId: target?.providerId, sessionTypeId: target?.sessionTypeId, newComposer: true });
+		await this._sessionsService.openNewSession({
+			folderUri: target?.folderUri,
+			providerId: target?.providerId,
+			sessionTypeId: target?.sessionTypeId,
+			newComposer: true
+		});
 	}
 
 	/** In a new composer, which starts sessions in one folder: like `like`, else in the workspace's default folder. */

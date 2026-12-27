@@ -13,7 +13,6 @@ import { registerHookActions } from './hookActions.js';
 import { registerAction2 } from '../../../../../platform/actions/common/actions.js';
 import { SaveAsAgentFileAction, SaveAsInstructionsFileAction, SaveAsPromptFileAction } from './saveAsPromptFileActions.js';
 
-
 /**
  * Helper to register all actions related to reusable prompt files.
  */

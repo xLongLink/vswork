@@ -22,7 +22,6 @@ class PermissionDeniedFileSystemProvider extends InMemoryFileSystemProvider {
 }
 
 suite('FolderLocationsMainService', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	async function create(options?: { initial?: Record<string, unknown>; provider?: InMemoryFileSystemProvider }) {
@@ -32,18 +31,29 @@ suite('FolderLocationsMainService', () => {
 		}
 		const state = {
 			getItem: <T>(key: string) => items.get(key) as T | undefined,
-			setItem: (key: string, data: object | string | number | boolean | undefined | null) => { items.set(key, data); }
+			setItem: (key: string, data: object | string | number | boolean | undefined | null) => {
+				items.set(key, data);
+			}
 		};
 
 		const warnings: string[] = [];
-		const logService = { warn: (message: string) => { warnings.push(message); } } as unknown as ILogService;
+		const logService = {
+			warn: (message: string) => {
+				warnings.push(message);
+			}
+		} as unknown as ILogService;
 		const fileService = ds.add(new FileService(new NullLogService()));
 		const provider = ds.add(options?.provider ?? new InMemoryFileSystemProvider());
 		ds.add(fileService.registerProvider(Schemas.file, provider));
 		await provider.mkdir(URI.file('/work'));
 		await provider.mkdir(URI.file('/work/repo.wt'));
 		await provider.mkdir(URI.file('/work/repo.wt/feature'));
-		await provider.writeFile(URI.file('/work/repo.wt/file'), VSBuffer.fromString('').buffer, { create: true, overwrite: true, unlock: false, atomic: false });
+		await provider.writeFile(URI.file('/work/repo.wt/file'), VSBuffer.fromString('').buffer, {
+			create: true,
+			overwrite: true,
+			unlock: false,
+			atomic: false
+		});
 
 		return { service: new FolderLocationsMainService(state as never, fileService, logService), items, warnings };
 	}
@@ -55,7 +65,14 @@ suite('FolderLocationsMainService', () => {
 		const { service } = await create();
 		service.updateFolderLocation(workspace, location);
 
-		assert.deepStrictEqual([service.getFolderLocation(workspace), service.getFolderLocation(URI.file('/work/repo.wt/feature')), service.getFolderLocation(URI.file('/work/other'))], [location, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				service.getFolderLocation(workspace),
+				service.getFolderLocation(URI.file('/work/repo.wt/feature')),
+				service.getFolderLocation(URI.file('/work/other'))
+			],
+			[location, undefined, undefined]
+		);
 	});
 
 	test('returning to the workspace clears the memory', async () => {
@@ -74,7 +91,10 @@ suite('FolderLocationsMainService', () => {
 		const restored = service.getFolderLocation(variant);
 		service.updateFolderLocation(variant, undefined);
 
-		assert.deepStrictEqual([restored, service.getFolderLocation(workspace), Object.keys(items.get('folderLocations') as object).length], sameEntry ? [location, undefined, 0] : [undefined, location, 1]);
+		assert.deepStrictEqual(
+			[restored, service.getFolderLocation(workspace), Object.keys(items.get('folderLocations') as object).length],
+			sameEntry ? [location, undefined, 0] : [undefined, location, 1]
+		);
 	});
 
 	test('malformed entries are ignored', async () => {
@@ -95,15 +115,21 @@ suite('FolderLocationsMainService', () => {
 			service.updateFolderLocation(URI.file(`/work/repo${i}`), location);
 		}
 
-		assert.deepStrictEqual([service.getFolderLocation(URI.file('/work/repo0')), service.getFolderLocation(URI.file('/work/repo104'))], [undefined, location]);
+		assert.deepStrictEqual(
+			[service.getFolderLocation(URI.file('/work/repo0')), service.getFolderLocation(URI.file('/work/repo104'))],
+			[undefined, location]
+		);
 	});
 
 	suite('validateFolderLocation', () => {
-
 		async function validate(options: Parameters<typeof create>[0], candidate: typeof location | undefined) {
 			const { service, warnings } = await create(options);
 			service.updateFolderLocation(workspace, location);
-			return { result: await service.validateFolderLocation(workspace, candidate), remembered: service.getFolderLocation(workspace), warnings: warnings.length };
+			return {
+				result: await service.validateFolderLocation(workspace, candidate),
+				remembered: service.getFolderLocation(workspace),
+				warnings: warnings.length
+			};
 		}
 
 		test('an existing directory is kept and remembered', async () => {
@@ -111,19 +137,35 @@ suite('FolderLocationsMainService', () => {
 		});
 
 		test('a missing location opens at the workspace, is reported and forgotten', async () => {
-			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:///work/repo.wt/gone' }), { result: { folderLocationMissing: { label: 'feature' } }, remembered: undefined, warnings: 0 });
+			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:///work/repo.wt/gone' }), {
+				result: { folderLocationMissing: { label: 'feature' } },
+				remembered: undefined,
+				warnings: 0
+			});
 		});
 
 		test('a file is a missing location', async () => {
-			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:///work/repo.wt/file' }), { result: { folderLocationMissing: { label: 'feature' } }, remembered: undefined, warnings: 0 });
+			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:///work/repo.wt/file' }), {
+				result: { folderLocationMissing: { label: 'feature' } },
+				remembered: undefined,
+				warnings: 0
+			});
 		});
 
 		test('a remote location is not started at and is forgotten', async () => {
-			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'vscode-remote://host/work/repo.wt/feature' }), { result: { folderLocationMissing: { label: 'feature' } }, remembered: undefined, warnings: 0 });
+			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'vscode-remote://host/work/repo.wt/feature' }), {
+				result: { folderLocationMissing: { label: 'feature' } },
+				remembered: undefined,
+				warnings: 0
+			});
 		});
 
 		test('a malformed location is a missing location', async () => {
-			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:////work/alt' }), { result: { folderLocationMissing: { label: 'feature' } }, remembered: undefined, warnings: 0 });
+			assert.deepStrictEqual(await validate(undefined, { ...location, uri: 'file:////work/alt' }), {
+				result: { folderLocationMissing: { label: 'feature' } },
+				remembered: undefined,
+				warnings: 0
+			});
 		});
 
 		test('without a candidate nothing is validated or forgotten', async () => {
@@ -131,7 +173,11 @@ suite('FolderLocationsMainService', () => {
 		});
 
 		test('a location that cannot be determined is kept, remembered and logged', async () => {
-			assert.deepStrictEqual(await validate({ provider: new PermissionDeniedFileSystemProvider() }, location), { result: { folderLocation: location }, remembered: location, warnings: 1 });
+			assert.deepStrictEqual(await validate({ provider: new PermissionDeniedFileSystemProvider() }, location), {
+				result: { folderLocation: location },
+				remembered: location,
+				warnings: 1
+			});
 		});
 
 		test('open, reload and restore resolve the same remembered location, until it is gone', async () => {
@@ -143,10 +189,13 @@ suite('FolderLocationsMainService', () => {
 			service.updateFolderLocation(workspace, { ...location, uri: 'file:///work/repo.wt/gone' });
 			const afterDeletion = [await resolve(), await resolve()];
 
-			assert.deepStrictEqual({ starts, afterDeletion }, {
-				starts: [{ folderLocation: location }, { folderLocation: location }],
-				afterDeletion: [{ folderLocationMissing: { label: 'feature' } }, {}]
-			});
+			assert.deepStrictEqual(
+				{ starts, afterDeletion },
+				{
+					starts: [{ folderLocation: location }, { folderLocation: location }],
+					afterDeletion: [{ folderLocationMissing: { label: 'feature' } }, {}]
+				}
+			);
 		});
 	});
 });

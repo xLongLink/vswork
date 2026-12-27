@@ -27,12 +27,14 @@ export class MainThreadSecretState extends Disposable implements MainThreadSecre
 
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostSecretState);
 
-		this._register(this.secretStorageService.onDidChangeSecret((e: string) => {
-			const parsedKey = this.parseKey(e);
-			if (parsedKey) {
-				this._proxy.$onDidChangePassword(parsedKey);
-			}
-		}));
+		this._register(
+			this.secretStorageService.onDidChangeSecret((e: string) => {
+				const parsedKey = this.parseKey(e);
+				if (parsedKey) {
+					this._proxy.$onDidChangePassword(parsedKey);
+				}
+			})
+		);
 	}
 
 	$getPassword(extensionId: string, key: string): Promise<string | undefined> {

@@ -17,12 +17,15 @@ suite('AgentsWindowUsage', () => {
 	test('defaults to zero without writing storage', () => {
 		const storage = disposables.add(new InMemoryStorageService());
 		const usage = new AgentsWindowUsage(storage);
-		assert.deepStrictEqual({
-			createdSessionCount: usage.createdSessionCount,
-			isActiveUser: usage.isActiveUser(),
-			application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
-			shared: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE),
-		}, { createdSessionCount: 0, isActiveUser: false, application: [], shared: [] });
+		assert.deepStrictEqual(
+			{
+				createdSessionCount: usage.createdSessionCount,
+				isActiveUser: usage.isActiveUser(),
+				application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
+				shared: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE)
+			},
+			{ createdSessionCount: 0, isActiveUser: false, application: [], shared: [] }
+		);
 	});
 
 	test('reads the current existing session count across instances', () => {
@@ -32,10 +35,13 @@ suite('AgentsWindowUsage', () => {
 		const second = new AgentsWindowUsage(storage);
 		const before = [first.createdSessionCount, second.createdSessionCount];
 		storage.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, 3, StorageScope.APPLICATION, StorageTarget.MACHINE);
-		assert.deepStrictEqual({ before, after: [first.createdSessionCount, second.createdSessionCount] }, {
-			before: [2, 2],
-			after: [3, 3],
-		});
+		assert.deepStrictEqual(
+			{ before, after: [first.createdSessionCount, second.createdSessionCount] },
+			{
+				before: [2, 2],
+				after: [3, 3]
+			}
+		);
 	});
 
 	test('notifies only for the existing counter and stops after listener disposal', () => {
@@ -64,15 +70,25 @@ suite('AgentsWindowUsage', () => {
 		const store = disposables.add(new DisposableStore());
 		store.add(second.onDidChange(store)(() => changes.push({ count: second.createdSessionCount, active: second.isActiveUser(now) })));
 		const count = first.recordSessionCreated(now);
-		assert.deepStrictEqual({
-			count, changes,
-			lastCreated: storage.getNumber(AGENTS_WINDOW_LAST_SESSION_CREATED_STORAGE_KEY, StorageScope.APPLICATION),
-			storedCount: second.createdSessionCount,
-			synced: storage.keys(StorageScope.APPLICATION, StorageTarget.USER),
-		}, {
-			count: 3, changes: [{ count: 3, active: true }, { count: 3, active: true }],
-			lastCreated: now, storedCount: 3, synced: [],
-		});
+		assert.deepStrictEqual(
+			{
+				count,
+				changes,
+				lastCreated: storage.getNumber(AGENTS_WINDOW_LAST_SESSION_CREATED_STORAGE_KEY, StorageScope.APPLICATION),
+				storedCount: second.createdSessionCount,
+				synced: storage.keys(StorageScope.APPLICATION, StorageTarget.USER)
+			},
+			{
+				count: 3,
+				changes: [
+					{ count: 3, active: true },
+					{ count: 3, active: true }
+				],
+				lastCreated: now,
+				storedCount: 3,
+				synced: []
+			}
+		);
 	});
 
 	test('observes date-only updates, ignores other scopes, and disposes usage listeners', () => {

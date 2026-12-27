@@ -20,12 +20,14 @@ suite('FeedbackInputWidget', () => {
 
 	function createWidget(ariaLabel?: string) {
 		const store = disposables.add(new DisposableStore());
-		const widget = store.add(new FeedbackInputWidget({
-			placeholder: 'Ask Question',
-			ariaLabel,
-			getMaxContentWidth: () => 400,
-			primaryAction: { label: 'Ask', icon: Codicon.send, keybindingLabel: 'Enter' },
-		}));
+		const widget = store.add(
+			new FeedbackInputWidget({
+				placeholder: 'Ask Question',
+				ariaLabel,
+				getMaxContentWidth: () => 400,
+				primaryAction: { label: 'Ask', icon: Codicon.send, keybindingLabel: 'Enter' }
+			})
+		);
 		return widget;
 	}
 
@@ -38,9 +40,7 @@ suite('FeedbackInputWidget', () => {
 	}
 
 	function enterKeybinding(altKey: boolean): USLayoutResolvedKeybinding {
-		return new USLayoutResolvedKeybinding([
-			new KeyCodeChord(false, false, altKey, false, KeyCode.Enter),
-		], OperatingSystem.Windows);
+		return new USLayoutResolvedKeybinding([new KeyCodeChord(false, false, altKey, false, KeyCode.Enter)], OperatingSystem.Windows);
 	}
 
 	test('setBusy(true) disables the input, hides the action bar, and shows the spinner', () => {
@@ -145,57 +145,69 @@ suite('FeedbackInputWidget', () => {
 		let contextMenuDelegate: IContextMenuDelegate | undefined;
 		let additionalActionTriggered = false;
 		disposables.add(toDisposable(() => ModifierKeyEmitter.disposeInstance()));
-		const widget = disposables.add(new FeedbackInputWidget({
-			placeholder: 'Add Feedback',
-			getMaxContentWidth: () => 400,
-			primaryAction: {
-				label: 'Add',
-				icon: Codicon.plus,
-				keybindingLabel: 'Enter',
-				menuKeybinding: enterKeybinding(false),
-			},
-			secondaryAction: {
-				label: 'Add and Submit',
-				icon: Codicon.send,
-				keybindingLabel: 'Alt+Enter',
-				menuKeybinding: enterKeybinding(true),
-			},
-			contextMenuProvider: {
-				showContextMenu: delegate => contextMenuDelegate = delegate,
-			},
-		}));
-		widget.setAdditionalActions([{
-			id: 'addPRComment',
-			label: 'Add PR Comment',
-			run: () => { additionalActionTriggered = true; },
-		}]);
+		const widget = disposables.add(
+			new FeedbackInputWidget({
+				placeholder: 'Add Feedback',
+				getMaxContentWidth: () => 400,
+				primaryAction: {
+					label: 'Add',
+					icon: Codicon.plus,
+					keybindingLabel: 'Enter',
+					menuKeybinding: enterKeybinding(false)
+				},
+				secondaryAction: {
+					label: 'Add and Submit',
+					icon: Codicon.send,
+					keybindingLabel: 'Alt+Enter',
+					menuKeybinding: enterKeybinding(true)
+				},
+				contextMenuProvider: {
+					showContextMenu: delegate => (contextMenuDelegate = delegate)
+				}
+			})
+		);
+		widget.setAdditionalActions([
+			{
+				id: 'addPRComment',
+				label: 'Add PR Comment',
+				run: () => {
+					additionalActionTriggered = true;
+				}
+			}
+		]);
 		const dropdown = widget.domNode.querySelector<HTMLElement>('.monaco-dropdown .dropdown-label');
 		assert.ok(dropdown);
 		dropdown.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
 		const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
 		Object.defineProperty(enterEvent, 'keyCode', { get: () => 13 });
 		dropdown.dispatchEvent(enterEvent);
-		assert.deepStrictEqual({
-			ariaDisabled: dropdown.querySelector('.action-label')?.getAttribute('aria-disabled'),
-			contextMenuShown: contextMenuDelegate !== undefined,
-		}, {
-			ariaDisabled: 'true',
-			contextMenuShown: false,
-		});
+		assert.deepStrictEqual(
+			{
+				ariaDisabled: dropdown.querySelector('.action-label')?.getAttribute('aria-disabled'),
+				contextMenuShown: contextMenuDelegate !== undefined
+			},
+			{
+				ariaDisabled: 'true',
+				contextMenuShown: false
+			}
+		);
 
 		widget.inputElement.value = 'Feedback';
 		widget.updateActionEnabled();
 		dropdown.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
 		assert.ok(contextMenuDelegate);
 
-		assert.deepStrictEqual(contextMenuDelegate.getActions().map(action => ({
-			label: action.label,
-			keybinding: contextMenuDelegate?.getKeyBinding?.(action)?.getLabel(),
-		})), [
-			{ label: 'Add', keybinding: 'Enter' },
-			{ label: 'Add and Submit', keybinding: 'Alt+Enter' },
-			{ label: 'Add PR Comment', keybinding: undefined },
-		]);
+		assert.deepStrictEqual(
+			contextMenuDelegate.getActions().map(action => ({
+				label: action.label,
+				keybinding: contextMenuDelegate?.getKeyBinding?.(action)?.getLabel()
+			})),
+			[
+				{ label: 'Add', keybinding: 'Enter' },
+				{ label: 'Add and Submit', keybinding: 'Alt+Enter' },
+				{ label: 'Add PR Comment', keybinding: undefined }
+			]
+		);
 		void contextMenuDelegate.getActions()[2].run();
 		assert.strictEqual(additionalActionTriggered, true);
 

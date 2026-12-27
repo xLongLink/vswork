@@ -10,7 +10,20 @@ import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js
 import { observableValue } from '../../../../../base/common/observable.js';
 import { IAction } from '../../../../../base/common/actions.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { IChatMessage, IModelsControlManifest, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelChatProvider, ILanguageModelChatRequestOptions, ILanguageModelChatResponse, ILanguageModelChatSelector, ILanguageModelProviderDescriptor, ILanguageModelsGroup, ILanguageModelsService, IUserFriendlyLanguageModel } from '../../common/languageModels.js';
+import {
+	IChatMessage,
+	IModelsControlManifest,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelChatProvider,
+	ILanguageModelChatRequestOptions,
+	ILanguageModelChatResponse,
+	ILanguageModelChatSelector,
+	ILanguageModelProviderDescriptor,
+	ILanguageModelsGroup,
+	ILanguageModelsService,
+	IUserFriendlyLanguageModel
+} from '../../common/languageModels.js';
 import { ILanguageModelsProviderGroup } from '../../common/languageModelsConfiguration.js';
 
 export class NullLanguageModelsService implements ILanguageModelsService {
@@ -20,8 +33,7 @@ export class NullLanguageModelsService implements ILanguageModelsService {
 		return Disposable.None;
 	}
 
-	deltaLanguageModelChatProviderDescriptors(added: IUserFriendlyLanguageModel[], removed: IUserFriendlyLanguageModel[]): void {
-	}
+	deltaLanguageModelChatProviderDescriptors(added: IUserFriendlyLanguageModel[], removed: IUserFriendlyLanguageModel[]): void {}
 
 	onDidChangeLanguageModels = Event.None;
 	onDidChangeLanguageModelVendors = Event.None;
@@ -73,7 +85,13 @@ export class NullLanguageModelsService implements ILanguageModelsService {
 		return [];
 	}
 
-	sendChatRequest(identifier: string, from: ExtensionIdentifier | undefined, messages: IChatMessage[], options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<ILanguageModelChatResponse> {
+	sendChatRequest(
+		identifier: string,
+		from: ExtensionIdentifier | undefined,
+		messages: IChatMessage[],
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatResponse> {
 		throw new Error('Method not implemented.');
 	}
 
@@ -85,56 +103,55 @@ export class NullLanguageModelsService implements ILanguageModelsService {
 		return undefined;
 	}
 
-	async setModelConfiguration(_modelId: string, _values: IStringDictionary<unknown>): Promise<void> {
-	}
+	async setModelConfiguration(_modelId: string, _values: IStringDictionary<unknown>): Promise<void> {}
 
 	getModelConfigurationActions(_modelId: string): IAction[] {
 		return [];
 	}
 
-	async configureLanguageModelsProviderGroup(vendorId: string, name?: string): Promise<void> {
+	async configureLanguageModelsProviderGroup(vendorId: string, name?: string): Promise<void> {}
 
-	}
+	async renameLanguageModelsProviderGroup(vendorId: string, providerGroupName: string): Promise<void> {}
 
-	async renameLanguageModelsProviderGroup(vendorId: string, providerGroupName: string): Promise<void> {
-	}
-
-	async updateLanguageModelsProviderGroupApiKey(vendorId: string, providerGroupName: string): Promise<void> {
-	}
+	async updateLanguageModelsProviderGroupApiKey(vendorId: string, providerGroupName: string): Promise<void> {}
 
 	async resolveLanguageModelsProviderGroupApiKey(vendorId: string, providerGroupName: string): Promise<string | undefined> {
 		return undefined;
 	}
 
-	async addLanguageModelsProviderGroupModel(vendorId: string, providerGroupName: string): Promise<void> {
+	async addLanguageModelsProviderGroupModel(vendorId: string, providerGroupName: string): Promise<void> {}
+
+	async openLanguageModelsProviderGroupSettings(vendorId: string, providerGroupName: string): Promise<void> {}
+
+	async configureModel(_modelId: string): Promise<void> {}
+
+	async addLanguageModelsProviderGroup(name: string, vendorId: string, configuration: IStringDictionary<unknown> | undefined): Promise<void> {}
+
+	async removeLanguageModelsProviderGroup(vendorId: string, providerGroupName: string): Promise<void> {}
+
+	async migrateLanguageModelsProviderGroup(languageModelsProviderGroup: ILanguageModelsProviderGroup): Promise<void> {}
+
+	getPinnedModelIds(): string[] {
+		return [];
+	}
+	pinModel(_modelIdentifier: string): void {}
+	unpinModel(_modelIdentifier: string): void {}
+	isModelPinned(_modelIdentifier: string): boolean {
+		return false;
 	}
 
-	async openLanguageModelsProviderGroupSettings(vendorId: string, providerGroupName: string): Promise<void> {
+	isModelHidden(_modelIdentifier: string): boolean {
+		return false;
 	}
-
-	async configureModel(_modelId: string): Promise<void> {
+	isGroupHidden(_vendor: string, _groupName: string): boolean {
+		return false;
 	}
-
-	async addLanguageModelsProviderGroup(name: string, vendorId: string, configuration: IStringDictionary<unknown> | undefined): Promise<void> {
-
+	setModelHidden(_modelIdentifier: string, _hidden: boolean): void {}
+	setModelsHidden(_modelIdentifiers: readonly string[], _hidden: boolean): void {}
+	setGroupHidden(_vendor: string, _groupName: string, _hidden: boolean): void {}
+	getHiddenModelIds(): string[] {
+		return [];
 	}
-
-	async removeLanguageModelsProviderGroup(vendorId: string, providerGroupName: string): Promise<void> {
-	}
-
-	async migrateLanguageModelsProviderGroup(languageModelsProviderGroup: ILanguageModelsProviderGroup): Promise<void> { }
-
-	getPinnedModelIds(): string[] { return []; }
-	pinModel(_modelIdentifier: string): void { }
-	unpinModel(_modelIdentifier: string): void { }
-	isModelPinned(_modelIdentifier: string): boolean { return false; }
-
-	isModelHidden(_modelIdentifier: string): boolean { return false; }
-	isGroupHidden(_vendor: string, _groupName: string): boolean { return false; }
-	setModelHidden(_modelIdentifier: string, _hidden: boolean): void { }
-	setModelsHidden(_modelIdentifiers: readonly string[], _hidden: boolean): void { }
-	setGroupHidden(_vendor: string, _groupName: string, _hidden: boolean): void { }
-	getHiddenModelIds(): string[] { return []; }
 
 	getModelsControlManifest(): IModelsControlManifest {
 		return { free: {}, paid: {} };

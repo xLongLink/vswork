@@ -7,7 +7,13 @@ import { SequencerByKey } from '../../../../../../../base/common/async.js';
 import { IStringDictionary } from '../../../../../../../base/common/collections.js';
 import { formatTokenCount } from '../../../../../../../base/common/numbers.js';
 import { localize } from '../../../../../../../nls.js';
-import { getModelContextWindowTotal, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelConfigurationSchema, type IModelConfigurationAccess } from '../../../../common/languageModels.js';
+import {
+	getModelContextWindowTotal,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelConfigurationSchema,
+	type IModelConfigurationAccess
+} from '../../../../common/languageModels.js';
 import { isAutoModel, isHydraFusionModel } from './modelPickerPresentation.js';
 import { isDisabledEnumValue } from '../chatModelConfigurationLogic.js';
 
@@ -43,12 +49,12 @@ export function setModelConfigValues(
 	configurationAccess: IModelConfigurationAccess,
 	values: IStringDictionary<unknown>,
 	onDidChange?: ModelConfigChangeListener,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): Promise<void> {
 	const requestedAt = Date.now();
 	let edits = configurationEdits.get(configurationAccess);
 	if (!edits) {
-		configurationEdits.set(configurationAccess, edits = new SequencerByKey<string>());
+		configurationEdits.set(configurationAccess, (edits = new SequencerByKey<string>()));
 	}
 	return edits.queue(model.identifier, async () => {
 		const changes = [MODEL_CONFIG_GROUP_EFFORT, MODEL_CONFIG_GROUP_CONTEXT].flatMap(group => {
@@ -75,10 +81,7 @@ export function whenModelConfigValuesSaved(configurationAccess: IModelConfigurat
 }
 
 /** Choice metadata shared by the inline picker and Details. */
-export function getModelConfigChoices(
-	property: IModelConfigProperty,
-	formatLabel?: (value: unknown, enumLabel: string | undefined) => string,
-) {
+export function getModelConfigChoices(property: IModelConfigProperty, formatLabel?: (value: unknown, enumLabel: string | undefined) => string) {
 	return (property.schema.enum ?? []).map((value, index) => ({
 		index,
 		value,
@@ -87,7 +90,7 @@ export function getModelConfigChoices(
 		checked: value === property.value,
 		isDefault: value === property.schema.default,
 		readOnly: !!property.schema.readOnly || property.schema.enumItemDisabled?.[index] === true,
-		unavailable: property.schema.enumItemDisabled?.[index] === true,
+		unavailable: property.schema.enumItemDisabled?.[index] === true
 	}));
 }
 
@@ -98,18 +101,24 @@ export function getModelConfigProperty(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
 	configurationAccess: ModelConfigurationReader,
 	group: string,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): IModelConfigProperty | undefined {
-	const properties = model && (useModelConfigurationSchema
-		? model.metadata.configurationSchema
-		: configurationAccess.getModelConfigurationSchema?.(model.identifier) ?? model.metadata.configurationSchema)?.properties;
+	const properties =
+		model &&
+		(useModelConfigurationSchema
+			? model.metadata.configurationSchema
+			: (configurationAccess.getModelConfigurationSchema?.(model.identifier) ?? model.metadata.configurationSchema)
+		)?.properties;
 	if (!properties) {
 		return undefined;
 	}
 	const currentConfig = configurationAccess.getModelConfiguration(model.identifier) ?? {};
-	const aliases = group === MODEL_CONFIG_GROUP_EFFORT
-		? ['tier', 'autoTier', 'thinkingLevel', 'reasoningEffort']
-		: group === MODEL_CONFIG_GROUP_CONTEXT ? ['contextSize', 'contextTier'] : [];
+	const aliases =
+		group === MODEL_CONFIG_GROUP_EFFORT
+			? ['tier', 'autoTier', 'thinkingLevel', 'reasoningEffort']
+			: group === MODEL_CONFIG_GROUP_CONTEXT
+				? ['contextSize', 'contextTier']
+				: [];
 	const alias = aliases.find(key => Object.hasOwn(properties, key) && properties[key].group === group);
 	const keys = alias ? [alias] : Object.keys(properties);
 	for (const key of keys) {
@@ -131,7 +140,7 @@ export function getModelConfigProperty(
  */
 export function withoutFusionEffortLevel(
 	configurationAccess: IModelConfigurationAccess,
-	lookupModel: (modelId: string) => ILanguageModelChatMetadata | undefined,
+	lookupModel: (modelId: string) => ILanguageModelChatMetadata | undefined
 ): IModelConfigurationAccess {
 	return {
 		getModelConfiguration: modelId => configurationAccess.getModelConfiguration(modelId),
@@ -141,12 +150,16 @@ export function withoutFusionEffortLevel(
 			if (!metadata?.autoModelFusion || !schema?.properties) {
 				return schema;
 			}
-			return { ...schema, properties: Object.fromEntries(Object.entries(schema.properties).filter(([, property]) => property.group !== MODEL_CONFIG_GROUP_EFFORT)) };
+			return {
+				...schema,
+				properties: Object.fromEntries(Object.entries(schema.properties).filter(([, property]) => property.group !== MODEL_CONFIG_GROUP_EFFORT))
+			};
 		},
 		setModelConfiguration: (modelId, values) => configurationAccess.setModelConfiguration(modelId, values),
-		presentModelConfiguration: configurationAccess.presentModelConfiguration && ((modelId, values) => configurationAccess.presentModelConfiguration?.(modelId, values)),
+		presentModelConfiguration:
+			configurationAccess.presentModelConfiguration && ((modelId, values) => configurationAccess.presentModelConfiguration?.(modelId, values)),
 		getModelConfigurationActions: modelId => configurationAccess.getModelConfigurationActions(modelId),
-		onDidChange: configurationAccess.onDidChange,
+		onDidChange: configurationAccess.onDidChange
 	};
 }
 
@@ -158,10 +171,10 @@ function isOfferedAutoTier(schema: IModelConfigPropertySchema, value: unknown): 
 /** The label an enum value is shown with, falling back to a formatted raw value. */
 export function getModelConfigValueLabel(schema: IModelConfigPropertySchema, value: unknown): string {
 	if (value === undefined) {
-		return localize('chat.modelPicker.modelDefault', "Model default");
+		return localize('chat.modelPicker.modelDefault', 'Model default');
 	}
 	if (value === 'fast' && schema.enum?.includes('efficiency') && !schema.enum.includes('fast')) {
-		return localize('chat.modelPicker.automaticTier', "Automatic");
+		return localize('chat.modelPicker.automaticTier', 'Automatic');
 	}
 	const index = schema.enum?.indexOf(value) ?? -1;
 	const label = index >= 0 ? schema.enumItemLabels?.[index] : undefined;
@@ -181,7 +194,7 @@ export function isExtendedContext(property: IModelConfigProperty): boolean {
 export function getModelConfigSummary(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
 	configurationAccess: ModelConfigurationReader,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): string | undefined {
 	const parts = getModelConfigDisplayValues(model, configurationAccess, useModelConfigurationSchema).map(value => value.label);
 	return parts.length ? parts.join(' \u00b7 ') : undefined;
@@ -191,7 +204,7 @@ export function getModelConfigSummary(
 export function getModelConfigDescription(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
 	configurationAccess: ModelConfigurationReader,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): string | undefined {
 	const parts = getModelConfigDisplayValues(model, configurationAccess, useModelConfigurationSchema).map(value => value.description);
 	return parts.length ? parts.join(', ') : undefined;
@@ -200,29 +213,35 @@ export function getModelConfigDescription(
 export function getModelConfigDisplayValues(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
 	configurationAccess: ModelConfigurationReader,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): { group: string; label: string; description: string }[] {
 	const values: { group: string; label: string; description: string }[] = [];
 	for (const group of [MODEL_CONFIG_GROUP_EFFORT, MODEL_CONFIG_GROUP_CONTEXT]) {
 		const property = getModelConfigProperty(model, configurationAccess, group, useModelConfigurationSchema);
 		if (property?.value !== undefined && property.schema.enum?.includes(property.value)) {
 			const label = getModelConfigValueLabel(property.schema, property.value);
-			const title = property.schema.title ?? (group === MODEL_CONFIG_GROUP_EFFORT
-				? localize('chat.effort.header', "Effort Level")
-				: localize('chat.context.header', "Context"));
+			const title =
+				property.schema.title ??
+				(group === MODEL_CONFIG_GROUP_EFFORT ? localize('chat.effort.header', 'Effort Level') : localize('chat.context.header', 'Context'));
 			values.push({
-				group, label, description: property.schema.readOnly
-					? localize('chat.modelPicker.managedConfigValue', "{0}: {1}, managed by the agent host", title, label)
-					: localize('chat.modelPicker.configValue', "{0}: {1}", title, label),
+				group,
+				label,
+				description: property.schema.readOnly
+					? localize('chat.modelPicker.managedConfigValue', '{0}: {1}, managed by the agent host', title, label)
+					: localize('chat.modelPicker.configValue', '{0}: {1}', title, label)
 			});
 		} else if (property && property.value === undefined && group === MODEL_CONFIG_GROUP_EFFORT && model && !isAutoModel(model)) {
 			const label = getModelConfigValueLabel(property.schema, undefined);
-			values.push({ group, label, description: localize('chat.modelPicker.defaultEffort', "Effort Level: {0}", label) });
+			values.push({ group, label, description: localize('chat.modelPicker.defaultEffort', 'Effort Level: {0}', label) });
 		} else if (!property && group === MODEL_CONFIG_GROUP_CONTEXT && model && !isAutoModel(model) && !isHydraFusionModel(model)) {
 			const total = getModelContextWindowTotal(model.metadata);
 			if (Number.isFinite(total) && total > 0) {
 				const label = formatTokenCount(total);
-				values.push({ group, label, description: localize('chat.modelPicker.configValue', "{0}: {1}", localize('chat.context.header', "Context"), label) });
+				values.push({
+					group,
+					label,
+					description: localize('chat.modelPicker.configValue', '{0}: {1}', localize('chat.context.header', 'Context'), label)
+				});
 			}
 		}
 	}
@@ -233,7 +252,7 @@ export function getModelConfigDisplayValues(
 export function getChangedModelConfigProperties(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
 	configurationAccess: IModelConfigurationAccess,
-	useModelConfigurationSchema = false,
+	useModelConfigurationSchema = false
 ): IModelConfigProperty[] {
 	const properties: IModelConfigProperty[] = [];
 	for (const group of [MODEL_CONFIG_GROUP_EFFORT, MODEL_CONFIG_GROUP_CONTEXT]) {

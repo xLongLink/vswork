@@ -10,7 +10,11 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Action2, MenuId, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IQuickInputButton, IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../../platform/quickinput/common/quickInput.js';
@@ -29,7 +33,7 @@ import {
 	BrowserEditorContribution,
 	IBrowserUrlSuggestion,
 	IBrowserUrlSuggestionAction,
-	IBrowserUrlSuggestionProvider,
+	IBrowserUrlSuggestionProvider
 } from '../browserEditor.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
@@ -44,7 +48,6 @@ const MAX_HISTORY = 6;
  * management picker via the {@link BrowserViewCommandId.ShowHistory} action.
  */
 export class BrowserHistoryFeature extends BrowserEditorContribution {
-
 	private readonly _modelDisposables = this._register(new DisposableStore());
 	private readonly _onDidChange = this._register(new Emitter<void>());
 
@@ -53,23 +56,23 @@ export class BrowserHistoryFeature extends BrowserEditorContribution {
 
 	constructor(
 		editor: BrowserEditor,
-		@IQuickInputService private readonly _quickInputService: IQuickInputService,
+		@IQuickInputService private readonly _quickInputService: IQuickInputService
 	) {
 		super(editor);
 	}
 
 	private readonly _recentsProvider: IBrowserUrlSuggestionProvider = {
-		label: localize('browser.recents', "Recents"),
+		label: localize('browser.recents', 'Recents'),
 		order: 5,
 		onDidChange: this._onDidChange.event,
-		getSuggestions: async ({ input, text }) => this._buildRecents(input.url, text),
+		getSuggestions: async ({ input, text }) => this._buildRecents(input.url, text)
 	};
 
 	private readonly _historyProvider: IBrowserUrlSuggestionProvider = {
-		label: localize('browser.history', "History"),
+		label: localize('browser.history', 'History'),
 		order: 10,
 		onDidChange: this._onDidChange.event,
-		getSuggestions: async ({ input, text }) => this._buildHistory(input.url, text),
+		getSuggestions: async ({ input, text }) => this._buildHistory(input.url, text)
 	};
 
 	override get urlSuggestionProviders(): readonly IBrowserUrlSuggestionProvider[] {
@@ -165,8 +168,8 @@ function toSuggestion(model: IBrowserViewModel, history: BrowserHistoryStore, en
 	const deleteAction: IBrowserUrlSuggestionAction = {
 		id: 'browser.history.delete',
 		iconClass: ThemeIcon.asClassName(Codicon.close),
-		tooltip: localize('browser.removeFromHistory', "Remove from History"),
-		run: () => model.deleteHistory([entry.id]),
+		tooltip: localize('browser.removeFromHistory', 'Remove from History'),
+		run: () => model.deleteHistory([entry.id])
 	};
 	return {
 		id: 'history:' + entry.id,
@@ -175,7 +178,7 @@ function toSuggestion(model: IBrowserViewModel, history: BrowserHistoryStore, en
 		icon: faviconUri ? undefined : Codicon.globe,
 		iconPath: faviconUri ? { dark: faviconUri } : undefined,
 		apply: input => input.navigate(entry.url),
-		actions: [deleteAction],
+		actions: [deleteAction]
 	};
 }
 
@@ -188,8 +191,7 @@ function dedupKey(url: string): string {
 }
 
 function matches(entry: IBrowserHistoryEntry, needle: string): boolean {
-	return entry.url.toLowerCase().includes(needle)
-		|| entry.title.toLowerCase().includes(needle);
+	return entry.url.toLowerCase().includes(needle) || entry.title.toLowerCase().includes(needle);
 }
 
 function resolveFavicon(history: BrowserHistoryStore, hash: string): URI | undefined {
@@ -218,22 +220,22 @@ interface HistorySeparator extends IQuickPickSeparator {
 function showHistoryPicker(quickInputService: IQuickInputService, model: IBrowserViewModel, history: BrowserHistoryStore): void {
 	const disposables = new DisposableStore();
 	const picker = disposables.add(quickInputService.createQuickPick<HistoryQuickPickItem>({ useSeparators: true }));
-	picker.title = localize('browser.history.title', "Browser History");
-	picker.placeholder = localize('browser.history.placeholder', "Filter browser history");
+	picker.title = localize('browser.history.title', 'Browser History');
+	picker.placeholder = localize('browser.history.placeholder', 'Filter browser history');
 	picker.matchOnDescription = true;
 	picker.matchOnDetail = true;
 
 	const clearAllButton: IQuickInputButton = {
 		iconClass: ThemeIcon.asClassName(Codicon.trash),
-		tooltip: localize('browser.history.clearAll', "Clear All History"),
+		tooltip: localize('browser.history.clearAll', 'Clear All History')
 	};
 	const clearDayButton: IQuickInputButton = {
 		iconClass: ThemeIcon.asClassName(Codicon.trash),
-		tooltip: localize('browser.history.clearDay', "Clear Entries for This Day"),
+		tooltip: localize('browser.history.clearDay', 'Clear Entries for This Day')
 	};
 	const removeEntryButton: IQuickInputButton = {
 		iconClass: ThemeIcon.asClassName(Codicon.close),
-		tooltip: localize('browser.removeFromHistory', "Remove from History"),
+		tooltip: localize('browser.removeFromHistory', 'Remove from History')
 	};
 	picker.buttons = [clearAllButton];
 
@@ -243,37 +245,49 @@ function showHistoryPicker(quickInputService: IQuickInputService, model: IBrowse
 	rebuild();
 	disposables.add(history.onDidChange(rebuild));
 
-	disposables.add(picker.onDidTriggerButton(button => {
-		if (button === clearAllButton) {
-			void model.deleteHistory();
-		}
-	}));
+	disposables.add(
+		picker.onDidTriggerButton(button => {
+			if (button === clearAllButton) {
+				void model.deleteHistory();
+			}
+		})
+	);
 
-	disposables.add(picker.onDidTriggerSeparatorButton(({ button, separator }) => {
-		if (button === clearDayButton) {
-			void model.deleteHistory((separator as HistorySeparator).entryIds);
-		}
-	}));
+	disposables.add(
+		picker.onDidTriggerSeparatorButton(({ button, separator }) => {
+			if (button === clearDayButton) {
+				void model.deleteHistory((separator as HistorySeparator).entryIds);
+			}
+		})
+	);
 
-	disposables.add(picker.onDidTriggerItemButton(({ button, item }) => {
-		if (button === removeEntryButton) {
-			void model.deleteHistory([item.entryId]);
-		}
-	}));
+	disposables.add(
+		picker.onDidTriggerItemButton(({ button, item }) => {
+			if (button === removeEntryButton) {
+				void model.deleteHistory([item.entryId]);
+			}
+		})
+	);
 
-	disposables.add(picker.onDidAccept(() => {
-		const selected = picker.selectedItems[0];
-		if (selected) {
-			void model.loadURL(selected.entryUrl);
-		}
-		picker.hide();
-	}));
+	disposables.add(
+		picker.onDidAccept(() => {
+			const selected = picker.selectedItems[0];
+			if (selected) {
+				void model.loadURL(selected.entryUrl);
+			}
+			picker.hide();
+		})
+	);
 
 	disposables.add(picker.onDidHide(() => disposables.dispose()));
 	picker.show();
 }
 
-function buildPickerItems(history: BrowserHistoryStore, clearDayButton: IQuickInputButton, removeEntryButton: IQuickInputButton): (HistoryQuickPickItem | HistorySeparator)[] {
+function buildPickerItems(
+	history: BrowserHistoryStore,
+	clearDayButton: IQuickInputButton,
+	removeEntryButton: IQuickInputButton
+): (HistoryQuickPickItem | HistorySeparator)[] {
 	// Group by calendar day, newest-first within each day and across days.
 	const sorted = [...history.entries.items].sort((a, b) => b.time - a.time);
 	const groups = new Map<string, { label: string; entries: IBrowserHistoryEntry[] }>();
@@ -298,7 +312,7 @@ function buildPickerItems(history: BrowserHistoryStore, clearDayButton: IQuickIn
 			id: key,
 			label: group.label,
 			buttons: [clearDayButton],
-			entryIds: group.entries.map(e => e.id),
+			entryIds: group.entries.map(e => e.id)
 		});
 		for (const entry of group.entries) {
 			const faviconUri = entry.icon ? resolveFavicon(history, entry.icon) : undefined;
@@ -309,7 +323,7 @@ function buildPickerItems(history: BrowserHistoryStore, clearDayButton: IQuickIn
 				iconClass: faviconUri ? undefined : ThemeIcon.asClassName(Codicon.globe),
 				buttons: [removeEntryButton],
 				entryId: entry.id,
-				entryUrl: entry.url,
+				entryUrl: entry.url
 			});
 		}
 	}
@@ -324,20 +338,18 @@ function dayKey(ts: number): string {
 function dayLabel(ts: number, now: Date): string {
 	const d = new Date(ts);
 	if (isSameDay(d, now)) {
-		return localize('browser.history.today', "Today");
+		return localize('browser.history.today', 'Today');
 	}
 	const yesterday = new Date(now);
 	yesterday.setDate(now.getDate() - 1);
 	if (isSameDay(d, yesterday)) {
-		return localize('browser.history.yesterday', "Yesterday");
+		return localize('browser.history.yesterday', 'Yesterday');
 	}
 	return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 function isSameDay(a: Date, b: Date): boolean {
-	return a.getFullYear() === b.getFullYear()
-		&& a.getMonth() === b.getMonth()
-		&& a.getDate() === b.getDate();
+	return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 // -- Actions ----------------------------------------------------------
@@ -349,7 +361,7 @@ class ShowBrowserHistoryAction extends Action2 {
 		const when = ContextKeyExpr.and(
 			BROWSER_EDITOR_ACTIVE,
 			ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Ephemeral).negate(),
-			ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Agent).negate(),
+			ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Agent).negate()
 		);
 		super({
 			id: ShowBrowserHistoryAction.ID,
@@ -363,7 +375,7 @@ class ShowBrowserHistoryAction extends Action2 {
 				group: BrowserActionGroup.Data,
 				order: 1,
 				when,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				primary: KeyMod.CtrlCmd | KeyCode.KeyH,
@@ -391,7 +403,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			minimum: 0,
 			maximum: 10000,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('browser.maxHistoryEntries', "Maximum number of history items kept per session scope. Older entries are evicted first."),
+			description: localize('browser.maxHistoryEntries', 'Maximum number of history items kept per session scope. Older entries are evicted first.'),
 			order: 110
 		}
 	}

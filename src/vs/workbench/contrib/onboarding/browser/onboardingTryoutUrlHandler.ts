@@ -32,7 +32,7 @@ export class OnboardingTryoutUrlHandler extends Disposable implements IWorkbench
 		@IProductService private readonly productService: IProductService,
 		@ICommandService private readonly commandService: ICommandService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(urlService.registerHandler(this));
@@ -58,7 +58,9 @@ export class OnboardingTryoutUrlHandler extends Disposable implements IWorkbench
 			}
 		}
 		if (confirmed) {
-			await runOnboardingTryout(id, CancellationToken.None, this.tryoutService, this.commandService, this.notificationService, this.logService, { source: 'externalLink' });
+			await runOnboardingTryout(id, CancellationToken.None, this.tryoutService, this.commandService, this.notificationService, this.logService, {
+				source: 'externalLink'
+			});
 		}
 		return true;
 	}
@@ -69,8 +71,12 @@ export class OnboardingTryoutUrlHandler extends Disposable implements IWorkbench
 		const scenario = this.tryoutService.getTryout(id);
 		if (!scenario || scenario.tryout.allowExternalLaunch === false || this.tryoutService.getAvailability(id).kind === 'hidden') {
 			await this.dialogService.info(
-				localize('onboarding.tryout.external.unavailable.title', "Feature example unavailable"),
-				localize('onboarding.tryout.external.unavailable.detail', "This external link does not identify a feature example available in this version of {0}.", this.productService.nameLong),
+				localize('onboarding.tryout.external.unavailable.title', 'Feature example unavailable'),
+				localize(
+					'onboarding.tryout.external.unavailable.detail',
+					'This external link does not identify a feature example available in this version of {0}.',
+					this.productService.nameLong
+				)
 			);
 			return false;
 		}
@@ -78,8 +84,13 @@ export class OnboardingTryoutUrlHandler extends Disposable implements IWorkbench
 		const { confirmed } = await this.dialogService.confirm({
 			type: 'question',
 			message: localize('onboarding.tryout.external.confirm.title', "Open '{0}'?", scenario.tryout.title),
-			detail: localize('onboarding.tryout.external.confirm.detail', "An external link requested this feature example in {0}.\n\n{1}\n\nOnly continue if you initiated this request.", this.productService.nameLong, scenario.tryout.description),
-			primaryButton: localize({ key: 'onboarding.tryout.external.confirm.open', comment: ['&& denotes a mnemonic'] }, "&&Open Example"),
+			detail: localize(
+				'onboarding.tryout.external.confirm.detail',
+				'An external link requested this feature example in {0}.\n\n{1}\n\nOnly continue if you initiated this request.',
+				this.productService.nameLong,
+				scenario.tryout.description
+			),
+			primaryButton: localize({ key: 'onboarding.tryout.external.confirm.open', comment: ['&& denotes a mnemonic'] }, '&&Open Example')
 		});
 		return confirmed;
 	}

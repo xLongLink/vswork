@@ -15,23 +15,23 @@ export class MainThreadInteractive implements MainThreadInteractiveShape {
 
 	private readonly _disposables = new DisposableStore();
 
-	constructor(
-		extHostContext: IExtHostContext,
-		@IInteractiveDocumentService interactiveDocumentService: IInteractiveDocumentService
-	) {
+	constructor(extHostContext: IExtHostContext, @IInteractiveDocumentService interactiveDocumentService: IInteractiveDocumentService) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostInteractive);
 
-		this._disposables.add(interactiveDocumentService.onWillAddInteractiveDocument((e) => {
-			this._proxy.$willAddInteractiveDocument(e.inputUri, '\n', PLAINTEXT_LANGUAGE_ID, e.notebookUri);
-		}));
+		this._disposables.add(
+			interactiveDocumentService.onWillAddInteractiveDocument(e => {
+				this._proxy.$willAddInteractiveDocument(e.inputUri, '\n', PLAINTEXT_LANGUAGE_ID, e.notebookUri);
+			})
+		);
 
-		this._disposables.add(interactiveDocumentService.onWillRemoveInteractiveDocument((e) => {
-			this._proxy.$willRemoveInteractiveDocument(e.inputUri, e.notebookUri);
-		}));
+		this._disposables.add(
+			interactiveDocumentService.onWillRemoveInteractiveDocument(e => {
+				this._proxy.$willRemoveInteractiveDocument(e.inputUri, e.notebookUri);
+			})
+		);
 	}
 
 	dispose(): void {
 		this._disposables.dispose();
-
 	}
 }

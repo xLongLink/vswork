@@ -19,7 +19,9 @@ import type { ICommandDetectionCapability } from '../../../../../../platform/ter
 import { PromptInputState } from '../../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
 
 function createLogService(): ITerminalLogService {
-	return new class extends NullLogService { readonly _logBrand = undefined; };
+	return new (class extends NullLogService {
+		readonly _logBrand = undefined;
+	})();
 }
 
 suite('BasicExecuteStrategy', () => {
@@ -31,8 +33,8 @@ suite('BasicExecuteStrategy', () => {
 
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			raw: {
@@ -40,9 +42,9 @@ suite('BasicExecuteStrategy', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: () => toDisposable(() => { }),
+					onBufferChange: () => toDisposable(() => {})
 				},
-				getContentsAsText: () => 'some output',
+				getContentsAsText: () => 'some output'
 			}
 		};
 		const instance = {
@@ -53,19 +55,21 @@ suite('BasicExecuteStrategy', () => {
 			sendText: () => {
 				// Simulate process exiting without firing onCommandFinished
 				queueMicrotask(() => onExitEmitter.fire(1));
-			},
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new BasicExecuteStrategy(
-			instance,
-			() => false,
-			commandDetection,
-			// The mocked process exits immediately; don't wait a real second for its output to go idle.
-			new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
-			createLogService(),
-		));
+		const strategy = store.add(
+			new BasicExecuteStrategy(
+				instance,
+				() => false,
+				commandDetection,
+				// The mocked process exits immediately; don't wait a real second for its output to go idle.
+				new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
+				createLogService()
+			)
+		);
 
 		const result = await strategy.execute('exit 1', CancellationToken.None);
 
@@ -86,18 +90,14 @@ suite('BasicExecuteStrategy', () => {
 			onExit: onExitEmitter.event,
 			isDisposed: false,
 			exitCode: 1,
-			sendText: () => { throw new Error('sendText should not be called when pty already exited'); },
+			sendText: () => {
+				throw new Error('sendText should not be called when pty already exited');
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new BasicExecuteStrategy(
-			instance,
-			() => false,
-			commandDetection,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new BasicExecuteStrategy(instance, () => false, commandDetection, new TestConfigurationService(), createLogService()));
 
 		const result = await strategy.execute('Rscript /app/ars.R', CancellationToken.None);
 
@@ -115,23 +115,16 @@ suite('BasicExecuteStrategy', () => {
 			onExit: Event.None,
 			isDisposed: true,
 			exitCode: undefined,
-			sendText: () => { throw new Error('sendText should not be called when terminal is disposed'); },
+			sendText: () => {
+				throw new Error('sendText should not be called when terminal is disposed');
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new BasicExecuteStrategy(
-			instance,
-			() => false,
-			commandDetection,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new BasicExecuteStrategy(instance, () => false, commandDetection, new TestConfigurationService(), createLogService()));
 
-		await rejects(
-			() => strategy.execute('echo hello', CancellationToken.None),
-			/The terminal was closed/
-		);
+		await rejects(() => strategy.execute('echo hello', CancellationToken.None), /The terminal was closed/);
 	});
 
 	test('interrupts a still-running command and only clears pending input with Ctrl+U where Ctrl+U clears the line', async () => {
@@ -141,7 +134,10 @@ suite('BasicExecuteStrategy', () => {
 		const bash = { shellLaunchConfig: { executable: '/bin/bash' }, os: OperatingSystem.Linux };
 		const pwshWindows = { shellLaunchConfig: { executable: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' }, os: OperatingSystem.Windows };
 		const pwshMacOS = { shellLaunchConfig: { executable: '/usr/local/bin/pwsh' }, os: OperatingSystem.Macintosh };
-		const scenarios: Record<string, { shell: Partial<Pick<ITerminalInstance, 'shellLaunchConfig' | 'os'>>; hasReceivedUserInput: boolean; isExecuting: boolean; isAtPrompt?: boolean }> = {
+		const scenarios: Record<
+			string,
+			{ shell: Partial<Pick<ITerminalInstance, 'shellLaunchConfig' | 'os'>>; hasReceivedUserInput: boolean; isExecuting: boolean; isAtPrompt?: boolean }
+		> = {
 			bashPendingInput: { shell: bash, hasReceivedUserInput: true, isExecuting: false },
 			bashCleanPrompt: { shell: bash, hasReceivedUserInput: false, isExecuting: false },
 			pwshWindowsPendingInput: { shell: pwshWindows, hasReceivedUserInput: true, isExecuting: false },
@@ -153,7 +149,7 @@ suite('BasicExecuteStrategy', () => {
 			// on, so it is also defined while sitting at an idle prompt
 			bashAtPrompt: { shell: bash, hasReceivedUserInput: false, isExecuting: false, isAtPrompt: true },
 			bashAtPromptPendingInput: { shell: bash, hasReceivedUserInput: true, isExecuting: false, isAtPrompt: true },
-			pwshWindowsAtPrompt: { shell: pwshWindows, hasReceivedUserInput: false, isExecuting: false, isAtPrompt: true },
+			pwshWindowsAtPrompt: { shell: pwshWindows, hasReceivedUserInput: false, isExecuting: false, isAtPrompt: true }
 		};
 		const sentTextsByScenario: Record<string, string[]> = {};
 		for (const [name, { shell, hasReceivedUserInput, isExecuting, isAtPrompt }] of Object.entries(scenarios)) {
@@ -161,8 +157,8 @@ suite('BasicExecuteStrategy', () => {
 			const onExitEmitter = new Emitter<number | undefined>();
 			const marker = {
 				line: 0,
-				dispose: () => { },
-				onDispose: Event.None,
+				dispose: () => {},
+				onDispose: Event.None
 			};
 			const xterm = {
 				raw: {
@@ -170,9 +166,9 @@ suite('BasicExecuteStrategy', () => {
 					buffer: {
 						active: {},
 						alternate: {},
-						onBufferChange: () => toDisposable(() => { }),
+						onBufferChange: () => toDisposable(() => {})
 					},
-					getContentsAsText: () => '',
+					getContentsAsText: () => ''
 				}
 			};
 			const instance = {
@@ -186,20 +182,22 @@ suite('BasicExecuteStrategy', () => {
 						queueMicrotask(() => onExitEmitter.fire(0));
 					}
 				},
-				...shell,
+				...shell
 			} as unknown as ITerminalInstance;
 			const commandDetection = {
 				onCommandFinished: Event.None,
 				executingCommandObject: isExecuting || isAtPrompt ? { marker: {} } : undefined,
-				promptInputModel: { state: isExecuting ? PromptInputState.Execute : PromptInputState.Input },
+				promptInputModel: { state: isExecuting ? PromptInputState.Execute : PromptInputState.Input }
 			} as unknown as ICommandDetectionCapability;
-			const strategy = store.add(new BasicExecuteStrategy(
-				instance,
-				() => hasReceivedUserInput,
-				commandDetection,
-				new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
-				createLogService(),
-			));
+			const strategy = store.add(
+				new BasicExecuteStrategy(
+					instance,
+					() => hasReceivedUserInput,
+					commandDetection,
+					new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
+					createLogService()
+				)
+			);
 
 			await strategy.execute('cmd /c rem', CancellationToken.None);
 			sentTextsByScenario[name] = sentTexts;
@@ -214,7 +212,7 @@ suite('BasicExecuteStrategy', () => {
 			pwshWindowsStillExecuting: ['\x03', 'cmd /c rem'],
 			bashAtPrompt: ['cmd /c rem'],
 			bashAtPromptPendingInput: ['\x15', 'cmd /c rem'],
-			pwshWindowsAtPrompt: ['cmd /c rem'],
+			pwshWindowsAtPrompt: ['cmd /c rem']
 		});
 	});
 
@@ -226,8 +224,8 @@ suite('BasicExecuteStrategy', () => {
 		const onDataEmitter = new Emitter<string>();
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			raw: {
@@ -235,9 +233,9 @@ suite('BasicExecuteStrategy', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: () => toDisposable(() => { }),
+					onBufferChange: () => toDisposable(() => {})
 				},
-				getContentsAsText: () => '',
+				getContentsAsText: () => ''
 			}
 		};
 		const instance = {
@@ -255,20 +253,22 @@ suite('BasicExecuteStrategy', () => {
 						onDataEmitter.fire('\x1b]633;A\x07');
 					});
 				}
-			},
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
 			onCommandFinished: onCommandFinishedEmitter.event,
 			executingCommandObject: { marker: promptMarker },
-			promptInputModel: { state: PromptInputState.Input },
+			promptInputModel: { state: PromptInputState.Input }
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new BasicExecuteStrategy(
-			instance,
-			() => false,
-			commandDetection,
-			new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
-			createLogService(),
-		));
+		const strategy = store.add(
+			new BasicExecuteStrategy(
+				instance,
+				() => false,
+				commandDetection,
+				new TestConfigurationService({ [TerminalChatAgentToolsSettingId.IdlePollInterval]: 1 }),
+				createLogService()
+			)
+		);
 
 		const result = await strategy.execute('false', CancellationToken.None);
 

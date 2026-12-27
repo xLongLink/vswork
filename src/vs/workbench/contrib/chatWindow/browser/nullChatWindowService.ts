@@ -9,7 +9,7 @@ import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IChatWindow, IChatWindowNewChatOptions, IChatWindowOpenOptions, IChatWindowProvider, IChatWindowService } from './chatWindow.js';
 
-const unavailableMessage = localize('chatWindowsUnavailable', "Separate chat windows are not available here.");
+const unavailableMessage = localize('chatWindowsUnavailable', 'Separate chat windows are not available here.');
 
 /**
  * The chat windows of where separate chat windows are not available, such as an editor window or a phone: there are none,

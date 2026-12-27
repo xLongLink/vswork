@@ -15,10 +15,7 @@ export class ShowPreviewSecuritySelectorCommand implements Command {
 	readonly #previewSecuritySelector: PreviewSecuritySelector;
 	readonly #previewManager: MarkdownPreviewManager;
 
-	public constructor(
-		previewSecuritySelector: PreviewSecuritySelector,
-		previewManager: MarkdownPreviewManager
-	) {
+	public constructor(previewSecuritySelector: PreviewSecuritySelector, previewManager: MarkdownPreviewManager) {
 		this.#previewSecuritySelector = previewSecuritySelector;
 		this.#previewManager = previewManager;
 	}

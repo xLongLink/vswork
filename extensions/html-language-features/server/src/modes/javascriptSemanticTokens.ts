@@ -17,7 +17,11 @@ export function getSemanticTokenLegend() {
 }
 
 export function* getSemanticTokens(jsLanguageService: ts.LanguageService, document: TextDocument, fileName: string): Iterable<SemanticTokenData> {
-	const { spans } = jsLanguageService.getEncodedSemanticClassifications(fileName, { start: 0, length: document.getText().length }, '2020' as ts.SemanticClassificationFormat);
+	const { spans } = jsLanguageService.getEncodedSemanticClassifications(
+		fileName,
+		{ start: 0, length: document.getText().length },
+		'2020' as ts.SemanticClassificationFormat
+	);
 
 	for (let i = 0; i < spans.length;) {
 		const offset = spans[i++];
@@ -39,7 +43,6 @@ export function* getSemanticTokens(jsLanguageService: ts.LanguageService, docume
 		};
 	}
 }
-
 
 // typescript encodes type and modifiers in the classification:
 // TSClassification = (TokenType + 1) << 8 + TokenModifier

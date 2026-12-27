@@ -46,7 +46,7 @@ export function createTraceLogger(buffer: ITraceLogEntry[]): ITraceLogger {
 		buffer.push({
 			trace: TraceContext.instance.currentTrace(),
 			level,
-			message: level === 'log' ? message : `[${level}] ${message}`,
+			message: level === 'log' ? message : `[${level}] ${message}`
 		});
 	};
 	const log = make('log');
@@ -57,7 +57,7 @@ export function createTraceLogger(buffer: ITraceLogEntry[]): ITraceLogger {
 		logRun<T>(fn: () => T): T {
 			log(`run: ${_describeFn(fn)}`);
 			return fn();
-		},
+		}
 	};
 }
 
@@ -66,9 +66,13 @@ function _describeFn(fn: () => unknown): string {
 	const src = fn.toString();
 	// Strip `() => ` / `function () {` wrappers so the body reads naturally.
 	const arrow = src.match(/^\s*(?:async\s+)?\(\s*\)\s*=>\s*([\s\S]+?)\s*$/);
-	if (arrow) { return _collapseWhitespace(arrow[1]); }
+	if (arrow) {
+		return _collapseWhitespace(arrow[1]);
+	}
 	const fnExpr = src.match(/^\s*(?:async\s+)?function\s*\w*\s*\(\s*\)\s*\{\s*([\s\S]+?)\s*\}\s*$/);
-	if (fnExpr) { return _collapseWhitespace(fnExpr[1]); }
+	if (fnExpr) {
+		return _collapseWhitespace(fnExpr[1]);
+	}
 	return _collapseWhitespace(src);
 }
 

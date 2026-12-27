@@ -8,7 +8,12 @@ import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ChatSuggestedRequestOutcome, IChatSuggestedRequest, IChatSuggestedRequestService, IChatSuggestedRequestResolution } from '../../common/sessionObserver/chatSessionObserver.js';
+import {
+	ChatSuggestedRequestOutcome,
+	IChatSuggestedRequest,
+	IChatSuggestedRequestService,
+	IChatSuggestedRequestResolution
+} from '../../common/sessionObserver/chatSessionObserver.js';
 
 export class ChatSuggestedRequestService extends Disposable implements IChatSuggestedRequestService {
 	declare readonly _serviceBrand: undefined;

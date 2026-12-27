@@ -6,10 +6,30 @@
 import * as DOM from '../../../../../base/browser/dom.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { FileAccess } from '../../../../../base/common/network.js';
-import { allChatPetAccessories, chatPetAccessories, ChatPetAccessoryIds, getChatPetAccessory, type ChatPetAccessoryId, type IChatPetAccessory } from '../../../../contrib/chat/browser/chatPetAchievements.js';
+import {
+	allChatPetAccessories,
+	chatPetAccessories,
+	ChatPetAccessoryIds,
+	getChatPetAccessory,
+	type ChatPetAccessoryId,
+	type IChatPetAccessory
+} from '../../../../contrib/chat/browser/chatPetAchievements.js';
 import { ChatPetColor, chatPetColorPresets, getChatPetColorVariant } from '../../../../contrib/chat/browser/chatPetColors.js';
-import { drawChatPetComposite, drawChatPetEyeAccessory, getChatPetAccessoryImageSource, hasChatPetAccessoryImageDimensions, hasChatPetBodyImageDimensions } from '../../../../contrib/chat/browser/widget/chatPetAccessoryRenderer.js';
-import { getChatPetFrameDurations, getChatPetSpriteName, doesChatPetStateTrackCursor, CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS, drawChatPetAchievementStar, type ChatPetState } from '../../../../contrib/chat/browser/widget/chatPetWidget.js';
+import {
+	drawChatPetComposite,
+	drawChatPetEyeAccessory,
+	getChatPetAccessoryImageSource,
+	hasChatPetAccessoryImageDimensions,
+	hasChatPetBodyImageDimensions
+} from '../../../../contrib/chat/browser/widget/chatPetAccessoryRenderer.js';
+import {
+	getChatPetFrameDurations,
+	getChatPetSpriteName,
+	doesChatPetStateTrackCursor,
+	CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS,
+	drawChatPetAchievementStar,
+	type ChatPetState
+} from '../../../../contrib/chat/browser/widget/chatPetWidget.js';
 import { getChatPetReducedMotionRigFrame } from '../../../../contrib/chat/browser/widget/chatPetAccessoryRig.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { configureChatPetFixtureFileRoot } from './chatPetFixtureUtils.js';
@@ -37,16 +57,81 @@ const previews: readonly IRigPreview[] = [
 	{ label: 'Jump rise', state: 'jump', bodyName: 'buddy-jump-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 6, frameIndex: 1 },
 	{ label: 'Jump fall', state: 'jump', bodyName: 'buddy-jump-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 6, frameIndex: 4 },
 	{ label: 'Dizzy', state: 'dizzy', bodyName: 'buddy-dizzy-stable-128', frameWidth: 96, frameHeight: 128, frameCount: 8, frameIndex: 0 },
-	{ label: 'Sing right', state: 'sing', bodyName: 'buddy-sing-stable-124', frameWidth: 164, frameHeight: 124, frameCount: 4, frameIndex: 2, fixedOrientation: true },
-	{ label: 'Sing left', state: 'sing', bodyName: 'buddy-sing-stable-124', frameWidth: 164, frameHeight: 124, frameCount: 4, frameIndex: 2, facing: 'left', fixedOrientation: true },
-	{ label: 'Worry right', state: 'worry', bodyName: 'buddy-worry-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 2, frameIndex: 0, accessoryId: ChatPetAccessoryIds.BaseballCap },
-	{ label: 'Worry left', state: 'worry', bodyName: 'buddy-worry-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 2, frameIndex: 1, accessoryId: ChatPetAccessoryIds.BaseballCap },
-	{ label: 'Rare icon side view', state: 'complete', bodyName: 'buddy-idle-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 1, frameIndex: 0, rotation: 90, accessoryId: ChatPetAccessoryIds.BaseballCap },
+	{
+		label: 'Sing right',
+		state: 'sing',
+		bodyName: 'buddy-sing-stable-124',
+		frameWidth: 164,
+		frameHeight: 124,
+		frameCount: 4,
+		frameIndex: 2,
+		fixedOrientation: true
+	},
+	{
+		label: 'Sing left',
+		state: 'sing',
+		bodyName: 'buddy-sing-stable-124',
+		frameWidth: 164,
+		frameHeight: 124,
+		frameCount: 4,
+		frameIndex: 2,
+		facing: 'left',
+		fixedOrientation: true
+	},
+	{
+		label: 'Worry right',
+		state: 'worry',
+		bodyName: 'buddy-worry-stable-96',
+		frameWidth: 96,
+		frameHeight: 96,
+		frameCount: 2,
+		frameIndex: 0,
+		accessoryId: ChatPetAccessoryIds.BaseballCap
+	},
+	{
+		label: 'Worry left',
+		state: 'worry',
+		bodyName: 'buddy-worry-stable-96',
+		frameWidth: 96,
+		frameHeight: 96,
+		frameCount: 2,
+		frameIndex: 1,
+		accessoryId: ChatPetAccessoryIds.BaseballCap
+	},
+	{
+		label: 'Rare icon side view',
+		state: 'complete',
+		bodyName: 'buddy-idle-stable-96',
+		frameWidth: 96,
+		frameHeight: 96,
+		frameCount: 1,
+		frameIndex: 0,
+		rotation: 90,
+		accessoryId: ChatPetAccessoryIds.BaseballCap
+	},
 	{ label: 'Wall impact', state: 'wallImpact', bodyName: 'buddy-wall-impact-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 1, frameIndex: 0 },
 	{ label: 'Splat impact', state: 'splat', bodyName: 'buddy-splat-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 4, frameIndex: 0 },
 	{ label: 'Splat recovery', state: 'splat', bodyName: 'buddy-splat-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 4, frameIndex: 3 },
-	{ label: 'Love (no accessory)', state: 'love', bodyName: 'buddy-love-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 1, frameIndex: 0, rigFrameIndex: 5 },
-	{ label: 'Splat reduced motion', state: 'splat', bodyName: 'buddy-splat-stable-96', frameWidth: 96, frameHeight: 96, frameCount: 1, frameIndex: 0, rigFrameIndex: 3 },
+	{
+		label: 'Love (no accessory)',
+		state: 'love',
+		bodyName: 'buddy-love-stable-96',
+		frameWidth: 96,
+		frameHeight: 96,
+		frameCount: 1,
+		frameIndex: 0,
+		rigFrameIndex: 5
+	},
+	{
+		label: 'Splat reduced motion',
+		state: 'splat',
+		bodyName: 'buddy-splat-stable-96',
+		frameWidth: 96,
+		frameHeight: 96,
+		frameCount: 1,
+		frameIndex: 0,
+		rigFrameIndex: 3
+	}
 ];
 
 interface IChatPetProductionAccessoryPreview {
@@ -65,72 +150,72 @@ interface IChatPetFixtureFrame {
 const productionAccessoryPreviews: readonly IChatPetProductionAccessoryPreview[] = [
 	{
 		accessoryId: ChatPetAccessoryIds.CowboyHat,
-		shape: 'Low rounded crown with a broad curved brim',
+		shape: 'Low rounded crown with a broad curved brim'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.StrawHat,
-		shape: 'Tall golden crown with a red band and asymmetric brim',
+		shape: 'Tall golden crown with a red band and asymmetric brim'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.BambooHat,
-		shape: 'Wide tiered bamboo hat with warm gold shading',
+		shape: 'Wide tiered bamboo hat with warm gold shading'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.PinkPartyHat,
-		shape: 'Pink leaning party cone with a gold pom',
+		shape: 'Pink leaning party cone with a gold pom'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.BaseballCap,
-		shape: 'Paneled red crown with a long side-facing bill',
+		shape: 'Paneled red crown with a long side-facing bill'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.PropellerHat,
-		shape: 'Multicolor beanie with a full-width gold propeller',
+		shape: 'Multicolor beanie with a full-width gold propeller'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.TopHatMonocle,
-		shape: 'Extra-tall striped crown with a full-width brim and monocle',
+		shape: 'Extra-tall striped crown with a full-width brim and monocle'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.PartyHat,
-		shape: 'Single sloped cone with a centered pom and broad band',
+		shape: 'Single sloped cone with a centered pom and broad band'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.SailorHat,
-		shape: 'White Dixie-cup cap with a balanced crown and subtle forward brim',
+		shape: 'White Dixie-cup cap with a balanced crown and subtle forward brim'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.DarkSailorHat,
-		shape: 'White sailor cap with a dark band and gold accent',
+		shape: 'White sailor cap with a dark band and gold accent'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.SpinnerHat,
-		shape: 'Domed beanie with a wide multicolor propeller',
+		shape: 'Domed beanie with a wide multicolor propeller'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.ConstructionHardHat,
-		shape: 'Low ribbed safety dome with a full-width brim',
+		shape: 'Low ribbed safety dome with a full-width brim'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.WhiteChefHat,
-		shape: 'Tall white toque with a pleated lower crown',
+		shape: 'Tall white toque with a pleated lower crown'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.FirefighterHelmet,
-		shape: 'Rounded red helmet with a gold shield and neck guard',
+		shape: 'Rounded red helmet with a gold shield and neck guard'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.Crown,
-		shape: 'Gold crown with tall points and jewel highlights',
+		shape: 'Gold crown with tall points and jewel highlights'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.WizardHat,
-		shape: 'Wide purple leaning hat with a floating gold star',
+		shape: 'Wide purple leaning hat with a floating gold star'
 	},
 	{
 		accessoryId: ChatPetAccessoryIds.ArtistBeret,
-		shape: 'Tilted berry beret with a raised stem and dark band',
-	},
+		shape: 'Tilted berry beret with a raised stem and dark band'
+	}
 ];
 
 const allChatPetStates: readonly ChatPetState[] = [
@@ -154,43 +239,46 @@ const allChatPetStates: readonly ChatPetState[] = [
 	'dizzy',
 	'falling',
 	'wallImpact',
-	'splat',
+	'splat'
 ];
 
-export default defineThemedFixtureGroup({ path: 'chat/chatPetAccessoryRig/' }, {
-	ColorPresets: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderColorPresets,
-	}),
-	CustomColorCriticalPoses: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderCriticalPoses(ctx, '#cc44aa'),
-	}),
-	CriticalPoses: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: renderCriticalPoses,
-	}),
-	AllRuntimeStates: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: renderAllRuntimeStates,
-	}),
-	AllAccessoriesFacing: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: renderAllAccessoriesFacing,
-	}),
-	CoveredAntennaeComparison: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: renderCoveredAntennaeComparison,
-	}),
-	LiveEyeLayering: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: renderLiveEyeLayering,
-	}),
-	AchievementUnlockStar: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderAchievementUnlockStar,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/chatPetAccessoryRig/' },
+	{
+		ColorPresets: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderColorPresets
+		}),
+		CustomColorCriticalPoses: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderCriticalPoses(ctx, '#cc44aa')
+		}),
+		CriticalPoses: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: renderCriticalPoses
+		}),
+		AllRuntimeStates: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: renderAllRuntimeStates
+		}),
+		AllAccessoriesFacing: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: renderAllAccessoriesFacing
+		}),
+		CoveredAntennaeComparison: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: renderCoveredAntennaeComparison
+		}),
+		LiveEyeLayering: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: renderLiveEyeLayering
+		}),
+		AchievementUnlockStar: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderAchievementUnlockStar
+		})
+	}
+);
 
 async function renderColorPresets(ctx: ComponentFixtureContext): Promise<void> {
 	configureChatPetFixtureFileRoot(ctx.disposableStore);
@@ -202,10 +290,19 @@ async function renderColorPresets(ctx: ComponentFixtureContext): Promise<void> {
 	grid.style.display = 'grid';
 	grid.style.gridTemplateColumns = 'repeat(5, 1fr)';
 	grid.style.gap = 'var(--vscode-spacing-size160)';
-	const bodies = new Map(await Promise.all((['stable', 'insiders'] as const).map(async variant => [
-		variant,
-		await loadImage(FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-idle-${variant}-96.png`).toString(true)),
-	] as const)));
+	const bodies = new Map(
+		await Promise.all(
+			(['stable', 'insiders'] as const).map(
+				async variant =>
+					[
+						variant,
+						await loadImage(
+							FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-idle-${variant}-96.png`).toString(true)
+						)
+					] as const
+			)
+		)
+	);
 	for (const preset of chatPetColorPresets) {
 		const card = DOM.append(grid, DOM.$('div'));
 		DOM.append(card, DOM.$('div')).textContent = preset.label;
@@ -249,24 +346,30 @@ async function renderCriticalPoses(ctx: ComponentFixtureContext, color?: ChatPet
 	grid.style.gap = '16px';
 
 	const accessoryImages = new Map<ChatPetAccessoryId, HTMLImageElement>();
-	await Promise.all([...new Set(previews.map(preview => preview.accessoryId ?? ChatPetAccessoryIds.TopHatMonocle))].map(async accessoryId => {
-		const accessory = getChatPetAccessory(accessoryId);
-		const source = getChatPetAccessoryImageSource(accessory);
-		const image = await loadImage(source.url);
-		if (!hasChatPetAccessoryImageDimensions(image, source)) {
-			throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
-		}
-		accessoryImages.set(accessoryId, image);
-	}));
+	await Promise.all(
+		[...new Set(previews.map(preview => preview.accessoryId ?? ChatPetAccessoryIds.TopHatMonocle))].map(async accessoryId => {
+			const accessory = getChatPetAccessory(accessoryId);
+			const source = getChatPetAccessoryImageSource(accessory);
+			const image = await loadImage(source.url);
+			if (!hasChatPetAccessoryImageDimensions(image, source)) {
+				throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
+			}
+			accessoryImages.set(accessoryId, image);
+		})
+	);
 
-	const bodyImages = await Promise.all(previews.map(async preview => {
-		const bodyUrl = FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/${preview.bodyName}${preview.frameCount > 1 ? '.spritesheet' : ''}.png`).toString(true);
-		const bodyImage = await loadImage(bodyUrl);
-		if (!hasChatPetBodyImageDimensions(bodyImage, preview.frameWidth, preview.frameHeight, preview.frameCount)) {
-			throw new Error(`Invalid fixture body dimensions: ${bodyUrl}`);
-		}
-		return bodyImage;
-	}));
+	const bodyImages = await Promise.all(
+		previews.map(async preview => {
+			const bodyUrl = FileAccess.asBrowserUri(
+				`vs/workbench/contrib/chat/browser/widget/media/chatPet/${preview.bodyName}${preview.frameCount > 1 ? '.spritesheet' : ''}.png`
+			).toString(true);
+			const bodyImage = await loadImage(bodyUrl);
+			if (!hasChatPetBodyImageDimensions(bodyImage, preview.frameWidth, preview.frameHeight, preview.frameCount)) {
+				throw new Error(`Invalid fixture body dimensions: ${bodyUrl}`);
+			}
+			return bodyImage;
+		})
+	);
 
 	for (let index = 0; index < previews.length; index++) {
 		const preview = previews[index];
@@ -317,7 +420,7 @@ async function renderCriticalPoses(ctx: ComponentFixtureContext, color?: ChatPet
 			true,
 			accessory.eyeAccessoryMirrorsWithFacing !== false,
 			accessory.coversAntennae === true,
-			color,
+			color
 		);
 	}
 }
@@ -336,26 +439,31 @@ async function renderAllRuntimeStates(ctx: ComponentFixtureContext): Promise<voi
 	heading.textContent = 'All animation states';
 	heading.style.margin = '0 0 8px';
 	const description = DOM.append(ctx.container, DOM.$('p'));
-	description.textContent = 'Every runtime state, composed with every accessory in both facing directions. Frames use the reduced-motion representative pose so the complete set can be compared at once.';
+	description.textContent =
+		'Every runtime state, composed with every accessory in both facing directions. Frames use the reduced-motion representative pose so the complete set can be compared at once.';
 	description.style.margin = '0 0 20px';
 	description.style.color = 'var(--vscode-descriptionForeground)';
 
 	const bodySources = allChatPetStates.map(getAllRuntimeStateBodySource);
-	const bodyImages = await Promise.all(bodySources.map(async source => {
-		const image = await loadImage(source.url);
-		if (!hasChatPetBodyImageDimensions(image, source.frameWidth, source.frameHeight, source.frameCount)) {
-			throw new Error(`Invalid all-state fixture body dimensions: ${source.url}`);
-		}
-		return image;
-	}));
-	const atlasImages = await Promise.all(chatPetAccessories.map(async accessory => {
-		const source = getChatPetAccessoryImageSource(accessory);
-		const image = await loadImage(source.url);
-		if (!hasChatPetAccessoryImageDimensions(image, source)) {
-			throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
-		}
-		return image;
-	}));
+	const bodyImages = await Promise.all(
+		bodySources.map(async source => {
+			const image = await loadImage(source.url);
+			if (!hasChatPetBodyImageDimensions(image, source.frameWidth, source.frameHeight, source.frameCount)) {
+				throw new Error(`Invalid all-state fixture body dimensions: ${source.url}`);
+			}
+			return image;
+		})
+	);
+	const atlasImages = await Promise.all(
+		chatPetAccessories.map(async accessory => {
+			const source = getChatPetAccessoryImageSource(accessory);
+			const image = await loadImage(source.url);
+			if (!hasChatPetAccessoryImageDimensions(image, source)) {
+				throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
+			}
+			return image;
+		})
+	);
 
 	const gallery = DOM.append(ctx.container, DOM.$('.chat-pet-all-runtime-states'));
 	gallery.style.display = 'grid';
@@ -448,7 +556,7 @@ async function renderAllRuntimeStates(ctx: ComponentFixtureContext): Promise<voi
 					source.fixedOrientationDecorations,
 					false,
 					accessory.eyeAccessoryMirrorsWithFacing !== false,
-					accessory.coversAntennae === true,
+					accessory.coversAntennae === true
 				);
 				const eyeCanvas = DOM.append(stage, DOM.$('canvas')) as HTMLCanvasElement;
 				eyeCanvas.width = source.frameWidth;
@@ -500,14 +608,16 @@ async function renderAllAccessoriesFacing(ctx: ComponentFixtureContext): Promise
 	if (!hasChatPetBodyImageDimensions(bodyImage, 96, 96, 1)) {
 		throw new Error(`Invalid fixture body dimensions: ${bodyUrl}`);
 	}
-	const atlasImages = await Promise.all(chatPetAccessories.map(async accessory => {
-		const source = getChatPetAccessoryImageSource(accessory);
-		const image = await loadImage(source.url);
-		if (!hasChatPetAccessoryImageDimensions(image, source)) {
-			throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
-		}
-		return image;
-	}));
+	const atlasImages = await Promise.all(
+		chatPetAccessories.map(async accessory => {
+			const source = getChatPetAccessoryImageSource(accessory);
+			const image = await loadImage(source.url);
+			if (!hasChatPetAccessoryImageDimensions(image, source)) {
+				throw new Error(`Invalid accessory atlas dimensions: ${source.url}`);
+			}
+			return image;
+		})
+	);
 
 	const grid = DOM.append(ctx.container, DOM.$('.chat-pet-accessory-facing-grid'));
 	grid.style.display = 'grid';
@@ -595,35 +705,41 @@ async function renderCoveredAntennaeComparison(ctx: ComponentFixtureContext): Pr
 	const idleBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-idle-stable-96.png').toString(true);
 	const sleepBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-sleep-stable-96.png').toString(true);
 	const jumpBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-jump-stable-96.spritesheet.png').toString(true);
-	const fallingBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-falling-stable-96.spritesheet.png').toString(true);
+	const fallingBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-falling-stable-96.spritesheet.png').toString(
+		true
+	);
 	const impactBodyUrl = FileAccess.asBrowserUri('vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-wall-impact-stable-96.png').toString(true);
 	const [idleBodyImage, sleepBodyImage, jumpBodyImage, fallingBodyImage, impactBodyImage] = await Promise.all([
 		loadImage(idleBodyUrl),
 		loadImage(sleepBodyUrl),
 		loadImage(jumpBodyUrl),
 		loadImage(fallingBodyUrl),
-		loadImage(impactBodyUrl),
+		loadImage(impactBodyUrl)
 	]);
-	if (!hasChatPetBodyImageDimensions(idleBodyImage, 96, 96, 1)
-		|| !hasChatPetBodyImageDimensions(sleepBodyImage, 120, 96, 1)
-		|| !hasChatPetBodyImageDimensions(jumpBodyImage, 96, 96, 6)
-		|| !hasChatPetBodyImageDimensions(fallingBodyImage, 96, 96, 6)
-		|| !hasChatPetBodyImageDimensions(impactBodyImage, 96, 96, 1)) {
+	if (
+		!hasChatPetBodyImageDimensions(idleBodyImage, 96, 96, 1) ||
+		!hasChatPetBodyImageDimensions(sleepBodyImage, 120, 96, 1) ||
+		!hasChatPetBodyImageDimensions(jumpBodyImage, 96, 96, 6) ||
+		!hasChatPetBodyImageDimensions(fallingBodyImage, 96, 96, 6) ||
+		!hasChatPetBodyImageDimensions(impactBodyImage, 96, 96, 1)
+	) {
 		throw new Error('Invalid covered-antennae comparison body dimensions.');
 	}
 
-	const accessoryImages = await Promise.all(productionAccessoryPreviews.map(async preview => {
-		const accessory = allChatPetAccessories.find(accessory => accessory.id === preview.accessoryId);
-		if (!accessory) {
-			throw new Error(`Unknown fixture accessory: ${preview.accessoryId}`);
-		}
-		const source = getChatPetAccessoryImageSource(accessory);
-		const image = await loadImage(source.url);
-		if (!hasChatPetAccessoryImageDimensions(image, source)) {
-			throw new Error(`Invalid production accessory dimensions: ${accessory.atlasName}`);
-		}
-		return { accessory, image };
-	}));
+	const accessoryImages = await Promise.all(
+		productionAccessoryPreviews.map(async preview => {
+			const accessory = allChatPetAccessories.find(accessory => accessory.id === preview.accessoryId);
+			if (!accessory) {
+				throw new Error(`Unknown fixture accessory: ${preview.accessoryId}`);
+			}
+			const source = getChatPetAccessoryImageSource(accessory);
+			const image = await loadImage(source.url);
+			if (!hasChatPetAccessoryImageDimensions(image, source)) {
+				throw new Error(`Invalid production accessory dimensions: ${accessory.atlasName}`);
+			}
+			return { accessory, image };
+		})
+	);
 
 	const grid = DOM.append(ctx.container, DOM.$('.chat-pet-covered-antennae-grid'));
 	grid.style.display = 'grid';
@@ -648,35 +764,35 @@ async function renderCoveredAntennaeComparison(ctx: ComponentFixtureContext): Pr
 		frameWidth: 96,
 		frameHeight: 96,
 		bodyFrameIndex: 0,
-		rigFrameIndex: 0,
+		rigFrameIndex: 0
 	};
 	const sleepFrame: IChatPetFixtureFrame = {
 		state: 'sleep',
 		frameWidth: 120,
 		frameHeight: 96,
 		bodyFrameIndex: 0,
-		rigFrameIndex: getChatPetReducedMotionRigFrame('sleep'),
+		rigFrameIndex: getChatPetReducedMotionRigFrame('sleep')
 	};
 	const jumpFrame: IChatPetFixtureFrame = {
 		state: 'jump',
 		frameWidth: 96,
 		frameHeight: 96,
 		bodyFrameIndex: 3,
-		rigFrameIndex: 3,
+		rigFrameIndex: 3
 	};
 	const fallingFrame: IChatPetFixtureFrame = {
 		state: 'falling',
 		frameWidth: 96,
 		frameHeight: 96,
 		bodyFrameIndex: 0,
-		rigFrameIndex: 0,
+		rigFrameIndex: 0
 	};
 	const impactFrame: IChatPetFixtureFrame = {
 		state: 'wallImpact',
 		frameWidth: 96,
 		frameHeight: 96,
 		bodyFrameIndex: 0,
-		rigFrameIndex: 0,
+		rigFrameIndex: 0
 	};
 
 	for (let index = 0; index < productionAccessoryPreviews.length; index++) {
@@ -721,7 +837,7 @@ function appendCoveredAntennaeCell(
 	accessory: Pick<IChatPetAccessory, 'eyeAccessoryMirrorsWithFacing' | 'coversAntennae'>,
 	frame: IChatPetFixtureFrame,
 	facing: 'left' | 'right',
-	rotation = 0,
+	rotation = 0
 ): void {
 	const cell = DOM.append(parent, DOM.$('.chat-pet-covered-antennae-cell'));
 	cell.style.display = 'flex';
@@ -837,7 +953,9 @@ async function renderAchievementUnlockStar(ctx: ComponentFixtureContext): Promis
 	row.style.display = 'flex';
 	row.style.gap = '24px';
 	for (const variant of ['stable', 'insiders'] as const) {
-		const image = await loadImage(FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-speech-${variant}-96.png`).toString(true));
+		const image = await loadImage(
+			FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-speech-${variant}-96.png`).toString(true)
+		);
 		const card = DOM.append(row, DOM.$('.chat-pet-achievement-star-card'));
 		const canvas = DOM.append(card, DOM.$('canvas')) as HTMLCanvasElement;
 		canvas.width = 96;
@@ -870,15 +988,7 @@ interface IAllRuntimeStateBodySource {
 function getAllRuntimeStateBodySource(state: ChatPetState): IAllRuntimeStateBodySource {
 	const frameDurations = getChatPetFrameDurations(state);
 	const frameCount = Math.max(1, frameDurations.length);
-	const frameWidth = state === 'sleep' || state === 'waking'
-		? 120
-		: state === 'typing'
-			? 168
-			: state === 'buttonPress'
-				? 160
-				: state === 'sing'
-					? 164
-					: 96;
+	const frameWidth = state === 'sleep' || state === 'waking' ? 120 : state === 'typing' ? 168 : state === 'buttonPress' ? 160 : state === 'sing' ? 164 : 96;
 	const frameHeight = state === 'dizzy' ? 128 : state === 'sing' ? 124 : 96;
 	const suffix = doesChatPetStateTrackCursor(state) ? '-tracking-96' : `-${frameHeight}`;
 	const name = getChatPetSpriteName(state, 'stable');
@@ -891,7 +1001,7 @@ function getAllRuntimeStateBodySource(state: ChatPetState): IAllRuntimeStateBody
 		frameCount,
 		frameIndex,
 		rigFrameIndex: frameIndex,
-		fixedOrientationDecorations: state === 'sing' ? CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS : undefined,
+		fixedOrientationDecorations: state === 'sing' ? CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS : undefined
 	};
 }
 
@@ -907,7 +1017,7 @@ function appendChatPetFacingPreview(
 	frame: IChatPetFixtureFrame,
 	facing: 'left' | 'right',
 	displayScale: number,
-	rotation: number,
+	rotation: number
 ): void {
 	const stage = DOM.append(parent, DOM.$('.chat-pet-covered-antennae-stage'));
 	stage.style.position = 'relative';
@@ -942,7 +1052,7 @@ function appendChatPetFacingPreview(
 		undefined,
 		false,
 		accessory.eyeAccessoryMirrorsWithFacing !== false,
-		accessory.coversAntennae === true,
+		accessory.coversAntennae === true
 	);
 
 	const eyeCanvas = DOM.append(stage, DOM.$('canvas')) as HTMLCanvasElement;
@@ -967,7 +1077,7 @@ function appendChatPetFacingPreview(
 		frame.state,
 		frame.rigFrameIndex,
 		facing === 'left' && !mirrorsWithFacing ? 'left' : 'right',
-		mirrorsWithFacing,
+		mirrorsWithFacing
 	);
 }
 

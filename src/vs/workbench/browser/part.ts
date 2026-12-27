@@ -8,7 +8,17 @@ import './media/floatingPanels.css';
 import { Component } from '../common/component.js';
 import { IThemeService, IColorTheme } from '../../platform/theme/common/themeService.js';
 import { ISizeService } from '../../platform/theme/common/sizeService.js';
-import { Dimension, size, IDimension, getActiveDocument, prepend, IDomPosition, isHTMLElement, getWindow, scheduleAtNextAnimationFrame } from '../../base/browser/dom.js';
+import {
+	Dimension,
+	size,
+	IDimension,
+	getActiveDocument,
+	prepend,
+	IDomPosition,
+	isHTMLElement,
+	getWindow,
+	scheduleAtNextAnimationFrame
+} from '../../base/browser/dom.js';
 import { IStorageService } from '../../platform/storage/common/storage.js';
 import { Grid, GridNode, ISerializableView, IViewSize, isGridBranchNode } from '../../base/browser/ui/grid/grid.js';
 import { Event, Emitter } from '../../base/common/event.js';
@@ -32,8 +42,7 @@ export interface ILayoutContentResult {
 /** Matches an overlay's exposed corners to the inner edges of its owning part. */
 export function getPartOverlayCornerRadius(anchorElement: HTMLElement, part: Element | undefined): string | undefined {
 	const root = part?.closest('.monaco-workbench');
-	if (!part || part.classList.contains('modal-editor-part')
-		|| !root?.matches('.modern-ui, .floating-panels, .agent-sessions-workbench:not(.phone-layout)')) {
+	if (!part || part.classList.contains('modal-editor-part') || !root?.matches('.modern-ui, .floating-panels, .agent-sessions-workbench:not(.phone-layout)')) {
 		return undefined;
 	}
 
@@ -43,7 +52,7 @@ export function getPartOverlayCornerRadius(anchorElement: HTMLElement, part: Ele
 		left: bounds.left + part.clientLeft,
 		top: bounds.top + part.clientTop,
 		right: bounds.left + part.clientLeft + part.clientWidth,
-		bottom: bounds.top + part.clientTop + part.clientHeight,
+		bottom: bounds.top + part.clientTop + part.clientHeight
 	};
 	const touches = (edge: 'left' | 'right' | 'top' | 'bottom') => Math.abs(anchor[edge] - content[edge]) <= 1;
 	const css = getWindow(part).getComputedStyle(part);
@@ -53,8 +62,10 @@ export function getPartOverlayCornerRadius(anchorElement: HTMLElement, part: Ele
 		touches('top') && touches('left') ? radius(css.borderTopLeftRadius, css.borderTopWidth, css.borderLeftWidth) : 0,
 		touches('top') && touches('right') ? radius(css.borderTopRightRadius, css.borderTopWidth, css.borderRightWidth) : 0,
 		touches('bottom') && touches('right') ? radius(css.borderBottomRightRadius, css.borderBottomWidth, css.borderRightWidth) : 0,
-		touches('bottom') && touches('left') ? radius(css.borderBottomLeftRadius, css.borderBottomWidth, css.borderLeftWidth) : 0,
-	].map(value => `${value}px`).join(' ');
+		touches('bottom') && touches('left') ? radius(css.borderBottomLeftRadius, css.borderBottomWidth, css.borderLeftWidth) : 0
+	]
+		.map(value => `${value}px`)
+		.join(' ');
 }
 
 /** Keeps a portaled overlay's clipping in sync with its owning part's exposed corners. */
@@ -67,7 +78,7 @@ export class PartOverlayCorners extends Disposable {
 	constructor(
 		private readonly element: HTMLElement,
 		sizeService: ISizeService,
-		themeService: IThemeService,
+		themeService: IThemeService
 	) {
 		super();
 		const update = () => {
@@ -122,13 +133,17 @@ export function relayoutWorkbenchParts(grid: Grid<ISerializableView>): void {
 /** Meets perpendicular dividers at their visible gap centers without changing sash thickness. */
 export function updateSashEndpoints(gridElement: HTMLElement, enabled: boolean): void {
 	const elements: HTMLElement[] = [];
-	const findChild = (element: Element, className: string) => Array.from(element.children)
-		.find((child): child is HTMLElement => isHTMLElement(child) && child.classList.contains(className));
+	const findChild = (element: Element, className: string) =>
+		Array.from(element.children).find((child): child is HTMLElement => isHTMLElement(child) && child.classList.contains(className));
 	const visit = (branch: HTMLElement): void => {
 		const split = findChild(branch, 'monaco-split-view2');
 		const sashContainer = split && findChild(split, 'sash-container');
 		if (sashContainer) {
-			elements.push(...Array.from(sashContainer.children).filter(isHTMLElement).filter(child => child.classList.contains('monaco-sash')));
+			elements.push(
+				...Array.from(sashContainer.children)
+					.filter(isHTMLElement)
+					.filter(child => child.classList.contains('monaco-sash'))
+			);
 		}
 		const scrollable = split && findChild(split, 'monaco-scrollable-element');
 		const views = scrollable && findChild(scrollable, 'split-view-container');
@@ -145,13 +160,20 @@ export function updateSashEndpoints(gridElement: HTMLElement, enabled: boolean):
 	}
 	const topLevel = !gridElement.closest('.part');
 	const root = gridElement.closest('.monaco-workbench');
-	const panelHasNoGap = root?.classList.contains('nopanel')
-		|| (root?.classList.contains('floating-panels') && root.classList.contains('nomaineditorarea') && !root.classList.contains('editor-hidden-by-chat'));
+	const panelHasNoGap =
+		root?.classList.contains('nopanel') ||
+		(root?.classList.contains('floating-panels') && root.classList.contains('nomaineditorarea') && !root.classList.contains('editor-hidden-by-chat'));
 	const sashes = elements.flatMap(element => {
 		const vertical = element.classList.contains('vertical');
 		const parent = element.parentElement;
-		if (!enabled || !parent || element.classList.contains('disabled') || (topLevel && panelHasNoGap && !vertical)
-			|| parent.clientWidth === 0 || parent.clientHeight === 0) {
+		if (
+			!enabled ||
+			!parent ||
+			element.classList.contains('disabled') ||
+			(topLevel && panelHasNoGap && !vertical) ||
+			parent.clientWidth === 0 ||
+			parent.clientHeight === 0
+		) {
 			return [];
 		}
 		const position = Number.parseFloat(vertical ? element.style.left : element.style.top);
@@ -162,22 +184,30 @@ export function updateSashEndpoints(gridElement: HTMLElement, enabled: boolean):
 		const rect = element.getBoundingClientRect();
 		const scaleX = bounds.width / parent.clientWidth;
 		const scaleY = bounds.height / parent.clientHeight;
-		return [{
-			element,
-			vertical,
-			nativeCenter: vertical ? bounds.left + position * scaleX + rect.width / 2 : bounds.top + position * scaleY + rect.height / 2,
-			center: vertical ? rect.left + rect.width / 2 : rect.top + rect.height / 2,
-			start: vertical ? bounds.top : bounds.left,
-			end: vertical ? bounds.bottom : bounds.right,
-			scale: vertical ? scaleY : scaleX,
-		}];
+		return [
+			{
+				element,
+				vertical,
+				nativeCenter: vertical ? bounds.left + position * scaleX + rect.width / 2 : bounds.top + position * scaleY + rect.height / 2,
+				center: vertical ? rect.left + rect.width / 2 : rect.top + rect.height / 2,
+				start: vertical ? bounds.top : bounds.left,
+				end: vertical ? bounds.bottom : bounds.right,
+				scale: vertical ? scaleY : scaleX
+			}
+		];
 	});
 	for (const element of elements) {
 		const sash = sashes.find(sash => sash.element === element);
 		for (const edge of ['start', 'end'] as const) {
-			const crossing = sash && sashes.find(candidate => candidate.vertical !== sash.vertical
-				&& Math.abs(candidate.nativeCenter - sash[edge]) <= 0.5
-				&& sash.nativeCenter >= candidate.start - 0.5 && sash.nativeCenter <= candidate.end + 0.5);
+			const crossing =
+				sash &&
+				sashes.find(
+					candidate =>
+						candidate.vertical !== sash.vertical &&
+						Math.abs(candidate.nativeCenter - sash[edge]) <= 0.5 &&
+						sash.nativeCenter >= candidate.start - 0.5 &&
+						sash.nativeCenter <= candidate.end + 0.5
+				);
 			element.classList.toggle(`workbench-sash-${edge}-at-gap`, !!crossing);
 			const property = `--workbench-sash-${edge}`;
 			if (sash && crossing) {
@@ -197,12 +227,15 @@ export function updateSashEndpoints(gridElement: HTMLElement, enabled: boolean):
  * arranges an optional title and mandatory content area to show content.
  */
 export abstract class Part<MementoType extends object = object> extends Component<MementoType> implements ISerializableView {
-
 	private _dimension: Dimension | undefined;
-	get dimension(): Dimension | undefined { return this._dimension; }
+	get dimension(): Dimension | undefined {
+		return this._dimension;
+	}
 
 	private _contentPosition: IDomPosition | undefined;
-	get contentPosition(): IDomPosition | undefined { return this._contentPosition; }
+	get contentPosition(): IDomPosition | undefined {
+		return this._contentPosition;
+	}
 
 	protected _onDidVisibilityChange = this._register(new Emitter<boolean>());
 	readonly onDidVisibilityChange = this._onDidVisibilityChange.event;
@@ -227,7 +260,6 @@ export abstract class Part<MementoType extends object = object> extends Componen
 	}
 
 	protected override onThemeChange(theme: IColorTheme): void {
-
 		// only call if our create() method has been called
 		if (this.parent) {
 			super.onThemeChange(theme);
@@ -357,7 +389,9 @@ export abstract class Part<MementoType extends object = object> extends Componen
 	//#region ISerializableView
 
 	protected _onDidChange = this._register(new Emitter<IViewSize | undefined>());
-	get onDidChange(): Event<IViewSize | undefined> { return this._onDidChange.event; }
+	get onDidChange(): Event<IViewSize | undefined> {
+		return this._onDidChange.event;
+	}
 
 	element!: HTMLElement;
 
@@ -381,7 +415,6 @@ export abstract class Part<MementoType extends object = object> extends Componen
 }
 
 class PartLayout {
-
 	private static readonly HEADER_HEIGHT = 35;
 	private static readonly TITLE_HEIGHT = 35;
 	private static readonly FOOTER_HEIGHT = 35;
@@ -394,14 +427,15 @@ class PartLayout {
 	constructor(
 		private options: IPartOptions,
 		private contentArea: HTMLElement | undefined,
-		private layoutService: IWorkbenchLayoutService,
-	) { }
+		private layoutService: IWorkbenchLayoutService
+	) {}
 
 	layout(width: number, height: number): ILayoutContentResult {
 		// Title Size: Width (Fill), Height (Variable).
 		let titleSize: Dimension;
 		if (this.options.hasTitle) {
-			const titleHeight = this.options.titleHeight?.() ?? (this.layoutService.isFloatingPanelsEnabled() ? PartLayout.AREA_HEIGHT_MODERN_UI : PartLayout.TITLE_HEIGHT);
+			const titleHeight =
+				this.options.titleHeight?.() ?? (this.layoutService.isFloatingPanelsEnabled() ? PartLayout.AREA_HEIGHT_MODERN_UI : PartLayout.TITLE_HEIGHT);
 			titleSize = new Dimension(width, Math.min(height, titleHeight));
 		} else {
 			titleSize = Dimension.None;
@@ -455,9 +489,10 @@ export interface IMultiWindowPart {
 }
 
 export abstract class MultiWindowParts<T extends IMultiWindowPart, MementoType extends object = object> extends Component<MementoType> {
-
 	protected readonly _parts = new Set<T>();
-	get parts() { return Array.from(this._parts); }
+	get parts() {
+		return Array.from(this._parts);
+	}
 
 	abstract readonly mainPart: T;
 

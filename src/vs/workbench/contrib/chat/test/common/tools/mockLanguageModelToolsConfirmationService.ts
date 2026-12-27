@@ -5,7 +5,12 @@
 
 import { IDisposable } from '../../../../../../base/common/lifecycle.js';
 import { ConfirmedReason } from '../../../common/chatService/chatService.js';
-import { ILanguageModelToolConfirmationActions, ILanguageModelToolConfirmationContribution, ILanguageModelToolConfirmationRef, ILanguageModelToolsConfirmationService } from '../../../common/tools/languageModelToolsConfirmationService.js';
+import {
+	ILanguageModelToolConfirmationActions,
+	ILanguageModelToolConfirmationContribution,
+	ILanguageModelToolConfirmationRef,
+	ILanguageModelToolsConfirmationService
+} from '../../../common/tools/languageModelToolsConfirmationService.js';
 import { IToolData } from '../../../common/tools/languageModelToolsService.js';
 
 export class MockLanguageModelToolsConfirmationService implements ILanguageModelToolsConfirmationService {
@@ -18,9 +23,7 @@ export class MockLanguageModelToolsConfirmationService implements ILanguageModel
 	toolCanManageConfirmation(): boolean {
 		return false;
 	}
-	resetToolAutoConfirmation(): void {
-
-	}
+	resetToolAutoConfirmation(): void {}
 	getPreConfirmAction(ref: ILanguageModelToolConfirmationRef): ConfirmedReason | undefined {
 		return undefined;
 	}

@@ -15,7 +15,6 @@ export const IWorkbenchEnvironmentService = refineServiceDecorator<IEnvironmentS
  * layer.
  */
 export interface IWorkbenchEnvironmentService extends IEnvironmentService {
-
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// NOTE: KEEP THIS INTERFACE AS SMALL AS POSSIBLE. AS SUCH:
 	//       PUT NON-WEB PROPERTIES INTO THE NATIVE WORKBENCH

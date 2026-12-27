@@ -49,7 +49,7 @@ class NativeLocaleService implements ILocaleService {
 		@IDialogService private readonly dialogService: IDialogService,
 		@IHostService private readonly hostService: IHostService,
 		@IProductService private readonly productService: IProductService
-	) { }
+	) {}
 
 	private async validateLocaleFile(): Promise<boolean> {
 		try {
@@ -61,12 +61,15 @@ class NativeLocaleService implements ILocaleService {
 		} catch (error) {
 			this.notificationService.notify({
 				severity: Severity.Error,
-				message: localize('argvInvalid', 'Unable to write display language. Please open the runtime settings, correct errors/warnings in it and try again.'),
+				message: localize(
+					'argvInvalid',
+					'Unable to write display language. Please open the runtime settings, correct errors/warnings in it and try again.'
+				),
 				actions: {
 					primary: [
 						toAction({
 							id: 'openArgv',
-							label: localize('openArgv', "Open Runtime Settings"),
+							label: localize('openArgv', 'Open Runtime Settings'),
 							run: () => this.editorService.openEditor({ resource: this.environmentService.argvResource })
 						})
 					]
@@ -92,11 +95,9 @@ class NativeLocaleService implements ILocaleService {
 		}
 		const installedLanguages = await this.languagePackService.getInstalledLanguages();
 		try {
-
 			// Only Desktop has the concept of installing language packs so we only do this for Desktop
 			// and only if the language pack is not installed
 			if (!installedLanguages.some(installedLanguage => installedLanguage.id === languagePackItem.id)) {
-
 				// Only actually install a language pack from Microsoft
 				if (languagePackItem.galleryExtension?.publisher.toLowerCase() !== 'ms-ceintl') {
 					// Show the view so the user can see the language pack that they should install
@@ -109,16 +110,17 @@ class NativeLocaleService implements ILocaleService {
 				await this.progressService.withProgress(
 					{
 						location: ProgressLocation.Notification,
-						title: localize('installing', "Installing {0} language support...", languagePackItem.label),
+						title: localize('installing', 'Installing {0} language support...', languagePackItem.label)
 					},
-					progress => this.extensionManagementService.installFromGallery(languagePackItem.galleryExtension!, {
-						// Setting this to false is how you get the extension to be synced with Settings Sync (if enabled).
-						isMachineScoped: false,
-					})
+					progress =>
+						this.extensionManagementService.installFromGallery(languagePackItem.galleryExtension!, {
+							// Setting this to false is how you get the extension to be synced with Settings Sync (if enabled).
+							isMachineScoped: false
+						})
 				);
 			}
 
-			if (!skipDialog && !await this.showRestartDialog(languagePackItem.label)) {
+			if (!skipDialog && !(await this.showRestartDialog(languagePackItem.label))) {
 				return;
 			}
 			await this.writeLocaleValue(locale);
@@ -141,14 +143,14 @@ class NativeLocaleService implements ILocaleService {
 
 	private async showRestartDialog(languageName: string): Promise<boolean> {
 		const { confirmed } = await this.dialogService.confirm({
-			message: localize('restartDisplayLanguageMessage1', "Restart {0} to switch to {1}?", this.productService.nameLong, languageName),
+			message: localize('restartDisplayLanguageMessage1', 'Restart {0} to switch to {1}?', this.productService.nameLong, languageName),
 			detail: localize(
 				'restartDisplayLanguageDetail1',
-				"To change the display language to {0}, {1} needs to restart.",
+				'To change the display language to {0}, {1} needs to restart.',
 				languageName,
 				this.productService.nameLong
 			),
-			primaryButton: localize({ key: 'restart', comment: ['&& denotes a mnemonic character'] }, "&&Restart"),
+			primaryButton: localize({ key: 'restart', comment: ['&& denotes a mnemonic character'] }, '&&Restart')
 		});
 
 		return confirmed;
@@ -160,9 +162,7 @@ class NativeLocaleService implements ILocaleService {
 class NativeActiveLanguagePackService implements IActiveLanguagePackService {
 	_serviceBrand: undefined;
 
-	constructor(
-		@ILanguagePackService private readonly languagePackService: ILanguagePackService
-	) { }
+	constructor(@ILanguagePackService private readonly languagePackService: ILanguagePackService) {}
 
 	async getExtensionIdProvidingCurrentLocale(): Promise<string | undefined> {
 		const language = Language.value();

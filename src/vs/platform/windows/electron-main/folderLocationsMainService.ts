@@ -26,7 +26,6 @@ export interface IValidatedFolderLocation {
  * Every `workspace` parameter is the workspace's own location (`IWorkspace.uri`).
  */
 export interface IFolderLocationsMainService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -50,7 +49,6 @@ export interface IFolderLocationsMainService {
 }
 
 export class FolderLocationsMainService implements IFolderLocationsMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly storageKey = 'folderLocations';
@@ -62,7 +60,7 @@ export class FolderLocationsMainService implements IFolderLocationsMainService {
 		@IStateService private readonly stateService: IStateService,
 		@IFileService private readonly fileService: IFileService,
 		@ILogService private readonly logService: ILogService
-	) { }
+	) {}
 
 	getFolderLocation(workspace: URI): IWindowFolderLocation | undefined {
 		const candidate = this.read()[extUriBiasedIgnorePathCase.getComparisonKey(workspace)];
@@ -96,7 +94,7 @@ export class FolderLocationsMainService implements IFolderLocationsMainService {
 		}
 
 		const location = parseUri(candidate.uri);
-		if (location?.scheme === Schemas.file && await this.exists(location) !== 'missing') {
+		if (location?.scheme === Schemas.file && (await this.exists(location)) !== 'missing') {
 			return { folderLocation: candidate };
 		}
 
@@ -129,7 +127,13 @@ export class FolderLocationsMainService implements IFolderLocationsMainService {
 }
 
 function isWindowFolderLocation(candidate: Partial<IWindowFolderLocation> | undefined): candidate is IWindowFolderLocation {
-	return !!candidate && typeof candidate.uri === 'string' && !!parseUri(candidate.uri) && typeof candidate.label === 'string' && typeof candidate.providerId === 'string';
+	return (
+		!!candidate &&
+		typeof candidate.uri === 'string' &&
+		!!parseUri(candidate.uri) &&
+		typeof candidate.label === 'string' &&
+		typeof candidate.providerId === 'string'
+	);
 }
 
 function parseUri(value: string): URI | undefined {

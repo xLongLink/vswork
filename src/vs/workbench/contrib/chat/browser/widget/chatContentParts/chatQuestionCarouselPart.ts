@@ -23,9 +23,26 @@ import { Button } from '../../../../../../base/browser/ui/button/button.js';
 import { InputBox } from '../../../../../../base/browser/ui/inputbox/inputBox.js';
 import { DomScrollableElement } from '../../../../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { Checkbox } from '../../../../../../base/browser/ui/toggle/toggle.js';
-import { IChatQuestion, IChatQuestionCarousel, IChatQuestionAnswerValue, IChatQuestionValidation, IChatSingleSelectAnswer, IChatMultiSelectAnswer } from '../../../common/chatService/chatService.js';
-import { IChatInputAnswerSurface, IChatInputSuggestionQuestionAnswer, IChatInputSuggestionService, suggestedAnswerForQuestion } from '../../../common/sessionObserver/chatSessionObserver.js';
-import { findQuestionValidationFailure, getDisplayedQuestionText, getOptionsWithDefaultsFirst, isBooleanQuestion } from '../../../common/chatService/chatQuestionCarouselHelpers.js';
+import {
+	IChatQuestion,
+	IChatQuestionCarousel,
+	IChatQuestionAnswerValue,
+	IChatQuestionValidation,
+	IChatSingleSelectAnswer,
+	IChatMultiSelectAnswer
+} from '../../../common/chatService/chatService.js';
+import {
+	IChatInputAnswerSurface,
+	IChatInputSuggestionQuestionAnswer,
+	IChatInputSuggestionService,
+	suggestedAnswerForQuestion
+} from '../../../common/sessionObserver/chatSessionObserver.js';
+import {
+	findQuestionValidationFailure,
+	getDisplayedQuestionText,
+	getOptionsWithDefaultsFirst,
+	isBooleanQuestion
+} from '../../../common/chatService/chatQuestionCarouselHelpers.js';
 import { CHAT_QUESTION_PASSWORD_MASK, ChatQuestionCarouselData } from '../../../common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { IChatContentPart, IChatContentPartRenderContext } from './chatContentParts.js';
 import { IChatRendererContent, isResponseVM } from '../../../common/model/chatViewModel.js';
@@ -103,7 +120,7 @@ class ChatQuestionAnswerCollapsiblePart extends ChatCollapsibleContentPart {
 		private readonly onDidChangeHeight: () => void,
 		hoverService: IHoverService,
 		configurationService: IConfigurationService,
-		telemetryService: ITelemetryService,
+		telemetryService: ITelemetryService
 	) {
 		super(title, context, undefined, hoverService, configurationService, telemetryService);
 	}
@@ -224,7 +241,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
-		@IChatInputSuggestionService suggestions: IChatInputSuggestionService,
+		@IChatInputSuggestionService suggestions: IChatInputSuggestionService
 	) {
 		super();
 
@@ -236,36 +253,48 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		this._inChatQuestionCarouselContextKey = ChatContextKeys.inChatQuestionCarousel.bindTo(this._contextKeyService);
 		this._chatQuestionCarouselHasTerminalContextKey = ChatContextKeys.chatQuestionCarouselHasTerminal.bindTo(this._contextKeyService);
 		const focusTracker = this._register(dom.trackFocus(this.domNode));
-		this._register(focusTracker.onDidFocus(() => {
-			this._inChatQuestionCarouselContextKey.set(true);
-			this._chatQuestionCarouselHasTerminalContextKey.set(!!this.carousel.terminalId);
-		}));
-		this._register(focusTracker.onDidBlur(() => {
-			this._inChatQuestionCarouselContextKey.set(false);
-			this._chatQuestionCarouselHasTerminalContextKey.reset();
-		}));
-		this._register({ dispose: () => { this._inChatQuestionCarouselContextKey.reset(); this._chatQuestionCarouselHasTerminalContextKey.reset(); } });
+		this._register(
+			focusTracker.onDidFocus(() => {
+				this._inChatQuestionCarouselContextKey.set(true);
+				this._chatQuestionCarouselHasTerminalContextKey.set(!!this.carousel.terminalId);
+			})
+		);
+		this._register(
+			focusTracker.onDidBlur(() => {
+				this._inChatQuestionCarouselContextKey.set(false);
+				this._chatQuestionCarouselHasTerminalContextKey.reset();
+			})
+		);
+		this._register({
+			dispose: () => {
+				this._inChatQuestionCarouselContextKey.reset();
+				this._chatQuestionCarouselHasTerminalContextKey.reset();
+			}
+		});
 
 		const session = this.sessionResource;
 		const responseIsComplete = !!this._context && isResponseVM(this._context.element) && this._context.element.isComplete;
 		if (session && !carousel.isUsed && !responseIsComplete) {
-			const claim = this._answerClaim.value = suggestions.claimAnswerSurface(session, 'answer', carousel.resolveId);
-			this._register(claim.onDidChangeAnswer(() => {
-				const question = this.carousel.questions[this._currentIndex];
-				if (question && !this.carousel.isUsed) {
-					// A new suggestion often comes while the user is typing an answer: keep their focus and caret.
-					const typing = ([this._freeformAnswerEditors, this._textAnswerEditors] as const)
-						.flatMap(editors => [...editors].filter(([, e]) => e.hasFocus()).map(([id, e]) => ({ editors, id, caret: e.caretOffset() })))[0];
-					if (!this._touched.has(question.id) && !question.password) {
-						this._answers.delete(question.id);
+			const claim = (this._answerClaim.value = suggestions.claimAnswerSurface(session, 'answer', carousel.resolveId));
+			this._register(
+				claim.onDidChangeAnswer(() => {
+					const question = this.carousel.questions[this._currentIndex];
+					if (question && !this.carousel.isUsed) {
+						// A new suggestion often comes while the user is typing an answer: keep their focus and caret.
+						const typing = ([this._freeformAnswerEditors, this._textAnswerEditors] as const).flatMap(editors =>
+							[...editors].filter(([, e]) => e.hasFocus()).map(([id, e]) => ({ editors, id, caret: e.caretOffset() }))
+						)[0];
+						if (!this._touched.has(question.id) && !question.password) {
+							this._answers.delete(question.id);
+						}
+						this.renderCurrentQuestion();
+						this.saveCurrentAnswer();
+						if (typing) {
+							typing.editors.get(typing.id)?.focusAt(typing.caret);
+						}
 					}
-					this.renderCurrentQuestion();
-					this.saveCurrentAnswer();
-					if (typing) {
-						typing.editors.get(typing.id)?.focusAt(typing.caret);
-					}
-				}
-			}));
+				})
+			);
 		}
 
 		// Set up accessibility attributes for the carousel container
@@ -320,14 +349,14 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 		const collapseToggleTitle = localize('chat.questionCarousel.collapseTitle', 'Collapse Questions');
 		const collapseButton = createChatCardIconButton(interactiveStore, this._headerActionsContainer, this._hoverService, {
-			ariaLabel: collapseToggleTitle,
+			ariaLabel: collapseToggleTitle
 		});
 		collapseButton.element.classList.add('chat-question-collapse-toggle');
 		this._collapseButton = collapseButton;
 
 		// Maximize toggle - only visible when the body overflows or the carousel is maximized
 		const maximizeButton = createChatCardIconButton(interactiveStore, this._headerActionsContainer, this._hoverService, {
-			ariaLabel: localize('chat.questionCarousel.maximize', "Maximize"),
+			ariaLabel: localize('chat.questionCarousel.maximize', 'Maximize')
 		});
 		maximizeButton.element.classList.add('chat-question-maximize-toggle');
 		this._maximizeButton = maximizeButton;
@@ -339,7 +368,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const skipAllButton = createChatCardIconButton(interactiveStore, this._closeButtonContainer, this._hoverService, {
 				icon: Codicon.closeSmall,
 				ariaLabel: skipAllTitle,
-				hoverContent: skipAllTitle,
+				hoverContent: skipAllTitle
 			});
 			skipAllButton.element.classList.add('chat-question-close');
 			this._skipAllButton = skipAllButton;
@@ -356,7 +385,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const focusTerminalButton = createChatCardIconButton(interactiveStore, this._focusTerminalButtonContainer, this._hoverService, {
 				icon: Codicon.terminal,
 				ariaLabel: focusTerminalAriaLabel,
-				hoverContent: focusTerminalTitle,
+				hoverContent: focusTerminalTitle
 			});
 			focusTerminalButton.element.classList.add('chat-question-focus-terminal');
 			interactiveStore.add(focusTerminalButton.onDidClick(() => this._focusTerminal()));
@@ -365,14 +394,16 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			// since they are answering the prompt themselves.
 			const terminalInstance = this._terminalChatService.getTerminalInstanceByExecutionId(carousel.terminalId);
 			if (terminalInstance) {
-				interactiveStore.add(terminalInstance.onDidInputData(() => {
-					if (!this._isSkipped) {
-						if (carousel instanceof ChatQuestionCarouselData) {
-							carousel.dismissedByTerminalInput = true;
+				interactiveStore.add(
+					terminalInstance.onDidInputData(() => {
+						if (!this._isSkipped) {
+							if (carousel instanceof ChatQuestionCarouselData) {
+								carousel.dismissedByTerminalInput = true;
+							}
+							this.ignore();
 						}
-						this.ignore();
-					}
-				}));
+					})
+				);
 			}
 		}
 
@@ -385,44 +416,53 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		}
 
 		// Capture phase, because buttons consume Escape themselves and would otherwise leave the card maximized.
-		interactiveStore.add(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (new StandardKeyboardEvent(e).keyCode !== KeyCode.Escape || !this._isMaximized) {
-				return;
-			}
-			const answerEditor = this.getAnswerEditorForTarget(e.target);
-			if (answerEditor?.isSuggestWidgetVisible()) {
-				// Escape closes the suggest widget; leave it to the editor.
-				return;
-			}
-			e.preventDefault();
-			e.stopPropagation();
-			this.toggleMaximized();
-			if (!dom.isAncestorOfActiveElement(this.domNode)) {
-				maximizeButton.focus();
-			}
-		}, true));
+		interactiveStore.add(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.KEY_DOWN,
+				(e: KeyboardEvent) => {
+					if (new StandardKeyboardEvent(e).keyCode !== KeyCode.Escape || !this._isMaximized) {
+						return;
+					}
+					const answerEditor = this.getAnswerEditorForTarget(e.target);
+					if (answerEditor?.isSuggestWidgetVisible()) {
+						// Escape closes the suggest widget; leave it to the editor.
+						return;
+					}
+					e.preventDefault();
+					e.stopPropagation();
+					this.toggleMaximized();
+					if (!dom.isAncestorOfActiveElement(this.domNode)) {
+						maximizeButton.focus();
+					}
+				},
+				true
+			)
+		);
 
 		// Register keyboard navigation
-		interactiveStore.add(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			const answerEditor = this.getAnswerEditorForTarget(e.target);
-			if (event.keyCode === KeyCode.Escape && answerEditor?.isSuggestWidgetVisible()) {
-				// Escape closes the suggest widget; leave it to the editor.
-				return;
-			}
-			if (event.keyCode === KeyCode.Escape && this.carousel.allowSkip) {
-				e.preventDefault();
-				e.stopPropagation();
-				this.ignore(true);
-			} else if (event.keyCode === KeyCode.Enter && (event.metaKey || event.ctrlKey)) {
-				// Cmd/Ctrl+Enter submits immediately from anywhere
-				e.preventDefault();
-				e.stopPropagation();
-				this.submit();
-			} else if (!answerEditor && (event.ctrlKey || event.metaKey) && (event.keyCode === KeyCode.Backspace || event.keyCode === KeyCode.Delete)) {
-				e.stopPropagation();
-			}
-		}));
+		interactiveStore.add(
+			dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				const answerEditor = this.getAnswerEditorForTarget(e.target);
+				if (event.keyCode === KeyCode.Escape && answerEditor?.isSuggestWidgetVisible()) {
+					// Escape closes the suggest widget; leave it to the editor.
+					return;
+				}
+				if (event.keyCode === KeyCode.Escape && this.carousel.allowSkip) {
+					e.preventDefault();
+					e.stopPropagation();
+					this.ignore(true);
+				} else if (event.keyCode === KeyCode.Enter && (event.metaKey || event.ctrlKey)) {
+					// Cmd/Ctrl+Enter submits immediately from anywhere
+					e.preventDefault();
+					e.stopPropagation();
+					this.submit();
+				} else if (!answerEditor && (event.ctrlKey || event.metaKey) && (event.keyCode === KeyCode.Backspace || event.keyCode === KeyCode.Delete)) {
+					e.stopPropagation();
+				}
+			})
+		);
 
 		// Initialize the carousel
 		this.renderCurrentQuestion();
@@ -563,9 +603,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		}
 
 		const maximized = this._isMaximized;
-		const label = maximized
-			? localize('chat.questionCarousel.restoreSize', "Restore Size")
-			: localize('chat.questionCarousel.maximize', "Maximize");
+		const label = maximized ? localize('chat.questionCarousel.restoreSize', 'Restore Size') : localize('chat.questionCarousel.maximize', 'Maximize');
 		this._maximizeButton.label = maximized ? `$(${Codicon.screenNormal.id})` : `$(${Codicon.screenFull.id})`;
 		this._maximizeButton.element.setAttribute('aria-label', label);
 		this._maximizeButton.element.setAttribute('aria-expanded', String(maximized));
@@ -654,9 +692,10 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const questionText = getDisplayedQuestionText(question);
 			const messageContent = this.getQuestionText(questionText);
 			const questionCount = this.carousel.questions.length;
-			const alertMessage = questionCount === 1
-				? messageContent
-				: localize('chat.questionCarousel.questionAlertMulti', 'Question {0} of {1}: {2}', this._currentIndex + 1, questionCount, messageContent);
+			const alertMessage =
+				questionCount === 1
+					? messageContent
+					: localize('chat.questionCarousel.questionAlertMulti', 'Question {0} of {1}: {2}', this._currentIndex + 1, questionCount, messageContent);
 			this._accessibilityService.alert(alertMessage);
 		}
 	}
@@ -699,7 +738,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		const closeButton = createChatCardIconButton(acknowledgementStore, actions, this._hoverService, {
 			icon: Codicon.closeSmall,
 			ariaLabel: acknowledgement.dismissLabel,
-			hoverContent: acknowledgement.dismissLabel,
+			hoverContent: acknowledgement.dismissLabel
 		});
 		closeButton.element.classList.add('chat-question-close');
 		acknowledgementStore.add(closeButton.onDidClick(() => acknowledgement.onDidDismiss()));
@@ -714,14 +753,16 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		this._accessibilityService.status(acknowledgement.message);
 		closeButton.focus();
 
-		acknowledgementStore.add(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.keyCode === KeyCode.Escape) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				acknowledgement.onDidDismiss();
-			}
-		}));
+		acknowledgementStore.add(
+			dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.keyCode === KeyCode.Escape) {
+					keyboardEvent.preventDefault();
+					keyboardEvent.stopPropagation();
+					acknowledgement.onDidDismiss();
+				}
+			})
+		);
 	}
 
 	/**
@@ -838,28 +879,33 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 			case 'singleSelect': {
 				const defaultOptionId = typeof question.defaultValue === 'string' ? question.defaultValue : undefined;
-				const defaultOption = defaultOptionId !== undefined
-					? question.options?.find(opt => opt.id === defaultOptionId)
-					: undefined;
+				const defaultOption = defaultOptionId !== undefined ? question.options?.find(opt => opt.id === defaultOptionId) : undefined;
 				const selectedValue = defaultOption?.value;
 
-				return selectedValue !== undefined ? { selectedValue, freeformValue: undefined } satisfies IChatSingleSelectAnswer : undefined;
+				return selectedValue !== undefined ? ({ selectedValue, freeformValue: undefined } satisfies IChatSingleSelectAnswer) : undefined;
 			}
 
 			case 'multiSelect': {
 				const defaultIds = Array.isArray(question.defaultValue)
 					? question.defaultValue
-					: (typeof question.defaultValue === 'string' ? [question.defaultValue] : []);
-				const selectedValues = question.options
-					?.filter(opt => defaultIds.includes(opt.id))
-					.map(opt => opt.value)
-					.filter(v => v !== undefined) ?? [];
+					: typeof question.defaultValue === 'string'
+						? [question.defaultValue]
+						: [];
+				const selectedValues =
+					question.options
+						?.filter(opt => defaultIds.includes(opt.id))
+						.map(opt => opt.value)
+						.filter(v => v !== undefined) ?? [];
 
-				return selectedValues.length > 0 ? { selectedValues, freeformValue: undefined } satisfies IChatMultiSelectAnswer : undefined;
+				return selectedValues.length > 0 ? ({ selectedValues, freeformValue: undefined } satisfies IChatMultiSelectAnswer) : undefined;
 			}
 
 			default:
-				return typeof question.defaultValue === 'string' ? question.defaultValue : Array.isArray(question.defaultValue) ? { selectedValues: question.defaultValue } : undefined;
+				return typeof question.defaultValue === 'string'
+					? question.defaultValue
+					: Array.isArray(question.defaultValue)
+						? { selectedValues: question.defaultValue }
+						: undefined;
 		}
 	}
 
@@ -893,16 +939,26 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		if (questionCount === 1) {
 			label = localize('chat.questionCarousel.singleQuestionLabel', 'Chat question: {0}', messageContent);
 		} else {
-			label = localize('chat.questionCarousel.multiQuestionLabel', 'Chat question {0} of {1}: {2}', this._currentIndex + 1, questionCount, messageContent);
+			label = localize(
+				'chat.questionCarousel.multiQuestionLabel',
+				'Chat question {0} of {1}: {2}',
+				this._currentIndex + 1,
+				questionCount,
+				messageContent
+			);
 		}
 
 		const verbose = this._configurationService.getValue<boolean>(AccessibilityVerbositySettingId.ChatQuestionCarousel);
 		if (verbose && this.carousel.terminalId) {
 			const kbLabel = this._keybindingService.lookupKeybinding('workbench.action.chat.focusQuestionCarouselTerminal')?.getLabel();
 			if (kbLabel) {
-				label = localize('chat.questionCarousel.combinedFocusTerminalHint', "{0} Use {1} to focus the terminal.", label, kbLabel);
+				label = localize('chat.questionCarousel.combinedFocusTerminalHint', '{0} Use {1} to focus the terminal.', label, kbLabel);
 			} else {
-				label = localize('chat.questionCarousel.combinedFocusTerminalHintNoKb', "{0} Use the Focus Terminal from Question Carousel command to focus the terminal.", label);
+				label = localize(
+					'chat.questionCarousel.combinedFocusTerminalHintNoKb',
+					'{0} Use the Focus Terminal from Question Carousel command to focus the terminal.',
+					label
+				);
 			}
 		}
 
@@ -957,11 +1013,17 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 		const layoutParticipants = new Lazy(() => {
 			const participants = new Set<() => void>();
-			const observer = store.add(new dom.DisposableResizeObserver('ChatQuestionCarouselPart.tableLayout', () => participants.forEach(layout => layout()), dom.getWindow(this.domNode)));
+			const observer = store.add(
+				new dom.DisposableResizeObserver(
+					'ChatQuestionCarouselPart.tableLayout',
+					() => participants.forEach(layout => layout()),
+					dom.getWindow(this.domNode)
+				)
+			);
 			store.add(observer.observe(container));
 			return participants;
 		});
-		store.add(wrapTablesWithScrollable(container, layoutParticipants, localize('chat.questionCarousel.scrollableTable', "Scrollable question table")));
+		store.add(wrapTablesWithScrollable(container, layoutParticipants, localize('chat.questionCarousel.scrollableTable', 'Scrollable question table')));
 		return container;
 	}
 
@@ -1014,9 +1076,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const titleValue = escapeLeadingMarkdownBlockSyntax(rawValue);
 			// The asterisk is an MCP form convention; agent questions are not forms.
 			const suffixed = question.required && this.carousel.source?.type === 'mcp' ? `${titleValue} *` : titleValue;
-			const md = isMarkdownString(headingText)
-				? MarkdownString.lift({ ...headingText, value: suffixed })
-				: new MarkdownString(suffixed);
+			const md = isMarkdownString(headingText) ? MarkdownString.lift({ ...headingText, value: suffixed }) : new MarkdownString(suffixed);
 			const rendered = questionRenderStore.add(this._markdownRenderer.render(md));
 			title.appendChild(rendered.element);
 			titleRow.appendChild(title);
@@ -1089,45 +1149,64 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		this._answersContainer = answersContainer;
 		this.renderInput(answersContainer, question);
 
-		const bodyScrollable = questionRenderStore.add(new DomScrollableElement(bodyContent, {
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-		}));
+		const bodyScrollable = questionRenderStore.add(
+			new DomScrollableElement(bodyContent, {
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden,
+				consumeMouseWheelIfScrollbarIsNeeded: true
+			})
+		);
 		this._bodyScrollable = bodyScrollable;
 		const bodyScrollableNode = bodyScrollable.getDomNode();
 		bodyScrollableNode.classList.add('chat-question-body-scrollable');
 		bodyScrollableNode.tabIndex = -1;
 		bodyScrollableNode.setAttribute('role', 'group');
-		bodyScrollableNode.setAttribute('aria-label', localize('chat.questionCarousel.details', "Question details"));
+		bodyScrollableNode.setAttribute('aria-label', localize('chat.questionCarousel.details', 'Question details'));
 		this._questionContainer.appendChild(bodyScrollableNode);
 
 		// Focusing an offscreen descendant can scroll the content without updating the scrollbar.
-		questionRenderStore.add(dom.addDisposableListener(bodyContent, dom.EventType.SCROLL, () => {
-			bodyScrollable.setScrollPosition({ scrollTop: bodyContent.scrollTop });
-		}));
+		questionRenderStore.add(
+			dom.addDisposableListener(bodyContent, dom.EventType.SCROLL, () => {
+				bodyScrollable.setScrollPosition({ scrollTop: bodyContent.scrollTop });
+			})
+		);
 
 		// The scrollable element has no keyboard support of its own, so scroll when the wrapper itself has focus.
-		questionRenderStore.add(dom.addDisposableListener(bodyScrollableNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.target !== bodyScrollableNode) {
-				return;
-			}
-			const { height, scrollHeight } = bodyScrollable.getScrollDimensions();
-			const { scrollTop } = bodyContent;
-			let newScrollTop: number;
-			switch (new StandardKeyboardEvent(e).keyCode) {
-				case KeyCode.UpArrow: newScrollTop = scrollTop - BODY_SCROLL_LINE_HEIGHT; break;
-				case KeyCode.DownArrow: newScrollTop = scrollTop + BODY_SCROLL_LINE_HEIGHT; break;
-				case KeyCode.PageUp: newScrollTop = scrollTop - Math.max(height - BODY_SCROLL_LINE_HEIGHT, BODY_SCROLL_LINE_HEIGHT); break;
-				case KeyCode.PageDown: newScrollTop = scrollTop + Math.max(height - BODY_SCROLL_LINE_HEIGHT, BODY_SCROLL_LINE_HEIGHT); break;
-				case KeyCode.Home: newScrollTop = 0; break;
-				case KeyCode.End: newScrollTop = scrollHeight; break;
-				default: return;
-			}
-			e.preventDefault();
-			e.stopPropagation();
-			bodyScrollable.setScrollPosition({ scrollTop: newScrollTop });
-		}));
+		questionRenderStore.add(
+			dom.addDisposableListener(bodyScrollableNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.target !== bodyScrollableNode) {
+					return;
+				}
+				const { height, scrollHeight } = bodyScrollable.getScrollDimensions();
+				const { scrollTop } = bodyContent;
+				let newScrollTop: number;
+				switch (new StandardKeyboardEvent(e).keyCode) {
+					case KeyCode.UpArrow:
+						newScrollTop = scrollTop - BODY_SCROLL_LINE_HEIGHT;
+						break;
+					case KeyCode.DownArrow:
+						newScrollTop = scrollTop + BODY_SCROLL_LINE_HEIGHT;
+						break;
+					case KeyCode.PageUp:
+						newScrollTop = scrollTop - Math.max(height - BODY_SCROLL_LINE_HEIGHT, BODY_SCROLL_LINE_HEIGHT);
+						break;
+					case KeyCode.PageDown:
+						newScrollTop = scrollTop + Math.max(height - BODY_SCROLL_LINE_HEIGHT, BODY_SCROLL_LINE_HEIGHT);
+						break;
+					case KeyCode.Home:
+						newScrollTop = 0;
+						break;
+					case KeyCode.End:
+						newScrollTop = scrollHeight;
+						break;
+					default:
+						return;
+				}
+				e.preventDefault();
+				e.stopPropagation();
+				bodyScrollable.setScrollPosition({ scrollTop: newScrollTop });
+			})
+		);
 
 		// Validation message element below the scrollable area (not inside it)
 		this._validationMessageElement = dom.$('.chat-question-validation-message');
@@ -1142,28 +1221,36 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const dimensions = bodyScrollable.getScrollDimensions();
 			return bodyScrollable.getScrollPosition().scrollTop + dimensions.height >= dimensions.scrollHeight - 1;
 		};
-		questionRenderStore.add(bodyScrollable.onScroll(e => {
-			// Content growth also fires onScroll; only a real scroll changes whether the user is pinned to the bottom.
-			if (e.scrollTopChanged) {
-				wasAtBottom = isAtBottom();
-			}
-			this.updatePrimaryState();
-		}));
+		questionRenderStore.add(
+			bodyScrollable.onScroll(e => {
+				// Content growth also fires onScroll; only a real scroll changes whether the user is pinned to the bottom.
+				if (e.scrollTopChanged) {
+					wasAtBottom = isAtBottom();
+				}
+				this.updatePrimaryState();
+			})
+		);
 
 		const targetWindow = dom.getWindow(this.domNode);
-		const bodyResizeObserver = questionRenderStore.add(new dom.DisposableResizeObserver('ChatQuestionCarouselPart.bodyScrollable', () => {
-			const bodyTabIndex = bodyContent.scrollHeight > bodyContent.clientHeight ? 0 : -1;
-			if (bodyScrollableNode.tabIndex !== bodyTabIndex) {
-				bodyScrollableNode.tabIndex = bodyTabIndex;
-			}
-			bodyScrollable.scanDomNode();
-			if (wasAtBottom) {
-				bodyScrollable.setScrollPosition({ scrollTop: bodyScrollable.getScrollDimensions().scrollHeight });
-			}
-			wasAtBottom = isAtBottom();
-			this.updateMaximizeVisibility();
-			this.updatePrimaryState();
-		}, targetWindow));
+		const bodyResizeObserver = questionRenderStore.add(
+			new dom.DisposableResizeObserver(
+				'ChatQuestionCarouselPart.bodyScrollable',
+				() => {
+					const bodyTabIndex = bodyContent.scrollHeight > bodyContent.clientHeight ? 0 : -1;
+					if (bodyScrollableNode.tabIndex !== bodyTabIndex) {
+						bodyScrollableNode.tabIndex = bodyTabIndex;
+					}
+					bodyScrollable.scanDomNode();
+					if (wasAtBottom) {
+						bodyScrollable.setScrollPosition({ scrollTop: bodyScrollable.getScrollDimensions().scrollHeight });
+					}
+					wasAtBottom = isAtBottom();
+					this.updateMaximizeVisibility();
+					this.updatePrimaryState();
+				},
+				targetWindow
+			)
+		);
 		questionRenderStore.add(bodyResizeObserver.observe(bodyScrollableNode));
 		questionRenderStore.add(bodyResizeObserver.observe(bodyContent));
 		for (const content of bodyContent.children) {
@@ -1173,14 +1260,16 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		if (this._footerRow) {
 			questionRenderStore.add(bodyResizeObserver.observe(this._footerRow));
 		}
-		questionRenderStore.add(dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
-			bodyContent.scrollTop = 0;
-			bodyContent.scrollLeft = 0;
-			bodyScrollable.setScrollPosition({ scrollTop: 0, scrollLeft: 0 });
-			bodyScrollable.scanDomNode();
-			this.updateMaximizeVisibility();
-			this.updatePrimaryState();
-		}));
+		questionRenderStore.add(
+			dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
+				bodyContent.scrollTop = 0;
+				bodyContent.scrollLeft = 0;
+				bodyScrollable.setScrollPosition({ scrollTop: 0, scrollLeft: 0 });
+				bodyScrollable.scanDomNode();
+				this.updateMaximizeVisibility();
+				this.updatePrimaryState();
+			})
+		);
 
 		// Update aria-label to reflect the current question
 		this._updateAriaLabel();
@@ -1220,7 +1309,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 					icon: Codicon.chevronLeft,
 					ariaLabel: previousLabel,
 					hoverContent: previousLabel,
-					variant: 'strong',
+					variant: 'strong'
 				});
 				prevButton.element.classList.add('chat-question-nav-arrow', 'chat-question-nav-prev');
 				interactiveStore.add(prevButton.onDidClick(() => this.navigate(-1)));
@@ -1231,7 +1320,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 					icon: Codicon.chevronRight,
 					ariaLabel: nextLabel,
 					hoverContent: nextLabel,
-					variant: 'strong',
+					variant: 'strong'
 				});
 				nextButton.element.classList.add('chat-question-nav-arrow', 'chat-question-nav-next');
 				interactiveStore.add(nextButton.onDidClick(() => this.navigate(1)));
@@ -1255,13 +1344,15 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 	private renderPrimaryButton(container: HTMLElement, store: DisposableStore): void {
 		const button = store.add(new Button(container, { ...defaultButtonStyles, small: true, supportIcons: true }));
 		button.element.classList.add('chat-question-submit-button');
-		store.add(button.onDidClick(() => {
-			if (this._primaryState === 'nav') {
-				this.scrollToAnswers();
-			} else {
-				this.handleNextOrSubmit();
-			}
-		}));
+		store.add(
+			button.onDidClick(() => {
+				if (this._primaryState === 'nav') {
+					this.scrollToAnswers();
+				} else {
+					this.handleNextOrSubmit();
+				}
+			})
+		);
 		store.add(toDisposable(() => this.cancelPrimaryAnimations()));
 		this._primaryButton = button;
 	}
@@ -1304,11 +1395,15 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		const previousState = this._primaryState;
 		const fromBounds = button.element.getBoundingClientRect();
 		// Animate the painted radius, not the oversized value used to make a circle.
-		const fromRadius = Math.min(parseFloat(dom.getWindow(button.element).getComputedStyle(button.element).borderTopLeftRadius), fromBounds.width / 2, fromBounds.height / 2);
+		const fromRadius = Math.min(
+			parseFloat(dom.getWindow(button.element).getComputedStyle(button.element).borderTopLeftRadius),
+			fromBounds.width / 2,
+			fromBounds.height / 2
+		);
 		this.cancelPrimaryAnimations();
 		this._primaryState = state;
 
-		const label = state === 'nav' ? localize('chat.questionCarousel.scrollToAnswers', "Scroll to Answers") : this.getPrimaryActionLabel();
+		const label = state === 'nav' ? localize('chat.questionCarousel.scrollToAnswers', 'Scroll to Answers') : this.getPrimaryActionLabel();
 		button.label = state === 'nav' ? `$(${Codicon.arrowDown.id})` : label;
 		button.element.classList.toggle('chat-question-submit-button-icon-only', state === 'nav');
 		button.setAriaLabel(label);
@@ -1326,10 +1421,15 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		const toBounds = element.getBoundingClientRect();
 		const toRadius = Math.min(parseFloat(dom.getWindow(element).getComputedStyle(element).borderTopLeftRadius), toBounds.width / 2, toBounds.height / 2);
 		if (fromWidth !== toBounds.width || fromRadius !== toRadius) {
-			this._primaryAnimations.push(element.animate(
-				[{ width: `${fromWidth}px`, borderRadius: `${fromRadius}px` }, { width: `${toBounds.width}px`, borderRadius: `${toRadius}px` }],
-				{ duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-			));
+			this._primaryAnimations.push(
+				element.animate(
+					[
+						{ width: `${fromWidth}px`, borderRadius: `${fromRadius}px` },
+						{ width: `${toBounds.width}px`, borderRadius: `${toRadius}px` }
+					],
+					{ duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+				)
+			);
 		}
 		// Plain-text labels render as bare text nodes, which can't be transformed; wrap them for the slide.
 		for (const node of [...element.childNodes]) {
@@ -1340,10 +1440,15 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			}
 		}
 		for (const child of element.children) {
-			this._primaryAnimations.push(child.animate(
-				[{ transform: `translateY(${direction * 6}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-				{ duration: 160, easing: 'ease-out' }
-			));
+			this._primaryAnimations.push(
+				child.animate(
+					[
+						{ transform: `translateY(${direction * 6}px)`, opacity: 0 },
+						{ transform: 'none', opacity: 1 }
+					],
+					{ duration: 160, easing: 'ease-out' }
+				)
+			);
 		}
 	}
 
@@ -1397,9 +1502,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 	private getLabelWithKeybinding(label: string, actionId: string): string {
 		const keybindingLabel = this._keybindingService.lookupKeybinding(actionId, this._contextKeyService)?.getLabel();
-		return keybindingLabel
-			? localize('chat.questionCarousel.labelWithKeybinding', '{0} ({1})', label, keybindingLabel)
-			: label;
+		return keybindingLabel ? localize('chat.questionCarousel.labelWithKeybinding', '{0} ({1})', label, keybindingLabel) : label;
 	}
 
 	private renderInput(container: HTMLElement, question: IChatQuestion): void {
@@ -1452,10 +1555,10 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		if (this.isSuggestedOption(question, label)) {
 			listItem.classList.add('chat-question-list-item-suggested');
 			const marker = dom.$('span.chat-question-suggested-marker' + ThemeIcon.asCSSSelector(Codicon.sparkle));
-			marker.title = localize('chat.questionCarousel.suggested', "Suggested");
+			marker.title = localize('chat.questionCarousel.suggested', 'Suggested');
 			listItem.appendChild(marker);
 			const current = listItem.getAttribute('aria-label') ?? label;
-			listItem.setAttribute('aria-label', localize('chat.questionCarousel.suggestedAria', "{0} (suggested)", current));
+			listItem.setAttribute('aria-label', localize('chat.questionCarousel.suggestedAria', '{0} (suggested)', current));
 			if (!this._isCollapsed) {
 				this._answerClaim.value?.reportInteraction('shown');
 			}
@@ -1475,21 +1578,35 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const picked = hasKey(value, { selectedValues: true }) ? value.selectedValues : value.selectedValue ? [value.selectedValue] : [];
 			return { selected: picked.map(v => question.options?.find(o => o.value === v || o.id === v)?.label ?? v), words: value.freeformValue ?? '' };
 		});
-		this._answerClaim.value.submit(byQuestion.flatMap(q => q.selected), byQuestion.map(q => q.words).filter(Boolean).join('\n'), byQuestion);
+		this._answerClaim.value.submit(
+			byQuestion.flatMap(q => q.selected),
+			byQuestion
+				.map(q => q.words)
+				.filter(Boolean)
+				.join('\n'),
+			byQuestion
+		);
 		this._answerClaim.clear();
 	}
 
 	/**
 	 * Creates an answer editor in the container, tied to the lifetime of the rendered question.
 	 */
-	private createAnswerEditor(container: HTMLElement, placeholder: string, initialValue: string | undefined, question: IChatQuestion): ChatQuestionAnswerEditor {
-		const editor = this._inputBoxes.add(this._instantiationService.createInstance(ChatQuestionAnswerEditor, container, {
-			placeholder,
-			ariaLabel: placeholder,
-			initialValue,
-			sessionResource: this._options.sessionResource ?? this._context?.element?.sessionResource,
-			overflowWidgetsDomNode: this._options.editorOverflowWidgetsDomNode,
-		}));
+	private createAnswerEditor(
+		container: HTMLElement,
+		placeholder: string,
+		initialValue: string | undefined,
+		question: IChatQuestion
+	): ChatQuestionAnswerEditor {
+		const editor = this._inputBoxes.add(
+			this._instantiationService.createInstance(ChatQuestionAnswerEditor, container, {
+				placeholder,
+				ariaLabel: placeholder,
+				initialValue,
+				sessionResource: this._options.sessionResource ?? this._context?.element?.sessionResource,
+				overflowWidgetsDomNode: this._options.editorOverflowWidgetsDomNode
+			})
+		);
 		this._inputBoxes.add(editor.onDidChangeHeight(() => this._onDidChangeHeight.fire()));
 		this._inputBoxes.add(editor.onDidPressEnter(() => this.handleNextOrSubmit()));
 		const carousel = this.carousel;
@@ -1524,15 +1641,15 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		// Restore previous answer if exists
 		const savedAnswer = this._answers.get(question.id);
 		const previousAnswer = savedAnswer !== undefined ? this.typedWords(question, String(savedAnswer)) : undefined;
-		const initialValue = previousAnswer !== undefined
-			? previousAnswer
-			: question.defaultValue !== undefined ? String(question.defaultValue) : undefined;
+		const initialValue = previousAnswer !== undefined ? previousAnswer : question.defaultValue !== undefined ? String(question.defaultValue) : undefined;
 
 		const editor = this.createAnswerEditor(container, localize('chat.questionCarousel.enterText', 'Enter your answer'), initialValue, question);
-		this._inputBoxes.add(editor.onDidChangeValue(() => {
-			this._touched.add(question.id);
-			this.saveCurrentAnswer();
-		}));
+		this._inputBoxes.add(
+			editor.onDidChangeValue(() => {
+				this._touched.add(question.id);
+				this.saveCurrentAnswer();
+			})
+		);
 
 		this._textAnswerEditors.set(question.id, editor);
 		this._focusAnswer = () => editor.focus();
@@ -1544,27 +1661,31 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 	}
 
 	private renderPasswordInput(container: HTMLElement, question: IChatQuestion): void {
-		const placeholder = localize('chat.questionCarousel.enterPassword', "Enter password");
-		const inputBox = this._inputBoxes.add(new InputBox(container, undefined, {
-			type: 'password',
-			placeholder,
-			ariaLabel: placeholder,
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const placeholder = localize('chat.questionCarousel.enterPassword', 'Enter password');
+		const inputBox = this._inputBoxes.add(
+			new InputBox(container, undefined, {
+				type: 'password',
+				placeholder,
+				ariaLabel: placeholder,
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		inputBox.inputElement.autocomplete = 'off';
 		const previousAnswer = this._answers.get(question.id);
 		if (typeof previousAnswer === 'string') {
 			inputBox.value = previousAnswer;
 		}
 		this._inputBoxes.add(inputBox.onDidChange(() => this.saveCurrentAnswer()));
-		this._inputBoxes.add(dom.addDisposableListener(inputBox.inputElement, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Enter && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
-				e.preventDefault();
-				e.stopPropagation();
-				this.handleNextOrSubmit();
-			}
-		}));
+		this._inputBoxes.add(
+			dom.addDisposableListener(inputBox.inputElement, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.Enter && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
+					e.preventDefault();
+					e.stopPropagation();
+					this.handleNextOrSubmit();
+				}
+			})
+		);
 
 		this._passwordInputs.set(question.id, inputBox);
 		this._focusAnswer = () => inputBox.focus();
@@ -1582,7 +1703,10 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 		// Restore previous answer if exists
 		const previousAnswer = this._answers.get(question.id);
-		const prevSingle = typeof previousAnswer === 'object' && previousAnswer !== null && hasKey(previousAnswer, { selectedValue: true }) ? previousAnswer as IChatSingleSelectAnswer : undefined;
+		const prevSingle =
+			typeof previousAnswer === 'object' && previousAnswer !== null && hasKey(previousAnswer, { selectedValue: true })
+				? (previousAnswer as IChatSingleSelectAnswer)
+				: undefined;
 		const previousFreeform = this.typedWords(question, prevSingle?.freeformValue);
 		const previousSelectedValue = prevSingle?.selectedValue;
 
@@ -1638,11 +1762,13 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		const listItems: HTMLElement[] = [];
 		orderedOptions.forEach(({ option }, index) => {
 			const optionLabel = booleanQuestion
-				? (option.value === 'true' ? localize('chat.questionCarousel.yes', "Yes") : localize('chat.questionCarousel.no', "No"))
+				? option.value === 'true'
+					? localize('chat.questionCarousel.yes', 'Yes')
+					: localize('chat.questionCarousel.no', 'No')
 				: option.label;
 			const listItem = dom.$('.chat-question-list-item');
 			listbox.addOption(listItem, `option-${question.id}`);
-			listItem.setAttribute('aria-label', localize('chat.questionCarousel.optionLabel', "Option {0}: {1}", index + 1, optionLabel));
+			listItem.setAttribute('aria-label', localize('chat.questionCarousel.optionLabel', 'Option {0}: {1}', index + 1, optionLabel));
 
 			const number = dom.$('.chat-question-list-number');
 			number.textContent = `${index + 1}`;
@@ -1671,18 +1797,22 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			this.markSuggestedOption(listItem, option.label, question);
 
 			// Selecting an option answers with it, ignoring any custom answer, and goes to the next question
-			this._inputBoxes.add(dom.addDisposableListener(listItem, dom.EventType.CLICK, (e: MouseEvent) => {
-				e.preventDefault();
-				e.stopPropagation();
-				updateSelection(index);
-				this.handleNextOrSubmit();
-			}));
+			this._inputBoxes.add(
+				dom.addDisposableListener(listItem, dom.EventType.CLICK, (e: MouseEvent) => {
+					e.preventDefault();
+					e.stopPropagation();
+					updateSelection(index);
+					this.handleNextOrSubmit();
+				})
+			);
 
-			this._inputBoxes.add(this._hoverService.setupDelayedHover(listItem, {
-				content: optionLabel,
-				position: { hoverPosition: HoverPosition.BELOW },
-				appearance: { showPointer: true }
-			}));
+			this._inputBoxes.add(
+				this._hoverService.setupDelayedHover(listItem, {
+					content: optionLabel,
+					position: { hoverPosition: HoverPosition.BELOW },
+					appearance: { showPointer: true }
+				})
+			);
 
 			selectContainer.appendChild(listItem);
 			listItems.push(listItem);
@@ -1705,98 +1835,115 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			freeformContainer.appendChild(freeformNumber);
 			container.appendChild(freeformContainer);
 
-			const capturedFreeform = this.createAnswerEditor(freeformContainer, localize('chat.questionCarousel.enterCustomAnswer', 'Enter custom answer'), previousFreeform ?? this._ignoredFreeformValues.get(question.id), question);
+			const capturedFreeform = this.createAnswerEditor(
+				freeformContainer,
+				localize('chat.questionCarousel.enterCustomAnswer', 'Enter custom answer'),
+				previousFreeform ?? this._ignoredFreeformValues.get(question.id),
+				question
+			);
 			freeformEditor = capturedFreeform;
 			// The saved answer leaves out text that a selected option overrides, so keep it here when the question is unrendered.
-			this._inputBoxes.add(toDisposable(() => {
-				if (selectionData.selectedIndex >= 0 && capturedFreeform.value) {
-					this._ignoredFreeformValues.set(question.id, capturedFreeform.value);
-				} else {
-					this._ignoredFreeformValues.delete(question.id);
-				}
-			}));
+			this._inputBoxes.add(
+				toDisposable(() => {
+					if (selectionData.selectedIndex >= 0 && capturedFreeform.value) {
+						this._ignoredFreeformValues.set(question.id, capturedFreeform.value);
+					} else {
+						this._ignoredFreeformValues.delete(question.id);
+					}
+				})
+			);
 
 			// clear when we start typing in freeform
-			this._inputBoxes.add(capturedFreeform.onDidChangeValue(value => {
-				if (value.length > 0) {
-					updateSelection(-1);
-				} else {
-					this.saveCurrentAnswer();
-				}
-			}));
+			this._inputBoxes.add(
+				capturedFreeform.onDidChangeValue(value => {
+					if (value.length > 0) {
+						updateSelection(-1);
+					} else {
+						this.saveCurrentAnswer();
+					}
+				})
+			);
 
 			// Up from the start of the custom answer selects the last option instead, keeping the text
-			this._inputBoxes.add(capturedFreeform.onDidPressUpAtStart(() => {
-				if (listItems.length) {
-					updateSelection(listItems.length - 1);
-					listbox.focus();
-				}
-			}));
+			this._inputBoxes.add(
+				capturedFreeform.onDidPressUpAtStart(() => {
+					if (listItems.length) {
+						updateSelection(listItems.length - 1);
+						listbox.focus();
+					}
+				})
+			);
 
 			this._freeformAnswerEditors.set(question.id, capturedFreeform);
 		}
 
 		// Keyboard navigation for the list
-		this._inputBoxes.add(dom.addDisposableListener(selectContainer, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			const data = this._singleSelectItems.get(question.id);
-			if (!data || !listItems.length) {
-				return;
-			}
-			let newIndex = data.selectedIndex;
+		this._inputBoxes.add(
+			dom.addDisposableListener(selectContainer, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				const data = this._singleSelectItems.get(question.id);
+				if (!data || !listItems.length) {
+					return;
+				}
+				let newIndex = data.selectedIndex;
 
-			if (event.keyCode === KeyCode.DownArrow && freeformEditor && data.selectedIndex === listItems.length - 1) {
-				// Down from the last option moves on to the custom answer
-				e.preventDefault();
-				updateSelection(-1);
-				freeformEditor.focus();
-				return;
-			} else if (event.keyCode === KeyCode.DownArrow) {
-				e.preventDefault();
-				newIndex = listbox.clampedIndex(data.selectedIndex + 1);
-			} else if (event.keyCode === KeyCode.UpArrow) {
-				e.preventDefault();
-				newIndex = listbox.clampedIndex(data.selectedIndex - 1);
-			} else if ((event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) && !event.metaKey && !event.ctrlKey) {
-				// Enter confirms current selection and advances to next question
-				e.preventDefault();
-				e.stopPropagation();
-				this.handleNextOrSubmit();
-				return;
-			} else if (event.keyCode >= KeyCode.Digit1 && event.keyCode <= KeyCode.Digit9) {
-				// Number keys 1-9 select the corresponding option, or focus freeform for next number
-				const numberIndex = event.keyCode - KeyCode.Digit1;
-				if (numberIndex < listItems.length) {
-					e.preventDefault();
-					updateSelection(numberIndex);
-				} else if (freeformEditor && numberIndex === listItems.length) {
+				if (event.keyCode === KeyCode.DownArrow && freeformEditor && data.selectedIndex === listItems.length - 1) {
+					// Down from the last option moves on to the custom answer
 					e.preventDefault();
 					updateSelection(-1);
 					freeformEditor.focus();
+					return;
+				} else if (event.keyCode === KeyCode.DownArrow) {
+					e.preventDefault();
+					newIndex = listbox.clampedIndex(data.selectedIndex + 1);
+				} else if (event.keyCode === KeyCode.UpArrow) {
+					e.preventDefault();
+					newIndex = listbox.clampedIndex(data.selectedIndex - 1);
+				} else if ((event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) && !event.metaKey && !event.ctrlKey) {
+					// Enter confirms current selection and advances to next question
+					e.preventDefault();
+					e.stopPropagation();
+					this.handleNextOrSubmit();
+					return;
+				} else if (event.keyCode >= KeyCode.Digit1 && event.keyCode <= KeyCode.Digit9) {
+					// Number keys 1-9 select the corresponding option, or focus freeform for next number
+					const numberIndex = event.keyCode - KeyCode.Digit1;
+					if (numberIndex < listItems.length) {
+						e.preventDefault();
+						updateSelection(numberIndex);
+					} else if (freeformEditor && numberIndex === listItems.length) {
+						e.preventDefault();
+						updateSelection(-1);
+						freeformEditor.focus();
+					}
+					return;
 				}
-				return;
-			}
 
-			if (newIndex !== data.selectedIndex && newIndex >= 0) {
-				updateSelection(newIndex);
-			}
-		}));
+				if (newIndex !== data.selectedIndex && newIndex >= 0) {
+					updateSelection(newIndex);
+				}
+			})
+		);
 
 		// Focus the list itself, not an option: `aria-activedescendant` is only honoured on the
 		// focused element. Or the custom answer editor, when it already has content or a suggested answer in the user's own words.
 		if (this._shouldAutoFocus()) {
 			if (freeformEditor && (previousFreeform || (selectedIndex < 0 && this.suggestedOwnWords(question)))) {
 				const capturedFreeform = freeformEditor;
-				this._inputBoxes.add(dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(capturedFreeform.domNode), () => {
-					capturedFreeform.focus();
-				}));
+				this._inputBoxes.add(
+					dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(capturedFreeform.domNode), () => {
+						capturedFreeform.focus();
+					})
+				);
 			} else if (listItems.length > 0) {
 				if (selectedIndex < 0 && this._options.shouldAutoSelectFirstOption !== false) {
 					updateSelection(0, false);
 				}
-				this._inputBoxes.add(dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(selectContainer), () => {
-					listbox.focus();
-				}));
+				this._inputBoxes.add(
+					dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(selectContainer), () => {
+						listbox.focus();
+					})
+				);
 			}
 		}
 	}
@@ -1812,14 +1959,19 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 		// Restore previous answer if exists
 		const previousAnswer = this._answers.get(question.id);
-		const prevMulti = typeof previousAnswer === 'object' && previousAnswer !== null && hasKey(previousAnswer, { selectedValues: true }) ? previousAnswer as IChatMultiSelectAnswer : undefined;
+		const prevMulti =
+			typeof previousAnswer === 'object' && previousAnswer !== null && hasKey(previousAnswer, { selectedValues: true })
+				? (previousAnswer as IChatMultiSelectAnswer)
+				: undefined;
 		const previousFreeform = this.typedWords(question, prevMulti?.freeformValue);
 		const previousSelectedValues = prevMulti?.selectedValues ?? [];
 
 		// Get default option ids (for multiSelect, defaultValue can be string or string[])
 		const defaultOptionIds: string[] = Array.isArray(question.defaultValue)
 			? question.defaultValue
-			: (typeof question.defaultValue === 'string' ? [question.defaultValue] : []);
+			: typeof question.defaultValue === 'string'
+				? [question.defaultValue]
+				: [];
 
 		const checkboxes: Checkbox[] = [];
 		const listItems: HTMLElement[] = [];
@@ -1847,7 +1999,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const listItem = dom.$('.chat-question-list-item.multi-select');
 			listItem.setAttribute('role', 'option');
 			listItem.setAttribute('aria-selected', String(isChecked));
-			listItem.setAttribute('aria-label', localize('chat.questionCarousel.optionLabel', "Option {0}: {1}", index + 1, option.label));
+			listItem.setAttribute('aria-label', localize('chat.questionCarousel.optionLabel', 'Option {0}: {1}', index + 1, option.label));
 			listItem.id = `option-${question.id}-${index}`;
 			listItem.tabIndex = -1;
 
@@ -1888,29 +2040,35 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			}
 
 			// Sync checkbox state with list item visual state
-			this._inputBoxes.add(checkbox.onChange(() => {
-				this._touched.add(question.id);
-				listItem.classList.toggle('checked', checkbox.checked);
-				listItem.setAttribute('aria-selected', String(checkbox.checked));
-				this.saveCurrentAnswer();
-			}));
+			this._inputBoxes.add(
+				checkbox.onChange(() => {
+					this._touched.add(question.id);
+					listItem.classList.toggle('checked', checkbox.checked);
+					listItem.setAttribute('aria-selected', String(checkbox.checked));
+					this.saveCurrentAnswer();
+				})
+			);
 
 			// Click handler for the entire row (toggle checkbox)
-			this._inputBoxes.add(dom.addDisposableListener(listItem, dom.EventType.CLICK, (e: MouseEvent) => {
-				// Update focusedIndex when clicking a row
-				focusedIndex = index;
-				// Don't toggle if the click was on the checkbox itself (it handles itself)
-				if (e.target !== checkbox.domNode && !checkbox.domNode.contains(e.target as Node)) {
-					// Use click() to trigger onChange and sync visual state
-					checkbox.domNode.click();
-				}
-			}));
+			this._inputBoxes.add(
+				dom.addDisposableListener(listItem, dom.EventType.CLICK, (e: MouseEvent) => {
+					// Update focusedIndex when clicking a row
+					focusedIndex = index;
+					// Don't toggle if the click was on the checkbox itself (it handles itself)
+					if (e.target !== checkbox.domNode && !checkbox.domNode.contains(e.target as Node)) {
+						// Use click() to trigger onChange and sync visual state
+						checkbox.domNode.click();
+					}
+				})
+			);
 
-			this._inputBoxes.add(this._hoverService.setupDelayedHover(listItem, {
-				content: option.label,
-				position: { hoverPosition: HoverPosition.BELOW },
-				appearance: { showPointer: true }
-			}));
+			this._inputBoxes.add(
+				this._hoverService.setupDelayedHover(listItem, {
+					content: option.label,
+					position: { hoverPosition: HoverPosition.BELOW },
+					appearance: { showPointer: true }
+				})
+			);
 
 			selectContainer.appendChild(listItem);
 			checkboxes.push(checkbox);
@@ -1930,80 +2088,95 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			freeformContainer.appendChild(freeformNumber);
 			container.appendChild(freeformContainer);
 
-			const capturedFreeform = this.createAnswerEditor(freeformContainer, localize('chat.questionCarousel.enterCustomAnswer', 'Enter custom answer'), previousFreeform, question);
+			const capturedFreeform = this.createAnswerEditor(
+				freeformContainer,
+				localize('chat.questionCarousel.enterCustomAnswer', 'Enter custom answer'),
+				previousFreeform,
+				question
+			);
 			freeformEditor = capturedFreeform;
-			this._inputBoxes.add(capturedFreeform.onDidChangeValue(() => {
-				this._touched.add(question.id);
-				this.saveCurrentAnswer();
-			}));
+			this._inputBoxes.add(
+				capturedFreeform.onDidChangeValue(() => {
+					this._touched.add(question.id);
+					this.saveCurrentAnswer();
+				})
+			);
 			// Up from the start of the custom answer moves to the last option, keeping the custom answer
-			this._inputBoxes.add(capturedFreeform.onDidPressUpAtStart(() => {
-				if (listItems.length) {
-					focusedIndex = listItems.length - 1;
-					listItems[focusedIndex].focus();
-				}
-			}));
+			this._inputBoxes.add(
+				capturedFreeform.onDidPressUpAtStart(() => {
+					if (listItems.length) {
+						focusedIndex = listItems.length - 1;
+						listItems[focusedIndex].focus();
+					}
+				})
+			);
 
 			this._freeformAnswerEditors.set(question.id, capturedFreeform);
 		}
 
 		// Keyboard navigation for the list
-		this._inputBoxes.add(dom.addDisposableListener(selectContainer, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
+		this._inputBoxes.add(
+			dom.addDisposableListener(selectContainer, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
 
-			// Guard against empty list
-			if (!listItems.length) {
-				return;
-			}
-
-			if (event.keyCode === KeyCode.DownArrow && freeformEditor && focusedIndex === listItems.length - 1) {
-				// Down from the last option moves on to the custom answer
-				e.preventDefault();
-				freeformEditor.focus();
-			} else if (event.keyCode === KeyCode.DownArrow) {
-				e.preventDefault();
-				focusedIndex = Math.min(focusedIndex + 1, listItems.length - 1);
-				listItems[focusedIndex].focus();
-			} else if (event.keyCode === KeyCode.UpArrow) {
-				e.preventDefault();
-				focusedIndex = Math.max(focusedIndex - 1, 0);
-				listItems[focusedIndex].focus();
-			} else if (event.keyCode === KeyCode.Enter && !event.metaKey && !event.ctrlKey) {
-				e.preventDefault();
-				e.stopPropagation();
-				this.handleNextOrSubmit();
-			} else if (event.keyCode === KeyCode.Space) {
-				e.preventDefault();
-				// Toggle the currently focused checkbox using click() to trigger onChange
-				if (focusedIndex >= 0 && focusedIndex < checkboxes.length) {
-					checkboxes[focusedIndex].domNode.click();
+				// Guard against empty list
+				if (!listItems.length) {
+					return;
 				}
-			} else if (event.keyCode >= KeyCode.Digit1 && event.keyCode <= KeyCode.Digit9) {
-				// Number keys 1-9 toggle the corresponding checkbox, or focus freeform for next number
-				const numberIndex = event.keyCode - KeyCode.Digit1;
-				if (numberIndex < checkboxes.length) {
-					e.preventDefault();
-					checkboxes[numberIndex].domNode.click();
-				} else if (freeformEditor && numberIndex === checkboxes.length) {
+
+				if (event.keyCode === KeyCode.DownArrow && freeformEditor && focusedIndex === listItems.length - 1) {
+					// Down from the last option moves on to the custom answer
 					e.preventDefault();
 					freeformEditor.focus();
+				} else if (event.keyCode === KeyCode.DownArrow) {
+					e.preventDefault();
+					focusedIndex = Math.min(focusedIndex + 1, listItems.length - 1);
+					listItems[focusedIndex].focus();
+				} else if (event.keyCode === KeyCode.UpArrow) {
+					e.preventDefault();
+					focusedIndex = Math.max(focusedIndex - 1, 0);
+					listItems[focusedIndex].focus();
+				} else if (event.keyCode === KeyCode.Enter && !event.metaKey && !event.ctrlKey) {
+					e.preventDefault();
+					e.stopPropagation();
+					this.handleNextOrSubmit();
+				} else if (event.keyCode === KeyCode.Space) {
+					e.preventDefault();
+					// Toggle the currently focused checkbox using click() to trigger onChange
+					if (focusedIndex >= 0 && focusedIndex < checkboxes.length) {
+						checkboxes[focusedIndex].domNode.click();
+					}
+				} else if (event.keyCode >= KeyCode.Digit1 && event.keyCode <= KeyCode.Digit9) {
+					// Number keys 1-9 toggle the corresponding checkbox, or focus freeform for next number
+					const numberIndex = event.keyCode - KeyCode.Digit1;
+					if (numberIndex < checkboxes.length) {
+						e.preventDefault();
+						checkboxes[numberIndex].domNode.click();
+					} else if (freeformEditor && numberIndex === checkboxes.length) {
+						e.preventDefault();
+						freeformEditor.focus();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Focus on the appropriate row when rendered or the custom answer editor if it has content or a suggested answer in the user's own words
 		if (this._shouldAutoFocus()) {
 			if (freeformEditor && (previousFreeform || ownWordsOnly)) {
 				const capturedFreeform = freeformEditor;
-				this._inputBoxes.add(dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(capturedFreeform.domNode), () => {
-					capturedFreeform.focus();
-				}));
+				this._inputBoxes.add(
+					dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(capturedFreeform.domNode), () => {
+						capturedFreeform.focus();
+					})
+				);
 			} else if (listItems.length > 0) {
 				const initialFocusIndex = firstCheckedIndex >= 0 ? firstCheckedIndex : 0;
 				focusedIndex = initialFocusIndex;
-				this._inputBoxes.add(dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(selectContainer), () => {
-					listItems[initialFocusIndex]?.focus();
-				}));
+				this._inputBoxes.add(
+					dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(selectContainer), () => {
+						listItems[initialFocusIndex]?.focus();
+					})
+				);
 			}
 		}
 	}
@@ -2024,7 +2197,14 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 				if (suggested) {
 					return suggested;
 				}
-				return answerEditor?.value ?? (typeof question.defaultValue === 'string' ? question.defaultValue : Array.isArray(question.defaultValue) ? { selectedValues: question.defaultValue } : undefined);
+				return (
+					answerEditor?.value ??
+					(typeof question.defaultValue === 'string'
+						? question.defaultValue
+						: Array.isArray(question.defaultValue)
+							? { selectedValues: question.defaultValue }
+							: undefined)
+				);
 			}
 
 			case 'singleSelect': {
@@ -2036,7 +2216,8 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 					selectedValue = originalIndex !== undefined ? question.options?.[originalIndex]?.value : undefined;
 				}
 
-				const freeformValue = this._freeformAnswerEditors.get(question.id)?.value || (selectedValue === undefined ? this.suggestedOwnWords(question) : undefined);
+				const freeformValue =
+					this._freeformAnswerEditors.get(question.id)?.value || (selectedValue === undefined ? this.suggestedOwnWords(question) : undefined);
 				if (selectedValue === undefined && freeformValue) {
 					return { selectedValue: undefined, freeformValue } satisfies IChatSingleSelectAnswer;
 				}
@@ -2078,7 +2259,11 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			}
 
 			default:
-				return typeof question.defaultValue === 'string' ? question.defaultValue : Array.isArray(question.defaultValue) ? { selectedValues: question.defaultValue } : undefined;
+				return typeof question.defaultValue === 'string'
+					? question.defaultValue
+					: Array.isArray(question.defaultValue)
+						? { selectedValues: question.defaultValue }
+						: undefined;
 		}
 	}
 
@@ -2112,16 +2297,16 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			if (this.carousel.answerPresentation === 'conversation') {
 				if (this.carousel.autoReply) {
 					this.renderConversationSummary({
-						answerFallback: localize('chat.questionCarousel.answeredAutomatically', "Answered automatically"),
-						answerIcon: Codicon.copilotCompact,
+						answerFallback: localize('chat.questionCarousel.answeredAutomatically', 'Answered automatically'),
+						answerIcon: Codicon.copilotCompact
 					});
 				} else if (this.carousel.answeredExternally) {
 					this.renderTerminalStateMessage();
 				} else if (this.carousel.isUsed) {
 					this.renderConversationSummary({
-						answerFallback: localize('chat.questionCarousel.skippedConversation', "Skipped question"),
+						answerFallback: localize('chat.questionCarousel.skippedConversation', 'Skipped question'),
 						answerIcon: Codicon.closeCompact,
-						hideAnswerPrefix: true,
+						hideAnswerPrefix: true
 					});
 				}
 				return;
@@ -2176,7 +2361,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		const summaryStore = new DisposableStore();
 		this._interactiveUIStore.value = summaryStore;
 		const summaryContainer = dom.$('.chat-question-carousel-summary.chat-question-carousel-conversation-summary');
-		this.domNode.setAttribute('aria-label', localize('chat.questionCarousel.answeredQuestions', "Answered chat questions"));
+		this.domNode.setAttribute('aria-label', localize('chat.questionCarousel.answeredQuestions', 'Answered chat questions'));
 
 		for (const question of this.carousel.questions) {
 			const answer = this._answers.get(question.id);
@@ -2185,7 +2370,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const questionText = getDisplayedQuestionText(question);
 			const displayedQuestion = (typeof questionText === 'string' ? questionText : questionText.value).replace(/[:\s]+$/, '');
 			const questionPrefix = dom.$('span.chat-question-summary-prefix');
-			questionPrefix.textContent = localize('chat.questionCarousel.questionPrefix', "Question:");
+			questionPrefix.textContent = localize('chat.questionCarousel.questionPrefix', 'Question:');
 			const questionTextValue = dom.$('span.chat-question-summary-question-value');
 			questionTextValue.textContent = displayedQuestion;
 			summaryStore.add(this._hoverService.setupDelayedHover(questionTextValue, { content: displayedQuestion }));
@@ -2193,30 +2378,31 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			summaryItem.appendChild(questionValue);
 
 			const decision = dom.$('.chat-question-summary-decision');
-			const answerValue = answer === undefined
-				? options?.answerFallback ?? localize('chat.questionCarousel.conversationNotAnswered', "Not answered yet")
-				: this.formatAnswerForSummary(question, answer);
-			const answerPrefix = options?.hideAnswerPrefix ? undefined : localize('chat.questionCarousel.answerPrefix', "Answered:");
-			const answerTitle = answerPrefix
-				? localize('chat.questionCarousel.conversationAnswer', "{0} {1}", answerPrefix, answerValue)
-				: answerValue;
+			const answerValue =
+				answer === undefined
+					? (options?.answerFallback ?? localize('chat.questionCarousel.conversationNotAnswered', 'Not answered yet'))
+					: this.formatAnswerForSummary(question, answer);
+			const answerPrefix = options?.hideAnswerPrefix ? undefined : localize('chat.questionCarousel.answerPrefix', 'Answered:');
+			const answerTitle = answerPrefix ? localize('chat.questionCarousel.conversationAnswer', '{0} {1}', answerPrefix, answerValue) : answerValue;
 			const collapsibleContext = {
 				...this._context,
 				content: this._context.content ?? [],
-				contentIndex: this._context.contentIndex ?? 0,
+				contentIndex: this._context.contentIndex ?? 0
 			};
-			const answerPart = summaryStore.add(new ChatQuestionAnswerCollapsiblePart(
-				answerTitle,
-				answerPrefix,
-				answerValue,
-				options?.answerIcon ?? (this.carousel.autoReply ? Codicon.copilotCompact : Codicon.commentCompact),
-				collapsibleContext,
-				question.options?.length ? () => this.renderConversationOptions(question, answer) : undefined,
-				() => this._onDidChangeHeight.fire(),
-				this._hoverService,
-				this._configurationService,
-				this._telemetryService,
-			));
+			const answerPart = summaryStore.add(
+				new ChatQuestionAnswerCollapsiblePart(
+					answerTitle,
+					answerPrefix,
+					answerValue,
+					options?.answerIcon ?? (this.carousel.autoReply ? Codicon.copilotCompact : Codicon.commentCompact),
+					collapsibleContext,
+					question.options?.length ? () => this.renderConversationOptions(question, answer) : undefined,
+					() => this._onDidChangeHeight.fire(),
+					this._hoverService,
+					this._configurationService,
+					this._telemetryService
+				)
+			);
 			answerPart.domNode.classList.add('chat-question-answer-collapsible');
 			decision.appendChild(answerPart.domNode);
 			summaryItem.appendChild(decision);
@@ -2248,7 +2434,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 
 		const container = dom.$('.chat-question-summary-option-details.chat-used-context-list');
 		const optionsTitle = dom.$('.chat-question-summary-options-title');
-		optionsTitle.textContent = localize('chat.questionCarousel.optionsTitle', "Options");
+		optionsTitle.textContent = localize('chat.questionCarousel.optionsTitle', 'Options');
 		container.appendChild(optionsTitle);
 
 		const optionList = dom.$('ul.chat-question-summary-option-list');
@@ -2256,9 +2442,10 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			const selected = selectedValues.has(option.value);
 			const optionItem = dom.$('li.chat-question-summary-option');
 			optionItem.classList.toggle('selected', selected);
-			optionItem.setAttribute('aria-label', selected
-				? localize('chat.questionCarousel.selectedOptionAriaLabel', "{0}, selected", option.label)
-				: option.label);
+			optionItem.setAttribute(
+				'aria-label',
+				selected ? localize('chat.questionCarousel.selectedOptionAriaLabel', '{0}, selected', option.label) : option.label
+			);
 			const optionLabel = dom.$('span.chat-question-summary-option-label');
 			optionLabel.textContent = option.label;
 			optionItem.appendChild(optionLabel);
@@ -2269,9 +2456,12 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 		}
 		if (freeformValue) {
 			const customItem = dom.$('li.chat-question-summary-option.selected');
-			customItem.setAttribute('aria-label', localize('chat.questionCarousel.selectedCustomAnswerAriaLabel', "Custom answer: {0}, selected", freeformValue));
+			customItem.setAttribute(
+				'aria-label',
+				localize('chat.questionCarousel.selectedCustomAnswerAriaLabel', 'Custom answer: {0}, selected', freeformValue)
+			);
 			const customLabel = dom.$('span.chat-question-summary-option-label');
-			customLabel.textContent = localize('chat.questionCarousel.customAnswer', "Custom answer: {0}", freeformValue);
+			customLabel.textContent = localize('chat.questionCarousel.customAnswer', 'Custom answer: {0}', freeformValue);
 			customItem.append(customLabel, this.renderSelectedOptionState());
 			optionList.appendChild(customItem);
 		}
@@ -2293,7 +2483,10 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 	 */
 	private formatAnswerForSummary(question: IChatQuestion, answer: IChatQuestionAnswerValue): string {
 		if (this.carousel.autoReply && answer === AgentHostAutoReplyAnswer) {
-			return localize('chat.questionCarousel.autoReplyAnswer', "The user is not available to answer your question. Choose a pragmatic option best aligned with the context of the request.");
+			return localize(
+				'chat.questionCarousel.autoReplyAnswer',
+				'The user is not available to answer your question. Choose a pragmatic option best aligned with the context of the request.'
+			);
 		}
 
 		switch (question.type) {
@@ -2303,7 +2496,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			case 'singleSelect': {
 				const booleanValue = typeof answer === 'string' ? answer : (answer as IChatSingleSelectAnswer).selectedValue;
 				if (isBooleanQuestion(question) && (booleanValue === 'true' || booleanValue === 'false')) {
-					return booleanValue === 'true' ? localize('chat.questionCarousel.yes', "Yes") : localize('chat.questionCarousel.no', "No");
+					return booleanValue === 'true' ? localize('chat.questionCarousel.yes', 'Yes') : localize('chat.questionCarousel.no', 'No');
 				}
 				if (typeof answer === 'object') {
 					const { selectedValue, freeformValue } = answer as IChatSingleSelectAnswer;
@@ -2321,8 +2514,7 @@ export class ChatQuestionCarouselPart extends Disposable implements IChatContent
 			case 'multiSelect': {
 				if (typeof answer === 'object' && hasKey(answer, { selectedValues: true })) {
 					const { selectedValues, freeformValue } = answer;
-					const labels = selectedValues
-						.map(v => question.options?.find(opt => opt.value === v)?.label ?? String(v));
+					const labels = selectedValues.map(v => question.options?.find(opt => opt.value === v)?.label ?? String(v));
 					// For multiSelect, combine selections and freeform with comma separator
 					if (freeformValue) {
 						labels.push(freeformValue);

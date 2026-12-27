@@ -16,7 +16,6 @@ function createContext(ctx: any) {
 }
 
 suite('ContextKeyExpr', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('ContextKeyExpr.equals', () => {
@@ -135,7 +134,10 @@ suite('ContextKeyExpr', () => {
 		testNegate('a && b || c', '!a && !c || !b && !c');
 		testNegate('a && b || c || d', '!a && !c && !d || !b && !c && !d');
 		testNegate('!a && !b || !c && !d', 'a && c || a && d || b && c || b && d');
-		testNegate('!a && !b || !c && !d || !e && !f', 'a && c && e || a && c && f || a && d && e || a && d && f || b && c && e || b && c && f || b && d && e || b && d && f');
+		testNegate(
+			'!a && !b || !c && !d || !e && !f',
+			'a && c && e || a && c && f || a && d && e || a && d && f || b && c && e || b && c && f || b && d && e || b && d && f'
+		);
 	});
 
 	test('false, true', () => {
@@ -191,7 +193,10 @@ suite('ContextKeyExpr', () => {
 			assert.strictEqual(ainb.evaluate(createContext({ 'a': 'file:///c%3A/Users/path/file.ts', 'b': ['file:///c%3A/users/path/file.ts'] })), true);
 			assert.strictEqual(ainb.evaluate(createContext({ 'a': 'file:///c%3A/users/path/file.ts', 'b': ['file:///c%3A/Users/path/file.ts'] })), true);
 			// Object source: file URIs with different casing should match on Windows
-			assert.strictEqual(ainb.evaluate(createContext({ 'a': 'file:///c%3A/Users/path/file.ts', 'b': { 'file:///c%3A/users/path/file.ts': true } })), true);
+			assert.strictEqual(
+				ainb.evaluate(createContext({ 'a': 'file:///c%3A/Users/path/file.ts', 'b': { 'file:///c%3A/users/path/file.ts': true } })),
+				true
+			);
 			// Non-file URIs should still be case-sensitive
 			assert.strictEqual(ainb.evaluate(createContext({ 'a': 'git:/path/File.ts', 'b': ['git:/path/file.ts'] })), false);
 			// Exact match still works
@@ -226,97 +231,68 @@ suite('ContextKeyExpr', () => {
 		const actual = ContextKeyExpr.and(
 			ContextKeyExpr.has('a'),
 			ContextKeyExpr.has('b'),
-			ContextKeyExpr.or(
-				ContextKeyExpr.not('b'),
-				ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('c'))
-			)
+			ContextKeyExpr.or(ContextKeyExpr.not('b'), ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('c')))
 		)!;
-		assert.deepStrictEqual({
-			serialized: actual.serialize(),
-			equalsFlat: actual.equals(ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('b'), ContextKeyExpr.has('c'))!),
-			equalsParsed: actual.equals(ContextKeyExpr.deserialize(actual.serialize())!),
-		}, {
-			serialized: 'a && b && c',
-			equalsFlat: true,
-			equalsParsed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				serialized: actual.serialize(),
+				equalsFlat: actual.equals(ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('b'), ContextKeyExpr.has('c'))!),
+				equalsParsed: actual.equals(ContextKeyExpr.deserialize(actual.serialize())!)
+			},
+			{
+				serialized: 'a && b && c',
+				equalsFlat: true,
+				equalsParsed: true
+			}
+		);
 	});
 
 	test('distributing AND over OR is not affected by `in` and comparison terms', () => {
-		assert.deepStrictEqual([
-			ContextKeyExpr.and(ContextKeyExpr.or(ContextKeyExpr.has('a'), ContextKeyExpr.has('b')), ContextKeyExpr.greater('c', 1))!.serialize(),
-			ContextKeyExpr.and(ContextKeyExpr.or(ContextKeyExpr.has('a'), ContextKeyExpr.has('b')), ContextKeyExpr.in('c', 'd'))!.serialize(),
-			ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('b'), ContextKeyExpr.or(ContextKeyExpr.not('b'), ContextKeyExpr.and(ContextKeyExpr.not('b'), ContextKeyExpr.has('c'))))!.serialize(),
-		], [
-			'a && c > 1 || b && c > 1',
-			'a && c in \'d\' || b && c in \'d\'',
-			'false',
-		]);
+		assert.deepStrictEqual(
+			[
+				ContextKeyExpr.and(ContextKeyExpr.or(ContextKeyExpr.has('a'), ContextKeyExpr.has('b')), ContextKeyExpr.greater('c', 1))!.serialize(),
+				ContextKeyExpr.and(ContextKeyExpr.or(ContextKeyExpr.has('a'), ContextKeyExpr.has('b')), ContextKeyExpr.in('c', 'd'))!.serialize(),
+				ContextKeyExpr.and(
+					ContextKeyExpr.has('a'),
+					ContextKeyExpr.has('b'),
+					ContextKeyExpr.or(ContextKeyExpr.not('b'), ContextKeyExpr.and(ContextKeyExpr.not('b'), ContextKeyExpr.has('c')))
+				)!.serialize()
+			],
+			['a && c > 1 || b && c > 1', `a && c in 'd' || b && c in 'd'`, 'false']
+		);
 	});
 
 	test('issue #106524: distributing AND should normalize', () => {
-		const actual = ContextKeyExpr.and(
-			ContextKeyExpr.or(
-				ContextKeyExpr.has('a'),
-				ContextKeyExpr.has('b')
-			),
-			ContextKeyExpr.has('c')
-		);
+		const actual = ContextKeyExpr.and(ContextKeyExpr.or(ContextKeyExpr.has('a'), ContextKeyExpr.has('b')), ContextKeyExpr.has('c'));
 		const expected = ContextKeyExpr.or(
-			ContextKeyExpr.and(
-				ContextKeyExpr.has('a'),
-				ContextKeyExpr.has('c')
-			),
-			ContextKeyExpr.and(
-				ContextKeyExpr.has('b'),
-				ContextKeyExpr.has('c')
-			)
+			ContextKeyExpr.and(ContextKeyExpr.has('a'), ContextKeyExpr.has('c')),
+			ContextKeyExpr.and(ContextKeyExpr.has('b'), ContextKeyExpr.has('c'))
 		);
 		assert.strictEqual(actual!.equals(expected!), true);
 	});
 
 	test('issue #129625: Removes duplicated terms in OR expressions', () => {
-		const expr = ContextKeyExpr.or(
-			ContextKeyExpr.has('A'),
-			ContextKeyExpr.has('B'),
-			ContextKeyExpr.has('A')
-		)!;
+		const expr = ContextKeyExpr.or(ContextKeyExpr.has('A'), ContextKeyExpr.has('B'), ContextKeyExpr.has('A'))!;
 		assert.strictEqual(expr.serialize(), 'A || B');
 	});
 
 	test('Resolves true constant OR expressions', () => {
-		const expr = ContextKeyExpr.or(
-			ContextKeyExpr.has('A'),
-			ContextKeyExpr.not('A')
-		)!;
+		const expr = ContextKeyExpr.or(ContextKeyExpr.has('A'), ContextKeyExpr.not('A'))!;
 		assert.strictEqual(expr.serialize(), 'true');
 	});
 
 	test('Resolves false constant AND expressions', () => {
-		const expr = ContextKeyExpr.and(
-			ContextKeyExpr.has('A'),
-			ContextKeyExpr.not('A')
-		)!;
+		const expr = ContextKeyExpr.and(ContextKeyExpr.has('A'), ContextKeyExpr.not('A'))!;
 		assert.strictEqual(expr.serialize(), 'false');
 	});
 
 	test('issue #129625: Removes duplicated terms in AND expressions', () => {
-		const expr = ContextKeyExpr.and(
-			ContextKeyExpr.has('A'),
-			ContextKeyExpr.has('B'),
-			ContextKeyExpr.has('A')
-		)!;
+		const expr = ContextKeyExpr.and(ContextKeyExpr.has('A'), ContextKeyExpr.has('B'), ContextKeyExpr.has('A'))!;
 		assert.strictEqual(expr.serialize(), 'A && B');
 	});
 
 	test('issue #129625: Remove duplicated terms when negating', () => {
-		const expr = ContextKeyExpr.and(
-			ContextKeyExpr.has('A'),
-			ContextKeyExpr.or(
-				ContextKeyExpr.has('B1'),
-				ContextKeyExpr.has('B2'),
-			)
-		)!;
+		const expr = ContextKeyExpr.and(ContextKeyExpr.has('A'), ContextKeyExpr.or(ContextKeyExpr.has('B1'), ContextKeyExpr.has('B2')))!;
 		assert.strictEqual(expr.serialize(), 'A && B1 || A && B2');
 		assert.strictEqual(expr.negate()!.serialize(), '!A || !A && !B1 || !A && !B2 || !B1 && !B2');
 		assert.strictEqual(expr.negate()!.negate()!.serialize(), 'A && B1 || A && B2');
@@ -424,12 +400,8 @@ suite('ContextKeyExpr', () => {
 
 	test('issue #111899: context keys can use `<` or `>` ', () => {
 		const actual = ContextKeyExpr.deserialize('editorTextFocus && vim.active && vim.use<C-r>')!;
-		assert.ok(actual.equals(
-			ContextKeyExpr.and(
-				ContextKeyExpr.has('editorTextFocus'),
-				ContextKeyExpr.has('vim.active'),
-				ContextKeyExpr.has('vim.use<C-r>'),
-			)!
-		));
+		assert.ok(
+			actual.equals(ContextKeyExpr.and(ContextKeyExpr.has('editorTextFocus'), ContextKeyExpr.has('vim.active'), ContextKeyExpr.has('vim.use<C-r>'))!)
+		);
 	});
 });

@@ -57,7 +57,7 @@ suite('DelegationSessionPickerActionItem', () => {
 		{ type: AgentSessionProviders.AgentHostCopilot, label: 'Copilot', icon: Codicon.copilot },
 		{ type: AgentSessionProviders.AgentHostClaude, label: 'Claude', icon: Codicon.claude },
 		{ type: AgentSessionProviders.AgentHostCodex, label: 'Codex', icon: Codicon.openai },
-		{ type: 'remote-test-host-copilot', label: 'Copilot (Test Host)', icon: Codicon.copilot },
+		{ type: 'remote-test-host-copilot', label: 'Copilot (Test Host)', icon: Codicon.copilot }
 	];
 	const contributions: ResolvedChatSessionsExtensionPoint[] = harnesses.map(harness => ({
 		type: harness.type,
@@ -66,7 +66,7 @@ suite('DelegationSessionPickerActionItem', () => {
 		description: '',
 		icon: harness.icon,
 		canDelegate: true,
-		supportsDelegation: false,
+		supportsDelegation: false
 	}));
 
 	function createPicker(sessionType: AgentSessionTarget, isSessionsWindow = false, initialContributions = contributions) {
@@ -83,16 +83,28 @@ suite('DelegationSessionPickerActionItem', () => {
 		let labels: (string | undefined)[] = [];
 		let selectItem: (label: string) => void = () => assert.fail('Picker has not opened');
 
-		const chatSessionsService = new class extends mock<IChatSessionsService>() {
+		const chatSessionsService = new (class extends mock<IChatSessionsService>() {
 			override readonly onDidChangeAvailability = availabilityChanged.event;
-			override getAllChatSessionContributions() { return registeredContributions; }
-			override getChatSessionContribution(type: string) { return registeredContributions.find(contribution => contribution.type === type); }
-			override supportsDelegationForSessionType(type: string) { return this.getChatSessionContribution(type)?.supportsDelegation !== false; }
-			override requiresCopilotSignInForSessionType() { return false; }
-			override supportsAutoModelForSessionType() { return true; }
-			override requiresCustomModelsForSessionType() { return false; }
-		}();
-		const actionWidgetService = new class extends mock<IActionWidgetService>() {
+			override getAllChatSessionContributions() {
+				return registeredContributions;
+			}
+			override getChatSessionContribution(type: string) {
+				return registeredContributions.find(contribution => contribution.type === type);
+			}
+			override supportsDelegationForSessionType(type: string) {
+				return this.getChatSessionContribution(type)?.supportsDelegation !== false;
+			}
+			override requiresCopilotSignInForSessionType() {
+				return false;
+			}
+			override supportsAutoModelForSessionType() {
+				return true;
+			}
+			override requiresCustomModelsForSessionType() {
+				return false;
+			}
+		})();
+		const actionWidgetService = new (class extends mock<IActionWidgetService>() {
 			override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>): void {
 				showCount++;
 				labels = items.map(item => item.label);
@@ -103,8 +115,8 @@ suite('DelegationSessionPickerActionItem', () => {
 					delegate.onSelect(item.item);
 				};
 			}
-			override hide(): void { }
-		}();
+			override hide(): void {}
+		})();
 
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
 		ChatContextKeys.chatSessionIsEmpty.bindTo(contextKeyService).set(false);
@@ -117,8 +129,8 @@ suite('DelegationSessionPickerActionItem', () => {
 		instantiationService.stub(IChatSessionsService, chatSessionsService);
 		instantiationService.stub(IActionWidgetService, actionWidgetService);
 		instantiationService.stub(IKeybindingService, new MockKeybindingService());
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { }());
-		instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() { }());
+		instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
+		instantiationService.stub(IOpenerService, new (class extends mock<IOpenerService>() {})());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspaceContextService, new TestContextService());
@@ -127,25 +139,44 @@ suite('DelegationSessionPickerActionItem', () => {
 			_serviceBrand: undefined,
 			enabled: constObservable(true),
 			managedSandboxEnforced: constObservable(false),
-			managedSandboxAllowsBypass: constObservable(false),
+			managedSandboxAllowsBypass: constObservable(false)
 		});
 		instantiationService.stub(ILocalChatAvailabilityService, upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(false) }));
-		instantiationService.stub(ILanguageModelsService, new class extends mock<ILanguageModelsService>() {
-			override getLanguageModelIds() { return []; }
-		}());
-		instantiationService.stub(ISCMService, new class extends mock<ISCMService>() {
-			override readonly repositories = [];
-		}());
-		instantiationService.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => { } });
+		instantiationService.stub(
+			ILanguageModelsService,
+			new (class extends mock<ILanguageModelsService>() {
+				override getLanguageModelIds() {
+					return [];
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISCMService,
+			new (class extends mock<ISCMService>() {
+				override readonly repositories = [];
+			})()
+		);
+		instantiationService.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => {} });
 
 		const action = instantiationService.createInstance(MenuItemAction, new OpenDelegationPickerAction().desc, undefined, undefined, undefined, undefined);
 		const compact = observableValue('compact', false);
-		const picker = store.add(instantiationService.createInstance(TestDelegationSessionPickerActionItem, action, 'editor', {
-			getActiveSessionProvider: () => activeProvider,
-			getPendingDelegationTarget: () => pendingTarget,
-			setPendingDelegationTarget: target => { pendingTarget = target; },
-			onDidChangeActiveSessionProvider: activeProviderChanged.event,
-		}, { compact }, URI.parse('vscode-chat-input://input-1')));
+		const picker = store.add(
+			instantiationService.createInstance(
+				TestDelegationSessionPickerActionItem,
+				action,
+				'editor',
+				{
+					getActiveSessionProvider: () => activeProvider,
+					getPendingDelegationTarget: () => pendingTarget,
+					setPendingDelegationTarget: target => {
+						pendingTarget = target;
+					},
+					onDidChangeActiveSessionProvider: activeProviderChanged.event
+				},
+				{ compact },
+				URI.parse('vscode-chat-input://input-1')
+			)
+		);
 		const container = dom.append(document.body, dom.$('.action-item'));
 		store.add(toDisposable(() => container.remove()));
 		picker.render(container);
@@ -153,7 +184,11 @@ suite('DelegationSessionPickerActionItem', () => {
 		assert.ok(element);
 
 		return {
-			picker, element, container, compact, instantiationService,
+			picker,
+			element,
+			container,
+			compact,
+			instantiationService,
 			getShowCount: () => showCount,
 			getPendingTarget: () => pendingTarget,
 			getLabels: () => labels,
@@ -165,7 +200,7 @@ suite('DelegationSessionPickerActionItem', () => {
 			registerContribution: (contribution: ResolvedChatSessionsExtensionPoint) => {
 				registeredContributions.push(contribution);
 				availabilityChanged.fire();
-			},
+			}
 		};
 	}
 
@@ -174,35 +209,41 @@ suite('DelegationSessionPickerActionItem', () => {
 			const { picker, element, container, getShowCount, getPendingTarget } = createPicker(harness.type);
 			element.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));
 			element.click();
-			for (const [key, keyCode] of [['Enter', 13], [' ', 32]] as const) {
+			for (const [key, keyCode] of [
+				['Enter', 13],
+				[' ', 32]
+			] as const) {
 				element.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
 			}
 			picker.show();
 			picker.setFocusable(true);
 
-			assert.deepStrictEqual({
-				label: element.textContent,
-				ariaLabel: element.ariaLabel,
-				ariaDisabled: element.getAttribute('aria-disabled'),
-				expanded: element.getAttribute('aria-expanded'),
-				tabIndex: element.tabIndex,
-				disabledStyle: container.classList.contains('disabled'),
-				enabled: picker.isEnabled(),
-				tooltip: picker.getTooltip(),
-				showCount: getShowCount(),
-				pendingTarget: getPendingTarget(),
-			}, {
-				label: harness.label,
-				ariaLabel: harness.label,
-				ariaDisabled: 'true',
-				expanded: 'false',
-				tabIndex: -1,
-				disabledStyle: true,
-				enabled: false,
-				tooltip: '',
-				showCount: 0,
-				pendingTarget: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					label: element.textContent,
+					ariaLabel: element.ariaLabel,
+					ariaDisabled: element.getAttribute('aria-disabled'),
+					expanded: element.getAttribute('aria-expanded'),
+					tabIndex: element.tabIndex,
+					disabledStyle: container.classList.contains('disabled'),
+					enabled: picker.isEnabled(),
+					tooltip: picker.getTooltip(),
+					showCount: getShowCount(),
+					pendingTarget: getPendingTarget()
+				},
+				{
+					label: harness.label,
+					ariaLabel: harness.label,
+					ariaDisabled: 'true',
+					expanded: 'false',
+					tabIndex: -1,
+					disabledStyle: true,
+					enabled: false,
+					tooltip: '',
+					showCount: 0,
+					pendingTarget: undefined
+				}
+			);
 		});
 	}
 
@@ -212,42 +253,53 @@ suite('DelegationSessionPickerActionItem', () => {
 		const before = { label: element.textContent, enabled: picker.isEnabled() };
 		registerContribution(remote);
 
-		assert.deepStrictEqual({
-			before,
-			after: { label: element.textContent, ariaLabel: element.ariaLabel, enabled: picker.isEnabled(), tooltip: picker.getTooltip() },
-		}, {
-			before: { label: remote.type, enabled: false },
-			after: { label: remote.displayName, ariaLabel: remote.displayName, enabled: false, tooltip: '' },
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				after: { label: element.textContent, ariaLabel: element.ariaLabel, enabled: picker.isEnabled(), tooltip: picker.getTooltip() }
+			},
+			{
+				before: { label: remote.type, enabled: false },
+				after: { label: remote.displayName, ariaLabel: remote.displayName, enabled: false, tooltip: '' }
+			}
+		);
 	});
 
 	test('keeps the current harness identifiable when compact or when the active session changes', () => {
 		const { picker, element, compact, setActiveProvider } = createPicker(AgentSessionProviders.AgentHostCopilot);
 		setActiveProvider(AgentSessionProviders.AgentHostClaude);
 		compact.set(true, undefined);
-		assert.deepStrictEqual({
-			text: element.textContent,
-			ariaLabel: element.ariaLabel,
-			ariaDisabled: element.getAttribute('aria-disabled'),
-			tooltip: picker.getTooltip(),
-		}, {
-			text: '',
-			ariaLabel: 'Claude',
-			ariaDisabled: 'true',
-			tooltip: '',
-		});
+		assert.deepStrictEqual(
+			{
+				text: element.textContent,
+				ariaLabel: element.ariaLabel,
+				ariaDisabled: element.getAttribute('aria-disabled'),
+				tooltip: picker.getTooltip()
+			},
+			{
+				text: '',
+				ariaLabel: 'Claude',
+				ariaDisabled: 'true',
+				tooltip: ''
+			}
+		);
 	});
 
 	test('blocks the registered command and overflow opening for Agent Host sessions', async () => {
 		const { picker, container, instantiationService, getShowCount } = createPicker(AgentSessionProviders.AgentHostCopilot);
 		store.add(registerAction2(OpenDelegationPickerAction));
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override readonly lastFocusedWidget = new class extends mock<IChatWidget>() {
-				override readonly input = new class extends mock<ChatInputPart>() {
-					override openDelegationPicker() { picker.show(); }
-				}();
-			}();
-		}());
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override readonly lastFocusedWidget = new (class extends mock<IChatWidget>() {
+					override readonly input = new (class extends mock<ChatInputPart>() {
+						override openDelegationPicker() {
+							picker.show();
+						}
+					})();
+				})();
+			})()
+		);
 		const command = CommandsRegistry.getCommand(OpenDelegationPickerAction.ID);
 		assert.ok(command);
 		await instantiationService.invokeFunction(accessor => command.handler(accessor));
@@ -258,23 +310,26 @@ suite('DelegationSessionPickerActionItem', () => {
 	test('preserves delegation from Local to Cloud', () => {
 		const { picker, element, selectItem, getPendingTarget } = createPicker(AgentSessionProviders.Local, false, [
 			...contributions,
-			{ type: AgentSessionProviders.Cloud, name: 'cloud', displayName: 'Cloud', description: '', icon: Codicon.cloud, canDelegate: true },
+			{ type: AgentSessionProviders.Cloud, name: 'cloud', displayName: 'Cloud', description: '', icon: Codicon.cloud, canDelegate: true }
 		]);
 		picker.show();
 		selectItem('Cloud');
-		assert.deepStrictEqual({
-			enabled: picker.isEnabled(),
-			label: element.textContent,
-			ariaDisabled: element.getAttribute('aria-disabled'),
-			tooltip: picker.getTooltip(),
-			pendingTarget: getPendingTarget(),
-		}, {
-			enabled: true,
-			label: 'Cloud',
-			ariaDisabled: 'false',
-			tooltip: 'Delegate Session',
-			pendingTarget: AgentSessionProviders.Cloud,
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: picker.isEnabled(),
+				label: element.textContent,
+				ariaDisabled: element.getAttribute('aria-disabled'),
+				tooltip: picker.getTooltip(),
+				pendingTarget: getPendingTarget()
+			},
+			{
+				enabled: true,
+				label: 'Cloud',
+				ariaDisabled: 'false',
+				tooltip: 'Delegate Session',
+				pendingTarget: AgentSessionProviders.Cloud
+			}
+		);
 	});
 
 	test('excludes Agent Host targets when delegating from Local', () => {
@@ -282,6 +337,9 @@ suite('DelegationSessionPickerActionItem', () => {
 		picker.show();
 		const labels = getLabels();
 		assert.ok(labels.includes('Local'));
-		assert.deepStrictEqual(harnesses.filter(harness => labels.includes(harness.label)), []);
+		assert.deepStrictEqual(
+			harnesses.filter(harness => labels.includes(harness.label)),
+			[]
+		);
 	});
 });

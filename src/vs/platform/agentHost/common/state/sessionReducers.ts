@@ -7,7 +7,17 @@
 // The actual reducer logic lives in the auto-generated protocol layer.
 
 // Re-export reducers from the protocol layer
-export { rootReducer, sessionReducer, chatReducer, changesetReducer, annotationsReducer, automationReducer, automationRunReducer, softAssertNever, isClientDispatchable } from './protocol/reducers.js';
+export {
+	rootReducer,
+	sessionReducer,
+	chatReducer,
+	changesetReducer,
+	annotationsReducer,
+	automationReducer,
+	automationRunReducer,
+	softAssertNever,
+	isClientDispatchable
+} from './protocol/reducers.js';
 
 import { AgentPermissionRequestKind, readAgentPermissionRequestMeta } from '../meta/agentPermissionRequestMeta.js';
 import { readToolCallMeta, type ToolKind } from '../meta/agentToolCallMeta.js';
@@ -16,7 +26,7 @@ import type { ICompletedToolCall, ToolCallState } from './sessionState.js';
 /** Rendering kinds implied by a remote host's permission request. */
 const PERMISSION_REQUEST_TOOL_KINDS: Readonly<Partial<Record<AgentPermissionRequestKind, ToolKind>>> = {
 	[AgentPermissionRequestKind.Commands]: 'terminal',
-	[AgentPermissionRequestKind.Read]: 'read',
+	[AgentPermissionRequestKind.Read]: 'read'
 };
 
 /**

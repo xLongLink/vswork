@@ -38,7 +38,7 @@ export const chatCardButtonStyles: IButtonStyles = {
 	buttonSecondaryHoverBackground: undefined,
 	buttonSecondaryForeground: undefined,
 	buttonSecondaryBorder: undefined,
-	buttonBorder: undefined,
+	buttonBorder: undefined
 };
 
 export interface IChatCardIconButtonOptions {
@@ -57,7 +57,12 @@ export interface IChatCardIconButtonOptions {
  * Takes the store rather than returning one, so the button and its hover share the caller's
  * single lifetime.
  */
-export function createChatCardIconButton(store: DisposableStore, container: HTMLElement, hoverService: IHoverService, options: IChatCardIconButtonOptions): Button {
+export function createChatCardIconButton(
+	store: DisposableStore,
+	container: HTMLElement,
+	hoverService: IHoverService,
+	options: IChatCardIconButtonOptions
+): Button {
 	const button = store.add(new Button(container, { ...chatCardButtonStyles, secondary: true, supportIcons: true }));
 	button.element.classList.add('chat-card-icon-button');
 	if (options.variant) {

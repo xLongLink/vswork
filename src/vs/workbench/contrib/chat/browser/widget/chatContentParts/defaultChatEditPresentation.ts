@@ -22,25 +22,34 @@ export class DefaultChatEditPresentationService implements IChatEditPresentation
 
 	constructor(
 		@IEditorService private readonly editorService: IEditorService,
-		@ITextModelService private readonly textModelService: ITextModelService,
-	) { }
+		@ITextModelService private readonly textModelService: ITextModelService
+	) {}
 
-	renderTextEdit(edit: IChatTextEditGroup, response: IChatResponseViewModel, createModel: ChatEditCompareModelFactory, diffEditorPool: DiffEditorPool, width: number): IChatEditPresentation {
+	renderTextEdit(
+		edit: IChatTextEditGroup,
+		response: IChatResponseViewModel,
+		createModel: ChatEditCompareModelFactory,
+		diffEditorPool: DiffEditorPool,
+		width: number
+	): IChatEditPresentation {
 		return new DefaultChatTextEditPresentation(edit, response, createModel, diffEditorPool, width);
 	}
 
 	async openExternalEdit(edit: IChatExternalEdit, { editorOptions: options, openToSide }: IOpenEditorOptions): Promise<void> {
 		const group = openToSide ? SIDE_GROUP : undefined;
 		if (edit.beforeContentUri && edit.afterContentUri) {
-			if (edit.editKind === 'edit' && (edit.diff?.removed ?? 0) === 0 && await isResourceContentEmpty(this.textModelService, edit.beforeContentUri)) {
+			if (edit.editKind === 'edit' && (edit.diff?.removed ?? 0) === 0 && (await isResourceContentEmpty(this.textModelService, edit.beforeContentUri))) {
 				await this.editorService.openEditor({ resource: edit.uri, options }, group);
 				return;
 			}
-			await this.editorService.openEditor({
-				original: { resource: edit.beforeContentUri },
-				modified: { resource: edit.afterContentUri },
-				options,
-			}, group);
+			await this.editorService.openEditor(
+				{
+					original: { resource: edit.beforeContentUri },
+					modified: { resource: edit.afterContentUri },
+					options
+				},
+				group
+			);
 		} else if (edit.editKind === 'delete' && edit.beforeContentUri) {
 			await this.editorService.openEditor({ resource: edit.beforeContentUri, options }, group);
 		} else if (edit.editKind !== 'delete') {
@@ -53,7 +62,13 @@ class DefaultChatTextEditPresentation extends Disposable implements IChatEditPre
 	readonly domNode: HTMLElement;
 	private readonly comparePart: IDisposableReference<CodeCompareBlockPart>;
 
-	constructor(edit: IChatTextEditGroup, element: IChatResponseViewModel, createModel: ChatEditCompareModelFactory, diffEditorPool: DiffEditorPool, width: number) {
+	constructor(
+		edit: IChatTextEditGroup,
+		element: IChatResponseViewModel,
+		createModel: ChatEditCompareModelFactory,
+		diffEditorPool: DiffEditorPool,
+		width: number
+	) {
 		super();
 		const cts = new CancellationTokenSource();
 		this._register(toDisposable(() => cts.dispose(true)));
@@ -72,9 +87,9 @@ class DefaultChatTextEditPresentation extends Disposable implements IChatEditPre
 				return {
 					modified: ref.object.modified.textEditorModel,
 					original: ref.object.original.textEditorModel,
-					originalSha1: ref.object.originalSha1,
+					originalSha1: ref.object.originalSha1
 				} satisfies ICodeCompareBlockDiffData;
-			})(),
+			})()
 		};
 		this.comparePart.object.render(data, width, cts.token);
 		this.domNode = this.comparePart.object.element;

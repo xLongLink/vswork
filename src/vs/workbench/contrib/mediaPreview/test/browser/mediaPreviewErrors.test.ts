@@ -29,12 +29,25 @@ suite('Media Preview - reopenInTextEditor', () => {
 		const modified = URI.file('/images/after.png');
 		const failing = disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, modified, undefined));
 		const other = disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, URI.file('/images/other.png'), undefined));
-		const diff = disposables.add(instantiationService.createInstance(DiffEditorInput, 'diff', undefined, disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, original, undefined)), failing, true));
+		const diff = disposables.add(
+			instantiationService.createInstance(
+				DiffEditorInput,
+				'diff',
+				undefined,
+				disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, original, undefined)),
+				failing,
+				true
+			)
+		);
 
 		const calls: { kind: string; groupId: GroupIdentifier; editor: object }[] = [];
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override getEditors(): readonly IEditorIdentifier[] {
-				return [{ editor: failing, groupId: 1 }, { editor: other, groupId: 1 }, { editor: diff, groupId: 2 }];
+				return [
+					{ editor: failing, groupId: 1 },
+					{ editor: other, groupId: 1 },
+					{ editor: diff, groupId: 2 }
+				];
 			}
 			override async replaceEditors(replacements: IUntypedEditorReplacement[], groupId: GroupIdentifier): Promise<void> {
 				for (const { replacement } of replacements) {
@@ -45,13 +58,13 @@ suite('Media Preview - reopenInTextEditor', () => {
 				calls.push({ kind: 'open', groupId: groupId as GroupIdentifier, editor: describe(editor as IUntypedEditorInput) });
 				return undefined;
 			}
-		};
+		})();
 
 		await reopenInTextEditor(failing, editorService);
 
 		assert.deepStrictEqual(calls, [
 			{ kind: 'replace', groupId: 1, editor: { resource: modified.toString(), override: 'default' } },
-			{ kind: 'open', groupId: 2, editor: { resource: modified.toString(), override: 'default' } },
+			{ kind: 'open', groupId: 2, editor: { resource: modified.toString(), override: 'default' } }
 		]);
 	});
 });

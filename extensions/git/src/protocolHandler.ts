@@ -7,14 +7,11 @@ import { UriHandler, Uri, window, Disposable, commands, LogOutputChannel, l10n }
 import { dispose, isWindows } from './util';
 import * as querystring from 'querystring';
 
-const schemes = isWindows ?
-	new Set(['git', 'http', 'https', 'ssh']) :
-	new Set(['file', 'git', 'http', 'https', 'ssh']);
+const schemes = isWindows ? new Set(['git', 'http', 'https', 'ssh']) : new Set(['file', 'git', 'http', 'https', 'ssh']);
 
 const refRegEx = /^$|[~\^:\\\*\s\[\]]|^-|^\.|\/\.|\.\.|\.lock\/|\.lock$|\/$|\.$/;
 
 export class GitProtocolHandler implements UriHandler {
-
 	private disposables: Disposable[] = [];
 
 	constructor(private readonly logger: LogOutputChannel) {
@@ -26,7 +23,8 @@ export class GitProtocolHandler implements UriHandler {
 		this.logger.info(`[GitProtocolHandler][handleUri] URI:(${uri.toString()})`);
 
 		switch (uri.path) {
-			case '/clone': this.clone(uri);
+			case '/clone':
+				this.clone(uri);
 		}
 	}
 
@@ -68,8 +66,7 @@ export class GitProtocolHandler implements UriHandler {
 			if (typeof ref === 'string' && refRegEx.test(ref)) {
 				throw new Error('Invalid reference.');
 			}
-		}
-		catch (ex) {
+		} catch (ex) {
 			this.logger.warn('[GitProtocolHandler][clone] Invalid URI:' + uri.toString());
 			return;
 		}
@@ -80,7 +77,7 @@ export class GitProtocolHandler implements UriHandler {
 			const errorMessage = l10n.t('Could not clone your repository as Git is not installed.');
 			const downloadGit = l10n.t('Download Git');
 
-			if (await window.showErrorMessage(errorMessage, { modal: true }, downloadGit) === downloadGit) {
+			if ((await window.showErrorMessage(errorMessage, { modal: true }, downloadGit)) === downloadGit) {
 				commands.executeCommand('vscode.open', Uri.parse('https://aka.ms/vscode-download-git'));
 			}
 

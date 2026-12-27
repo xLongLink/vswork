@@ -13,7 +13,13 @@ import { IRectangle } from '../../../../platform/window/common/window.js';
 import { AuxiliaryWindowMode } from '../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IContentPart } from '../../../services/editor/common/editorGroupsService.js';
 import { IChatWindow, IChatWindowChatPart, IChatWindowOpenOptions, IChatWindowProvider } from './chatWindow.js';
-import { deserializeChatWindowEditors, isChatWindowChatPart, ISerializedChatWindowEditor, isSerializedChatWindowEditor, serializeChatWindowEditors } from './chatWindowEditors.js';
+import {
+	deserializeChatWindowEditors,
+	isChatWindowChatPart,
+	ISerializedChatWindowEditor,
+	isSerializedChatWindowEditor,
+	serializeChatWindowEditors
+} from './chatWindowEditors.js';
 
 /**
  * The chat windows open when the window last closed. The key and the format are those chat windows of the Agents window
@@ -58,20 +64,25 @@ function isChatWindowBounds(value: unknown): value is IChatWindowBounds {
 	const candidate = value as Partial<IChatWindowBounds> | undefined;
 	const bounds = candidate?.bounds as Partial<IRectangle> | undefined;
 	const mode = candidate?.mode;
-	return [bounds?.x, bounds?.y, bounds?.width, bounds?.height].every(coordinate => typeof coordinate === 'number' && Number.isFinite(coordinate))
-		&& (mode === undefined || mode === AuxiliaryWindowMode.Maximized || mode === AuxiliaryWindowMode.Normal || mode === AuxiliaryWindowMode.Fullscreen);
+	return (
+		[bounds?.x, bounds?.y, bounds?.width, bounds?.height].every(coordinate => typeof coordinate === 'number' && Number.isFinite(coordinate)) &&
+		(mode === undefined || mode === AuxiliaryWindowMode.Maximized || mode === AuxiliaryWindowMode.Normal || mode === AuxiliaryWindowMode.Fullscreen)
+	);
 }
 
 function isStoredChatWindow(entry: Partial<IStoredChatWindow> | undefined): entry is IStoredChatWindow {
-	return (typeof entry?.chat === 'string' || typeof entry?.session === 'string')
-		&& (entry.chat === undefined || typeof entry.chat === 'string')
-		&& (entry.session === undefined || typeof entry.session === 'string')
-		&& (entry.layoutChat === undefined || typeof entry.layoutChat === 'string')
-		&& (entry.chats === undefined || (Array.isArray(entry.chats) && entry.chats.every(chat => typeof chat === 'string')))
-		&& (entry.activeChat === undefined || typeof entry.activeChat === 'string')
-		&& (entry.editors === undefined || (Array.isArray(entry.editors) && entry.editors.every(isSerializedChatWindowEditor)))
-		&& (entry.terminal === undefined || typeof entry.terminal === 'boolean')
-		&& (entry.created === undefined || (Array.isArray(entry.created) && entry.created.every(editors => Array.isArray(editors) && editors.every(isSerializedChatWindowEditor))));
+	return (
+		(typeof entry?.chat === 'string' || typeof entry?.session === 'string') &&
+		(entry.chat === undefined || typeof entry.chat === 'string') &&
+		(entry.session === undefined || typeof entry.session === 'string') &&
+		(entry.layoutChat === undefined || typeof entry.layoutChat === 'string') &&
+		(entry.chats === undefined || (Array.isArray(entry.chats) && entry.chats.every(chat => typeof chat === 'string'))) &&
+		(entry.activeChat === undefined || typeof entry.activeChat === 'string') &&
+		(entry.editors === undefined || (Array.isArray(entry.editors) && entry.editors.every(isSerializedChatWindowEditor))) &&
+		(entry.terminal === undefined || typeof entry.terminal === 'boolean') &&
+		(entry.created === undefined ||
+			(Array.isArray(entry.created) && entry.created.every(editors => Array.isArray(editors) && editors.every(isSerializedChatWindowEditor))))
+	);
 }
 
 function storedChat(entry: IStoredChatWindow): string {
@@ -92,7 +103,15 @@ function withoutChats(entry: IStoredChatWindow, removed: ReadonlySet<string>): I
 		return [];
 	}
 	const [chat, ...others] = kept;
-	return [{ ...entry, chat, session: undefined, chats: others.length ? others : undefined, activeChat: entry.activeChat && kept.includes(entry.activeChat) ? entry.activeChat : undefined }];
+	return [
+		{
+			...entry,
+			chat,
+			session: undefined,
+			chats: others.length ? others : undefined,
+			activeChat: entry.activeChat && kept.includes(entry.activeChat) ? entry.activeChat : undefined
+		}
+	];
 }
 
 /** What {@link ChatWindowsRestoration} needs of the chat window service. */
@@ -122,7 +141,6 @@ export interface IChatWindowsRestorationHost {
  * again once they can. A chat that is gone is not restored, and is forgotten.
  */
 export class ChatWindowsRestoration extends Disposable {
-
 	/** Restoring replaces the stored chat windows one by one: saving before it ends would store only the ones it opened so far. */
 	private _restoring = false;
 	private _keepStored = false;
@@ -140,50 +158,56 @@ export class ChatWindowsRestoration extends Disposable {
 		private readonly _host: IChatWindowsRestorationHost,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this._register(this._storageService.onWillSaveState(() => this._save()));
 		this._keepStored = this._read().length > 0;
 		// Each chat of a window that failed to open is retired for good once it, or the chat it opens as, shows in a window,
 		// so that closing that window does not bring it back; its other chats stay stored.
-		this._register(autorun(reader => {
-			const shown = this._shownChats(reader);
-			const provider = this._host.provider.read(reader);
-			const retired = new Set(this._failed.flatMap(entry => [storedChat(entry), ...(entry.chats ?? [])]).filter(chat => this._isShown(chat, shown, provider)));
-			if (retired.size) {
-				this._failed = this._failed.flatMap(entry => withoutChats(entry, retired) ?? [entry]);
-				for (const chat of retired) {
-					this._canonical.delete(chat);
+		this._register(
+			autorun(reader => {
+				const shown = this._shownChats(reader);
+				const provider = this._host.provider.read(reader);
+				const retired = new Set(
+					this._failed.flatMap(entry => [storedChat(entry), ...(entry.chats ?? [])]).filter(chat => this._isShown(chat, shown, provider))
+				);
+				if (retired.size) {
+					this._failed = this._failed.flatMap(entry => withoutChats(entry, retired) ?? [entry]);
+					for (const chat of retired) {
+						this._canonical.delete(chat);
+					}
 				}
-			}
-		}));
-		this._register(autorun(reader => {
-			const provider = this._host.provider.read(reader);
-			this._providerListener.value = provider?.onDidRemoveChats(chats => this._forget(chats));
-			if (!provider || this._restored) {
-				return;
-			}
-			if (!provider.restoreEnabled.read(reader)) {
-				return;
-			}
-			this._restored = true;
-			const stored = this._read();
-			if (!stored.length) {
-				this._keepStored = false;
-				provider.didFinishRestore?.([]);
-				return;
-			}
-			this._restoring = true;
-			const claimed: URI[] = [];
-			this._restore(provider, stored, claimed)
-				.catch(error => this._logService.error('[ChatWindow] Failed to restore chat windows', error))
-				.finally(() => {
-					this._restoring = false;
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const provider = this._host.provider.read(reader);
+				this._providerListener.value = provider?.onDidRemoveChats(chats => this._forget(chats));
+				if (!provider || this._restored) {
+					return;
+				}
+				if (!provider.restoreEnabled.read(reader)) {
+					return;
+				}
+				this._restored = true;
+				const stored = this._read();
+				if (!stored.length) {
 					this._keepStored = false;
-					provider.didFinishRestore?.(claimed);
-				});
-		}));
+					provider.didFinishRestore?.([]);
+					return;
+				}
+				this._restoring = true;
+				const claimed: URI[] = [];
+				this._restore(provider, stored, claimed)
+					.catch(error => this._logService.error('[ChatWindow] Failed to restore chat windows', error))
+					.finally(() => {
+						this._restoring = false;
+						this._keepStored = false;
+						provider.didFinishRestore?.(claimed);
+					});
+			})
+		);
 	}
 
 	private _read(): IStoredChatWindow[] {
@@ -233,25 +257,29 @@ export class ChatWindowsRestoration extends Disposable {
 		this._keepStored = false;
 		// A window that failed to open stays stored, until its chat opens in a window
 		const failed = this._failed;
-		this._write([...windows.map(window => {
-			const [chat, ...chats] = (this._host.chatsInOrder?.(window) ?? window.openedChats.get()).map(candidate => candidate.toString());
-			const layoutChat = this._host.layoutChatOf?.(window)?.toString();
-			return {
-				chat,
-				layoutChat: layoutChat !== chat ? layoutChat : undefined,
-				chats: chats.length ? chats : undefined,
-				activeChat: chats.length ? window.chat.get().toString() : undefined,
-				editors: window.mainPart.groups.flatMap(group => serializeChatWindowEditors(group)),
-				terminal: this._host.terminalsShown(window) || undefined,
-				chatPart: this._host.chatPart(window),
-				created: this._createdParts(window),
-				window: this._host.windowState?.(window),
-			};
-		}), ...failed]);
+		this._write([
+			...windows.map(window => {
+				const [chat, ...chats] = (this._host.chatsInOrder?.(window) ?? window.openedChats.get()).map(candidate => candidate.toString());
+				const layoutChat = this._host.layoutChatOf?.(window)?.toString();
+				return {
+					chat,
+					layoutChat: layoutChat !== chat ? layoutChat : undefined,
+					chats: chats.length ? chats : undefined,
+					activeChat: chats.length ? window.chat.get().toString() : undefined,
+					editors: window.mainPart.groups.flatMap(group => serializeChatWindowEditors(group)),
+					terminal: this._host.terminalsShown(window) || undefined,
+					chatPart: this._host.chatPart(window),
+					created: this._createdParts(window),
+					window: this._host.windowState?.(window)
+				};
+			}),
+			...failed
+		]);
 	}
 
 	private _createdParts(window: IChatWindow): ISerializedChatWindowEditor[][] | undefined {
-		const created = this._host.createdParts(window)
+		const created = this._host
+			.createdParts(window)
 			.map(part => part.groups.flatMap(group => serializeChatWindowEditors(group)))
 			.filter(editors => editors.length > 0);
 		return created.length ? created : undefined;
@@ -318,12 +346,28 @@ export class ChatWindowsRestoration extends Disposable {
 			try {
 				const onError = (error: unknown) => this._logService.error('[ChatWindow] Failed to restore an editor of a chat window', error);
 				const editors = deserializeChatWindowEditors(this._instantiationService, entry.editors ?? [], onError);
-				const createdParts = (entry.created ?? []).map(created => deserializeChatWindowEditors(this._instantiationService, created, onError)).filter(created => created.editors.length > 0);
+				const createdParts = (entry.created ?? [])
+					.map(created => deserializeChatWindowEditors(this._instantiationService, created, onError))
+					.filter(created => created.editors.length > 0);
 				// The groups of its chat part only while all its chats restore, which they place
-				const chatPart = isChatWindowChatPart(entry.chatPart) && chats.length === (entry.chats?.length ?? 0) && chat.toString() === storedChat(entry) ? entry.chatPart : undefined;
+				const chatPart =
+					isChatWindowChatPart(entry.chatPart) && chats.length === (entry.chats?.length ?? 0) && chat.toString() === storedChat(entry)
+						? entry.chatPart
+						: undefined;
 				const layoutChat = restorable.find(candidate => candidate.toString() === entry.layoutChat);
 				const windowState = isChatWindowBounds(entry.window) ? entry.window : undefined;
-				const window = await this._host.open(chat, { preserveFocus: true, chats: chats.length ? chats : undefined, restoreChatsOnReveal: true, showTerminals: entry.terminal, editors, chatPart, layoutChat, createdParts: createdParts.length ? createdParts : undefined, bounds: windowState?.bounds, mode: windowState?.mode });
+				const window = await this._host.open(chat, {
+					preserveFocus: true,
+					chats: chats.length ? chats : undefined,
+					restoreChatsOnReveal: true,
+					showTerminals: entry.terminal,
+					editors,
+					chatPart,
+					layoutChat,
+					createdParts: createdParts.length ? createdParts : undefined,
+					bounds: windowState?.bounds,
+					mode: windowState?.mode
+				});
 				// Its active chat, any of those it restored, the first too
 				if (window && entry.activeChat && restorable.some(candidate => candidate.toString() === entry.activeChat)) {
 					this._host.activateChat?.(window, URI.parse(entry.activeChat));

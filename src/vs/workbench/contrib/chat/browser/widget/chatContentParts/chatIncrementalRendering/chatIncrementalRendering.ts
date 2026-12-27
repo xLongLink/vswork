@@ -31,7 +31,6 @@ import { ANIMATION_DURATION_MS } from './animations/blockAnimations.js';
  * and the caller falls back to a full re-render.
  */
 export class IncrementalDOMMorpher extends Disposable {
-
 	private _lastMarkdown: string = '';
 
 	/**
@@ -73,38 +72,36 @@ export class IncrementalDOMMorpher extends Disposable {
 
 	constructor(
 		private readonly _domNode: HTMLElement,
-		@IConfigurationService private readonly _configService: IConfigurationService,
+		@IConfigurationService private readonly _configService: IConfigurationService
 	) {
 		super();
 		this._buffer = this._createBuffer();
 		this._animation = this._createAnimation();
 
-		this._register(this._configService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.IncrementalRenderingStyle)) {
-				this._animation = this._createAnimation();
-			}
-			if (e.affectsConfiguration(ChatConfiguration.IncrementalRenderingBuffering)) {
-				this._buffer.dispose?.();
-				this._buffer = this._createBuffer();
-			}
-		}));
+		this._register(
+			this._configService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.IncrementalRenderingStyle)) {
+					this._animation = this._createAnimation();
+				}
+				if (e.affectsConfiguration(ChatConfiguration.IncrementalRenderingBuffering)) {
+					this._buffer.dispose?.();
+					this._buffer = this._createBuffer();
+				}
+			})
+		);
 	}
 
 	// ---- strategy factories ----
 
 	private _createBuffer(): IIncrementalRenderingBuffer {
 		const raw = this._configService.getValue<string>(ChatConfiguration.IncrementalRenderingBuffering);
-		const factory = Object.prototype.hasOwnProperty.call(BUFFER_MODES, raw)
-			? BUFFER_MODES[raw as BufferModeName]
-			: BUFFER_MODES.paragraph;
+		const factory = Object.prototype.hasOwnProperty.call(BUFFER_MODES, raw) ? BUFFER_MODES[raw as BufferModeName] : BUFFER_MODES.paragraph;
 		return factory(this._domNode);
 	}
 
 	private _createAnimation(): IIncrementalRenderingAnimation {
 		const raw = this._configService.getValue<string>(ChatConfiguration.IncrementalRenderingStyle);
-		const factory = Object.prototype.hasOwnProperty.call(ANIMATION_STYLES, raw)
-			? ANIMATION_STYLES[raw as AnimationStyleName]
-			: ANIMATION_STYLES.fade;
+		const factory = Object.prototype.hasOwnProperty.call(ANIMATION_STYLES, raw) ? ANIMATION_STYLES[raw as AnimationStyleName] : ANIMATION_STYLES.fade;
 		return factory();
 	}
 
@@ -281,7 +278,7 @@ export class IncrementalDOMMorpher extends Disposable {
 
 		const now = Date.now();
 
-		if (this._animationStartTime !== 0 && (now - this._animationStartTime) >= ANIMATION_DURATION_MS) {
+		if (this._animationStartTime !== 0 && now - this._animationStartTime >= ANIMATION_DURATION_MS) {
 			this._revealedChildCount = this._batchChildCount;
 			this._animationStartTime = 0;
 			this._batchChildCount = 0;

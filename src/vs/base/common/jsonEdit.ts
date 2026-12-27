@@ -44,7 +44,13 @@ export function removeProperty(text: string, path: JSONPath, formattingOptions: 
 	return withFormatting(text, { offset, length: end - offset, content: '' }, formattingOptions);
 }
 
-export function setProperty(text: string, path: JSONPath, value: unknown, formattingOptions: FormattingOptions, getInsertionIndex?: (properties: string[]) => number): Edit[] {
+export function setProperty(
+	text: string,
+	path: JSONPath,
+	value: unknown,
+	formattingOptions: FormattingOptions,
+	getInsertionIndex?: (properties: string[]) => number
+): Edit[] {
 	if (value === undefined) {
 		return removeProperty(text, path, formattingOptions);
 	}

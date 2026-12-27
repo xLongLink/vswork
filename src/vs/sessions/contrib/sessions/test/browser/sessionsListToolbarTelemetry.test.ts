@@ -86,11 +86,13 @@ suite('Sessions list toolbar telemetry', () => {
 		const configurationService = harness.instantiationService.get(IConfigurationService) as TestConfigurationService;
 		await configurationService.setUserConfiguration(SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING, true);
 		const container = harness.createContainer(400, 500);
-		const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-			grouping: () => SessionsGrouping.Workspace,
-			sorting: () => SessionsSorting.Created,
-			onSessionOpen: () => { },
-		}));
+		const list = harness.store.add(
+			harness.instantiationService.createInstance(SessionsList, container, {
+				grouping: () => SessionsGrouping.Workspace,
+				sorting: () => SessionsSorting.Created,
+				onSessionOpen: () => {}
+			})
+		);
 		list.layout(500, 400);
 		await timeout(100);
 
@@ -104,18 +106,21 @@ suite('Sessions list toolbar telemetry', () => {
 		assert.ok(filterMenu?.actionRunner);
 		await filterMenu.actionRunner.run(filterMenu.getActions()[0]);
 
-		assert.deepStrictEqual({
-			commands: executedCommands(harness),
-			filterMenuSkipsContextMenuTelemetry: filterMenu.skipTelemetry,
-			events: telemetryService.events,
-		}, {
-			commands: [ADD_CHAT_TO_SESSION_ACTION_ID, filterMenu.getActions()[0].id],
-			filterMenuSkipsContextMenuTelemetry: true,
-			events: [
-				{ id: ADD_CHAT_TO_SESSION_ACTION_ID, from: 'sessionsList.row' },
-				{ id: filterMenu.getActions()[0].id, from: 'sessionsList.section' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				commands: executedCommands(harness),
+				filterMenuSkipsContextMenuTelemetry: filterMenu.skipTelemetry,
+				events: telemetryService.events
+			},
+			{
+				commands: [ADD_CHAT_TO_SESSION_ACTION_ID, filterMenu.getActions()[0].id],
+				filterMenuSkipsContextMenuTelemetry: true,
+				events: [
+					{ id: ADD_CHAT_TO_SESSION_ACTION_ID, from: 'sessionsList.row' },
+					{ id: filterMenu.getActions()[0].id, from: 'sessionsList.section' }
+				]
+			}
+		);
 	});
 
 	test('flat list row toolbar logs actions handled by the list surface', async () => {
@@ -124,15 +129,17 @@ suite('Sessions list toolbar telemetry', () => {
 		const { harness, telemetryService } = createHarness([session.session]);
 		const handled: string[] = [];
 		const container = harness.createContainer();
-		const list = harness.store.add(harness.instantiationService.createInstance(SessionsFlatList, container, {
-			showSessionHover: false,
-			onSessionOpen: () => { },
-			toolbarTelemetrySource: 'test.row',
-			onToolbarAction: action => {
-				handled.push(action.id);
-				return true;
-			},
-		}));
+		const list = harness.store.add(
+			harness.instantiationService.createInstance(SessionsFlatList, container, {
+				showSessionHover: false,
+				onSessionOpen: () => {},
+				toolbarTelemetrySource: 'test.row',
+				onToolbarAction: action => {
+					handled.push(action.id);
+					return true;
+				}
+			})
+		);
 		list.setSessions([session.session]);
 		list.layout(300, 400);
 		await timeout(100);
@@ -140,14 +147,17 @@ suite('Sessions list toolbar telemetry', () => {
 		clickNewChat(container);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			handled,
-			commands: executedCommands(harness),
-			events: telemetryService.events,
-		}, {
-			handled: [ADD_CHAT_TO_SESSION_ACTION_ID],
-			commands: [],
-			events: [{ id: ADD_CHAT_TO_SESSION_ACTION_ID, from: 'test.row' }],
-		});
+		assert.deepStrictEqual(
+			{
+				handled,
+				commands: executedCommands(harness),
+				events: telemetryService.events
+			},
+			{
+				handled: [ADD_CHAT_TO_SESSION_ACTION_ID],
+				commands: [],
+				events: [{ id: ADD_CHAT_TO_SESSION_ACTION_ID, from: 'test.row' }]
+			}
+		);
 	});
 });

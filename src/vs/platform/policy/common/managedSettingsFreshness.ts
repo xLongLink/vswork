@@ -14,7 +14,7 @@ export const enum ManagedSettingsFreshnessState {
 	/** A fresh response, including a fresh 404, was received for the current scope. */
 	Satisfied = 'satisfied',
 	/** The required refresh failed. */
-	Blocked = 'blocked',
+	Blocked = 'blocked'
 }
 
 /** Failure categories that require distinct remediation or diagnostics. */
@@ -26,7 +26,7 @@ export const enum ManagedSettingsFreshnessFailure {
 	HttpError = 'httpError',
 	/** JSON parsing failed; runtime-owned schema validation is not duplicated here. */
 	Malformed = 'malformed',
-	UpdateRequired = 'updateRequired',
+	UpdateRequired = 'updateRequired'
 }
 
 /** Account, provider, and endpoint for which freshness was attempted or satisfied. */
@@ -42,9 +42,7 @@ interface IManagedSettingsFreshnessEffective {
 	readonly lastAttemptAt?: number;
 }
 
-type ManagedSettingsFreshnessBlocked = IManagedSettingsFreshnessEffective
-	& { readonly state: ManagedSettingsFreshnessState.Blocked }
-	& (
+type ManagedSettingsFreshnessBlocked = IManagedSettingsFreshnessEffective & { readonly state: ManagedSettingsFreshnessState.Blocked } & (
 		| { readonly failure: ManagedSettingsFreshnessFailure.HttpError; readonly httpStatus: number }
 		| { readonly failure: Exclude<ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessFailure.HttpError> }
 	);
@@ -54,28 +52,24 @@ export type IManagedSettingsFreshness =
 	| { readonly state: ManagedSettingsFreshnessState.NotRequired }
 	| (IManagedSettingsFreshnessEffective & { readonly state: ManagedSettingsFreshnessState.Pending })
 	| (IManagedSettingsFreshnessEffective & {
-		readonly state: ManagedSettingsFreshnessState.Satisfied;
-		readonly scope: IManagedSettingsFreshnessScope;
-		readonly satisfiedAt: number;
-	})
+			readonly state: ManagedSettingsFreshnessState.Satisfied;
+			readonly scope: IManagedSettingsFreshnessScope;
+			readonly satisfiedAt: number;
+	  })
 	| ManagedSettingsFreshnessBlocked;
 
 export const MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED: IManagedSettingsFreshness = { state: ManagedSettingsFreshnessState.NotRequired };
 
 /** Whether AI functionality must be withheld until freshness is established. */
 export function isManagedSettingsFreshnessBlocking(freshness: IManagedSettingsFreshness): boolean {
-	return freshness.state === ManagedSettingsFreshnessState.Pending
-		|| freshness.state === ManagedSettingsFreshnessState.Blocked;
+	return freshness.state === ManagedSettingsFreshnessState.Pending || freshness.state === ManagedSettingsFreshnessState.Blocked;
 }
 
 function isSameScope(a: IManagedSettingsFreshnessScope, b: IManagedSettingsFreshnessScope): boolean {
-	return a.accountId === b.accountId
-		&& a.authenticationProviderId === b.authenticationProviderId
-		&& a.endpointOrigin === b.endpointOrigin;
+	return a.accountId === b.accountId && a.authenticationProviderId === b.authenticationProviderId && a.endpointOrigin === b.endpointOrigin;
 }
 
 /** Whether the satisfied result belongs to `scope`. */
 export function isManagedSettingsFreshnessSatisfiedFor(freshness: IManagedSettingsFreshness, scope: IManagedSettingsFreshnessScope): boolean {
-	return freshness.state === ManagedSettingsFreshnessState.Satisfied
-		&& isSameScope(freshness.scope, scope);
+	return freshness.state === ManagedSettingsFreshnessState.Satisfied && isSameScope(freshness.scope, scope);
 }

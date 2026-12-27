@@ -10,8 +10,7 @@ import { makeRawSocketHeaders } from '../common/managedSocket.js';
 import { RemoteConnectionType, WebSocketRemoteConnection } from '../common/remoteAuthorityResolver.js';
 import { ISocketFactory } from '../common/remoteSocketFactoryService.js';
 
-export const nodeSocketFactory = new class implements ISocketFactory<RemoteConnectionType.WebSocket> {
-
+export const nodeSocketFactory = new (class implements ISocketFactory<RemoteConnectionType.WebSocket> {
 	supports(connectTo: WebSocketRemoteConnection): boolean {
 		return true;
 	}
@@ -38,4 +37,4 @@ export const nodeSocketFactory = new class implements ISocketFactory<RemoteConne
 			socket.once('error', reject);
 		});
 	}
-};
+})();

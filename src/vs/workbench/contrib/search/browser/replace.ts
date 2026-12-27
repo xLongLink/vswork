@@ -10,7 +10,6 @@ import { ISearchTreeFileMatch, ISearchTreeMatch, FileMatchOrMatch } from './sear
 export const IReplaceService = createDecorator<IReplaceService>('replaceService');
 
 export interface IReplaceService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

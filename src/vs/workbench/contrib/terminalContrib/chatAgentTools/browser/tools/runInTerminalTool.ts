@@ -9,7 +9,12 @@ import { CancellationToken, CancellationTokenSource } from '../../../../../../ba
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { CancellationError } from '../../../../../../base/common/errors.js';
 import { Event } from '../../../../../../base/common/event.js';
-import { appendEscapedMarkdownInlineCode, escapeMarkdownSyntaxTokens, MarkdownString, type IMarkdownString } from '../../../../../../base/common/htmlContent.js';
+import {
+	appendEscapedMarkdownInlineCode,
+	escapeMarkdownSyntaxTokens,
+	MarkdownString,
+	type IMarkdownString
+} from '../../../../../../base/common/htmlContent.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../../base/common/map.js';
 import { getMediaMime } from '../../../../../../base/common/mime.js';
@@ -29,11 +34,33 @@ import { ICommandDetectionCapability, TerminalCapability } from '../../../../../
 import { ITerminalLogService, ITerminalProfile, TerminalExitReason } from '../../../../../../platform/terminal/common/terminal.js';
 import { IRemoteAgentService } from '../../../../../services/remote/common/remoteAgentService.js';
 import { TerminalToolConfirmationStorageKeys } from '../../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.js';
-import { IChatService, ChatRequestQueueKind, ElicitationState, type IChatExternalToolInvocationUpdate, type IChatSendRequestOptions, type IChatTerminalToolInvocationData } from '../../../../chat/common/chatService/chatService.js';
+import {
+	IChatService,
+	ChatRequestQueueKind,
+	ElicitationState,
+	type IChatExternalToolInvocationUpdate,
+	type IChatSendRequestOptions,
+	type IChatTerminalToolInvocationData
+} from '../../../../chat/common/chatService/chatService.js';
 import { autorun, constObservable } from '../../../../../../base/common/observable.js';
 import { ChatModel } from '../../../../chat/common/model/chatModel.js';
 import { ChatConfiguration, ChatModeKind, ChatPermissionLevel, isAutoApproveLevel } from '../../../../chat/common/constants.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolConfirmationMessages, IStreamedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolInvocationStreamContext, IToolResult, ToolDataSource, ToolInvocationPresentation, ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolConfirmationMessages,
+	IStreamedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolInvocationStreamContext,
+	IToolResult,
+	ToolDataSource,
+	ToolInvocationPresentation,
+	ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { ITerminalChatService, ITerminalService, type ITerminalInstance } from '../../../../terminal/browser/terminal.js';
 import { ITerminalProfileResolverService } from '../../../../terminal/common/terminal.js';
 import { DEFAULT_IDLE_SILENCE_TIMEOUT_MS, TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';
@@ -44,7 +71,15 @@ import { NoneExecuteStrategy } from '../executeStrategy/noneExecuteStrategy.js';
 import { RichExecuteStrategy } from '../executeStrategy/richExecuteStrategy.js';
 import { getOutput } from '../outputHelpers.js';
 import { LargeOutputFileWriter } from '../largeOutputFileWriter.js';
-import { buildCommandDisplayText, extractCdPrefix, isFish, isPowerShell, isWindowsPowerShell, isZsh, normalizeTerminalCommandForDisplay } from '../runInTerminalHelpers.js';
+import {
+	buildCommandDisplayText,
+	extractCdPrefix,
+	isFish,
+	isPowerShell,
+	isWindowsPowerShell,
+	isZsh,
+	normalizeTerminalCommandForDisplay
+} from '../runInTerminalHelpers.js';
 import type { ICommandLinePresenter } from './commandLinePresenter/commandLinePresenter.js';
 import { NodeCommandLinePresenter } from './commandLinePresenter/nodeCommandLinePresenter.js';
 import { PythonCommandLinePresenter } from './commandLinePresenter/pythonCommandLinePresenter.js';
@@ -80,7 +115,13 @@ import { clamp } from '../../../../../../base/common/numbers.js';
 import { IOutputAnalyzer } from './outputAnalyzer.js';
 import { SandboxOutputAnalyzer, outputLooksSandboxBlocked, outputLooksSandboxNetworkBlocked } from './sandboxOutputAnalyzer.js';
 import { IAgentSessionsService } from '../../../../chat/browser/agentSessions/agentSessionsService.js';
-import { ITerminalSandboxService, TerminalSandboxPrerequisiteCheck, TerminalSandboxPreCheckRemediation, type ITerminalSandboxPrecheckInputs, type ITerminalSandboxResolvedNetworkDomains } from '../../common/terminalSandboxService.js';
+import {
+	ITerminalSandboxService,
+	TerminalSandboxPrerequisiteCheck,
+	TerminalSandboxPreCheckRemediation,
+	type ITerminalSandboxPrecheckInputs,
+	type ITerminalSandboxResolvedNetworkDomains
+} from '../../common/terminalSandboxService.js';
 import { LanguageModelPartAudience } from '../../../../chat/common/languageModels.js';
 import { isSessionAutoApproveLevel, isTerminalAutoApproveAllowed, isToolEligibleForTerminalAutoApproval } from './terminalToolAutoApprove.js';
 import type { IJSONSchemaMap } from '../../../../../../base/common/jsonSchema.js';
@@ -122,7 +163,9 @@ function createPowerShellModelDescription(shell: string, sandboxingOptions: ISan
 		'Command Execution:',
 		// IMPORTANT: PowerShell 5 does not support `&&` so always re-write them to `;`. Note that
 		// the behavior of `&&` differs a little from `;` but in general it's fine
-		isWinPwsh ? '- Use semicolons ; to chain commands on one line, NEVER use && even when asked explicitly' : '- Prefer ; when chaining commands on one line',
+		isWinPwsh
+			? '- Use semicolons ; to chain commands on one line, NEVER use && even when asked explicitly'
+			: '- Prefer ; when chaining commands on one line',
 		'- Prefer pipelines | for object-based data flow',
 		'- Never create a sub-shell (eg. powershell -c "command") unless explicitly asked',
 		'',
@@ -144,7 +187,7 @@ function createPowerShellModelDescription(shell: string, sandboxingOptions: ISan
 		'- Returns a terminal ID for checking status and runtime later',
 		'- Use Start-Job for background PowerShell jobs',
 		'',
-		`Use ${TerminalToolId.SendToTerminal} to send commands or input to a terminal session.`,
+		`Use ${TerminalToolId.SendToTerminal} to send commands or input to a terminal session.`
 	];
 
 	if (sandboxingOptions.sandboxMode !== 'off') {
@@ -167,9 +210,11 @@ function createPowerShellModelDescription(shell: string, sandboxingOptions: ISan
 		'- Use Test-Path to check file/directory existence',
 		'- Be specific with Select-Object properties to avoid excessive output',
 		'- Avoid printing credentials unless absolutely required',
-		...(includeElevationGuidance ? [
-			'- Avoid commands that trigger an interactive elevation prompt, such as Start-Process -Verb RunAs or runas.exe. They block on a UAC/password prompt that cannot be answered in this mode, and secrets must never be routed through the model. If elevated privileges are required, tell the user to run the command themselves and stop — do NOT retry the command with variations.',
-		] : []),
+		...(includeElevationGuidance
+			? [
+					'- Avoid commands that trigger an interactive elevation prompt, such as Start-Process -Verb RunAs or runas.exe. They block on a UAC/password prompt that cannot be answered in this mode, and secrets must never be routed through the model. If elevated privileges are required, tell the user to run the command themselves and stop — do NOT retry the command with variations.'
+				]
+			: []),
 		`- NEVER run Start-Sleep or similar wait commands. You will be automatically notified on your next turn when async terminal commands or timed-out sync commands complete or need input. Do NOT poll for completion.`,
 		'- NEVER pipe interactive commands through Select-Object, Where-Object, or other filters — this hides prompts and prevents the terminal from detecting when input is needed. Run interactive commands without pipes.',
 		'',
@@ -178,7 +223,7 @@ function createPowerShellModelDescription(shell: string, sandboxingOptions: ISan
 		`- NEVER use vscode_askQuestions to request sensitive input such as passwords, passphrases, API keys, tokens, or other secrets — answers to that tool are sent through the model. If the prompt requires a secret, tell the user to type it directly into the terminal and stop; do not call vscode_askQuestions or ${TerminalToolId.SendToTerminal} for that prompt.`,
 		`- Send exactly one answer per prompt using ${TerminalToolId.SendToTerminal}. Never send multiple answers in a single send.`,
 		`- After each send, call ${TerminalToolId.GetTerminalOutput} to read the next prompt before sending the next answer.`,
-		'- Continue one prompt at a time until the command finishes.',
+		'- Continue one prompt at a time until the command finishes.'
 	);
 
 	return parts.join('\n');
@@ -194,7 +239,7 @@ export function createSandboxLines(sandboxingOptions: ISandboxingOnOptions): str
 			: '- Commands run inside a sandbox by default. The sandbox restricts two things independently: the filesystem and the network.',
 		'- Filesystem: read-only outside the workspace and $TMPDIR, which stay read-write. Parts of $HOME are hidden for privacy, but common developer tools (git, package managers, language toolchains) still work because their $HOME config and cache paths are automatically made readable.',
 		'- Use $TMPDIR for temporary files; /tmp may not be writable. On macOS and Linux the TMPDIR env var is set to a writable path.',
-		'- If a command needs sandboxed write access to specific file paths outside workspace, pass requestFileValidationCheck with those paths. VS Code checks sandbox access before execution and returns Access Denied without running the command when access is unavailable.',
+		'- If a command needs sandboxed write access to specific file paths outside workspace, pass requestFileValidationCheck with those paths. VS Code checks sandbox access before execution and returns Access Denied without running the command when access is unavailable.'
 	];
 
 	if (!isNetworkAvailable) {
@@ -218,7 +263,7 @@ export function createSandboxLines(sandboxingOptions: ISandboxingOnOptions): str
 		lines.push('- To get more access (each prompts the user — never ask the user for permission yourself):');
 		if (sandboxingOptions.retryWithAllowNetworkRequests) {
 			lines.push(
-				'  - Need a blocked domain? Set requestAllowNetwork=true and provide requestAllowNetworkReason. This keeps the filesystem sandbox in place and only relaxes the network, so prefer it for network-only needs. Do this proactively when network use is obvious (git fetch/pull/push/clone; npm/yarn/pnpm/pip/cargo/go/brew installs; curl; wget), or reactively after a network failure (e.g. \'Network request failed\', HTTP code 403).',
+				`  - Need a blocked domain? Set requestAllowNetwork=true and provide requestAllowNetworkReason. This keeps the filesystem sandbox in place and only relaxes the network, so prefer it for network-only needs. Do this proactively when network use is obvious (git fetch/pull/push/clone; npm/yarn/pnpm/pip/cargo/go/brew installs; curl; wget), or reactively after a network failure (e.g. 'Network request failed', HTTP code 403).`
 			);
 		}
 		if (sandboxingOptions.allowToRunUnsandboxedCommands) {
@@ -226,12 +271,14 @@ export function createSandboxLines(sandboxingOptions: ISandboxingOnOptions): str
 				? 'This grants full filesystem AND network access by removing all sandbox protection, so for network-only needs prefer requestAllowNetwork and use this only when filesystem (or other non-network) access is also blocked.'
 				: 'This grants full filesystem and network access by removing all sandbox protection, so use it only when the command truly needs it.';
 			lines.push(
-				`  - Need filesystem or other access the sandbox blocks? Set requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. ${removesAllClause} Do this proactively when it clearly needs it (writing/deleting files outside the workspace and $TMPDIR like $HOME, /usr, /etc; installing to system locations; elevated privileges), or reactively after a sandbox failure (e.g. \'Operation not permitted\').`,
+				`  - Need filesystem or other access the sandbox blocks? Set requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. ${removesAllClause} Do this proactively when it clearly needs it (writing/deleting files outside the workspace and $TMPDIR like $HOME, /usr, /etc; installing to system locations; elevated privileges), or reactively after a sandbox failure (e.g. \'Operation not permitted\').`
 			);
 		}
 	}
 	if (!sandboxingOptions.allowToRunUnsandboxedCommands) {
-		lines.push('- Running commands outside the sandbox is disabled by chat.agent.sandbox.allowUnsandboxedCommands. Do not set requestUnsandboxedExecution=true.');
+		lines.push(
+			'- Running commands outside the sandbox is disabled by chat.agent.sandbox.allowUnsandboxedCommands. Do not set requestUnsandboxedExecution=true.'
+		);
 	}
 
 	return lines;
@@ -240,26 +287,34 @@ export function createSandboxLines(sandboxingOptions: ISandboxingOnOptions): str
 export function createSandboxProperties(sandboxingOptions: ISandboxingOnOptions): IJSONSchemaMap {
 	const isNetworkAvailable = sandboxingOptions.sandboxMode === 'on-network-available';
 	return {
-		...(sandboxingOptions.allowToRunUnsandboxedCommands ? {
-			requestUnsandboxedExecution: {
-				type: 'boolean',
-				description: 'Request that this command run outside the terminal sandbox. Only set this when the command clearly needs unsandboxed access. The user will be prompted before the command runs unsandboxed.'
-			},
-			requestUnsandboxedExecutionReason: {
-				type: 'string',
-				description: 'A short explanation of why this command must run outside the terminal sandbox. Only provide this when requestUnsandboxedExecution is true.'
-			}
-		} : {}),
-		...(isNetworkAvailable || !sandboxingOptions.retryWithAllowNetworkRequests ? {} : {
-			requestAllowNetwork: {
-				type: 'boolean',
-				description: 'Request that this command remain in the terminal sandbox but run with unrestricted network access. Only set this when the command clearly needs network access but the required network access was blocked. The user will be prompted before network restrictions are relaxed.'
-			},
-			requestAllowNetworkReason: {
-				type: 'string',
-				description: 'A short explanation of why this sandboxed command needs unrestricted network access. Only provide this when requestAllowNetwork is true.'
-			}
-		}),
+		...(sandboxingOptions.allowToRunUnsandboxedCommands
+			? {
+					requestUnsandboxedExecution: {
+						type: 'boolean',
+						description:
+							'Request that this command run outside the terminal sandbox. Only set this when the command clearly needs unsandboxed access. The user will be prompted before the command runs unsandboxed.'
+					},
+					requestUnsandboxedExecutionReason: {
+						type: 'string',
+						description:
+							'A short explanation of why this command must run outside the terminal sandbox. Only provide this when requestUnsandboxedExecution is true.'
+					}
+				}
+			: {}),
+		...(isNetworkAvailable || !sandboxingOptions.retryWithAllowNetworkRequests
+			? {}
+			: {
+					requestAllowNetwork: {
+						type: 'boolean',
+						description:
+							'Request that this command remain in the terminal sandbox but run with unrestricted network access. Only set this when the command clearly needs network access but the required network access was blocked. The user will be prompted before network restrictions are relaxed.'
+					},
+					requestAllowNetworkReason: {
+						type: 'string',
+						description:
+							'A short explanation of why this sandboxed command needs unrestricted network access. Only provide this when requestAllowNetwork is true.'
+					}
+				}),
 		requestFileValidationCheck: {
 			type: 'array',
 			description: 'Sandbox write access checks to perform before running the command. Provide the file paths that the command needs to write.',
@@ -269,13 +324,15 @@ export function createSandboxProperties(sandboxingOptions: ISandboxingOnOptions)
 		},
 		requestFileValidationCheckReason: {
 			type: 'string',
-			description: 'A short explanation of why this sandboxed command needs these file paths. Only provide this when requestFileValidationCheck is not empty.'
+			description:
+				'A short explanation of why this sandboxed command needs these file paths. Only provide this when requestFileValidationCheck is not empty.'
 		}
 	};
 }
 
 function createGenericDescription(sandboxingOptions: ISandboxingOptions, includeElevationGuidance: boolean): string {
-	const parts = [`
+	const parts = [
+		`
 Command Execution:
 - Use && to chain simple commands on one line
 - Prefer pipelines | over temporary files for data flow
@@ -298,7 +355,8 @@ Execution Mode:
 - Use mode='async' ONLY for processes that must keep running indefinitely while you do other work (servers, watchers, dev daemons). Async waits for an initial idle/output signal, then returns a terminal ID and output snapshot while the process continues running.
 - In sync mode, the full output is returned when the command completes — you do NOT need to call ${TerminalToolId.GetTerminalOutput} afterward. Only use ${TerminalToolId.GetTerminalOutput} if the tool result explicitly says the command was moved to background, timed out, or needs input.
 
-Use ${TerminalToolId.SendToTerminal} to send commands or input to a terminal session.`];
+Use ${TerminalToolId.SendToTerminal} to send commands or input to a terminal session.`
+	];
 
 	if (sandboxingOptions.sandboxMode !== 'off') {
 		parts.push(createSandboxLines(sandboxingOptions).join('\n'));
@@ -350,8 +408,8 @@ function createZshModelDescription(sandboxingOptions: ISandboxingOptions, includ
 		'- Take advantage of zsh globbing features (**, extended globs). Note: unmatched globs fail by default (zsh: no matches found) — use a glob qualifier like *(N) or quote the glob if it should be literal',
 		'',
 		'zsh pitfalls — these WILL cause errors or hangs:',
-		'- NEVER use bare == or === as separators (e.g. echo === triggers zsh equals expansion). Quote them: echo \'===\'',
-		'- NEVER use status as a variable name (it is read-only in zsh). Use exit_code or ret instead',
+		`- NEVER use bare == or === as separators (e.g. echo === triggers zsh equals expansion). Quote them: echo '==='`,
+		'- NEVER use status as a variable name (it is read-only in zsh). Use exit_code or ret instead'
 	].join('\n');
 }
 
@@ -364,18 +422,17 @@ function createFishModelDescription(sandboxingOptions: ISandboxingOptions, inclu
 		'- Use test expressions for conditionals (no [[ ]] syntax)',
 		'- Prefer command substitution with () syntax',
 		'- Variables are arrays by default, use $var[1] for first element',
-		'- Take advantage of fish\'s autosuggestions and completions'
+		`- Take advantage of fish's autosuggestions and completions`
 	].join('\n');
 }
 
-export async function createRunInTerminalToolData(
-	accessor: ServicesAccessor
-): Promise<IToolData> {
+export async function createRunInTerminalToolData(accessor: ServicesAccessor): Promise<IToolData> {
 	const instantiationService = accessor.get(IInstantiationService);
 	const terminalSandboxService = accessor.get(ITerminalSandboxService);
 	const configurationService = accessor.get(IConfigurationService);
 	const allowToRunUnsandboxedCommands = configurationService.getValue<boolean>(AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands) === true;
-	const retryWithAllowNetworkRequestsSetting = configurationService.getValue<boolean>(AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests) === true;
+	const retryWithAllowNetworkRequestsSetting =
+		configurationService.getValue<boolean>(AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests) === true;
 	// Only steer the model away from interactive privilege-escalation commands when the session is
 	// (or defaults to) an auto-approving mode. In interactive mode the user can focus the terminal and
 	// type a password/UAC prompt directly (bypassing the model), which is a supported flow; in
@@ -399,25 +456,26 @@ export async function createRunInTerminalToolData(
 		profileFetcher.getCopilotShell(),
 		profileFetcher.osBackend,
 		terminalSandboxService.isEnabled(),
-		terminalSandboxService.isSandboxAllowNetworkEnabled(),
+		terminalSandboxService.isSandboxAllowNetworkEnabled()
 	]);
 
-	const sandboxingOptions: ISandboxingOptions = (
-		isSandboxEnabled
-			? (isSandboxAllowNetworkEnabled ? {
-				sandboxMode: 'on-network-available',
-				allowToRunUnsandboxedCommands,
-				retryWithAllowNetworkRequests: false,
-				networkDomains: undefined
-			} : {
-				sandboxMode: 'on-network-restricted',
-				allowToRunUnsandboxedCommands,
-				retryWithAllowNetworkRequests: retryWithAllowNetworkRequestsSetting,
-				networkDomains: terminalSandboxService.getResolvedNetworkDomains()
-			}) : {
+	const sandboxingOptions: ISandboxingOptions = isSandboxEnabled
+		? isSandboxAllowNetworkEnabled
+			? {
+					sandboxMode: 'on-network-available',
+					allowToRunUnsandboxedCommands,
+					retryWithAllowNetworkRequests: false,
+					networkDomains: undefined
+				}
+			: {
+					sandboxMode: 'on-network-restricted',
+					allowToRunUnsandboxedCommands,
+					retryWithAllowNetworkRequests: retryWithAllowNetworkRequestsSetting,
+					networkDomains: terminalSandboxService.getResolvedNetworkDomains()
+				}
+		: {
 				sandboxMode: 'off'
-			}
-	);
+			};
 
 	let modelDescription: string;
 	if (shell && os && isPowerShell(shell, os)) {
@@ -442,7 +500,7 @@ export async function createRunInTerminalToolData(
 		goal: {
 			type: 'string',
 			description: 'A short description of the goal or purpose of the command (e.g., "Install dependencies", "Start development server").'
-		},
+		}
 	};
 	const sandboxProperties: IJSONSchemaMap = sandboxingOptions.sandboxMode === 'off' ? {} : createSandboxProperties(sandboxingOptions);
 
@@ -471,12 +529,14 @@ export async function createRunInTerminalToolData(
 				},
 				isBackground: {
 					type: 'boolean',
-					description: 'Legacy execution mode flag. Deprecated in favor of "mode". If true, equivalent to mode=async. If false, equivalent to mode=sync.'
+					description:
+						'Legacy execution mode flag. Deprecated in favor of "mode". If true, equivalent to mode=async. If false, equivalent to mode=sync.'
 				},
 				timeout: {
 					type: 'number',
-					description: 'Optional. Usually omit entirely for sync commands — the tool waits for completion automatically. Only set a timeout (in milliseconds) as a safety net if you suspect the command might hang. If the timeout elapses, the command continues in the background and you get a terminal ID to check output later. Use 0 to explicitly indicate no timeout.',
-				},
+					description:
+						'Optional. Usually omit entirely for sync commands — the tool waits for completion automatically. Only set a timeout (in milliseconds) as a safety net if you suspect the command might hang. If the timeout elapses, the command continues in the background and you get a terminal ID to check output later. Use 0 to explicitly indicate no timeout.'
+				}
 			},
 			required: ['command', 'explanation', 'goal', 'mode']
 		}
@@ -561,14 +621,16 @@ export interface IAutomaticAllowNetworkRetryOptions {
 }
 
 function shouldAutomaticallyRetrySandbox(options: IAutomaticSandboxRetryPredicateOptions): boolean {
-	return options.retryAllowed
-		&& options.didSandboxWrapCommand
-		&& options.retryAlreadyRequested !== true
-		&& !options.isPersistentSession
-		&& !options.isBackgroundExecution
-		&& !options.didTimeout
-		&& options.exitCode !== 0
-		&& options.outputLooksRetryable(options.output);
+	return (
+		options.retryAllowed &&
+		options.didSandboxWrapCommand &&
+		options.retryAlreadyRequested !== true &&
+		!options.isPersistentSession &&
+		!options.isBackgroundExecution &&
+		!options.didTimeout &&
+		options.exitCode !== 0 &&
+		options.outputLooksRetryable(options.output)
+	);
 }
 
 export function shouldAutomaticallyRetryUnsandboxed(options: IAutomaticUnsandboxRetryOptions): boolean {
@@ -582,7 +644,7 @@ export function shouldAutomaticallyRetryUnsandboxed(options: IAutomaticUnsandbox
 		exitCode: options.exitCode,
 		output: options.output,
 		// Network failures are handled by shouldAutomaticallyRetryAllowNetworkInSandboxed; do not automatically leave the sandbox for them.
-		outputLooksRetryable: output => outputLooksSandboxBlocked(output) && !outputLooksSandboxNetworkBlocked(output),
+		outputLooksRetryable: output => outputLooksSandboxBlocked(output) && !outputLooksSandboxNetworkBlocked(output)
 	});
 }
 
@@ -596,11 +658,9 @@ export function shouldAutomaticallyRetryAllowNetworkInSandboxed(options: IAutoma
 		didTimeout: options.didTimeout,
 		exitCode: options.exitCode,
 		output: options.output,
-		outputLooksRetryable: outputLooksSandboxNetworkBlocked,
+		outputLooksRetryable: outputLooksSandboxNetworkBlocked
 	});
 }
-
-
 
 export function outputLooksBubblewrapHostRestricted(output: string): boolean {
 	return /bwrap:\s*No permissions to create new namespace/i.test(output.replace(/\s+/g, ' '));
@@ -637,10 +697,10 @@ export interface IActiveTerminalExecution {
  */
 const telemetryIgnoredSequences = [
 	'\x1b[I', // Focus in
-	'\x1b[O', // Focus out
+	'\x1b[O' // Focus out
 ];
 
-const altBufferMessage = '\n' + localize('runInTerminalTool.altBufferMessage', "The command opened the alternate buffer.");
+const altBufferMessage = '\n' + localize('runInTerminalTool.altBufferMessage', 'The command opened the alternate buffer.');
 
 /**
  * Builds the short, single-line command string used in the SYSTEM NOTIFICATION
@@ -664,9 +724,7 @@ export function buildCompletionNotificationCommand(command: string): string {
 	return hasMoreLines ? normalized + '…' : normalized;
 }
 
-
 export class RunInTerminalTool extends Disposable implements IToolImpl {
-
 	private readonly _terminalToolCreator: ToolTerminalCreator;
 	private readonly _treeSitterCommandParser: TreeSitterCommandParser;
 	private readonly _telemetry: RunInTerminalToolTelemetry;
@@ -806,18 +864,21 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 	private _getUnsandboxedExecutionDisabledMessage(): string {
 		return localize(
 			'runInTerminal.unsandboxed.disabled.result',
-			"The command was not executed because it requested to run outside the terminal sandbox, but running commands outside the sandbox is disabled by chat.agent.sandbox.allowUnsandboxedCommands. Run the command in the sandbox instead, or enable the setting to allow unsandboxed execution."
+			'The command was not executed because it requested to run outside the terminal sandbox, but running commands outside the sandbox is disabled by chat.agent.sandbox.allowUnsandboxedCommands. Run the command in the sandbox instead, or enable the setting to allow unsandboxed execution.'
 		);
 	}
 
 	private _getAllowNetworkRequestDisabledMessage(): string {
 		return localize(
 			'runInTerminal.allowNetwork.disabled.result',
-			"The command was not executed because it requested unrestricted network access in the terminal sandbox, but per-command network access is disabled by chat.agent.sandbox.retryWithAllowNetworkRequests. Run the command with restricted network access instead, or enable the setting to allow network access requests."
+			'The command was not executed because it requested unrestricted network access in the terminal sandbox, but per-command network access is disabled by chat.agent.sandbox.retryWithAllowNetworkRequests. Run the command with restricted network access instead, or enable the setting to allow network access requests.'
 		);
 	}
 
-	private async _getDeniedSandboxFileAccess(paths: readonly string[] | undefined, sandboxPrecheckInputs: ITerminalSandboxPrecheckInputs | undefined): Promise<string[]> {
+	private async _getDeniedSandboxFileAccess(
+		paths: readonly string[] | undefined,
+		sandboxPrecheckInputs: ITerminalSandboxPrecheckInputs | undefined
+	): Promise<string[]> {
 		if (!paths?.length) {
 			return [];
 		}
@@ -830,7 +891,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const deniedPathsMessage = deniedPaths.map(path => `write: ${path}`).join('\n');
 		return localize(
 			'runInTerminal.sandbox.fileAccessDenied',
-			"Access Denied: The command was not executed because the terminal sandbox does not allow access to the requested file paths:\n{0}",
+			'Access Denied: The command was not executed because the terminal sandbox does not allow access to the requested file paths:\n{0}',
 			deniedPathsMessage
 		);
 	}
@@ -863,13 +924,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
 		@IAgentSessionsService private readonly _agentSessionsService: IAgentSessionsService,
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
 
-		this._register(lifecycleService.onWillShutdown(() => {
-			this._isShuttingDown = true;
-		}));
+		this._register(
+			lifecycleService.onWillShutdown(() => {
+				this._isShuttingDown = true;
+			})
+		);
 
 		this._osBackend = this._remoteAgentService.getEnvironment().then(remoteEnv => remoteEnv?.os ?? OS);
 
@@ -882,10 +945,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
 		this._commandLineRewriters = [
 			this._register(this._instantiationService.createInstance(CommandLineCdPrefixRewriter)),
-			this._register(this._instantiationService.createInstance(CommandLinePwshChainOperatorRewriter, this._treeSitterCommandParser)),
+			this._register(this._instantiationService.createInstance(CommandLinePwshChainOperatorRewriter, this._treeSitterCommandParser))
 		];
 		if (this._enableCommandLineSandboxRewriting) {
-			this._commandLineRewriters.push(this._register(this._instantiationService.createInstance(CommandLineSandboxRewriter, this._treeSitterCommandParser)));
+			this._commandLineRewriters.push(
+				this._register(this._instantiationService.createInstance(CommandLineSandboxRewriter, this._treeSitterCommandParser))
+			);
 		}
 		// BackgroundDetachRewriter must come after SandboxRewriter so that nohup/Start-Process
 		// wraps the entire sandbox runtime, keeping both the sandbox and the child process alive
@@ -895,8 +960,16 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// command, including any sandbox wrapping.
 		this._commandLineRewriters.push(this._register(this._instantiationService.createInstance(CommandLinePreventHistoryRewriter)));
 		this._commandLineAnalyzers = [
-			this._register(this._instantiationService.createInstance(CommandLineFileWriteAnalyzer, this._treeSitterCommandParser, (message, args) => this._logService.info(`RunInTerminalTool#CommandLineFileWriteAnalyzer: ${message}`, args))),
-			this._register(this._instantiationService.createInstance(CommandLineAutoApproveAnalyzer, this._treeSitterCommandParser, this._telemetry, (message, args) => this._logService.info(`RunInTerminalTool#CommandLineAutoApproveAnalyzer: ${message}`, args))),
+			this._register(
+				this._instantiationService.createInstance(CommandLineFileWriteAnalyzer, this._treeSitterCommandParser, (message, args) =>
+					this._logService.info(`RunInTerminalTool#CommandLineFileWriteAnalyzer: ${message}`, args)
+				)
+			),
+			this._register(
+				this._instantiationService.createInstance(CommandLineAutoApproveAnalyzer, this._treeSitterCommandParser, this._telemetry, (message, args) =>
+					this._logService.info(`RunInTerminalTool#CommandLineAutoApproveAnalyzer: ${message}`, args)
+				)
+			)
 		];
 		if (this._enableCommandLineSandboxRewriting) {
 			this._commandLineAnalyzers.push(this._register(this._instantiationService.createInstance(CommandLineSandboxAnalyzer)));
@@ -905,45 +978,48 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			this._instantiationService.createInstance(SandboxedCommandLinePresenter),
 			new NodeCommandLinePresenter(),
 			new PythonCommandLinePresenter(),
-			new RubyCommandLinePresenter(),
+			new RubyCommandLinePresenter()
 		];
-		this._outputAnalyzers = [
-			this._register(this._instantiationService.createInstance(SandboxOutputAnalyzer)),
-		];
+		this._outputAnalyzers = [this._register(this._instantiationService.createInstance(SandboxOutputAnalyzer))];
 
 		// Clear out warning accepted state if the setting is disabled
-		this._register(Event.runAndSubscribe(this._configurationService.onDidChangeConfiguration, e => {
-			if (!e || e.affectsConfiguration(TerminalChatAgentToolsSettingId.EnableAutoApprove)) {
-				if (this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnableAutoApprove) !== true) {
-					this._storageService.remove(TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted, StorageScope.APPLICATION);
+		this._register(
+			Event.runAndSubscribe(this._configurationService.onDidChangeConfiguration, e => {
+				if (!e || e.affectsConfiguration(TerminalChatAgentToolsSettingId.EnableAutoApprove)) {
+					if (this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnableAutoApprove) !== true) {
+						this._storageService.remove(TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted, StorageScope.APPLICATION);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Restore terminal associations from storage
 		this._restoreTerminalAssociations();
-		this._register(this._terminalService.onDidDisposeInstance(e => {
-			this._removeTerminalAssociations(e);
-		}));
+		this._register(
+			this._terminalService.onDidDisposeInstance(e => {
+				this._removeTerminalAssociations(e);
+			})
+		);
 
 		// Listen for chat session disposal to clean up associated terminals and temp files
-		this._register(this._chatService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				this._cleanupSessionTerminals(resource);
-			}
-			this._largeOutputFileWriter.cleanup();
-		}));
-
+		this._register(
+			this._chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					this._cleanupSessionTerminals(resource);
+				}
+				this._largeOutputFileWriter.cleanup();
+			})
+		);
 	}
 
 	async handleToolStream(context: IToolInvocationStreamContext, _token: CancellationToken): Promise<IStreamedToolInvocation | undefined> {
 		const partialInput = context.rawInput as Partial<IRunInTerminalInputParams> | undefined;
 		if (partialInput && typeof partialInput === 'object' && partialInput.command) {
 			const truncatedCommand = buildCommandDisplayText(partialInput.command);
-			const invocationMessage = new MarkdownString(localize('runInTerminal.streaming', "Running `{0}`", escapeMarkdownSyntaxTokens(truncatedCommand)));
+			const invocationMessage = new MarkdownString(localize('runInTerminal.streaming', 'Running `{0}`', escapeMarkdownSyntaxTokens(truncatedCommand)));
 			return { invocationMessage };
 		}
-		return { invocationMessage: localize('runInTerminal.streaming.default', "Running command") };
+		return { invocationMessage: localize('runInTerminal.streaming.default', 'Running command') };
 	}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
@@ -977,7 +1053,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 						cwd = sessionModel.workingDirectory;
 					} else {
 						const activeWorkspaceRootUri = this._historyService.getLastActiveWorkspaceRoot();
-						const workspaceFolder = activeWorkspaceRootUri ? this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined : undefined;
+						const workspaceFolder = activeWorkspaceRootUri
+							? (this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined)
+							: undefined;
 						cwd = workspaceFolder?.uri;
 					}
 				}
@@ -987,27 +1065,42 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		]);
 		const language = os === OperatingSystem.Windows ? 'pwsh' : 'sh';
 		const isSandboxEnabled = sandboxPrereqs.enabled;
-		const isSandboxAllowNetworkEnabled = isSandboxEnabled && await this._terminalSandboxService.isSandboxAllowNetworkEnabled();
+		const isSandboxAllowNetworkEnabled = isSandboxEnabled && (await this._terminalSandboxService.isSandboxAllowNetworkEnabled());
 		const allowUnsandboxedCommands = this._getAllowToRunUnsandboxedCommands(args);
 		const explicitUnsandboxRequest = isSandboxEnabled && allowUnsandboxedCommands && args.requestUnsandboxedExecution === true;
-		const explicitAllowNetworkRequest = isSandboxEnabled && !isSandboxAllowNetworkEnabled && this._retryWithAllowNetworkRequests && !explicitUnsandboxRequest && args.requestAllowNetwork === true;
+		const explicitAllowNetworkRequest =
+			isSandboxEnabled &&
+			!isSandboxAllowNetworkEnabled &&
+			this._retryWithAllowNetworkRequests &&
+			!explicitUnsandboxRequest &&
+			args.requestAllowNetwork === true;
 		let requiresUnsandboxConfirmation = explicitUnsandboxRequest;
 		let requestUnsandboxedExecutionReason = explicitUnsandboxRequest ? args.requestUnsandboxedExecutionReason : undefined;
 		let requiresAllowNetworkConfirmation = explicitAllowNetworkRequest;
 		let requestAllowNetworkReason = explicitAllowNetworkRequest ? args.requestAllowNetworkReason : undefined;
 
-		const missingDependencies = sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Dependencies && sandboxPrereqs.missingDependencies?.length
-			? sandboxPrereqs.missingDependencies
-			: undefined;
-		const canInstallMissingDependencies = !!missingDependencies && sandboxPrereqs.canInstallMissingDependencies === true;
-		const sandboxRemediations = sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && sandboxPrereqs.remediations?.length
-			? [...sandboxPrereqs.remediations]
-			: undefined;
-		const sandboxPrerequisiteFailure = sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && !sandboxRemediations
-			? localize('runInTerminal.bubblewrap.unusable', "Bubblewrap is installed but cannot create the required sandbox namespace on this system. The command was not executed.")
-			: missingDependencies && !canInstallMissingDependencies
-				? localize('runInTerminal.missingDeps.unsupportedInstaller', "The following dependencies required for sandboxed execution are not installed: {0}. Install them using your system package manager, then run the command again.", missingDependencies.join(', '))
+		const missingDependencies =
+			sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Dependencies && sandboxPrereqs.missingDependencies?.length
+				? sandboxPrereqs.missingDependencies
 				: undefined;
+		const canInstallMissingDependencies = !!missingDependencies && sandboxPrereqs.canInstallMissingDependencies === true;
+		const sandboxRemediations =
+			sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && sandboxPrereqs.remediations?.length
+				? [...sandboxPrereqs.remediations]
+				: undefined;
+		const sandboxPrerequisiteFailure =
+			sandboxPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && !sandboxRemediations
+				? localize(
+						'runInTerminal.bubblewrap.unusable',
+						'Bubblewrap is installed but cannot create the required sandbox namespace on this system. The command was not executed.'
+					)
+				: missingDependencies && !canInstallMissingDependencies
+					? localize(
+							'runInTerminal.missingDeps.unsupportedInstaller',
+							'The following dependencies required for sandboxed execution are not installed: {0}. Install them using your system package manager, then run the command again.',
+							missingDependencies.join(', ')
+						)
+					: undefined;
 
 		const terminalToolSessionId = generateUuid();
 		// Generate a custom command ID to link the command between renderer and pty host
@@ -1016,7 +1109,13 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		if (this._shouldRejectUnsandboxedExecutionRequest(isSandboxEnabled, allowUnsandboxedCommands, args)) {
 			const commandToDisplay = normalizeTerminalCommandForDisplay(args.command);
 			return {
-				invocationMessage: new MarkdownString(localize('runInTerminal.unsandboxed.disabled.invocation', "Not running `{0}` because unsandboxed execution is disabled", escapeMarkdownSyntaxTokens(buildCommandDisplayText(commandToDisplay)))),
+				invocationMessage: new MarkdownString(
+					localize(
+						'runInTerminal.unsandboxed.disabled.invocation',
+						'Not running `{0}` because unsandboxed execution is disabled',
+						escapeMarkdownSyntaxTokens(buildCommandDisplayText(commandToDisplay))
+					)
+				),
 				icon: Codicon.error,
 				confirmationMessages: undefined,
 				toolSpecificData: {
@@ -1025,21 +1124,27 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					terminalCommandId,
 					commandLine: {
 						original: args.command,
-						forDisplay: commandToDisplay,
+						forDisplay: commandToDisplay
 					},
 					cwd,
 					language,
 					isBackground: executionOptions.persistentSession,
 					requestUnsandboxedExecution: false,
-					requestUnsandboxedExecutionReason: undefined,
-				},
+					requestUnsandboxedExecutionReason: undefined
+				}
 			};
 		}
 
 		if (this._shouldRejectAllowNetworkRequest(isSandboxEnabled, isSandboxAllowNetworkEnabled, args)) {
 			const commandToDisplay = normalizeTerminalCommandForDisplay(args.command);
 			return {
-				invocationMessage: new MarkdownString(localize('runInTerminal.allowNetwork.disabled.invocation', "Not running `{0}` because unrestricted network access in the sandbox is disabled", escapeMarkdownSyntaxTokens(buildCommandDisplayText(commandToDisplay)))),
+				invocationMessage: new MarkdownString(
+					localize(
+						'runInTerminal.allowNetwork.disabled.invocation',
+						'Not running `{0}` because unrestricted network access in the sandbox is disabled',
+						escapeMarkdownSyntaxTokens(buildCommandDisplayText(commandToDisplay))
+					)
+				),
 				icon: Codicon.error,
 				confirmationMessages: undefined,
 				toolSpecificData: {
@@ -1048,14 +1153,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					terminalCommandId,
 					commandLine: {
 						original: args.command,
-						forDisplay: commandToDisplay,
+						forDisplay: commandToDisplay
 					},
 					cwd,
 					language,
 					isBackground: executionOptions.persistentSession,
 					requestAllowNetwork: false,
-					requestAllowNetworkReason: undefined,
-				},
+					requestAllowNetworkReason: undefined
+				}
 			};
 		}
 
@@ -1068,7 +1173,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			requestUnsandboxedExecutionReason,
 			requestAllowNetwork: explicitAllowNetworkRequest,
 			requestAllowNetworkReason,
-			sandboxPrecheckInputs,
+			sandboxPrecheckInputs
 		});
 		const rewrittenCommand: string | undefined = rewriteResult.rewrittenCommand;
 		const forDisplayCommand: string | undefined = rewriteResult.forDisplayCommand;
@@ -1087,7 +1192,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				original: args.command,
 				toolEdited: rewrittenCommand === args.command ? undefined : rewrittenCommand,
 				forDisplay: forDisplayCommand ?? normalizeTerminalCommandForDisplay(rewrittenCommand ?? args.command),
-				isSandboxWrapped,
+				isSandboxWrapped
 			},
 			cwd,
 			language,
@@ -1098,7 +1203,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			requestAllowNetworkReason,
 			missingSandboxDependencies: missingDependencies,
 			sandboxRemediations,
-			sandboxPrerequisiteFailure,
+			sandboxPrerequisiteFailure
 		};
 
 		let sandboxPrerequisiteConfirmation: IToolConfirmationMessages | undefined = undefined;
@@ -1107,16 +1212,18 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		if (missingDependencies && canInstallMissingDependencies) {
 			const depsList = missingDependencies.join(', ');
 			sandboxPrerequisiteConfirmation = {
-				title: localize('runInTerminal.missingDeps.title', "Missing Sandbox Dependencies"),
-				message: new MarkdownString(localize(
-					'runInTerminal.missingDeps.message',
-					"The following dependencies required for sandboxed execution are not installed: {0}. Would you like to install them?",
-					depsList
-				)),
+				title: localize('runInTerminal.missingDeps.title', 'Missing Sandbox Dependencies'),
+				message: new MarkdownString(
+					localize(
+						'runInTerminal.missingDeps.message',
+						'The following dependencies required for sandboxed execution are not installed: {0}. Would you like to install them?',
+						depsList
+					)
+				),
 				customOptions: [
-					{ id: 'install', label: localize('runInTerminal.missingDeps.install', "Install"), kind: ConfirmationOptionKind.Approve },
-					{ id: 'cancel', label: localize('runInTerminal.missingDeps.cancel', "Cancel"), kind: ConfirmationOptionKind.Deny },
-				],
+					{ id: 'install', label: localize('runInTerminal.missingDeps.install', 'Install'), kind: ConfirmationOptionKind.Approve },
+					{ id: 'cancel', label: localize('runInTerminal.missingDeps.cancel', 'Cancel'), kind: ConfirmationOptionKind.Deny }
+				]
 			};
 		}
 
@@ -1128,7 +1235,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			return {
 				confirmationMessages: undefined,
 				presentation: ToolInvocationPresentation.Hidden,
-				toolSpecificData,
+				toolSpecificData
 			};
 		}
 		// Determine auto approval, this happens even when auto approve is off to that reasoning
@@ -1136,9 +1243,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// commands that would be auto approved if it were enabled.
 		const commandLine = forDisplayCommand ?? rewrittenCommand ?? args.command;
 
-		const isEligibleForAutoApproval = () => isToolEligibleForTerminalAutoApproval(TOOL_REFERENCE_NAME, this._configurationService, LEGACY_TOOL_REFERENCE_FULL_NAMES);
+		const isEligibleForAutoApproval = () =>
+			isToolEligibleForTerminalAutoApproval(TOOL_REFERENCE_NAME, this._configurationService, LEGACY_TOOL_REFERENCE_FULL_NAMES);
 		const isAutoApproveEnabled = this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnableAutoApprove) === true;
-		const isAutoApproveAllowed = isTerminalAutoApproveAllowed(TOOL_REFERENCE_NAME, this._configurationService, this._storageService, LEGACY_TOOL_REFERENCE_FULL_NAMES);
+		const isAutoApproveAllowed = isTerminalAutoApproveAllowed(
+			TOOL_REFERENCE_NAME,
+			this._configurationService,
+			this._storageService,
+			LEGACY_TOOL_REFERENCE_FULL_NAMES
+		);
 
 		const commandLineAnalyzerOptions: ICommandLineAnalyzerOptions = {
 			commandLine,
@@ -1150,21 +1263,25 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			chatSessionResource,
 			requiresUnsandboxConfirmation,
 			requiresAllowNetworkConfirmation,
-			hasSessionAutoApproval: !!chatSessionResource && this._terminalChatService.hasChatSessionAutoApproval(chatSessionResource),
+			hasSessionAutoApproval: !!chatSessionResource && this._terminalChatService.hasChatSessionAutoApproval(chatSessionResource)
 		};
 
 		// In Autopilot/Bypass Approvals modes, do not interact with terminal auto-approve rules.
 		// Commands should flow through directly based on the chat permission level.
-		const isSessionAutoApproved = chatSessionResource && isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService);
+		const isSessionAutoApproved =
+			chatSessionResource && isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService);
 		const commandLineAnalyzers = isSessionAutoApproved
 			? this._commandLineAnalyzers.filter(e => !(e instanceof CommandLineAutoApproveAnalyzer))
 			: this._commandLineAnalyzers;
 		const commandLineAnalyzerResults = await Promise.all(commandLineAnalyzers.map(e => e.analyze(commandLineAnalyzerOptions)));
 
-		const disclaimersRaw = commandLineAnalyzerResults.map(e => e.disclaimers).filter(e => !!e).flatMap(e => e);
+		const disclaimersRaw = commandLineAnalyzerResults
+			.map(e => e.disclaimers)
+			.filter(e => !!e)
+			.flatMap(e => e);
 		let disclaimer: IMarkdownString | undefined;
 		if (disclaimersRaw.length > 0) {
-			const disclaimerTexts = disclaimersRaw.map(d => typeof d === 'string' ? d : d.value);
+			const disclaimerTexts = disclaimersRaw.map(d => (typeof d === 'string' ? d : d.value));
 			const hasMarkdownDisclaimer = disclaimersRaw.some(d => typeof d !== 'string');
 			const mdOptions = hasMarkdownDisclaimer
 				? { supportThemeIcons: true, isTrusted: { enabledCommands: [TerminalChatCommandId.OpenTerminalSettingsLink] } }
@@ -1173,7 +1290,8 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		}
 
 		const analyzersIsAutoApproveAllowed = commandLineAnalyzerResults.every(e => e.isAutoApproveAllowed);
-		const customActions = isEligibleForAutoApproval() && analyzersIsAutoApproveAllowed ? commandLineAnalyzerResults.map(e => e.customActions ?? []).flat() : undefined;
+		const customActions =
+			isEligibleForAutoApproval() && analyzersIsAutoApproveAllowed ? commandLineAnalyzerResults.map(e => e.customActions ?? []).flat() : undefined;
 
 		let shellType = basename(shell, '.exe');
 		if (shellType === 'powershell') {
@@ -1181,21 +1299,19 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		}
 
 		// Check if the command would be auto-approved based on rules (ignoring warning state)
-		const wouldBeAutoApproved = (
+		const wouldBeAutoApproved =
 			// Does at least one analyzer auto approve
 			commandLineAnalyzerResults.some(e => e.isAutoApproved) &&
 			// No analyzer denies auto approval
 			commandLineAnalyzerResults.every(e => e.isAutoApproved !== false) &&
 			// All analyzers allow auto approval
-			analyzersIsAutoApproveAllowed
-		);
+			analyzersIsAutoApproveAllowed;
 
-		const isAutoApprovedByRules = (
+		const isAutoApprovedByRules =
 			// Is the setting enabled and the user has opted-in
 			isAutoApproveAllowed &&
 			// Would be auto-approved based on rules
-			wouldBeAutoApproved
-		);
+			wouldBeAutoApproved;
 		const isSandboxAutoApproved = isSandboxEnabled && toolSpecificData.commandLine.isSandboxWrapped === true && !requiresAllowNetworkConfirmation;
 		const isFinalAutoApproved = isSandboxAutoApproved || isAutoApprovedByRules || commandLineAnalyzerResults.some(e => e.forceAutoApproval);
 
@@ -1210,14 +1326,17 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		}
 
 		// Extract cd prefix for display - show directory in title, command suffix in editor
-		const commandToDisplay = (toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.userEdited ?? toolSpecificData.commandLine.toolEdited ?? toolSpecificData.commandLine.original).trimStart();
+		const commandToDisplay = (
+			toolSpecificData.commandLine.forDisplay ??
+			toolSpecificData.commandLine.userEdited ??
+			toolSpecificData.commandLine.toolEdited ??
+			toolSpecificData.commandLine.original
+		).trimStart();
 		const extractedCd = extractCdPrefix(commandToDisplay, shell, os);
 		let confirmationTitle: string;
 		if (extractedCd && cwd) {
 			// Construct the full directory path using the cwd's scheme/authority
-			const isAbsolutePath = os === OperatingSystem.Windows
-				? win32.isAbsolute(extractedCd.directory)
-				: posix.isAbsolute(extractedCd.directory);
+			const isAbsolutePath = os === OperatingSystem.Windows ? win32.isAbsolute(extractedCd.directory) : posix.isAbsolute(extractedCd.directory);
 			const directoryUri = isAbsolutePath
 				? URI.from({ scheme: cwd.scheme, authority: cwd.authority, path: extractedCd.directory })
 				: URI.joinPath(cwd, extractedCd.directory);
@@ -1227,15 +1346,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			toolSpecificData.confirmation = {
 				commandLine: extractedCd.command,
 				cwdLabel: directoryLabel,
-				cdPrefix,
+				cdPrefix
 			};
 
-			confirmationTitle = localize('runInTerminal.inDirectory', "Run `{0}` command within `{1}`?", shellType, directoryLabel);
+			confirmationTitle = localize('runInTerminal.inDirectory', 'Run `{0}` command within `{1}`?', shellType, directoryLabel);
 		} else {
 			toolSpecificData.confirmation = {
-				commandLine: commandToDisplay,
+				commandLine: commandToDisplay
 			};
-			confirmationTitle = localize('runInTerminal', "Run `{0}` command?", shellType);
+			confirmationTitle = localize('runInTerminal', 'Run `{0}` command?', shellType);
 		}
 
 		// Check for presentation overrides (e.g., Python -c command extraction)
@@ -1247,19 +1366,35 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			if (presenterResult) {
 				toolSpecificData.presentationOverrides = {
 					commandLine: presenterResult.commandLine,
-					language: presenterResult.language ?? undefined,
+					language: presenterResult.language ?? undefined
 				};
 				if (extractedCd && toolSpecificData.confirmation?.cwdLabel) {
 					if (presenterResult.languageDisplayName) {
-						confirmationTitle = localize('runInTerminal.presentationOverride.inDirectory', "Run `{0}` command in `{1}` within `{2}`?", presenterResult.languageDisplayName, shellType, toolSpecificData.confirmation.cwdLabel);
+						confirmationTitle = localize(
+							'runInTerminal.presentationOverride.inDirectory',
+							'Run `{0}` command in `{1}` within `{2}`?',
+							presenterResult.languageDisplayName,
+							shellType,
+							toolSpecificData.confirmation.cwdLabel
+						);
 					} else {
-						confirmationTitle = localize('runInTerminal.presentationOverride.inDirectory.withoutLanguage', "Run command in `{0}` within `{1}`?", shellType, toolSpecificData.confirmation.cwdLabel);
+						confirmationTitle = localize(
+							'runInTerminal.presentationOverride.inDirectory.withoutLanguage',
+							'Run command in `{0}` within `{1}`?',
+							shellType,
+							toolSpecificData.confirmation.cwdLabel
+						);
 					}
 				} else {
 					if (presenterResult.languageDisplayName) {
-						confirmationTitle = localize('runInTerminal.presentationOverride', "Run `{0}` command in `{1}`?", presenterResult.languageDisplayName, shellType);
+						confirmationTitle = localize(
+							'runInTerminal.presentationOverride',
+							'Run `{0}` command in `{1}`?',
+							presenterResult.languageDisplayName,
+							shellType
+						);
 					} else {
-						confirmationTitle = localize('runInTerminal.presentationOverride.withoutLanguage', "Run command in `{0}`?", shellType);
+						confirmationTitle = localize('runInTerminal.presentationOverride.withoutLanguage', 'Run command in `{0}`?', shellType);
 					}
 				}
 				if (!presenterResult.processOtherPresenters) {
@@ -1271,54 +1406,73 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
 		if (requiresUnsandboxConfirmation) {
 			confirmationTitle = blockedDomains?.length
-				? localize('runInTerminal.unsandboxed.domain', "Run `{0}` command outside the [sandbox]({1}) to access {2}?", shellType, TERMINAL_SANDBOX_DOCUMENTATION_URL, this._formatBlockedDomainsForTitle(blockedDomains))
-				: localize('runInTerminal.unsandboxed', "Run `{0}` command outside the [sandbox]({1})?", shellType, TERMINAL_SANDBOX_DOCUMENTATION_URL);
+				? localize(
+						'runInTerminal.unsandboxed.domain',
+						'Run `{0}` command outside the [sandbox]({1}) to access {2}?',
+						shellType,
+						TERMINAL_SANDBOX_DOCUMENTATION_URL,
+						this._formatBlockedDomainsForTitle(blockedDomains)
+					)
+				: localize('runInTerminal.unsandboxed', 'Run `{0}` command outside the [sandbox]({1})?', shellType, TERMINAL_SANDBOX_DOCUMENTATION_URL);
 		} else if (requiresAllowNetworkConfirmation) {
-			confirmationTitle = localize('runInTerminal.allowNetwork', "Allow {0} command to access the network?", shellType);
+			confirmationTitle = localize('runInTerminal.allowNetwork', 'Allow {0} command to access the network?', shellType);
 		}
 
 		// If forceConfirmationReason is set, always show confirmation regardless of auto-approval
-		const shouldShowConfirmation = (!isFinalAutoApproved && (!isSessionAutoApproved || requiresAllowNetworkConfirmation)) || context.forceConfirmationReason !== undefined;
-		const explanation = args.explanation || localize('runInTerminal.defaultExplanation', "No explanation provided");
-		const goal = args.goal || localize('runInTerminal.defaultGoal', "No goal provided");
+		const shouldShowConfirmation =
+			(!isFinalAutoApproved && (!isSessionAutoApproved || requiresAllowNetworkConfirmation)) || context.forceConfirmationReason !== undefined;
+		const explanation = args.explanation || localize('runInTerminal.defaultExplanation', 'No explanation provided');
+		const goal = args.goal || localize('runInTerminal.defaultGoal', 'No goal provided');
 		const confirmationMessage = requiresUnsandboxConfirmation
-			? new MarkdownString(localize(
-				'runInTerminal.unsandboxed.confirmationMessage',
-				"Explanation: {0}\n\nGoal: {1}\n\nReason for leaving the sandbox: {2}",
-				explanation,
-				goal,
-				requestUnsandboxedExecutionReason || localize('runInTerminal.unsandboxed.confirmationMessage.defaultReason', "The model indicated that this command needs unsandboxed access.")
-			))
+			? new MarkdownString(
+					localize(
+						'runInTerminal.unsandboxed.confirmationMessage',
+						'Explanation: {0}\n\nGoal: {1}\n\nReason for leaving the sandbox: {2}',
+						explanation,
+						goal,
+						requestUnsandboxedExecutionReason ||
+							localize(
+								'runInTerminal.unsandboxed.confirmationMessage.defaultReason',
+								'The model indicated that this command needs unsandboxed access.'
+							)
+					)
+				)
 			: requiresAllowNetworkConfirmation
-				? new MarkdownString(localize(
-					'runInTerminal.allowNetwork.confirmationMessage',
-					"Explanation: {0}\n\nGoal: {1}\n\nReason for allowing unrestricted network access in the sandbox: {2}",
-					explanation,
-					goal,
-					requestAllowNetworkReason || localize('runInTerminal.allowNetwork.confirmationMessage.defaultReason', "The model indicated that this sandboxed command needs unrestricted network access.")
-				))
-				: new MarkdownString(localize('runInTerminal.confirmationMessage', "Explanation: {0}\n\nGoal: {1}", explanation, goal));
-		const confirmationMessages = shouldShowConfirmation ? {
-			title: confirmationTitle,
-			message: confirmationMessage,
-			disclaimer,
-			allowAutoConfirm: undefined,
-			terminalCustomActions: customActions,
-		} : undefined;
+				? new MarkdownString(
+						localize(
+							'runInTerminal.allowNetwork.confirmationMessage',
+							'Explanation: {0}\n\nGoal: {1}\n\nReason for allowing unrestricted network access in the sandbox: {2}',
+							explanation,
+							goal,
+							requestAllowNetworkReason ||
+								localize(
+									'runInTerminal.allowNetwork.confirmationMessage.defaultReason',
+									'The model indicated that this sandboxed command needs unrestricted network access.'
+								)
+						)
+					)
+				: new MarkdownString(localize('runInTerminal.confirmationMessage', 'Explanation: {0}\n\nGoal: {1}', explanation, goal));
+		const confirmationMessages = shouldShowConfirmation
+			? {
+					title: confirmationTitle,
+					message: confirmationMessage,
+					disclaimer,
+					allowAutoConfirm: undefined,
+					terminalCustomActions: customActions
+				}
+			: undefined;
 
 		const rawDisplayCommand = toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.toolEdited ?? toolSpecificData.commandLine.original;
-		const displayCommand = rawDisplayCommand.length > 80
-			? rawDisplayCommand.substring(0, 77) + '...'
-			: rawDisplayCommand;
+		const displayCommand = rawDisplayCommand.length > 80 ? rawDisplayCommand.substring(0, 77) + '...' : rawDisplayCommand;
 		const invocationMessage = toolSpecificData.commandLine.isSandboxWrapped
-			? new MarkdownString(localize('runInTerminal.invocation.sandbox', "Running `{0}` in sandbox", escapeMarkdownSyntaxTokens(displayCommand)))
-			: new MarkdownString(localize('runInTerminal.invocation', "Running `{0}`", escapeMarkdownSyntaxTokens(displayCommand)));
+			? new MarkdownString(localize('runInTerminal.invocation.sandbox', 'Running `{0}` in sandbox', escapeMarkdownSyntaxTokens(displayCommand)))
+			: new MarkdownString(localize('runInTerminal.invocation', 'Running `{0}`', escapeMarkdownSyntaxTokens(displayCommand)));
 
 		return {
 			invocationMessage,
 			icon: toolSpecificData.commandLine.isSandboxWrapped ? Codicon.terminalSecure : Codicon.terminal,
 			confirmationMessages: sandboxPrerequisiteConfirmation ?? confirmationMessages,
-			toolSpecificData,
+			toolSpecificData
 		};
 	}
 
@@ -1326,39 +1480,69 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		if (blockedDomains.length === 1) {
 			return `\`${blockedDomains[0]}\``;
 		}
-		return localize('runInTerminal.unsandboxed.domain.summary', "`{0}` and {1} more domains", blockedDomains[0], blockedDomains.length - 1);
+		return localize('runInTerminal.unsandboxed.domain.summary', '`{0}` and {1} more domains', blockedDomains[0], blockedDomains.length - 1);
 	}
 
 	private _getBlockedDomainReason(blockedDomains: string[], deniedDomains: string[] = []): string {
 		if (deniedDomains.length === blockedDomains.length && deniedDomains.length > 0) {
 			if (blockedDomains.length === 1) {
-				return localize('runInTerminal.unsandboxed.domain.reason.denied.single', "This command accesses {0}, which is blocked by chat.agent.sandbox.network.deniedDomains.", blockedDomains[0]);
+				return localize(
+					'runInTerminal.unsandboxed.domain.reason.denied.single',
+					'This command accesses {0}, which is blocked by chat.agent.sandbox.network.deniedDomains.',
+					blockedDomains[0]
+				);
 			}
-			return localize('runInTerminal.unsandboxed.domain.reason.denied.multi', "This command accesses {0} and {1} more domains that are blocked by chat.agent.sandbox.network.deniedDomains.", blockedDomains[0], blockedDomains.length - 1);
+			return localize(
+				'runInTerminal.unsandboxed.domain.reason.denied.multi',
+				'This command accesses {0} and {1} more domains that are blocked by chat.agent.sandbox.network.deniedDomains.',
+				blockedDomains[0],
+				blockedDomains.length - 1
+			);
 		}
 		if (deniedDomains.length > 0) {
 			if (blockedDomains.length === 1) {
-				return localize('runInTerminal.unsandboxed.domain.reason.mixed.single', "This command accesses {0}, which is blocked by chat.agent.sandbox.network.deniedDomains or not added to chat.agent.sandbox.network.allowedDomains.", blockedDomains[0]);
+				return localize(
+					'runInTerminal.unsandboxed.domain.reason.mixed.single',
+					'This command accesses {0}, which is blocked by chat.agent.sandbox.network.deniedDomains or not added to chat.agent.sandbox.network.allowedDomains.',
+					blockedDomains[0]
+				);
 			}
-			return localize('runInTerminal.unsandboxed.domain.reason.mixed.multi', "This command accesses {0} and {1} more domains that are blocked by chat.agent.sandbox.network.deniedDomains or not added to chat.agent.sandbox.network.allowedDomains.", blockedDomains[0], blockedDomains.length - 1);
+			return localize(
+				'runInTerminal.unsandboxed.domain.reason.mixed.multi',
+				'This command accesses {0} and {1} more domains that are blocked by chat.agent.sandbox.network.deniedDomains or not added to chat.agent.sandbox.network.allowedDomains.',
+				blockedDomains[0],
+				blockedDomains.length - 1
+			);
 		}
 		if (blockedDomains.length === 1) {
-			return localize('runInTerminal.unsandboxed.domain.reason.single', "This command accesses {0}, which is not permitted by the current chat.agent.sandbox configuration.", blockedDomains[0]);
+			return localize(
+				'runInTerminal.unsandboxed.domain.reason.single',
+				'This command accesses {0}, which is not permitted by the current chat.agent.sandbox configuration.',
+				blockedDomains[0]
+			);
 		}
-		return localize('runInTerminal.unsandboxed.domain.reason.multi', "This command accesses {0} and {1} more domains that are not permitted by the current chat.agent.sandbox configuration.", blockedDomains[0], blockedDomains.length - 1);
+		return localize(
+			'runInTerminal.unsandboxed.domain.reason.multi',
+			'This command accesses {0} and {1} more domains that are not permitted by the current chat.agent.sandbox configuration.',
+			blockedDomains[0],
+			blockedDomains.length - 1
+		);
 	}
 
-	private async _rewriteCommandLine(commandLine: string, options: {
-		cwd: URI | undefined;
-		shell: string;
-		os: OperatingSystem;
-		isBackground: boolean;
-		requestUnsandboxedExecution: boolean;
-		requestUnsandboxedExecutionReason?: string;
-		requestAllowNetwork: boolean;
-		requestAllowNetworkReason?: string;
-		sandboxPrecheckInputs?: ITerminalSandboxPrecheckInputs;
-	}): Promise<{
+	private async _rewriteCommandLine(
+		commandLine: string,
+		options: {
+			cwd: URI | undefined;
+			shell: string;
+			os: OperatingSystem;
+			isBackground: boolean;
+			requestUnsandboxedExecution: boolean;
+			requestUnsandboxedExecutionReason?: string;
+			requestAllowNetwork: boolean;
+			requestAllowNetworkReason?: string;
+			sandboxPrecheckInputs?: ITerminalSandboxPrecheckInputs;
+		}
+	): Promise<{
 		rewrittenCommand: string;
 		forDisplayCommand: string | undefined;
 		isSandboxWrapped: boolean;
@@ -1386,7 +1570,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				isBackground: options.isBackground,
 				requestUnsandboxedExecution: requiresUnsandboxConfirmation,
 				requestAllowNetwork: options.requestAllowNetwork,
-				sandboxPrecheckInputs: options.sandboxPrecheckInputs,
+				sandboxPrecheckInputs: options.sandboxPrecheckInputs
 			});
 			if (rewriteResult) {
 				rewrittenCommand = rewriteResult.rewritten;
@@ -1423,7 +1607,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			requestUnsandboxedExecutionReason,
 			requiresAllowNetworkConfirmation,
 			requestAllowNetworkReason: requiresAllowNetworkConfirmation ? requestAllowNetworkReason : undefined,
-			blockedDomains,
+			blockedDomains
 		};
 	}
 
@@ -1431,7 +1615,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		return getSandboxPrecheckInputsForToolInvocation(chatSessionResource, chatRequestId, this._chatWidgetService, this._chatService);
 	}
 
-	private async _confirmAutomaticSandboxRetry(retryKind: AutomaticSandboxRetryKind, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined, riskAssessment: { toolId: string; parameters: unknown } | undefined, token: CancellationToken): Promise<boolean> {
+	private async _confirmAutomaticSandboxRetry(
+		retryKind: AutomaticSandboxRetryKind,
+		sessionResource: URI | undefined,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined,
+		riskAssessment: { toolId: string; parameters: unknown } | undefined,
+		token: CancellationToken
+	): Promise<boolean> {
 		const chatModel = sessionResource && this._chatService.getSession(sessionResource);
 		if (!(chatModel instanceof ChatModel)) {
 			return false;
@@ -1461,17 +1653,22 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				resolve(value);
 			};
 
-			const confirmationMessage = retryKind === 'allowNetwork'
-				? new MarkdownString(localize(
-					'runInTerminal.allowNetwork.autoRetry.confirmationMessage',
-					"`{0}`",
-					escapeMarkdownSyntaxTokens(buildCommandDisplayText(command))
-				))
-				: new MarkdownString(localize(
-					'runInTerminal.unsandboxed.autoRetry.confirmationMessage',
-					"`{0}`",
-					escapeMarkdownSyntaxTokens(buildCommandDisplayText(command))
-				));
+			const confirmationMessage =
+				retryKind === 'allowNetwork'
+					? new MarkdownString(
+							localize(
+								'runInTerminal.allowNetwork.autoRetry.confirmationMessage',
+								'`{0}`',
+								escapeMarkdownSyntaxTokens(buildCommandDisplayText(command))
+							)
+						)
+					: new MarkdownString(
+							localize(
+								'runInTerminal.unsandboxed.autoRetry.confirmationMessage',
+								'`{0}`',
+								escapeMarkdownSyntaxTokens(buildCommandDisplayText(command))
+							)
+						);
 			const part = new ChatElicitationRequestPart(
 				this._getAutomaticSandboxRetryTitle(retryKind, shellType, blockedDomains),
 				confirmationMessage,
@@ -1491,7 +1688,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				undefined,
 				undefined,
 				() => resolveOnce(false),
-				riskAssessment,
+				riskAssessment
 			);
 
 			chatModel.acceptResponseProgress(request, part);
@@ -1503,12 +1700,28 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 	private _getAutomaticSandboxRetryTitle(retryKind: AutomaticSandboxRetryKind, shellType: string, blockedDomains: string[] | undefined): MarkdownString {
 		if (retryKind === 'allowNetwork') {
 			return blockedDomains?.length
-				? new MarkdownString(localize('runInTerminal.allowNetwork.autoRetry.domain', "Retry `{0}` command in the sandbox by allowing network access to {1}?", shellType, this._formatBlockedDomainsForTitle(blockedDomains)))
-				: new MarkdownString(localize('runInTerminal.allowNetwork.autoRetry', "Retry `{0}` command in the sandbox by allowing network access?", shellType));
+				? new MarkdownString(
+						localize(
+							'runInTerminal.allowNetwork.autoRetry.domain',
+							'Retry `{0}` command in the sandbox by allowing network access to {1}?',
+							shellType,
+							this._formatBlockedDomainsForTitle(blockedDomains)
+						)
+					)
+				: new MarkdownString(
+						localize('runInTerminal.allowNetwork.autoRetry', 'Retry `{0}` command in the sandbox by allowing network access?', shellType)
+					);
 		}
 		return blockedDomains?.length
-			? new MarkdownString(localize('runInTerminal.unsandboxed.autoRetry.domain', "Run `{0}` command outside the sandbox to access {1}?", shellType, this._formatBlockedDomainsForTitle(blockedDomains)))
-			: new MarkdownString(localize('runInTerminal.unsandboxed.autoRetry', "Run `{0}` command outside the sandbox?", shellType));
+			? new MarkdownString(
+					localize(
+						'runInTerminal.unsandboxed.autoRetry.domain',
+						'Run `{0}` command outside the sandbox to access {1}?',
+						shellType,
+						this._formatBlockedDomainsForTitle(blockedDomains)
+					)
+				)
+			: new MarkdownString(localize('runInTerminal.unsandboxed.autoRetry', 'Run `{0}` command outside the sandbox?', shellType));
 	}
 
 	/**
@@ -1527,105 +1740,136 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		terminalInstance: ITerminalInstance,
 		outputMonitor: { onDidDetectSensitiveInputNeeded: Event<void> },
 		cancelExecution: () => void,
-		onAutoCancelled?: () => void,
+		onAutoCancelled?: () => void
 	): IDisposable {
 		const store = new DisposableStore();
 		let pending: { hide: () => void } | undefined;
 		let autoCancelled = false;
 
-		store.add(outputMonitor.onDidDetectSensitiveInputNeeded(() => {
-			if (pending || autoCancelled) {
-				return;
-			}
-			const isAutoApproved = chatSessionResource && isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService);
-			const chatModel = chatSessionResource && this._chatService.getSession(chatSessionResource);
-			if (isAutoApproved) {
-				// Autopilot / auto-approve: no human is in the loop to type the
-				// secret, and the terminal can't reliably be focused after the
-				// tool returns. Cancel the command and let the caller emit a
-				// steering note that tells the agent the user is unavailable.
-				// We also surface a small dismiss-only chat part so the user
-				// can see what happened even if the agent doesn't follow up
-				// with a message of its own.
-				autoCancelled = true;
-				if (chatModel instanceof ChatModel) {
-					const request = chatModel.getRequests().at(-1);
-					if (request) {
-						const infoPart = new ChatElicitationRequestPart(
-							new MarkdownString(localize('runInTerminal.sensitiveInput.autoCancelTitle', "Terminal command cancelled — sensitive input required")),
-							new MarkdownString(localize('runInTerminal.sensitiveInput.autoCancelMessage', "The terminal command was prompting for a password or other secret. Auto-approve / autopilot mode cannot safely supply secrets, so the command was cancelled. Run the command interactively if you want to provide the secret.")),
-							'',
-							localize('runInTerminal.sensitiveInput.dismiss', "Dismiss"),
-							'',
-							async () => { infoPart.hide(); return ElicitationState.Accepted; },
-							async () => { infoPart.hide(); return ElicitationState.Rejected; },
-							undefined,
-							undefined,
-							undefined,
-							undefined,
-						);
-						chatModel.acceptResponseProgress(request, infoPart);
-					}
+		store.add(
+			outputMonitor.onDidDetectSensitiveInputNeeded(() => {
+				if (pending || autoCancelled) {
+					return;
 				}
-				onAutoCancelled?.();
-				cancelExecution();
-				return;
-			}
-			if (!(chatModel instanceof ChatModel)) {
-				// No chat surface to attach to — fall back to focusing the
-				// terminal directly so the user is at least not left blocked.
-				this._terminalService.setActiveInstance(terminalInstance);
-				this._terminalService.revealTerminal(terminalInstance, true).catch(() => { });
-				terminalInstance.focus();
-				return;
-			}
-			const request = chatModel.getRequests().at(-1);
-			if (!request) {
-				return;
-			}
-
-			const part = new ChatElicitationRequestPart(
-				new MarkdownString(localize('runInTerminal.sensitiveInput.title', "Terminal is waiting for sensitive input")),
-				new MarkdownString(localize('runInTerminal.sensitiveInput.message', "The terminal command appears to be prompting for a password or other sensitive value. Focus the terminal to type it directly — secrets must not be sent through chat.")),
-				'',
-				localize('runInTerminal.sensitiveInput.focus', "Focus Terminal"),
-				localize('runInTerminal.sensitiveInput.cancel', "Cancel Command"),
-				async () => {
-					pending = undefined;
-					part.hide();
-					try {
-						this._terminalService.setActiveInstance(terminalInstance);
-						await this._terminalService.revealTerminal(terminalInstance, true);
-						terminalInstance.focus();
-					} catch (err) {
-						this._logService.warn(`RunInTerminalTool: failed to reveal terminal for sensitive input`, err);
+				const isAutoApproved =
+					chatSessionResource &&
+					isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService);
+				const chatModel = chatSessionResource && this._chatService.getSession(chatSessionResource);
+				if (isAutoApproved) {
+					// Autopilot / auto-approve: no human is in the loop to type the
+					// secret, and the terminal can't reliably be focused after the
+					// tool returns. Cancel the command and let the caller emit a
+					// steering note that tells the agent the user is unavailable.
+					// We also surface a small dismiss-only chat part so the user
+					// can see what happened even if the agent doesn't follow up
+					// with a message of its own.
+					autoCancelled = true;
+					if (chatModel instanceof ChatModel) {
+						const request = chatModel.getRequests().at(-1);
+						if (request) {
+							const infoPart = new ChatElicitationRequestPart(
+								new MarkdownString(
+									localize('runInTerminal.sensitiveInput.autoCancelTitle', 'Terminal command cancelled — sensitive input required')
+								),
+								new MarkdownString(
+									localize(
+										'runInTerminal.sensitiveInput.autoCancelMessage',
+										'The terminal command was prompting for a password or other secret. Auto-approve / autopilot mode cannot safely supply secrets, so the command was cancelled. Run the command interactively if you want to provide the secret.'
+									)
+								),
+								'',
+								localize('runInTerminal.sensitiveInput.dismiss', 'Dismiss'),
+								'',
+								async () => {
+									infoPart.hide();
+									return ElicitationState.Accepted;
+								},
+								async () => {
+									infoPart.hide();
+									return ElicitationState.Rejected;
+								},
+								undefined,
+								undefined,
+								undefined,
+								undefined
+							);
+							chatModel.acceptResponseProgress(request, infoPart);
+						}
 					}
-					return ElicitationState.Accepted;
-				},
-				async () => {
-					pending = undefined;
-					part.hide();
+					onAutoCancelled?.();
 					cancelExecution();
-					return ElicitationState.Rejected;
-				},
-				undefined,
-				undefined,
-				() => { pending = undefined; },
-				undefined,
-			);
+					return;
+				}
+				if (!(chatModel instanceof ChatModel)) {
+					// No chat surface to attach to — fall back to focusing the
+					// terminal directly so the user is at least not left blocked.
+					this._terminalService.setActiveInstance(terminalInstance);
+					this._terminalService.revealTerminal(terminalInstance, true).catch(() => {});
+					terminalInstance.focus();
+					return;
+				}
+				const request = chatModel.getRequests().at(-1);
+				if (!request) {
+					return;
+				}
 
-			pending = part;
-			chatModel.acceptResponseProgress(request, part);
-			// Intentionally do NOT register a disposable that hides the part on store
-			// dispose: the elicitation must persist past the tool call returning so the
-			// user can still focus the terminal (and type their secret) after the
-			// agent has surrendered its turn. The part hides itself on accept/reject.
-		}));
+				const part = new ChatElicitationRequestPart(
+					new MarkdownString(localize('runInTerminal.sensitiveInput.title', 'Terminal is waiting for sensitive input')),
+					new MarkdownString(
+						localize(
+							'runInTerminal.sensitiveInput.message',
+							'The terminal command appears to be prompting for a password or other sensitive value. Focus the terminal to type it directly — secrets must not be sent through chat.'
+						)
+					),
+					'',
+					localize('runInTerminal.sensitiveInput.focus', 'Focus Terminal'),
+					localize('runInTerminal.sensitiveInput.cancel', 'Cancel Command'),
+					async () => {
+						pending = undefined;
+						part.hide();
+						try {
+							this._terminalService.setActiveInstance(terminalInstance);
+							await this._terminalService.revealTerminal(terminalInstance, true);
+							terminalInstance.focus();
+						} catch (err) {
+							this._logService.warn(`RunInTerminalTool: failed to reveal terminal for sensitive input`, err);
+						}
+						return ElicitationState.Accepted;
+					},
+					async () => {
+						pending = undefined;
+						part.hide();
+						cancelExecution();
+						return ElicitationState.Rejected;
+					},
+					undefined,
+					undefined,
+					() => {
+						pending = undefined;
+					},
+					undefined
+				);
+
+				pending = part;
+				chatModel.acceptResponseProgress(request, part);
+				// Intentionally do NOT register a disposable that hides the part on store
+				// dispose: the elicitation must persist past the tool call returning so the
+				// user can still focus the terminal (and type their secret) after the
+				// agent has surrendered its turn. The part hides itself on accept/reject.
+			})
+		);
 
 		return store;
 	}
 
-	private _acceptAutomaticSandboxRetryToolInvocationUpdate(retryKind: AutomaticSandboxRetryKind, sessionResource: URI | undefined, toolCallId: string, toolSpecificData: IChatTerminalToolInvocationData, isComplete: boolean, toolResultMessage?: string | IMarkdownString): void {
+	private _acceptAutomaticSandboxRetryToolInvocationUpdate(
+		retryKind: AutomaticSandboxRetryKind,
+		sessionResource: URI | undefined,
+		toolCallId: string,
+		toolSpecificData: IChatTerminalToolInvocationData,
+		isComplete: boolean,
+		toolResultMessage?: string | IMarkdownString
+	): void {
 		const chatModel = sessionResource && this._chatService.getSession(sessionResource);
 		if (!(chatModel instanceof ChatModel)) {
 			return;
@@ -1636,17 +1880,32 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			return;
 		}
 
-		const displayCommand = buildCommandDisplayText(toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.toolEdited ?? toolSpecificData.commandLine.original);
+		const displayCommand = buildCommandDisplayText(
+			toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.toolEdited ?? toolSpecificData.commandLine.original
+		);
 		const progress: IChatExternalToolInvocationUpdate = {
 			kind: 'externalToolInvocationUpdate',
 			toolCallId,
 			toolName: localize('runInTerminalTool.displayName', 'Run in Terminal'),
 			isComplete,
-			invocationMessage: retryKind === 'allowNetwork'
-				? new MarkdownString(localize('runInTerminal.allowNetwork.autoRetry.invocation', "Running `{0}` in the sandbox with unrestricted network access", escapeMarkdownSyntaxTokens(displayCommand)))
-				: new MarkdownString(localize('runInTerminal.unsandboxed.autoRetry.invocation', "Running `{0}` outside the sandbox", escapeMarkdownSyntaxTokens(displayCommand))),
+			invocationMessage:
+				retryKind === 'allowNetwork'
+					? new MarkdownString(
+							localize(
+								'runInTerminal.allowNetwork.autoRetry.invocation',
+								'Running `{0}` in the sandbox with unrestricted network access',
+								escapeMarkdownSyntaxTokens(displayCommand)
+							)
+						)
+					: new MarkdownString(
+							localize(
+								'runInTerminal.unsandboxed.autoRetry.invocation',
+								'Running `{0}` outside the sandbox',
+								escapeMarkdownSyntaxTokens(displayCommand)
+							)
+						),
 			pastTenseMessage: toolResultMessage,
-			toolSpecificData,
+			toolSpecificData
 		};
 		chatModel.acceptResponseProgress(request, progress);
 	}
@@ -1666,10 +1925,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 	}): Promise<IToolResult | undefined> {
 		const requestAllowNetwork = options.retryKind === 'allowNetwork';
 		const requestUnsandboxedExecution = options.retryKind === 'unsandboxed' && options.allowUnsandboxedCommands;
-		const [os, shell] = await Promise.all([
-			this._osBackend,
-			this._profileFetcher.getCopilotShell(),
-		]);
+		const [os, shell] = await Promise.all([this._osBackend, this._profileFetcher.getCopilotShell()]);
 		const retryRewriteResult = await this._rewriteCommandLine(options.args.command, {
 			cwd: options.toolSpecificData.cwd ? URI.revive(options.toolSpecificData.cwd) : undefined,
 			shell,
@@ -1678,9 +1934,10 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			requestUnsandboxedExecution,
 			requestUnsandboxedExecutionReason: requestUnsandboxedExecution ? options.retryReason : undefined,
 			requestAllowNetwork,
-			requestAllowNetworkReason: requestAllowNetwork ? options.retryReason : undefined,
+			requestAllowNetworkReason: requestAllowNetwork ? options.retryReason : undefined
 		});
-		const rewrittenRetryReason = (requestAllowNetwork ? retryRewriteResult.requestAllowNetworkReason : retryRewriteResult.requestUnsandboxedExecutionReason) ?? options.retryReason;
+		const rewrittenRetryReason =
+			(requestAllowNetwork ? retryRewriteResult.requestAllowNetworkReason : retryRewriteResult.requestUnsandboxedExecutionReason) ?? options.retryReason;
 		const retryParameters: IRunInTerminalInputParams = {
 			...options.args,
 			command: options.args.command,
@@ -1688,17 +1945,25 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			requestUnsandboxedExecution,
 			requestUnsandboxedExecutionReason: requestUnsandboxedExecution ? rewrittenRetryReason : undefined,
 			requestAllowNetwork,
-			requestAllowNetworkReason: requestAllowNetwork ? rewrittenRetryReason : undefined,
+			requestAllowNetworkReason: requestAllowNetwork ? rewrittenRetryReason : undefined
 		};
 		const retryRiskAssessment = {
 			toolId: TerminalToolId.RunInTerminal,
 			parameters: {
 				...retryParameters,
-				command: retryRewriteResult.rewrittenCommand,
-			},
+				command: retryRewriteResult.rewrittenCommand
+			}
 		};
 		const retryConfirmationCommand = options.toolSpecificData.presentationOverrides?.commandLine ?? options.command;
-		const shouldRetry = await this._confirmAutomaticSandboxRetry(options.retryKind, options.invocation.context?.sessionResource, retryConfirmationCommand, shell, retryRewriteResult.blockedDomains, retryRiskAssessment, options.token);
+		const shouldRetry = await this._confirmAutomaticSandboxRetry(
+			options.retryKind,
+			options.invocation.context?.sessionResource,
+			retryConfirmationCommand,
+			shell,
+			retryRewriteResult.blockedDomains,
+			retryRiskAssessment,
+			options.token
+		);
 		if (!shouldRetry) {
 			return undefined;
 		}
@@ -1709,8 +1974,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			commandLine: {
 				original: options.args.command,
 				toolEdited: retryRewriteResult.rewrittenCommand === options.args.command ? undefined : retryRewriteResult.rewrittenCommand,
-				forDisplay: retryRewriteResult.forDisplayCommand ?? normalizeTerminalCommandForDisplay(retryRewriteResult.rewrittenCommand ?? options.args.command),
-				isSandboxWrapped: retryRewriteResult.isSandboxWrapped,
+				forDisplay:
+					retryRewriteResult.forDisplayCommand ?? normalizeTerminalCommandForDisplay(retryRewriteResult.rewrittenCommand ?? options.args.command),
+				isSandboxWrapped: retryRewriteResult.isSandboxWrapped
 			},
 			requestUnsandboxedExecution: requestUnsandboxedExecution || (requestAllowNetwork ? false : undefined),
 			requestUnsandboxedExecutionReason: requestUnsandboxedExecution ? rewrittenRetryReason : undefined,
@@ -1720,16 +1986,27 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			terminalCommandOutput: undefined,
 			terminalTheme: undefined,
 			terminalCommandState: undefined,
-			didContinueInBackground: undefined,
+			didContinueInBackground: undefined
 		};
 		const retryToolCallId = `automatic-${options.retryKind === 'allowNetwork' ? 'allow-network' : 'unsandbox'}-retry-${generateUuid()}`;
-		this._acceptAutomaticSandboxRetryToolInvocationUpdate(options.retryKind, options.invocation.context?.sessionResource, retryToolCallId, retryToolSpecificData, false);
+		this._acceptAutomaticSandboxRetryToolInvocationUpdate(
+			options.retryKind,
+			options.invocation.context?.sessionResource,
+			retryToolCallId,
+			retryToolSpecificData,
+			false
+		);
 
-		return await this.invoke({
-			...options.invocation,
-			parameters: retryParameters,
-			toolSpecificData: retryToolSpecificData,
-		}, options.countTokens, options.progress, options.token);
+		return await this.invoke(
+			{
+				...options.invocation,
+				parameters: retryParameters,
+				toolSpecificData: retryToolSpecificData
+			},
+			options.countTokens,
+			options.progress,
+			options.token
+		);
 	}
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const toolSpecificData = invocation.toolSpecificData as IChatTerminalToolInvocationData | undefined;
@@ -1743,10 +2020,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const commandId = toolSpecificData.terminalCommandId;
 		if (toolSpecificData.alternativeRecommendation) {
 			return {
-				content: [{
-					kind: 'text',
-					value: toolSpecificData.alternativeRecommendation
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: toolSpecificData.alternativeRecommendation
+					}
+				]
 			};
 		}
 
@@ -1761,12 +2040,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				toolResultDetails: {
 					input: args.command,
 					output: [{ type: 'embed', isText: true, value: message }],
-					isError: true,
+					isError: true
 				},
-				content: [{
-					kind: 'text',
-					value: message,
-				}],
+				content: [
+					{
+						kind: 'text',
+						value: message
+					}
+				]
 			};
 		}
 
@@ -1776,16 +2057,16 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				this._terminalService.setActiveInstance(terminal as ITerminalInstance);
 				await this._terminalService.revealTerminal(terminal as ITerminalInstance, true);
 				terminal.focus();
-			},
+			}
 		};
 
 		if (toolSpecificData.sandboxPrerequisiteFailure) {
 			return {
-				content: [{ kind: 'text', value: toolSpecificData.sandboxPrerequisiteFailure }],
+				content: [{ kind: 'text', value: toolSpecificData.sandboxPrerequisiteFailure }]
 			};
 		}
 
-		const isSandboxAllowNetworkEnabled = isSandboxEnabled && await this._terminalSandboxService.isSandboxAllowNetworkEnabled();
+		const isSandboxAllowNetworkEnabled = isSandboxEnabled && (await this._terminalSandboxService.isSandboxAllowNetworkEnabled());
 		if (this._shouldRejectAllowNetworkRequest(isSandboxEnabled, isSandboxAllowNetworkEnabled, args)) {
 			const message = this._getAllowNetworkRequestDisabledMessage();
 			return {
@@ -1793,12 +2074,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				toolResultDetails: {
 					input: args.command,
 					output: [{ type: 'embed', isText: true, value: message }],
-					isError: true,
+					isError: true
 				},
-				content: [{
-					kind: 'text',
-					value: message,
-				}],
+				content: [
+					{
+						kind: 'text',
+						value: message
+					}
+				]
 			};
 		}
 
@@ -1808,71 +2091,98 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			if (invocation.selectedCustomButton === 'install') {
 				// Install dependencies, focus terminal for sudo password, wait for completion
 				const sessionResource = invocation.context.sessionResource;
-				const { exitCode } = await this._terminalSandboxService.installMissingSandboxDependencies(toolSpecificData.missingSandboxDependencies, sessionResource, token, sandboxPrerequisiteTerminalOptions);
+				const { exitCode } = await this._terminalSandboxService.installMissingSandboxDependencies(
+					toolSpecificData.missingSandboxDependencies,
+					sessionResource,
+					token,
+					sandboxPrerequisiteTerminalOptions
+				);
 				if (exitCode !== undefined && exitCode !== 0) {
 					return {
-						content: [{
-							kind: 'text',
-							value: localize(
-								'runInTerminal.missingDeps.failed',
-								"Sandbox dependency installation failed (exit code {0}). The command was not executed.",
-								exitCode
-							),
-						}],
+						content: [
+							{
+								kind: 'text',
+								value: localize(
+									'runInTerminal.missingDeps.failed',
+									'Sandbox dependency installation failed (exit code {0}). The command was not executed.',
+									exitCode
+								)
+							}
+						]
 					};
 				}
 				if (exitCode === undefined) {
 					return {
-						content: [{
-							kind: 'text',
-							value: localize(
-								'runInTerminal.missingDeps.unknown',
-								"Could not determine whether sandbox dependency installation succeeded. The command was not executed."
-							),
-						}],
+						content: [
+							{
+								kind: 'text',
+								value: localize(
+									'runInTerminal.missingDeps.unknown',
+									'Could not determine whether sandbox dependency installation succeeded. The command was not executed.'
+								)
+							}
+						]
 					};
 				}
 				const refreshedPrereqs = await this._terminalSandboxService.checkForSandboxingPrereqs(true, sandboxPrecheckInputs);
 				if (refreshedPrereqs.failedCheck !== undefined) {
 					return {
-						content: [{
-							kind: 'text',
-							value: refreshedPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && refreshedPrereqs.remediations?.length
-								? localize('runInTerminal.missingDeps.bubblewrapFailed', "Sandbox dependencies were installed, but bubblewrap cannot create the required sandbox namespace. Run the command again to choose an available repair option.")
-								: refreshedPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap
-									? localize('runInTerminal.missingDeps.bubblewrapFailedNoRepair', "Sandbox dependencies were installed, but bubblewrap cannot create the required sandbox namespace on this system. The command was not executed.")
-									: localize('runInTerminal.missingDeps.recheckFailed', "Sandbox prerequisites are still not satisfied after installation. The command was not executed."),
-						}],
+						content: [
+							{
+								kind: 'text',
+								value:
+									refreshedPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap && refreshedPrereqs.remediations?.length
+										? localize(
+												'runInTerminal.missingDeps.bubblewrapFailed',
+												'Sandbox dependencies were installed, but bubblewrap cannot create the required sandbox namespace. Run the command again to choose an available repair option.'
+											)
+										: refreshedPrereqs.failedCheck === TerminalSandboxPrerequisiteCheck.Bubblewrap
+											? localize(
+													'runInTerminal.missingDeps.bubblewrapFailedNoRepair',
+													'Sandbox dependencies were installed, but bubblewrap cannot create the required sandbox namespace on this system. The command was not executed.'
+												)
+											: localize(
+													'runInTerminal.missingDeps.recheckFailed',
+													'Sandbox prerequisites are still not satisfied after installation. The command was not executed.'
+												)
+							}
+						]
 					};
 				}
 				this._logService.info('RunInTerminalTool: Sandbox dependency installation succeeded');
 				return {
-					content: [{
-						kind: 'text',
-						value: localize(
-							'runInTerminal.missingDeps.installed',
-							"Sandbox dependencies were installed successfully. If the issue persists, reload the window and try running the command again."
-						),
-					}],
+					content: [
+						{
+							kind: 'text',
+							value: localize(
+								'runInTerminal.missingDeps.installed',
+								'Sandbox dependencies were installed successfully. If the issue persists, reload the window and try running the command again.'
+							)
+						}
+					]
 				};
 			} else {
 				// User chose to cancel — do not run the command
 				this._logService.info('RunInTerminalTool: User cancelled sandbox dependency installation');
 				return {
-					content: [{
-						kind: 'text',
-						value: localize(
-							'runInTerminal.missingDeps.cancelled',
-							"Sandbox dependency installation was cancelled by the user."
-						),
-					}],
+					content: [
+						{
+							kind: 'text',
+							value: localize('runInTerminal.missingDeps.cancelled', 'Sandbox dependency installation was cancelled by the user.')
+						}
+					]
 				};
 			}
 		}
 
 		if (toolSpecificData.sandboxRemediations?.length) {
 			const selectedRemediation = toolSpecificData.sandboxRemediations[0] as TerminalSandboxPreCheckRemediation;
-			const { exitCode } = await this._terminalSandboxService.runSandboxRemediation(selectedRemediation, invocation.context.sessionResource, token, sandboxPrerequisiteTerminalOptions);
+			const { exitCode } = await this._terminalSandboxService.runSandboxRemediation(
+				selectedRemediation,
+				invocation.context.sessionResource,
+				token,
+				sandboxPrerequisiteTerminalOptions
+			);
 			if (exitCode !== 0) {
 				return this._getBubblewrapUnsupportedResult();
 			}
@@ -1888,10 +2198,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		let toolResultMessage: string | IMarkdownString | undefined;
 		if (args.timeout !== undefined && (Number.isNaN(args.timeout) || args.timeout < 0)) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'Error: timeout must be a non-negative number of milliseconds (use 0 for no timeout).'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'Error: timeout must be a non-negative number of milliseconds (use 0 for no timeout).'
+					}
+				]
 			};
 		}
 		if (executionOptions.mode === 'sync' && args.timeout === undefined) {
@@ -1908,24 +2220,20 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// runs in its own tool-calling loop and should poll with get_terminal_output.
 		const shouldSendNotifications = !invocation.subAgentInvocationId;
 		const command = toolSpecificData.commandLine.userEdited ?? toolSpecificData.commandLine.toolEdited ?? toolSpecificData.commandLine.original;
-		const didUserEditCommand = (
-			toolSpecificData.commandLine.userEdited !== undefined &&
-			toolSpecificData.commandLine.userEdited !== toolSpecificData.commandLine.original
-		);
-		const didToolEditCommand = (
+		const didUserEditCommand =
+			toolSpecificData.commandLine.userEdited !== undefined && toolSpecificData.commandLine.userEdited !== toolSpecificData.commandLine.original;
+		const didToolEditCommand =
 			!didUserEditCommand &&
 			toolSpecificData.commandLine.toolEdited !== undefined &&
 			toolSpecificData.commandLine.toolEdited !== toolSpecificData.commandLine.original &&
 			// Only consider it a meaningful edit if the display form also differs from the
 			// original. Cosmetic rewrites like prepending a space to prevent shell history
 			// should not trigger the "tool simplified the command" note.
-			normalizeTerminalCommandForDisplay(toolSpecificData.commandLine.toolEdited).trim() !== normalizeTerminalCommandForDisplay(toolSpecificData.commandLine.original).trim()
-		);
+			normalizeTerminalCommandForDisplay(toolSpecificData.commandLine.toolEdited).trim() !==
+				normalizeTerminalCommandForDisplay(toolSpecificData.commandLine.original).trim();
 
 		const didSandboxWrapCommand = toolSpecificData.commandLine.isSandboxWrapped === true;
-		const commandLineForMetadata = isSandboxEnabled
-			? toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.original
-			: undefined;
+		const commandLineForMetadata = isSandboxEnabled ? (toolSpecificData.commandLine.forDisplay ?? toolSpecificData.commandLine.original) : undefined;
 
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
@@ -1940,19 +2248,27 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					toolResultDetails: {
 						input: args.command,
 						output: [{ type: 'embed', isText: true, value: message }],
-						isError: true,
+						isError: true
 					},
-					content: [{
-						kind: 'text',
-						value: message,
-					}],
+					content: [
+						{
+							kind: 'text',
+							value: message
+						}
+					]
 				};
 			}
 		}
 
 		let error: string | undefined;
-		const automaticUnsandboxRetryReason = localize('runInTerminal.unsandboxed.autoRetry.reason', 'The sandboxed execution output indicated the sandbox blocked the command.');
-		const automaticAllowNetworkRetryReason = localize('runInTerminal.allowNetwork.autoRetry.reason', 'The sandboxed execution output indicated the sandbox blocked required network access.');
+		const automaticUnsandboxRetryReason = localize(
+			'runInTerminal.unsandboxed.autoRetry.reason',
+			'The sandboxed execution output indicated the sandbox blocked the command.'
+		);
+		const automaticAllowNetworkRetryReason = localize(
+			'runInTerminal.allowNetwork.autoRetry.reason',
+			'The sandboxed execution output indicated the sandbox blocked required network access.'
+		);
 		const isNewSession = !executionOptions.persistentSession && !this._sessionTerminalAssociations.has(chatSessionResource);
 
 		const timingStart = Date.now();
@@ -1962,7 +2278,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const store = new DisposableStore();
 
 		// Unified terminal initialization
-		this._logService.debug(`RunInTerminalTool: Creating ${executionOptions.persistentSession ? 'background' : 'foreground'} terminal. termId=${termId}, chatSessionResource=${chatSessionResource}`);
+		this._logService.debug(
+			`RunInTerminalTool: Creating ${executionOptions.persistentSession ? 'background' : 'foreground'} terminal. termId=${termId}, chatSessionResource=${chatSessionResource}`
+		);
 		const toolTerminal = await this._initTerminal(chatSessionResource, termId, terminalToolSessionId, executionOptions.persistentSession, token);
 
 		this._handleTerminalVisibility(toolTerminal, chatSessionResource);
@@ -1978,12 +2296,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
 		let inputUserChars = 0;
 		let inputUserSigint = false;
-		store.add(xterm.raw.onData(data => {
-			if (!telemetryIgnoredSequences.includes(data)) {
-				inputUserChars += data.length;
-			}
-			inputUserSigint ||= data === '\x03';
-		}));
+		store.add(
+			xterm.raw.onData(data => {
+				if (!telemetryIgnoredSequences.includes(data)) {
+					inputUserChars += data.length;
+				}
+				inputUserSigint ||= data === '\x03';
+			})
+		);
 
 		// Unified execution: always use execute strategy for both background and foreground
 		let terminalResult = '';
@@ -2000,18 +2320,18 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		let timeoutPromise: CancelablePromise<void> | undefined;
 		let timeoutRacePromise: Promise<{ type: 'timeout' }> | undefined;
 		let outputMonitor: OutputMonitor | undefined;
-		let pollingResult: IPollingResult & { pollDurationMs: number } | undefined;
+		let pollingResult: (IPollingResult & { pollDurationMs: number }) | undefined;
 		const executeCancellation = store.add(new CancellationTokenSource(token));
 
 		// Set up timeout for both sync (completion) and async (idle) wait strategies.
 		const timeoutValue = args.timeout !== undefined ? clamp(args.timeout, 0, Number.MAX_SAFE_INTEGER) : undefined;
 		if (timeoutValue !== undefined && timeoutValue > 0) {
-			const shouldEnforceTimeout = executionOptions.waitStrategy === 'idle' || this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnforceTimeoutFromModel) === true;
+			const shouldEnforceTimeout =
+				executionOptions.waitStrategy === 'idle' ||
+				this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnforceTimeoutFromModel) === true;
 			if (shouldEnforceTimeout) {
 				timeoutPromise = timeout(timeoutValue);
-				timeoutRacePromise = timeoutPromise.then(
-					() => ({ type: 'timeout' as const })
-				).catch(() => ({ type: 'timeout' as const }));
+				timeoutRacePromise = timeoutPromise.then(() => ({ type: 'timeout' as const })).catch(() => ({ type: 'timeout' as const }));
 			}
 		}
 
@@ -2022,16 +2342,18 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			continueInBackgroundResolve = resolve;
 		});
 		if (terminalToolSessionId) {
-			store.add(this._terminalChatService.onDidContinueInBackground(sessionId => {
-				if (sessionId === terminalToolSessionId) {
-					const execution = RunInTerminalTool._activeExecutions.get(termId);
-					execution?.setBackground?.();
-					isBackgroundExecution = true;
-					// Resolve the race promise instead of cancelling - this allows the execution
-					// to continue running so it can be awaited later
-					continueInBackgroundResolve?.();
-				}
-			}));
+			store.add(
+				this._terminalChatService.onDidContinueInBackground(sessionId => {
+					if (sessionId === terminalToolSessionId) {
+						const execution = RunInTerminalTool._activeExecutions.get(termId);
+						execution?.setBackground?.();
+						isBackgroundExecution = true;
+						// Resolve the race promise instead of cancelling - this allows the execution
+						// to continue running so it can be awaited later
+						continueInBackgroundResolve?.();
+					}
+				})
+			);
 		}
 
 		let executionPromise: Promise<ITerminalExecuteStrategyResult> | undefined;
@@ -2053,26 +2375,28 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			const startMarkerPromise = Event.toPromise(execution.strategy.onDidCreateStartMarker);
 			const outputMonitorPollFn = executionOptions.persistentSession
 				? async (executionForPoll: { getOutput: () => string }): Promise<IPollingResult | undefined> => ({
-					output: executionForPoll.getOutput(),
-					state: OutputMonitorState.Idle,
-				})
+						output: executionForPoll.getOutput(),
+						state: OutputMonitorState.Idle
+					})
 				: undefined;
-			store.add(execution.strategy.onDidCreateStartMarker(startMarker => {
-				if (!outputMonitor) {
-					outputMonitor = this._instantiationService.createInstance(
-						OutputMonitor,
-						{
-							instance: toolTerminal.instance,
-							sessionResource: chatSessionResource,
-							getOutput: (marker?: IXtermMarker) => execution.getOutput(marker ?? startMarker)
-						},
-						outputMonitorPollFn,
-						invocation.context,
-						token,
-						command
-					);
-				}
-			}));
+			store.add(
+				execution.strategy.onDidCreateStartMarker(startMarker => {
+					if (!outputMonitor) {
+						outputMonitor = this._instantiationService.createInstance(
+							OutputMonitor,
+							{
+								instance: toolTerminal.instance,
+								sessionResource: chatSessionResource,
+								getOutput: (marker?: IXtermMarker) => execution.getOutput(marker ?? startMarker)
+							},
+							outputMonitorPollFn,
+							invocation.context,
+							token,
+							command
+						);
+					}
+				})
+			);
 
 			// Start execution (non-blocking - runs in background)
 			executionPromise = execution.start(command, executeCancellation.token, commandId, commandLineForMetadata);
@@ -2107,14 +2431,13 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				state.timestamp = state.timestamp ?? timingStart;
 				toolSpecificData.terminalCommandState = state;
 
-				let resultText = (
-					didSandboxWrapCommand ? `Command is now running in terminal with ID=${termId}`
-						: didUserEditCommand
-							? `Note: The user manually edited the command to \`${command}\`, and that command is now running in terminal with ID=${termId}`
-							: didToolEditCommand
-								? `Note: The tool simplified the command to \`${command}\`, and that command is now running in terminal with ID=${termId}`
-								: `Command is running in terminal with ID=${termId}`
-				);
+				let resultText = didSandboxWrapCommand
+					? `Command is now running in terminal with ID=${termId}`
+					: didUserEditCommand
+						? `Note: The user manually edited the command to \`${command}\`, and that command is now running in terminal with ID=${termId}`
+						: didToolEditCommand
+							? `Note: The tool simplified the command to \`${command}\`, and that command is now running in terminal with ID=${termId}`
+							: `Command is running in terminal with ID=${termId}`;
 				const backgroundOutput = pollingResult?.output ?? (idleTimedOut ? execution.getOutput() : undefined);
 				const outputAnalyzerMessage = backgroundOutput
 					? await this._getOutputAnalyzerMessage(undefined, backgroundOutput, command, didSandboxWrapCommand)
@@ -2145,12 +2468,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 						exitCode: undefined,
 						id: termId,
 						terminalId: toolTerminal.instance.instanceId,
-						cwd: endCwd?.toString(),
+						cwd: endCwd?.toString()
 					},
-					content: [{
-						kind: 'text',
-						value: resultText,
-					}],
+					content: [
+						{
+							kind: 'text',
+							value: resultText
+						}
+					]
 				};
 			} else {
 				// Foreground mode: race execution completion against continue in background.
@@ -2172,16 +2497,26 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				// the sensitive event never reaches us.
 				startMarkerPromise.then(() => {
 					if (outputMonitor && !raceCleanup.isDisposed) {
-						raceCleanup.add(this._registerSensitiveInputElicitation(
-							chatSessionResource,
-							toolTerminal.instance,
-							outputMonitor,
-							() => executeCancellation.cancel(),
-							() => { didSensitiveAutoCancelled = true; },
-						));
+						raceCleanup.add(
+							this._registerSensitiveInputElicitation(
+								chatSessionResource,
+								toolTerminal.instance,
+								outputMonitor,
+								() => executeCancellation.cancel(),
+								() => {
+									didSensitiveAutoCancelled = true;
+								}
+							)
+						);
 					}
 				});
-				const raceCandidates: Promise<{ type: 'completed'; result: ITerminalExecuteStrategyResult } | { type: 'background' } | { type: 'timeout' } | { type: 'inputNeeded' } | { type: 'idleSilence' }>[] = [
+				const raceCandidates: Promise<
+					| { type: 'completed'; result: ITerminalExecuteStrategyResult }
+					| { type: 'background' }
+					| { type: 'timeout' }
+					| { type: 'inputNeeded' }
+					| { type: 'idleSilence' }
+				>[] = [
 					executionPromise.then(result => ({ type: 'completed' as const, result })),
 					continueInBackgroundPromise.then(() => ({ type: 'background' as const })),
 					new Promise<{ type: 'inputNeeded' }>(resolve => {
@@ -2199,15 +2534,23 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				// hand control back to the model with the terminal ID + output
 				// collected so far. The process keeps running — model can poll,
 				// send input, or kill it. Default 5 min; 0 disables.
-				const idleSilenceMs = this._configurationService.getValue<number>(TerminalChatAgentToolsSettingId.IdleSilenceTimeoutMs) ?? DEFAULT_IDLE_SILENCE_TIMEOUT_MS;
+				const idleSilenceMs =
+					this._configurationService.getValue<number>(TerminalChatAgentToolsSettingId.IdleSilenceTimeoutMs) ?? DEFAULT_IDLE_SILENCE_TIMEOUT_MS;
 				if (idleSilenceMs > 0) {
 					const idleSilenceDeferred = new DeferredPromise<{ type: 'idleSilence' }>();
-					const idleSilenceScheduler = raceCleanup.add(new RunOnceScheduler(() => idleSilenceDeferred.complete({ type: 'idleSilence' as const }), idleSilenceMs));
+					const idleSilenceScheduler = raceCleanup.add(
+						new RunOnceScheduler(() => idleSilenceDeferred.complete({ type: 'idleSilence' as const }), idleSilenceMs)
+					);
 					raceCleanup.add(toolTerminal.instance.onData(() => idleSilenceScheduler.schedule()));
 					idleSilenceScheduler.schedule();
 					raceCandidates.push(idleSilenceDeferred.p);
 				}
-				let raceResult: { type: 'completed'; result: ITerminalExecuteStrategyResult } | { type: 'background' } | { type: 'timeout' } | { type: 'inputNeeded' } | { type: 'idleSilence' };
+				let raceResult:
+					| { type: 'completed'; result: ITerminalExecuteStrategyResult }
+					| { type: 'background' }
+					| { type: 'timeout' }
+					| { type: 'inputNeeded' }
+					| { type: 'idleSilence' };
 				try {
 					raceResult = await Promise.race(raceCandidates);
 				} finally {
@@ -2283,12 +2626,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 								exitCode: undefined,
 								id: termId,
 								terminalId: toolTerminal.instance.instanceId,
-								cwd: altBufferCwd?.toString(),
+								cwd: altBufferCwd?.toString()
 							},
-							content: [{
-								kind: 'text',
-								value: altBufferMessage,
-							}]
+							content: [
+								{
+									kind: 'text',
+									value: altBufferMessage
+								}
+							]
 						};
 					} else {
 						await this._commandArtifactCollector.capture(toolSpecificData, toolTerminal.instance, commandId);
@@ -2304,7 +2649,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 							toolSpecificData.terminalCommandState = state;
 						}
 
-						this._logService.info(`RunInTerminalTool: Finished \`${execution.strategy.type}\` execute strategy with exitCode \`${executeResult.exitCode}\`, result.length \`${executeResult.output?.length}\`, error \`${executeResult.error}\``);
+						this._logService.info(
+							`RunInTerminalTool: Finished \`${execution.strategy.type}\` execute strategy with exitCode \`${executeResult.exitCode}\`, result.length \`${executeResult.output?.length}\`, error \`${executeResult.error}\``
+						);
 						outputLineCount = executeResult.output === undefined ? 0 : count(executeResult.output.trim(), '\n') + 1;
 						exitCode = executeResult.exitCode;
 						error = executeResult.error;
@@ -2373,7 +2720,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					// same prompt does not send a redundant steering message that would
 					// yield the agent's in-flight `send_to_terminal` response.
 					const alreadyNotifiedInputNeededOutput = didInputNeeded ? terminalResult : undefined;
-					this._registerCompletionNotification(toolTerminal.instance, termId, chatSessionResource, command, toolSpecificData, outputMonitor, alreadyNotifiedInputNeededOutput);
+					this._registerCompletionNotification(
+						toolTerminal.instance,
+						termId,
+						chatSessionResource,
+						command,
+						toolSpecificData,
+						outputMonitor,
+						alreadyNotifiedInputNeededOutput
+					);
 				} else {
 					outputMonitor?.dispose();
 				}
@@ -2430,7 +2785,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			isBackgroundExecution: isBackgroundExecution || didInputNeeded,
 			didTimeout,
 			exitCode,
-			output: terminalResult,
+			output: terminalResult
 		});
 		const shouldAutoRetryAllowNetwork = shouldAutomaticallyRetryAllowNetworkInSandboxed({
 			retryWithAllowNetworkRequests: isSandboxEnabled && !isSandboxAllowNetworkEnabled && this._retryWithAllowNetworkRequests,
@@ -2441,7 +2796,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			isBackgroundExecution: isBackgroundExecution || didInputNeeded,
 			didTimeout,
 			exitCode,
-			output: terminalResult,
+			output: terminalResult
 		});
 
 		const automaticSandboxRetry = shouldAutoRetryAllowNetwork
@@ -2460,7 +2815,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				toolSpecificData,
 				command,
 				allowUnsandboxedCommands,
-				isBackground: executionOptions.persistentSession,
+				isBackground: executionOptions.persistentSession
 			});
 			if (retryResult) {
 				return retryResult;
@@ -2472,13 +2827,16 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		this._terminalToolCreator.refreshShellIntegrationQuality(toolTerminal);
 		this._logService.info(`RunInTerminalTool: shellIntegrationQuality=${toolTerminal.shellIntegrationQuality} at banner decision time`);
 		if (!toolResultMessage && toolTerminal.shellIntegrationQuality === ShellIntegrationQuality.None) {
-			toolResultMessage = '$(info) Enable [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration) to improve command detection';
+			toolResultMessage =
+				'$(info) Enable [shell integration](https://code.visualstudio.com/docs/terminal/shell-integration) to improve command detection';
 		}
 
 		const resultText: string[] = [];
 		if (!didSandboxWrapCommand) {
 			if (didUserEditCommand) {
-				resultText.push(`Note: The user manually edited the command to \`${command}\` (terminal ID=${termId}), and this is the output of running that command instead:\n`);
+				resultText.push(
+					`Note: The user manually edited the command to \`${command}\` (terminal ID=${termId}), and this is the output of running that command instead:\n`
+				);
 			} else if (didToolEditCommand) {
 				// If the tool wrapped the command with `nohup` (POSIX) or `Start-Process`
 				// (Windows) to detach a background process, stdin is no longer connected.
@@ -2487,26 +2845,32 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				const stdinHint = wasDetachedToBackground
 					? ' Note that stdin is closed for detached background processes; do not try to send input via send_to_terminal — re-run with mode="sync" instead if interactive input is required.'
 					: '';
-				resultText.push(`Note: The tool simplified the command to \`${command}\` (terminal ID=${termId}).${stdinHint} This is the output of running that command instead:\n`);
+				resultText.push(
+					`Note: The tool simplified the command to \`${command}\` (terminal ID=${termId}).${stdinHint} This is the output of running that command instead:\n`
+				);
 			}
 			if (isBackgroundExecution && !executionOptions.persistentSession) {
 				resultText.push(`Note: This terminal execution was moved to the background using the ID ${termId}\n`);
 			}
 		}
 		if (didSensitiveAutoCancelled) {
-			resultText.push(`Note: The command in terminal ID ${termId} was prompting for a password, passphrase, or other secret. The user is unavailable (auto-approve / autopilot mode is on, so no human can focus the terminal to type a secret) and the command has been cancelled. Stop, do NOT retry the command, do NOT call ${TerminalToolId.SendToTerminal}, and do NOT call vscode_askQuestions for the secret. Tell the user to run the command interactively when they are available.\n\n`);
+			resultText.push(
+				`Note: The command in terminal ID ${termId} was prompting for a password, passphrase, or other secret. The user is unavailable (auto-approve / autopilot mode is on, so no human can focus the terminal to type a secret) and the command has been cancelled. Stop, do NOT retry the command, do NOT call ${TerminalToolId.SendToTerminal}, and do NOT call vscode_askQuestions for the secret. Tell the user to run the command interactively when they are available.\n\n`
+			);
 		} else if (didInputNeeded) {
-			resultText.push(`Note: The command is running in terminal ID ${termId} and may be waiting for input.\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'none')}\n\n`);
+			resultText.push(
+				`Note: The command is running in terminal ID ${termId} and may be waiting for input.\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'none')}\n\n`
+			);
 		} else if (didTimeout && timeoutValue !== undefined && timeoutValue > 0) {
-			const notificationHint = shouldSendNotifications
-				? ' You will be automatically notified on your next turn when it completes.'
-				: '';
-			resultText.push(`Note: Command timed out after ${timeoutValue}ms. The command may still be running in terminal ID ${termId}.${notificationHint}\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'timeout')}\n\n`);
+			const notificationHint = shouldSendNotifications ? ' You will be automatically notified on your next turn when it completes.' : '';
+			resultText.push(
+				`Note: Command timed out after ${timeoutValue}ms. The command may still be running in terminal ID ${termId}.${notificationHint}\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'timeout')}\n\n`
+			);
 		} else if (didIdleSilence) {
-			const notificationHint = shouldSendNotifications
-				? ' You will be automatically notified on your next turn when it completes.'
-				: '';
-			resultText.push(`Note: The command produced no new output for an extended period and was moved to background terminal ID ${termId}; the process is still running and has not been killed.${notificationHint}\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'idleSilence')}\n\n`);
+			const notificationHint = shouldSendNotifications ? ' You will be automatically notified on your next turn when it completes.' : '';
+			resultText.push(
+				`Note: The command produced no new output for an extended period and was moved to background terminal ID ${termId}; the process is still running and has not been killed.${notificationHint}\n${this._buildInputNeededSteeringText(chatSessionResource, termId, 'idleSilence')}\n\n`
+			);
 		}
 		const outputAnalyzerMessage = await this._getOutputAnalyzerMessage(exitCode, terminalResult, command, didSandboxWrapCommand);
 		if (outputAnalyzerMessage) {
@@ -2543,19 +2907,21 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				cwd: endCwd?.toString(),
 				timedOut: didTimeout || undefined,
 				timeoutMs: didTimeout ? timeoutValue : undefined,
-				inputNeeded: didInputNeeded || undefined,
+				inputNeeded: didInputNeeded || undefined
 			},
-			toolResultDetails: isError ? {
-				input: command,
-				output: [{ type: 'embed', isText: true, value: outputForResult }],
-				isError: true
-			} : undefined,
+			toolResultDetails: isError
+				? {
+						input: command,
+						output: [{ type: 'embed', isText: true, value: outputForResult }],
+						isError: true
+					}
+				: undefined,
 			content: [
 				{
 					kind: 'text',
-					value: resultText.join(''),
+					value: resultText.join('')
 				},
-				...imageContent,
+				...imageContent
 			]
 		};
 	}
@@ -2564,19 +2930,22 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const settingId = AgentSandboxSettingId.AgentSandboxEnabled;
 		const message = localize(
 			'runInTerminal.bubblewrap.unsupportedEnvironment',
-			"Sandboxing is not supported in this environment. To disable sandboxing, set `{0}` to `off`. The command was not executed.",
-			settingId,
+			'Sandboxing is not supported in this environment. To disable sandboxing, set `{0}` to `off`. The command was not executed.',
+			settingId
 		);
 		const settingsCommandArgs = encodeURIComponent(JSON.stringify([`@id:${settingId}`]));
-		const toolResultMessage = new MarkdownString(localize(
-			'runInTerminal.bubblewrap.unsupportedEnvironmentWithSettingsLink',
-			"Sandboxing is not supported in this environment. [Open the `{0}` setting](command:workbench.action.openSettings?{1} \"Open Settings\") and set it to `off`. The command was not executed.",
-			settingId,
-			settingsCommandArgs,
-		), { isTrusted: { enabledCommands: ['workbench.action.openSettings'] } });
+		const toolResultMessage = new MarkdownString(
+			localize(
+				'runInTerminal.bubblewrap.unsupportedEnvironmentWithSettingsLink',
+				'Sandboxing is not supported in this environment. [Open the `{0}` setting](command:workbench.action.openSettings?{1} "Open Settings") and set it to `off`. The command was not executed.',
+				settingId,
+				settingsCommandArgs
+			),
+			{ isTrusted: { enabledCommands: ['workbench.action.openSettings'] } }
+		);
 		return {
 			content: [{ kind: 'text', value: message }],
-			toolResultMessage,
+			toolResultMessage
 		};
 	}
 
@@ -2584,12 +2953,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		const settingId = AgentSandboxSettingId.AgentSandboxEnabled;
 		const message = localize(
 			'runInTerminal.bubblewrap.hostRestriction',
-			"Sandbox creation failed due to host restrictions. Sandboxing can be disabled by setting `{0}` to `off`.",
-			settingId,
+			'Sandbox creation failed due to host restrictions. Sandboxing can be disabled by setting `{0}` to `off`.',
+			settingId
 		);
 		return {
 			content: [{ kind: 'text', value: message }],
-			toolResultMessage: message,
+			toolResultMessage: message
 		};
 	}
 
@@ -2621,21 +2990,38 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			// In auto-approve mode, prioritize direct action to minimize round-trips.
 			// askQuestions auto-responds in autopilot, so secret prompts should not be
 			// routed there — the model should skip secrets it cannot answer.
-			lines.push(`  1. If the output clearly ends with a non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like \`$\` or \`#\` does NOT count), determine the answer and immediately call ${TerminalToolId.SendToTerminal} with id="${termId}" (which returns the next few lines of output). Repeat one prompt at a time. Never guess passwords, passphrases, tokens, or other secrets — if the prompt requires a secret you do not have, inform the user and stop.`);
-			lines.push(`  2. If the command may still be producing output or the shell prompt has not returned, call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling.`);
+			lines.push(
+				`  1. If the output clearly ends with a non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like \`$\` or \`#\` does NOT count), determine the answer and immediately call ${TerminalToolId.SendToTerminal} with id="${termId}" (which returns the next few lines of output). Repeat one prompt at a time. Never guess passwords, passphrases, tokens, or other secrets — if the prompt requires a secret you do not have, inform the user and stop.`
+			);
+			lines.push(
+				`  2. If the command may still be producing output or the shell prompt has not returned, call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling.`
+			);
 		} else {
-			lines.push(`  1. If the command may still be producing output or the shell prompt has not returned, call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. This is the default and safest action when unsure.`);
-			lines.push(`  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like \`$\` or \`#\` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using ${TerminalToolId.SendToTerminal} with id="${termId}" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.`);
+			lines.push(
+				`  1. If the command may still be producing output or the shell prompt has not returned, call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. This is the default and safest action when unsure.`
+			);
+			lines.push(
+				`  2. Only if the output clearly ends with a real non-secret input prompt (Continue? (y/n), Enter selection, etc. — a normal shell prompt like \`$\` or \`#\` does NOT count), call the vscode_askQuestions tool to ask the user, then send each answer using ${TerminalToolId.SendToTerminal} with id="${termId}" (which returns the next few lines of output). Repeat one prompt at a time. NEVER route secret prompts (passwords, passphrases, tokens, API keys, etc.) through vscode_askQuestions — answers to that tool are sent through the model. For secret prompts, tell the user to type the value directly into the terminal and stop.`
+			);
 		}
 		if (hungHint === 'timeout') {
-			lines.push(`  3. A timeout does not mean the command failed — call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. Only call ${TerminalToolId.KillTerminal} if the command is genuinely hung and you need to retry with a different approach.`);
+			lines.push(
+				`  3. A timeout does not mean the command failed — call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. Only call ${TerminalToolId.KillTerminal} if the command is genuinely hung and you need to retry with a different approach.`
+			);
 		} else if (hungHint === 'idleSilence') {
-			lines.push(`  3. Producing no output for an extended period does not mean the command failed — call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. Only call ${TerminalToolId.KillTerminal} if the command is genuinely hung and you need to retry with a different approach.`);
+			lines.push(
+				`  3. Producing no output for an extended period does not mean the command failed — call ${TerminalToolId.GetTerminalOutput} with id="${termId}" to continue polling. Only call ${TerminalToolId.KillTerminal} if the command is genuinely hung and you need to retry with a different approach.`
+			);
 		}
 		return lines.join('\n');
 	}
 
-	private async _getOutputAnalyzerMessage(exitCode: number | undefined, exitResult: string, commandLine: string, isSandboxWrapped: boolean): Promise<string | undefined> {
+	private async _getOutputAnalyzerMessage(
+		exitCode: number | undefined,
+		exitResult: string,
+		commandLine: string,
+		isSandboxWrapped: boolean
+	): Promise<string | undefined> {
 		for (const analyzer of this._outputAnalyzers) {
 			const message = await analyzer.analyze({ exitCode, exitResult, commandLine, isSandboxWrapped });
 			if (message) {
@@ -2701,9 +3087,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					kind: 'data',
 					value: {
 						mimeType,
-						data: fileContent.value,
+						data: fileContent.value
 					},
-					audience: [LanguageModelPartAudience.User],
+					audience: [LanguageModelPartAudience.User]
 				});
 			} catch {
 				// Ignore files that can't be read
@@ -2728,7 +3114,13 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 	 * terminal from the session. For background mode, always creates a new terminal to allow
 	 * parallel execution.
 	 */
-	private async _initTerminal(chatSessionResource: URI, termId: string, terminalToolSessionId: string | undefined, isBackground: boolean, token: CancellationToken): Promise<IToolTerminal> {
+	private async _initTerminal(
+		chatSessionResource: URI,
+		termId: string,
+		terminalToolSessionId: string | undefined,
+		isBackground: boolean,
+		token: CancellationToken
+	): Promise<IToolTerminal> {
 		// For foreground mode, try to reuse cached terminal (but not if it was a background terminal)
 		if (!isBackground) {
 			const cachedTerminal = this._sessionTerminalAssociations.get(chatSessionResource);
@@ -2740,7 +3132,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 				// terminal and create a fresh one so the next command starts in a live
 				// shell.
 				if (cachedTerminal.instance.exitCode !== undefined) {
-					this._logService.info(`RunInTerminalTool: Cached terminal shell has exited (code=${cachedTerminal.instance.exitCode}), creating a new terminal`);
+					this._logService.info(
+						`RunInTerminalTool: Cached terminal shell has exited (code=${cachedTerminal.instance.exitCode}), creating a new terminal`
+					);
 					this._sessionTerminalAssociations.delete(chatSessionResource);
 				} else {
 					this._logService.debug(`RunInTerminalTool: Using cached terminal with session resource \`${chatSessionResource}\``);
@@ -2781,7 +3175,6 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		Event.once(toolTerminal.instance.onDisposed)(() => disposable.dispose());
 	}
 
-
 	// #endregion
 
 	// #region Session management
@@ -2798,7 +3191,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					if (association) {
 						// Convert stored string ID to URI for backward compatibility
 						const chatSessionResource = LocalChatSessionUri.forSession(association.sessionId);
-						this._logService.debug(`RunInTerminalTool: Restored terminal association for PID ${instance.processId}, session ${association.sessionId}`);
+						this._logService.debug(
+							`RunInTerminalTool: Restored terminal association for PID ${instance.processId}, session ${association.sessionId}`
+						);
 						const toolTerminal: IToolTerminal = {
 							instance,
 							shellIntegrationQuality: association.shellIntegrationQuality,
@@ -2832,12 +3227,20 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		});
 	}
 
-	private async _associateProcessIdWithSession(terminal: ITerminalInstance, chatSessionResource: URI, id: string, shellIntegrationQuality: ShellIntegrationQuality, isBackground?: boolean): Promise<void> {
+	private async _associateProcessIdWithSession(
+		terminal: ITerminalInstance,
+		chatSessionResource: URI,
+		id: string,
+		shellIntegrationQuality: ShellIntegrationQuality,
+		isBackground?: boolean
+	): Promise<void> {
 		try {
 			// Wait for process ID with timeout
 			const pid = await Promise.race([
 				terminal.processReady.then(() => terminal.processId),
-				timeout(5000).then(() => { throw new Error('Timeout'); })
+				timeout(5000).then(() => {
+					throw new Error('Timeout');
+				})
 			]);
 
 			if (isNumber(pid)) {
@@ -2855,7 +3258,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					isBackground
 				};
 
-				this._storageService.store(TerminalToolStorageKeysInternal.TerminalSession, JSON.stringify(associations), StorageScope.WORKSPACE, StorageTarget.USER);
+				this._storageService.store(
+					TerminalToolStorageKeysInternal.TerminalSession,
+					JSON.stringify(associations),
+					StorageScope.WORKSPACE,
+					StorageTarget.USER
+				);
 				this._logService.debug(`RunInTerminalTool: Associated terminal PID ${pid} with session ${sessionId}`);
 			}
 		} catch (error) {
@@ -2870,7 +3278,12 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
 			if (associations[pid]) {
 				delete associations[pid];
-				this._storageService.store(TerminalToolStorageKeysInternal.TerminalSession, JSON.stringify(associations), StorageScope.WORKSPACE, StorageTarget.USER);
+				this._storageService.store(
+					TerminalToolStorageKeysInternal.TerminalSession,
+					JSON.stringify(associations),
+					StorageScope.WORKSPACE,
+					StorageTarget.USER
+				);
 				this._logService.debug(`RunInTerminalTool: Removed terminal association for PID ${pid}`);
 			}
 		} catch (error) {
@@ -3000,7 +3413,15 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 	 * to detect prompts-for-input while the terminal runs in the background.
 	 * The output monitor is cancelled and disposed when a command finishes.
 	 */
-	private _registerCompletionNotification(terminalInstance: ITerminalInstance, termId: string, chatSessionResource: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData, outputMonitor?: OutputMonitor, alreadyNotifiedInputNeededOutput?: string): void {
+	private _registerCompletionNotification(
+		terminalInstance: ITerminalInstance,
+		termId: string,
+		chatSessionResource: URI,
+		commandName: string,
+		toolSpecificData: IChatTerminalToolInvocationData,
+		outputMonitor?: OutputMonitor,
+		alreadyNotifiedInputNeededOutput?: string
+	): void {
 		// Dispose any previous background notification for this terminal instance to prevent
 		// listener accumulation (e.g. multiple onDidInputData subscriptions) when the same
 		// foreground terminal is reused across run_in_terminal invocations.
@@ -3034,7 +3455,8 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// assess the command output or continue the agentic tool loop, which
 		// left the agent silent after a backgrounded command finished.
 		const lastRequest = sessionRef.object.lastRequest;
-		const sendOptions: Pick<IChatSendRequestOptions, 'userSelectedModelId' | 'modeInfo' | 'userSelectedTools' | 'agentIdSilent' | 'instructionContext'> = {};
+		const sendOptions: Pick<IChatSendRequestOptions, 'userSelectedModelId' | 'modeInfo' | 'userSelectedTools' | 'agentIdSilent' | 'instructionContext'> =
+			{};
 		if (lastRequest) {
 			sendOptions.userSelectedModelId = lastRequest.modelId;
 			sendOptions.modeInfo = lastRequest.modeInfo;
@@ -3045,7 +3467,7 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			if (autoAttachEnabled) {
 				sendOptions.instructionContext = {
 					modeKind: lastRequest.modeInfo?.kind ?? ChatModeKind.Agent,
-					enabledTools: lastRequest.userSelectedTools,
+					enabledTools: lastRequest.userSelectedTools
 				};
 			}
 			if (lastRequest.userSelectedTools) {
@@ -3078,17 +3500,21 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// Proactively detect session cancellation so that all background
 		// listeners are torn down immediately, rather than waiting for the
 		// next terminal event to fire and discover the cancelled state.
-		store.add(autorun(reader => {
-			const request = sessionRef.object.lastRequestObs.read(reader);
-			if (!request?.response) {
-				return;
-			}
-			reader.store.add(request.response.onDidChange(ev => {
-				if (ev.reason === 'completedRequest' && request.response!.isCanceled) {
-					disposeNotification();
+		store.add(
+			autorun(reader => {
+				const request = sessionRef.object.lastRequestObs.read(reader);
+				if (!request?.response) {
+					return;
 				}
-			}));
-		}));
+				reader.store.add(
+					request.response.onDidChange(ev => {
+						if (ev.reason === 'completedRequest' && request.response!.isCanceled) {
+							disposeNotification();
+						}
+					})
+				);
+			})
+		);
 
 		if (outputMonitor) {
 			// Seed dedup state so that if this BG monitor was started right after the
@@ -3103,12 +3529,14 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			let lastInputNeededOutput = alreadyNotifiedInputNeededOutput ?? '';
 			let lastInputNeededNotificationTime = alreadyNotifiedInputNeededOutput !== undefined ? Date.now() : 0;
 			const bgCts = new CancellationTokenSource();
-			store.add(toDisposable(() => {
-				// Cancel before dispose so that onCancellationRequested handlers fire
-				// and pending promises (e.g. _waitForNewData) resolve properly.
-				bgCts.cancel();
-				bgCts.dispose();
-			}));
+			store.add(
+				toDisposable(() => {
+					// Cancel before dispose so that onCancellationRequested handlers fire
+					// and pending promises (e.g. _waitForNewData) resolve properly.
+					bgCts.cancel();
+					bgCts.dispose();
+				})
+			);
 			store.add(outputMonitor);
 			outputMonitor.continueMonitoringAsync(bgCts.token);
 
@@ -3116,33 +3544,97 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 			// in the background must not generate a steering message — the secret
 			// must never reach the model. Show a confirmation dialog that focuses
 			// the terminal so the user can type the secret directly.
-			store.add(this._registerSensitiveInputElicitation(
-				chatSessionResource,
-				terminalInstance,
-				outputMonitor,
-				() => {
+			store.add(
+				this._registerSensitiveInputElicitation(chatSessionResource, terminalInstance, outputMonitor, () => {
 					const execution = RunInTerminalTool._activeExecutions.get(termId);
 					execution?.dispose();
-				},
-			));
+				})
+			);
 
 			// When the output monitor detects the terminal is waiting for input,
 			// send a steering message so the agent handles it via send_to_terminal.
-			store.add(outputMonitor.onDidDetectInputNeeded(() => {
+			store.add(
+				outputMonitor.onDidDetectInputNeeded(() => {
+					if (userIsReplyingDirectly) {
+						this._logService.debug(
+							`RunInTerminalTool: Suppressing input-needed notification for terminal ${termId} because user is replying directly`
+						);
+						return;
+					}
+
+					// If the terminal has been disposed (e.g. the user closed it), the
+					// buffered output may still match an input-required pattern (for
+					// example, a pager prompt left in the scrollback). Sending an
+					// input-needed steering message in that case produces a spurious
+					// chat/tool turn even though there's no live terminal to send
+					// input to — the agent will be notified separately via the
+					// `onDisposed` listener below.
+					if (terminalInstance.isDisposed) {
+						this._logService.debug(
+							`RunInTerminalTool: Suppressing input-needed notification for terminal ${termId} because the terminal is disposed`
+						);
+						return;
+					}
+
+					if (handleSessionCancelled()) {
+						return;
+					}
+
+					const execution = RunInTerminalTool._activeExecutions.get(termId);
+					if (!execution) {
+						return;
+					}
+
+					const currentOutput = execution.getOutput();
+					const now = Date.now();
+					const isDuplicate =
+						currentOutput === lastInputNeededOutput && now - lastInputNeededNotificationTime < INPUT_NEEDED_NOTIFICATION_THROTTLE_MS;
+					if (isDuplicate) {
+						return;
+					}
+					lastInputNeededOutput = currentOutput;
+					lastInputNeededNotificationTime = now;
+					const inputAction = this._buildInputNeededSteeringText(chatSessionResource, termId, 'none');
+					const message = `[Terminal ${termId} notification: command may be waiting for input — assess the output below.]\n${inputAction}\nTerminal output:\n${currentOutput}`;
+
+					this._logService.debug(`RunInTerminalTool: Input needed in background terminal ${termId}, notifying chat session`);
+
+					this._chatService
+						.sendRequest(chatSessionResource, message, {
+							...sendOptions,
+							queue: ChatRequestQueueKind.Steering,
+							isSystemInitiated: true,
+							systemInitiatedLabel: localize('terminalAssessingOutput', '{0} may need attention', commandDisplay),
+							terminalExecutionId: termId
+						})
+						.catch(e => {
+							this._logService.warn(`RunInTerminalTool: Failed to send input-needed notification for terminal ${termId}`, e);
+						});
+				})
+			);
+		}
+
+		// When the user types directly in the terminal, dismiss any pending
+		// question carousel for this terminal so the tool invocation is
+		// unblocked and the carousel doesn't linger. Also suppress future
+		// input-needed notifications since the user is handling prompts.
+		store.add(
+			terminalInstance.onDidInputData(() => {
 				if (userIsReplyingDirectly) {
-					this._logService.debug(`RunInTerminalTool: Suppressing input-needed notification for terminal ${termId} because user is replying directly`);
 					return;
 				}
+				userIsReplyingDirectly = true;
+				this._dismissPendingCarouselsForTerminal(chatSessionResource, termId);
+			})
+		);
 
-				// If the terminal has been disposed (e.g. the user closed it), the
-				// buffered output may still match an input-required pattern (for
-				// example, a pager prompt left in the scrollback). Sending an
-				// input-needed steering message in that case produces a spurious
-				// chat/tool turn even though there's no live terminal to send
-				// input to — the agent will be notified separately via the
-				// `onDisposed` listener below.
-				if (terminalInstance.isDisposed) {
-					this._logService.debug(`RunInTerminalTool: Suppressing input-needed notification for terminal ${termId} because the terminal is disposed`);
+		store.add(sessionRef);
+
+		store.add(
+			commandDetection.onCommandFinished(command => {
+				const execution = RunInTerminalTool._activeExecutions.get(termId);
+				if (!execution) {
+					disposeNotification();
 					return;
 				}
 
@@ -3150,113 +3642,61 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 					return;
 				}
 
-				const execution = RunInTerminalTool._activeExecutions.get(termId);
-				if (!execution) {
-					return;
-				}
-
-				const currentOutput = execution.getOutput();
-				const now = Date.now();
-				const isDuplicate = currentOutput === lastInputNeededOutput && now - lastInputNeededNotificationTime < INPUT_NEEDED_NOTIFICATION_THROTTLE_MS;
-				if (isDuplicate) {
-					return;
-				}
-				lastInputNeededOutput = currentOutput;
-				lastInputNeededNotificationTime = now;
-				const inputAction = this._buildInputNeededSteeringText(chatSessionResource, termId, 'none');
-				const message = `[Terminal ${termId} notification: command may be waiting for input — assess the output below.]\n${inputAction}\nTerminal output:\n${currentOutput}`;
-
-				this._logService.debug(`RunInTerminalTool: Input needed in background terminal ${termId}, notifying chat session`);
-
-				this._chatService.sendRequest(chatSessionResource, message, {
-					...sendOptions,
-					queue: ChatRequestQueueKind.Steering,
-					isSystemInitiated: true,
-					systemInitiatedLabel: localize('terminalAssessingOutput', "{0} may need attention", commandDisplay),
-					terminalExecutionId: termId,
-				}).catch(e => {
-					this._logService.warn(`RunInTerminalTool: Failed to send input-needed notification for terminal ${termId}`, e);
-				});
-			}));
-		}
-
-		// When the user types directly in the terminal, dismiss any pending
-		// question carousel for this terminal so the tool invocation is
-		// unblocked and the carousel doesn't linger. Also suppress future
-		// input-needed notifications since the user is handling prompts.
-		store.add(terminalInstance.onDidInputData(() => {
-			if (userIsReplyingDirectly) {
-				return;
-			}
-			userIsReplyingDirectly = true;
-			this._dismissPendingCarouselsForTerminal(chatSessionResource, termId);
-		}));
-
-		store.add(sessionRef);
-
-		store.add(commandDetection.onCommandFinished(command => {
-			const execution = RunInTerminalTool._activeExecutions.get(termId);
-			if (!execution) {
+				// Dispose after first notification to avoid chatty repeated messages
+				// if the user runs additional commands via send_to_terminal.
 				disposeNotification();
-				return;
-			}
 
-			if (handleSessionCancelled()) {
-				return;
-			}
+				const exitCode = command.exitCode;
+				// A successful completion is already conveyed by "command completed";
+				// only surface an exit code in chat when it provides failure context.
+				const exitCodeText = exitCode !== undefined && exitCode !== 0 ? ` with exit code ${exitCode}` : '';
+				const currentOutput = execution.getOutput();
+				// Only dispose if the terminal is still hidden from the user. Once the
+				// user reveals it (via the "Show" link), it joins `foregroundInstances`
+				// and should persist so they can inspect/interact with it.
+				const isUserVisible = this._terminalService.foregroundInstances.includes(terminalInstance);
+				const message = isUserVisible
+					? `[Terminal ${termId} notification: command completed${exitCodeText}. Use send_to_terminal to send another command or kill_terminal to stop it.]\nTerminal output:\n${currentOutput}`
+					: `[Terminal ${termId} notification: command completed${exitCodeText}. The terminal has been cleaned up.]\nTerminal output:\n${currentOutput}`;
 
-			// Dispose after first notification to avoid chatty repeated messages
-			// if the user runs additional commands via send_to_terminal.
-			disposeNotification();
+				this._logService.debug(`RunInTerminalTool: Command completed in background terminal ${termId}, notifying chat session`);
 
-			const exitCode = command.exitCode;
-			// A successful completion is already conveyed by "command completed";
-			// only surface an exit code in chat when it provides failure context.
-			const exitCodeText = exitCode !== undefined && exitCode !== 0 ? ` with exit code ${exitCode}` : '';
-			const currentOutput = execution.getOutput();
-			// Only dispose if the terminal is still hidden from the user. Once the
-			// user reveals it (via the "Show" link), it joins `foregroundInstances`
-			// and should persist so they can inspect/interact with it.
-			const isUserVisible = this._terminalService.foregroundInstances.includes(terminalInstance);
-			const message = isUserVisible
-				? `[Terminal ${termId} notification: command completed${exitCodeText}. Use send_to_terminal to send another command or kill_terminal to stop it.]\nTerminal output:\n${currentOutput}`
-				: `[Terminal ${termId} notification: command completed${exitCodeText}. The terminal has been cleaned up.]\nTerminal output:\n${currentOutput}`;
+				this._chatService
+					.sendRequest(chatSessionResource, message, {
+						...sendOptions,
+						queue: ChatRequestQueueKind.Steering,
+						isSystemInitiated: true,
+						systemInitiatedLabel: localize('terminalCommandCompleted', '{0} completed', commandDisplay),
+						terminalExecutionId: termId
+					})
+					.catch(e => {
+						this._logService.warn(`RunInTerminalTool: Failed to send completion notification for terminal ${termId}`, e);
+					});
 
-			this._logService.debug(`RunInTerminalTool: Command completed in background terminal ${termId}, notifying chat session`);
-
-			this._chatService.sendRequest(chatSessionResource, message, {
-				...sendOptions,
-				queue: ChatRequestQueueKind.Steering,
-				isSystemInitiated: true,
-				systemInitiatedLabel: localize('terminalCommandCompleted', "{0} completed", commandDisplay),
-				terminalExecutionId: termId,
-			}).catch(e => {
-				this._logService.warn(`RunInTerminalTool: Failed to send completion notification for terminal ${termId}`, e);
-			});
-
-			// Background terminals are not reused, so dispose them once their
-			// command completes to prevent terminal accumulation across turns.
-			// Only dispose if the user hasn't revealed the terminal — once revealed
-			// it joins `foregroundInstances` and they may want to inspect its
-			// output or interact with it.
-			// Capture the output snapshot first so the progress part can still
-			// display output after the terminal instance is gone.
-			// Re-check foregroundInstances inside the callback because the user
-			// may click the "Show" link while capture is in progress.
-			this._commandArtifactCollector.capture(toolSpecificData, terminalInstance, command.id).then(() => {
-				if (this._terminalService.foregroundInstances.includes(terminalInstance)) {
-					this._logService.debug(`RunInTerminalTool: Background terminal ${termId} was revealed by user, skipping disposal`);
-					return;
-				}
-				this._logService.debug(`RunInTerminalTool: Disposing finished background terminal ${termId}`);
-				// Mark as killed so the onDisposed handler below does not
-				// send a redundant "terminal exited" steering message.
-				RunInTerminalTool._killedByTool.add(termId);
-				execution.dispose();
-				this._deleteActiveExecution(termId);
-				terminalInstance.dispose();
-			});
-		}));
+				// Background terminals are not reused, so dispose them once their
+				// command completes to prevent terminal accumulation across turns.
+				// Only dispose if the user hasn't revealed the terminal — once revealed
+				// it joins `foregroundInstances` and they may want to inspect its
+				// output or interact with it.
+				// Capture the output snapshot first so the progress part can still
+				// display output after the terminal instance is gone.
+				// Re-check foregroundInstances inside the callback because the user
+				// may click the "Show" link while capture is in progress.
+				this._commandArtifactCollector.capture(toolSpecificData, terminalInstance, command.id).then(() => {
+					if (this._terminalService.foregroundInstances.includes(terminalInstance)) {
+						this._logService.debug(`RunInTerminalTool: Background terminal ${termId} was revealed by user, skipping disposal`);
+						return;
+					}
+					this._logService.debug(`RunInTerminalTool: Disposing finished background terminal ${termId}`);
+					// Mark as killed so the onDisposed handler below does not
+					// send a redundant "terminal exited" steering message.
+					RunInTerminalTool._killedByTool.add(termId);
+					execution.dispose();
+					this._deleteActiveExecution(termId);
+					terminalInstance.dispose();
+				});
+			})
+		);
 
 		// Clean up all background resources when the terminal is disposed
 		// (e.g. user closes the terminal). Send a completion notification so
@@ -3268,60 +3708,66 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 		// onDidDisposeInstance listeners may have already removed it from
 		// _activeExecutions.
 		const executionForDisposal = RunInTerminalTool._activeExecutions.get(termId);
-		store.add(terminalInstance.onDisposed(() => {
-			// If kill_terminal is disposing this terminal, the agent will
-			// receive the output through the normal tool-result flow —
-			// skip the redundant steering message.
-			if (RunInTerminalTool._killedByTool.has(termId)) {
+		store.add(
+			terminalInstance.onDisposed(() => {
+				// If kill_terminal is disposing this terminal, the agent will
+				// receive the output through the normal tool-result flow —
+				// skip the redundant steering message.
+				if (RunInTerminalTool._killedByTool.has(termId)) {
+					disposeNotification();
+					return;
+				}
+				// During VS Code shutdown, terminals are disposed as part of
+				// normal cleanup. Suppress notifications so they don't persist
+				// as undeliverable steering messages after restart (#314791).
+				if (this._isShuttingDown) {
+					disposeNotification();
+					return;
+				}
+				// Skip steering message when user manually closed the terminal (#317059).
+				if (terminalInstance.exitReason === TerminalExitReason.User) {
+					this._logService.debug(`RunInTerminalTool: Background terminal ${termId} closed by user, suppressing steering message`);
+					disposeNotification();
+					return;
+				}
+				if (handleSessionCancelled()) {
+					return;
+				}
+				const currentOutput = executionForDisposal?.getOutput() ?? '';
+				const exitCode = terminalInstance.exitCode;
+				// Avoid reporting a successful exit code as diagnostic information in chat.
+				const exitCodeText = exitCode !== undefined && exitCode !== 0 ? ` with exit code ${exitCode}` : '';
 				disposeNotification();
-				return;
-			}
-			// During VS Code shutdown, terminals are disposed as part of
-			// normal cleanup. Suppress notifications so they don't persist
-			// as undeliverable steering messages after restart (#314791).
-			if (this._isShuttingDown) {
-				disposeNotification();
-				return;
-			}
-			// Skip steering message when user manually closed the terminal (#317059).
-			if (terminalInstance.exitReason === TerminalExitReason.User) {
-				this._logService.debug(`RunInTerminalTool: Background terminal ${termId} closed by user, suppressing steering message`);
-				disposeNotification();
-				return;
-			}
-			if (handleSessionCancelled()) {
-				return;
-			}
-			const currentOutput = executionForDisposal?.getOutput() ?? '';
-			const exitCode = terminalInstance.exitCode;
-			// Avoid reporting a successful exit code as diagnostic information in chat.
-			const exitCodeText = exitCode !== undefined && exitCode !== 0 ? ` with exit code ${exitCode}` : '';
-			disposeNotification();
-			const message = `[Terminal ${termId} notification: terminal exited${exitCodeText}. The terminal process ended before the command could complete normally; further commands cannot be sent to this terminal ID.]\nTerminal output:\n${currentOutput}`;
-			this._logService.debug(`RunInTerminalTool: Background terminal ${termId} disposed${exitCodeText}, notifying chat session`);
-			this._chatService.sendRequest(chatSessionResource, message, {
-				...sendOptions,
-				queue: ChatRequestQueueKind.Steering,
-				isSystemInitiated: true,
-				systemInitiatedLabel: localize('terminalProcessExited', "{0} terminal exited", commandDisplay),
-				terminalExecutionId: termId,
-			}).catch(e => {
-				this._logService.warn(`RunInTerminalTool: Failed to send terminal-exited notification for terminal ${termId}`, e);
-			});
-		}));
+				const message = `[Terminal ${termId} notification: terminal exited${exitCodeText}. The terminal process ended before the command could complete normally; further commands cannot be sent to this terminal ID.]\nTerminal output:\n${currentOutput}`;
+				this._logService.debug(`RunInTerminalTool: Background terminal ${termId} disposed${exitCodeText}, notifying chat session`);
+				this._chatService
+					.sendRequest(chatSessionResource, message, {
+						...sendOptions,
+						queue: ChatRequestQueueKind.Steering,
+						isSystemInitiated: true,
+						systemInitiatedLabel: localize('terminalProcessExited', '{0} terminal exited', commandDisplay),
+						terminalExecutionId: termId
+					})
+					.catch(e => {
+						this._logService.warn(`RunInTerminalTool: Failed to send terminal-exited notification for terminal ${termId}`, e);
+					});
+			})
+		);
 
 		// When a checkpoint is restored, requests are removed from the model.
 		// Cancel the background notification and dispose the terminal so that
 		// background processes don't outlive the rolled-back session state.
-		store.add(sessionRef.object.onDidChange(e => {
-			if (e.kind === 'removeRequest') {
-				this._logService.debug(`RunInTerminalTool: Request removed from session, cleaning up background terminal ${termId}`);
-				RunInTerminalTool._activeExecutions.get(termId)?.dispose();
-				this._deleteActiveExecution(termId);
-				disposeNotification();
-				terminalInstance.dispose();
-			}
-		}));
+		store.add(
+			sessionRef.object.onDidChange(e => {
+				if (e.kind === 'removeRequest') {
+					this._logService.debug(`RunInTerminalTool: Request removed from session, cleaning up background terminal ${termId}`);
+					RunInTerminalTool._activeExecutions.get(termId)?.dispose();
+					this._deleteActiveExecution(termId);
+					disposeNotification();
+					terminalInstance.dispose();
+				}
+			})
+		);
 
 		this._backgroundNotifications.set(notificationKey, store);
 	}
@@ -3400,7 +3846,7 @@ class ActiveTerminalExecution extends Disposable implements IActiveTerminalExecu
 		toolTerminal: IToolTerminal,
 		commandDetection: ICommandDetectionCapability,
 		isBackground: boolean,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 		this._toolTerminal = toolTerminal;
@@ -3410,21 +3856,32 @@ class ActiveTerminalExecution extends Disposable implements IActiveTerminalExecu
 		// Create and register the strategy for disposal to clean up its internal resources
 		this.strategy = this._register(this._createStrategy(commandDetection));
 
-		this._register(this.strategy.onDidCreateStartMarker(marker => {
-			if (marker) {
-				// Don't register marker - strategy already manages its lifecycle
-				this._startMarker = marker;
-			}
-		}));
+		this._register(
+			this.strategy.onDidCreateStartMarker(marker => {
+				if (marker) {
+					// Don't register marker - strategy already manages its lifecycle
+					this._startMarker = marker;
+				}
+			})
+		);
 	}
 
 	private _createStrategy(commandDetection: ICommandDetectionCapability): ITerminalExecuteStrategy {
 		const isSyncMode = !this._isBackground;
 		switch (this._toolTerminal.shellIntegrationQuality) {
 			case ShellIntegrationQuality.None:
-				return this._instantiationService.createInstance(NoneExecuteStrategy, this._toolTerminal.instance, () => this._toolTerminal.receivedUserInput ?? false);
+				return this._instantiationService.createInstance(
+					NoneExecuteStrategy,
+					this._toolTerminal.instance,
+					() => this._toolTerminal.receivedUserInput ?? false
+				);
 			case ShellIntegrationQuality.Basic:
-				return this._instantiationService.createInstance(BasicExecuteStrategy, this._toolTerminal.instance, () => this._toolTerminal.receivedUserInput ?? false, commandDetection);
+				return this._instantiationService.createInstance(
+					BasicExecuteStrategy,
+					this._toolTerminal.instance,
+					() => this._toolTerminal.receivedUserInput ?? false,
+					commandDetection
+				);
 			case ShellIntegrationQuality.Rich:
 				return this._instantiationService.createInstance(RichExecuteStrategy, this._toolTerminal.instance, commandDetection, isSyncMode);
 		}
@@ -3471,11 +3928,12 @@ class ActiveTerminalExecution extends Disposable implements IActiveTerminalExecu
 }
 
 class RestoredTerminalExecution extends Disposable implements IActiveTerminalExecution {
-	readonly completionPromise: Promise<ITerminalExecuteStrategyResult> = Promise.resolve({ output: undefined, error: 'restoredTerminalExecutionNotAwaitable' });
+	readonly completionPromise: Promise<ITerminalExecuteStrategyResult> = Promise.resolve({
+		output: undefined,
+		error: 'restoredTerminalExecutionNotAwaitable'
+	});
 
-	constructor(
-		readonly instance: ITerminalInstance,
-	) {
+	constructor(readonly instance: ITerminalInstance) {
 		super();
 	}
 
@@ -3485,7 +3943,6 @@ class RestoredTerminalExecution extends Disposable implements IActiveTerminalExe
 }
 
 export class TerminalProfileFetcher {
-
 	private static readonly _posixShellFallbacks = ['/bin/bash', '/usr/bin/bash', '/bin/sh'];
 
 	readonly osBackend: Promise<OperatingSystem>;
@@ -3495,7 +3952,7 @@ export class TerminalProfileFetcher {
 		@ITerminalProfileResolverService private readonly _terminalProfileResolverService: ITerminalProfileResolverService,
 		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
 		@IFileService private readonly _fileService: IFileService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		this.osBackend = this._remoteAgentService.getEnvironment().then(remoteEnv => remoteEnv?.os ?? OS);
 	}
@@ -3529,7 +3986,7 @@ export class TerminalProfileFetcher {
 			return {
 				...defaultProfile,
 				path: '/bin/bash',
-				profileName: 'bash',
+				profileName: 'bash'
 			};
 		}
 
@@ -3546,7 +4003,7 @@ export class TerminalProfileFetcher {
 						...defaultProfile,
 						path: fallbackPath,
 						profileName: basename(fallbackPath),
-						icon: undefined,
+						icon: undefined
 					};
 				}
 			}
@@ -3559,9 +4016,7 @@ export class TerminalProfileFetcher {
 	private async _shellExists(shellPath: string): Promise<boolean> {
 		try {
 			const remoteAuthority = this._remoteAgentService.getConnection()?.remoteAuthority;
-			const resource = remoteAuthority
-				? URI.file(shellPath).with({ scheme: 'vscode-remote', authority: remoteAuthority })
-				: URI.file(shellPath);
+			const resource = remoteAuthority ? URI.file(shellPath).with({ scheme: 'vscode-remote', authority: remoteAuthority }) : URI.file(shellPath);
 			return await this._fileService.exists(resource);
 		} catch {
 			return false;

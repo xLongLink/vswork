@@ -16,7 +16,6 @@ import { CustomExecution, Task, TaskScope } from '../../common/extHostTypes.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('ExtHostTask', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestExtHostTask extends WorkerExtHostTask {
@@ -31,17 +30,27 @@ suite('ExtHostTask', () => {
 	}
 
 	function createTaskService(provider: vscode.TaskProvider, createTaskId: () => Promise<string> = async () => 'task-id'): TestExtHostTask {
-		const proxy = new class extends mock<MainThreadTaskShape>() {
-			override async $registerSupportedExecutions(): Promise<void> { }
-			override $registerTaskSystem(): void { }
-			override async $registerTaskProvider(): Promise<void> { }
-			override async $unregisterTaskProvider(): Promise<void> { }
-			override $createTaskId(): Promise<string> { return createTaskId(); }
-		};
-		const service = store.add(new TestExtHostTask(
-			SingleProxyRPCProtocol(proxy), undefined!, undefined!, undefined!, undefined!, undefined!,
-			store.add(new NullLogService()), undefined!
-		));
+		const proxy = new (class extends mock<MainThreadTaskShape>() {
+			override async $registerSupportedExecutions(): Promise<void> {}
+			override $registerTaskSystem(): void {}
+			override async $registerTaskProvider(): Promise<void> {}
+			override async $unregisterTaskProvider(): Promise<void> {}
+			override $createTaskId(): Promise<string> {
+				return createTaskId();
+			}
+		})();
+		const service = store.add(
+			new TestExtHostTask(
+				SingleProxyRPCProtocol(proxy),
+				undefined!,
+				undefined!,
+				undefined!,
+				undefined!,
+				undefined!,
+				store.add(new NullLogService()),
+				undefined!
+			)
+		);
 		store.add(service.registerTaskProvider(nullExtensionDescription, 'test', provider));
 		return service;
 	}
@@ -58,21 +67,41 @@ suite('ExtHostTask', () => {
 				},
 				resolveTask: () => undefined
 			});
-			const result = await raceTimeout(service.$provideTasks(0, {}).then(() => undefined, error => error), 100);
+			const result = await raceTimeout(
+				service.$provideTasks(0, {}).then(
+					() => undefined,
+					error => error
+				),
+				100
+			);
 			assert.strictEqual(result, expected);
 		});
 	}
 
 	function customTask(): Task {
-		return new Task({ type: 'test' }, TaskScope.Workspace, 'test', 'test', new CustomExecution(async () => {
-			throw new Error('Discovery must not execute the task');
-		}));
+		return new Task(
+			{ type: 'test' },
+			TaskScope.Workspace,
+			'test',
+			'test',
+			new CustomExecution(async () => {
+				throw new Error('Discovery must not execute the task');
+			})
+		);
 	}
 
 	test('propagates task ID failures', async () => {
 		const expected = new Error('task ID failed');
-		const service = createTaskService({ provideTasks: () => [customTask()], resolveTask: () => undefined }, async () => { throw expected; });
-		const result = await raceTimeout(service.$provideTasks(0, { test: true }).then(() => undefined, error => error), 100);
+		const service = createTaskService({ provideTasks: () => [customTask()], resolveTask: () => undefined }, async () => {
+			throw expected;
+		});
+		const result = await raceTimeout(
+			service.$provideTasks(0, { test: true }).then(
+				() => undefined,
+				error => error
+			),
+			100
+		);
 		assert.strictEqual(result, expected);
 	});
 

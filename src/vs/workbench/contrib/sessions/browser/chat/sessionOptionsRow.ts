@@ -59,7 +59,6 @@ export interface ISessionOptionsRowOptions {
  * groups into a tray with a disclosure toggle. Keyboard users move through the row with the arrow keys.
  */
 export class SessionOptionsRow extends Disposable {
-
 	/** Collapsible session options that follow the primary pickers. */
 	readonly details: HTMLElement;
 	/** Hosts the composer's repository controls in the row. */
@@ -67,23 +66,21 @@ export class SessionOptionsRow extends Disposable {
 	readonly toggle: Button;
 	private readonly _responsiveLayout: ChatInputPickerResponsiveLayout;
 
-	constructor(
-		row: HTMLElement,
-		container: HTMLElement,
-		options: ISessionOptionsRowOptions,
-	) {
+	constructor(row: HTMLElement, container: HTMLElement, options: ISessionOptionsRowOptions) {
 		super();
-		const sessionOptions = this.details = dom.append(row, dom.$('.new-chat-session-options-details'));
+		const sessionOptions = (this.details = dom.append(row, dom.$('.new-chat-session-options-details')));
 		sessionOptions.id = `new-chat-session-options-${++sessionOptionsIdPool}`;
 		this.repositoryControlsHost = dom.append(sessionOptions, dom.$('.new-chat-repository-controls-host'));
-		const toggle = this.toggle = this._register(new Button(row, {
-			...defaultButtonStyles,
-			hoverDelegate: options.hoverDelegate ?? getDefaultHoverDelegate('element'),
-			buttonBackground: undefined,
-			buttonHoverBackground: undefined,
-			buttonForeground: undefined,
-			buttonBorder: undefined,
-		}));
+		const toggle = (this.toggle = this._register(
+			new Button(row, {
+				...defaultButtonStyles,
+				hoverDelegate: options.hoverDelegate ?? getDefaultHoverDelegate('element'),
+				buttonBackground: undefined,
+				buttonHoverBackground: undefined,
+				buttonForeground: undefined,
+				buttonBorder: undefined
+			})
+		));
 		toggle.element.classList.add('new-chat-session-options-toggle');
 		toggle.element.setAttribute('aria-controls', sessionOptions.id);
 		this._register(toggle.onDidClick(() => options.setExpanded(!options.expanded.get())));
@@ -91,119 +88,145 @@ export class SessionOptionsRow extends Disposable {
 			const controls: HTMLElement[] = [];
 			const walker = row.ownerDocument.createTreeWalker(row, NodeFilter.SHOW_ELEMENT);
 			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-				if (dom.isHTMLElement(node) && node.role === 'button'
-					&& (includeDisabled || (node.getAttribute('aria-disabled') !== 'true' && !node.closest('.disabled')))
-					&& !node.closest('[hidden], [inert], .loading, .resolving')
-					&& node.checkVisibility()) {
+				if (
+					dom.isHTMLElement(node) &&
+					node.role === 'button' &&
+					(includeDisabled || (node.getAttribute('aria-disabled') !== 'true' && !node.closest('.disabled'))) &&
+					!node.closest('[hidden], [inert], .loading, .resolving') &&
+					node.checkVisibility()
+				) {
 					controls.push(node);
 				}
 			}
 			return controls;
 		};
-		this._register(dom.addDisposableListener(row, dom.EventType.KEY_DOWN, event => {
-			if (event.altKey || event.ctrlKey || event.metaKey || !['Tab', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
-				return;
-			}
-			const controls = getRowControls(event.key !== 'Tab');
-			const activeElement = dom.getActiveElement();
-			const index = controls.findIndex(control => control === activeElement);
-			if (index < 0) {
-				return;
-			}
-			const previous = event.key === 'ArrowLeft' || (event.key === 'Tab' && event.shiftKey);
-			const nextIndex = index + (previous ? -1 : 1);
-			if (event.key === 'Tab' && (nextIndex < 0 || nextIndex >= controls.length)) {
-				return;
-			}
-			dom.EventHelper.stop(event, true);
-			controls[(nextIndex + controls.length) % controls.length].focus();
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				row,
+				dom.EventType.KEY_DOWN,
+				event => {
+					if (event.altKey || event.ctrlKey || event.metaKey || !['Tab', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+						return;
+					}
+					const controls = getRowControls(event.key !== 'Tab');
+					const activeElement = dom.getActiveElement();
+					const index = controls.findIndex(control => control === activeElement);
+					if (index < 0) {
+						return;
+					}
+					const previous = event.key === 'ArrowLeft' || (event.key === 'Tab' && event.shiftKey);
+					const nextIndex = index + (previous ? -1 : 1);
+					if (event.key === 'Tab' && (nextIndex < 0 || nextIndex >= controls.length)) {
+						return;
+					}
+					dom.EventHelper.stop(event, true);
+					controls[(nextIndex + controls.length) % controls.length].focus();
+				},
+				true
+			)
+		);
 		const iconOnlyPickers = options.iconOnlyPickers;
-		const getIconOnlyPickerIds = (): ReadonlySet<string> => iconOnlyPickers
-			? iconOnlyPickers.iconOnlyPickerIds.get()
-			: new Set();
-		const responsiveLayout = this._responsiveLayout = this._register(new ChatInputPickerResponsiveLayout(options.user, container, {
-			usePreferredWidth: true,
-			getItems: () => {
-				const iconOnlyPickerIds = getIconOnlyPickerIds();
-				return getLabeledPickerResponsiveItems(row).map(item => {
-					const pickerId = item.element && iconOnlyPickerIds.size ? iconOnlyPickers?.getPickerId(item.element) : undefined;
-					const iconOnly = !!pickerId && iconOnlyPickerIds.has(pickerId);
-					return item.element && sessionOptions.contains(item.element) ? {
-						...item,
-						setCompact: compact => item.setCompact(compact || iconOnly),
-					} : {
-						...item,
-						// Keep primary controls outside the options tray fully labeled unless the user collapsed them.
-						setCompact: () => {
-							if (iconOnly || item.isCompact()) {
-								item.setCompact(iconOnly);
-							}
-						},
-					};
-				});
-			},
-		}));
+		const getIconOnlyPickerIds = (): ReadonlySet<string> => (iconOnlyPickers ? iconOnlyPickers.iconOnlyPickerIds.get() : new Set());
+		const responsiveLayout = (this._responsiveLayout = this._register(
+			new ChatInputPickerResponsiveLayout(options.user, container, {
+				usePreferredWidth: true,
+				getItems: () => {
+					const iconOnlyPickerIds = getIconOnlyPickerIds();
+					return getLabeledPickerResponsiveItems(row).map(item => {
+						const pickerId = item.element && iconOnlyPickerIds.size ? iconOnlyPickers?.getPickerId(item.element) : undefined;
+						const iconOnly = !!pickerId && iconOnlyPickerIds.has(pickerId);
+						return item.element && sessionOptions.contains(item.element)
+							? {
+									...item,
+									setCompact: compact => item.setCompact(compact || iconOnly)
+								}
+							: {
+									...item,
+									// Keep primary controls outside the options tray fully labeled unless the user collapsed them.
+									setCompact: () => {
+										if (iconOnly || item.isCompact()) {
+											item.setCompact(iconOnly);
+										}
+									}
+								};
+					});
+				}
+			})
+		));
 		if (iconOnlyPickers) {
-			this._register(dom.addDisposableListener(row, dom.EventType.CONTEXT_MENU, event => {
-				const target = event.target;
-				if (!dom.isHTMLElement(target)) {
-					return;
-				}
-				// The innermost picker under the pointer; its own context menu is replaced by one that also collapses it.
-				const picker = findLast(getLabeledPickerResponsiveItems(row), item => !!item.element?.contains(target));
-				const pickerId = picker?.element && iconOnlyPickers.getPickerId(picker.element);
-				if (!pickerId && target !== row && target !== sessionOptions && !toggle.element.contains(target)) {
-					return;
-				}
-				dom.EventHelper.stop(event, true);
-				iconOnlyPickers.showContextMenu(pickerId, new StandardMouseEvent(dom.getWindow(row), event));
-			}, true));
+			this._register(
+				dom.addDisposableListener(
+					row,
+					dom.EventType.CONTEXT_MENU,
+					event => {
+						const target = event.target;
+						if (!dom.isHTMLElement(target)) {
+							return;
+						}
+						// The innermost picker under the pointer; its own context menu is replaced by one that also collapses it.
+						const picker = findLast(getLabeledPickerResponsiveItems(row), item => !!item.element?.contains(target));
+						const pickerId = picker?.element && iconOnlyPickers.getPickerId(picker.element);
+						if (!pickerId && target !== row && target !== sessionOptions && !toggle.element.contains(target)) {
+							return;
+						}
+						dom.EventHelper.stop(event, true);
+						iconOnlyPickers.showContextMenu(pickerId, new StandardMouseEvent(dom.getWindow(row), event));
+					},
+					true
+				)
+			);
 		}
-		this._register(autorun(reader => {
-			iconOnlyPickers?.iconOnlyPickerIds.read(reader);
-			const screenReaderOptimized = options.screenReaderOptimized.read(reader);
-			const hasDetails = options.hasDetails?.read(reader) ?? true;
-			// Screen reader users should never have the options collapsed out of the accessibility
-			// tree: keep the tray expanded and drop the disclosure toggle entirely.
-			const disclosureAvailable = !screenReaderOptimized && hasDetails && (iconOnlyPickers?.showOptionsToggle.read(reader) ?? true);
-			const expanded = options.expanded.read(reader);
-			const collapsed = disclosureAvailable && !expanded;
-			if (collapsed) {
-				options.onDidCollapse?.();
-			}
-			// When collapsed, keep the repository and harness pickers as an always-available icon
-			// rail (labels hidden) unless the user has opted to hide them entirely.
-			const iconRail = collapsed && options.collapsedShowIcons.read(reader);
-			const showDetails = hasDetails && (!disclosureAvailable || expanded || iconRail);
-			row.classList.add('new-chat-session-options');
-			sessionOptions.classList.toggle('collapsed-icon-rail', iconRail);
-			const toggleHadFocus = toggle.element === dom.getActiveElement();
-			toggle.element.hidden = !disclosureAvailable;
-			if (toggle.element.hidden && toggleHadFocus) {
-				getRowControls().find(control => control !== toggle.element)?.focus();
-			}
-			if (!showDetails && sessionOptions.contains(dom.getActiveElement())) {
-				if (!toggle.element.hidden) {
-					toggle.focus();
-				} else {
-					// No toggle to land on (the options went away entirely): the nearest primary picker instead.
-					getRowControls().reverse().find(control => !sessionOptions.contains(control) && control !== toggle.element)?.focus();
+		this._register(
+			autorun(reader => {
+				iconOnlyPickers?.iconOnlyPickerIds.read(reader);
+				const screenReaderOptimized = options.screenReaderOptimized.read(reader);
+				const hasDetails = options.hasDetails?.read(reader) ?? true;
+				// Screen reader users should never have the options collapsed out of the accessibility
+				// tree: keep the tray expanded and drop the disclosure toggle entirely.
+				const disclosureAvailable = !screenReaderOptimized && hasDetails && (iconOnlyPickers?.showOptionsToggle.read(reader) ?? true);
+				const expanded = options.expanded.read(reader);
+				const collapsed = disclosureAvailable && !expanded;
+				if (collapsed) {
+					options.onDidCollapse?.();
 				}
-			}
-			sessionOptions.inert = !showDetails;
-			sessionOptions.hidden = !showDetails;
-			toggle.icon = expanded ? Codicon.chevronLeftCompact : Codicon.chevronRightCompact;
-			toggle.element.setAttribute('aria-expanded', String(expanded));
-			const label = expanded
-				? localize('newSessionOptions.collapse', "Hide Session Options")
-				: localize('newSessionOptions.expand', "Show Session Options");
-			toggle.setAriaLabel(label);
-			toggle.setTitle(label);
-			// Re-measure so labels compact or restore for the new expanded/rail state.
-			responsiveLayout.layout();
-			options.onDidChangeLayout?.();
-		}));
+				// When collapsed, keep the repository and harness pickers as an always-available icon
+				// rail (labels hidden) unless the user has opted to hide them entirely.
+				const iconRail = collapsed && options.collapsedShowIcons.read(reader);
+				const showDetails = hasDetails && (!disclosureAvailable || expanded || iconRail);
+				row.classList.add('new-chat-session-options');
+				sessionOptions.classList.toggle('collapsed-icon-rail', iconRail);
+				const toggleHadFocus = toggle.element === dom.getActiveElement();
+				toggle.element.hidden = !disclosureAvailable;
+				if (toggle.element.hidden && toggleHadFocus) {
+					getRowControls()
+						.find(control => control !== toggle.element)
+						?.focus();
+				}
+				if (!showDetails && sessionOptions.contains(dom.getActiveElement())) {
+					if (!toggle.element.hidden) {
+						toggle.focus();
+					} else {
+						// No toggle to land on (the options went away entirely): the nearest primary picker instead.
+						getRowControls()
+							.reverse()
+							.find(control => !sessionOptions.contains(control) && control !== toggle.element)
+							?.focus();
+					}
+				}
+				sessionOptions.inert = !showDetails;
+				sessionOptions.hidden = !showDetails;
+				toggle.icon = expanded ? Codicon.chevronLeftCompact : Codicon.chevronRightCompact;
+				toggle.element.setAttribute('aria-expanded', String(expanded));
+				const label = expanded
+					? localize('newSessionOptions.collapse', 'Hide Session Options')
+					: localize('newSessionOptions.expand', 'Show Session Options');
+				toggle.setAriaLabel(label);
+				toggle.setTitle(label);
+				// Re-measure so labels compact or restore for the new expanded/rail state.
+				responsiveLayout.layout();
+				options.onDidChangeLayout?.();
+			})
+		);
 	}
 
 	/** Re-measures the row so labels compact or restore, e.g. after a picker was added. */

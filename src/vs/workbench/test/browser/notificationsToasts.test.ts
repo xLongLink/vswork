@@ -17,7 +17,6 @@ import { workbenchInstantiationService } from './workbenchTestServices.js';
 import { DEFAULT_NOTIFICATION_ROW_HEIGHT, setNotificationRowHeight } from '../../browser/parts/notifications/notificationsViewer.js';
 
 suite('NotificationsToasts', () => {
-
 	suiteSetup(async () => {
 		const warmupDisposables = new DisposableStore();
 		try {
@@ -33,7 +32,10 @@ suite('NotificationsToasts', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => setNotificationRowHeight(DEFAULT_NOTIFICATION_ROW_HEIGHT));
 
-	async function createToasts(testDisposables: Pick<DisposableStore, 'add'> = disposables, sessions = false): Promise<{
+	async function createToasts(
+		testDisposables: Pick<DisposableStore, 'add'> = disposables,
+		sessions = false
+	): Promise<{
 		readonly container: HTMLElement;
 		readonly model: NotificationsModel;
 		readonly toasts: NotificationsToasts;
@@ -51,11 +53,13 @@ suite('NotificationsToasts', () => {
 		const configuration = new TestConfigurationService();
 		instantiationService.stub(IConfigurationService, configuration);
 		const model = testDisposables.add(new NotificationsModel());
-		testDisposables.add(toDisposable(() => {
-			for (const notification of [...model.notifications]) {
-				notification.close();
-			}
-		}));
+		testDisposables.add(
+			toDisposable(() => {
+				for (const notification of [...model.notifications]) {
+					notification.close();
+				}
+			})
+		);
 
 		const toasts = testDisposables.add(instantiationService.createInstance(NotificationsToasts, container, model));
 		// Avoid viewport-dependent hiding because these tests assert scheduled toast counts.
@@ -91,7 +95,7 @@ suite('NotificationsToasts', () => {
 				left: Math.round(bounds.left - workbench.left),
 				right: Math.round(workbench.right - bounds.right),
 				listWidth: Math.round(list.getBoundingClientRect().width),
-				buttonClickable: document.elementFromPoint(workbench.right - 17, workbench.bottom - 17) === button,
+				buttonClickable: document.elementFromPoint(workbench.right - 17, workbench.bottom - 17) === button
 			};
 		};
 		const absent = geometry();
@@ -108,7 +112,7 @@ suite('NotificationsToasts', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([key]),
 				change: { keys: [key], overrides: [] },
-				affectsConfiguration: candidate => candidate === key,
+				affectsConfiguration: candidate => candidate === key
 			});
 		};
 		await setPosition(NotificationsPosition.BOTTOM_LEFT);
@@ -132,17 +136,20 @@ suite('NotificationsToasts', () => {
 		await Promise.resolve();
 		const regularWorkbench = geometry();
 
-		assert.deepStrictEqual({ absent, docked, largerDocked, left, top, wide, wideAbsent, dockedAgain, regularWorkbench }, {
-			absent: { left: 5, right: 3, listWidth: 374, buttonClickable: false },
-			docked: { left: 5, right: 37, listWidth: 340, buttonClickable: true },
-			largerDocked: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			left: { left: 3, right: 57, listWidth: 322, buttonClickable: true },
-			top: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			wide: { left: 287, right: 55, listWidth: 450, buttonClickable: true },
-			wideAbsent: { left: 339, right: 3, listWidth: 450, buttonClickable: true },
-			dockedAgain: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
-			regularWorkbench: { left: 5, right: 3, listWidth: 374, buttonClickable: false },
-		});
+		assert.deepStrictEqual(
+			{ absent, docked, largerDocked, left, top, wide, wideAbsent, dockedAgain, regularWorkbench },
+			{
+				absent: { left: 5, right: 3, listWidth: 374, buttonClickable: false },
+				docked: { left: 5, right: 37, listWidth: 340, buttonClickable: true },
+				largerDocked: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
+				left: { left: 3, right: 57, listWidth: 322, buttonClickable: true },
+				top: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
+				wide: { left: 287, right: 55, listWidth: 450, buttonClickable: true },
+				wideAbsent: { left: 339, right: 3, listWidth: 450, buttonClickable: true },
+				dockedAgain: { left: 5, right: 55, listWidth: 322, buttonClickable: true },
+				regularWorkbench: { left: 5, right: 3, listWidth: 374, buttonClickable: false }
+			}
+		);
 	});
 
 	test('shows one toast for rapidly added duplicate notifications', async () => {
@@ -160,20 +167,23 @@ suite('NotificationsToasts', () => {
 		};
 
 		await toastVisible;
-		assert.deepStrictEqual({
-			beforeAnimationFrame,
-			notifications: model.notifications.length,
-			toasts: container.querySelectorAll('.notification-toast-container').length,
-			visible: toasts.isVisible
-		}, {
-			beforeAnimationFrame: {
-				notifications: 1,
-				toasts: 0
+		assert.deepStrictEqual(
+			{
+				beforeAnimationFrame,
+				notifications: model.notifications.length,
+				toasts: container.querySelectorAll('.notification-toast-container').length,
+				visible: toasts.isVisible
 			},
-			notifications: 1,
-			toasts: 1,
-			visible: true
-		});
+			{
+				beforeAnimationFrame: {
+					notifications: 1,
+					toasts: 0
+				},
+				notifications: 1,
+				toasts: 1,
+				visible: true
+			}
+		);
 	});
 
 	test('limits rapidly added distinct notification toasts', async () => {
@@ -186,15 +196,18 @@ suite('NotificationsToasts', () => {
 
 		await toastVisible;
 
-		assert.deepStrictEqual({
-			notifications: model.notifications.length,
-			toasts: container.querySelectorAll('.notification-toast-container').length,
-			visible: toasts.isVisible
-		}, {
-			notifications: 15,
-			toasts: 3,
-			visible: true
-		});
+		assert.deepStrictEqual(
+			{
+				notifications: model.notifications.length,
+				toasts: container.querySelectorAll('.notification-toast-container').length,
+				visible: toasts.isVisible
+			},
+			{
+				notifications: 15,
+				toasts: 3,
+				visible: true
+			}
+		);
 	});
 
 	test('does not show a pending notification removed before rendering', async () => {
@@ -205,15 +218,18 @@ suite('NotificationsToasts', () => {
 		await Promise.resolve();
 		await flushAnimationFrame();
 
-		assert.deepStrictEqual({
-			notifications: model.notifications.length,
-			toasts: container.querySelectorAll('.notification-toast-container').length,
-			visible: toasts.isVisible
-		}, {
-			notifications: 0,
-			toasts: 0,
-			visible: false
-		});
+		assert.deepStrictEqual(
+			{
+				notifications: model.notifications.length,
+				toasts: container.querySelectorAll('.notification-toast-container').length,
+				visible: toasts.isVisible
+			},
+			{
+				notifications: 0,
+				toasts: 0,
+				visible: false
+			}
+		);
 	});
 
 	test('recalculates visible toasts when row height changes', async () => {
@@ -250,10 +266,17 @@ suite('NotificationsToasts', () => {
 		const standardVisibleToasts = container.querySelectorAll('.notification-toast-container').length;
 		setNotificationRowHeight(34);
 
-		assert.deepStrictEqual({ foundCompactFitHeight: typeof compactFitHeight === 'number', standardVisibleToasts, compactVisibleToasts: container.querySelectorAll('.notification-toast-container').length }, {
-			foundCompactFitHeight: true,
-			standardVisibleToasts: 1,
-			compactVisibleToasts: 2
-		});
+		assert.deepStrictEqual(
+			{
+				foundCompactFitHeight: typeof compactFitHeight === 'number',
+				standardVisibleToasts,
+				compactVisibleToasts: container.querySelectorAll('.notification-toast-container').length
+			},
+			{
+				foundCompactFitHeight: true,
+				standardVisibleToasts: 1,
+				compactVisibleToasts: 2
+			}
+		);
 	});
 });

@@ -52,16 +52,32 @@ import { AICustomizationManagementSection } from '../common/aiCustomizationWorks
 import { IAgentPlugin, IAgentPluginService } from '../common/plugins/agentPluginService.js';
 import { isContributionEnabled } from '../common/enablement.js';
 import { IPluginInstallService } from '../common/plugins/pluginInstallService.js';
-import { hasSourceChanged, IMarketplacePlugin, IPluginMarketplaceService, isMarketplacePluginRecommended, isPluginSourceSupported } from '../common/plugins/pluginMarketplaceService.js';
+import {
+	hasSourceChanged,
+	IMarketplacePlugin,
+	IPluginMarketplaceService,
+	isMarketplacePluginRecommended,
+	isPluginSourceSupported
+} from '../common/plugins/pluginMarketplaceService.js';
 import { AgentPluginEditorInput } from './agentPluginEditor/agentPluginEditorInput.js';
-import { AgentPluginItemKind, findInstalledMarketplacePlugin, IAgentPluginItem, IInstalledPluginItem, IMarketplacePluginItem } from './agentPluginEditor/agentPluginItems.js';
+import {
+	AgentPluginItemKind,
+	findInstalledMarketplacePlugin,
+	IAgentPluginItem,
+	IInstalledPluginItem,
+	IMarketplacePluginItem
+} from './agentPluginEditor/agentPluginItems.js';
 import { getInstalledPluginContextMenuActions, InstallPluginAction, OpenPluginReadmeAction } from './agentPluginActions.js';
 import { HasInstalledAgentPluginsContext, InstalledAgentPluginsViewId, RefreshAgentPluginMarketplacesCommandId } from './chat.js';
 import { CustomizationMarketplaceWelcome } from './aiCustomization/customizationMarketplaceWelcome.js';
 
 //#region Item model
 
-function installedPluginToItem(plugin: IAgentPlugin, labelService: ILabelService, outdated?: IObservable<IMarketplacePlugin | undefined>): IInstalledPluginItem {
+function installedPluginToItem(
+	plugin: IAgentPlugin,
+	labelService: ILabelService,
+	outdated?: IObservable<IMarketplacePlugin | undefined>
+): IInstalledPluginItem {
 	const name = plugin.label;
 	const description = plugin.fromMarketplace?.description ?? labelService.getUriLabel(dirname(plugin.uri), { relative: true });
 	const marketplace = plugin.fromMarketplace?.marketplace;
@@ -79,7 +95,7 @@ function marketplacePluginToItem(plugin: IMarketplacePlugin): IMarketplacePlugin
 		marketplace: plugin.marketplace,
 		marketplaceReference: plugin.marketplaceReference,
 		marketplaceType: plugin.marketplaceType,
-		readmeUri: plugin.readmeUri,
+		readmeUri: plugin.readmeUri
 	};
 }
 
@@ -94,9 +110,9 @@ class UpdatePluginAction extends Action {
 
 	constructor(
 		private readonly liveMarketplacePlugin: IMarketplacePlugin,
-		@IPluginInstallService private readonly pluginInstallService: IPluginInstallService,
+		@IPluginInstallService private readonly pluginInstallService: IPluginInstallService
 	) {
-		super(UpdatePluginAction.ID, localize('update', "Update"), 'extension-action label filled-label prominent install');
+		super(UpdatePluginAction.ID, localize('update', 'Update'), 'extension-action label filled-label prominent install');
 	}
 
 	override async run(): Promise<void> {
@@ -112,10 +128,10 @@ class ManagePluginAction extends Action {
 
 	constructor(
 		private readonly getActionGroups: () => IAction[][],
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(ManagePluginAction.ID, '', ManagePluginAction.CLASS, true);
-		this.tooltip = localize('manage', "Manage");
+		this.tooltip = localize('manage', 'Manage');
 	}
 
 	createActionViewItem(options: IActionViewItemOptions): DropDownActionViewItem {
@@ -132,7 +148,7 @@ class DropDownActionViewItem extends ActionViewItem {
 	constructor(
 		action: IAction,
 		options: IActionViewItemOptions,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super(null, action, { ...options, icon: true, label: false });
 	}
@@ -148,7 +164,7 @@ class DropDownActionViewItem extends ActionViewItem {
 		this.contextMenuService.showContextMenu({
 			...getWorkbenchMenuMotionContextMenuOptions(this.element),
 			getActions: () => actions,
-			onHide: () => disposeIfDisposable(actions),
+			onHide: () => disposeIfDisposable(actions)
 		});
 	}
 }
@@ -168,13 +184,10 @@ interface IAgentPluginTemplateData {
 }
 
 class AgentPluginRenderer implements IPagedRenderer<IAgentPluginItem, IAgentPluginTemplateData> {
-
 	static readonly templateId = 'agentPlugin';
 	readonly templateId = AgentPluginRenderer.templateId;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	renderTemplate(root: HTMLElement): IAgentPluginTemplateData {
 		const element = dom.append(root, dom.$('.agent-plugin-item.extension-list-item'));
@@ -213,9 +226,14 @@ class AgentPluginRenderer implements IPagedRenderer<IAgentPluginItem, IAgentPlug
 		data.name.textContent = element.name;
 		data.description.textContent = element.description;
 
-		data.elementDisposables.push(autorun(reader => {
-			data.root.classList.toggle('disabled', element.kind === AgentPluginItemKind.Installed && !isContributionEnabled(element.plugin.enablement.read(reader)));
-		}));
+		data.elementDisposables.push(
+			autorun(reader => {
+				data.root.classList.toggle(
+					'disabled',
+					element.kind === AgentPluginItemKind.Installed && !isContributionEnabled(element.plugin.enablement.read(reader))
+				);
+			})
+		);
 
 		const updateActions = (reader: IReaderWithStore) => {
 			data.actionbar.clear();
@@ -233,8 +251,9 @@ class AgentPluginRenderer implements IPagedRenderer<IAgentPluginItem, IAgentPlug
 					reader.store.add(updateAction);
 					actions.push(updateAction);
 				}
-				const manageAction = this.instantiationService.createInstance(ManagePluginAction,
-					() => getInstalledPluginContextMenuActions(element.plugin, this.instantiationService));
+				const manageAction = this.instantiationService.createInstance(ManagePluginAction, () =>
+					getInstalledPluginContextMenuActions(element.plugin, this.instantiationService)
+				);
 				reader.store.add(manageAction);
 				actions.push(manageAction);
 				data.actionbar.push(actions, { icon: true, label: true });
@@ -269,23 +288,26 @@ interface IAgentPluginsListViewOptions {
 }
 
 export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPluginItem> {
-
 	private readonly actionStore = this._register(new DisposableStore());
 	private readonly queryCts = new MutableDisposable<CancellationTokenSource>();
 	private list: WorkbenchPagedList<IAgentPluginItem> | null = null;
 	private listContainer: HTMLElement | null = null;
 	private welcomeContainer: HTMLElement | null = null;
 	private currentQuery = '@agentPlugins';
-	private readonly refreshOnPluginsChangedScheduler = this._register(new RunOnceScheduler(() => {
-		if (this.list) {
-			void this.show(this.currentQuery);
-		}
-	}, 0));
-	private bodyTemplate: {
-		messageContainer: HTMLElement;
-		messageBox: HTMLElement;
-		pluginsList: HTMLElement;
-	} | undefined;
+	private readonly refreshOnPluginsChangedScheduler = this._register(
+		new RunOnceScheduler(() => {
+			if (this.list) {
+				void this.show(this.currentQuery);
+			}
+		}, 0)
+	);
+	private bodyTemplate:
+		| {
+				messageContainer: HTMLElement;
+				messageBox: HTMLElement;
+				pluginsList: HTMLElement;
+		  }
+		| undefined;
 
 	constructor(
 		private readonly listOptions: IAgentPluginsListViewOptions,
@@ -303,43 +325,62 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 		@IPluginMarketplaceService private readonly pluginMarketplaceService: IPluginMarketplaceService,
 		@IPluginInstallService private readonly pluginInstallService: IPluginInstallService,
 		@ILabelService private readonly labelService: ILabelService,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
-		super(options, keybindingService, contextMenuService, marketplaceConfigurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			marketplaceConfigurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
-		this._register(autorun(reader => {
-			const plugins = this.agentPluginService.plugins.read(reader);
-			for (const plugin of plugins) {
-				plugin.enablement.read(reader);
-			}
-			if (this.list && this.isBodyVisible()) {
-				this.refreshOnPluginsChangedScheduler.schedule();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const plugins = this.agentPluginService.plugins.read(reader);
+				for (const plugin of plugins) {
+					plugin.enablement.read(reader);
+				}
+				if (this.list && this.isBodyVisible()) {
+					this.refreshOnPluginsChangedScheduler.schedule();
+				}
+			})
+		);
 
-		this._register(this.pluginMarketplaceService.onDidChangeMarketplaces(() => {
-			if (this.list && this.isBodyVisible()) {
-				this.refreshOnPluginsChangedScheduler.schedule();
-			}
-		}));
+		this._register(
+			this.pluginMarketplaceService.onDidChangeMarketplaces(() => {
+				if (this.list && this.isBodyVisible()) {
+					this.refreshOnPluginsChangedScheduler.schedule();
+				}
+			})
+		);
 
-		this._register(this.marketplaceConfigurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled) && this.list && this.isBodyVisible()) {
-				this.refreshOnPluginsChangedScheduler.schedule();
-			}
-		}));
+		this._register(
+			this.marketplaceConfigurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled) && this.list && this.isBodyVisible()) {
+					this.refreshOnPluginsChangedScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 
 		this.welcomeContainer = dom.append(container, dom.$('.customizations-marketplace-welcome-container.hide'));
-		this._register(this.instantiationService.createInstance(CustomizationMarketplaceWelcome, this.welcomeContainer, {
-			title: localize('agentPlugins.welcome.title', "Agent Plugins have moved"),
-			description: new MarkdownString(localize('agentPlugins.welcome.description', "Browse and manage agent plugins in Customizations")),
-			buttonLabel: localize('agentPlugins.welcome.openCustomizationsButton', "Browse"),
-			section: AICustomizationManagementSection.Plugins,
-		}));
+		this._register(
+			this.instantiationService.createInstance(CustomizationMarketplaceWelcome, this.welcomeContainer, {
+				title: localize('agentPlugins.welcome.title', 'Agent Plugins have moved'),
+				description: new MarkdownString(localize('agentPlugins.welcome.description', 'Browse and manage agent plugins in Customizations')),
+				buttonLabel: localize('agentPlugins.welcome.openCustomizationsButton', 'Browse'),
+				section: AICustomizationManagementSection.Plugins
+			})
+		);
 
 		const messageContainer = dom.append(container, dom.$('.message-container'));
 		const messageBox = dom.append(messageContainer, dom.$('.message'));
@@ -348,37 +389,47 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 		this.bodyTemplate = { pluginsList, messageBox, messageContainer };
 
 		this.listContainer = dom.append(container, pluginsList);
-		this.list = this._register(this.instantiationService.createInstance(WorkbenchPagedList,
-			`${this.id}-Agent-Plugins`,
-			this.listContainer,
-			{
-				getHeight() { return 72; },
-				getTemplateId: () => AgentPluginRenderer.templateId,
-			},
-			[this.instantiationService.createInstance(AgentPluginRenderer)],
-			{
-				multipleSelectionSupport: false,
-				setRowLineHeight: false,
-				horizontalScrolling: false,
-				accessibilityProvider: {
-					getAriaLabel(item: IAgentPluginItem | null): string {
-						return item?.name ?? '';
+		this.list = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchPagedList,
+				`${this.id}-Agent-Plugins`,
+				this.listContainer,
+				{
+					getHeight() {
+						return 72;
 					},
-					getWidgetAriaLabel(): string {
-						return localize('agentPlugins', "Agent Plugins");
-					}
+					getTemplateId: () => AgentPluginRenderer.templateId
 				},
-				overrideStyles: getLocationBasedViewColors(this.viewDescriptorService.getViewLocationById(this.id)).listOverrideStyles,
-			}) as WorkbenchPagedList<IAgentPluginItem>);
+				[this.instantiationService.createInstance(AgentPluginRenderer)],
+				{
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					horizontalScrolling: false,
+					accessibilityProvider: {
+						getAriaLabel(item: IAgentPluginItem | null): string {
+							return item?.name ?? '';
+						},
+						getWidgetAriaLabel(): string {
+							return localize('agentPlugins', 'Agent Plugins');
+						}
+					},
+					overrideStyles: getLocationBasedViewColors(this.viewDescriptorService.getViewLocationById(this.id)).listOverrideStyles
+				}
+			) as WorkbenchPagedList<IAgentPluginItem>
+		);
 
 		this._register(this.list.onContextMenu(e => this.onContextMenu(e), this));
 
-		this._register(Event.debounce(Event.filter(this.list.onDidOpen, e => e.element !== null), (_, event) => event, 75, true)(options => {
-			this.editorService.openEditor(
-				this.instantiationService.createInstance(AgentPluginEditorInput, options.element!),
-				options.editorOptions
-			);
-		}));
+		this._register(
+			Event.debounce(
+				Event.filter(this.list.onDidOpen, e => e.element !== null),
+				(_, event) => event,
+				75,
+				true
+			)(options => {
+				this.editorService.openEditor(this.instantiationService.createInstance(AgentPluginEditorInput, options.element!), options.editorOptions);
+			})
+		);
 	}
 
 	private onContextMenu(e: IListContextMenuEvent<IAgentPluginItem>): void {
@@ -393,7 +444,7 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => e.anchor,
-			getActions: () => actions,
+			getActions: () => actions
 		});
 	}
 
@@ -430,21 +481,26 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 
 	async show(query: string): Promise<IPagedModel<IAgentPluginItem>> {
 		this.currentQuery = query;
-		const showWelcome = this.listOptions.showMarketplaceWelcome && this.marketplaceConfigurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true;
+		const showWelcome =
+			this.listOptions.showMarketplaceWelcome &&
+			this.marketplaceConfigurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true;
 		this.showMarketplaceWelcome(!!showWelcome);
 
 		const stripped = query.replace(/@agentPlugins/i, '').trim();
 		const isRecommended = /^@recommended$/i.test(stripped);
 		const isInstalled = /(?:^|\s)@installed(?:\s|$)/i.test(stripped);
-		const text = isRecommended ? '' : stripped.replace(/(?:^|\s)@installed(?:\s|$)/gi, ' ').trim().toLowerCase();
+		const text = isRecommended
+			? ''
+			: stripped
+					.replace(/(?:^|\s)@installed(?:\s|$)/gi, ' ')
+					.trim()
+					.toLowerCase();
 
 		const allInstalled = this.queryInstalled();
 		let installed = allInstalled;
 		if (text) {
-			installed = installed.filter(p =>
-				p.name.toLowerCase().includes(text) ||
-				p.description.toLowerCase().includes(text) ||
-				(p.marketplace ?? '').toLowerCase().includes(text)
+			installed = installed.filter(
+				p => p.name.toLowerCase().includes(text) || p.description.toLowerCase().includes(text) || (p.marketplace ?? '').toLowerCase().includes(text)
 			);
 		}
 
@@ -469,17 +525,27 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 				filteredMp = filteredMp.filter(p => isMarketplacePluginRecommended(recommended, p));
 			} else {
 				const lowerText = text.toLowerCase();
-				filteredMp = filteredMp.filter(p => p.name.toLowerCase().includes(lowerText) || p.description.toLowerCase().includes(lowerText) || p.marketplace.toLowerCase().includes(lowerText));
+				filteredMp = filteredMp.filter(
+					p =>
+						p.name.toLowerCase().includes(lowerText) ||
+						p.description.toLowerCase().includes(lowerText) ||
+						p.marketplace.toLowerCase().includes(lowerText)
+				);
 			}
 
 			const marketplace = filteredMp.map(marketplacePluginToItem);
 
 			// Filter out marketplace items that are already installed
 			const installedPlugins = allInstalled.map(i => i.plugin);
-			const filteredMarketplace = marketplace.filter(m => !findInstalledMarketplacePlugin(installedPlugins, m, plugin => this.pluginInstallService.getPluginInstallUri({
-				...plugin,
-				version: plugin.version ?? '',
-			})));
+			const filteredMarketplace = marketplace.filter(
+				m =>
+					!findInstalledMarketplacePlugin(installedPlugins, m, plugin =>
+						this.pluginInstallService.getPluginInstallUri({
+							...plugin,
+							version: plugin.version ?? ''
+						})
+					)
+			);
 
 			items = [...installed, ...filteredMarketplace];
 		}
@@ -510,7 +576,6 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 				marketplaceByKey.set(`${mp.marketplaceReference.canonicalId}::${mp.name}`, mp);
 			}
 
-
 			// Read fresh installed plugin metadata from the store (not from
 			// IAgentPlugin.fromMarketplace which may be stale after an update).
 			const installedByUri = new Map<string, IMarketplacePlugin>();
@@ -521,7 +586,6 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 			return { marketplaceByKey, installedByUri };
 		});
 
-
 		const plugins = this.agentPluginService.plugins.get();
 		return plugins.map(p => {
 			const isOutdated = derived(reader => {
@@ -530,7 +594,12 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 				if (storedPlugin) {
 					const key = `${storedPlugin.marketplaceReference.canonicalId}::${storedPlugin.name}`;
 					const live = marketplaceByKey.get(key);
-					if (live && isPluginSourceSupported(live.sourceDescriptor.kind) && (hasSourceChanged(storedPlugin.sourceDescriptor, live.sourceDescriptor) || !isEqual(p.uri, this.pluginInstallService.getPluginInstallUri(live)))) {
+					if (
+						live &&
+						isPluginSourceSupported(live.sourceDescriptor.kind) &&
+						(hasSourceChanged(storedPlugin.sourceDescriptor, live.sourceDescriptor) ||
+							!isEqual(p.uri, this.pluginInstallService.getPluginInstallUri(live)))
+					) {
 						return live;
 					}
 				}
@@ -558,7 +627,7 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
 			this.bodyTemplate.pluginsList.classList.toggle('hidden', count === 0);
 			this.bodyTemplate.messageContainer.classList.toggle('hidden', count > 0);
 			if (count === 0 && this.isBodyVisible()) {
-				this.bodyTemplate.messageBox.textContent = localize('noAgentPlugins', "No agent plugins found.");
+				this.bodyTemplate.messageBox.textContent = localize('noAgentPlugins', 'No agent plugins found.');
 			}
 		}
 	}
@@ -572,20 +641,27 @@ export class AgentPluginsBrowseCommand extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.agentPlugins.browse',
-			title: localize2('agentPlugins.browse', "Agent Plugins"),
-			tooltip: localize2('agentPlugins.browse.tooltip', "Browse Agent Plugins"),
+			title: localize2('agentPlugins.browse', 'Agent Plugins'),
+			tooltip: localize2('agentPlugins.browse.tooltip', 'Browse Agent Plugins'),
 			icon: Codicon.search,
 			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			menu: [{
-				id: extensionsFilterSubMenu,
-				group: '1_predefined',
-				order: 2,
-				when: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			}, {
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', InstalledAgentPluginsViewId), ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: extensionsFilterSubMenu,
+					group: '1_predefined',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
+				},
+				{
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -598,11 +674,11 @@ class RefreshPluginMarketplacesCommand extends Action2 {
 	constructor() {
 		super({
 			id: RefreshAgentPluginMarketplacesCommandId,
-			title: localize2('agentPlugins.refreshMarketplaces', "Refresh Plugin Marketplaces"),
-			category: localize2('chat.category', "Chat"),
+			title: localize2('agentPlugins.refreshMarketplaces', 'Refresh Plugin Marketplaces'),
+			category: localize2('chat.category', 'Chat'),
 			icon: Codicon.refresh,
 			precondition: ChatContextKeys.enabled,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -619,14 +695,15 @@ class RefreshPluginMarketplacesCommand extends Action2 {
 			await progressService.withProgress(
 				{
 					location: ProgressLocation.Notification,
-					title: localize('agentPlugins.refreshingMarketplaces', "Refreshing plugin marketplaces..."),
-					cancellable: true,
+					title: localize('agentPlugins.refreshingMarketplaces', 'Refreshing plugin marketplaces...'),
+					cancellable: true
 				},
-				() => marketplaceService.fetchMarketplacePlugins(cts.token, undefined, {
-					refresh: true,
-					onMarketplaceError: reference => failedLabels.push(reference.displayLabel),
-				}),
-				() => cts.dispose(true),
+				() =>
+					marketplaceService.fetchMarketplacePlugins(cts.token, undefined, {
+						refresh: true,
+						onMarketplaceError: reference => failedLabels.push(reference.displayLabel)
+					}),
+				() => cts.dispose(true)
 			);
 
 			if (cts.token.isCancellationRequested) {
@@ -636,12 +713,19 @@ class RefreshPluginMarketplacesCommand extends Action2 {
 			// Individual marketplace failures don't reject the fetch, so report
 			// them explicitly rather than claiming an unqualified success.
 			if (failedLabels.length > 0) {
-				notificationService.warn(localize('agentPlugins.marketplacesRefreshedWithErrors', "Refreshed plugin marketplaces, but {0} could not be read: {1}", failedLabels.length, failedLabels.join(', ')));
+				notificationService.warn(
+					localize(
+						'agentPlugins.marketplacesRefreshedWithErrors',
+						'Refreshed plugin marketplaces, but {0} could not be read: {1}',
+						failedLabels.length,
+						failedLabels.join(', ')
+					)
+				);
 			} else {
-				notificationService.info(localize('agentPlugins.marketplacesRefreshed', "Plugin marketplaces refreshed."));
+				notificationService.info(localize('agentPlugins.marketplacesRefreshed', 'Plugin marketplaces refreshed.'));
 			}
 		} catch (error) {
-			notificationService.error(localize('agentPlugins.refreshMarketplacesFailed', "Failed to refresh plugin marketplaces: {0}", getErrorMessage(error)));
+			notificationService.error(localize('agentPlugins.refreshMarketplacesFailed', 'Failed to refresh plugin marketplaces: {0}', getErrorMessage(error)));
 			throw error;
 		} finally {
 			cts.dispose();
@@ -653,40 +737,50 @@ class RefreshPluginMarketplacesCommand extends Action2 {
 //#region Views contribution
 
 export class AgentPluginsViewsContribution extends Disposable implements IWorkbenchContribution {
-
 	static ID = 'workbench.chat.agentPlugins.views.contribution';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IAgentPluginService agentPluginService: IAgentPluginService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IAgentPluginService agentPluginService: IAgentPluginService) {
 		super();
 
 		const hasInstalledKey = HasInstalledAgentPluginsContext.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			hasInstalledKey.set(agentPluginService.plugins.read(reader).length > 0);
-		}));
+		this._register(
+			autorun(reader => {
+				hasInstalledKey.set(agentPluginService.plugins.read(reader).length > 0);
+			})
+		);
 
 		registerAction2(AgentPluginsBrowseCommand);
 		registerAction2(RefreshPluginMarketplacesCommand);
 
-		Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([
-			{
-				id: InstalledAgentPluginsViewId,
-				name: localize2('agent-plugins-installed', "Agent Plugins - Installed"),
-				ctorDescriptor: new SyncDescriptor(AgentPluginsListView, [{ installedOnly: true, showMarketplaceWelcome: true }]),
-				when: ContextKeyExpr.and(DefaultViewsContext, HasInstalledAgentPluginsContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-				weight: 30,
-				order: 5,
-				canToggleVisibility: true,
-			},
-			{
-				id: 'workbench.views.agentPlugins.marketplace',
-				name: localize2('agent-plugins', "Agent Plugins"),
-				ctorDescriptor: new SyncDescriptor(AgentPluginsListView, [{ showMarketplaceWelcome: true }]),
-				when: ContextKeyExpr.and(SearchAgentPluginsContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			},
-		], VIEW_CONTAINER);
+		Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews(
+			[
+				{
+					id: InstalledAgentPluginsViewId,
+					name: localize2('agent-plugins-installed', 'Agent Plugins - Installed'),
+					ctorDescriptor: new SyncDescriptor(AgentPluginsListView, [{ installedOnly: true, showMarketplaceWelcome: true }]),
+					when: ContextKeyExpr.and(
+						DefaultViewsContext,
+						HasInstalledAgentPluginsContext,
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					weight: 30,
+					order: 5,
+					canToggleVisibility: true
+				},
+				{
+					id: 'workbench.views.agentPlugins.marketplace',
+					name: localize2('agent-plugins', 'Agent Plugins'),
+					ctorDescriptor: new SyncDescriptor(AgentPluginsListView, [{ showMarketplaceWelcome: true }]),
+					when: ContextKeyExpr.and(
+						SearchAgentPluginsContext,
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					)
+				}
+			],
+			VIEW_CONTAINER
+		);
 	}
 }
 

@@ -12,12 +12,41 @@ import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../
 import { deepClone } from '../../../base/common/objects.js';
 import { hasKey } from '../../../base/common/types.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ArtifactAutomationOption, ArtifactDetails, ArtifactIcon, ArtifactPreparation, ArtifactPrompt, ArtifactReconciliation } from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { isArtifactIntegrationDescription, isArtifactIntegrationLabel, isArtifactJsonValue, parseArtifactJsonValue, validateArtifactOptions } from '../../../platform/artifactIntegrations/common/artifactIntegrationValidation.js';
-import { hasValidArtifactPresentationReferences, isArtifactContributionView, isArtifactDetails, isArtifactIcon } from '../../../platform/artifactIntegrations/common/artifactPresentationValidation.js';
+import {
+	ArtifactAutomationOption,
+	ArtifactDetails,
+	ArtifactIcon,
+	ArtifactPreparation,
+	ArtifactPrompt,
+	ArtifactReconciliation
+} from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import {
+	isArtifactIntegrationDescription,
+	isArtifactIntegrationLabel,
+	isArtifactJsonValue,
+	parseArtifactJsonValue,
+	validateArtifactOptions
+} from '../../../platform/artifactIntegrations/common/artifactIntegrationValidation.js';
+import {
+	hasValidArtifactPresentationReferences,
+	isArtifactContributionView,
+	isArtifactDetails,
+	isArtifactIcon
+} from '../../../platform/artifactIntegrations/common/artifactPresentationValidation.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { ChatArtifactActionContextDto, ChatArtifactActionDto, ChatArtifactActionResultDto, ChatArtifactAutomationSnapshotDto, ChatArtifactIntegrationStateDto, ChatArtifactResourceMatchDto, ExtHostChatArtifactIntegrationsShape, IMainContext, MainContext, MainThreadChatArtifactIntegrationsShape } from './extHost.protocol.js';
+import {
+	ChatArtifactActionContextDto,
+	ChatArtifactActionDto,
+	ChatArtifactActionResultDto,
+	ChatArtifactAutomationSnapshotDto,
+	ChatArtifactIntegrationStateDto,
+	ChatArtifactResourceMatchDto,
+	ExtHostChatArtifactIntegrationsShape,
+	IMainContext,
+	MainContext,
+	MainThreadChatArtifactIntegrationsShape
+} from './extHost.protocol.js';
 
 interface IntegrationEntry {
 	readonly providerHandle: number;
@@ -41,17 +70,26 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 	private readonly automations = this._register(new DisposableMap<number, ExtHostArtifactAutomation>());
 	private nextHandle = 0;
 
-	constructor(mainContext: IMainContext, private readonly logService: ILogService) {
+	constructor(
+		mainContext: IMainContext,
+		private readonly logService: ILogService
+	) {
 		super();
 		this.proxy = mainContext.getProxy(MainContext.MainThreadChatArtifactIntegrations);
 	}
 
 	registerProvider(extension: IExtensionDescription, id: string, provider: vscode.ChatArtifactIntegrationProvider): vscode.Disposable {
 		const key = `extension.${ExtensionIdentifier.toKey(extension.identifier)}.${id}`;
-		if (typeof id !== 'string' || !id.trim() || this.providerIds.has(key) || !isArtifactIntegrationLabel(provider.label)
-			|| (provider.description !== undefined && !isArtifactIntegrationDescription(provider.description))
-			|| (provider.groupLabel !== undefined && !isArtifactIntegrationLabel(provider.groupLabel))
-			|| typeof provider.match !== 'function' || typeof provider.createArtifactIntegration !== 'function') {
+		if (
+			typeof id !== 'string' ||
+			!id.trim() ||
+			this.providerIds.has(key) ||
+			!isArtifactIntegrationLabel(provider.label) ||
+			(provider.description !== undefined && !isArtifactIntegrationDescription(provider.description)) ||
+			(provider.groupLabel !== undefined && !isArtifactIntegrationLabel(provider.groupLabel)) ||
+			typeof provider.match !== 'function' ||
+			typeof provider.createArtifactIntegration !== 'function'
+		) {
 			throw new Error(`Invalid or duplicate artifact integration provider: ${id}`);
 		}
 		const options = deepClone(provider.automationOptions ?? []);
@@ -62,23 +100,25 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 		this.providers.set(handle, provider);
 		this.providerOptions.set(handle, options);
 		this.providerIds.add(key);
-		store.add(toDisposable(() => {
-			this.providers.delete(handle);
-			this.providerOptions.delete(handle);
-			this.providerIds.delete(key);
-			for (const [id, entry] of this.integrations) {
-				if (entry.providerHandle === handle) {
-					this.$disposeIntegration(id);
+		store.add(
+			toDisposable(() => {
+				this.providers.delete(handle);
+				this.providerOptions.delete(handle);
+				this.providerIds.delete(key);
+				for (const [id, entry] of this.integrations) {
+					if (entry.providerHandle === handle) {
+						this.$disposeIntegration(id);
+					}
 				}
-			}
-			this.proxy.$unregisterProvider(handle);
-		}));
+				this.proxy.$unregisterProvider(handle);
+			})
+		);
 		this.proxy.$registerProvider(handle, key, {
 			label: provider.label,
 			...(provider.description !== undefined ? { description: provider.description } : {}),
 			...(provider.groupLabel !== undefined ? { groupLabel: provider.groupLabel } : {}),
 			automationOptions: options,
-			canSignIn: typeof provider.signIn === 'function',
+			canSignIn: typeof provider.signIn === 'function'
 		});
 		if (provider.onDidChange) {
 			store.add(provider.onDidChange(() => this.proxy.$onDidChangeProvider(handle)));
@@ -101,8 +141,14 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 			}
 			return { kind: 'authenticationRequired', reason: result.reason, main: convertMainPresentation(result.main) };
 		}
-		if (result.kind !== 'matched' || !(result.resource instanceof URI) || typeof result.key !== 'string' || !result.key.trim()
-			|| typeof result.credentialScope !== 'string' || !result.credentialScope.trim()) {
+		if (
+			result.kind !== 'matched' ||
+			!(result.resource instanceof URI) ||
+			typeof result.key !== 'string' ||
+			!result.key.trim() ||
+			typeof result.credentialScope !== 'string' ||
+			!result.credentialScope.trim()
+		) {
 			throw new Error('Artifact integration match must include a resource, key, and credential scope');
 		}
 		return { kind: 'matched', resource: result.resource, key: result.key, credentialScope: result.credentialScope };
@@ -133,54 +179,70 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 			}
 			const actions = new Map<string, vscode.ChatArtifactAction>();
 			const descriptors: ChatArtifactActionDto[] = integration.actions.map(action => {
-				if (!action.id?.trim() || !action.label?.trim() || actions.has(action.id)
-					|| (action.consentVersion !== undefined && typeof action.consentVersion !== 'string')
-					|| (action.kind === 'prompt' ? typeof action.providePrompt !== 'function'
-						: (action.kind !== undefined && action.kind !== 'code') || typeof action.prepare !== 'function' || typeof action.run !== 'function'
-						|| (action.executionScope !== 'resource' && action.executionScope !== 'resourceAndWorkspace')
-						|| (action.reconcile !== undefined && typeof action.reconcile !== 'function'))) {
+				if (
+					!action.id?.trim() ||
+					!action.label?.trim() ||
+					actions.has(action.id) ||
+					(action.consentVersion !== undefined && typeof action.consentVersion !== 'string') ||
+					(action.kind === 'prompt'
+						? typeof action.providePrompt !== 'function'
+						: (action.kind !== undefined && action.kind !== 'code') ||
+							typeof action.prepare !== 'function' ||
+							typeof action.run !== 'function' ||
+							(action.executionScope !== 'resource' && action.executionScope !== 'resourceAndWorkspace') ||
+							(action.reconcile !== undefined && typeof action.reconcile !== 'function'))
+				) {
 					throw new Error('Invalid or duplicate artifact action');
 				}
 				const icon = convertIcon(action.icon);
 				actions.set(action.id, action);
 				return {
-					id: action.id, label: action.label, iconId: icon.id, kind: action.kind ?? 'code', consentVersion: action.consentVersion,
+					id: action.id,
+					label: action.label,
+					iconId: icon.id,
+					kind: action.kind ?? 'code',
+					consentVersion: action.consentVersion,
 					canReconcile: action.kind !== 'prompt' && !!action.reconcile,
-					executionScope: action.kind === 'prompt' ? undefined : action.executionScope,
+					executionScope: action.kind === 'prompt' ? undefined : action.executionScope
 				};
 			});
 			const options = this.providerOptions.get(providerHandle)!;
-			if (options.length && (typeof integration.activateAutomation !== 'function' || options.some(option => option.actionIds.some(id => !actions.has(id))))) {
+			if (
+				options.length &&
+				(typeof integration.activateAutomation !== 'function' || options.some(option => option.actionIds.some(id => !actions.has(id))))
+			) {
 				throw new Error('Artifact automation requires an activation callback and registered actions');
 			}
 			const entry: IntegrationEntry = { providerHandle, integration, actions, options, store, revision: 0 };
 			this.integrations.set(handle, entry);
-			store.add(toDisposable(() => {
-				this.integrations.delete(handle);
-				for (const [detailsHandle, owner] of this.detailsOwners) {
-					if (owner === handle) {
-						this.$disposeDetails(detailsHandle);
+			store.add(
+				toDisposable(() => {
+					this.integrations.delete(handle);
+					for (const [detailsHandle, owner] of this.detailsOwners) {
+						if (owner === handle) {
+							this.$disposeDetails(detailsHandle);
+						}
 					}
-				}
-				for (const [id, automation] of this.automations) {
-					if (automation.resourceHandle === handle) {
-						this.automations.deleteAndDispose(id);
+					for (const [id, automation] of this.automations) {
+						if (automation.resourceHandle === handle) {
+							this.automations.deleteAndDispose(id);
+						}
 					}
-				}
-			}));
+				})
+			);
 			store.add(integration.onDidChange(() => this.publishState(handle, entry)));
 			const state = convertState(integration.state, actions, options, entry.revision);
 			const initialDetails: Record<string, { readonly details: ArtifactDetails; readonly canLoadMore: boolean }> = {};
 			for (const detailsId of new Set([
-				...state.view.main ? [state.view.main.detailsId] : [],
+				...(state.view.main ? [state.view.main.detailsId] : []),
 				...state.view.sections.map(section => section.detailsId),
-				...state.view.lists?.map(list => list.detailsId) ?? [],
+				...(state.view.lists?.map(list => list.detailsId) ?? [])
 			])) {
 				const model = integration.acquireDetails(detailsId);
 				try {
 					initialDetails[detailsId] = {
 						details: convertDetails(model, actions, options, integration.state.availability),
-						canLoadMore: !!model.loadMore,
+						canLoadMore: !!model.loadMore
 					};
 				} finally {
 					model.dispose();
@@ -197,7 +259,11 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 		this.integrations.get(handle)?.store.dispose();
 	}
 
-	async $acquireDetails(resourceHandle: number, detailsHandle: number, detailsId: string): Promise<{ readonly details: ArtifactDetails; readonly canLoadMore: boolean }> {
+	async $acquireDetails(
+		resourceHandle: number,
+		detailsHandle: number,
+		detailsId: string
+	): Promise<{ readonly details: ArtifactDetails; readonly canLoadMore: boolean }> {
 		const entry = this.integrations.get(resourceHandle);
 		if (!entry || this.details.has(detailsHandle) || !detailsId.trim()) {
 			throw new CancellationError();
@@ -207,13 +273,16 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 		this.detailsOwners.set(detailsHandle, resourceHandle);
 		try {
 			const convert = () => convertDetails(model, entry.actions, entry.options, entry.integration.state.availability);
-			this.detailsListeners.set(detailsHandle, model.onDidChange(() => {
-				try {
-					this.proxy.$onDidChangeDetails(detailsHandle, convert());
-				} catch (error) {
-					this.logService.error('[ArtifactIntegrations] Invalid extension details', error);
-				}
-			}));
+			this.detailsListeners.set(
+				detailsHandle,
+				model.onDidChange(() => {
+					try {
+						this.proxy.$onDidChangeDetails(detailsHandle, convert());
+					} catch (error) {
+						this.logService.error('[ArtifactIntegrations] Invalid extension details', error);
+					}
+				})
+			);
 			return { details: convert(), canLoadMore: !!model.loadMore };
 		} catch (error) {
 			this.details.deleteAndDispose(detailsHandle);
@@ -234,8 +303,12 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 	async $runItemAction(detailsHandle: number, itemId: string, actionId: string, token: CancellationToken): Promise<void> {
 		const model = this.details.get(detailsHandle);
 		const action = model?.details.itemActions?.find(action => action.id === actionId);
-		if (!model?.runItemAction || !action || action.actionId !== undefined
-			|| !model.details.items?.some(item => item.id === itemId && item.actions?.includes(actionId))) {
+		if (
+			!model?.runItemAction ||
+			!action ||
+			action.actionId !== undefined ||
+			!model.details.items?.some(item => item.id === itemId && item.actions?.includes(actionId))
+		) {
 			throw new Error('This artifact item action is no longer available');
 		}
 		await model.runItemAction(itemId, actionId, token);
@@ -253,23 +326,33 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 			throw new CancellationError();
 		}
 
-		if (!context.runId?.trim() || (context.source !== 'manual' && context.source !== 'automation')
-			|| !['user', 'agent', 'automation'].includes(context.initiator) || (context.initiator === 'automation') !== (context.source === 'automation')) {
+		if (
+			!context.runId?.trim() ||
+			(context.source !== 'manual' && context.source !== 'automation') ||
+			!['user', 'agent', 'automation'].includes(context.initiator) ||
+			(context.initiator === 'automation') !== (context.source === 'automation')
+		) {
 			throw new Error('Invalid artifact action context');
 		}
 		const state = convertState(entry.integration.state, entry.actions, entry.options, entry.revision);
 		const availability = [...state.view.stateActions, ...state.view.generalActions].find(action => action.id === actionId);
 		const action = entry.actions.get(actionId);
-		const automatic = context.source === 'automation'
-			&& entry.options.some(option => option.id === context.optionId && option.actionIds.includes(actionId))
-			&& state.view.automationAvailability.some(option => option.id === context.optionId && option.available);
+		const automatic =
+			context.source === 'automation' &&
+			entry.options.some(option => option.id === context.optionId && option.actionIds.includes(actionId)) &&
+			state.view.automationAvailability.some(option => option.id === context.optionId && option.available);
 		if (state.view.availability.kind !== 'available' || !action || !(context.source === 'manual' ? availability?.enabled : automatic)) {
 			throw new Error(availability?.disabledReason ?? 'Artifact action is no longer available');
 		}
 		return { entry, action, invocation: { ...context, input: context.input === undefined ? undefined : parseArtifactJsonValue(context.input) } };
 	}
 
-	async $prepareAction(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<{ readonly kind: 'ready' } | { readonly kind: 'skip'; readonly reason: string }> {
+	async $prepareAction(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<{ readonly kind: 'ready' } | { readonly kind: 'skip'; readonly reason: string }> {
 		const { entry, action, invocation } = this.requireAction(handle, actionId, context, token);
 		if (action.kind === 'prompt') {
 			throw new Error('A prompt action cannot prepare a code execution');
@@ -288,7 +371,12 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 		throw new Error('Artifact action preparation must return ready or an explicit skipped reason');
 	}
 
-	async $runAction(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<ChatArtifactActionResultDto | undefined> {
+	async $runAction(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<ChatArtifactActionResultDto | undefined> {
 		const { entry, action, invocation } = this.requireAction(handle, actionId, context, token);
 		if (action.kind === 'prompt') {
 			throw new Error('A prompt action must be prepared, not executed in the extension host');
@@ -310,10 +398,14 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 				this.publishState(handle, entry);
 			}
 		}
-
 	}
 
-	async $providePrompt(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<ArtifactPreparation<ArtifactPrompt>> {
+	async $providePrompt(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<ArtifactPreparation<ArtifactPrompt>> {
 		const { entry, action, invocation } = this.requireAction(handle, actionId, context, token);
 		if (action.kind !== 'prompt') {
 			throw new Error('A resource action cannot prepare a chat prompt');
@@ -396,7 +488,13 @@ export class ExtHostChatArtifactIntegrations extends Disposable implements ExtHo
 			this.logService.error('[ArtifactIntegrations] Invalid extension state', error);
 			state = {
 				revision: entry.revision,
-				view: { availability: { kind: 'error', reason: toErrorMessage(error) }, sections: [], stateActions: [], generalActions: [], automationAvailability: [] },
+				view: {
+					availability: { kind: 'error', reason: toErrorMessage(error) },
+					sections: [],
+					stateActions: [],
+					generalActions: [],
+					automationAvailability: []
+				}
 			};
 		}
 		this.proxy.$onDidChangeIntegration(handle, state);
@@ -422,22 +520,30 @@ class ExtHostArtifactAutomation extends Disposable implements vscode.ChatArtifac
 		readonly resourceHandle: number,
 		private readonly handle: number,
 		snapshot: ChatArtifactAutomationSnapshotDto,
-		token: CancellationToken,
+		token: CancellationToken
 	) {
 		super();
 		this.snapshot = deepClone(snapshot);
 		this.cancellation = this._register(new CancellationTokenSource(token));
 	}
 
-	get token(): CancellationToken { return this.cancellation.token; }
-	get isDisposed(): boolean { return this._store.isDisposed || this.token.isCancellationRequested; }
-	get configuration(): vscode.ChatArtifactAutomationConfiguration { return deepClone(this.snapshot.configuration); }
-	get runs(): readonly vscode.ChatArtifactRun[] { return deepClone(this.snapshot.runs); }
+	get token(): CancellationToken {
+		return this.cancellation.token;
+	}
+	get isDisposed(): boolean {
+		return this._store.isDisposed || this.token.isCancellationRequested;
+	}
+	get configuration(): vscode.ChatArtifactAutomationConfiguration {
+		return deepClone(this.snapshot.configuration);
+	}
+	get runs(): readonly vscode.ChatArtifactRun[] {
+		return deepClone(this.snapshot.runs);
+	}
 
 	readonly state: vscode.ChatArtifactAutomationState = {
 		read: () => ({
 			revision: this.snapshot.state.revision,
-			...(this.snapshot.state.value === undefined ? {} : { value: parseArtifactJsonValue(this.snapshot.state.value) }),
+			...(this.snapshot.state.value === undefined ? {} : { value: parseArtifactJsonValue(this.snapshot.state.value) })
 		}),
 		write: async (expectedRevision, value) => {
 			this.assertActive();
@@ -445,7 +551,7 @@ class ExtHostArtifactAutomation extends Disposable implements vscode.ChatArtifac
 				throw new Error('Artifact automation state must contain JSON data');
 			}
 			this.accept(await this.proxy.$writeAutomationState(this.handle, expectedRevision, JSON.stringify(value)));
-		},
+		}
 	};
 
 	attach(lifetime: vscode.Disposable): void {
@@ -465,10 +571,16 @@ class ExtHostArtifactAutomation extends Disposable implements vscode.ChatArtifac
 
 	async runAutomation(request: vscode.ChatArtifactAutomationRequest): Promise<vscode.ChatArtifactRun> {
 		this.assertActive();
-		if (!request.optionId?.trim() || !request.actionId?.trim() || !request.occurrenceKey?.trim() || !request.reason?.trim()
-			|| !Number.isSafeInteger(request.configurationRevision) || request.configurationRevision < 0
-			|| (request.retryOf !== undefined && (typeof request.retryOf !== 'string' || !request.retryOf.trim()))
-			|| (request.input !== undefined && !isArtifactJsonValue(request.input))) {
+		if (
+			!request.optionId?.trim() ||
+			!request.actionId?.trim() ||
+			!request.occurrenceKey?.trim() ||
+			!request.reason?.trim() ||
+			!Number.isSafeInteger(request.configurationRevision) ||
+			request.configurationRevision < 0 ||
+			(request.retryOf !== undefined && (typeof request.retryOf !== 'string' || !request.retryOf.trim())) ||
+			(request.input !== undefined && !isArtifactJsonValue(request.input))
+		) {
 			throw new Error('Invalid artifact automation request');
 		}
 		return deepClone(await this.proxy.$runAutomation(this.handle, { ...request, input: JSON.stringify(request.input) }));
@@ -524,37 +636,54 @@ function convertDetails(
 	model: vscode.ChatArtifactDetailsModel,
 	actions: ReadonlyMap<string, vscode.ChatArtifactAction>,
 	options: readonly ArtifactAutomationOption[],
-	fallbackAvailability: vscode.ChatArtifactAvailability | undefined,
+	fallbackAvailability: vscode.ChatArtifactAvailability | undefined
 ): ArtifactDetails {
 	const value = model.details;
 	const itemActions = value.itemActions?.map(action => ({
-		id: action.id, label: action.label, iconId: convertIcon(action.icon).id,
-		...(action.actionId === undefined ? {} : { actionId: action.actionId }),
+		id: action.id,
+		label: action.label,
+		iconId: convertIcon(action.icon).id,
+		...(action.actionId === undefined ? {} : { actionId: action.actionId })
 	}));
 	const result: ArtifactDetails = {
-		title: value.title, description: value.description, descriptionFormat: value.descriptionFormat, availability: value.availability ?? fallbackAvailability ?? { kind: 'available' },
+		title: value.title,
+		description: value.description,
+		descriptionFormat: value.descriptionFormat,
+		availability: value.availability ?? fallbackAvailability ?? { kind: 'available' },
 		facts: value.facts?.map(fact => ({ ...fact })),
 		links: [
 			...(value.actions ?? []).map(actionId => ({ kind: 'action' as const, actionId })),
-			...(value.automations ?? []).map(optionId => ({ kind: 'automation' as const, optionId })),
+			...(value.automations ?? []).map(optionId => ({ kind: 'automation' as const, optionId }))
 		],
 		...(itemActions ? { itemActions } : {}),
 		items: (value.items ?? []).map(item => ({
-			id: item.id, icon: convertIcon(item.icon), label: item.label, description: item.description, resource: item.resource.toString(),
-			...(item.actions ? { actions: [...item.actions] } : {}),
+			id: item.id,
+			icon: convertIcon(item.icon),
+			label: item.label,
+			description: item.description,
+			resource: item.resource.toString(),
+			...(item.actions ? { actions: [...item.actions] } : {})
 		})),
-		completeness: value.completeness ?? 'complete',
+		completeness: value.completeness ?? 'complete'
 	};
 	// Item actions either run a registered action or need the model to run them directly.
-	if (!isArtifactDetails(result) || value.actions?.some(id => !actions.has(id))
-		|| value.automations?.some(id => !options.some(option => option.id === id))
-		|| itemActions?.some(action => action.actionId === undefined ? typeof model.runItemAction !== 'function' : !actions.has(action.actionId))) {
+	if (
+		!isArtifactDetails(result) ||
+		value.actions?.some(id => !actions.has(id)) ||
+		value.automations?.some(id => !options.some(option => option.id === id)) ||
+		itemActions?.some(action => (action.actionId === undefined ? typeof model.runItemAction !== 'function' : !actions.has(action.actionId)))
+	) {
 		throw new Error('Invalid artifact integration details');
 	}
 	return result;
 }
 
-function convertState(state: vscode.ChatArtifactIntegrationState, actions: ReadonlyMap<string, vscode.ChatArtifactAction>, options: readonly ArtifactAutomationOption[], revision: number): ChatArtifactIntegrationStateDto {
+function convertState(
+	state: vscode.ChatArtifactIntegrationState,
+	actions: ReadonlyMap<string, vscode.ChatArtifactAction>,
+	options: readonly ArtifactAutomationOption[],
+	revision: number
+): ChatArtifactIntegrationStateDto {
 	const part = (value: vscode.ChatArtifactPresentation) => convertPresentation(value);
 	const view = {
 		availability: state.availability ?? { kind: 'available' as const },
@@ -563,12 +692,16 @@ function convertState(state: vscode.ChatArtifactIntegrationState, actions: Reado
 		...(state.group ? { group: { icon: convertIcon(state.group.icon), priority: state.group.priority } } : {}),
 		sections: (state.sections ?? []).map(section => ({ ...part(section), id: section.id })),
 		lists: state.lists?.map(list => ({
-			id: list.id, label: list.label, detailsId: list.detailsId,
-			...(list.icon === undefined ? {} : { icon: convertIcon(list.icon) }),
+			id: list.id,
+			label: list.label,
+			detailsId: list.detailsId,
+			...(list.icon === undefined ? {} : { icon: convertIcon(list.icon) })
 		})),
 		stateActions: (state.stateActions ?? []).map(action => ({ ...action })),
 		generalActions: (state.generalActions ?? []).map(action => ({ ...action })),
-		automationAvailability: (state.automationAvailability ?? []).map(option => option.enablement ? { ...option, enablement: { ...option.enablement } } : { ...option }),
+		automationAvailability: (state.automationAvailability ?? []).map(option =>
+			option.enablement ? { ...option, enablement: { ...option.enablement } } : { ...option }
+		)
 	};
 	if (!isArtifactContributionView(view)) {
 		throw new Error('Invalid artifact integration presentation');

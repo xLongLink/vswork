@@ -24,18 +24,15 @@ export default class MergeConflictCodeLensProvider implements vscode.CodeLensPro
 	}
 
 	configurationUpdated(updatedConfig: interfaces.IExtensionConfiguration) {
-
 		if (updatedConfig.enableCodeLens === false && this.codeLensRegistrationHandle) {
 			this.codeLensRegistrationHandle.dispose();
 			this.codeLensRegistrationHandle = null;
-		}
-		else if (updatedConfig.enableCodeLens === true && !this.codeLensRegistrationHandle) {
+		} else if (updatedConfig.enableCodeLens === true && !this.codeLensRegistrationHandle) {
 			this.registerCodeLensProvider();
 		}
 
 		this.config = updatedConfig;
 	}
-
 
 	dispose() {
 		if (this.codeLensRegistrationHandle) {
@@ -45,7 +42,6 @@ export default class MergeConflictCodeLensProvider implements vscode.CodeLensPro
 	}
 
 	async provideCodeLenses(document: vscode.TextDocument, _token: vscode.CancellationToken): Promise<vscode.CodeLens[] | null> {
-
 		if (!this.config || !this.config.enableCodeLens) {
 			return null;
 		}
@@ -63,25 +59,25 @@ export default class MergeConflictCodeLensProvider implements vscode.CodeLensPro
 		conflicts.forEach(conflict => {
 			const acceptCurrentCommand: vscode.Command = {
 				command: 'merge-conflict.accept.current',
-				title: vscode.l10n.t("Accept Current Change"),
+				title: vscode.l10n.t('Accept Current Change'),
 				arguments: ['known-conflict', conflict]
 			};
 
 			const acceptIncomingCommand: vscode.Command = {
 				command: 'merge-conflict.accept.incoming',
-				title: vscode.l10n.t("Accept Incoming Change"),
+				title: vscode.l10n.t('Accept Incoming Change'),
 				arguments: ['known-conflict', conflict]
 			};
 
 			const acceptBothCommand: vscode.Command = {
 				command: 'merge-conflict.accept.both',
-				title: vscode.l10n.t("Accept Both Changes"),
+				title: vscode.l10n.t('Accept Both Changes'),
 				arguments: ['known-conflict', conflict]
 			};
 
 			const diffCommand: vscode.Command = {
 				command: 'merge-conflict.compare',
-				title: vscode.l10n.t("Compare Changes"),
+				title: vscode.l10n.t('Compare Changes'),
 				arguments: [conflict]
 			};
 
@@ -98,11 +94,9 @@ export default class MergeConflictCodeLensProvider implements vscode.CodeLensPro
 	}
 
 	private registerCodeLensProvider() {
-		this.codeLensRegistrationHandle = vscode.languages.registerCodeLensProvider([
-			{ scheme: 'file' },
-			{ scheme: 'vscode-vfs' },
-			{ scheme: 'untitled' },
-			{ scheme: 'vscode-userdata' },
-		], this);
+		this.codeLensRegistrationHandle = vscode.languages.registerCodeLensProvider(
+			[{ scheme: 'file' }, { scheme: 'vscode-vfs' }, { scheme: 'untitled' }, { scheme: 'vscode-userdata' }],
+			this
+		);
 	}
 }

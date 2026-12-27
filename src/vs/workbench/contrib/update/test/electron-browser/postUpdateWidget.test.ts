@@ -30,7 +30,7 @@ class TestRequestService extends mock<IRequestService>() {
 		this.requestCount++;
 		return {
 			res: { statusCode: 200, headers: {} },
-			stream: bufferToStream(VSBuffer.fromString('')),
+			stream: bufferToStream(VSBuffer.fromString(''))
 		};
 	}
 }
@@ -42,34 +42,36 @@ suite('PostUpdateWidgetContribution (Electron)', () => {
 		const requestService = new TestRequestService();
 		const configurationService = new TestConfigurationService();
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		store.add(new PostUpdateWidgetContribution(
-			new class extends mock<ICommandService>() { },
-			configurationService,
-			new class extends mock<IHostService>() {
-				override hadLastFocus(): Promise<boolean> {
-					return Promise.resolve(true);
-				}
-			},
-			new class extends mock<IHoverService>() { },
-			new class extends mock<ILayoutService>() { },
-			new class extends mock<IMarkdownRendererService>() { },
-			new class extends mock<IMeteredConnectionService>() {
-				override readonly isConnectionMetered = isConnectionMetered;
-			},
-			new class extends mock<IOpenerService>() { },
-			new class extends mock<IProductService>() {
-				override readonly version = '1.135.0';
-				override readonly commit = 'current';
-			},
-			requestService,
-			new class extends mock<IStorageService>() {
-				override getObject<T>(): T | undefined {
-					return { version: '1.134.0', commit: 'previous', timestamp: 0 } as T;
-				}
-				override store(): void { }
-			},
-			new class extends mock<ITelemetryService>() { },
-		));
+		store.add(
+			new PostUpdateWidgetContribution(
+				new (class extends mock<ICommandService>() {})(),
+				configurationService,
+				new (class extends mock<IHostService>() {
+					override hadLastFocus(): Promise<boolean> {
+						return Promise.resolve(true);
+					}
+				})(),
+				new (class extends mock<IHoverService>() {})(),
+				new (class extends mock<ILayoutService>() {})(),
+				new (class extends mock<IMarkdownRendererService>() {})(),
+				new (class extends mock<IMeteredConnectionService>() {
+					override readonly isConnectionMetered = isConnectionMetered;
+				})(),
+				new (class extends mock<IOpenerService>() {})(),
+				new (class extends mock<IProductService>() {
+					override readonly version = '1.135.0';
+					override readonly commit = 'current';
+				})(),
+				requestService,
+				new (class extends mock<IStorageService>() {
+					override getObject<T>(): T | undefined {
+						return { version: '1.134.0', commit: 'previous', timestamp: 0 } as T;
+					}
+					override store(): void {}
+				})(),
+				new (class extends mock<ITelemetryService>() {})()
+			)
+		);
 		return requestService;
 	}
 

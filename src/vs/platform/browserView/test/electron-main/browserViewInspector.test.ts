@@ -31,10 +31,12 @@ class TestSession extends Disposable implements ICDPConnection {
 	readonly onEvent: Event<CDPEvent> = (listener, thisArgs) => {
 		const subscription = this.events.event(listener, thisArgs);
 		this.activeEventSubscriptions++;
-		return this._register(toDisposable(() => {
-			this.activeEventSubscriptions--;
-			subscription.dispose();
-		}));
+		return this._register(
+			toDisposable(() => {
+				this.activeEventSubscriptions--;
+				subscription.dispose();
+			})
+		);
 	};
 
 	constructor(readonly sessionId: string) {
@@ -74,19 +76,29 @@ suite('BrowserViewInspector', () => {
 		const targets = disposables.add(new Emitter<CDPTargetInfo>());
 		const webContents = new EventEmitter();
 		const attachCalls = { count: 0, targets: 0 };
-		const debuggerInstance = new class extends mock<BrowserViewDebugger>() {
+		const debuggerInstance = new (class extends mock<BrowserViewDebugger>() {
 			override readonly onTargetDiscovered = targets.event;
-			override get knownTargets(): ReadonlyMap<string, CDPTargetInfo> { return new Map(knownTargets.map(t => [t.targetId, t])); }
-			override async attachToTarget(): Promise<ICDPConnection> { attachCalls.targets++; return child; }
-			override async attach(): Promise<ICDPConnection> { attachCalls.count++; return mainReady ?? main; }
-		};
-		const browser = new class extends mock<BrowserView>() {
+			override get knownTargets(): ReadonlyMap<string, CDPTargetInfo> {
+				return new Map(knownTargets.map(t => [t.targetId, t]));
+			}
+			override async attachToTarget(): Promise<ICDPConnection> {
+				attachCalls.targets++;
+				return child;
+			}
+			override async attach(): Promise<ICDPConnection> {
+				attachCalls.count++;
+				return mainReady ?? main;
+			}
+		})();
+		const browser = new (class extends mock<BrowserView>() {
 			override readonly debugger = debuggerInstance;
-			override get webContents(): Electron.WebContents { return webContents as Electron.WebContents; }
-			override readonly emulator = new class extends mock<BrowserView['emulator']>() {
-				override async setElementSelectionActive(): Promise<void> { }
-			};
-		};
+			override get webContents(): Electron.WebContents {
+				return webContents as Electron.WebContents;
+			}
+			override readonly emulator = new (class extends mock<BrowserView['emulator']>() {
+				override async setElementSelectionActive(): Promise<void> {}
+			})();
+		})();
 		const inspector = disposables.add(new BrowserViewInspector(browser));
 		return { inspector, main, child, targets, webContents, attachCalls };
 	}
@@ -94,14 +106,18 @@ suite('BrowserViewInspector', () => {
 	const iframeTarget: CDPTargetInfo = { targetId: 'child', type: 'iframe', title: '', url: '', attached: true, canAccessOpener: false };
 
 	function createFrame() {
-		return new class extends mock<Electron.WebFrameMain>() {
+		return new (class extends mock<Electron.WebFrameMain>() {
 			override detached = false;
 			override readonly url = 'https://example.com';
 			override readonly ipc = new EventEmitter() as Electron.IpcMain;
-			override isDestroyed() { return false; }
+			override isDestroyed() {
+				return false;
+			}
 			readonly messages: string[] = [];
-			override postMessage(channel: string) { this.messages.push(channel); }
-		};
+			override postMessage(channel: string) {
+				this.messages.push(channel);
+			}
+		})();
 	}
 
 	function contextCreated(uniqueId: string, frameId: string): CDPEvent {
@@ -182,12 +198,15 @@ suite('BrowserViewInspector', () => {
 
 		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect adopted frames without exposing test-only API.
 		const registry = inspector['_registry'];
-		assert.deepStrictEqual({
-			attaches: attachCalls.count,
-			runtimeEnabled: main.commands.includes('Runtime.enable'),
-			mainAdopted: !!registry.getByFrame(mainFrame),
-			iframeAdopted: !!registry.getByFrame(iframe),
-		}, { attaches: 1, runtimeEnabled: true, mainAdopted: true, iframeAdopted: true });
+		assert.deepStrictEqual(
+			{
+				attaches: attachCalls.count,
+				runtimeEnabled: main.commands.includes('Runtime.enable'),
+				mainAdopted: !!registry.getByFrame(mainFrame),
+				iframeAdopted: !!registry.getByFrame(iframe)
+			},
+			{ attaches: 1, runtimeEnabled: true, mainAdopted: true, iframeAdopted: true }
+		);
 
 		await inspector.toggleElementSelection(true);
 		assert.strictEqual(attachCalls.count, 1);
@@ -267,7 +286,10 @@ suite('BrowserViewInspector', () => {
 			const published = [...states];
 			await settle(ready, main);
 			listener.dispose();
-			assert.deepStrictEqual({ published, final: states }, { published: [`true:${BrowserElementSelectionMode.Comment}`], final: [`true:${BrowserElementSelectionMode.Comment}`] });
+			assert.deepStrictEqual(
+				{ published, final: states },
+				{ published: [`true:${BrowserElementSelectionMode.Comment}`], final: [`true:${BrowserElementSelectionMode.Comment}`] }
+			);
 		});
 
 		test('prunes frames removed before the attach begins', async () => {
@@ -314,11 +336,14 @@ suite('BrowserViewInspector', () => {
 		child.fireEvent(contextCreated('iframe-context', 'iframe-frame'));
 		await new Promise<void>(resolve => setImmediate(resolve));
 
-		assert.deepStrictEqual({
-			pendingTokens,
-			mainAdopted: !!registry.getByFrame(mainFrame),
-			liveIframeAdopted: !!registry.getByFrame(liveIframe),
-		}, { pendingTokens: ['main-token-2', 'live-token'], mainAdopted: true, liveIframeAdopted: true });
+		assert.deepStrictEqual(
+			{
+				pendingTokens,
+				mainAdopted: !!registry.getByFrame(mainFrame),
+				liveIframeAdopted: !!registry.getByFrame(liveIframe)
+			},
+			{ pendingTokens: ['main-token-2', 'live-token'], mainAdopted: true, liveIframeAdopted: true }
+		);
 	});
 
 	test('sends theme changes to preload frames that were never adopted', () => {
@@ -332,18 +357,22 @@ suite('BrowserViewInspector', () => {
 		assert.deepStrictEqual(frame.messages, ['vscode:browserView:setTheme']);
 	});
 
-	test('waits only once for a frame that never adopts', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { inspector, webContents } = createInspector();
-		const frame = createFrame();
-		webContents.emit('ipc-message', { senderFrame: frame }, 'vscode:browserView:preloadReady', 'token');
+	test('waits only once for a frame that never adopts', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { inspector, webContents } = createInspector();
+			const frame = createFrame();
+			webContents.emit('ipc-message', { senderFrame: frame }, 'vscode:browserView:preloadReady', 'token');
 
-		const lookups: { handle: unknown; elapsed: number }[] = [];
-		for (let i = 0; i < 2; i++) {
-			const start = Date.now();
-			const handle = await inspector.getElementHandle('target', frame);
-			lookups.push({ handle, elapsed: Date.now() - start });
-		}
+			const lookups: { handle: unknown; elapsed: number }[] = [];
+			for (let i = 0; i < 2; i++) {
+				const start = Date.now();
+				const handle = await inspector.getElementHandle('target', frame);
+				lookups.push({ handle, elapsed: Date.now() - start });
+			}
 
-		assert.deepStrictEqual(lookups, [{ handle: undefined, elapsed: 1000 }, { handle: undefined, elapsed: 0 }]);
-	}));
+			assert.deepStrictEqual(lookups, [
+				{ handle: undefined, elapsed: 1000 },
+				{ handle: undefined, elapsed: 0 }
+			]);
+		}));
 });

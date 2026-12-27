@@ -8,20 +8,17 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { shouldRequireConfirmationForAutoApproveParse } from '../../../common/autoApprove/autoApproveParseSafety.js';
 
 suite('shouldRequireConfirmationForAutoApproveParse', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('requires confirmation for PowerShell parse errors', () => {
-		assert.deepStrictEqual([
-			shouldRequireConfirmationForAutoApproveParse('powershell', false),
-			shouldRequireConfirmationForAutoApproveParse('powershell', true),
-			shouldRequireConfirmationForAutoApproveParse('bash', false),
-			shouldRequireConfirmationForAutoApproveParse('bash', true),
-		], [
-			false,
-			true,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			[
+				shouldRequireConfirmationForAutoApproveParse('powershell', false),
+				shouldRequireConfirmationForAutoApproveParse('powershell', true),
+				shouldRequireConfirmationForAutoApproveParse('bash', false),
+				shouldRequireConfirmationForAutoApproveParse('bash', true)
+			],
+			[false, true, false, false]
+		);
 	});
 });

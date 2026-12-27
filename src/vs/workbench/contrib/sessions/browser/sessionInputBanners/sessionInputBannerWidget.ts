@@ -96,21 +96,28 @@ export class SessionInputBannerWidget extends Disposable {
 	constructor(
 		banner: ISessionInputBanner | readonly ISessionInputBanner[],
 		@IHoverService private readonly hoverService: IHoverService,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super();
 
 		this.domNode = dom.$('.session-input-banner');
 		this.domNode.setAttribute('role', 'status');
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			const banner = this._banners[this._activeIndex];
-			if (keyboardEvent.equals(KeyCode.Escape) && banner?.dismiss) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				banner.dismiss();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					const banner = this._banners[this._activeIndex];
+					if (keyboardEvent.equals(KeyCode.Escape) && banner?.dismiss) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						banner.dismiss();
+					}
+				},
+				true
+			)
+		);
 		this.setBanners(Array.isArray(banner) ? banner : [banner]);
 	}
 
@@ -124,7 +131,7 @@ export class SessionInputBannerWidget extends Disposable {
 	}
 
 	private _render(focus: BannerFocus | undefined = this._captureFocus()): void {
-		const store = this._content.value = new DisposableStore();
+		const store = (this._content.value = new DisposableStore());
 		this._buttons.length = 0;
 		this._previousButton = undefined;
 		this._nextButton = undefined;
@@ -166,26 +173,34 @@ export class SessionInputBannerWidget extends Disposable {
 			const actionIdentity = action.id ?? action.label;
 			const options = this._buttonOptions(action, banner);
 			const button = action.dropdownActions?.length
-				? store.add(new ButtonWithDropdown(actions, {
-					...options,
-					actions: action.dropdownActions.map((dropdownAction, dropdownIndex) => toAction({
-						id: dropdownAction.id ?? `session.inputBanner.${actionIndex}.${dropdownIndex}`,
-						label: dropdownAction.label,
-						run: () => this._runAction(bannerIdentity, dropdownAction.id ?? dropdownAction.label),
-					})),
-					addPrimaryActionToDropdown: false,
-					contextMenuProvider: this.contextMenuService,
-				}))
+				? store.add(
+						new ButtonWithDropdown(actions, {
+							...options,
+							actions: action.dropdownActions.map((dropdownAction, dropdownIndex) =>
+								toAction({
+									id: dropdownAction.id ?? `session.inputBanner.${actionIndex}.${dropdownIndex}`,
+									label: dropdownAction.label,
+									run: () => this._runAction(bannerIdentity, dropdownAction.id ?? dropdownAction.label)
+								})
+							),
+							addPrimaryActionToDropdown: false,
+							contextMenuProvider: this.contextMenuService
+						})
+					)
 				: store.add(new Button(actions, options));
 			button.element.classList.add('session-input-banner-action');
 			button.label = action.label;
 			button.setTitle(action.label);
 			button.setAriaLabel(`${banner.ariaLabel} ${action.label}`);
 			if (button instanceof ButtonWithDropdown) {
-				button.dropdownButton.setAriaLabel(localize('sessionInputBanner.moreActionsFor', "More Actions for {0}", action.label));
+				button.dropdownButton.setAriaLabel(localize('sessionInputBanner.moreActionsFor', 'More Actions for {0}', action.label));
 			}
 			this._buttons.push({ button, primary: !!action.primary });
-			store.add(button.onDidClick(() => { void this._runAction(bannerIdentity, actionIdentity).catch(onUnexpectedError); }));
+			store.add(
+				button.onDidClick(() => {
+					void this._runAction(bannerIdentity, actionIdentity).catch(onUnexpectedError);
+				})
+			);
 		}
 
 		if (banner.dismiss && banner.dismissTooltip) {
@@ -195,10 +210,12 @@ export class SessionInputBannerWidget extends Disposable {
 			dismiss.setAttribute('aria-label', banner.dismissTooltip);
 			dismiss.appendChild(renderIcon(Codicon.close));
 			store.add(this.hoverService.setupManagedHover(this._hoverDelegate, dismiss, banner.dismissTooltip));
-			store.add(dom.addDisposableListener(dismiss, dom.EventType.CLICK, e => {
-				dom.EventHelper.stop(e, true);
-				banner.dismiss?.();
-			}));
+			store.add(
+				dom.addDisposableListener(dismiss, dom.EventType.CLICK, e => {
+					dom.EventHelper.stop(e, true);
+					banner.dismiss?.();
+				})
+			);
 		}
 
 		this._setPrimaryButtonsEnabled(!this._working && !this._runningPrimaryAction);
@@ -275,20 +292,24 @@ export class SessionInputBannerWidget extends Disposable {
 
 	private _renderNavigation(store: DisposableStore): void {
 		const navigation = dom.append(this.domNode, dom.$('.session-input-banner-navigation'));
-		const previous = store.add(new Button(navigation, {
-			...this._navigationButtonOptions(localize('sessionInputBanner.previous', "Previous Banner")),
-		}));
+		const previous = store.add(
+			new Button(navigation, {
+				...this._navigationButtonOptions(localize('sessionInputBanner.previous', 'Previous Banner'))
+			})
+		);
 		previous.element.classList.add('session-input-banner-navigation-button', 'previous');
 		previous.icon = Codicon.chevronLeft;
 		this._previousButton = previous;
 		store.add(previous.onDidClick(() => this._move(-1, 'previous')));
 
 		const position = dom.append(navigation, dom.$('span.session-input-banner-position'));
-		position.textContent = localize('sessionInputBanner.position', "{0}/{1}", this._activeIndex + 1, this._banners.length);
+		position.textContent = localize('sessionInputBanner.position', '{0}/{1}', this._activeIndex + 1, this._banners.length);
 
-		const next = store.add(new Button(navigation, {
-			...this._navigationButtonOptions(localize('sessionInputBanner.next', "Next Banner")),
-		}));
+		const next = store.add(
+			new Button(navigation, {
+				...this._navigationButtonOptions(localize('sessionInputBanner.next', 'Next Banner'))
+			})
+		);
 		next.element.classList.add('session-input-banner-navigation-button', 'next');
 		next.icon = Codicon.chevronRight;
 		this._nextButton = next;
@@ -305,7 +326,7 @@ export class SessionInputBannerWidget extends Disposable {
 			buttonBackground: undefined,
 			buttonHoverBackground: undefined,
 			buttonForeground: undefined,
-			buttonBorder: undefined,
+			buttonBorder: undefined
 		};
 	}
 
@@ -319,23 +340,27 @@ export class SessionInputBannerWidget extends Disposable {
 		return {
 			...defaultButtonStyles,
 			hoverDelegate: this._hoverDelegate,
-			...(action.primary && banner.accent ? {
-				buttonBackground: asCssVariable(agentsCIBannerButtonBackground),
-				buttonHoverBackground: asCssVariable(agentsCIBannerButtonHoverBackground),
-				buttonForeground: asCssVariable(agentsCIBannerButtonForeground),
-				buttonBorder: asCssVariable(agentsCIBannerButtonBackground),
-				buttonSeparator: asCssVariable(agentsCIBannerButtonForeground),
-			} : {}),
-			...(action.primary ? {} : {
-				buttonBackground: undefined,
-				buttonHoverBackground: undefined,
-				buttonForeground: undefined,
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: !action.primary,
+			...(action.primary && banner.accent
+				? {
+						buttonBackground: asCssVariable(agentsCIBannerButtonBackground),
+						buttonHoverBackground: asCssVariable(agentsCIBannerButtonHoverBackground),
+						buttonForeground: asCssVariable(agentsCIBannerButtonForeground),
+						buttonBorder: asCssVariable(agentsCIBannerButtonBackground),
+						buttonSeparator: asCssVariable(agentsCIBannerButtonForeground)
+					}
+				: {}),
+			...(action.primary
+				? {}
+				: {
+						buttonBackground: undefined,
+						buttonHoverBackground: undefined,
+						buttonForeground: undefined,
+						buttonSecondaryBackground: undefined,
+						buttonSecondaryHoverBackground: undefined,
+						buttonSecondaryForeground: undefined,
+						buttonSecondaryBorder: undefined
+					}),
+			secondary: !action.primary
 		};
 	}
 
@@ -355,7 +380,7 @@ export class SessionInputBannerWidget extends Disposable {
 		this._runningPrimaryAction = true;
 		this._setPrimaryButtonsEnabled(false);
 		try {
-			if (action.waitUntilReady && !await this._waitUntilReady(action.waitUntilReady)) {
+			if (action.waitUntilReady && !(await this._waitUntilReady(action.waitUntilReady))) {
 				return;
 			}
 			// Readiness can resolve after the banner was replaced or torn down
@@ -422,7 +447,7 @@ export class SessionInputBannerWidget extends Disposable {
 			this._workingBorderAnimations.value = pauseCSSAnimationsWhenHidden(this.domNode, {
 				pausedClass: 'session-input-banner-anim-paused',
 				subtree: true,
-				animationNames: new Set(['session-input-banner-working-border-spin']),
+				animationNames: new Set(['session-input-banner-working-border-spin'])
 			});
 		}
 	}

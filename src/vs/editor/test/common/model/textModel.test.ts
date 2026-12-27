@@ -15,16 +15,19 @@ import { TextModel, createTextBuffer } from '../../../common/model/textModel.js'
 import { createModelServices, createTextModel } from '../testTextModel.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 
-function testGuessIndentation(defaultInsertSpaces: boolean, defaultTabSize: number, expectedInsertSpaces: boolean, expectedTabSize: number, text: string[], msg?: string): void {
-	const m = createTextModel(
-		text.join('\n'),
-		undefined,
-		{
-			tabSize: defaultTabSize,
-			insertSpaces: defaultInsertSpaces,
-			detectIndentation: true
-		}
-	);
+function testGuessIndentation(
+	defaultInsertSpaces: boolean,
+	defaultTabSize: number,
+	expectedInsertSpaces: boolean,
+	expectedTabSize: number,
+	text: string[],
+	msg?: string
+): void {
+	const m = createTextModel(text.join('\n'), undefined, {
+		tabSize: defaultTabSize,
+		insertSpaces: defaultInsertSpaces,
+		detectIndentation: true
+	});
 	const r = m.getOptions();
 	m.dispose();
 
@@ -72,7 +75,6 @@ function assertGuess(expectedInsertSpaces: boolean | undefined, expectedTabSize:
 }
 
 suite('TextModelData.fromString', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface ITextBufferData {
@@ -95,81 +97,52 @@ suite('TextModelData.fromString', () => {
 	}
 
 	test('one line text', () => {
-		testTextModelDataFromString('Hello world!',
-			{
-				EOL: '\n',
-				lines: [
-					'Hello world!'
-				],
-				containsRTL: false,
-				isBasicASCII: true
-			}
-		);
+		testTextModelDataFromString('Hello world!', {
+			EOL: '\n',
+			lines: ['Hello world!'],
+			containsRTL: false,
+			isBasicASCII: true
+		});
 	});
 
 	test('multiline text', () => {
-		testTextModelDataFromString('Hello,\r\ndear friend\nHow\rare\r\nyou?',
-			{
-				EOL: '\r\n',
-				lines: [
-					'Hello,',
-					'dear friend',
-					'How',
-					'are',
-					'you?'
-				],
-				containsRTL: false,
-				isBasicASCII: true
-			}
-		);
+		testTextModelDataFromString('Hello,\r\ndear friend\nHow\rare\r\nyou?', {
+			EOL: '\r\n',
+			lines: ['Hello,', 'dear friend', 'How', 'are', 'you?'],
+			containsRTL: false,
+			isBasicASCII: true
+		});
 	});
 
 	test('Non Basic ASCII 1', () => {
-		testTextModelDataFromString('Hello,\nZürich',
-			{
-				EOL: '\n',
-				lines: [
-					'Hello,',
-					'Zürich'
-				],
-				containsRTL: false,
-				isBasicASCII: false
-			}
-		);
+		testTextModelDataFromString('Hello,\nZürich', {
+			EOL: '\n',
+			lines: ['Hello,', 'Zürich'],
+			containsRTL: false,
+			isBasicASCII: false
+		});
 	});
 
 	test('containsRTL 1', () => {
-		testTextModelDataFromString('Hello,\nזוהי עובדה מבוססת שדעתו',
-			{
-				EOL: '\n',
-				lines: [
-					'Hello,',
-					'זוהי עובדה מבוססת שדעתו'
-				],
-				containsRTL: true,
-				isBasicASCII: false
-			}
-		);
+		testTextModelDataFromString('Hello,\nזוהי עובדה מבוססת שדעתו', {
+			EOL: '\n',
+			lines: ['Hello,', 'זוהי עובדה מבוססת שדעתו'],
+			containsRTL: true,
+			isBasicASCII: false
+		});
 	});
 
 	test('containsRTL 2', () => {
-		testTextModelDataFromString('Hello,\nهناك حقيقة مثبتة منذ زمن طويل',
-			{
-				EOL: '\n',
-				lines: [
-					'Hello,',
-					'هناك حقيقة مثبتة منذ زمن طويل'
-				],
-				containsRTL: true,
-				isBasicASCII: false
-			}
-		);
+		testTextModelDataFromString('Hello,\nهناك حقيقة مثبتة منذ زمن طويل', {
+			EOL: '\n',
+			lines: ['Hello,', 'هناك حقيقة مثبتة منذ زمن طويل'],
+			containsRTL: true,
+			isBasicASCII: false
+		});
 	});
-
 });
 
 suite('Editor Model - TextModel', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('TextModel does not use events internally', () => {
@@ -187,7 +160,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('getValueLengthInRange', () => {
-
 		let m = createTextModel('My First Line\r\nMy Second Line\r\nMy Third Line');
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1, 1)), ''.length);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1, 2)), 'M'.length);
@@ -218,13 +190,18 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('getValueLengthInRange different EOL', () => {
-
 		let m = createTextModel('My First Line\r\nMy Second Line\r\nMy Third Line');
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.TextDefined), 'My First Line\r\n'.length);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.CRLF), 'My First Line\r\n'.length);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.LF), 'My First Line\n'.length);
-		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.TextDefined), 'My First Line\r\nMy Second Line\r\nMy Third Line'.length);
-		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.CRLF), 'My First Line\r\nMy Second Line\r\nMy Third Line'.length);
+		assert.strictEqual(
+			m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.TextDefined),
+			'My First Line\r\nMy Second Line\r\nMy Third Line'.length
+		);
+		assert.strictEqual(
+			m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.CRLF),
+			'My First Line\r\nMy Second Line\r\nMy Third Line'.length
+		);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.LF), 'My First Line\nMy Second Line\nMy Third Line'.length);
 		m.dispose();
 
@@ -232,363 +209,71 @@ suite('Editor Model - TextModel', () => {
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.TextDefined), 'My First Line\n'.length);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.LF), 'My First Line\n'.length);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 2, 1), EndOfLinePreference.CRLF), 'My First Line\r\n'.length);
-		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.TextDefined), 'My First Line\nMy Second Line\nMy Third Line'.length);
+		assert.strictEqual(
+			m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.TextDefined),
+			'My First Line\nMy Second Line\nMy Third Line'.length
+		);
 		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.LF), 'My First Line\nMy Second Line\nMy Third Line'.length);
-		assert.strictEqual(m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.CRLF), 'My First Line\r\nMy Second Line\r\nMy Third Line'.length);
+		assert.strictEqual(
+			m.getValueLengthInRange(new Range(1, 1, 1000, 1000), EndOfLinePreference.CRLF),
+			'My First Line\r\nMy Second Line\r\nMy Third Line'.length
+		);
 		m.dispose();
 	});
 
 	test('guess indentation 1', () => {
+		assertGuess(undefined, undefined, ['x', 'x', 'x', 'x', 'x', 'x', 'x'], 'no clues');
 
-		assertGuess(undefined, undefined, [
-			'x',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x'
-		], 'no clues');
+		assertGuess(false, undefined, ['\tx', 'x', 'x', 'x', 'x', 'x', 'x'], 'no spaces, 1xTAB');
 
-		assertGuess(false, undefined, [
-			'\tx',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x'
-		], 'no spaces, 1xTAB');
+		assertGuess(true, 2, ['  x', 'x', 'x', 'x', 'x', 'x', 'x'], '1x2');
 
-		assertGuess(true, 2, [
-			'  x',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x',
-			'x'
-		], '1x2');
+		assertGuess(false, undefined, ['\tx', '\tx', '\tx', '\tx', '\tx', '\tx', '\tx'], '7xTAB');
 
-		assertGuess(false, undefined, [
-			'\tx',
-			'\tx',
-			'\tx',
-			'\tx',
-			'\tx',
-			'\tx',
-			'\tx'
-		], '7xTAB');
+		assertGuess(undefined, [2], ['\tx', '  x', '\tx', '  x', '\tx', '  x', '\tx', '  x'], '4x2, 4xTAB');
+		assertGuess(false, undefined, ['\tx', ' x', '\tx', ' x', '\tx', ' x', '\tx', ' x'], '4x1, 4xTAB');
+		assertGuess(false, undefined, ['\tx', '\tx', '  x', '\tx', '  x', '\tx', '  x', '\tx', '  x'], '4x2, 5xTAB');
+		assertGuess(false, undefined, ['\tx', '\tx', 'x', '\tx', 'x', '\tx', 'x', '\tx', '  x'], '1x2, 5xTAB');
+		assertGuess(false, undefined, ['\tx', '\tx', 'x', '\tx', 'x', '\tx', 'x', '\tx', '    x'], '1x4, 5xTAB');
+		assertGuess(false, undefined, ['\tx', '\tx', 'x', '\tx', 'x', '\tx', '  x', '\tx', '    x'], '1x2, 1x4, 5xTAB');
 
-		assertGuess(undefined, [2], [
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-		], '4x2, 4xTAB');
-		assertGuess(false, undefined, [
-			'\tx',
-			' x',
-			'\tx',
-			' x',
-			'\tx',
-			' x',
-			'\tx',
-			' x'
-		], '4x1, 4xTAB');
-		assertGuess(false, undefined, [
-			'\tx',
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-			'\tx',
-			'  x',
-		], '4x2, 5xTAB');
-		assertGuess(false, undefined, [
-			'\tx',
-			'\tx',
-			'x',
-			'\tx',
-			'x',
-			'\tx',
-			'x',
-			'\tx',
-			'  x',
-		], '1x2, 5xTAB');
-		assertGuess(false, undefined, [
-			'\tx',
-			'\tx',
-			'x',
-			'\tx',
-			'x',
-			'\tx',
-			'x',
-			'\tx',
-			'    x',
-		], '1x4, 5xTAB');
-		assertGuess(false, undefined, [
-			'\tx',
-			'\tx',
-			'x',
-			'\tx',
-			'x',
-			'\tx',
-			'  x',
-			'\tx',
-			'    x',
-		], '1x2, 1x4, 5xTAB');
+		assertGuess(undefined, undefined, ['x', ' x', ' x', ' x', ' x', ' x', ' x', ' x'], '7x1 - 1 space is never guessed as an indentation');
+		assertGuess(true, undefined, ['x', '          x', ' x', ' x', ' x', ' x', ' x', ' x'], '1x10, 6x1');
+		assertGuess(
+			undefined,
+			undefined,
+			['', '  ', '    ', '      ', '        ', '          ', '            ', '              '],
+			`whitespace lines don't count`
+		);
+		assertGuess(true, 3, ['x', '   x', '   x', '    x', 'x', '   x', '   x', '    x', 'x', '   x', '   x', '    x'], '6x3, 3x4');
+		assertGuess(true, 5, ['x', '     x', '     x', '    x', 'x', '     x', '     x', '    x', 'x', '     x', '     x', '    x'], '6x5, 3x4');
+		assertGuess(
+			true,
+			7,
+			['x', '       x', '       x', '     x', 'x', '       x', '       x', '    x', 'x', '       x', '       x', '    x'],
+			'6x7, 1x5, 2x4'
+		);
+		assertGuess(true, 2, ['x', '  x', '  x', '  x', '  x', 'x', '  x', '  x', '  x', '  x'], '8x2');
 
-		assertGuess(undefined, undefined, [
-			'x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x'
-		], '7x1 - 1 space is never guessed as an indentation');
-		assertGuess(true, undefined, [
-			'x',
-			'          x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x'
-		], '1x10, 6x1');
-		assertGuess(undefined, undefined, [
-			'',
-			'  ',
-			'    ',
-			'      ',
-			'        ',
-			'          ',
-			'            ',
-			'              ',
-		], 'whitespace lines don\'t count');
-		assertGuess(true, 3, [
-			'x',
-			'   x',
-			'   x',
-			'    x',
-			'x',
-			'   x',
-			'   x',
-			'    x',
-			'x',
-			'   x',
-			'   x',
-			'    x',
-		], '6x3, 3x4');
-		assertGuess(true, 5, [
-			'x',
-			'     x',
-			'     x',
-			'    x',
-			'x',
-			'     x',
-			'     x',
-			'    x',
-			'x',
-			'     x',
-			'     x',
-			'    x',
-		], '6x5, 3x4');
-		assertGuess(true, 7, [
-			'x',
-			'       x',
-			'       x',
-			'     x',
-			'x',
-			'       x',
-			'       x',
-			'    x',
-			'x',
-			'       x',
-			'       x',
-			'    x',
-		], '6x7, 1x5, 2x4');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'  x',
-			'  x',
-			'  x',
-			'x',
-			'  x',
-			'  x',
-			'  x',
-			'  x',
-		], '8x2');
-
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'  x',
-			'x',
-			'  x',
-			'  x',
-			'x',
-			'  x',
-			'  x',
-			'x',
-			'  x',
-			'  x',
-		], '8x2');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'    x',
-			'x',
-			'  x',
-			'    x',
-			'x',
-			'  x',
-			'    x',
-			'x',
-			'  x',
-			'    x',
-		], '4x2, 4x4');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'  x',
-			'    x',
-			'x',
-			'  x',
-			'  x',
-			'    x',
-			'x',
-			'  x',
-			'  x',
-			'    x',
-		], '6x2, 3x4');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'  x',
-			'    x',
-			'    x',
-			'x',
-			'  x',
-			'  x',
-			'    x',
-			'    x',
-		], '4x2, 4x4');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'    x',
-			'    x',
-			'x',
-			'  x',
-			'    x',
-			'    x',
-		], '2x2, 4x4');
-		assertGuess(true, 4, [
-			'x',
-			'    x',
-			'    x',
-			'x',
-			'    x',
-			'    x',
-			'x',
-			'    x',
-			'    x',
-			'x',
-			'    x',
-			'    x',
-		], '8x4');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'    x',
-			'    x',
-			'      x',
-			'x',
-			'  x',
-			'    x',
-			'    x',
-			'      x',
-		], '2x2, 4x4, 2x6');
-		assertGuess(true, 2, [
-			'x',
-			'  x',
-			'    x',
-			'    x',
-			'      x',
-			'      x',
-			'        x',
-		], '1x2, 2x4, 2x6, 1x8');
-		assertGuess(true, 4, [
-			'x',
-			'    x',
-			'    x',
-			'    x',
-			'     x',
-			'        x',
-			'x',
-			'    x',
-			'    x',
-			'    x',
-			'     x',
-			'        x',
-		], '6x4, 2x5, 2x8');
-		assertGuess(true, 4, [
-			'x',
-			'    x',
-			'    x',
-			'    x',
-			'     x',
-			'        x',
-			'        x',
-		], '3x4, 1x5, 2x8');
-		assertGuess(true, 4, [
-			'x',
-			'x',
-			'    x',
-			'    x',
-			'     x',
-			'        x',
-			'        x',
-			'x',
-			'x',
-			'    x',
-			'    x',
-			'     x',
-			'        x',
-			'        x',
-		], '6x4, 2x5, 4x8');
-		assertGuess(true, 3, [
-			'x',
-			' x',
-			' x',
-			' x',
-			' x',
-			' x',
-			'x',
-			'   x',
-			'    x',
-			'    x',
-		], '5x1, 2x0, 1x3, 2x4');
-		assertGuess(false, undefined, [
-			'\t x',
-			' \t x',
-			'\tx'
-		], 'mixed whitespace 1');
-		assertGuess(false, undefined, [
-			'\tx',
-			'\t    x'
-		], 'mixed whitespace 2');
+		assertGuess(true, 2, ['x', '  x', '  x', 'x', '  x', '  x', 'x', '  x', '  x', 'x', '  x', '  x'], '8x2');
+		assertGuess(true, 2, ['x', '  x', '    x', 'x', '  x', '    x', 'x', '  x', '    x', 'x', '  x', '    x'], '4x2, 4x4');
+		assertGuess(true, 2, ['x', '  x', '  x', '    x', 'x', '  x', '  x', '    x', 'x', '  x', '  x', '    x'], '6x2, 3x4');
+		assertGuess(true, 2, ['x', '  x', '  x', '    x', '    x', 'x', '  x', '  x', '    x', '    x'], '4x2, 4x4');
+		assertGuess(true, 2, ['x', '  x', '    x', '    x', 'x', '  x', '    x', '    x'], '2x2, 4x4');
+		assertGuess(true, 4, ['x', '    x', '    x', 'x', '    x', '    x', 'x', '    x', '    x', 'x', '    x', '    x'], '8x4');
+		assertGuess(true, 2, ['x', '  x', '    x', '    x', '      x', 'x', '  x', '    x', '    x', '      x'], '2x2, 4x4, 2x6');
+		assertGuess(true, 2, ['x', '  x', '    x', '    x', '      x', '      x', '        x'], '1x2, 2x4, 2x6, 1x8');
+		assertGuess(true, 4, ['x', '    x', '    x', '    x', '     x', '        x', 'x', '    x', '    x', '    x', '     x', '        x'], '6x4, 2x5, 2x8');
+		assertGuess(true, 4, ['x', '    x', '    x', '    x', '     x', '        x', '        x'], '3x4, 1x5, 2x8');
+		assertGuess(
+			true,
+			4,
+			['x', 'x', '    x', '    x', '     x', '        x', '        x', 'x', 'x', '    x', '    x', '     x', '        x', '        x'],
+			'6x4, 2x5, 4x8'
+		);
+		assertGuess(true, 3, ['x', ' x', ' x', ' x', ' x', ' x', 'x', '   x', '    x', '    x'], '5x1, 2x0, 1x3, 2x4');
+		assertGuess(false, undefined, ['\t x', ' \t x', '\tx'], 'mixed whitespace 1');
+		assertGuess(false, undefined, ['\tx', '\t    x'], 'mixed whitespace 2');
 	});
 
 	test('issue #44991: Wrong indentation size auto-detection', () => {
@@ -606,7 +291,7 @@ suite('Editor Model - TextModel', () => {
 			'# comment line 3   # 0 space indent',
 			'        b += 1     # 8 space indent      delta 8 spaces',
 			'        b += 1     # 8 space indent',
-			'        b += 1     # 8 space indent',
+			'        b += 1     # 8 space indent'
 		]);
 	});
 
@@ -615,8 +300,8 @@ suite('Editor Model - TextModel', () => {
 			'',
 			'/* REQUIRE */',
 			'',
-			'const foo = require ( \'foo\' ),',
-			'      bar = require ( \'bar\' );',
+			`const foo = require ( 'foo' ),`,
+			`      bar = require ( 'bar' );`,
 			'',
 			'/* MY FN */',
 			'',
@@ -632,80 +317,34 @@ suite('Editor Model - TextModel', () => {
 			'/* EXPORT */',
 			'',
 			'module.exports = myFn;',
-			'',
+			''
 		]);
 	});
 
 	test('issue #70832: Broken indentation detection', () => {
-		assertGuess(false, undefined, [
-			'x',
-			'x',
-			'x',
-			'x',
-			'	x',
-			'		x',
-			'    x',
-			'		x',
-			'	x',
-			'		x',
-			'	x',
-			'	x',
-			'	x',
-			'	x',
-			'x',
-		]);
+		assertGuess(false, undefined, ['x', 'x', 'x', 'x', '	x', '		x', '    x', '		x', '	x', '		x', '	x', '	x', '	x', '	x', 'x']);
 	});
 
 	test('issue #62143: Broken indentation detection', () => {
 		// works before the fix
-		assertGuess(true, 2, [
-			'x',
-			'x',
-			'  x',
-			'  x'
-		]);
+		assertGuess(true, 2, ['x', 'x', '  x', '  x']);
 
 		// works before the fix
-		assertGuess(true, 2, [
-			'x',
-			'  - item2',
-			'  - item3'
-		]);
+		assertGuess(true, 2, ['x', '  - item2', '  - item3']);
 
 		// works before the fix
-		testGuessIndentation(true, 2, true, 2, [
-			'x x',
-			'  x',
-			'  x',
-		]);
+		testGuessIndentation(true, 2, true, 2, ['x x', '  x', '  x']);
 
 		// fails before the fix
 		// empty space inline breaks the indentation guess
-		testGuessIndentation(true, 2, true, 2, [
-			'x x',
-			'  x',
-			'  x',
-			'    x'
-		]);
+		testGuessIndentation(true, 2, true, 2, ['x x', '  x', '  x', '    x']);
 
-		testGuessIndentation(true, 2, true, 2, [
-			'<!--test1.md -->',
-			'- item1',
-			'  - item2',
-			'    - item3'
-		]);
+		testGuessIndentation(true, 2, true, 2, ['<!--test1.md -->', '- item1', '  - item2', '    - item3']);
 	});
 
 	test('issue #84217: Broken indentation detection', () => {
-		assertGuess(true, 4, [
-			'def main():',
-			'    print(\'hello\')',
-		]);
-		assertGuess(true, 4, [
-			'def main():',
-			'    with open(\'foo\') as fp:',
-			'        print(fp.read())',
-		]);
+		assertGuess(true, 4, ['def main():', `    print('hello')`]);
+		assertGuess(true, 4, ['def main():', `    with open('foo') as fp:`, '        print(fp.read())']);
 	});
 
 	test('issue #65668: YAML file indented with 2 spaces', () => {
@@ -753,7 +392,7 @@ suite('Editor Model - TextModel', () => {
 			'        destination: raw-test-output',
 			'',
 			'    - store_test_results:',
-			'        path: /tmp/test-results',
+			'        path: /tmp/test-results'
 		]);
 	});
 
@@ -768,16 +407,15 @@ suite('Editor Model - TextModel', () => {
 			'        console.log(b);',
 			'    }',
 			'    const obj = {',
-			'      x: 1,',  // 2-space indent here
-			'      y: 2',   // 2-space indent here
+			'      x: 1,', // 2-space indent here
+			'      y: 2', // 2-space indent here
 			'    };',
 			'    return obj;',
-			'}',
+			'}'
 		]);
 	});
 
 	test('validatePosition', () => {
-
 		const m = createTextModel('line one\nline two');
 
 		assert.deepStrictEqual(m.validatePosition(new Position(0, 0)), new Position(1, 1));
@@ -808,7 +446,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('validatePosition around high-low surrogate pairs 1', () => {
-
 		const m = createTextModel('a📚b');
 
 		assert.deepStrictEqual(m.validatePosition(new Position(0, 0)), new Position(1, 1));
@@ -837,7 +474,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('validatePosition around high-low surrogate pairs 2', () => {
-
 		const m = createTextModel('a📚📚b');
 
 		assert.deepStrictEqual(m.validatePosition(new Position(1, 1)), new Position(1, 1));
@@ -849,11 +485,9 @@ suite('Editor Model - TextModel', () => {
 		assert.deepStrictEqual(m.validatePosition(new Position(1, 7)), new Position(1, 7));
 
 		m.dispose();
-
 	});
 
 	test('validatePosition handle NaN.', () => {
-
 		const m = createTextModel('line one\nline two');
 
 		assert.deepStrictEqual(m.validatePosition(new Position(NaN, 1)), new Position(1, 1));
@@ -891,7 +525,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('validateRange around high-low surrogate pairs 1', () => {
-
 		const m = createTextModel('a📚b');
 
 		assert.deepStrictEqual(m.validateRange(new Range(0, 0, 0, 1)), new Range(1, 1, 1, 1));
@@ -921,7 +554,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('validateRange around high-low surrogate pairs 2', () => {
-
 		const m = createTextModel('a📚📚b');
 
 		assert.deepStrictEqual(m.validateRange(new Range(0, 0, 0, 1)), new Range(1, 1, 1, 1));
@@ -966,7 +598,6 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('modifyPosition', () => {
-
 		const m = createTextModel('line one\nline two');
 		assert.deepStrictEqual(m.modifyPosition(new Position(1, 1), 0), new Position(1, 1));
 		assert.deepStrictEqual(m.modifyPosition(new Position(0, 0), 0), new Position(1, 1));
@@ -998,12 +629,9 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('normalizeIndentation 1', () => {
-		const model = createTextModel('',
-			undefined,
-			{
-				insertSpaces: false
-			}
-		);
+		const model = createTextModel('', undefined, {
+			insertSpaces: false
+		});
 
 		assert.strictEqual(model.normalizeIndentation('\t'), '\t');
 		assert.strictEqual(model.normalizeIndentation('    '), '\t');
@@ -1051,20 +679,7 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('getLineFirstNonWhitespaceColumn', () => {
-		const model = createTextModel([
-			'asd',
-			' asd',
-			'\tasd',
-			'  asd',
-			'\t\tasd',
-			' ',
-			'  ',
-			'\t',
-			'\t\t',
-			'  \tasd',
-			'',
-			''
-		].join('\n'));
+		const model = createTextModel(['asd', ' asd', '\tasd', '  asd', '\t\tasd', ' ', '  ', '\t', '\t\t', '  \tasd', '', ''].join('\n'));
 
 		assert.strictEqual(model.getLineFirstNonWhitespaceColumn(1), 1, '1');
 		assert.strictEqual(model.getLineFirstNonWhitespaceColumn(2), 2, '2');
@@ -1083,20 +698,7 @@ suite('Editor Model - TextModel', () => {
 	});
 
 	test('getLineLastNonWhitespaceColumn', () => {
-		const model = createTextModel([
-			'asd',
-			'asd ',
-			'asd\t',
-			'asd  ',
-			'asd\t\t',
-			' ',
-			'  ',
-			'\t',
-			'\t\t',
-			'asd  \t',
-			'',
-			''
-		].join('\n'));
+		const model = createTextModel(['asd', 'asd ', 'asd\t', 'asd  ', 'asd\t\t', ' ', '  ', '\t', '\t\t', 'asd  \t', '', ''].join('\n'));
 
 		assert.strictEqual(model.getLineLastNonWhitespaceColumn(1), 4, '1');
 		assert.strictEqual(model.getLineLastNonWhitespaceColumn(2), 4, '2');
@@ -1140,7 +742,6 @@ suite('Editor Model - TextModel', () => {
 });
 
 suite('TextModel.mightContainRTL', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('nope', () => {
@@ -1170,11 +771,9 @@ suite('TextModel.mightContainRTL', () => {
 		assert.strictEqual(model.mightContainRTL(), false);
 		model.dispose();
 	});
-
 });
 
 suite('TextModel.createSnapshot', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('empty file', () => {
@@ -1237,5 +836,4 @@ suite('TextModel.createSnapshot', () => {
 		assert.deepStrictEqual(actual, new Range(1, 1, 1, 1));
 		model.dispose();
 	});
-
 });

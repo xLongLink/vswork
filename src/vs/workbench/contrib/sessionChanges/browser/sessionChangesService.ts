@@ -39,7 +39,6 @@ interface IChangesMultiDiffUriFields {
 }
 
 export class SessionChangesService extends Disposable implements ISessionChangesService {
-
 	declare readonly _serviceBrand: undefined;
 	readonly activeSessionUncommittedChangesCountObs: IObservable<number | undefined>;
 
@@ -59,7 +58,7 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		@ISessionsService private readonly sessionsService: ISessionsService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@IDecorationsService decorationsService: IDecorationsService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -87,40 +86,44 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		}
 
 		const provider = {
-			label: localize('sessionChangesEditor.decorations', "Changes"),
+			label: localize('sessionChangesEditor.decorations', 'Changes'),
 			onDidChange: this._onDidChangeDecorations.event,
-			provideDecorations: resource => this._provideDecoration(resource),
+			provideDecorations: resource => this._provideDecoration(resource)
 		} satisfies IDecorationsProvider;
 		this._register(decorationsService.registerDecorationsProvider(provider));
 
-		this._register(autorun(reader => {
-			const changeCount = this.activeSessionUncommittedChangesCountObs.read(reader);
-			const resource = this._countedChangesEditorResourceObs.read(reader);
-			if (isEqual(this._decoratedResource, resource) && this._decoratedChangeCount === changeCount) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const changeCount = this.activeSessionUncommittedChangesCountObs.read(reader);
+				const resource = this._countedChangesEditorResourceObs.read(reader);
+				if (isEqual(this._decoratedResource, resource) && this._decoratedChangeCount === changeCount) {
+					return;
+				}
 
-			const affectedResources: URI[] = [];
-			if (this._decoratedResource) {
-				affectedResources.push(this._decoratedResource);
-			}
-			if (resource && !isEqual(this._decoratedResource, resource)) {
-				affectedResources.push(resource);
-			}
+				const affectedResources: URI[] = [];
+				if (this._decoratedResource) {
+					affectedResources.push(this._decoratedResource);
+				}
+				if (resource && !isEqual(this._decoratedResource, resource)) {
+					affectedResources.push(resource);
+				}
 
-			this._decoratedResource = resource;
-			this._decoratedChangeCount = changeCount;
-			if (affectedResources.length > 0) {
-				this._onDidChangeDecorations.fire(affectedResources);
-			}
-		}));
+				this._decoratedResource = resource;
+				this._decoratedChangeCount = changeCount;
+				if (affectedResources.length > 0) {
+					this._onDidChangeDecorations.fire(affectedResources);
+				}
+			})
+		);
 	}
 
 	getChangesEditorFileCount(editorResource: URI): IObservable<number | undefined> {
 		if (!this.layoutService.editorsBindSessionContext) {
 			return this.activeSessionUncommittedChangesCountObs;
 		}
-		return derived(reader => isEqual(editorResource, this._countedChangesEditorResourceObs.read(reader)) ? this.activeSessionUncommittedChangesCountObs.read(reader) : undefined);
+		return derived(reader =>
+			isEqual(editorResource, this._countedChangesEditorResourceObs.read(reader)) ? this.activeSessionUncommittedChangesCountObs.read(reader) : undefined
+		);
 	}
 
 	getChangesEditorResource(sessionResource: URI, chatResource?: URI): URI {
@@ -129,7 +132,7 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 			: { sessionResource: sessionResource.toString() };
 		return URI.from({
 			scheme: CHANGES_MULTI_DIFF_SOURCE_SCHEME,
-			query: JSON.stringify(fields),
+			query: JSON.stringify(fields)
 		});
 	}
 
@@ -166,17 +169,19 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		if (options?.changesetSelection) {
 			// Select the changeset of the session the editor is opened for, which may not be the active one.
 			// The host that shows the chat, else the session: in the focused window, else in the main window.
-			const host = (options.chatResource && this.sessionHostService.getHostOfChat(options.chatResource))
-				|| getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, this.focusedSessionHostService.getFocusedHost())
-				|| getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, getMainWindowHost(this.sessionHostService));
+			const host =
+				(options.chatResource && this.sessionHostService.getHostOfChat(options.chatResource)) ||
+				getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, this.focusedSessionHostService.getFocusedHost()) ||
+				getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, getMainWindowHost(this.sessionHostService));
 			const session = host?.session.get();
 			if (!host || !session || !isEqual(session.resource, sessionResource)) {
 				this.logService.trace('[SessionChangesService] cannot select a changeset, the session is not shown', sessionResource.toString());
 			} else {
 				const hostChat = host.chat.get();
-				const chat = !options.chatResource || isEqual(hostChat?.resource, options.chatResource)
-					? hostChat
-					: session.chats.get().find(candidate => isEqual(candidate.resource, options.chatResource));
+				const chat =
+					!options.chatResource || isEqual(hostChat?.resource, options.chatResource)
+						? hostChat
+						: session.chats.get().find(candidate => isEqual(candidate.resource, options.chatResource));
 				if (options.changesetSelection.kind === 'transient') {
 					this.changesViewService.showChangeset(options.changesetSelection.changeset, session, chat);
 				} else {
@@ -191,9 +196,12 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		}
 		// Where its editors follow their own session, as in an editor window, the editor names the chat whose changes it opens
 		// with, so that its diffs and actions keep to that chat whichever session or chat the window shows later.
-		const chatResource = options?.chatResource ?? (this.layoutService.editorsBindSessionContext
-			? getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, getMainWindowHost(this.sessionHostService))?.chat.get()?.resource
-			: undefined);
+		const chatResource =
+			options?.chatResource ??
+			(this.layoutService.editorsBindSessionContext
+				? getHostOfSession(this.sessionHostService, this.sessionsService, sessionResource, getMainWindowHost(this.sessionHostService))?.chat.get()
+						?.resource
+				: undefined);
 		const multiDiffSource = this.getChangesEditorResource(sessionResource, chatResource);
 
 		if (this.layoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop) {
@@ -203,14 +211,17 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 			return pane?.group;
 		}
 
-		const pane = await this.editorService.openEditor({
-			multiDiffSource,
-			label: localize('sessions.changes.title', 'Session Changes'),
-			// The Agents window shows the changed
-			// files of the session in its own way.
-			showFileList: false,
-			options: editorOptions,
-		}, group);
+		const pane = await this.editorService.openEditor(
+			{
+				multiDiffSource,
+				label: localize('sessions.changes.title', 'Session Changes'),
+				// The Agents window shows the changed
+				// files of the session in its own way.
+				showFileList: false,
+				options: editorOptions
+			},
+			group
+		);
 		await this.expandRevealTarget(pane?.input, editorOptions);
 		return pane?.group;
 	}
@@ -238,7 +249,7 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		return {
 			weight: 100,
 			letter: this._decoratedChangeCount < 10 ? this._decoratedChangeCount.toString() : '9+',
-			tooltip: getSessionChangesFileCountLabel(this._decoratedChangeCount),
+			tooltip: getSessionChangesFileCountLabel(this._decoratedChangeCount)
 		};
 	}
 
@@ -249,8 +260,7 @@ export class SessionChangesService extends Disposable implements ISessionChanges
 		}
 
 		const viewModel = await input.getViewModel();
-		const item = viewModel.items.get().find(item =>
-			isEqual(item.originalUri, resource.original) && isEqual(item.modifiedUri, resource.modified));
+		const item = viewModel.items.get().find(item => isEqual(item.originalUri, resource.original) && isEqual(item.modifiedUri, resource.modified));
 		if (item) {
 			viewModel.expand(item);
 		}

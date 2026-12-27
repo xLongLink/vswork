@@ -51,10 +51,7 @@ suite('selfSignedCert', () => {
 
 	test('certificate has SAN with IP 127.0.0.1', () => {
 		const x509 = new crypto.X509Certificate(cert.cert);
-		assert.ok(
-			x509.subjectAltName?.includes('IP Address:127.0.0.1'),
-			`Expected SAN to include IP 127.0.0.1, got: ${x509.subjectAltName}`
-		);
+		assert.ok(x509.subjectAltName?.includes('IP Address:127.0.0.1'), `Expected SAN to include IP 127.0.0.1, got: ${x509.subjectAltName}`);
 	});
 
 	test('certificate has serverAuth extended key usage', () => {
@@ -82,19 +79,22 @@ suite('selfSignedCert', () => {
 
 		try {
 			await new Promise<void>((resolve, reject) => {
-				const client = tls.connect({
-					host: '127.0.0.1',
-					port: address.port,
-					// Accept our self-signed cert for this test
-					rejectUnauthorized: false,
-				}, () => {
-					// Handshake succeeded
-					const peerCert = client.getPeerCertificate();
-					assert.ok(peerCert, 'Should have a peer certificate');
-					assert.strictEqual(peerCert.subject?.CN, 'TunnelProxy');
-					client.end();
-					resolve();
-				});
+				const client = tls.connect(
+					{
+						host: '127.0.0.1',
+						port: address.port,
+						// Accept our self-signed cert for this test
+						rejectUnauthorized: false
+					},
+					() => {
+						// Handshake succeeded
+						const peerCert = client.getPeerCertificate();
+						assert.ok(peerCert, 'Should have a peer certificate');
+						assert.strictEqual(peerCert.subject?.CN, 'TunnelProxy');
+						client.end();
+						resolve();
+					}
+				);
 				client.on('error', reject);
 			});
 		} finally {

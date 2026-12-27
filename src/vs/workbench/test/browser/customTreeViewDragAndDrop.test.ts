@@ -23,11 +23,11 @@ suite('CustomTreeViewDragAndDrop', () => {
 
 	function successfulDragEnd(): DragEvent {
 		// Synthetic browser DragEvents reset dropEffect to 'none'.
-		return new class extends mock<DragEvent>() {
-			override readonly dataTransfer = new class extends mock<DataTransfer>() {
+		return new (class extends mock<DragEvent>() {
+			override readonly dataTransfer = new (class extends mock<DataTransfer>() {
 				override dropEffect: 'copy' = 'copy';
-			}();
-		}();
+			})();
+		})();
 	}
 
 	function createDrag(provideTransfer?: (token: CancellationToken) => Promise<VSDataTransfer | undefined>) {
@@ -38,7 +38,15 @@ suite('CustomTreeViewDragAndDrop', () => {
 		const tokens: CancellationToken[] = [];
 		const drops: VSDataTransfer[] = [];
 		const released: string[] = [];
-		const drag = disposables.add(new CustomTreeViewDragAndDrop('test-tree', new class extends mock<ILabelService>() { }(), new class extends mock<IInstantiationService>() { }(), service, new NullLogService()));
+		const drag = disposables.add(
+			new CustomTreeViewDragAndDrop(
+				'test-tree',
+				new (class extends mock<ILabelService>() {})(),
+				new (class extends mock<IInstantiationService>() {})(),
+				service,
+				new NullLogService()
+			)
+		);
 		drag.controller = {
 			dragMimeTypes: ['application/test-transfer'],
 			dropMimeTypes: ['application/test-transfer'],
@@ -46,8 +54,12 @@ suite('CustomTreeViewDragAndDrop', () => {
 				tokens.push(token);
 				return provideTransfer ? provideTransfer(token) : transfer;
 			},
-			handleDrop: async value => { drops.push(value); },
-			handleDragEnd: uuid => { released.push(uuid); }
+			handleDrop: async value => {
+				drops.push(value);
+			},
+			handleDragEnd: uuid => {
+				released.push(uuid);
+			}
 		};
 		const data = new ElementsDragAndDropData([item]);
 		const start = () => {
@@ -105,7 +117,10 @@ suite('CustomTreeViewDragAndDrop', () => {
 		await state.drag.drop(state.data, undefined, undefined, undefined, new DragEvent('drop', { dataTransfer }));
 		state.drag.onDragEnd(successfulDragEnd());
 		const retainsTransferItem = Array.from(state.drops[0]).some(([, item]) => item === state.transfer.get('application/test-transfer'));
-		assert.deepStrictEqual({ operations: state.operations.size, drops: state.drops.length, retainsTransferItem }, { operations: 0, drops: 1, retainsTransferItem: true });
+		assert.deepStrictEqual(
+			{ operations: state.operations.size, drops: state.drops.length, retainsTransferItem },
+			{ operations: 0, drops: 1, retainsTransferItem: true }
+		);
 	});
 
 	test('releases an active drag when the view is disposed', async () => {
@@ -134,7 +149,10 @@ suite('CustomTreeViewDragAndDrop', () => {
 		const firstUuid = [...state.operations.keys()][0];
 		await Promise.all(state.operations.values());
 		state.start();
-		assert.deepStrictEqual({ operations: state.operations.size, canceled: state.tokens.map(token => token.isCancellationRequested), released: state.released }, { operations: 1, canceled: [true, false], released: [firstUuid] });
+		assert.deepStrictEqual(
+			{ operations: state.operations.size, canceled: state.tokens.map(token => token.isCancellationRequested), released: state.released },
+			{ operations: 1, canceled: [true, false], released: [firstUuid] }
+		);
 	});
 
 	test('releases active data when its controller is removed', async () => {
@@ -143,7 +161,10 @@ suite('CustomTreeViewDragAndDrop', () => {
 		const uuid = [...state.operations.keys()][0];
 		await Promise.all(state.operations.values());
 		state.drag.controller = undefined;
-		assert.deepStrictEqual({ operations: state.operations.size, canceled: state.tokens[0].isCancellationRequested, released: state.released }, { operations: 0, canceled: true, released: [uuid] });
+		assert.deepStrictEqual(
+			{ operations: state.operations.size, canceled: state.tokens[0].isCancellationRequested, released: state.released },
+			{ operations: 0, canceled: true, released: [uuid] }
+		);
 	});
 
 	test('keeps pending data when successful drag-end precedes asynchronous drop completion', async () => {
@@ -155,6 +176,15 @@ suite('CustomTreeViewDragAndDrop', () => {
 		await pending.complete(state.transfer);
 		await dropping;
 		const retainsTransferItem = Array.from(state.drops[0]).some(([, item]) => item === state.transfer.get('application/test-transfer'));
-		assert.deepStrictEqual({ operations: state.operations.size, drops: state.drops.length, canceled: state.tokens[0].isCancellationRequested, released: state.released, retainsTransferItem }, { operations: 0, drops: 1, canceled: false, released: [], retainsTransferItem: true });
+		assert.deepStrictEqual(
+			{
+				operations: state.operations.size,
+				drops: state.drops.length,
+				canceled: state.tokens[0].isCancellationRequested,
+				released: state.released,
+				retainsTransferItem
+			},
+			{ operations: 0, drops: 1, canceled: false, released: [], retainsTransferItem: true }
+		);
 	});
 });

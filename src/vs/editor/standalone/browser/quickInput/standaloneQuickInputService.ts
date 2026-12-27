@@ -9,7 +9,20 @@ import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../br
 import { EditorContributionInstantiation, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import { IEditorContribution } from '../../../common/editorCommon.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { IQuickInputService, IQuickPickItem, IQuickPick, IInputBox, IQuickNavigateConfiguration, IPickOptions, QuickPickInput, IInputOptions, IQuickInput, IQuickWidget, IQuickTree, IQuickTreeItem } from '../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputService,
+	IQuickPickItem,
+	IQuickPick,
+	IInputBox,
+	IQuickNavigateConfiguration,
+	IPickOptions,
+	QuickPickInput,
+	IInputOptions,
+	IQuickInput,
+	IQuickWidget,
+	IQuickTree,
+	IQuickTreeItem
+} from '../../../../platform/quickinput/common/quickInput.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
@@ -22,7 +35,6 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 
 class EditorScopedQuickInputService extends QuickInputService {
-
 	private host: IQuickInputControllerHost | undefined = undefined;
 
 	constructor(
@@ -32,7 +44,7 @@ class EditorScopedQuickInputService extends QuickInputService {
 		@IThemeService themeService: IThemeService,
 		@ICodeEditorService codeEditorService: ICodeEditorService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IOpenerService openerService: IOpenerService,
+		@IOpenerService openerService: IOpenerService
 	) {
 		super(
 			instantiationService,
@@ -40,7 +52,7 @@ class EditorScopedQuickInputService extends QuickInputService {
 			themeService,
 			new EditorScopedLayoutService(editor.getContainerDomNode(), codeEditorService),
 			configurationService,
-			openerService,
+			openerService
 		);
 
 		// Use the passed in code editor as host for the quick input widget
@@ -49,20 +61,48 @@ class EditorScopedQuickInputService extends QuickInputService {
 			const widget = contribution.widget;
 			this.host = {
 				_serviceBrand: undefined,
-				get mainContainer() { return widget.getDomNode(); },
-				getContainer() { return widget.getDomNode(); },
-				whenContainerStylesLoaded() { return undefined; },
-				get containers() { return [widget.getDomNode()]; },
-				get activeContainer() { return widget.getDomNode(); },
-				get mainContainerDimension() { return editor.getLayoutInfo(); },
-				get activeContainerDimension() { return editor.getLayoutInfo(); },
-				get onDidLayoutMainContainer() { return editor.onDidLayoutChange; },
-				get onDidLayoutActiveContainer() { return editor.onDidLayoutChange; },
-				get onDidLayoutContainer() { return Event.map(editor.onDidLayoutChange, dimension => ({ container: widget.getDomNode(), dimension })); },
-				get onDidChangeActiveContainer() { return Event.None; },
-				get onDidAddContainer() { return Event.None; },
-				get mainContainerOffset() { return { top: 0, quickPickTop: 0 }; },
-				get activeContainerOffset() { return { top: 0, quickPickTop: 0 }; },
+				get mainContainer() {
+					return widget.getDomNode();
+				},
+				getContainer() {
+					return widget.getDomNode();
+				},
+				whenContainerStylesLoaded() {
+					return undefined;
+				},
+				get containers() {
+					return [widget.getDomNode()];
+				},
+				get activeContainer() {
+					return widget.getDomNode();
+				},
+				get mainContainerDimension() {
+					return editor.getLayoutInfo();
+				},
+				get activeContainerDimension() {
+					return editor.getLayoutInfo();
+				},
+				get onDidLayoutMainContainer() {
+					return editor.onDidLayoutChange;
+				},
+				get onDidLayoutActiveContainer() {
+					return editor.onDidLayoutChange;
+				},
+				get onDidLayoutContainer() {
+					return Event.map(editor.onDidLayoutChange, dimension => ({ container: widget.getDomNode(), dimension }));
+				},
+				get onDidChangeActiveContainer() {
+					return Event.None;
+				},
+				get onDidAddContainer() {
+					return Event.None;
+				},
+				get mainContainerOffset() {
+					return { top: 0, quickPickTop: 0 };
+				},
+				get activeContainerOffset() {
+					return { top: 0, quickPickTop: 0 };
+				},
 				focus: () => editor.focus()
 			};
 		} else {
@@ -76,7 +116,6 @@ class EditorScopedQuickInputService extends QuickInputService {
 }
 
 export class StandaloneQuickInputService implements IQuickInputService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private mapEditorToService = new Map<ICodeEditor, EditorScopedQuickInputService>();
@@ -90,7 +129,7 @@ export class StandaloneQuickInputService implements IQuickInputService {
 		// editor or create it lazily if not yet created
 		let quickInputService = this.mapEditorToService.get(editor);
 		if (!quickInputService) {
-			const newQuickInputService = quickInputService = this.instantiationService.createInstance(EditorScopedQuickInputService, editor);
+			const newQuickInputService = (quickInputService = this.instantiationService.createInstance(EditorScopedQuickInputService, editor));
 			this.mapEditorToService.set(editor, quickInputService);
 
 			createSingleCallFunction(editor.onDidDispose)(() => {
@@ -102,25 +141,41 @@ export class StandaloneQuickInputService implements IQuickInputService {
 		return quickInputService;
 	}
 
-	get currentQuickInput() { return this.activeService.currentQuickInput; }
-	get quickAccess() { return this.activeService.quickAccess; }
-	get backButton() { return this.activeService.backButton; }
-	get alignment() { return this.activeService.alignment; }
-	get onShow() { return this.activeService.onShow; }
-	get onHide() { return this.activeService.onHide; }
+	get currentQuickInput() {
+		return this.activeService.currentQuickInput;
+	}
+	get quickAccess() {
+		return this.activeService.quickAccess;
+	}
+	get backButton() {
+		return this.activeService.backButton;
+	}
+	get alignment() {
+		return this.activeService.alignment;
+	}
+	get onShow() {
+		return this.activeService.onShow;
+	}
+	get onHide() {
+		return this.activeService.onHide;
+	}
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService
-	) {
-	}
+	) {}
 
 	withQuickInputAnchor<T>(anchor: IQuickInput['anchor'], anchorPosition: IQuickInput['anchorPosition'], operation: () => Promise<T>): Promise<T> {
 		return this.activeService.withQuickInputAnchor(anchor, anchorPosition, operation);
 	}
 
-	pick<T extends IQuickPickItem, O extends IPickOptions<T>>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: O, token: CancellationToken = CancellationToken.None): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
-		return (this.activeService as unknown as QuickInputController /* TS fail */).pick(picks, options, token);
+	pick<T extends IQuickPickItem, O extends IPickOptions<T>>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: O,
+		token: CancellationToken = CancellationToken.None
+	): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
+		return (this.activeService as unknown as QuickInputController) /* TS fail */
+			.pick(picks, options, token);
 	}
 
 	input(options?: IInputOptions | undefined, token?: CancellationToken | undefined): Promise<string | undefined> {
@@ -179,7 +234,6 @@ export class StandaloneQuickInputService implements IQuickInputService {
 }
 
 export class QuickInputEditorContribution implements IEditorContribution {
-
 	static readonly ID = 'editor.controller.quickInput';
 
 	static get(editor: ICodeEditor): QuickInputEditorContribution | null {
@@ -198,7 +252,6 @@ export class QuickInputEditorContribution implements IEditorContribution {
 }
 
 export class QuickInputEditorWidget implements IOverlayWidget {
-
 	private static readonly ID = 'editor.contrib.quickInputWidget';
 
 	private domNode: HTMLElement;

@@ -48,7 +48,7 @@ export class AgentHostEditorActivity extends Disposable implements IAgentHostEdi
 		@IStorageService storageService: IStorageService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		if (environmentService.isSessionsWindow) {
@@ -58,41 +58,59 @@ export class AgentHostEditorActivity extends Disposable implements IAgentHostEdi
 		this.ready = this.initialize(new EditorChatUsage(storageService).agentHostSessionCount);
 		void this.ready.catch(error => logService.error('[AgentHostEditorActivity] Failed to initialize activity', error));
 		this._register(nativeHostService.onDidChangeAgentHostEditorState(state => this.acceptState(state)));
-		this._register(chatService.onDidAcceptRequest(event => {
-			if (isAgentHostTarget(getChatSessionType(event.chatSessionResource))) {
-				this.update({ kind: 'request', resource: event.chatSessionResource.toJSON(), isNewSession: event.isNewSession });
-			}
-		}));
-		this._register(chatSessionsService.onDidCommitSession(event => {
-			this.update({ kind: 'commit', original: event.original.toJSON(), committed: event.committed.toJSON() });
-		}));
-		this._register(chatService.onDidDisposeSession(event => {
-			if (event.reason === 'cleared') {
-				this.update({ kind: 'delete', resources: event.sessionResources.map(resource => resource.toJSON()) });
-			}
-		}));
+		this._register(
+			chatService.onDidAcceptRequest(event => {
+				if (isAgentHostTarget(getChatSessionType(event.chatSessionResource))) {
+					this.update({ kind: 'request', resource: event.chatSessionResource.toJSON(), isNewSession: event.isNewSession });
+				}
+			})
+		);
+		this._register(
+			chatSessionsService.onDidCommitSession(event => {
+				this.update({ kind: 'commit', original: event.original.toJSON(), committed: event.committed.toJSON() });
+			})
+		);
+		this._register(
+			chatService.onDidDisposeSession(event => {
+				if (event.reason === 'cleared') {
+					this.update({ kind: 'delete', resources: event.sessionResources.map(resource => resource.toJSON()) });
+				}
+			})
+		);
 		const sessionsChanged = observableSignalFromEvent(this, agentSessionsService.model.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			const state = this.state.read(reader);
-			const models = new ResourceMap<IChatModel>([...chatService.chatModels.read(reader)].map((model): [URI, IChatModel] => [model.sessionResource, model]));
-			const ownedSessions = state?.sessions.filter(session => session.windowId === nativeHostService.windowId) ?? [];
-			const sessions = ownedSessions.map(session => {
-				const resource = URI.revive(session.resource);
-				const model = models.get(resource);
-				const item = agentSessionsService.model.getSession(resource);
-				const needsInput = model ? !!model.requestNeedsInput.read(reader) : item?.status === AgentSessionStatus.NeedsInput;
-				const inProgress = !needsInput && (model ? model.requestInProgress.read(reader) : item?.status === AgentSessionStatus.InProgress);
-				return { resource: session.resource, inProgress, needsInput };
-			});
-			if (sessions.some((session, index) => session.inProgress !== ownedSessions[index].inProgress || session.needsInput !== ownedSessions[index].needsInput)) {
-				this.update({ kind: 'sessions', sessions });
-			}
-		}));
-		this._register(lifecycleService.onWillShutdown(event => event.join(this.pendingUpdate, {
-			id: 'chat.agentHostEditorActivity',
-			label: localize('savingAgentHostEditorActivity', "Saving Agent Host editor activity"),
-		})));
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				const state = this.state.read(reader);
+				const models = new ResourceMap<IChatModel>(
+					[...chatService.chatModels.read(reader)].map((model): [URI, IChatModel] => [model.sessionResource, model])
+				);
+				const ownedSessions = state?.sessions.filter(session => session.windowId === nativeHostService.windowId) ?? [];
+				const sessions = ownedSessions.map(session => {
+					const resource = URI.revive(session.resource);
+					const model = models.get(resource);
+					const item = agentSessionsService.model.getSession(resource);
+					const needsInput = model ? !!model.requestNeedsInput.read(reader) : item?.status === AgentSessionStatus.NeedsInput;
+					const inProgress = !needsInput && (model ? model.requestInProgress.read(reader) : item?.status === AgentSessionStatus.InProgress);
+					return { resource: session.resource, inProgress, needsInput };
+				});
+				if (
+					sessions.some(
+						(session, index) => session.inProgress !== ownedSessions[index].inProgress || session.needsInput !== ownedSessions[index].needsInput
+					)
+				) {
+					this.update({ kind: 'sessions', sessions });
+				}
+			})
+		);
+		this._register(
+			lifecycleService.onWillShutdown(event =>
+				event.join(this.pendingUpdate, {
+					id: 'chat.agentHostEditorActivity',
+					label: localize('savingAgentHostEditorActivity', 'Saving Agent Host editor activity')
+				})
+			)
+		);
 	}
 
 	recordCopilotHarnessIntroductionShown(): Promise<void> {

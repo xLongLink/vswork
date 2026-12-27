@@ -11,7 +11,6 @@ import { IWorkingCopySaveEvent, WorkingCopyService } from '../../common/workingC
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('WorkingCopyService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('registry - basics', () => {
@@ -208,5 +207,4 @@ suite('WorkingCopyService', () => {
 
 		assert.strictEqual(service.workingCopies.length, 0);
 	});
-
 });

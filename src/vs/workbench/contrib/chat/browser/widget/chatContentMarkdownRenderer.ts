@@ -11,7 +11,12 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { type MarkedExtension, type Token, type Tokens } from '../../../../../base/common/marked/marked.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { getMarkdownLinkOpenOptions, IMarkdownRenderer, IMarkdownRendererService, openLinkFromMarkdown } from '../../../../../platform/markdown/browser/markdownRenderer.js';
+import {
+	getMarkdownLinkOpenOptions,
+	IMarkdownRenderer,
+	IMarkdownRendererService,
+	openLinkFromMarkdown
+} from '../../../../../platform/markdown/browser/markdownRenderer.js';
 import { ILanguageService } from '../../../../../editor/common/languages/language.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
@@ -27,7 +32,7 @@ const trustedChatImageSources = new Map([
 	['private-user-images.githubusercontent.com', '/'],
 	['avatars.githubusercontent.com', '/'],
 	['gist.github.com', '/assets/'],
-	['github.com', '/user-attachments/assets/'],
+	['github.com', '/user-attachments/assets/']
 ]);
 
 /**
@@ -38,9 +43,14 @@ function isRemoteImageAllowed(uri: URI): boolean {
 		// Validate the browser URL after the same serialization used when rewriting image sources.
 		const url = new URL(uri.toString(true));
 		const trustedPath = trustedChatImageSources.get(url.hostname);
-		return url.protocol === `${Schemas.https}:`
-			&& !url.username && !url.password && !url.port
-			&& trustedPath !== undefined && url.pathname.startsWith(trustedPath);
+		return (
+			url.protocol === `${Schemas.https}:` &&
+			!url.username &&
+			!url.password &&
+			!url.port &&
+			trustedPath !== undefined &&
+			url.pathname.startsWith(trustedPath)
+		);
 	} catch {
 		return false;
 	}
@@ -52,16 +62,18 @@ const gfmStrikethrough = /~~/;
 const blockMarkdownSyntax = /(^|\n)\s{0,3}(?:#{1,6}\s|>\s?|[-+]\s|\d+[.)]\s|---+\s*$)/;
 
 const literalSingleTildeExtension: MarkedExtension = {
-	extensions: [{
-		name: 'literalSingleTilde',
-		level: 'inline',
-		tokenizer: source => {
-			if (source[0] === '~' && source[1] !== '~') {
-				return { type: 'text', raw: '~', text: '~' };
+	extensions: [
+		{
+			name: 'literalSingleTilde',
+			level: 'inline',
+			tokenizer: source => {
+				if (source[0] === '~' && source[1] !== '~') {
+					return { type: 'text', raw: '~', text: '~' };
+				}
+				return undefined;
 			}
-			return undefined;
-		},
-	}]
+		}
+	]
 };
 
 const htmlLineBreak = /^<br\s*\/?>$/i;
@@ -99,7 +111,14 @@ const chatMarkedExtensions: readonly MarkedExtension[] = [literalSingleTildeExte
 
 function renderPlainTextMarkdown(markdown: IMarkdownString, outElement?: HTMLElement): IRenderedMarkdown | undefined {
 	const value = markdown.value;
-	if (!value || value.includes('\n') || nonPlainTextMarkdownSyntax.test(value) || gfmAutolink.test(value) || gfmStrikethrough.test(value) || blockMarkdownSyntax.test(value)) {
+	if (
+		!value ||
+		value.includes('\n') ||
+		nonPlainTextMarkdownSyntax.test(value) ||
+		gfmAutolink.test(value) ||
+		gfmStrikethrough.test(value) ||
+		blockMarkdownSyntax.test(value)
+	) {
 		return undefined;
 	}
 
@@ -108,7 +127,7 @@ function renderPlainTextMarkdown(markdown: IMarkdownString, outElement?: HTMLEle
 	reset(element, $('p', undefined, value.length > 100_000 ? `${value.substr(0, 100_000)}…` : value));
 	return {
 		element,
-		dispose: () => { }
+		dispose: () => {}
 	};
 }
 
@@ -151,25 +170,32 @@ export const allowedChatMarkdownHtmlTags = Object.freeze([
 	'span',
 	'div',
 
-	'input', // Allowed for rendering checkboxes. Other types of inputs are removed and the inputs are always disabled
+	'input' // Allowed for rendering checkboxes. Other types of inputs are removed and the inputs are always disabled
 ]);
 
 export function getChatMarkdownRenderOptions(options?: MarkdownRenderOptions): MarkdownRenderOptions {
 	return {
 		...options,
-		markedExtensions: [
-			...(options?.markedExtensions ?? []),
-			...chatMarkedExtensions.filter(extension => !options?.markedExtensions?.includes(extension)),
-		],
+		markedExtensions: [...(options?.markedExtensions ?? []), ...chatMarkedExtensions.filter(extension => !options?.markedExtensions?.includes(extension))],
 		sanitizerConfig: {
 			replaceWithPlaintext: true,
 			allowedTags: {
-				override: allowedChatMarkdownHtmlTags,
+				override: allowedChatMarkdownHtmlTags
 			},
 			...options?.sanitizerConfig,
-			allowedLinkSchemes: { augment: [product.urlProtocol, 'copilot-skill', Schemas.vscodeBrowser, AGENT_HOST_SCHEME, AGENT_HOST_SESSION_LINK_SCHEME, AHP_CHAT_SCHEME, ...getLocalAgentHostWindowSchemes()] },
-			remoteImageIsAllowed: uri => isRemoteImageAllowed(uri)
-				|| (uri.scheme === AGENT_HOST_SCHEME && options?.sanitizerConfig?.remoteImageIsAllowed?.(uri) === true),
+			allowedLinkSchemes: {
+				augment: [
+					product.urlProtocol,
+					'copilot-skill',
+					Schemas.vscodeBrowser,
+					AGENT_HOST_SCHEME,
+					AGENT_HOST_SESSION_LINK_SCHEME,
+					AHP_CHAT_SCHEME,
+					...getLocalAgentHostWindowSchemes()
+				]
+			},
+			remoteImageIsAllowed: uri =>
+				isRemoteImageAllowed(uri) || (uri.scheme === AGENT_HOST_SCHEME && options?.sanitizerConfig?.remoteImageIsAllowed?.(uri) === true)
 		}
 	};
 }
@@ -184,8 +210,8 @@ export class ChatContentMarkdownRenderer implements IMarkdownRenderer {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
-		@ILabelService private readonly labelService: ILabelService,
-	) { }
+		@ILabelService private readonly labelService: ILabelService
+	) {}
 
 	render(markdown: IMarkdownString, options?: MarkdownRenderOptions, outElement?: HTMLElement): IRenderedMarkdown {
 		const plainTextResult = renderPlainTextMarkdown(markdown, outElement);
@@ -207,15 +233,16 @@ export class ChatContentMarkdownRenderer implements IMarkdownRenderer {
 			};
 		}
 
-		const mdWithBody: IMarkdownString = (markdown && markdown.supportHtml) ?
-			{
-				...markdown,
+		const mdWithBody: IMarkdownString =
+			markdown && markdown.supportHtml
+				? {
+						...markdown,
 
-				// dompurify uses DOMParser, which strips leading comments. Wrapping it all in 'body' prevents this.
-				// The \n\n prevents marked.js from parsing the body contents as just text in an 'html' token, instead of actual markdown.
-				value: `<body>\n\n${markdown.value}\n\n</body>`,
-			}
-			: markdown;
+						// dompurify uses DOMParser, which strips leading comments. Wrapping it all in 'body' prevents this.
+						// The \n\n prevents marked.js from parsing the body contents as just text in an 'html' token, instead of actual markdown.
+						value: `<body>\n\n${markdown.value}\n\n</body>`
+					}
+				: markdown;
 		const result = this.markdownRendererService.render(mdWithBody, options, outElement);
 
 		// In some cases, the renderer can return top level text nodes  but our CSS expects
@@ -233,7 +260,7 @@ export class ChatContentMarkdownRenderer implements IMarkdownRenderer {
 	private attachCustomHover(result: IRenderedMarkdown): IRenderedMarkdown {
 		const store = new DisposableStore();
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
-		result.element.querySelectorAll('a').forEach((element) => {
+		result.element.querySelectorAll('a').forEach(element => {
 			if (element.title) {
 				let title = element.title;
 				if (title === element.dataset.href && title.startsWith(`${AGENT_HOST_SCHEME}:`)) {

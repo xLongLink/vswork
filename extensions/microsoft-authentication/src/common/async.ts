@@ -6,13 +6,12 @@
 import { CancellationError, CancellationToken, Disposable, Event } from 'vscode';
 
 export class SequencerByKey<TKey> {
-
 	private promiseMap = new Map<TKey, Promise<unknown>>();
 
 	queue<T>(key: TKey, promiseTask: () => Promise<T>): Promise<T> {
 		const runningPromise = this.promiseMap.get(key) ?? Promise.resolve();
 		const newPromise = runningPromise
-			.catch(() => { })
+			.catch(() => {})
 			.then(promiseTask)
 			.finally(() => {
 				if (this.promiseMap.get(key) === newPromise) {
@@ -25,7 +24,6 @@ export class SequencerByKey<TKey> {
 }
 
 export class IntervalTimer extends Disposable {
-
 	private _token: any;
 
 	constructor() {
@@ -85,17 +83,21 @@ function once<T>(event: Event<T>): Event<T> {
 		// we need this, in case the event fires during the listener call
 		let didFire = false;
 		let result: Disposable | undefined = undefined;
-		result = event(e => {
-			if (didFire) {
-				return;
-			} else if (result) {
-				result.dispose();
-			} else {
-				didFire = true;
-			}
+		result = event(
+			e => {
+				if (didFire) {
+					return;
+				} else if (result) {
+					result.dispose();
+				} else {
+					didFire = true;
+				}
 
-			return listener.call(thisArgs, e);
-		}, null, disposables);
+				return listener.call(thisArgs, e);
+			},
+			null,
+			disposables
+		);
 
 		if (didFire) {
 			result.dispose();
@@ -125,7 +127,6 @@ const enum DeferredOutcome {
  * Creates a promise whose resolution or rejection can be controlled imperatively.
  */
 export class DeferredPromise<T> {
-
 	private completeCallback!: ValueCallback<T>;
 	private errorCallback!: (err: unknown) => void;
 	private outcome?: { outcome: DeferredOutcome.Rejected; value: any } | { outcome: DeferredOutcome.Resolved; value: T };

@@ -9,7 +9,12 @@ import { basename } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { SyncDescriptor0 } from '../../../../../platform/instantiation/common/descriptors.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { type INamedPluginResource, type IMcpServerDefinition, type IParsedHookCommand, type PluginFormat } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+import {
+	type INamedPluginResource,
+	type IMcpServerDefinition,
+	type IParsedHookCommand,
+	type PluginFormat
+} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
 import { ContributionEnablementState, IEnablementModel, isContributionEnabled } from '../enablement.js';
 import { IAutomationBlueprint } from '../automations/automationBlueprint.js';
 import { HookType } from '../promptSyntax/hookTypes.js';
@@ -100,7 +105,9 @@ export async function setAgentPluginEnablement(plugin: IAgentPlugin, model: IEna
 	}
 	if (plugin.copilotCliInstallation) {
 		if (!plugin.setEnabled || (state !== ContributionEnablementState.EnabledProfile && state !== ContributionEnablementState.DisabledProfile)) {
-			throw new Error(localize('pluginRuntimeScopeRequired', "Change repository enablement for plugin '{0}' from its chat customizations.", plugin.label));
+			throw new Error(
+				localize('pluginRuntimeScopeRequired', "Change repository enablement for plugin '{0}' from its chat customizations.", plugin.label)
+			);
 		}
 		await plugin.setEnabled(isContributionEnabled(state));
 		return;
@@ -126,7 +133,14 @@ export async function setAgentPluginEnablement(plugin: IAgentPlugin, model: IEna
 			try {
 				await plugin.setEnabled(previousEnabled);
 			} catch (rollbackError) {
-				throw new AggregateError([error, rollbackError], localize('pluginEnablementRollbackFailed', "Plugin '{0}' enablement was rejected and its runtime state could not be restored.", plugin.label));
+				throw new AggregateError(
+					[error, rollbackError],
+					localize(
+						'pluginEnablementRollbackFailed',
+						"Plugin '{0}' enablement was rejected and its runtime state could not be restored.",
+						plugin.label
+					)
+				);
 			}
 			throw error;
 		}
@@ -162,7 +176,10 @@ export async function setAgentPluginGlobalEnablement(plugin: IAgentPlugin, model
 		throw new Error(localize('pluginEnablementManaged', "Plugin '{0}' is managed by your organization.", plugin.label));
 	}
 	const key = plugin.uri.toString();
-	if (!model.setGlobalEnabled || model.canSetEnabled?.(key, enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile) === false) {
+	if (
+		!model.setGlobalEnabled ||
+		model.canSetEnabled?.(key, enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile) === false
+	) {
 		throw new Error(localize('pluginEnablementRejected', "Plugin '{0}' enablement was rejected by the local enablement model.", plugin.label));
 	}
 	model.setGlobalEnabled(key, enabled);
@@ -177,7 +194,7 @@ export const enum AgentPluginDiscoveryPriority {
 	Configured = 10,
 	Marketplace = 20,
 	Extension = 30,
-	CopilotCli = 40,
+	CopilotCli = 40
 }
 
 export function getCanonicalPluginCommandId(plugin: { readonly uri: URI; readonly label?: string }, commandName: string): string {
@@ -208,7 +225,11 @@ function normalizePluginToken(value: string): string {
 }
 
 class AgentPluginDiscoveryRegistry {
-	private readonly _discovery: { readonly descriptor: SyncDescriptor0<IAgentPluginDiscovery>; readonly priority: AgentPluginDiscoveryPriority; readonly order: number }[] = [];
+	private readonly _discovery: {
+		readonly descriptor: SyncDescriptor0<IAgentPluginDiscovery>;
+		readonly priority: AgentPluginDiscoveryPriority;
+		readonly order: number;
+	}[] = [];
 	private _order = 0;
 
 	register(descriptor: SyncDescriptor0<IAgentPluginDiscovery>, priority: AgentPluginDiscoveryPriority): IDisposable {
@@ -222,7 +243,11 @@ class AgentPluginDiscoveryRegistry {
 		});
 	}
 
-	getAll(): readonly { readonly descriptor: SyncDescriptor0<IAgentPluginDiscovery>; readonly priority: AgentPluginDiscoveryPriority; readonly order: number }[] {
+	getAll(): readonly {
+		readonly descriptor: SyncDescriptor0<IAgentPluginDiscovery>;
+		readonly priority: AgentPluginDiscoveryPriority;
+		readonly order: number;
+	}[] {
 		return [...this._discovery].sort((a, b) => a.priority - b.priority || a.order - b.order);
 	}
 }

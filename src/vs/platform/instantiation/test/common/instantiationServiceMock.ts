@@ -18,12 +18,16 @@ interface IServiceMock<T> {
 const isSinonSpyLike = (fn: Function): fn is sinon.SinonSpy => fn && 'callCount' in fn;
 
 export class TestInstantiationService extends InstantiationService implements IDisposable, ServicesAccessor {
-
 	private _servciesMap: Map<ServiceIdentifier<any>, any>;
 	private readonly _classStubs: Map<Function, any> = new Map();
 	private readonly _parentTestService: TestInstantiationService | undefined;
 
-	constructor(private _serviceCollection: ServiceCollection = new ServiceCollection(), strict: boolean = false, parent?: InstantiationService, private _properDispose?: boolean) {
+	constructor(
+		private _serviceCollection: ServiceCollection = new ServiceCollection(),
+		strict: boolean = false,
+		parent?: InstantiationService,
+		private _properDispose?: boolean
+	) {
 		super(_serviceCollection, strict, parent);
 
 		this._servciesMap = new Map<ServiceIdentifier<any>, any>();
@@ -53,7 +57,10 @@ export class TestInstantiationService extends InstantiationService implements ID
 	}
 
 	public override createInstance<T>(descriptor: SyncDescriptor0<T>): T;
-	public override createInstance<Ctor extends new (...args: any[]) => unknown, R extends InstanceType<Ctor>>(ctor: Ctor, ...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>): R;
+	public override createInstance<Ctor extends new (...args: any[]) => unknown, R extends InstanceType<Ctor>>(
+		ctor: Ctor,
+		...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
+	): R;
 	public override createInstance(ctorOrDescriptor: any | SyncDescriptor<any>, ...rest: unknown[]): unknown {
 		const stub = this._getClassStub(ctorOrDescriptor as Function);
 		if (stub) {
@@ -63,7 +70,12 @@ export class TestInstantiationService extends InstantiationService implements ID
 	}
 
 	public stub<T>(service: ServiceIdentifier<T>, obj: Partial<NoInfer<T>> | Function): T;
-	public stub<T, V>(service: ServiceIdentifier<T>, obj: Partial<NoInfer<T>> | Function, property: string, value: V): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
+	public stub<T, V>(
+		service: ServiceIdentifier<T>,
+		obj: Partial<NoInfer<T>> | Function,
+		property: string,
+		value: V
+	): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
 	public stub<T, V>(service: ServiceIdentifier<T>, property: string, value: V): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
 	public stub<T>(serviceIdentifier: ServiceIdentifier<T>, arg2: any, arg3?: string, arg4?: any): sinon.SinonStub | sinon.SinonSpy {
 		const service = typeof arg2 !== 'string' ? arg2 : undefined;
@@ -186,13 +198,15 @@ export function createServices(disposables: DisposableStore, services: ServiceId
 	}
 
 	const instantiationService = disposables.add(new TestInstantiationService(serviceCollection, true));
-	disposables.add(toDisposable(() => {
-		for (const id of serviceIdentifiers) {
-			const instanceOrDescriptor = serviceCollection.get(id);
-			if (typeof instanceOrDescriptor.dispose === 'function') {
-				instanceOrDescriptor.dispose();
+	disposables.add(
+		toDisposable(() => {
+			for (const id of serviceIdentifiers) {
+				const instanceOrDescriptor = serviceCollection.get(id);
+				if (typeof instanceOrDescriptor.dispose === 'function') {
+					instanceOrDescriptor.dispose();
+				}
 			}
-		}
-	}));
+		})
+	);
 	return instantiationService;
 }

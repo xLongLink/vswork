@@ -22,7 +22,6 @@ export const ipcExtensionLockChannelName = 'extensionLock';
  * window goes away.
  */
 export interface IExtensionLockService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -46,7 +45,6 @@ export interface IExtensionLockService {
  * Disposing the queue releases every request.
  */
 export class ExtensionLockQueue extends Disposable {
-
 	private readonly sequencer = new SequencerByKey<string>();
 	/**
 	 * Disposing a request releases it.
@@ -60,10 +58,13 @@ export class ExtensionLockQueue extends Disposable {
 	acquire(requestId: string, extensionId: string): Promise<void> {
 		const granted = new DeferredPromise<void>();
 		const released = new DeferredPromise<void>();
-		this.requests.set(requestId, toDisposable(() => {
-			void granted.cancel(); // only has an effect on a request that still waits
-			void released.complete();
-		}));
+		this.requests.set(
+			requestId,
+			toDisposable(() => {
+				void granted.cancel(); // only has an effect on a request that still waits
+				void released.complete();
+			})
+		);
 		void this.sequencer.queue(ExtensionIdentifier.toKey(extensionId), () => {
 			void granted.complete(); // a no-op for a request that was released while it waited
 			return released.p;

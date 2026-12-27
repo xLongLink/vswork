@@ -25,18 +25,19 @@ export const renderSearchMessage = (
 	openerService: IOpenerService,
 	commandService: ICommandService,
 	disposableStore: DisposableStore,
-	triggerSearch: () => void,
+	triggerSearch: () => void
 ): HTMLElement => {
 	const div = dom.$('div.providerMessage');
 	const linkedText = parseLinkedText(message.text);
-	dom.append(div,
-		dom.$('.' +
-			SeverityIcon.className(
-				message.type === TextSearchCompleteMessageType.Information
-					? Severity.Info
-					: Severity.Warning)
-				.split(' ')
-				.join('.')));
+	dom.append(
+		div,
+		dom.$(
+			'.' +
+				SeverityIcon.className(message.type === TextSearchCompleteMessageType.Information ? Severity.Info : Severity.Warning)
+					.split(' ')
+					.join('.')
+		)
+	);
 
 	for (const node of linkedText.nodes) {
 		if (typeof node === 'string') {
@@ -44,7 +45,9 @@ export const renderSearchMessage = (
 		} else {
 			const link = instantiationService.createInstance(Link, div, node, {
 				opener: async href => {
-					if (!message.trusted) { return; }
+					if (!message.trusted) {
+						return;
+					}
 					const parsed = URI.parse(href, true);
 					if (parsed.scheme === Schemas.command && message.trusted) {
 						const result = await commandService.executeCommand(parsed.path);
@@ -56,9 +59,9 @@ export const renderSearchMessage = (
 						openerService.open(parsed);
 					} else {
 						if (parsed.scheme === Schemas.command && !message.trusted) {
-							notificationService.error(nls.localize('unable to open trust', "Unable to open command link from untrusted source: {0}", href));
+							notificationService.error(nls.localize('unable to open trust', 'Unable to open command link from untrusted source: {0}', href));
 						} else {
-							notificationService.error(nls.localize('unable to open', "Unable to open unknown link: {0}", href));
+							notificationService.error(nls.localize('unable to open', 'Unable to open unknown link: {0}', href));
 						}
 					}
 				}

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface CustomTextEditorProvider {
 		/**
 		 * Resolve navigation for an individual custom text editor after {@link resolveCustomTextEditor} completes.
@@ -15,7 +14,11 @@ declare module 'vscode' {
 		 *
 		 * The returned controller is disposed when the panel or provider is disposed.
 		 */
-		resolveCustomTextEditorNavigation?(document: TextDocument, webviewPanel: WebviewPanel, token: CancellationToken): Thenable<CustomTextEditorNavigation> | CustomTextEditorNavigation;
+		resolveCustomTextEditorNavigation?(
+			document: TextDocument,
+			webviewPanel: WebviewPanel,
+			token: CancellationToken
+		): Thenable<CustomTextEditorNavigation> | CustomTextEditorNavigation;
 	}
 
 	/**

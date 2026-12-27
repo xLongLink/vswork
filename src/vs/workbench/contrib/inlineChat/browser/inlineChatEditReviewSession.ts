@@ -27,7 +27,6 @@ import { ChatEditingModifiedDocumentEntry } from '../../chat/browser/chatEditing
  * Provides inline-chat review UI for changes an agent host writes directly to disk.
  */
 export class InlineChatEditReviewSession extends Disposable implements IChatEditReviewSession {
-
 	readonly isGlobalEditingSession = constObservable(false);
 
 	private readonly _entriesObs = observableValue<readonly IModifiedFileEntry[]>(this, []);
@@ -51,7 +50,7 @@ export class InlineChatEditReviewSession extends Disposable implements IChatEdit
 		@ITextFileService private readonly _textFileService: ITextFileService,
 		@IFilesConfigurationService private readonly _filesConfigurationService: IFilesConfigurationService,
 		@ILogService private readonly _logService: ILogService,
-		@IFileService private readonly _fileService: IFileService,
+		@IFileService private readonly _fileService: IFileService
 	) {
 		super();
 	}
@@ -273,7 +272,13 @@ export class InlineChatEditReviewSession extends Disposable implements IChatEdit
 		}
 	}
 
-	private async _getOrCreateEntry(resource: URI, telemetryInfo: IModifiedEntryTelemetryInfo, initialContent: string, startExternalEdit = false, editKind = ChatEditKind.Modified): Promise<ChatEditingModifiedDocumentEntry | undefined> {
+	private async _getOrCreateEntry(
+		resource: URI,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		initialContent: string,
+		startExternalEdit = false,
+		editKind = ChatEditKind.Modified
+	): Promise<ChatEditingModifiedDocumentEntry | undefined> {
 		const existingEntry = this._entries.get(resource);
 		if (existingEntry) {
 			if (telemetryInfo.requestId !== existingEntry.telemetryInfo.requestId) {
@@ -291,14 +296,16 @@ export class InlineChatEditReviewSession extends Disposable implements IChatEdit
 			return undefined;
 		}
 
-		const entry = this._register(this._instantiationService.createInstance(
-			ChatEditingModifiedDocumentEntry,
-			ref,
-			{ collapse: (_tx: ITransaction | undefined) => { } },
-			telemetryInfo,
-			editKind,
-			initialContent,
-		));
+		const entry = this._register(
+			this._instantiationService.createInstance(
+				ChatEditingModifiedDocumentEntry,
+				ref,
+				{ collapse: (_tx: ITransaction | undefined) => {} },
+				telemetryInfo,
+				editKind,
+				initialContent
+			)
+		);
 		if (startExternalEdit) {
 			entry.startExternalEdit();
 		}
@@ -309,21 +316,39 @@ export class InlineChatEditReviewSession extends Disposable implements IChatEdit
 
 	private _getTelemetryInfo(response: IChatResponseModel): IModifiedEntryTelemetryInfo {
 		const requestId = this._requestId ?? response.requestId;
-		return new class implements IModifiedEntryTelemetryInfo {
-			get agentId() { return response.agent?.id; }
-			get modelId() { return response.request?.modelId; }
-			get modeId() { return response.request?.modeInfo?.telemetryModeId; }
-			get command() { return response.slashCommand?.name; }
-			get sessionResource() { return response.session.sessionResource; }
-			get requestId() { return requestId; }
-			get result() { return response.result; }
-			get applyCodeBlockSuggestionId() { return response.request?.modeInfo?.applyCodeBlockSuggestionId; }
-			get feature(): 'inlineChat' { return 'inlineChat'; }
-		};
+		return new (class implements IModifiedEntryTelemetryInfo {
+			get agentId() {
+				return response.agent?.id;
+			}
+			get modelId() {
+				return response.request?.modelId;
+			}
+			get modeId() {
+				return response.request?.modeInfo?.telemetryModeId;
+			}
+			get command() {
+				return response.slashCommand?.name;
+			}
+			get sessionResource() {
+				return response.session.sessionResource;
+			}
+			get requestId() {
+				return requestId;
+			}
+			get result() {
+				return response.result;
+			}
+			get applyCodeBlockSuggestionId() {
+				return response.request?.modeInfo?.applyCodeBlockSuggestionId;
+			}
+			get feature(): 'inlineChat' {
+				return 'inlineChat';
+			}
+		})();
 	}
 
 	private _getReadonlyMessage(): IMarkdownString {
-		return { value: localize('inlineChatReadonly', "Editor is read-only while Copilot is editing this file.") };
+		return { value: localize('inlineChatReadonly', 'Editor is read-only while Copilot is editing this file.') };
 	}
 
 	private async _resetReadonlyLocks(): Promise<void> {

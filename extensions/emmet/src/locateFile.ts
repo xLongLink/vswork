@@ -6,8 +6,6 @@
 // Based on @sergeche's work on the emmet plugin for atom
 // TODO: Move to https://github.com/emmetio/file-utils
 
-
-
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -29,9 +27,7 @@ export function locateFile(base: string, filePath: string): Promise<string> {
 
 	filePath = path.normalize(filePath);
 
-	return reAbsolute.test(filePath)
-		? resolveAbsolute(base, filePath)
-		: resolveRelative(base, filePath);
+	return reAbsolute.test(filePath) ? resolveAbsolute(base, filePath) : resolveRelative(base, filePath);
 }
 
 /**
@@ -50,15 +46,14 @@ function resolveAbsolute(basePath: string, filePath: string): Promise<string> {
 		filePath = filePath.replace(reAbsolute, '');
 
 		const next = (ctx: string) => {
-			tryFile(path.resolve(ctx, filePath))
-				.then(resolve, () => {
-					const dir = path.dirname(ctx);
-					if (!dir || dir === ctx) {
-						return reject(`Unable to locate absolute file ${filePath}`);
-					}
+			tryFile(path.resolve(ctx, filePath)).then(resolve, () => {
+				const dir = path.dirname(ctx);
+				if (!dir || dir === ctx) {
+					return reject(`Unable to locate absolute file ${filePath}`);
+				}
 
-					next(dir);
-				});
+				next(dir);
+			});
 		};
 
 		next(basePath);

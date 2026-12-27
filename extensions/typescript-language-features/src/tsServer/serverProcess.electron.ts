@@ -17,7 +17,6 @@ import { TypeScriptVersionManager } from './versionManager';
 import { TypeScriptVersion } from './versionProvider';
 import { NodeVersionManager } from './nodeManager';
 
-
 const defaultSize: number = 8192;
 const contentLength: string = 'Content-Length: ';
 const contentLengthSize: number = Buffer.byteLength(contentLength, 'utf8');
@@ -32,11 +31,10 @@ const nativeStackFrame = /^[ \t]*\d+: (?:0x[\da-f]+|[\da-f]{16}) .*(?:\r?\n|$)/g
 const tsServerExitRequest: Proto.Request = {
 	seq: 0,
 	type: 'request',
-	command: 'exit',
+	command: 'exit'
 };
 
 class ProtocolBuffer {
-
 	private index: number = 0;
 	private buffer: Buffer = Buffer.allocUnsafe(defaultSize);
 
@@ -76,7 +74,12 @@ class ProtocolBuffer {
 		while (current < this.index && this.buffer[current] !== backslashR) {
 			current++;
 		}
-		if (current + 3 >= this.index || this.buffer[current + 1] !== backslashN || this.buffer[current + 2] !== backslashR || this.buffer[current + 3] !== backslashN) {
+		if (
+			current + 3 >= this.index ||
+			this.buffer[current + 1] !== backslashN ||
+			this.buffer[current + 2] !== backslashR ||
+			this.buffer[current + 3] !== backslashN
+		) {
 			return result;
 		}
 		const data = this.buffer.toString('utf8', start, current);
@@ -102,7 +105,6 @@ class ProtocolBuffer {
 }
 
 class Reader<T> extends Disposable {
-
 	private readonly buffer: ProtocolBuffer = new ProtocolBuffer();
 	private nextMessageLength: number = -1;
 
@@ -248,7 +250,7 @@ class IpcChildServerProcess extends Disposable implements TsServerProcess {
 
 	constructor(
 		private readonly _process: child_process.ChildProcess,
-		private readonly _useGracefulShutdown: boolean,
+		private readonly _useGracefulShutdown: boolean
 	) {
 		super();
 		this._stderr = new StderrTail(this._process.stderr);
@@ -309,7 +311,7 @@ class StdioChildServerProcess extends Disposable implements TsServerProcess {
 
 	constructor(
 		private readonly _process: child_process.ChildProcess,
-		private readonly _useGracefulShutdown: boolean,
+		private readonly _useGracefulShutdown: boolean
 	) {
 		super();
 		this._reader = this._register(new Reader<Proto.Response>(this._process.stdout!));
@@ -380,13 +382,16 @@ export class ElectronServiceProcessFactory implements TsServerProcessFactory {
 		configuration: TypeScriptServiceConfiguration,
 		versionManager: TypeScriptVersionManager,
 		nodeVersionManager: NodeVersionManager,
-		_tsserverLog: TsServerLog | undefined,
+		_tsserverLog: TsServerLog | undefined
 	): TsServerProcess {
 		let tsServerPath = version.tsServerPath;
 
 		// eslint-disable-next-line local/code-no-sync-fs -- TODO: validate the server path before the synchronous process factory runs; spawn and bundled-version fallback currently depend on this immediate result.
 		if (!fs.existsSync(tsServerPath)) {
-			vscode.window.showWarningMessage(vscode.l10n.t("The path {0} doesn\'t point to a valid tsserver install. Falling back to bundled TypeScript version.", tsServerPath), { notificationId: 'typescript.invalidServerPath' });
+			vscode.window.showWarningMessage(
+				vscode.l10n.t("The path {0} doesn\'t point to a valid tsserver install. Falling back to bundled TypeScript version.", tsServerPath),
+				{ notificationId: 'typescript.invalidServerPath' }
+			);
 			versionManager.reset();
 			tsServerPath = versionManager.currentVersion.tsServerPath;
 		}
@@ -402,19 +407,19 @@ export class ElectronServiceProcessFactory implements TsServerProcessFactory {
 			runtimeArgs.push('--useNodeIpc');
 		}
 
-		const childProcess = execPath ?
-			child_process.spawn(execPath, [...execArgv, tsServerPath, ...runtimeArgs], {
-				windowsHide: true,
-				cwd: undefined,
-				env,
-			}) :
-			child_process.fork(tsServerPath, runtimeArgs, {
-				silent: true,
-				cwd: undefined,
-				env,
-				execArgv,
-				stdio: useIpc ? ['pipe', 'pipe', 'pipe', 'ipc'] : undefined,
-			});
+		const childProcess = execPath
+			? child_process.spawn(execPath, [...execArgv, tsServerPath, ...runtimeArgs], {
+					windowsHide: true,
+					cwd: undefined,
+					env
+				})
+			: child_process.fork(tsServerPath, runtimeArgs, {
+					silent: true,
+					cwd: undefined,
+					env,
+					execArgv,
+					stdio: useIpc ? ['pipe', 'pipe', 'pipe', 'ipc'] : undefined
+				});
 
 		return useIpc ? new IpcChildServerProcess(childProcess, useGracefulShutdown) : new StdioChildServerProcess(childProcess, useGracefulShutdown);
 	}

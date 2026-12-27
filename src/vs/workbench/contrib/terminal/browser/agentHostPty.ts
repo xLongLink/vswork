@@ -9,7 +9,14 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { win32 } from '../../../../base/common/path.js';
 import { URI } from '../../../../base/common/uri.js';
-import { IProcessPropertyMap, ITerminalChildProcess, ITerminalLaunchError, ITerminalLaunchResult, ITerminalLogService, ProcessPropertyType } from '../../../../platform/terminal/common/terminal.js';
+import {
+	IProcessPropertyMap,
+	ITerminalChildProcess,
+	ITerminalLaunchError,
+	ITerminalLaunchResult,
+	ITerminalLogService,
+	ProcessPropertyType
+} from '../../../../platform/terminal/common/terminal.js';
 import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
 import { ActionType, ActionEnvelope } from '../../../../platform/agentHost/common/state/sessionActions.js';
 import { TerminalClaimKind, type TerminalContentPart, type TerminalState } from '../../../../platform/agentHost/common/state/protocol/state.js';
@@ -63,7 +70,6 @@ export const enum AhpCommandMarkKind {
 	Executed = 's',
 	End = 'e'
 }
-
 
 /**
  * Generates the mark ID used to correlate SetMark VT codes with xterm markers
@@ -121,7 +127,6 @@ function getProcessTitle(hostTitle: string): string {
  *   shutdown()      →  disposeTerminal command
  */
 export class AgentHostPty extends BasePty implements ITerminalChildProcess {
-
 	private readonly _startBarrier = new Barrier();
 	private readonly _lifetime = this._register(new CancellationTokenSource());
 	private readonly _subscription = this._register(new MutableDisposable<DisposableStore>());
@@ -139,7 +144,9 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 	readonly onSupportsCommandDetection: Event<void> = this._onSupportsCommandDetection.event;
 
 	private _supportsCommandDetection = false;
-	get supportsCommandDetection(): boolean { return this._supportsCommandDetection; }
+	get supportsCommandDetection(): boolean {
+		return this._supportsCommandDetection;
+	}
 
 	private _isCommandStateKnown = false;
 	private _pendingCommandCount = 0;
@@ -150,9 +157,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 	 * `undefined` when the command state is unknown.
 	 */
 	get isCommandExecuting(): boolean | undefined {
-		return this._isCommandStateKnown && this._supportsCommandDetection
-			? this._pendingCommandCount > 0 || this._executingCommandIds.size > 0
-			: undefined;
+		return this._isCommandStateKnown && this._supportsCommandDetection ? this._pendingCommandCount > 0 || this._executingCommandIds.size > 0 : undefined;
 	}
 
 	/** The working directory the terminal started in and its current one, as reported by the host. */
@@ -182,7 +187,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 		private _connection: IAgentConnection,
 		private readonly _terminalUri: URI,
 		private readonly _options: IAgentHostPtyOptions | undefined,
-		private readonly _logService: ITerminalLogService,
+		private readonly _logService: ITerminalLogService
 	) {
 		super(id, /* shouldPersist */ false);
 	}
@@ -208,14 +213,18 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 					name: this._options?.name,
 					cwd: this._resolveCwdForProtocol(connection, this._options?.cwd),
 					cols: this._lastDimensions.cols > 0 ? this._lastDimensions.cols : undefined,
-					rows: this._lastDimensions.rows > 0 ? this._lastDimensions.rows : undefined,
+					rows: this._lastDimensions.rows > 0 ? this._lastDimensions.rows : undefined
 				});
 				this._terminalCreation = terminalCreation;
 				terminalCreation.then(
 					() => this._clearTerminalCreation(terminalCreation),
-					() => this._clearTerminalCreation(terminalCreation),
+					() => this._clearTerminalCreation(terminalCreation)
 				);
-				const created = await raceCancellation(terminalCreation.then(() => true), this._lifetime.token, false);
+				const created = await raceCancellation(
+					terminalCreation.then(() => true),
+					this._lifetime.token,
+					false
+				);
 				if (!created) {
 					return undefined;
 				}
@@ -229,7 +238,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			const { subscription, store } = this._createSubscription(this._connection);
 
 			// 3. Wait for hydration via onDidChange, then replay snapshot
-			if (!await this._waitForHydration(subscription, store)) {
+			if (!(await this._waitForHydration(subscription, store))) {
 				return undefined;
 			}
 			if (this._lifetime.token.isCancellationRequested || this._subscription.value !== store) {
@@ -258,9 +267,11 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			this._signalReady();
 
 			// 7. Wire up action listener for streaming updates via the subscription
-			store.add(subscription.onDidApplyAction(envelope => {
-				this._handleAction(envelope);
-			}));
+			store.add(
+				subscription.onDidApplyAction(envelope => {
+					this._handleAction(envelope);
+				})
+			);
 
 			return undefined;
 		} catch (err) {
@@ -319,7 +330,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 				if (envelope.origin?.clientId !== this._connection.clientId) {
 					this.handleDidChangeProperty({
 						type: ProcessPropertyType.OverrideDimensions,
-						value: { cols: action.cols, rows: action.rows },
+						value: { cols: action.cols, rows: action.rows }
 					});
 				}
 				break;
@@ -340,7 +351,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 				this._onCommandExecuted.fire({
 					commandId: action.commandId,
 					commandLine: action.commandLine,
-					timestamp: action.timestamp,
+					timestamp: action.timestamp
 				});
 				break;
 			case ActionType.TerminalCommandFinished:
@@ -352,7 +363,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 				this._onCommandFinished.fire({
 					commandId: action.commandId,
 					exitCode: action.exitCode,
-					durationMs: action.durationMs,
+					durationMs: action.durationMs
 				});
 				break;
 		}
@@ -384,7 +395,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 					commandLine: part.commandLine,
 					timestamp: part.timestamp,
 					storedOutput: part.output,
-					replay,
+					replay
 				});
 				if (part.output) {
 					this.handleData(part.output);
@@ -397,7 +408,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 						commandId: part.commandId,
 						exitCode: part.exitCode,
 						durationMs: part.durationMs,
-						replay,
+						replay
 					});
 				}
 			}
@@ -427,14 +438,17 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 		}
 
 		const hydration = new DeferredPromise<boolean>();
-		const timeout = timeoutMs === undefined ? undefined : disposableTimeout(() => hydration.error(new Error('Reconnect hydration timed out')), timeoutMs, store);
+		const timeout =
+			timeoutMs === undefined ? undefined : disposableTimeout(() => hydration.error(new Error('Reconnect hydration timed out')), timeoutMs, store);
 		store.add(toDisposable(() => hydration.complete(false)));
-		store.add(Event.once(subscription.onDidChange)(() => {
-			// Clear the timer explicitly — on successful hydration the store
-			// lives on as the active subscription generation.
-			timeout?.dispose();
-			hydration.complete(true);
-		}));
+		store.add(
+			Event.once(subscription.onDidChange)(() => {
+				// Clear the timer explicitly — on successful hydration the store
+				// lives on as the active subscription generation.
+				timeout?.dispose();
+				hydration.complete(true);
+			})
+		);
 		return raceCancellation(hydration.p, this._lifetime.token, false);
 	}
 
@@ -446,10 +460,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			if (this._lifetime.token.isCancellationRequested) {
 				return;
 			}
-			this._connection.dispatch(
-				this._terminalUri.toString(),
-				{ type: ActionType.TerminalInput, data },
-			);
+			this._connection.dispatch(this._terminalUri.toString(), { type: ActionType.TerminalInput, data });
 		});
 	}
 
@@ -463,10 +474,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			if (this._lifetime.token.isCancellationRequested) {
 				return;
 			}
-			this._connection.dispatch(
-				this._terminalUri.toString(),
-				{ type: ActionType.TerminalResized, cols, rows },
-			);
+			this._connection.dispatch(this._terminalUri.toString(), { type: ActionType.TerminalResized, cols, rows });
 		});
 	}
 
@@ -490,7 +498,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 		if (this._terminalCreation) {
 			void this._terminalCreation.then(
 				() => this._disposeHostTerminal(),
-				() => this._disposeHostTerminal(),
+				() => this._disposeHostTerminal()
 			);
 		}
 	}
@@ -540,10 +548,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			return;
 		}
 		// Send a clear action to the agent host
-		this._connection.dispatch(
-			this._terminalUri.toString(),
-			{ type: ActionType.TerminalCleared },
-		);
+		this._connection.dispatch(this._terminalUri.toString(), { type: ActionType.TerminalCleared });
 	}
 
 	acknowledgeDataEvent(_charCount: number): void {
@@ -599,7 +604,7 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			// Wait for hydration with a timeout — the terminal may no longer
 			// exist on the server (e.g. agent process restarted).
 			const RECONNECT_HYDRATE_TIMEOUT_MS = 10_000;
-			if (!await this._waitForHydration(subscription, subscriptionStore, RECONNECT_HYDRATE_TIMEOUT_MS)) {
+			if (!(await this._waitForHydration(subscription, subscriptionStore, RECONNECT_HYDRATE_TIMEOUT_MS))) {
 				return false;
 			}
 			if (this._lifetime.token.isCancellationRequested || this._subscription.value !== subscriptionStore) {
@@ -632,9 +637,11 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
 			this._signalReady();
 
 			// Wire up action listener for streaming updates
-			subscriptionStore.add(subscription.onDidApplyAction(envelope => {
-				this._handleAction(envelope);
-			}));
+			subscriptionStore.add(
+				subscription.onDidApplyAction(envelope => {
+					this._handleAction(envelope);
+				})
+			);
 
 			return true;
 		} catch (err) {

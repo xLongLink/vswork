@@ -24,5 +24,5 @@ export const menuChangeListenerDetector = {
 	check: (before: number): string[] => {
 		const added = getMenuChangeListenerCount() - before;
 		return added > 0 ? [`left ${added} MenuRegistry.onDidChangeMenu listener(s), from menus that were not disposed`] : [];
-	},
+	}
 };

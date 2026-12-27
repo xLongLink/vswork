@@ -19,26 +19,26 @@ import { IHistoryService } from '../../../../services/history/common/history.js'
  * saved.
  */
 export class AgentsModeEditorHistoryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentsModeEditorHistory';
 
-	constructor(
-		@IAgentsModeService agentsModeService: IAgentsModeService,
-		@IHistoryService historyService: IHistoryService,
-	) {
+	constructor(@IAgentsModeService agentsModeService: IAgentsModeService, @IHistoryService historyService: IHistoryService) {
 		super();
 		if (!agentsModeService.isActive) {
 			historyService.restoreRecentlyOpened();
 		}
-		this._register(agentsModeService.onWillChange(e => {
-			if (e.active) {
-				historyService.saveRecentlyOpened();
-			}
-		}));
-		this._register(agentsModeService.onDidChange(active => {
-			if (!active) {
-				historyService.restoreRecentlyOpened();
-			}
-		}));
+		this._register(
+			agentsModeService.onWillChange(e => {
+				if (e.active) {
+					historyService.saveRecentlyOpened();
+				}
+			})
+		);
+		this._register(
+			agentsModeService.onDidChange(active => {
+				if (!active) {
+					historyService.restoreRecentlyOpened();
+				}
+			})
+		);
 	}
 }

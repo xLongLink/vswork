@@ -27,45 +27,65 @@ suite('Session Workspace Display Info', () => {
 			icon: Codicon.repo,
 			requiresWorkspaceTrust: false,
 			isVirtualWorkspace: false,
-			folders: [{ root: directory, workingDirectory: workTreeUri ?? directory, name: label, description: undefined, gitRepository: { uri: directory, workTreeUri, baseBranchName: 'main', branchName: `${label}-branch`, gitHubInfo: constObservable(undefined) } }],
+			folders: [
+				{
+					root: directory,
+					workingDirectory: workTreeUri ?? directory,
+					name: label,
+					description: undefined,
+					gitRepository: {
+						uri: directory,
+						workTreeUri,
+						baseBranchName: 'main',
+						branchName: `${label}-branch`,
+						gitHubInfo: constObservable(undefined)
+					}
+				}
+			]
 		};
 	}
 
-	test('describes the active chat\'s workspace rather than the session\'s', () => {
+	test(`describes the active chat's workspace rather than the session's`, () => {
 		const tools = URI.file('/src/tools');
 		const worktree = URI.file('/src/tools.worktrees/task');
 		const session = upcastPartial<ITestSessionWithChat>({
 			workspace: constObservable(workspace('vscode', URI.file('/src/vscode'))),
-			activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace('tools', tools, worktree)) })),
+			activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace('tools', tools, worktree)) }))
 		});
 
 		const info = derived(reader => getSessionWorkspaceDisplayInfo(session, session.activeChat.read(reader), reader)).get();
 
-		assert.deepStrictEqual({ ...info, icon: info?.icon.id }, {
-			label: 'tools',
-			icon: Codicon.worktreeCompact.id,
-			workingDirectoryPath: worktree.fsPath,
-			branch: 'tools-branch',
-			worktreePending: false,
-		});
+		assert.deepStrictEqual(
+			{ ...info, icon: info?.icon.id },
+			{
+				label: 'tools',
+				icon: Codicon.worktreeCompact.id,
+				workingDirectoryPath: worktree.fsPath,
+				branch: 'tools-branch',
+				worktreePending: false
+			}
+		);
 	});
 
 	test('omits the branch for a repository folder workspace', () => {
 		const tools = URI.file('/src/tools');
 		const session = upcastPartial<ITestSessionWithChat>({
 			workspace: constObservable(workspace('vscode', URI.file('/src/vscode'))),
-			activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace('tools', tools)) })),
+			activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace('tools', tools)) }))
 		});
 
 		const info = derived(reader => getSessionWorkspaceDisplayInfo(session, session.activeChat.read(reader), reader)).get();
 
-		assert.deepStrictEqual({ ...info, icon: info?.icon.id }, {
-			label: 'tools',
-			icon: Codicon.folderCompact.id,
-			workingDirectoryPath: tools.fsPath,
-			branch: undefined,
-			worktreePending: false,
-		});
+		assert.deepStrictEqual(
+			{ ...info, icon: info?.icon.id },
+			{
+				label: 'tools',
+				icon: Codicon.folderCompact.id,
+				workingDirectoryPath: tools.fsPath,
+				branch: undefined,
+				worktreePending: false
+			}
+		);
 	});
 
 	suite('title of a session in a workspace', () => {
@@ -109,7 +129,10 @@ suite('Session Workspace Display Info', () => {
 			const titles: (string | undefined)[] = [];
 			const store = new DisposableStore();
 			store.add(autorun(reader => titles.push(getSessionWorkspaceDisplayInfo(session, chat, reader, service)?.label)));
-			workspaces.set([{ uri: URI.file('/workspaces/platform.code-workspace'), name: 'platform', folders: [alpha, beta], owned: true, previousUris: [productFile] }], undefined);
+			workspaces.set(
+				[{ uri: URI.file('/workspaces/platform.code-workspace'), name: 'platform', folders: [alpha, beta], owned: true, previousUris: [productFile] }],
+				undefined
+			);
 			store.dispose();
 			assert.deepStrictEqual(titles, ['product', 'platform']);
 		});

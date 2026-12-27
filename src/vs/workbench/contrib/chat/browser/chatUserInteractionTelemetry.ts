@@ -19,7 +19,8 @@ import { ChatAgentLocation, ChatModeKind, ChatPermissionLevel } from '../common/
 import { getTelemetryModelIdentifier, ILanguageModelsService } from '../common/languageModels.js';
 import { IChatProgressResponseContent, IChatResponseModel } from '../common/model/chatModel.js';
 
-export type ChatUserInteractionTimingResult = 'success' | 'cancelled' | 'error' | 'completedWithoutProgress' | 'notDispatched' | 'queued' | 'navigated' | 'hidden' | 'disposed';
+export type ChatUserInteractionTimingResult =
+	'success' | 'cancelled' | 'error' | 'completedWithoutProgress' | 'notDispatched' | 'queued' | 'navigated' | 'hidden' | 'disposed';
 type ChatFirstProgressKind = 'text' | 'reasoning' | 'tool';
 type ChatRequestPhase = 'first' | 'followup' | 'unknown';
 
@@ -81,7 +82,7 @@ export class ChatUserInteraction extends Disposable {
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ILogService private readonly _logService: ILogService,
 		@IChatUserInteractionOTelService private readonly _otelService: IChatUserInteractionOTelService,
-		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
+		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService
 	) {
 		super();
 		this._now = _options.now ?? (() => globalThis.performance.now());
@@ -89,18 +90,22 @@ export class ChatUserInteraction extends Disposable {
 		this._otelIdentity = this._otelService.begin();
 		this._context = _options.context ?? {};
 		this._register(addDisposableListener(_options.window, 'pagehide', () => this.cancel('disposed')));
-		this._register(addDisposableListener(_options.window.document, 'visibilitychange', () => {
-			if (_options.window.document.visibilityState !== 'visible') {
-				this.cancel('hidden');
-			}
-		}));
+		this._register(
+			addDisposableListener(_options.window.document, 'visibilitychange', () => {
+				if (_options.window.document.visibilityState !== 'visible') {
+					this.cancel('hidden');
+				}
+			})
+		);
 		this._logService.trace('[ChatTTFP] start', { interactionId: this.id, interactionKind: 'turn', epochMs: performance.timeOrigin + this.startedAt });
 		if (!_options.visible || _options.window.document.visibilityState !== 'visible') {
 			this.cancel('hidden');
 		}
 	}
 
-	get isActive(): boolean { return this._active; }
+	get isActive(): boolean {
+		return this._active;
+	}
 
 	addDisposable(disposable: IDisposable): void {
 		if (this._active) {
@@ -170,12 +175,22 @@ export class ChatUserInteraction extends Disposable {
 			let frame: number | undefined;
 			const render = new DisposableStore();
 			this._render.value = render;
-			render.add(toDisposable(() => { if (frame !== undefined) { window.cancelAnimationFrame(frame); } }));
+			render.add(
+				toDisposable(() => {
+					if (frame !== undefined) {
+						window.cancelAnimationFrame(frame);
+					}
+				})
+			);
 			if (window !== this._options.window) {
 				render.add(addDisposableListener(window, 'pagehide', () => this.cancel('disposed')));
-				render.add(addDisposableListener(window.document, 'visibilitychange', () => {
-					if (window.document.visibilityState !== 'visible') { this.cancel('hidden'); }
-				}));
+				render.add(
+					addDisposableListener(window.document, 'visibilitychange', () => {
+						if (window.document.visibilityState !== 'visible') {
+							this.cancel('hidden');
+						}
+					})
+				);
 			}
 			const nextFrame = (complete: boolean) => {
 				frame = undefined;
@@ -183,9 +198,17 @@ export class ChatUserInteraction extends Disposable {
 					return;
 				}
 				const currentProgress = response.response.value.find(isChatFirstVisibleProgress);
-				if (this._getWidget?.() !== widget || !widget.visible || widget.viewModel?.model !== response.session
-					|| window.document.visibilityState !== 'visible' || widget.isTranscriptProgressActive
-					|| response.isCanceled || response.result?.errorDetails || !currentProgress || getFirstProgressKind(currentProgress) !== firstProgressKind) {
+				if (
+					this._getWidget?.() !== widget ||
+					!widget.visible ||
+					widget.viewModel?.model !== response.session ||
+					window.document.visibilityState !== 'visible' ||
+					widget.isTranscriptProgressActive ||
+					response.isCanceled ||
+					response.result?.errorDetails ||
+					!currentProgress ||
+					getFirstProgressKind(currentProgress) !== firstProgressKind
+				) {
 					this.resetRender();
 					this.checkResponse();
 				} else if (complete) {
@@ -218,7 +241,7 @@ export class ChatUserInteraction extends Disposable {
 				agentExtensionId: response.agent?.extensionId.value,
 				model: response.request?.modelId,
 				permissionLevel: response.request?.modeInfo?.kind === ChatModeKind.Ask ? undefined : response.request?.modeInfo?.permissionLevel,
-				chatMode: response.request?.modeInfo?.telemetryModeName ?? response.request?.modeInfo?.telemetryModeId,
+				chatMode: response.request?.modeInfo?.telemetryModeName ?? response.request?.modeInfo?.telemetryModeId
 			});
 		}
 		this.resetRender();
@@ -235,22 +258,29 @@ export class ChatUserInteraction extends Disposable {
 			...(result === 'success' ? { firstProgressKind } : {}),
 			interactionKind: 'turn',
 			windowVisible: this._options.window.document.visibilityState === 'visible',
-			windowFocused: this._options.window.document.hasFocus(),
+			windowFocused: this._options.window.document.hasFocus()
 		};
 		this._logService.trace('[ChatTTFP] end', { interactionId: this.id, ...data, epochMs: performance.timeOrigin + this._now() });
-		this._telemetryService.publicLog2<ChatUserPerceivedTimeToFirstProgressEvent, ChatUserPerceivedTimeToFirstProgressClassification>('chat.userPerceivedTimeToFirstProgress', data);
-		this._otelService.report({
-			schemaVersion: 1,
-			...this._otelIdentity,
-			requestId: data.requestId,
-			result: data.result,
-			requestPhase: data.requestPhase,
-			firstProgressKind: data.firstProgressKind,
-			timeToFirstProgress: data.timeToFirstProgress,
-			timeToTermination: data.timeToTermination,
-			windowVisible: data.windowVisible,
-			windowFocused: data.windowFocused,
-		}, response?.session.sessionResource ?? this._options.getSessionResource?.(), data.sessionType);
+		this._telemetryService.publicLog2<ChatUserPerceivedTimeToFirstProgressEvent, ChatUserPerceivedTimeToFirstProgressClassification>(
+			'chat.userPerceivedTimeToFirstProgress',
+			data
+		);
+		this._otelService.report(
+			{
+				schemaVersion: 1,
+				...this._otelIdentity,
+				requestId: data.requestId,
+				result: data.result,
+				requestPhase: data.requestPhase,
+				firstProgressKind: data.firstProgressKind,
+				timeToFirstProgress: data.timeToFirstProgress,
+				timeToTermination: data.timeToTermination,
+				windowVisible: data.windowVisible,
+				windowFocused: data.windowFocused
+			},
+			response?.session.sessionResource ?? this._options.getSessionResource?.(),
+			data.sessionType
+		);
 		this._onDidFinish.fire();
 		super.dispose();
 	}
@@ -282,24 +312,80 @@ type ChatUserPerceivedTimeToFirstProgressEvent = Omit<IChatUserInteractionTeleme
 };
 
 type ChatUserPerceivedTimeToFirstProgressClassification = {
-	timeToFirstProgress: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds from UI submission through two animation frames after meaningful progress is observed while the chat remains continuously visible. This is a render-boundary approximation, not a physical paint timestamp.' };
-	timeToTermination: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds from UI submission until the interaction ended without rendering meaningful progress. Undefined on success.' };
-	result: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether first progress rendered or why the interaction ended before rendering progress.' };
-	requestPhase: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether this is the first request in the chat history or a followup; unknown if no response was created or its request cannot be located. Does not imply a cold or warm provider process.' };
-	firstProgressKind?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Kind of meaningful progress that triggered the successful render acknowledgement: text, reasoning, or tool. Absent on unsuccessful observations.' };
-	interactionKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat interaction kind. This event measures turn submissions, not fork navigation.' };
-	requestId?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The chat request identifier, when created. For Agent Host turns, this matches agentHost.turnCompleted turnId.' };
-	chatSessionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The non-content chat session identifier. Remote Agent Host connection authorities are excluded.' };
+	timeToFirstProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time in milliseconds from UI submission through two animation frames after meaningful progress is observed while the chat remains continuously visible. This is a render-boundary approximation, not a physical paint timestamp.';
+	};
+	timeToTermination: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time in milliseconds from UI submission until the interaction ended without rendering meaningful progress. Undefined on success.';
+	};
+	result: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether first progress rendered or why the interaction ended before rendering progress.';
+	};
+	requestPhase: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether this is the first request in the chat history or a followup; unknown if no response was created or its request cannot be located. Does not imply a cold or warm provider process.';
+	};
+	firstProgressKind?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Kind of meaningful progress that triggered the successful render acknowledgement: text, reasoning, or tool. Absent on unsuccessful observations.';
+	};
+	interactionKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The chat interaction kind. This event measures turn submissions, not fork navigation.';
+	};
+	requestId?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The chat request identifier, when created. For Agent Host turns, this matches agentHost.turnCompleted turnId.';
+	};
+	chatSessionId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The non-content chat session identifier. Remote Agent Host connection authorities are excluded.';
+	};
 	agent?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat agent handling the request.' };
 	agentExtensionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension that contributed the chat agent.' };
 	location?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The location where the chat interaction occurred.' };
-	model?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The selected built-in language model identifier, or "unknown" for models the user brought or that cannot be resolved. For Auto, this is the Auto identifier rather than the resolved model.' };
-	permissionLevel?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The tool auto-approval permission level selected for the request.' };
+	model?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The selected built-in language model identifier, or "unknown" for models the user brought or that cannot be resolved. For Auto, this is the Auto identifier rather than the resolved model.';
+	};
+	permissionLevel?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The tool auto-approval permission level selected for the request.';
+	};
 	chatMode?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat mode used for the request.' };
 	sessionType?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The normalized chat session type.' };
-	harness?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For remote Agent Host sessions, the underlying harness/provider. Undefined for non-remote sessions.' };
-	windowVisible: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the source window was visible when the interaction ended.' };
-	windowFocused: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the source window was focused when the interaction ended.' };
+	harness?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For remote Agent Host sessions, the underlying harness/provider. Undefined for non-remote sessions.';
+	};
+	windowVisible: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the source window was visible when the interaction ended.';
+	};
+	windowFocused: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the source window was focused when the interaction ended.';
+	};
 	owner: 'roblourens';
 	comment: 'Measures user-perceived time from UI submission until first meaningful progress is rendered.';
 };

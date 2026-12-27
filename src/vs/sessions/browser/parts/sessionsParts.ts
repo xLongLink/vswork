@@ -16,7 +16,12 @@ import { assertReturnsDefined } from '../../../base/common/types.js';
 import { ISession } from '../../../workbench/services/sessions/common/session.js';
 import { IProgressIndicator } from '../../../platform/progress/common/progress.js';
 import { Emitter, Event } from '../../../base/common/event.js';
-import { ISessionGridSlot, ISessionsPartService, IToggleMaximizeSessionEvent, SessionGridRequest } from '../../../workbench/services/sessions/browser/sessionsPartService.js';
+import {
+	ISessionGridSlot,
+	ISessionsPartService,
+	IToggleMaximizeSessionEvent,
+	SessionGridRequest
+} from '../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { Direction } from '../../../base/browser/ui/grid/grid.js';
 import { IAgentWorkbenchLayoutService } from '../workbench.js';
 import { createMainWindowInstantiationService, ISessionHost } from '../../../workbench/services/sessions/browser/sessionHost.js';
@@ -33,7 +38,6 @@ import { ISessionGridPane } from '../../../workbench/services/sessions/browser/s
  * {@link onDidFocusPane}. The part observes neither the model nor the view.
  */
 export class SessionsParts extends Disposable implements ISessionsPartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _mainPart: SessionsPart;
@@ -55,10 +59,7 @@ export class SessionsParts extends Disposable implements ISessionsPartService {
 		return this._mainContent.isPaneMaximized;
 	}
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService) {
 		super();
 
 		const isPhoneLayout = layoutService.initialViewportClass
@@ -66,23 +67,45 @@ export class SessionsParts extends Disposable implements ISessionsPartService {
 			: getClientArea(mainWindow.document.body).width < 640;
 
 		const mainWindowInstantiationService = this._register(createMainWindowInstantiationService(instantiationService));
-		this._mainPart = this._register(mainWindowInstantiationService.createInstance(isPhoneLayout ? MobileSessionsPart : SessionsPart, SessionsGridContent.ID));
+		this._mainPart = this._register(
+			mainWindowInstantiationService.createInstance(isPhoneLayout ? MobileSessionsPart : SessionsPart, SessionsGridContent.ID)
+		);
 		this._mainContent = assertReturnsDefined(this._mainPart.getContent(SessionsGridContent));
 	}
 
-	updatePanes(panes: readonly ISessionGridPane[], activePane: ISessionGridPane | undefined, slots?: readonly ISessionGridSlot[], request?: SessionGridRequest): void {
+	updatePanes(
+		panes: readonly ISessionGridPane[],
+		activePane: ISessionGridPane | undefined,
+		slots?: readonly ISessionGridSlot[],
+		request?: SessionGridRequest
+	): void {
 		this._mainContent.updatePanes(panes, activePane, slots, request);
 	}
 
-
-	getGridLayout() { return this._mainContent.getGridLayout(); }
-	getPaneAtPosition(index: number) { return this._mainContent.getPaneAtPosition(index); }
-	getNeighborPane(pane: ISessionGridPane, direction: Direction) { return this._mainContent.getNeighborPane(pane, direction); }
-	getViewOfPane(pane: ISessionGridPane) { return this._mainContent.getViewOfPane(pane); }
-	getSessionPlacement(sessionId: string) { return this._mainContent.getSessionPlacement(sessionId); }
-	resizeSession(sessionId: string | undefined, direction: Direction, amount: number): void { this._mainContent.resizeSession(sessionId, direction, amount); }
-	resizePane(pane: ISessionGridPane, direction: Direction, amount: number): void { this._mainContent.resizePane(pane, direction, amount); }
-	get onDidInteractWithGrid(): Event<void> { return this._mainContent.onDidInteractWithGrid; }
+	getGridLayout() {
+		return this._mainContent.getGridLayout();
+	}
+	getPaneAtPosition(index: number) {
+		return this._mainContent.getPaneAtPosition(index);
+	}
+	getNeighborPane(pane: ISessionGridPane, direction: Direction) {
+		return this._mainContent.getNeighborPane(pane, direction);
+	}
+	getViewOfPane(pane: ISessionGridPane) {
+		return this._mainContent.getViewOfPane(pane);
+	}
+	getSessionPlacement(sessionId: string) {
+		return this._mainContent.getSessionPlacement(sessionId);
+	}
+	resizeSession(sessionId: string | undefined, direction: Direction, amount: number): void {
+		this._mainContent.resizeSession(sessionId, direction, amount);
+	}
+	resizePane(pane: ISessionGridPane, direction: Direction, amount: number): void {
+		this._mainContent.resizePane(pane, direction, amount);
+	}
+	get onDidInteractWithGrid(): Event<void> {
+		return this._mainContent.onDidInteractWithGrid;
+	}
 
 	setContentVisible(visible: boolean): void {
 		this._mainPart.setContentVisible(visible);

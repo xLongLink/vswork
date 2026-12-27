@@ -30,13 +30,12 @@ export interface IMouseMoveForwarderWindow {
  * the window.
  */
 export class MouseMoveForwarder extends Disposable {
-
 	private readonly _sampling = this._register(new MutableDisposable<IntervalTimer>());
 	private _lastPoint: IPoint | undefined;
 
 	constructor(
 		private readonly _window: IMouseMoveForwarderWindow,
-		private readonly _getCursorScreenPoint: () => IPoint,
+		private readonly _getCursorScreenPoint: () => IPoint
 	) {
 		super();
 
@@ -49,7 +48,7 @@ export class MouseMoveForwarder extends Disposable {
 			this._sampling.clear();
 			this._lastPoint = undefined;
 		} else if (!this._sampling.value) {
-			const sampling = this._sampling.value = new IntervalTimer();
+			const sampling = (this._sampling.value = new IntervalTimer());
 			sampling.cancelAndSet(() => this._sample(), MOUSE_MOVE_SAMPLE_INTERVAL);
 		}
 	}

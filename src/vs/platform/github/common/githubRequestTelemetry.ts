@@ -72,37 +72,142 @@ type SummaryClassification = {
 	comment: 'Aggregated GitHub engine health counters. Contains no request content or account, repository, host, or caller identifiers.';
 	source: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted engine hosting environment.' };
 	windowMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Milliseconds covered by this aggregate.' };
-	admittedCompleted: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Completed admitted operations, including cancelled queued operations; timing-sample population.' };
-	requests: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical transport calls, including coalesced callers.' };
-	succeeded: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Successful logical transport calls; GraphQL partial errors are counted separately.' };
+	admittedCompleted: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Completed admitted operations, including cancelled queued operations; timing-sample population.';
+	};
+	requests: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical transport calls, including coalesced callers.';
+	};
+	succeeded: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Successful logical transport calls; GraphQL partial errors are counted separately.';
+	};
 	cancelled: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cancelled logical calls.' };
-	timedOut: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical calls that exceeded their deadlines.' };
-	overloaded: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical calls rejected by capacity limits.' };
-	responseTooLarge: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical calls rejected by response-size limits.' };
-	authenticationFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical authentication failures.' };
-	authorizationFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical authorization failures.' };
-	rateLimitFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical calls returning a rate-limit error.' };
+	timedOut: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical calls that exceeded their deadlines.';
+	};
+	overloaded: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical calls rejected by capacity limits.';
+	};
+	responseTooLarge: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical calls rejected by response-size limits.';
+	};
+	authenticationFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical authentication failures.';
+	};
+	authorizationFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical authorization failures.';
+	};
+	rateLimitFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Logical calls returning a rate-limit error.';
+	};
 	networkFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical network failures.' };
 	serverFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Logical server failures.' };
-	otherFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Other logical failures; no error text is included.' };
-	wireAttempts: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Actual fetch attempts, including retries and redirects.' };
-	retries: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Additional fetch attempts caused by read retries.' };
-	coalesced: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Accepted callers joining an existing in-flight read.' };
-	etagRevalidations: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Wire attempts carrying an ETag validator; no validator value is collected.' };
+	otherFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Other logical failures; no error text is included.';
+	};
+	wireAttempts: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Actual fetch attempts, including retries and redirects.';
+	};
+	retries: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Additional fetch attempts caused by read retries.';
+	};
+	coalesced: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Accepted callers joining an existing in-flight read.';
+	};
+	etagRevalidations: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Wire attempts carrying an ETag validator; no validator value is collected.';
+	};
 	notModified: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 304 responses.' };
 	http2xx: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 2xx responses.' };
 	http3xx: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 3xx responses.' };
 	http4xx: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 4xx responses.' };
 	http5xx: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 5xx responses.' };
 	httpOther: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Other HTTP status classes.' };
-	rateLimitedResponses: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP 429, rate-limited HTTP 403, or GraphQL rate-limited responses.' };
-	graphqlErrorResponses: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'GraphQL responses containing errors, including partial responses.' };
+	rateLimitedResponses: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'HTTP 429, rate-limited HTTP 403, or GraphQL rate-limited responses.';
+	};
+	graphqlErrorResponses: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'GraphQL responses containing errors, including partial responses.';
+	};
 	engineRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Engine-wide admission rejections.' };
-	accountRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Account-capacity rejections; no account identity is collected.' };
-	callerRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Caller-capacity rejections; no caller identity is collected.' };
-	waiterRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Shared-read waiter-capacity rejections.' };
-	activeHighWater: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Maximum simultaneous admitted active requests.' };
-	pendingHighWater: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Maximum queued requests, including cooldown waits.' };
+	accountRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Account-capacity rejections; no account identity is collected.';
+	};
+	callerRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Caller-capacity rejections; no caller identity is collected.';
+	};
+	waiterRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Shared-read waiter-capacity rejections.';
+	};
+	activeHighWater: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Maximum simultaneous admitted active requests.';
+	};
+	pendingHighWater: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Maximum queued requests, including cooldown waits.';
+	};
 };
 
 type DomainSummaryEvent = DomainCounters & {
@@ -115,27 +220,126 @@ type DomainSummaryClassification = {
 	owner: 'dmitrivMS';
 	comment: 'Unsampled completed queue operations and capacity rejections by fixed GitHub API domain. Coalesced callers and wire retries are not separate completed operations.';
 	source: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted engine hosting environment.' };
-	domain: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fixed API domain supplied by the client, never a hostname, repository, path, or caller identifier.' };
-	windowMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Milliseconds covered by the engine aggregate interval.' };
-	admittedCompleted: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Completed admitted operations in this domain, including queued cancellations and timeouts.' };
-	succeeded: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Successful completed admitted operations; transport success does not imply typed response validation succeeded.' };
+	domain: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Fixed API domain supplied by the client, never a hostname, repository, path, or caller identifier.';
+	};
+	windowMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Milliseconds covered by the engine aggregate interval.';
+	};
+	admittedCompleted: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Completed admitted operations in this domain, including queued cancellations and timeouts.';
+	};
+	succeeded: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Successful completed admitted operations; transport success does not imply typed response validation succeeded.';
+	};
 	cancelled: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cancelled admitted operations.' };
-	timedOut: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations that exceeded their deadlines.' };
-	overloaded: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with a capacity error; admission and waiter rejections have separate counters.' };
-	responseTooLarge: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations rejected by response-size limits.' };
-	authenticationFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with an authentication failure.' };
-	authorizationFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with an authorization failure.' };
-	rateLimitFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with a rate-limit error.' };
-	networkFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with a network failure.' };
-	serverFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Admitted operations ending with a server failure.' };
-	otherFailures: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Other admitted-operation failures; no error text is included.' };
-	engineRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Requests in this domain rejected by engine admission capacity.' };
-	accountRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Requests in this domain rejected by account admission capacity; no account identity is collected.' };
-	callerRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Requests in this domain rejected by caller admission capacity; no caller identity is collected.' };
-	waiterRejected: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Callers in this domain rejected by shared-read waiter capacity.' };
-	queueMsTotal: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total queued milliseconds excluding observed cooldowns across completed admitted operations.' };
-	cooldownMsTotal: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total observed queued cooldown milliseconds across completed admitted operations.' };
-	executionMsTotal: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total active lifetime including retries and body processing across completed admitted operations.' };
+	timedOut: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations that exceeded their deadlines.';
+	};
+	overloaded: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with a capacity error; admission and waiter rejections have separate counters.';
+	};
+	responseTooLarge: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations rejected by response-size limits.';
+	};
+	authenticationFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with an authentication failure.';
+	};
+	authorizationFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with an authorization failure.';
+	};
+	rateLimitFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with a rate-limit error.';
+	};
+	networkFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with a network failure.';
+	};
+	serverFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Admitted operations ending with a server failure.';
+	};
+	otherFailures: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Other admitted-operation failures; no error text is included.';
+	};
+	engineRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Requests in this domain rejected by engine admission capacity.';
+	};
+	accountRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Requests in this domain rejected by account admission capacity; no account identity is collected.';
+	};
+	callerRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Requests in this domain rejected by caller admission capacity; no caller identity is collected.';
+	};
+	waiterRejected: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Callers in this domain rejected by shared-read waiter capacity.';
+	};
+	queueMsTotal: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total queued milliseconds excluding observed cooldowns across completed admitted operations.';
+	};
+	cooldownMsTotal: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total observed queued cooldown milliseconds across completed admitted operations.';
+	};
+	executionMsTotal: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total active lifetime including retries and body processing across completed admitted operations.';
+	};
 };
 
 interface TimingSample {
@@ -153,19 +357,50 @@ type TimingClassification = {
 	owner: 'dmitrivMS';
 	comment: 'Bounded reservoir samples of admitted GitHub request lifetimes. All categories are allowlisted and no request content or identities are included.';
 	source: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted engine hosting environment.' };
-	caller: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fixed internal subsystem category; all unrecognized callers become other.' };
-	domain: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Fixed API domain of the admitted operation; unclassified operations become other.' };
-	priority: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted dispatch priority, or original priority if cancelled while queued.' };
+	caller: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Fixed internal subsystem category; all unrecognized callers become other.';
+	};
+	domain: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Fixed API domain of the admitted operation; unclassified operations become other.';
+	};
+	priority: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Allowlisted dispatch priority, or original priority if cancelled while queued.';
+	};
 	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted result category, never an error message.' };
-	queueMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Queued milliseconds excluding observed cooldown waits.' };
-	cooldownMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Queued milliseconds spent in observed cooldowns.' };
-	executionMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Active operation lifetime, including retries and body processing.' };
-	samplePopulation: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Completed admitted operations represented by this interval reservoir.' };
+	queueMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Queued milliseconds excluding observed cooldown waits.';
+	};
+	cooldownMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Queued milliseconds spent in observed cooldowns.';
+	};
+	executionMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Active operation lifetime, including retries and body processing.';
+	};
+	samplePopulation: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Completed admitted operations represented by this interval reservoir.';
+	};
 };
 
 /** Privacy-safe request counters and sampled timings for GitHub engine traffic. */
 export class GitHubRequestTelemetry extends Disposable {
-
 	static readonly interval = 10 * 60_000;
 	static readonly maximumSamples = 10;
 
@@ -185,18 +420,20 @@ export class GitHubRequestTelemetry extends Disposable {
 		private readonly _scheduler: IRequestScheduler,
 		private readonly _telemetryService: ITelemetryService,
 		private readonly _logService: ILogService,
-		onDidChangeTelemetryLevel: Event<TelemetryLevel> = Event.None,
+		onDidChangeTelemetryLevel: Event<TelemetryLevel> = Event.None
 	) {
 		super();
 		this._source = source === 'workbench' || source === 'web' || source === 'agentHost' || source === 'sharedProcess' ? source : 'other';
-		this._register(onDidChangeTelemetryLevel(level => {
-			this._configuredTelemetryLevel = level;
-			if (level < TelemetryLevel.USAGE) {
-				this._reset();
-				this._generation++;
-				this._collecting = false;
-			}
-		}));
+		this._register(
+			onDidChangeTelemetryLevel(level => {
+				this._configuredTelemetryLevel = level;
+				if (level < TelemetryLevel.USAGE) {
+					this._reset();
+					this._generation++;
+					this._collecting = false;
+				}
+			})
+		);
 	}
 
 	startRequest(): ((outcome: RequestOutcome) => void) | undefined {
@@ -225,9 +462,15 @@ export class GitHubRequestTelemetry extends Disposable {
 	record(counter: 'coalesced' | 'rateLimitedResponses' | 'graphqlErrorResponses'): void {
 		if (this._record()) {
 			switch (counter) {
-				case 'coalesced': this._counters.coalesced++; break;
-				case 'rateLimitedResponses': this._counters.rateLimitedResponses++; break;
-				case 'graphqlErrorResponses': this._counters.graphqlErrorResponses++; break;
+				case 'coalesced':
+					this._counters.coalesced++;
+					break;
+				case 'rateLimitedResponses':
+					this._counters.rateLimitedResponses++;
+					break;
+				case 'graphqlErrorResponses':
+					this._counters.graphqlErrorResponses++;
+					break;
 			}
 		}
 	}
@@ -245,11 +488,21 @@ export class GitHubRequestTelemetry extends Disposable {
 			return;
 		}
 		switch (Math.floor(status / 100)) {
-			case 2: this._counters.http2xx++; break;
-			case 3: this._counters.http3xx++; break;
-			case 4: this._counters.http4xx++; break;
-			case 5: this._counters.http5xx++; break;
-			default: this._counters.httpOther++; break;
+			case 2:
+				this._counters.http2xx++;
+				break;
+			case 3:
+				this._counters.http3xx++;
+				break;
+			case 4:
+				this._counters.http4xx++;
+				break;
+			case 5:
+				this._counters.http5xx++;
+				break;
+			default:
+				this._counters.httpOther++;
+				break;
 		}
 		this._counters.notModified += Number(status === 304);
 		this._counters.rateLimitedResponses += Number(status === 429);
@@ -259,10 +512,18 @@ export class GitHubRequestTelemetry extends Disposable {
 		if (this._record()) {
 			for (const counters of [this._counters, this._getDomainCounters(classifyDomain(domain))]) {
 				switch (reason) {
-					case 'engine': counters.engineRejected++; break;
-					case 'account': counters.accountRejected++; break;
-					case 'caller': counters.callerRejected++; break;
-					case 'waiter': counters.waiterRejected++; break;
+					case 'engine':
+						counters.engineRejected++;
+						break;
+					case 'account':
+						counters.accountRejected++;
+						break;
+					case 'caller':
+						counters.callerRejected++;
+						break;
+					case 'waiter':
+						counters.waiterRejected++;
+						break;
 				}
 			}
 		}
@@ -283,7 +544,7 @@ export class GitHubRequestTelemetry extends Disposable {
 		const metadata = {
 			caller: getGitHubRequestFeature(context.caller),
 			domain: classifyDomain(context.domain),
-			priority: classifyPriority(context.priority),
+			priority: classifyPriority(context.priority)
 		} as const;
 
 		const generation = this._generation;
@@ -334,7 +595,7 @@ export class GitHubRequestTelemetry extends Disposable {
 					outcome: classifyOutcome(outcome),
 					queueMs: Math.max(0, (startedAt ?? now) - queuedAt - cooldownMs),
 					cooldownMs,
-					executionMs: startedAt === undefined ? 0 : Math.max(0, now - startedAt),
+					executionMs: startedAt === undefined ? 0 : Math.max(0, now - startedAt)
 				};
 
 				const counters = this._getDomainCounters(metadata.domain);
@@ -349,7 +610,7 @@ export class GitHubRequestTelemetry extends Disposable {
 				if (index < GitHubRequestTelemetry.maximumSamples) {
 					this._samples[index] = sample;
 				}
-			},
+			}
 		};
 	}
 
@@ -361,11 +622,14 @@ export class GitHubRequestTelemetry extends Disposable {
 			...this._counters,
 			source: this._source,
 			windowMs: Math.max(0, this._scheduler.now() - this._windowStart),
-			admittedCompleted: this._samplePopulation,
+			admittedCompleted: this._samplePopulation
 		};
 		const samples = this._samples;
 		const domainSummaries: DomainSummaryEvent[] = Array.from(this._domainCounters, ([domain, counters]) => ({
-			...counters, domain, source: this._source, windowMs: summary.windowMs,
+			...counters,
+			domain,
+			source: this._source,
+			windowMs: summary.windowMs
 		}));
 		this._reset();
 		try {
@@ -383,7 +647,7 @@ export class GitHubRequestTelemetry extends Disposable {
 				this._telemetryService.publicLog2<TimingEvent, TimingClassification>('githubRequestTiming', {
 					...sample,
 					source: this._source,
-					samplePopulation: summary.admittedCompleted,
+					samplePopulation: summary.admittedCompleted
 				});
 			}
 		} catch {
@@ -405,7 +669,7 @@ export class GitHubRequestTelemetry extends Disposable {
 				admittedCompleted: 0,
 				queueMsTotal: 0,
 				cooldownMsTotal: 0,
-				executionMsTotal: 0,
+				executionMsTotal: 0
 			};
 			this._domainCounters.set(domain, counters);
 		}
@@ -460,7 +724,8 @@ function classifyPriority(priority: string): TimingSample['priority'] {
 		case 'background':
 		case 'enrichment':
 			return priority;
-		default: return 'other';
+		default:
+			return 'other';
 	}
 }
 
@@ -481,23 +746,46 @@ function classifyOutcome(outcome: string): RequestOutcome {
 		case 'responseTooLarge':
 		case 'malformedResponse':
 			return outcome;
-		default: return 'other';
+		default:
+			return 'other';
 	}
 }
 
 function recordOutcome(counters: OutcomeCounters, outcome: RequestOutcome): void {
 	switch (outcome) {
-		case 'success': counters.succeeded++; break;
-		case 'cancelled': counters.cancelled++; break;
-		case 'timeout': counters.timedOut++; break;
-		case 'overloaded': counters.overloaded++; break;
-		case 'responseTooLarge': counters.responseTooLarge++; break;
-		case 'authentication': counters.authenticationFailures++; break;
-		case 'authorization': counters.authorizationFailures++; break;
-		case 'rateLimit': counters.rateLimitFailures++; break;
-		case 'network': counters.networkFailures++; break;
-		case 'server': counters.serverFailures++; break;
-		default: counters.otherFailures++; break;
+		case 'success':
+			counters.succeeded++;
+			break;
+		case 'cancelled':
+			counters.cancelled++;
+			break;
+		case 'timeout':
+			counters.timedOut++;
+			break;
+		case 'overloaded':
+			counters.overloaded++;
+			break;
+		case 'responseTooLarge':
+			counters.responseTooLarge++;
+			break;
+		case 'authentication':
+			counters.authenticationFailures++;
+			break;
+		case 'authorization':
+			counters.authorizationFailures++;
+			break;
+		case 'rateLimit':
+			counters.rateLimitFailures++;
+			break;
+		case 'network':
+			counters.networkFailures++;
+			break;
+		case 'server':
+			counters.serverFailures++;
+			break;
+		default:
+			counters.otherFailures++;
+			break;
 	}
 }
 
@@ -513,7 +801,7 @@ function emptyOutcomeCounters(): OutcomeCounters {
 		rateLimitFailures: 0,
 		networkFailures: 0,
 		serverFailures: 0,
-		otherFailures: 0,
+		otherFailures: 0
 	};
 }
 
@@ -522,7 +810,7 @@ function emptyRejectionCounters(): RejectionCounters {
 		engineRejected: 0,
 		accountRejected: 0,
 		callerRejected: 0,
-		waiterRejected: 0,
+		waiterRejected: 0
 	};
 }
 
@@ -544,6 +832,6 @@ function emptyCounters(): RequestCounters {
 		graphqlErrorResponses: 0,
 		...emptyRejectionCounters(),
 		activeHighWater: 0,
-		pendingHighWater: 0,
+		pendingHighWater: 0
 	};
 }

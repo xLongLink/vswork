@@ -18,7 +18,6 @@ import { AvailableForDownload, IUpdate, State, StateType, UpdateType } from '../
 import { AbstractUpdateService, createUpdateURL, IUpdateURLOptions } from './abstractUpdateService.js';
 
 export class LinuxUpdateService extends AbstractUpdateService {
-
 	constructor(
 		@ILifecycleMainService lifecycleMainService: ILifecycleMainService,
 		@IConfigurationService configurationService: IConfigurationService,
@@ -29,9 +28,20 @@ export class LinuxUpdateService extends AbstractUpdateService {
 		@IProductService productService: IProductService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IApplicationStorageMainService applicationStorageMainService: IApplicationStorageMainService,
-		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService,
+		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService
 	) {
-		super(lifecycleMainService, configurationService, environmentMainService, requestService, logService, productService, telemetryService, applicationStorageMainService, meteredConnectionService, false);
+		super(
+			lifecycleMainService,
+			configurationService,
+			environmentMainService,
+			requestService,
+			logService,
+			productService,
+			telemetryService,
+			applicationStorageMainService,
+			meteredConnectionService,
+			false
+		);
 	}
 
 	protected buildUpdateFeedUrl(quality: string, commit: string, options?: IUpdateURLOptions): string {
@@ -48,7 +58,8 @@ export class LinuxUpdateService extends AbstractUpdateService {
 		const url = this.buildUpdateFeedUrl(this.quality, this.productService.commit!, { background, internalOrg });
 		this.setState(State.CheckingForUpdates(explicit));
 
-		this.requestService.request({ url, callSite: 'updateService.linux.checkForUpdates' }, CancellationToken.None)
+		this.requestService
+			.request({ url, callSite: 'updateService.linux.checkForUpdates' }, CancellationToken.None)
 			.then<IUpdate | null>(asJson)
 			.then(update => {
 				// If updates were disabled mid-check, ignore the result so we don't leave the Disabled state.
@@ -69,7 +80,7 @@ export class LinuxUpdateService extends AbstractUpdateService {
 
 				this.logService.error(err);
 				// only show message when explicitly checking for updates
-				const message: string | undefined = explicit ? (err.message || err) : undefined;
+				const message: string | undefined = explicit ? err.message || err : undefined;
 				this.setState(State.Idle(UpdateType.Archive, message));
 			});
 	}

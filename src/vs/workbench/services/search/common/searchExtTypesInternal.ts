@@ -12,7 +12,6 @@ interface RipgrepSearchOptionsCommon {
  * Folder options of the built-in ripgrep text search provider.
  */
 export interface TextSearchProviderFolderOptionsRipgrep extends TextSearchProviderFolderOptions {
-
 	/**
 	 * The patterns of the enabled `!`-prefixed exclude exceptions, without the `!`.
 	 * Only set for providers that declare {@link IExcludeExceptionsTextSearchProvider}.
@@ -41,10 +40,10 @@ export type TextSearchProviderOptionsRipgrep = Omit<Partial<TextSearchProviderOp
 	folderOptions: TextSearchProviderFolderOptionsRipgrep;
 };
 
-export type FileSearchProviderOptionsRipgrep = & {
+export type FileSearchProviderOptionsRipgrep = {
 	folderOptions: FileSearchProviderFolderOptions;
 } & FileSearchProviderOptions;
 
-export interface RipgrepTextSearchOptions extends TextSearchProviderOptionsRipgrep, RipgrepSearchOptionsCommon { }
+export interface RipgrepTextSearchOptions extends TextSearchProviderOptionsRipgrep, RipgrepSearchOptionsCommon {}
 
-export interface RipgrepFileSearchOptions extends FileSearchProviderOptionsRipgrep, RipgrepSearchOptionsCommon { }
+export interface RipgrepFileSearchOptions extends FileSearchProviderOptionsRipgrep, RipgrepSearchOptionsCommon {}

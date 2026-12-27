@@ -21,7 +21,14 @@ import { ServicesAccessor } from '../../../../platform/instantiation/common/inst
 import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IActiveCodeEditor, ICodeEditor, isDiffEditor } from '../../../browser/editorBrowser.js';
-import { EditorAction, EditorContributionInstantiation, IActionOptions, registerEditorAction, registerEditorContribution, registerModelAndPositionCommand } from '../../../browser/editorExtensions.js';
+import {
+	EditorAction,
+	EditorContributionInstantiation,
+	IActionOptions,
+	registerEditorAction,
+	registerEditorContribution,
+	registerModelAndPositionCommand
+} from '../../../browser/editorExtensions.js';
 import { ICodeEditorService } from '../../../browser/services/codeEditorService.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { Position } from '../../../common/core/position.js';
@@ -43,17 +50,25 @@ import { TextualDocumentHighlightProvider, TextualMultiDocumentHighlightFeature 
 
 const ctxHasWordHighlights = new RawContextKey<boolean>('hasWordHighlights', false);
 
-export function getOccurrencesAtPosition(registry: LanguageFeatureRegistry<DocumentHighlightProvider>, model: ITextModel, position: Position, token: CancellationToken, mergeProviders: boolean): Promise<ResourceMap<DocumentHighlight[]> | null | undefined> {
+export function getOccurrencesAtPosition(
+	registry: LanguageFeatureRegistry<DocumentHighlightProvider>,
+	model: ITextModel,
+	position: Position,
+	token: CancellationToken,
+	mergeProviders: boolean
+): Promise<ResourceMap<DocumentHighlight[]> | null | undefined> {
 	const orderedByScore = registry.ordered(model);
 	if (mergeProviders) {
 		const providers = orderedByScore.filter(provider => !(provider instanceof TextualDocumentHighlightProvider));
-		return Promise.all((providers.length > 0 ? providers : orderedByScore).map(async provider => {
-			try {
-				return await provider.provideDocumentHighlights(model, position, token);
-			} catch (error) {
-				return onUnexpectedExternalError(error);
-			}
-		})).then(results => {
+		return Promise.all(
+			(providers.length > 0 ? providers : orderedByScore).map(async provider => {
+				try {
+					return await provider.provideDocumentHighlights(model, position, token);
+				} catch (error) {
+					return onUnexpectedExternalError(error);
+				}
+			})
+		).then(results => {
 			const result = coalesce(results);
 			if (result.length > 0) {
 				const map = new ResourceMap<DocumentHighlight[]>();
@@ -68,10 +83,12 @@ export function getOccurrencesAtPosition(registry: LanguageFeatureRegistry<Docum
 	// until someone response with a good result
 	// (good = non undefined and non null value)
 	// (result of size == 0 is valid, no highlights is a valid/expected result -- not a signal to fall back to other providers)
-	return first<DocumentHighlight[] | null | undefined>(orderedByScore.map(provider => () => {
-		return Promise.resolve(provider.provideDocumentHighlights(model, position, token))
-			.then(undefined, onUnexpectedExternalError);
-	}), (result): result is DocumentHighlight[] => result !== undefined && result !== null).then(result => {
+	return first<DocumentHighlight[] | null | undefined>(
+		orderedByScore.map(provider => () => {
+			return Promise.resolve(provider.provideDocumentHighlights(model, position, token)).then(undefined, onUnexpectedExternalError);
+		}),
+		(result): result is DocumentHighlight[] => result !== undefined && result !== null
+	).then(result => {
 		if (result) {
 			const map = new ResourceMap<DocumentHighlight[]>();
 			map.set(model.uri, result);
@@ -88,22 +105,32 @@ function mergeHighlights(results: DocumentHighlight[][]): DocumentHighlight[] {
 	});
 }
 
-export function getOccurrencesAcrossMultipleModels(registry: LanguageFeatureRegistry<MultiDocumentHighlightProvider>, model: ITextModel, position: Position, token: CancellationToken, otherModels: ITextModel[]): Promise<ResourceMap<DocumentHighlight[]> | null | undefined> {
+export function getOccurrencesAcrossMultipleModels(
+	registry: LanguageFeatureRegistry<MultiDocumentHighlightProvider>,
+	model: ITextModel,
+	position: Position,
+	token: CancellationToken,
+	otherModels: ITextModel[]
+): Promise<ResourceMap<DocumentHighlight[]> | null | undefined> {
 	const orderedByScore = registry.ordered(model);
 
 	// in order of score ask the occurrences provider
 	// until someone response with a good result
 	// (good = non undefined and non null ResourceMap)
 	// (result of size == 0 is valid, no highlights is a valid/expected result -- not a signal to fall back to other providers)
-	return first<ResourceMap<DocumentHighlight[]> | null | undefined>(orderedByScore.map(provider => () => {
-		const filteredModels = otherModels.filter(otherModel => {
-			return shouldSynchronizeModel(otherModel);
-		}).filter(otherModel => {
-			return score(provider.selector, otherModel.uri, otherModel.getLanguageId(), true, undefined, undefined) > 0;
-		});
-		return Promise.resolve(provider.provideMultiDocumentHighlights(model, position, filteredModels, token))
-			.then(undefined, onUnexpectedExternalError);
-	}), (result): result is ResourceMap<DocumentHighlight[]> => result !== undefined && result !== null);
+	return first<ResourceMap<DocumentHighlight[]> | null | undefined>(
+		orderedByScore.map(provider => () => {
+			const filteredModels = otherModels
+				.filter(otherModel => {
+					return shouldSynchronizeModel(otherModel);
+				})
+				.filter(otherModel => {
+					return score(provider.selector, otherModel.uri, otherModel.getLanguageId(), true, undefined, undefined) > 0;
+				});
+			return Promise.resolve(provider.provideMultiDocumentHighlights(model, position, filteredModels, token)).then(undefined, onUnexpectedExternalError);
+		}),
+		(result): result is ResourceMap<DocumentHighlight[]> => result !== undefined && result !== null
+	);
 }
 
 interface IOccurenceAtPositionRequest {
@@ -120,11 +147,14 @@ interface IWordHighlighterQuery {
 }
 
 abstract class OccurenceAtPositionRequest implements IOccurenceAtPositionRequest {
-
 	private readonly _wordRange: Range | null;
 	private _result: CancelablePromise<ResourceMap<DocumentHighlight[]>> | null;
 
-	constructor(private readonly _model: ITextModel, private readonly _selection: Selection, private readonly _wordSeparators: string) {
+	constructor(
+		private readonly _model: ITextModel,
+		private readonly _selection: Selection,
+		private readonly _wordSeparators: string
+	) {
 		this._wordRange = this._getCurrentWordRange(_model, _selection);
 		this._result = null;
 	}
@@ -136,7 +166,12 @@ abstract class OccurenceAtPositionRequest implements IOccurenceAtPositionRequest
 		return this._result;
 	}
 
-	protected abstract _compute(model: ITextModel, selection: Selection, wordSeparators: string, token: CancellationToken): Promise<ResourceMap<DocumentHighlight[]>>;
+	protected abstract _compute(
+		model: ITextModel,
+		selection: Selection,
+		wordSeparators: string,
+		token: CancellationToken
+	): Promise<ResourceMap<DocumentHighlight[]>>;
 
 	private _getCurrentWordRange(model: ITextModel, selection: Selection): Range | null {
 		const word = model.getWordAtPosition(selection.getPosition());
@@ -147,7 +182,6 @@ abstract class OccurenceAtPositionRequest implements IOccurenceAtPositionRequest
 	}
 
 	public isValid(model: ITextModel, selection: Selection, decorations: IEditorDecorationsCollection): boolean {
-
 		const lineNumber = selection.startLineNumber;
 		const startColumn = selection.startColumn;
 		const endColumn = selection.endColumn;
@@ -175,11 +209,16 @@ abstract class OccurenceAtPositionRequest implements IOccurenceAtPositionRequest
 }
 
 class SemanticOccurenceAtPositionRequest extends OccurenceAtPositionRequest {
-
 	private readonly _mergeProviders: boolean;
 	private readonly _providers: LanguageFeatureRegistry<DocumentHighlightProvider>;
 
-	constructor(model: ITextModel, selection: Selection, wordSeparators: string, providers: LanguageFeatureRegistry<DocumentHighlightProvider>, mergeProviders: boolean) {
+	constructor(
+		model: ITextModel,
+		selection: Selection,
+		wordSeparators: string,
+		providers: LanguageFeatureRegistry<DocumentHighlightProvider>,
+		mergeProviders: boolean
+	) {
 		super(model, selection, wordSeparators);
 		this._providers = providers;
 		this._mergeProviders = mergeProviders;
@@ -199,13 +238,24 @@ class MultiModelOccurenceRequest extends OccurenceAtPositionRequest {
 	private readonly _providers: LanguageFeatureRegistry<MultiDocumentHighlightProvider>;
 	private readonly _otherModels: ITextModel[];
 
-	constructor(model: ITextModel, selection: Selection, wordSeparators: string, providers: LanguageFeatureRegistry<MultiDocumentHighlightProvider>, otherModels: ITextModel[]) {
+	constructor(
+		model: ITextModel,
+		selection: Selection,
+		wordSeparators: string,
+		providers: LanguageFeatureRegistry<MultiDocumentHighlightProvider>,
+		otherModels: ITextModel[]
+	) {
 		super(model, selection, wordSeparators);
 		this._providers = providers;
 		this._otherModels = otherModels;
 	}
 
-	protected override _compute(model: ITextModel, selection: Selection, wordSeparators: string, token: CancellationToken): Promise<ResourceMap<DocumentHighlight[]>> {
+	protected override _compute(
+		model: ITextModel,
+		selection: Selection,
+		wordSeparators: string,
+		token: CancellationToken
+	): Promise<ResourceMap<DocumentHighlight[]>> {
 		return getOccurrencesAcrossMultipleModels(this._providers, model, selection.getPosition(), token, this._otherModels).then(value => {
 			if (!value) {
 				return new ResourceMap<DocumentHighlight[]>();
@@ -215,24 +265,36 @@ class MultiModelOccurenceRequest extends OccurenceAtPositionRequest {
 	}
 }
 
-
-function computeOccurencesAtPosition(registry: LanguageFeatureRegistry<DocumentHighlightProvider>, model: ITextModel, selection: Selection, wordSeparators: string, mergeProviders: boolean): IOccurenceAtPositionRequest {
+function computeOccurencesAtPosition(
+	registry: LanguageFeatureRegistry<DocumentHighlightProvider>,
+	model: ITextModel,
+	selection: Selection,
+	wordSeparators: string,
+	mergeProviders: boolean
+): IOccurenceAtPositionRequest {
 	return new SemanticOccurenceAtPositionRequest(model, selection, wordSeparators, registry, mergeProviders);
 }
 
-function computeOccurencesMultiModel(registry: LanguageFeatureRegistry<MultiDocumentHighlightProvider>, model: ITextModel, selection: Selection, wordSeparators: string, otherModels: ITextModel[]): IOccurenceAtPositionRequest {
+function computeOccurencesMultiModel(
+	registry: LanguageFeatureRegistry<MultiDocumentHighlightProvider>,
+	model: ITextModel,
+	selection: Selection,
+	wordSeparators: string,
+	otherModels: ITextModel[]
+): IOccurenceAtPositionRequest {
 	return new MultiModelOccurenceRequest(model, selection, wordSeparators, registry, otherModels);
 }
 
 registerModelAndPositionCommand('_executeDocumentHighlights', async (accessor, model, position) => {
 	const languageFeaturesService = accessor.get(ILanguageFeaturesService);
-	const mergeProviders = accessor.get(IConfigurationService).getValue<boolean>('editor.occurrencesHighlightFromAllProviders', { resource: model.uri, overrideIdentifier: model.getLanguageId() });
+	const mergeProviders = accessor
+		.get(IConfigurationService)
+		.getValue<boolean>('editor.occurrencesHighlightFromAllProviders', { resource: model.uri, overrideIdentifier: model.getLanguageId() });
 	const map = await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, position, CancellationToken.None, mergeProviders);
 	return map?.get(model.uri);
 });
 
 class WordHighlighter {
-
 	private readonly editor: IActiveCodeEditor;
 	private readonly providers: LanguageFeatureRegistry<DocumentHighlightProvider>;
 	private readonly multiDocumentProviders: LanguageFeatureRegistry<MultiDocumentHighlightProvider>;
@@ -273,7 +335,7 @@ class WordHighlighter {
 		@ITextModelService textModelService: ITextModelService,
 		@ICodeEditorService codeEditorService: ICodeEditorService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		this.editor = editor;
 		this.providers = providers;
@@ -291,92 +353,119 @@ class WordHighlighter {
 		this.occurrencesHighlightDelay = this.configurationService.getValue<number>('editor.occurrencesHighlightDelay');
 		this.model = this.editor.getModel();
 
-		this.toUnhook.add(editor.onDidChangeCursorPosition((e: ICursorPositionChangedEvent) => {
-			if (this._ignorePositionChangeEvent) {
-				// We are changing the position => ignore this event
-				return;
-			}
-
-			if (this.occurrencesHighlightEnablement === 'off') {
-				// Early exit if nothing needs to be done!
-				// Leave some form of early exit check here if you wish to continue being a cursor position change listener ;)
-				return;
-			}
-
-			this.runDelayer.trigger(() => { this._onPositionChanged(e); }).catch(onUnexpectedError);
-		}));
-		this.toUnhook.add(editor.onDidFocusEditorText((e) => {
-			if (this.occurrencesHighlightEnablement === 'off') {
-				// Early exit if nothing needs to be done
-				return;
-			}
-
-			if (!this.workerRequest) {
-				this.runDelayer.trigger(() => { this._run(); }).catch(onUnexpectedError);
-			}
-		}));
-		this.toUnhook.add(editor.onDidChangeModelContent((e) => {
-			if (!matchesScheme(this.model.uri, 'output')) {
-				this._stopAll();
-			}
-		}));
-		this.toUnhook.add(editor.onDidChangeModel((e) => {
-			if (!e.newModelUrl && e.oldModelUrl) {
-				this._stopSingular();
-			} else if (WordHighlighter.query) {
-				this._run();
-			}
-		}));
-		this.toUnhook.add(editor.onDidChangeConfiguration((e) => {
-			const newEnablement = this.editor.getOption(EditorOption.occurrencesHighlight);
-			if (this.occurrencesHighlightEnablement !== newEnablement) {
-				this.occurrencesHighlightEnablement = newEnablement;
-				switch (newEnablement) {
-					case 'off':
-						this._stopAll();
-						break;
-					case 'singleFile':
-						this._stopAll(WordHighlighter.query?.modelInfo?.modelURI);
-						break;
-					case 'multiFile':
-						if (WordHighlighter.query) {
-							this._run(true);
-						}
-						break;
-					default:
-						console.warn('Unknown occurrencesHighlight setting value:', newEnablement);
-						break;
+		this.toUnhook.add(
+			editor.onDidChangeCursorPosition((e: ICursorPositionChangedEvent) => {
+				if (this._ignorePositionChangeEvent) {
+					// We are changing the position => ignore this event
+					return;
 				}
-			}
-			if (e.hasChanged(EditorOption.occurrencesHighlightFromAllProviders)) {
-				this.occurrencesHighlightFromAllProvidersEnablement = this.editor.getOption(EditorOption.occurrencesHighlightFromAllProviders);
-				this._stopAll();
-				if (this.occurrencesHighlightEnablement !== 'off') {
+
+				if (this.occurrencesHighlightEnablement === 'off') {
+					// Early exit if nothing needs to be done!
+					// Leave some form of early exit check here if you wish to continue being a cursor position change listener ;)
+					return;
+				}
+
+				this.runDelayer
+					.trigger(() => {
+						this._onPositionChanged(e);
+					})
+					.catch(onUnexpectedError);
+			})
+		);
+		this.toUnhook.add(
+			editor.onDidFocusEditorText(e => {
+				if (this.occurrencesHighlightEnablement === 'off') {
+					// Early exit if nothing needs to be done
+					return;
+				}
+
+				if (!this.workerRequest) {
+					this.runDelayer
+						.trigger(() => {
+							this._run();
+						})
+						.catch(onUnexpectedError);
+				}
+			})
+		);
+		this.toUnhook.add(
+			editor.onDidChangeModelContent(e => {
+				if (!matchesScheme(this.model.uri, 'output')) {
+					this._stopAll();
+				}
+			})
+		);
+		this.toUnhook.add(
+			editor.onDidChangeModel(e => {
+				if (!e.newModelUrl && e.oldModelUrl) {
+					this._stopSingular();
+				} else if (WordHighlighter.query) {
 					this._run();
 				}
-			}
-		}));
-		this.toUnhook.add(this.configurationService.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('editor.occurrencesHighlightDelay')) {
-				const newDelay = configurationService.getValue<number>('editor.occurrencesHighlightDelay');
-				if (this.occurrencesHighlightDelay !== newDelay) {
-					this.occurrencesHighlightDelay = newDelay;
+			})
+		);
+		this.toUnhook.add(
+			editor.onDidChangeConfiguration(e => {
+				const newEnablement = this.editor.getOption(EditorOption.occurrencesHighlight);
+				if (this.occurrencesHighlightEnablement !== newEnablement) {
+					this.occurrencesHighlightEnablement = newEnablement;
+					switch (newEnablement) {
+						case 'off':
+							this._stopAll();
+							break;
+						case 'singleFile':
+							this._stopAll(WordHighlighter.query?.modelInfo?.modelURI);
+							break;
+						case 'multiFile':
+							if (WordHighlighter.query) {
+								this._run(true);
+							}
+							break;
+						default:
+							console.warn('Unknown occurrencesHighlight setting value:', newEnablement);
+							break;
+					}
 				}
-			}
-		}));
-		this.toUnhook.add(editor.onDidBlurEditorWidget(() => {
-			// logic is as follows
-			// - didBlur => active null => stopall
-			// - didBlur => active nb   => if this.editor is notebook, do nothing (new cell, so we don't want to stopAll)
-			//              active nb   => if this.editor is NOT nb,   stopAll
+				if (e.hasChanged(EditorOption.occurrencesHighlightFromAllProviders)) {
+					this.occurrencesHighlightFromAllProvidersEnablement = this.editor.getOption(EditorOption.occurrencesHighlightFromAllProviders);
+					this._stopAll();
+					if (this.occurrencesHighlightEnablement !== 'off') {
+						this._run();
+					}
+				}
+			})
+		);
+		this.toUnhook.add(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor.occurrencesHighlightDelay')) {
+					const newDelay = configurationService.getValue<number>('editor.occurrencesHighlightDelay');
+					if (this.occurrencesHighlightDelay !== newDelay) {
+						this.occurrencesHighlightDelay = newDelay;
+					}
+				}
+			})
+		);
+		this.toUnhook.add(
+			editor.onDidBlurEditorWidget(() => {
+				// logic is as follows
+				// - didBlur => active null => stopall
+				// - didBlur => active nb   => if this.editor is notebook, do nothing (new cell, so we don't want to stopAll)
+				//              active nb   => if this.editor is NOT nb,   stopAll
 
-			const activeEditor = this.codeEditorService.getFocusedCodeEditor();
-			if (!activeEditor) { // clicked into nb cell list, outline, terminal, etc
-				this._stopAll();
-			} else if (activeEditor.getModel()?.uri.scheme === Schemas.vscodeNotebookCell && this.editor.getModel()?.uri.scheme !== Schemas.vscodeNotebookCell) { // switched tabs from non-nb to nb
-				this._stopAll();
-			}
-		}));
+				const activeEditor = this.codeEditorService.getFocusedCodeEditor();
+				if (!activeEditor) {
+					// clicked into nb cell list, outline, terminal, etc
+					this._stopAll();
+				} else if (
+					activeEditor.getModel()?.uri.scheme === Schemas.vscodeNotebookCell &&
+					this.editor.getModel()?.uri.scheme !== Schemas.vscodeNotebookCell
+				) {
+					// switched tabs from non-nb to nb
+					this._stopAll();
+				}
+			})
+		);
 
 		this.decorations = this.editor.createDecorationsCollection();
 		this.workerRequestTokenId = 0;
@@ -393,7 +482,7 @@ class WordHighlighter {
 	}
 
 	public hasDecorations(): boolean {
-		return (this.decorations.length > 0);
+		return this.decorations.length > 0;
 	}
 
 	public restore(delay: number): void {
@@ -402,7 +491,11 @@ class WordHighlighter {
 		}
 
 		this.runDelayer.cancel();
-		this.runDelayer.trigger(() => { this._run(false, delay); }).catch(onUnexpectedError);
+		this.runDelayer
+			.trigger(() => {
+				this._run(false, delay);
+			})
+			.catch(onUnexpectedError);
 	}
 
 	public trigger() {
@@ -419,16 +512,13 @@ class WordHighlighter {
 	}
 
 	private _getSortedHighlights(): Range[] {
-		return (
-			this.decorations.getRanges()
-				.sort(Range.compareRangesUsingStarts)
-		);
+		return this.decorations.getRanges().sort(Range.compareRangesUsingStarts);
 	}
 
 	public moveNext() {
 		const highlights = this._getSortedHighlights();
-		const index = highlights.findIndex((range) => range.containsPosition(this.editor.getPosition()));
-		const newIndex = ((index + 1) % highlights.length);
+		const index = highlights.findIndex(range => range.containsPosition(this.editor.getPosition()));
+		const newIndex = (index + 1) % highlights.length;
 		const dest = highlights[newIndex];
 		try {
 			this._ignorePositionChangeEvent = true;
@@ -446,8 +536,8 @@ class WordHighlighter {
 
 	public moveBack() {
 		const highlights = this._getSortedHighlights();
-		const index = highlights.findIndex((range) => range.containsPosition(this.editor.getPosition()));
-		const newIndex = ((index - 1 + highlights.length) % highlights.length);
+		const index = highlights.findIndex(range => range.containsPosition(this.editor.getPosition()));
+		const newIndex = (index - 1 + highlights.length) % highlights.length;
 		const dest = highlights[newIndex];
 		try {
 			this._ignorePositionChangeEvent = true;
@@ -465,7 +555,9 @@ class WordHighlighter {
 
 	private _removeSingleDecorations(): void {
 		if (this.editor.getModel() !== this.model) {
-			const hasOtherHighlighter = this.codeEditorService.listCodeEditors().some(editor => isEqual(editor.getModel()?.uri, this.model.uri) && WordHighlighterContribution.get(editor)?.wordHighlighter);
+			const hasOtherHighlighter = this.codeEditorService
+				.listCodeEditors()
+				.some(editor => isEqual(editor.getModel()?.uri, this.model.uri) && WordHighlighterContribution.get(editor)?.wordHighlighter);
 			if (!hasOtherHighlighter) {
 				WordHighlighter.storedDecorationIDs.delete(this.model.uri);
 			}
@@ -525,10 +617,15 @@ class WordHighlighter {
 		this._removeSingleDecorations();
 
 		if (this.editor.hasTextFocus()) {
-			if (this.editor.getModel()?.uri.scheme !== Schemas.vscodeNotebookCell && WordHighlighter.query?.modelInfo?.modelURI.scheme !== Schemas.vscodeNotebookCell) { // clear query if focused non-nb editor
+			if (
+				this.editor.getModel()?.uri.scheme !== Schemas.vscodeNotebookCell &&
+				WordHighlighter.query?.modelInfo?.modelURI.scheme !== Schemas.vscodeNotebookCell
+			) {
+				// clear query if focused non-nb editor
 				WordHighlighter.query = null;
 				this._run(); // TODO: @Yoyokrazy -- investigate why we need a full rerun here. likely addressed a case/patch in the first iteration of this feature
-			} else { // remove modelInfo to account for nb cell being disposed
+			} else {
+				// remove modelInfo to account for nb cell being disposed
 				if (WordHighlighter.query?.modelInfo) {
 					WordHighlighter.query.modelInfo = null;
 				}
@@ -580,7 +677,6 @@ class WordHighlighter {
 	}
 
 	private _onPositionChanged(e: ICursorPositionChangedEvent): void {
-
 		// disabled
 		if (this.occurrencesHighlightEnablement === 'off') {
 			this._stopAll();
@@ -645,12 +741,14 @@ class WordHighlighter {
 			if (!diffModel) {
 				continue;
 			}
-			if (model === diffModel.modified) { // embedded inline chat diff would pass this, allowing highlights
+			if (model === diffModel.modified) {
+				// embedded inline chat diff would pass this, allowing highlights
 				//? currentModels.push(diffModel.original);
 				currentModels.push(diffModel.modified);
 			}
 		}
-		if (currentModels.length) { // no matching editors have been found
+		if (currentModels.length) {
+			// no matching editors have been found
 			return currentModels;
 		}
 
@@ -673,14 +771,16 @@ class WordHighlighter {
 	}
 
 	private async _run(multiFileConfigChange?: boolean, delay?: number): Promise<void> {
-
 		const hasTextFocus = this.editor.hasTextFocus();
-		if (!hasTextFocus) { // new nb cell scrolled in, didChangeModel fires
-			if (!WordHighlighter.query) { // no previous query, nothing to highlight off of
+		if (!hasTextFocus) {
+			// new nb cell scrolled in, didChangeModel fires
+			if (!WordHighlighter.query) {
+				// no previous query, nothing to highlight off of
 				this._stopAll();
 				return;
 			}
-		} else { // has text focus
+		} else {
+			// has text focus
 			const editorSelection = this.editor.getSelection();
 
 			// ignore multiline selection
@@ -706,15 +806,15 @@ class WordHighlighter {
 			WordHighlighter.query = {
 				modelInfo: {
 					modelURI: this.model.uri,
-					selection: editorSelection,
+					selection: editorSelection
 				}
 			};
 		}
 
+		this.lastCursorPositionChangeTime = new Date().getTime();
 
-		this.lastCursorPositionChangeTime = (new Date()).getTime();
-
-		if (isEqual(this.editor.getModel().uri, WordHighlighter.query.modelInfo?.modelURI)) { // only trigger new worker requests from the primary model that initiated the query
+		if (isEqual(this.editor.getModel().uri, WordHighlighter.query.modelInfo?.modelURI)) {
+			// only trigger new worker requests from the primary model that initiated the query
 			// case d)
 
 			// check if the new queried word is contained in the range of a stored decoration for this model
@@ -746,7 +846,11 @@ class WordHighlighter {
 
 			const queryModelRef = await this.textModelService.createModelReference(WordHighlighter.query.modelInfo.modelURI);
 			try {
-				this.workerRequest = this.computeWithModel(queryModelRef.object.textEditorModel, WordHighlighter.query.modelInfo.selection, otherModelsToHighlight);
+				this.workerRequest = this.computeWithModel(
+					queryModelRef.object.textEditorModel,
+					WordHighlighter.query.modelInfo.selection,
+					otherModelsToHighlight
+				);
 				this.workerRequest?.result.then(data => {
 					if (myRequestId === this.workerRequestTokenId) {
 						this.workerRequestCompleted = true;
@@ -759,7 +863,6 @@ class WordHighlighter {
 			} finally {
 				queryModelRef.dispose();
 			}
-
 		} else if (this.model.uri.scheme === Schemas.vscodeNotebookCell) {
 			// new wordHighlighter coming from a different model, NOT the query model, need to create a textModel ref
 
@@ -790,14 +893,20 @@ class WordHighlighter {
 
 	private computeWithModel(model: ITextModel, selection: Selection, otherModels: ITextModel[]): IOccurenceAtPositionRequest | null {
 		if (!otherModels.length) {
-			return computeOccurencesAtPosition(this.providers, model, selection, this.editor.getOption(EditorOption.wordSeparators), this.occurrencesHighlightFromAllProvidersEnablement);
+			return computeOccurencesAtPosition(
+				this.providers,
+				model,
+				selection,
+				this.editor.getOption(EditorOption.wordSeparators),
+				this.occurrencesHighlightFromAllProvidersEnablement
+			);
 		} else {
 			return computeOccurencesMultiModel(this.multiDocumentProviders, model, selection, this.editor.getOption(EditorOption.wordSeparators), otherModels);
 		}
 	}
 
 	private _beginRenderDecorations(delay: number): void {
-		const currentTime = (new Date()).getTime();
+		const currentTime = new Date().getTime();
 		const minimumRenderTime = this.lastCursorPositionChangeTime + delay;
 
 		if (currentTime >= minimumRenderTime) {
@@ -808,7 +917,7 @@ class WordHighlighter {
 			// Asynchronous
 			this.renderDecorationsTimer = setTimeout(() => {
 				this.renderDecorations();
-			}, (minimumRenderTime - currentTime));
+			}, minimumRenderTime - currentTime);
 		}
 	}
 
@@ -842,7 +951,7 @@ class WordHighlighter {
 				}
 
 				let newDecorationIDs: string[] = [];
-				editor.changeDecorations((changeAccessor) => {
+				editor.changeDecorations(changeAccessor => {
 					newDecorationIDs = changeAccessor.deltaDecorations(oldDecorationIDs ?? [], newDecorations);
 				});
 				WordHighlighter.storedDecorationIDs = WordHighlighter.storedDecorationIDs.set(uri, newDecorationIDs);
@@ -865,7 +974,6 @@ class WordHighlighter {
 }
 
 export class WordHighlighterContribution extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.wordHighlighter';
 
 	public static get(editor: ICodeEditor): WordHighlighterContribution | null {
@@ -881,26 +989,38 @@ export class WordHighlighterContribution extends Disposable implements IEditorCo
 		@ICodeEditorService codeEditorService: ICodeEditorService,
 		@ITextModelService textModelService: ITextModelService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		this._wordHighlighter = null;
 		const createWordHighlighterIfPossible = () => {
 			if (editor.hasModel() && !editor.getModel().isTooLargeForTokenization() && editor.getModel().uri.scheme !== Schemas.accessibleView) {
-				this._wordHighlighter = new WordHighlighter(editor, languageFeaturesService.documentHighlightProvider, languageFeaturesService.multiDocumentHighlightProvider, contextKeyService, textModelService, codeEditorService, configurationService, logService);
+				this._wordHighlighter = new WordHighlighter(
+					editor,
+					languageFeaturesService.documentHighlightProvider,
+					languageFeaturesService.multiDocumentHighlightProvider,
+					contextKeyService,
+					textModelService,
+					codeEditorService,
+					configurationService,
+					logService
+				);
 			}
 		};
-		this._register(editor.onDidChangeModel((e) => {
-			if (this._wordHighlighter) {
-				if (!e.newModelUrl && e.oldModelUrl?.scheme !== Schemas.vscodeNotebookCell) { // happens when switching tabs to a notebook that has focus in the cell list, no new model URI (this also doesn't make it to the wordHighlighter, bc no editor.hasModel)
-					this.wordHighlighter?.stop();
-				}
+		this._register(
+			editor.onDidChangeModel(e => {
+				if (this._wordHighlighter) {
+					if (!e.newModelUrl && e.oldModelUrl?.scheme !== Schemas.vscodeNotebookCell) {
+						// happens when switching tabs to a notebook that has focus in the cell list, no new model URI (this also doesn't make it to the wordHighlighter, bc no editor.hasModel)
+						this.wordHighlighter?.stop();
+					}
 
-				this._wordHighlighter.dispose();
-				this._wordHighlighter = null;
-			}
-			createWordHighlighterIfPossible();
-		}));
+					this._wordHighlighter.dispose();
+					this._wordHighlighter = null;
+				}
+				createWordHighlighterIfPossible();
+			})
+		);
 		createWordHighlighterIfPossible();
 	}
 
@@ -942,9 +1062,7 @@ export class WordHighlighterContribution extends Disposable implements IEditorCo
 	}
 }
 
-
 class WordHighlightNavigationAction extends EditorAction {
-
 	private readonly _isNext: boolean;
 
 	constructor(next: boolean, opts: IActionOptions) {
@@ -970,7 +1088,7 @@ class NextWordHighlightAction extends WordHighlightNavigationAction {
 	constructor() {
 		super(true, {
 			id: 'editor.action.wordHighlight.next',
-			label: nls.localize2('wordHighlight.next.label', "Go to Next Symbol Highlight"),
+			label: nls.localize2('wordHighlight.next.label', 'Go to Next Symbol Highlight'),
 			precondition: ctxHasWordHighlights,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -985,7 +1103,7 @@ class PrevWordHighlightAction extends WordHighlightNavigationAction {
 	constructor() {
 		super(false, {
 			id: 'editor.action.wordHighlight.prev',
-			label: nls.localize2('wordHighlight.previous.label', "Go to Previous Symbol Highlight"),
+			label: nls.localize2('wordHighlight.previous.label', 'Go to Previous Symbol Highlight'),
 			precondition: ctxHasWordHighlights,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -1000,7 +1118,7 @@ class TriggerWordHighlightAction extends EditorAction {
 	constructor() {
 		super({
 			id: 'editor.action.wordHighlight.trigger',
-			label: nls.localize2('wordHighlight.trigger.label', "Trigger Symbol Highlight"),
+			label: nls.localize2('wordHighlight.trigger.label', 'Trigger Symbol Highlight'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,

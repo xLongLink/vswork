@@ -7,7 +7,13 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { IChannel, IServerChannel, getDelayedChannel, IPCLogger } from '../../../../base/parts/ipc/common/ipc.js';
 import { Client } from '../../../../base/parts/ipc/common/ipc.net.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { ConnectionGainEvent, connectRemoteAgentManagement, IConnectionOptions, ManagementPersistentConnection, PersistentConnectionEvent } from '../../../../platform/remote/common/remoteAgentConnection.js';
+import {
+	ConnectionGainEvent,
+	connectRemoteAgentManagement,
+	IConnectionOptions,
+	ManagementPersistentConnection,
+	PersistentConnectionEvent
+} from '../../../../platform/remote/common/remoteAgentConnection.js';
 import { IExtensionHostExitInfo, IRemoteAgentConnection, IRemoteAgentService } from './remoteAgentService.js';
 import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { RemoteAgentConnectionContext, IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
@@ -22,7 +28,6 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
 
 export abstract class AbstractRemoteAgentService extends Disposable implements IRemoteAgentService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _connection: IRemoteAgentConnection | null;
@@ -39,7 +44,17 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
 	) {
 		super();
 		if (this._environmentService.remoteAuthority) {
-			this._connection = this._register(new RemoteAgentConnection(this._environmentService.remoteAuthority, productService.commit, productService.quality, this.remoteSocketFactoryService, this._remoteAuthorityResolverService, signService, this._logService));
+			this._connection = this._register(
+				new RemoteAgentConnection(
+					this._environmentService.remoteAuthority,
+					productService.commit,
+					productService.quality,
+					this.remoteSocketFactoryService,
+					this._remoteAuthorityResolverService,
+					signService,
+					this._logService
+				)
+			);
 		} else {
 			this._connection = null;
 		}
@@ -56,20 +71,23 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
 
 	getRawEnvironment(): Promise<IRemoteAgentEnvironment | null> {
 		if (!this._environment) {
-			this._environment = this._withChannel(
-				async (channel, connection) => {
-					const env = await RemoteExtensionEnvironmentChannelClient.getEnvironmentData(channel, connection.remoteAuthority, this.userDataProfileService.currentProfile.isDefault ? undefined : this.userDataProfileService.currentProfile.id);
-					this._remoteAuthorityResolverService._setAuthorityConnectionToken(connection.remoteAuthority, env.connectionToken);
-					if (typeof env.reconnectionGraceTime === 'number') {
-						this._logService.info(`[reconnection-grace-time] Client received grace time from server: ${env.reconnectionGraceTime}ms (${Math.floor(env.reconnectionGraceTime / 1000)}s)`);
-						connection.updateGraceTime(env.reconnectionGraceTime);
-					} else {
-						this._logService.info(`[reconnection-grace-time] Server did not provide grace time, using default`);
-					}
-					return env;
-				},
-				null
-			);
+			this._environment = this._withChannel(async (channel, connection) => {
+				const env = await RemoteExtensionEnvironmentChannelClient.getEnvironmentData(
+					channel,
+					connection.remoteAuthority,
+					this.userDataProfileService.currentProfile.isDefault ? undefined : this.userDataProfileService.currentProfile.id
+				);
+				this._remoteAuthorityResolverService._setAuthorityConnectionToken(connection.remoteAuthority, env.connectionToken);
+				if (typeof env.reconnectionGraceTime === 'number') {
+					this._logService.info(
+						`[reconnection-grace-time] Client received grace time from server: ${env.reconnectionGraceTime}ms (${Math.floor(env.reconnectionGraceTime / 1000)}s)`
+					);
+					connection.updateGraceTime(env.reconnectionGraceTime);
+				} else {
+					this._logService.info(`[reconnection-grace-time] Server did not provide grace time, using default`);
+				}
+				return env;
+			}, null);
 		}
 		return this._environment;
 	}
@@ -82,42 +100,27 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
 	}
 
 	getDiagnosticInfo(options: IDiagnosticInfoOptions): Promise<IDiagnosticInfo | undefined> {
-		return this._withChannel(
-			channel => RemoteExtensionEnvironmentChannelClient.getDiagnosticInfo(channel, options),
-			undefined
-		);
+		return this._withChannel(channel => RemoteExtensionEnvironmentChannelClient.getDiagnosticInfo(channel, options), undefined);
 	}
 
 	updateTelemetryLevel(telemetryLevel: TelemetryLevel): Promise<void> {
-		return this._withTelemetryChannel(
-			channel => RemoteExtensionEnvironmentChannelClient.updateTelemetryLevel(channel, telemetryLevel),
-			undefined
-		);
+		return this._withTelemetryChannel(channel => RemoteExtensionEnvironmentChannelClient.updateTelemetryLevel(channel, telemetryLevel), undefined);
 	}
 
 	logTelemetry(eventName: string, data: ITelemetryData): Promise<void> {
-		return this._withTelemetryChannel(
-			channel => RemoteExtensionEnvironmentChannelClient.logTelemetry(channel, eventName, data),
-			undefined
-		);
+		return this._withTelemetryChannel(channel => RemoteExtensionEnvironmentChannelClient.logTelemetry(channel, eventName, data), undefined);
 	}
 
 	flushTelemetry(): Promise<void> {
-		return this._withTelemetryChannel(
-			channel => RemoteExtensionEnvironmentChannelClient.flushTelemetry(channel),
-			undefined
-		);
+		return this._withTelemetryChannel(channel => RemoteExtensionEnvironmentChannelClient.flushTelemetry(channel), undefined);
 	}
 
 	getRoundTripTime(): Promise<number | undefined> {
-		return this._withTelemetryChannel(
-			async channel => {
-				const start = Date.now();
-				await RemoteExtensionEnvironmentChannelClient.ping(channel);
-				return Date.now() - start;
-			},
-			undefined
-		);
+		return this._withTelemetryChannel(async channel => {
+			const start = Date.now();
+			await RemoteExtensionEnvironmentChannelClient.ping(channel);
+			return Date.now() - start;
+		}, undefined);
 	}
 
 	async endConnection(): Promise<void> {
@@ -132,7 +135,7 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
 		if (!connection) {
 			return Promise.resolve(fallback);
 		}
-		return connection.withChannel('remoteextensionsenvironment', (channel) => callback(channel, connection));
+		return connection.withChannel('remoteextensionsenvironment', channel => callback(channel, connection));
 	}
 
 	private _withTelemetryChannel<R>(callback: (channel: IChannel, connection: IRemoteAgentConnection) => Promise<R>, fallback: R): Promise<R> {
@@ -140,13 +143,11 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
 		if (!connection) {
 			return Promise.resolve(fallback);
 		}
-		return connection.withChannel('telemetry', (channel) => callback(channel, connection));
+		return connection.withChannel('telemetry', channel => callback(channel, connection));
 	}
-
 }
 
 class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection {
-
 	private readonly _onReconnecting = this._register(new Emitter<void>());
 	public readonly onReconnecting = this._onReconnecting.event;
 
@@ -250,9 +251,11 @@ class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection
 			this._initialConnectionMs = Date.now() - start;
 		}
 
-		this._register(connection.protocol.onDidDispose(() => {
-			connection.dispose();
-		}));
+		this._register(
+			connection.protocol.onDidDispose(() => {
+				connection.dispose();
+			})
+		);
 		this.end = () => {
 			connection.protocol.sendDisconnect();
 			return connection.protocol.drain();

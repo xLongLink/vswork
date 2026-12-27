@@ -25,7 +25,6 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 const $ = dom.$;
 
-
 suite('Debug - Base Debug View', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let renderer: DebugExpressionRenderer;
@@ -164,7 +163,6 @@ suite('Debug - Base Debug View', () => {
 
 		configurationService.setUserConfiguration('debug.showVariableTypes', false);
 		assertVariable(session, scope, disposables, false);
-
 	});
 
 	test('render variable with display type setting', () => {

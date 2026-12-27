@@ -59,14 +59,11 @@ function createQuotaSnapshot(percentRemaining: number, opts?: Partial<IQuotaSnap
 	return {
 		percentRemaining,
 		unlimited: false,
-		...opts,
+		...opts
 	};
 }
 
-function createEntitlementService(opts?: {
-	entitlement?: ChatEntitlement;
-	quotas?: Partial<IChatEntitlementService['quotas']>;
-}) {
+function createEntitlementService(opts?: { entitlement?: ChatEntitlement; quotas?: Partial<IChatEntitlementService['quotas']> }) {
 	const onDidChangeQuotaRemaining = new Emitter<void>();
 	const onDidChangeQuotaExceeded = new Emitter<void>();
 	const onDidChangeEntitlement = new Emitter<void>();
@@ -84,7 +81,7 @@ function createEntitlementService(opts?: {
 			usageBasedBilling: true,
 			premiumChat: createQuotaSnapshot(0),
 			additionalUsageEnabled: false,
-			...opts?.quotas,
+			...opts?.quotas
 		},
 		organisations: undefined,
 		isInternal: false,
@@ -98,12 +95,14 @@ function createEntitlementService(opts?: {
 		onDidChangeAnonymous: Event.None,
 		anonymous: false,
 		anonymousObs: observableValue({}, false),
-		acceptQuotas() { },
-		clearQuotas() { },
-		markAnonymousRateLimited() { },
-		markSetupCompleted() { },
-		setForceHidden() { },
-		update() { return Promise.resolve(); },
+		acceptQuotas() {},
+		clearQuotas() {},
+		markAnonymousRateLimited() {},
+		markSetupCompleted() {},
+		setForceHidden() {},
+		update() {
+			return Promise.resolve();
+		}
 	};
 
 	return { service, onDidChangeQuotaRemaining, onDidChangeQuotaExceeded, onDidChangeEntitlement };
@@ -130,18 +129,19 @@ suite('ChatQuotaNotificationContribution integration', () => {
 			onDidChangeLanguageModels: Event.None,
 			getLanguageModelIds: () => ['test-model'],
 			getVendors: () => [],
-			lookupLanguageModel: (_id: string): ILanguageModelChatMetadata => ({
-				id: 'test-model',
-				name: 'Test Model',
-				vendor: 'copilot',
-				version: '1.0',
-				family: 'test',
-				extension: new ExtensionIdentifier('test.extension'),
-				maxInputTokens: 1,
-				maxOutputTokens: 1,
-				isDefaultForLocation: {},
-			} satisfies ILanguageModelChatMetadata),
-			lookupLanguageModelByQualifiedName: () => undefined,
+			lookupLanguageModel: (_id: string): ILanguageModelChatMetadata =>
+				({
+					id: 'test-model',
+					name: 'Test Model',
+					vendor: 'copilot',
+					version: '1.0',
+					family: 'test',
+					extension: new ExtensionIdentifier('test.extension'),
+					maxInputTokens: 1,
+					maxOutputTokens: 1,
+					isDefaultForLocation: {}
+				}) satisfies ILanguageModelChatMetadata,
+			lookupLanguageModelByQualifiedName: () => undefined
 		});
 
 		store.add(entitlementService.onDidChangeQuotaRemaining);
@@ -151,7 +151,9 @@ suite('ChatQuotaNotificationContribution integration', () => {
 		const notificationDescriptor = getSingletonServiceDescriptors().find(([id]) => id === IChatInputNotificationService)?.[1];
 		assert.ok(notificationDescriptor);
 		const eagerNotificationDescriptor = new SyncDescriptor(notificationDescriptor.ctor, notificationDescriptor.staticArguments);
-		const childInstantiationService = store.add(instantiationService.createChild(new ServiceCollection([IChatInputNotificationService, eagerNotificationDescriptor])));
+		const childInstantiationService = store.add(
+			instantiationService.createChild(new ServiceCollection([IChatInputNotificationService, eagerNotificationDescriptor]))
+		);
 		const contribution = store.add(childInstantiationService.createInstance(ChatQuotaNotificationContribution));
 		const notificationService = childInstantiationService.get(IChatInputNotificationService);
 		store.add(notificationService as IChatInputNotificationService & IDisposable);
@@ -166,17 +168,19 @@ suite('ChatQuotaNotificationContribution integration', () => {
 	// The widget is the notification frame itself; its header row only exists
 	// while something is actually rendered.
 	function getRenderedText(widget: ChatInputNotificationWidget): string {
-		return widget.domNode.querySelector('.chat-input-notification-header') ? widget.domNode.textContent ?? '' : '';
+		return widget.domNode.querySelector('.chat-input-notification-header') ? (widget.domNode.textContent ?? '') : '';
 	}
 
 	function assertShownTelemetry(telemetryAppender: TestTelemetryAppender, telemetryId: string): void {
-		assert.deepStrictEqual(getNotificationTelemetryEvents(telemetryAppender), [{
-			eventName: 'chatInputNotificationShown',
-			data: {
-				id: 'copilot.quotaStatus',
-				telemetryId,
-			},
-		}]);
+		assert.deepStrictEqual(getNotificationTelemetryEvents(telemetryAppender), [
+			{
+				eventName: 'chatInputNotificationShown',
+				data: {
+					id: 'copilot.quotaStatus',
+					telemetryId
+				}
+			}
+		]);
 	}
 
 	test('emits generic shown telemetry through the real widget render path', () => {
@@ -198,85 +202,90 @@ suite('ChatQuotaNotificationContribution integration', () => {
 			readonly expectedTelemetryId: string;
 			readonly afterCreate?: (harness: ReturnType<typeof createHarness>) => void;
 		}[] = [
-				{
-					name: 'quota exhausted',
-					setup: () => createHarness({
+			{
+				name: 'quota exhausted',
+				setup: () =>
+					createHarness({
 						quotas: {
 							premiumChat: createQuotaSnapshot(0),
-							additionalUsageEnabled: false,
-						},
+							additionalUsageEnabled: false
+						}
 					}),
-					expectedText: 'Credit Limit Reached',
-					expectedTelemetryId: 'quotaExhausted',
-				},
-				{
-					name: 'overage activation',
-					setup: () => createHarness({
+				expectedText: 'Credit Limit Reached',
+				expectedTelemetryId: 'quotaExhausted'
+			},
+			{
+				name: 'overage activation',
+				setup: () =>
+					createHarness({
 						quotas: {
 							premiumChat: createQuotaSnapshot(50),
-							additionalUsageEnabled: true,
-						},
+							additionalUsageEnabled: true
+						}
 					}),
-					expectedText: 'Additional budget is now covering extra usage.',
-					expectedTelemetryId: 'overageActivation',
-					afterCreate: ({ entitlementService }) => {
-						(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
-							...entitlementService.service.quotas,
-							premiumChat: createQuotaSnapshot(0),
-						};
-						entitlementService.onDidChangeQuotaRemaining.fire();
-					},
-				},
-				{
-					name: 'quota approaching',
-					setup: () => createHarness({
+				expectedText: 'Additional budget is now covering extra usage.',
+				expectedTelemetryId: 'overageActivation',
+				afterCreate: ({ entitlementService }) => {
+					(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
+						...entitlementService.service.quotas,
+						premiumChat: createQuotaSnapshot(0)
+					};
+					entitlementService.onDidChangeQuotaRemaining.fire();
+				}
+			},
+			{
+				name: 'quota approaching',
+				setup: () =>
+					createHarness({
+						quotas: {
+							premiumChat: createQuotaSnapshot(50)
+						}
+					}),
+				expectedText: 'Credits at 75%',
+				expectedTelemetryId: 'quotaApproaching75',
+				afterCreate: ({ entitlementService }) => {
+					(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
+						...entitlementService.service.quotas,
+						premiumChat: createQuotaSnapshot(25)
+					};
+					entitlementService.onDidChangeQuotaRemaining.fire();
+				}
+			},
+			{
+				name: 'rate limit warning',
+				setup: () =>
+					createHarness({
 						quotas: {
 							premiumChat: createQuotaSnapshot(50),
-						},
+							sessionRateLimit: { percentRemaining: 50, unlimited: false, resetDate: '2026-06-01T00:00:00Z' }
+						}
 					}),
-					expectedText: 'Credits at 75%',
-					expectedTelemetryId: 'quotaApproaching75',
-					afterCreate: ({ entitlementService }) => {
-						(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
-							...entitlementService.service.quotas,
-							premiumChat: createQuotaSnapshot(25),
-						};
-						entitlementService.onDidChangeQuotaRemaining.fire();
-					},
-				},
-				{
-					name: 'rate limit warning',
-					setup: () => createHarness({
-						quotas: {
-							premiumChat: createQuotaSnapshot(50),
-							sessionRateLimit: { percentRemaining: 50, unlimited: false, resetDate: '2026-06-01T00:00:00Z' },
-						},
-					}),
-					expectedText: 'You\'ve used 75% of your session rate limit.',
-					expectedTelemetryId: 'sessionRateLimitWarning',
-					afterCreate: ({ entitlementService }) => {
-						(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
-							...entitlementService.service.quotas,
-							sessionRateLimit: { percentRemaining: 25, unlimited: false, resetDate: '2026-06-01T00:00:00Z' },
-						};
-						entitlementService.onDidChangeQuotaRemaining.fire();
-					},
-				},
-				{
-					name: 'managed plan blocked',
-					setup: () => createHarness({
+				expectedText: `You've used 75% of your session rate limit.`,
+				expectedTelemetryId: 'sessionRateLimitWarning',
+				afterCreate: ({ entitlementService }) => {
+					(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
+						...entitlementService.service.quotas,
+						sessionRateLimit: { percentRemaining: 25, unlimited: false, resetDate: '2026-06-01T00:00:00Z' }
+					};
+					entitlementService.onDidChangeQuotaRemaining.fire();
+				}
+			},
+			{
+				name: 'managed plan blocked',
+				setup: () =>
+					createHarness({
 						entitlement: ChatEntitlement.Business,
 						quotas: {
 							premiumChat: createQuotaSnapshot(0, {
 								unlimited: true,
-								hasQuota: false,
-							}),
-						},
+								hasQuota: false
+							})
+						}
 					}),
-					expectedText: 'Usage Blocked',
-					expectedTelemetryId: 'managedPlanBlocked',
-				},
-			];
+				expectedText: 'Usage Blocked',
+				expectedTelemetryId: 'managedPlanBlocked'
+			}
+		];
 
 		const results = cases.map(testCase => {
 			const harness = testCase.setup();
@@ -290,29 +299,26 @@ suite('ChatQuotaNotificationContribution integration', () => {
 			return {
 				name: testCase.name,
 				renderedText: testCase.expectedText,
-				telemetry: getNotificationTelemetryEvents(harness.telemetryAppender),
+				telemetry: getNotificationTelemetryEvents(harness.telemetryAppender)
 			};
 		});
 
-		assert.deepStrictEqual(results.map(result => result.name), [
-			'quota exhausted',
-			'overage activation',
-			'quota approaching',
-			'rate limit warning',
-			'managed plan blocked',
-		]);
+		assert.deepStrictEqual(
+			results.map(result => result.name),
+			['quota exhausted', 'overage activation', 'quota approaching', 'rate limit warning', 'managed plan blocked']
+		);
 	});
 
 	test('emits quota approaching telemetry for the crossed checkpoint when usage jumps past it', () => {
 		const { instantiationService, telemetryAppender, entitlementService } = createHarness({
 			quotas: {
-				premiumChat: createQuotaSnapshot(26),
-			},
+				premiumChat: createQuotaSnapshot(26)
+			}
 		});
 
 		(entitlementService.service as IChatEntitlementService & { quotas: IChatEntitlementService['quotas'] }).quotas = {
 			...entitlementService.service.quotas,
-			premiumChat: createQuotaSnapshot(17),
+			premiumChat: createQuotaSnapshot(17)
 		};
 		entitlementService.onDidChangeQuotaRemaining.fire();
 
@@ -334,7 +340,7 @@ suite('ChatQuotaNotificationContribution integration', () => {
 			description: undefined,
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 
 		assert.ok(widget.domNode.querySelector('.chat-input-notification-header'));
@@ -343,16 +349,16 @@ suite('ChatQuotaNotificationContribution integration', () => {
 				eventName: 'chatInputNotificationShown',
 				data: {
 					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaExhausted',
-				},
+					telemetryId: 'quotaExhausted'
+				}
 			},
 			{
 				eventName: 'chatInputNotificationShown',
 				data: {
 					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaApproaching',
-				},
-			},
+					telemetryId: 'quotaApproaching'
+				}
+			}
 		]);
 	});
 
@@ -370,9 +376,9 @@ suite('ChatQuotaNotificationContribution integration', () => {
 				eventName: 'chatInputNotificationShown',
 				data: {
 					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaExhausted',
-				},
-			},
+					telemetryId: 'quotaExhausted'
+				}
+			}
 		]);
 	});
 
@@ -387,22 +393,25 @@ suite('ChatQuotaNotificationContribution integration', () => {
 
 		assert.strictEqual(widget.domNode.querySelector('.chat-input-notification-header'), null);
 		assert.deepStrictEqual(commandService.executedCommands, ['workbench.action.chat.manageAdditionalSpend']);
-		assert.deepStrictEqual(telemetryAppender.events.filter(e => e.eventName === 'workbenchActionExecuted' || e.eventName === 'chatInputNotificationShown'), [
-			{
-				eventName: 'chatInputNotificationShown',
-				data: {
-					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaExhausted',
+		assert.deepStrictEqual(
+			telemetryAppender.events.filter(e => e.eventName === 'workbenchActionExecuted' || e.eventName === 'chatInputNotificationShown'),
+			[
+				{
+					eventName: 'chatInputNotificationShown',
+					data: {
+						id: 'copilot.quotaStatus',
+						telemetryId: 'quotaExhausted'
+					}
 				},
-			},
-			{
-				eventName: 'workbenchActionExecuted',
-				data: {
-					id: 'workbench.action.chat.manageAdditionalSpend',
-					from: 'chatInputNotification',
-				},
-			},
-		]);
+				{
+					eventName: 'workbenchActionExecuted',
+					data: {
+						id: 'workbench.action.chat.manageAdditionalSpend',
+						from: 'chatInputNotification'
+					}
+				}
+			]
+		);
 	});
 
 	test('emits generic dismissed telemetry from real DOM interaction', async () => {
@@ -414,21 +423,24 @@ suite('ChatQuotaNotificationContribution integration', () => {
 		dismissButton.click();
 		await timeout(0);
 
-		assert.deepStrictEqual(telemetryAppender.events.filter(e => e.eventName === 'chatInputNotificationShown' || e.eventName === 'chatInputNotificationDismissed'), [
-			{
-				eventName: 'chatInputNotificationShown',
-				data: {
-					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaExhausted',
+		assert.deepStrictEqual(
+			telemetryAppender.events.filter(e => e.eventName === 'chatInputNotificationShown' || e.eventName === 'chatInputNotificationDismissed'),
+			[
+				{
+					eventName: 'chatInputNotificationShown',
+					data: {
+						id: 'copilot.quotaStatus',
+						telemetryId: 'quotaExhausted'
+					}
 				},
-			},
-			{
-				eventName: 'chatInputNotificationDismissed',
-				data: {
-					id: 'copilot.quotaStatus',
-					telemetryId: 'quotaExhausted',
-				},
-			},
-		]);
+				{
+					eventName: 'chatInputNotificationDismissed',
+					data: {
+						id: 'copilot.quotaStatus',
+						telemetryId: 'quotaExhausted'
+					}
+				}
+			]
+		);
 	});
 });

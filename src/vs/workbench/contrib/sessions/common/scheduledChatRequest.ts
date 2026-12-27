@@ -22,7 +22,7 @@ export async function captureScheduledChatRequest(
 	input: IChatDraft,
 	readSelection: (uri: URI, range?: IRange) => Promise<string>,
 	readFile: (uri: URI) => Promise<VSBuffer>,
-	isDirty: (uri: URI) => boolean = () => false,
+	isDirty: (uri: URI) => boolean = () => false
 ): Promise<Message> {
 	const positions = new PositionOffsetTransformer(input.inputText);
 	const attachments: MessageAttachment[] = [];
@@ -32,12 +32,14 @@ export async function captureScheduledChatRequest(
 		const common = {
 			label: entry.name,
 			...(entry._meta ? { _meta: entry._meta } : {}),
-			...(range ? {
-				range: {
-					start: { line: range.startLineNumber - 1, character: range.startColumn - 1 },
-					end: { line: range.endLineNumber - 1, character: range.endColumn - 1 },
-				}
-			} : {}),
+			...(range
+				? {
+						range: {
+							start: { line: range.startLineNumber - 1, character: range.startColumn - 1 },
+							end: { line: range.endLineNumber - 1, character: range.endColumn - 1 }
+						}
+					}
+				: {})
 		};
 		if ((entry.kind === 'file' || entry.kind === 'symbol') && isLocation(entry.value)) {
 			if (entry.value.uri.scheme !== Schemas.untitled) {
@@ -50,7 +52,7 @@ export async function captureScheduledChatRequest(
 				type: MessageAttachmentKind.EmbeddedResource,
 				displayKind: 'selection',
 				contentType: 'text/plain',
-				data: encodeBase64(VSBuffer.fromString(await readSelection(entry.value.uri, entry.value.range))),
+				data: encodeBase64(VSBuffer.fromString(await readSelection(entry.value.uri, entry.value.range)))
 			});
 		} else if ((entry.kind === 'file' || entry.kind === 'directory' || entry.kind === 'promptFile') && URI.isUri(entry.value)) {
 			if (entry.kind !== 'directory' && (entry.value.scheme === Schemas.untitled || isDirty(entry.value))) {
@@ -61,11 +63,16 @@ export async function captureScheduledChatRequest(
 					type: MessageAttachmentKind.EmbeddedResource,
 					displayKind: 'document',
 					contentType: 'text/plain',
-					data: encodeBase64(VSBuffer.fromString(await readSelection(entry.value))),
+					data: encodeBase64(VSBuffer.fromString(await readSelection(entry.value)))
 				});
 			} else {
 				assertLocalResource(entry.value);
-				attachments.push({ ...common, type: MessageAttachmentKind.Resource, uri: entry.value.toString(), displayKind: entry.kind === 'directory' ? 'directory' : 'document' });
+				attachments.push({
+					...common,
+					type: MessageAttachmentKind.Resource,
+					uri: entry.value.toString(),
+					displayKind: entry.kind === 'directory' ? 'directory' : 'document'
+				});
 			}
 		} else if (entry.kind === 'image') {
 			const refUri = entry.references?.find(reference => URI.isUri(reference.reference))?.reference;
@@ -90,14 +97,16 @@ export async function captureScheduledChatRequest(
 				type: MessageAttachmentKind.EmbeddedResource,
 				data: encodeBase64(VSBuffer.wrap(bytes)),
 				contentType,
-				displayKind: 'image',
+				displayKind: 'image'
 			});
 		} else if (entry.kind === 'paste') {
 			attachments.push({ ...common, type: MessageAttachmentKind.Simple, modelRepresentation: entry.code });
 		} else if ((entry.kind === 'promptText' || entry.kind === 'string' || entry.kind === 'workspace') && typeof entry.value === 'string') {
 			attachments.push({ ...common, type: MessageAttachmentKind.Simple, modelRepresentation: entry.value });
 		} else {
-			throw new Error(localize('sendLater.unsupportedAttachment', "The attachment '{0}' cannot be saved for later. Remove it or send this request now.", entry.name));
+			throw new Error(
+				localize('sendLater.unsupportedAttachment', "The attachment '{0}' cannot be saved for later. Remove it or send this request now.", entry.name)
+			);
 		}
 	}
 	return { text: input.inputText, origin: { kind: MessageKind.User }, ...(attachments.length ? { attachments } : {}) };
@@ -105,7 +114,9 @@ export async function captureScheduledChatRequest(
 
 function assertLocalResource(uri: URI): void {
 	if (uri.scheme !== Schemas.file) {
-		throw new Error(localize('sendLater.nonLocalAttachment', "Send Later requires attachments on this device. Capture the content or remove the remote attachment."));
+		throw new Error(
+			localize('sendLater.nonLocalAttachment', 'Send Later requires attachments on this device. Capture the content or remove the remote attachment.')
+		);
 	}
 }
 
@@ -117,6 +128,11 @@ export function parseScheduledChatTime(value: string): Date | undefined {
 	}
 	const { year, month, day, hour, minute } = match.groups;
 	const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
-	return date.getFullYear() === Number(year) && date.getMonth() === Number(month) - 1 && date.getDate() === Number(day)
-		&& date.getHours() === Number(hour) && date.getMinutes() === Number(minute) ? date : undefined;
+	return date.getFullYear() === Number(year) &&
+		date.getMonth() === Number(month) - 1 &&
+		date.getDate() === Number(day) &&
+		date.getHours() === Number(hour) &&
+		date.getMinutes() === Number(minute)
+		? date
+		: undefined;
 }

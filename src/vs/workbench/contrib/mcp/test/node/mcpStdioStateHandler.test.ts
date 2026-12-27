@@ -21,30 +21,31 @@ suite('McpStdioStateHandler', () => {
 		const logService = store.add(new NullLogService());
 		const child = spawn('node', ['-e', code], {
 			stdio: 'pipe',
-			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
 		});
 
 		return {
 			child,
 			handler: store.add(new McpStdioStateHandler(child, message => logService.debug(message), GRACE_TIME)),
-			processId: new Promise<number>((resolve) => {
+			processId: new Promise<number>(resolve => {
 				child.on('spawn', () => resolve(child.pid!));
 			}),
 			output: new Promise<string>((resolve, reject) => {
 				let output = '';
-				child.stderr.setEncoding('utf-8').on('data', (data) => {
+				child.stderr.setEncoding('utf-8').on('data', data => {
 					output += data.toString();
 				});
-				child.stdout.setEncoding('utf-8').on('data', (data) => {
+				child.stdout.setEncoding('utf-8').on('data', data => {
 					output += data.toString();
 				});
 				child.on('error', reject);
 				child.on('close', () => resolve(output));
-			}),
+			})
 		};
 	}
 
-	test.skip('stdin ends process', async () => { // TODO: https://github.com/microsoft/vscode/issues/330134
+	test.skip('stdin ends process', async () => {
+		// TODO: https://github.com/microsoft/vscode/issues/330134
 		const { child, handler, output } = run(`
 			const data = require('fs').readFileSync(0, 'utf-8');
 			process.stdout.write('Data received: ' + data);
@@ -58,7 +59,8 @@ suite('McpStdioStateHandler', () => {
 	});
 
 	if (!isWindows) {
-		test.skip('sigterm after grace', async () => { // TODO@connor4312 https://github.com/microsoft/vscode/issues/330134
+		test.skip('sigterm after grace', async () => {
+			// TODO@connor4312 https://github.com/microsoft/vscode/issues/330134
 			const { handler, output } = run(`
 			setInterval(() => {}, 1000);
 			process.stdin.on('end', () => process.stdout.write('stdin ended\\n'));

@@ -14,11 +14,34 @@ import { ResolvedKeybindingItem } from '../../../keybinding/common/resolvedKeybi
 import { USLayoutResolvedKeybinding } from '../../../keybinding/common/usLayoutResolvedKeybinding.js';
 
 /** Routes the real action-widget keybindings in tests and fixtures without a workbench keybinding service. */
-export function registerActionWidgetTestKeybindings(container: HTMLElement, contextKeyService: IContextKeyService, instantiationService: IInstantiationService) {
-	const commands = new Set(['hideCodeActionWidget', 'clearFilterCodeActionWidget', 'selectPrevCodeAction', 'selectNextCodeAction', 'toggleSectionCodeAction', 'acceptSelectedCodeAction']);
-	const bindings = KeybindingsRegistry.getDefaultKeybindingsForOS(OS).filter(item => item.command && commands.has(item.command) && item.keybinding).map(item =>
-		new ResolvedKeybindingItem(USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding!, OS)[0], item.command, item.commandArgs, item.when ?? undefined, true, null, false));
-	const resolver = new KeybindingResolver(bindings, [], () => { });
+export function registerActionWidgetTestKeybindings(
+	container: HTMLElement,
+	contextKeyService: IContextKeyService,
+	instantiationService: IInstantiationService
+) {
+	const commands = new Set([
+		'hideCodeActionWidget',
+		'clearFilterCodeActionWidget',
+		'selectPrevCodeAction',
+		'selectNextCodeAction',
+		'toggleSectionCodeAction',
+		'acceptSelectedCodeAction'
+	]);
+	const bindings = KeybindingsRegistry.getDefaultKeybindingsForOS(OS)
+		.filter(item => item.command && commands.has(item.command) && item.keybinding)
+		.map(
+			item =>
+				new ResolvedKeybindingItem(
+					USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding!, OS)[0],
+					item.command,
+					item.commandArgs,
+					item.when ?? undefined,
+					true,
+					null,
+					false
+				)
+		);
+	const resolver = new KeybindingResolver(bindings, [], () => {});
 	return dom.addStandardDisposableListener(container, 'keydown', event => {
 		if (event.browserEvent.defaultPrevented || event.browserEvent.isComposing) {
 			return;

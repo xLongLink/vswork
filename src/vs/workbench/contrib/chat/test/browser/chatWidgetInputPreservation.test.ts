@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IChatWidget, setModelPreservingInputTypedWhileLoading } from '../../browser/chat.js';
 
 suite('setModelPreservingInputTypedWhileLoading', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -17,11 +16,22 @@ suite('setModelPreservingInputTypedWhileLoading', () => {
 	 * (mirroring `_syncFromModel` calling `setValue(state.inputText || '')`).
 	 */
 	class FakeInputWidget {
-		constructor(private input: string, private readonly boundDraft: string) { }
-		getInput(): string { return this.input; }
-		setInput(query?: string): void { this.input = query ?? ''; }
-		bind(): void { this.input = this.boundDraft; }
-		asWidget(): IChatWidget { return this as unknown as IChatWidget; }
+		constructor(
+			private input: string,
+			private readonly boundDraft: string
+		) {}
+		getInput(): string {
+			return this.input;
+		}
+		setInput(query?: string): void {
+			this.input = query ?? '';
+		}
+		bind(): void {
+			this.input = this.boundDraft;
+		}
+		asWidget(): IChatWidget {
+			return this as unknown as IChatWidget;
+		}
 	}
 
 	test('restores text typed during load onto an empty session', () => {
@@ -34,7 +44,7 @@ suite('setModelPreservingInputTypedWhileLoading', () => {
 		assert.strictEqual(widget.getInput(), 'the');
 	});
 
-	test('does not clobber the loaded session\'s own persisted draft', () => {
+	test(`does not clobber the loaded session's own persisted draft`, () => {
 		const widget = new FakeInputWidget('', 'session draft');
 		const inputBeforeLoad = widget.getInput();
 		widget.setInput('the'); // user types while loading
@@ -44,7 +54,7 @@ suite('setModelPreservingInputTypedWhileLoading', () => {
 		assert.strictEqual(widget.getInput(), 'session draft');
 	});
 
-	test('does not carry a previous session\'s leftover draft over on a plain switch', () => {
+	test(`does not carry a previous session's leftover draft over on a plain switch`, () => {
 		// Editor still holds the previous session's draft and the user did NOT type.
 		const widget = new FakeInputWidget('previous draft', '');
 		const inputBeforeLoad = widget.getInput(); // 'previous draft' == current input (no typing)
@@ -53,5 +63,4 @@ suite('setModelPreservingInputTypedWhileLoading', () => {
 
 		assert.strictEqual(widget.getInput(), '');
 	});
-
 });

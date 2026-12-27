@@ -21,7 +21,6 @@ import { INativeWorkbenchEnvironmentService } from '../../environment/electron-b
 import { IProductService } from '../../../../platform/product/common/productService.js';
 
 export class NativeExtensionManagementService extends ProfileAwareExtensionManagementChannelClient implements IProfileAwareExtensionManagementService {
-
 	constructor(
 		channel: IChannel,
 		@IProductService productService: IProductService,
@@ -31,7 +30,7 @@ export class NativeExtensionManagementService extends ProfileAwareExtensionManag
 		@IFileService private readonly fileService: IFileService,
 		@IDownloadService private readonly downloadService: IDownloadService,
 		@INativeWorkbenchEnvironmentService private readonly nativeEnvironmentService: INativeWorkbenchEnvironmentService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super(channel, productService, allowedExtensionsService, userDataProfileService, uriIdentityService);
 	}
@@ -51,7 +50,7 @@ export class NativeExtensionManagementService extends ProfileAwareExtensionManag
 
 	private async downloadVsix(vsix: URI): Promise<{ location: URI; cleanup: () => Promise<void> }> {
 		if (vsix.scheme === Schemas.file) {
-			return { location: vsix, async cleanup() { } };
+			return { location: vsix, async cleanup() {} };
 		}
 		this.logService.trace('Downloading extension from', vsix.toString());
 		const location = joinPath(this.nativeEnvironmentService.extensionsDownloadLocation, generateUuid());
@@ -67,7 +66,11 @@ export class NativeExtensionManagementService extends ProfileAwareExtensionManag
 		return { location, cleanup };
 	}
 
-	protected override async switchExtensionsProfile(previousProfileLocation: URI, currentProfileLocation: URI, preserveExtensions?: ExtensionIdentifier[]): Promise<DidChangeProfileEvent> {
+	protected override async switchExtensionsProfile(
+		previousProfileLocation: URI,
+		currentProfileLocation: URI,
+		preserveExtensions?: ExtensionIdentifier[]
+	): Promise<DidChangeProfileEvent> {
 		if (this.nativeEnvironmentService.remoteAuthority) {
 			const previousInstalledExtensions = await this.getInstalled(ExtensionType.User, previousProfileLocation);
 			const resolverExtension = previousInstalledExtensions.find(e => isResolverExtension(e.manifest, this.nativeEnvironmentService.remoteAuthority));

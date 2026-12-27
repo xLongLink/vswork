@@ -110,7 +110,6 @@ export const Extensions = {
 export const DEFAULT_SIZE_CONFIG_VALUE = 'default';
 
 export interface ISizeRegistry {
-
 	readonly onDidChangeSchema: Event<void>;
 
 	/**
@@ -119,7 +118,13 @@ export interface ISizeRegistry {
 	 * @param defaults The default values
 	 * @param description the description
 	 */
-	registerSize(id: string, defaults: SizeDefaults | SizeValue | SizeIdentifier | null, description: string, deprecationMessage?: string, customization?: SizeCustomization): SizeIdentifier;
+	registerSize(
+		id: string,
+		defaults: SizeDefaults | SizeValue | SizeIdentifier | null,
+		description: string,
+		deprecationMessage?: string,
+		customization?: SizeCustomization
+	): SizeIdentifier;
 
 	/**
 	 * Deregister a size from the registry.
@@ -154,13 +159,11 @@ export interface ISizeRegistry {
 	 * Notify when the color theme or settings change.
 	 */
 	notifyThemeUpdate(theme: IColorTheme): void;
-
 }
 
 type IJSONSchemaForSizes = IJSONSchema & { properties: { [name: string]: IJSONSchema } };
 
 class SizeRegistry extends Disposable implements ISizeRegistry {
-
 	private readonly _onDidChangeSchema = this._register(new Emitter<void>());
 	readonly onDidChangeSchema: Event<void> = this._onDidChangeSchema.event;
 
@@ -184,14 +187,22 @@ class SizeRegistry extends Disposable implements ISizeRegistry {
 		this._onDidChangeSchema.fire();
 	}
 
-	public registerSize(id: string, defaults: SizeDefaults | SizeValue | SizeIdentifier | null, description: string, deprecationMessage?: string, customization?: SizeCustomization): SizeIdentifier {
+	public registerSize(
+		id: string,
+		defaults: SizeDefaults | SizeValue | SizeIdentifier | null,
+		description: string,
+		deprecationMessage?: string,
+		customization?: SizeCustomization
+	): SizeIdentifier {
 		const sizeContribution: SizeContribution = { id, description, defaults, deprecationMessage, customization };
 		this.sizesById[id] = sizeContribution;
 
 		// Determine whether this token uses unitless values (e.g. font weights).
 		// The pattern is chosen per-token so that length tokens still require a unit.
 		const isUnitless = (() => {
-			if (!defaults || typeof defaults === 'string') { return false; }
+			if (!defaults || typeof defaults === 'string') {
+				return false;
+			}
 			if (isSizeDefaults(defaults)) {
 				const sample = defaults.dark ?? defaults.light ?? defaults.hcDark ?? defaults.hcLight;
 				return sample?.unit === '';
@@ -201,15 +212,15 @@ class SizeRegistry extends Disposable implements ISizeRegistry {
 
 		const propertySchema: IJSONSchema = isUnitless
 			? {
-				type: 'string',
-				pattern: '^(?:\\d+|default)$',
-				patternErrorMessage: 'Value must be an integer (e.g., "400") or "default"'
-			}
+					type: 'string',
+					pattern: '^(?:\\d+|default)$',
+					patternErrorMessage: 'Value must be an integer (e.g., "400") or "default"'
+				}
 			: {
-				type: 'string',
-				pattern: '^(?:\\d+(\\.\\d+)?(px|rem|em|%)|default)$',
-				patternErrorMessage: 'Size must be a number followed by px, rem, em, or % (e.g., "12px", "1.5rem") or "default"'
-			};
+					type: 'string',
+					pattern: '^(?:\\d+(\\.\\d+)?(px|rem|em|%)|default)$',
+					patternErrorMessage: 'Size must be a number followed by px, rem, em, or % (e.g., "12px", "1.5rem") or "default"'
+				};
 
 		if (deprecationMessage) {
 			propertySchema.deprecationMessage = deprecationMessage;
@@ -225,7 +236,7 @@ class SizeRegistry extends Disposable implements ISizeRegistry {
 				type: 'integer',
 				minimum: customization.minimum,
 				maximum: customization.maximum,
-				deprecationMessage,
+				deprecationMessage
 			};
 		} else {
 			delete this.sizeCustomizationSchema.properties[id];
@@ -262,14 +273,24 @@ class SizeRegistry extends Disposable implements ISizeRegistry {
 		return this.resolveSizeWithReferences(id, theme, customizations, new Set());
 	}
 
-	private resolveSizeWithReferences(id: SizeIdentifier, theme: IColorTheme, customizations: SizeCustomizations, resolving: Set<SizeIdentifier>): SizeValue | undefined {
+	private resolveSizeWithReferences(
+		id: SizeIdentifier,
+		theme: IColorTheme,
+		customizations: SizeCustomizations,
+		resolving: Set<SizeIdentifier>
+	): SizeValue | undefined {
 		if (resolving.has(id)) {
 			throw new Error(`Circular size token reference: ${[...resolving, id].join(' -> ')}`);
 		}
 		const sizeDesc = this.sizesById[id];
 		const customized = customizations[id];
-		if (sizeDesc?.customization && typeof customized === 'number'
-			&& Number.isInteger(customized) && customized >= sizeDesc.customization.minimum && customized <= sizeDesc.customization.maximum) {
+		if (
+			sizeDesc?.customization &&
+			typeof customized === 'number' &&
+			Number.isInteger(customized) &&
+			customized >= sizeDesc.customization.minimum &&
+			customized <= sizeDesc.customization.maximum
+		) {
 			return size(customized);
 		}
 		if (sizeDesc?.defaults) {
@@ -305,15 +326,23 @@ class SizeRegistry extends Disposable implements ISizeRegistry {
 			return a.localeCompare(b);
 		};
 
-		return Object.keys(this.sizesById).sort(sorter).map(k => `- \`${k}\`: ${this.sizesById[k].description}`).join('\n');
+		return Object.keys(this.sizesById)
+			.sort(sorter)
+			.map(k => `- \`${k}\`: ${this.sizesById[k].description}`)
+			.join('\n');
 	}
-
 }
 
 const sizeRegistry = new SizeRegistry();
 platform.Registry.add(Extensions.SizeContribution, sizeRegistry);
 
-export function registerSize(id: string, defaults: SizeDefaults | SizeValue | SizeIdentifier | null, description: string, deprecationMessage?: string, customization?: SizeCustomization): SizeIdentifier {
+export function registerSize(
+	id: string,
+	defaults: SizeDefaults | SizeValue | SizeIdentifier | null,
+	description: string,
+	deprecationMessage?: string,
+	customization?: SizeCustomization
+): SizeIdentifier {
 	return sizeRegistry.registerSize(id, defaults, description, deprecationMessage, customization);
 }
 

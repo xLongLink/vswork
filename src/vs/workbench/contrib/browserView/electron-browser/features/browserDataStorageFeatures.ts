@@ -6,7 +6,11 @@
 import { localize, localize2 } from '../../../../../nls.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { BrowserEditor, BrowserEditorContribution, BrowserActionCategory, BrowserActionGroup } from '../browserEditor.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
 import { IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { BrowserViewCommandId, BrowserViewStorageScope } from '../../../../../platform/browserView/common/browserView.js';
@@ -17,15 +21,16 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import type { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 
-export const CONTEXT_BROWSER_STORAGE_SCOPE = new RawContextKey<string>('browserStorageScope', '', localize('browser.storageScope', "The storage scope of the current browser view"));
+export const CONTEXT_BROWSER_STORAGE_SCOPE = new RawContextKey<string>(
+	'browserStorageScope',
+	'',
+	localize('browser.storageScope', 'The storage scope of the current browser view')
+);
 
 class BrowserEditorStorageScopeContribution extends BrowserEditorContribution {
 	private readonly _storageScopeContext: IContextKey<string>;
 
-	constructor(
-		editor: BrowserEditor,
-		@IContextKeyService contextKeyService: IContextKeyService,
-	) {
+	constructor(editor: BrowserEditor, @IContextKeyService contextKeyService: IContextKeyService) {
 		super(editor);
 		this._storageScopeContext = CONTEXT_BROWSER_STORAGE_SCOPE.bindTo(contextKeyService);
 	}
@@ -56,7 +61,7 @@ class ClearGlobalBrowserStorageAction extends Action2 {
 				group: BrowserActionGroup.Data,
 				order: 20,
 				when: ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Global),
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}
@@ -82,7 +87,7 @@ class ClearWorkspaceBrowserStorageAction extends Action2 {
 				group: BrowserActionGroup.Data,
 				order: 20,
 				when: ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Workspace),
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}
@@ -109,7 +114,7 @@ class ClearEphemeralBrowserStorageAction extends Action2 {
 				group: BrowserActionGroup.Data,
 				order: 20,
 				when: ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Ephemeral),
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}
@@ -137,7 +142,7 @@ class ClearAgentBrowserStorageAction extends Action2 {
 				group: BrowserActionGroup.Data,
 				order: 20,
 				when: ContextKeyExpr.equals(CONTEXT_BROWSER_STORAGE_SCOPE.key, BrowserViewStorageScope.Agent),
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}
@@ -167,16 +172,49 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 				BrowserViewStorageScope.Agent
 			],
 			markdownEnumDescriptions: [
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage.default' }, '`global` for local workspaces, `workspace` for remote workspaces.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage.global' }, 'All browser views share a single persistent session across all workspaces. Incompatible with remote sessions.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage.workspace' }, 'Browser views within the same workspace share a persistent session. If no workspace is opened, `ephemeral` storage is used.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage.ephemeral' }, 'Each browser view has its own session that is cleaned up when closed.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage.agent' }, 'Browser views share one in-memory session that is cleaned up when the application is closed. This session is shared with agent-opened browser pages, so **all data including local storage and cookies will be accessible by agents.** When agent network filtering is enabled, requests from this session are restricted by the configured network domain policy.')
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.dataStorage.default'
+					},
+					'`global` for local workspaces, `workspace` for remote workspaces.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.dataStorage.global'
+					},
+					'All browser views share a single persistent session across all workspaces. Incompatible with remote sessions.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.dataStorage.workspace'
+					},
+					'Browser views within the same workspace share a persistent session. If no workspace is opened, `ephemeral` storage is used.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.dataStorage.ephemeral'
+					},
+					'Each browser view has its own session that is cleaned up when closed.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.dataStorage.agent'
+					},
+					'Browser views share one in-memory session that is cleaned up when the application is closed. This session is shared with agent-opened browser pages, so **all data including local storage and cookies will be accessible by agents.** When agent network filtering is enabled, requests from this session are restricted by the configured network domain policy.'
+				)
 			],
 			restricted: true,
 			default: 'default',
 			markdownDescription: localize(
-				{ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.dataStorage' },
+				{
+					comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+					key: 'browser.dataStorage'
+				},
 				'Controls how browser data (cookies, cache, storage) is shared between browser views.\n\n**Note**: In untrusted workspaces, this setting is ignored and `ephemeral` storage is always used.'
 			),
 			scope: ConfigurationScope.WINDOW,

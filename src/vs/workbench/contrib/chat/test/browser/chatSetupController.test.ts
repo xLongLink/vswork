@@ -20,13 +20,27 @@ import { IDefaultAccountService } from '../../../../../platform/defaultAccount/c
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IProgress, IProgressCompositeOptions, IProgressDialogOptions, IProgressNotificationOptions, IProgressOptions, IProgressService, IProgressStep, IProgressWindowOptions } from '../../../../../platform/progress/common/progress.js';
+import {
+	IProgress,
+	IProgressCompositeOptions,
+	IProgressDialogOptions,
+	IProgressNotificationOptions,
+	IProgressOptions,
+	IProgressService,
+	IProgressStep,
+	IProgressWindowOptions
+} from '../../../../../platform/progress/common/progress.js';
 import { IQuickInputService } from '../../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { IActivityService } from '../../../../services/activity/common/activity.js';
-import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementRequests, IChatEntitlementContextState } from '../../../../services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	ChatEntitlementContext,
+	ChatEntitlementRequests,
+	IChatEntitlementContextState
+} from '../../../../services/chat/common/chatEntitlementService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 import { ChatSetupController } from '../../browser/chatSetup/chatSetupController.js';
@@ -44,23 +58,33 @@ suite('ChatSetupController', () => {
 		const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 		const existing = new Set(registry.getConfigurations());
 		disposables.add(toDisposable(() => registry.deregisterConfigurations(registry.getConfigurations().filter(node => !existing.has(node)))));
-		const controller = disposables.add(new ChatSetupController(
-			new class extends mock<ChatEntitlementContext>() { override readonly onDidChange = Event.None; }(),
-			new class extends mock<ChatEntitlementRequests>() { }(),
-			new NullTelemetryServiceShape(),
-			new class extends mock<IExtensionsWorkbenchService>() { }(),
-			new NullLogService(),
-			new class extends mock<IProgressService>() { }(),
-			new class extends mock<IActivityService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new class extends mock<IDialogService>() { }(),
-			configuration,
-			new class extends mock<ILifecycleService>() { }(),
-			new class extends mock<IQuickInputService>() { override input = input; }(),
-			new class extends mock<IDefaultAccountService>() { }(),
-			new class extends mock<IProductService>() { }(),
-			new class extends mock<IWorkspaceTrustManagementService>() { override isWorkspaceTrusted() { return true; } }(),
-		));
+		const controller = disposables.add(
+			new ChatSetupController(
+				new (class extends mock<ChatEntitlementContext>() {
+					override readonly onDidChange = Event.None;
+				})(),
+				new (class extends mock<ChatEntitlementRequests>() {})(),
+				new NullTelemetryServiceShape(),
+				new (class extends mock<IExtensionsWorkbenchService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IProgressService>() {})(),
+				new (class extends mock<IActivityService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new (class extends mock<IDialogService>() {})(),
+				configuration,
+				new (class extends mock<ILifecycleService>() {})(),
+				new (class extends mock<IQuickInputService>() {
+					override input = input;
+				})(),
+				new (class extends mock<IDefaultAccountService>() {})(),
+				new (class extends mock<IProductService>() {})(),
+				new (class extends mock<IWorkspaceTrustManagementService>() {
+					override isWorkspaceTrusted() {
+						return true;
+					}
+				})()
+			)
+		);
 		const setup = sinon.stub(controller, 'setup').resolves(true);
 		return { controller, configuration, write, input, setup };
 	}
@@ -68,26 +92,29 @@ suite('ChatSetupController', () => {
 	for (const values of [
 		{ 'github-enterprise.uri': 'not-a-url' },
 		{ [gitHubEnterpriseUrisSetting]: ['not-a-url'] },
-		{ [gitHubEnterpriseUrisSetting]: ['https://valid.ghe.com', 'not-a-url'] },
+		{ [gitHubEnterpriseUrisSetting]: ['https://valid.ghe.com', 'not-a-url'] }
 	]) {
 		test(`corrects invalid enterprise enrollment (${JSON.stringify(values)})`, async () => {
 			const { controller, configuration, input, setup } = createEnrollmentController(values);
 			input.resolves('https://corrected.ghe.com');
 			await controller.setupWithProvider({ useEnterpriseProvider: true });
 			const serverValidation = await input.firstCall.args[0]?.validateInput?.('https://github.example.com');
-			assert.deepStrictEqual({
-				prompts: input.getCalls().map(call => call.args[0]?.value),
-				validation: await input.firstCall.args[0]?.validateInput?.('https://corrected.ghe.com'),
-				rejectsServer: typeof serverValidation === 'object' && serverValidation !== null && serverValidation.severity === Severity.Error,
-				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-				setupCalls: setup.callCount
-			}, {
-				prompts: ['not-a-url'],
-				validation: undefined,
-				rejectsServer: true,
-				hosts: [...(values[gitHubEnterpriseUrisSetting] ?? []).filter(uri => uri !== 'not-a-url'), 'https://corrected.ghe.com'],
-				setupCalls: 1
-			});
+			assert.deepStrictEqual(
+				{
+					prompts: input.getCalls().map(call => call.args[0]?.value),
+					validation: await input.firstCall.args[0]?.validateInput?.('https://corrected.ghe.com'),
+					rejectsServer: typeof serverValidation === 'object' && serverValidation !== null && serverValidation.severity === Severity.Error,
+					hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+					setupCalls: setup.callCount
+				},
+				{
+					prompts: ['not-a-url'],
+					validation: undefined,
+					rejectsServer: true,
+					hosts: [...(values[gitHubEnterpriseUrisSetting] ?? []).filter(uri => uri !== 'not-a-url'), 'https://corrected.ghe.com'],
+					setupCalls: 1
+				}
+			);
 		});
 	}
 
@@ -95,13 +122,16 @@ suite('ChatSetupController', () => {
 		const values = { [gitHubEnterpriseUrisSetting]: ['https://valid.ghe.com', 'not-a-url'] };
 		const { controller, configuration, input, write, setup } = createEnrollmentController(values);
 		const result = await controller.setupWithProvider({ useEnterpriseProvider: true });
-		assert.deepStrictEqual({
-			result,
-			prompts: input.getCalls().map(call => call.args[0]?.value),
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			writes: write.callCount,
-			setupCalls: setup.callCount
-		}, { result: undefined, prompts: ['not-a-url'], hosts: values[gitHubEnterpriseUrisSetting], writes: 0, setupCalls: 0 });
+		assert.deepStrictEqual(
+			{
+				result,
+				prompts: input.getCalls().map(call => call.args[0]?.value),
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				writes: write.callCount,
+				setupCalls: setup.callCount
+			},
+			{ result: undefined, prompts: ['not-a-url'], hosts: values[gitHubEnterpriseUrisSetting], writes: 0, setupCalls: 0 }
+		);
 	});
 
 	test('corrects every invalid entry before starting enterprise authentication', async () => {
@@ -111,26 +141,32 @@ suite('ChatSetupController', () => {
 		input.onFirstCall().resolves('https://first.ghe.com');
 		input.onSecondCall().resolves('https://second.ghe.com');
 		await controller.setupWithProvider({ useEnterpriseProvider: true });
-		assert.deepStrictEqual({
-			prompts: input.getCalls().map(call => call.args[0]?.value),
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			setupCalls: setup.callCount
-		}, {
-			prompts: ['first invalid', 'second invalid'],
-			hosts: ['https://valid.ghe.com', 'https://first.ghe.com', 'https://second.ghe.com'],
-			setupCalls: 1
-		});
+		assert.deepStrictEqual(
+			{
+				prompts: input.getCalls().map(call => call.args[0]?.value),
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				setupCalls: setup.callCount
+			},
+			{
+				prompts: ['first invalid', 'second invalid'],
+				hosts: ['https://valid.ghe.com', 'https://first.ghe.com', 'https://second.ghe.com'],
+				setupCalls: 1
+			}
+		);
 	});
 
 	test('valid cloud and server instances do not prompt for correction', async () => {
 		const hosts = ['https://valid.ghe.com', 'http://ghe.local:8080/Team'];
 		const { controller, configuration, input, setup } = createEnrollmentController({ [gitHubEnterpriseUrisSetting]: hosts });
 		await controller.setupWithProvider({ useEnterpriseProvider: true });
-		assert.deepStrictEqual({
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			prompts: input.callCount,
-			setupCalls: setup.callCount
-		}, { hosts, prompts: 0, setupCalls: 1 });
+		assert.deepStrictEqual(
+			{
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				prompts: input.callCount,
+				setupCalls: setup.callCount
+			},
+			{ hosts, prompts: 0, setupCalls: 1 }
+		);
 	});
 
 	test('a GHES-only configuration enrolls a GHE.com instance without replacing the server', async () => {
@@ -139,21 +175,24 @@ suite('ChatSetupController', () => {
 		});
 		input.resolves('https://cloud.ghe.com');
 		await controller.setupWithProvider({ useEnterpriseProvider: true });
-		assert.deepStrictEqual({
-			prompts: input.getCalls().map(call => call.args[0]?.value),
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			setupCalls: setup.callCount
-		}, {
-			prompts: [undefined],
-			hosts: ['https://github.example.com/Team', 'https://cloud.ghe.com'],
-			setupCalls: 1
-		});
+		assert.deepStrictEqual(
+			{
+				prompts: input.getCalls().map(call => call.args[0]?.value),
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				setupCalls: setup.callCount
+			},
+			{
+				prompts: [undefined],
+				hosts: ['https://github.example.com/Team', 'https://cloud.ghe.com'],
+				setupCalls: 1
+			}
+		);
 	});
 
 	test('cancels while waiting for browser sign-in', async () => {
 		const signInStarted = new DeferredPromise<void>();
 		const pendingSignIn = new DeferredPromise<Awaited<ReturnType<ChatEntitlementRequests['signIn']>>>();
-		const context = new class extends mock<ChatEntitlementContext>() {
+		const context = new (class extends mock<ChatEntitlementContext>() {
 			override readonly onDidChange = Event.None;
 			override get state(): IChatEntitlementContextState {
 				return {
@@ -161,50 +200,56 @@ suite('ChatSetupController', () => {
 					sku: undefined,
 					organisations: undefined,
 					isStaff: undefined,
-					copilotTrackingId: undefined,
+					copilotTrackingId: undefined
 				};
 			}
-			override suspend(): void { }
-			override resume(): void { }
-		}();
-		const requests = new class extends mock<ChatEntitlementRequests>() {
+			override suspend(): void {}
+			override resume(): void {}
+		})();
+		const requests = new (class extends mock<ChatEntitlementRequests>() {
 			override signIn(): Promise<Awaited<ReturnType<ChatEntitlementRequests['signIn']>>> {
 				signInStarted.complete();
 				return pendingSignIn.p;
 			}
-		}();
-		const extensionsWorkbenchService = new class extends mock<IExtensionsWorkbenchService>() {
-			override get local() { return []; }
-		}();
-		const progressService = new class extends mock<IProgressService>() {
+		})();
+		const extensionsWorkbenchService = new (class extends mock<IExtensionsWorkbenchService>() {
+			override get local() {
+				return [];
+			}
+		})();
+		const progressService = new (class extends mock<IProgressService>() {
 			override withProgress<R>(
 				_options: IProgressOptions | IProgressDialogOptions | IProgressNotificationOptions | IProgressWindowOptions | IProgressCompositeOptions,
 				task: (progress: IProgress<IProgressStep>) => Promise<R>
 			): Promise<R> {
-				return task({ report() { } });
+				return task({ report() {} });
 			}
-		}();
-		const activityService = new class extends mock<IActivityService>() {
-			override showViewContainerActivity() { return Disposable.None; }
-		}();
+		})();
+		const activityService = new (class extends mock<IActivityService>() {
+			override showViewContainerActivity() {
+				return Disposable.None;
+			}
+		})();
 		const cancellation = disposables.add(new CancellationTokenSource());
-		const controller = disposables.add(new ChatSetupController(
-			context,
-			requests,
-			new NullTelemetryServiceShape(),
-			extensionsWorkbenchService,
-			new NullLogService(),
-			progressService,
-			activityService,
-			new class extends mock<ICommandService>() { }(),
-			new class extends mock<IDialogService>() { }(),
-			new class extends mock<IConfigurationService>() { }(),
-			new class extends mock<ILifecycleService>() { }(),
-			new class extends mock<IQuickInputService>() { }(),
-			new class extends mock<IDefaultAccountService>() { }(),
-			new class extends mock<IProductService>() { }(),
-			new class extends mock<IWorkspaceTrustManagementService>() { }(),
-		));
+		const controller = disposables.add(
+			new ChatSetupController(
+				context,
+				requests,
+				new NullTelemetryServiceShape(),
+				extensionsWorkbenchService,
+				new NullLogService(),
+				progressService,
+				activityService,
+				new (class extends mock<ICommandService>() {})(),
+				new (class extends mock<IDialogService>() {})(),
+				new (class extends mock<IConfigurationService>() {})(),
+				new (class extends mock<ILifecycleService>() {})(),
+				new (class extends mock<IQuickInputService>() {})(),
+				new (class extends mock<IDefaultAccountService>() {})(),
+				new (class extends mock<IProductService>() {})(),
+				new (class extends mock<IWorkspaceTrustManagementService>() {})()
+			)
+		);
 
 		const resultPromise = controller.setup({ forceSignIn: true, cancellationToken: cancellation.token });
 		await signInStarted.p;

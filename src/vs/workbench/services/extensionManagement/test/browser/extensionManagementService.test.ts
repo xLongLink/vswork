@@ -13,7 +13,11 @@ import { IConfigurationService } from '../../../../../platform/configuration/com
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService, IPrompt } from '../../../../../platform/dialogs/common/dialogs.js';
 import { AllowedExtensionsService } from '../../../../../platform/extensionManagement/common/allowedExtensionsService.js';
-import { IAllowedExtensionsService, IExtensionGalleryService, IGalleryExtension } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	IAllowedExtensionsService,
+	IExtensionGalleryService,
+	IGalleryExtension
+} from '../../../../../platform/extensionManagement/common/extensionManagement.js';
 import { IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { FileService } from '../../../../../platform/files/common/fileService.js';
@@ -23,7 +27,12 @@ import { IProductService } from '../../../../../platform/product/common/productS
 import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { TestContextService, TestProductService } from '../../../../test/common/workbenchTestServices.js';
-import { IExtensionManagementServer, IExtensionManagementServerService, IProfileAwareExtensionManagementService, IWorkbenchExtensionManagementService } from '../../common/extensionManagement.js';
+import {
+	IExtensionManagementServer,
+	IExtensionManagementServerService,
+	IProfileAwareExtensionManagementService,
+	IWorkbenchExtensionManagementService
+} from '../../common/extensionManagement.js';
 import { ExtensionManagementService } from '../../common/extensionManagementService.js';
 
 const injectedCommandUri = 'command:workbench.action.files.newUntitledFile';
@@ -60,7 +69,6 @@ function aGalleryExtension(overrides: Partial<IGalleryExtension> = {}): IGallery
 }
 
 suite('ExtensionManagementService - publisher trust dialog', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let testObject: ExtensionManagementService;
@@ -76,7 +84,10 @@ suite('ExtensionManagementService - publisher trust dialog', () => {
 		instantiationService.stub(IFileService, disposables.add(new FileService(new NullLogService())));
 		instantiationService.stub(IProductService, TestProductService);
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
-		instantiationService.stub(IAllowedExtensionsService, disposables.add(new AllowedExtensionsService(TestProductService, instantiationService.get(IConfigurationService))));
+		instantiationService.stub(
+			IAllowedExtensionsService,
+			disposables.add(new AllowedExtensionsService(TestProductService, instantiationService.get(IConfigurationService)))
+		);
 		instantiationService.stub(IWorkspaceContextService, new TestContextService());
 		instantiationService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
 		instantiationService.stub(ILogService, new NullLogService());
@@ -92,13 +103,13 @@ suite('ExtensionManagementService - publisher trust dialog', () => {
 				onDidUpdateExtensionMetadata: Event.None,
 				onProfileAwareDidInstallExtensions: Event.None,
 				onProfileAwareDidUninstallExtension: Event.None,
-				onProfileAwareDidUpdateExtensionMetadata: Event.None,
-			},
+				onProfileAwareDidUpdateExtensionMetadata: Event.None
+			}
 		};
 		instantiationService.stub(IExtensionManagementServerService, <Partial<IExtensionManagementServerService>>{
 			localExtensionManagementServer: localServer,
 			remoteExtensionManagementServer: null,
-			webExtensionManagementServer: null,
+			webExtensionManagementServer: null
 		});
 		instantiationService.stub(IExtensionGalleryService, <Partial<IExtensionGalleryService>>{
 			getManifest: async () => manifest,
@@ -137,7 +148,7 @@ suite('ExtensionManagementService - publisher trust dialog', () => {
 			`<${injectedCommandUri}>`,
 			`<a href="https://evil.example">Name</a>`,
 			'Name\n> quote',
-			'Name\n1. item',
+			'Name\n1. item'
 		];
 		for (const name of names) {
 			const markdown = await requestTrust(aGalleryExtension({ displayName: name, publisherDisplayName: name }));
@@ -147,12 +158,7 @@ suite('ExtensionManagementService - publisher trust dialog', () => {
 	});
 
 	test('crafted names cannot add links when the extension has no gallery links', async () => {
-		const names = [
-			`Name](${injectedCommandUri})[x`,
-			'Visit https://evil.example/x now',
-			'www.evil.example',
-			'mail@evil.example',
-		];
+		const names = [`Name](${injectedCommandUri})[x`, 'Visit https://evil.example/x now', 'www.evil.example', 'mail@evil.example'];
 		for (const name of names) {
 			const markdown = await requestTrust(aGalleryExtension({ displayName: name, publisherDisplayName: name, publisherLink: undefined }));
 
@@ -169,12 +175,23 @@ suite('ExtensionManagementService - publisher trust dialog', () => {
 
 	test('only the extension.open command is trusted and the link to packed extensions keeps working', async () => {
 		manifest = { ...manifest, extensionPack: ['other.pack'] };
-		otherExtensions = [aGalleryExtension({ identifier: { id: 'other.pack', uuid: 'other-uuid' }, name: 'pack', publisher: 'other', publisherDisplayName: 'Other', properties: {} as IGalleryExtension['properties'] })];
+		otherExtensions = [
+			aGalleryExtension({
+				identifier: { id: 'other.pack', uuid: 'other-uuid' },
+				name: 'pack',
+				publisher: 'other',
+				publisherDisplayName: 'Other',
+				properties: {} as IGalleryExtension['properties']
+			})
+		];
 		const markdown = await requestTrust(aGalleryExtension({ publisherDisplayName: `Name](${injectedCommandUri})[x` }));
 
-		assert.deepStrictEqual({ isTrusted: markdown.isTrusted, commandLinks: collectLinks(marked.lexer(markdown.value)).filter(link => link.startsWith('command:')) }, {
-			isTrusted: { enabledCommands: ['extension.open'] },
-			commandLinks: [createCommandUri('extension.open', 'pub.ext', 'extensionPack').toString()],
-		});
+		assert.deepStrictEqual(
+			{ isTrusted: markdown.isTrusted, commandLinks: collectLinks(marked.lexer(markdown.value)).filter(link => link.startsWith('command:')) },
+			{
+				isTrusted: { enabledCommands: ['extension.open'] },
+				commandLinks: [createCommandUri('extension.open', 'pub.ext', 'extensionPack').toString()]
+			}
+		);
 	});
 });

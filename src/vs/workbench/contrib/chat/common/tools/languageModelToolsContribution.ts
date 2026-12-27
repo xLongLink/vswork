@@ -19,7 +19,14 @@ import { SyncDescriptor } from '../../../../../platform/instantiation/common/des
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { Extensions, IExtensionFeaturesRegistry, IExtensionFeatureTableRenderer, IRenderedData, IRowData, ITableData } from '../../../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeaturesRegistry,
+	IExtensionFeatureTableRenderer,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../../../services/extensionManagement/common/extensionFeatures.js';
 import { isProposedApiEnabled } from '../../../../services/extensions/common/extensions.js';
 import * as extensionsRegistry from '../../../../services/extensions/common/extensionsRegistry.js';
 import { ILanguageModelToolsService, IToolData, IToolSet, ToolDataSource, ToolSet } from './languageModelToolsService.js';
@@ -47,85 +54,115 @@ const languageModelToolsExtensionPoint = extensionsRegistry.ExtensionsRegistry.r
 		}
 	},
 	jsonSchema: {
-		description: localize('vscode.extension.contributes.tools', 'Contributes a tool that can be invoked by a language model in a chat session, or from a standalone command. Registered tools can be used by all extensions.'),
+		description: localize(
+			'vscode.extension.contributes.tools',
+			'Contributes a tool that can be invoked by a language model in a chat session, or from a standalone command. Registered tools can be used by all extensions.'
+		),
 		type: 'array',
 		items: {
 			additionalProperties: false,
 			type: 'object',
-			defaultSnippets: [{
-				body: {
-					name: '${1}',
-					modelDescription: '${2}',
-					inputSchema: {
-						type: 'object',
-						properties: {
-							'${3:name}': {
-								type: 'string',
-								description: '${4:description}'
+			defaultSnippets: [
+				{
+					body: {
+						name: '${1}',
+						modelDescription: '${2}',
+						inputSchema: {
+							type: 'object',
+							properties: {
+								'${3:name}': {
+									type: 'string',
+									description: '${4:description}'
+								}
 							}
 						}
-					},
+					}
 				}
-			}],
+			],
 			required: ['name', 'displayName', 'modelDescription'],
 			properties: {
 				name: {
-					description: localize('toolName', "A unique name for this tool. This name must be a globally unique identifier, and is also used as a name when presenting this tool to a language model."),
+					description: localize(
+						'toolName',
+						'A unique name for this tool. This name must be a globally unique identifier, and is also used as a name when presenting this tool to a language model.'
+					),
 					type: 'string',
 					// [\\w-]+ is OpenAI's requirement for tool names
 					pattern: '^(?!copilot_|vscode_)[\\w-]+$'
 				},
 				toolReferenceName: {
-					markdownDescription: localize('toolName2', "If {0} is enabled for this tool, the user may use '#' with this name to invoke the tool in a query. Otherwise, the name is not required. Name must not contain whitespace.", '`canBeReferencedInPrompt`'),
+					markdownDescription: localize(
+						'toolName2',
+						"If {0} is enabled for this tool, the user may use '#' with this name to invoke the tool in a query. Otherwise, the name is not required. Name must not contain whitespace.",
+						'`canBeReferencedInPrompt`'
+					),
 					type: 'string',
 					pattern: '^[\\w-]+$'
 				},
 				displayName: {
-					description: localize('toolDisplayName', "A human-readable name for this tool that may be used to describe it in the UI."),
+					description: localize('toolDisplayName', 'A human-readable name for this tool that may be used to describe it in the UI.'),
 					type: 'string'
 				},
 				userDescription: {
-					description: localize('toolUserDescription', "A description of this tool that may be shown to the user."),
+					description: localize('toolUserDescription', 'A description of this tool that may be shown to the user.'),
 					type: 'string'
 				},
 				// eslint-disable-next-line local/code-no-localized-model-description
 				modelDescription: {
-					description: localize('toolModelDescription', "A description of this tool that may be used by a language model to select it."),
+					description: localize('toolModelDescription', 'A description of this tool that may be used by a language model to select it.'),
 					type: 'string'
 				},
 				inputSchema: {
-					description: localize('parametersSchema', "A JSON schema for the input this tool accepts. The input must be an object at the top level. A particular language model may not support all JSON schema features. See the documentation for the language model family you are using for more information."),
+					description: localize(
+						'parametersSchema',
+						'A JSON schema for the input this tool accepts. The input must be an object at the top level. A particular language model may not support all JSON schema features. See the documentation for the language model family you are using for more information.'
+					),
 					$ref: toolsParametersSchemaSchemaId
 				},
 				canBeReferencedInPrompt: {
-					markdownDescription: localize('canBeReferencedInPrompt', "If true, this tool shows up as an attachment that the user can add manually to their request. Chat participants will receive the tool in {0}.", '`ChatRequest#toolReferences`'),
+					markdownDescription: localize(
+						'canBeReferencedInPrompt',
+						'If true, this tool shows up as an attachment that the user can add manually to their request. Chat participants will receive the tool in {0}.',
+						'`ChatRequest#toolReferences`'
+					),
 					type: 'boolean'
 				},
 				icon: {
-					markdownDescription: localize('icon', 'An icon that represents this tool. Either a file path, an object with file paths for dark and light themes, or a theme icon reference, like "\\$(zap)"'),
-					anyOf: [{
-						type: 'string'
-					},
-					{
-						type: 'object',
-						properties: {
-							light: {
-								description: localize('icon.light', 'Icon path when a light theme is used'),
-								type: 'string'
-							},
-							dark: {
-								description: localize('icon.dark', 'Icon path when a dark theme is used'),
-								type: 'string'
+					markdownDescription: localize(
+						'icon',
+						'An icon that represents this tool. Either a file path, an object with file paths for dark and light themes, or a theme icon reference, like "\\$(zap)"'
+					),
+					anyOf: [
+						{
+							type: 'string'
+						},
+						{
+							type: 'object',
+							properties: {
+								light: {
+									description: localize('icon.light', 'Icon path when a light theme is used'),
+									type: 'string'
+								},
+								dark: {
+									description: localize('icon.dark', 'Icon path when a dark theme is used'),
+									type: 'string'
+								}
 							}
 						}
-					}]
+					]
 				},
 				when: {
-					markdownDescription: localize('condition', "Condition which must be true for this tool to be enabled. Note that a tool may still be invoked by another extension even when its `when` condition is false."),
+					markdownDescription: localize(
+						'condition',
+						'Condition which must be true for this tool to be enabled. Note that a tool may still be invoked by another extension even when its `when` condition is false.'
+					),
 					type: 'string'
 				},
 				tags: {
-					description: localize('toolTags', "A set of tags that roughly describe the tool's capabilities. A tool user may use these to filter the set of tools to just ones that are relevant for the task at hand, or they may want to pick a tag that can be used to identify just the tools contributed by this extension."),
+					description: localize(
+						'toolTags',
+						"A set of tags that roughly describe the tool's capabilities. A tool user may use these to filter the set of tools to just ones that are relevant for the task at hand, or they may want to pick a tag that can be used to identify just the tools contributed by this extension."
+					),
 					type: 'array',
 					items: {
 						type: 'string',
@@ -158,30 +195,35 @@ const languageModelToolSetsExtensionPoint = extensionsRegistry.ExtensionsRegistr
 		items: {
 			additionalProperties: false,
 			type: 'object',
-			defaultSnippets: [{
-				body: {
-					name: '${1}',
-					description: '${2}',
-					tools: ['${3}']
+			defaultSnippets: [
+				{
+					body: {
+						name: '${1}',
+						description: '${2}',
+						tools: ['${3}']
+					}
 				}
-			}],
+			],
 			required: ['name', 'description', 'tools'],
 			properties: {
 				name: {
-					description: localize('toolSetName', "A name for this tool set. Used as reference and should not contain whitespace."),
+					description: localize('toolSetName', 'A name for this tool set. Used as reference and should not contain whitespace.'),
 					type: 'string',
 					pattern: '^[\\w-]+$'
 				},
 				description: {
-					description: localize('toolSetDescription', "A description of this tool set."),
+					description: localize('toolSetDescription', 'A description of this tool set.'),
 					type: 'string'
 				},
 				icon: {
-					markdownDescription: localize('toolSetIcon', "An icon that represents this tool set, like {0}", '`$(zap)`'),
+					markdownDescription: localize('toolSetIcon', 'An icon that represents this tool set, like {0}', '`$(zap)`'),
 					type: 'string'
 				},
 				tools: {
-					markdownDescription: localize('toolSetTools', "A list of tools or tool sets to include in this tool set. Cannot be empty and must reference tools by their `toolReferenceName`."),
+					markdownDescription: localize(
+						'toolSetTools',
+						'A list of tools or tool sets to include in this tool set. Cannot be empty and must reference tools by their `toolReferenceName`.'
+					),
 					type: 'array',
 					minItems: 1,
 					items: {
@@ -202,7 +244,11 @@ function toToolKey(extensionIdentifier: ExtensionIdentifier, toolName: string) {
  * example because their tools register later or are not yet permitted, are added once they
  * appear, even when none of the members resolve initially.
  */
-export function addContributedToolSetMembers(languageModelToolsService: ILanguageModelToolsService, toolSet: ToolSet, memberNames: readonly string[]): IDisposable {
+export function addContributedToolSetMembers(
+	languageModelToolsService: ILanguageModelToolsService,
+	toolSet: ToolSet,
+	memberNames: readonly string[]
+): IDisposable {
 	const store = new DisposableStore();
 	const pending = new Set(memberNames);
 	const resolvePending = () => {
@@ -259,11 +305,7 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 
 	private _registrationDisposables = new DisposableMap<string>();
 
-	constructor(
-		@IProductService productService: IProductService,
-		@ILanguageModelToolsService languageModelToolsService: ILanguageModelToolsService,
-	) {
-
+	constructor(@IProductService productService: IProductService, @ILanguageModelToolsService languageModelToolsService: ILanguageModelToolsService) {
 		languageModelToolsExtensionPoint.setHandler((_extensions, delta) => {
 			for (const extension of delta.added) {
 				// Collect tools we successfully register so we can synthesize a per-extension tool set below
@@ -273,31 +315,49 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 
 				for (const rawTool of extension.value) {
 					if (!rawTool.name || !rawTool.modelDescription || !rawTool.displayName) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register tool without name, modelDescription, and displayName: ${JSON.stringify(rawTool)}`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register tool without name, modelDescription, and displayName: ${JSON.stringify(rawTool)}`
+						);
 						continue;
 					}
 
 					if (!rawTool.name.match(/^[\w-]+$/)) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register tool with invalid id: ${rawTool.name}. The id must match /^[\\w-]+$/.`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register tool with invalid id: ${rawTool.name}. The id must match /^[\\w-]+$/.`
+						);
 						continue;
 					}
 
 					if (rawTool.canBeReferencedInPrompt && !rawTool.toolReferenceName) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register tool with 'canBeReferencedInPrompt' set without a 'toolReferenceName': ${JSON.stringify(rawTool)}`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register tool with 'canBeReferencedInPrompt' set without a 'toolReferenceName': ${JSON.stringify(rawTool)}`
+						);
 						continue;
 					}
 
-					if ((rawTool.name.startsWith('copilot_') || rawTool.name.startsWith('vscode_')) && !isProposedApiEnabled(extension.description, 'chatParticipantPrivate')) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register tool with name starting with "vscode_" or "copilot_"`);
+					if (
+						(rawTool.name.startsWith('copilot_') || rawTool.name.startsWith('vscode_')) &&
+						!isProposedApiEnabled(extension.description, 'chatParticipantPrivate')
+					) {
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register tool with name starting with "vscode_" or "copilot_"`
+						);
 						continue;
 					}
 
-					if (rawTool.tags?.some(tag => tag.startsWith('copilot_') || tag.startsWith('vscode_')) && !isProposedApiEnabled(extension.description, 'chatParticipantPrivate')) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register tool with tags starting with "vscode_" or "copilot_"`);
+					if (
+						rawTool.tags?.some(tag => tag.startsWith('copilot_') || tag.startsWith('vscode_')) &&
+						!isProposedApiEnabled(extension.description, 'chatParticipantPrivate')
+					) {
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register tool with tags starting with "vscode_" or "copilot_"`
+						);
 					}
 
 					if (rawTool.legacyToolReferenceFullNames && !isProposedApiEnabled(extension.description, 'chatParticipantPrivate')) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT use 'legacyToolReferenceFullNames' without the 'chatParticipantPrivate' API proposal enabled`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT use 'legacyToolReferenceFullNames' without the 'chatParticipantPrivate' API proposal enabled`
+						);
 						continue;
 					}
 
@@ -316,13 +376,17 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 					}
 
 					// If OSS and the product.json is not set up, fall back to checking api proposal
-					const isBuiltinTool = productService.defaultChatAgent?.chatExtensionId ?
-						ExtensionIdentifier.equals(extension.description.identifier, productService.defaultChatAgent.chatExtensionId) :
-						isProposedApiEnabled(extension.description, 'chatParticipantPrivate');
+					const isBuiltinTool = productService.defaultChatAgent?.chatExtensionId
+						? ExtensionIdentifier.equals(extension.description.identifier, productService.defaultChatAgent.chatExtensionId)
+						: isProposedApiEnabled(extension.description, 'chatParticipantPrivate');
 
 					const source: ToolDataSource = isBuiltinTool
 						? ToolDataSource.Internal
-						: { type: 'extension', label: extension.description.displayName ?? extension.description.name, extensionId: extension.description.identifier };
+						: {
+								type: 'extension',
+								label: extension.description.displayName ?? extension.description.name,
+								extensionId: extension.description.identifier
+							};
 
 					const tool: IToolData = {
 						...rawTool,
@@ -331,7 +395,7 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 						id: rawTool.name,
 						icon,
 						when: rawTool.when ? ContextKeyExpr.deserialize(rawTool.when) : undefined,
-						alwaysDisplayInputOutput: !isBuiltinTool,
+						alwaysDisplayInputOutput: !isBuiltinTool
 					};
 					try {
 						const disposable = languageModelToolsService.registerToolData(tool);
@@ -347,16 +411,11 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 				const hasOwnToolSets = !isFalsyOrEmpty(extension.description.contributes?.languageModelToolSets);
 				if (!hasOwnToolSets && extensionSource?.type === 'extension' && successfullyRegisteredTools.length > 0) {
 					const syntheticKey = toSyntheticToolSetKey(extension.description.identifier);
-					const toolSet = languageModelToolsService.createToolSet(
-						extensionSource,
-						syntheticKey,
-						extension.description.identifier.value,
-						{
-							icon: Codicon.extensions,
-							description: extension.description.displayName ?? extension.description.name,
-							hiddenInToolsPicker: true,
-						}
-					);
+					const toolSet = languageModelToolsService.createToolSet(extensionSource, syntheticKey, extension.description.identifier.value, {
+						icon: Codicon.extensions,
+						description: extension.description.displayName ?? extension.description.name,
+						hiddenInToolsPicker: true
+					});
 					const store = new DisposableStore();
 					store.add(toolSet);
 					transaction(tx => {
@@ -377,32 +436,36 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 		});
 
 		languageModelToolSetsExtensionPoint.setHandler((_extensions, delta) => {
-
 			for (const extension of delta.added) {
-
 				if (!isProposedApiEnabled(extension.description, 'contribLanguageModelToolSets')) {
-					extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register language model tools because the 'contribLanguageModelToolSets' API proposal is not enabled.`);
+					extension.collector.error(
+						`Extension '${extension.description.identifier.value}' CANNOT register language model tools because the 'contribLanguageModelToolSets' API proposal is not enabled.`
+					);
 					continue;
 				}
 
-				const isBuiltinTool = productService.defaultChatAgent?.chatExtensionId ?
-					ExtensionIdentifier.equals(extension.description.identifier, productService.defaultChatAgent.chatExtensionId) :
-					isProposedApiEnabled(extension.description, 'chatParticipantPrivate');
+				const isBuiltinTool = productService.defaultChatAgent?.chatExtensionId
+					? ExtensionIdentifier.equals(extension.description.identifier, productService.defaultChatAgent.chatExtensionId)
+					: isProposedApiEnabled(extension.description, 'chatParticipantPrivate');
 
 				const source: ToolDataSource = isBuiltinTool
 					? ToolDataSource.Internal
-					: { type: 'extension', label: extension.description.displayName ?? extension.description.name, extensionId: extension.description.identifier };
-
+					: {
+							type: 'extension',
+							label: extension.description.displayName ?? extension.description.name,
+							extensionId: extension.description.identifier
+						};
 
 				for (const toolSet of extension.value) {
-
 					if (isFalsyOrWhitespace(toolSet.name)) {
 						extension.collector.error(`Tool set '${toolSet.name}' CANNOT have an empty name`);
 						continue;
 					}
 
 					if (toolSet.legacyFullNames && !isProposedApiEnabled(extension.description, 'contribLanguageModelToolSets')) {
-						extension.collector.error(`Tool set '${toolSet.name}' CANNOT use 'legacyFullNames' without the 'contribLanguageModelToolSets' API proposal enabled`);
+						extension.collector.error(
+							`Tool set '${toolSet.name}' CANNOT use 'legacyFullNames' without the 'contribLanguageModelToolSets' API proposal enabled`
+						);
 						continue;
 					}
 
@@ -421,18 +484,13 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 					if (mergeExisting) {
 						obj = existingToolSet as ToolSet & IDisposable;
 					} else {
-						obj = languageModelToolsService.createToolSet(
-							source,
-							toToolSetKey(extension.description.identifier, toolSet.name),
-							referenceName,
-							{
-								icon: toolSet.icon ? ThemeIcon.fromString(toolSet.icon) : undefined,
-								description: toolSet.description,
-								legacyFullNames: toolSet.legacyFullNames,
-								// Built-in tool sets are deprecated and hidden from Chat Customizations → Tools; extension-contributed sets surface there.
-								deprecated: source.type !== 'extension',
-							}
-						);
+						obj = languageModelToolsService.createToolSet(source, toToolSetKey(extension.description.identifier, toolSet.name), referenceName, {
+							icon: toolSet.icon ? ThemeIcon.fromString(toolSet.icon) : undefined,
+							description: toolSet.description,
+							legacyFullNames: toolSet.legacyFullNames,
+							// Built-in tool sets are deprecated and hidden from Chat Customizations → Tools; extension-contributed sets surface there.
+							deprecated: source.type !== 'extension'
+						});
 					}
 
 					if (!mergeExisting) {
@@ -453,7 +511,6 @@ export class LanguageModelToolsExtensionPointHandler implements IWorkbenchContri
 	}
 }
 
-
 // --- render
 
 class LanguageModelToolDataRenderer extends Disposable implements IExtensionFeatureTableRenderer {
@@ -466,21 +523,13 @@ class LanguageModelToolDataRenderer extends Disposable implements IExtensionFeat
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const contribs = manifest.contributes?.languageModelTools ?? [];
 		if (!contribs.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
-		const headers = [
-			localize('toolTableName', "Name"),
-			localize('toolTableDisplayName', "Display Name"),
-			localize('toolTableDescription', "Description"),
-		];
+		const headers = [localize('toolTableName', 'Name'), localize('toolTableDisplayName', 'Display Name'), localize('toolTableDescription', 'Description')];
 
 		const rows: IRowData[][] = contribs.map(t => {
-			return [
-				new MarkdownString(`\`${t.name}\``),
-				t.displayName,
-				t.userDescription ?? t.modelDescription,
-			];
+			return [new MarkdownString(`\`${t.name}\``), t.displayName, t.userDescription ?? t.modelDescription];
 		});
 
 		return {
@@ -488,23 +537,21 @@ class LanguageModelToolDataRenderer extends Disposable implements IExtensionFeat
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'languageModelTools',
-	label: localize('langModelTools', "Language Model Tools"),
+	label: localize('langModelTools', 'Language Model Tools'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(LanguageModelToolDataRenderer),
+	renderer: new SyncDescriptor(LanguageModelToolDataRenderer)
 });
 
-
 class LanguageModelToolSetDataRenderer extends Disposable implements IExtensionFeatureTableRenderer {
-
 	readonly type = 'table';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -514,14 +561,14 @@ class LanguageModelToolSetDataRenderer extends Disposable implements IExtensionF
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const contribs = manifest.contributes?.languageModelToolSets ?? [];
 		if (!contribs.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
 		const headers = [
-			localize('name', "Name"),
-			localize('reference', "Reference Name"),
-			localize('tools', "Tools"),
-			localize('descriptions', "Description"),
+			localize('name', 'Name'),
+			localize('reference', 'Reference Name'),
+			localize('tools', 'Tools'),
+			localize('descriptions', 'Description')
 		];
 
 		const rows: IRowData[][] = contribs.map(t => {
@@ -529,7 +576,7 @@ class LanguageModelToolSetDataRenderer extends Disposable implements IExtensionF
 				new MarkdownString(`\`${t.name}\``),
 				t.referenceName ? new MarkdownString(`\`#${t.referenceName}\``) : 'none',
 				t.tools.join(', '),
-				t.description,
+				t.description
 			];
 		});
 
@@ -538,16 +585,16 @@ class LanguageModelToolSetDataRenderer extends Disposable implements IExtensionF
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'languageModelToolSets',
-	label: localize('langModelToolSets', "Language Model Tool Sets"),
+	label: localize('langModelToolSets', 'Language Model Tool Sets'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(LanguageModelToolSetDataRenderer),
+	renderer: new SyncDescriptor(LanguageModelToolSetDataRenderer)
 });

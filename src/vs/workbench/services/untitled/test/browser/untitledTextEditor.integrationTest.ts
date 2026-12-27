@@ -12,7 +12,6 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('Untitled text editors', () => {
-
 	const disposables = new DisposableStore();
 
 	let instantiationService: IInstantiationService;

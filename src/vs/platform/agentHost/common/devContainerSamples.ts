@@ -13,10 +13,10 @@ export const devContainerSamples = [
 	{ id: 'node', name: 'Node.js' },
 	{ id: 'php', name: 'PHP' },
 	{ id: 'python', name: 'Python' },
-	{ id: 'rust', name: 'Rust' },
+	{ id: 'rust', name: 'Rust' }
 ] as const;
 
-export type DevContainerSample = typeof devContainerSamples[number];
+export type DevContainerSample = (typeof devContainerSamples)[number];
 
 export interface IDevContainerSampleSource {
 	readonly sampleId: DevContainerSample['id'];

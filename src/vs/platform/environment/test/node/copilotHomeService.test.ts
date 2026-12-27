@@ -19,13 +19,15 @@ suite('CopilotHomeService', () => {
 	for (const override of [undefined, '', '/configured/copilot', 'relative-copilot']) {
 		test(`resolves and retains the ${override ? 'configured ' + override : 'default'} home`, () => {
 			const previous = process.env.COPILOT_HOME;
-			store.add(toDisposable(() => {
-				if (previous === undefined) {
-					delete process.env.COPILOT_HOME;
-				} else {
-					process.env.COPILOT_HOME = previous;
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					if (previous === undefined) {
+						delete process.env.COPILOT_HOME;
+					} else {
+						process.env.COPILOT_HOME = previous;
+					}
+				})
+			);
 			if (override === undefined) {
 				delete process.env.COPILOT_HOME;
 			} else {
@@ -37,10 +39,13 @@ suite('CopilotHomeService', () => {
 			const service = instantiationService.createInstance(CopilotHomeService);
 
 			process.env.COPILOT_HOME = '/changed-after-construction';
-			assert.deepStrictEqual({ home: service.home, source: service.source }, {
-				home: URI.file(resolve(override || join(userHome.fsPath, '.copilot'))),
-				source: override ? 'environment' : 'userHome',
-			});
+			assert.deepStrictEqual(
+				{ home: service.home, source: service.source },
+				{
+					home: URI.file(resolve(override || join(userHome.fsPath, '.copilot'))),
+					source: override ? 'environment' : 'userHome'
+				}
+			);
 		});
 	}
 });

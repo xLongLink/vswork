@@ -13,15 +13,26 @@ import { RequestErrorKind } from '../types.js';
 import { ApiResponseMessage, GitHubErrorResponse, parseBodyText, SerializedGitHubError, SerializedMissionControlError, SerializedRequestError } from './ipc.js';
 
 const parseErrorKind = parse.oneOf<RequestErrorKind>(
-	'authentication', 'authorization', 'notFound', 'validation', 'schema', 'rateLimit',
-	'network', 'server', 'overloaded', 'timeout', 'responseTooLarge', 'malformedResponse', 'unknown',
+	'authentication',
+	'authorization',
+	'notFound',
+	'validation',
+	'schema',
+	'rateLimit',
+	'network',
+	'server',
+	'overloaded',
+	'timeout',
+	'responseTooLarge',
+	'malformedResponse',
+	'unknown'
 );
 
 const parseGraphQLError = parse.object<GitHubGraphQLError>({
 	message: parse.optional(parse.string),
 	type: parse.optional(parse.string),
-	path: parse.optional(parse.arrayOf(value => typeof value === 'string' ? parse.string(value) : parse.nonNegativeInteger(value))),
-	extensions: parse.optional(parse.object({ code: parse.optional(parse.string) })),
+	path: parse.optional(parse.arrayOf(value => (typeof value === 'string' ? parse.string(value) : parse.nonNegativeInteger(value)))),
+	extensions: parse.optional(parse.object({ code: parse.optional(parse.string) }))
 });
 
 const parseError = {
@@ -32,39 +43,51 @@ const parseError = {
 		statusCode: parse.optional(parse.range(100, 599)),
 		statusText: parse.optional(parse.string),
 		graphQLErrors: parse.optional(parse.arrayOf(parseGraphQLError)),
-		responseMetadata: parse.optional(parse.object<GitHubResponseMetadata>({
-			serverDate: parse.optional(parse.string),
-			requestId: parse.optional(parse.string),
-			retryAfterSeconds: parse.optional(parse.nonNegativeNumber),
-			ssoAuthorizationUrl: parse.optional(parse.string),
-		})),
+		responseMetadata: parse.optional(
+			parse.object<GitHubResponseMetadata>({
+				serverDate: parse.optional(parse.string),
+				requestId: parse.optional(parse.string),
+				retryAfterSeconds: parse.optional(parse.nonNegativeNumber),
+				ssoAuthorizationUrl: parse.optional(parse.string)
+			})
+		)
 	}),
 	timeout: parse.object({ type: parse.exact('timeout'), requestDispatched: parse.boolean }),
 	rateLimit: parse.object({ type: parse.exact('rateLimit'), retryAfterMs: parse.nonNegativeNumber }),
 	cancelled: parse.object({ type: parse.exact('cancelled') }),
 	missionControl: parse.object({
-		type: parse.exact('missionControl'), statusCode: parse.range(100, 599), kind: parseErrorKind,
-		response: parse.optional(parseApiError), requestId: value => parseGitHubRequestId(typeof value === 'string' ? value : undefined),
-		code: value => parseMissionControlErrorCode(value), limitedResource: value => parseMissionControlErrorCode(value),
-		retryAfterSeconds: parse.optional(parse.nonNegativeNumber), outcome: parse.optional(parse.exact('indeterminate')),
-		createdTaskId: value => parseCreatedTaskId({ id: value }),
+		type: parse.exact('missionControl'),
+		statusCode: parse.range(100, 599),
+		kind: parseErrorKind,
+		response: parse.optional(parseApiError),
+		requestId: value => parseGitHubRequestId(typeof value === 'string' ? value : undefined),
+		code: value => parseMissionControlErrorCode(value),
+		limitedResource: value => parseMissionControlErrorCode(value),
+		retryAfterSeconds: parse.optional(parse.nonNegativeNumber),
+		outcome: parse.optional(parse.exact('indeterminate')),
+		createdTaskId: value => parseCreatedTaskId({ id: value })
 	}),
-	mutationUncertain: parse.object({ type: parse.exact('mutationUncertain'), kind: parseErrorKind, statusCode: parse.optional(parse.range(100, 599)) }),
+	mutationUncertain: parse.object({ type: parse.exact('mutationUncertain'), kind: parseErrorKind, statusCode: parse.optional(parse.range(100, 599)) })
 };
 
 const parseErrorType = parse.object({ type: parse.oneOf('request', 'timeout', 'rateLimit', 'cancelled', 'missionControl', 'mutationUncertain') });
 const parseResponseType = parse.object({ type: parse.oneOf('success', 'error') });
 const parseSuccess = parse.object({
-	type: parse.exact('success'), status: parse.range(100, 599),
-	metadata: parse.optional(parse.object({
-		requestId: value => parseGitHubRequestId(typeof value === 'string' ? value : undefined),
-		nextPath: parse.optional(parse.nullable(parse.string)),
-		nextLink: parse.optional(parse.string), serverDate: parse.optional(parse.string), retryAfterSeconds: parse.optional(parse.nonNegativeNumber),
-	})),
+	type: parse.exact('success'),
+	status: parse.range(100, 599),
+	metadata: parse.optional(
+		parse.object({
+			requestId: value => parseGitHubRequestId(typeof value === 'string' ? value : undefined),
+			nextPath: parse.optional(parse.nullable(parse.string)),
+			nextLink: parse.optional(parse.string),
+			serverDate: parse.optional(parse.string),
+			retryAfterSeconds: parse.optional(parse.nonNegativeNumber)
+		})
+	)
 });
 const parseFailure = parse.object({
 	type: parse.exact('error'),
-	error: (value: unknown) => parseError[parseErrorType(value).type](value),
+	error: (value: unknown) => parseError[parseErrorType(value).type](value)
 });
 
 export function parseApiResponse(value: unknown): ApiResponseMessage {
@@ -88,11 +111,22 @@ export function parseClientResponse<T>(value: unknown, parser: parse.Parser<T>):
 	return parse.object({ value: parser })(value[0]).value;
 }
 
-export function deserializeGitHubError(error: SerializedGitHubError | SerializedMissionControlError, bodyText: string | undefined): GitHubRequestError | CancellationError {
+export function deserializeGitHubError(
+	error: SerializedGitHubError | SerializedMissionControlError,
+	bodyText: string | undefined
+): GitHubRequestError | CancellationError {
 	switch (error.type) {
 		case 'missionControl':
-			return new ApiRequestError(error.statusCode, error.kind, error.response, error.requestId, error.retryAfterSeconds, error.outcome,
-				{ code: error.code, limitedResource: error.limitedResource, requestId: error.requestId }, error.createdTaskId);
+			return new ApiRequestError(
+				error.statusCode,
+				error.kind,
+				error.response,
+				error.requestId,
+				error.retryAfterSeconds,
+				error.outcome,
+				{ code: error.code, limitedResource: error.limitedResource, requestId: error.requestId },
+				error.createdTaskId
+			);
 		case 'mutationUncertain':
 			return new MutationUncertainError(error.kind, error.statusCode);
 		case 'cancelled':
@@ -109,14 +143,24 @@ export function deserializeGitHubError(error: SerializedGitHubError | Serialized
 /** Preserves known failures in either IPC direction; unexpected failures use ordinary IPC errors. */
 export function serializeGitHubError(error: unknown): GitHubErrorResponse {
 	if (error instanceof ApiRequestError) {
-		return [{
-			type: 'error', error: {
-				type: 'missionControl', statusCode: error.statusCode, kind: error.kind, response: error.response,
-				requestId: error.requestId, retryAfterSeconds: error.retryAfterSeconds, outcome: error.outcome,
-				code: error.code, limitedResource: error.limitedResource,
-				createdTaskId: error.createdTaskId,
-			}
-		}, undefined];
+		return [
+			{
+				type: 'error',
+				error: {
+					type: 'missionControl',
+					statusCode: error.statusCode,
+					kind: error.kind,
+					response: error.response,
+					requestId: error.requestId,
+					retryAfterSeconds: error.retryAfterSeconds,
+					outcome: error.outcome,
+					code: error.code,
+					limitedResource: error.limitedResource,
+					createdTaskId: error.createdTaskId
+				}
+			},
+			undefined
+		];
 	}
 	if (error instanceof MutationUncertainError) {
 		return [{ type: 'error', error: { type: 'mutationUncertain', kind: error.kind, statusCode: error.statusCode } }, undefined];
@@ -131,18 +175,21 @@ export function serializeGitHubError(error: unknown): GitHubErrorResponse {
 		return [{ type: 'error', error: { type: 'rateLimit', retryAfterMs: error.retryAfterMs } }, undefined];
 	}
 	if (error instanceof GitHubRequestError) {
-		return [{
-			type: 'error',
-			error: {
-				type: 'request',
-				message: error.message,
-				kind: error.kind,
-				statusCode: error.statusCode,
-				statusText: error.statusText,
-				graphQLErrors: error.graphQLErrors,
-				responseMetadata: error.responseMetadata,
+		return [
+			{
+				type: 'error',
+				error: {
+					type: 'request',
+					message: error.message,
+					kind: error.kind,
+					statusCode: error.statusCode,
+					statusText: error.statusText,
+					graphQLErrors: error.graphQLErrors,
+					responseMetadata: error.responseMetadata
+				}
 			},
-		}, error.responseBody];
+			error.responseBody
+		];
 	}
 	throw error;
 }

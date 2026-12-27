@@ -39,7 +39,11 @@ import { ImageCarouselEditorInput } from './imageCarouselEditorInput.js';
 import { ICarouselImage, ICarouselSection, IImageCarouselMarkUp, IImageCarouselMarkUpResult, isVideoMimeType } from './imageCarouselTypes.js';
 
 /** Whether the Images Preview shows the markup of an image instead of its preview. */
-export const ImageCarouselMarkingUpContext = new RawContextKey<boolean>('imageCarouselMarkingUp', false, localize('imageCarouselMarkingUp', "Whether the Images Preview shows the markup of an image"));
+export const ImageCarouselMarkingUpContext = new RawContextKey<boolean>(
+	'imageCarouselMarkingUp',
+	false,
+	localize('imageCarouselMarkingUp', 'Whether the Images Preview shows the markup of an image')
+);
 
 /**
  * A flat entry referencing a specific image within a section, used
@@ -88,7 +92,6 @@ const MARK_UP_ACTION_ID = 'imageCarousel.markUp';
  * Shows an action's icon, its class, followed by its label, for an action that should be easy to find among icons.
  */
 class IconAndLabelActionViewItem extends ActionViewItem {
-
 	constructor(action: IAction, options: IActionViewItemOptions) {
 		super(undefined, action, { ...options, icon: false, label: true });
 	}
@@ -128,18 +131,20 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 	private readonly _markingUpContext: IContextKey<boolean>;
 
 	private _videoWebview: IWebviewElement | undefined;
-	private _elements: {
-		root: HTMLElement;
-		imageArea: HTMLElement;
-		videoContainer: HTMLElement;
-		captionText: HTMLElement;
-		captionSeparator: HTMLElement;
-		counter: HTMLElement;
-		ariaStatus: HTMLElement;
-		prevBtn: HTMLButtonElement;
-		nextBtn: HTMLButtonElement;
-		sectionsContainer: HTMLElement;
-	} | undefined;
+	private _elements:
+		| {
+				root: HTMLElement;
+				imageArea: HTMLElement;
+				videoContainer: HTMLElement;
+				captionText: HTMLElement;
+				captionSeparator: HTMLElement;
+				counter: HTMLElement;
+				ariaStatus: HTMLElement;
+				prevBtn: HTMLButtonElement;
+				nextBtn: HTMLButtonElement;
+				sectionsContainer: HTMLElement;
+		  }
+		| undefined;
 	private _thumbnailElements: HTMLElement[] = [];
 	/** The image of each thumbnail, which videos do not have. */
 	private _thumbnailImages: (HTMLImageElement | undefined)[] = [];
@@ -155,7 +160,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@ISharedWebContentExtractorService private readonly _webContentExtractorService: ISharedWebContentExtractorService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(ImageCarouselEditor.ID, group, telemetryService, themeService, storageService);
 		this._markingUpContext = ImageCarouselMarkingUpContext.bindTo(contextKeyService);
@@ -175,7 +180,12 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 		parent.appendChild(this._container);
 	}
 
-	override async setInput(input: ImageCarouselEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ImageCarouselEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this._endMarkUp();
 		await super.setInput(input, options, context, token);
 
@@ -243,7 +253,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 
 		if (this._flatImages.length === 0) {
 			const empty = h('div.empty-message');
-			empty.root.textContent = localize('imageCarousel.noImages', "No images to display");
+			empty.root.textContent = localize('imageCarousel.noImages', 'No images to display');
 			this._container.appendChild(empty.root);
 			return;
 		}
@@ -251,40 +261,42 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 		const elements = h('div.slideshow-container', [
 			h('div.image-area@imageArea', [
 				h('div.video-container@videoContainer'),
-				h('button.nav-arrow.prev-arrow@prevBtn', { ariaLabel: localize('imageCarousel.previousImage', "Previous image") }, [
-					h('span.codicon.codicon-chevron-left', { ariaHidden: 'true' }),
+				h('button.nav-arrow.prev-arrow@prevBtn', { ariaLabel: localize('imageCarousel.previousImage', 'Previous image') }, [
+					h('span.codicon.codicon-chevron-left', { ariaHidden: 'true' })
 				]),
-				h('button.nav-arrow.next-arrow@nextBtn', { ariaLabel: localize('imageCarousel.nextImage', "Next image") }, [
-					h('span.codicon.codicon-chevron-right', { ariaHidden: 'true' }),
-				]),
+				h('button.nav-arrow.next-arrow@nextBtn', { ariaLabel: localize('imageCarousel.nextImage', 'Next image') }, [
+					h('span.codicon.codicon-chevron-right', { ariaHidden: 'true' })
+				])
 			]),
 			h('div.bottom-bar@bottomBar', [
 				h('div.image-info-bar', [
 					h('span.image-info-text', [
 						h('span.caption-text@captionText'),
 						h('span.caption-separator@captionSeparator'),
-						h('span.image-counter@counter'),
+						h('span.image-counter@counter')
 					]),
-					h('div.image-actions@imageActions'),
+					h('div.image-actions@imageActions')
 				]),
 				h('div.sections-container@sectionsContainer'),
-				h('span.sr-only@ariaStatus'),
-			]),
+				h('span.sr-only@ariaStatus')
+			])
 		]);
 
 		// ARIA: set up slideshow container for screen readers
 		elements.root.setAttribute('role', 'group');
-		elements.root.setAttribute('aria-label', localize('imageCarousel.ariaLabel', "Images Preview"));
+		elements.root.setAttribute('aria-label', localize('imageCarousel.ariaLabel', 'Images Preview'));
 		elements.captionSeparator.setAttribute('aria-hidden', 'true');
 		elements.ariaStatus.setAttribute('aria-live', 'polite');
 		elements.ariaStatus.setAttribute('aria-atomic', 'true');
 		elements.sectionsContainer.setAttribute('role', 'group');
-		elements.sectionsContainer.setAttribute('aria-label', localize('imageCarousel.thumbnails', "Image thumbnails"));
+		elements.sectionsContainer.setAttribute('aria-label', localize('imageCarousel.thumbnails', 'Image thumbnails'));
 
-		const toolbar = this._contentDisposables.add(this._instantiationService.createInstance(WorkbenchToolBar, elements.imageActions, {
-			ariaLabel: localize('imageCarousel.actions', "Images Preview actions"),
-			actionViewItemProvider: (action, options) => action.id === MARK_UP_ACTION_ID ? new IconAndLabelActionViewItem(action, options) : undefined,
-		}));
+		const toolbar = this._contentDisposables.add(
+			this._instantiationService.createInstance(WorkbenchToolBar, elements.imageActions, {
+				ariaLabel: localize('imageCarousel.actions', 'Images Preview actions'),
+				actionViewItemProvider: (action, options) => (action.id === MARK_UP_ACTION_ID ? new IconAndLabelActionViewItem(action, options) : undefined)
+			})
+		);
 		this._toolbar = toolbar;
 		this._toolbarCanMarkUp = undefined;
 
@@ -298,7 +310,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 			ariaStatus: elements.ariaStatus,
 			prevBtn: elements.prevBtn as HTMLButtonElement,
 			nextBtn: elements.nextBtn as HTMLButtonElement,
-			sectionsContainer: elements.sectionsContainer,
+			sectionsContainer: elements.sectionsContainer
 		};
 
 		// The viewer handles zooming and the image context menu. Keyboard focus stays on the
@@ -310,32 +322,38 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 		this._elements.videoContainer.style.display = 'none';
 
 		// Navigation listeners
-		this._contentDisposables.add(addDisposableListener(this._elements.prevBtn, 'click', () => {
-			if (this._currentIndex > 0) {
-				this._currentIndex--;
-				this.updateCurrentImage();
-			}
-		}));
-		this._contentDisposables.add(addDisposableListener(this._elements.nextBtn, 'click', () => {
-			if (this._currentIndex < this._flatImages.length - 1) {
-				this._currentIndex++;
-				this.updateCurrentImage();
-			}
-		}));
+		this._contentDisposables.add(
+			addDisposableListener(this._elements.prevBtn, 'click', () => {
+				if (this._currentIndex > 0) {
+					this._currentIndex--;
+					this.updateCurrentImage();
+				}
+			})
+		);
+		this._contentDisposables.add(
+			addDisposableListener(this._elements.nextBtn, 'click', () => {
+				if (this._currentIndex < this._flatImages.length - 1) {
+					this._currentIndex++;
+					this.updateCurrentImage();
+				}
+			})
+		);
 
 		// Keyboard navigation
-		this._contentDisposables.add(addDisposableListener(elements.root, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.LeftArrow) {
-				this.previous();
-				event.stopPropagation();
-				event.preventDefault();
-			} else if (event.keyCode === KeyCode.RightArrow) {
-				this.next();
-				event.stopPropagation();
-				event.preventDefault();
-			}
-		}));
+		this._contentDisposables.add(
+			addDisposableListener(elements.root, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.LeftArrow) {
+					this.previous();
+					event.stopPropagation();
+					event.preventDefault();
+				} else if (event.keyCode === KeyCode.RightArrow) {
+					this.next();
+					event.stopPropagation();
+					event.preventDefault();
+				}
+			})
+		);
 		elements.root.tabIndex = 0;
 
 		// Build section thumbnails
@@ -360,8 +378,8 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 				const btn = document.createElement('button');
 				btn.className = isItemVideo ? 'thumbnail video-thumbnail' : 'thumbnail';
 				btn.ariaLabel = isItemVideo
-					? localize('imageCarousel.thumbnailLabelVideo', "Video {0} of {1}", currentFlatIndex + 1, this._flatImages.length)
-					: localize('imageCarousel.thumbnailLabelImage', "Image {0} of {1}", currentFlatIndex + 1, this._flatImages.length);
+					? localize('imageCarousel.thumbnailLabelVideo', 'Video {0} of {1}', currentFlatIndex + 1, this._flatImages.length)
+					: localize('imageCarousel.thumbnailLabelImage', 'Image {0} of {1}', currentFlatIndex + 1, this._flatImages.length);
 
 				let thumbnailImage: HTMLImageElement | undefined;
 				if (isItemVideo) {
@@ -369,7 +387,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 					icon.root.setAttribute('aria-hidden', 'true');
 					btn.appendChild(icon.root);
 				} else {
-					const img = thumbnailImage = document.createElement('img');
+					const img = (thumbnailImage = document.createElement('img'));
 					img.className = 'thumbnail-image';
 					img.alt = image.name;
 					const thumbnailDisposables = this._contentDisposables.add(new DisposableStore());
@@ -390,41 +408,52 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
 						}
 					};
 
-					this._loadBlobUrl(image).then(url => {
-						if (thumbnailDisposables.isDisposed) {
-							return;
-						}
+					this._loadBlobUrl(image).then(
+						url => {
+							if (thumbnailDisposables.isDisposed) {
+								return;
+							}
 
-						if (url) {
-							const preloader = new Image();
-							thumbnailDisposables.add(addDisposableListener(preloader, 'load', () => {
-								if (btn.classList.contains('broken')) {
-									return;
-								}
-								img.src = url;
-								if (!img.parentElement) {
-									btn.appendChild(img);
-								}
-							}));
-							thumbnailDisposables.add(addDisposableListener(preloader, 'error', () => {
+							if (url) {
+								const preloader = new Image();
+								thumbnailDisposables.add(
+									addDisposableListener(preloader, 'load', () => {
+										if (btn.classList.contains('broken')) {
+											return;
+										}
+										img.src = url;
+										if (!img.parentElement) {
+											btn.appendChild(img);
+										}
+									})
+								);
+								thumbnailDisposables.add(
+									addDisposableListener(preloader, 'error', () => {
+										markBroken();
+									})
+								);
+								preloader.src = url;
+							} else {
 								markBroken();
-							}));
-							preloader.src = url;
-						} else {
+							}
+						},
+						() => {
 							markBroken();
 						}
-					}, () => {
-						markBroken();
-					});
-					thumbnailDisposables.add(addDisposableListener(img, 'error', () => {
-						markBroken();
-					}));
+					);
+					thumbnailDisposables.add(
+						addDisposableListener(img, 'error', () => {
+							markBroken();
+						})
+					);
 				}
 
-				this._contentDisposables.add(addDisposableListener(btn, 'click', () => {
-					this._currentIndex = currentFlatIndex;
-					this.updateCurrentImage();
-				}));
+				this._contentDisposables.add(
+					addDisposableListener(btn, 'click', () => {
+						this._currentIndex = currentFlatIndex;
+						this.updateCurrentImage();
+					})
+				);
 
 				this._elements.sectionsContainer.appendChild(btn);
 				this._thumbnailElements.push(btn);
@@ -492,12 +521,14 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 			// Reuse existing webview or create one on first video navigation
 			let webview: IWebviewElement;
 			if (!this._videoWebview) {
-				webview = this._contentDisposables.add(this._webviewService.createWebviewElement({
-					title: currentImage.name,
-					options: { disableServiceWorker: true },
-					contentOptions: { allowScripts: true },
-					extension: undefined,
-				}));
+				webview = this._contentDisposables.add(
+					this._webviewService.createWebviewElement({
+						title: currentImage.name,
+						options: { disableServiceWorker: true },
+						contentOptions: { allowScripts: true },
+						extension: undefined
+					})
+				);
 				webview.mountTo(this._elements.videoContainer, this.window);
 				this._videoWebview = webview;
 			} else {
@@ -530,7 +561,7 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 			// the displayed blob, which stays the same even if the file changes afterwards.
 			void this._viewer?.setSource(cached?.url ?? '', {
 				alt: currentImage.name,
-				data: cached && { mimeType: currentImage.mimeType, read: async () => new Uint8Array(await cached.blob.arrayBuffer()) },
+				data: cached && { mimeType: currentImage.mimeType, read: async () => new Uint8Array(await cached.blob.arrayBuffer()) }
 			});
 		}
 
@@ -544,15 +575,13 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 			this._elements.captionText.style.display = 'none';
 			this._elements.captionSeparator.style.display = 'none';
 		}
-		this._elements.counter.textContent = localize('imageCarousel.counter', "{0} / {1}", navigationIndex + 1, this._flatImages.length);
+		this._elements.counter.textContent = localize('imageCarousel.counter', '{0} / {1}', navigationIndex + 1, this._flatImages.length);
 
 		// Announce to screen readers with full context (position + caption/name)
-		const itemKind = isVideo
-			? localize('imageCarousel.kindVideo', "Video")
-			: localize('imageCarousel.kindImage', "Image");
+		const itemKind = isVideo ? localize('imageCarousel.kindVideo', 'Video') : localize('imageCarousel.kindImage', 'Image');
 		this._elements.ariaStatus.textContent = currentImage.caption
-			? localize('imageCarousel.statusWithCaption', "{0} {1} of {2}: {3}", itemKind, navigationIndex + 1, this._flatImages.length, currentImage.caption)
-			: localize('imageCarousel.statusWithName', "{0} {1} of {2}: {3}", itemKind, navigationIndex + 1, this._flatImages.length, currentImage.name);
+			? localize('imageCarousel.statusWithCaption', '{0} {1} of {2}: {3}', itemKind, navigationIndex + 1, this._flatImages.length, currentImage.caption)
+			: localize('imageCarousel.statusWithName', '{0} {1} of {2}: {3}', itemKind, navigationIndex + 1, this._flatImages.length, currentImage.name);
 
 		// Update button states
 		this._elements.prevBtn.disabled = navigationIndex === 0;
@@ -605,20 +634,24 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 			return;
 		}
 		this._toolbarCanMarkUp = canMarkUp;
-		const actions: IAction[] = [toAction({
-			id: 'imageCarousel.download',
-			label: localize('imageCarousel.download', "Download"),
-			class: ThemeIcon.asClassName(Codicon.cloudDownload),
-			run: () => this.downloadCurrentImage(),
-		})];
+		const actions: IAction[] = [
+			toAction({
+				id: 'imageCarousel.download',
+				label: localize('imageCarousel.download', 'Download'),
+				class: ThemeIcon.asClassName(Codicon.cloudDownload),
+				run: () => this.downloadCurrentImage()
+			})
+		];
 		// Mark Up comes last, so that Download keeps its place when an image cannot be marked up.
 		if (canMarkUp) {
-			actions.push(toAction({
-				id: MARK_UP_ACTION_ID,
-				label: localize('imageCarousel.markUp', "Mark Up"),
-				class: ThemeIcon.asClassName(Codicon.edit),
-				run: () => this.markUpCurrentImage(),
-			}));
+			actions.push(
+				toAction({
+					id: MARK_UP_ACTION_ID,
+					label: localize('imageCarousel.markUp', 'Mark Up'),
+					class: ThemeIcon.asClassName(Codicon.edit),
+					run: () => this.markUpCurrentImage()
+				})
+			);
 		}
 		this._toolbar.setActions(actions);
 	}
@@ -639,21 +672,25 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 		if (preview) {
 			hide(preview);
 		}
-		store.add(toDisposable(() => {
-			this._markUp = undefined;
-			this._markingUpContext.set(false);
-			markUpContainer.remove();
-			if (preview) {
-				show(preview);
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				this._markUp = undefined;
+				this._markingUpContext.set(false);
+				markUpContainer.remove();
+				if (preview) {
+					show(preview);
+				}
+			})
+		);
 		const markUp = image.markUp(markUpContainer);
 		// Disposing a markup can discard changes that it has not applied yet, so it is only disposed once it has ended,
 		// also when the preview goes away first.
-		store.add(toDisposable(() => {
-			const disposeMarkUp = () => markUp.dispose();
-			void markUp.result.then(disposeMarkUp, disposeMarkUp);
-		}));
+		store.add(
+			toDisposable(() => {
+				const disposeMarkUp = () => markUp.dispose();
+				void markUp.result.then(disposeMarkUp, disposeMarkUp);
+			})
+		);
 		const active: IActiveMarkUp = { index, markUp, closing: false };
 		this._markUp = active;
 		this._markingUpContext.set(true);
@@ -661,17 +698,22 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 		if (input instanceof ImageCarouselEditorInput) {
 			const closeHandler: IEditorCloseHandler = {
 				showConfirm: () => markUp.hasChanges,
-				confirm: () => this._cancelMarkUpBeforeClosing(active),
+				confirm: () => this._cancelMarkUpBeforeClosing(active)
 			};
 			input.markUpCloseHandler = closeHandler;
-			store.add(toDisposable(() => {
-				if (input.markUpCloseHandler === closeHandler) {
-					input.markUpCloseHandler = undefined;
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					if (input.markUpCloseHandler === closeHandler) {
+						input.markUpCloseHandler = undefined;
+					}
+				})
+			);
 		}
 		active.markUp.focus();
-		void active.markUp.result.then(result => this._onDidEndMarkUp(active, result), () => this._onDidEndMarkUp(active, undefined));
+		void active.markUp.result.then(
+			result => this._onDidEndMarkUp(active, result),
+			() => this._onDidEndMarkUp(active, undefined)
+		);
 	}
 
 	/** Ends the markup of an image without its changes, once the user confirms discarding any, and shows its preview again. */
@@ -796,12 +838,12 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 		try {
 			const source = image.uri ?? image.data;
 			if (!source) {
-				throw new Error(localize('imageCarousel.missingImageData', "The image has no data to download."));
+				throw new Error(localize('imageCarousel.missingImageData', 'The image has no data to download.'));
 			}
 			const name = getDownloadName(image);
 			await downloadFile(source, name, this._fileService, this._fileDialogService, this._webContentExtractorService);
 		} catch (error) {
-			this._notificationService.error(localize('imageCarousel.downloadError', "Failed to download {0}: {1}", image.name, toErrorMessage(error)));
+			this._notificationService.error(localize('imageCarousel.downloadError', 'Failed to download {0}: {1}', image.name, toErrorMessage(error)));
 		}
 	}
 
@@ -811,14 +853,18 @@ window.addEventListener("message",function(e){var m=e.data;if(m.type==="loadVide
 				const adjacentImage = this._flatImages[idx].image;
 				if (isVideoMimeType(adjacentImage.mimeType)) {
 					// For video, preload raw data into the file service cache
-					this._loadRawData(adjacentImage).catch(() => { /* ignore */ });
+					this._loadRawData(adjacentImage).catch(() => {
+						/* ignore */
+					});
 				} else {
 					this._loadBlobUrl(adjacentImage).then(url => {
 						// Pre-decode via decode() so the compositor doesn't block
 						// the main thread decoding this image during commit.
 						const img = new Image();
 						img.src = url;
-						img.decode().catch(() => { /* invalid image */ });
+						img.decode().catch(() => {
+							/* invalid image */
+						});
 					});
 				}
 			}

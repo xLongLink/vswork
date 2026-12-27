@@ -19,22 +19,34 @@ suite('Sessions attention accessibility', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('announces peer attention on chat and collapsed parent, and follows a replaced main chat', () => {
-		const makeChat = (id: string) => upcastPartial<IChat>({
-			resource: URI.parse(`test-chat:/${id}`), title: constObservable(id),
-			updatedAt: constObservable(new Date(10)), status: constObservable(SessionStatus.Completed),
-			description: constObservable(undefined), workspace: constObservable(undefined),
-			changes: constObservable([]), changesets: constObservable([]),
-			isArchived: constObservable(false), isRead: constObservable(true),
-		});
+		const makeChat = (id: string) =>
+			upcastPartial<IChat>({
+				resource: URI.parse(`test-chat:/${id}`),
+				title: constObservable(id),
+				updatedAt: constObservable(new Date(10)),
+				status: constObservable(SessionStatus.Completed),
+				description: constObservable(undefined),
+				workspace: constObservable(undefined),
+				changes: constObservable([]),
+				changesets: constObservable([]),
+				isArchived: constObservable(false),
+				isRead: constObservable(true)
+			});
 		const main = makeChat('main');
 		const peer = makeChat('peer');
 		const mainChat = observableValue<IChat>('mainChat', main);
 		const session: ISession = { ...createTestSession('Session').session, mainChat, chats: constObservable([main, peer]) };
 		const collapsed = observableValue<ReadonlySet<string>>('collapsed', new Set([session.sessionId]));
 		const config: ISessionRowConfig = {
-			grouping: () => SessionsGrouping.Date, isPinned: () => false, compact: () => false,
-			useCompactQuickChatRows: false, deriveStatusFromMainChat: false, approvalModel: undefined,
-			approvalRowMaxLines: 1, aggregateChatApprovals: false, collapsedSessionIds: collapsed,
+			grouping: () => SessionsGrouping.Date,
+			isPinned: () => false,
+			compact: () => false,
+			useCompactQuickChatRows: false,
+			deriveStatusFromMainChat: false,
+			approvalModel: undefined,
+			approvalRowMaxLines: 1,
+			aggregateChatApprovals: false,
+			collapsedSessionIds: collapsed
 		};
 		const attention = store.add(new ChatSessionAttentionService(upcastPartial({}), upcastPartial({}), upcastPartial({}), upcastPartial({})));
 		const provider = new SessionsAccessibilityProvider(config, undefined, undefined, attention);
@@ -44,7 +56,12 @@ suite('Sessions attention accessibility', () => {
 		assert.ok(child && typeof child !== 'string');
 		let parentLabel = '';
 		let childLabel = '';
-		store.add(autorun(reader => { parentLabel = parent.read(reader); childLabel = child.read(reader); }));
+		store.add(
+			autorun(reader => {
+				parentLabel = parent.read(reader);
+				childLabel = child.read(reader);
+			})
+		);
 		attention.setAttention(peer.resource, { icon: Codicon.sparkle, tooltip: 'Review peer' });
 		assert.ok(parentLabel.includes('suggested action: Review peer'));
 		assert.ok(childLabel.includes('suggested action: Review peer'));

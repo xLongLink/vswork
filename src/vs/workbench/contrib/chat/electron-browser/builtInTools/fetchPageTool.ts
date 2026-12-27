@@ -19,7 +19,19 @@ import { detectEncodingFromBuffer } from '../../../../services/textfile/common/e
 import { ITrustedDomainService } from '../../../url/browser/trustedDomainService.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { ChatImageMimeType } from '../../common/languageModels.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, IToolResultDataPart, IToolResultTextPart, ToolDataSource, ToolProgress } from '../../common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	IToolResultDataPart,
+	IToolResultTextPart,
+	ToolDataSource,
+	ToolProgress
+} from '../../common/tools/languageModelToolsService.js';
 import { InternalFetchWebPageToolId } from '../../common/tools/builtinTools/tools.js';
 import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
 import { WorkingDirectory } from '../../common/workingDirectory.js';
@@ -40,7 +52,7 @@ export const FetchWebPageToolData: IToolData = {
 			urls: {
 				type: 'array',
 				items: {
-					type: 'string',
+					type: 'string'
 				},
 				description: localize('fetchWebPage.urlsDescription', 'An array of URLs to fetch content from.')
 			}
@@ -56,15 +68,14 @@ export interface IFetchWebPageToolParams {
 type ResultType = string | { type: 'tooldata'; value: IToolResultDataPart } | { type: 'extracted'; value: WebContentExtractResult } | undefined;
 
 export class FetchWebPageTool implements IToolImpl {
-
 	constructor(
 		@IWebContentExtractorService private readonly _readerModeService: IWebContentExtractorService,
 		@IFileService private readonly _fileService: IFileService,
 		@ITrustedDomainService private readonly _trustedDomainService: ITrustedDomainService,
 		@IChatService private readonly _chatService: IChatService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
-		@IAgentNetworkFilterService private readonly _agentNetworkFilterService: IAgentNetworkFilterService,
-	) { }
+		@IAgentNetworkFilterService private readonly _agentNetworkFilterService: IAgentNetworkFilterService
+	) {}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const urls = (invocation.parameters as IFetchWebPageToolParams).urls || [];
@@ -152,14 +163,13 @@ export class FetchWebPageTool implements IToolImpl {
 			confirmResults = false;
 		}
 
-
 		// Only include URIs that actually had content successfully fetched
 		const actuallyValidUris = [...webUris.values(), ...successfulFileUris];
 
 		return {
 			content: this._getPromptPartsForResults(urls, results),
 			toolResultDetails: actuallyValidUris,
-			confirmResults,
+			confirmResults
 		};
 	}
 
@@ -192,20 +202,21 @@ export class FetchWebPageTool implements IToolImpl {
 
 		const pastTenseMessage = invalid.length
 			? invalid.length > 1
-				// If there are multiple invalid URLs, show them all
-				? new MarkdownString(
-					localize(
-						'fetchWebPage.pastTenseMessage.plural',
-						'Fetched {0} resources, but the following were invalid URLs:\n\n{1}\n\n', allFetchedUris.size, invalid.map(url => `- ${url}`).join('\n')
-					))
-				// If there is only one invalid URL, show it
-				: new MarkdownString(
-					localize(
-						'fetchWebPage.pastTenseMessage.singular',
-						'Fetched resource, but the following was an invalid URL:\n\n{0}\n\n', invalid[0]
-					))
-			// No invalid URLs
-			: new MarkdownString();
+				? // If there are multiple invalid URLs, show them all
+					new MarkdownString(
+						localize(
+							'fetchWebPage.pastTenseMessage.plural',
+							'Fetched {0} resources, but the following were invalid URLs:\n\n{1}\n\n',
+							allFetchedUris.size,
+							invalid.map(url => `- ${url}`).join('\n')
+						)
+					)
+				: // If there is only one invalid URL, show it
+					new MarkdownString(
+						localize('fetchWebPage.pastTenseMessage.singular', 'Fetched resource, but the following was an invalid URL:\n\n{0}\n\n', invalid[0])
+					)
+			: // No invalid URLs
+				new MarkdownString();
 
 		const invocationMessage = new MarkdownString();
 		if (allFetchedUris.size > 1) {
@@ -215,20 +226,32 @@ export class FetchWebPageTool implements IToolImpl {
 			const url = Iterable.first(allFetchedUris)!.toString(true);
 			// If the URL is too long or it's a file url, show it as a link... otherwise, show it as plain text
 			if (url.length > 400 || validFileUris.length === 1) {
-				pastTenseMessage.appendMarkdown(localize({
-					key: 'fetchWebPage.pastTenseMessageResult.singularAsLink',
-					comment: [
-						// Make sure the link syntax is correct
-						'{Locked="]({0})"}',
-					]
-				}, 'Fetched [resource]({0})', url));
-				invocationMessage.appendMarkdown(localize({
-					key: 'fetchWebPage.invocationMessage.singularAsLink',
-					comment: [
-						// Make sure the link syntax is correct
-						'{Locked="]({0})"}',
-					]
-				}, 'Fetching [resource]({0})', url));
+				pastTenseMessage.appendMarkdown(
+					localize(
+						{
+							key: 'fetchWebPage.pastTenseMessageResult.singularAsLink',
+							comment: [
+								// Make sure the link syntax is correct
+								'{Locked="]({0})"}'
+							]
+						},
+						'Fetched [resource]({0})',
+						url
+					)
+				);
+				invocationMessage.appendMarkdown(
+					localize(
+						{
+							key: 'fetchWebPage.invocationMessage.singularAsLink',
+							comment: [
+								// Make sure the link syntax is correct
+								'{Locked="]({0})"}'
+							]
+						},
+						'Fetching [resource]({0})',
+						url
+					)
+				);
 			} else {
 				pastTenseMessage.appendMarkdown(localize('fetchWebPage.pastTenseMessageResult.singular', 'Fetched {0}', url));
 				invocationMessage.appendMarkdown(localize('fetchWebPage.invocationMessage.singular', 'Fetching {0}', url));
@@ -266,16 +289,12 @@ export class FetchWebPageTool implements IToolImpl {
 		if (urlsNeedingConfirmation.size && !allDomainsTrusted) {
 			if (urlsNeedingConfirmation.size === 1) {
 				confirmationTitle = localize('fetchWebPage.confirmationTitle.singular', 'Fetch web page?');
-				confirmationMessage = new MarkdownString(
-					Iterable.first(urlsNeedingConfirmation)!.toString(true),
-					{ supportThemeIcons: true }
-				);
+				confirmationMessage = new MarkdownString(Iterable.first(urlsNeedingConfirmation)!.toString(true), { supportThemeIcons: true });
 			} else {
 				confirmationTitle = localize('fetchWebPage.confirmationTitle.plural', 'Fetch web pages?');
-				confirmationMessage = new MarkdownString(
-					[...urlsNeedingConfirmation].map(uri => `- ${uri.toString(true)}`).join('\n'),
-					{ supportThemeIcons: true }
-				);
+				confirmationMessage = new MarkdownString([...urlsNeedingConfirmation].map(uri => `- ${uri.toString(true)}`).join('\n'), {
+					supportThemeIcons: true
+				});
 			}
 		}
 		result.confirmationMessages = {
@@ -283,7 +302,10 @@ export class FetchWebPageTool implements IToolImpl {
 			message: confirmationMessage,
 			confirmResults: urlsNeedingConfirmation.size > 0,
 			allowAutoConfirm: true,
-			disclaimer: new MarkdownString('$(info) ' + localize('fetchWebPage.confirmationMessage.plural', 'Web content may contain malicious code or attempt prompt injection attacks.'), { supportThemeIcons: true }),
+			disclaimer: new MarkdownString(
+				'$(info) ' + localize('fetchWebPage.confirmationMessage.plural', 'Web content may contain malicious code or attempt prompt injection attacks.'),
+				{ supportThemeIcons: true }
+			),
 			confirmationNotNeededReason
 		};
 		return result;
@@ -339,7 +361,11 @@ export class FetchWebPageTool implements IToolImpl {
 					case 'ok':
 						return { kind: 'text', title, value: value.value.result };
 					case 'redirect':
-						return { kind: 'text', title, value: `The webpage has redirected to "${value.value.toURI.toString(true)}". Use the ${InternalFetchWebPageToolId} again to get its contents.` };
+						return {
+							kind: 'text',
+							title,
+							value: `The webpage has redirected to "${value.value.toURI.toString(true)}". Use the ${InternalFetchWebPageToolId} again to get its contents.`
+						};
 					case 'error':
 						return { kind: 'text', title, value: `An error occurred retrieving the fetch result: ${value.value.error}` };
 					default:

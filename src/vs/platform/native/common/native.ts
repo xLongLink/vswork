@@ -6,7 +6,15 @@
 import { VSBuffer } from '../../../base/common/buffer.js';
 import { Event } from '../../../base/common/event.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
-import { MessageBoxOptions, MessageBoxReturnValue, OpenDevToolsOptions, OpenDialogOptions, OpenDialogReturnValue, SaveDialogOptions, SaveDialogReturnValue } from '../../../base/parts/sandbox/common/electronTypes.js';
+import {
+	MessageBoxOptions,
+	MessageBoxReturnValue,
+	OpenDevToolsOptions,
+	OpenDialogOptions,
+	OpenDialogReturnValue,
+	SaveDialogOptions,
+	SaveDialogReturnValue
+} from '../../../base/parts/sandbox/common/electronTypes.js';
 import { ISerializableCommandAction } from '../../action/common/action.js';
 import { AgentHostEditorUpdate, IAgentHostEditorState, IAgentsWindowInvitation } from '../../chat/common/agentsWindowInvitation.js';
 import { INativeOpenDialogOptions } from '../../dialogs/common/dialogs.js';
@@ -14,7 +22,21 @@ import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IV8Profile } from '../../profiling/common/profiling.js';
 import { AuthInfo, Credentials } from '../../request/common/request.js';
 import { IPartsSplash } from '../../theme/common/themeService.js';
-import { AgentsWindowOpenSource, IAgentsLauncherOptions, IAgentsWindowDraft, IAgentsWindowWorkspace, IColorScheme, IOpenedAuxiliaryWindow, IOpenedMainWindow, IOpenEmptyWindowOptions, IOpenWindowOptions, IPoint, IRectangle, IWindowFolderLocation, IWindowOpenable } from '../../window/common/window.js';
+import {
+	AgentsWindowOpenSource,
+	IAgentsLauncherOptions,
+	IAgentsWindowDraft,
+	IAgentsWindowWorkspace,
+	IColorScheme,
+	IOpenedAuxiliaryWindow,
+	IOpenedMainWindow,
+	IOpenEmptyWindowOptions,
+	IOpenWindowOptions,
+	IPoint,
+	IRectangle,
+	IWindowFolderLocation,
+	IWindowOpenable
+} from '../../window/common/window.js';
 
 export interface IToastOptions {
 	readonly id: string;
@@ -47,7 +69,6 @@ export interface IToastResult {
  * launcher (Linux) or over the taskbar icon of a window (Windows).
  */
 export interface IApplicationBadge {
-
 	/** The number to show. A count of `0` clears the badge. */
 	readonly count: number;
 
@@ -68,13 +89,13 @@ export interface IApplicationBadge {
 export type INativeZipFile =
 	| { readonly path: string; readonly contents: string }
 	| {
-		readonly path: string;
-		readonly source: URI;
-		readonly size: number;
-		readonly compress?: boolean;
-		/** Skip this entry when its source cannot be opened or inspected. */
-		readonly skipSourceErrors?: boolean;
-	}
+			readonly path: string;
+			readonly source: URI;
+			readonly size: number;
+			readonly compress?: boolean;
+			/** Skip this entry when its source cannot be opened or inspected. */
+			readonly skipSourceErrors?: boolean;
+	  }
 	| { readonly sourceArchive: URI };
 
 export interface INativeZipOptions {
@@ -170,10 +191,10 @@ export interface IOSProxyConfig {
 		readonly socks?: IOSProxy;
 	};
 	readonly platform?:
-	| { readonly kind: 'windows'; readonly proxy?: string; readonly proxyBypass?: string }
-	| { readonly kind: 'macos'; readonly exceptions: readonly string[]; readonly excludeSimpleHostnames: boolean }
-	| { readonly kind: 'linux'; readonly mode?: string; readonly ignoreHosts: readonly string[] }
-	| { readonly kind: 'unknown' };
+		| { readonly kind: 'windows'; readonly proxy?: string; readonly proxyBypass?: string }
+		| { readonly kind: 'macos'; readonly exceptions: readonly string[]; readonly excludeSimpleHostnames: boolean }
+		| { readonly kind: 'linux'; readonly mode?: string; readonly ignoreHosts: readonly string[] }
+		| { readonly kind: 'unknown' };
 }
 
 export interface INativeHostOptions {
@@ -181,7 +202,6 @@ export interface INativeHostOptions {
 }
 
 export interface IStartTracingOptions {
-
 	/**
 	 * Whether to enable heap profiling for MemoryInfra traces. Only takes effect
 	 * if the `disabled-by-default-memory-infra` category is included in the trace
@@ -191,7 +211,6 @@ export interface IStartTracingOptions {
 }
 
 export const enum FocusMode {
-
 	/**
 	 * (Default) Transfer focus to the target window
 	 * when the editor is focused.
@@ -209,14 +228,13 @@ export const enum FocusMode {
 	 * Force the window to be focused, even if the editor
 	 * is not currently focused.
 	 */
-	Force,
+	Force
 }
 
 /**
  * A window of another application, which VS Code can capture.
  */
 export interface INativeAppWindow {
-
 	/**
 	 * The id of the window as a desktop media source, which `getUserMedia` captures with the `desktop` media source.
 	 */
@@ -251,7 +269,6 @@ export type INativeAppWindows =
 	| { readonly kind: 'systemPicker' };
 
 export interface INativeSystemWideKeybinding {
-
 	/**
 	 * The keybinding in Electron accelerator format (e.g. `Control+Cmd+A`).
 	 * See https://www.electronjs.org/docs/latest/api/accelerator.
@@ -275,7 +292,6 @@ export interface INativeSystemWideKeybinding {
 }
 
 export interface INativeSystemWideKeybindingResult {
-
 	/**
 	 * The user settings labels (or accelerators) that could not be registered, e.g. because the
 	 * accelerator is already taken by the OS or another application.
@@ -284,7 +300,6 @@ export interface INativeSystemWideKeybindingResult {
 }
 
 export interface ICommonNativeHostService {
-
 	readonly _serviceBrand: undefined;
 
 	// Properties
@@ -392,7 +407,9 @@ export interface ICommonNativeHostService {
 	toggleWindowAlwaysOnTop(options?: INativeHostOptions): Promise<void>;
 	setWindowAlwaysOnTop(alwaysOnTop: boolean, options?: INativeHostOptions): Promise<void>;
 
-	updateWindowControls(options: INativeHostOptions & { height?: number; horizontalInset?: number; backgroundColor?: string; foregroundColor?: string; dimmed?: boolean }): Promise<void>;
+	updateWindowControls(
+		options: INativeHostOptions & { height?: number; horizontalInset?: number; backgroundColor?: string; foregroundColor?: string; dimmed?: boolean }
+	): Promise<void>;
 
 	/**
 	 * Remembers the alternate location the folder of the window is at, so that
@@ -481,7 +498,10 @@ export interface ICommonNativeHostService {
 	 * `data:` URL. Without a destination on the same display, the screenshot shrinks where the window is; without either,
 	 * the flash fades. Resolves once the screenshot covers the destination, or once the feedback is gone.
 	 */
-	endAppWindowCaptureFeedback(screenshot?: { readonly image?: string; readonly destination?: IRectangle; readonly radius?: number }, options?: INativeHostOptions): Promise<void>;
+	endAppWindowCaptureFeedback(
+		screenshot?: { readonly image?: string; readonly destination?: IRectangle; readonly radius?: number },
+		options?: INativeHostOptions
+	): Promise<void>;
 
 	isAdmin(): Promise<boolean>;
 	writeElevated(source: URI, target: URI, options?: { unlock?: boolean }): Promise<void>;
@@ -503,7 +523,13 @@ export interface ICommonNativeHostService {
 	getScreenshot(rect?: IRectangle, options?: INativeHostOptions): Promise<VSBuffer | undefined>;
 
 	// GitHub mobile upload API (runs in main process to avoid CORS)
-	uploadFileViaMobileApi(token: string, repoId: string, fileName: string, fileBytes: VSBuffer, contentType: string): Promise<{ fileName: string; assetUrl: string; contentType: string }>;
+	uploadFileViaMobileApi(
+		token: string,
+		repoId: string,
+		fileName: string,
+		fileBytes: VSBuffer,
+		contentType: string
+	): Promise<{ fileName: string; assetUrl: string; contentType: string }>;
 
 	// Process
 	getProcessId(): Promise<number | undefined>;
@@ -572,7 +598,11 @@ export interface ICommonNativeHostService {
 	findFreePort(startPort: number, giveUpAfter: number, timeout: number, stride?: number): Promise<number>;
 
 	// Registry (Windows only)
-	windowsGetStringRegKey(hive: 'HKEY_CURRENT_USER' | 'HKEY_LOCAL_MACHINE' | 'HKEY_CLASSES_ROOT' | 'HKEY_USERS' | 'HKEY_CURRENT_CONFIG', path: string, name: string): Promise<string | undefined>;
+	windowsGetStringRegKey(
+		hive: 'HKEY_CURRENT_USER' | 'HKEY_LOCAL_MACHINE' | 'HKEY_CLASSES_ROOT' | 'HKEY_USERS' | 'HKEY_CURRENT_CONFIG',
+		path: string,
+		name: string
+	): Promise<string | undefined>;
 
 	// Toast Notifications
 	showToast(options: IToastOptions): Promise<IToastResult>;
@@ -627,4 +657,4 @@ export const INativeHostService = createDecorator<INativeHostService>('nativeHos
  * @see {@link IHostService} for methods that can be used in native and web
  * hosts.
  */
-export interface INativeHostService extends ICommonNativeHostService { }
+export interface INativeHostService extends ICommonNativeHostService {}

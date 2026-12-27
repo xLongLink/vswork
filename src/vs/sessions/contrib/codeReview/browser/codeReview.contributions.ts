@@ -11,7 +11,12 @@ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextke
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { ActiveEditorContext, IsSessionsWindowContext, IsTopRightEditorGroupContext } from '../../../../workbench/common/contextkeys.js';
-import { SessionHasChangesContext, SessionIsCreatedContext, SessionWorkspaceIsVirtualContext, DesktopLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	SessionHasChangesContext,
+	SessionIsCreatedContext,
+	SessionWorkspaceIsVirtualContext,
+	DesktopLayoutContext
+} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { CHAT_CATEGORY } from '../../../../workbench/contrib/chat/browser/actions/chatActions.js';
 import { SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
@@ -37,18 +42,17 @@ const desktopCodeReviewWhen = ContextKeyExpr.and(
 	IsTopRightEditorGroupContext,
 	SessionWorkspaceIsVirtualContext.toNegated(),
 	SessionIsCreatedContext,
-	SessionHasChangesContext,
+	SessionHasChangesContext
 );
 
 class RunSessionCodeReviewAction extends Action2 {
-
 	static readonly ID = 'sessions.codeReview.run';
 
 	constructor() {
 		super({
 			id: RunSessionCodeReviewAction.ID,
-			title: localize2('sessions.runCodeReview', "Run Code Review"),
-			tooltip: localize('sessions.runCodeReview.tooltip', "Run Code Review"),
+			title: localize2('sessions.runCodeReview', 'Run Code Review'),
+			tooltip: localize('sessions.runCodeReview.tooltip', 'Run Code Review'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.codeReview,
 			precondition: ContextKeyExpr.or(ChatContextKeys.hasAgentSessionChanges, SessionHasChangesContext),
@@ -57,8 +61,8 @@ class RunSessionCodeReviewAction extends Action2 {
 				id: Menus.SessionsEditorHeaderSecondary,
 				group: 'navigation',
 				order: 10,
-				when: desktopCodeReviewWhen,
-			},
+				when: desktopCodeReviewWhen
+			}
 		});
 	}
 
@@ -67,12 +71,8 @@ class RunSessionCodeReviewAction extends Action2 {
 		const chatWidgetService = accessor.get(IChatWidgetService);
 		const sessionChangesService = accessor.get(ISessionChangesService);
 
-		const candidateResource = URI.isUri(sessionResource)
-			? sessionResource
-			: resolveSessionCommandTarget(accessor, [])?.session?.resource;
-		const resource = candidateResource
-			? sessionChangesService.getSessionResource(candidateResource) ?? candidateResource
-			: undefined;
+		const candidateResource = URI.isUri(sessionResource) ? sessionResource : resolveSessionCommandTarget(accessor, [])?.session?.resource;
+		const resource = candidateResource ? (sessionChangesService.getSessionResource(candidateResource) ?? candidateResource) : undefined;
 		if (!resource) {
 			return;
 		}

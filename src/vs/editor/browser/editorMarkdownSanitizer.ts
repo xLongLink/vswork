@@ -17,6 +17,6 @@ export function getEditorMarkdownSanitizerConfig(editor: ICodeEditor): MarkdownS
 	}
 	return {
 		// Keep the URL encoded: decoding it can change its authority (`%2F` becomes `/`) and thus its origin.
-		remoteImageIsAllowed: uri => isMarkdownImageAllowed(options, uri.toString()),
+		remoteImageIsAllowed: uri => isMarkdownImageAllowed(options, uri.toString())
 	};
 }

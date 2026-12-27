@@ -6,16 +6,16 @@
 export function filepaths(options: { extensions?: string[]; equals?: string | string[]; editFileSuggestions?: { priority: number } }): Fig.Generator {
 	return {
 		custom: async (tokens, executeCommand, generatorContext) => {
-			const fileNames = typeof options.equals === 'string' ? [options.equals] : options.equals ?? [];
+			const fileNames = typeof options.equals === 'string' ? [options.equals] : (options.equals ?? []);
 			const resourceFilter: Record<string, string[]> = {
 				fileExtensions: options.extensions ?? [],
-				fileNames,
+				fileNames
 			};
 			return [{ type: 'file', _internal: resourceFilter }, { type: 'folder' }];
 		},
 		trigger: (oldToken, newToken) => {
 			return true;
 		},
-		getQueryTerm: (token) => token
+		getQueryTerm: token => token
 	};
 }

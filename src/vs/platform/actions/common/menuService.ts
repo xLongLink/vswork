@@ -6,7 +6,23 @@
 import { RunOnceScheduler } from '../../../base/common/async.js';
 import { DebounceEmitter, Emitter, Event } from '../../../base/common/event.js';
 import { DisposableStore, Disposable, IDisposable } from '../../../base/common/lifecycle.js';
-import { IMenu, IMenuActionOptions, IMenuChangeEvent, IMenuCreateOptions, IMenuItem, IMenuItemActionOptions, IMenuItemHide, IMenuService, isIMenuItem, isISubmenuItem, ISubmenuItem, MenuId, MenuItemAction, MenuRegistry, SubmenuItemAction } from './actions.js';
+import {
+	IMenu,
+	IMenuActionOptions,
+	IMenuChangeEvent,
+	IMenuCreateOptions,
+	IMenuItem,
+	IMenuItemActionOptions,
+	IMenuItemHide,
+	IMenuService,
+	isIMenuItem,
+	isISubmenuItem,
+	ISubmenuItem,
+	MenuId,
+	MenuItemAction,
+	MenuRegistry,
+	SubmenuItemAction
+} from './actions.js';
 import { ICommandAction, ILocalizedString } from '../../action/common/action.js';
 import { ICommandService } from '../../commands/common/commands.js';
 import { ContextKeyExpression, IContextKeyService } from '../../contextkey/common/contextkey.js';
@@ -18,7 +34,6 @@ import { localize } from '../../../nls.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 
 export class MenuService extends Disposable implements IMenuService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _hiddenStates: PersistedMenuHideState;
@@ -26,14 +41,21 @@ export class MenuService extends Disposable implements IMenuService {
 	constructor(
 		@ICommandService private readonly _commandService: ICommandService,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 		this._hiddenStates = this._register(new PersistedMenuHideState(storageService));
 	}
 
 	createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
-		return new MenuImpl(id, this._hiddenStates, { emitEventsForSubmenuChanges: false, eventDebounceDelay: 50, ...options }, this._commandService, this._keybindingService, contextKeyService);
+		return new MenuImpl(
+			id,
+			this._hiddenStates,
+			{ emitEventsForSubmenuChanges: false, eventDebounceDelay: 50, ...options },
+			this._commandService,
+			this._keybindingService,
+			contextKeyService
+		);
 	}
 
 	getMenuActions(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuActionOptions): [string, Array<MenuItemAction | SubmenuItemAction>][] {
@@ -51,7 +73,6 @@ export class MenuService extends Disposable implements IMenuService {
 }
 
 class PersistedMenuHideState implements IDisposable {
-
 	private static readonly _key = 'menu.hiddenCommands';
 
 	private readonly _disposables = new DisposableStore();
@@ -71,17 +92,23 @@ class PersistedMenuHideState implements IDisposable {
 			this._data = Object.create(null);
 		}
 
-		this._disposables.add(_storageService.onDidChangeValue(StorageScope.PROFILE, PersistedMenuHideState._key, this._disposables)(() => {
-			if (!this._ignoreChangeEvent) {
-				try {
-					const raw = _storageService.get(PersistedMenuHideState._key, StorageScope.PROFILE, '{}');
-					this._data = JSON.parse(raw);
-				} catch (err) {
-					console.log('FAILED to read storage after UPDATE', err);
+		this._disposables.add(
+			_storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				PersistedMenuHideState._key,
+				this._disposables
+			)(() => {
+				if (!this._ignoreChangeEvent) {
+					try {
+						const raw = _storageService.get(PersistedMenuHideState._key, StorageScope.PROFILE, '{}');
+						this._data = JSON.parse(raw);
+					} catch (err) {
+						console.log('FAILED to read storage after UPDATE', err);
+					}
 				}
-			}
-			this._onDidChange.fire();
-		}));
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	dispose() {
@@ -221,7 +248,15 @@ function createActionGroups(
 				const groups = createMenuActionGroups(item.submenu, options, hiddenStates, commandService, keybindingService, contextKeyService);
 				const submenuActions = Separator.join(...groups.map(g => g[1]));
 				if (submenuActions.length > 0) {
-					activeActions.push(new SubmenuItemAction(item, menuHide, submenuActions, item.toggled ? contextKeyService.contextMatchesRules(item.toggled) : undefined, groupTitle));
+					activeActions.push(
+						new SubmenuItemAction(
+							item,
+							menuHide,
+							submenuActions,
+							item.toggled ? contextKeyService.contextMatchesRules(item.toggled) : undefined,
+							groupTitle
+						)
+					);
 				}
 			}
 		}
@@ -241,7 +276,7 @@ class MenuInfoSnapshot {
 
 	constructor(
 		protected readonly _id: MenuId,
-		protected readonly _collectContextKeysForSubmenus: boolean,
+		protected readonly _collectContextKeysForSubmenus: boolean
 	) {
 		this.refresh();
 	}
@@ -263,7 +298,6 @@ class MenuInfoSnapshot {
 	}
 
 	refresh(): void {
-
 		// reset
 		this._allMenuIds.clear();
 		this._structureContextKeys.clear();
@@ -286,7 +320,6 @@ class MenuInfoSnapshot {
 	}
 
 	private _collectContextKeysAndSubmenuIds(item: IMenuItem | ISubmenuItem): void {
-
 		MenuInfoSnapshot._fillInKbExprKeys(item.when, this._structureContextKeys);
 
 		if (isIMenuItem(item)) {
@@ -299,7 +332,6 @@ class MenuInfoSnapshot {
 				const toggledExpression: ContextKeyExpression = (item.command.toggled as { condition: ContextKeyExpression }).condition || item.command.toggled;
 				MenuInfoSnapshot._fillInKbExprKeys(toggledExpression, this._toggledContextKeys);
 			}
-
 		} else {
 			MenuInfoSnapshot._fillInKbExprKeys(item.toggled, this._toggledContextKeys);
 			if (this._collectContextKeysForSubmenus) {
@@ -319,11 +351,9 @@ class MenuInfoSnapshot {
 			}
 		}
 	}
-
 }
 
 class MenuInfo extends MenuInfoSnapshot {
-
 	constructor(
 		_id: MenuId,
 		private readonly _hiddenStates: PersistedMenuHideState,
@@ -337,7 +367,8 @@ class MenuInfo extends MenuInfoSnapshot {
 
 	createActionGroups(options: IMenuActionOptions | undefined): [string, Array<MenuItemAction | SubmenuItemAction>][] {
 		const groups = Iterable.map(this._menuGroups, ([id, items]): MenuItemGroup => [
-			id, items.filter(item => this._contextKeyService.contextMatchesRules(item.when))
+			id,
+			items.filter(item => this._contextKeyService.contextMatchesRules(item.when))
 		]);
 		return createActionGroups(this._id, groups, options, this._hiddenStates, this._commandService, this._keybindingService, this._contextKeyService);
 	}
@@ -347,12 +378,10 @@ class MenuInfo extends MenuInfoSnapshot {
 	}
 
 	static compareMenuItems(a: IMenuItem | ISubmenuItem, b: IMenuItem | ISubmenuItem): number {
-
 		const aGroup = a.group || '';
 		const bGroup = b.group || '';
 
 		if (aGroup !== bGroup) {
-
 			// Falsy groups come last
 			if (!aGroup) {
 				return 1;
@@ -384,10 +413,7 @@ class MenuInfo extends MenuInfoSnapshot {
 		}
 
 		// sort on titles
-		return MenuInfo._compareTitles(
-			isIMenuItem(a) ? a.command.title : a.title,
-			isIMenuItem(b) ? b.command.title : b.title
-		);
+		return MenuInfo._compareTitles(isIMenuItem(a) ? a.command.title : a.title, isIMenuItem(b) ? b.command.title : b.title);
 	}
 
 	private static _compareTitles(a: string | ILocalizedString, b: string | ILocalizedString) {
@@ -404,12 +430,14 @@ class MenuInfo extends MenuInfoSnapshot {
  */
 export function getEnabledMenuItems(id: MenuId, contextKeyService: IContextKeyService): IMenuItem[] {
 	return MenuRegistry.getMenuItems(id)
-		.filter((item): item is IMenuItem => isIMenuItem(item) && contextKeyService.contextMatchesRules(item.when) && contextKeyService.contextMatchesRules(item.command.precondition))
+		.filter(
+			(item): item is IMenuItem =>
+				isIMenuItem(item) && contextKeyService.contextMatchesRules(item.when) && contextKeyService.contextMatchesRules(item.command.precondition)
+		)
 		.sort(MenuInfo.compareMenuItems);
 }
 
 class MenuImpl implements IMenu {
-
 	private readonly _menuInfo: MenuInfo;
 	private readonly _disposables = new DisposableStore();
 
@@ -434,14 +462,16 @@ class MenuImpl implements IMenu {
 			this._onDidChange.fire({ menu: this, isStructuralChange: true, isEnablementChange: true, isToggleChange: true });
 		}, options.eventDebounceDelay);
 		this._disposables.add(rebuildMenuSoon);
-		this._disposables.add(MenuRegistry.onDidChangeMenu(e => {
-			for (const id of this._menuInfo.allMenuIds) {
-				if (e.has(id)) {
-					rebuildMenuSoon.schedule();
-					break;
+		this._disposables.add(
+			MenuRegistry.onDidChangeMenu(e => {
+				for (const id of this._menuInfo.allMenuIds) {
+					if (e.has(id)) {
+						rebuildMenuSoon.schedule();
+						break;
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// When context keys or storage state changes we need to check if the menu also has changed. However,
 		// we only do that when someone listens on this menu because (1) these events are
@@ -449,7 +479,6 @@ class MenuImpl implements IMenu {
 		const lazyListener = this._disposables.add(new DisposableStore());
 
 		const merge = (events: IMenuChangeEvent[]): IMenuChangeEvent => {
-
 			let isStructuralChange = false;
 			let isEnablementChange = false;
 			let isToggleChange = false;
@@ -468,18 +497,21 @@ class MenuImpl implements IMenu {
 		};
 
 		const startLazyListener = () => {
-
-			lazyListener.add(contextKeyService.onDidChangeContext(e => {
-				const isStructuralChange = e.affectsSome(this._menuInfo.structureContextKeys);
-				const isEnablementChange = e.affectsSome(this._menuInfo.preconditionContextKeys);
-				const isToggleChange = e.affectsSome(this._menuInfo.toggledContextKeys);
-				if (isStructuralChange || isEnablementChange || isToggleChange) {
-					this._onDidChange.fire({ menu: this, isStructuralChange, isEnablementChange, isToggleChange });
-				}
-			}));
-			lazyListener.add(hiddenStates.onDidChange(e => {
-				this._onDidChange.fire({ menu: this, isStructuralChange: true, isEnablementChange: false, isToggleChange: false });
-			}));
+			lazyListener.add(
+				contextKeyService.onDidChangeContext(e => {
+					const isStructuralChange = e.affectsSome(this._menuInfo.structureContextKeys);
+					const isEnablementChange = e.affectsSome(this._menuInfo.preconditionContextKeys);
+					const isToggleChange = e.affectsSome(this._menuInfo.toggledContextKeys);
+					if (isStructuralChange || isEnablementChange || isToggleChange) {
+						this._onDidChange.fire({ menu: this, isStructuralChange, isEnablementChange, isToggleChange });
+					}
+				})
+			);
+			lazyListener.add(
+				hiddenStates.onDidChange(e => {
+					this._onDidChange.fire({ menu: this, isStructuralChange: true, isEnablementChange: false, isToggleChange: false });
+				})
+			);
 		};
 
 		this._onDidChange = new DebounceEmitter({
@@ -503,7 +535,6 @@ class MenuImpl implements IMenu {
 }
 
 function createMenuHide(menu: MenuId, command: ICommandAction | ISubmenuItem, states: PersistedMenuHideState): IMenuItemHide {
-
 	const id = isISubmenuItem(command) ? command.submenu.id : command.id;
 	const title = typeof command.title === 'string' ? command.title : command.title.value;
 	// snapshot at creation time, consumers compare it across menu rebuilds
@@ -517,8 +548,10 @@ function createMenuHide(menu: MenuId, command: ICommandAction | ISubmenuItem, st
 		get hide() {
 			hide ??= toAction({
 				id: `hide/${menu.id}/${id}`,
-				label: localize('hide.label', 'Hide \'{0}\'', title),
-				run() { states.updateHidden(menu, id, true); }
+				label: localize('hide.label', "Hide '{0}'", title),
+				run() {
+					states.updateHidden(menu, id, true);
+				}
 			});
 			return hide;
 		},
@@ -527,19 +560,29 @@ function createMenuHide(menu: MenuId, command: ICommandAction | ISubmenuItem, st
 				id: `toggle/${menu.id}/${id}`,
 				label: title,
 				checked: !isHidden,
-				run() { states.updateHidden(menu, id, !states.isHidden(menu, id)); }
+				run() {
+					states.updateHidden(menu, id, !states.isHidden(menu, id));
+				}
 			});
 			return toggle;
 		},
 		isHidden,
-		get isModifiedFromDefault() { return states.isModifiedFromDefault(menu, id); },
+		get isModifiedFromDefault() {
+			return states.isModifiedFromDefault(menu, id);
+		}
 	};
 }
 
-export function createConfigureKeybindingAction(commandService: ICommandService, keybindingService: IKeybindingService, commandId: string, when: ContextKeyExpression | undefined = undefined, enabled = true): IAction {
+export function createConfigureKeybindingAction(
+	commandService: ICommandService,
+	keybindingService: IKeybindingService,
+	commandId: string,
+	when: ContextKeyExpression | undefined = undefined,
+	enabled = true
+): IAction {
 	return toAction({
 		id: `configureKeybinding/${commandId}`,
-		label: localize('configure keybinding', "Configure Keybinding"),
+		label: localize('configure keybinding', 'Configure Keybinding'),
 		enabled,
 		run() {
 			// Only set the when clause when there is no keybinding

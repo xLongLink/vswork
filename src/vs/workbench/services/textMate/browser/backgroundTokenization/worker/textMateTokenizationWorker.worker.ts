@@ -70,7 +70,7 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
 	}
 
 	public async $init(_createData: ICreateData): Promise<void> {
-		const grammarDefinitions = _createData.grammarDefinitions.map<IValidGrammarDefinition>((def) => {
+		const grammarDefinitions = _createData.grammarDefinitions.map<IValidGrammarDefinition>(def => {
 			return {
 				location: URI.revive(def.location),
 				language: def.language,
@@ -80,7 +80,7 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
 				injectTo: def.injectTo,
 				balancedBracketSelectors: def.balancedBracketSelectors,
 				unbalancedBracketSelectors: def.unbalancedBracketSelectors,
-				sourceExtensionId: def.sourceExtensionId,
+				sourceExtensionId: def.sourceExtensionId
 			};
 		});
 		this._textMateWasmUri = _createData.textMateWasmUri;
@@ -89,7 +89,9 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
 
 	private async _loadTMGrammarFactory(grammarDefinitions: IValidGrammarDefinition[], onigurumaWASMUri: string): Promise<TMGrammarFactory> {
 		const host = {
-			logTrace: (msg: string) => {/* console.log(msg) */ },
+			logTrace: (msg: string) => {
+				/* console.log(msg) */
+			},
 			logError: (msg: string, err: unknown) => console.error(msg, err),
 			readFile: (resource: URI) => this._host.$readFile(resource)
 		};
@@ -108,8 +110,8 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
 		await vscodeOniguruma.loadWASM(bytes);
 
 		const onigLib: Promise<IOnigLib> = Promise.resolve({
-			createOnigScanner: (sources) => vscodeOniguruma.createOnigScanner(sources),
-			createOnigString: (str) => vscodeOniguruma.createOnigString(str)
+			createOnigScanner: sources => vscodeOniguruma.createOnigScanner(sources),
+			createOnigString: str => vscodeOniguruma.createOnigString(str)
 		});
 
 		return new TMGrammarFactory(host, grammarDefinitions, vscodeTextmate, onigLib);
@@ -120,27 +122,50 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
 	public $acceptNewModel(data: IRawModelData): void {
 		const uri = URI.revive(data.uri);
 		const that = this;
-		this._models.set(data.controllerId, new TextMateWorkerTokenizer(uri, data.lines, data.EOL, data.versionId, {
-			async getOrCreateGrammar(languageId: string, encodedLanguageId: LanguageId): Promise<ICreateGrammarResult | null> {
-				const grammarFactory = await that._grammarFactory;
-				if (!grammarFactory) {
-					return Promise.resolve(null);
-				}
-				if (!that._grammarCache[encodedLanguageId]) {
-					that._grammarCache[encodedLanguageId] = grammarFactory.createGrammar(languageId, encodedLanguageId);
-				}
-				return that._grammarCache[encodedLanguageId];
-			},
-			setTokensAndStates(versionId: number, tokens: Uint8Array, fontTokens: ISerializedAnnotation<IFontTokenOption>[], stateDeltas: StateDeltas[]): void {
-				that._host.$setTokensAndStates(data.controllerId, versionId, tokens, fontTokens, stateDeltas);
-			},
-			reportTokenizationTime(timeMs: number, languageId: string, sourceExtensionId: string | undefined, lineLength: number, isRandomSample: boolean): void {
-				that._host.$reportTokenizationTime(timeMs, languageId, sourceExtensionId, lineLength, isRandomSample);
-			},
-			getTextMateLib(): Promise<typeof import('vscode-textmate')> {
-				return that._getTextMateLib();
-			},
-		}, data.languageId, data.encodedLanguageId, data.maxTokenizationLineLength));
+		this._models.set(
+			data.controllerId,
+			new TextMateWorkerTokenizer(
+				uri,
+				data.lines,
+				data.EOL,
+				data.versionId,
+				{
+					async getOrCreateGrammar(languageId: string, encodedLanguageId: LanguageId): Promise<ICreateGrammarResult | null> {
+						const grammarFactory = await that._grammarFactory;
+						if (!grammarFactory) {
+							return Promise.resolve(null);
+						}
+						if (!that._grammarCache[encodedLanguageId]) {
+							that._grammarCache[encodedLanguageId] = grammarFactory.createGrammar(languageId, encodedLanguageId);
+						}
+						return that._grammarCache[encodedLanguageId];
+					},
+					setTokensAndStates(
+						versionId: number,
+						tokens: Uint8Array,
+						fontTokens: ISerializedAnnotation<IFontTokenOption>[],
+						stateDeltas: StateDeltas[]
+					): void {
+						that._host.$setTokensAndStates(data.controllerId, versionId, tokens, fontTokens, stateDeltas);
+					},
+					reportTokenizationTime(
+						timeMs: number,
+						languageId: string,
+						sourceExtensionId: string | undefined,
+						lineLength: number,
+						isRandomSample: boolean
+					): void {
+						that._host.$reportTokenizationTime(timeMs, languageId, sourceExtensionId, lineLength, isRandomSample);
+					},
+					getTextMateLib(): Promise<typeof import('vscode-textmate')> {
+						return that._getTextMateLib();
+					}
+				},
+				data.languageId,
+				data.encodedLanguageId,
+				data.maxTokenizationLineLength
+			)
+		);
 	}
 
 	public $acceptModelChanged(controllerId: number, e: IModelChangedEvent): void {

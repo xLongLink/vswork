@@ -17,7 +17,7 @@ export const enum McpGalleryResourceType {
 	ContactSupportUri = 'ContactSupportUri',
 	PrivacyPolicyUri = 'PrivacyPolicyUri',
 	TermsOfServiceUri = 'TermsOfServiceUri',
-	ReportUri = 'ReportUri',
+	ReportUri = 'ReportUri'
 }
 
 export type McpGalleryManifestResource = {

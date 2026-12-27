@@ -31,7 +31,6 @@ const LEGACY_CACHE_STORAGE_KEY = 'chat/toolOutputStateCache';
 const CACHE_LIMIT = 100;
 
 export class ChatOutputPartStateCache implements IChatOutputPartStateCache {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _cache = new LRUCache<string, IOutputPartState>(CACHE_LIMIT, 0.75);
@@ -72,7 +71,10 @@ export class ChatOutputPartStateCache implements IChatOutputPartStateCache {
 						height: state.height,
 						webviewState: typeof state.webviewState === 'string' ? state.webviewState : undefined,
 						showingSource: typeof state.showingSource === 'boolean' ? state.showingSource : undefined,
-						heightHold: typeof state.heightHold?.width === 'number' && typeof state.heightHold.layoutHash === 'number' ? { width: state.heightHold.width, layoutHash: state.heightHold.layoutHash } : undefined,
+						heightHold:
+							typeof state.heightHold?.width === 'number' && typeof state.heightHold.layoutHash === 'number'
+								? { width: state.heightHold.width, layoutHash: state.heightHold.layoutHash }
+								: undefined
 					});
 				}
 			}

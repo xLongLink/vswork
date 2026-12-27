@@ -21,7 +21,10 @@ import { ChatGroupsView } from '../../../workbench/contrib/sessions/browser/part
 import { GRID_GAP_SASH_CLASS } from '../../../workbench/browser/parts/partGrid/partGridGap.js';
 import { URI } from '../../../base/common/uri.js';
 import { ConfigurationTarget } from '../../../platform/configuration/common/configuration.js';
-import { ISessionActivityBarActivityService, SessionActivityBarActivityService } from '../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import {
+	ISessionActivityBarActivityService,
+	SessionActivityBarActivityService
+} from '../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
 import { SESSION_ACTIVITY_BAR_SETTING, SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { mainWindow } from '../../../base/browser/window.js';
 import { createSessionViewTestServices, createTestActiveSession, testPaneOf } from './sessionViewTestUtils.js';
@@ -55,9 +58,13 @@ suite('Sessions - Session View', () => {
 			super();
 		}
 
-		protected override doLayout(): void { }
-		override setVisible(visible: boolean): void { this.visible = visible; }
-		override toJSON(): object { return {}; }
+		protected override doLayout(): void {}
+		override setVisible(visible: boolean): void {
+			this.visible = visible;
+		}
+		override toJSON(): object {
+			return {};
+		}
 		override focus(): void {
 			this.element.tabIndex = -1;
 			this.element.focus();
@@ -93,18 +100,26 @@ suite('Sessions - Session View', () => {
 				const result = {
 					blocked: event.defaultPrevented,
 					payload: event.dataTransfer!.getData(SessionsDataTransfers.SESSION),
-					identifier: transfer.getData(DraggedSessionIdentifier.prototype)?.[0],
+					identifier: transfer.getData(DraggedSessionIdentifier.prototype)?.[0]
 				};
 				dragArea.dispatchEvent(new DragEvent(EventType.DRAG_END));
 				return result;
 			};
-			const positions = [[5, 16], [6, 16], [395, 16], [394, 16], [100, 5], [100, 6], [100, 16]];
+			const positions = [
+				[5, 16],
+				[6, 16],
+				[395, 16],
+				[394, 16],
+				[100, 5],
+				[100, 6],
+				[100, 16]
+			];
 			const results = positions.map(([x, y]) => dragFrom(dragArea, x, y));
 			const blocked = { blocked: true, payload: '', identifier: undefined };
 			const allowed = {
 				blocked: false,
 				payload: JSON.stringify({ sessionId: session?.sessionId, resource: session?.resource.toString() }),
-				identifier: new DraggedSessionIdentifier(session?.sessionId, session?.resource),
+				identifier: new DraggedSessionIdentifier(session?.sessionId, session?.resource)
 			};
 			const snapshot = {
 				draggable: dragArea.draggable,
@@ -116,22 +131,25 @@ suite('Sessions - Session View', () => {
 				contentHeight: chatViews.at(-1)?.layouts.at(-1)?.height,
 				results,
 				toolbar: dragFrom(toolbar, 100, 16),
-				cleaned: !transfer.hasData(DraggedSessionIdentifier.prototype),
+				cleaned: !transfer.hasData(DraggedSessionIdentifier.prototype)
 			};
 			session?.isCreated.set(true, undefined);
-			assert.deepStrictEqual({ ...snapshot, hiddenAfterCreation: session ? dragArea.style.display === 'none' : false }, {
-				draggable: true,
-				width: 400,
-				cursor: 'grab',
-				label: 'New Session',
-				hasTitle: false,
-				hitTarget: true,
-				contentHeight: 200,
-				results: [blocked, allowed, blocked, allowed, blocked, allowed, allowed],
-				toolbar: blocked,
-				cleaned: true,
-				hiddenAfterCreation: hasDraft,
-			});
+			assert.deepStrictEqual(
+				{ ...snapshot, hiddenAfterCreation: session ? dragArea.style.display === 'none' : false },
+				{
+					draggable: true,
+					width: 400,
+					cursor: 'grab',
+					label: 'New Session',
+					hasTitle: false,
+					hitTarget: true,
+					contentHeight: 200,
+					results: [blocked, allowed, blocked, allowed, blocked, allowed, allowed],
+					toolbar: blocked,
+					cleaned: true,
+					hiddenAfterCreation: hasDraft
+				}
+			);
 		});
 	}
 
@@ -140,52 +158,65 @@ suite('Sessions - Session View', () => {
 			const store = disposables.add(new DisposableStore());
 			const { instantiationService } = createSessionViewTestServices(store);
 			const createdViews: TestNewSessionView[] = [];
-			instantiationService.stub(IChatViewFactory, new class extends mock<IChatViewFactory>() {
-				override createNewChatView(): AbstractChatView {
-					const view = new class extends TestNewSessionView {
-						override get preserveOnSessionClear(): boolean { return preserve; }
-					}();
-					createdViews.push(view);
-					return view;
-				}
-			}());
+			instantiationService.stub(
+				IChatViewFactory,
+				new (class extends mock<IChatViewFactory>() {
+					override createNewChatView(): AbstractChatView {
+						const view = new (class extends TestNewSessionView {
+							override get preserveOnSessionClear(): boolean {
+								return preserve;
+							}
+						})();
+						createdViews.push(view);
+						return view;
+					}
+				})()
+			);
 			stubSessionsHostLayout(instantiationService);
 			const host = store.add(instantiationService.createInstance(SessionView, undefined));
 			host.openPane(testPaneOf(createTestActiveSession('draft', false)), {});
 			const composer = createdViews[0];
 			composer.element.textContent = 'Keep this prompt';
-			const observer = new MutationObserver(() => { });
+			const observer = new MutationObserver(() => {});
 			store.add(toDisposable(() => observer.disconnect()));
 			observer.observe(host.element, { childList: true, subtree: true });
 			host.openPane(testPaneOf(undefined), {});
-			assert.deepStrictEqual({
-				viewCount: createdViews.length,
-				disposed: composer.disposed,
-				detached: observer.takeRecords().some(record => Array.from(record.removedNodes).includes(composer.element)),
-				prompt: createdViews[createdViews.length - 1].element.textContent,
-			}, {
-				viewCount: preserve ? 1 : 2,
-				disposed: !preserve,
-				detached: !preserve,
-				prompt: preserve ? 'Keep this prompt' : '',
-			});
+			assert.deepStrictEqual(
+				{
+					viewCount: createdViews.length,
+					disposed: composer.disposed,
+					detached: observer.takeRecords().some(record => Array.from(record.removedNodes).includes(composer.element)),
+					prompt: createdViews[createdViews.length - 1].element.textContent
+				},
+				{
+					viewCount: preserve ? 1 : 2,
+					disposed: !preserve,
+					detached: !preserve,
+					prompt: preserve ? 'Keep this prompt' : ''
+				}
+			);
 		});
 	}
 
-	test('a composer that sends a draft\'s first request stays with it also as its pane clears its draft, such as for a workspace-less draft: the pane gets a composer of its own, which the next draft keeps', () => {
+	test(`a composer that sends a draft's first request stays with it also as its pane clears its draft, such as for a workspace-less draft: the pane gets a composer of its own, which the next draft keeps`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { instantiationService } = createSessionViewTestServices(store);
 		const createdViews: TestNewSessionView[] = [];
-		instantiationService.stub(IChatViewFactory, new class extends mock<IChatViewFactory>() {
-			override createNewChatView(): AbstractChatView {
-				// Kept as its pane clears its draft, as a composer of a workspace-less draft is
-				const view = new class extends TestNewSessionView {
-					override get preserveOnSessionClear(): boolean { return true; }
-				}();
-				createdViews.push(view);
-				return view;
-			}
-		}());
+		instantiationService.stub(
+			IChatViewFactory,
+			new (class extends mock<IChatViewFactory>() {
+				override createNewChatView(): AbstractChatView {
+					// Kept as its pane clears its draft, as a composer of a workspace-less draft is
+					const view = new (class extends TestNewSessionView {
+						override get preserveOnSessionClear(): boolean {
+							return true;
+						}
+					})();
+					createdViews.push(view);
+					return view;
+				}
+			})()
+		);
 		stubSessionsHostLayout(instantiationService);
 		const host = store.add(instantiationService.createInstance(SessionView, undefined));
 
@@ -193,13 +224,16 @@ suite('Sessions - Session View', () => {
 		host.openPane(testPaneOf(undefined), {});
 		host.openPane(testPaneOf(createTestActiveSession('next', false)), {});
 
-		assert.deepStrictEqual({
-			disposed: createdViews.map(view => view.disposed),
-			shown: createdViews.findIndex(view => host.element.contains(view.element)),
-		}, {
-			disposed: [true, false],
-			shown: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: createdViews.map(view => view.disposed),
+				shown: createdViews.findIndex(view => host.element.contains(view.element))
+			},
+			{
+				disposed: [true, false],
+				shown: 1
+			}
+		);
 	});
 
 	test('is a pane host in the host it is created in, for as long as it lives', () => {
@@ -211,10 +245,16 @@ suite('Sessions - Session View', () => {
 		view.dispose();
 		const disposed = sessionHostService.hosts.get().map(host => host.kind);
 
-		assert.deepStrictEqual({ shown, disposed }, {
-			shown: [{ kind: SessionHostKind.MainWindow, parent: undefined, session: undefined }, { kind: SessionHostKind.Pane, parent: SessionHostKind.MainWindow, session: 'a' }],
-			disposed: [SessionHostKind.MainWindow],
-		});
+		assert.deepStrictEqual(
+			{ shown, disposed },
+			{
+				shown: [
+					{ kind: SessionHostKind.MainWindow, parent: undefined, session: undefined },
+					{ kind: SessionHostKind.Pane, parent: SessionHostKind.MainWindow, session: 'a' }
+				],
+				disposed: [SessionHostKind.MainWindow]
+			}
+		);
 	});
 
 	test('disposes what its chat groups show, such as a composer whose input clears as it goes away, while the services of its scope that created them are still there: they dispose after it', () => {
@@ -252,18 +292,25 @@ suite('Sessions - Session View', () => {
 		const folder = URI.file('/requested');
 		const options: ISelectWorkspaceOptions = { providerId: 'provider', isDefault: true };
 		const calls: { folder: URI; options?: ISelectWorkspaceOptions }[] = [];
-		const target = disposables.add(new class extends TestNewSessionView {
-			override selectWorkspace(folder: URI, options?: ISelectWorkspaceOptions): WorkspaceSelectionResult {
-				calls.push({ folder, options });
-				return 'preserved';
-			}
-		}());
+		const target = disposables.add(
+			new (class extends TestNewSessionView {
+				override selectWorkspace(folder: URI, options?: ISelectWorkspaceOptions): WorkspaceSelectionResult {
+					calls.push({ folder, options });
+					return 'preserved';
+				}
+			})()
+		);
 		const missingPicker = disposables.add(new TestNewSessionView());
 		const currentView = { value: undefined as AbstractChatView | undefined };
 		const group: ChatGroupView = Object.assign(Object.create(ChatGroupView.prototype), { _currentView: currentView });
 		const groups: ChatGroupsView = Object.assign(Object.create(ChatGroupsView.prototype), { _activeGroup: { view: group } });
 		const standalone = observableValue<AbstractChatView | undefined>('standalone', undefined);
-		const sessionView: SessionView = Object.assign(Object.create(SessionView.prototype), { _headerHeight: observableValue('headerHeight', 0), _standaloneView: standalone, _preparationView: constObservable(undefined), _groupsView: groups });
+		const sessionView: SessionView = Object.assign(Object.create(SessionView.prototype), {
+			_headerHeight: observableValue('headerHeight', 0),
+			_standaloneView: standalone,
+			_preparationView: constObservable(undefined),
+			_groupsView: groups
+		});
 		const results = [sessionView.selectWorkspace(folder, options)];
 		currentView.value = missingPicker;
 		results.push(sessionView.selectWorkspace(folder, options));
@@ -272,10 +319,16 @@ suite('Sessions - Session View', () => {
 		currentView.value = missingPicker;
 		standalone.set(target, undefined);
 		results.push(sessionView.selectWorkspace(folder, options));
-		assert.deepStrictEqual({ results, calls }, {
-			results: ['notReady', 'notReady', 'preserved', 'preserved'],
-			calls: [{ folder, options }, { folder, options }],
-		});
+		assert.deepStrictEqual(
+			{ results, calls },
+			{
+				results: ['notReady', 'notReady', 'preserved', 'preserved'],
+				calls: [
+					{ folder, options },
+					{ folder, options }
+				]
+			}
+		);
 	});
 
 	test('a selection for the new chat the user saw is neither read nor made while the view is hidden, such as behind a custom view', () => {
@@ -287,19 +340,29 @@ suite('Sessions - Session View', () => {
 			_preparationView: constObservable(undefined),
 			_groupsView: {
 				getWorkspaceSelectionId: () => 7,
-				selectWorkspace: (folder: URI) => { selected.push(folder.path); return 'applied'; },
-			},
+				selectWorkspace: (folder: URI) => {
+					selected.push(folder.path);
+					return 'applied';
+				}
+			}
 		});
 		const folder = URI.file('/work/new');
-		const read = () => ({ id: view.getWorkspaceSelectionId(), expecting: view.selectWorkspace(folder, { expectedSelectionId: 7 }), plain: view.selectWorkspace(folder) });
+		const read = () => ({
+			id: view.getWorkspaceSelectionId(),
+			expecting: view.selectWorkspace(folder, { expectedSelectionId: 7 }),
+			plain: view.selectWorkspace(folder)
+		});
 		const shown = read();
 		Reflect.set(view, '_isPartVisible', false);
 
-		assert.deepStrictEqual({ shown, hidden: read(), selected }, {
-			shown: { id: 7, expecting: 'applied', plain: 'applied' },
-			hidden: { id: undefined, expecting: 'notReady', plain: 'applied' },
-			selected: ['/work/new', '/work/new', '/work/new'],
-		});
+		assert.deepStrictEqual(
+			{ shown, hidden: read(), selected },
+			{
+				shown: { id: 7, expecting: 'applied', plain: 'applied' },
+				hidden: { id: undefined, expecting: 'notReady', plain: 'applied' },
+				selected: ['/work/new', '/work/new', '/work/new']
+			}
+		);
 	});
 
 	test('forwards effective visibility (part and grid leaf) to the hosted chat view', () => {
@@ -313,7 +376,7 @@ suite('Sessions - Session View', () => {
 			_lastLayout: undefined,
 			_groupsView: { setSessionVisible: (visible: boolean) => forwarded.push(visible) },
 			_standaloneView: { get: () => undefined },
-			_preparationView: constObservable(undefined),
+			_preparationView: constObservable(undefined)
 		});
 
 		// A sibling session is maximized, hiding this leaf.
@@ -355,9 +418,16 @@ suite('Sessions - Session View', () => {
 			timelineVisibility: mainWindow.getComputedStyle(timeline).visibility,
 			pillsVisibility: mainWindow.getComputedStyle(pills).visibility,
 			pillsHeight: pills.getBoundingClientRect().height,
-			bannerVisibility: mainWindow.getComputedStyle(banner).visibility,
+			bannerVisibility: mainWindow.getComputedStyle(banner).visibility
 		});
-		const visible = { headerOpacity: '1', headerHeight: 32, timelineVisibility: 'visible', pillsVisibility: 'visible', pillsHeight: 22, bannerVisibility: 'visible' };
+		const visible = {
+			headerOpacity: '1',
+			headerHeight: 32,
+			timelineVisibility: 'visible',
+			pillsVisibility: 'visible',
+			pillsHeight: 22,
+			bannerVisibility: 'visible'
+		};
 		const quiet = { ...visible, headerOpacity: '0', timelineVisibility: 'hidden', pillsVisibility: 'hidden' };
 		const states = [readChrome()];
 		session.classList.remove('is-active');
@@ -421,12 +491,27 @@ suite('Sessions - Session View', () => {
 					pillsVisibility: mainWindow.getComputedStyle(pills).visibility,
 					transcriptOpacity,
 					bubbleOpacity: mainWindow.getComputedStyle(list).getPropertyValue('--session-view-bubble-background-opacity').trim(),
-					effectiveActionOpacity: Math.round(transcriptOpacity * Number.parseFloat(mainWindow.getComputedStyle(transcriptAction).opacity) * 1000) / 1000,
+					effectiveActionOpacity:
+						Math.round(transcriptOpacity * Number.parseFloat(mainWindow.getComputedStyle(transcriptAction).opacity) * 1000) / 1000
 				};
-			}),
+			})
 		});
-		const quiet = { headerOpacity: '0', timelineVisibility: 'hidden', pillsVisibility: 'hidden', transcriptOpacity: 0.85, bubbleOpacity: '0', effectiveActionOpacity: 0.6 };
-		const revealed = { ...quiet, headerOpacity: '1', timelineVisibility: 'visible', pillsVisibility: 'visible', transcriptOpacity: 1, bubbleOpacity: '0.75' };
+		const quiet = {
+			headerOpacity: '0',
+			timelineVisibility: 'hidden',
+			pillsVisibility: 'hidden',
+			transcriptOpacity: 0.85,
+			bubbleOpacity: '0',
+			effectiveActionOpacity: 0.6
+		};
+		const revealed = {
+			...quiet,
+			headerOpacity: '1',
+			timelineVisibility: 'visible',
+			pillsVisibility: 'visible',
+			transcriptOpacity: 1,
+			bubbleOpacity: '0.75'
+		};
 		const active = { ...revealed, bubbleOpacity: '1', effectiveActionOpacity: 1 };
 		for (const theme of ['vs', 'vs-dark']) {
 			workbench.classList.add(theme);
@@ -454,16 +539,20 @@ suite('Sessions - Session View', () => {
 				states.push(readState());
 				workbench.classList.remove('session-comparison-grid-active');
 
-				assert.deepStrictEqual(states, [
-					{ outerHeaderOpacity: sessionActive ? '1' : '0', groups: [remembered, quiet] },
-					{ outerHeaderOpacity: '1', groups: [remembered, quiet] },
-					{ outerHeaderOpacity: '1', groups: [remembered, revealed] },
-					{ outerHeaderOpacity: '1', groups: [sessionActive ? active : revealed, quiet] },
-					{ outerHeaderOpacity: '1', groups: [remembered, revealed] },
-					{ outerHeaderOpacity: '1', groups: [sessionActive ? active : revealed, quiet] },
-					{ outerHeaderOpacity: '1', groups: [remembered, quiet] },
-					{ outerHeaderOpacity: '1', groups: [active, active] },
-				], `${theme}, active session: ${sessionActive}`);
+				assert.deepStrictEqual(
+					states,
+					[
+						{ outerHeaderOpacity: sessionActive ? '1' : '0', groups: [remembered, quiet] },
+						{ outerHeaderOpacity: '1', groups: [remembered, quiet] },
+						{ outerHeaderOpacity: '1', groups: [remembered, revealed] },
+						{ outerHeaderOpacity: '1', groups: [sessionActive ? active : revealed, quiet] },
+						{ outerHeaderOpacity: '1', groups: [remembered, revealed] },
+						{ outerHeaderOpacity: '1', groups: [sessionActive ? active : revealed, quiet] },
+						{ outerHeaderOpacity: '1', groups: [remembered, quiet] },
+						{ outerHeaderOpacity: '1', groups: [active, active] }
+					],
+					`${theme}, active session: ${sessionActive}`
+				);
 			}
 			workbench.classList.remove(theme);
 		}
@@ -487,7 +576,7 @@ suite('Sessions - Session View', () => {
 			headerOpacity: mainWindow.getComputedStyle(header).opacity,
 			transcriptOpacity: mainWindow.getComputedStyle(list).opacity,
 			timelineVisibility: mainWindow.getComputedStyle(timeline).visibility,
-			pillsVisibility: mainWindow.getComputedStyle(pills).visibility,
+			pillsVisibility: mainWindow.getComputedStyle(pills).visibility
 		});
 		const states = [readState()];
 		session.classList.add('hovered');
@@ -532,7 +621,7 @@ suite('Sessions - Session View', () => {
 			hostPosition: mainWindow.getComputedStyle(headerHost).position,
 			hostZIndex: mainWindow.getComputedStyle(headerHost).zIndex,
 			veilZIndex: mainWindow.getComputedStyle(session, '::before').zIndex,
-			opacity: mainWindow.getComputedStyle(header).opacity,
+			opacity: mainWindow.getComputedStyle(header).opacity
 		});
 		session.classList.add('hovered');
 		const hoveredHeader = readHeader();
@@ -550,28 +639,37 @@ suite('Sessions - Session View', () => {
 		const splitInactive = readVeil(group);
 		group.classList.add('active-group');
 
-		assert.deepStrictEqual({
-			active: active.content,
-			inactive,
-			inactiveReplica,
-			contentBackground,
-			hoveredHeader,
-			highContrast,
-			splitInactive,
-			restored: readVeil(group).content,
-		}, {
-			active: 'none',
-			inactive: inactiveVeil,
-			inactiveReplica: inactiveVeil,
-			contentBackground: 'rgba(0, 0, 0, 0)',
-			hoveredHeader: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' },
-			highContrast: [
-				{ veil: { content: '""', color: 'rgb(0, 0, 0)', pointerEvents: 'none' }, header: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' } },
-				{ veil: { content: '""', color: 'rgb(0, 0, 0)', pointerEvents: 'none' }, header: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' } },
-			],
-			splitInactive: inactiveVeil,
-			restored: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				active: active.content,
+				inactive,
+				inactiveReplica,
+				contentBackground,
+				hoveredHeader,
+				highContrast,
+				splitInactive,
+				restored: readVeil(group).content
+			},
+			{
+				active: 'none',
+				inactive: inactiveVeil,
+				inactiveReplica: inactiveVeil,
+				contentBackground: 'rgba(0, 0, 0, 0)',
+				hoveredHeader: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' },
+				highContrast: [
+					{
+						veil: { content: '""', color: 'rgb(0, 0, 0)', pointerEvents: 'none' },
+						header: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' }
+					},
+					{
+						veil: { content: '""', color: 'rgb(0, 0, 0)', pointerEvents: 'none' },
+						header: { hostPosition: 'relative', hostZIndex: 'auto', veilZIndex: 'auto', opacity: '1' }
+					}
+				],
+				splitInactive: inactiveVeil,
+				restored: 'none'
+			}
+		);
 	});
 
 	test('keeps the inactive title hit target stable throughout reveal', () => {
@@ -592,13 +690,16 @@ suite('Sessions - Session View', () => {
 		const revealedTarget = mainWindow.document.elementFromPoint(point.x, point.y);
 		session.classList.remove('is-active');
 
-		assert.deepStrictEqual({
-			hidden,
-			stableTarget: hiddenTarget === title && revealedTarget === title && mainWindow.document.elementFromPoint(point.x, point.y) === title,
-		}, {
-			hidden: { opacity: '0', pointerEvents: 'auto', transitionDuration: '0s' },
-			stableTarget: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				stableTarget: hiddenTarget === title && revealedTarget === title && mainWindow.document.elementFromPoint(point.x, point.y) === title
+			},
+			{
+				hidden: { opacity: '0', pointerEvents: 'auto', transitionDuration: '0s' },
+				stableTarget: true
+			}
+		);
 	});
 
 	test('exposes active state to shared editor tab presentation', () => {
@@ -609,22 +710,25 @@ suite('Sessions - Session View', () => {
 			_isActive: true,
 			element,
 			themeService: { getColorTheme: () => ({ getColor: () => undefined, defines: () => false }) },
-			_groupsView: { setSessionActive: () => { } },
+			_groupsView: { setSessionActive: () => {} },
 			_standaloneView: { get: () => undefined },
-			_preparationView: constObservable(undefined),
+			_preparationView: constObservable(undefined)
 		});
 
 		view.setActive(false);
 		const inactiveClassName = element.className;
 		view.setActive(true);
 
-		assert.deepStrictEqual({
-			inactiveClassName,
-			activeClassName: element.className,
-		}, {
-			inactiveClassName: 'modern-ui-editor-tab-group',
-			activeClassName: 'modern-ui-editor-tab-group modern-ui-editor-tab-group-active',
-		});
+		assert.deepStrictEqual(
+			{
+				inactiveClassName,
+				activeClassName: element.className
+			},
+			{
+				inactiveClassName: 'modern-ui-editor-tab-group',
+				activeClassName: 'modern-ui-editor-tab-group modern-ui-editor-tab-group-active'
+			}
+		);
 	});
 
 	test('lays out the header host and chat content at the full session width', () => {
@@ -641,20 +745,23 @@ suite('Sessions - Session View', () => {
 			_header: { visible: true, height: 35 },
 			_groupsView: { layout: (...dimensions: number[]) => groupsLayout.push(...dimensions) },
 			_standaloneView: { get: () => undefined },
-			_preparationView: constObservable(undefined),
+			_preparationView: constObservable(undefined)
 		});
 
 		view.layout(1200, 800, 10, 20);
 
-		assert.deepStrictEqual({
-			sessionSize: [element.style.width, element.style.height],
-			headerHostSize: [centeredContentContainer.style.width, centeredContentContainer.style.height],
-			groupsLayout,
-		}, {
-			sessionSize: ['1200px', '800px'],
-			headerHostSize: ['1200px', '35px'],
-			groupsLayout: [1200, 765, 45, 20, 0],
-		});
+		assert.deepStrictEqual(
+			{
+				sessionSize: [element.style.width, element.style.height],
+				headerHostSize: [centeredContentContainer.style.width, centeredContentContainer.style.height],
+				groupsLayout
+			},
+			{
+				sessionSize: ['1200px', '800px'],
+				headerHostSize: ['1200px', '35px'],
+				groupsLayout: [1200, 765, 45, 20, 0]
+			}
+		);
 	});
 
 	test('deduplicates effective child sizes while respecting header and visibility changes', () => {
@@ -675,10 +782,10 @@ suite('Sessions - Session View', () => {
 			_header: header,
 			_groupsView: {
 				layout: (...dimensions: number[]) => layouts.push(dimensions),
-				setSessionVisible: () => { },
+				setSessionVisible: () => {}
 			},
 			_standaloneView: { get: () => undefined },
-			_preparationView: constObservable(undefined),
+			_preparationView: constObservable(undefined)
 		});
 		// The session grid re-reads the minimum height, which includes the header, when the view reports a constraint change.
 		const minimumHeights = [view.minimumHeight];
@@ -697,17 +804,20 @@ suite('Sessions - Session View', () => {
 		view.layoutContents();
 		view.layout(1000, 0, 30, 40);
 		view.layout(1000, 700, 30, 40);
-		assert.deepStrictEqual({ beforeContents, layouts, minimumHeights }, {
-			beforeContents: { calls: 0, headerWidth: '1200px' },
-			layouts: [
-				[1200, 765, 45, 20, 0],
-				[1200, 755, 55, 20, 0],
-				[1000, 655, 75, 40, 0],
-				[1000, 700, 30, 40, 0],
-				[1000, 700, 30, 40, 0],
-			],
-			minimumHeights: [200, 235, 245, 200],
-		});
+		assert.deepStrictEqual(
+			{ beforeContents, layouts, minimumHeights },
+			{
+				beforeContents: { calls: 0, headerWidth: '1200px' },
+				layouts: [
+					[1200, 765, 45, 20, 0],
+					[1200, 755, 55, 20, 0],
+					[1000, 655, 75, 40, 0],
+					[1000, 700, 30, 40, 0],
+					[1000, 700, 30, 40, 0]
+				],
+				minimumHeights: [200, 235, 245, 200]
+			}
+		);
 	});
 
 	test('preserves the new-session composer while an uncreated draft is activated', () => {
@@ -725,17 +835,17 @@ suite('Sessions - Session View', () => {
 		const isCreated = observableValue<boolean>('isCreated', false);
 		const requestInProgress = observableValue('requestInProgress', false);
 		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('preparationProgress', undefined);
-		const session = new class extends mock<ISession>() {
+		const session = new (class extends mock<ISession>() {
 			readonly isCreated = isCreated;
-			override readonly status = isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+			override readonly status = isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 			override readonly isNewSessionRequestInProgress = requestInProgress;
 			override readonly preparationProgress = preparationProgress;
 			override readonly mainChat = observableValue('mainChat', createTestActiveSession('draft').mainChat.get());
-		}();
+		})();
 		const preparationViews: TestNewSessionView[] = [];
 		const standaloneView = disposables.add(disposableObservableValue<AbstractChatView | undefined>('standalone', undefined));
 		const openSessionDisposables = disposables.add(new DisposableStore());
-		const scopedInstantiationService = new class extends mock<IInstantiationService>() { }();
+		const scopedInstantiationService = new (class extends mock<IInstantiationService>() {})();
 		const view: SessionView = Object.assign(Object.create(SessionView.prototype), {
 			_headerHeight: observableValue('headerHeight', 0),
 			_bound: undefined,
@@ -745,16 +855,16 @@ suite('Sessions - Session View', () => {
 			_contentObs: observableValue<ISessionPaneContent | undefined>('content', undefined),
 			_isVisibleObs: hostVisible,
 			_openSessionDisposables: openSessionDisposables,
-			_header: { setSession: () => { } },
+			_header: { setSession: () => {} },
 			_groupsView: {
 				element: groupsElement,
 				setSession: (content: ISessionPaneContent | undefined) => shownSessions.push(content?.session),
-				focus: () => groupsInput.focus(),
+				focus: () => groupsInput.focus()
 			},
 			_standaloneView: standaloneView,
 			_preparationView: observableValue<AbstractChatView | undefined>('preparation', undefined),
 			_scopedInstantiationService: scopedInstantiationService,
-			_floatingToolbar: { setSession: () => { } },
+			_floatingToolbar: { setSession: () => {} },
 			_contentContainer: contentContainer,
 			_chatViewFactory: {
 				createChatView: () => {
@@ -768,13 +878,13 @@ suite('Sessions - Session View', () => {
 					const created = new TestNewSessionView();
 					createdViews.push(created);
 					return created;
-				},
+				}
 			},
 			_isActive: true,
 			_isPartVisible: true,
 			_isLeafVisible: true,
 			_lastLayout: undefined,
-			_handleContextKeys: () => ({ dispose: () => { } }),
+			_handleContextKeys: () => ({ dispose: () => {} })
 		});
 
 		view.openPane(testPaneOf(undefined), {});
@@ -791,57 +901,60 @@ suite('Sessions - Session View', () => {
 		const withoutPreparation = {
 			retainedComposer: contentContainer.firstElementChild === initialElement,
 			preparationViewCount: preparationViews.length,
-			focused: mainWindow.document.activeElement === initialElement,
+			focused: mainWindow.document.activeElement === initialElement
 		};
-		preparationProgress.set({ message: 'Preparing', cancel: () => { } }, undefined);
-		preparationProgress.set({ message: 'Starting', cancel: () => { } }, undefined);
+		preparationProgress.set({ message: 'Preparing', cancel: () => {} }, undefined);
+		preparationProgress.set({ message: 'Starting', cancel: () => {} }, undefined);
 		const duringPreparation = {
 			showsChat: contentContainer.firstElementChild === preparationViews[0].element,
 			preparationViewCount: preparationViews.length,
 			composerDisposed: createdViews[0].disposed,
 			focused: mainWindow.document.activeElement === preparationViews[0].element,
-			hostVisible: forwardedOptions[0].hostVisible?.get(),
+			hostVisible: forwardedOptions[0].hostVisible?.get()
 		};
 		requestInProgress.set(false, undefined);
 		const afterCancellation = {
 			restoredComposer: contentContainer.firstElementChild === initialElement,
 			progressDisposed: preparationViews[0].disposed,
-			focused: mainWindow.document.activeElement === initialElement,
+			focused: mainWindow.document.activeElement === initialElement
 		};
 		requestInProgress.set(true, undefined);
 		isCreated.set(true, undefined);
 
-		assert.deepStrictEqual({
-			createdViewCount: createdViews.length,
-			preservedForDraft: draftElement === initialElement,
-			preservedForClear,
-			withoutPreparation,
-			duringPreparation,
-			afterCancellation,
-			preparationViewsDisposed: preparationViews.every(view => view.disposed),
-			disposedAfterCreation: createdViews[0].disposed,
-			visibleAtDispose: createdViews[0].visibleAtDispose,
-			finalElement: contentContainer.firstElementChild,
-			focusedAfterCreation: mainWindow.document.activeElement === groupsInput,
-			shownSessions,
-			forwardedInstantiationServices,
-			sameHostVisibility: forwardedOptions[0].hostVisible === hostVisible,
-		}, {
-			createdViewCount: 1,
-			preservedForDraft: true,
-			preservedForClear: true,
-			withoutPreparation: { retainedComposer: true, preparationViewCount: 0, focused: true },
-			duringPreparation: { showsChat: true, preparationViewCount: 1, composerDisposed: false, focused: true, hostVisible: true },
-			afterCancellation: { restoredComposer: true, progressDisposed: true, focused: true },
-			preparationViewsDisposed: true,
-			disposedAfterCreation: true,
-			visibleAtDispose: false,
-			finalElement: groupsElement,
-			focusedAfterCreation: true,
-			shownSessions: [undefined, undefined, undefined, undefined, session],
-			forwardedInstantiationServices: [scopedInstantiationService],
-			sameHostVisibility: true,
-		});
+		assert.deepStrictEqual(
+			{
+				createdViewCount: createdViews.length,
+				preservedForDraft: draftElement === initialElement,
+				preservedForClear,
+				withoutPreparation,
+				duringPreparation,
+				afterCancellation,
+				preparationViewsDisposed: preparationViews.every(view => view.disposed),
+				disposedAfterCreation: createdViews[0].disposed,
+				visibleAtDispose: createdViews[0].visibleAtDispose,
+				finalElement: contentContainer.firstElementChild,
+				focusedAfterCreation: mainWindow.document.activeElement === groupsInput,
+				shownSessions,
+				forwardedInstantiationServices,
+				sameHostVisibility: forwardedOptions[0].hostVisible === hostVisible
+			},
+			{
+				createdViewCount: 1,
+				preservedForDraft: true,
+				preservedForClear: true,
+				withoutPreparation: { retainedComposer: true, preparationViewCount: 0, focused: true },
+				duringPreparation: { showsChat: true, preparationViewCount: 1, composerDisposed: false, focused: true, hostVisible: true },
+				afterCancellation: { restoredComposer: true, progressDisposed: true, focused: true },
+				preparationViewsDisposed: true,
+				disposedAfterCreation: true,
+				visibleAtDispose: false,
+				finalElement: groupsElement,
+				focusedAfterCreation: true,
+				shownSessions: [undefined, undefined, undefined, undefined, session],
+				forwardedInstantiationServices: [scopedInstantiationService],
+				sameHostVisibility: true
+			}
+		);
 	});
 
 	test('does not recreate a chat view when preparation ends during disposal', () => {
@@ -868,14 +981,21 @@ suite('Sessions - Session View', () => {
 			createdViews.push(view);
 			return view;
 		};
-		instantiationService.stub(IChatViewFactory, new class extends mock<IChatViewFactory>() {
-			override createChatView(scopedInstantiationService?: IInstantiationService): AbstractChatView {
-				return createView('chat', scopedInstantiationService);
-			}
-			override createNewChatView(isNewChatInSession: boolean, _options: IChatViewOptions, scopedInstantiationService?: IInstantiationService): AbstractChatView {
-				return createView(isNewChatInSession ? 'newChatInSession' : 'newSession', scopedInstantiationService);
-			}
-		}());
+		instantiationService.stub(
+			IChatViewFactory,
+			new (class extends mock<IChatViewFactory>() {
+				override createChatView(scopedInstantiationService?: IInstantiationService): AbstractChatView {
+					return createView('chat', scopedInstantiationService);
+				}
+				override createNewChatView(
+					isNewChatInSession: boolean,
+					_options: IChatViewOptions,
+					scopedInstantiationService?: IInstantiationService
+				): AbstractChatView {
+					return createView(isNewChatInSession ? 'newChatInSession' : 'newSession', scopedInstantiationService);
+				}
+			})()
+		);
 		stubSessionsHostLayout(instantiationService);
 		const view = store.add(instantiationService.createInstance(SessionView, undefined));
 		view.openPane(testPaneOf(session), {});
@@ -883,15 +1003,18 @@ suite('Sessions - Session View', () => {
 
 		view.dispose();
 
-		assert.deepStrictEqual({
-			requestedKinds,
-			disposed: createdViews.map(view => view.disposed),
-			requestInProgress: requestInProgress.get(),
-		}, {
-			requestedKinds: ['newChatInSession', 'chat'],
-			disposed: [true, true],
-			requestInProgress: false,
-		});
+		assert.deepStrictEqual(
+			{
+				requestedKinds,
+				disposed: createdViews.map(view => view.disposed),
+				requestInProgress: requestInProgress.get()
+			},
+			{
+				requestedKinds: ['newChatInSession', 'chat'],
+				disposed: [true, true],
+				requestInProgress: false
+			}
+		);
 	});
 
 	test('clearing a draft normally replaces the composer unless it requests in-place reuse', () => {
@@ -904,11 +1027,14 @@ suite('Sessions - Session View', () => {
 		original.input.value = 'Previous draft';
 		view.openPane(testPaneOf(session), {});
 		view.openPane(testPaneOf(undefined), {});
-		assert.deepStrictEqual({
-			count: chatViews.length,
-			disposed: original.disposed,
-			draft: chatViews[chatViews.length - 1].input.value,
-		}, { count: 2, disposed: true, draft: '' });
+		assert.deepStrictEqual(
+			{
+				count: chatViews.length,
+				disposed: original.disposed,
+				draft: chatViews[chatViews.length - 1].input.value
+			},
+			{ count: 2, disposed: true, draft: '' }
+		);
 	});
 
 	test('preserves external focus when creation replaces the preparation view', () => {
@@ -918,47 +1044,52 @@ suite('Sessions - Session View', () => {
 		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('preparationProgress', undefined);
 		const session = createTestActiveSession('draft', false, {
 			isNewSessionRequestInProgress: requestInProgress,
-			preparationProgress,
+			preparationProgress
 		});
 		stubSessionsHostLayout(instantiationService);
 		const view = store.add(instantiationService.createInstance(SessionView, undefined));
 		const externalControl = document.createElement('button');
 		mainWindow.document.body.append(view.element, externalControl);
-		store.add(toDisposable(() => {
-			view.element.remove();
-			externalControl.remove();
-		}));
+		store.add(
+			toDisposable(() => {
+				view.element.remove();
+				externalControl.remove();
+			})
+		);
 
 		view.openPane(testPaneOf(session), {});
 		view.focus();
 		requestInProgress.set(true, undefined);
-		preparationProgress.set({ message: 'Preparing', cancel: () => { } }, undefined);
+		preparationProgress.set({ message: 'Preparing', cancel: () => {} }, undefined);
 		const preparationView = chatViews.at(-1)!;
 		const showedPreparationView = view.element.contains(preparationView.element);
 		externalControl.focus();
 		session.isCreated.set(true, undefined);
 		const createdView = chatViews.at(-1)!;
 
-		assert.deepStrictEqual({
-			showedPreparationView,
-			preparationViewDisposed: preparationView.disposed,
-			showsCreatedSession: createdView !== preparationView && view.element.contains(createdView.element),
-			externalFocusPreserved: mainWindow.document.activeElement === externalControl,
-		}, {
-			showedPreparationView: true,
-			preparationViewDisposed: true,
-			showsCreatedSession: true,
-			externalFocusPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				showedPreparationView,
+				preparationViewDisposed: preparationView.disposed,
+				showsCreatedSession: createdView !== preparationView && view.element.contains(createdView.element),
+				externalFocusPreserved: mainWindow.document.activeElement === externalControl
+			},
+			{
+				showedPreparationView: true,
+				preparationViewDisposed: true,
+				showsCreatedSession: true,
+				externalFocusPreserved: true
+			}
+		);
 	});
 
-	test('a composer that sends a draft\'s first request stays with it: another draft in the pane gets a composer of its own, also before preparation progress shows', () => {
+	test(`a composer that sends a draft's first request stays with it: another draft in the pane gets a composer of its own, also before preparation progress shows`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { instantiationService, chatViews } = createSessionViewTestServices(store);
 		stubSessionsHostLayout(instantiationService);
 		const preparing = createTestActiveSession('preparing', false, {
 			isNewSessionRequestInProgress: constObservable(true),
-			preparationProgress: constObservable({ message: 'Starting Dev Container', cancel: () => { } }),
+			preparationProgress: constObservable({ message: 'Starting Dev Container', cancel: () => {} })
 		});
 		const sending = createTestActiveSession('sending', false, { isNewSessionRequestInProgress: constObservable(true) });
 		const view = store.add(instantiationService.createInstance(SessionView, undefined));
@@ -968,37 +1099,68 @@ suite('Sessions - Session View', () => {
 		view.openPane(testPaneOf(createTestActiveSession('next', false)), {});
 		view.openPane(testPaneOf(createTestActiveSession('other', false)), {});
 
-		assert.deepStrictEqual({
-			views: chatViews.map(chatView => ({ kind: chatView.kind, disposed: chatView.disposed })),
-			shown: chatViews.findIndex(chatView => view.element.contains(chatView.element)),
-		}, {
-			// The composers of the sending drafts and the preparation view go with them; the next drafts share a composer of their own.
-			views: [{ kind: 'newSession', disposed: true }, { kind: 'chat', disposed: true }, { kind: 'newSession', disposed: true }, { kind: 'newSession', disposed: false }],
-			shown: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				views: chatViews.map(chatView => ({ kind: chatView.kind, disposed: chatView.disposed })),
+				shown: chatViews.findIndex(chatView => view.element.contains(chatView.element))
+			},
+			{
+				// The composers of the sending drafts and the preparation view go with them; the next drafts share a composer of their own.
+				views: [
+					{ kind: 'newSession', disposed: true },
+					{ kind: 'chat', disposed: true },
+					{ kind: 'newSession', disposed: true },
+					{ kind: 'newSession', disposed: false }
+				],
+				shown: 3
+			}
+		);
 	});
 
 	test('shows the session activity bar in the new-session view and beside existing chats while the session is active', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
-		}());
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
+			})()
+		);
 		// Give the Session Activity Bar an entry, as the desktop Add Tab actions do.
-		instantiationService.stub(IMenuService, new class extends TestMenuService {
-			override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
-				const menu = super.createMenu(id, contextKeyService);
-				return id === Menus.SessionActivityBar
-					? { ...menu, getActions: () => [['navigation', [instantiationService.createInstance(MenuItemAction, { id: 'test.browser', title: 'Browser' }, undefined, undefined, undefined, undefined)]]] }
-					: menu;
-			}
-		}());
+		instantiationService.stub(
+			IMenuService,
+			new (class extends TestMenuService {
+				override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
+					const menu = super.createMenu(id, contextKeyService);
+					return id === Menus.SessionActivityBar
+						? {
+								...menu,
+								getActions: () => [
+									[
+										'navigation',
+										[
+											instantiationService.createInstance(
+												MenuItemAction,
+												{ id: 'test.browser', title: 'Browser' },
+												undefined,
+												undefined,
+												undefined,
+												undefined
+											)
+										]
+									]
+								]
+							}
+						: menu;
+				}
+			})()
+		);
 		instantiationService.stub(ISessionActivityBarActivityService, store.add(new SessionActivityBarActivityService()));
 		const { configurationService, chatViews } = createSessionViewTestServices(store, instantiationService);
 		configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, true);
 		const chatLayout = () => ({
 			width: chatViews.at(-1)?.layouts.at(-1)?.width,
-			headerWidth: view.element.querySelector<HTMLElement>('.session-view-centered-content')?.style.width,
+			headerWidth: view.element.querySelector<HTMLElement>('.session-view-centered-content')?.style.width
 		});
 		const session = createTestActiveSession('draft', false);
 		stubSessionsHostLayout(instantiationService);
@@ -1007,7 +1169,7 @@ suite('Sessions - Session View', () => {
 		store.add(toDisposable(() => view.element.remove()));
 		const activityBars = () => ({
 			standalone: !!view.element.querySelector(':scope > .session-activity-bar:not(.inactive)'),
-			group: !!view.element.querySelector('.chat-group-view > .session-activity-bar:not(.inactive)'),
+			group: !!view.element.querySelector('.chat-group-view > .session-activity-bar:not(.inactive)')
 		});
 
 		view.layout(1000, 600, 0, 0);
@@ -1018,12 +1180,15 @@ suite('Sessions - Session View', () => {
 		view.setActive(false);
 		const inactiveSession = { ...activityBars(), chatLayout: chatLayout() };
 
-		assert.deepStrictEqual({ draft, created, inactiveSession }, {
-			// The chat to the left of the strip's column; the header spans the full width.
-			draft: { standalone: true, group: false, chatLayout: { width: 966, headerWidth: '1000px' } },
-			created: { standalone: false, group: true, chatLayout: { width: 966, headerWidth: '1000px' } },
-			inactiveSession: { standalone: false, group: false, chatLayout: { width: 966, headerWidth: '1000px' } },
-		});
+		assert.deepStrictEqual(
+			{ draft, created, inactiveSession },
+			{
+				// The chat to the left of the strip's column; the header spans the full width.
+				draft: { standalone: true, group: false, chatLayout: { width: 966, headerWidth: '1000px' } },
+				created: { standalone: false, group: true, chatLayout: { width: 966, headerWidth: '1000px' } },
+				inactiveSession: { standalone: false, group: false, chatLayout: { width: 966, headerWidth: '1000px' } }
+			}
+		);
 	});
 
 	test('updates header replacement when chat tab presentation changes', async () => {
@@ -1040,7 +1205,7 @@ suite('Sessions - Session View', () => {
 		const getState = () => ({
 			headerDisplay: view.element.querySelector<HTMLElement>('.session-header-bar')?.style.display,
 			tabBarDisplay: view.element.querySelector<HTMLElement>('.chat-groups-view .session-chat-tabs-bar')?.style.display,
-			tabsReplaceHeader: view.element.classList.contains('tabs-replace-header'),
+			tabsReplaceHeader: view.element.classList.contains('tabs-replace-header')
 		});
 		const setChatTabsMode = async (mode: SessionsChatTabsMode) => {
 			await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, mode);
@@ -1048,7 +1213,7 @@ suite('Sessions - Session View', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([SESSIONS_CHAT_TABS_SETTING]),
 				change: { keys: [SESSIONS_CHAT_TABS_SETTING], overrides: [] },
-				affectsConfiguration: key => key === SESSIONS_CHAT_TABS_SETTING,
+				affectsConfiguration: key => key === SESSIONS_CHAT_TABS_SETTING
 			});
 		};
 
@@ -1063,19 +1228,22 @@ suite('Sessions - Session View', () => {
 		groupsView._setGroupCount(1);
 		await setChatTabsMode(SessionsChatTabsMode.Multiple);
 
-		assert.deepStrictEqual({
-			multiple,
-			single,
-			singleSideBySide,
-			multipleSideBySide,
-			restoredMultiple: getState(),
-		}, {
-			multiple: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true },
-			single: { headerDisplay: '', tabBarDisplay: 'none', tabsReplaceHeader: false },
-			singleSideBySide: { headerDisplay: 'none', tabBarDisplay: 'none', tabsReplaceHeader: false },
-			multipleSideBySide: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true },
-			restoredMultiple: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true },
-		});
+		assert.deepStrictEqual(
+			{
+				multiple,
+				single,
+				singleSideBySide,
+				multipleSideBySide,
+				restoredMultiple: getState()
+			},
+			{
+				multiple: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true },
+				single: { headerDisplay: '', tabBarDisplay: 'none', tabsReplaceHeader: false },
+				singleSideBySide: { headerDisplay: 'none', tabBarDisplay: 'none', tabsReplaceHeader: false },
+				multipleSideBySide: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true },
+				restoredMultiple: { headerDisplay: 'none', tabBarDisplay: '', tabsReplaceHeader: true }
+			}
+		);
 	});
 
 	test('forwards the session grid gap to split chats', async () => {
@@ -1096,17 +1264,20 @@ suite('Sessions - Session View', () => {
 		const snapshot = () => ({
 			hasGaps: view.element.querySelector('.chat-groups-view')?.classList.contains('chat-groups-view-has-gaps'),
 			independentChatGroups: view.element.classList.contains('independent-chat-groups'),
-			gapSashes: view.element.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length,
+			gapSashes: view.element.querySelectorAll(`.${GRID_GAP_SASH_CLASS}`).length
 		});
 		const defaultDensity = snapshot();
 		view.layoutContents(0);
 		const compactDensity = snapshot();
 		view.layoutContents(4);
 
-		assert.deepStrictEqual({ defaultDensity, compactDensity, restoredDefaultDensity: snapshot() }, {
-			defaultDensity: { hasGaps: true, independentChatGroups: true, gapSashes: 1 },
-			compactDensity: { hasGaps: false, independentChatGroups: false, gapSashes: 0 },
-			restoredDefaultDensity: { hasGaps: true, independentChatGroups: true, gapSashes: 1 },
-		});
+		assert.deepStrictEqual(
+			{ defaultDensity, compactDensity, restoredDefaultDensity: snapshot() },
+			{
+				defaultDensity: { hasGaps: true, independentChatGroups: true, gapSashes: 1 },
+				compactDensity: { hasGaps: false, independentChatGroups: false, gapSashes: 0 },
+				restoredDefaultDensity: { hasGaps: true, independentChatGroups: true, gapSashes: 1 }
+			}
+		);
 	});
 });

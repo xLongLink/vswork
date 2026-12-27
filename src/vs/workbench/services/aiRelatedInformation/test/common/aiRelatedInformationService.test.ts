@@ -7,7 +7,12 @@ import assert from 'assert';
 import * as sinon from 'sinon';
 import { AiRelatedInformationService } from '../../common/aiRelatedInformationService.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { CommandInformationResult, IAiRelatedInformationProvider, RelatedInformationType, SettingInformationResult } from '../../common/aiRelatedInformation.js';
+import {
+	CommandInformationResult,
+	IAiRelatedInformationProvider,
+	RelatedInformationType,
+	SettingInformationResult
+} from '../../common/aiRelatedInformation.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -22,7 +27,9 @@ suite('AiRelatedInformationService', () => {
 
 	test('should check if providers are registered', () => {
 		assert.equal(service.isEnabled(), false);
-		store.add(service.registerAiRelatedInformationProvider(RelatedInformationType.CommandInformation, { provideAiRelatedInformation: () => Promise.resolve([]) }));
+		store.add(
+			service.registerAiRelatedInformationProvider(RelatedInformationType.CommandInformation, { provideAiRelatedInformation: () => Promise.resolve([]) })
+		);
 		assert.equal(service.isEnabled(), true);
 	});
 
@@ -58,10 +65,7 @@ suite('AiRelatedInformationService', () => {
 		service.registerAiRelatedInformationProvider(RelatedInformationType.SettingInformation, settingProvider);
 		const result = await service.getRelatedInformation(
 			'query',
-			[
-				RelatedInformationType.CommandInformation,
-				RelatedInformationType.SettingInformation
-			],
+			[RelatedInformationType.CommandInformation, RelatedInformationType.SettingInformation],
 			CancellationToken.None
 		);
 		assert.strictEqual(result.length, 2);
@@ -71,14 +75,15 @@ suite('AiRelatedInformationService', () => {
 
 	test('should return empty array on timeout', async () => {
 		const clock = sinon.useFakeTimers({
-			shouldAdvanceTime: true,
+			shouldAdvanceTime: true
 		});
 		const provider: IAiRelatedInformationProvider = {
-			provideAiRelatedInformation: () => new Promise((resolve) => {
-				setTimeout(() => {
-					resolve([{ type: RelatedInformationType.CommandInformation, command: 'command', weight: 1 }]);
-				}, AiRelatedInformationService.DEFAULT_TIMEOUT + 100);
-			})
+			provideAiRelatedInformation: () =>
+				new Promise(resolve => {
+					setTimeout(() => {
+						resolve([{ type: RelatedInformationType.CommandInformation, command: 'command', weight: 1 }]);
+					}, AiRelatedInformationService.DEFAULT_TIMEOUT + 100);
+				})
 		};
 
 		service.registerAiRelatedInformationProvider(RelatedInformationType.CommandInformation, provider);

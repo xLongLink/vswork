@@ -9,7 +9,20 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { ITelemetryData, ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { IFileMatch, IFileQuery, IRawFileMatch2, ISearchComplete, ISearchCompleteStats, ISearchProgressItem, ISearchQuery, ISearchResultProvider, ISearchService, ITextQuery, QueryType, SearchProviderType } from '../../services/search/common/search.js';
+import {
+	IFileMatch,
+	IFileQuery,
+	IRawFileMatch2,
+	ISearchComplete,
+	ISearchCompleteStats,
+	ISearchProgressItem,
+	ISearchQuery,
+	ISearchResultProvider,
+	ISearchService,
+	ITextQuery,
+	QueryType,
+	SearchProviderType
+} from '../../services/search/common/search.js';
 import { ExtHostContext, ExtHostSearchShape, MainContext, MainThreadSearchShape } from '../common/extHost.protocol.js';
 import { revive } from '../../../base/common/marshalling.js';
 import * as Constants from '../../contrib/search/common/constants.js';
@@ -19,7 +32,6 @@ import { getOrSet } from '../../../base/common/map.js';
 
 @extHostNamedCustomer(MainContext.MainThreadSearch)
 export class MainThreadSearch implements MainThreadSearchShape {
-
 	private readonly _proxy: ExtHostSearchShape;
 	private readonly _searchProvider = new Map<number, RemoteSearchProvider>();
 	private readonly _aiSearchProviderHandles = new Set<number>();
@@ -29,7 +41,7 @@ export class MainThreadSearch implements MainThreadSearchShape {
 		@ISearchService private readonly _searchService: ISearchService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IConfigurationService _configurationService: IConfigurationService,
-		@IContextKeyService protected contextKeyService: IContextKeyService,
+		@IContextKeyService protected contextKeyService: IContextKeyService
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostSearch);
 		this._proxy.$enableExtensionHostSearch();
@@ -99,7 +111,6 @@ export class MainThreadSearch implements MainThreadSearchShape {
 }
 
 class SearchOperation {
-
 	private static _idPool = 0;
 
 	/** File-only matches use URI keys, with shared authority strings when casing must be preserved. */
@@ -138,16 +149,12 @@ class SearchOperation {
 
 		const parsed = URI.parse(key);
 		// URI formatting can normalize drive-letter casing.
-		const preservesComponents = parsed.scheme === resource.scheme
-			&& parsed.path === resource.path
-			&& parsed.query === resource.query
-			&& parsed.fragment === resource.fragment;
+		const preservesComponents =
+			parsed.scheme === resource.scheme && parsed.path === resource.path && parsed.query === resource.query && parsed.fragment === resource.fragment;
 		if (!preservesComponents) {
 			this.matches.set(key, { resource });
 		} else {
-			this.matches.set(key, parsed.authority === resource.authority
-				? undefined
-				: getOrSet(this.authorities, resource.authority, resource.authority));
+			this.matches.set(key, parsed.authority === resource.authority ? undefined : getOrSet(this.authorities, resource.authority, resource.authority));
 		}
 	}
 
@@ -175,7 +182,6 @@ class SearchOperation {
 }
 
 class RemoteSearchProvider implements ISearchResultProvider, IDisposable {
-
 	private readonly _registrations = new DisposableStore();
 	private readonly _searches = new Map<number, SearchOperation>();
 	private cachedAIName: string | undefined;
@@ -219,13 +225,22 @@ class RemoteSearchProvider implements ISearchResultProvider, IDisposable {
 
 		const searchP = this._provideSearchResults(query, search.id, token);
 
-		return Promise.resolve(searchP).then((result: ISearchCompleteStats) => {
-			this._searches.delete(search.id);
-			return { results: search.getResults(), aiKeywords: Array.from(search.keywords), stats: result.stats, limitHit: result.limitHit, messages: result.messages };
-		}, err => {
-			this._searches.delete(search.id);
-			return Promise.reject(err);
-		});
+		return Promise.resolve(searchP).then(
+			(result: ISearchCompleteStats) => {
+				this._searches.delete(search.id);
+				return {
+					results: search.getResults(),
+					aiKeywords: Array.from(search.keywords),
+					stats: result.stats,
+					limitHit: result.limitHit,
+					messages: result.messages
+				};
+			},
+			err => {
+				this._searches.delete(search.id);
+				return Promise.reject(err);
+			}
+		);
 	}
 
 	clearCache(cacheKey: string): Promise<void> {
@@ -242,7 +257,7 @@ class RemoteSearchProvider implements ISearchResultProvider, IDisposable {
 
 		dataOrUri.forEach(result => {
 			if ((<IRawFileMatch2>result).results) {
-				searchOp.addMatch(revive((<IRawFileMatch2>result)));
+				searchOp.addMatch(revive(<IRawFileMatch2>result));
 			} else {
 				searchOp.addFileMatch(URI.revive(<UriComponents>result));
 			}

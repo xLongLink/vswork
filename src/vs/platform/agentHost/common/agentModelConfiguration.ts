@@ -25,14 +25,14 @@ export const CopilotReasoningEffortConfigKey = 'reasoningEffort';
 
 /** The context windows that can be requested without naming a size: a model's standard window, or its largest. */
 export const modelContextTiers = ['default', 'long_context'] as const;
-export type ModelContextTier = typeof modelContextTiers[number];
+export type ModelContextTier = (typeof modelContextTiers)[number];
 
 /** Other keys that carry the same option as a key, which an explicit value of that key supersedes. */
 const modelConfigurationAliasKeys: Readonly<Record<string, readonly string[]>> = {
 	[ContextSizeConfigKey]: [ContextTierConfigKey],
 	[ContextTierConfigKey]: [ContextSizeConfigKey],
 	[ReasoningEffortConfigKey]: [CopilotReasoningEffortConfigKey],
-	[CopilotReasoningEffortConfigKey]: [ReasoningEffortConfigKey],
+	[CopilotReasoningEffortConfigKey]: [ReasoningEffortConfigKey]
 };
 
 export const agentModelConfigurationReportKey = 'vscode.modelConfiguration';
@@ -70,7 +70,10 @@ function isModelConfigurationPrimitive(value: unknown): value is JsonPrimitive {
 }
 
 /** Reads only the current chat's report, including explicit removal across JSON serialization. */
-export function readAgentModelConfigurationReport(config: Readonly<Record<string, unknown>> | undefined, chat: string): IAgentModelConfigurationReport | undefined {
+export function readAgentModelConfigurationReport(
+	config: Readonly<Record<string, unknown>> | undefined,
+	chat: string
+): IAgentModelConfigurationReport | undefined {
 	const reports = config?.[agentModelConfigurationReportKey];
 	const candidate: unknown = isObject(reports) ? Object.entries(reports).find(([key]) => key === chat)?.[1] : undefined;
 	if (!isObject(candidate)) {
@@ -92,7 +95,10 @@ export function readAgentModelConfigurationReport(config: Readonly<Record<string
 			return undefined;
 		}
 		const managedDefaults = fields.managedDefaults;
-		if (managedDefaults !== undefined && (!Array.isArray(managedDefaults) || !managedDefaults.every((key): key is string => typeof key === 'string' && Object.hasOwn(defaults, key)))) {
+		if (
+			managedDefaults !== undefined &&
+			(!Array.isArray(managedDefaults) || !managedDefaults.every((key): key is string => typeof key === 'string' && Object.hasOwn(defaults, key)))
+		) {
 			return undefined;
 		}
 		const choices: Record<string, { values: JsonPrimitive[]; labels?: string[]; descriptions?: string[] }> = {};
@@ -105,15 +111,31 @@ export function readAgentModelConfigurationReport(config: Readonly<Record<string
 					return undefined;
 				}
 				const choice: { values?: unknown; labels?: unknown; descriptions?: unknown } = raw;
-				if (!Array.isArray(choice.values) || !choice.values.every(isModelConfigurationPrimitive)
-					|| (choice.labels !== undefined && (!Array.isArray(choice.labels) || choice.labels.length !== choice.values.length || !choice.labels.every((label): label is string => typeof label === 'string')))
-					|| (choice.descriptions !== undefined && (!Array.isArray(choice.descriptions) || choice.descriptions.length !== choice.values.length || !choice.descriptions.every((description): description is string => typeof description === 'string')))) {
+				if (
+					!Array.isArray(choice.values) ||
+					!choice.values.every(isModelConfigurationPrimitive) ||
+					(choice.labels !== undefined &&
+						(!Array.isArray(choice.labels) ||
+							choice.labels.length !== choice.values.length ||
+							!choice.labels.every((label): label is string => typeof label === 'string'))) ||
+					(choice.descriptions !== undefined &&
+						(!Array.isArray(choice.descriptions) ||
+							choice.descriptions.length !== choice.values.length ||
+							!choice.descriptions.every((description): description is string => typeof description === 'string')))
+				) {
 					return undefined;
 				}
-				choices[key] = { values: choice.values, ...(choice.labels ? { labels: choice.labels } : {}), ...(choice.descriptions ? { descriptions: choice.descriptions } : {}) };
+				choices[key] = {
+					values: choice.values,
+					...(choice.labels ? { labels: choice.labels } : {}),
+					...(choice.descriptions ? { descriptions: choice.descriptions } : {})
+				};
 			}
 		}
-		models.push([id, { defaults, readOnly, ...(managedDefaults !== undefined ? { managedDefaults } : {}), ...(fields.choices !== undefined ? { choices } : {}) }]);
+		models.push([
+			id,
+			{ defaults, readOnly, ...(managedDefaults !== undefined ? { managedDefaults } : {}), ...(fields.choices !== undefined ? { choices } : {}) }
+		]);
 	}
 	let current: ModelSelection | undefined;
 	if (value.current !== undefined) {
@@ -176,32 +198,29 @@ export function createContextSizeConfigSchemaProperty(billing: ICAPIModelBilling
 	const tokenPrices = billing?.tokenPrices;
 	const defaultMax = tokenPrices?.contextMax;
 	const longContextMax = tokenPrices?.longContext?.contextMax;
-	return createContextSizeConfigSchemaPropertyFromLimits(
-		defaultMax,
-		longContextMax,
-		hasLongContextSurcharge(billing) ? defaultMax : longContextMax,
-	);
+	return createContextSizeConfigSchemaPropertyFromLimits(defaultMax, longContextMax, hasLongContextSurcharge(billing) ? defaultMax : longContextMax);
 }
 
 /**
  * Synthesizes the shared context-size picker property from provider-owned limits.
  */
-export function createContextSizeConfigSchemaPropertyFromLimits(defaultMax: number | undefined, longContextMax: number | undefined, selectedDefault = defaultMax): ConfigPropertySchema | undefined {
+export function createContextSizeConfigSchemaPropertyFromLimits(
+	defaultMax: number | undefined,
+	longContextMax: number | undefined,
+	selectedDefault = defaultMax
+): ConfigPropertySchema | undefined {
 	if (!defaultMax || !longContextMax || defaultMax >= longContextMax) {
 		return undefined;
 	}
 
 	return {
 		type: 'number',
-		title: localize('copilot.modelContextSize.title', "Context Size"),
-		description: localize('copilot.modelContextSize.description', "Selects the context window size for this model."),
+		title: localize('copilot.modelContextSize.title', 'Context Size'),
+		description: localize('copilot.modelContextSize.description', 'Selects the context window size for this model.'),
 		default: selectedDefault === longContextMax ? longContextMax : defaultMax,
 		enum: [defaultMax, longContextMax],
 		enumLabels: [formatTokenCount(defaultMax), formatTokenCount(longContextMax)],
-		enumDescriptions: [
-			localize('copilot.modelContextSize.default', "Default"),
-			localize('copilot.modelContextSize.longerSessions', "Longer sessions"),
-		],
+		enumDescriptions: [localize('copilot.modelContextSize.default', 'Default'), localize('copilot.modelContextSize.longerSessions', 'Longer sessions')]
 	};
 }
 

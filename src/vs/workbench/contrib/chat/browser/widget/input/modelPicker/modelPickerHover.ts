@@ -21,7 +21,14 @@ import { defaultButtonStyles } from '../../../../../../../platform/theme/browser
 import { getModelContextWindowTotal, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../../../common/languageModels.js';
 import { formatModelCost, getCreditsPerMillionTokensLabel, getMaxContextLabel, getModelCostMetrics, renderModelDescription } from './modelPickerDetails.js';
 import { MODEL_CONFIG_GROUP_CONTEXT, MODEL_CONFIG_GROUP_EFFORT } from './modelPickerModelConfig.js';
-import { getCategoryLabel, getPriceCategoryLabel, isAutoModel, isHighCostCategory, isHydraFusionModel, isMultiplierPricing } from './modelPickerPresentation.js';
+import {
+	getCategoryLabel,
+	getPriceCategoryLabel,
+	isAutoModel,
+	isHighCostCategory,
+	isHydraFusionModel,
+	isMultiplierPricing
+} from './modelPickerPresentation.js';
 
 const SUPPORTED_CONFIG_GROUPS: readonly string[] = [MODEL_CONFIG_GROUP_EFFORT, MODEL_CONFIG_GROUP_CONTEXT];
 export const HYDRA_FUSION_LEARN_MORE_URL = URI.parse('https://aka.ms/hydrafusion-blog');
@@ -37,7 +44,7 @@ export function getModelHoverContent(
 	isUBB: boolean | undefined,
 	onConfigure: ((group: string, fromKeyboard: boolean) => void) | undefined,
 	openerService: IOpenerService,
-	descriptionOverride?: string,
+	descriptionOverride?: string
 ): IModelPickerHoverContent | undefined {
 	const isAuto = isAutoModel(model);
 	// HydraFusion routes across models like Auto, so it is presented the same way: its detail
@@ -65,7 +72,7 @@ export function getModelHoverContent(
 		tags.appendChild(badge);
 	}
 	if (promo) {
-		const discountLabel = localize('chat.promo.discountBadge', "{0}% discount", promo.discountPercent);
+		const discountLabel = localize('chat.promo.discountBadge', '{0}% discount', promo.discountPercent);
 		tags.appendChild(dom.$('span.chat-model-hover-price-badge', undefined, discountLabel));
 	}
 	if (tags.childElementCount > 0) {
@@ -109,16 +116,16 @@ export function getModelHoverContent(
 					row.appendChild(dom.$('span.chat-model-hover-cost-value.empty'));
 					return;
 				}
-				row.appendChild(dom.$('span.chat-model-hover-cost-value', undefined,
-					dom.$('span.chat-model-hover-cost-number', undefined, formatModelCost(cost)),
-				));
+				row.appendChild(
+					dom.$('span.chat-model-hover-cost-value', undefined, dom.$('span.chat-model-hover-cost-number', undefined, formatModelCost(cost)))
+				);
 			};
 
 			const headerRow = dom.$('.chat-model-hover-cost-row.header');
 			headerRow.appendChild(dom.$('span.chat-model-hover-cost-heading', undefined, getCreditsPerMillionTokensLabel()));
 			if (hasLongContext) {
-				headerRow.appendChild(dom.$('span.chat-model-hover-cost-value.subheader', undefined, localize('models.defaultContext', "Default")));
-				headerRow.appendChild(dom.$('span.chat-model-hover-cost-value.subheader', undefined, localize('models.longContext', "Long Context")));
+				headerRow.appendChild(dom.$('span.chat-model-hover-cost-value.subheader', undefined, localize('models.defaultContext', 'Default')));
+				headerRow.appendChild(dom.$('span.chat-model-hover-cost-value.subheader', undefined, localize('models.longContext', 'Long Context')));
 			} else {
 				headerRow.appendChild(dom.$('span.chat-model-hover-cost-value.subheader'));
 			}
@@ -151,7 +158,12 @@ export function getModelHoverContent(
 	const tooltip = descriptionOverride ?? model.metadata.tooltip;
 	const description = tooltip && !repeatsMessageBanner(model, tooltip) ? tooltip : undefined;
 	if (!costInfoRendered && (description || isHydraFusionModel(model))) {
-		const { element, learnMoreLink } = renderModelDescription(description ?? '', openerService, disposables, isHydraFusionModel(model) ? HYDRA_FUSION_LEARN_MORE_URL : undefined);
+		const { element, learnMoreLink } = renderModelDescription(
+			description ?? '',
+			openerService,
+			disposables,
+			isHydraFusionModel(model) ? HYDRA_FUSION_LEARN_MORE_URL : undefined
+		);
 		element.classList.add('chat-model-hover-description');
 		container.appendChild(element);
 		if (learnMoreLink) {
@@ -173,8 +185,17 @@ export function getModelHoverContent(
 		const configButtons: { group: string; label: string }[] = [];
 		const seenGroups = new Set<string>();
 		for (const propSchema of Object.values(model.metadata.configurationSchema.properties)) {
-			if (propSchema.enum && propSchema.enum.length >= 2 && propSchema.group && SUPPORTED_CONFIG_GROUPS.includes(propSchema.group) && !seenGroups.has(propSchema.group)) {
-				const label = isAuto && propSchema.group === MODEL_CONFIG_GROUP_EFFORT && !model.metadata.autoModelFusion ? localize('models.optimizeFor', "Optimize for") : propSchema.title ?? propSchema.description;
+			if (
+				propSchema.enum &&
+				propSchema.enum.length >= 2 &&
+				propSchema.group &&
+				SUPPORTED_CONFIG_GROUPS.includes(propSchema.group) &&
+				!seenGroups.has(propSchema.group)
+			) {
+				const label =
+					isAuto && propSchema.group === MODEL_CONFIG_GROUP_EFFORT && !model.metadata.autoModelFusion
+						? localize('models.optimizeFor', 'Optimize for')
+						: (propSchema.title ?? propSchema.description);
 				if (label) {
 					seenGroups.add(propSchema.group);
 					configButtons.push({ group: propSchema.group, label });
@@ -183,14 +204,16 @@ export function getModelHoverContent(
 		}
 		if (configButtons.length > 0) {
 			const configRow = dom.$('.chat-model-hover-configurable');
-			configRow.appendChild(dom.$('span.chat-model-hover-configurable-label', undefined, localize('models.configurable', "Configurable")));
+			configRow.appendChild(dom.$('span.chat-model-hover-configurable-label', undefined, localize('models.configurable', 'Configurable')));
 			const buttonsContainer = dom.$('.chat-model-hover-configurable-buttons');
 			for (const { group, label } of configButtons) {
-				const button = disposables.add(new Button(buttonsContainer, {
-					...defaultButtonStyles,
-					secondary: true,
-					title: label,
-				}));
+				const button = disposables.add(
+					new Button(buttonsContainer, {
+						...defaultButtonStyles,
+						secondary: true,
+						title: label
+					})
+				);
 				button.label = label;
 				disposables.add(button.onDidClick(e => onConfigure?.(group, dom.isKeyboardEvent(e))));
 				tabbableElements.push(button.element);
@@ -219,19 +242,29 @@ export function repeatsMessageBanner(model: ILanguageModelChatMetadataAndIdentif
  * Builds one bordered message banner (an icon plus a rendered markdown message)
  * for the warning, info and promo notices shown at the top of the hover.
  */
-export function createMessageBanner(message: string, className: string, icon: ThemeIcon, disposables: DisposableStore, openerService: IOpenerService): HTMLElement {
+export function createMessageBanner(
+	message: string,
+	className: string,
+	icon: ThemeIcon,
+	disposables: DisposableStore,
+	openerService: IOpenerService
+): HTMLElement {
 	const banner = dom.$(`.${className}`);
 	banner.appendChild(renderIcon(icon));
 	const markdown = new MarkdownString(message, { isTrusted: false, supportThemeIcons: true });
-	const rendered = disposables.add(renderMarkdown(markdown, {
-		actionHandler: link => { void openerService.open(link, { allowCommands: false, fromUserGesture: true }); },
-	}));
+	const rendered = disposables.add(
+		renderMarkdown(markdown, {
+			actionHandler: link => {
+				void openerService.open(link, { allowCommands: false, fromUserGesture: true });
+			}
+		})
+	);
 	banner.appendChild(rendered.element);
 	return banner;
 }
 
 function appendCostSection(container: HTMLElement, pricing: string): void {
 	const costSection = dom.$('.chat-model-hover-cost');
-	costSection.appendChild(dom.$('span', undefined, localize('models.cost', "Cost: {0}", pricing)));
+	costSection.appendChild(dom.$('span', undefined, localize('models.cost', 'Cost: {0}', pricing)));
 	container.appendChild(costSection);
 }

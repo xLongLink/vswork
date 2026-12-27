@@ -34,7 +34,14 @@ import { ITextFileService, isTextFileEditorModel, stringToSnapshot } from '../..
 import { IAiEditTelemetryService } from '../../../editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { IChatService } from '../../common/chatService/chatService.js';
-import { ChatEditKind, IModifiedEntryTelemetryInfo, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ISnapshotEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	ChatEditKind,
+	IModifiedEntryTelemetryInfo,
+	IModifiedFileEntry,
+	IModifiedFileEntryEditorIntegration,
+	ISnapshotEntry,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';
 import { ChatEditingCodeEditorIntegration } from './chatEditingCodeEditorIntegration.js';
 import { ChatEditingCustomTextEditorIntegration } from './chatEditingCustomTextEditorIntegration.js';
@@ -48,7 +55,6 @@ interface IMultiDiffEntryDelegate {
 }
 
 export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifiedFileEntry implements IModifiedFileEntry {
-
 	readonly initialContent: string;
 
 	readonly originalModel: ITextModel;
@@ -104,7 +110,7 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 		@IUndoRedoService undoRedoService: IUndoRedoService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService,
-		@IEditorWorkerService private readonly _editorWorkerService: IEditorWorkerService,
+		@IEditorWorkerService private readonly _editorWorkerService: IEditorWorkerService
 	) {
 		super(
 			resourceRef.object.textEditorModel.uri,
@@ -116,7 +122,7 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 			fileService,
 			undoRedoService,
 			instantiationService,
-			aiEditTelemetryService,
+			aiEditTelemetryService
 		);
 
 		this._docFileEditorModel = this._register(resourceRef).object;
@@ -124,32 +130,43 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 		this.originalURI = ChatEditingTextModelContentProvider.getFileURI(telemetryInfo.sessionResource, this.entryId, this.modifiedURI.path);
 
 		this.initialContent = initialContent ?? this.modifiedModel.getValue();
-		const docSnapshot = this.originalModel = this._register(
+		const docSnapshot = (this.originalModel = this._register(
 			modelService.createModel(
 				createTextBufferFactoryFromSnapshot(initialContent !== undefined ? stringToSnapshot(initialContent) : this.modifiedModel.createSnapshot()),
 				languageService.createById(this.modifiedModel.getLanguageId()),
 				this.originalURI,
 				false
 			)
+		));
+
+		this._textModelChangeService = this._register(
+			instantiationService.createInstance(
+				ChatEditingTextModelChangeService,
+				this.originalModel,
+				this.modifiedModel,
+				this._stateObs,
+				() => this._isExternalEditInProgress
+			)
 		);
 
-		this._textModelChangeService = this._register(instantiationService.createInstance(ChatEditingTextModelChangeService,
-			this.originalModel, this.modifiedModel, this._stateObs, () => this._isExternalEditInProgress));
+		this._register(
+			this._textModelChangeService.onDidAcceptOrRejectAllHunks(action => {
+				this._stateObs.set(action, undefined);
+				this._notifySessionAction(action === ModifiedFileEntryState.Accepted ? 'accepted' : 'rejected');
+			})
+		);
 
-		this._register(this._textModelChangeService.onDidAcceptOrRejectAllHunks(action => {
-			this._stateObs.set(action, undefined);
-			this._notifySessionAction(action === ModifiedFileEntryState.Accepted ? 'accepted' : 'rejected');
-		}));
-
-		this._register(this._textModelChangeService.onDidAcceptOrRejectLines(action => {
-			this._notifyAction({
-				kind: 'chatEditingHunkAction',
-				uri: this.modifiedURI,
-				outcome: action.state,
-				languageId: this.modifiedModel.getLanguageId(),
-				...action
-			});
-		}));
+		this._register(
+			this._textModelChangeService.onDidAcceptOrRejectLines(action => {
+				this._notifyAction({
+					kind: 'chatEditingHunkAction',
+					uri: this.modifiedURI,
+					outcome: action.state,
+					languageId: this.modifiedModel.getLanguageId(),
+					...action
+				});
+			})
+		);
 
 		// Create a reference to this model to avoid it being disposed from under our nose
 		(async () => {
@@ -161,25 +178,29 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 			this._register(reference);
 		})();
 
-		this._register(this._textModelChangeService.onDidUserEditModel(() => {
-			this._userEditScheduler.schedule();
-			const didResetToOriginalContent = this.modifiedModel.getValue() === this.initialContent;
-			if (this._stateObs.get() === ModifiedFileEntryState.Modified && didResetToOriginalContent && this._rejectsWhenResetToInitialContent()) {
-				this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
-			}
-		}));
+		this._register(
+			this._textModelChangeService.onDidUserEditModel(() => {
+				this._userEditScheduler.schedule();
+				const didResetToOriginalContent = this.modifiedModel.getValue() === this.initialContent;
+				if (this._stateObs.get() === ModifiedFileEntryState.Modified && didResetToOriginalContent && this._rejectsWhenResetToInitialContent()) {
+					this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
+				}
+			})
+		);
 
 		const resourceFilter = this._register(new MutableDisposable());
-		this._register(autorun(r => {
-			const inProgress = this._waitsForLastEdits.read(r);
-			if (inProgress) {
-				const res = this._lastModifyingResponseObs.read(r);
-				const req = res && res.session.getRequests().find(value => value.id === res.requestId);
-				resourceFilter.value = markerService.installResourceFilter(this.modifiedURI, req?.message.text || localize('default', "Chat Edits"));
-			} else {
-				resourceFilter.clear();
-			}
-		}));
+		this._register(
+			autorun(r => {
+				const inProgress = this._waitsForLastEdits.read(r);
+				if (inProgress) {
+					const res = this._lastModifyingResponseObs.read(r);
+					const req = res && res.session.getRequests().find(value => value.id === res.requestId);
+					resourceFilter.value = markerService.installResourceFilter(this.modifiedURI, req?.message.text || localize('default', 'Chat Edits'));
+				} else {
+					resourceFilter.clear();
+				}
+			})
+		);
 	}
 
 	getDiffInfo(): Promise<IDocumentDiff> {
@@ -187,19 +208,28 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 	}
 
 	equalsSnapshot(snapshot: ISnapshotEntry | undefined): boolean {
-		return !!snapshot &&
+		return (
+			!!snapshot &&
 			isEqual(this.modifiedURI, snapshot.resource) &&
 			this.modifiedModel.getLanguageId() === snapshot.languageId &&
 			this.originalModel.getValue() === snapshot.original &&
 			this.modifiedModel.getValue() === snapshot.current &&
-			this.state.get() === snapshot.state;
+			this.state.get() === snapshot.state
+		);
 	}
 
 	createSnapshot(chatSessionResource: URI, requestId: string | undefined, undoStop: string | undefined): ISnapshotEntry {
 		return {
 			resource: this.modifiedURI,
 			languageId: this.modifiedModel.getLanguageId(),
-			snapshotUri: ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(chatSessionResource, requestId, undoStop, this.modifiedURI.path, this.modifiedURI.scheme, this.modifiedURI.authority),
+			snapshotUri: ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(
+				chatSessionResource,
+				requestId,
+				undoStop,
+				this.modifiedURI.path,
+				this.modifiedURI.scheme,
+				this.modifiedURI.authority
+			),
 			original: this.originalModel.getValue(),
 			current: this.modifiedModel.getValue(),
 			state: this.state.get(),
@@ -250,15 +280,20 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 
 	protected override _createUndoRedoElement(response: IChatResponseModel): IUndoRedoElement {
 		const request = response.session.getRequests().find(req => req.id === response.requestId);
-		const label = request?.message.text ? localize('chatEditing1', "Chat Edit: '{0}'", request.message.text) : localize('chatEditing2', "Chat Edit");
+		const label = request?.message.text ? localize('chatEditing1', "Chat Edit: '{0}'", request.message.text) : localize('chatEditing2', 'Chat Edit');
 		return new SingleModelEditStackElement(label, 'chat.edit', this.modifiedModel, null);
 	}
 
-	async acceptAgentEdits(resource: URI, textEdits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata): Promise<void> {
-
+	async acceptAgentEdits(
+		resource: URI,
+		textEdits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel | undefined,
+		metadata: IChatEditMetadata
+	): Promise<void> {
 		const result = await this._textModelChangeService.acceptAgentEdits(resource, textEdits, isLastEdits, responseModel, metadata);
 
-		transaction((tx) => {
+		transaction(tx => {
 			this._waitsForLastEdits.set(!isLastEdits, tx);
 			this._stateObs.set(ModifiedFileEntryState.Modified, tx);
 
@@ -272,7 +307,7 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 		if (isLastEdits && this._shouldAutoSave()) {
 			await this._textFileService.save(this.modifiedModel.uri, {
 				reason: SaveReason.AUTO,
-				skipSaveParticipants: true,
+				skipSaveParticipants: true
 			});
 		}
 	}
@@ -334,12 +369,7 @@ export class ChatEditingModifiedDocumentEntry extends AbstractChatEditingModifie
 	}
 
 	async computeEditsFromSnapshots(beforeSnapshot: string, afterSnapshot: string): Promise<(TextEdit | ICellEditOperation)[]> {
-		const stringEdit = await this._editorWorkerService.computeStringEditFromDiff(
-			beforeSnapshot,
-			afterSnapshot,
-			{ maxComputationTimeMs: 5000 },
-			'advanced'
-		);
+		const stringEdit = await this._editorWorkerService.computeStringEditFromDiff(beforeSnapshot, afterSnapshot, { maxComputationTimeMs: 5000 }, 'advanced');
 
 		const editorTextEdit = EditorTextEdit.fromStringEdit(stringEdit, new StringText(beforeSnapshot));
 		return editorTextEdit.replacements.slice();

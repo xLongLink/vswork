@@ -63,7 +63,7 @@ export function getAccessibleOutputProvider(editorService: IEditorService) {
 		if (!outputContent) {
 			return undefined;
 		}
-		const cellHeader = localize('notebook.accessibleView.cellOutputHeader', "Cell {0} of {1}", cellIndex + 1, notebookViewModel.viewCells.length);
+		const cellHeader = localize('notebook.accessibleView.cellOutputHeader', 'Cell {0} of {1}', cellIndex + 1, notebookViewModel.viewCells.length);
 		return `${cellHeader}\n${outputContent}`;
 	};
 
@@ -76,11 +76,12 @@ export function getAccessibleOutputProvider(editorService: IEditorService) {
 
 	const navigate = (step: 1 | -1): string | undefined => {
 		const currentIndex = getCurrentCellIndex();
-		const startIndex = currentIndex >= 0
-			? currentIndex + step
-			: step > 0
-				? Math.max(0, lastKnownCellIndex)
-				: Math.min(lastKnownCellIndex - 1, notebookViewModel.viewCells.length - 1);
+		const startIndex =
+			currentIndex >= 0
+				? currentIndex + step
+				: step > 0
+					? Math.max(0, lastKnownCellIndex)
+					: Math.min(lastKnownCellIndex - 1, notebookViewModel.viewCells.length - 1);
 
 		for (let i = startIndex; i >= 0 && i < notebookViewModel.viewCells.length; i += step) {
 			const content = formatCellOutput(i);
@@ -131,7 +132,6 @@ export function getAccessibleOutputProvider(editorService: IEditorService) {
 		undefined,
 		undefined,
 		() => navigate(1),
-		() => navigate(-1),
+		() => navigate(-1)
 	);
 }
-

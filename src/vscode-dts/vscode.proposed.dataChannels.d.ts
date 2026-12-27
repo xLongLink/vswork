@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export namespace env {
 		export function getDataChannel<T>(channelId: string): DataChannel<T>;
 	}

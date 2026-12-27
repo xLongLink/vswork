@@ -44,7 +44,7 @@ function scheduleTableScan(table: ITableScrollable): void {
 		table.pending.delete(table);
 	}
 	if (!pending) {
-		const tables = pending = new Set<ITableScrollable>();
+		const tables = (pending = new Set<ITableScrollable>());
 		pendingTableScans.set(targetWindow, tables);
 		let measurements: ITableMeasurement[] = [];
 		dom.measure(targetWindow, () => {
@@ -77,7 +77,7 @@ function measureTable(table: ITableScrollable): ITableMeasurement {
 	return {
 		table,
 		dimensions: { width: container.clientWidth, scrollWidth: container.scrollWidth, height: container.clientHeight, scrollHeight: container.scrollHeight },
-		position: { scrollLeft: container.scrollLeft, scrollTop: container.scrollTop },
+		position: { scrollLeft: container.scrollLeft, scrollTop: container.scrollTop }
 	};
 }
 
@@ -114,10 +114,13 @@ export function wrapTablesWithScrollable(domNode: HTMLElement, layoutParticipant
 		const nextSibling = table.nextSibling;
 		const tableContainer = document.createElement('div');
 		tableContainer.appendChild(table); // moves table out of DOM
-		const scrollable = store.add(new DomScrollableElement(tableContainer, { // moves tableContainer into scrollNode
-			vertical: ScrollbarVisibility.Hidden,
-			horizontal: ScrollbarVisibility.Auto,
-		}));
+		const scrollable = store.add(
+			new DomScrollableElement(tableContainer, {
+				// moves tableContainer into scrollNode
+				vertical: ScrollbarVisibility.Hidden,
+				horizontal: ScrollbarVisibility.Auto
+			})
+		);
 		const scrollNode = scrollable.getDomNode();
 		scrollNode.classList.add('rendered-markdown-table-scroll-wrapper');
 		parent?.insertBefore(scrollNode, nextSibling);
@@ -127,11 +130,13 @@ export function wrapTablesWithScrollable(domNode: HTMLElement, layoutParticipant
 		}
 
 		const tableScrollable: ITableScrollable = { container: tableContainer, scrollable, pending: undefined, disposed: false };
-		store.add(toDisposable(() => {
-			tableScrollable.disposed = true;
-			tableScrollable.pending?.delete(tableScrollable);
-			tableScrollable.pending = undefined;
-		}));
+		store.add(
+			toDisposable(() => {
+				tableScrollable.disposed = true;
+				tableScrollable.pending?.delete(tableScrollable);
+				tableScrollable.pending = undefined;
+			})
+		);
 		layoutParticipants.value.add(() => scheduleTableScan(tableScrollable));
 		scheduleTableScan(tableScrollable);
 	}
@@ -151,37 +156,43 @@ function makeTableKeyboardAccessible(scrollable: DomScrollableElement, tableCont
 			scrollNode.removeAttribute('aria-label');
 		}
 	};
-	store.add(scrollable.onScroll(e => {
-		if (e.widthChanged || e.scrollWidthChanged) {
-			updateAccessibility();
-		}
-	}));
+	store.add(
+		scrollable.onScroll(e => {
+			if (e.widthChanged || e.scrollWidthChanged) {
+				updateAccessibility();
+			}
+		})
+	);
 	// Focusing a nested link can scroll the table without updating the scrollbar.
-	store.add(dom.addDisposableListener(tableContainer, dom.EventType.SCROLL, () => {
-		scrollable.setScrollPosition({ scrollLeft: tableContainer.scrollLeft });
-	}));
-	store.add(dom.addDisposableListener(scrollNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-		if (e.target !== scrollNode || scrollNode.tabIndex !== 0) {
-			return;
-		}
-		const event = new StandardKeyboardEvent(e);
-		const { scrollLeft } = tableContainer;
-		let nextScrollLeft: number;
-		if (event.equals(KeyCode.LeftArrow)) {
-			nextScrollLeft = scrollLeft - TABLE_SCROLL_STEP;
-		} else if (event.equals(KeyCode.RightArrow)) {
-			nextScrollLeft = scrollLeft + TABLE_SCROLL_STEP;
-		} else if (event.equals(KeyCode.Home)) {
-			nextScrollLeft = 0;
-		} else if (event.equals(KeyCode.End)) {
-			nextScrollLeft = scrollable.getScrollDimensions().scrollWidth;
-		} else {
-			return;
-		}
-		e.preventDefault();
-		e.stopPropagation();
-		scrollable.setScrollPosition({ scrollLeft: nextScrollLeft });
-	}));
+	store.add(
+		dom.addDisposableListener(tableContainer, dom.EventType.SCROLL, () => {
+			scrollable.setScrollPosition({ scrollLeft: tableContainer.scrollLeft });
+		})
+	);
+	store.add(
+		dom.addDisposableListener(scrollNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+			if (e.target !== scrollNode || scrollNode.tabIndex !== 0) {
+				return;
+			}
+			const event = new StandardKeyboardEvent(e);
+			const { scrollLeft } = tableContainer;
+			let nextScrollLeft: number;
+			if (event.equals(KeyCode.LeftArrow)) {
+				nextScrollLeft = scrollLeft - TABLE_SCROLL_STEP;
+			} else if (event.equals(KeyCode.RightArrow)) {
+				nextScrollLeft = scrollLeft + TABLE_SCROLL_STEP;
+			} else if (event.equals(KeyCode.Home)) {
+				nextScrollLeft = 0;
+			} else if (event.equals(KeyCode.End)) {
+				nextScrollLeft = scrollable.getScrollDimensions().scrollWidth;
+			} else {
+				return;
+			}
+			e.preventDefault();
+			e.stopPropagation();
+			scrollable.setScrollPosition({ scrollLeft: nextScrollLeft });
+		})
+	);
 	updateAccessibility();
 }
 

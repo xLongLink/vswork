@@ -37,7 +37,7 @@ type TargetRect = {
 const enum Constants {
 	PointerSize = 3,
 	HoverBorderWidth = 2,
-	HoverWindowEdgeMargin = 2,
+	HoverWindowEdgeMargin = 2
 }
 
 export class HoverWidget extends Widget implements IHoverWidget {
@@ -76,24 +76,42 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		return dom.getWindow(this._target.targetElements[0]).document.documentElement;
 	}
 
-	get isDisposed(): boolean { return this._isDisposed; }
-	get isMouseIn(): boolean { return this._lockMouseTracker.isMouseIn; }
-	get domNode(): HTMLElement { return this._hover.containerDomNode; }
+	get isDisposed(): boolean {
+		return this._isDisposed;
+	}
+	get isMouseIn(): boolean {
+		return this._lockMouseTracker.isMouseIn;
+	}
+	get domNode(): HTMLElement {
+		return this._hover.containerDomNode;
+	}
 
 	private readonly _onDispose = this._register(new Emitter<void>());
-	get onDispose(): Event<void> { return this._onDispose.event; }
+	get onDispose(): Event<void> {
+		return this._onDispose.event;
+	}
 	private readonly _onRequestLayout = this._register(new Emitter<void>());
-	get onRequestLayout(): Event<void> { return this._onRequestLayout.event; }
+	get onRequestLayout(): Event<void> {
+		return this._onRequestLayout.event;
+	}
 
-	get anchor(): AnchorPosition { return this._hoverPosition === HoverPosition.BELOW ? AnchorPosition.BELOW : AnchorPosition.ABOVE; }
-	get x(): number { return this._x; }
-	get y(): number { return this._y; }
+	get anchor(): AnchorPosition {
+		return this._hoverPosition === HoverPosition.BELOW ? AnchorPosition.BELOW : AnchorPosition.ABOVE;
+	}
+	get x(): number {
+		return this._x;
+	}
+	get y(): number {
+		return this._y;
+	}
 
 	/**
 	 * Whether the hover is "locked" by holding the alt/option key. When locked, the hover will not
 	 * hide and can be hovered regardless of whether the `hideOnHover` hover option is set.
 	 */
-	get isLocked(): boolean { return this._isLocked; }
+	get isLocked(): boolean {
+		return this._isLocked;
+	}
 	set isLocked(value: boolean) {
 		if (this._isLocked === value) {
 			return;
@@ -168,11 +186,12 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		}
 
 		// Default to position above when the position is unspecified or a mouse event
-		this._hoverPosition = options.position?.hoverPosition === undefined
-			? HoverPosition.ABOVE
-			: isNumber(options.position.hoverPosition)
-				? options.position.hoverPosition
-				: HoverPosition.BELOW;
+		this._hoverPosition =
+			options.position?.hoverPosition === undefined
+				? HoverPosition.ABOVE
+				: isNumber(options.position.hoverPosition)
+					? options.position.hoverPosition
+					: HoverPosition.BELOW;
 		this._requestedHoverPosition = this._hoverPosition;
 
 		// Don't allow mousedown out of the widget, otherwise preventDefault will call and text will
@@ -197,7 +216,6 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		if (typeof options.content === 'string') {
 			contentsElement.textContent = options.content;
 			contentsElement.style.whiteSpace = 'pre-wrap';
-
 		} else if (dom.isHTMLElement(options.content)) {
 			contentsElement.appendChild(options.content);
 			contentsElement.classList.add('html-hover-contents');
@@ -209,19 +227,20 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			});
 			resizeObserver.observe(contentsElement);
 			this._register(toDisposable(() => resizeObserver.disconnect()));
-
 		} else {
 			const markdown = options.content;
 
-			const { element } = this._register(this._markdownRenderer.render(markdown, {
-				actionHandler: this._linkHandler,
-				asyncRenderCallback: () => {
-					contentsElement.classList.add('code-hover-contents');
-					this.layout();
-					// This changes the dimensions of the hover so trigger a layout
-					this._onRequestLayout.fire();
-				}
-			}));
+			const { element } = this._register(
+				this._markdownRenderer.render(markdown, {
+					actionHandler: this._linkHandler,
+					asyncRenderCallback: () => {
+						contentsElement.classList.add('code-hover-contents');
+						this.layout();
+						// This changes the dimensions of the hover so trigger a layout
+						this._onRequestLayout.fire();
+					}
+				})
+			);
 			contentsElement.appendChild(element);
 		}
 		rowElement.appendChild(contentsElement);
@@ -233,15 +252,21 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			options.actions.forEach(action => {
 				const keybinding = this._keybindingService.lookupKeybinding(action.commandId);
 				const keybindingLabel = keybinding ? keybinding.getLabel() : null;
-				this._register(HoverAction.render(actionsElement, {
-					label: action.label,
-					commandId: action.commandId,
-					run: e => {
-						action.run(e);
-						this.dispose();
-					},
-					iconClass: action.iconClass
-				}, keybindingLabel));
+				this._register(
+					HoverAction.render(
+						actionsElement,
+						{
+							label: action.label,
+							commandId: action.commandId,
+							run: e => {
+								action.run(e);
+								this.dispose();
+							},
+							iconClass: action.iconClass
+						},
+						keybindingLabel
+					)
+				);
 			});
 			statusBarElement.appendChild(actionsElement);
 			this._hover.containerDomNode.appendChild(statusBarElement);
@@ -262,8 +287,9 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			if (options.persistence?.hideOnHover === undefined) {
 				// When unset, will default to true when it's a string or when it's markdown that
 				// appears to have a link using a naive check for '](' and '</a>'
-				hideOnHover = typeof options.content === 'string' ||
-					isMarkdownString(options.content) && !options.content.value.includes('](') && !options.content.value.includes('</a>');
+				hideOnHover =
+					typeof options.content === 'string' ||
+					(isMarkdownString(options.content) && !options.content.value.includes('](') && !options.content.value.includes('</a>'));
 			} else {
 				// It's set explicitly
 				hideOnHover = options.persistence.hideOnHover;
@@ -283,12 +309,14 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		if (!hideOnHover) {
 			mouseTrackerTargets.push(this._hoverContainer);
 		}
-		const mouseTracker = this._mouseTracker = this._register(new CompositeMouseTracker(mouseTrackerTargets));
-		this._register(mouseTracker.onMouseOut(() => {
-			if (!this._isLocked) {
-				this.dispose();
-			}
-		}));
+		const mouseTracker = (this._mouseTracker = this._register(new CompositeMouseTracker(mouseTrackerTargets)));
+		this._register(
+			mouseTracker.onMouseOut(() => {
+				if (!this._isLocked) {
+					this.dispose();
+				}
+			})
+		);
 
 		// Setup another mouse tracker when hideOnHover is set in order to track the hover as well
 		// when it is locked. This ensures the hover will hide on mouseout after alt has been
@@ -296,11 +324,13 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		if (hideOnHover) {
 			const mouseTracker2Targets = [...this._target.targetElements, this._hoverContainer];
 			this._lockMouseTracker = this._register(new CompositeMouseTracker(mouseTracker2Targets));
-			this._register(this._lockMouseTracker.onMouseOut(() => {
-				if (!this._isLocked) {
-					this.dispose();
-				}
-			}));
+			this._register(
+				this._lockMouseTracker.onMouseOut(() => {
+					if (!this._isLocked) {
+						this.dispose();
+					}
+				})
+			);
 		} else {
 			this._lockMouseTracker = mouseTracker;
 		}
@@ -318,14 +348,18 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			const afterContainerFocusElement = dom.append(this._hoverContainer, $('div'));
 			beforeContainerFocusElement.tabIndex = 0;
 			afterContainerFocusElement.tabIndex = 0;
-			this._register(dom.addDisposableListener(afterContainerFocusElement, 'focus', (e) => {
-				firstContainerFocusElement.focus();
-				e.preventDefault();
-			}));
-			this._register(dom.addDisposableListener(beforeContainerFocusElement, 'focus', (e) => {
-				(this.findLastFocusableChild(firstContainerFocusElement) ?? firstContainerFocusElement).focus();
-				e.preventDefault();
-			}));
+			this._register(
+				dom.addDisposableListener(afterContainerFocusElement, 'focus', e => {
+					firstContainerFocusElement.focus();
+					e.preventDefault();
+				})
+			);
+			this._register(
+				dom.addDisposableListener(beforeContainerFocusElement, 'focus', e => {
+					(this.findLastFocusableChild(firstContainerFocusElement) ?? firstContainerFocusElement).focus();
+					e.preventDefault();
+				})
+			);
 		}
 	}
 
@@ -353,9 +387,13 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		this._lockMouseTracker.enableMouseOutSuppression();
 		container.appendChild(this._hoverContainer);
 		const hoverFocused = this._hoverContainer.contains(this._hoverContainer.ownerDocument.activeElement);
-		const accessibleViewHint = hoverFocused && getHoverAccessibleViewHint(this._configurationService.getValue('accessibility.verbosity.hover') === true && this._accessibilityService.isScreenReaderOptimized(), this._keybindingService.lookupKeybinding('editor.action.accessibleView')?.getAriaLabel());
+		const accessibleViewHint =
+			hoverFocused &&
+			getHoverAccessibleViewHint(
+				this._configurationService.getValue('accessibility.verbosity.hover') === true && this._accessibilityService.isScreenReaderOptimized(),
+				this._keybindingService.lookupKeybinding('editor.action.accessibleView')?.getAriaLabel()
+			);
 		if (accessibleViewHint) {
-
 			status(accessibleViewHint);
 		}
 		this.layout();
@@ -388,7 +426,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 				top: Math.max(top, clip.top),
 				right: Math.min(right, clip.right),
 				bottom: Math.min(bottom, clip.bottom),
-				left: Math.max(left, clip.left),
+				left: Math.max(left, clip.left)
 			};
 			// Keep the whole target when none of it is visible
 			if (visible.left <= visible.right && visible.top <= visible.bottom) {
@@ -399,10 +437,15 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		const height = bottom - top;
 
 		const targetRect: TargetRect = {
-			top, right, bottom, left, width, height,
+			top,
+			right,
+			bottom,
+			left,
+			width,
+			height,
 			center: {
-				x: left + (width / 2),
-				y: top + (height / 2)
+				x: left + width / 2,
+				y: top + height / 2
 			}
 		};
 
@@ -443,8 +486,8 @@ export class HoverWidget extends Widget implements IHoverWidget {
 					break;
 			}
 
-			targetRect.center.x = targetRect.left + (width / 2);
-			targetRect.center.y = targetRect.top + (height / 2);
+			targetRect.center.x = targetRect.left + width / 2;
+			targetRect.center.y = targetRect.top + height / 2;
 		}
 
 		this.computeXCordinate(targetRect);
@@ -471,21 +514,15 @@ export class HoverWidget extends Widget implements IHoverWidget {
 
 		if (this._target.x !== undefined) {
 			this._x = this._target.x;
-		}
-
-		else if (this._hoverPosition === HoverPosition.RIGHT) {
+		} else if (this._hoverPosition === HoverPosition.RIGHT) {
 			this._x = target.right;
-		}
-
-		else if (this._hoverPosition === HoverPosition.LEFT) {
+		} else if (this._hoverPosition === HoverPosition.LEFT) {
 			this._x = target.left - hoverWidth;
-		}
-
-		else {
+		} else {
 			if (this._anchorAlignment === AnchorAlignment.RIGHT) {
 				this._x = target.right - hoverWidth;
 			} else if (this._hoverPointer) {
-				this._x = target.center.x - (this._hover.containerDomNode.clientWidth / 2);
+				this._x = target.center.x - this._hover.containerDomNode.clientWidth / 2;
 			} else {
 				this._x = target.left;
 			}
@@ -502,25 +539,18 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		if (this._x < documentElementClientLeft) {
 			this._x = target.left + Constants.HoverWindowEdgeMargin;
 		}
-
 	}
 
 	private computeYCordinate(target: TargetRect): void {
 		if (this._target.y !== undefined) {
 			this._y = this._target.y;
-		}
-
-		else if (this._hoverPosition === HoverPosition.ABOVE) {
+		} else if (this._hoverPosition === HoverPosition.ABOVE) {
 			this._y = target.top;
-		}
-
-		else if (this._hoverPosition === HoverPosition.BELOW) {
+		} else if (this._hoverPosition === HoverPosition.BELOW) {
 			this._y = target.bottom - 2;
-		}
-
-		else {
+		} else {
 			if (this._hoverPointer) {
-				this._y = target.center.y + (this._hover.containerDomNode.clientHeight / 2);
+				this._y = target.center.y + this._hover.containerDomNode.clientHeight / 2;
 			} else {
 				this._y = target.bottom;
 			}
@@ -529,7 +559,10 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			// away from the position the pointer was computed for
 			if (!this._forcePosition) {
 				const hoverHeight = this._hover.containerDomNode.clientHeight + Constants.HoverBorderWidth;
-				this._y = Math.max(Math.min(this._y, this._targetWindow.innerHeight - Constants.HoverWindowEdgeMargin), hoverHeight + Constants.HoverWindowEdgeMargin);
+				this._y = Math.max(
+					Math.min(this._y, this._targetWindow.innerHeight - Constants.HoverWindowEdgeMargin),
+					hoverHeight + Constants.HoverWindowEdgeMargin
+				);
 			}
 		}
 
@@ -553,7 +586,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			return;
 		}
 
-		const hoverPointerOffset = (this._hoverPointer ? Constants.PointerSize : 0);
+		const hoverPointerOffset = this._hoverPointer ? Constants.PointerSize : 0;
 
 		// When force position is enabled, restrict max width
 		if (this._forcePosition) {
@@ -584,7 +617,6 @@ export class HoverWidget extends Widget implements IHoverWidget {
 		}
 		// Position hover on left to target
 		else if (this._hoverPosition === HoverPosition.LEFT) {
-
 			const roomOnLeft = target.left;
 			// Hover on the left is going beyond window.
 			if (roomOnLeft < this._hover.containerDomNode.clientWidth + hoverPointerOffset) {
@@ -600,7 +632,10 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			}
 			// Hover on the left is going beyond window. Only applies while the hover is still on the
 			// left, so the BELOW fallback chosen above is not overridden
-			if (this._hoverPosition === HoverPosition.LEFT && target.left - this._hover.containerDomNode.clientWidth - hoverPointerOffset <= this._targetDocumentElement.clientLeft) {
+			if (
+				this._hoverPosition === HoverPosition.LEFT &&
+				target.left - this._hover.containerDomNode.clientWidth - hoverPointerOffset <= this._targetDocumentElement.clientLeft
+			) {
 				this._hoverPosition = HoverPosition.RIGHT;
 			}
 		}
@@ -613,7 +648,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 			return;
 		}
 
-		const hoverPointerOffset = (this._hoverPointer ? Constants.PointerSize : 0);
+		const hoverPointerOffset = this._hoverPointer ? Constants.PointerSize : 0;
 		// Compare against the height the hover will have once its maximum height is applied
 		const maxHeight = this._targetWindow.innerHeight * this._maxHeightRatioRelativeToWindow;
 
@@ -680,7 +715,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 
 				// Otherwise show the pointer at the center of hover, unrounded so it stays centred
 				else {
-					this._hoverPointer.style.top = `${(hoverHeight / 2) - Constants.PointerSize}px`;
+					this._hoverPointer.style.top = `${hoverHeight / 2 - Constants.PointerSize}px`;
 				}
 
 				break;
@@ -691,7 +726,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 				const hoverWidth = this._hover.containerDomNode.clientWidth;
 
 				// Position pointer at the center of the hover, unrounded so it stays centred
-				let pointerLeftPosition = (hoverWidth / 2) - Constants.PointerSize;
+				let pointerLeftPosition = hoverWidth / 2 - Constants.PointerSize;
 
 				// If pointer goes beyond target then position it at the center of the target
 				const pointerX = this._x + pointerLeftPosition;
@@ -733,9 +768,13 @@ class CompositeMouseTracker extends Widget {
 	private readonly _mouseTimer: MutableDisposable<TimeoutTimer> = this._register(new MutableDisposable());
 
 	private readonly _onMouseOut = this._register(new Emitter<void>());
-	get onMouseOut(): Event<void> { return this._onMouseOut.event; }
+	get onMouseOut(): Event<void> {
+		return this._onMouseOut.event;
+	}
 
-	get isMouseIn(): boolean { return this._isMouseIn; }
+	get isMouseIn(): boolean {
+		return this._isMouseIn;
+	}
 
 	/**
 	 * @param _elements The target elements to track mouse in/out events on.
@@ -810,12 +849,14 @@ class CompositeMouseTracker extends Widget {
 		const store = new DisposableStore();
 		store.add(dom.addDisposableListener(element, dom.EventType.MOUSE_OVER, () => this._onTargetMouseOver()));
 		store.add(dom.addDisposableListener(element, dom.EventType.MOUSE_LEAVE, () => this._onTargetMouseLeave()));
-		store.add(toDisposable(() => {
-			const index = this._elements.indexOf(element);
-			if (index >= 0) {
-				this._elements.splice(index, 1);
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				const index = this._elements.indexOf(element);
+				if (index >= 0) {
+					this._elements.splice(index, 1);
+				}
+			})
+		);
 		return store;
 	}
 }
@@ -823,12 +864,9 @@ class CompositeMouseTracker extends Widget {
 class ElementHoverTarget implements IHoverTarget {
 	readonly targetElements: readonly HTMLElement[];
 
-	constructor(
-		private _element: HTMLElement
-	) {
+	constructor(private _element: HTMLElement) {
 		this.targetElements = [this._element];
 	}
 
-	dispose(): void {
-	}
+	dispose(): void {}
 }

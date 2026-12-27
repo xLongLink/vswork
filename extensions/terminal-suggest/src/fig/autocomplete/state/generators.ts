@@ -12,13 +12,11 @@ import type { ArgumentParserResult } from '../../autocomplete-parser/parseArgume
 import { getCustomSuggestions } from '../generators/customSuggestionsGenerator';
 import { IFigExecuteExternals } from '../../execute';
 
-export const shellContextSelector = ({
-	figState,
-}: AutocompleteState): Fig.ShellContext => ({
+export const shellContextSelector = ({ figState }: AutocompleteState): Fig.ShellContext => ({
 	currentWorkingDirectory: figState.cwd || '',
 	currentProcess: figState.processUserIsIn || '',
 	environmentVariables: figState.environmentVariables,
-	sshPrefix: '',
+	sshPrefix: ''
 });
 
 const getGeneratorContext = (state: AutocompleteState): GeneratorContext => {
@@ -30,7 +28,7 @@ const getGeneratorContext = (state: AutocompleteState): GeneratorContext => {
 		annotations: annotations.slice(commandIndex),
 		tokenArray: tokens.slice(commandIndex).map((token: any) => token.text),
 		isDangerous: Boolean(currentArg?.isDangerous),
-		searchTerm,
+		searchTerm
 	};
 };
 
@@ -88,16 +86,14 @@ export const createGeneratorState = (
 			// TODO: Implement template generators
 			// request = getTemplateSuggestions(generator, context);
 			request = Promise.resolve(undefined);
-		}
-		else if (generator.script) {
+		} else if (generator.script) {
 			request = getScriptSuggestions(
 				generator,
 				context,
 				undefined, // getSetting<number>(SETTINGS.SCRIPT_TIMEOUT, 5000),
 				executeExternals
 			);
-		}
-		else {
+		} else {
 			request = getCustomSuggestions(generator, context, executeExternals);
 			// filepaths/folders templates are now a sugar for two custom generators, we need to filter
 			// the suggestion created by those two custom generators
@@ -119,12 +115,9 @@ export const createGeneratorState = (
 		return { ...currentState, loading: true, request };
 	};
 
-	const triggerGenerators = (
-		parserResult: ArgumentParserResult,
-		executeExternals: IFigExecuteExternals,
-	): GeneratorState[] => {
+	const triggerGenerators = (parserResult: ArgumentParserResult, executeExternals: IFigExecuteExternals): GeneratorState[] => {
 		const {
-			parserResult: { currentArg: previousArg, searchTerm: previousSearchTerm },
+			parserResult: { currentArg: previousArg, searchTerm: previousSearchTerm }
 		} = state;
 		const { currentArg, searchTerm } = parserResult;
 		const generators = currentArg?.generators ?? [];
@@ -144,25 +137,18 @@ export const createGeneratorState = (
 			} else {
 				let triggerFn: (a: string, b: string) => boolean;
 				if (typeof trigger === 'string') {
-					triggerFn = (a, b) =>
-						a.lastIndexOf(trigger) !== b.lastIndexOf(trigger);
+					triggerFn = (a, b) => a.lastIndexOf(trigger) !== b.lastIndexOf(trigger);
 				} else if (typeof trigger === 'function') {
 					triggerFn = trigger;
 				} else {
 					switch (trigger.on) {
 						case 'threshold': {
-							triggerFn = (a, b) =>
-								a.length > trigger.length && !(b.length > trigger.length);
+							triggerFn = (a, b) => a.length > trigger.length && !(b.length > trigger.length);
 							break;
 						}
 						case 'match': {
-							const strings =
-								typeof trigger.string === 'string'
-									? [trigger.string]
-									: trigger.string;
-							triggerFn = (a, b) =>
-								strings.findIndex((x) => x === a) !==
-								strings.findIndex((x) => x === b);
+							const strings = typeof trigger.string === 'string' ? [trigger.string] : trigger.string;
+							triggerFn = (a, b) => strings.findIndex(x => x === a) !== strings.findIndex(x => x === b);
 							break;
 						}
 						case 'change':
@@ -188,11 +174,7 @@ export const createGeneratorState = (
 
 			const getTriggeredState = () => triggerGenerator(generatorState, executeExternals);
 			if (currentArg?.debounce) {
-				sleep(
-					typeof currentArg.debounce === 'number' && currentArg.debounce > 0
-						? currentArg.debounce
-						: 200,
-				); //.then(() => updateGenerator(generatorState, getTriggeredState));
+				sleep(typeof currentArg.debounce === 'number' && currentArg.debounce > 0 ? currentArg.debounce : 200); //.then(() => updateGenerator(generatorState, getTriggeredState));
 				return generatorState;
 			}
 			return getTriggeredState();

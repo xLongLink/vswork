@@ -30,12 +30,29 @@ import { AccessibilityCommandId } from '../../accessibility/common/accessibility
 import { settingsTextInputBorder } from '../../preferences/common/settingsEditorColorRegistry.js';
 import { McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { IEditableMcpServerConfiguration } from '../common/mcpTypes.js';
-import { getMcpServerFormatError, getMcpServerFormCapabilities, IMcpServerFormCapabilities, IMcpServerFormKeyValue, IMcpServerFormState, IMcpServerFormValidation, isMcpServerFormValid, McpServerFormKind, mergeMcpServerFormKeyValues, toMcpServerConfiguration, toMcpServerFormState, validateMcpServerFormState } from '../common/mcpServerConfigurationForm.js';
+import {
+	getMcpServerFormatError,
+	getMcpServerFormCapabilities,
+	IMcpServerFormCapabilities,
+	IMcpServerFormKeyValue,
+	IMcpServerFormState,
+	IMcpServerFormValidation,
+	isMcpServerFormValid,
+	McpServerFormKind,
+	mergeMcpServerFormKeyValues,
+	toMcpServerConfiguration,
+	toMcpServerFormState,
+	validateMcpServerFormState
+} from '../common/mcpServerConfigurationForm.js';
 
 const $ = DOM.$;
 
 /** Whether focus is inside an {@link McpServerConfigurationForm}. */
-export const McpServerConfigurationFormFocusContext = new RawContextKey<boolean>('mcpServerConfigurationFormFocus', false, localize('mcpServerConfigurationFormFocus', "Whether focus is in an MCP server configuration form"));
+export const McpServerConfigurationFormFocusContext = new RawContextKey<boolean>(
+	'mcpServerConfigurationFormFocus',
+	false,
+	localize('mcpServerConfigurationFormFocus', 'Whether focus is in an MCP server configuration form')
+);
 
 /** Forms that have not been disposed, used to find the form that has focus. */
 const liveForms = new Set<McpServerConfigurationForm>();
@@ -97,7 +114,6 @@ interface IKeyValueListLabels {
  * Editable list of name/value rows, used for environment variables and HTTP headers.
  */
 class KeyValueList extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	/** Fires when a value changes. */
 	readonly onDidChange = this._onDidChange.event;
@@ -117,27 +133,31 @@ class KeyValueList extends Disposable {
 	constructor(
 		parent: HTMLElement,
 		private readonly labels: IKeyValueListLabels,
-		private readonly contextViewService: IContextViewService,
+		private readonly contextViewService: IContextViewService
 	) {
 		super();
 		this.headerEl = DOM.append(parent, $('.mcp-config-form-kv-header'));
-		DOM.append(this.headerEl, $('span', undefined, localize('mcpForm.kv.name', "Name")));
-		DOM.append(this.headerEl, $('span', undefined, localize('mcpForm.kv.value', "Value")));
+		DOM.append(this.headerEl, $('span', undefined, localize('mcpForm.kv.name', 'Name')));
+		DOM.append(this.headerEl, $('span', undefined, localize('mcpForm.kv.value', 'Value')));
 		this.rowsEl = DOM.append(parent, $('.mcp-config-form-kv-rows'));
 		this.errorEl = DOM.append(parent, $('.mcp-config-form-error'));
 		this.errorEl.setAttribute('aria-live', 'polite');
-		this.addButton = this._register(new Button(DOM.append(parent, $('.mcp-config-form-kv-add')), {
-			...defaultButtonStyles,
-			secondary: true,
-			small: true,
-		}));
+		this.addButton = this._register(
+			new Button(DOM.append(parent, $('.mcp-config-form-kv-add')), {
+				...defaultButtonStyles,
+				secondary: true,
+				small: true
+			})
+		);
 		this.addButton.label = labels.addLabel;
-		this._register(this.addButton.onDidClick(() => {
-			this.entries.push({ name: '', value: '' });
-			this.renderRows();
-			this.rows.at(-1)?.name.focus();
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this.addButton.onDidClick(() => {
+				this.entries.push({ name: '', value: '' });
+				this.renderRows();
+				this.rows.at(-1)?.name.focus();
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	get value(): IMcpServerFormKeyValue[] {
@@ -167,35 +187,47 @@ class KeyValueList extends Disposable {
 
 		this.entries.forEach((entry, index) => {
 			const row = DOM.append(this.rowsEl, $('.mcp-config-form-kv-row'));
-			const nameInput = this.rowDisposables.add(new InputBox(DOM.append(row, $('.mcp-config-form-kv-name')), this.contextViewService, {
-				placeholder: this.labels.namePlaceholder,
-				ariaLabel: this.labels.nameAriaLabel(index + 1),
-				inputBoxStyles: formInputBoxStyles,
-			}));
+			const nameInput = this.rowDisposables.add(
+				new InputBox(DOM.append(row, $('.mcp-config-form-kv-name')), this.contextViewService, {
+					placeholder: this.labels.namePlaceholder,
+					ariaLabel: this.labels.nameAriaLabel(index + 1),
+					inputBoxStyles: formInputBoxStyles
+				})
+			);
 			nameInput.value = entry.name;
 
-			const valueInput = this.rowDisposables.add(new InputBox(DOM.append(row, $('.mcp-config-form-kv-value')), this.contextViewService, {
-				placeholder: this.labels.valuePlaceholder,
-				ariaLabel: this.labels.valueAriaLabel(entry.name, index + 1),
-				inputBoxStyles: formInputBoxStyles,
-			}));
+			const valueInput = this.rowDisposables.add(
+				new InputBox(DOM.append(row, $('.mcp-config-form-kv-value')), this.contextViewService, {
+					placeholder: this.labels.valuePlaceholder,
+					ariaLabel: this.labels.valueAriaLabel(entry.name, index + 1),
+					inputBoxStyles: formInputBoxStyles
+				})
+			);
 			valueInput.value = entry.value;
 
-			const removeAction = this.rowDisposables.add(new Action('mcpForm.removeEntry', this.labels.removeAriaLabel(entry.name, index + 1), ThemeIcon.asClassName(Codicon.close), true, () => this.removeEntry(index)));
+			const removeAction = this.rowDisposables.add(
+				new Action('mcpForm.removeEntry', this.labels.removeAriaLabel(entry.name, index + 1), ThemeIcon.asClassName(Codicon.close), true, () =>
+					this.removeEntry(index)
+				)
+			);
 			const actionBar = this.rowDisposables.add(new ActionBar(DOM.append(row, $('.mcp-config-form-kv-actions'))));
 			actionBar.push(removeAction, { icon: true, label: false });
 			this.rows.push({ entry, name: nameInput, value: valueInput, actions: actionBar });
 
-			this.rowDisposables.add(nameInput.onDidChange(name => {
-				entry.name = name;
-				valueInput.setAriaLabel(this.labels.valueAriaLabel(name, index + 1));
-				removeAction.label = this.labels.removeAriaLabel(name, index + 1);
-				this._onDidChange.fire();
-			}));
-			this.rowDisposables.add(valueInput.onDidChange(value => {
-				entry.value = value;
-				this._onDidChange.fire();
-			}));
+			this.rowDisposables.add(
+				nameInput.onDidChange(name => {
+					entry.name = name;
+					valueInput.setAriaLabel(this.labels.valueAriaLabel(name, index + 1));
+					removeAction.label = this.labels.removeAriaLabel(name, index + 1);
+					this._onDidChange.fire();
+				})
+			);
+			this.rowDisposables.add(
+				valueInput.onDidChange(value => {
+					entry.value = value;
+					this._onDidChange.fire();
+				})
+			);
 		});
 
 		this._onDidChangeRows.fire();
@@ -223,7 +255,10 @@ class KeyValueList extends Disposable {
 		const active = DOM.getActiveElement();
 		for (let index = 0; index < this.rows.length; index++) {
 			const { entry, name, value, actions } = this.rows[index];
-			for (const [control, input] of [['name', name], ['value', value]] as const) {
+			for (const [control, input] of [
+				['name', name],
+				['value', value]
+			] as const) {
 				if (active === input.inputElement) {
 					return { entry, index, control, selection: [input.inputElement.selectionStart, input.inputElement.selectionEnd] };
 				}
@@ -259,7 +294,6 @@ class KeyValueList extends Disposable {
  * configuration back to the file the server was loaded from.
  */
 export class McpServerConfigurationForm extends Disposable {
-
 	private readonly _onDidChangeContent = this._register(new Emitter<void>());
 	/** Fires when the form's height may have changed. */
 	readonly onDidChangeContent = this._onDidChangeContent.event;
@@ -299,7 +333,7 @@ export class McpServerConfigurationForm extends Disposable {
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super();
 
@@ -307,11 +341,13 @@ export class McpServerConfigurationForm extends Disposable {
 		liveForms.add(this);
 		this._register(toDisposable(() => liveForms.delete(this)));
 		this.updateAriaLabel();
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AccessibilityVerbositySettingId.McpServerConfiguration)) {
-				this.updateAriaLabel();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AccessibilityVerbositySettingId.McpServerConfiguration)) {
+					this.updateAriaLabel();
+				}
+			})
+		);
 		this._register(this.keybindingService.onDidUpdateKeybindings(() => this.updateAriaLabel()));
 		const focusContext = McpServerConfigurationFormFocusContext.bindTo(contextKeyService);
 		const focusTracker = this._register(DOM.trackFocus(this.element));
@@ -319,109 +355,134 @@ export class McpServerConfigurationForm extends Disposable {
 		this._register(focusTracker.onDidBlur(() => focusContext.reset()));
 		this._register(toDisposable(() => focusContext.reset()));
 
-		const typeField = this.appendField(this.element, localize('mcpForm.type', "Server Type"));
-		this.kindRadio = this._register(new Radio({
-			className: 'segmented',
-			ariaLabel: localize('mcpForm.type.aria', "Server type"),
-			items: [],
-		}));
+		const typeField = this.appendField(this.element, localize('mcpForm.type', 'Server Type'));
+		this.kindRadio = this._register(
+			new Radio({
+				className: 'segmented',
+				ariaLabel: localize('mcpForm.type.aria', 'Server type'),
+				items: []
+			})
+		);
 		typeField.appendChild(this.kindRadio.domNode);
-		this._register(this.kindRadio.onDidSelect(index => {
-			if (this.state) {
-				this.state.kind = this.kinds[index];
-				this.updateSections();
-				this.onDidChangeState();
-			}
-		}));
+		this._register(
+			this.kindRadio.onDidSelect(index => {
+				if (this.state) {
+					this.state.kind = this.kinds[index];
+					this.updateSections();
+					this.onDidChangeState();
+				}
+			})
+		);
 
 		// stdio fields
 		this.stdioSection = DOM.append(this.element, $('.mcp-config-form-section'));
 		this.commandInput = this.appendInput(
-			this.appendField(this.stdioSection, localize('mcpForm.command', "Command")),
-			{ placeholder: 'npx', ariaLabel: localize('mcpForm.command.aria', "Command") },
+			this.appendField(this.stdioSection, localize('mcpForm.command', 'Command')),
+			{ placeholder: 'npx', ariaLabel: localize('mcpForm.command.aria', 'Command') },
 			() => this.validation.command,
-			value => this.state && (this.state.command = value),
+			value => this.state && (this.state.command = value)
 		);
-		const argsField = this.appendField(this.stdioSection, localize('mcpForm.args', "Arguments"), true);
+		const argsField = this.appendField(this.stdioSection, localize('mcpForm.args', 'Arguments'), true);
 		this.argsInput = this.appendInput(
 			argsField,
-			{ placeholder: '-y @modelcontextprotocol/server-filesystem /tmp', ariaLabel: localize('mcpForm.args.aria', "Arguments") },
+			{ placeholder: '-y @modelcontextprotocol/server-filesystem /tmp', ariaLabel: localize('mcpForm.args.aria', 'Arguments') },
 			() => this.validation.args,
-			value => this.state && (this.state.args = value),
+			value => this.state && (this.state.args = value)
 		);
-		this.appendHint(argsField, localize('mcpForm.args.hint', "Separate arguments with spaces, or enter a JSON array if an argument contains spaces or is empty."));
+		this.appendHint(
+			argsField,
+			localize('mcpForm.args.hint', 'Separate arguments with spaces, or enter a JSON array if an argument contains spaces or is empty.')
+		);
 
-		const envField = this.appendField(this.stdioSection, localize('mcpForm.env', "Environment Variables"), true);
+		const envField = this.appendField(this.stdioSection, localize('mcpForm.env', 'Environment Variables'), true);
 		this.envHint = this.appendHint(envField, '');
-		this.envList = this._register(new KeyValueList(envField, {
-			namePlaceholder: localize('mcpForm.env.namePlaceholder', "Key"),
-			valuePlaceholder: localize('mcpForm.env.valuePlaceholder', "Value"),
-			nameAriaLabel: index => localize('mcpForm.env.nameAria', "Environment variable {0} name", index),
-			valueAriaLabel: (name, index) => name
-				? localize('mcpForm.env.valueAria', "Value of environment variable {0}", name)
-				: localize('mcpForm.env.valueAriaIndex', "Environment variable {0} value", index),
-			removeAriaLabel: (name, index) => name
-				? localize('mcpForm.env.removeAria', "Remove environment variable {0}", name)
-				: localize('mcpForm.env.removeAriaIndex', "Remove environment variable {0}", index),
-			addLabel: localize('mcpForm.env.add', "Add Variable"),
-		}, this.contextViewService));
+		this.envList = this._register(
+			new KeyValueList(
+				envField,
+				{
+					namePlaceholder: localize('mcpForm.env.namePlaceholder', 'Key'),
+					valuePlaceholder: localize('mcpForm.env.valuePlaceholder', 'Value'),
+					nameAriaLabel: index => localize('mcpForm.env.nameAria', 'Environment variable {0} name', index),
+					valueAriaLabel: (name, index) =>
+						name
+							? localize('mcpForm.env.valueAria', 'Value of environment variable {0}', name)
+							: localize('mcpForm.env.valueAriaIndex', 'Environment variable {0} value', index),
+					removeAriaLabel: (name, index) =>
+						name
+							? localize('mcpForm.env.removeAria', 'Remove environment variable {0}', name)
+							: localize('mcpForm.env.removeAriaIndex', 'Remove environment variable {0}', index),
+					addLabel: localize('mcpForm.env.add', 'Add Variable')
+				},
+				this.contextViewService
+			)
+		);
 		this.registerKeyValueList(this.envList, entries => this.state && (this.state.env = entries));
 
-		this.envFileField = this.appendField(this.stdioSection, localize('mcpForm.envFile', "Environment File"), true);
+		this.envFileField = this.appendField(this.stdioSection, localize('mcpForm.envFile', 'Environment File'), true);
 		this.envFileInput = this.appendInput(
 			this.envFileField,
-			{ placeholder: '${workspaceFolder}/.env', ariaLabel: localize('mcpForm.envFile.aria', "Environment file") },
+			{ placeholder: '${workspaceFolder}/.env', ariaLabel: localize('mcpForm.envFile.aria', 'Environment file') },
 			() => undefined,
-			value => this.state && (this.state.envFile = value),
+			value => this.state && (this.state.envFile = value)
 		);
-		this.cwdField = this.appendField(this.stdioSection, localize('mcpForm.cwd', "Working Directory"), true);
+		this.cwdField = this.appendField(this.stdioSection, localize('mcpForm.cwd', 'Working Directory'), true);
 		this.cwdInput = this.appendInput(
 			this.cwdField,
-			{ placeholder: '${workspaceFolder}', ariaLabel: localize('mcpForm.cwd.aria', "Working directory") },
+			{ placeholder: '${workspaceFolder}', ariaLabel: localize('mcpForm.cwd.aria', 'Working directory') },
 			() => undefined,
-			value => this.state && (this.state.cwd = value),
+			value => this.state && (this.state.cwd = value)
 		);
 
 		// Remote (HTTP / SSE) fields
 		this.remoteSection = DOM.append(this.element, $('.mcp-config-form-section'));
 		this.urlInput = this.appendInput(
-			this.appendField(this.remoteSection, localize('mcpForm.url', "URL")),
-			{ placeholder: 'https://example.com/mcp', ariaLabel: localize('mcpForm.url.aria', "Server URL") },
+			this.appendField(this.remoteSection, localize('mcpForm.url', 'URL')),
+			{ placeholder: 'https://example.com/mcp', ariaLabel: localize('mcpForm.url.aria', 'Server URL') },
 			() => this.validation.url,
-			value => this.state && (this.state.url = value),
+			value => this.state && (this.state.url = value)
 		);
-		const headersField = this.appendField(this.remoteSection, localize('mcpForm.headers', "Headers"), true);
-		this.headersList = this._register(new KeyValueList(headersField, {
-			namePlaceholder: 'Authorization',
-			valuePlaceholder: 'Bearer ${input:token}',
-			nameAriaLabel: index => localize('mcpForm.headers.nameAria', "Header {0} name", index),
-			valueAriaLabel: (name, index) => name
-				? localize('mcpForm.headers.valueAria', "Value of header {0}", name)
-				: localize('mcpForm.headers.valueAriaIndex', "Header {0} value", index),
-			removeAriaLabel: (name, index) => name
-				? localize('mcpForm.headers.removeAria', "Remove header {0}", name)
-				: localize('mcpForm.headers.removeAriaIndex', "Remove header {0}", index),
-			addLabel: localize('mcpForm.headers.add', "Add Header"),
-		}, this.contextViewService));
+		const headersField = this.appendField(this.remoteSection, localize('mcpForm.headers', 'Headers'), true);
+		this.headersList = this._register(
+			new KeyValueList(
+				headersField,
+				{
+					namePlaceholder: 'Authorization',
+					valuePlaceholder: 'Bearer ${input:token}',
+					nameAriaLabel: index => localize('mcpForm.headers.nameAria', 'Header {0} name', index),
+					valueAriaLabel: (name, index) =>
+						name
+							? localize('mcpForm.headers.valueAria', 'Value of header {0}', name)
+							: localize('mcpForm.headers.valueAriaIndex', 'Header {0} value', index),
+					removeAriaLabel: (name, index) =>
+						name
+							? localize('mcpForm.headers.removeAria', 'Remove header {0}', name)
+							: localize('mcpForm.headers.removeAriaIndex', 'Remove header {0}', index),
+					addLabel: localize('mcpForm.headers.add', 'Add Header')
+				},
+				this.contextViewService
+			)
+		);
 		this.registerKeyValueList(this.headersList, entries => this.state && (this.state.headers = entries));
 
 		this.formatErrorEl = DOM.append(this.element, $('.mcp-config-form-error'));
 		this.formatErrorEl.setAttribute('aria-live', 'polite');
 
 		const footer = DOM.append(this.element, $('.mcp-config-form-footer'));
-		const otherPropertiesButton = this._register(new Button(footer, {
-			...defaultButtonStyles,
-			secondary: true,
-			title: localize('mcpForm.otherProperties.tooltip', "Open the configuration file to edit properties not shown here"),
-		}));
-		otherPropertiesButton.label = localize('mcpForm.otherProperties', "Other Properties");
+		const otherPropertiesButton = this._register(
+			new Button(footer, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: localize('mcpForm.otherProperties.tooltip', 'Open the configuration file to edit properties not shown here')
+			})
+		);
+		otherPropertiesButton.label = localize('mcpForm.otherProperties', 'Other Properties');
 		otherPropertiesButton.element.classList.add('mcp-config-form-other-properties');
 		this._register(otherPropertiesButton.onDidClick(() => options.openConfiguration()));
 		this.discardButton = this._register(new Button(footer, { ...defaultButtonStyles, secondary: true }));
-		this.discardButton.label = localize('mcpForm.discard', "Discard Changes");
+		this.discardButton.label = localize('mcpForm.discard', 'Discard Changes');
 		this._register(this.discardButton.onDidClick(() => this.discard()));
 		this.saveButton = this._register(new Button(footer, defaultButtonStyles));
-		this.saveButton.label = localize('mcpForm.save', "Save");
+		this.saveButton.label = localize('mcpForm.save', 'Save');
 		this._register(this.saveButton.onDidClick(() => void this.save()));
 
 		this.updateButtons();
@@ -486,7 +547,7 @@ export class McpServerConfigurationForm extends Disposable {
 		const labelEl = DOM.append(field, $('.mcp-config-form-label'));
 		labelEl.textContent = label;
 		if (optional) {
-			DOM.append(labelEl, $('span.mcp-config-form-optional', undefined, localize('mcpForm.optional', "(optional)")));
+			DOM.append(labelEl, $('span.mcp-config-form-optional', undefined, localize('mcpForm.optional', '(optional)')));
 		}
 		return field;
 	}
@@ -503,52 +564,78 @@ export class McpServerConfigurationForm extends Disposable {
 		if (!equals(kinds, this.kinds)) {
 			this.kinds = kinds;
 			// Labels are the `type` values written to the file, so they are not localized.
-			this.kindRadio.setItems(this.kinds.map(kind => {
-				switch (kind) {
-					case McpServerFormKind.Stdio:
-						return { text: 'stdio', tooltip: localize('mcpForm.type.stdio.tooltip', "Run the server as a local process that communicates over standard input and output") };
-					case McpServerFormKind.Http:
-						return { text: 'http', tooltip: localize('mcpForm.type.http.tooltip', "Connect to a remote server using Streamable HTTP, falling back to SSE") };
-					case McpServerFormKind.Sse:
-						return { text: 'sse', tooltip: localize('mcpForm.type.sse.tooltip', "Connect to a remote server using Server-Sent Events") };
-				}
-			}));
+			this.kindRadio.setItems(
+				this.kinds.map(kind => {
+					switch (kind) {
+						case McpServerFormKind.Stdio:
+							return {
+								text: 'stdio',
+								tooltip: localize(
+									'mcpForm.type.stdio.tooltip',
+									'Run the server as a local process that communicates over standard input and output'
+								)
+							};
+						case McpServerFormKind.Http:
+							return {
+								text: 'http',
+								tooltip: localize('mcpForm.type.http.tooltip', 'Connect to a remote server using Streamable HTTP, falling back to SSE')
+							};
+						case McpServerFormKind.Sse:
+							return { text: 'sse', tooltip: localize('mcpForm.type.sse.tooltip', 'Connect to a remote server using Server-Sent Events') };
+					}
+				})
+			);
 		}
 		this.envFileField.style.display = this.capabilities.envFile ? '' : 'none';
 		this.cwdField.style.display = this.capabilities.cwd ? '' : 'none';
 		// VS Code variables such as ${workspaceFolder} are only resolved in VS Code's own mcp.json.
 		this.cwdInput.setPlaceHolder(format === McpResourceFormat.Vscode ? '${workspaceFolder}' : '/path/to/project');
-		this.envHint.textContent = format === McpResourceFormat.CopilotGlobal
-			? localize('mcpForm.env.hintCopilotGlobal', "Values are read by the Copilot CLI. VS Code input variables such as ${input:id} are not supported in this file.")
-			: this.capabilities.inputVariables
-				? localize('mcpForm.env.hint', "Use ${input:id} to be prompted for a value, such as an API key, instead of storing it in this file.")
-				: '';
+		this.envHint.textContent =
+			format === McpResourceFormat.CopilotGlobal
+				? localize(
+						'mcpForm.env.hintCopilotGlobal',
+						'Values are read by the Copilot CLI. VS Code input variables such as ${input:id} are not supported in this file.'
+					)
+				: this.capabilities.inputVariables
+					? localize('mcpForm.env.hint', 'Use ${input:id} to be prompted for a value, such as an API key, instead of storing it in this file.')
+					: '';
 		this.envHint.style.display = this.envHint.textContent ? '' : 'none';
 	}
 
-	private appendInput(parent: HTMLElement, options: { placeholder: string; ariaLabel: string }, getError: () => string | undefined, onChange: (value: string) => void): InputBox {
-		const input = this._register(new InputBox(parent, this.contextViewService, {
-			...options,
-			inputBoxStyles: formInputBoxStyles,
-			validationOptions: {
-				validation: () => {
-					const content = getError();
-					return content ? { content, type: MessageType.ERROR } : null;
-				},
-			},
-		}));
-		this._register(input.onDidChange(value => {
-			onChange(value);
-			this.onDidChangeState();
-		}));
+	private appendInput(
+		parent: HTMLElement,
+		options: { placeholder: string; ariaLabel: string },
+		getError: () => string | undefined,
+		onChange: (value: string) => void
+	): InputBox {
+		const input = this._register(
+			new InputBox(parent, this.contextViewService, {
+				...options,
+				inputBoxStyles: formInputBoxStyles,
+				validationOptions: {
+					validation: () => {
+						const content = getError();
+						return content ? { content, type: MessageType.ERROR } : null;
+					}
+				}
+			})
+		);
+		this._register(
+			input.onDidChange(value => {
+				onChange(value);
+				this.onDidChangeState();
+			})
+		);
 		return input;
 	}
 
 	private registerKeyValueList(list: KeyValueList, onChange: (entries: IMcpServerFormKeyValue[]) => void): void {
-		this._register(list.onDidChange(() => {
-			onChange(list.value);
-			this.onDidChangeState();
-		}));
+		this._register(
+			list.onDidChange(() => {
+				onChange(list.value);
+				this.onDidChangeState();
+			})
+		);
 		this._register(list.onDidChangeRows(() => this._onDidChangeContent.fire()));
 	}
 
@@ -601,7 +688,7 @@ export class McpServerConfigurationForm extends Disposable {
 		const dirty = this.isDirty;
 		this.discardButton.enabled = dirty && !this.saving;
 		this.saveButton.enabled = dirty && !this.saving && isMcpServerFormValid(this.validation);
-		this.saveButton.label = this.saving ? localize('mcpForm.saving', "Saving...") : localize('mcpForm.save', "Save");
+		this.saveButton.label = this.saving ? localize('mcpForm.saving', 'Saving...') : localize('mcpForm.save', 'Save');
 	}
 
 	private validate(): IMcpServerFormValidation {
@@ -612,7 +699,12 @@ export class McpServerConfigurationForm extends Disposable {
 		const validation = validateMcpServerFormState(state);
 		// Only check the file format once the fields themselves are valid, and only against the edit, so values already in the file never block saving.
 		if (isMcpServerFormValid(validation) && this.isDirty) {
-			const format = getMcpServerFormatError(input.name, toMcpServerConfiguration(initialState, baseline), toMcpServerConfiguration(state, baseline), input.format);
+			const format = getMcpServerFormatError(
+				input.name,
+				toMcpServerConfiguration(initialState, baseline),
+				toMcpServerConfiguration(state, baseline),
+				input.format
+			);
 			if (format) {
 				return { format };
 			}
@@ -640,7 +732,7 @@ export class McpServerConfigurationForm extends Disposable {
 			envFile: equals(state.envFile, initialState.envFile) ? next.envFile : state.envFile,
 			env: mergeMcpServerFormKeyValues(initialState.env, state.env, next.env),
 			url: equals(state.url, initialState.url) ? next.url : state.url,
-			headers: mergeMcpServerFormKeyValues(initialState.headers, state.headers, next.headers),
+			headers: mergeMcpServerFormKeyValues(initialState.headers, state.headers, next.headers)
 		};
 		this.baseline = config;
 		this.initialState = toMcpServerFormState(config);
@@ -665,15 +757,22 @@ export class McpServerConfigurationForm extends Disposable {
 	}
 
 	private updateAriaLabel(): void {
-		const label = localize('mcpForm.ariaLabel', "MCP server configuration");
+		const label = localize('mcpForm.ariaLabel', 'MCP server configuration');
 		if (!this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.McpServerConfiguration)) {
 			this.element.setAttribute('aria-label', label);
 			return;
 		}
 		const keybinding = this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
-		this.element.setAttribute('aria-label', keybinding
-			? localize('mcpForm.ariaLabelWithHelp', "{0}, use {1} for accessibility help", label, keybinding)
-			: localize('mcpForm.ariaLabelWithHelpNoKeybinding', "{0}, run the command Open Accessibility Help which is currently not triggerable via keybinding", label));
+		this.element.setAttribute(
+			'aria-label',
+			keybinding
+				? localize('mcpForm.ariaLabelWithHelp', '{0}, use {1} for accessibility help', label, keybinding)
+				: localize(
+						'mcpForm.ariaLabelWithHelpNoKeybinding',
+						'{0}, run the command Open Accessibility Help which is currently not triggerable via keybinding',
+						label
+					)
+		);
 	}
 
 	private async save(): Promise<void> {
@@ -701,9 +800,11 @@ export class McpServerConfigurationForm extends Disposable {
 					}
 				}
 			}
-			status(localize('mcpForm.saved', "Saved configuration for {0}", label));
+			status(localize('mcpForm.saved', 'Saved configuration for {0}', label));
 		} catch (error) {
-			this.notificationService.error(localize('mcpForm.saveFailed', "Could not save the configuration of MCP server '{0}': {1}", label, getErrorMessage(error)));
+			this.notificationService.error(
+				localize('mcpForm.saveFailed', "Could not save the configuration of MCP server '{0}': {1}", label, getErrorMessage(error))
+			);
 		} finally {
 			this.saving = false;
 			this.onDidChangeState();

@@ -17,7 +17,14 @@ suite('Request Service - Electron redirects', () => {
 	let servers: http.Server[];
 	let origin: string;
 	let otherOrigin: string;
-	let captured: { path: string | undefined; method: string | undefined; body: string; authorization: string | undefined; cookie: string | undefined; headers: http.IncomingHttpHeaders }[];
+	let captured: {
+		path: string | undefined;
+		method: string | undefined;
+		body: string;
+		authorization: string | undefined;
+		cookie: string | undefined;
+		headers: http.IncomingHttpHeaders;
+	}[];
 	let stalledResponseClosed: DeferredPromise<void>;
 
 	setup(async () => {
@@ -30,7 +37,14 @@ suite('Request Service - Electron redirects', () => {
 				const chunks: Buffer[] = [];
 				req.on('data', chunk => chunks.push(chunk));
 				req.on('end', () => {
-					captured.push({ path: req.url, method: req.method, body: Buffer.concat(chunks).toString(), authorization: req.headers.authorization, cookie: req.headers.cookie, headers: req.headers });
+					captured.push({
+						path: req.url,
+						method: req.method,
+						body: Buffer.concat(chunks).toString(),
+						authorization: req.headers.authorization,
+						cookie: req.headers.cookie,
+						headers: req.headers
+					});
 					const chain = /^\/chain\/(?<remaining>\d+)$/.exec(req.url ?? '');
 					if (chain) {
 						const remaining = Number(chain.groups?.remaining);
@@ -116,22 +130,42 @@ suite('Request Service - Electron redirects', () => {
 	});
 
 	teardown(async () => {
-		await Promise.all(servers.map(server => new Promise<void>((resolve, reject) => {
-			server.closeAllConnections();
-			server.close(error => error ? reject(error) : resolve());
-		})));
+		await Promise.all(
+			servers.map(
+				server =>
+					new Promise<void>((resolve, reject) => {
+						server.closeAllConnections();
+						server.close(error => (error ? reject(error) : resolve()));
+					})
+			)
+		);
 	});
 
-	function requestWithRedirectModes(path: string, options: Partial<IRequestOptions> = {}, cancelOnRedirect = false, cancelOnBody = false): Promise<{ statusCode: number; body: string; redirectModes: string[] }> {
-		return ipcRenderer.invoke('vscode:test-platform-request', {
-			url: `${origin}${path}`,
-			headers,
-			callSite: 'requestService.test.electronRedirects',
-			...options
-		}, cancelOnRedirect, cancelOnBody);
+	function requestWithRedirectModes(
+		path: string,
+		options: Partial<IRequestOptions> = {},
+		cancelOnRedirect = false,
+		cancelOnBody = false
+	): Promise<{ statusCode: number; body: string; redirectModes: string[] }> {
+		return ipcRenderer.invoke(
+			'vscode:test-platform-request',
+			{
+				url: `${origin}${path}`,
+				headers,
+				callSite: 'requestService.test.electronRedirects',
+				...options
+			},
+			cancelOnRedirect,
+			cancelOnBody
+		);
 	}
 
-	async function request(path: string, options: Partial<IRequestOptions> = {}, cancelOnRedirect = false, cancelOnBody = false): Promise<{ statusCode: number; body: string }> {
+	async function request(
+		path: string,
+		options: Partial<IRequestOptions> = {},
+		cancelOnRedirect = false,
+		cancelOnBody = false
+	): Promise<{ statusCode: number; body: string }> {
 		const { statusCode, body } = await requestWithRedirectModes(path, options, cancelOnRedirect, cancelOnBody);
 		return { statusCode, body };
 	}
@@ -145,35 +179,49 @@ suite('Request Service - Electron redirects', () => {
 	]) {
 		test(`handles ${path} with the real net.request transport`, async () => {
 			const response = await requestWithRedirectModes(path);
-			assert.deepStrictEqual({
-				response,
-				credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
-			}, {
-				response: { statusCode: 200, body: 'ok', redirectModes: expected.map(() => 'manual') },
-				credentials: expected
-			});
+			assert.deepStrictEqual(
+				{
+					response,
+					credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
+				},
+				{
+					response: { statusCode: 200, body: 'ok', redirectModes: expected.map(() => 'manual') },
+					credentials: expected
+				}
+			);
 		});
 	}
 
 	for (const { name, credentialHeaders, expected } of [
 		{ name: 'credential-free requests', credentialHeaders: {}, expected: noCredentials },
 		{ name: 'Authorization and Cookie', credentialHeaders: headers, expected: credentials },
-		{ name: 'mixed-case Authorization', credentialHeaders: { aUtHoRiZaTiOn: headers.Authorization }, expected: { authorization: headers.Authorization, cookie: undefined } },
+		{
+			name: 'mixed-case Authorization',
+			credentialHeaders: { aUtHoRiZaTiOn: headers.Authorization },
+			expected: { authorization: headers.Authorization, cookie: undefined }
+		},
 		{ name: 'mixed-case Cookie', credentialHeaders: { cOoKiE: headers.Cookie }, expected: { authorization: undefined, cookie: headers.Cookie } }
 	]) {
 		const credentialBearing = Object.keys(credentialHeaders).length > 0;
 		for (const redirects of [5, 20]) {
 			test(`follows ${redirects} redirects for ${name} by default`, async () => {
 				const response = await requestWithRedirectModes(`/chain/${redirects}`, { headers: credentialHeaders });
-				assert.deepStrictEqual({
-					response,
-					requests: captured.length,
-					credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
-				}, {
-					response: { statusCode: 200, body: 'ok', redirectModes: Array(credentialBearing ? redirects + 1 : 1).fill(credentialBearing ? 'manual' : 'follow') },
-					requests: redirects + 1,
-					credentials: Array(redirects + 1).fill(expected)
-				});
+				assert.deepStrictEqual(
+					{
+						response,
+						requests: captured.length,
+						credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
+					},
+					{
+						response: {
+							statusCode: 200,
+							body: 'ok',
+							redirectModes: Array(credentialBearing ? redirects + 1 : 1).fill(credentialBearing ? 'manual' : 'follow')
+						},
+						requests: redirects + 1,
+						credentials: Array(redirects + 1).fill(expected)
+					}
+				);
 			});
 		}
 	}
@@ -182,28 +230,34 @@ suite('Request Service - Electron redirects', () => {
 		for (const credentialBearing of [false, true]) {
 			test(`honors an explicit redirect limit of ${followRedirects} ${credentialBearing ? 'with' : 'without'} credentials`, async () => {
 				const response = await requestWithRedirectModes('/loop', { followRedirects, headers: credentialBearing ? headers : {} });
-				assert.deepStrictEqual({ response, requests: captured.length }, {
-					response: { statusCode: 302, body: '', redirectModes: Array(followRedirects + 1).fill('manual') },
-					requests: followRedirects + 1
-				});
+				assert.deepStrictEqual(
+					{ response, requests: captured.length },
+					{
+						response: { statusCode: 302, body: '', redirectModes: Array(followRedirects + 1).fill('manual') },
+						requests: followRedirects + 1
+					}
+				);
 			});
 		}
 	}
 
-	test('stops credential-free automatic requests at Chromium\'s twenty-redirect limit', async () => {
+	test(`stops credential-free automatic requests at Chromium's twenty-redirect limit`, async () => {
 		await assert.rejects(request('/loop', { headers: {} }), /ERR_TOO_MANY_REDIRECTS/);
 		assert.strictEqual(captured.length, 21);
 	});
 
 	test('keeps the manual twenty-redirect budget after stripping credentials', async () => {
 		const response = await requestWithRedirectModes('/cross-loop', { headers: { aUtHoRiZaTiOn: headers.Authorization, cOoKiE: headers.Cookie } });
-		assert.deepStrictEqual({
-			response,
-			credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
-		}, {
-			response: { statusCode: 302, body: '', redirectModes: Array(21).fill('manual') },
-			credentials: [credentials, ...Array(20).fill(noCredentials)]
-		});
+		assert.deepStrictEqual(
+			{
+				response,
+				credentials: captured.map(({ authorization, cookie }) => ({ authorization, cookie }))
+			},
+			{
+				response: { statusCode: 302, body: '', redirectModes: Array(21).fill('manual') },
+				credentials: [credentials, ...Array(20).fill(noCredentials)]
+			}
+		);
 	});
 
 	for (const { name, options } of [
@@ -222,22 +276,28 @@ suite('Request Service - Electron redirects', () => {
 		url.username = 'fixture-user';
 		url.password = 'fixture-password';
 		const response = await requestWithRedirectModes('/url-basic', { url: url.toString(), headers: {} });
-		assert.deepStrictEqual({
-			response,
-			authorization: captured.map(request => request.authorization)
-		}, {
-			response: { statusCode: 200, body: 'ok', redirectModes: ['manual', 'manual'] },
-			authorization: [undefined, `Basic ${Buffer.from('fixture-user:fixture-password').toString('base64')}`, undefined]
-		});
+		assert.deepStrictEqual(
+			{
+				response,
+				authorization: captured.map(request => request.authorization)
+			},
+			{
+				response: { statusCode: 200, body: 'ok', redirectModes: ['manual', 'manual'] },
+				authorization: [undefined, `Basic ${Buffer.from('fixture-user:fixture-password').toString('base64')}`, undefined]
+			}
+		);
 	});
 
 	for (const credentialBearing of [false, true]) {
 		test(`preserves double-slash redirect paths and signed queries ${credentialBearing ? 'with' : 'without'} credentials`, async () => {
 			const response = await requestWithRedirectModes('/double-slash', { headers: credentialBearing ? headers : {} });
-			assert.deepStrictEqual({ response, paths: captured.map(request => request.path) }, {
-				response: { statusCode: 200, body: 'ok', redirectModes: credentialBearing ? ['manual', 'manual'] : ['follow'] },
-				paths: ['/double-slash', '//bucket/asset%2Fsegment?sig=a%2Fb&empty=']
-			});
+			assert.deepStrictEqual(
+				{ response, paths: captured.map(request => request.path) },
+				{
+					response: { statusCode: 200, body: 'ok', redirectModes: credentialBearing ? ['manual', 'manual'] : ['follow'] },
+					paths: ['/double-slash', '//bucket/asset%2Fsegment?sig=a%2Fb&empty=']
+				}
+			);
 		});
 	}
 
@@ -255,21 +315,33 @@ suite('Request Service - Electron redirects', () => {
 				});
 				const normalizedHeaders = Object.fromEntries(Object.entries(requestHeaders).map(([name, value]) => [name.toLowerCase(), value]));
 				const changesMethod = statusCode < 307;
-				const response = await requestWithRedirectModes(`/post/${statusCode}`, { type: 'POST', data: 'request body', headers: requestHeaders, followRedirects: mode === 'explicit' ? 3 : undefined });
-				assert.deepStrictEqual({
-					response,
-					requests: captured.map(({ method, body, headers }) => ({
-						method,
-						body,
-						headers: Object.fromEntries(Object.entries(headers).filter(([name]) => Object.hasOwn(normalizedHeaders, name)))
-					}))
-				}, {
-					response: { statusCode: 200, body: 'ok', redirectModes: mode === 'automatic' ? ['follow'] : ['manual', 'manual'] },
-					requests: [
-						{ method: 'POST', body: 'request body', headers: normalizedHeaders },
-						{ method: changesMethod ? 'GET' : 'POST', body: changesMethod ? '' : 'request body', headers: changesMethod ? { 'x-other': 'keep', ...(mode === 'credential-bearing' ? credentials : {}) } : normalizedHeaders }
-					]
+				const response = await requestWithRedirectModes(`/post/${statusCode}`, {
+					type: 'POST',
+					data: 'request body',
+					headers: requestHeaders,
+					followRedirects: mode === 'explicit' ? 3 : undefined
 				});
+				assert.deepStrictEqual(
+					{
+						response,
+						requests: captured.map(({ method, body, headers }) => ({
+							method,
+							body,
+							headers: Object.fromEntries(Object.entries(headers).filter(([name]) => Object.hasOwn(normalizedHeaders, name)))
+						}))
+					},
+					{
+						response: { statusCode: 200, body: 'ok', redirectModes: mode === 'automatic' ? ['follow'] : ['manual', 'manual'] },
+						requests: [
+							{ method: 'POST', body: 'request body', headers: normalizedHeaders },
+							{
+								method: changesMethod ? 'GET' : 'POST',
+								body: changesMethod ? '' : 'request body',
+								headers: changesMethod ? { 'x-other': 'keep', ...(mode === 'credential-bearing' ? credentials : {}) } : normalizedHeaders
+							}
+						]
+					}
+				);
 			});
 		}
 	}

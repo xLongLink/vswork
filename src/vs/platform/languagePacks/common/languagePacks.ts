@@ -47,10 +47,13 @@ export abstract class LanguagePackBaseService extends Disposable implements ILan
 
 		let result;
 		try {
-			result = await this.extensionGalleryService.query({
-				text: 'category:"language packs"',
-				pageSize: 20
-			}, timeout.token);
+			result = await this.extensionGalleryService.query(
+				{
+					text: 'category:"language packs"',
+					pageSize: 20
+				},
+				timeout.token
+			);
 		} catch (_) {
 			// This method is best effort. So, we ignore any errors.
 			return [];
@@ -82,7 +85,7 @@ export abstract class LanguagePackBaseService extends Disposable implements ILan
 
 		if (locale.toLowerCase() === language.toLowerCase()) {
 			description ??= '';
-			description += localize('currentDisplayLanguage', " (Current)");
+			description += localize('currentDisplayLanguage', ' (Current)');
 		}
 
 		if (languagePack?.installCount) {

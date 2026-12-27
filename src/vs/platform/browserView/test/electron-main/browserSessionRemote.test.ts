@@ -17,8 +17,12 @@ function proxy(port: number): ITunnelProxyInfo {
 function createRemote() {
 	const applied: string[] = [];
 	const electronSession = upcastPartial<Electron.Session>({
-		setProxy: async (config: Electron.ProxyConfig) => { applied.push(config.proxyRules ?? config.mode ?? ''); },
-		closeAllConnections: async () => { applied.push('closeAll'); },
+		setProxy: async (config: Electron.ProxyConfig) => {
+			applied.push(config.proxyRules ?? config.mode ?? '');
+		},
+		closeAllConnections: async () => {
+			applied.push('closeAll');
+		}
 	});
 	const session = upcastPartial<BrowserSession>({ electronSession });
 	return { remote: new BrowserSessionRemote(session), applied };

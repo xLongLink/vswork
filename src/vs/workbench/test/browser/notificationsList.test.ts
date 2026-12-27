@@ -5,14 +5,26 @@
 
 import assert from 'assert';
 import { NotificationAccessibilityProvider, NotificationsList } from '../../browser/parts/notifications/notificationsList.js';
-import { NotificationViewItem, INotificationsFilter, INotificationViewItem, NotificationsModel, NotificationsPosition, NotificationsSettings } from '../../common/notifications.js';
+import {
+	NotificationViewItem,
+	INotificationsFilter,
+	INotificationViewItem,
+	NotificationsModel,
+	NotificationsPosition,
+	NotificationsSettings
+} from '../../common/notifications.js';
 import { Severity, NotificationsFilter } from '../../../platform/notification/common/notification.js';
 import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
 import { MockKeybindingService } from '../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { DEFAULT_NOTIFICATION_ROW_HEIGHT, NotificationRenderer, onDidChangeNotificationRowHeight, setNotificationRowHeight } from '../../browser/parts/notifications/notificationsViewer.js';
+import {
+	DEFAULT_NOTIFICATION_ROW_HEIGHT,
+	NotificationRenderer,
+	onDidChangeNotificationRowHeight,
+	setNotificationRowHeight
+} from '../../browser/parts/notifications/notificationsViewer.js';
 import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
 import { workbenchInstantiationService } from './workbenchTestServices.js';
 import { NotificationsCenter } from '../../browser/parts/notifications/notificationsCenter.js';
@@ -33,7 +45,10 @@ suite('NotificationsList row height', () => {
 		try {
 			const instantiationService = workbenchInstantiationService(undefined, warmupDisposables);
 			const list = warmupDisposables.add(instantiationService.createInstance(NotificationsList, container, {}));
-			const notification = NotificationViewItem.create({ severity: Severity.Info, message: 'Warmup' }, { global: NotificationsFilter.OFF, sources: new Map() })!;
+			const notification = NotificationViewItem.create(
+				{ severity: Severity.Info, message: 'Warmup' },
+				{ global: NotificationsFilter.OFF, sources: new Map() }
+			)!;
 			warmupDisposables.add(toDisposable(() => notification.close()));
 			list.show();
 			list.layout(300);
@@ -68,11 +83,13 @@ suite('NotificationsList row height', () => {
 
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const model = store.add(new NotificationsModel());
-		store.add(toDisposable(() => {
-			for (const notification of [...model.notifications]) {
-				notification.close();
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				for (const notification of [...model.notifications]) {
+					notification.close();
+				}
+			})
+		);
 		const center = store.add(instantiationService.createInstance(NotificationsCenter, container, model));
 
 		for (let index = 0; index < 10; index++) {
@@ -98,17 +115,23 @@ suite('NotificationsList row height', () => {
 		center.dispose();
 		setNotificationRowHeight(36);
 
-		assert.deepStrictEqual({
-			beforeHeight: before.height,
-			afterHeight: after.height,
-			preservedFocusedRowViewportPosition: typeof before.viewportTop === 'number' && typeof after.viewportTop === 'number' && Math.abs(after.viewportTop - before.viewportTop) <= DEFAULT_NOTIFICATION_ROW_HEIGHT - 34,
-			rowAfterDispose: container.querySelector('.monaco-list-row')
-		}, {
-			beforeHeight: '34px',
-			afterHeight: `${DEFAULT_NOTIFICATION_ROW_HEIGHT}px`,
-			preservedFocusedRowViewportPosition: true,
-			rowAfterDispose: null
-		});
+		assert.deepStrictEqual(
+			{
+				beforeHeight: before.height,
+				afterHeight: after.height,
+				preservedFocusedRowViewportPosition:
+					typeof before.viewportTop === 'number' &&
+					typeof after.viewportTop === 'number' &&
+					Math.abs(after.viewportTop - before.viewportTop) <= DEFAULT_NOTIFICATION_ROW_HEIGHT - 34,
+				rowAfterDispose: container.querySelector('.monaco-list-row')
+			},
+			{
+				beforeHeight: '34px',
+				afterHeight: `${DEFAULT_NOTIFICATION_ROW_HEIGHT}px`,
+				preservedFocusedRowViewportPosition: true,
+				rowAfterDispose: null
+			}
+		);
 	});
 });
 
@@ -133,11 +156,13 @@ suite('Notification center transitions', () => {
 		const configuration = new TestConfigurationService({ [NotificationsSettings.NOTIFICATIONS_POSITION]: position });
 		instantiationService.stub(IConfigurationService, configuration);
 		const model = store.add(new NotificationsModel());
-		store.add(toDisposable(() => {
-			for (const notification of [...model.notifications]) {
-				notification.close();
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				for (const notification of [...model.notifications]) {
+					notification.close();
+				}
+			})
+		);
 		const center = store.add(instantiationService.createInstance(NotificationsCenter, container, model));
 		model.addNotification({ severity: Severity.Info, message: 'First notification' });
 		center.show();
@@ -152,7 +177,7 @@ suite('Notification center transitions', () => {
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([key]),
 			change: { keys: [key], overrides: [] },
-			affectsConfiguration: candidate => candidate === key,
+			affectsConfiguration: candidate => candidate === key
 		});
 	}
 
@@ -161,19 +186,24 @@ suite('Notification center transitions', () => {
 			test(`uses the effective center position and toolbar controls (sessions: ${sessions}, position: ${position})`, () => {
 				const { element } = createCenter(false, sessions, false, position);
 				const effectivePosition = sessions ? NotificationsPosition.BOTTOM_RIGHT : position;
-				assert.deepStrictEqual({
-					position: ['bottom-right', 'bottom-left', 'top-right'].filter(value => element.classList.contains(value)),
-					hasTopOffset: !!element.style.top,
-					hasPositionControl: !!element.querySelector(`.notifications-center-header-toolbar [aria-label="${ConfigureNotificationsPositionAction.LABEL}"]`),
-					hideDown: !!element.querySelector('.notifications-center-header-toolbar .codicon-notifications-hide'),
-					hideUp: !!element.querySelector('.notifications-center-header-toolbar .codicon-notifications-hide-up'),
-				}, {
-					position: [effectivePosition],
-					hasTopOffset: effectivePosition === NotificationsPosition.TOP_RIGHT,
-					hasPositionControl: !sessions,
-					hideDown: effectivePosition !== NotificationsPosition.TOP_RIGHT,
-					hideUp: effectivePosition === NotificationsPosition.TOP_RIGHT,
-				});
+				assert.deepStrictEqual(
+					{
+						position: ['bottom-right', 'bottom-left', 'top-right'].filter(value => element.classList.contains(value)),
+						hasTopOffset: !!element.style.top,
+						hasPositionControl: !!element.querySelector(
+							`.notifications-center-header-toolbar [aria-label="${ConfigureNotificationsPositionAction.LABEL}"]`
+						),
+						hideDown: !!element.querySelector('.notifications-center-header-toolbar .codicon-notifications-hide'),
+						hideUp: !!element.querySelector('.notifications-center-header-toolbar .codicon-notifications-hide-up')
+					},
+					{
+						position: [effectivePosition],
+						hasTopOffset: effectivePosition === NotificationsPosition.TOP_RIGHT,
+						hasPositionControl: !sessions,
+						hideDown: effectivePosition !== NotificationsPosition.TOP_RIGHT,
+						hideUp: effectivePosition === NotificationsPosition.TOP_RIGHT
+					}
+				);
 			});
 		}
 
@@ -189,7 +219,8 @@ suite('Notification center transitions', () => {
 			const updateToast = () => toast.updateNotificationsList(0, toastContainer.querySelectorAll('.monaco-list-row').length, [item]);
 			updateToast();
 
-			const icons = (root: HTMLElement) => ['expand', 'expand-down', 'collapse', 'collapse-up'].filter(name => root.querySelector(`.codicon-notifications-${name}`));
+			const icons = (root: HTMLElement) =>
+				['expand', 'expand-down', 'collapse', 'collapse-up'].filter(name => root.querySelector(`.codicon-notifications-${name}`));
 			const state = () => ({ center: icons(element), toast: icons(toastContainer) });
 			const initial = state();
 			item.expand();
@@ -204,13 +235,16 @@ suite('Notification center transitions', () => {
 			const restored = state();
 			notification.close();
 
-			assert.deepStrictEqual({ initial, expanded, moved, collapsed, restored }, {
-				initial: { center: [sessions ? 'expand' : 'expand-down'], toast: ['expand-down'] },
-				expanded: { center: [sessions ? 'collapse' : 'collapse-up'], toast: ['collapse-up'] },
-				moved: { center: ['collapse'], toast: ['collapse'] },
-				collapsed: { center: ['expand'], toast: ['expand'] },
-				restored: { center: [sessions ? 'expand' : 'expand-down'], toast: ['expand-down'] },
-			});
+			assert.deepStrictEqual(
+				{ initial, expanded, moved, collapsed, restored },
+				{
+					initial: { center: [sessions ? 'expand' : 'expand-down'], toast: ['expand-down'] },
+					expanded: { center: [sessions ? 'collapse' : 'collapse-up'], toast: ['collapse-up'] },
+					moved: { center: ['collapse'], toast: ['collapse'] },
+					collapsed: { center: ['expand'], toast: ['expand'] },
+					restored: { center: [sessions ? 'expand' : 'expand-down'], toast: ['expand-down'] }
+				}
+			);
 		});
 	}
 
@@ -227,7 +261,7 @@ suite('Notification center transitions', () => {
 			return {
 				left: Math.round(centerRect.left - workbench.left),
 				right: Math.round(workbench.right - centerRect.right),
-				width: Math.round(centerRect.width),
+				width: Math.round(centerRect.width)
 			};
 		};
 		const absent = geometry();
@@ -248,15 +282,18 @@ suite('Notification center transitions', () => {
 		await Promise.resolve();
 		const wideAbsent = geometry();
 
-		assert.deepStrictEqual({ absent, docked, largerDocked, left, top, wide, wideAbsent }, {
-			absent: { left: 9, right: 7, width: 374 },
-			docked: { left: 9, right: 41, width: 340 },
-			largerDocked: { left: 9, right: 59, width: 322 },
-			left: { left: 9, right: 59, width: 322 },
-			top: { left: 9, right: 59, width: 322 },
-			wide: { left: 291, right: 59, width: 450 },
-			wideAbsent: { left: 343, right: 7, width: 450 },
-		});
+		assert.deepStrictEqual(
+			{ absent, docked, largerDocked, left, top, wide, wideAbsent },
+			{
+				absent: { left: 9, right: 7, width: 374 },
+				docked: { left: 9, right: 41, width: 340 },
+				largerDocked: { left: 9, right: 59, width: 322 },
+				left: { left: 9, right: 59, width: 322 },
+				top: { left: 9, right: 59, width: 322 },
+				wide: { left: 291, right: 59, width: 450 },
+				wideAbsent: { left: 343, right: 7, width: 450 }
+			}
+		);
 	});
 
 	test('restores the opener on close and when the last notification is removed', () => {
@@ -265,11 +302,14 @@ suite('Notification center transitions', () => {
 		const afterClose = document.activeElement === opener;
 		center.show();
 		model.notifications[0].close();
-		assert.deepStrictEqual({ afterClose, afterLastRemoval: document.activeElement === opener, visible: center.isVisible }, {
-			afterClose: true,
-			afterLastRemoval: true,
-			visible: false
-		});
+		assert.deepStrictEqual(
+			{ afterClose, afterLastRemoval: document.activeElement === opener, visible: center.isVisible },
+			{
+				afterClose: true,
+				afterLastRemoval: true,
+				visible: false
+			}
+		);
 	});
 
 	test('does not steal focus when focus moved outside the center', () => {
@@ -278,7 +318,10 @@ suite('Notification center transitions', () => {
 		container.appendChild(other);
 		other.focus();
 		center.hide();
-		assert.deepStrictEqual({ focused: document.activeElement === other, openerFocused: document.activeElement === opener }, { focused: true, openerFocused: false });
+		assert.deepStrictEqual(
+			{ focused: document.activeElement === other, openerFocused: document.activeElement === opener },
+			{ focused: true, openerFocused: false }
+		);
 	});
 
 	test('slides and fades in and out, retaining inert content until the exit completes', async () => {
@@ -337,30 +380,33 @@ suite('Notification center transitions', () => {
 		await exitFinished;
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			entranceDurations: [fadeIn.effect?.getTiming().duration, entranceDuration],
-			entranceEasings: [fadeIn.effect?.getTiming().easing, slideIn.effect?.getTiming().easing],
-			exitDurations: [fadeOut.effect?.getTiming().duration, exitDuration, displayOut.effect?.getTiming().duration],
-			exitEasings: [fadeOut.effect?.getTiming().easing, slideOut.effect?.getTiming().easing],
-			fadingIn: entranceOpacity > 0 && entranceOpacity < 1,
-			slidingUp: entranceStart.bottom > entranceMiddle.bottom && entranceMiddle.bottom > entranceEnd.bottom,
-			horizontalAnchorStable: entranceStart.left === entranceEnd.left && exitStart.left === exitEnd.left,
-			duringExit,
-			afterExit: {
-				display: getWindow(element).getComputedStyle(element).display,
-				rows: element.querySelectorAll('.monaco-list-row').length
+		assert.deepStrictEqual(
+			{
+				entranceDurations: [fadeIn.effect?.getTiming().duration, entranceDuration],
+				entranceEasings: [fadeIn.effect?.getTiming().easing, slideIn.effect?.getTiming().easing],
+				exitDurations: [fadeOut.effect?.getTiming().duration, exitDuration, displayOut.effect?.getTiming().duration],
+				exitEasings: [fadeOut.effect?.getTiming().easing, slideOut.effect?.getTiming().easing],
+				fadingIn: entranceOpacity > 0 && entranceOpacity < 1,
+				slidingUp: entranceStart.bottom > entranceMiddle.bottom && entranceMiddle.bottom > entranceEnd.bottom,
+				horizontalAnchorStable: entranceStart.left === entranceEnd.left && exitStart.left === exitEnd.left,
+				duringExit,
+				afterExit: {
+					display: getWindow(element).getComputedStyle(element).display,
+					rows: element.querySelectorAll('.monaco-list-row').length
+				}
+			},
+			{
+				entranceDurations: [150, 150],
+				entranceEasings: ['cubic-bezier(0.22, 1, 0.36, 1)', 'cubic-bezier(0.22, 1, 0.36, 1)'],
+				exitDurations: [100, 100, 100],
+				exitEasings: ['ease-out', 'ease-out'],
+				fadingIn: true,
+				slidingUp: true,
+				horizontalAnchorStable: true,
+				duringExit: { visible: false, inert: true, rows: 1, fading: true, slidingDown: true },
+				afterExit: { display: 'none', rows: 0 }
 			}
-		}, {
-			entranceDurations: [150, 150],
-			entranceEasings: ['cubic-bezier(0.22, 1, 0.36, 1)', 'cubic-bezier(0.22, 1, 0.36, 1)'],
-			exitDurations: [100, 100, 100],
-			exitEasings: ['ease-out', 'ease-out'],
-			fadingIn: true,
-			slidingUp: true,
-			horizontalAnchorStable: true,
-			duringExit: { visible: false, inert: true, rows: 1, fading: true, slidingDown: true },
-			afterExit: { display: 'none', rows: 0 }
-		});
+		);
 	});
 
 	test('switching to reduced motion during exit clears the retained content', async () => {
@@ -376,11 +422,14 @@ suite('Notification center transitions', () => {
 		assert.strictEqual(element.getAnimations().length, 0);
 		await exitFinished;
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			animations: element.getAnimations().length,
-			display: getWindow(element).getComputedStyle(element).display,
-			rows: element.querySelectorAll('.monaco-list-row').length
-		}, { animations: 0, display: 'none', rows: 0 });
+		assert.deepStrictEqual(
+			{
+				animations: element.getAnimations().length,
+				display: getWindow(element).getComputedStyle(element).display,
+				rows: element.querySelectorAll('.monaco-list-row').length
+			},
+			{ animations: 0, display: 'none', rows: 0 }
+		);
 	});
 
 	test('interrupted exit shows the current notifications and reduced motion clears immediately', async () => {
@@ -410,17 +459,20 @@ suite('Notification center transitions', () => {
 
 		container.classList.remove('monaco-enable-motion');
 		center.hide();
-		assert.deepStrictEqual({
-			reopened,
-			reducedMotion: {
-				animations: element.getAnimations().length,
-				display: getWindow(element).getComputedStyle(element).display,
-				rows: element.querySelectorAll('.monaco-list-row').length
+		assert.deepStrictEqual(
+			{
+				reopened,
+				reducedMotion: {
+					animations: element.getAnimations().length,
+					display: getWindow(element).getComputedStyle(element).display,
+					rows: element.querySelectorAll('.monaco-list-row').length
+				}
+			},
+			{
+				reopened: { visible: true, inert: false, rows: 2, positionPreserved: true },
+				reducedMotion: { animations: 0, display: 'none', rows: 0 }
 			}
-		}, {
-			reopened: { visible: true, inert: false, rows: 2, positionPreserved: true },
-			reducedMotion: { animations: 0, display: 'none', rows: 0 }
-		});
+		);
 	});
 
 	test('shows without moving when reduced motion is enabled', () => {
@@ -431,20 +483,26 @@ suite('Notification center transitions', () => {
 			transform: getWindow(element).getComputedStyle(element).transform
 		};
 		center.hide();
-		assert.deepStrictEqual({ shown, display: getWindow(element).getComputedStyle(element).display }, {
-			shown: { visible: true, animations: 0, transform: 'none' },
-			display: 'none'
-		});
+		assert.deepStrictEqual(
+			{ shown, display: getWindow(element).getComputedStyle(element).display },
+			{
+				shown: { visible: true, animations: 0, transform: 'none' },
+				display: 'none'
+			}
+		);
 	});
 
 	test('does not animate the regular workbench center', () => {
 		const { center, element } = createCenter(true, false);
 		center.hide();
-		assert.deepStrictEqual({
-			animations: element.getAnimations().length,
-			display: getWindow(element).getComputedStyle(element).display,
-			rows: element.querySelectorAll('.monaco-list-row').length
-		}, { animations: 0, display: 'none', rows: 0 });
+		assert.deepStrictEqual(
+			{
+				animations: element.getAnimations().length,
+				display: getWindow(element).getComputedStyle(element).display,
+				rows: element.querySelectorAll('.monaco-list-row').length
+			},
+			{ animations: 0, display: 'none', rows: 0 }
+		);
 	});
 });
 
@@ -472,12 +530,25 @@ suite('NotificationRenderer', () => {
 		store.add(toDisposable(() => renderer.disposeTemplate(template)));
 		let invoked = 0;
 		let closed = false;
-		const action = store.add(new Action('cancel', 'Cancel', undefined, false, () => { invoked++; }));
-		const notification = NotificationViewItem.create({
-			severity: Severity.Info, message: 'Exporting', actions: { primary: [action] },
-		}, { global: NotificationsFilter.OFF, sources: new Map() })!;
+		const action = store.add(
+			new Action('cancel', 'Cancel', undefined, false, () => {
+				invoked++;
+			})
+		);
+		const notification = NotificationViewItem.create(
+			{
+				severity: Severity.Info,
+				message: 'Exporting',
+				actions: { primary: [action] }
+			},
+			{ global: NotificationsFilter.OFF, sources: new Map() }
+		)!;
 		store.add(toDisposable(() => notification.close()));
-		store.add(notification.onDidClose(() => { closed = true; }));
+		store.add(
+			notification.onDidClose(() => {
+				closed = true;
+			})
+		);
 		notification.expand();
 		renderer.renderElement(notification, 0, template);
 		const button = template.buttonsContainer.querySelector<HTMLElement>('.monaco-button');
@@ -488,10 +559,16 @@ suite('NotificationRenderer', () => {
 		action.enabled = false;
 		button.click();
 		button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-		assert.deepStrictEqual({
-			initialDisabled, enabled, finalDisabled: button.getAttribute('aria-disabled'),
-			invoked, closed,
-		}, { initialDisabled: 'true', enabled: 'false', finalDisabled: 'true', invoked: 0, closed: false });
+		assert.deepStrictEqual(
+			{
+				initialDisabled,
+				enabled,
+				finalDisabled: button.getAttribute('aria-disabled'),
+				invoked,
+				closed
+			},
+			{ initialDisabled: 'true', enabled: 'false', finalDisabled: 'true', invoked: 0, closed: false }
+		);
 	});
 
 	const filename = 'README.md [Open](command:unexpected "Open README")';
@@ -502,24 +579,30 @@ suite('NotificationRenderer', () => {
 			message: NotificationText.concat(filename, ' ', NotificationText.link('Show Logs', 'command:showLogs')),
 			legacy: false,
 			expectedText: `${filename} Show Logs`,
-			expectedLinks: ['command:showLogs'],
+			expectedLinks: ['command:showLogs']
 		},
-		{ name: 'legacy extension', message: filename, legacy: true, expectedText: 'README.md Open', expectedLinks: ['command:unexpected'] },
+		{ name: 'legacy extension', message: filename, legacy: true, expectedText: 'README.md Open', expectedLinks: ['command:unexpected'] }
 	]) {
 		test(`renders ${name} text and activates only explicit links with mouse and keyboard`, () => {
 			const container = document.createElement('div');
 			const opened: string[] = [];
 			const instantiationService = workbenchInstantiationService(undefined, store);
-			instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() {
-				override async open(resource: URI | string): Promise<boolean> {
-					opened.push(resource.toString());
-					return true;
-				}
-			});
+			instantiationService.stub(
+				IOpenerService,
+				new (class extends mock<IOpenerService>() {
+					override async open(resource: URI | string): Promise<boolean> {
+						opened.push(resource.toString());
+						return true;
+					}
+				})()
+			);
 			const renderer = instantiationService.createInstance(NotificationRenderer, store.add(new ActionRunner()), undefined);
 			const template = renderer.renderTemplate(container);
 			store.add(toDisposable(() => renderer.disposeTemplate(template)));
-			const notification = NotificationViewItem.create({ severity: Severity.Info, message, legacyExtensionLinkParsing: legacy ? legacyExtensionLinkParsing : undefined }, { global: NotificationsFilter.OFF, sources: new Map() })!;
+			const notification = NotificationViewItem.create(
+				{ severity: Severity.Info, message, legacyExtensionLinkParsing: legacy ? legacyExtensionLinkParsing : undefined },
+				{ global: NotificationsFilter.OFF, sources: new Map() }
+			)!;
 			store.add(toDisposable(() => notification.close()));
 			renderer.renderElement(notification, 0, template);
 
@@ -530,15 +613,18 @@ suite('NotificationRenderer', () => {
 				anchor.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true }));
 			}
 
-			assert.deepStrictEqual({
-				text: template.message.textContent,
-				links: anchors.map(anchor => anchor.getAttribute('href')),
-				opened,
-			}, {
-				text: expectedText,
-				links: expectedLinks,
-				opened: expectedLinks.flatMap(href => [href, href, href]),
-			});
+			assert.deepStrictEqual(
+				{
+					text: template.message.textContent,
+					links: anchors.map(anchor => anchor.getAttribute('href')),
+					opened
+				},
+				{
+					text: expectedText,
+					links: expectedLinks,
+					opened: expectedLinks.flatMap(href => [href, href, href])
+				}
+			);
 		});
 	}
 
@@ -554,19 +640,25 @@ suite('NotificationRenderer', () => {
 		const templateDisposables = (templateData.toDispose as unknown as { _toDispose: Set<object> })._toDispose;
 
 		const firstAction = store.add(new Action('first.action', 'First Action'));
-		const firstNotification = NotificationViewItem.create({
-			severity: Severity.Info,
-			message: 'First notification',
-			actions: { secondary: [firstAction] }
-		}, { global: NotificationsFilter.OFF, sources: new Map() })!;
+		const firstNotification = NotificationViewItem.create(
+			{
+				severity: Severity.Info,
+				message: 'First notification',
+				actions: { secondary: [firstAction] }
+			},
+			{ global: NotificationsFilter.OFF, sources: new Map() }
+		)!;
 		store.add(toDisposable(() => firstNotification.close()));
 
 		const replacementAction = store.add(new Action('replacement.action', 'Replacement Action'));
-		const replacementNotification = NotificationViewItem.create({
-			severity: Severity.Info,
-			message: 'Replacement notification',
-			actions: { secondary: [replacementAction] }
-		}, { global: NotificationsFilter.OFF, sources: new Map() })!;
+		const replacementNotification = NotificationViewItem.create(
+			{
+				severity: Severity.Info,
+				message: 'Replacement notification',
+				actions: { secondary: [replacementAction] }
+			},
+			{ global: NotificationsFilter.OFF, sources: new Map() }
+		)!;
 		store.add(toDisposable(() => replacementNotification.close()));
 
 		renderer.renderElement(firstNotification, 0, templateData);
@@ -578,7 +670,6 @@ suite('NotificationRenderer', () => {
 });
 
 suite('NotificationsList AccessibilityProvider', () => {
-
 	const noFilter: INotificationsFilter = { global: NotificationsFilter.OFF, sources: new Map() };
 	let configurationService: IConfigurationService;
 	let keybindingService: IKeybindingService;
@@ -632,11 +723,14 @@ suite('NotificationsList AccessibilityProvider', () => {
 	});
 
 	test('getAriaLabel includes source when present', () => {
-		const notification = NotificationViewItem.create({
-			severity: Severity.Error,
-			message: 'Error with source',
-			source: 'TestExtension'
-		}, noFilter)!;
+		const notification = NotificationViewItem.create(
+			{
+				severity: Severity.Error,
+				message: 'Error with source',
+				source: 'TestExtension'
+			},
+			noFilter
+		)!;
 		createdNotifications.push(notification);
 		const ariaLabel = accessibilityProvider.getAriaLabel(notification);
 
@@ -666,7 +760,6 @@ suite('NotificationsList AccessibilityProvider', () => {
 });
 
 suite('NotificationsCenter', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('updates dismissal affordances when progress starts, completes, and restarts', () => {
@@ -677,11 +770,13 @@ suite('NotificationsCenter', () => {
 
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const model = store.add(new NotificationsModel());
-		store.add(toDisposable(() => {
-			for (const notification of [...model.notifications]) {
-				notification.close();
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				for (const notification of [...model.notifications]) {
+					notification.close();
+				}
+			})
+		);
 		const center = store.add(instantiationService.createInstance(NotificationsCenter, container, model));
 		const handle = model.addNotification({
 			severity: Severity.Info,
@@ -693,10 +788,11 @@ suite('NotificationsCenter', () => {
 		const clearAllAction = container.querySelector<HTMLElement>('.notifications-center-header-toolbar .codicon-notifications-clear-all');
 		assert.ok(clearAllAction);
 		const states: { closeActionVisible: boolean; clearAllDisabled: boolean }[] = [];
-		const captureState = () => states.push({
-			closeActionVisible: !!container.querySelector('.notification-list-item-toolbar-container .codicon-notifications-clear'),
-			clearAllDisabled: clearAllAction.getAttribute('aria-disabled') === 'true'
-		});
+		const captureState = () =>
+			states.push({
+				closeActionVisible: !!container.querySelector('.notification-list-item-toolbar-container .codicon-notifications-clear'),
+				clearAllDisabled: clearAllAction.getAttribute('aria-disabled') === 'true'
+			});
 
 		captureState();
 		const progress = handle.progress;

@@ -19,19 +19,35 @@ export function isSessionGridLeafData(data: unknown): data is { readonly id: str
 }
 
 export function isSessionGridState(value: unknown): value is ISessionGridState {
-	if (!value || typeof value !== 'object' || !('version' in value) || value.version !== 1
-		|| !('grid' in value) || !value.grid || typeof value.grid !== 'object'
-		|| !('sessions' in value) || !Array.isArray(value.sessions)
-		|| !('active' in value) || typeof value.active !== 'string') {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('version' in value) ||
+		value.version !== 1 ||
+		!('grid' in value) ||
+		!value.grid ||
+		typeof value.grid !== 'object' ||
+		!('sessions' in value) ||
+		!Array.isArray(value.sessions) ||
+		!('active' in value) ||
+		typeof value.active !== 'string'
+	) {
 		return false;
 	}
 	const ids = new Set<string>();
 	const resources = new Set<string | undefined>();
 	for (const session of value.sessions) {
-		if (!session || typeof session !== 'object' || typeof session.id !== 'string' || !session.id
-			|| typeof session.sticky !== 'boolean' || (session.resource !== undefined && typeof session.resource !== 'string')
-			|| (session.chatResource !== undefined && (typeof session.chatResource !== 'string' || !session.resource))
-			|| ids.has(session.id) || resources.has(JSON.stringify([session.resource, session.chatResource]))) {
+		if (
+			!session ||
+			typeof session !== 'object' ||
+			typeof session.id !== 'string' ||
+			!session.id ||
+			typeof session.sticky !== 'boolean' ||
+			(session.resource !== undefined && typeof session.resource !== 'string') ||
+			(session.chatResource !== undefined && (typeof session.chatResource !== 'string' || !session.resource)) ||
+			ids.has(session.id) ||
+			resources.has(JSON.stringify([session.resource, session.chatResource]))
+		) {
 			return false;
 		}
 		ids.add(session.id);
@@ -49,19 +65,35 @@ export function isSessionGridState(value: unknown): value is ISessionGridState {
 	}
 	const grid = value.grid;
 	const finiteSize = (size: unknown): size is number => typeof size === 'number' && Number.isFinite(size) && size >= 0;
-	if (!ids.size || ids.size > 256 || !ids.has(value.active)
-		|| !('orientation' in grid) || (grid.orientation !== Orientation.HORIZONTAL && grid.orientation !== Orientation.VERTICAL)
-		|| !('width' in grid) || !finiteSize(grid.width) || !('height' in grid) || !finiteSize(grid.height)
-		|| !('root' in grid)) {
+	if (
+		!ids.size ||
+		ids.size > 256 ||
+		!ids.has(value.active) ||
+		!('orientation' in grid) ||
+		(grid.orientation !== Orientation.HORIZONTAL && grid.orientation !== Orientation.VERTICAL) ||
+		!('width' in grid) ||
+		!finiteSize(grid.width) ||
+		!('height' in grid) ||
+		!finiteSize(grid.height) ||
+		!('root' in grid)
+	) {
 		return false;
 	}
 	let count = 0;
 	let maximized = 0;
 	const leaves = new Set<string>();
 	const validNode = (node: unknown, depth: number): boolean => {
-		if (++count > 1024 || depth > 32 || !node || typeof node !== 'object'
-			|| !('size' in node) || !finiteSize(node.size) || !('type' in node) || !('data' in node)
-			|| ('visible' in node && typeof node.visible !== 'boolean')) {
+		if (
+			++count > 1024 ||
+			depth > 32 ||
+			!node ||
+			typeof node !== 'object' ||
+			!('size' in node) ||
+			!finiteSize(node.size) ||
+			!('type' in node) ||
+			!('data' in node) ||
+			('visible' in node && typeof node.visible !== 'boolean')
+		) {
 			return false;
 		}
 		if (node.type === 'branch') {
@@ -121,7 +153,7 @@ export function projectSessionGrid(grid: ISerializedGrid, map: (id: string) => s
 			// Removing two branch levels preserves the parent's split orientation.
 			const totalSize = only.data.reduce((total, child) => total + child.size, 0);
 			for (const child of only.data) {
-				child.size = totalSize > 0 ? child.size * projected.size / totalSize : projected.size / only.data.length;
+				child.size = totalSize > 0 ? (child.size * projected.size) / totalSize : projected.size / only.data.length;
 			}
 			return only.data;
 		});

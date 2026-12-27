@@ -10,15 +10,22 @@ import { TestConfigurationService } from '../../../../../../platform/configurati
 import { FocusedViewContext } from '../../../../../common/contextkeys.js';
 import { IViewsService } from '../../../../../services/views/common/viewsService.js';
 import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
-import { getSessionsViewResolver, InSessionsViewContext, openSessionsView, SessionsView, SessionsViewFocusedContext, SessionsViewId, SessionsViewLocator } from '../../../browser/views/sessionsView.js';
+import {
+	getSessionsViewResolver,
+	InSessionsViewContext,
+	openSessionsView,
+	SessionsView,
+	SessionsViewFocusedContext,
+	SessionsViewId,
+	SessionsViewLocator
+} from '../../../browser/views/sessionsView.js';
 
 suite('SessionsViewLocator', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function resolve(viewOfId: SessionsView | undefined, sut: SessionsViewLocator): SessionsView | undefined {
 		const accessor = {
-			get: (id: unknown) => id === IViewsService ? { getViewWithId: (viewId: string) => viewId === SessionsViewId ? viewOfId : undefined } : sut,
+			get: (id: unknown) => (id === IViewsService ? { getViewWithId: (viewId: string) => (viewId === SessionsViewId ? viewOfId : undefined) } : sut)
 		} as unknown as ServicesAccessor;
 		return getSessionsViewResolver(accessor)();
 	}
@@ -53,9 +60,8 @@ suite('SessionsViewLocator', () => {
 	});
 
 	suite('openSessionsView', () => {
-
 		function viewsService(opened: SessionsView | null | undefined): IViewsService {
-			return { openView: async (viewId: string) => viewId === SessionsViewId ? opened : undefined } as unknown as IViewsService;
+			return { openView: async (viewId: string) => (viewId === SessionsViewId ? opened : undefined) } as unknown as IViewsService;
 		}
 
 		test('the registered view, opened as it is not instantiated yet, wins over an embedded view', async () => {

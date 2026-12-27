@@ -18,7 +18,6 @@ import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobi
  * desktop implementation so layout math stays correct.
  */
 export class MobileCustomViewGridPart extends CustomViewGridPart {
-
 	override updateStyles(): void {
 		// Always run the desktop implementation first so inline styles are set on
 		// tablet/desktop transitions; clear them again in phone mode so CSS takes over.

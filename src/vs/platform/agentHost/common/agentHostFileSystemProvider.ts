@@ -10,12 +10,49 @@ import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { type ISettableObservable, observableValue, waitForState } from '../../../base/common/observable.js';
 import { URI } from '../../../base/common/uri.js';
-import { createFileSystemProviderError, FileChangeType, FilePermission, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, IFileChange, IFileDeleteOptions, IFileOverwriteOptions, IFileSystemProvider, IFileSystemProviderWithFileRealpathCapability, IFileWriteOptions, IStat, IWatchOptions, toFileSystemProviderErrorCode } from '../../files/common/files.js';
+import {
+	createFileSystemProviderError,
+	FileChangeType,
+	FilePermission,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileChange,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	IFileSystemProvider,
+	IFileSystemProviderWithFileRealpathCapability,
+	IFileWriteOptions,
+	IStat,
+	IWatchOptions,
+	toFileSystemProviderErrorCode
+} from '../../files/common/files.js';
 import { getAgentHostPathStyle, type IAgentHostEnvironmentConnection } from './agentHostPathStyle.js';
 import { fromAgentHostUri, isAgentHostContentRefUri, toAgentHostUri } from './agentHostUri.js';
 import { MCP_RESOURCE_SCHEME } from './mcpResourceUri.js';
 import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME, AGENT_BUILTIN_SKILL_SCHEME } from './agentHostCustomizationUri.js';
-import { ContentEncoding, PathStyle, type CreateResourceWatchParams, type DirectoryEntry, type ResourceCopyParams, type ResourceCopyResult, type ResourceDeleteParams, type ResourceDeleteResult, type ResourceListResult, type ResourceMkdirParams, type ResourceMkdirResult, type ResourceMoveParams, type ResourceMoveResult, type ResourceReadResult, type ResourceRequestParams, type ResourceRequestResult, type ResourceResolveParams, type ResourceResolveResult, type ResourceWriteParams, type ResourceWriteResult } from './state/protocol/commands.js';
+import {
+	ContentEncoding,
+	PathStyle,
+	type CreateResourceWatchParams,
+	type DirectoryEntry,
+	type ResourceCopyParams,
+	type ResourceCopyResult,
+	type ResourceDeleteParams,
+	type ResourceDeleteResult,
+	type ResourceListResult,
+	type ResourceMkdirParams,
+	type ResourceMkdirResult,
+	type ResourceMoveParams,
+	type ResourceMoveResult,
+	type ResourceReadResult,
+	type ResourceRequestParams,
+	type ResourceRequestResult,
+	type ResourceResolveParams,
+	type ResourceResolveResult,
+	type ResourceWriteParams,
+	type ResourceWriteResult
+} from './state/protocol/commands.js';
 import { AhpErrorCodes } from './state/protocol/errors.js';
 import { ProtocolError } from './state/sessionProtocol.js';
 import { ActionType, type ActionEnvelope } from './state/sessionActions.js';
@@ -85,7 +122,7 @@ export async function createRemoteWatchHandle(
 		unsubscribe(channel: URI): void;
 		onDidAction: Event<ActionEnvelope>;
 	},
-	params: CreateResourceWatchParams,
+	params: CreateResourceWatchParams
 ): Promise<IRemoteWatchHandle> {
 	const { channel } = await primitives.createResourceWatch(params);
 	const channelUri = URI.parse(channel);
@@ -99,12 +136,12 @@ export async function createRemoteWatchHandle(
 		if (items.length === 0) {
 			return;
 		}
-		onDidChangeEmitter.fire(items.map(item => ({
-			resource: URI.parse(item.uri),
-			type: item.type === 'added' ? FileChangeType.ADDED
-				: item.type === 'deleted' ? FileChangeType.DELETED
-					: FileChangeType.UPDATED,
-		})));
+		onDidChangeEmitter.fire(
+			items.map(item => ({
+				resource: URI.parse(item.uri),
+				type: item.type === 'added' ? FileChangeType.ADDED : item.type === 'deleted' ? FileChangeType.DELETED : FileChangeType.UPDATED
+			}))
+		);
 	});
 	let disposed = false;
 	return {
@@ -122,7 +159,7 @@ export async function createRemoteWatchHandle(
 				// Connection may already be gone; the server-side grace
 				// timer will clean up.
 			}
-		},
+		}
 	};
 }
 
@@ -151,7 +188,11 @@ export function agentHostRemotePath(uri: URI): string {
 function matchWatchedPathCase(uri: URI, watchedPath: string): URI {
 	const prefix = watchedPath.endsWith('/') ? watchedPath.slice(0, -1) : watchedPath;
 	const path = uri.path;
-	if (path.length < prefix.length || (path.length > prefix.length && path[prefix.length] !== '/') || path.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()) {
+	if (
+		path.length < prefix.length ||
+		(path.length > prefix.length && path[prefix.length] !== '/') ||
+		path.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()
+	) {
 		return uri;
 	}
 	return uri.with({ path: prefix + path.slice(prefix.length) });
@@ -194,7 +235,6 @@ interface IAuthorityEntry {
  * Individual connections are identified by the URI's authority component.
  */
 export abstract class AHPFileSystemProvider extends Disposable implements IFileSystemProvider, IFileSystemProviderWithFileRealpathCapability {
-
 	readonly capabilities =
 		FileSystemProviderCapabilities.PathCaseSensitive |
 		FileSystemProviderCapabilities.FileReadWrite |
@@ -243,9 +283,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 
 	private readonly _readLimiter = this._register(new Limiter<Uint8Array>(AHPFileSystemProvider._READ_FILE_CONCURRENCY));
 
-	constructor(
-		private readonly _connectionGraceMs: number = AHPFileSystemProvider._DEFAULT_CONNECTION_GRACE_MS,
-	) {
+	constructor(private readonly _connectionGraceMs: number = AHPFileSystemProvider._DEFAULT_CONNECTION_GRACE_MS) {
 		super();
 	}
 
@@ -265,7 +303,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			entry = {
 				connections: [connection],
 				activeConnectionVersion: observableValue(this, 0),
-				expiry: new MutableDisposable<IDisposable>(),
+				expiry: new MutableDisposable<IDisposable>()
 			};
 			this._authorities.set(authority, entry);
 			this._onDidChangeConnection.fire(authority);
@@ -284,11 +322,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			const wasActive = idx === adopted.connections.length - 1;
 			adopted.connections.splice(idx, 1);
 			if (adopted.connections.length === 0) {
-				adopted.expiry.value = disposableTimeout(
-					() => this._expireAuthority(authority, adopted),
-					this._connectionGraceMs,
-					this._store,
-				);
+				adopted.expiry.value = disposableTimeout(() => this._expireAuthority(authority, adopted), this._connectionGraceMs, this._store);
 			}
 
 			if (wasActive) {
@@ -351,9 +385,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			uri: remoteResource.toString(),
 			recursive: opts.recursive,
 			...(opts.excludes.length > 0 ? { excludes: { items: [...opts.excludes] } } : {}),
-			...(opts.includes && opts.includes.length > 0
-				? { includes: { items: opts.includes.map(p => typeof p === 'string' ? p : p.pattern) } }
-				: {}),
+			...(opts.includes && opts.includes.length > 0 ? { includes: { items: opts.includes.map(p => (typeof p === 'string' ? p : p.pattern)) } } : {})
 		};
 
 		// Track which connection the current handle was created against
@@ -414,12 +446,14 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 					// Only Windows-style hosts are re-cased: re-casing is lossy and would alias distinct files
 					// on case-sensitive posix volumes (including macOS). Unknown hosts stay case-sensitive.
 					const caseInsensitive = getAgentHostPathStyle(target) === PathStyle.Windows;
-					this._onDidChangeFile.fire(changes.map(c => ({
-						resource: this._encodeUri(caseInsensitive ? matchWatchedPathCase(c.resource, remoteResource.path) : c.resource, resource.authority),
-						type: c.type,
-						// Correlated watchers (such as the browser's auto-reload) only receive events carrying their ID.
-						...(opts.correlationId !== undefined ? { cId: opts.correlationId } : {}),
-					})));
+					this._onDidChangeFile.fire(
+						changes.map(c => ({
+							resource: this._encodeUri(caseInsensitive ? matchWatchedPathCase(c.resource, remoteResource.path) : c.resource, resource.authority),
+							type: c.type,
+							// Correlated watchers (such as the browser's auto-reload) only receive events carrying their ID.
+							...(opts.correlationId !== undefined ? { cId: opts.correlationId } : {})
+						}))
+					);
 				});
 				handleHolder.value = toDisposable(() => {
 					sub.dispose();
@@ -437,11 +471,13 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			}
 		};
 
-		store.add(this._onDidChangeConnection.event(a => {
-			if (a === authority) {
-				void reattach();
-			}
-		}));
+		store.add(
+			this._onDidChangeConnection.event(a => {
+				if (a === authority) {
+					void reattach();
+				}
+			})
+		);
 		void reattach();
 
 		return store;
@@ -457,12 +493,14 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 	 * a way for a host to report a resource as readable but not resolvable.
 	 */
 	private _isContentRef(resource: URI, decoded: URI): boolean {
-		return isAgentHostContentRefUri(resource)
-			|| decoded.scheme === 'session-db'
-			|| decoded.scheme === 'git-blob'
-			|| decoded.scheme === MCP_RESOURCE_SCHEME
-			|| decoded.scheme === AGENT_BUILTIN_SKILL_SCHEME
-			|| (decoded.scheme === AGENT_BUILTIN_CUSTOMIZATION_SCHEME && decoded.path.startsWith('/skill/'));
+		return (
+			isAgentHostContentRefUri(resource) ||
+			decoded.scheme === 'session-db' ||
+			decoded.scheme === 'git-blob' ||
+			decoded.scheme === MCP_RESOURCE_SCHEME ||
+			decoded.scheme === AGENT_BUILTIN_SKILL_SCHEME ||
+			(decoded.scheme === AGENT_BUILTIN_CUSTOMIZATION_SCHEME && decoded.path.startsWith('/skill/'))
+		);
 	}
 
 	async stat(resource: URI): Promise<IStat> {
@@ -487,12 +525,10 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			const resolved = await this._readFromConnection(resource.authority, connection => this._resolve(connection, decoded));
 
 			return {
-				type: resolved.type === 'directory' ? FileType.Directory
-					: resolved.type === 'symlink' ? FileType.SymbolicLink
-						: FileType.File,
+				type: resolved.type === 'directory' ? FileType.Directory : resolved.type === 'symlink' ? FileType.SymbolicLink : FileType.File,
 				mtime: resolved.mtime ? Date.parse(resolved.mtime) : 0,
 				ctime: resolved.ctime ? Date.parse(resolved.ctime) : 0,
-				size: resolved.size ?? 0,
+				size: resolved.size ?? 0
 			};
 		} catch (err) {
 			throw this._mapError(err, FileSystemProviderErrorCode.FileNotFound);
@@ -549,7 +585,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 				channel: ROOT_STATE_URI,
 				uri: originalUri.toString(),
 				data: VSBuffer.wrap(content).toString(),
-				encoding: ContentEncoding.Utf8,
+				encoding: ContentEncoding.Utf8
 			});
 		} catch (err) {
 			throw this._mapError(err, FileSystemProviderErrorCode.NoPermissions);
@@ -581,7 +617,12 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 		try {
 			const originalFrom = this._decodeUri(from);
 			const originalTo = this._decodeUri(to);
-			await connection.resourceMove({ channel: ROOT_STATE_URI, source: originalFrom.toString(), destination: originalTo.toString(), failIfExists: !opts.overwrite });
+			await connection.resourceMove({
+				channel: ROOT_STATE_URI,
+				source: originalFrom.toString(),
+				destination: originalTo.toString(),
+				failIfExists: !opts.overwrite
+			});
 		} catch (err) {
 			throw this._mapError(err, FileSystemProviderErrorCode.NoPermissions);
 		}
@@ -592,7 +633,12 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 		try {
 			const originalFrom = this._decodeUri(from);
 			const originalTo = this._decodeUri(to);
-			await connection.resourceCopy({ channel: ROOT_STATE_URI, source: originalFrom.toString(), destination: originalTo.toString(), failIfExists: !opts.overwrite });
+			await connection.resourceCopy({
+				channel: ROOT_STATE_URI,
+				source: originalFrom.toString(),
+				destination: originalTo.toString(),
+				failIfExists: !opts.overwrite
+			});
 		} catch (err) {
 			throw this._mapError(err, FileSystemProviderErrorCode.NoPermissions);
 		}
@@ -611,7 +657,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 		if (!connection.resourceRequest) {
 			throw createFileSystemProviderError(
 				`Connection for ${resource.authority} does not support resourceRequest`,
-				FileSystemProviderErrorCode.Unavailable,
+				FileSystemProviderErrorCode.Unavailable
 			);
 		}
 		const originalUri = this._decodeUri(resource);
@@ -620,7 +666,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 				channel: ROOT_STATE_URI,
 				uri: originalUri.toString(),
 				read: opts.read,
-				write: opts.write,
+				write: opts.write
 			});
 		} catch (err) {
 			throw this._mapError(err, FileSystemProviderErrorCode.NoPermissions);
@@ -636,10 +682,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 	private async _getConnectionState(authority: string): Promise<{ connection: IRemoteFilesystemConnection; entry: IAuthorityEntry; version: number }> {
 		const entry = this._authorities.get(authority);
 		if (!entry) {
-			throw createFileSystemProviderError(
-				`No connection for authority: ${authority}`,
-				FileSystemProviderErrorCode.Unavailable,
-			);
+			throw createFileSystemProviderError(`No connection for authority: ${authority}`, FileSystemProviderErrorCode.Unavailable);
 		}
 
 		const active = entry.connections.at(-1);
@@ -662,7 +705,9 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 			try {
 				const result = await Promise.race([
 					operation(connection).then(value => ({ kind: 'result' as const, value })),
-					waitForState(entry.activeConnectionVersion, v => v !== version, undefined, stopWaiting.token).then(() => ({ kind: 'connectionChanged' as const })),
+					waitForState(entry.activeConnectionVersion, v => v !== version, undefined, stopWaiting.token).then(() => ({
+						kind: 'connectionChanged' as const
+					}))
 				]);
 				if (result.kind === 'result') {
 					return result.value;
@@ -695,10 +740,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
 		if (err instanceof Error && toFileSystemProviderErrorCode(err) !== FileSystemProviderErrorCode.Unknown) {
 			return err;
 		}
-		return createFileSystemProviderError(
-			err instanceof Error ? err.message : String(err),
-			defaultCode,
-		);
+		return createFileSystemProviderError(err instanceof Error ? err.message : String(err), defaultCode);
 	}
 
 	/**

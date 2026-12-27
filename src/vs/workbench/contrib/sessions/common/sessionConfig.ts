@@ -72,7 +72,7 @@ export const enum InboxPriorityOrder {
 	/** Under Sort by Updated, a higher priority counts as a fixed amount of extra recency, so old notifications cannot outrank recent activity. */
 	HeadStart = 'headStart',
 	/** A higher priority always sorts first, whatever its age. */
-	Strict = 'strict',
+	Strict = 'strict'
 }
 
 /** When automation sessions automatically also appear in the Sessions list. */
@@ -84,7 +84,7 @@ export const enum AutomationSessionsListMode {
 	/** An automation session is listed once the user sends a message in it. */
 	AfterReply = 'afterReply',
 	/** Automation sessions are only listed when the user shows them. */
-	Never = 'never',
+	Never = 'never'
 }
 
 /** Whether agents get tools to read and organize the Agents window Sessions list. */
@@ -107,7 +107,7 @@ export const SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING = 'sessi
 export const enum ExternalSessionApplicationBadgeMode {
 	Off = 'off',
 	Title = 'title',
-	Details = 'details',
+	Details = 'details'
 }
 
 export const SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING = 'sessions.sidebar.separateNavigation';
@@ -127,14 +127,14 @@ export const SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING = 'sessions.side
 export const enum SessionsSidebarCustomizationsCategories {
 	All = 'all',
 	/** Only the categories that are shown when reduced, and a More menu with the others. */
-	Reduced = 'reduced',
+	Reduced = 'reduced'
 }
 
 export const SESSIONS_LIST_REARRANGE_TREATMENT = 'sessions.list.rearrage';
 
 export const enum SessionsChatTabsMode {
 	Multiple = 'multiple',
-	Single = 'single',
+	Single = 'single'
 }
 
 export const SESSIONS_CHAT_TABS_DEFAULT = SessionsChatTabsMode.Single;

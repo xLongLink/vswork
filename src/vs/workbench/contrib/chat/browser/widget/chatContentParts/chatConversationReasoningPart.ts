@@ -17,7 +17,6 @@ import { IChatContentPartRenderContext } from './chatContentParts.js';
  * the run thought and shows its text once expanded.
  */
 export class ChatConversationReasoningPart extends ChatCollapsibleContentPart {
-
 	/** Holds the run's reasoning text, whether or not the row has been expanded yet. */
 	readonly content = $('.chat-used-context-list.chat-thinking-reasoning-content');
 
@@ -26,7 +25,7 @@ export class ChatConversationReasoningPart extends ChatCollapsibleContentPart {
 		context: IChatContentPartRenderContext,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super(rowTitle, context, undefined, hoverService, configurationService, telemetryService);
 		this.domNode.classList.add('chat-thinking-reasoning');

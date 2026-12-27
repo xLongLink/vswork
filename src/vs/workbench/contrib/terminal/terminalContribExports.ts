@@ -4,12 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IConfigurationNode } from '../../../platform/configuration/common/configurationRegistry.js';
-import { TerminalAccessibilityCommandId, defaultTerminalAccessibilityCommandsToSkipShell } from '../terminalContrib/accessibility/common/terminal.accessibility.js';
+import {
+	TerminalAccessibilityCommandId,
+	defaultTerminalAccessibilityCommandsToSkipShell
+} from '../terminalContrib/accessibility/common/terminal.accessibility.js';
 import { terminalAccessibilityConfiguration } from '../terminalContrib/accessibility/common/terminalAccessibilityConfiguration.js';
 import { terminalAutoRepliesConfiguration } from '../terminalContrib/autoReplies/common/terminalAutoRepliesConfiguration.js';
 import { TerminalChatCommandId, TerminalChatContextKeyStrings } from '../terminalContrib/chat/browser/terminalChat.js';
 import { terminalInitialHintConfiguration } from '../terminalContrib/inlineHint/common/terminalInitialHintConfiguration.js';
-import { terminalChatAgentToolsConfiguration, TerminalChatAgentToolsSettingId } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
+import {
+	terminalChatAgentToolsConfiguration,
+	TerminalChatAgentToolsSettingId
+} from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { AgentSandboxSettingId } from '../../../platform/sandbox/common/settings.js';
 import { terminalCommandGuideConfiguration } from '../terminalContrib/commandGuide/common/terminalCommandGuideConfiguration.js';
 import { TerminalDeveloperCommandId } from '../terminalContrib/developer/common/terminal.developer.js';
@@ -35,7 +41,7 @@ export const enum TerminalContribCommandId {
 	FocusMostRecentChatTerminal = TerminalChatCommandId.FocusMostRecentChatTerminal,
 	ToggleChatTerminalOutput = TerminalChatCommandId.ToggleChatTerminalOutput,
 	FocusChatInstanceAction = TerminalChatCommandId.FocusChatInstanceAction,
-	ContinueInBackground = TerminalChatCommandId.ContinueInBackground,
+	ContinueInBackground = TerminalChatCommandId.ContinueInBackground
 }
 
 // HACK: Export some settings from `terminalContrib/` that are depended upon elsewhere. These are
@@ -56,7 +62,7 @@ export const enum TerminalContribSettingId {
 	AgentSandboxAllowUnsandboxedCommands = AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
 	AgentSandboxRetryWithAllowNetworkRequests = AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
 	AgentSandboxLinuxFileSystem = TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
-	AgentSandboxMacFileSystem = TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem,
+	AgentSandboxMacFileSystem = TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem
 }
 
 // HACK: Export some context key strings from `terminalContrib/` that are depended upon elsewhere.
@@ -65,7 +71,7 @@ export const enum TerminalContribSettingId {
 // line override.
 export const enum TerminalContribContextKeyStrings {
 	ChatHasTerminals = TerminalChatContextKeyStrings.ChatHasTerminals,
-	ChatHasHiddenTerminals = TerminalChatContextKeyStrings.ChatHasHiddenTerminals,
+	ChatHasHiddenTerminals = TerminalChatContextKeyStrings.ChatHasHiddenTerminals
 }
 
 // Export configuration schemes from terminalContrib - this is an exception to the eslint rule since
@@ -82,7 +88,7 @@ export const terminalContribConfiguration: IConfigurationNode['properties'] = {
 	...terminalStickyScrollConfiguration,
 	...terminalSuggestConfiguration,
 	...terminalTypeAheadConfiguration,
-	...terminalZoomConfiguration,
+	...terminalZoomConfiguration
 };
 
 // Export commands to skip shell from terminalContrib - this is an exception to the eslint rule
@@ -91,5 +97,5 @@ export const defaultTerminalContribCommandsToSkipShell = [
 	...defaultTerminalAccessibilityCommandsToSkipShell,
 	...defaultTerminalFindCommandToSkipShell,
 	...defaultTerminalHistoryCommandsToSkipShell,
-	...defaultTerminalSuggestCommandsToSkipShell,
+	...defaultTerminalSuggestCommandsToSkipShell
 ];

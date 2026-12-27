@@ -20,7 +20,7 @@ suite('BrowserSessionPermissions', () => {
 	function createPermissions() {
 		let requestHandler: PermissionRequestHandler | null = null;
 		let checkHandler: PermissionCheckHandler | null = null;
-		const electronSession = new class extends mock<Electron.Session>() {
+		const electronSession = new (class extends mock<Electron.Session>() {
 			override setPermissionRequestHandler(handler: PermissionRequestHandler | null): void {
 				requestHandler = handler;
 			}
@@ -30,27 +30,32 @@ suite('BrowserSessionPermissions', () => {
 			override on(): this {
 				return this;
 			}
-		};
-		const permissions = disposables.add(new BrowserSessionPermissions(new class extends mock<BrowserSession>() {
-			override readonly storageScope = BrowserViewStorageScope.Ephemeral;
-		}));
-		const webContents = new class extends mock<Electron.WebContents>() {
+		})();
+		const permissions = disposables.add(
+			new BrowserSessionPermissions(
+				new (class extends mock<BrowserSession>() {
+					override readonly storageScope = BrowserViewStorageScope.Ephemeral;
+				})()
+			)
+		);
+		const webContents = new (class extends mock<Electron.WebContents>() {
 			override getURL(): string {
 				return 'https://top.example/page';
 			}
-		};
+		})();
 		permissions.configure(electronSession);
 
 		return {
 			permissions,
-			request: (details: Electron.MediaAccessPermissionRequest) => new Promise<boolean>(resolve => {
-				assert.ok(requestHandler);
-				requestHandler(webContents, 'media', resolve, details);
-			}),
+			request: (details: Electron.MediaAccessPermissionRequest) =>
+				new Promise<boolean>(resolve => {
+					assert.ok(requestHandler);
+					requestHandler(webContents, 'media', resolve, details);
+				}),
 			check: (origin: string, details: Electron.PermissionCheckHandlerHandlerDetails, permission: Parameters<PermissionCheckHandler>[1] = 'media') => {
 				assert.ok(checkHandler);
 				return checkHandler(webContents, permission, origin, details);
-			},
+			}
 		};
 	}
 
@@ -58,27 +63,38 @@ suite('BrowserSessionPermissions', () => {
 		const { permissions, request, check } = createPermissions();
 		const origin = 'https://creator.example';
 		const prompts: IBrowserViewPermissionRequestEvent[] = [];
-		disposables.add(permissions.onDidRequestPermission(event => {
-			prompts.push(event.request);
-			event.claim();
-			queueMicrotask(() => permissions.set(event.request.origin, [{ category: event.request.category, state: 'allow' }]));
-		}));
+		disposables.add(
+			permissions.onDidRequestPermission(event => {
+				prompts.push(event.request);
+				event.claim();
+				queueMicrotask(() => permissions.set(event.request.origin, [{ category: event.request.category, state: 'allow' }]));
+			})
+		);
 
 		const granted = await request({
-			requestingUrl: 'about:blank', securityOrigin: `${origin}/`, isMainFrame: true, mediaTypes: ['video', 'audio'],
+			requestingUrl: 'about:blank',
+			securityOrigin: `${origin}/`,
+			isMainFrame: true,
+			mediaTypes: ['video', 'audio']
 		});
 
-		assert.deepStrictEqual({
-			granted,
-			prompts,
-			snapshot: permissions.serialize(),
-			checks: (['video', 'audio'] as const).map(mediaType => check(origin, { requestingUrl: 'about:blank', isMainFrame: true, mediaType })),
-		}, {
-			granted: true,
-			prompts: [{ origin, category: PermissionCategory.Camera }, { origin, category: PermissionCategory.Microphone }],
-			snapshot: { origins: { [origin]: { camera: 'allow', microphone: 'allow' } } },
-			checks: [true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				granted,
+				prompts,
+				snapshot: permissions.serialize(),
+				checks: (['video', 'audio'] as const).map(mediaType => check(origin, { requestingUrl: 'about:blank', isMainFrame: true, mediaType }))
+			},
+			{
+				granted: true,
+				prompts: [
+					{ origin, category: PermissionCategory.Camera },
+					{ origin, category: PermissionCategory.Microphone }
+				],
+				snapshot: { origins: { [origin]: { camera: 'allow', microphone: 'allow' } } },
+				checks: [true, true]
+			}
+		);
 	});
 
 	test('both handlers use recorded security-origin decisions rather than the document or top-level URL', async () => {
@@ -93,11 +109,14 @@ suite('BrowserSessionPermissions', () => {
 			permissions.set('https://top.example', [{ category: PermissionCategory.Camera, state: state === 'allow' ? 'deny' : 'allow' }]);
 			const details = { requestingUrl: 'https://document.example/page', securityOrigin: origin, isMainFrame: false };
 
-			assert.deepStrictEqual({
-				request: await request({ ...details, mediaTypes: ['video'] }),
-				check: check('https://top.example', { ...details, mediaType: 'video' }),
-				prompts,
-			}, { request: state === 'allow', check: state === 'allow', prompts: [] });
+			assert.deepStrictEqual(
+				{
+					request: await request({ ...details, mediaTypes: ['video'] }),
+					check: check('https://top.example', { ...details, mediaType: 'video' }),
+					prompts
+				},
+				{ request: state === 'allow', check: state === 'allow', prompts: [] }
+			);
 		}
 	});
 
@@ -106,10 +125,13 @@ suite('BrowserSessionPermissions', () => {
 		const origin = 'https://document.example';
 		permissions.set(origin, [{ category: PermissionCategory.Camera, state: 'allow' }]);
 
-		assert.deepStrictEqual({
-			request: await request({ requestingUrl: `${origin}/page`, isMainFrame: true, mediaTypes: ['video'] }),
-			check: check(origin, { isMainFrame: false, mediaType: 'video' }),
-		}, { request: true, check: true });
+		assert.deepStrictEqual(
+			{
+				request: await request({ requestingUrl: `${origin}/page`, isMainFrame: true, mediaTypes: ['video'] }),
+				check: check(origin, { isMainFrame: false, mediaType: 'video' })
+			},
+			{ request: true, check: true }
+		);
 	});
 
 	test('keeps file permissions scoped to the requesting document', async () => {
@@ -119,10 +141,13 @@ suite('BrowserSessionPermissions', () => {
 
 		for (const requestingUrl of [`${fileUrl}?query#fragment`, 'file:///home/user/other.html']) {
 			const details = { requestingUrl, securityOrigin: 'file://', isMainFrame: true };
-			assert.deepStrictEqual({
-				request: await request({ ...details, mediaTypes: ['video'] }),
-				check: check('file://', { ...details, mediaType: 'video' }),
-			}, { request: requestingUrl.startsWith(fileUrl), check: requestingUrl.startsWith(fileUrl) });
+			assert.deepStrictEqual(
+				{
+					request: await request({ ...details, mediaTypes: ['video'] }),
+					check: check('file://', { ...details, mediaType: 'video' })
+				},
+				{ request: requestingUrl.startsWith(fileUrl), check: requestingUrl.startsWith(fileUrl) }
+			);
 		}
 	});
 
@@ -135,14 +160,17 @@ suite('BrowserSessionPermissions', () => {
 
 		for (const details of [
 			{ requestingUrl: `${origin}/page`, securityOrigin: 'null', isMainFrame: false },
-			{ requestingUrl: 'about:blank', isMainFrame: true },
+			{ requestingUrl: 'about:blank', isMainFrame: true }
 		]) {
-			assert.deepStrictEqual({
-				request: await request({ ...details, mediaTypes: ['video'] }),
-				check: check('null', { ...details, mediaType: 'video' }),
-				devices: check('null', details, 'usb'),
-				prompts,
-			}, { request: false, check: false, devices: false, prompts: [] });
+			assert.deepStrictEqual(
+				{
+					request: await request({ ...details, mediaTypes: ['video'] }),
+					check: check('null', { ...details, mediaType: 'video' }),
+					devices: check('null', details, 'usb'),
+					prompts
+				},
+				{ request: false, check: false, devices: false, prompts: [] }
+			);
 		}
 	});
 });

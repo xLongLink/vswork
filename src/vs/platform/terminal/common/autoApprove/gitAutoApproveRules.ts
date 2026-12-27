@@ -30,5 +30,5 @@ export const gitAutoApproveRules: Readonly<Record<string, boolean>> = {
 	// - `-m`, `-M`: Prevent branch renaming
 	// - `--force`: Generally dangerous
 	'/^git(\\s+(-(?-i:C)\\s+\\S+|--no-pager))*\\s+branch\\b/': true,
-	'/^git(\\s+(-(?-i:C)\\s+\\S+|--no-pager))*\\s+branch\\b.*\\s-(d|D|m|M|-delete|-force)\\b/': false,
+	'/^git(\\s+(-(?-i:C)\\s+\\S+|--no-pager))*\\s+branch\\b.*\\s-(d|D|m|M|-delete|-force)\\b/': false
 };

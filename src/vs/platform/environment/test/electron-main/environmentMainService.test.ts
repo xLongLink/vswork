@@ -10,7 +10,6 @@ import { isLinux } from '../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('EnvironmentMainService', () => {
-
 	test('can unset and restore snap env variables', () => {
 		const service = new EnvironmentMainService({ '_': [] }, { '_serviceBrand': undefined, ...product });
 
