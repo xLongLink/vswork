@@ -143,7 +143,6 @@ pub struct Summary {
 	pub base: Vec<u32>,
 	pub node_file: Vec<u32>,
 	pub packages: HashMap<String, u32>,
-	surfaces: HashMap<u32, u32>,
 	file_end: u32,
 	reads: HashMap<Box<str>, Readers>,
 	data_dirs: HashMap<Box<str>, Vec<ComputedRead>>,
@@ -324,35 +323,33 @@ impl Graph {
 		self.summary.base[f]..end
 	}
 
-	/// A readable name of a node: the path and key of a declaration, the path of a file that is
-	/// not analyzed or of a module that code references as a whole, a package or a global.
-	pub fn label(&self, snap: &Snapshot, v: u32) -> String {
-		let named = |nodes: &HashMap<String, u32>| {
-			nodes
-				.iter()
-				.find(|&(_, &n)| n == v)
-				.map(|(name, _)| name.clone())
-		};
-		let f = self.summary.node_file[v as usize];
-		if let Some(entry) = snap.entries.get(f as usize) {
-			return match &entry.facts {
-				Some(facts) => format!(
-					"{} :: {}",
-					entry.path,
-					facts.decls[(v - self.summary.base[f as usize]) as usize].key
-				),
-				None => entry.path.to_string(),
-			};
+	pub fn explain(
+		&self,
+		snap: &Snapshot,
+		test: &str,
+		run_all: Option<&str>,
+		selected: bool,
+		path: &[TraceStep],
+		reads: &[&str],
+	) -> Result<String> {
+		let mut keys = HashMap::new();
+		for node in path
+			.iter()
+			.flat_map(|&(v, opener)| std::iter::once(v).chain(opener))
+		{
+			let f = self.summary.node_file[node as usize] as usize;
+			if let Some(facts) = snap.entries.get(f).and_then(|e| e.facts.as_ref()) {
+				keys.insert(
+					node,
+					&facts.decls[(node - self.summary.base[f]) as usize].key,
+				);
+			}
 		}
-		if let Some(&m) = self.summary.surfaces.get(&v) {
-			format!("{} (whole module)", snap.entries[m as usize].path)
-		} else if let Some(name) = named(&self.summary.packages) {
-			format!("package {name}")
-		} else if let Some(name) = named(&self.summary.globals) {
-			format!("global {name}")
-		} else {
-			format!("node {v}")
-		}
+		let report: Result<String, String> = self.worker.borrow_mut().request(json!({
+			"kind": "why", "test": test, "runAll": run_all, "selected": selected,
+			"path": path, "keys": keys, "reads": reads
+		}))?;
+		report.map_err(anyhow::Error::msg)
 	}
 
 	/// Nodes and files that read `path` or a directory containing it, including, for a data file

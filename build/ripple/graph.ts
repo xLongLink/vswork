@@ -384,7 +384,6 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 		fileEnd,
 		packages: Object.fromEntries(packages),
 		globals: Object.fromEntries(globals),
-		surfaces: Object.fromEntries(Array.from(surfaces, ([f, v]) => [v, f])),
 		reads: Object.fromEntries(reads),
 		dataDirs: Object.fromEntries(computed)
 	};
@@ -411,6 +410,7 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 		implicit,
 		tests,
 		paths: pathsByIndex,
+		surfaces,
 		loaders,
 		modules,
 		errors,
@@ -466,6 +466,7 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 }
 
 type Query =
+	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; keys: Record<number, string>; reads: string[] }
 	| { kind: 'stats'; analyzeMs: number; linkMs: number; threads: number }
 	| { kind: 'diagnostics'; changes: [string, 'added' | 'removed' | 'loads' | { names: string[]; total: number }][] }
 	| { kind: 'changes'; explain: boolean; file: number; base: Revision; head: Revision; effects: [boolean, string][] }
@@ -477,6 +478,39 @@ type Query =
 
 function hasEffects({ modules, paths }: Graph, file: number) {
 	return modules[file] ?? paths[file].endsWith('.css');
+}
+
+function explain(graph: Graph, { test, runAll, selected, path, keys, reads }: Extract<Query, { kind: 'why' }>) {
+	if (runAll !== null) {
+		return { Ok: `every unit test runs: ${runAll}` };
+	}
+	if (!selected) {
+		return { Ok: `the change does not select ${test}` };
+	}
+	if (!path.length) {
+		return { Err: `found no path from ${test} to the change` };
+	}
+	const { summary, paths, surfaces } = graph;
+	function label(node: number) {
+		const file = summary.nodeFile[node];
+		if (file < paths.length) {
+			return keys[node] === undefined ? paths[file] : `${paths[file]} :: ${keys[node]}`;
+		}
+		for (const [module, surface] of surfaces) {
+			if (surface === node) {
+				return `${paths[module]} (whole module)`;
+			}
+		}
+		const pkg = Object.keys(summary.packages).find(name => summary.packages[name] === node);
+		if (pkg !== undefined) {
+			return `package ${pkg}`;
+		}
+		const global = Object.keys(summary.globals).find(name => summary.globals[name] === node);
+		return global === undefined ? `node ${node}` : `global ${global}`;
+	}
+	const lines = path.map(([node, opener]) => label(node) + (opener === null ? '' : `  (method opened by its name in ${label(opener)})`));
+	const change = reads.length ? `reads ${reads.join(', ')} by path` : 'changed';
+	return { Ok: `${lines.join('\n  -> ')}  (${change})` };
 }
 
 function stats(graph: Graph, { analyzeMs, linkMs, threads }: Extract<Query, { kind: 'stats' }>) {
@@ -649,6 +683,8 @@ function queryGraph(graph: Graph) {
 	}
 	return (query: Query) => {
 		switch (query.kind) {
+			case 'why':
+				return explain(graph, query);
 			case 'stats':
 				return stats(graph, query);
 			case 'diagnostics':

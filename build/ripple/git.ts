@@ -38,6 +38,39 @@ export async function firstParentCommits(repo: string, range: History) {
 	return commits;
 }
 
+interface BlameSelection {
+	selected: boolean;
+	integration: boolean;
+	runAll: string | null;
+	runAllIntegration: string | null;
+}
+
+function blameReporter(repo: string, commits: [string, string, string][], test: string) {
+	let index = 0;
+	let hits = 0;
+	return (selection: BlameSelection | 'changes' | number) => {
+		if (typeof selection === 'number') {
+			return `${hits} of ${commits.length} commits can affect ${test} (${selection} ms)`;
+		}
+		const [sha, parent, subject] = commits[index];
+		if (selection === 'changes') {
+			return changes(repo, parent, sha);
+		}
+		index++;
+		const { selected, integration, runAll, runAllIntegration } = selection;
+		let reason = '';
+		if (runAll !== null) {
+			reason = `  [run everything: ${runAll}]`;
+		} else if (integration && runAllIntegration !== null) {
+			reason = `  [run every integration test: ${runAllIntegration}]`;
+		} else if (!selected) {
+			return null;
+		}
+		hits++;
+		return `${sha.slice(0, 12)} ${subject}${reason}`;
+	};
+}
+
 export async function tree(repo: string, revision: string) {
 	if (revision.startsWith('-')) {
 		throw new Error(`invalid revision: ${revision}`);
@@ -114,6 +147,7 @@ async function serve(path: string) {
 		const repo = await repoRoot(path);
 		out.write(JSON.stringify(repo) + '\n');
 		await out.flush();
+		let blame: ReturnType<typeof blameReporter> | undefined;
 		for await (const line of console) {
 			if (!line) {
 				break;
@@ -128,11 +162,23 @@ async function serve(path: string) {
 					await out.flush();
 				}
 			} else {
-				const result = request.history
-					? await firstParentCommits(repo, request.history)
-					: request.tree !== undefined
-						? await tree(repo, request.tree)
-						: await changes(repo, request.base, request.head);
+				let result;
+				if (request.history) {
+					const commits = await firstParentCommits(repo, request.history);
+					if (request.test !== undefined) {
+						if (!commits.length) {
+							throw new Error('no commits in range');
+						}
+						blame = blameReporter(repo, commits, request.test);
+						result = [commits[0][1], commits.length];
+					} else {
+						result = commits;
+					}
+				} else if (request.blame !== undefined && blame) {
+					result = await blame(request.blame);
+				} else {
+					result = request.tree !== undefined ? await tree(repo, request.tree) : await changes(repo, request.base, request.head);
+				}
 				out.write(JSON.stringify(result) + '\n');
 				await out.flush();
 			}
