@@ -1,0 +1,48 @@
+name: Quality
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tooling:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Check formatting, hygiene and client types
+        run: |
+          bun run format:check
+          bun run hygiene ${BASE_SHA:+--changed-since "$BASE_SHA"}
+          bun run check
+      - name: Check Bun lint errors and summarize warnings
+        run: |
+          report="$RUNNER_TEMP/lint.txt"
+          if ! bun run lint --format unix ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
+            grep -m 10 -F '[Error' "$report" || tail -n 10 "$report"
+            exit 1
+          fi
+          if [[ -s "$report" ]]; then
+            echo "::warning::Bun lint: $(tail -n 1 "$report"). Showing the first 10 lines."
+            head -n 10 "$report"
+          fi
+      - name: Test build tools
+        if: github.event_name == 'workflow_dispatch' || inputs.tooling
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          bun run --cwd build typecheck
+          bun run test
