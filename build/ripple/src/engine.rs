@@ -14,9 +14,9 @@ use rayon::prelude::*;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
 use crate::config::{Config, Scope};
-use crate::deps::{DepImpact, PackageFiles};
+use crate::deps::{DepImpact, PackageFiles, RunnerScript};
 use crate::git::{BlobReader, Change, ls_tree};
-use crate::graph::{Entry, Graph, Scratch, Snapshot, join, package_name};
+use crate::graph::{Entry, Graph, Scratch, Snapshot, join};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
@@ -27,19 +27,20 @@ pub fn blob_texts(repo: &Path) -> Result<impl FnMut(&str) -> Result<String>> {
 	Ok(move |oid: &str| Ok(String::from_utf8(reader.read(oid)?)?))
 }
 
-/// The impact of `package.json` and `package-lock.json` changes, if any.
-pub fn dependency_impact(
+/// Supply Bun with the manifest changes and runtime imports from the selected Git snapshot.
+fn dependency_impact(
 	config: &Config,
 	read: &mut ReadBlob,
 	head: &Snapshot,
 	changes: &[Change],
+	script_changes: &[&str],
 ) -> Result<Option<DepImpact>> {
 	const LOCKFILE: &str = "package-lock.json";
 	let manifests: Vec<&Change> = changes
 		.iter()
 		.filter(|c| c.path == "package.json" || c.path == LOCKFILE)
 		.collect();
-	if manifests.is_empty() {
+	if manifests.is_empty() && script_changes.is_empty() {
 		return Ok(None);
 	}
 	let mut files = PackageFiles::default();
@@ -55,24 +56,23 @@ pub fn dependency_impact(
 			files.lock_after = after;
 		}
 	}
-	if !files.lock_changed
+	if !manifests.is_empty()
+		&& !files.lock_changed
 		&& let Some(i) = head.find(LOCKFILE)
 	{
 		files.lock_after = Some(read(&head.entries[i as usize].oid)?);
 	}
-	let mut impact = DepImpact::analyze(config, files)?;
-	if impact.packages.is_empty() {
-		return Ok(Some(impact));
+	let scripts = runner_scripts(config, head, read);
+	let impact = DepImpact::analyze(
+		config,
+		files,
+		scripts.as_deref().unwrap_or_default(),
+		script_changes,
+	)?;
+	// A metadata-only manifest change doesn't need a readable runner graph.
+	if !script_changes.is_empty() || !impact.packages.is_empty() {
+		scripts?;
 	}
-	let runners = runner_packages(config, head, read)?;
-	if std::env::var_os("RIPPLE_DEBUG").is_some() {
-		let mut reasons: Vec<&String> = runners.values().map(|(_, reason)| reason).collect();
-		reasons.sort();
-		for reason in reasons {
-			eprintln!("{reason}");
-		}
-	}
-	impact.finish(config, &runners);
 	Ok(Some(impact))
 }
 
@@ -82,18 +82,6 @@ fn is_script(path: &str) -> bool {
 		.iter()
 		.any(|x| path.ends_with(x))
 		&& !path.ends_with(".d.ts")
-}
-
-/// A script that every unit test, or every integration test, depends on.
-struct RunnerScript {
-	path: Arc<str>,
-	/// The group of `runEverything` or `runEveryIntegrationTest` that it belongs to.
-	group: String,
-	/// The tests that a change to it runs.
-	scope: Scope,
-	/// The script that loads it, unless `runEverything` or `runEveryIntegrationTest` lists it.
-	loaded_by: Option<Arc<str>>,
-	facts: FileFacts,
 }
 
 /// The scripts that every unit test or every integration test depends on: those that
@@ -117,11 +105,11 @@ fn runner_scripts(
 				&& seen.insert(i as u32)
 			{
 				scripts.push(RunnerScript {
-					path: e.path.clone(),
+					path: e.path.to_string(),
 					group: group.to_owned(),
 					scope,
 					loaded_by: None,
-					facts: FileFacts::default(),
+					imports: Vec::new(),
 				});
 			}
 		}
@@ -140,11 +128,12 @@ fn runner_scripts(
 				.rsplit_once('/')
 				.map_or("", |(d, _)| d)
 				.to_owned();
-			for spec in &facts.specs {
-				if spec.type_only
-					|| spec.root || spec.data.is_some()
-					|| !spec.specifier.starts_with('.')
-				{
+			for spec in facts.specs {
+				if spec.type_only || spec.root || spec.data.is_some() {
+					continue;
+				}
+				if !spec.specifier.starts_with('.') {
+					scripts[next].imports.push(spec.specifier);
 					continue;
 				}
 				let Some(t) = join(&dir, &spec.specifier).and_then(|p| snap.resolve_file(&p))
@@ -158,73 +147,18 @@ fn runner_scripts(
 					&& seen.insert(t)
 				{
 					scripts.push(RunnerScript {
-						path: e.path.clone(),
+						path: e.path.to_string(),
 						group: scripts[next].group.clone(),
 						scope: scripts[next].scope,
 						loaded_by: Some(scripts[next].path.clone()),
-						facts: FileFacts::default(),
+						imports: Vec::new(),
 					});
 				}
 			}
-			scripts[next].facts = facts;
 			next += 1;
 		}
 	}
 	Ok(scripts)
-}
-
-/// The reasons to run every test, or every integration test, when a change touches scripts that a
-/// `runEverything` or `runEveryIntegrationTest` script loads, with the tests they run.
-fn runner_script_changed(
-	config: &Config,
-	snap: &Snapshot,
-	read: &mut ReadBlob,
-	paths: &[&str],
-) -> Result<Vec<(Scope, String)>> {
-	// Changing a script that `runEverything` lists runs everything without this. A script that
-	// `runEveryIntegrationTest` lists counts when a `runEverything` script loads it: that runs
-	// every test, not only the integration tests.
-	let loaded =
-		|p: &&str| is_script(p) && !snap.role(p).is_module() && config.run_everything(p).is_none();
-	if !paths.iter().any(loaded) {
-		return Ok(Vec::new());
-	}
-	Ok(runner_scripts(config, snap, read)?
-		.into_iter()
-		.filter(|s| s.loaded_by.is_some() && paths.contains(&&*s.path))
-		.map(|s| {
-			let reason = format!("{} ({} loads {})", s.group, s.loaded_by.unwrap(), s.path);
-			(s.scope, reason)
-		})
-		.collect())
-}
-
-/// The npm packages that the scripts every unit test or every integration test depends on load,
-/// such as the test runners' web server: a change to one of them runs those tests. Each package
-/// has the tests it runs and the reason to report.
-fn runner_packages(
-	config: &Config,
-	snap: &Snapshot,
-	read: &mut ReadBlob,
-) -> Result<HashMap<String, (Scope, String)>> {
-	let mut packages = HashMap::new();
-	for script in runner_scripts(config, snap, read)? {
-		for spec in &script.facts.specs {
-			if spec.type_only
-				|| spec.root || spec.data.is_some()
-				|| config.resolve_alias(&spec.specifier).is_some()
-			{
-				continue;
-			}
-			if let Some(name) = package_name(&spec.specifier) {
-				packages.entry(name.clone()).or_insert_with(|| {
-					let reason = format!("{} package '{name}' ({})", script.group, script.path);
-					(script.scope, reason)
-				});
-			}
-		}
-	}
-	Ok(packages)
 }
 
 /// A module that the test runners load into every test run, or that serves requests of the
@@ -650,18 +584,12 @@ pub fn select(
 			.find(|e| e.facts.as_ref().is_some_and(|facts| facts.error))
 			.map(|e| format!("parse error ({})", e.path))
 	});
-	if run_all.is_none() {
-		let scripts = runner_script_changed(config, head, read, &paths)?;
-		let first = |scope: Scope| {
-			scripts
-				.iter()
-				.find(|(s, _)| *s == scope)
-				.map(|(_, reason)| reason.clone())
-		};
-		run_all = first(Scope::All);
-		run_all_integration = run_all_integration.or_else(|| first(Scope::Integration));
-	}
-	let deps = dependency_impact(config, read, head, changes)?;
+	let script_changes: Vec<_> = paths
+		.iter()
+		.copied()
+		.filter(|p| run_all.is_none() && is_script(p) && !head.role(p).is_module())
+		.collect();
+	let deps = dependency_impact(config, read, head, changes, &script_changes)?;
 	let mut packages = 0;
 	if let Some(deps) = &deps {
 		run_all = run_all.or_else(|| deps.run_all.clone());
@@ -871,6 +799,13 @@ mod tests {
 		assert_eq!(selected(&base, &head), vec!["src/app/test/a.test.ts"]);
 	}
 
+	fn bump(files: &[(&str, &str)], package: &str) -> Selection {
+		let manifest = serde_json::json!({"dependencies": {package: "2"}}).to_string();
+		let mut head = files.to_vec();
+		head.push(("package.json", &manifest));
+		selection(files, &head)
+	}
+
 	#[test]
 	fn packages_of_the_files_every_test_depends_on_run_everything() {
 		let files = [
@@ -882,27 +817,22 @@ mod tests {
 			("test/README.md", "require('docs')\n"),
 			("src/lib/a.ts", "import 'not-a-runner';\n"),
 		];
-		let contents: HashMap<String, &str> = files
-			.iter()
-			.map(|(_, c)| (format!("{:016x}", xxh3_64(c.as_bytes())), *c))
-			.collect();
-		let mut read = |oid: &str| -> Result<String> { Ok(contents[oid].to_owned()) };
-		let packages = runner_packages(for_tests(), &snapshot(&files), &mut read).unwrap();
-		let mut packages: Vec<(String, (Scope, String))> = packages.into_iter().collect();
-		packages.sort_by(|a, b| a.0.cmp(&b.0));
-		let reason = |p: &str| {
-			(
-				p.to_owned(),
-				(
-					Scope::All,
-					format!("test runner package '{p}' (test/runner.js)"),
-				),
-			)
-		};
-		assert_eq!(
-			packages,
-			vec![reason("@scope/tool"), reason("dynamic"), reason("server")]
-		);
+		for name in ["@scope/tool", "dynamic", "server"] {
+			assert_eq!(
+				bump(&files, name).run_all,
+				Some(format!("test runner package '{name}' (test/runner.js)"))
+			);
+		}
+		for name in [
+			"fs",
+			"docs",
+			"types-only",
+			"not-a-runner",
+			"@scope/tool/sub",
+		] {
+			let plan = bump(&files, name);
+			assert_eq!((plan.run_all, plan.run_all_integration), (None, None));
+		}
 	}
 
 	#[test]
@@ -939,24 +869,18 @@ mod tests {
 				.collect();
 			selection(&files, &refs(&head)).run_all
 		};
-		let contents: HashMap<String, &str> = files
-			.iter()
-			.map(|(_, c)| (format!("{:016x}", xxh3_64(c.as_bytes())), *c))
-			.collect();
-		let mut read = |oid: &str| -> Result<String> { Ok(contents[oid].to_owned()) };
-		let packages = runner_packages(for_tests(), &snapshot(&files), &mut read).unwrap();
 		assert_eq!(
 			(
 				case("tools/version.js"),
 				case("tools/deep.js"),
 				case("tools/other.js"),
-				packages.get("semver").map(|(_, reason)| reason.as_str()),
+				bump(&files, "semver").run_all,
 			),
 			(
 				Some("test runner (test/runner.js loads tools/version.js)".to_owned()),
 				Some("test runner (tools/version.js loads tools/deep.js)".to_owned()),
 				None,
-				Some("test runner package 'semver' (tools/version.js)"),
+				Some("test runner package 'semver' (tools/version.js)".to_owned()),
 			)
 		);
 	}
@@ -1008,19 +932,15 @@ mod tests {
 			tests.sort();
 			(sel.run_all, sel.run_all_integration, tests)
 		};
-		let contents: HashMap<String, &str> = files
-			.iter()
-			.map(|(_, c)| (format!("{:016x}", xxh3_64(c.as_bytes())), *c))
-			.collect();
-		let mut read = |oid: &str| -> Result<String> { Ok(contents[oid].to_owned()) };
-		let packages = runner_packages(for_tests(), &snapshot(&files), &mut read).unwrap();
+		let launcher = bump(&files, "launcher");
+		assert!(launcher.run_all.is_none());
 		assert_eq!(
 			(
 				case("scripts/integration.ts"),
 				case("tools/launch.js"),
 				case("tools/shared.js").0,
 				case("scripts/integration.cjs").0,
-				packages.get("launcher").cloned(),
+				launcher.run_all_integration,
 			),
 			(
 				(
@@ -1038,10 +958,7 @@ mod tests {
 				),
 				Some("test runner (test/runner.js loads tools/shared.js)".to_owned()),
 				Some("test runner (test/runner.js loads scripts/integration.cjs)".to_owned()),
-				Some((
-					Scope::Integration,
-					"integration test runner package 'launcher' (tools/launch.js)".to_owned()
-				)),
+				Some("integration test runner package 'launcher' (tools/launch.js)".to_owned()),
 			)
 		);
 	}

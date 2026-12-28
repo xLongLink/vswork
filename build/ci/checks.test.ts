@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { dependencyImpact } from '../ripple/packageImpact.ts';
+import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { selectSuites } from './suites.ts';
 
@@ -76,7 +76,7 @@ test('Bun selects the full suite for lifecycle hooks and packages loaded through
 		const files = new Map([
 			['package.json', JSON.stringify(manifest)],
 			['test/main.ts', `import './helper.js';`],
-			['test/helper.ts', `import '@scope/runtime/sub'; import type { T } from 'types'; import 'vs/foo';`]
+			['test/helper.ts', `import '@scope/runtime/sub'; import type { T } from 'types'; import { U } from 'implicit'; type Only = U; import 'vs/foo';`]
 		]);
 		return fullSuiteReason(config, new Set(['package.json']), new Set(files.keys()), file => files.get(file)!, {});
 	};
@@ -84,7 +84,24 @@ test('Bun selects the full suite for lifecycle hooks and packages loaded through
 	assert.ok(full({ scripts: { 'pretest-node': 'new' } }));
 	assert.ok(full({ devDependencies: { compiler: '2' } }));
 	assert.ok(full({ optionalDependencies: { '@scope/runtime': '2' } }));
+	assert.equal(full({ dependencies: { implicit: '2' } }), undefined);
 	assert.equal(full({ scripts: { 'prepretest-node': 'new' }, dependencies: { types: '2', vs: '2', '@scope/other': '2' } }), undefined);
+});
+
+test('shared runner packages run all tests while integration dependencies stay scoped', () => {
+	const scripts: RunnerScript[] = [
+		{ path: 'unit.ts', scope: 'all', group: 'runner', imports: ['@org/shared/unit', 'fs/promises', 'node:net'] },
+		{ path: 'helper.ts', loadedBy: 'integration.ts', scope: 'integration', group: 'launcher', imports: ['@org/shared/api', 'driver/sub'] }
+	];
+	const select = (dependencies: Record<string, string>, changed: string[] = []) =>
+		runnerImpact({}, dependencyImpact({}, { after: JSON.stringify({ dependencies }) }), scripts, new Set(changed));
+	const integration = select({ driver: '2', fs: '2', 'node:net': '2' });
+	assert.equal(integration.runAll, undefined);
+	assert.ok(integration.runAllIntegration);
+	const shared = select({ '@org/shared': '2' });
+	assert.ok(shared.runAll);
+	assert.equal(shared.runAllIntegration, undefined);
+	assert.ok(select({}, ['helper.ts']).runAllIntegration);
 });
 
 test('full-suite checks follow runner dependencies without treating type-only or excluded scripts as runtime inputs', () => {
