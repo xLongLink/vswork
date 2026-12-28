@@ -262,7 +262,7 @@ export function classifier(config: PathConfig) {
 	return { classify, isModule, runEverything: all.reason, excluded };
 }
 
-if (import.meta.main) {
+export async function serve(dispatch: (args: string[]) => unknown) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
@@ -271,14 +271,21 @@ if (import.meta.main) {
 		if (chunk.at(-1) !== 10) {
 			continue;
 		}
-		const line = Buffer.concat(chunks).toString();
+		const input: string | string[] = JSON.parse(Buffer.concat(chunks).toString());
 		chunks = [];
-		if (classify) {
-			const paths: string[] = JSON.parse(line);
-			console.log(JSON.stringify(paths.map(classify)));
+		if (Array.isArray(input)) {
+			if (classify) {
+				console.log(JSON.stringify(input.map(classify)));
+			} else {
+				try {
+					console.log(JSON.stringify({ Ok: dispatch(input) }));
+				} catch (error) {
+					console.log(JSON.stringify({ Err: error.message }));
+				}
+			}
 		} else {
 			try {
-				const config = parseConfig(JSON.parse(line));
+				const config = parseConfig(input);
 				classify = classifier(config).classify;
 				const aliases = Object.entries(config.pathAliases).sort(([a], [b]) => Buffer.byteLength(b) - Buffer.byteLength(a) || compare(a, b));
 				const injectedGlobals = Object.entries(config.injectedGlobals).sort(([a], [b]) => compare(a, b));

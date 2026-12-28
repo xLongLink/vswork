@@ -96,14 +96,31 @@ pub struct Settings {
 }
 
 impl Config {
-	pub fn load(path: &Path) -> Result<Self> {
-		let text = std::fs::read_to_string(path)
-			.with_context(|| format!("cannot read the configuration {}", path.display()))?;
-		Self::parse(&text).with_context(|| format!("invalid configuration {}", path.display()))
+	pub fn worker() -> Result<Worker> {
+		Worker::start(
+			concat!(
+				include_str!("../cli.ts"),
+				"\n",
+				include_str!("../classify.ts"),
+				"\nawait serve(dispatch);"
+			),
+			&[],
+		)
 	}
 
+	pub fn load(path: &Path, classifier: Worker) -> Result<Self> {
+		let text = std::fs::read_to_string(path)
+			.with_context(|| format!("cannot read the configuration {}", path.display()))?;
+		Self::configure(classifier, &text)
+			.with_context(|| format!("invalid configuration {}", path.display()))
+	}
+
+	#[cfg(test)]
 	pub fn parse(text: &str) -> Result<Self> {
-		let mut classifier = Worker::start(include_str!("../classify.ts"), &[])?;
+		Self::configure(Self::worker()?, text)
+	}
+
+	fn configure(mut classifier: Worker, text: &str) -> Result<Self> {
 		let reply: Result<Settings, (String, Option<String>)> = classifier.request(text)?;
 		let settings = reply.map_err(|(message, cause)| match cause {
 			Some(detail) => anyhow::Error::msg(detail).context(message),
