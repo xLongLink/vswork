@@ -312,7 +312,7 @@ interface IBasePromptChoice {
   /**
    * Triggered when the user selects the choice.
    */
-  run: () => void;
+  run: () => unknown;
 }
 
 export interface IPromptChoice extends IBasePromptChoice {

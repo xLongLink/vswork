@@ -572,7 +572,7 @@ function renderText(
   return disposableStore;
 }
 
-export const activate: ActivationFunction<void> = (ctx) => {
+export const activate = ((ctx) => {
   const disposables = new Map<string, IDisposable>();
   const htmlHooks = new Set<HtmlRenderingHook>();
   const jsHooks = new Set<JavaScriptRenderingHook>();
@@ -820,4 +820,4 @@ export const activate: ActivationFunction<void> = (ctx) => {
       };
     },
   };
-};
+}) satisfies ActivationFunction<void>;

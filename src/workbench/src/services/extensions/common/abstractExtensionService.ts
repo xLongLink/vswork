@@ -1736,8 +1736,10 @@ export abstract class AbstractExtensionService
   public async setRemoteEnvironment(env: {
     [key: string]: string | null;
   }): Promise<void> {
-    await this._extensionHostManagers.map((manager) =>
-      manager.setRemoteEnvironment(env),
+    await Promise.all(
+      this._extensionHostManagers.map((manager) =>
+        manager.setRemoteEnvironment(env),
+      ),
     );
   }
 

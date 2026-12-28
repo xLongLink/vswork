@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { timeout } from "@vswork/core/common/async.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -59,7 +60,10 @@ export interface IPickerQuickAccessItem extends IQuickPickItem {
    * @param keyMods the state of modifier keys when the item was accepted.
    * @param event the underlying event that caused the accept to trigger.
    */
-  accept?(keyMods: IKeyMods, event: IQuickPickDidAcceptEvent): void;
+  accept?(
+    keyMods: IKeyMods,
+    event: IQuickPickDidAcceptEvent,
+  ): void | Promise<unknown>;
 
   /**
    * A method that will be executed when a button of the pick item was
@@ -412,7 +416,9 @@ export abstract class PickerQuickAccessProvider<
             picker.hide(); // hide picker unless we accept in background
           }
 
-          item.accept(picker.keyMods, event);
+          Promise.resolve(item.accept(picker.keyMods, event)).catch(
+            onUnexpectedError,
+          );
         }
       }),
     );

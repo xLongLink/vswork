@@ -1006,11 +1006,9 @@ export class ChoiceAction extends Action {
 
   constructor(id: string, choice: IPromptChoice) {
     super(id, choice.label, undefined, true, async () => {
-      // Pass to runner
-      choice.run();
-
-      // Emit Event
+      const result = choice.run();
       this._onDidRun.fire();
+      await result;
     });
 
     this._keepOpen = !!choice.keepOpen;
