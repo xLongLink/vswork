@@ -712,7 +712,7 @@ MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 
 CommandsRegistry.registerCommand(
   TerminalChatCommandId.OpenTerminalSettingsLink,
-  async (accessor, scopeRaw: string) => {
+  (accessor, scopeRaw: string) => {
     const preferencesService = accessor.get(IPreferencesService);
 
     if (scopeRaw === "global") {
@@ -770,7 +770,7 @@ CommandsRegistry.registerCommand(
 
 CommandsRegistry.registerCommand(
   TerminalChatCommandId.DisableSessionAutoApproval,
-  async (accessor, chatSessionResource: URI) => {
+  (accessor, chatSessionResource: URI) => {
     const terminalChatService = accessor.get(ITerminalChatService);
     terminalChatService.setChatSessionAutoApproval(chatSessionResource, false);
   },

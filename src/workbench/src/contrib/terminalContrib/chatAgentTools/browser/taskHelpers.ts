@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -431,67 +431,69 @@ export async function collectTerminalResults(
   return results;
 }
 
-export async function taskProblemPollFn(
+export function taskProblemPollFn(
   execution: IExecution,
   token: CancellationToken,
   taskService: ITaskService,
 ): Promise<IPollingResult | undefined> {
-  if (token.isCancellationRequested) {
-    return;
-  }
-  if (execution.task) {
-    const data:
-      Map<string, { resources: URI[]; markers: IMarkerData[] }> | undefined =
-      taskService.getTaskProblems(execution.instance.instanceId);
-    if (data) {
-      // Problem matchers exist for this task
-      const problemList: string[] = [];
-      const resultResources: ILinkLocation[] = [];
-      for (const [owner, { resources, markers }] of data.entries()) {
-        for (let i = 0; i < markers.length; i++) {
-          const uri: URI | undefined = resources[i];
-          const marker = markers[i];
-          resultResources.push({
-            uri,
-            range:
-              marker.startLineNumber !== undefined &&
-              marker.startColumn !== undefined &&
-              marker.endLineNumber !== undefined &&
-              marker.endColumn !== undefined
-                ? new Range(
-                    marker.startLineNumber,
-                    marker.startColumn,
-                    marker.endLineNumber,
-                    marker.endColumn,
-                  )
-                : undefined,
-          });
-          const message = marker.message ?? "";
-          problemList.push(
-            `Problem: ${message} in ${uri.fsPath} coming from ${owner} starting on line ${marker.startLineNumber}${marker.startColumn ? `, column ${marker.startColumn} and ending on line ${marker.endLineNumber}${marker.endColumn ? `, column ${marker.endColumn}` : ""}` : ""}`,
-          );
+  return asPromise(() => {
+    if (token.isCancellationRequested) {
+      return;
+    }
+    if (execution.task) {
+      const data:
+        Map<string, { resources: URI[]; markers: IMarkerData[] }> | undefined =
+        taskService.getTaskProblems(execution.instance.instanceId);
+      if (data) {
+        // Problem matchers exist for this task
+        const problemList: string[] = [];
+        const resultResources: ILinkLocation[] = [];
+        for (const [owner, { resources, markers }] of data.entries()) {
+          for (let i = 0; i < markers.length; i++) {
+            const uri: URI | undefined = resources[i];
+            const marker = markers[i];
+            resultResources.push({
+              uri,
+              range:
+                marker.startLineNumber !== undefined &&
+                marker.startColumn !== undefined &&
+                marker.endLineNumber !== undefined &&
+                marker.endColumn !== undefined
+                  ? new Range(
+                      marker.startLineNumber,
+                      marker.startColumn,
+                      marker.endLineNumber,
+                      marker.endColumn,
+                    )
+                  : undefined,
+            });
+            const message = marker.message ?? "";
+            problemList.push(
+              `Problem: ${message} in ${uri.fsPath} coming from ${owner} starting on line ${marker.startLineNumber}${marker.startColumn ? `, column ${marker.startColumn} and ending on line ${marker.endLineNumber}${marker.endColumn ? `, column ${marker.endColumn}` : ""}` : ""}`,
+            );
+          }
         }
-      }
-      if (problemList.length === 0) {
-        const lastTenLines = execution
-          .getOutput()
-          .split("\n")
-          .filter((line) => line !== "")
-          .slice(-10)
-          .join("\n");
+        if (problemList.length === 0) {
+          const lastTenLines = execution
+            .getOutput()
+            .split("\n")
+            .filter((line) => line !== "")
+            .slice(-10)
+            .join("\n");
+          return {
+            state: OutputMonitorState.Idle,
+            output: `Task completed with output:\n${lastTenLines}`,
+          };
+        }
         return {
           state: OutputMonitorState.Idle,
-          output: `Task completed with output:\n${lastTenLines}`,
+          output: problemList.join("\n"),
+          resources: resultResources,
         };
       }
-      return {
-        state: OutputMonitorState.Idle,
-        output: problemList.join("\n"),
-        resources: resultResources,
-      };
     }
-  }
-  throw new Error("Polling failed");
+    throw new Error("Polling failed");
+  });
 }
 
 export interface ILinkLocation {

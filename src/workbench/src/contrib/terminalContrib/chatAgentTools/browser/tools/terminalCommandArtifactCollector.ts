@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IChatTerminalToolInvocationData } from "../../../../chat/common/chatService/chatService.js";
 import { ITerminalInstance } from "../../../../terminal/browser/terminal.js";
@@ -176,10 +177,12 @@ export class TerminalCommandArtifactCollector {
     return instance.resource.with({ query: params.toString() });
   }
 
-  private async _tryGetCommand(instance: ITerminalInstance, commandId: string) {
-    const commandDetection = instance.capabilities.get(
-      TerminalCapability.CommandDetection,
-    );
-    return commandDetection?.commands.find((c) => c.id === commandId);
+  private _tryGetCommand(instance: ITerminalInstance, commandId: string) {
+    return asPromise(() => {
+      const commandDetection = instance.capabilities.get(
+        TerminalCapability.CommandDetection,
+      );
+      return commandDetection?.commands.find((c) => c.id === commandId);
+    });
   }
 }

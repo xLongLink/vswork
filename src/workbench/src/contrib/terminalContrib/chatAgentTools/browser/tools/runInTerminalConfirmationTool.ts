@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -144,20 +145,22 @@ export class ConfirmTerminalCommandTool extends RunInTerminalTool {
     }
     return preparedInvocation;
   }
-  override async invoke(
+  override invoke(
     _invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    // This is a confirmation-only tool - just return success
-    return {
-      content: [
-        {
-          kind: "text",
-          value: "yes",
-        },
-      ],
-    };
+    return asPromise(() => {
+      // This is a confirmation-only tool - just return success
+      return {
+        content: [
+          {
+            kind: "text",
+            value: "yes",
+          },
+        ],
+      };
+    });
   }
 }

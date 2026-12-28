@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -570,26 +570,28 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
     };
   }
 
-  private async _handleTimeoutState(
+  private _handleTimeoutState(
     _command: string,
     _invocationContext: IToolInvocationContext | undefined,
     _extended: boolean,
     _token: CancellationToken,
   ): Promise<boolean> {
-    if (_extended) {
-      // Extended polling (2 minutes) expired while the process was still
-      // running. Rather than silently cancelling, signal that input may be
-      // needed so the agent sees the current output and can decide how to
-      // proceed (e.g. answer an unrecognised interactive prompt).
-      this._logService.info(
-        "OutputMonitor: Extended polling timeout reached after 2 minutes, signaling potential input needed",
-      );
-      this._onDidDetectInputNeeded.fire();
-      this._state = OutputMonitorState.Cancelled;
-      return false;
-    }
-    // Continue polling with exponential backoff
-    return true;
+    return asPromise(() => {
+      if (_extended) {
+        // Extended polling (2 minutes) expired while the process was still
+        // running. Rather than silently cancelling, signal that input may be
+        // needed so the agent sees the current output and can decide how to
+        // proceed (e.g. answer an unrecognised interactive prompt).
+        this._logService.info(
+          "OutputMonitor: Extended polling timeout reached after 2 minutes, signaling potential input needed",
+        );
+        this._onDidDetectInputNeeded.fire();
+        this._state = OutputMonitorState.Cancelled;
+        return false;
+      }
+      // Continue polling with exponential backoff
+      return true;
+    });
   }
 
   /**
@@ -866,7 +868,9 @@ export function detectsHighConfidenceInputPattern(cursorLine: string): boolean {
     //   "? Do you want to install jsdom? <chevron>"  (prompts)
     //   "? Pick a color <chevron> "                  (enquirer)
     // Keep regex literals ASCII to avoid widening the emitted startup bundle.
-    /^(?:\s|\x1b\[[0-9;]*m)*\?.*[\u203a\u276f\u25b8\u25b6]\s*$/,
+    new RegExp(
+      String.raw`^(?:\s|\x1b\[[0-9;]*m)*\?.*[\u203a\u276f\u25b8\u25b6]\s*$`,
+    ),
   ].some((e) => e.test(cursorLine));
 }
 

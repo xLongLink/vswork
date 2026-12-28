@@ -51,7 +51,7 @@ export class RunInTerminalToolTelemetry {
             }
           }
           sanitizedCommandName = `(unknown:${properties.join(",")}:${chars.join("")})`;
-        } else if (/[^\x00-\x7F]/.test(commandName)) {
+        } else if (/[^\p{ASCII}]/u.test(commandName)) {
           sanitizedCommandName = "(unknown:unicode)";
         } else {
           sanitizedCommandName = "(unknown)";

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -166,11 +167,12 @@ class ProfileRowRenderer implements IListRenderer<
     );
     const actions = dom.append(container, $(".profile-list-item-actions"));
     const template: IProfileRowTemplate = { label, actions, disposables };
-    const run = (handler: (row: IProfileRow) => void) => async () => {
-      if (template.row) {
-        handler(template.row);
-      }
-    };
+    const run = (handler: (row: IProfileRow) => void) => () =>
+      asPromise(() => {
+        if (template.row) {
+          handler(template.row);
+        }
+      });
     const toolbar = disposables.add(
       this._instantiationService.createInstance(WorkbenchToolBar, actions, {
         hoverDelegate: this._hoverDelegate,
@@ -624,7 +626,10 @@ export class SandboxProfilesEditor extends EditorPane {
                 text,
                 description: schema?.enumDescriptions?.[index],
               })),
-              Math.max(0, values.indexOf(String(value))),
+              Math.max(
+                0,
+                values.indexOf(typeof value === "string" ? value : ""),
+              ),
               this._contextViewService,
               selectStyles,
               { ariaLabel: label, useCustomDrawn: true },
@@ -766,7 +771,7 @@ export class SandboxProfilesEditor extends EditorPane {
     resize();
     const validate = () => {
       const errors: ParseError[] = [];
-      const parsed = parse(model.getValue(), errors, {
+      const parsed: unknown = parse(model.getValue(), errors, {
         allowTrailingComma: true,
         disallowComments: false,
       });

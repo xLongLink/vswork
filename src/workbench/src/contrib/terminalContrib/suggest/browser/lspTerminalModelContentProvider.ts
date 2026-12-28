@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   Disposable,
   MutableDisposable,
@@ -168,26 +169,28 @@ export class LspTerminalModelContentProvider
     );
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
 
-    if (existing && !existing.isDisposed()) {
-      return existing;
-    }
+      if (existing && !existing.isDisposed()) {
+        return existing;
+      }
 
-    const languageId =
-      this._languageService.guessLanguageIdByFilepathOrFirstLine(resource);
+      const languageId =
+        this._languageService.guessLanguageIdByFilepathOrFirstLine(resource);
 
-    const languageSelection = languageId
-      ? this._languageService.createById(languageId)
-      : this._languageService.createById("plaintext");
+      const languageSelection = languageId
+        ? this._languageService.createById(languageId)
+        : this._languageService.createById("plaintext");
 
-    return this._modelService.createModel(
-      "",
-      languageSelection,
-      resource,
-      false,
-    );
+      return this._modelService.createModel(
+        "",
+        languageSelection,
+        resource,
+        false,
+      );
+    });
   }
 }
 

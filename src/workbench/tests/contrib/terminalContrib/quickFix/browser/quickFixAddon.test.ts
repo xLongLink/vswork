@@ -31,7 +31,10 @@ import {
 import { CommandDetectionCapability } from "@vswork/platform/terminal/common/capabilities/commandDetectionCapability.js";
 import { TerminalCapabilityStore } from "@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js";
 import { ITerminalOutputMatcher } from "@vswork/platform/terminal/common/terminal.js";
-import { ITerminalQuickFixService } from "../../../../../src/contrib/terminalContrib/quickFix/browser/quickFix.js";
+import {
+  ITerminalQuickFixOptions,
+  ITerminalQuickFixService,
+} from "../../../../../src/contrib/terminalContrib/quickFix/browser/quickFix.js";
 import {
   getQuickFixesForCommand,
   TerminalQuickFixAddon,
@@ -130,7 +133,7 @@ suite("QuickFixAddon", () => {
 
   suite("registerCommandFinishedListener & getMatchActions", () => {
     suite("gitSimilarCommand", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `git sttatus`;
       let output = `git: 'sttatus' is not a git command. See 'git --help'.
 
@@ -332,7 +335,7 @@ suite("QuickFixAddon", () => {
       });
     });
     suite("gitTwoDashes", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `git add . -all`;
       const output = "error: did you mean `--all` (with two dashes)?";
       const exitCode = 1;
@@ -417,7 +420,7 @@ suite("QuickFixAddon", () => {
       });
     });
     suite("gitFastForwardPull", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `git checkout vnext`;
       const output = `Already on 'vnext' \n Your branch is behind 'origin/vnext' by 1 commit, and can be fast-forwarded.`;
       const exitCode = 0;
@@ -513,7 +516,7 @@ suite("QuickFixAddon", () => {
     });
     if (!isWindows) {
       suite("freePort", () => {
-        const expectedMap = new Map();
+        const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
         const portCommand = `yarn start dev`;
         const output = `yarn run v1.22.17
 			warning ../../package.json: No license field
@@ -581,7 +584,7 @@ suite("QuickFixAddon", () => {
     }
 
     suite("gitPushSetUpstream", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `git push`;
       const output = `fatal: The current branch test22 has no upstream branch.
 			To push the current branch and set the remote as upstream, use
@@ -669,7 +672,7 @@ suite("QuickFixAddon", () => {
       });
     });
     suite("gitCreatePr", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `git push`;
       const output = `Total 0 (delta 0), reused 0 (delta 0), pack-reused 0
 			remote:
@@ -770,7 +773,7 @@ suite("QuickFixAddon", () => {
     });
   });
   suite("gitPush - multiple providers", () => {
-    const expectedMap = new Map();
+    const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
     const command = `git push`;
     const output = `fatal: The current branch test22 has no upstream branch.
 		To push the current branch and set the remote as upstream, use
@@ -863,7 +866,7 @@ suite("QuickFixAddon", () => {
   });
   suite("pwsh feedback providers", () => {
     suite("General", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `not important`;
       const output = [
         `...`,
@@ -947,7 +950,7 @@ suite("QuickFixAddon", () => {
       });
     });
     suite("Unix cmd-not-found", () => {
-      const expectedMap = new Map();
+      const expectedMap = new Map<string, ITerminalQuickFixOptions[]>();
       const command = `not important`;
       const output = [
         `...`,
@@ -1073,7 +1076,7 @@ function assertMatchOptions(
   strictEqual(actual?.length, expected.length);
   for (let i = 0; i < expected.length; i++) {
     const expectedItem = expected[i];
-    const actualItem: any = actual[i];
+    const actualItem: TestAction = actual[i];
     strictEqual(actualItem.id, expectedItem.id, `ID`);
     strictEqual(actualItem.enabled, expectedItem.enabled, `enabled`);
     strictEqual(actualItem.label, expectedItem.label, `label`);

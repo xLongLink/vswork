@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isMacintosh, OperatingSystem } from "@vswork/core/common/platform.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
@@ -428,7 +429,7 @@ export async function showRunRecentQuickPick(
     instance.xterm?.markTracker.clear();
   }
   disposables.add(
-    quickPick.onDidChangeActive(async () => {
+    quickPick.onDidChangeActive(() => {
       const xterm = instance.xterm;
       if (!xterm) {
         return;
@@ -525,17 +526,19 @@ class TerminalOutputProvider
     );
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
-    if (existing && !existing.isDisposed()) {
-      return existing;
-    }
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
+      if (existing && !existing.isDisposed()) {
+        return existing;
+      }
 
-    return this._modelService.createModel(
-      resource.fragment,
-      null,
-      resource,
-      false,
-    );
+      return this._modelService.createModel(
+        resource.fragment,
+        null,
+        resource,
+        false,
+      );
+    });
   }
 }

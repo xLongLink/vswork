@@ -1010,7 +1010,7 @@ function addPathRelativePrefix(
 }
 
 function hasTerminalControlCharacters(value: string): boolean {
-  return /[\x00-\x1f\x7f-\x9f]/.test(value);
+  return /\p{Cc}/u.test(value);
 }
 
 function hasUnsafeTerminalResourceLabel(

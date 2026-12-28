@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { stub } from "sinon";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
@@ -42,6 +43,23 @@ suite("CommandLineAutoApprover", () => {
       instantiationService.createInstance(CommandLineAutoApprover),
     );
   });
+
+  function setAutoApproveWithDefaults(
+    userConfig: Record<string, unknown>,
+    defaultConfig: Record<string, unknown>,
+  ) {
+    const key = TerminalChatAgentToolsSettingId.AutoApprove;
+    const value = { ...defaultConfig, ...userConfig };
+    stub(configurationService, "inspect")
+      .callThrough()
+      .withArgs(key)
+      .returns({
+        default: { value: defaultConfig },
+        user: { value: userConfig },
+        value,
+      });
+    setConfig(key, value);
+  }
 
   function setAutoApprove(value: { [key: string]: boolean }) {
     setConfig(TerminalChatAgentToolsSettingId.AutoApprove, value);
@@ -1308,104 +1326,6 @@ suite("CommandLineAutoApprover", () => {
       return isAutoApproveRule(rule) ? rule.isDefaultRule : undefined;
     }
 
-    function setAutoApproveWithDefaults(
-      userConfig: { [key: string]: boolean },
-      defaultConfig: { [key: string]: boolean },
-    ) {
-      // Set up mock configuration with default values
-      void configurationService.setUserConfiguration(
-        TerminalChatAgentToolsSettingId.AutoApprove,
-        userConfig,
-      );
-
-      // Mock the inspect method to return default values
-      const originalInspect = configurationService.inspect;
-      const originalGetValue = configurationService.getValue;
-
-      configurationService.inspect = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return {
-            default: { value: defaultConfig },
-            user: { value: userConfig },
-            workspace: undefined,
-            workspaceFolder: undefined,
-            application: undefined,
-            policy: undefined,
-            memory: undefined,
-            value: { ...defaultConfig, ...userConfig },
-          };
-        }
-        return originalInspect.call(configurationService, key);
-      };
-
-      configurationService.getValue = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return { ...defaultConfig, ...userConfig };
-        }
-        return originalGetValue.call(configurationService, key);
-      };
-
-      // Trigger configuration update
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-        affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
-        source: ConfigurationTarget.USER,
-        change: null!,
-      });
-    }
-
-    function setAutoApproveWithDefaultsCommandLine(
-      userConfig: {
-        [key: string]:
-          { approve: boolean; matchCommandLine?: boolean } | boolean;
-      },
-      defaultConfig: {
-        [key: string]:
-          { approve: boolean; matchCommandLine?: boolean } | boolean;
-      },
-    ) {
-      // Set up mock configuration with default values for command line rules
-      void configurationService.setUserConfiguration(
-        TerminalChatAgentToolsSettingId.AutoApprove,
-        userConfig,
-      );
-
-      // Mock the inspect method to return default values
-      const originalInspect = configurationService.inspect;
-      const originalGetValue = configurationService.getValue;
-
-      configurationService.inspect = <T>(key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return {
-            default: { value: defaultConfig },
-            user: { value: userConfig },
-            workspace: undefined,
-            workspaceFolder: undefined,
-            application: undefined,
-            policy: undefined,
-            memory: undefined,
-            value: { ...defaultConfig, ...userConfig },
-          };
-        }
-        return originalInspect.call(configurationService, key);
-      };
-
-      configurationService.getValue = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return { ...defaultConfig, ...userConfig };
-        }
-        return originalGetValue.call(configurationService, key);
-      };
-
-      // Trigger configuration update
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-        affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
-        source: ConfigurationTarget.USER,
-        change: null!,
-      });
-    }
-
     test("should correctly identify default rules vs user-defined rules", async () => {
       setAutoApproveWithDefaults(
         { echo: true, ls: true, pwd: false },
@@ -1544,7 +1464,7 @@ suite("CommandLineAutoApprover", () => {
     });
 
     test("should handle command line rules with isDefaultRule", () => {
-      setAutoApproveWithDefaultsCommandLine(
+      setAutoApproveWithDefaults(
         {
           echo: { approve: true, matchCommandLine: true },
           ls: { approve: false, matchCommandLine: true },
@@ -1568,7 +1488,7 @@ suite("CommandLineAutoApprover", () => {
     });
 
     test("should handle command line rules with different matchCommandLine values", () => {
-      setAutoApproveWithDefaultsCommandLine(
+      setAutoApproveWithDefaults(
         {
           echo: { approve: true, matchCommandLine: true },
           ls: { approve: true, matchCommandLine: false },
@@ -1592,7 +1512,7 @@ suite("CommandLineAutoApprover", () => {
     });
 
     test("should handle boolean vs object format consistency", async () => {
-      setAutoApproveWithDefaultsCommandLine(
+      setAutoApproveWithDefaults(
         {
           echo: true,
           ls: { approve: true, matchCommandLine: true },
@@ -1653,7 +1573,7 @@ suite("CommandLineAutoApprover", () => {
     });
 
     test("should handle complex nested object rules", () => {
-      setAutoApproveWithDefaultsCommandLine(
+      setAutoApproveWithDefaults(
         {
           npm: { approve: true, matchCommandLine: true },
           git: { approve: false, matchCommandLine: false },
@@ -1707,7 +1627,7 @@ suite("CommandLineAutoApprover", () => {
       const userConfig = { test: { approve: true, matchCommandLine: true } };
       const defaultConfig = { test: { approve: true, matchCommandLine: true } };
 
-      setAutoApproveWithDefaultsCommandLine(userConfig, defaultConfig);
+      setAutoApproveWithDefaults(userConfig, defaultConfig);
 
       strictEqual(
         getCommandLineIsDefaultRule("test command"),
@@ -1722,7 +1642,7 @@ suite("CommandLineAutoApprover", () => {
         test: { approve: true, matchCommandLine: false },
       };
 
-      setAutoApproveWithDefaultsCommandLine(userConfig, defaultConfig);
+      setAutoApproveWithDefaults(userConfig, defaultConfig);
 
       strictEqual(
         getCommandLineIsDefaultRule("test command"),
@@ -1741,7 +1661,7 @@ suite("CommandLineAutoApprover", () => {
         cmd2: { approve: false, matchCommandLine: true },
       };
 
-      setAutoApproveWithDefaultsCommandLine(userConfig, defaultConfig);
+      setAutoApproveWithDefaults(userConfig, defaultConfig);
 
       strictEqual(
         await getIsDefaultRule("cmd1 arg"),
@@ -1757,52 +1677,6 @@ suite("CommandLineAutoApprover", () => {
   });
 
   suite("ignoreDefaultAutoApproveRules", () => {
-    function setAutoApproveWithDefaults(
-      userConfig: { [key: string]: boolean },
-      defaultConfig: { [key: string]: boolean },
-    ) {
-      // Set up mock configuration with default values
-      void configurationService.setUserConfiguration(
-        TerminalChatAgentToolsSettingId.AutoApprove,
-        userConfig,
-      );
-
-      // Mock the inspect method to return default values
-      const originalInspect = configurationService.inspect;
-      const originalGetValue = configurationService.getValue;
-
-      configurationService.inspect = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return {
-            default: { value: defaultConfig },
-            user: { value: userConfig },
-            workspace: undefined,
-            workspaceFolder: undefined,
-            application: undefined,
-            policy: undefined,
-            memory: undefined,
-            value: { ...defaultConfig, ...userConfig },
-          };
-        }
-        return originalInspect.call(configurationService, key);
-      };
-
-      configurationService.getValue = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return { ...defaultConfig, ...userConfig };
-        }
-        return originalGetValue.call(configurationService, key);
-      };
-
-      // Trigger configuration update
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-        affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
-        source: ConfigurationTarget.USER,
-        change: null!,
-      });
-    }
-
     function setIgnoreDefaultAutoApproveRules(value: boolean) {
       setConfig(
         TerminalChatAgentToolsSettingId.IgnoreDefaultAutoApproveRules,
@@ -1847,32 +1721,14 @@ suite("CommandLineAutoApprover", () => {
         workspaceFolderConfig,
       );
 
-      const originalInspect = configurationService.inspect;
-      const originalGetValue = configurationService.getValue;
-
-      configurationService.inspect = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return {
-            default: undefined,
-            user: undefined,
-            workspace: undefined,
-            workspaceFolder: undefined,
-            workspaceFolderValue: workspaceFolderConfig,
-            application: undefined,
-            policy: undefined,
-            memory: undefined,
-            value: workspaceFolderConfig,
-          };
-        }
-        return originalInspect.call(configurationService, key);
-      };
-
-      configurationService.getValue = (key: string): any => {
-        if (key === TerminalChatAgentToolsSettingId.AutoApprove) {
-          return workspaceFolderConfig;
-        }
-        return originalGetValue.call(configurationService, key);
-      };
+      stub(configurationService, "inspect")
+        .callThrough()
+        .withArgs(TerminalChatAgentToolsSettingId.AutoApprove)
+        .returns({
+          workspaceFolder: undefined,
+          workspaceFolderValue: workspaceFolderConfig,
+          value: workspaceFolderConfig,
+        });
 
       configurationService.onDidChangeConfigurationEmitter.fire({
         affectsConfiguration: () => true,

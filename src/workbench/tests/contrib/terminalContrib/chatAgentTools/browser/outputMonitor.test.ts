@@ -58,7 +58,13 @@ suite("OutputMonitor", () => {
         onDisposed: Event.None,
         onData: dataEmitter.event,
         focus: () => {},
-        registerMarker: () => ({ id: 1 }) as any,
+        registerMarker: () => ({
+          id: 1,
+          line: 0,
+          isDisposed: false,
+          onDispose: Event.None,
+          dispose: () => {},
+        }),
       },
       sessionResource: LocalChatSessionUri.forSession("1"),
     };

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
@@ -144,17 +145,19 @@ class EnvironmentCollectionProvider implements ITextModelContentProvider {
     );
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
-    if (existing && !existing.isDisposed()) {
-      return existing;
-    }
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
+      if (existing && !existing.isDisposed()) {
+        return existing;
+      }
 
-    return this._modelService.createModel(
-      resource.fragment,
-      { languageId: "markdown", onDidChange: Event.None },
-      resource,
-      false,
-    );
+      return this._modelService.createModel(
+        resource.fragment,
+        { languageId: "markdown", onDidChange: Event.None },
+        resource,
+        false,
+      );
+    });
   }
 }

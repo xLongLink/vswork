@@ -478,15 +478,12 @@ export class TerminalChatService
 
   private _restoreFromStorage(): void {
     try {
-      const raw = this._storageService.get(
+      const mappings = this._storageService.getObject<unknown[][]>(
         StorageKeys.ToolSessionMappings,
         StorageScope.WORKSPACE,
+        [],
       );
-      if (!raw) {
-        return;
-      }
-      const parsed: [string, number][] = JSON.parse(raw);
-      for (const [toolSessionId, persistentProcessId] of parsed) {
+      for (const [toolSessionId, persistentProcessId] of mappings) {
         if (isString(toolSessionId) && isNumber(persistentProcessId)) {
           this._pendingRestoredMappings.set(toolSessionId, persistentProcessId);
         }

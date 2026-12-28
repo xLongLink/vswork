@@ -35,7 +35,7 @@ import { TerminalChatService } from "../../../../../src/contrib/terminalContrib/
  * The Emitter tracks this internally for leak detection, and it is the same counter that fires
  * the "potential listener LEAK detected" warning we are guarding against here.
  */
-function listenerCount(emitter: Emitter<any>): number {
+function listenerCount<T>(emitter: Emitter<T>): number {
   return (emitter as unknown as { _size: number })._size ?? 0;
 }
 

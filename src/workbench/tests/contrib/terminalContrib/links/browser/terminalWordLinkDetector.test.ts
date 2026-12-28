@@ -5,7 +5,10 @@
 
 import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import {
+  ConfigurationTarget,
+  IConfigurationService,
+} from "@vswork/platform/configuration/common/configuration.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
@@ -56,6 +59,18 @@ suite("Workbench - TerminalWordLinkDetector", () => {
     );
   });
 
+  async function setWordSeparators(wordSeparators: string) {
+    await configurationService.setUserConfiguration("terminal", {
+      integrated: { wordSeparators },
+    });
+    configurationService.onDidChangeConfigurationEmitter.fire({
+      source: ConfigurationTarget.USER,
+      affectedKeys: new Set(["terminal"]),
+      change: { keys: ["terminal"], overrides: [] },
+      affectsConfiguration: () => true,
+    });
+  }
+
   async function assertLink(
     text: string,
     expected: (Pick<ITerminalSimpleLink, "text"> & {
@@ -72,12 +87,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
 
   suite("should link words as defined by wordSeparators", () => {
     test('" ()[]"', async () => {
-      await configurationService.setUserConfiguration("terminal", {
-        integrated: { wordSeparators: " ()[]" },
-      });
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-      } as any);
+      await setWordSeparators(" ()[]");
       await assertLink("foo", [
         {
           range: [
@@ -125,12 +135,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
       ]);
     });
     test('" "', async () => {
-      await configurationService.setUserConfiguration("terminal", {
-        integrated: { wordSeparators: " " },
-      });
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-      } as any);
+      await setWordSeparators(" ");
       await assertLink("foo", [
         {
           range: [
@@ -178,12 +183,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
       ]);
     });
     test('" []"', async () => {
-      await configurationService.setUserConfiguration("terminal", {
-        integrated: { wordSeparators: " []" },
-      });
-      configurationService.onDidChangeConfigurationEmitter.fire({
-        affectsConfiguration: () => true,
-      } as any);
+      await setWordSeparators(" []");
       await assertLink("aabbccdd.txt ", [
         {
           range: [
@@ -234,12 +234,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
   });
 
   test("should support wide characters", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " []" },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" []");
     await assertLink("我是学生.txt ", [
       {
         range: [
@@ -270,12 +265,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
   });
 
   test("should support multiple link results", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink("foo bar", [
       {
         range: [
@@ -295,12 +285,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
   });
 
   test("should remove trailing colon in the link results", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink("foo:5:6: bar:0:32:", [
       {
         range: [
@@ -320,12 +305,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
   });
 
   test("should support wrapping", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink(
       "fsdjfsdkfjslkdfjskdfjsldkfjsdlkfjslkdjfskldjflskdfjskldjflskdfjsdklfjsdklfjsldkfjsdlkfjsdlkfjsdlkfjsldkfjslkdfjsdlkfjsldkfjsdlkfjskdfjsldkfjsdlkfjslkdfjsdlkfjsldkfjsldkfjsldkfjslkdfjsdlkfjslkdfjsdklfsd",
       [
@@ -340,12 +320,7 @@ suite("Workbench - TerminalWordLinkDetector", () => {
     );
   });
   test("should support wrapping with multiple links", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink(
       "fsdjfsdkfjslkdfjskdfjsldkfj sdlkfjslkdjfskldjflskdfjskldjflskdfj sdklfjsdklfjsldkfjsdlkfjsdlkfjsdlkfjsldkfjslkdfjsdlkfjsldkfjsdlkfjskdfjsldkfjsdlkfjslkdfjsdlkfjsldkfjsldkfjsldkfjslkdfjsdlkfjslkdfjsdklfsd",
       [
@@ -374,21 +349,11 @@ suite("Workbench - TerminalWordLinkDetector", () => {
     );
   });
   test("does not return any links for empty text", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink("", []);
   });
   test("should support file scheme links", async () => {
-    await configurationService.setUserConfiguration("terminal", {
-      integrated: { wordSeparators: " " },
-    });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: () => true,
-    } as any);
+    await setWordSeparators(" ");
     await assertLink("file:///C:/users/test/file.txt ", [
       {
         range: [

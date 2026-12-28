@@ -196,15 +196,12 @@ class TerminalSuggestContribution
     }
     this._loadAddons(xterm.raw);
     this.add(
-      Event.runAndSubscribe(
-        this._ctx.instance.onDidChangeShellType,
-        async () => {
-          this._refreshAddons();
-          this._lspModelProvider.value?.shellTypeChanged(
-            this._ctx.instance.shellType,
-          );
-        },
-      ),
+      Event.runAndSubscribe(this._ctx.instance.onDidChangeShellType, () => {
+        this._refreshAddons();
+        this._lspModelProvider.value?.shellTypeChanged(
+          this._ctx.instance.shellType,
+        );
+      }),
     );
   }
 
@@ -215,7 +212,7 @@ class TerminalSuggestContribution
     this._lspModelProvider.clear();
     this._lspResources.clear();
 
-    let lspTerminalObj = undefined;
+    let lspTerminalObj: ReturnType<typeof getTerminalLspSupportedLanguageObj>;
     // TODO: Change to always load after settings update for terminal suggest provider
     if (
       !this._ctx.instance.shellType ||
@@ -318,7 +315,7 @@ class TerminalSuggestContribution
     );
 
     this.add(
-      addon.onAcceptedCompletion(async (text) => {
+      addon.onAcceptedCompletion((text) => {
         this._ctx.instance.focus();
         this._ctx.instance.sendText(text, false)?.catch(onUnexpectedError);
       }),
@@ -1048,7 +1045,7 @@ registerActiveInstanceAction({
       "never",
     ),
   },
-  run: async (activeInstance) =>
+  run: (activeInstance) =>
     TerminalSuggestContribution.get(
       activeInstance,
     )?.addon?.acceptSelectedSuggestion(undefined, true),

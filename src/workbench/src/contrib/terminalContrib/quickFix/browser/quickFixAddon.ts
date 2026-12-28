@@ -235,7 +235,7 @@ export class TerminalQuickFixAddon
       dispose: () => {},
     } satisfies ActionSet<TerminalQuickFixItem>;
     const delegate = {
-      onSelect: async (fix: TerminalQuickFixItem) => {
+      onSelect: (fix: TerminalQuickFixItem) => {
         fix.action?.run();
         this._actionWidgetService.hide();
       },
@@ -706,7 +706,9 @@ function convertToQuickFixOptions(
     outputMatcher: selectorProvider.selector.outputMatcher,
     commandExitResult: selectorProvider.selector.commandExitResult,
     kind: selectorProvider.selector.kind,
-    getQuickFixes: selectorProvider.provider.provideTerminalQuickFixes,
+    getQuickFixes: selectorProvider.provider.provideTerminalQuickFixes.bind(
+      selectorProvider.provider,
+    ),
   };
 }
 

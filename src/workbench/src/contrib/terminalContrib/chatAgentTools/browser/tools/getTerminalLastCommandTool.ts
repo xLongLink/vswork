@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -45,11 +46,11 @@ export class GetTerminalLastCommandTool
     super();
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "getTerminalLastCommand.progressive",
         "Getting last terminal command",
@@ -58,54 +59,104 @@ export class GetTerminalLastCommandTool
         "getTerminalLastCommand.past",
         "Got last terminal command",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     _invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const activeInstance = this._terminalService.activeInstance;
-    if (!activeInstance) {
-      return {
-        content: [
-          {
-            kind: "text",
-            value: "No active terminal instance found.",
-          },
-        ],
-      };
-    }
+    return asPromise(() => {
+      const activeInstance = this._terminalService.activeInstance;
+      if (!activeInstance) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: "No active terminal instance found.",
+            },
+          ],
+        };
+      }
 
-    const commandDetection = activeInstance.capabilities.get(
-      TerminalCapability.CommandDetection,
-    );
-    if (!commandDetection) {
-      return {
-        content: [
-          {
-            kind: "text",
-            value:
-              "No command detection capability available in the active terminal.",
-          },
-        ],
-      };
-    }
-
-    const executingCommand = commandDetection.executingCommand;
-    if (executingCommand) {
-      const userPrompt: string[] = [];
-      userPrompt.push(
-        "The following command is currently executing in the terminal:",
+      const commandDetection = activeInstance.capabilities.get(
+        TerminalCapability.CommandDetection,
       );
-      userPrompt.push(executingCommand);
+      if (!commandDetection) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value:
+                "No command detection capability available in the active terminal.",
+            },
+          ],
+        };
+      }
 
-      const cwd = commandDetection.cwd;
-      if (cwd) {
-        userPrompt.push("It is running in the directory:");
-        userPrompt.push(cwd);
+      const executingCommand = commandDetection.executingCommand;
+      if (executingCommand) {
+        const userPrompt: string[] = [];
+        userPrompt.push(
+          "The following command is currently executing in the terminal:",
+        );
+        userPrompt.push(executingCommand);
+
+        const cwd = commandDetection.cwd;
+        if (cwd) {
+          userPrompt.push("It is running in the directory:");
+          userPrompt.push(cwd);
+        }
+
+        return {
+          content: [
+            {
+              kind: "text",
+              value: userPrompt.join("\n"),
+            },
+          ],
+        };
+      }
+
+      const commands = commandDetection.commands;
+      if (!commands || commands.length === 0) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: "No command has been run in the active terminal.",
+            },
+          ],
+        };
+      }
+
+      const lastCommand = commands[commands.length - 1];
+      const userPrompt: string[] = [];
+
+      if (lastCommand.command) {
+        userPrompt.push(
+          "The following is the last command run in the terminal:",
+        );
+        userPrompt.push(lastCommand.command);
+      }
+
+      if (lastCommand.cwd) {
+        userPrompt.push("It was run in the directory:");
+        userPrompt.push(lastCommand.cwd);
+      }
+
+      if (lastCommand.exitCode !== undefined) {
+        userPrompt.push(`It exited with code: ${lastCommand.exitCode}`);
+      }
+
+      if (lastCommand.hasOutput() && lastCommand.getOutput) {
+        const output = lastCommand.getOutput();
+        if (output && output.trim().length > 0) {
+          userPrompt.push("It has the following output:");
+          userPrompt.push(output);
+        }
       }
 
       return {
@@ -116,52 +167,6 @@ export class GetTerminalLastCommandTool
           },
         ],
       };
-    }
-
-    const commands = commandDetection.commands;
-    if (!commands || commands.length === 0) {
-      return {
-        content: [
-          {
-            kind: "text",
-            value: "No command has been run in the active terminal.",
-          },
-        ],
-      };
-    }
-
-    const lastCommand = commands[commands.length - 1];
-    const userPrompt: string[] = [];
-
-    if (lastCommand.command) {
-      userPrompt.push("The following is the last command run in the terminal:");
-      userPrompt.push(lastCommand.command);
-    }
-
-    if (lastCommand.cwd) {
-      userPrompt.push("It was run in the directory:");
-      userPrompt.push(lastCommand.cwd);
-    }
-
-    if (lastCommand.exitCode !== undefined) {
-      userPrompt.push(`It exited with code: ${lastCommand.exitCode}`);
-    }
-
-    if (lastCommand.hasOutput() && lastCommand.getOutput) {
-      const output = lastCommand.getOutput();
-      if (output && output.trim().length > 0) {
-        userPrompt.push("It has the following output:");
-        userPrompt.push(output);
-      }
-    }
-
-    return {
-      content: [
-        {
-          kind: "text",
-          value: userPrompt.join("\n"),
-        },
-      ],
-    };
+    });
   }
 }

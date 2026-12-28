@@ -48,7 +48,7 @@ export const parseCommandHead = _parseCommandHead;
  */
 function makeMatcher(opts: {
   head: string;
-  sub?: string | readonly string[] | "*" | null;
+  sub?: string | readonly string[] | null;
   flag?: (seg: ICommandSegment) => boolean;
 }) {
   const allowedSubs =

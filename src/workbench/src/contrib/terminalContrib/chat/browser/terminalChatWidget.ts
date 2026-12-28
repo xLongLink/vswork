@@ -11,6 +11,7 @@ import {
   trackFocus,
 } from "@vswork/core/browser/dom.js";
 import {
+  asPromise,
   CancelablePromise,
   createCancelablePromise,
   DeferredPromise,
@@ -368,14 +369,16 @@ export class TerminalChatWidget extends Disposable {
       localize("askAboutCommands", "Ask about commands");
   }
 
-  async reveal(): Promise<void> {
-    this._createSession();
-    this._doLayout();
-    this._container.classList.remove("hide");
-    this._visibleContextKey.set(true);
-    this._resetPlaceholder();
-    this._inlineChatWidget.focus();
-    this._instance.scrollToBottom();
+  reveal(): Promise<void> {
+    return asPromise(() => {
+      this._createSession();
+      this._doLayout();
+      this._container.classList.remove("hide");
+      this._visibleContextKey.set(true);
+      this._resetPlaceholder();
+      this._inlineChatWidget.focus();
+      this._instance.scrollToBottom();
+    });
   }
 
   private _getTerminalCursorTop(): number | undefined {
@@ -798,51 +801,51 @@ class TerminalInlineChatWidget extends InlineChatWidget {
     this.chatWidget.setModel(chatModel);
   }
 
-  async getCodeBlockInfo(
-    codeBlockIndex: number,
-  ): Promise<ITextModel | undefined> {
-    const { viewModel } = this.chatWidget;
-    if (!viewModel) {
-      return undefined;
-    }
-    const items = viewModel.getItems().filter((i) => isResponseVM(i));
-    const item = items.at(-1);
-    if (!item) {
-      return;
-    }
-
-    // Look for the code block in the rendered response
-    const codeBlocks = this.chatWidget.getCodeBlockInfosForResponse(item);
-    const info = codeBlocks[codeBlockIndex];
-    if (info?.uri) {
-      return this._modelService.getModel(info.uri) ?? undefined;
-    }
-
-    // Fallback: if the code block hasn't been rendered yet (e.g. due to
-    // timing between response completion and list rendering), parse the
-    // markdown directly and create a transient model.
-    const markdown = item.response.getMarkdown();
-    let currentCodeBlockIndex = 0;
-    let foundText: string | undefined;
-
-    for (const line of markdown.split("\n")) {
-      if (line.startsWith("```") && foundText === undefined) {
-        foundText = "";
-      } else if (line.startsWith("```") && foundText !== undefined) {
-        if (currentCodeBlockIndex === codeBlockIndex) {
-          break;
-        }
-        currentCodeBlockIndex++;
-        foundText = undefined;
-      } else if (foundText !== undefined) {
-        foundText += (foundText ? "\n" : "") + line;
+  getCodeBlockInfo(codeBlockIndex: number): Promise<ITextModel | undefined> {
+    return asPromise(() => {
+      const { viewModel } = this.chatWidget;
+      if (!viewModel) {
+        return undefined;
       }
-    }
+      const items = viewModel.getItems().filter((i) => isResponseVM(i));
+      const item = items.at(-1);
+      if (!item) {
+        return;
+      }
 
-    if (foundText !== undefined && currentCodeBlockIndex === codeBlockIndex) {
-      return this._modelService.createModel(foundText, null, undefined, true);
-    }
+      // Look for the code block in the rendered response
+      const codeBlocks = this.chatWidget.getCodeBlockInfosForResponse(item);
+      const info = codeBlocks[codeBlockIndex];
+      if (info?.uri) {
+        return this._modelService.getModel(info.uri) ?? undefined;
+      }
 
-    return undefined;
+      // Fallback: if the code block hasn't been rendered yet (e.g. due to
+      // timing between response completion and list rendering), parse the
+      // markdown directly and create a transient model.
+      const markdown = item.response.getMarkdown();
+      let currentCodeBlockIndex = 0;
+      let foundText: string | undefined;
+
+      for (const line of markdown.split("\n")) {
+        if (line.startsWith("```") && foundText === undefined) {
+          foundText = "";
+        } else if (line.startsWith("```") && foundText !== undefined) {
+          if (currentCodeBlockIndex === codeBlockIndex) {
+            break;
+          }
+          currentCodeBlockIndex++;
+          foundText = undefined;
+        } else if (foundText !== undefined) {
+          foundText += (foundText ? "\n" : "") + line;
+        }
+      }
+
+      if (foundText !== undefined && currentCodeBlockIndex === codeBlockIndex) {
+        return this._modelService.createModel(foundText, null, undefined, true);
+      }
+
+      return undefined;
+    });
   }
 }

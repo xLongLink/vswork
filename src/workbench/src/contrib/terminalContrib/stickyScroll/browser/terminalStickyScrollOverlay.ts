@@ -612,7 +612,7 @@ export class TerminalStickyScrollOverlay extends Disposable {
 
     // Forward mouse events to the terminal
     this._register(
-      addStandardDisposableListener(hoverOverlay, "wheel", (e) =>
+      addDisposableListener(hoverOverlay, "wheel", (e: WheelEvent) =>
         this._xterm?.raw.element?.dispatchEvent(new WheelEvent(e.type, e)),
       ),
     );
@@ -677,13 +677,14 @@ export class TerminalStickyScrollOverlay extends Disposable {
 
   private _getOptions(): ITerminalOptions {
     const o = this._xterm.raw.options;
+    const documentOverride: unknown = o.documentOverride;
     return {
       cursorInactiveStyle: "none",
       scrollback: 0,
       logLevel: "off",
 
       theme: this._getTheme(false),
-      documentOverride: o.documentOverride,
+      documentOverride,
       fontFamily: o.fontFamily,
       fontWeight: o.fontWeight,
       fontWeightBold: o.fontWeightBold,

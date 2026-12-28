@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { StringSHA1 } from "@vswork/core/common/hash.js";
@@ -82,11 +83,11 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
     );
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "getTerminalOutput.progressive",
         "Checking terminal output",
@@ -95,53 +96,55 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
         "getTerminalOutput.past",
         "Checked terminal output",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const args = invocation.parameters as IGetTerminalOutputInputParams;
+    return asPromise(() => {
+      const args = invocation.parameters as IGetTerminalOutputInputParams;
 
-    if (!args.id) {
+      if (!args.id) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: `Error: 'id' (the persistent terminal UUID returned by ${TerminalToolId.RunInTerminal} in async mode) must be provided.`,
+            },
+          ],
+        };
+      }
+
+      const execution = RunInTerminalTool.getExecution(args.id);
+      if (!execution) {
+        this._lastOutputSnapshotByExecutionId.delete(args.id);
+        return {
+          content: [
+            {
+              kind: "text",
+              value: `Error: No active terminal execution found with ID ${args.id}. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal} in async mode.`,
+            },
+          ],
+        };
+      }
+
       return {
         content: [
           {
             kind: "text",
-            value: `Error: 'id' (the persistent terminal UUID returned by ${TerminalToolId.RunInTerminal} in async mode) must be provided.`,
+            value: this._formatOutput(
+              args.id,
+              execution.instance.instanceId,
+              execution.getOutput(),
+            ),
           },
         ],
       };
-    }
-
-    const execution = RunInTerminalTool.getExecution(args.id);
-    if (!execution) {
-      this._lastOutputSnapshotByExecutionId.delete(args.id);
-      return {
-        content: [
-          {
-            kind: "text",
-            value: `Error: No active terminal execution found with ID ${args.id}. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal} in async mode.`,
-          },
-        ],
-      };
-    }
-
-    return {
-      content: [
-        {
-          kind: "text",
-          value: this._formatOutput(
-            args.id,
-            execution.instance.instanceId,
-            execution.getOutput(),
-          ),
-        },
-      ],
-    };
+    });
   }
 
   private _formatOutput(

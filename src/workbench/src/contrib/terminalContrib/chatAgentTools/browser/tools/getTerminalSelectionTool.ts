@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -41,11 +42,11 @@ export class GetTerminalSelectionTool extends Disposable implements IToolImpl {
     super();
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "getTerminalSelection.progressive",
         "Reading terminal selection",
@@ -54,46 +55,48 @@ export class GetTerminalSelectionTool extends Disposable implements IToolImpl {
         "getTerminalSelection.past",
         "Read terminal selection",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     _invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const activeInstance = this._terminalService.activeInstance;
-    if (!activeInstance) {
+    return asPromise(() => {
+      const activeInstance = this._terminalService.activeInstance;
+      if (!activeInstance) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: "No active terminal instance found.",
+            },
+          ],
+        };
+      }
+
+      const selection = activeInstance.selection;
+      if (!selection) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: "No text is currently selected in the active terminal.",
+            },
+          ],
+        };
+      }
+
       return {
         content: [
           {
             kind: "text",
-            value: "No active terminal instance found.",
+            value: `The active terminal's selection:\n${selection}`,
           },
         ],
       };
-    }
-
-    const selection = activeInstance.selection;
-    if (!selection) {
-      return {
-        content: [
-          {
-            kind: "text",
-            value: "No text is currently selected in the active terminal.",
-          },
-        ],
-      };
-    }
-
-    return {
-      content: [
-        {
-          kind: "text",
-          value: `The active terminal's selection:\n${selection}`,
-        },
-      ],
-    };
+    });
   }
 }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { deepClone, equals } from "@vswork/core/common/objects.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -327,14 +327,16 @@ export class SandboxProfilesInput
     return undefined;
   }
 
-  override async save(): Promise<this> {
-    const message = this.saveError;
-    if (message) {
-      throw new Error(message);
-    }
-    this._autoSave.cancel();
-    this._write();
-    return this;
+  override save(): Promise<this> {
+    return asPromise(() => {
+      const message = this.saveError;
+      if (message) {
+        throw new Error(message);
+      }
+      this._autoSave.cancel();
+      this._write();
+      return this;
+    });
   }
 
   private _write(): void {
@@ -361,10 +363,12 @@ export class SandboxProfilesInput
   }
 
   /** Discards changes that can't be saved, and shows the saved profile again. */
-  override async revert(): Promise<void> {
-    this._autoSave.cancel();
-    const id = this.draft?.id;
-    this.select(this.profiles.find((p) => p.id === id) ?? this.profiles[0]);
+  override revert(): Promise<void> {
+    return asPromise(() => {
+      this._autoSave.cancel();
+      const id = this.draft?.id;
+      this.select(this.profiles.find((p) => p.id === id) ?? this.profiles[0]);
+    });
   }
 
   override dispose(): void {

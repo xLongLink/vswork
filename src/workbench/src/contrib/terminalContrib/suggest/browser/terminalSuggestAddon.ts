@@ -99,6 +99,10 @@ import { TerminalSuggestShownTracker } from "./terminalSuggestShownTracker.js";
 import { SimpleSuggestDetailsPlacement } from "../../../../services/suggest/browser/simpleSuggestWidgetDetails.js";
 import { isString } from "@vswork/core/common/types.js";
 
+const RIGHT_ARROW_RE = new RegExp(String.raw`^\x1b[[O]?C$`);
+const VERTICAL_ARROW_RE = new RegExp(String.raw`^\x1b[[O]?[A-B]$`);
+const ARROW_RE = new RegExp(String.raw`^\x1b[[O]?[A-D]$`);
+
 export interface ISuggestController {
   isPasting: boolean;
   selectPreviousSuggestion(): void;
@@ -410,7 +414,7 @@ export class SuggestAddon
   activate(xterm: Terminal): void {
     this._terminal = xterm;
     this._register(
-      xterm.onKey(async (e) => {
+      xterm.onKey((e) => {
         this._lastUserData = e.key;
         this._lastUserDataTimestamp = Date.now();
       }),
@@ -463,7 +467,7 @@ export class SuggestAddon
 
     // Show loading indicator before making async completion request (only for explicit invocations)
     if (explicitlyInvoked && this._container) {
-      const suggestWidget = this._ensureSuggestWidget(terminal);
+      const suggestWidget = this._ensureSuggestWidget();
       const cursorPosition = this._getCursorPosition(terminal);
       if (cursorPosition) {
         suggestWidget.showTriggered(true, cursorPosition);
@@ -731,11 +735,11 @@ export class SuggestAddon
   }
 
   private _wasLastInputRightArrowKey(): boolean {
-    return !!this._lastUserData?.match(/^\x1b[[O]?C$/);
+    return !!this._lastUserData?.match(RIGHT_ARROW_RE);
   }
 
   private _wasLastInputVerticalArrowKey(): boolean {
-    return !!this._lastUserData?.match(/^\x1b[[O]?[A-B]$/);
+    return !!this._lastUserData?.match(VERTICAL_ARROW_RE);
   }
 
   /**
@@ -749,7 +753,7 @@ export class SuggestAddon
   private _wasLastInputArrowKey(): boolean {
     // Never request completions if the last key sequence was up or down as the user was likely
     // navigating history
-    return !!this._lastUserData?.match(/^\x1b[[O]?[A-D]$/);
+    return !!this._lastUserData?.match(ARROW_RE);
   }
 
   private _wasLastInputTabKey(): boolean {
@@ -851,7 +855,7 @@ export class SuggestAddon
                 // Check if the character is a trigger character from providers
                 this._checkProviderTriggerCharacters(char))
             ) {
-              sent = this._requestTriggerCharQuickSuggestCompletions();
+              this._requestTriggerCharQuickSuggestCompletions();
             }
           }
         }
@@ -1092,7 +1096,7 @@ export class SuggestAddon
     if (!this._terminal?.element || !this._container) {
       return;
     }
-    const suggestWidget = this._ensureSuggestWidget(this._terminal);
+    const suggestWidget = this._ensureSuggestWidget();
 
     this._logService.trace("SuggestAddon#_showCompletions setCompletionModel");
     suggestWidget.setCompletionModel(model);
@@ -1128,9 +1132,10 @@ export class SuggestAddon
     suggestWidget.showSuggestions(0, false, !explicitlyInvoked, cursorPosition);
   }
 
-  private _ensureSuggestWidget(
-    terminal: Terminal,
-  ): SimpleSuggestWidget<TerminalCompletionModel, TerminalCompletionItem> {
+  private _ensureSuggestWidget(): SimpleSuggestWidget<
+    TerminalCompletionModel,
+    TerminalCompletionItem
+  > {
     if (!this._suggestWidget) {
       this._suggestWidget = this._register(
         this._instantiationService.createInstance(
@@ -1152,7 +1157,7 @@ export class SuggestAddon
         TerminalCompletionItem
       >;
       this._register(
-        this._suggestWidget.onDidSelect(async (e) =>
+        this._suggestWidget.onDidSelect((e) =>
           this.acceptSelectedSuggestion(e),
         ),
       );
@@ -1185,7 +1190,7 @@ export class SuggestAddon
       );
 
       this._register(
-        this._suggestWidget.onDidFocus(async (e) => {
+        this._suggestWidget.onDidFocus((e) => {
           if (this._ignoreFocusEvents) {
             return;
           }
@@ -1215,7 +1220,7 @@ export class SuggestAddon
                 } catch (error) {
                   // Silently fail - the item is still usable without details
                   this._logService.warn(
-                    `Failed to resolve suggestion details for item ${focusedItem} at index ${focusedIndex}`,
+                    `Failed to resolve suggestion details for item ${focusedItem.textLabel} at index ${focusedIndex}`,
                     error,
                   );
                 }
@@ -1539,7 +1544,7 @@ class PersistedWidgetSize {
   restore(): dom.Dimension | undefined {
     const raw = this._storageService.get(this._key, StorageScope.PROFILE) ?? "";
     try {
-      const obj = JSON.parse(raw);
+      const obj: unknown = JSON.parse(raw);
       if (dom.Dimension.is(obj)) {
         return dom.Dimension.lift(obj);
       }
