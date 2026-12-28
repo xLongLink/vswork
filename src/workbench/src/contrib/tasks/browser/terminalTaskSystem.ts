@@ -817,7 +817,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
                     activeTask && this._getDependencyPromise(activeTask);
                 }
               }
-              if (!taskResult) {
+              if (taskResult === undefined) {
                 this._fireTaskEvent(
                   TaskEvent.general(TaskEventKind.DependsOnStarted, task),
                 );

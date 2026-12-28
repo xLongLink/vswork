@@ -277,23 +277,15 @@ class ReplWindowWorkingCopyEditorHandler
 
   async handles(workingCopy: IWorkingCopyIdentifier) {
     const notebookType = this._getNotebookType(workingCopy);
-    if (!notebookType) {
+    if (notebookType?.viewType !== "repl") {
       return false;
     }
-
-    return (
-      !!notebookType &&
-      notebookType.viewType === "repl" &&
-      (await this.notebookService.canResolve(notebookType.notebookType))
-    );
+    return this.notebookService.canResolve(notebookType.notebookType);
   }
 
   isOpen(workingCopy: IWorkingCopyIdentifier, editor: EditorInput): boolean {
-    if (!this.handles(workingCopy)) {
-      return false;
-    }
-
     return (
+      this._getNotebookType(workingCopy)?.viewType === "repl" &&
       editor instanceof ReplEditorInput &&
       isEqual(workingCopy.resource, editor.resource)
     );

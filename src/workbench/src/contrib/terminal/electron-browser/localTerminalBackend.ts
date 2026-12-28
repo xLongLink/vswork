@@ -467,12 +467,12 @@ export class LocalTerminalBackend
     includeDetectedProfiles?: boolean,
   ) {
     return (
-      this._localPtyService.getProfiles(
+      (await this._localPtyService.getProfiles(
         this._workspaceContextService.getWorkspace().id,
         profiles,
         defaultProfile,
         includeDetectedProfiles,
-      ) || []
+      )) ?? []
     );
   }
 

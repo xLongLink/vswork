@@ -805,9 +805,9 @@ export class ExtensionManagementService
     );
   }
 
-  private async canInstallResourceExtension(
+  private canInstallResourceExtension(
     extension: IResourceExtension,
-  ): Promise<true | IMarkdownString> {
+  ): true | IMarkdownString {
     if (this.extensionManagementServerService.localExtensionManagementServer) {
       return true;
     }
@@ -1135,7 +1135,7 @@ export class ExtensionManagementService
     extension: IResourceExtension,
     installOptions: InstallOptions,
   ): Promise<ILocalExtension> {
-    if (!this.canInstallResourceExtension(extension)) {
+    if (this.canInstallResourceExtension(extension) !== true) {
       throw new Error(
         "This extension cannot be installed in the current workspace.",
       );

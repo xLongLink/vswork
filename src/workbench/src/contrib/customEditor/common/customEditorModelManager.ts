@@ -25,7 +25,7 @@ export class CustomEditorModelManager implements ICustomEditorModelManager {
     const keyStart = `${resource.toString()}@@@`;
     const models = [];
     for (const [key, entry] of this._references) {
-      if (key.startsWith(keyStart) && entry.model) {
+      if (key.startsWith(keyStart)) {
         try {
           models.push(await entry.model);
         } catch {

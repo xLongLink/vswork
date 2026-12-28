@@ -364,11 +364,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
   test("Expand css when inside style tag (HTML)", () => {
     return withRandomFileEditor(htmlContents, "html", async (editor, _doc) => {
       editor.selection = new Selection(13, 16, 13, 19);
-      const expandPromise = expandEmmetAbbreviation({ language: "css" });
-      if (!expandPromise) {
-        return Promise.resolve();
-      }
-      await expandPromise;
+      await expandEmmetAbbreviation({ language: "css" });
       assert.strictEqual(
         editor.document.getText(),
         htmlContents.replace("m10", "margin: 10px;"),
@@ -440,11 +436,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
       "html",
       async (editor, _doc) => {
         editor.selection = new Selection(0, 15, 0, 15);
-        const expandPromise = expandEmmetAbbreviation(null);
-        if (!expandPromise) {
-          return Promise.resolve();
-        }
-        await expandPromise;
+        await expandEmmetAbbreviation(null);
         assert.strictEqual(
           editor.document.getText(),
           styleAttributeContent.replace("m10", "margin: 10px;"),
@@ -508,11 +500,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
   test("Expand html when inside script tag with html type (HTML)", () => {
     return withRandomFileEditor(htmlContents, "html", async (editor, _doc) => {
       editor.selection = new Selection(21, 12, 21, 12);
-      const expandPromise = expandEmmetAbbreviation(null);
-      if (!expandPromise) {
-        return Promise.resolve();
-      }
-      await expandPromise;
+      await expandEmmetAbbreviation(null);
       assert.strictEqual(
         editor.document.getText(),
         htmlContents.replace("span.hello", '<span class="hello"></span>'),
@@ -604,11 +592,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
       );
     await withRandomFileEditor(htmlContents, "html", async (editor, _doc) => {
       editor.selection = new Selection(24, 10, 24, 10);
-      const expandPromise = expandEmmetAbbreviation(null);
-      if (!expandPromise) {
-        return Promise.resolve();
-      }
-      await expandPromise;
+      await expandEmmetAbbreviation(null);
       assert.strictEqual(
         editor.document.getText(),
         htmlContents.replace("span.bye", '<span class="bye"></span>'),
@@ -821,22 +805,10 @@ function testExpandAbbreviation(
   selection: Selection,
   abbreviation: string,
   expandedText: string,
-  shouldFail?: boolean,
 ): Thenable<any> {
   return withRandomFileEditor(htmlContents, syntax, async (editor, _doc) => {
     editor.selection = selection;
-    const expandPromise = expandEmmetAbbreviation(null);
-    if (!expandPromise) {
-      if (!shouldFail) {
-        assert.strictEqual(
-          1,
-          2,
-          `Problem with expanding ${abbreviation} to ${expandedText}`,
-        );
-      }
-      return Promise.resolve();
-    }
-    await expandPromise;
+    await expandEmmetAbbreviation(null);
     assert.strictEqual(
       editor.document.getText(),
       htmlContents.replace(abbreviation, expandedText),

@@ -249,7 +249,7 @@ export function startServer(
   ): Thenable<LanguageSettings | undefined> {
     if (scopedSettingsSupport) {
       let promise = documentSettings[textDocument.uri];
-      if (!promise) {
+      if (promise === undefined) {
         const configRequestParam = {
           items: [
             { scopeUri: textDocument.uri, section: textDocument.languageId },

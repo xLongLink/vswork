@@ -140,7 +140,7 @@ export class ViewGpuContext extends Disposable {
 
     // Request the GPU device, we only want to do this a single time per window as it's async
     // and can delay the initial render.
-    if (!ViewGpuContext.device) {
+    if (ViewGpuContext.device === undefined) {
       ViewGpuContext.device = GPULifecycle.requestDevice((message) => {
         const choices: IPromptChoice[] = [
           {

@@ -393,10 +393,12 @@ export class LinuxExternalTerminalService
     setupSpawnErrorHandling(cmd, resolve, reject, exec);
   }
 
-  private static _DEFAULT_TERMINAL_LINUX_READY: Promise<string>;
+  private static _DEFAULT_TERMINAL_LINUX_READY: Promise<string> | undefined;
 
   public static async getDefaultTerminalLinuxReady(): Promise<string> {
-    if (!LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY) {
+    if (
+      LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY === undefined
+    ) {
       if (!env.isLinux) {
         LinuxExternalTerminalService._DEFAULT_TERMINAL_LINUX_READY =
           Promise.resolve("xterm");

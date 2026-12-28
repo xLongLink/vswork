@@ -74,7 +74,8 @@ function _sequentialize(fn: Function, key: string): Function {
 
   return function (this: any, ...args: any[]) {
     const currentPromise =
-      (this[currentKey] as Promise<any>) || Promise.resolve(null);
+      (this[currentKey] as Promise<unknown> | undefined) ??
+      Promise.resolve(null);
     const run = async () => await fn.apply(this, args);
     this[currentKey] = currentPromise.then(run, run);
     return this[currentKey];

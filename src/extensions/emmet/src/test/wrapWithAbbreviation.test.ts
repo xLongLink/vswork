@@ -675,11 +675,6 @@ function testWrapWithAbbreviation(
   return withRandomFileEditor(input, fileExtension, (editor, _) => {
     editor.selections = selections;
     const promise = wrapWithAbbreviation({ abbreviation });
-    if (!promise) {
-      assert.strictEqual(1, 2, "Wrap with Abbreviation returned undefined.");
-      return Promise.resolve();
-    }
-
     return promise.then(() => {
       assert.strictEqual(editor.document.getText(), expectedContents);
       return Promise.resolve();
@@ -697,15 +692,6 @@ function testWrapIndividualLinesWithAbbreviation(
   return withRandomFileEditor(input, fileExtension, (editor, _) => {
     editor.selections = selections;
     const promise = wrapWithAbbreviation({ abbreviation });
-    if (!promise) {
-      assert.strictEqual(
-        1,
-        2,
-        "Wrap individual lines with Abbreviation returned undefined.",
-      );
-      return Promise.resolve();
-    }
-
     return promise.then(() => {
       assert.strictEqual(editor.document.getText(), expectedContents);
       return Promise.resolve();
