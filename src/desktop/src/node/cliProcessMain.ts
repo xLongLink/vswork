@@ -174,10 +174,8 @@ class CliMain extends Disposable {
       );
 
       // Flush the remaining data in AI adapter (with 1s timeout)
-      await Promise.all(
-        appenders.map((a) => {
-          raceTimeout(a.flush(), 1000);
-        }),
+      await Promise.allSettled(
+        appenders.map((a) => raceTimeout(a.flush(), 1000)),
       );
     });
   }

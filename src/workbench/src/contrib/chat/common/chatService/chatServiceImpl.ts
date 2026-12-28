@@ -3890,20 +3890,29 @@ export class ChatService extends Disposable implements IChatService {
             );
           request.response?.complete();
 
-          if (agentOrCommandFollowups) {
+          if (agentOrCommandFollowups !== undefined) {
             const completedRequest = request;
-            agentOrCommandFollowups.then((followups) => {
-              model.setFollowups(completedRequest, followups);
-              const commandForTelemetry = agentSlashCommandPart
-                ? agentSlashCommandPart.command.name
-                : commandPart?.slashCommand.command;
-              this._chatServiceTelemetry.retrievedFollowups(
-                model.sessionResource,
-                agentPart?.agent.id ?? "",
-                commandForTelemetry,
-                followups?.length ?? 0,
-              );
-            });
+            agentOrCommandFollowups
+              .then((followups) => {
+                model.setFollowups(completedRequest, followups);
+                const commandForTelemetry = agentSlashCommandPart
+                  ? agentSlashCommandPart.command.name
+                  : commandPart?.slashCommand.command;
+                this._chatServiceTelemetry.retrievedFollowups(
+                  model.sessionResource,
+                  agentPart?.agent.id ?? "",
+                  commandForTelemetry,
+                  followups?.length ?? 0,
+                );
+              })
+              .catch((error) => {
+                if (!followupsCancelToken.isCancellationRequested) {
+                  this.logService.error(
+                    "Failed to update chat followups",
+                    error,
+                  );
+                }
+              });
           }
         }
       } catch (err) {

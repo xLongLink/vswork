@@ -180,7 +180,7 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
             if (!grammarFactory) {
               return Promise.resolve(null);
             }
-            if (!that._grammarCache[encodedLanguageId]) {
+            if (that._grammarCache[encodedLanguageId] === undefined) {
               that._grammarCache[encodedLanguageId] =
                 grammarFactory.createGrammar(languageId, encodedLanguageId);
             }

@@ -75,11 +75,11 @@ export const virtualMachineHint: { value(): number } = new (class {
   }
 })();
 
-let machineId: Promise<string>;
+let machineId: Promise<string> | undefined;
 export async function getMachineId(
   errorLogger: (error: Error) => void,
 ): Promise<string> {
-  if (!machineId) {
+  if (machineId === undefined) {
     machineId = (async () => {
       const id = await getMacMachineId(errorLogger);
 

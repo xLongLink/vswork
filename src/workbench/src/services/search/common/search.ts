@@ -1153,13 +1153,9 @@ export function hasSiblingPromiseFn(siblingsFn?: () => Promise<string[]>) {
     return undefined;
   }
 
-  let siblings: Promise<Record<string, true>>;
+  let siblings: Promise<Record<string, true>> | undefined;
   return (name: string) => {
-    if (!siblings) {
-      siblings = (siblingsFn() || Promise.resolve([])).then((list) =>
-        list ? listToMap(list) : {},
-      );
-    }
+    siblings ??= siblingsFn().then(listToMap);
     return siblings.then((map) => !!map[name]);
   };
 }

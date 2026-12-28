@@ -59,13 +59,13 @@ export function getCSSMode(
       const embedded = embeddedCSSDocuments.get(document);
       const stylesheet = cssStylesheets.get(embedded);
       return (
-        cssLanguageService.doComplete2(
+        (await cssLanguageService.doComplete2(
           embedded,
           position,
           stylesheet,
           documentContext,
           _settings?.css?.completion,
-        ) || CompletionList.create()
+        )) ?? CompletionList.create()
       );
     },
     async doHover(

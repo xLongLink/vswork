@@ -1097,7 +1097,7 @@ export class TerminalProcessManager
     if (this._store.isDisposed) {
       return Promise.resolve();
     }
-    if (!this.ptyProcessReady) {
+    if (this.ptyProcessReady === undefined) {
       throw new Error(
         "TerminalProcessManager.setDimensions called before initialization",
       );
