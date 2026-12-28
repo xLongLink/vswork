@@ -49,7 +49,7 @@ import { CellUri } from "../../notebook/common/notebookCommon.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
 import { areSameExtensions } from "@vswork/platform/extensionManagement/common/extensionManagementUtil.js";
-import { isEmptyObject } from "@vswork/core/common/types.js";
+import { isEmptyObject, isStringArray } from "@vswork/core/common/types.js";
 import { PLAINTEXT_LANGUAGE_ID } from "@vswork/editor/common/languages/modesRegistry.js";
 import { IUntitledTextEditorService } from "../../../services/untitled/common/untitledTextEditorService.js";
 
@@ -511,13 +511,22 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
   }
 
   private getPromptedRecommendations(): IStringDictionary<string[]> {
-    return JSON.parse(
+    const stored: unknown = JSON.parse(
       this.storageService.get(
         promptedRecommendationsStorageKey,
         StorageScope.PROFILE,
         "{}",
       ),
     );
+    const result: IStringDictionary<string[]> = {};
+    if (stored && typeof stored === "object") {
+      for (const [key, value] of Object.entries(stored)) {
+        if (isStringArray(value)) {
+          result[key] = value;
+        }
+      }
+    }
+    return result;
   }
 
   private addToPromptedRecommendations(language: string, extensions: string[]) {
@@ -562,14 +571,14 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
   }
 
   private getCachedRecommendations(): IStringDictionary<number> {
-    let storedRecommendations = JSON.parse(
+    let storedRecommendations: unknown = JSON.parse(
       this.storageService.get(
         recommendationsStorageKey,
         StorageScope.PROFILE,
         "[]",
       ),
     );
-    if (Array.isArray(storedRecommendations)) {
+    if (isStringArray(storedRecommendations)) {
       storedRecommendations = storedRecommendations.reduce<
         IStringDictionary<number>
       >((result, id) => {
@@ -578,6 +587,9 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
       }, {});
     }
     const result: IStringDictionary<number> = {};
+    if (!storedRecommendations || typeof storedRecommendations !== "object") {
+      return result;
+    }
     Object.entries(storedRecommendations).forEach(([key, value]) => {
       if (typeof value === "number") {
         result[key.toLowerCase()] = value;

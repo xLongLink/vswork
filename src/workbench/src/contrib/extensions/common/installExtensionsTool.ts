@@ -60,12 +60,12 @@ export class InstallExtensionsTool implements IToolImpl {
     private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const parameters = context.parameters as InputParams;
-    return {
+    return Promise.resolve<IPreparedToolInvocation>({
       confirmationMessages: {
         title: localize(
           "installExtensionsTool.confirmationTitle",
@@ -82,10 +82,10 @@ export class InstallExtensionsTool implements IToolImpl {
         kind: "extensions",
         extensions: parameters.ids,
       },
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
@@ -95,7 +95,7 @@ export class InstallExtensionsTool implements IToolImpl {
     const installed = this.extensionsWorkbenchService.local.filter((e) =>
       input.ids.some((id) => areSameExtensions({ id }, e.identifier)),
     );
-    return {
+    return Promise.resolve<IToolResult>({
       content: [
         {
           kind: "text",
@@ -111,6 +111,6 @@ export class InstallExtensionsTool implements IToolImpl {
               ),
         },
       ],
-    };
+    });
   }
 }

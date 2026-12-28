@@ -87,9 +87,8 @@ export class ExtensionsAutoProfiler implements IWorkbenchContribution {
         }
         this._perfBaseline = value;
         this._unresponsiveListener =
-          _extensionService.onDidChangeResponsiveChange(
-            this._onDidChangeResponsiveChange,
-            this,
+          _extensionService.onDidChangeResponsiveChange((event) =>
+            this._onDidChangeResponsiveChange(event),
           );
       })
       .catch(onUnexpectedError);
@@ -229,7 +228,7 @@ export class ExtensionsAutoProfiler implements IWorkbenchContribution {
       VSBuffer.fromString(JSON.stringify(profile.data)),
     );
     this._logService.warn(
-      `UNRESPONSIVE extension host: '${top}' took ${topPercentage}% of ${topAggregated / 1e3}ms, saved PROFILE here: '${path}'`,
+      `UNRESPONSIVE extension host: '${top}' took ${topPercentage}% of ${topAggregated / 1e3}ms, saved PROFILE here: '${path.toString()}'`,
     );
 
     type UnresponsiveData = {

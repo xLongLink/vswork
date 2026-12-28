@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as sinon from "sinon";
@@ -12,7 +13,11 @@ import {
   DeferredPromise,
   timeout,
 } from "@vswork/core/common/async.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
+import {
+  aGalleryExtension,
+  aLocalExtension,
+  installedGalleryExtension,
+} from "./extensionFixtures.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
 import {
   ExtensionState,
@@ -35,7 +40,6 @@ import {
   IGalleryExtension,
   DidUninstallExtensionEvent,
   InstallExtensionEvent,
-  IGalleryExtensionAssets,
   InstallOperation,
   IExtensionTipsService,
   InstallExtensionResult,
@@ -61,7 +65,6 @@ import {
   IWorkbenchExtensionManagementService,
 } from "../../../../src/services/extensionManagement/common/extensionManagement.js";
 import { IExtensionRecommendationsService } from "../../../../src/services/extensionRecommendations/common/extensionRecommendations.js";
-import { getGalleryExtensionId } from "@vswork/platform/extensionManagement/common/extensionManagementUtil.js";
 import {
   anExtensionManagementServerService,
   TestExtensionEnablementService,
@@ -80,7 +83,6 @@ import {
 } from "../../../electron-browser/workbenchTestServices.js";
 import {
   ConfigurationTarget,
-  IConfigurationChangeEvent,
   IConfigurationService,
 } from "@vswork/platform/configuration/common/configuration.js";
 import {
@@ -148,7 +150,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   let uninstallEvent: Emitter<UninstallExtensionEvent>;
   let didUninstallEvent: Emitter<DidUninstallExtensionEvent>;
 
-  setup(async () => {
+  setup(() => {
     disposableStore.add(toDisposable(() => sinon.restore()));
     installEvent = disposableStore.add(new Emitter<InstallExtensionEvent>());
     didInstallEvent = disposableStore.add(
@@ -207,9 +209,18 @@ suite("ExtensionsWorkbenchServiceTest", () => {
 
     instantiationService.stub(IWorkbenchExtensionManagementService, {
       onDidInstallExtensions: didInstallEvent.event,
-      onInstallExtension: installEvent.event as any,
-      onUninstallExtension: uninstallEvent.event as any,
-      onDidUninstallExtension: didUninstallEvent.event as any,
+      onInstallExtension: Event.map(installEvent.event, (event) => ({
+        ...event,
+        server: localExtensionManagementServer,
+      })),
+      onUninstallExtension: Event.map(uninstallEvent.event, (event) => ({
+        ...event,
+        server: localExtensionManagementServer,
+      })),
+      onDidUninstallExtension: Event.map(didUninstallEvent.event, (event) => ({
+        ...event,
+        server: localExtensionManagementServer,
+      })),
       onDidUpdateExtensionMetadata: Event.None,
       onDidChangeProfile: Event.None,
       onProfileAwareDidInstallExtensions: Event.None,
@@ -246,16 +257,17 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
     });
 
+    const localExtensionManagementServer = {
+      id: "local",
+      label: "local",
+      extensionManagementService: instantiationService.get(
+        IWorkbenchExtensionManagementService,
+      ),
+    };
     instantiationService.stub(
       IExtensionManagementServerService,
       anExtensionManagementServerService(
-        {
-          id: "local",
-          label: "local",
-          extensionManagementService: instantiationService.get(
-            IExtensionManagementService,
-          ) as IProfileAwareExtensionManagementService,
-        },
+        localExtensionManagementServer,
         null,
         null,
       ),
@@ -285,10 +297,10 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     instantiationService.stub(IExtensionService, {
       onDidChangeExtensions: Event.None,
       extensions: [],
-      canAddExtension(_extension: any) {
+      canAddExtension(_extension: unknown) {
         return false;
       },
-      canRemoveExtension(_extension: any) {
+      canRemoveExtension(_extension: unknown) {
         return false;
       },
       whenInstalledExtensionsRegistered() {
@@ -418,8 +430,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       },
       {
         type: ExtensionType.User,
-        readmeUrl: "localReadmeUrl1",
-        changelogUrl: "localChangelogUrl1",
+        readmeUrl: URI.file("localReadmeUrl1"),
+        changelogUrl: URI.file("localChangelogUrl1"),
         location: URI.file("localPath1"),
       },
     );
@@ -433,8 +445,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       },
       {
         type: ExtensionType.System,
-        readmeUrl: "localReadmeUrl2",
-        changelogUrl: "localChangelogUrl2",
+        readmeUrl: URI.file("localReadmeUrl2"),
+        changelogUrl: URI.file("localChangelogUrl2"),
       },
     );
     instantiationService.stubPromise(
@@ -500,8 +512,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       },
       {
         type: ExtensionType.User,
-        readmeUrl: "localReadmeUrl1",
-        changelogUrl: "localChangelogUrl1",
+        readmeUrl: URI.file("localReadmeUrl1"),
+        changelogUrl: URI.file("localChangelogUrl1"),
         location: URI.file("localPath1"),
       },
     );
@@ -515,8 +527,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
       },
       {
         type: ExtensionType.System,
-        readmeUrl: "localReadmeUrl2",
-        changelogUrl: "localChangelogUrl2",
+        readmeUrl: URI.file("localReadmeUrl2"),
+        changelogUrl: URI.file("localChangelogUrl2"),
       },
     );
     const gallery1 = aGalleryExtension(
@@ -2071,7 +2083,11 @@ suite("ExtensionsWorkbenchServiceTest", () => {
           identifier,
           source: gallery,
           operation: InstallOperation.Install,
-          local: aLocalExtension(gallery.name, gallery, { identifier }),
+          local: aLocalExtension(
+            gallery.name,
+            { publisher: gallery.publisher, version: gallery.version },
+            { identifier },
+          ),
           profileLocation: null!,
         },
       ]);
@@ -2651,7 +2667,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension(gallery.name, gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -4766,9 +4782,16 @@ suite("ExtensionsWorkbenchServiceTest", () => {
     assert.strictEqual(actual[0].local, remoteExtension);
   });
 
+  function extensionWithoutPinMetadata(name: string): ILocalExtension {
+    const extension = aLocalExtension(name);
+    const metadata: Pick<Metadata, "pinned"> = extension;
+    delete metadata.pinned;
+    return extension;
+  }
+
   test("Test disable autoupdate for extension when auto update is enabled for all", async () => {
-    const extension1 = aLocalExtension("a");
-    const extension2 = aLocalExtension("b");
+    const extension1 = extensionWithoutPinMetadata("a");
+    const extension2 = extensionWithoutPinMetadata("b");
     instantiationService.stubPromise(
       IExtensionManagementService,
       "getInstalled",
@@ -4801,8 +4824,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   test("Test disable autoupdate for extension when auto update is enabled for enabled extensions", async () => {
     stubConfiguration("onlyEnabledExtensions");
 
-    const extension1 = aLocalExtension("a");
-    const extension2 = aLocalExtension("b");
+    const extension1 = extensionWithoutPinMetadata("a");
+    const extension2 = extensionWithoutPinMetadata("b");
     instantiationService.stubPromise(
       IExtensionManagementService,
       "getInstalled",
@@ -4833,8 +4856,8 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   });
 
   test("Test enable autoupdate for extension when auto update is enabled for all", async () => {
-    const extension1 = aLocalExtension("a");
-    const extension2 = aLocalExtension("b");
+    const extension1 = extensionWithoutPinMetadata("a");
+    const extension2 = extensionWithoutPinMetadata("b");
     instantiationService.stubPromise(
       IExtensionManagementService,
       "getInstalled",
@@ -4865,7 +4888,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
 
   test("Test enable autoupdate for pinned extension when auto update is enabled", async () => {
     const extension1 = aLocalExtension("a", undefined, { pinned: true });
-    const extension2 = aLocalExtension("b");
+    const extension2 = extensionWithoutPinMetadata("b");
     instantiationService.stubPromise(
       IExtensionManagementService,
       "getInstalled",
@@ -5084,103 +5107,32 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   }
 
   function stubConfiguration(
-    autoUpdateValue?: any,
-    autoCheckUpdatesValue?: any,
+    autoUpdateValue?: unknown,
+    autoCheckUpdatesValue?: boolean,
   ): void {
-    const values: any = {
+    const values: Record<string, unknown> = {
       [MarketplaceDeprecationConfigKey]: true,
       [AutoUpdateConfigurationKey]: autoUpdateValue ?? true,
       [AutoUpdateDelayConfigurationKey]: 2,
       [AutoCheckUpdatesConfigurationKey]: autoCheckUpdatesValue ?? true,
     };
+    const configuration = new TestConfigurationService(values);
     const emitter = disposableStore.add(
-      new Emitter<IConfigurationChangeEvent>(),
+      configuration.onDidChangeConfigurationEmitter,
     );
-    instantiationService.stub(IConfigurationService, {
-      onDidChangeConfiguration: emitter.event,
-      getValue: (key?: any) => {
-        return key ? values[key] : undefined;
-      },
-      updateValue: (key: string, value: any) =>
-        asPromise(() => {
-          values[key] = value;
-          emitter.fire({
-            affectedKeys: new Set([key]),
-            source: ConfigurationTarget.USER,
-            change: { keys: [], overrides: [] },
-            affectsConfiguration(configuration, _overrides) {
-              return configuration === key;
-            },
-          });
-        }),
-      inspect: (_key: string) => {
-        return {};
-      },
-    });
-  }
-
-  function aLocalExtension(
-    name: string = "someext",
-    manifest: any = {},
-    properties: any = {},
-  ): ILocalExtension {
-    manifest = { name, publisher: "pub", version: "1.0.0", ...manifest };
-    properties = {
-      type: ExtensionType.User,
-      location: URI.file(`pub.${name}`),
-      identifier: {
-        id: getGalleryExtensionId(manifest.publisher, manifest.name),
-      },
-      ...properties,
-      isValid: properties.isValid ?? true,
-    };
-    return <ILocalExtension>Object.create({ manifest, ...properties });
-  }
-
-  const noAssets: IGalleryExtensionAssets = {
-    changelog: null,
-    download: null!,
-    icon: null!,
-    license: null,
-    manifest: null,
-    readme: null,
-    repository: null,
-    signature: null,
-    coreTranslations: [],
-  };
-
-  function aGalleryExtension(
-    name: string,
-    properties: any = {},
-    galleryExtensionProperties: any = {},
-    assets: IGalleryExtensionAssets = noAssets,
-  ): IGalleryExtension {
-    const targetPlatform = getTargetPlatform(platform, arch);
-    const galleryExtension = <IGalleryExtension>Object.create({
-      name,
-      publisher: "pub",
-      version: "1.0.0",
-      allTargetPlatforms: [targetPlatform],
-      properties: {},
-      assets: {},
-      isSigned: true,
-      ...properties,
-    });
-    galleryExtension.properties = {
-      ...galleryExtension.properties,
-      dependencies: [],
-      targetPlatform,
-      ...galleryExtensionProperties,
-    };
-    galleryExtension.assets = { ...galleryExtension.assets, ...assets };
-    galleryExtension.identifier = {
-      id: getGalleryExtensionId(
-        galleryExtension.publisher,
-        galleryExtension.name,
-      ),
-      uuid: generateUuid(),
-    };
-    return galleryExtension;
+    configuration.updateValue = (key, value) =>
+      asPromise(() => {
+        values[key] = value;
+        emitter.fire({
+          affectedKeys: new Set([key]),
+          source: ConfigurationTarget.USER,
+          change: { keys: [], overrides: [] },
+          affectsConfiguration(configuration, _overrides) {
+            return configuration === key;
+          },
+        });
+      });
+    instantiationService.stub(IConfigurationService, configuration);
   }
 
   function aPage<T>(...objects: T[]): IPager<T> {

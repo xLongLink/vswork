@@ -37,10 +37,7 @@ import {
 } from "@vswork/platform/instantiation/common/instantiation.js";
 import { ILabelService } from "@vswork/platform/label/common/label.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
-import {
-  IV8Profile,
-  Utils,
-} from "@vswork/platform/profiling/common/profiling.js";
+import { Utils } from "@vswork/platform/profiling/common/profiling.js";
 import { IStorageService } from "@vswork/platform/storage/common/storage.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
 import { IThemeService } from "@vswork/platform/theme/common/themeService.js";
@@ -241,7 +238,7 @@ export class StartExtensionHostProfileAction extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor): Promise<any> {
+  run(accessor: ServicesAccessor) {
     const extensionHostProfileService = accessor.get(
       IExtensionHostProfileService,
     );
@@ -285,7 +282,7 @@ export class StopExtensionHostProfileAction extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor): Promise<any> {
+  run(accessor: ServicesAccessor) {
     const extensionHostProfileService = accessor.get(
       IExtensionHostProfileService,
     );
@@ -386,7 +383,7 @@ export class SaveExtensionHostProfileAction extends Action2 {
     });
   }
 
-  run(accessor: ServicesAccessor): Promise<any> {
+  run(accessor: ServicesAccessor) {
     const environmentService = accessor.get(IWorkbenchEnvironmentService);
     const extensionHostProfileService = accessor.get(
       IExtensionHostProfileService,
@@ -406,7 +403,7 @@ export class SaveExtensionHostProfileAction extends Action2 {
     extensionHostProfileService: IExtensionHostProfileService,
     fileService: IFileService,
     fileDialogService: IFileDialogService,
-  ): Promise<any> {
+  ) {
     const picked = await fileDialogService.showSaveDialog({
       title: nls.localize(
         "saveprofile.dialogTitle",
@@ -429,8 +426,7 @@ export class SaveExtensionHostProfileAction extends Action2 {
       return;
     }
 
-    const profileInfo = extensionHostProfileService.lastProfile;
-    let dataToWrite: object = profileInfo ? profileInfo.data : {};
+    const data = extensionHostProfileService.lastProfile?.data;
 
     let savePath = picked.fsPath;
 
@@ -439,10 +435,9 @@ export class SaveExtensionHostProfileAction extends Action2 {
       // absolute filenames because we don't want to reveal anything
       // about users. We also append the `.txt` suffix to make it
       // easier to attach these files to GH issues
-      dataToWrite = Utils.rewriteAbsolutePaths(
-        dataToWrite as IV8Profile,
-        "piiRemoved",
-      );
+      if (data) {
+        Utils.rewriteAbsolutePaths(data, "piiRemoved");
+      }
 
       savePath = savePath + ".txt";
     }
@@ -451,9 +446,7 @@ export class SaveExtensionHostProfileAction extends Action2 {
     extensionHostProfileService.lastProfileSavedTo = saveURI;
     return fileService.writeFile(
       saveURI,
-      VSBuffer.fromString(
-        JSON.stringify(profileInfo ? profileInfo.data : {}, null, "\t"),
-      ),
+      VSBuffer.fromString(JSON.stringify(data ?? {}, null, "\t")),
     );
   }
 }

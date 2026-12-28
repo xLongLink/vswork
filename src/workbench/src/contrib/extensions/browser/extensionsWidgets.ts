@@ -1471,10 +1471,10 @@ export class ExtensionHoverWidget extends ExtensionWidget {
             (message) => message.type === Severity.Warning,
           );
           const errorsLink = extensionRuntimeStatus.runtimeErrors.length
-            ? `[${extensionRuntimeStatus.runtimeErrors.length === 1 ? localize("uncaught error", "1 uncaught error") : localize("uncaught errors", "{0} uncaught errors", extensionRuntimeStatus.runtimeErrors.length)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features)})`
+            ? `[${extensionRuntimeStatus.runtimeErrors.length === 1 ? localize("uncaught error", "1 uncaught error") : localize("uncaught errors", "{0} uncaught errors", extensionRuntimeStatus.runtimeErrors.length)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features).toString()})`
             : undefined;
           const messageLink = extensionRuntimeStatus.messages.length
-            ? `[${extensionRuntimeStatus.messages.length === 1 ? localize("message", "1 message") : localize("messages", "{0} messages", extensionRuntimeStatus.messages.length)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features)})`
+            ? `[${extensionRuntimeStatus.messages.length === 1 ? localize("message", "1 message") : localize("messages", "{0} messages", extensionRuntimeStatus.messages.length)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features).toString()})`
             : undefined;
           markdown.appendMarkdown(
             `$(${hasErrors ? errorIcon.id : hasWarnings ? warningIcon.id : infoIcon.id}) This extension has reported `,
@@ -1500,7 +1500,7 @@ export class ExtensionHoverWidget extends ExtensionWidget {
                 localize("feature usage label", "{0} usage", feature.label),
               );
               markdown.appendMarkdown(
-                `: [${localize("total", "{0} {1} requests in last 30 days", accessData.accessTimes.length, feature.accessDataLabel ?? feature.label)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features)})`,
+                `: [${localize("total", "{0} {1} requests in last 30 days", accessData.accessTimes.length, feature.accessDataLabel ?? feature.label)}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features).toString()})`,
               );
               markdown.appendText(`\n`);
             }
@@ -1574,7 +1574,7 @@ export class ExtensionHoverWidget extends ExtensionWidget {
     if (extension.preRelease) {
       return undefined;
     }
-    const preReleaseVersionLink = `[${localize("Show prerelease version", "Pre-Release version")}](${createCommandUri("workbench.extensions.action.showPreReleaseVersion", extension.identifier.id)})`;
+    const preReleaseVersionLink = `[${localize("Show prerelease version", "Pre-Release version")}](${createCommandUri("workbench.extensions.action.showPreReleaseVersion", extension.identifier.id).toString()})`;
     return localize(
       "has prerelease",
       "This extension has a {0} available",
@@ -1767,10 +1767,10 @@ registerThemingParticipant((theme, collector) => {
   const extensionRatingIcon = theme.getColor(extensionRatingIconColor);
   if (extensionRatingIcon) {
     collector.addRule(
-      `.extension-ratings .codicon-extensions-star-full, .extension-ratings .codicon-extensions-star-half { color: ${extensionRatingIcon}; }`,
+      `.extension-ratings .codicon-extensions-star-full, .extension-ratings .codicon-extensions-star-half { color: ${extensionRatingIcon.toString()}; }`,
     );
     collector.addRule(
-      `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(starFullIcon)} { color: ${extensionRatingIcon}; }`,
+      `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(starFullIcon)} { color: ${extensionRatingIcon.toString()}; }`,
     );
   }
 
@@ -1779,7 +1779,7 @@ registerThemingParticipant((theme, collector) => {
   );
   if (extensionVerifiedPublisherIcon) {
     collector.addRule(
-      `${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${extensionVerifiedPublisherIcon}; }`,
+      `${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${extensionVerifiedPublisherIcon.toString()}; }`,
     );
   }
 
@@ -1795,7 +1795,7 @@ registerThemingParticipant((theme, collector) => {
   );
   if (privateBadgeBackground) {
     collector.addRule(
-      `.extension-private-badge { color: ${privateBadgeBackground}; }`,
+      `.extension-private-badge { color: ${privateBadgeBackground.toString()}; }`,
     );
   }
 });

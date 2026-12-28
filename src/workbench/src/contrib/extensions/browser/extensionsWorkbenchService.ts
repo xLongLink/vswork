@@ -156,7 +156,12 @@ import {
   IContextKey,
   IContextKeyService,
 } from "@vswork/platform/contextkey/common/contextkey.js";
-import { isDefined, isString, isUndefined } from "@vswork/core/common/types.js";
+import {
+  isDefined,
+  isString,
+  isStringArray,
+  isUndefined,
+} from "@vswork/core/common/types.js";
 import { IExtensionManifestPropertiesService } from "../../../services/extensions/common/extensionManifestPropertiesService.js";
 import {
   IExtensionService,
@@ -239,7 +244,7 @@ function getExtensionVersionKey(extension: {
 export class Extension implements IExtension {
   public enablementState: EnablementState = EnablementState.EnabledGlobally;
 
-  private galleryResourcesCache = new Map<string, any>();
+  private galleryManifest: Promise<IExtensionManifest | null> | undefined;
 
   private _missingFromGallery: boolean | undefined;
   private _blockingInfo: IExtensionBlockingInfo | undefined;
@@ -328,7 +333,7 @@ export class Extension implements IExtension {
       this._installedBlockingInfo = gallery.blockingInfo;
     }
     this._marketplaceDeprecationInfo = gallery?.deprecationInfo;
-    this.galleryResourcesCache.clear();
+    this.galleryManifest = undefined;
   }
 
   get missingFromGallery(): boolean {
@@ -671,7 +676,7 @@ export class Extension implements IExtension {
     return this.runtimeStateProvider(this);
   }
 
-  get telemetryData(): any {
+  get telemetryData() {
     const { local, gallery } = this;
 
     if (gallery) {
@@ -735,26 +740,23 @@ export class Extension implements IExtension {
     token: CancellationToken = CancellationToken.None,
   ): Promise<IExtensionManifest | null> {
     if (this.gallery) {
-      let cache = this.galleryResourcesCache.get("manifest");
-      if (!cache) {
-        if (this.gallery.assets.manifest) {
-          this.galleryResourcesCache.set(
-            "manifest",
-            (cache = this.galleryService
-              .getManifest(this.gallery, token)
-              .catch((e) => {
-                this.galleryResourcesCache.delete("manifest");
-                throw e;
-              })),
-          );
-        } else {
-          this.logService.error(
-            nls.localize("Manifest is not found", "Manifest is not found"),
-            this.identifier.id,
-          );
-        }
+      if (!this.gallery.assets.manifest) {
+        this.logService.error(
+          nls.localize("Manifest is not found", "Manifest is not found"),
+          this.identifier.id,
+        );
+        return null;
       }
-      return cache;
+      if (!this.galleryManifest) {
+        const manifest = this.galleryService.getManifest(this.gallery, token);
+        this.galleryManifest = manifest;
+        manifest.catch(() => {
+          if (this.galleryManifest === manifest) {
+            this.galleryManifest = undefined;
+          }
+        });
+      }
+      return this.galleryManifest;
     }
     return null;
   }
@@ -1303,7 +1305,7 @@ class Extensions extends Disposable {
         comment: "Report when a request is made to update metadata of an installed extension";
       };
       this.telemetryService.publicLog2<
-        {},
+        Record<never, never>,
         GalleryServiceMatchInstalledExtensionClassification
       >("galleryService:updateMetadata");
       const galleryWithLocalVersion: IGalleryExtension | undefined = (
@@ -1508,9 +1510,7 @@ class Extensions extends Disposable {
     }
   }
 
-  private async onDidUpdateExtensionMetadata(
-    local: ILocalExtension,
-  ): Promise<void> {
+  private onDidUpdateExtensionMetadata(local: ILocalExtension): void {
     const extension = this.installed.find((e) =>
       areSameExtensions(e.identifier, local.identifier),
     );
@@ -1691,7 +1691,7 @@ export class ExtensionsWorkbenchService
   }
 
   private installing: IExtension[] = [];
-  private tasksInProgress: CancelablePromise<any>[] = [];
+  private tasksInProgress: CancelablePromise<unknown>[] = [];
 
   readonly whenInitialized: Promise<void>;
 
@@ -1984,7 +1984,7 @@ export class ExtensionsWorkbenchService
           e.type === StateType.Downloaded
         ) {
           this.telemetryService.publicLog2<
-            {},
+            Record<never, never>,
             {
               owner: "sandy081";
               comment: "Report when update check is triggered on product update";
@@ -2359,21 +2359,27 @@ export class ExtensionsWorkbenchService
       try {
         await this.localExtensions.queryInstalled(this.getProductVersion());
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
     if (this.remoteExtensions) {
       try {
         await this.remoteExtensions.queryInstalled(this.getProductVersion());
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
     if (this.webExtensions) {
       try {
         await this.webExtensions.queryInstalled(this.getProductVersion());
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
     return this.local;
@@ -2384,7 +2390,10 @@ export class ExtensionsWorkbenchService
     options: IQueryOptions,
     token: CancellationToken,
   ): Promise<IPager<IExtension>>;
-  async queryGallery(arg1: any, arg2?: any): Promise<IPager<IExtension>> {
+  async queryGallery(
+    arg1: IQueryOptions | CancellationToken,
+    arg2: CancellationToken = CancellationToken.None,
+  ): Promise<IPager<IExtension>> {
     if (!this.galleryService.isEnabled()) {
       return singlePagePager([]);
     }
@@ -2433,8 +2442,8 @@ export class ExtensionsWorkbenchService
   ): Promise<IExtension[]>;
   async getExtensions(
     extensionInfos: IExtensionInfo[],
-    arg1: any,
-    arg2?: any,
+    arg1: IExtensionQueryOptions | CancellationToken,
+    arg2: CancellationToken = CancellationToken.None,
   ): Promise<IExtension[]> {
     if (!this.galleryService.isEnabled()) {
       return [];
@@ -2449,8 +2458,8 @@ export class ExtensionsWorkbenchService
       await this.extensionManagementService.getExtensionsControlManifest();
     const galleryExtensions = await this.galleryService.getExtensions(
       extensionInfos,
-      arg1,
-      arg2,
+      CancellationToken.isCancellationToken(arg1) ? {} : arg1,
+      CancellationToken.isCancellationToken(arg1) ? arg1 : arg2,
     );
     void this.syncInstalledExtensionsWithGallery(galleryExtensions);
     return galleryExtensions.map((gallery) =>
@@ -2737,7 +2746,7 @@ export class ExtensionsWorkbenchService
 
     const extensionRegex = /\bext:([^\s]+)\b/g;
     if (extensionRegex.test(text)) {
-      text = text.replace(extensionRegex, (m, ext) => {
+      text = text.replace(extensionRegex, (m, ext: string) => {
         // Get curated keywords
         const lookup = this.productService.extensionKeywords || {};
         const keywords = lookup[ext] || [];
@@ -2862,7 +2871,7 @@ export class ExtensionsWorkbenchService
         )[0];
     }
     if (!extension) {
-      throw new Error(`Extension not found. ${extension}`);
+      throw new Error(`Extension not found. ${String(extension)}`);
     }
     const useModal = this.configurationService.getValue<boolean>(
       "extensions.allowOpenInModalEditor",
@@ -4855,7 +4864,9 @@ export class ExtensionsWorkbenchService
         try {
           await this.fileService.del(vsix);
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(
+            error instanceof Error ? error : getErrorMessage(error),
+          );
         }
       }
     });
@@ -5405,7 +5416,7 @@ export class ExtensionsWorkbenchService
             c();
           }
         } catch (error) {
-          e(error);
+          e(error instanceof Error ? error : new Error(getErrorMessage(error)));
         }
       });
     });
@@ -5414,7 +5425,7 @@ export class ExtensionsWorkbenchService
   private promptAndSetEnablement(
     extensions: IExtension[],
     enablementState: EnablementState,
-  ): Promise<any> {
+  ) {
     const enable =
       enablementState === EnablementState.EnabledGlobally ||
       enablementState === EnablementState.EnabledWorkspace;
@@ -5455,7 +5466,7 @@ export class ExtensionsWorkbenchService
     extensions: IExtension[],
     otherExtensions: IExtension[],
     enablementState: EnablementState,
-  ): Promise<any> {
+  ) {
     const allExtensions = [...extensions, ...otherExtensions];
     const enable =
       enablementState === EnablementState.EnabledGlobally ||
@@ -5500,7 +5511,7 @@ export class ExtensionsWorkbenchService
         }
       }
     }
-    return this.doSetEnablement(allExtensions, enablementState);
+    await this.doSetEnablement(allExtensions, enablementState);
   }
 
   private getExtensionsRecursively(
@@ -5694,12 +5705,12 @@ export class ExtensionsWorkbenchService
     });
   }
 
-  private onError(err: any): void {
+  private onError(err: unknown): void {
     if (isCancellationError(err)) {
       return;
     }
 
-    const message = (err && err.message) || "";
+    const message = getErrorMessage(err);
 
     if (
       /getaddrinfo ENOTFOUND|getaddrinfo ENOENT|connect EACCES|connect ECONNREFUSED/.test(
@@ -5709,7 +5720,7 @@ export class ExtensionsWorkbenchService
       return;
     }
 
-    this.notificationService.error(err);
+    this.notificationService.error(err instanceof Error ? err : message);
   }
 
   handleURL(uri: URI, _options?: IOpenURLOptions): Promise<boolean> {
@@ -5758,8 +5769,10 @@ export class ExtensionsWorkbenchService
 
   getEnabledAutoUpdateExtensions(): string[] {
     try {
-      const parsedValue = JSON.parse(this.enabledAuotUpdateExtensionsValue);
-      if (Array.isArray(parsedValue)) {
+      const parsedValue: unknown = JSON.parse(
+        this.enabledAuotUpdateExtensionsValue,
+      );
+      if (isStringArray(parsedValue)) {
         return parsedValue;
       }
     } catch {
@@ -5818,8 +5831,10 @@ export class ExtensionsWorkbenchService
 
   getDisabledAutoUpdateExtensions(): string[] {
     try {
-      const parsedValue = JSON.parse(this.disabledAutoUpdateExtensionsValue);
-      if (Array.isArray(parsedValue)) {
+      const parsedValue: unknown = JSON.parse(
+        this.disabledAutoUpdateExtensionsValue,
+      );
+      if (isStringArray(parsedValue)) {
         return parsedValue;
       }
     } catch {
@@ -5880,8 +5895,8 @@ export class ExtensionsWorkbenchService
 
   private getDismissedNotifications(): string[] {
     try {
-      const parsedValue = JSON.parse(this.dismissedNotificationsValue);
-      if (Array.isArray(parsedValue)) {
+      const parsedValue: unknown = JSON.parse(this.dismissedNotificationsValue);
+      if (isStringArray(parsedValue)) {
         return parsedValue;
       }
     } catch {

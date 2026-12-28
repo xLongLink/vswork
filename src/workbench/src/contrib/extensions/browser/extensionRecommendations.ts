@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IExtensionRecommendationReason } from "../../../services/extensionRecommendations/common/extensionRecommendations.js";
@@ -22,7 +23,7 @@ export type ExtensionRecommendation =
 
 export abstract class ExtensionRecommendations extends Disposable {
   abstract readonly recommendations: ReadonlyArray<ExtensionRecommendation>;
-  protected abstract doActivate(): Promise<void>;
+  protected abstract doActivate(): void | Promise<void>;
 
   private _activationPromise: Promise<void> | null = null;
   get activated(): boolean {
@@ -30,7 +31,7 @@ export abstract class ExtensionRecommendations extends Disposable {
   }
   activate(): Promise<void> {
     if (!this._activationPromise) {
-      this._activationPromise = this.doActivate();
+      this._activationPromise = asPromise(() => this.doActivate());
     }
     return this._activationPromise;
   }

@@ -7,7 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/virtualScheduling/index.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
+import { aGalleryExtension, aLocalExtension } from "./extensionFixtures.js";
 import { ExtensionsListView } from "../../../../src/contrib/extensions/browser/extensionsViews.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import {
@@ -21,7 +21,6 @@ import {
 import {
   IExtensionManagementService,
   IExtensionGalleryService,
-  ILocalExtension,
   IGalleryExtension,
   IQueryOptions,
   getTargetPlatform,
@@ -40,7 +39,6 @@ import {
   IExtensionRecommendationsService,
   ExtensionRecommendationReason,
 } from "../../../../src/services/extensionRecommendations/common/extensionRecommendations.js";
-import { getGalleryExtensionId } from "@vswork/platform/extensionManagement/common/extensionManagementUtil.js";
 import { TestExtensionEnablementService } from "../../../services/extensionManagement/browser/extensionEnablementService.test.js";
 import { ExtensionGalleryService } from "@vswork/platform/extensionManagement/common/extensionGalleryService.js";
 import { IURLService } from "@vswork/platform/url/common/url.js";
@@ -66,7 +64,6 @@ import {
 import { NativeURLService } from "@vswork/platform/url/common/urlService.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import { SinonStub } from "sinon";
 import { IRemoteAgentService } from "../../../../src/services/remote/common/remoteAgentService.js";
 import { RemoteAgentService } from "../../../../src/services/remote/electron-browser/remoteAgentService.js";
 import {
@@ -142,7 +139,10 @@ suite("ExtensionsViews Tests", () => {
   );
   const builtInTheme = aLocalExtension(
     "my-theme",
-    { categories: ["Themes"], contributes: { themes: ["my-theme"] } },
+    {
+      categories: ["Themes"],
+      contributes: { themes: [{ label: "my-theme" }] },
+    },
     { type: ExtensionType.System, installedTimestamp: 222 },
   );
   const builtInBasic = aLocalExtension(
@@ -267,7 +267,7 @@ suite("ExtensionsViews Tests", () => {
         if (extension.location.scheme === Schemas.file) {
           return localExtensionManagementServer;
         }
-        throw new Error(`Invalid Extension ${extension.location}`);
+        throw new Error(`Invalid Extension ${extension.location.toString()}`);
       },
     });
 
@@ -286,23 +286,32 @@ suite("ExtensionsViews Tests", () => {
       ),
     );
 
-    const reasons: { [key: string]: any } = {};
+    const reasons: Record<
+      string,
+      { reasonId: ExtensionRecommendationReason; reasonText: string }
+    > = {};
     reasons[workspaceRecommendationA.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.Workspace,
     };
     reasons[workspaceRecommendationB.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.Workspace,
     };
     reasons[fileBasedRecommendationA.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.File,
     };
     reasons[fileBasedRecommendationB.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.File,
     };
     reasons[otherRecommendationA.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.Executable,
     };
     reasons[configBasedRecommendationA.identifier.id] = {
+      reasonText: "",
       reasonId: ExtensionRecommendationReason.WorkspaceConfig,
     };
     instantiationService.stub(IExtensionRecommendationsService, {
@@ -521,52 +530,40 @@ suite("ExtensionsViews Tests", () => {
     );
   });
 
-  test("Test empty query equates to sort by install count", async () => {
-    const target = <SinonStub>(
-      instantiationService.stubPromise(
-        IExtensionGalleryService,
-        "query",
-        aPage(),
-      )
+  async function galleryQueryFor(search: string): Promise<IQueryOptions> {
+    const queries: IQueryOptions[] = [];
+    instantiationService.stub(
+      IExtensionGalleryService,
+      "query",
+      (options: IQueryOptions) => {
+        queries.push(options);
+        return Promise.resolve(aPage());
+      },
     );
-    await testableView.show("");
-    assert.ok(target.calledOnce);
-    const options: IQueryOptions = target.args[0][0];
+    await testableView.show(search);
+    assert.strictEqual(queries.length, 1);
+    return queries[0];
+  }
+
+  test("Test empty query equates to sort by install count", async () => {
+    const options = await galleryQueryFor("");
     assert.strictEqual(options.sortBy, SortBy.InstallCount);
   });
 
   test("Test non empty query without sort doesnt use sortBy", async () => {
-    const target = <SinonStub>(
-      instantiationService.stubPromise(
-        IExtensionGalleryService,
-        "query",
-        aPage(),
-      )
-    );
-    await testableView.show("some extension");
-    assert.ok(target.calledOnce);
-    const options: IQueryOptions = target.args[0][0];
+    const options = await galleryQueryFor("some extension");
     assert.strictEqual(options.sortBy, undefined);
   });
 
   test("Test query with sort uses sortBy", async () => {
-    const target = <SinonStub>(
-      instantiationService.stubPromise(
-        IExtensionGalleryService,
-        "query",
-        aPage(),
-      )
-    );
-    await testableView.show("some extension @sort:rating");
-    assert.ok(target.calledOnce);
-    const options: IQueryOptions = target.args[0][0];
+    const options = await galleryQueryFor("some extension @sort:rating");
     assert.strictEqual(options.sortBy, SortBy.WeightedRating);
   });
 
   test("Test default view actions required sorting", async () => {
     queryPage = aPage([
       aGalleryExtension(localEnabledLanguage.manifest.name, {
-        ...localEnabledLanguage.manifest,
+        publisher: localEnabledLanguage.manifest.publisher,
         version: "1.0.1",
         identifier: localDisabledLanguage.identifier,
       }),
@@ -841,10 +838,10 @@ suite("ExtensionsViews Tests", () => {
             {
               templateId: "extension",
               renderTemplate: (container) => container,
-              renderElement: (extension, _index, container) => {
+              renderElement: (extension, _index, container: HTMLElement) => {
                 container.textContent = extension.displayName;
               },
-              renderPlaceholder: (_index, container) => {
+              renderPlaceholder: (_index, container: HTMLElement) => {
                 container.textContent = "";
               },
               disposeTemplate: () => {},
@@ -1291,64 +1288,7 @@ suite("ExtensionsViews Tests", () => {
     }
   });
 
-  function aLocalExtension(
-    name: string = "someext",
-    manifest: any = {},
-    properties: any = {},
-  ): ILocalExtension {
-    manifest = { name, publisher: "pub", version: "1.0.0", ...manifest };
-    properties = {
-      type: ExtensionType.User,
-      location: URI.file(`pub.${name}`),
-      identifier: {
-        id: getGalleryExtensionId(manifest.publisher, manifest.name),
-      },
-      metadata: {
-        id: getGalleryExtensionId(manifest.publisher, manifest.name),
-        publisherId: manifest.publisher,
-        publisherDisplayName: "somename",
-      },
-      ...properties,
-      isValid: properties.isValid ?? true,
-    };
-    properties.isBuiltin = properties.type === ExtensionType.System;
-    return <ILocalExtension>Object.create({ manifest, ...properties });
-  }
-
-  function aGalleryExtension(
-    name: string,
-    properties: any = {},
-    galleryExtensionProperties: any = {},
-    assets: any = {},
-  ): IGalleryExtension {
-    const targetPlatform = getTargetPlatform(platform, arch);
-    const galleryExtension = <IGalleryExtension>Object.create({
-      name,
-      publisher: "pub",
-      version: "1.0.0",
-      allTargetPlatforms: [targetPlatform],
-      properties: {},
-      assets: {},
-      ...properties,
-    });
-    galleryExtension.properties = {
-      ...galleryExtension.properties,
-      dependencies: [],
-      targetPlatform,
-      ...galleryExtensionProperties,
-    };
-    galleryExtension.assets = { ...galleryExtension.assets, ...assets };
-    galleryExtension.identifier = {
-      id: getGalleryExtensionId(
-        galleryExtension.publisher,
-        galleryExtension.name,
-      ),
-      uuid: generateUuid(),
-    };
-    return galleryExtension;
-  }
-
-  function aPage<T>(
+  function aPage(
     objects: IGalleryExtension[] = [],
     total?: number,
   ): IPager<IGalleryExtension> {

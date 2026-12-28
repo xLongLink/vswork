@@ -8,6 +8,7 @@ import { localize, localize2 } from "@vswork/core/nls.js";
 import { timeout, Delayer } from "@vswork/core/common/async.js";
 import {
   handleAsync,
+  getErrorMessage,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1183,7 +1184,9 @@ export class ExtensionsViewPaneContainer
                   vsixs,
                 );
               } catch (err) {
-                this.notificationService.error(err);
+                this.notificationService.error(
+                  err instanceof Error ? err : getErrorMessage(err),
+                );
               }
             }
           }
@@ -1298,7 +1301,7 @@ export class ExtensionsViewPaneContainer
         ? renderAsPlaintext(status.message)
         : status.message;
       this.notificationContainer.classList.remove("hidden");
-      const dismiss = status.dismiss;
+      const dismiss = status.dismiss?.bind(status);
       this.notification.value = this.instantiationService.createInstance(
         ViewNotification,
         this.notificationContainer,
@@ -1385,7 +1388,11 @@ export class ExtensionsViewPaneContainer
         () => this.doSearch(),
         this.searchBox && this.searchBox.getValue() ? 500 : 0,
       )
-      .then(undefined, (err) => this.onError(err));
+      .then(undefined, (err) =>
+        this.onError(
+          err instanceof Error ? err : new Error(getErrorMessage(err)),
+        ),
+      );
   }
 
   private normalizedQuery(): string {
@@ -1668,7 +1675,7 @@ export class StatusUpdater
           this._store,
         ),
         extensionsWorkbenchService.onDidChangeExtensionsNotification,
-      )(this.onServiceChange, this),
+      )(() => this.onServiceChange()),
     );
   }
 
@@ -1836,7 +1843,7 @@ export class MaliciousExtensionChecker implements IWorkbenchContribution {
         }
       }
     } catch (err) {
-      this.logService.error(err);
+      this.logService.error(err instanceof Error ? err : getErrorMessage(err));
     }
   }
 }
@@ -1858,7 +1865,7 @@ export class ExtensionMarketplaceStatusUpdater
     private readonly extensionGalleryManifestService: IExtensionGalleryManifestService,
   ) {
     super();
-    this.updateBadge()?.catch(onUnexpectedError);
+    this.updateBadge();
     this._register(
       this.extensionGalleryManifestService.onDidChangeExtensionGalleryManifestStatus(
         () => this.updateBadge(),
@@ -1866,7 +1873,7 @@ export class ExtensionMarketplaceStatusUpdater
     );
   }
 
-  private async updateBadge(): Promise<void> {
+  private updateBadge(): void {
     this.badgeHandle.clear();
 
     const status =

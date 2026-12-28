@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import assert from "assert";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -85,12 +86,12 @@ suite("ExtensionEnablementContextKeysContribution", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   function snapshot(
-    contextKeyService: MockContextKeyService,
+    contextKeyService: IContextKeyService,
     ids: string[],
   ): Record<string, boolean | undefined> {
     const result: Record<string, boolean | undefined> = {};
     for (const id of ids) {
-      result[id] = contextKeyService.getContextKeyValue(
+      result[id] = contextKeyService.getContextKeyValue<boolean>(
         EXTENSION_ENABLED_CONTEXT_KEY_PREFIX + id,
       );
     }

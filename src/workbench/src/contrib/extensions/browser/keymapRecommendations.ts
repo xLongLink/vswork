@@ -22,7 +22,7 @@ export class KeymapRecommendations extends ExtensionRecommendations {
     super();
   }
 
-  protected async doActivate(): Promise<void> {
+  protected doActivate(): void {
     if (this.productService.keymapExtensionTips) {
       this._recommendations = this.productService.keymapExtensionTips.map(
         (extensionId) => ({

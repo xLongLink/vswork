@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isStringArray } from "@vswork/core/common/types.js";
 import {
   ExtensionRecommendations,
   ExtensionRecommendation,
@@ -26,12 +27,12 @@ export class WebRecommendations extends ExtensionRecommendations {
     super();
   }
 
-  protected async doActivate(): Promise<void> {
+  protected doActivate(): void {
     const isOnlyWeb =
       this.extensionManagementServerService.webExtensionManagementServer &&
       !this.extensionManagementServerService.localExtensionManagementServer &&
       !this.extensionManagementServerService.remoteExtensionManagementServer;
-    if (isOnlyWeb && Array.isArray(this.productService.webExtensionTips)) {
+    if (isOnlyWeb && isStringArray(this.productService.webExtensionTips)) {
       this._recommendations = this.productService.webExtensionTips.map(
         (extensionId): ExtensionRecommendation => ({
           extension: extensionId.toLowerCase(),

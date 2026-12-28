@@ -75,11 +75,18 @@ export class ExtensionsCompletionItemsProvider
             ) {
               let alreadyConfigured: string[] = [];
               try {
-                alreadyConfigured = Object.keys(
-                  parse(model.getValue())[
-                    "extensions.supportUntrustedWorkspaces"
-                  ],
-                );
+                const settings: unknown = parse(model.getValue());
+                if (
+                  settings &&
+                  typeof settings === "object" &&
+                  "extensions.supportUntrustedWorkspaces" in settings
+                ) {
+                  const configured =
+                    settings["extensions.supportUntrustedWorkspaces"];
+                  if (configured && typeof configured === "object") {
+                    alreadyConfigured = Object.keys(configured);
+                  }
+                }
               } catch {
                 /* ignore error */
               }
