@@ -10,6 +10,7 @@ import plist from "plist";
 import { getVersionedResourcesFolder } from "./util.ts";
 import { patchWindowsRuntime } from "./win32Resources.ts";
 import packageJson from "../../package.json" with { type: "json" };
+import product from "../../product.json" with { type: "json" };
 import { getElectronVersion } from "./electronVersion.ts";
 import { getVersion } from "./getVersion.ts";
 import checksums from "electron/checksums.json" with { type: "json" };
@@ -34,21 +35,20 @@ function isDocumentSuffix(str?: string): str is DarwinDocumentSuffix {
 }
 
 const root = path.dirname(path.dirname(import.meta.dirname));
-const product = JSON.parse(
-  fs.readFileSync(path.join(root, "product.json"), "utf8"),
-);
 const commit = getVersion(root);
 function createTemplate(
   input: string,
 ): (params: Record<string, string>) => string {
   return (params: Record<string, string>) => {
-    return input.replace(/<%=\s*([^\s]+)\s*%>/g, (match, key) => {
+    return input.replace(/<%=\s*([^\s]+)\s*%>/g, (match, key: string) => {
       return params[key] || match;
     });
   };
 }
 
 const darwinCreditsTemplate =
+  "darwinCredits" in product &&
+  typeof product.darwinCredits === "string" &&
   product.darwinCredits &&
   createTemplate(
     fs.readFileSync(path.join(root, product.darwinCredits), "utf8"),
@@ -76,7 +76,7 @@ const darwinCreditsTemplate =
 function darwinBundleDocumentType(
   extensions: string[],
   icon: string,
-  nameOrSuffix?: string | DarwinDocumentSuffix,
+  nameOrSuffix?: string,
   utis?: string[],
 ): DarwinDocumentType {
   // If given a suffix, generate a name from it. If not given anything, default to 'document'
@@ -312,7 +312,7 @@ const config = {
   darwinCredits: darwinCreditsTemplate
     ? Buffer.from(
         darwinCreditsTemplate({
-          commit: commit,
+          commit: commit ?? "",
           date: new Date().toISOString(),
         }),
       )
@@ -348,6 +348,11 @@ async function patchMacBundle(
   const info = plist.parse(
     await readFile(infoPath, "utf8"),
   ) as plist.PlistObject;
+  const documentTypes: plist.PlistArray = Array.isArray(
+    info.CFBundleDocumentTypes,
+  )
+    ? info.CFBundleDocumentTypes
+    : [];
   Object.assign(info, {
     CFBundleIdentifier: config.darwinBundleIdentifier,
     LSApplicationCategoryType: config.darwinApplicationCategoryType,
@@ -362,9 +367,7 @@ async function patchMacBundle(
     CFBundleHelpBookName: config.darwinHelpBookName,
     NSRequiresAquaSystemAppearance: false,
     CFBundleDocumentTypes: [
-      ...(Array.isArray(info.CFBundleDocumentTypes)
-        ? info.CFBundleDocumentTypes
-        : []),
+      ...documentTypes,
       ...config.darwinBundleDocumentTypes.map((type) => ({
         CFBundleTypeName: type.name,
         CFBundleTypeRole: type.role,

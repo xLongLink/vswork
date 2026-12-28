@@ -129,12 +129,30 @@ export async function patchWin32Dependencies(
   desktopAppFolder?: string,
 ): Promise<void> {
   const app = path.join(cwd, desktopAppFolder ?? "");
-  const { version } = JSON.parse(
+  const manifest: unknown = JSON.parse(
     await readFile(path.join(app, "package.json"), "utf8"),
   );
-  const { nameLong } = JSON.parse(
+  const product: unknown = JSON.parse(
     await readFile(path.join(app, "product.json"), "utf8"),
   );
+  if (
+    !manifest ||
+    typeof manifest !== "object" ||
+    !("version" in manifest) ||
+    typeof manifest.version !== "string"
+  ) {
+    throw new Error(`Invalid version in ${path.join(app, "package.json")}`);
+  }
+  if (
+    !product ||
+    typeof product !== "object" ||
+    !("nameLong" in product) ||
+    typeof product.nameLong !== "string"
+  ) {
+    throw new Error(`Invalid nameLong in ${path.join(app, "product.json")}`);
+  }
+  const { version } = manifest;
+  const { nameLong } = product;
   const patterns = [
     "**/*.node",
     "**/rg.exe",
