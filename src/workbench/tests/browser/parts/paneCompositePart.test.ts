@@ -352,6 +352,8 @@ suite("Pane composite part layout", () => {
     const devicePixelRatio = 2.5;
     part.floatingBorderWidth = Math.floor(devicePixelRatio) / devicePixelRatio;
 
+    const compactStyle = mainWindow.document.createElement("div").style;
+    compactStyle.height = "calc(100% - 0px)";
     const captureState = () => ({
       height: part.element.style.height,
       contentDimension: {
@@ -421,7 +423,7 @@ suite("Pane composite part layout", () => {
           outerEdges: { left: true, right: true, top: false, bottom: true },
         },
         floatingCompact: {
-          height: "calc(100% + 0px)",
+          height: compactStyle.height,
           contentDimension: { width: 298.4, height: 198.4 },
           outerEdges: { left: true, right: true, top: false, bottom: true },
         },

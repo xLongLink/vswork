@@ -8,7 +8,6 @@ import * as DOM from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
-import { IMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { SimpleIconLabel } from "@vswork/core/browser/ui/iconLabel/simpleIconLabel.js";
@@ -2994,7 +2993,7 @@ class SettingBoolRenderer
 
     // Prevent clicks from being handled by list
     toDispose.add(
-      DOM.addDisposableListener(controlElement, "mousedown", (e: IMouseEvent) =>
+      DOM.addDisposableListener(controlElement, "mousedown", (e) =>
         e.stopPropagation(),
       ),
     );

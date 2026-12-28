@@ -5,12 +5,9 @@
 
 import * as browser from "./browser.js";
 import { BrowserFeatures } from "./canIUse.js";
-import {
-  hasModifierKeys,
-  IKeyboardEvent,
-  StandardKeyboardEvent,
-} from "./keyboardEvent.js";
-import { IMouseEvent, StandardMouseEvent } from "./mouseEvent.js";
+import { hasModifierKeys, StandardKeyboardEvent } from "./keyboardEvent.js";
+import type { EventType as GestureType, GestureEvent } from "./touch.js";
+import { StandardMouseEvent } from "./mouseEvent.js";
 import {
   AbstractIdleValue,
   IntervalTimer,
@@ -271,7 +268,7 @@ export function clearNode(node: HTMLElement): void {
 }
 
 class DomListener implements IDisposable {
-  private _handler: (e: any) => void;
+  private _handler: EventListener;
   private _node: EventTarget;
   private readonly _type: string;
   private readonly _options: boolean | AddEventListenerOptions;
@@ -279,7 +276,7 @@ class DomListener implements IDisposable {
   constructor(
     node: EventTarget,
     type: string,
-    handler: (e: any) => void,
+    handler: EventListener,
     options?: boolean | AddEventListenerOptions,
   ) {
     this._node = node;
@@ -303,128 +300,102 @@ class DomListener implements IDisposable {
   }
 }
 
-export function addDisposableListener<
-  K extends keyof GlobalEventHandlersEventMap,
->(
+type DomEventMap = Record<
+  (typeof GestureType)[keyof typeof GestureType],
+  GestureEvent
+> &
+  GlobalEventHandlersEventMap &
+  WindowEventMap &
+  DocumentEventMap;
+
+export function addDisposableListener<K extends keyof DomEventMap>(
   node: EventTarget,
   type: K,
-  handler: (event: GlobalEventHandlersEventMap[K]) => void,
-  useCapture?: boolean,
+  handler: (event: DomEventMap[K]) => void,
+  options?: boolean | AddEventListenerOptions,
+): IDisposable;
+export function addDisposableListener<E extends Event = Event>(
+  node: EventTarget,
+  type: string,
+  handler: (event: E) => void,
+  options?: boolean | AddEventListenerOptions,
 ): IDisposable;
 export function addDisposableListener(
   node: EventTarget,
   type: string,
-  handler: (event: any) => void,
-  useCapture?: boolean,
-): IDisposable;
-export function addDisposableListener(
-  node: EventTarget,
-  type: string,
-  handler: (event: any) => void,
-  options: AddEventListenerOptions,
-): IDisposable;
-export function addDisposableListener(
-  node: EventTarget,
-  type: string,
-  handler: (event: any) => void,
-  useCaptureOrOptions?: boolean | AddEventListenerOptions,
+  handler: EventListener,
+  options?: boolean | AddEventListenerOptions,
 ): IDisposable {
-  return new DomListener(node, type, handler, useCaptureOrOptions);
+  return new DomListener(node, type, handler, options);
 }
 
-export interface IAddStandardDisposableListenerSignature {
-  (
-    node: HTMLElement | Element | Document,
-    type: "click",
-    handler: (event: IMouseEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "mousedown",
-    handler: (event: IMouseEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "keydown",
-    handler: (event: IKeyboardEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "keypress",
-    handler: (event: IKeyboardEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "keyup",
-    handler: (event: IKeyboardEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "pointerdown",
-    handler: (event: PointerEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "pointermove",
-    handler: (event: PointerEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: "pointerup",
-    handler: (event: PointerEvent) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-  (
-    node: HTMLElement | Element | Document,
-    type: string,
-    handler: (event: any) => void,
-    useCapture?: boolean,
-  ): IDisposable;
-}
+type StandardMouseType = "click" | "mousedown" | "contextmenu";
+type StandardKeyboardType = "keydown" | "keypress" | "keyup";
+type NativeType = Exclude<
+  keyof DomEventMap,
+  StandardMouseType | StandardKeyboardType
+>;
+type StandardEventMap = Pick<DomEventMap, NativeType> &
+  Record<StandardMouseType, StandardMouseEvent> &
+  Record<StandardKeyboardType, StandardKeyboardEvent>;
+export type IAddStandardDisposableListenerSignature =
+  typeof addStandardDisposableListener;
 function _wrapAsStandardMouseEvent(
   targetWindow: Window,
-  handler: (e: IMouseEvent) => void,
+  handler: (e: StandardMouseEvent) => void,
 ): (e: MouseEvent) => void {
   return function (e: MouseEvent) {
     return handler(new StandardMouseEvent(targetWindow, e));
   };
 }
 function _wrapAsStandardKeyboardEvent(
-  handler: (e: IKeyboardEvent) => void,
+  handler: (e: StandardKeyboardEvent) => void,
 ): (e: KeyboardEvent) => void {
   return function (e: KeyboardEvent) {
     return handler(new StandardKeyboardEvent(e));
   };
 }
-export const addStandardDisposableListener: IAddStandardDisposableListenerSignature =
-  function addStandardDisposableListener(
-    node: HTMLElement | Element | Document,
-    type: string,
-    handler: (event: any) => void,
-    useCapture?: boolean,
-  ): IDisposable {
-    let wrapHandler = handler;
-
-    if (type === "click" || type === "mousedown" || type === "contextmenu") {
-      wrapHandler = _wrapAsStandardMouseEvent(getWindow(node), handler);
-    } else if (type === "keydown" || type === "keypress" || type === "keyup") {
-      wrapHandler = _wrapAsStandardKeyboardEvent(handler);
-    }
-
-    return addDisposableListener(node, type, wrapHandler, useCapture);
-  };
+export function addStandardDisposableListener<K extends keyof StandardEventMap>(
+  node: Element | Document,
+  type: K,
+  handler: (event: StandardEventMap[K]) => void,
+  useCapture?: boolean,
+): IDisposable;
+export function addStandardDisposableListener(
+  node: Element | Document,
+  ...[type, handler, useCapture]:
+    | [StandardMouseType, (event: StandardMouseEvent) => void, boolean?]
+    | [StandardKeyboardType, (event: StandardKeyboardEvent) => void, boolean?]
+    | [NativeType, EventListener, boolean?]
+): IDisposable {
+  switch (type) {
+    case "click":
+    case "mousedown":
+    case "contextmenu":
+      return addDisposableListener(
+        node,
+        type,
+        _wrapAsStandardMouseEvent(getWindow(node), handler),
+        useCapture,
+      );
+    case "keydown":
+    case "keypress":
+    case "keyup":
+      return addDisposableListener(
+        node,
+        type,
+        _wrapAsStandardKeyboardEvent(handler),
+        useCapture,
+      );
+    default:
+      return addDisposableListener(node, type, handler, useCapture);
+  }
+}
 
 export const addStandardDisposableGenericMouseDownListener =
   function addStandardDisposableListener(
     node: HTMLElement,
-    handler: (event: any) => void,
+    handler: (event: StandardMouseEvent) => void,
     useCapture?: boolean,
   ): IDisposable {
     const wrapHandler = _wrapAsStandardMouseEvent(getWindow(node), handler);
@@ -435,7 +406,7 @@ export const addStandardDisposableGenericMouseDownListener =
 export const addStandardDisposableGenericMouseUpListener =
   function addStandardDisposableListener(
     node: HTMLElement,
-    handler: (event: any) => void,
+    handler: (event: StandardMouseEvent) => void,
     useCapture?: boolean,
   ): IDisposable {
     const wrapHandler = _wrapAsStandardMouseEvent(getWindow(node), handler);
@@ -444,7 +415,7 @@ export const addStandardDisposableGenericMouseUpListener =
   };
 export function addDisposableGenericMouseDownListener(
   node: EventTarget,
-  handler: (event: any) => void,
+  handler: (event: MouseEvent) => void,
   useCapture?: boolean,
 ): IDisposable {
   return addDisposableListener(
@@ -459,7 +430,7 @@ export function addDisposableGenericMouseDownListener(
 
 export function addDisposableGenericMouseMoveListener(
   node: EventTarget,
-  handler: (event: any) => void,
+  handler: (event: MouseEvent) => void,
   useCapture?: boolean,
 ): IDisposable {
   return addDisposableListener(
@@ -474,7 +445,7 @@ export function addDisposableGenericMouseMoveListener(
 
 export function addDisposableGenericMouseUpListener(
   node: EventTarget,
-  handler: (event: any) => void,
+  handler: (event: MouseEvent) => void,
   useCapture?: boolean,
 ): IDisposable {
   return addDisposableListener(
@@ -622,7 +593,11 @@ class AnimationFrameQueueItem implements IDisposable {
   }
 
   // Sort by priority (largest to lowest)
-  static sort(a: AnimationFrameQueueItem, b: AnimationFrameQueueItem): number {
+  static sort(
+    this: void,
+    a: AnimationFrameQueueItem,
+    b: AnimationFrameQueueItem,
+  ): number {
     return b.priority - a.priority;
   }
 }
@@ -821,7 +796,7 @@ function DEFAULT_EVENT_MERGER<T>(_lastEvent: unknown, currentEvent: T) {
 
 class TimeoutThrottledDomListener<R, E extends Event> extends Disposable {
   constructor(
-    node: Node,
+    node: EventTarget,
     type: string,
     handler: (event: R) => void,
     eventMerger: IEventMerger<R, E> = DEFAULT_EVENT_MERGER as IEventMerger<
@@ -843,7 +818,7 @@ class TimeoutThrottledDomListener<R, E extends Event> extends Disposable {
     };
 
     this._register(
-      addDisposableListener(node, type, (e) => {
+      addDisposableListener(node, type, (e: E) => {
         lastEvent = eventMerger(lastEvent, e);
         const elapsedTime = new Date().getTime() - lastHandlerTime;
 
@@ -859,7 +834,7 @@ class TimeoutThrottledDomListener<R, E extends Event> extends Disposable {
 }
 
 export function addDisposableThrottledListener<R, E extends Event = Event>(
-  node: any,
+  node: EventTarget,
   type: string,
   handler: (event: R) => void,
   eventMerger?: IEventMerger<R, E>,
@@ -2003,7 +1978,7 @@ export enum Namespace {
 function _$<T extends Element>(
   namespace: Namespace,
   description: string,
-  attrs?: { [key: string]: any },
+  attrs?: Record<string, unknown>,
   ...children: Array<Node | string>
 ): T {
   const match = SELECTOR_REGEX.exec(description);
@@ -2035,13 +2010,13 @@ function _$<T extends Element>(
       }
 
       if (/^on\w+$/.test(name)) {
-        (<any>result)[name] = value;
+        Reflect.set(result, name, value);
       } else if (name === "selected") {
         if (value) {
           result.setAttribute(name, "true");
         }
       } else {
-        result.setAttribute(name, value);
+        result.setAttribute(name, attributeString(value));
       }
     });
   }
@@ -2053,7 +2028,7 @@ function _$<T extends Element>(
 
 export function $<T extends HTMLElement>(
   description: string,
-  attrs?: { [key: string]: any },
+  attrs?: Record<string, unknown>,
   ...children: Array<Node | string>
 ): T {
   return _$(Namespace.HTML, description, attrs, ...children);
@@ -2061,7 +2036,7 @@ export function $<T extends HTMLElement>(
 
 $.SVG = function <T extends SVGElement>(
   description: string,
-  attrs?: { [key: string]: any },
+  attrs?: Record<string, unknown>,
   ...children: Array<Node | string>
 ): T {
   return _$(Namespace.SVG, description, attrs, ...children);
@@ -2349,7 +2324,7 @@ export function windowOpenWithSuccess(
   if (newTab) {
     if (noOpener) {
       // see `windowOpenNoOpener` for details on why this is important
-      (newTab as any).opener = null;
+      newTab.opener = null;
     }
     newTab.location.href = url;
     return true;
@@ -2465,8 +2440,10 @@ export function detectFullscreen(
   // Browser fullscreen: use DOM APIs to detect
   if (
     targetWindow.document.fullscreenElement ||
-    (<any>targetWindow.document).webkitFullscreenElement ||
-    (<any>targetWindow.document).webkitIsFullScreen
+    ("webkitFullscreenElement" in targetWindow.document &&
+      targetWindow.document.webkitFullscreenElement) ||
+    ("webkitIsFullScreen" in targetWindow.document &&
+      targetWindow.document.webkitIsFullScreen)
   ) {
     return { mode: DetectedFullscreenMode.DOCUMENT, guess: false };
   }
@@ -3008,20 +2985,21 @@ export function getRecentDisposableResizeObserverContextForLoopError(
 }
 
 type HTMLElementAttributeKeys<T> = Partial<{
-  [K in keyof T]: T[K] extends Function
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown
     ? never
     : T[K] extends object
       ? HTMLElementAttributeKeys<T[K]>
       : T[K];
 }>;
-type ElementAttributes<T> = HTMLElementAttributeKeys<T> & Record<string, any>;
-type RemoveHTMLElement<T> = T extends HTMLElement ? never : T;
-type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
-  k: infer I,
-) => void
+type ElementAttributes<T> = HTMLElementAttributeKeys<T> &
+  Record<string, unknown>;
+type RemoveHTMLElement<T> = T extends HTMLElement | string ? never : T;
+type UnionToIntersection<U> = (
+  U extends unknown ? (k: U) => void : never
+) extends (k: infer I) => void
   ? I
   : never;
-type ArrayToObj<T extends readonly any[]> = UnionToIntersection<
+type ArrayToObj<T extends readonly unknown[]> = UnionToIntersection<
   RemoveHTMLElement<T[number]>
 >;
 type HHTMLElementTagNameMap = HTMLElementTagNameMap & { "": HTMLDivElement };
@@ -3093,27 +3071,15 @@ export function h<TTag extends string, T extends Child[]>(
 
 export function h(
   tag: string,
-  ...args:
-    | []
-    | [
-        attributes:
-          | ({ $: string } & Partial<ElementAttributes<HTMLElement>>)
-          | Record<string, any>,
-        children?: any[],
-      ]
-    | [children: any[]]
+  attributesOrChildren: Record<string, unknown> | Child[] = {},
+  nestedChildren?: Child[],
 ): Record<string, HTMLElement> {
-  let attributes: { $?: string } & Partial<ElementAttributes<HTMLElement>>;
-  let children: (Record<string, HTMLElement> | HTMLElement)[] | undefined;
-
-  if (Array.isArray(args[0])) {
-    attributes = {};
-    children = args[0];
-  } else {
-    attributes = (args[0] as any) || {};
-    children = args[1];
-  }
-
+  const attributes = Array.isArray(attributesOrChildren)
+    ? {}
+    : attributesOrChildren;
+  const children = Array.isArray(attributesOrChildren)
+    ? attributesOrChildren
+    : nestedChildren;
   const match = H_REGEX.exec(tag);
 
   if (!match || !match.groups) {
@@ -3135,7 +3101,7 @@ export function h(
       }
     }
   }
-  if (attributes.className !== undefined) {
+  if (typeof attributes.className === "string") {
     for (const className of attributes.className.split(".")) {
       if (className !== "") {
         classNames.push(className);
@@ -3168,141 +3134,17 @@ export function h(
   for (const [key, value] of Object.entries(attributes)) {
     if (key === "className") {
       continue;
-    } else if (key === "style") {
+    } else if (key === "style" && value && typeof value === "object") {
       for (const [cssKey, cssValue] of Object.entries(value)) {
         el.style.setProperty(
           camelCaseToHyphenCase(cssKey),
-          typeof cssValue === "number" ? cssValue + "px" : "" + cssValue,
+          convertCssValue(cssValue),
         );
       }
     } else if (key === "tabIndex") {
-      el.tabIndex = value;
+      el.tabIndex = Number(value);
     } else {
-      el.setAttribute(camelCaseToHyphenCase(key), value.toString());
-    }
-  }
-
-  result.root = el;
-
-  return result;
-}
-
-/** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string>(
-  tag: TTag,
-): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
-/** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string, T extends Child[]>(
-  tag: TTag,
-  children: [...T],
-): ArrayToObj<T> & TagToRecord<TTag> extends infer Y
-  ? { [TKey in keyof Y]: Y[TKey] }
-  : never;
-/** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string>(
-  tag: TTag,
-  attributes: Partial<ElementAttributes<TagToElement<TTag>>>,
-): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
-/** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string, T extends Child[]>(
-  tag: TTag,
-  attributes: Partial<ElementAttributes<TagToElement<TTag>>>,
-  children: [...T],
-): ArrayToObj<T> & TagToRecord<TTag> extends infer Y
-  ? { [TKey in keyof Y]: Y[TKey] }
-  : never;
-/** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem(
-  tag: string,
-  ...args:
-    | []
-    | [
-        attributes:
-          | ({ $: string } & Partial<ElementAttributes<HTMLElement>>)
-          | Record<string, any>,
-        children?: any[],
-      ]
-    | [children: any[]]
-): Record<string, HTMLElement> {
-  let attributes: { $?: string } & Partial<ElementAttributes<HTMLElement>>;
-  let children: (Record<string, HTMLElement> | HTMLElement)[] | undefined;
-
-  if (Array.isArray(args[0])) {
-    attributes = {};
-    children = args[0];
-  } else {
-    attributes = (args[0] as any) || {};
-    children = args[1];
-  }
-
-  const match = H_REGEX.exec(tag);
-
-  if (!match || !match.groups) {
-    throw new Error("Bad use of h");
-  }
-
-  const tagName = match.groups.tag || "div";
-  const el = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    tagName,
-  ) as any as HTMLElement;
-
-  if (match.groups.id) {
-    el.id = match.groups.id;
-  }
-
-  const classNames = [];
-  if (match.groups.class) {
-    for (const className of match.groups.class.split(".")) {
-      if (className !== "") {
-        classNames.push(className);
-      }
-    }
-  }
-  if (attributes.className !== undefined) {
-    for (const className of attributes.className.split(".")) {
-      if (className !== "") {
-        classNames.push(className);
-      }
-    }
-  }
-  if (classNames.length > 0) {
-    el.className = classNames.join(" ");
-  }
-
-  const result: Record<string, HTMLElement> = {};
-
-  if (match.groups.name) {
-    result[match.groups.name] = el;
-  }
-
-  if (children) {
-    for (const c of children) {
-      if (isHTMLElement(c)) {
-        el.appendChild(c);
-      } else if (typeof c === "string") {
-        el.append(c);
-      } else if ("root" in c) {
-        Object.assign(result, c);
-        el.appendChild(c.root);
-      }
-    }
-  }
-
-  for (const [key, value] of Object.entries(attributes)) {
-    if (key === "className") {
-      continue;
-    } else if (key === "style") {
-      for (const [cssKey, cssValue] of Object.entries(value)) {
-        el.style.setProperty(
-          camelCaseToHyphenCase(cssKey),
-          typeof cssValue === "number" ? cssValue + "px" : "" + cssValue,
-        );
-      }
-    } else if (key === "tabIndex") {
-      el.tabIndex = value;
-    } else {
-      el.setAttribute(camelCaseToHyphenCase(key), value.toString());
+      el.setAttribute(camelCaseToHyphenCase(key), String(value));
     }
   }
 
@@ -3396,7 +3238,7 @@ export class SafeTriangle {
     t[i++] = bottom;
 
     t[i++] = right;
-    t[i++] = bottom;
+    t[i] = bottom;
   }
 
   public contains(x: number, y: number) {
@@ -3424,8 +3266,8 @@ export class SafeTriangle {
   }
 }
 
-export namespace n {
-  function nodeNs<TMap extends Record<string, any>>(
+export const n = (() => {
+  function nodeNs<TMap extends Record<keyof TMap, HTMLOrSVGElement>>(
     elementNs: string | undefined = undefined,
   ): DomTagCreateFn<TMap> {
     return (tag, attributes, children) => {
@@ -3437,7 +3279,7 @@ export namespace n {
       delete attributes.obsRef;
 
       return new ObserverNodeWithElement(
-        tag as any,
+        tag,
         ref,
         obsRef,
         elementNs,
@@ -3448,31 +3290,35 @@ export namespace n {
     };
   }
 
-  function node<TMap extends Record<string, any>, TKey extends keyof TMap>(
+  function node<
+    TMap extends Record<keyof TMap, HTMLOrSVGElement>,
+    TKey extends keyof TMap & string,
+  >(
     tag: TKey,
     elementNs: string | undefined = undefined,
   ): DomCreateFn<TMap[TKey], TMap[TKey]> {
-    const f = nodeNs(elementNs) as any;
+    const f = nodeNs<TMap>(elementNs);
     return (attributes, children) => {
       return f(tag, attributes, children);
     };
   }
 
-  export const div: DomCreateFn<HTMLDivElement, HTMLDivElement> = node<
+  const div: DomCreateFn<HTMLDivElement, HTMLDivElement> = node<
     HTMLElementTagNameMap,
     "div"
   >("div");
 
-  export const elem = nodeNs<HTMLElementTagNameMap>(undefined);
+  const elem = nodeNs<HTMLElementTagNameMap>(undefined);
 
-  export const svg: DomCreateFn<SVGElementTagNameMap2["svg"], SVGElement> =
-    node<SVGElementTagNameMap2, "svg">("svg", "http://www.w3.org/2000/svg");
+  const svg: DomCreateFn<SVGElementTagNameMap2["svg"], SVGElement> = node<
+    SVGElementTagNameMap2,
+    "svg"
+  >("svg", "http://www.w3.org/2000/svg");
 
-  export const svgElem = nodeNs<SVGElementTagNameMap2>(
-    "http://www.w3.org/2000/svg",
-  );
+  const svgElem = nodeNs<SVGElementTagNameMap2>("http://www.w3.org/2000/svg");
 
-  export function ref<T = HTMLOrSVGElement>(): IRefWithVal<T> {
+  function ref<T = HTMLOrSVGElement>(): IRefWithVal<T>;
+  function ref<T>(): IRef<T> {
     let value: T | undefined = undefined;
     const result: IRef<T> = function (val: T) {
       value = val;
@@ -3487,9 +3333,10 @@ export namespace n {
         return value;
       },
     });
-    return result as any;
+    return result;
   }
-}
+  return { div, elem, svg, svgElem, ref };
+})();
 type Value<T> = T | IObservable<T>;
 type ValueOrList<T> = Value<T> | ValueOrList<T>[];
 type ValueOrList2<T> = ValueOrList<T> | ValueOrList<ValueOrList<T>>;
@@ -3524,8 +3371,8 @@ type SVGElementTagNameMap2 = {
   };
   defs: SVGElement;
 };
-type DomTagCreateFn<TMap extends Record<string, any>> = <
-  TTag extends keyof TMap,
+type DomTagCreateFn<TMap extends Record<keyof TMap, HTMLOrSVGElement>> = <
+  TTag extends keyof TMap & string,
 >(
   tag: TTag,
   attributes: ElementAttributeKeys<TMap[TTag]> & {
@@ -3557,7 +3404,7 @@ export interface IRefWithVal<T> extends IRef<T> {
 export abstract class ObserverNode<
   T extends HTMLOrSVGElement = HTMLOrSVGElement,
 > {
-  private readonly _deriveds: IObservable<any>[] = [];
+  private readonly _deriveds: IObservable<unknown>[] = [];
 
   protected readonly _element: T;
 
@@ -3602,8 +3449,8 @@ export abstract class ObserverNode<
       }
     }
 
-    for (const [key, value] of Object.entries(attributes)) {
-      if (key === "style") {
+    for (const [key, value] of Object.entries<unknown>(attributes)) {
+      if (key === "style" && value && typeof value === "object") {
         for (const [cssKey, cssValue] of Object.entries(value)) {
           const key = camelCaseToHyphenCase(cssKey);
           if (isObservable(cssValue)) {
@@ -3627,14 +3474,14 @@ export abstract class ObserverNode<
           this._deriveds.push(
             derived(this, (reader) => {
               /** @description set.tabIndex */
-              this._element.tabIndex = value.read(reader) as any;
+              this._element.tabIndex = Number(value.read(reader));
             }),
           );
         } else {
-          this._element.tabIndex = value;
+          this._element.tabIndex = Number(value);
         }
       } else if (key.startsWith("on")) {
-        (this._element as any)[key] = value;
+        Reflect.set(this._element, key, value);
       } else {
         if (isObservable(value)) {
           this._deriveds.push(
@@ -3804,11 +3651,8 @@ function hasObservable(value: ValueOrList<unknown>): boolean {
   }
   return false;
 }
-function convertCssValue(value: any): string {
-  if (typeof value === "number") {
-    return value + "px";
-  }
-  return value;
+function convertCssValue(value: unknown): string {
+  return typeof value === "number" ? `${value}px` : String(value);
 }
 function childrenIsObservable(
   children: ValueOrList2<HTMLOrSVGElement | string | ObserverNode | undefined>,
@@ -3840,6 +3684,9 @@ export class ObserverNodeWithElement<
     return this._element;
   }
 }
+function attributeString(value: unknown): string {
+  return String(value);
+}
 function setOrRemoveAttribute(
   element: HTMLOrSVGElement,
   key: string,
@@ -3848,12 +3695,12 @@ function setOrRemoveAttribute(
   if (value === null || value === undefined) {
     element.removeAttribute(camelCaseToHyphenCase(key));
   } else {
-    element.setAttribute(camelCaseToHyphenCase(key), String(value));
+    element.setAttribute(camelCaseToHyphenCase(key), attributeString(value));
   }
 }
 
 type ElementAttributeKeys<T> = Partial<{
-  [K in keyof T]: T[K] extends Function
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown
     ? never
     : T[K] extends object
       ? ElementAttributeKeys<T[K]>

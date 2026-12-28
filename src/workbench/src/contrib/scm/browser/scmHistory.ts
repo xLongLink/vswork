@@ -25,7 +25,7 @@ import {
   SCMOutgoingHistoryItemId,
 } from "../common/history.js";
 import { rot } from "@vswork/core/common/numbers.js";
-import { $, svgElem } from "@vswork/core/browser/dom.js";
+import { $ } from "@vswork/core/browser/dom.js";
 import { PANEL_BACKGROUND } from "../../../common/theme.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -491,13 +491,10 @@ export function renderSCMHistoryItemGraph(
 export function renderSCMHistoryGraphPlaceholder(
   columns: ISCMHistoryItemGraphNode[],
   highlightIndex?: number,
-): HTMLElement {
-  const elements = svgElem("svg", {
-    style: {
-      height: `${SWIMLANE_HEIGHT}px`,
-      width: `${SWIMLANE_WIDTH * (columns.length + 1)}px`,
-    },
-  });
+): SVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.style.height = `${SWIMLANE_HEIGHT}px`;
+  svg.style.width = `${SWIMLANE_WIDTH * (columns.length + 1)}px`;
 
   // Draw |
   for (let index = 0; index < columns.length; index++) {
@@ -509,10 +506,10 @@ export function renderSCMHistoryGraphPlaceholder(
       columns[index].color,
       strokeWidth,
     );
-    elements.root.append(path);
+    svg.append(path);
   }
 
-  return elements.root;
+  return svg;
 }
 
 export function toISCMHistoryItemViewModelArray(

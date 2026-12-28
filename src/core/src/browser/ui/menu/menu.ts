@@ -609,7 +609,7 @@ export class Menu extends ActionBar {
     this._register(Gesture.addTarget(this.actionsList));
     this._register(
       addDisposableListener(this.actionsList, TouchEventType.Tap, (e) => {
-        const target = resolveActionItem(e.initialTarget);
+        const target = resolveActionItem(e.initialTarget ?? null);
         if (!target) {
           return;
         }

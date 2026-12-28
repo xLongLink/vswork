@@ -302,11 +302,11 @@ export class SelectBoxList
     // Parent native select keyboard listeners
 
     this._register(
-      dom.addStandardDisposableListener(this.selectElement, "change", (e) => {
-        this.selected = e.target.selectedIndex;
+      dom.addStandardDisposableListener(this.selectElement, "change", () => {
+        this.selected = this.selectElement.selectedIndex;
         this._onDidSelect.fire({
-          index: e.target.selectedIndex,
-          selected: e.target.value,
+          index: this.selectElement.selectedIndex,
+          selected: this.selectElement.value,
         });
         if (
           !!this.options[this.selected] &&

@@ -85,13 +85,13 @@ export class SelectBoxNative extends Disposable implements ISelectBoxDelegate {
     );
 
     this._register(
-      dom.addStandardDisposableListener(this.selectElement, "change", (e) => {
+      dom.addStandardDisposableListener(this.selectElement, "change", () => {
         if (!this.selectBoxOptions.hideSelectedOptionHover) {
-          this.selectElement.title = e.target.value;
+          this.selectElement.title = this.selectElement.value;
         }
         this._onDidSelect.fire({
-          index: e.target.selectedIndex,
-          selected: e.target.value,
+          index: this.selectElement.selectedIndex,
+          selected: this.selectElement.value,
         });
       }),
     );

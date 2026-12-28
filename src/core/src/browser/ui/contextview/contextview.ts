@@ -8,6 +8,7 @@ import { BrowserFeatures } from "../../canIUse.js";
 import * as DOM from "../../dom.js";
 import { createStyleSheet } from "../../domStylesheets.js";
 import { StandardMouseEvent } from "../../mouseEvent.js";
+import { StandardKeyboardEvent } from "../../keyboardEvent.js";
 import { onUnexpectedError } from "../../../common/errors.js";
 import {
   Disposable,
@@ -112,7 +113,10 @@ export interface IDelegate {
   anchorPosition?: AnchorPosition; // default: below
   anchorAxisAlignment?: AnchorAxisAlignment; // default: vertical
   canRelayout?: boolean; // default: true
-  onDOMEvent?(e: Event, activeElement: HTMLElement): void;
+  onDOMEvent?(
+    e: FocusEvent | StandardMouseEvent | StandardKeyboardEvent,
+    activeElement: HTMLElement,
+  ): void;
   onHide?(data?: unknown): void;
   closeAnimation?: IContextViewCloseAnimation;
 
@@ -487,8 +491,8 @@ export class ContextView extends Disposable {
     "keydown",
     "focus",
     "blur",
-  ];
-  private static readonly BUBBLE_DOWN_EVENTS = ["click"];
+  ] as const;
+  private static readonly BUBBLE_DOWN_EVENTS = ["click"] as const;
   private static readonly ISOLATED_KEY_EVENTS = [
     "keydown",
     "keyup",
@@ -1085,12 +1089,18 @@ export class ContextView extends Disposable {
     );
   }
 
-  private onDOMEvent(e: UIEvent, onCapture: boolean): void {
+  private onDOMEvent(
+    e: FocusEvent | StandardMouseEvent | StandardKeyboardEvent,
+    onCapture: boolean,
+  ): void {
     if (this.delegate) {
       if (this.delegate.onDOMEvent) {
         this.delegate.onDOMEvent(
           e,
-          <HTMLElement>DOM.getWindow(e).document.activeElement,
+          <HTMLElement>(
+            DOM.getWindow("browserEvent" in e ? e.browserEvent : e).document
+              .activeElement
+          ),
         );
       } else if (
         onCapture &&
