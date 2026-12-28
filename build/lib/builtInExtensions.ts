@@ -227,7 +227,6 @@ function writeControlFile(control: IControlFile): void {
 
 export async function getBuiltInExtensions(): Promise<void> {
 	log('Synchronizing built-in extensions...');
-	log(`You can manage built-in extensions with the ${style('cyan', '--builtin')} flag`);
 
 	const control = readControlFile();
 	const tasks: Promise<void>[] = [];
