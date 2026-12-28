@@ -12,9 +12,39 @@ import * as path from 'path';
 import { suite, test } from 'node:test';
 import { collectSnapshot, computeChangedPaths, createBuildFastPrerequisites, createBuildFastState, createBuildPlan, parseNullSeparatedPaths, runBuildFast, selectBuiltSnapshot, type BuildFastChanges, type BuildFastSnapshot, type BuildFastState, type OutputStatus, type StateReadResult } from '../../index.ts';
 import { applyIncrementalClientChanges, getOutputRelativePath } from '../transpile.ts';
+import { buildComponents } from '../index.ts';
 
 const environment = 'test-environment';
 const outputsPresent: OutputStatus = { client: true, extensions: true };
+
+test('workspace builds isolate dependencies and keep assembled modules in sync', async t => {
+	const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vswork-components-'));
+	t.after(() => fs.promises.rm(root, { recursive: true, force: true }));
+	await write(root, 'src/core/package.json', '{"dependencies":{}}');
+	await write(root, 'src/editor/package.json', '{"dependencies":{"@vswork/core":"workspace:*"}}');
+	const source = 'src/core/src/common/value.ts';
+	await write(root, source, 'export const value = 1;');
+	await write(root, 'src/editor/src/mainView.ts', `export { value } from '@vswork/core/common/value.js';`);
+	await write(root, 'src/editor/src/test/view.test.ts', 'export {};');
+	await write(root, 'src/web/dist/keep', '');
+	await buildComponents(['editor'], undefined, false, root);
+	assert.ok(!fs.existsSync(path.join(root, 'out')));
+	assert.ok(fs.existsSync(path.join(root, 'src/web/dist/keep')));
+	assert.ok(!fs.existsSync(path.join(root, 'src/editor/dist/vs/editor/test/view.test.js')));
+	const dist = path.join(root, 'src/core/dist/vs/base/common/value.js');
+	const assembled = path.join(root, 'out/vs/base/common/value.js');
+	assert.ok(fs.existsSync(dist));
+	await buildComponents(['editor'], 'out', true, root);
+	assert.ok(fs.existsSync(path.join(root, 'out/vs/editor/test/view.test.js')));
+	assert.equal((await import(path.join(root, 'out/vs/editor/mainView.js'))).value, 1);
+	await write(root, source, 'export const value = 2;');
+	await applyIncrementalClientChanges(root, 'out', [source]);
+	assert.equal((await loadOutput(root, 'vs/base/common/value')).module.value, 2);
+	assert.equal(await Bun.file(dist).text(), await Bun.file(assembled).text());
+	await fs.promises.unlink(path.join(root, source));
+	await applyIncrementalClientChanges(root, 'out', [source]);
+	assert.ok(!fs.existsSync(dist) && !fs.existsSync(assembled));
+});
 
 suite('build-fast planning', () => {
 	test('parses NUL-separated Git paths', () => {

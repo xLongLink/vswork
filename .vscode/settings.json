@@ -38,6 +38,7 @@
 
 	// Files and search
 	"files.exclude": {
+		"src/*/dist": true,
 		".build": true,
 		".profile-oss": true,
 		".vscode-test": true,
@@ -59,6 +60,7 @@
 		"src/platform/src/agentHost/common/meta/copilotd/generated/**": true
 	},
 	"search.exclude": {
+		"src/*/dist": true,
 		"out/**": true,
 		"out-*/**": true,
 		"src/extensions/**/{dist,out}/**": true,

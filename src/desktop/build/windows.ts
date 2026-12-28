@@ -5,18 +5,18 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
-import { updateExecutableIcon } from '../lib/win32Resources.ts';
-import { readFiles, writeFiles } from '../lib/buildFiles.ts';
-import pkg from '../../package.json' with { type: 'json' };
-import product from '../../product.json' with { type: 'json' };
-import { getVersion } from '../lib/getVersion.ts';
-import * as task from '../lib/task.ts';
-import * as util from '../lib/util.ts';
+import { updateExecutableIcon } from '../../../build/lib/win32Resources.ts';
+import { readFiles, writeFiles } from '../../../build/lib/buildFiles.ts';
+import pkg from '../../../package.json' with { type: 'json' };
+import product from '../../../product.json' with { type: 'json' };
+import { getVersion } from '../../../build/lib/getVersion.ts';
+import * as task from '../../../build/lib/task.ts';
+import * as util from '../../../build/lib/util.ts';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 
-const repoPath = path.resolve(import.meta.dirname, '../..');
+const repoPath = path.resolve(import.meta.dirname, '../../..');
 const commit = getVersion(repoPath);
 const buildPath = (arch: string) => path.join(path.dirname(repoPath), `VSCode-win32-${arch}`);
 const setupDir = (arch: string, target: string) => path.join(repoPath, '.build', `win32-${arch}`, `${target}-setup`);
@@ -24,7 +24,6 @@ const innoSetupPath = path.join(path.dirname(path.dirname(require.resolve('innos
 const signWin32Path = path.join(repoPath, 'build', 'lib', 'signing', 'sign-win32.ts');
 
 async function packageInnoSetup(iss: string, definitions: Record<string, unknown>) {
-
 	if (process.argv.some(arg => arg === '--debug-inno')) {
 		definitions.Debug = 'true';
 	}
@@ -38,11 +37,7 @@ async function packageInnoSetup(iss: string, definitions: Record<string, unknown
 	keys.forEach(key => assert(typeof definitions[key] === 'string', `Missing value for '${key}' in Inno Setup package step`));
 
 	const defs = keys.map(key => `/d${key}=${definitions[key]}`);
-	const args = [
-		iss,
-		...defs,
-		`/sesrp=bun $q${signWin32Path}$q $f`
-	];
+	const args = [iss, ...defs, `/sesrp=bun $q${signWin32Path}$q $f`];
 
 	const code = await Bun.spawn([innoSetupPath, ...args], { stdio: ['ignore', 'inherit', 'inherit'] }).exited;
 	if (code !== 0) {
@@ -66,7 +61,7 @@ function buildWin32Setup(arch: string, target: string) {
 		const quality = (product as typeof product & { quality?: string }).quality || 'dev';
 		const useVersionedUpdate = (product as typeof product & { win32VersionedUpdate?: boolean })?.win32VersionedUpdate;
 		const versionedResourcesFolder = useVersionedUpdate ? commit!.substring(0, 10) : '';
-		const issPath = path.join(import.meta.dirname, '..', 'win32', 'code.iss');
+		const issPath = path.join(import.meta.dirname, '../../../build', 'win32', 'code.iss');
 		const productJsonRelativePath = path.join(versionedResourcesFolder, 'resources/app/product.json');
 		const originalProductJsonPath = path.join(sourcePath, productJsonRelativePath);
 		const productJsonPath = path.join(outputPath, 'product.json');
@@ -133,8 +128,7 @@ defineWin32SetupTasks('arm64', 'user');
 
 function copyInnoUpdater(arch: string) {
 	return () => {
-		return readFiles('build/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'build/win32' })
-			.pipe(writeFiles(path.join(buildPath(arch), 'tools')));
+		return readFiles('build/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'build/win32' }).pipe(writeFiles(path.join(buildPath(arch), 'tools')));
 	};
 }
 
@@ -142,5 +136,12 @@ function updateIcon(executablePath: string) {
 	return () => updateExecutableIcon(executablePath, path.join(repoPath, 'src', 'resources', 'win32', 'code.ico'));
 }
 
-task.task(task.define('vscode-win32-x64-inno-updater', task.series(copyInnoUpdater('x64'), updateIcon(path.join(buildPath('x64'), 'tools', 'inno_updater.exe')))));
-task.task(task.define('vscode-win32-arm64-inno-updater', task.series(copyInnoUpdater('arm64'), updateIcon(path.join(buildPath('arm64'), 'tools', 'inno_updater.exe')))));
+task.task(
+	task.define('vscode-win32-x64-inno-updater', task.series(copyInnoUpdater('x64'), updateIcon(path.join(buildPath('x64'), 'tools', 'inno_updater.exe'))))
+);
+task.task(
+	task.define(
+		'vscode-win32-arm64-inno-updater',
+		task.series(copyInnoUpdater('arm64'), updateIcon(path.join(buildPath('arm64'), 'tools', 'inno_updater.exe')))
+	)
+);

@@ -44,7 +44,7 @@ export async function watchBuild(directory: string, build: (changes: string[]) =
 					return;
 				}
 				const parts = name.split(path.sep);
-				if (parts.includes('node_modules') || parts.includes('.git') || (client && ['cli', 'extensions', 'resources'].includes(parts[0]))) {
+				if (parts.includes('node_modules') || parts.includes('.git') || (client && (parts[1] === 'dist' || ['cli', 'extensions', 'resources'].includes(parts[0])))) {
 					return;
 				}
 				const file = path.join(root, name);

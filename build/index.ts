@@ -8,10 +8,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from 'node:util';
 import { getGitCommitDate } from './lib/date.ts';
+import { moduleRoots } from './client/layout.ts';
 import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './client/transpile.ts';
 
 const STATE_SCHEMA = 2;
-const BUILD_RECIPE = 5;
+const BUILD_RECIPE = 6;
 const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
@@ -347,8 +348,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isGlobalBuildInput(filePath: string): boolean {
 	return filePath.startsWith('build/')
-		|| filePath === 'build/config/tsconfig.json'
-		|| filePath === 'build/config/tsconfig.base.json'
+		|| /^src\/[^/]+\/(?:package|tsconfig)\.json$/.test(filePath)
 		|| filePath === 'package.json'
 		|| filePath === 'bun.lock'
 		|| filePath === 'bunfig.toml';
@@ -369,11 +369,15 @@ function fullPlan(reason: string, changedPaths: readonly string[], clientOnly: b
 }
 
 async function getOutputStatus(repoRoot: string): Promise<OutputStatus> {
-	const [client, extensions] = await Promise.all([
+	const [client, extensions, ...components] = await Promise.all([
 		pathExists(path.join(repoRoot, 'out', 'main.js')),
 		pathExists(path.join(repoRoot, 'src/extensions', 'configuration-editing', 'out', 'configurationEditingMain.js')),
+		...[...moduleRoots.keys()].map(async name => {
+			const workspace = path.join(repoRoot, 'src', name);
+			return await pathExists(path.join(workspace, 'dist')) || !await pathExists(path.join(workspace, 'package.json'));
+		}),
 	]);
-	return { client, extensions };
+	return { client: client && components.every(Boolean), extensions };
 }
 
 function validateSelectedOutputs(plan: BuildFastPlan, outputs: OutputStatus): void {

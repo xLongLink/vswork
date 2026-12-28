@@ -5,7 +5,7 @@ cp -a ../VSCode-linux-x64 "$root/opt/vswork"
 chmod 4755 "$root/opt/vswork/chrome-sandbox"
 ln -s /opt/vswork/bin/work "$root/usr/bin/work"
 cp src/resources/linux/code.png "$root/usr/share/pixmaps/vswork.png"
-sed -e 's/@@NAME_LONG@@/VSWork/g;s/@@NAME@@/work/g;s|@@EXEC@@|/opt/vswork/work|g;s/@@ICON@@/vswork/g;s/@@DESKTOP_NAME@@/io.github.sau1707.vswork/g' build/packaging/linux/code.desktop > "$root/usr/share/applications/io.github.sau1707.vswork.desktop"
+sed -e 's/@@NAME_LONG@@/VSWork/g;s/@@NAME@@/work/g;s|@@EXEC@@|/opt/vswork/work|g;s/@@ICON@@/vswork/g;s/@@DESKTOP_NAME@@/io.github.sau1707.vswork/g' src/desktop/packaging/linux/code.desktop > "$root/usr/share/applications/io.github.sau1707.vswork.desktop"
 cat > "$root/DEBIAN/control" <<EOF
 Package: vswork
 Version: $(bun -p 'require("./package.json").version')-${VSWORK_VERSION:-0}
