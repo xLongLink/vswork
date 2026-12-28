@@ -227,12 +227,72 @@ enum Owner {
 	ExportList,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Escape {
-	No,
-	Yes,
-	/// A direct call of a function declared in this module (or a parameter, or a local).
-	Call(SymbolId),
+#[derive(Serialize)]
+enum Base {
+	Symbol(usize),
+	Global(String),
+	Value,
+	Unknown,
+}
+#[derive(Serialize)]
+struct ExpressionRoot(Base, Option<String>, bool, bool);
+#[derive(Serialize)]
+enum Receiver {
+	This,
+	Symbol(usize),
+}
+#[derive(Serialize)]
+enum Context {
+	Function(bool, bool),
+	Decorator,
+	Field,
+	Guard(String),
+}
+#[derive(Serialize)]
+#[serde(tag = "kind")]
+enum Operation {
+	Read {
+		symbol: usize,
+		value: bool,
+		argument: bool,
+	},
+	Call {
+		callee: ExpressionRoot,
+		name: Option<String>,
+		method: Option<String>,
+		receiver: Option<ExpressionRoot>,
+		member: Option<(Receiver, String)>,
+
+		literal: bool,
+		arguments: Vec<Option<ExpressionRoot>>,
+	},
+	New {
+		callee: ExpressionRoot,
+		arguments: Vec<Option<ExpressionRoot>>,
+	},
+	Assign {
+		symbol: Option<usize>,
+	},
+	Write {
+		object: ExpressionRoot,
+	},
+	Private {
+		object: ExpressionRoot,
+	},
+	Delete {
+		object: Option<ExpressionRoot>,
+	},
+	Extends {
+		base: ExpressionRoot,
+	},
+	Tag {
+		tag: ExpressionRoot,
+	},
+	Await,
+	Import,
+	Decorator,
+	StaticBlock,
+	OtherWrite,
 }
 
 #[derive(Serialize)]
@@ -242,7 +302,7 @@ enum DeclarationName {
 }
 
 type ValueUse = (u32, Option<Box<str>>);
-type LexicalSymbol<'a> = (Option<&'a str>, Option<u32>, Vec<u32>, Vec<ValueUse>);
+type LexicalSymbol<'a> = (usize, Option<&'a str>, Option<u32>, Vec<u32>, Vec<ValueUse>);
 type DeclarationLayout = (String, Vec<(Box<str>, u32)>, Vec<u32>);
 
 #[derive(Serialize)]
@@ -254,13 +314,6 @@ struct ScopeInput<'a> {
 	receivers: Vec<(u32, Option<&'a str>)>,
 	local_exports: Vec<(String, String)>,
 	exports: Vec<(String, ExportTarget)>,
-}
-
-#[derive(Deserialize)]
-struct Layout {
-	ranges: Vec<(u32, Option<u32>, Option<u32>)>,
-	decls: Vec<DeclarationLayout>,
-	locals: Vec<Vec<u32>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -348,164 +401,16 @@ fn runtime_names(decl: &Declaration) -> Option<Vec<String>> {
 	}
 }
 
-/// Methods of `Object` that change their first argument.
-const OBJECT_MUTATORS: &[&str] = &[
-	"assign",
-	"defineProperty",
-	"defineProperties",
-	"setPrototypeOf",
-	"freeze",
-	"seal",
-	"preventExtensions",
-];
-
-/// Whether a callee is a method of `Object` that changes its first argument.
-fn is_object_mutator(callee: &Expression) -> bool {
-	matches!(callee, Expression::StaticMemberExpression(m)
-		if matches!(&m.object, Expression::Identifier(o) if o.name == "Object")
-			&& OBJECT_MUTATORS.contains(&m.property.name.as_str()))
-}
-
-/// Whether a call changes an object through a method of `Object`: not when the object is a
-/// literal created for the call, as in `Object.freeze({ ... })`.
-fn changes_object(c: &CallExpression) -> bool {
-	is_object_mutator(&c.callee)
-		&& !matches!(
-			c.arguments
-				.first()
-				.and_then(|a| a.as_expression())
-				.map(|e| e.get_inner_expression()),
-			Some(Expression::ObjectExpression(_) | Expression::ArrayExpression(_))
-		)
-}
-
-/// Calls at load time that are known not to have observable global side effects: JavaScript
-/// built-ins, and the functions and objects the configuration declares pure.
-fn is_pure_callee(callee: &Expression, config: &Config) -> bool {
+fn callee_name<'a>(callee: &'a Expression<'_>) -> Option<&'a str> {
 	match callee {
-		Expression::Identifier(id) => {
-			let name = id.name.as_str();
-			matches!(
-				name,
-				"Symbol" | "Number" | "String" | "Boolean" | "parseInt" | "parseFloat"
-			) || config.is_pure_function(name)
-		}
+		Expression::Identifier(id) => Some(id.name.as_str()),
 		Expression::StaticMemberExpression(m) => match &m.object {
-			Expression::Identifier(o) => {
-				let name = o.name.as_str();
-				(matches!(
-					name,
-					"Object" | "Math" | "JSON" | "Array" | "Number" | "String" | "Date"
-				) || config.is_pure_object(name))
-					&& !OBJECT_MUTATORS.contains(&m.property.name.as_str())
-			}
-			_ => false,
+			Expression::Identifier(id) => Some(id.name.as_str()),
+			_ => None,
 		},
-		_ => false,
+		_ => None,
 	}
 }
-
-/// Globals whose functions do not mutate shared state.
-const PURE_GLOBALS: &[&str] = &[
-	"Symbol",
-	"Object",
-	"Math",
-	"JSON",
-	"Array",
-	"Number",
-	"String",
-	"Boolean",
-	"BigInt",
-	"Date",
-	"RegExp",
-	"Promise",
-	"Map",
-	"Set",
-	"WeakMap",
-	"WeakSet",
-	"Error",
-	"TypeError",
-	"parseInt",
-	"parseFloat",
-	"isNaN",
-	"isFinite",
-	"encodeURIComponent",
-	"decodeURIComponent",
-	"Intl",
-	"TextEncoder",
-	"TextDecoder",
-	"URL",
-	"URLSearchParams",
-	"Uint8Array",
-	"Uint16Array",
-	"Uint32Array",
-	"Int32Array",
-	"Float64Array",
-	"ArrayBuffer",
-	"DataView",
-	"console",
-	"crypto",
-	"performance",
-];
-
-/// Methods that do not mutate their receiver or shared state, on any receiver.
-const PURE_METHODS: &[&str] = &[
-	"bind",
-	"indexOf",
-	"lastIndexOf",
-	"includes",
-	"startsWith",
-	"endsWith",
-	"slice",
-	"substring",
-	"substr",
-	"split",
-	"join",
-	"map",
-	"filter",
-	"find",
-	"findIndex",
-	"some",
-	"every",
-	"reduce",
-	"concat",
-	"toString",
-	"toLowerCase",
-	"toUpperCase",
-	"trim",
-	"trimStart",
-	"trimEnd",
-	"replace",
-	"replaceAll",
-	"match",
-	"matchAll",
-	"test",
-	"exec",
-	"charCodeAt",
-	"codePointAt",
-	"charAt",
-	"padStart",
-	"padEnd",
-	"repeat",
-	"keys",
-	"values",
-	"entries",
-	"has",
-	"get",
-	"at",
-	"flat",
-	"flatMap",
-	"localeCompare",
-	"normalize",
-	"toFixed",
-	"getTime",
-	"now",
-	"randomUUID",
-	"getRandomValues",
-	"fromCharCode",
-	"isArray",
-	"freeze",
-];
 
 fn is_literal(e: &Expression) -> bool {
 	match e {
@@ -531,8 +436,18 @@ fn object_literal<'b, 'a>(
 		Expression::ParenthesizedExpression(x) => object_literal(&x.expression, config),
 		// `Object.freeze` and the like return their argument.
 		Expression::CallExpression(c)
-			if (is_pure_callee(&c.callee, config) || is_object_mutator(&c.callee))
-				&& c.arguments.len() == 1 =>
+			if c.arguments.len() == 1
+				&& callee_name(&c.callee).is_some_and(|name| {
+					let policy = &config.settings.pure;
+					match &c.callee {
+						Expression::StaticMemberExpression(m) => {
+							name == "Object"
+								|| (policy.objects.contains(name)
+									&& !policy.mutators.contains(m.property.name.as_str()))
+						}
+						_ => policy.functions.contains(name),
+					}
+				}) =>
 		{
 			match c.arguments.first() {
 				Some(Argument::ObjectExpression(o)) => Some(o),
@@ -684,15 +599,12 @@ fn memberize(
 	declarations: &mut Vec<DeclarationName>,
 	parent: u32,
 	members: Vec<Member>,
-	gates: &mut HashMap<u32, String>,
+
 	spans: &mut Vec<MemberSpan>,
 ) {
 	for m in members {
 		let child = declarations.len() as u32;
 		let instance = m.kind == MemberKind::Instance;
-		if instance {
-			gates.insert(child, m.name.clone());
-		}
 		declarations.push(DeclarationName::Member(parent, m.name, instance));
 		spans.push((
 			m.span.start,
@@ -789,7 +701,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	let body = &program.body;
 	let mut owners = vec![Owner::Skip; body.len()];
 	let mut declarations = vec![DeclarationName::Root(vec!["<init>".into()])];
-	let mut gates = HashMap::new();
+
 	let mut member_spans: Vec<MemberSpan> = Vec::new();
 	let push_spec = |facts: &mut FileFacts, specifier: String, type_only: bool| -> u32 {
 		facts.specs.push(ImportSpec {
@@ -926,13 +838,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 					if let ExportDefaultDeclarationKind::ClassDeclaration(c) = &d.declaration {
 						let mut members = Vec::new();
 						class_members(c, &mut members);
-						memberize(
-							&mut declarations,
-							idx,
-							members,
-							&mut gates,
-							&mut member_spans,
-						);
+						memberize(&mut declarations, idx, members, &mut member_spans);
 					}
 				}
 			}
@@ -961,7 +867,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 								&mut declarations,
 								idx,
 								member_list(decl, config),
-								&mut gates,
 								&mut member_spans,
 							);
 						}
@@ -973,6 +878,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	}
 
 	let mut symbols = Vec::new();
+	let mut tracked = vec![false; scoping.symbols_len()];
 	let mut ids = Vec::new();
 	let root = scoping.root_scope_id();
 	for scope in std::iter::once(root).chain(namespace_scopes) {
@@ -1005,8 +911,11 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				};
 				references.push((span.start, member));
 			}
-			ids.push(sym);
-			symbols.push((name, binding, declarations, references));
+			if binding.is_none() {
+				tracked[sym.index()] = true;
+				ids.push(sym);
+			}
+			symbols.push((sym.index(), name, binding, declarations, references));
 		}
 	}
 	let mut receivers = Vec::new();
@@ -1027,125 +936,21 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		receivers.push((span.start, property));
 	}
 	let count = declarations.len();
-	let layout: Layout = extract(
-		ScopeInput {
-			statements: body
-				.iter()
-				.zip(&owners)
-				.map(|(stmt, &owner)| {
-					let span = stmt.span();
-					(span.start, span.end, owner)
-				})
-				.collect(),
-			members: member_spans,
-			declarations,
-			symbols,
-			receivers,
-			local_exports,
-			exports,
-		},
-		&[],
-	)?;
-	anyhow::ensure!(
-		layout.decls.len() == count && layout.locals.len() == ids.len(),
-		"incomplete lexical bindings for {path}"
-	);
-	let at = |pos: u32| {
-		let i = layout.ranges.partition_point(|r| r.0 <= pos);
-		i.checked_sub(1).map(|i| layout.ranges[i])
-	};
-	let node_at = |pos| at(pos)?.2;
-	let statement_at = |pos| at(pos)?.1;
-	let locals_of: HashMap<SymbolId, Vec<u32>> = ids
-		.into_iter()
-		.zip(layout.locals)
-		.filter(|(_, locals)| !locals.is_empty())
-		.collect();
-	facts.decls = layout
-		.decls
-		.into_iter()
-		.map(|(key, members, children)| Decl {
-			key,
-			members,
-			children,
-			..Decl::default()
-		})
-		.collect();
-
-	// Whether an effect on an expression (calling it or assigning to it) can be observed outside
-	// this module: its root is an import or an unknown global. Methods of local values and literals
-	// stay local. Calls of local functions depend on what those functions do.
-	let escapes = |e: &Expression| -> Escape {
-		let mut cur = e;
-		let mut called_directly = true;
-		loop {
-			match cur {
-				Expression::StaticMemberExpression(m) => cur = &m.object,
-				Expression::ComputedMemberExpression(m) => cur = &m.object,
-				Expression::PrivateFieldExpression(m) => cur = &m.object,
-				Expression::CallExpression(c) => cur = &c.callee,
-				Expression::ParenthesizedExpression(p) => cur = &p.expression,
-				Expression::TSAsExpression(x) => cur = &x.expression,
-				Expression::TSSatisfiesExpression(x) => cur = &x.expression,
-				Expression::TSNonNullExpression(x) => cur = &x.expression,
-				Expression::Identifier(id) => {
-					let symbol = id
-						.reference_id
-						.get()
-						.and_then(|r| scoping.get_reference(r).symbol_id());
-					return match symbol {
-						Some(sym) if binding_by_symbol.contains_key(&sym) => Escape::Yes,
-						Some(sym) if called_directly => Escape::Call(sym),
-						Some(_) => Escape::No,
-						None if PURE_GLOBALS.contains(&id.name.as_str()) => Escape::No,
-						None => Escape::Yes,
-					};
-				}
-				// Immediately invoked functions: their bodies are analyzed as load-time code.
-				Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
-					return Escape::No;
-				}
-				Expression::ThisExpression(_)
-				| Expression::ArrayExpression(_)
-				| Expression::ObjectExpression(_)
-				| Expression::NewExpression(_) => return Escape::No,
-				Expression::StringLiteral(_)
-				| Expression::TemplateLiteral(_)
-				| Expression::NumericLiteral(_)
-				| Expression::RegExpLiteral(_) => return Escape::No,
-				_ => return Escape::Yes,
-			}
-			called_directly = false;
-		}
-	};
-	// Whether changing an expression or its members (assigning, updating, or changing it with a
-	// method of `Object`) can be observed outside this module: as for calling it, and also when it
-	// is a global or a member of one, pure or not. Calling `console.log` changes nothing, but
-	// assigning it, `Error.stackTraceLimit` or `Array.prototype.last` changes what every module
-	// that uses them does. What a pure global's method returns is taken as a new value: changing
-	// `Object.create(proto)` stays local.
-	let write_escapes = |e: &Expression| -> Escape {
-		let mut cur = e;
-		loop {
-			match cur {
-				Expression::StaticMemberExpression(m) => cur = &m.object,
-				Expression::ComputedMemberExpression(m) => cur = &m.object,
-				Expression::ParenthesizedExpression(p) => cur = &p.expression,
-				Expression::TSAsExpression(x) => cur = &x.expression,
-				Expression::TSSatisfiesExpression(x) => cur = &x.expression,
-				Expression::TSNonNullExpression(x) => cur = &x.expression,
-				Expression::Identifier(id)
-					if id
-						.reference_id
-						.get()
-						.and_then(|r| scoping.get_reference(r).symbol_id())
-						.is_none() =>
-				{
-					return Escape::Yes;
-				}
-				_ => return escapes(e),
-			}
-		}
+	let scope = ScopeInput {
+		statements: body
+			.iter()
+			.zip(&owners)
+			.map(|(stmt, &owner)| {
+				let span = stmt.span();
+				(span.start, span.end, owner)
+			})
+			.collect(),
+		members: member_spans,
+		declarations,
+		symbols,
+		receivers,
+		local_exports,
+		exports,
 	};
 	// `if (DEBUG_FLAG)` blocks guarded by a top-level `const DEBUG_FLAG = false` never run.
 	let false_consts: Vec<&str> = body
@@ -1182,24 +987,13 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 	};
 
-	// A function that may run while its enclosing code runs: immediately invoked, or passed as an
-	// argument to a call that runs (such as `list.forEach(x => register(x))`).
-	let runs_at_load = |function: oxc_syntax::node::NodeId, deferred: &[bool]| -> bool {
-		if is_iife(function) {
-			return true;
-		}
-		let up = nodes.parent_id(function);
-		match nodes.get_node(up).kind() {
-			AstKind::CallExpression(_) | AstKind::NewExpression(_) => !deferred[up.index()],
-			_ => false,
-		}
-	};
-
 	// One pass over all nodes: TypeScript-only spans to leave out of the hashes, load-time side
 	// effects, property name uses, dynamic imports, path strings, injected globals and test counts.
 	// Node ids are assigned in traversal order, so a parent is always visited before its children.
 	let mut excluded: Vec<Span> = Vec::new();
-	let mut deferred = vec![false; nodes.len()];
+	let mut contexts = Vec::new();
+	let mut context = vec![0; nodes.len()];
+	let mut operations = Vec::new();
 	let mut segments = Vec::new();
 	let mut path_strings: Vec<(u32, String)> = Vec::new();
 	let mut root_paths: Vec<(u32, String)> = Vec::new();
@@ -1209,17 +1003,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	let mut dynamic: Vec<(u32, String)> = Vec::new();
 	let mut globals: Vec<(u32, String)> = Vec::new();
 	let mut uses: Vec<(u32, String)> = Vec::new();
-	// What the code of each declaration or member does when it runs later (function bodies,
-	// constructors, methods): effects outside the module, and the local functions and members it
-	// calls. A class's own code is its constructor, instance fields and superclass, which is what
-	// constructing it runs; its methods are members.
-	let mut escaping = vec![false; facts.decls.len()];
-	let mut local_calls: Vec<Vec<SymbolId>> = vec![Vec::new(); facts.decls.len()];
-	let mut member_calls: Vec<Vec<u32>> = vec![Vec::new(); facts.decls.len()];
-	// Calls of local functions and members at load time, by the declaration making them.
-	let mut load_calls: Vec<(usize, SymbolId)> = Vec::new();
-	let mut load_member_calls: Vec<(usize, Vec<u32>)> = Vec::new();
-	let debug_effects = std::env::var_os("RIPPLE_EFFECT_DEBUG").is_some();
 	let is_mutable = |sym: SymbolId| {
 		let flags = scoping.symbol_flags(sym);
 		flags.contains(SymbolFlags::FunctionScopedVariable)
@@ -1231,107 +1014,70 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			.get()
 			.and_then(|r| scoping.get_reference(r).symbol_id())
 	};
-	// The module state that mutating `object` (or its `property`) changes: the member it names,
-	// if the root declaration has one, or else the root declaration if it is a variable. Calling
-	// a method of a class or function is not taken as mutating it.
-	let state_of = |facts: &FileFacts, object: &Expression, property: Option<&str>| -> Vec<u32> {
-		let mut cur = object;
-		let mut first = property.map(str::to_owned);
-		let root = loop {
+	let computed_key = |e: &Expression| match e {
+		Expression::StringLiteral(s) => Some(js_str(&s.value)),
+		_ => None,
+	};
+	// Extract the lexical base and the property nearest it for nested accesses.
+	let access = |e: &Expression, mut property: Option<String>| {
+		let mut cur = e;
+		let mut indirect = false;
+		let base = loop {
 			match cur {
 				Expression::StaticMemberExpression(m) => {
-					first = Some(m.property.name.as_str().to_owned());
+					property = Some(m.property.name.as_str().to_owned());
 					cur = &m.object;
 				}
 				Expression::ComputedMemberExpression(m) => {
-					first = match &m.expression {
-						Expression::StringLiteral(s) => Some(js_str(&s.value)),
-						_ => None,
-					};
+					property = computed_key(&m.expression);
 					cur = &m.object;
 				}
 				Expression::PrivateFieldExpression(m) => {
-					first = None;
+					property = None;
+					indirect = true;
 					cur = &m.object;
 				}
 				Expression::CallExpression(c) => {
-					first = None;
+					property = None;
+					indirect = true;
 					cur = &c.callee;
 				}
 				Expression::ParenthesizedExpression(p) => cur = &p.expression,
 				Expression::TSAsExpression(x) => cur = &x.expression,
 				Expression::TSSatisfiesExpression(x) => cur = &x.expression,
 				Expression::TSNonNullExpression(x) => cur = &x.expression,
-				Expression::Identifier(id) => break id,
-				_ => return Vec::new(),
+				Expression::Identifier(id) => {
+					break symbol_of(id).map_or_else(
+						|| Base::Global(id.name.as_str().to_owned()),
+						|s| Base::Symbol(s.index()),
+					);
+				}
+				Expression::ArrowFunctionExpression(_)
+				| Expression::FunctionExpression(_)
+				| Expression::ThisExpression(_)
+				| Expression::ArrayExpression(_)
+				| Expression::ObjectExpression(_)
+				| Expression::NewExpression(_)
+				| Expression::StringLiteral(_)
+				| Expression::TemplateLiteral(_)
+				| Expression::NumericLiteral(_)
+				| Expression::RegExpLiteral(_) => break Base::Value,
+				_ => break Base::Unknown,
 			}
 		};
-		let Some(sym) = symbol_of(root) else {
-			return Vec::new();
-		};
-		let Some(locals) = locals_of.get(&sym) else {
-			return Vec::new();
-		};
-		let variable = scoping.symbol_flags(sym).intersects(SymbolFlags::Variable);
-		locals
-			.iter()
-			.filter_map(|&t| {
-				let members = &facts.decls[t as usize].members;
-				let member = first
-					.as_deref()
-					.and_then(|p| members.binary_search_by(|(n, _)| (**n).cmp(p)).ok());
-				match member {
-					Some(i) => Some(members[i].1),
-					None => variable.then_some(t),
-				}
-			})
+		ExpressionRoot(
+			base,
+			property,
+			matches!(e, Expression::Identifier(_)),
+			indirect,
+		)
+	};
+	let root_of = |e: &Expression| access(e, None);
+	let arguments = |args: &[Argument]| {
+		args.iter()
+			.map(|a| a.as_expression().map(root_of))
 			.collect()
 	};
-	// The members a call runs: `X.name(...)` where `X` is a local declaration with a member of
-	// that name, or `this.name(...)` in a class or object literal with one.
-	let called_members = |facts: &FileFacts, callee: &Expression, pos: u32| -> Vec<u32> {
-		let Expression::StaticMemberExpression(m) = callee.get_inner_expression() else {
-			return Vec::new();
-		};
-		let name = m.property.name.as_str();
-		let named = |p: u32| {
-			let members = &facts.decls[p as usize].members;
-			members
-				.binary_search_by(|(n, _)| (**n).cmp(name))
-				.ok()
-				.map(|i| members[i].1)
-		};
-		match m.object.get_inner_expression() {
-			Expression::Identifier(id) => symbol_of(id)
-				.and_then(|sym| locals_of.get(&sym))
-				.into_iter()
-				.flatten()
-				.filter_map(|&p| named(p))
-				.collect(),
-			Expression::ThisExpression(_) => {
-				let Some(p) = statement_at(pos).filter(|&d| d != 0) else {
-					return Vec::new();
-				};
-
-				facts.decls[p as usize]
-					.children
-					.iter()
-					.copied()
-					.filter(|&c| gates.get(&c).is_some_and(|n| n == name))
-					.chain(named(p))
-					.collect()
-			}
-			_ => Vec::new(),
-		}
-	};
-	// The first position of order-relevant load-time code in each declaration or member, or
-	// `u32::MAX` if it has none.
-	let mut order_pos = vec![u32::MAX; facts.decls.len()];
-	// Module state depends on the load-time code that writes or mutates it, as (state, writer).
-	let mut writes: Vec<(u32, u32)> = Vec::new();
-	// Load-time reads of top-level constants, as (position, symbol): order-relevant if load-time
-	// code changes what they hold.
-	let mut state_reads: Vec<(u32, SymbolId)> = Vec::new();
 	let is_function = |sym: SymbolId| {
 		scoping.symbol_flags(sym).contains(SymbolFlags::Function)
 			|| matches!(nodes.get_node(scoping.symbol_declaration(sym)).kind(),
@@ -1340,40 +1086,66 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 				Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_))
 			))
 	};
-	// Module state that the function bodies (and constructors) of each declaration mutate. It
-	// depends on the load-time code that calls them.
-	let mut mutated_by: Vec<Vec<u32>> = vec![Vec::new(); facts.decls.len()];
+	let variables = ids
+		.iter()
+		.map(|&sym| {
+			(
+				sym.index(),
+				scoping.symbol_flags(sym).intersects(SymbolFlags::Variable),
+				is_mutable(sym),
+				is_function(sym),
+			)
+		})
+		.collect();
 	for node in nodes.iter() {
 		let id = node.id();
 		let kind = node.kind();
 		if id.index() != 0 {
 			let parent = nodes.parent_id(id);
-			debug_assert!(parent.index() < id.index());
-			// Code that runs later than module load: function bodies, instance field initializers,
-			// and member or parameter decorators, which only annotate their class.
-			let d = deferred[parent.index()]
-				|| match (nodes.get_node(parent).kind(), kind) {
-					(AstKind::Class(_), _) => false,
-					(_, AstKind::Decorator(_)) => true,
-					(AstKind::Function(_) | AstKind::ArrowFunctionExpression(_), _) => {
-						!runs_at_load(parent, &deferred)
+			let inherited = context[parent.index()];
+			let boundary = match (nodes.get_node(parent).kind(), kind) {
+				(AstKind::Class(_), _) => None,
+				(_, AstKind::Decorator(_)) => Some(Context::Decorator),
+				(AstKind::Function(_) | AstKind::ArrowFunctionExpression(_), _) => {
+					Some(Context::Function(
+						is_iife(parent),
+						matches!(
+							nodes.parent_kind(parent),
+							AstKind::CallExpression(_) | AstKind::NewExpression(_)
+						),
+					))
+				}
+				(AstKind::PropertyDefinition(p), _)
+					if !p.r#static && kind.span().start >= p.key.span().end =>
+				{
+					Some(Context::Field)
+				}
+				(AstKind::AccessorProperty(p), _)
+					if !p.r#static && kind.span().start >= p.key.span().end =>
+				{
+					Some(Context::Field)
+				}
+				(AstKind::IfStatement(i), _)
+					if kind.span().start >= i.test.span().end
+						&& i.alternate
+							.as_ref()
+							.is_none_or(|a| kind.span().start < a.span().start) =>
+				{
+					match &i.test {
+						Expression::Identifier(t) => {
+							Some(Context::Guard(t.name.as_str().to_owned()))
+						}
+						_ => None,
 					}
-					(AstKind::PropertyDefinition(p), _) if !p.r#static => {
-						kind.span().start >= p.key.span().end
-					}
-					(AstKind::AccessorProperty(p), _) if !p.r#static => {
-						kind.span().start >= p.key.span().end
-					}
-					(AstKind::IfStatement(i), _) => {
-						matches!(&i.test, Expression::Identifier(t) if false_consts.contains(&t.name.as_str()))
-							&& kind.span().start >= i.test.span().end
-							&& i.alternate
-								.as_ref()
-								.is_none_or(|a| kind.span().start < a.span().start)
-					}
-					_ => false,
-				};
-			deferred[id.index()] = d;
+				}
+				_ => None,
+			};
+			context[id.index()] = if let Some(boundary) = boundary {
+				contexts.push((inherited, boundary));
+				contexts.len()
+			} else {
+				inherited
+			};
 		}
 		match kind {
 			AstKind::TSTypeAnnotation(_)
@@ -1537,283 +1309,123 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 			}
 			_ => {}
 		}
-		if !deferred[id.index()] {
-			// Module evaluation order matters for statements that run code with effects or read
-			// mutable module state at load time.
-			let relevant = match kind {
-				AstKind::CallExpression(c) => {
-					changes_object(c)
-						|| (!is_pure_callee(&c.callee, config)
-							&& !matches!(&c.callee, Expression::StaticMemberExpression(m) if PURE_METHODS.contains(&m.property.name.as_str())))
-				}
-				AstKind::IdentifierReference(r) => {
-					symbol_of(r).is_some_and(|sym| locals_of.contains_key(&sym) && is_mutable(sym))
-				}
-				AstKind::UnaryExpression(u) => u.operator == UnaryOperator::Delete,
-				AstKind::NewExpression(_)
-				| AstKind::AssignmentExpression(_)
-				| AstKind::UpdateExpression(_)
-				| AstKind::AwaitExpression(_)
-				| AstKind::TaggedTemplateExpression(_)
-				| AstKind::Decorator(_)
-				| AstKind::StaticBlock(_) => true,
-				_ => false,
-			};
-			if relevant {
-				let pos = kind.span().start;
-				if let Some(n) = node_at(pos).filter(|&n| n != 0) {
-					order_pos[n as usize] = order_pos[n as usize].min(pos);
-				}
-			}
-			if let AstKind::IdentifierReference(r) = kind {
+		let op = match kind {
+			AstKind::IdentifierReference(r) => {
+				let Some(sym) = symbol_of(r).filter(|s| tracked[s.index()]) else {
+					continue;
+				};
 				let value = r
 					.reference_id
 					.get()
 					.is_some_and(|rid| scoping.get_reference(rid).flags().is_value());
-				if let Some(sym) = symbol_of(r).filter(|s| value && locals_of.contains_key(s)) {
-					if !is_mutable(sym) {
-						state_reads.push((r.span.start, sym));
-					}
-					// A local function passed to a call at load time may run then, like the function
-					// expressions that load-time calls receive: `[1].map(write)`.
-					let argument = match nodes.parent_kind(id) {
-						AstKind::CallExpression(c) => c.callee.span() != r.span,
-						AstKind::NewExpression(n) => n.callee.span() != r.span,
-						_ => false,
-					};
-					let owner = statement_at(r.span.start).map(|d| d as usize);
-					if let (true, Some(owner)) = (argument && is_function(sym), owner) {
-						load_calls.push((owner, sym));
-					}
+				let argument = match nodes.parent_kind(id) {
+					AstKind::CallExpression(c) => c.callee.span() != r.span,
+					AstKind::NewExpression(n) => n.callee.span() != r.span,
+					_ => false,
+				};
+				Operation::Read {
+					symbol: sym.index(),
+					value,
+					argument,
 				}
 			}
-		}
-		// Module state this node writes or mutates: assignments, updates and deletes, methods that
-		// may mutate their receiver, and values passed to calls that may mutate them.
-		let assigned = |t: &IdentifierReference| -> Vec<u32> {
-			symbol_of(t)
-				.and_then(|sym| locals_of.get(&sym))
-				.cloned()
-				.unwrap_or_default()
-		};
-		let computed_key = |e: &Expression| match e {
-			Expression::StringLiteral(s) => Some(js_str(&s.value)),
-			_ => None,
-		};
-		let arguments = |facts: &FileFacts, args: &[Argument]| -> Vec<u32> {
-			args.iter()
-				.filter_map(|a| a.as_expression())
-				.flat_map(|e| state_of(facts, e, None))
-				.collect()
-		};
-		let mutated: Vec<u32> = match kind {
+			AstKind::CallExpression(c) => {
+				let (method, receiver) = match &c.callee {
+					Expression::StaticMemberExpression(m) => (
+						Some(m.property.name.as_str().to_owned()),
+						Some(root_of(&m.object)),
+					),
+					_ => (None, None),
+				};
+				let member = match c.callee.get_inner_expression() {
+					Expression::StaticMemberExpression(m) => {
+						match m.object.get_inner_expression() {
+							Expression::ThisExpression(_) => Some(Receiver::This),
+							Expression::Identifier(id) => {
+								symbol_of(id).map(|sym| Receiver::Symbol(sym.index()))
+							}
+							_ => None,
+						}
+						.map(|r| (r, m.property.name.as_str().to_owned()))
+					}
+					_ => None,
+				};
+				Operation::Call {
+					callee: root_of(&c.callee),
+					name: callee_name(&c.callee).map(str::to_owned),
+					method,
+					receiver,
+					member,
+
+					literal: matches!(
+						c.arguments
+							.first()
+							.and_then(|a| a.as_expression())
+							.map(|e| e.get_inner_expression()),
+						Some(Expression::ObjectExpression(_) | Expression::ArrayExpression(_))
+					),
+					arguments: arguments(&c.arguments),
+				}
+			}
+			AstKind::NewExpression(n) => Operation::New {
+				callee: root_of(&n.callee),
+				arguments: arguments(&n.arguments),
+			},
 			AstKind::AssignmentExpression(a) => match &a.left {
-				AssignmentTarget::AssignmentTargetIdentifier(t) => assigned(t),
-				AssignmentTarget::StaticMemberExpression(m) => {
-					state_of(&facts, &m.object, Some(m.property.name.as_str()))
-				}
-				AssignmentTarget::ComputedMemberExpression(m) => {
-					state_of(&facts, &m.object, computed_key(&m.expression).as_deref())
-				}
-				AssignmentTarget::PrivateFieldExpression(m) => state_of(&facts, &m.object, None),
-				_ => Vec::new(),
+				AssignmentTarget::AssignmentTargetIdentifier(t) => Operation::Assign {
+					symbol: symbol_of(t).map(|s| s.index()),
+				},
+				AssignmentTarget::StaticMemberExpression(m) => Operation::Write {
+					object: access(&m.object, Some(m.property.name.as_str().to_owned())),
+				},
+				AssignmentTarget::ComputedMemberExpression(m) => Operation::Write {
+					object: access(&m.object, computed_key(&m.expression)),
+				},
+				AssignmentTarget::PrivateFieldExpression(m) => Operation::Private {
+					object: root_of(&m.object),
+				},
+				_ => Operation::OtherWrite,
 			},
 			AstKind::UpdateExpression(u) => match &u.argument {
-				SimpleAssignmentTarget::AssignmentTargetIdentifier(t) => assigned(t),
-				SimpleAssignmentTarget::StaticMemberExpression(m) => {
-					state_of(&facts, &m.object, Some(m.property.name.as_str()))
-				}
-				SimpleAssignmentTarget::ComputedMemberExpression(m) => {
-					state_of(&facts, &m.object, computed_key(&m.expression).as_deref())
-				}
-				_ => Vec::new(),
+				SimpleAssignmentTarget::AssignmentTargetIdentifier(t) => Operation::Assign {
+					symbol: symbol_of(t).map(|s| s.index()),
+				},
+				SimpleAssignmentTarget::StaticMemberExpression(m) => Operation::Write {
+					object: access(&m.object, Some(m.property.name.as_str().to_owned())),
+				},
+				SimpleAssignmentTarget::ComputedMemberExpression(m) => Operation::Write {
+					object: access(&m.object, computed_key(&m.expression)),
+				},
+				_ => Operation::OtherWrite,
 			},
 			AstKind::UnaryExpression(u) if u.operator == UnaryOperator::Delete => {
-				match &u.argument {
-					Expression::StaticMemberExpression(m) => {
-						state_of(&facts, &m.object, Some(m.property.name.as_str()))
-					}
-					Expression::ComputedMemberExpression(m) => {
-						state_of(&facts, &m.object, computed_key(&m.expression).as_deref())
-					}
-					_ => Vec::new(),
+				Operation::Delete {
+					object: matches!(
+						&u.argument,
+						Expression::StaticMemberExpression(_)
+							| Expression::ComputedMemberExpression(_)
+					)
+					.then(|| root_of(&u.argument)),
 				}
 			}
-			AstKind::CallExpression(c) if changes_object(c) => c
-				.arguments
-				.first()
-				.and_then(|a| a.as_expression())
-				.map_or_else(Vec::new, |e| state_of(&facts, e, None)),
-			AstKind::CallExpression(c) if !is_pure_callee(&c.callee, config) => match &c.callee {
-				Expression::StaticMemberExpression(m)
-					if PURE_METHODS.contains(&m.property.name.as_str()) =>
-				{
-					Vec::new()
+			AstKind::Class(c) => {
+				let Some(h) = &c.heritage else { continue };
+				Operation::Extends {
+					base: root_of(&h.expression),
 				}
-				Expression::StaticMemberExpression(m) => {
-					let mut s = state_of(&facts, &m.object, None);
-					s.extend(arguments(&facts, &c.arguments));
-					s
-				}
-				_ => arguments(&facts, &c.arguments),
+			}
+			AstKind::TaggedTemplateExpression(t) => Operation::Tag {
+				tag: root_of(&t.tag),
 			},
-			AstKind::NewExpression(n) if escapes(&n.callee) != Escape::No => {
-				arguments(&facts, &n.arguments)
-			}
-			_ => Vec::new(),
+			AstKind::AwaitExpression(_) => Operation::Await,
+			AstKind::ImportExpression(_) => Operation::Import,
+			AstKind::Decorator(_) => Operation::Decorator,
+			AstKind::StaticBlock(_) => Operation::StaticBlock,
+			_ => continue,
 		};
-		if !mutated.is_empty() {
-			let pos = kind.span().start;
-			if !deferred[id.index()] {
-				if let Some(writer) = node_at(pos) {
-					writes.extend(
-						mutated
-							.iter()
-							.filter(|&&l| l != writer)
-							.map(|&l| (l, writer)),
-					);
-				}
-			} else if let Some(n) = node_at(pos) {
-				mutated_by[n as usize].extend(mutated);
-			}
-		}
-		// Constructing a class runs the constructor of its superclass.
-		if let AstKind::Class(c) = kind {
-			if let (Some(heritage), Some(n)) = (&c.heritage, node_at(kind.span().start)) {
-				match escapes(&heritage.expression) {
-					Escape::Yes => escaping[n as usize] = true,
-					Escape::Call(sym) => local_calls[n as usize].push(sym),
-					Escape::No => {}
-				}
-			}
-		}
-		// Calling a member of a local declaration (`Registry.register(x)`) or of the enclosing
-		// class or object (`this.update()`) runs that member's code.
-		if let AstKind::CallExpression(c) = kind {
-			let pos = kind.span().start;
-			let targets = if is_pure_callee(&c.callee, config) {
-				Vec::new()
-			} else {
-				called_members(&facts, &c.callee, pos)
-			};
-			if !targets.is_empty() {
-				if deferred[id.index()] {
-					if let Some(n) = node_at(pos) {
-						member_calls[n as usize].extend(targets);
-					}
-				} else if let Some(d) = statement_at(pos) {
-					load_member_calls.push((d as usize, targets));
-				}
-				continue;
-			}
-		}
-		// Effects that can be observed outside this module. Effects on module-local state only
-		// reach other code through the declarations holding that state.
-		let escape = match kind {
-			AstKind::CallExpression(c) if changes_object(c) => {
-				match c
-					.arguments
-					.first()
-					.and_then(|a| a.as_expression())
-					.map(&write_escapes)
-				{
-					Some(Escape::Yes) => Escape::Yes,
-					_ => Escape::No,
-				}
-			}
-			AstKind::CallExpression(c) if is_pure_callee(&c.callee, config) => Escape::No,
-			AstKind::CallExpression(c) if matches!(&c.callee, Expression::StaticMemberExpression(m) if PURE_METHODS.contains(&m.property.name.as_str())) => {
-				Escape::No
-			}
-			AstKind::CallExpression(c) => escapes(&c.callee),
-			AstKind::NewExpression(n) => escapes(&n.callee),
-			AstKind::AssignmentExpression(a) => match &a.left {
-				AssignmentTarget::AssignmentTargetIdentifier(t) if symbol_of(t).is_none() => {
-					Escape::Yes
-				}
-				AssignmentTarget::AssignmentTargetIdentifier(_) => Escape::No,
-				AssignmentTarget::StaticMemberExpression(m) => write_escapes(&m.object),
-				AssignmentTarget::ComputedMemberExpression(m) => write_escapes(&m.object),
-				_ => Escape::Yes,
-			},
-			AstKind::UpdateExpression(u) => match &u.argument {
-				SimpleAssignmentTarget::AssignmentTargetIdentifier(t) if symbol_of(t).is_none() => {
-					Escape::Yes
-				}
-				SimpleAssignmentTarget::AssignmentTargetIdentifier(_) => Escape::No,
-				SimpleAssignmentTarget::StaticMemberExpression(m) => write_escapes(&m.object),
-				SimpleAssignmentTarget::ComputedMemberExpression(m) => write_escapes(&m.object),
-				_ => Escape::Yes,
-			},
-			AstKind::TaggedTemplateExpression(t) => escapes(&t.tag),
-			AstKind::AwaitExpression(_) | AstKind::ImportExpression(_) => Escape::Yes,
-			AstKind::UnaryExpression(u) if u.operator == UnaryOperator::Delete => Escape::Yes,
-			AstKind::Decorator(_) | AstKind::StaticBlock(_) if !deferred[id.index()] => Escape::Yes,
-			_ => Escape::No,
-		};
-		if escape == Escape::No {
-			continue;
-		}
-		let Some(owner) = statement_at(kind.span().start).map(|d| d as usize) else {
-			continue;
-		};
-		if deferred[id.index()] {
-			if let Some(n) = node_at(kind.span().start) {
-				match escape {
-					Escape::Yes => escaping[n as usize] = true,
-					Escape::Call(sym) => local_calls[n as usize].push(sym),
-					Escape::No => {}
-				}
-			}
-			continue;
-		}
-		let global = match escape {
-			Escape::Yes => true,
-			Escape::Call(sym) => {
-				load_calls.push((owner, sym));
-				false
-			}
-			Escape::No => false,
-		};
-		let effect = global;
-		facts.global_effects |= global;
-		if global && debug_effects {
-			let sp = kind.span();
-			let line = source[..sp.start as usize].matches('\n').count() + 1;
-			eprintln!(
-				"{path}:{line}: {}",
-				&source[sp.start as usize..(sp.end as usize).min(sp.start as usize + 100)]
-					.replace('\n', " ")
-			);
-		}
-		if effect && owner != 0 {
-			facts.decls[owner].pinned = true;
-		}
+		let span = kind.span();
+		operations.push((span.start, span.end, context[id.index()], op));
 	}
-
-	// Resolve lexical symbols before sending the local call graph to Bun.
-	for (d, syms) in local_calls.into_iter().enumerate() {
-		for sym in syms {
-			match locals_of.get(&sym) {
-				Some(targets) => member_calls[d].extend(targets),
-				None => escaping[d] = true,
-			}
-		}
-	}
-	let load_calls = load_calls
-		.into_iter()
-		.map(|(owner, sym)| (owner, locals_of.get(&sym).cloned()))
-		.chain(
-			load_member_calls
-				.into_iter()
-				.map(|(owner, targets)| (owner, Some(targets))),
-		)
-		.collect();
-	let state_reads = state_reads
-		.into_iter()
-		.filter_map(|(pos, sym)| Some((node_at(pos)?, pos, locals_of[&sym].as_slice())))
-		.collect();
-
 	excluded.sort_unstable_by_key(|s| (s.start, s.end));
 	let mut merged: Vec<Span> = Vec::with_capacity(excluded.len());
 	for s in excluded {
@@ -1827,40 +1439,18 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		i > 0 && pos < merged[i - 1].end
 	};
 
-	let add_all = |facts: &mut FileFacts, pos: u32, specifier: String, root: bool| {
-		if is_excluded(pos) {
-			return None;
-		}
-		let src = node_at(pos)?;
-		let spec = push_spec(facts, specifier, false);
-		facts.specs[spec as usize].root = root;
-		facts.decls[src as usize].refs.push(Ref::All(spec));
-		Some(spec)
-	};
+	let mut paths = Vec::new();
 	for (pos, specifier) in dynamic.into_iter().chain(path_strings) {
-		add_all(&mut facts, pos, specifier, false);
+		paths.push((pos, specifier, false, None));
 	}
 	for (pos, specifier) in root_paths {
-		add_all(&mut facts, pos, specifier, true);
+		paths.push((pos, specifier, true, None));
 	}
 	for (pos, folder, root, start, end) in data_folders {
-		if let Some(spec) = add_all(&mut facts, pos, folder, root) {
-			facts.specs[spec as usize].data = Some((start, end));
-		}
+		paths.push((pos, folder, root, Some((start, end))));
 	}
-	for (pos, name) in globals {
-		if let Some(src) = node_at(pos) {
-			facts.decls[src as usize]
-				.refs
-				.push(Ref::Global(name.into_boxed_str()));
-		}
-	}
-	let uses = uses
-		.into_iter()
-		.filter(|(pos, _)| !is_excluded(*pos))
-		.filter_map(|(pos, name)| Some((node_at(pos)?, name)))
-		.collect();
-
+	paths.retain(|(pos, ..)| !is_excluded(*pos));
+	uses.retain(|(pos, _)| !is_excluded(*pos));
 	let imported_origin = |spec: u32, imported: &Imported, member: Option<&str>| match imported {
 		Imported::Named(n) => TypeOrigin::Import {
 			spec,
@@ -1959,15 +1549,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		type_decls.push((exported, vec![origin]));
 	}
 	let mut classes = Vec::new();
-	let analyzed_class = |id: &IdentifierReference, member: Option<&str>| -> Option<Ref> {
-		let sym = symbol_of(id)?;
-		match binding_by_symbol.get(&sym) {
-			Some(&binding) => Some(Ref::Import {
-				binding,
-				member: member.map(Into::into),
-			}),
-			None => locals_of.get(&sym)?.first().map(|&d| Ref::Local(d)),
-		}
+	let analyzed_class = |id: &IdentifierReference, member: Option<&str>| {
+		Some((symbol_of(id)?.index(), member.map(str::to_owned)))
 	};
 	for (i, stmt) in body.iter().enumerate() {
 		let class = match stmt {
@@ -2045,43 +1628,69 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		classes,
 		segments,
 		uses,
-		decls: facts
-			.decls
+		pure: &config.settings.pure,
+		scope,
+		globals,
+		paths: paths
 			.iter()
-			.map(|d| (d.pinned, d.refs.as_slice()))
+			.map(|(pos, name, ..)| (*pos, name.as_str()))
 			.collect(),
 		specs: facts.specs.iter().map(|s| s.specifier.as_str()).collect(),
 		bindings: &facts.bindings,
 		pending_imports,
 		stars: &facts.stars,
-		escaping,
-		calls: member_calls,
-		load_calls,
-		mutated_by,
-		writes,
-		state_reads,
-		order_pos,
+		contexts,
+		variables,
+		false_consts,
+		operations,
+		debug: std::env::var_os("RIPPLE_EFFECT_DEBUG").is_some(),
 		source_size: source.len(),
 		node_offset,
 		excluded: merged.into_iter().map(|s| (s.start, s.end)).collect(),
 	};
 	let result: Extracted = extract(syntax, &data)?;
+	for (start, end) in result.trace {
+		let line = source[..start as usize].matches('\n').count() + 1;
+		let text = &source
+			[start as usize..source.floor_char_boundary((end as usize).min(start as usize + 100))];
+		eprintln!("{path}:{line}: {}", text.replace('\n', " "));
+	}
 	facts.exports = result.targets;
 	facts.path_segments = result.segments;
 	facts.type_decls = result.types;
+	anyhow::ensure!(
+		result.decls.len() == count && result.included.len() == paths.len(),
+		"incomplete declaration analysis for {path}"
+	);
+	facts.decls = result
+		.decls
+		.into_iter()
+		.map(
+			|((key, members, children), hash, refs, gate, uses, pinned)| Decl {
+				key,
+				members,
+				children,
+				hash,
+				refs,
+				gate,
+				uses,
+				pinned,
+				..Decl::default()
+			},
+		)
+		.collect();
 	for (d, heritage) in result.classes {
 		facts.decls[d as usize].heritage = heritage;
 	}
-	anyhow::ensure!(
-		result.decls.len() == facts.decls.len(),
-		"incomplete declaration analysis for {path}"
-	);
-	for (decl, (hash, refs, gate, uses, pinned)) in facts.decls.iter_mut().zip(result.decls) {
-		decl.hash = hash;
-		decl.refs = refs;
-		decl.gate = gate;
-		decl.uses = uses;
-		decl.pinned = pinned;
+	for (i, (_, specifier, root, data)) in paths.into_iter().enumerate() {
+		if result.included[i] {
+			facts.specs.push(ImportSpec {
+				specifier,
+				root,
+				data,
+				type_only: false,
+			});
+		}
 	}
 	for (spec, loaded) in result.imports {
 		if loaded {
@@ -2091,7 +1700,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		}
 	}
 	facts.loads.sort_unstable();
-	facts.global_effects |= result.global;
+	facts.global_effects = result.global;
 	facts.order = result.order;
 	for (name, hash) in result.exports {
 		facts
@@ -2114,7 +1723,12 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 	Ok(facts)
 }
 
-type ClassHeritage = (u32, Vec<TypeOrigin>, Option<(TypeOrigin, Option<Ref>)>);
+type ClassSymbol = (usize, Option<String>);
+type ClassHeritage = (
+	u32,
+	Vec<TypeOrigin>,
+	Option<(TypeOrigin, Option<ClassSymbol>)>,
+);
 
 #[derive(Serialize)]
 struct Syntax<'a> {
@@ -2123,26 +1737,29 @@ struct Syntax<'a> {
 	classes: Vec<ClassHeritage>,
 	segments: Vec<String>,
 	uses: Vec<(u32, String)>,
-	decls: Vec<(bool, &'a [Ref])>,
+	pure: &'a crate::config::CallPolicy,
+	scope: ScopeInput<'a>,
+	globals: Vec<(u32, String)>,
+	paths: Vec<(u32, &'a str)>,
 	specs: Vec<&'a str>,
 	bindings: &'a [ImportBinding],
 	pending_imports: Vec<(u32, Vec<u32>)>,
 	stars: &'a [u32],
-	escaping: Vec<bool>,
-	calls: Vec<Vec<u32>>,
-	load_calls: Vec<(usize, Option<Vec<u32>>)>,
-	mutated_by: Vec<Vec<u32>>,
-	writes: Vec<(u32, u32)>,
-	state_reads: Vec<(u32, u32, &'a [u32])>,
-	order_pos: Vec<u32>,
+	contexts: Vec<(usize, Context)>,
+	variables: Vec<(usize, bool, bool, bool)>,
+	false_consts: Vec<&'a str>,
+	operations: Vec<(u32, u32, usize, Operation)>,
+	debug: bool,
 	source_size: usize,
 	node_offset: usize,
 	excluded: Vec<(u32, u32)>,
 }
 
-type DeclarationFacts = (u64, Vec<Ref>, u64, Vec<u64>, bool);
+type DeclarationFacts = (DeclarationLayout, u64, Vec<Ref>, u64, Vec<u64>, bool);
 #[derive(Deserialize)]
 struct Extracted {
+	included: Vec<bool>,
+	trace: Vec<(u32, u32)>,
 	targets: Vec<(String, ExportTarget)>,
 	types: Vec<(String, Vec<TypeOrigin>)>,
 	classes: Vec<(u32, Vec<Heritage>)>,
@@ -2513,6 +2130,25 @@ mod tests {
 			"export const generateUuid = (function () { return crypto.randomUUID.bind(crypto); })();\n",
 		);
 		assert!(!pure.global_effects);
+	}
+
+	#[test]
+	fn only_executed_callbacks_pin_writes_to_module_state() {
+		let source = |flag: &str| {
+			format!(
+				"const disabled = false;
+			export const state = {{ count: 0, other: 0 }};
+			const writer = {{ run() {{ this.update(); }}, update() {{ state['count']++; }} }};
+			const init = (() => {{ if ({flag}) [1].forEach(() => writer.run()); }})();"
+			)
+		};
+		let skipped = analyze("a.ts", &source("disabled"));
+		let active = analyze("a.ts", &source("true"));
+		let writer = Ref::Local(find(&active, "init").0);
+		assert!(find(&active, "state.count").1.refs.contains(&writer));
+		assert!(!find(&active, "state.other").1.refs.contains(&writer));
+		assert!(!find(&skipped, "state.count").1.refs.contains(&writer));
+		assert!(!active.global_effects);
 	}
 
 	#[test]

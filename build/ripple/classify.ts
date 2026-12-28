@@ -313,8 +313,11 @@ export async function serve(dispatch: (args: string[]) => unknown, { preparePlan
 							aliases,
 							injectedGlobals,
 							...config.packages,
-							pureFunctions: config.pure.functions,
-							pureObjects: config.pure.objects,
+							pure: {
+								functions: ['Symbol', 'Number', 'String', 'Boolean', 'parseInt', 'parseFloat', ...config.pure.functions],
+								objects: ['Object', 'Math', 'JSON', 'Array', 'Number', 'String', 'Date', ...config.pure.objects],
+								mutators: ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'freeze', 'seal', 'preventExtensions']
+							},
 							implicitMethods: config.implicitMethods,
 							moduleLoaders: config.moduleLoaders
 						}

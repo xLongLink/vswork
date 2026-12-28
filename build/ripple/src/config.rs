@@ -75,6 +75,13 @@ pub struct Config {
 	pub settings: Settings,
 }
 
+#[derive(Deserialize, serde::Serialize)]
+pub struct CallPolicy {
+	pub functions: HashSet<String>,
+	pub objects: HashSet<String>,
+	pub mutators: HashSet<String>,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
@@ -88,8 +95,7 @@ pub struct Settings {
 	pub ignored_fields: HashSet<String>,
 	/// Globals injected by the test runners, as (name, file).
 	pub injected_globals: Vec<(String, String)>,
-	pure_functions: HashSet<String>,
-	pure_objects: HashSet<String>,
+	pub pure: CallPolicy,
 	/// Methods called without their name at the call site.
 	pub implicit_methods: Vec<String>,
 	module_loaders: HashSet<String>,
@@ -164,14 +170,6 @@ impl Config {
 			.aliases
 			.iter()
 			.any(|(prefix, _)| s.starts_with(prefix.as_str()))
-	}
-
-	pub fn is_pure_function(&self, name: &str) -> bool {
-		self.settings.pure_functions.contains(name)
-	}
-
-	pub fn is_pure_object(&self, name: &str) -> bool {
-		self.settings.pure_objects.contains(name)
 	}
 
 	/// Whether calls of a function load the module or package that their first argument names.
