@@ -223,7 +223,7 @@ for (const spec of upstreamSpecs) {
 
 // Generate upstreamSpecs.ts with re-exports
 function specToExportName(spec: string) {
-  return spec.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  return spec.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 }
 
 function specToReExport(spec: string) {

@@ -6,11 +6,7 @@
 import { Subcommand, convertSubcommand, Initializer } from "./convert";
 import { makeArray, SpecLocationSource } from "./utils";
 
-type FigLoadSpecFn = Fig.LoadSpec extends infer U
-  ? U extends Function
-    ? U
-    : never
-  : never;
+type FigLoadSpecFn = Extract<Fig.LoadSpec, (...args: never[]) => unknown>;
 export type LoadSpec<
   ArgT = ArgMeta,
   OptionT = OptionMeta,

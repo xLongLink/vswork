@@ -9,16 +9,10 @@ import { execHelper, getAliasesHelper } from "./common";
 import { type ExecOptionsWithStringEncoding } from "node:child_process";
 import { zshBuiltinsCommandDescriptionsCache } from "./zshBuiltinsCache";
 
-const commandDescriptionsCache:
-  | Map<
-      string,
-      {
-        shortDescription?: string;
-        description: string;
-        args: string | undefined;
-      }
-    >
-  | undefined = parseCache(zshBuiltinsCommandDescriptionsCache);
+const commandDescriptionsCache = new Map<
+  string,
+  { shortDescription?: string; description: string; args?: string }
+>(Object.entries(zshBuiltinsCommandDescriptionsCache));
 
 export async function getZshGlobals(
   options: ExecOptionsWithStringEncoding,
@@ -62,7 +56,7 @@ async function getBuiltins(
     });
   }
 
-  for (const cmd of commandDescriptionsCache?.keys() ?? []) {
+  for (const cmd of commandDescriptionsCache.keys()) {
     if (typeof cmd === "string") {
       try {
         const result = getCommandDescription(cmd);
@@ -94,7 +88,7 @@ export function getCommandDescription(
   if (!zshBuiltinsCommandDescriptionsCache) {
     return undefined;
   }
-  const result = commandDescriptionsCache?.get(command);
+  const result = commandDescriptionsCache.get(command);
   if (result?.shortDescription) {
     return {
       description: result.shortDescription,
@@ -108,27 +102,4 @@ export function getCommandDescription(
       documentation: result?.description,
     };
   }
-}
-
-function parseCache(cache: Object):
-  | Map<
-      string,
-      {
-        shortDescription?: string;
-        description: string;
-        args: string | undefined;
-      }
-    >
-  | undefined {
-  if (!cache) {
-    return undefined;
-  }
-  const result = new Map<
-    string,
-    { shortDescription?: string; description: string; args: string | undefined }
-  >();
-  for (const [key, value] of Object.entries(cache)) {
-    result.set(key, value);
-  }
-  return result;
 }

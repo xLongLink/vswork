@@ -35,7 +35,7 @@ import {
   getTaskName,
   isAutoDetectionEnabled,
   isWorkspaceFolder,
-  INpmTaskDefinition,
+  isNpmTaskDefinition,
   NpmTaskProvider,
   startDebugging,
   detectPackageManager,
@@ -194,16 +194,16 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
     const subscriptions = context.subscriptions;
     this.extensionContext = context;
     subscriptions.push(
-      commands.registerCommand("npm.runScript", this.runScript, this),
+      commands.registerCommand("npm.runScript", this.runScript.bind(this)),
     );
     subscriptions.push(
-      commands.registerCommand("npm.debugScript", this.debugScript, this),
+      commands.registerCommand("npm.debugScript", this.debugScript.bind(this)),
     );
     subscriptions.push(
-      commands.registerCommand("npm.openScript", this.openScript, this),
+      commands.registerCommand("npm.openScript", this.openScript.bind(this)),
     );
     subscriptions.push(
-      commands.registerCommand("npm.runInstall", this.runInstall, this),
+      commands.registerCommand("npm.runInstall", this.runInstall.bind(this)),
     );
   }
 
@@ -213,7 +213,8 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
     tasks.executeTask(script.task);
   }
 
-  private async debugScript(script: NpmScript) {
+  private debugScript(script: NpmScript) {
+    if (!isNpmTaskDefinition(script.task.definition)) return;
     startDebugging(
       this.extensionContext,
       script.task.definition.script,
@@ -232,9 +233,10 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
       return scripts.location.range.start;
     }
 
+    const definition = script.task.definition;
+    if (!isNpmTaskDefinition(definition)) return undefined;
     const found = scripts.scripts.find(
-      (s) =>
-        getTaskName(s.name, script.task.definition.path) === script.task.name,
+      (s) => getTaskName(s.name, definition.path) === script.task.name,
     );
     return found?.nameRange.start;
   }
@@ -338,6 +340,7 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
   }
 
   private isInstallTask(task: Task): boolean {
+    if (!isNpmTaskDefinition(task.definition)) return false;
     const fullName = getTaskName("install", task.definition.path);
     return fullName === task.name;
   }
@@ -389,12 +392,12 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
           ? excludeConfig.get(location.uri.toString())
           : undefined;
 
+      const definition = each.task.definition;
+      if (!isNpmTaskDefinition(definition)) return;
       if (
         regularExpressions &&
         regularExpressions.some((regularExpression) =>
-          (<INpmTaskDefinition>each.task.definition).script.match(
-            regularExpression,
-          ),
+          definition.script.match(regularExpression),
         )
       ) {
         return;
@@ -409,9 +412,7 @@ export class NpmScriptsTreeDataProvider implements TreeDataProvider<TreeItem> {
           folder = new Folder(each.task.scope);
           folders.set(each.task.scope.name, folder);
         }
-        const definition: INpmTaskDefinition = <INpmTaskDefinition>(
-          each.task.definition
-        );
+
         const relativePath = definition.path ? definition.path : "";
         const fullPath = path.join(each.task.scope.name, relativePath);
         packageJson = packages.get(fullPath);

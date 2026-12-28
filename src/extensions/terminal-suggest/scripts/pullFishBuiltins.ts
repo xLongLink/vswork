@@ -191,7 +191,6 @@ function extractHelpContent(
 ): { shortDescription: string; args: string | undefined; description: string } {
   let shortDescription = "";
   let args: string | undefined;
-  let description = "";
 
   // Skip the first line (usually just command name and basic usage)
   let i = 1;
@@ -253,7 +252,7 @@ function extractHelpContent(
   }
 
   // Combine the remaining lines into the full description
-  description = lines.slice(Math.max(i, startLine)).join("\n").trim();
+  let description = lines.slice(Math.max(i, startLine)).join("\n").trim();
 
   // If description is empty, use the short description
   if (!description && shortDescription) {

@@ -58,13 +58,17 @@ export async function selectAndRunScriptFromFolder(
     const pickPromise = new Promise<IFolderTaskItem | undefined>((c) => {
       toDispose.push(
         quickPick.onDidAccept(() => {
-          toDispose.forEach((d) => d.dispose());
+          toDispose.forEach((d) => {
+            d.dispose();
+          });
           c(quickPick.selectedItems[0]);
         }),
       );
       toDispose.push(
         quickPick.onDidHide(() => {
-          toDispose.forEach((d) => d.dispose());
+          toDispose.forEach((d) => {
+            d.dispose();
+          });
           c(undefined);
         }),
       );

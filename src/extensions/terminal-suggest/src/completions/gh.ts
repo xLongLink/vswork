@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { records, text } from "../helpers/json";
 import * as vscode from "vscode";
 import { filepaths } from "../helpers/filepaths";
 import { keyValue } from "../helpers/keyvalue";
@@ -54,19 +55,19 @@ const postProcessRemoteBranches: Fig.Generator["postProcess"] = (out) => {
   });
 };
 
-interface RepoDataType {
-  isPrivate: boolean;
-  nameWithOwner: string;
-  description: string | null;
+function repoSuggestions(output: string) {
+  return records(JSON.parse(output)).flatMap((repo) =>
+    typeof repo.nameWithOwner === "string"
+      ? [
+          {
+            name: repo.nameWithOwner,
+            description: text(repo.description),
+            icon: repo.isPrivate ? "🔒" : "👀",
+          },
+        ]
+      : [],
+  );
 }
-
-const listRepoMapFunction = (repo: RepoDataType) => ({
-  name: repo.nameWithOwner,
-  description: repo.description ?? undefined,
-  //be able to see if the repo is private at a glance
-  // allow-any-unicode-next-line
-  icon: repo.isPrivate ? "🔒" : "👀",
-});
 
 const ghGenerators: Record<string, Fig.Generator> = {
   listCustomRepositories: {
@@ -123,9 +124,7 @@ const ghGenerators: Record<string, Fig.Generator> = {
       }
 
       //parse the JSON string output of the command
-      const repoArr: RepoDataType[] = JSON.parse(stdout);
-
-      return repoArr.map(listRepoMapFunction);
+      return repoSuggestions(stdout);
     },
   },
   listRepositories: {
@@ -161,9 +160,7 @@ const ghGenerators: Record<string, Fig.Generator> = {
          */
         const jsonifiedOutString = `[${out.replace(/(?:\r\n|\r|\n)/g, ",")}]`;
         try {
-          const data: RepoDataType[] = JSON.parse(jsonifiedOutString);
-
-          return data.map(listRepoMapFunction);
+          return repoSuggestions(jsonifiedOutString);
         } catch {
           return [];
         }

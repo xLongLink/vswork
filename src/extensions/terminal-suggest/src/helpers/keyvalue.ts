@@ -36,7 +36,9 @@ function appendToInsertValue(
     return suggestions;
   }
   return suggestions.map((item) =>
-    item.insertValue ? item : { ...item, insertValue: item.name + append },
+    item.insertValue
+      ? item
+      : { ...item, insertValue: String(item.name) + append },
   );
 }
 

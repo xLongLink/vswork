@@ -5,10 +5,6 @@
 
 import * as vscode from "vscode";
 
-function ai(..._args: any[]): undefined {
-  return undefined;
-}
-
 const filterMessages = (out: string): string => {
   return out.startsWith("warning:") || out.startsWith("error:")
     ? out.split("\n").slice(1).join("\n")
@@ -34,15 +30,7 @@ const postProcessTrackedFiles: Fig.Generator["postProcess"] = (
   return [
     ...files.map((item) => {
       const file = item.file.replace(/^"|"$/g, "");
-      let ext = "";
-
-      try {
-        ext = file.split(".").slice(-1)[0];
-      } catch {}
-
-      if (file.endsWith("/")) {
-        ext = "folder";
-      }
+      const ext = file.endsWith("/") ? "folder" : file.split(".").pop();
 
       return {
         name: file,
@@ -447,14 +435,7 @@ export const gitGenerators = {
         }),
         ...files.map((item) => {
           const file = item.file.replace(/^"|"$/g, "");
-          let ext = "";
-          try {
-            ext = file.split(".").slice(-1)[0];
-          } catch {}
-
-          if (file.endsWith("/")) {
-            ext = "folder";
-          }
+          const ext = file.endsWith("/") ? "folder" : file.split(".").pop();
 
           // If the current file is already added
           // we want to lower the priority
@@ -4438,34 +4419,6 @@ const completionSpec: Fig.Spec = {
           description: "Use the given message as the commit message",
           args: {
             name: "message",
-            generators: ai({
-              name: "git commit -m",
-              prompt: async ({ executeCommand }: any) => {
-                const { stdout } = await executeCommand({
-                  command: "git",
-                  args: [
-                    "log",
-                    "--pretty=format:%s",
-                    "--abbrev-commit",
-                    "--max-count=20",
-                  ],
-                });
-
-                return (
-                  'Generate a git commit message summary based on this git diff, the "summary" must be no more ' +
-                  "than 70-75 characters, and it must describe both what the patch changes, as well as why the " +
-                  `patch might be necessary.\n\nHere are some examples from the repo:\n${stdout}`
-                );
-              },
-              message: async ({ executeCommand }: any) =>
-                (
-                  await executeCommand({
-                    command: "git",
-                    args: ["diff", "--staged"],
-                  })
-                ).stdout,
-              splitOn: "\n",
-            }),
           },
         },
         {

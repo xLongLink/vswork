@@ -3,7 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { npmScriptsGenerator, npmSearchGenerator } from "./npm";
+import { record, records, text } from "../helpers/json";
+import {
+  dependencySuggestions,
+  packageSuggestions,
+  npmScriptsGenerator,
+  npmSearchGenerator,
+} from "./npm";
 
 export const yarnScriptParserDirectives: Fig.Arg["parserDirectives"] = {
   alias: async (token, executeShellCommand) => {
@@ -18,7 +24,9 @@ export const yarnScriptParserDirectives: Fig.Arg["parserDirectives"] = {
       command: "cat",
       args: [`${npmPrefix.stdout.trim()}/package.json`],
     });
-    const script: string = JSON.parse(packageJson.stdout).scripts?.[token];
+    const script = text(
+      record(record(JSON.parse(packageJson.stdout)).scripts)[token],
+    );
     if (!script) {
       throw new Error(`Script not found: '${token}'`);
     }
@@ -70,9 +78,9 @@ const getGlobalPackagesGenerator: Fig.Generator = {
     }
 
     try {
-      const packageContent = JSON.parse(stdout);
-      const dependencyScripts = packageContent.dependencies || {};
-      const devDependencyScripts = packageContent.devDependencies || {};
+      const packageContent = record(JSON.parse(stdout));
+      const dependencyScripts = record(packageContent.dependencies);
+      const devDependencyScripts = record(packageContent.devDependencies);
       const dependencies = [
         ...Object.keys(dependencyScripts),
         ...Object.keys(devDependencyScripts),
@@ -85,9 +93,9 @@ const getGlobalPackagesGenerator: Fig.Generator = {
       return filteredDependencies.map((dependencyName) => ({
         name: dependencyName,
       }));
-    } catch {}
-
-    return [];
+    } catch {
+      return [];
+    }
   },
 };
 
@@ -100,13 +108,13 @@ const allDependenciesGenerator: Fig.Generator = {
     }
 
     try {
-      const packageContent = JSON.parse(out);
-      const dependencies = packageContent.data.trees;
-      return dependencies.map((dependency: { name: string }) => ({
-        name: dependency.name.split("@")[0],
-      }));
-    } catch {}
-    return [];
+      const data = record(record(JSON.parse(out)).data);
+      return records(data.trees).flatMap((dep) =>
+        typeof dep.name === "string" ? [{ name: dep.name.split("@")[0] }] : [],
+      );
+    } catch {
+      return [];
+    }
   },
 };
 
@@ -127,13 +135,10 @@ const configList: Fig.Generator = {
         .replace(/'/gi, `'`)
         .replace("lastUpdateCheck", `'lastUpdateCheck'`)
         .replace("registry", `'lastUpdateCheck'`);
-      const configObject = JSON.parse(output);
-      if (configObject) {
-        return Object.keys(configObject).map((key) => ({ name: key }));
-      }
-    } catch {}
-
-    return [];
+      return Object.keys(record(JSON.parse(output))).map((name) => ({ name }));
+    } catch {
+      return [];
+    }
   },
 };
 
@@ -149,25 +154,7 @@ export const dependenciesGenerator: Fig.Generator = {
     }
 
     try {
-      const packageContent = JSON.parse(out);
-      const dependencies = packageContent.dependencies ?? {};
-      const devDependencies = packageContent.devDependencies;
-      const optionalDependencies = packageContent.optionalDependencies ?? {};
-      Object.assign(dependencies, devDependencies, optionalDependencies);
-
-      return Object.keys(dependencies)
-        .filter((pkgName) => {
-          const isListed = context.some((current) => current === pkgName);
-          return !isListed;
-        })
-        .map((pkgName) => ({
-          name: pkgName,
-          description: dependencies[pkgName]
-            ? "dependency"
-            : optionalDependencies[pkgName]
-              ? "optionalDependency"
-              : "devDependency",
-        }));
+      return dependencySuggestions(out, context);
     } catch (e) {
       console.error(e);
       return [];
@@ -374,12 +361,7 @@ export const createCLIsGenerator: Fig.Generator = {
   },
   postProcess: function (out) {
     try {
-      return JSON.parse(out).results.map(
-        (item: { package: { name: string; description: string } }) => ({
-          name: item.package.name.substring(7),
-          description: item.package.description,
-        }),
-      ) as Fig.Suggestion[];
+      return packageSuggestions(record(JSON.parse(out)).results, 7);
     } catch {
       return [];
     }
@@ -843,10 +825,11 @@ const completionSpec: Fig.Spec = {
       args: {
         name: "cli",
         generators: createCLIsGenerator,
-        loadSpec: async (token) => ({
-          name: "create-" + token,
-          type: "global",
-        }),
+        loadSpec: (token) =>
+          Promise.resolve<Fig.SpecLocation>({
+            name: "create-" + token,
+            type: "global",
+          }),
         isCommand: true,
       },
       options: [
@@ -1531,14 +1514,11 @@ const completionSpec: Fig.Spec = {
           const endJson = stdout.lastIndexOf("}");
 
           return Object.entries(
-            JSON.parse(stdout.slice(startJson, endJson + 1)) as Record<
-              string,
-              { location: string }
-            >,
-          ).map(([name, { location }]) => ({
-            name,
-            location,
-          }));
+            record(JSON.parse(stdout.slice(startJson, endJson + 1))),
+          ).flatMap(([name, value]) => {
+            const location = record(value).location;
+            return typeof location === "string" ? [{ name, location }] : [];
+          });
         };
 
         // For yarn >= 2.0.0
@@ -1550,7 +1530,15 @@ const completionSpec: Fig.Spec = {
               args: ["workspaces", "list", "--json"],
             })
           ).stdout;
-          return out.split("\n").map((line) => JSON.parse(line.trim()));
+          return out
+            .split("\n")
+            .filter((line) => line.trim())
+            .flatMap((line) => {
+              const { name, location } = record(JSON.parse(line));
+              return typeof name === "string" && typeof location === "string"
+                ? [{ name, location }]
+                : [];
+            });
         };
 
         try {
@@ -1577,15 +1565,11 @@ const completionSpec: Fig.Spec = {
                       return [];
                     }
                     try {
-                      const packageContent = JSON.parse(out);
-                      const scripts = packageContent.scripts;
-                      if (scripts) {
-                        return Object.keys(scripts).map((script) => ({
-                          name: script,
-                        }));
-                      }
-                    } catch {}
-                    return [];
+                      const scripts = record(record(JSON.parse(out)).scripts);
+                      return Object.keys(scripts).map((name) => ({ name }));
+                    } catch {
+                      return [];
+                    }
                   },
                 },
               },

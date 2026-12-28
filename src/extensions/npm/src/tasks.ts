@@ -43,6 +43,16 @@ export interface INpmTaskDefinition extends TaskDefinition {
   path?: string;
 }
 
+export function isNpmTaskDefinition(
+  definition: TaskDefinition,
+): definition is INpmTaskDefinition {
+  return (
+    definition.type === "npm" &&
+    typeof definition.script === "string" &&
+    (definition.path === undefined || typeof definition.path === "string")
+  );
+}
+
 export interface IFolderTaskItem extends QuickPickItem {
   label: string;
   task: Task;
@@ -77,9 +87,8 @@ export class NpmTaskProvider implements TaskProvider {
   }
 
   public async resolveTask(_task: Task): Promise<Task | undefined> {
-    const npmTask = _task.definition.script;
-    if (npmTask) {
-      const kind = _task.definition as INpmTaskDefinition;
+    const kind = _task.definition;
+    if (isNpmTaskDefinition(kind) && kind.script) {
       let packageJsonUri: Uri;
       if (
         _task.scope === undefined ||
@@ -181,8 +190,10 @@ function canHavePrePostScript(name: string): boolean {
   return preScripts.has(name) || postScripts.has(name);
 }
 
-export function isWorkspaceFolder(value: any): value is WorkspaceFolder {
-  return value && typeof value !== "number";
+export function isWorkspaceFolder(
+  value: Task["scope"],
+): value is WorkspaceFolder {
+  return typeof value === "object" && value !== null;
 }
 
 export async function getScriptRunner(
@@ -219,11 +230,12 @@ export async function getPackageManager(
 
 export async function detectPackageManager(
   folder: Uri,
-  extensionContext?: ExtensionContext,
+  extensionContext?: Pick<ExtensionContext, "globalState">,
   showWarning: boolean = false,
+  findPreferred = findPreferredPM,
 ): Promise<string> {
   const { name, multipleLockFilesDetected: multiplePMDetected } =
-    await findPreferredPM(folder.fsPath);
+    await findPreferred(folder.fsPath);
   const neverShowWarning = "npm.multiplePMWarning.neverShow";
   if (
     showWarning &&
@@ -604,7 +616,7 @@ export async function createInstallationTask(
 
 export function getPackageJsonUriFromTask(task: Task): Uri | null {
   if (isWorkspaceFolder(task.scope)) {
-    if (task.definition.path) {
+    if (typeof task.definition.path === "string" && task.definition.path) {
       return Uri.file(
         path.join(task.scope.uri.fsPath, task.definition.path, "package.json"),
       );

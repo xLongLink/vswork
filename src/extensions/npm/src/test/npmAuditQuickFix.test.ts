@@ -7,18 +7,30 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
 import { getNpmAuditCommands } from "../features/npmAuditQuickFix";
+import { isRecord } from "../features/npmViewParser";
 
-interface QuickFixContribution {
-  id: string;
-  commandExitResult?: string;
-  outputMatcher: { lineMatcher: string; length: number };
+function getAuditQuickFix() {
+  const manifest: unknown = JSON.parse(
+    fs.readFileSync(path.join(__dirname, "..", "..", "package.json"), "utf8"),
+  );
+  assert.ok(isRecord(manifest) && isRecord(manifest.contributes));
+  const fixes: unknown = manifest.contributes.terminalQuickFixes;
+  assert.ok(Array.isArray(fixes));
+  const fix: unknown = fixes.find(
+    (entry: unknown) => isRecord(entry) && entry.id === "ms-vscode.npm-audit",
+  );
+  assert.ok(
+    isRecord(fix) && isRecord(fix.outputMatcher),
+    "Missing npm audit quick fix",
+  );
+  const { length, lineMatcher } = fix.outputMatcher;
+  assert.ok(typeof length === "number" && typeof lineMatcher === "string");
+  return {
+    commandExitResult: fix.commandExitResult,
+    outputMatcher: { length, lineMatcher },
+  };
 }
-
-const quickFix: QuickFixContribution = JSON.parse(
-  fs.readFileSync(path.join(__dirname, "..", "..", "package.json"), "utf8"),
-).contributes.terminalQuickFixes.find(
-  (fix: QuickFixContribution) => fix.id === "ms-vscode.npm-audit",
-);
+const quickFix = getAuditQuickFix();
 
 /**
  * Matches the output the way the workbench does: the last `length` lines,

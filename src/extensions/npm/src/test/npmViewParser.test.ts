@@ -18,6 +18,22 @@ const npmViewOutput: NpmViewRecord = {
 };
 
 suite("npmViewParser", () => {
+  test("ignores malformed metadata and falls back to the package version", () => {
+    const info = parseNpmViewOutput(
+      JSON.stringify({
+        "dist-tags.latest": {},
+        version: "1.0.0",
+        time: { "1.0.0": 42 },
+        description: [],
+        homepage: false,
+      }),
+    );
+    assert.ok(info);
+    assert.strictEqual(info.version, "1.0.0");
+    assert.strictEqual(info.description, "");
+    assert.strictEqual(info.time, undefined);
+    assert.strictEqual(info.homepage, undefined);
+  });
   test("parses object output (npm <= 11)", () => {
     const info = parseNpmViewOutput(JSON.stringify(npmViewOutput));
     assert.ok(info);

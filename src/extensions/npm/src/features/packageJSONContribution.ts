@@ -20,7 +20,12 @@ import { Location } from "jsonc-parser";
 import type * as cp from "child_process";
 import { dirname } from "path";
 import { fromNow } from "./date";
-import { parseNpmViewOutput, ViewPackageInfo } from "./npmViewParser";
+import {
+  isRecord,
+  stringField,
+  parseNpmViewOutput,
+  ViewPackageInfo,
+} from "./npmViewParser";
 
 const LIMIT = 40;
 
@@ -125,7 +130,7 @@ export class PackageJSONContribution implements IJSONContribution {
   public collectDefaultSuggestions(
     _resource: Uri,
     result: ISuggestionsCollector,
-  ): Thenable<any> {
+  ): Thenable<void> {
     const defaultValue = {
       name: "${1:name}",
       description: "${2:description}",
@@ -140,7 +145,7 @@ export class PackageJSONContribution implements IJSONContribution {
       JSON.stringify(defaultValue, null, "\t"),
     );
     result.add(proposal);
-    return Promise.resolve(null);
+    return Promise.resolve();
   }
 
   private isEnabled() {
@@ -158,7 +163,7 @@ export class PackageJSONContribution implements IJSONContribution {
     addValue: boolean,
     isLast: boolean,
     collector: ISuggestionsCollector,
-  ): Thenable<any> | null {
+  ): Thenable<void> | null {
     if (!this.isEnabled()) {
       return null;
     }
@@ -170,7 +175,6 @@ export class PackageJSONContribution implements IJSONContribution {
       location.matches(["peerDependencies"]) ||
       location.matches(["catalog"])
     ) {
-      let queryUrl: string;
       if (currentWord.length > 0) {
         if (currentWord[0] === "@") {
           if (currentWord.indexOf("/") !== -1) {
@@ -199,51 +203,8 @@ export class PackageJSONContribution implements IJSONContribution {
           collector.setAsIncomplete();
         }
 
-        queryUrl = `https://registry.npmjs.org/-/v1/search?size=${LIMIT}&text=${encodeURIComponent(currentWord)}`;
-        return this.xhr({
-          url: queryUrl,
-          headers: { agent: USER_AGENT },
-        }).then(
-          (success) => {
-            if (success.status === 200) {
-              try {
-                const obj = JSON.parse(success.responseText);
-                if (obj && obj.objects && Array.isArray(obj.objects)) {
-                  const results = <{ package: SearchPackageInfo }[]>obj.objects;
-                  for (const result of results) {
-                    this.processPackage(
-                      result.package,
-                      addValue,
-                      isLast,
-                      collector,
-                    );
-                  }
-                }
-              } catch {
-                // ignore
-              }
-              collector.setAsIncomplete();
-            } else {
-              collector.error(
-                l10n.t(
-                  "Request to the NPM repository failed: {0}",
-                  success.responseText,
-                ),
-              );
-              return 0;
-            }
-            return undefined;
-          },
-          (error) => {
-            collector.error(
-              l10n.t(
-                "Request to the NPM repository failed: {0}",
-                error.responseText,
-              ),
-            );
-            return 0;
-          },
-        );
+        const queryUrl = `https://registry.npmjs.org/-/v1/search?size=${LIMIT}&text=${encodeURIComponent(currentWord)}`;
+        return this.searchPackages(queryUrl, addValue, isLast, collector);
       } else {
         this.mostDependedOn.forEach((name) => {
           const insertText = new SnippetString().appendText(
@@ -262,9 +223,9 @@ export class PackageJSONContribution implements IJSONContribution {
           proposal.documentation = "";
           collector.add(proposal);
         });
-        this.collectScopedPackages(currentWord, addValue, isLast, collector);
+
         collector.setAsIncomplete();
-        return Promise.resolve(null);
+        return Promise.resolve();
       }
     }
     return null;
@@ -275,7 +236,7 @@ export class PackageJSONContribution implements IJSONContribution {
     addValue: boolean,
     isLast: boolean,
     collector: ISuggestionsCollector,
-  ): Thenable<any> {
+  ): Thenable<void> {
     const segments = currentWord.split("/");
     if (segments.length === 2 && segments[0].length > 1) {
       const scope = segments[0].substr(1);
@@ -284,49 +245,60 @@ export class PackageJSONContribution implements IJSONContribution {
         name = "";
       }
       const queryUrl = `https://registry.npmjs.com/-/v1/search?text=scope:${scope}%20${name}&size=250`;
-      return this.xhr({
-        url: queryUrl,
-        headers: { agent: USER_AGENT },
-      }).then((success) => {
-        if (success.status === 200) {
-          try {
-            const obj = JSON.parse(success.responseText);
-            if (obj && Array.isArray(obj.objects)) {
-              const objects = <{ package: SearchPackageInfo }[]>obj.objects;
-              for (const object of objects) {
-                this.processPackage(
-                  object.package,
-                  addValue,
-                  isLast,
-                  collector,
-                );
-              }
-            }
-          } catch {
-            // ignore
-          }
-          collector.setAsIncomplete();
-        } else {
-          collector.error(
-            l10n.t(
-              "Request to the NPM repository failed: {0}",
-              success.responseText,
-            ),
-          );
-        }
-        return null;
-      });
+      return this.searchPackages(queryUrl, addValue, isLast, collector);
     }
-    return Promise.resolve(null);
+    return Promise.resolve();
+  }
+
+  private async searchPackages(
+    url: string,
+    addValue: boolean,
+    isLast: boolean,
+    collector: ISuggestionsCollector,
+  ): Promise<void> {
+    let response;
+    try {
+      response = await this.xhr({ url, headers: { agent: USER_AGENT } });
+    } catch (error: unknown) {
+      collector.error(
+        l10n.t(
+          "Request to the NPM repository failed: {0}",
+          stringField(error, "responseText") ?? String(error),
+        ),
+      );
+      return;
+    }
+    if (response.status !== 200) {
+      collector.error(
+        l10n.t(
+          "Request to the NPM repository failed: {0}",
+          response.responseText,
+        ),
+      );
+      return;
+    }
+    collector.setAsIncomplete();
+    let data: unknown;
+    try {
+      data = JSON.parse(response.responseText);
+    } catch {
+      return;
+    }
+    if (!isRecord(data) || !Array.isArray(data.objects)) return;
+    const objects: unknown[] = data.objects;
+    for (const item of objects) {
+      if (isRecord(item) && isRecord(item.package))
+        this.processPackage(item.package, addValue, isLast, collector);
+    }
   }
 
   public async collectValueSuggestions(
     resource: Uri,
     location: Location,
     result: ISuggestionsCollector,
-  ): Promise<any> {
+  ): Promise<void> {
     if (!this.isEnabled()) {
-      return null;
+      return;
     }
 
     if (
@@ -369,7 +341,6 @@ export class PackageJSONContribution implements IJSONContribution {
         }
       }
     }
-    return null;
   }
 
   private getDocumentation(
@@ -541,14 +512,17 @@ export class PackageJSONContribution implements IJSONContribution {
         url: queryUrl,
         headers: { agent: USER_AGENT },
       });
-      const obj = JSON.parse(success.responseText);
+      const obj: unknown = JSON.parse(success.responseText);
+      if (!isRecord(obj)) return undefined;
       const version =
-        obj["dist-tags"]?.latest || Object.keys(obj.versions).pop() || "";
+        stringField(obj["dist-tags"], "latest") ||
+        (isRecord(obj.versions) ? Object.keys(obj.versions).pop() : undefined);
+      if (!version) return undefined;
       return {
-        description: obj.description || "",
+        description: stringField(obj, "description") ?? "",
         version,
-        time: obj.time?.[version],
-        homepage: obj.homepage || "",
+        time: stringField(obj.time, version),
+        homepage: stringField(obj, "homepage"),
       };
     } catch {
       //ignore
@@ -565,9 +539,9 @@ export class PackageJSONContribution implements IJSONContribution {
     const stdout = await this.runNpmCommand(npmCommandPath, args, resource);
     if (stdout) {
       try {
-        const content = JSON.parse(stdout);
-        const version = content?.dependencies?.[pack]?.version;
-        return typeof version === "string" ? version : undefined;
+        const content: unknown = JSON.parse(stdout);
+        if (isRecord(content) && isRecord(content.dependencies))
+          return stringField(content.dependencies[pack], "version");
       } catch {
         // ignore
       }
@@ -611,18 +585,19 @@ export class PackageJSONContribution implements IJSONContribution {
   }
 
   private processPackage(
-    pack: SearchPackageInfo,
+    pack: Record<string, unknown>,
     addValue: boolean,
     isLast: boolean,
     collector: ISuggestionsCollector,
   ) {
-    if (pack && pack.name) {
-      const name = pack.name;
+    const name = stringField(pack, "name");
+    const version = stringField(pack, "version");
+    if (name) {
       const insertText = new SnippetString().appendText(JSON.stringify(name));
       if (addValue) {
         insertText.appendText(': "');
-        if (pack.version) {
-          insertText.appendVariable("version", pack.version);
+        if (version) {
+          insertText.appendVariable("version", version);
         } else {
           insertText.appendTabstop();
         }
@@ -636,20 +611,13 @@ export class PackageJSONContribution implements IJSONContribution {
       proposal.insertText = insertText;
       proposal.filterText = JSON.stringify(name);
       proposal.documentation = this.getDocumentation(
-        pack.description,
-        pack.version,
+        stringField(pack, "description"),
+        version,
         undefined,
-        pack?.links?.homepage,
+        stringField(pack.links, "homepage"),
         undefined,
       );
       collector.add(proposal);
     }
   }
-}
-
-interface SearchPackageInfo {
-  name: string;
-  description?: string;
-  version?: string;
-  links?: { homepage?: string };
 }

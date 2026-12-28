@@ -134,7 +134,7 @@ async function createCommandDescriptionsCache(): Promise<void> {
     string,
     { shortDescription?: string; description: string; args: string | undefined }
   > = new Map();
-  let output = "";
+  let output: string;
   const zshVersionOutput = await execAsync("zsh --version").then(
     (r) => r.stdout,
   );
@@ -154,7 +154,9 @@ async function createCommandDescriptionsCache(): Promise<void> {
     output = await execAsync(
       "pandoc --from man --to markdown --wrap=none < $(man -w zshbuiltins)",
     ).then((r) => r.stdout);
-  } catch {}
+  } catch {
+    output = "";
+  }
 
   const commands: Map<string, string[]> = new Map();
   const commandRegex =

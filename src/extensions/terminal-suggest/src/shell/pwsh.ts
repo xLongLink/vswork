@@ -71,7 +71,7 @@ async function getAliases(
       maxBuffer: 1024 * 1024 * 100, // This is a lot of content, increase buffer size
     },
   );
-  let json: any;
+  let json: unknown;
   try {
     json = JSON.parse(output);
   } catch (e) {
@@ -81,7 +81,7 @@ async function getAliases(
   if (!Array.isArray(json)) {
     return [];
   }
-  return (json as unknown[]).filter(isPwshGetCommandEntry).map((e) => {
+  return json.filter(isPwshGetCommandEntry).map((e) => {
     // Aliases sometimes use the same Name and DisplayName, show them as methods in this case.
     const isAlias = e.Name !== e.DisplayName;
     const detailParts: string[] = [];
@@ -131,7 +131,7 @@ async function getCommands(
   if (!Array.isArray(json)) {
     return [];
   }
-  return (json as unknown[])
+  return json
     .filter(isPwshGetCommandEntry)
     .filter((e) => e.CommandType !== PwshCommandType.Alias)
     .map((e) => {
@@ -185,7 +185,7 @@ function isPwshGetCommandEntry(entry: unknown): entry is IPwshGetCommandEntry {
  * @returns whether the provided parameter is of type `object` but **not**
  *	`null`, an `array`, a `regexp`, nor a `date`.
  */
-export function isObject(obj: unknown): obj is Object {
+export function isObject(obj: unknown): obj is object {
   // The method can't do a type cast since there are type (like strings) which
   // are subclasses of any put not positvely matched by the function. Hence type
   // narrowing results in wrong results.

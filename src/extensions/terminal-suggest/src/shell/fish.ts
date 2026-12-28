@@ -9,31 +9,23 @@ import { getAliasesHelper } from "./common";
 import { type ExecOptionsWithStringEncoding } from "node:child_process";
 import { fishBuiltinsCommandDescriptionsCache } from "./fishBuiltinsCache";
 
-const commandDescriptionsCache:
-  | Map<
-      string,
-      {
-        shortDescription?: string;
-        description: string;
-        args: string | undefined;
-      }
-    >
-  | undefined = parseCache(fishBuiltinsCommandDescriptionsCache);
+const commandDescriptionsCache = new Map<
+  string,
+  { shortDescription?: string; description: string; args?: string }
+>(Object.entries(fishBuiltinsCommandDescriptionsCache));
 
 export async function getFishGlobals(
   options: ExecOptionsWithStringEncoding,
   _existingCommands?: Set<string>,
 ): Promise<(string | ICompletionResource)[]> {
-  return [...(await getAliases(options)), ...(await getBuiltins(options))];
+  return [...(await getAliases(options)), ...getBuiltins()];
 }
 
-async function getBuiltins(
-  _options: ExecOptionsWithStringEncoding,
-): Promise<(string | ICompletionResource)[]> {
+function getBuiltins(): ICompletionResource[] {
   const completions: ICompletionResource[] = [];
 
   // Use the cache directly for all commands
-  for (const cmd of [...commandDescriptionsCache!.keys()]) {
+  for (const cmd of commandDescriptionsCache.keys()) {
     try {
       const result = getCommandDescription(cmd);
       if (result) {
@@ -67,9 +59,6 @@ export function getCommandDescription(
 ):
   | { documentation?: string; description?: string; args?: string | undefined }
   | undefined {
-  if (!commandDescriptionsCache) {
-    return undefined;
-  }
   const result = commandDescriptionsCache.get(command);
   if (!result) {
     return undefined;
@@ -88,29 +77,6 @@ export function getCommandDescription(
       documentation: result.description,
     };
   }
-}
-
-function parseCache(cache: Object):
-  | Map<
-      string,
-      {
-        shortDescription?: string;
-        description: string;
-        args: string | undefined;
-      }
-    >
-  | undefined {
-  if (!cache) {
-    return undefined;
-  }
-  const result = new Map<
-    string,
-    { shortDescription?: string; description: string; args: string | undefined }
-  >();
-  for (const [key, value] of Object.entries(cache)) {
-    result.set(key, value);
-  }
-  return result;
 }
 
 async function getAliases(
