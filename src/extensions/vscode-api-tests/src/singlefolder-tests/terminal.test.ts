@@ -73,7 +73,9 @@ import { assertNoRpc, poll } from "../utils";
 
       teardown(async () => {
         assertNoRpc();
-        disposables.forEach((d) => d.dispose());
+        disposables.forEach((d) => {
+          d.dispose();
+        });
         disposables.length = 0;
         const config = workspace.getConfiguration("terminal.integrated");
         await config.update("shellIntegration.enabled", undefined);
@@ -1303,9 +1305,11 @@ function sanitizeData(data: string): string {
 
   // Strip escape sequences so conpty doesn't cause flakiness, do for all platforms for
   // consistency
-  const CSI_SEQUENCE =
-    /(:?(:?\x1b\[|\x9B)[=?>!]?[\d;:]*["$#'* ]?[a-zA-Z@^`{}|~])|(:?\x1b\].*?\x07)/g;
-  data = data.replace(CSI_SEQUENCE, "");
-
-  return data;
+  const escape = "\x1b";
+  const bell = "\x07";
+  const sequences = new RegExp(
+    String.raw`(:?(:?${escape}\[|\x9B)[=?>!]?[\d;:]*["$#'* ]?[a-zA-Z@^\x60{}|~])|(:?${escape}\].*?${bell})`,
+    "g",
+  );
+  return data.replace(sequences, "");
 }

@@ -40,7 +40,7 @@ suite("Notebook Document", function () {
     disposables.length = 0;
   });
 
-  teardown(async function () {
+  teardown(function () {
     utils.disposeAll(testDisposables);
     testDisposables.length = 0;
   });
@@ -93,7 +93,10 @@ suite("Notebook Document", function () {
             .find((cell) => cell.document === doc);
           return Boolean(cell);
         });
-        assert.ok(notebook, `notebook for cell ${doc.uri} NOT found`);
+        assert.ok(
+          notebook,
+          `notebook for cell ${doc.uri.toString()} NOT found`,
+        );
         didHappen = true;
         sub.dispose();
         resolve();

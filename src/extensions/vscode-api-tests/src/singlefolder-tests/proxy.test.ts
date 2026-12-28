@@ -21,7 +21,7 @@ import assert from "assert";
 (vscode.env.uiKind === vscode.UIKind.Web ? suite.skip : suite)(
   "vscode API - network proxy support",
   () => {
-    teardown(async function () {
+    teardown(function () {
       assertNoRpc();
     });
 
@@ -48,7 +48,7 @@ import assert from "assert";
       const privateKeyPEM = pki.privateKeyToPem(keys.privateKey);
 
       let resolvePort: (port: number) => void;
-      let rejectPort: (err: any) => void;
+      let rejectPort: (err: Error) => void;
       const port = new Promise<number>((resolve, reject) => {
         resolvePort = resolve;
         rejectPort = reject;

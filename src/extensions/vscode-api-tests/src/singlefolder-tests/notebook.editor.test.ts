@@ -71,7 +71,7 @@ import * as utils from "../utils";
       );
     });
 
-    teardown(async function () {
+    teardown(function () {
       utils.disposeAll(testDisposables);
       testDisposables.length = 0;
     });

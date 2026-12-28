@@ -121,7 +121,7 @@ suite.skip("vscode API - Copy Paste", function () {
       vscode.languages.registerDocumentPasteEditProvider(
         { language: "plaintext" },
         new (class implements vscode.DocumentPasteEditProvider {
-          async prepareDocumentPaste(
+          prepareDocumentPaste(
             document: vscode.TextDocument,
             ranges: readonly vscode.Range[],
             dataTransfer: vscode.DataTransfer,
@@ -137,6 +137,7 @@ suite.skip("vscode API - Copy Paste", function () {
                 ),
               );
             }
+            return Promise.resolve();
           }
         })(),
         {
@@ -176,7 +177,7 @@ suite.skip("vscode API - Copy Paste", function () {
       vscode.languages.registerDocumentPasteEditProvider(
         { language: "plaintext" },
         new (class implements vscode.DocumentPasteEditProvider {
-          async prepareDocumentPaste(
+          prepareDocumentPaste(
             _document: vscode.TextDocument,
             _ranges: readonly vscode.Range[],
             dataTransfer: vscode.DataTransfer,
@@ -185,6 +186,7 @@ suite.skip("vscode API - Copy Paste", function () {
             callOrder.push(a_id);
             dataTransfer.set(textPlain, new vscode.DataTransferItem("a"));
             providerAResolve();
+            return Promise.resolve();
           }
         })(),
         {
@@ -251,7 +253,7 @@ suite.skip("vscode API - Copy Paste", function () {
       vscode.languages.registerDocumentPasteEditProvider(
         { language: "plaintext" },
         new (class implements vscode.DocumentPasteEditProvider {
-          async prepareDocumentPaste(
+          prepareDocumentPaste(
             _document: vscode.TextDocument,
             _ranges: readonly vscode.Range[],
             dataTransfer: vscode.DataTransfer,
@@ -259,6 +261,7 @@ suite.skip("vscode API - Copy Paste", function () {
           ): Promise<void> {
             dataTransfer.set(textPlain, new vscode.DataTransferItem("xyz"));
             providerAResolve();
+            return Promise.resolve();
           }
         })(),
         {
@@ -318,13 +321,14 @@ suite.skip("vscode API - Copy Paste", function () {
       vscode.languages.registerDocumentPasteEditProvider(
         { language: "plaintext" },
         new (class implements vscode.DocumentPasteEditProvider {
-          async prepareDocumentPaste(
+          prepareDocumentPaste(
             _document: vscode.TextDocument,
             _ranges: readonly vscode.Range[],
             dataTransfer: vscode.DataTransfer,
             _token: vscode.CancellationToken,
           ): Promise<void> {
             dataTransfer.set(textPlain, new vscode.DataTransferItem("xyz"));
+            return Promise.resolve();
           }
         })(),
         {
@@ -340,13 +344,15 @@ suite.skip("vscode API - Copy Paste", function () {
       vscode.languages.registerDocumentPasteEditProvider(
         { language: "plaintext" },
         new (class implements vscode.DocumentPasteEditProvider {
-          async prepareDocumentPaste(
+          prepareDocumentPaste(
             _document: vscode.TextDocument,
             _ranges: readonly vscode.Range[],
             _dataTransfer: vscode.DataTransfer,
             _token: vscode.CancellationToken,
           ): Promise<void> {
-            throw new Error("Expected testing error from bad provider");
+            return Promise.reject(
+              new Error("Expected testing error from bad provider"),
+            );
           }
         })(),
         {

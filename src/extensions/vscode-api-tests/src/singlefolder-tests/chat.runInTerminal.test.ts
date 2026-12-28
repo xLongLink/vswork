@@ -76,8 +76,8 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
       // The test extension contributes both `test-lm-vendor` and `copilot`; focused
       // chat runs may select either vendor before the participant request is routed.
       const testLanguageModelProvider: vscode.LanguageModelChatProvider = {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([
             {
               id: "test-lm",
               name: "test-lm",
@@ -89,19 +89,19 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
               isUserSelectable: true,
               capabilities: {},
             },
-          ];
+          ]);
         },
-        async provideLanguageModelChatResponse(
+        provideLanguageModelChatResponse(
           _model,
           _messages,
           _options,
           _progress,
           _token,
         ) {
-          return undefined;
+          return Promise.resolve(undefined);
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       };
       disposables.push(

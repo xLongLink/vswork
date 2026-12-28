@@ -69,7 +69,7 @@ suite("vscode API - globalState / workspaceState", () => {
       const clazz = state.get("state.test.class");
       assert.ok(typeof clazz === "object" && !(clazz instanceof Foo));
 
-      const cycle: any = { self: null };
+      const cycle: { self: object | null } = { self: null };
       cycle.self = cycle;
       assert.throws(() => state.update("state.test.cycle", cycle));
 

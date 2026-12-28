@@ -80,6 +80,8 @@ suite("vscode API - env.power", () => {
     disposables.push(vscode.env.power.onDidUnlockScreen(() => {}));
 
     // Dispose all listeners
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
   });
 });

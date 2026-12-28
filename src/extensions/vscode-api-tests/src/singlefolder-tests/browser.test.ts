@@ -12,7 +12,7 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import { window, commands, ViewColumn, workspace } from "vscode";
-import { assertNoRpc, closeAllEditors } from "../utils";
+import { assertNoRpc, closeAllEditors, isRecord } from "../utils";
 
 (vscode.env.uiKind === vscode.UIKind.Web ? suite.skip : suite)(
   "vscode API - browser",
@@ -197,20 +197,27 @@ import { assertNoRpc, closeAllEditors } from "../utils";
       // target's URL as ''. Track the URL from target events so we can wait for the commit.
       const urls = new Map<string, string>();
       let onUrlChanged: (() => void) | undefined;
-      const responses = new Map<number, (msg: any) => void>();
-      const listener = session.onDidReceiveMessage((msg: any) => {
+      const responses = new Map<
+        number,
+        (msg: Record<string, unknown>) => void
+      >();
+      const listener = session.onDidReceiveMessage((msg: unknown) => {
+        if (!isRecord(msg)) return;
         if (
           msg.method === "Target.targetCreated" ||
           msg.method === "Target.targetInfoChanged"
         ) {
-          urls.set(msg.params.targetInfo.targetId, msg.params.targetInfo.url);
+          if (!isRecord(msg.params) || !isRecord(msg.params.targetInfo)) return;
+          const { targetId, url } = msg.params.targetInfo;
+          if (typeof targetId !== "string" || typeof url !== "string") return;
+          urls.set(targetId, url);
           onUrlChanged?.();
         } else if (typeof msg.id === "number") {
           responses.get(msg.id)?.(msg);
         }
       });
       const send = async (id: number, method: string, params?: object) => {
-        const response = new Promise<any>((resolve) => {
+        const response = new Promise<Record<string, unknown>>((resolve) => {
           responses.set(id, resolve);
         });
         await session.sendMessage({ id, method, params });
@@ -220,13 +227,17 @@ import { assertNoRpc, closeAllEditors } from "../utils";
       try {
         await send(1, "Target.setDiscoverTargets", { discover: true });
         const msg = await send(2, "Target.getTargets");
-        assert.ok(msg.result);
-        const targets: any[] = msg.result.targetInfos;
+        assert.ok(isRecord(msg.result));
+        const targets = msg.result.targetInfos;
+        assert.ok(Array.isArray(targets));
         assert.equal(targets.length, 1);
 
-        const targetId: string = targets[0].targetId;
+        const target: unknown = targets[0];
+        assert.ok(isRecord(target));
+        const { targetId, url } = target;
+        assert.ok(typeof targetId === "string" && typeof url === "string");
         if (!urls.has(targetId)) {
-          urls.set(targetId, targets[0].url);
+          urls.set(targetId, url);
         }
         if (urls.get(targetId) !== "about:blank") {
           await new Promise<void>((resolve, reject) => {
@@ -331,7 +342,11 @@ import { assertNoRpc, closeAllEditors } from "../utils";
 				setTimeout(gathered, 3000);
 				peer.createOffer().then(offer => peer.setLocalDescription(offer));
 			</script>`);
-          })().catch((error) => response.destroy(error));
+          })().catch((error: unknown) =>
+            response.destroy(
+              error instanceof Error ? error : new Error(String(error)),
+            ),
+          );
         });
         // Accepts the WebSocket and sends a single 'ready' text frame.
         const upgraded = new Set<import("stream").Duplex>();

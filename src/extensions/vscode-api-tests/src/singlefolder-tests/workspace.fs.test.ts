@@ -184,9 +184,6 @@ suite("vscode API - workspace-fs", () => {
 
     try {
       await vscode.workspace.fs.copy(folder, someFolder, { overwrite: true });
-      assert.ok(true);
-    } catch (err) {
-      assert.ok(false, err);
     } finally {
       await vscode.workspace.fs.delete(folder, {
         recursive: true,
@@ -216,6 +213,7 @@ suite("vscode API - workspace-fs", () => {
       await vscode.workspace.fs.stat(target);
       this.skip();
     } catch (err) {
+      assert.ok(err instanceof vscode.FileSystemError);
       assert.strictEqual(err.code, vscode.FileSystemError.FileNotFound().code);
     }
 
@@ -223,6 +221,7 @@ suite("vscode API - workspace-fs", () => {
       await vscode.workspace.fs.stat(source);
       this.skip();
     } catch (err) {
+      assert.ok(err instanceof vscode.FileSystemError);
       assert.strictEqual(err.code, vscode.FileSystemError.FileNotFound().code);
     }
 
@@ -255,7 +254,7 @@ suite("vscode API - workspace-fs", () => {
     const file = root.with({ path: posix.join(folder.path, "file.txt") });
     await vscode.workspace.fs.writeFile(file, Buffer.from("Hello World"));
     const folder2 = root.with({ path: posix.join(file.path, "invalid") });
-    let e;
+    let e: unknown;
     try {
       await vscode.workspace.fs.createDirectory(folder2); // cannot create folder on file path
     } catch (error) {

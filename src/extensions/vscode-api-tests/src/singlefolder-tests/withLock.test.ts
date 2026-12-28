@@ -17,10 +17,12 @@ suite("vscode API - ExtensionContext.withLock", () => {
   });
 
   test("resolves with the result of the task", async () => {
-    const result = await extensionContext.withLock(async (token) => ({
-      value: 42,
-      isCancellationRequested: token.isCancellationRequested,
-    }));
+    const result = await extensionContext.withLock((token) =>
+      Promise.resolve({
+        value: 42,
+        isCancellationRequested: token.isCancellationRequested,
+      }),
+    );
 
     assert.deepStrictEqual(result, {
       value: 42,
@@ -33,13 +35,15 @@ suite("vscode API - ExtensionContext.withLock", () => {
     const thrown = new Error("thrown");
 
     const outcomes = await Promise.allSettled([
-      extensionContext.withLock(async () => {
-        throw rejected;
+      extensionContext.withLock(() => {
+        return Promise.reject(rejected);
       }),
       extensionContext.withLock(() => {
         throw thrown;
       }),
-      extensionContext.withLock(async () => "runs after both failed"),
+      extensionContext.withLock(() =>
+        Promise.resolve("runs after both failed"),
+      ),
     ]);
 
     assert.deepStrictEqual(outcomes, [

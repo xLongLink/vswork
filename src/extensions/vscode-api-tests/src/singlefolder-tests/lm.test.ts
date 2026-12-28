@@ -42,8 +42,8 @@ suite("lm", function () {
     try {
       disposables.push(
         vscode.lm.registerLanguageModelChatProvider("test-lm-vendor", {
-          async provideLanguageModelChatInformation(_options, _token) {
-            return [testProviderOptions];
+          provideLanguageModelChatInformation(_options, _token) {
+            return Promise.resolve([testProviderOptions]);
           },
           async provideLanguageModelChatResponse(
             _model,
@@ -55,8 +55,8 @@ suite("lm", function () {
             p = progress;
             return defer.p;
           },
-          async provideTokenCount(_model, _text, _token) {
-            return 1;
+          provideTokenCount(_model, _text, _token) {
+            return Promise.resolve(1);
           },
         }),
       );
@@ -104,20 +104,20 @@ suite("lm", function () {
   test("lm request fail", async function () {
     disposables.push(
       vscode.lm.registerLanguageModelChatProvider("test-lm-vendor", {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [testProviderOptions];
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([testProviderOptions]);
         },
-        async provideLanguageModelChatResponse(
+        provideLanguageModelChatResponse(
           _model,
           _messages,
           _options,
           _progress,
           _token,
         ) {
-          throw new Error("BAD");
+          return Promise.reject(new Error("BAD"));
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       }),
     );
@@ -140,8 +140,8 @@ suite("lm", function () {
 
     disposables.push(
       vscode.lm.registerLanguageModelChatProvider("test-lm-vendor", {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [testProviderOptions];
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([testProviderOptions]);
         },
         async provideLanguageModelChatResponse(
           _model,
@@ -152,8 +152,8 @@ suite("lm", function () {
         ) {
           return defer.p;
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       }),
     );
@@ -168,6 +168,7 @@ suite("lm", function () {
 
     const result = (async () => {
       for await (const _chunk of res.text) {
+        // Drain the stream to observe the provider error.
       }
     })();
 
@@ -185,8 +186,8 @@ suite("lm", function () {
   test("LanguageModelError instance is not thrown to extensions#235322 (SYNC)", async function () {
     disposables.push(
       vscode.lm.registerLanguageModelChatProvider("test-lm-vendor", {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [testProviderOptions];
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([testProviderOptions]);
         },
         provideLanguageModelChatResponse(
           _model,
@@ -197,8 +198,8 @@ suite("lm", function () {
         ) {
           throw vscode.LanguageModelError.Blocked("You have been blocked SYNC");
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       }),
     );
@@ -220,22 +221,22 @@ suite("lm", function () {
   test("LanguageModelError instance is not thrown to extensions#235322 (ASYNC)", async function () {
     disposables.push(
       vscode.lm.registerLanguageModelChatProvider("test-lm-vendor", {
-        async provideLanguageModelChatInformation(_options, _token) {
-          return [testProviderOptions];
+        provideLanguageModelChatInformation(_options, _token) {
+          return Promise.resolve([testProviderOptions]);
         },
-        async provideLanguageModelChatResponse(
+        provideLanguageModelChatResponse(
           _model,
           _messages,
           _options,
           _progress,
           _token,
         ) {
-          throw vscode.LanguageModelError.Blocked(
-            "You have been blocked ASYNC",
+          return Promise.reject(
+            vscode.LanguageModelError.Blocked("You have been blocked ASYNC"),
           );
         },
-        async provideTokenCount(_model, _text, _token) {
-          return 1;
+        provideTokenCount(_model, _text, _token) {
+          return Promise.resolve(1);
         },
       }),
     );

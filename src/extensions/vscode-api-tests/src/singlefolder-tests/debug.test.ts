@@ -18,6 +18,7 @@ import {
   closeAllEditors,
   createRandomFile,
   disposeAll,
+  isRecord,
 } from "../utils";
 
 suite("vscode API - debug", function () {
@@ -36,7 +37,7 @@ suite("vscode API - debug", function () {
     await commands.executeCommand("editor.debug.action.toggleBreakpoint");
   });
 
-  test("breakpoints", async function () {
+  test("breakpoints", function () {
     assert.strictEqual(debug.breakpoints.length, 0);
     let onDidChangeBreakpointsCounter = 0;
     const toDispose: Disposable[] = [];
@@ -68,7 +69,7 @@ suite("vscode API - debug", function () {
     disposeAll(toDispose);
   });
 
-  test("function breakpoint", async function () {
+  test("function breakpoint", function () {
     assert.strictEqual(debug.breakpoints.length, 0);
     debug.addBreakpoints([
       new FunctionBreakpoint(
@@ -115,7 +116,8 @@ suite("vscode API - debug", function () {
     toDispose.push(
       debug.registerDebugAdapterTrackerFactory("*", {
         createDebugAdapterTracker: () => ({
-          onDidSendMessage: (m) => {
+          onDidSendMessage: (m: unknown) => {
+            if (!isRecord(m)) return;
             if (m.event === "stopped") {
               stoppedEvents++;
             }

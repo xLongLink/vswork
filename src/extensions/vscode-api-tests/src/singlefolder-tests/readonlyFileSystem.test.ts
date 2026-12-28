@@ -19,7 +19,7 @@ suite("vscode API - file system", () => {
     const reg = vscode.workspace.registerFileSystemProvider(fs.scheme, fs, {
       isReadonly: true,
     });
-    let error: any | undefined;
+    let error: unknown;
     try {
       await vscode.workspace.fs.writeFile(
         vscode.Uri.parse("this-fs:/foo.txt"),
@@ -32,9 +32,8 @@ suite("vscode API - file system", () => {
       vscode.workspace.fs.isWritableFileSystem("this-fs"),
       false,
     );
-    assert.strictEqual(error instanceof vscode.FileSystemError, true);
-    const fileError: vscode.FileSystemError = error;
-    assert.strictEqual(fileError.code, "NoPermissions");
+    assert.ok(error instanceof vscode.FileSystemError);
+    assert.strictEqual(error.code, "NoPermissions");
     reg.dispose();
   });
 
@@ -43,7 +42,7 @@ suite("vscode API - file system", () => {
     const reg = vscode.workspace.registerFileSystemProvider(fs.scheme, fs, {
       isReadonly: new vscode.MarkdownString("This file is readonly."),
     });
-    let error: any | undefined;
+    let error: unknown;
     try {
       await vscode.workspace.fs.writeFile(
         vscode.Uri.parse("this-fs:/foo.txt"),
@@ -56,16 +55,15 @@ suite("vscode API - file system", () => {
       vscode.workspace.fs.isWritableFileSystem("this-fs"),
       false,
     );
-    assert.strictEqual(error instanceof vscode.FileSystemError, true);
-    const fileError: vscode.FileSystemError = error;
-    assert.strictEqual(fileError.code, "NoPermissions");
+    assert.ok(error instanceof vscode.FileSystemError);
+    assert.strictEqual(error.code, "NoPermissions");
     reg.dispose();
   });
 
   test("writeable file system", async function () {
     const fs = new TestFS("this-fs", false);
     const reg = vscode.workspace.registerFileSystemProvider(fs.scheme, fs);
-    let error: any | undefined;
+    let error: unknown;
     try {
       await vscode.workspace.fs.writeFile(
         vscode.Uri.parse("this-fs:/foo.txt"),
