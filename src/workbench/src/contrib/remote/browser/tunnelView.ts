@@ -1843,6 +1843,7 @@ namespace OpenPortInBrowserCommandPaletteAction {
       } else if (picked) {
         return commandService.executeCommand(`${TUNNEL_VIEW_ID}.focus`);
       }
+      return undefined;
     };
   }
 }

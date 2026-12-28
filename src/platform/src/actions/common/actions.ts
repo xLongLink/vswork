@@ -1098,7 +1098,7 @@ export interface IAction2F1RequiredOptions {
 
 export abstract class Action2 {
   constructor(readonly desc: Readonly<IAction2Options>) {}
-  abstract run(accessor: ServicesAccessor, ...args: unknown[]): void;
+  abstract run(accessor: ServicesAccessor, ...args: unknown[]): unknown;
 }
 
 export function registerAction2(ctor: { new (): Action2 }): IDisposable {
