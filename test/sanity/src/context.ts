@@ -18,6 +18,10 @@ import {
 } from "playwright";
 import { Capability, detectCapabilities } from "./detectors.js";
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /**
  * Response from https://update.code.visualstudio.com/api/versions/commit:<commit>/<target>/<quality>
  */
@@ -199,34 +203,33 @@ export class TestContext {
       return;
     }
 
-    const self = this;
-    return test(name, async function () {
-      self.currentTestName = name;
-      self.screenshotCounter = 0;
-      self.log(`Starting test: ${name}`);
+    return test(name, async () => {
+      this.currentTestName = name;
+      this.screenshotCounter = 0;
+      this.log(`Starting test: ${name}`);
 
       const homeDir = os.homedir();
       process.chdir(homeDir);
-      self.log(`Changed working directory to: ${homeDir}`);
+      this.log(`Changed working directory to: ${homeDir}`);
 
       try {
         await fn();
       } catch (error) {
-        self.log(
+        this.log(
           `Test failed with error: ${error instanceof Error ? error.message : String(error)}`,
         );
         throw error;
       } finally {
-        self.currentTestName = undefined;
+        this.currentTestName = undefined;
 
         process.chdir(homeDir);
-        self.log(`Changed working directory to: ${homeDir}`);
+        this.log(`Changed working directory to: ${homeDir}`);
 
-        if (self.options.cleanup) {
-          self.cleanup();
+        if (this.options.cleanup) {
+          this.cleanup();
         }
 
-        self.log(`Finished test: ${name}`);
+        this.log(`Finished test: ${name}`);
       }
     });
   }
@@ -313,7 +316,10 @@ export class TestContext {
    */
   public toWslPath(windowsPath: string): string {
     return windowsPath
-      .replace(/^([A-Za-z]):/, (_, drive) => `/mnt/${drive.toLowerCase()}`)
+      .replace(
+        /^([A-Za-z]):/,
+        (_, drive: string) => `/mnt/${drive.toLowerCase()}`,
+      )
       .replaceAll("\\", "/");
   }
 
@@ -919,11 +925,21 @@ export class TestContext {
     }
 
     try {
-      const record = JSON.parse(fs.readFileSync(responsePath, "utf-8"))
-        .records?.[0];
-      const found = typeof record?.fields?.signedTicket?.value === "string";
+      const response: unknown = JSON.parse(
+        fs.readFileSync(responsePath, "utf-8"),
+      );
+      const records = isObject(response) ? response.records : undefined;
+      const record: unknown = Array.isArray(records) ? records[0] : undefined;
+      const fields = isObject(record) ? record.fields : undefined;
+      const ticket = isObject(fields) ? fields.signedTicket : undefined;
+      const found = isObject(ticket) && typeof ticket.value === "string";
+      const errorCode = isObject(record) ? record.serverErrorCode : undefined;
+      const reason =
+        typeof errorCode === "string" || typeof errorCode === "number"
+          ? errorCode
+          : "missing";
       this.log(
-        `Notarization ticket for ${cdhash}: ${found ? "found" : (record?.serverErrorCode ?? "missing")}`,
+        `Notarization ticket for ${cdhash}: ${found ? "found" : reason}`,
       );
       return found ? cdhash : undefined;
     } catch (error) {
@@ -1963,7 +1979,7 @@ export class TestContext {
 
     try {
       await new Promise<void>((resolve, reject) => {
-        app.stderr.on("data", (data) => {
+        app.stderr.on("data", (data: Buffer) => {
           const text = `[${name}] ${data.toString().trim()}`;
           if (this.isNonFatalCliStderr(text)) {
             this.log(text);
@@ -1973,7 +1989,7 @@ export class TestContext {
         });
 
         let terminated = false;
-        app.stdout.on("data", (data) => {
+        app.stdout.on("data", (data: Buffer) => {
           const text = data.toString().trim();
           if (/\berror\b/.test(text)) {
             reject(new Error(`[${name}] ${text}`));

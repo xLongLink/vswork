@@ -125,15 +125,60 @@ class SkipStep extends Error {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isSetting(value: unknown): value is JSONValue {
+  if (Array.isArray(value)) {
+    return value.every(isSetting);
+  }
+  if (isRecord(value)) {
+    return Object.values(value).every(isSetting);
+  }
+  return (
+    value === null || ["string", "number", "boolean"].includes(typeof value)
+  );
+}
+
 function loadScenario(scenarioPath: string): Scenario {
   // A CommonJS scenario needs a `.cjs` extension because this package is an ES
   // module package; an ES module scenario exporting a default works as well.
-  const loaded = require(scenarioPath) as Scenario & { default?: Scenario };
-  const scenario = loaded?.default ?? loaded;
-  if (!scenario || typeof scenario !== "object") {
+  const loaded: unknown = require(scenarioPath);
+  const scenario = isRecord(loaded) ? (loaded.default ?? loaded) : loaded;
+  validateScenario(scenario, scenarioPath);
+  return scenario;
+}
+
+function validateScenario(
+  scenario: unknown,
+  scenarioPath: string,
+): asserts scenario is Scenario {
+  if (!isRecord(scenario)) {
     throw new Error(
       `Scenario '${scenarioPath}' did not export a scenario object.`,
     );
+  }
+  for (const field of ["source", "scenarioPath", "workspacePath"]) {
+    if (scenario[field] !== undefined && typeof scenario[field] !== "string") {
+      throw new Error(`Scenario '${scenarioPath}' has an invalid '${field}'.`);
+    }
+  }
+  const { extraArgs, extraEnv, userSettings, stepPauseMs } = scenario;
+  if (
+    (stepPauseMs !== undefined && typeof stepPauseMs !== "number") ||
+    (extraArgs !== undefined &&
+      (!Array.isArray(extraArgs) ||
+        !extraArgs.every((arg) => typeof arg === "string"))) ||
+    (extraEnv !== undefined &&
+      (!isRecord(extraEnv) ||
+        !Object.values(extraEnv).every(
+          (value) => value === undefined || typeof value === "string",
+        ))) ||
+    (userSettings !== undefined &&
+      (!isRecord(userSettings) || !isSetting(userSettings)))
+  ) {
+    throw new Error(`Scenario '${scenarioPath}' has invalid launch options.`);
   }
   for (const field of ["id", "title"] as const) {
     if (typeof scenario[field] !== "string" || !scenario[field]) {
@@ -148,7 +193,8 @@ function loadScenario(scenarioPath: string): Scenario {
   const seen = new Set<string>();
   for (const step of scenario.steps) {
     if (
-      typeof step?.id !== "string" ||
+      !isRecord(step) ||
+      typeof step.id !== "string" ||
       !step.id ||
       typeof step.title !== "string" ||
       !step.title
@@ -167,7 +213,6 @@ function loadScenario(scenarioPath: string): Scenario {
       throw new Error(`Step '${step.id}' does not declare a 'run' function.`);
     }
   }
-  return scenario;
 }
 
 export interface ScenarioBlocker {
