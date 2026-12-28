@@ -30,13 +30,13 @@ export async function getFoldingRanges(
   }
 
   // cache folding ranges per mode
-  const rangesPerMode: { [mode: string]: FoldingRange[] } = Object.create(null);
+  const rangesPerMode = new Map<string, FoldingRange[]>();
   const getRangesForMode = async (mode: LanguageMode) => {
     if (mode.getFoldingRanges) {
-      let ranges = rangesPerMode[mode.getId()];
-      if (!Array.isArray(ranges)) {
+      let ranges = rangesPerMode.get(mode.getId());
+      if (!ranges) {
         ranges = (await mode.getFoldingRanges(document)) || [];
-        rangesPerMode[mode.getId()] = ranges;
+        rangesPerMode.set(mode.getId(), ranges);
       }
       return ranges;
     }

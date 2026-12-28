@@ -37,7 +37,9 @@ export function getHTMLMode(
       document: TextDocument,
       position: Position,
     ): Promise<SelectionRange> {
-      return htmlLanguageService.getSelectionRanges(document, [position])[0];
+      return Promise.resolve(
+        htmlLanguageService.getSelectionRanges(document, [position])[0],
+      );
     },
     doComplete(
       document: TextDocument,
@@ -46,7 +48,7 @@ export function getHTMLMode(
       settings = workspace.settings,
     ) {
       const htmlSettings = settings?.html;
-      const options = merge(htmlSettings?.suggest, {});
+      const options = { ...htmlSettings?.suggest };
       options.hideAutoCompleteProposals =
         htmlSettings?.autoClosingTags === true;
       options.attributeDefaultValue =
@@ -67,30 +69,38 @@ export function getHTMLMode(
       position: Position,
       settings?: Settings,
     ) {
-      return htmlLanguageService.doHover(
-        document,
-        position,
-        htmlDocuments.get(document),
-        settings?.html?.hover,
+      return Promise.resolve(
+        htmlLanguageService.doHover(
+          document,
+          position,
+          htmlDocuments.get(document),
+          settings?.html?.hover,
+        ),
       );
     },
     async findDocumentHighlight(document: TextDocument, position: Position) {
-      return htmlLanguageService.findDocumentHighlights(
-        document,
-        position,
-        htmlDocuments.get(document),
+      return Promise.resolve(
+        htmlLanguageService.findDocumentHighlights(
+          document,
+          position,
+          htmlDocuments.get(document),
+        ),
       );
     },
     async findDocumentLinks(
       document: TextDocument,
       documentContext: DocumentContext,
     ) {
-      return htmlLanguageService.findDocumentLinks(document, documentContext);
+      return Promise.resolve(
+        htmlLanguageService.findDocumentLinks(document, documentContext),
+      );
     },
     async findDocumentSymbols(document: TextDocument) {
-      return htmlLanguageService.findDocumentSymbols(
-        document,
-        htmlDocuments.get(document),
+      return Promise.resolve(
+        htmlLanguageService.findDocumentSymbols(
+          document,
+          htmlDocuments.get(document),
+        ),
       );
     },
     async format(
@@ -99,21 +109,22 @@ export function getHTMLMode(
       formatParams: FormattingOptions,
       settings = workspace.settings,
     ) {
-      const formatSettings: HTMLFormatConfiguration = merge(
-        settings?.html?.format,
-        {},
-      );
+      const formatSettings: HTMLFormatConfiguration = {
+        ...settings?.html?.format,
+      };
       if (formatSettings.contentUnformatted) {
         formatSettings.contentUnformatted =
           formatSettings.contentUnformatted + ",script";
       } else {
         formatSettings.contentUnformatted = "script";
       }
-      merge(formatParams, formatSettings);
-      return htmlLanguageService.format(document, range, formatSettings);
+      Object.assign(formatSettings, formatParams);
+      return Promise.resolve(
+        htmlLanguageService.format(document, range, formatSettings),
+      );
     },
     async getFoldingRanges(document: TextDocument): Promise<FoldingRange[]> {
-      return htmlLanguageService.getFoldingRanges(document);
+      return Promise.resolve(htmlLanguageService.getFoldingRanges(document));
     },
     async doAutoInsert(
       document: TextDocument,
@@ -126,27 +137,31 @@ export function getHTMLMode(
       if (kind === "autoQuote") {
         if (offset > 0 && text.charAt(offset - 1) === "=") {
           const htmlSettings = settings?.html;
-          const options = merge(htmlSettings?.suggest, {});
+          const options = { ...htmlSettings?.suggest };
           options.attributeDefaultValue =
             htmlSettings?.completion?.attributeDefaultValue ?? "doublequotes";
 
-          return htmlLanguageService.doQuoteComplete(
-            document,
-            position,
-            htmlDocuments.get(document),
-            options,
+          return Promise.resolve(
+            htmlLanguageService.doQuoteComplete(
+              document,
+              position,
+              htmlDocuments.get(document),
+              options,
+            ),
           );
         }
       } else if (kind === "autoClose") {
         if (offset > 0 && text.charAt(offset - 1).match(/[>/]/g)) {
-          return htmlLanguageService.doTagComplete(
-            document,
-            position,
-            htmlDocuments.get(document),
+          return Promise.resolve(
+            htmlLanguageService.doTagComplete(
+              document,
+              position,
+              htmlDocuments.get(document),
+            ),
           );
         }
       }
-      return null;
+      return Promise.resolve(null);
     },
     async doRename(
       document: TextDocument,
@@ -154,11 +169,8 @@ export function getHTMLMode(
       newName: string,
     ) {
       const htmlDocument = htmlDocuments.get(document);
-      return htmlLanguageService.doRename(
-        document,
-        position,
-        newName,
-        htmlDocument,
+      return Promise.resolve(
+        htmlLanguageService.doRename(document, position, newName, htmlDocument),
       );
     },
     onDocumentRemoved(document: TextDocument) {
@@ -166,33 +178,26 @@ export function getHTMLMode(
     },
     async findMatchingTagPosition(document: TextDocument, position: Position) {
       const htmlDocument = htmlDocuments.get(document);
-      return htmlLanguageService.findMatchingTagPosition(
-        document,
-        position,
-        htmlDocument,
+      return Promise.resolve(
+        htmlLanguageService.findMatchingTagPosition(
+          document,
+          position,
+          htmlDocument,
+        ),
       );
     },
     async doLinkedEditing(document: TextDocument, position: Position) {
       const htmlDocument = htmlDocuments.get(document);
-      return htmlLanguageService.findLinkedEditingRanges(
-        document,
-        position,
-        htmlDocument,
+      return Promise.resolve(
+        htmlLanguageService.findLinkedEditingRanges(
+          document,
+          position,
+          htmlDocument,
+        ),
       );
     },
     dispose() {
       htmlDocuments.dispose();
     },
   };
-}
-
-function merge(src: any, dst: any): any {
-  if (src) {
-    for (const key in src) {
-      if (src.hasOwnProperty(key)) {
-        dst[key] = src[key];
-      }
-    }
-  }
-  return dst;
 }

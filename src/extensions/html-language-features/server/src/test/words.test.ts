@@ -9,7 +9,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 suite("HTML Language Configuration", () => {
-  const config = JSON.parse(
+  const config: unknown = JSON.parse(
     fs
       .readFileSync(
         path.join(
@@ -20,13 +20,27 @@ suite("HTML Language Configuration", () => {
       .toString(),
   );
 
-  function createRegex(
-    str: string | { pattern: string; flags: string },
-  ): RegExp {
+  assert.ok(
+    config &&
+      typeof config === "object" &&
+      "wordPattern" in config &&
+      "onEnterRules" in config &&
+      Array.isArray(config.onEnterRules),
+  );
+
+  function createRegex(str: unknown): RegExp {
     if (typeof str === "string") {
       return new RegExp(str, "g");
     }
-    return new RegExp(str.pattern, str.flags);
+    assert.ok(
+      str &&
+        typeof str === "object" &&
+        "pattern" in str &&
+        typeof str.pattern === "string",
+    );
+    const flags = "flags" in str ? str.flags : undefined;
+    assert.ok(flags === undefined || typeof flags === "string");
+    return new RegExp(str.pattern, flags);
   }
 
   const wordRegex = createRegex(config.wordPattern);
@@ -44,7 +58,7 @@ suite("HTML Language Configuration", () => {
     );
   }
 
-  test("Words Basic", function (): any {
+  test("Words Basic", function () {
     assertWord("|var x1 = new F<A>(a, b);", "var");
     assertWord("v|ar x1 = new F<A>(a, b);", "var");
     assertWord("var| x1 = new F<A>(a, b);", "var");
@@ -59,15 +73,16 @@ suite("HTML Language Configuration", () => {
     assertWord("var x1 = |  new F<A>(a, b)|;|", "");
   });
 
-  test("Words Multiline", function (): any {
+  test("Words Multiline", function () {
     assertWord('console.log("hello");\n|var x1 = new F<A>(a, b);', "var");
     assertWord('console.log("hello");\n|\nvar x1 = new F<A>(a, b);', "");
     assertWord('console.log("hello");\n\r |var x1 = new F<A>(a, b);', "var");
   });
 
-  const onEnterBeforeRules: RegExp[] = config.onEnterRules.map((r: any) =>
-    createRegex(r.beforeText),
-  );
+  const onEnterBeforeRules = config.onEnterRules.map((r: unknown) => {
+    assert.ok(r && typeof r === "object" && "beforeText" in r);
+    return createRegex(r.beforeText);
+  });
 
   function assertBeforeRule(text: string, expectedMatch: boolean): void {
     for (const reg of onEnterBeforeRules) {
@@ -81,7 +96,7 @@ suite("HTML Language Configuration", () => {
     }
   }
 
-  test("OnEnter Before", function (): any {
+  test("OnEnter Before", function () {
     assertBeforeRule("<button attr1=val1 attr2=val2", false);
     assertBeforeRule("<button attr1=val1 attr2=val2>", true);
     assertBeforeRule("<button attr1='val1' attr2=\"val2\">", true);

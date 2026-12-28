@@ -26,18 +26,21 @@ export function fetchHTMLDataProviders(
 }
 
 function parseHTMLData(id: string, source: string): IHTMLDataProvider {
-  let rawData: any;
-
-  try {
-    rawData = JSON.parse(source);
-  } catch {
+  const rawData: unknown = JSON.parse(source);
+  if (!rawData || typeof rawData !== "object") {
     return newHTMLDataProvider(id, { version: 1 });
   }
 
   return newHTMLDataProvider(id, {
-    version: rawData.version || 1,
-    tags: rawData.tags || [],
-    globalAttributes: rawData.globalAttributes || [],
-    valueSets: rawData.valueSets || [],
+    version: "version" in rawData && rawData.version === 1.1 ? 1.1 : 1,
+    tags: "tags" in rawData && Array.isArray(rawData.tags) ? rawData.tags : [],
+    globalAttributes:
+      "globalAttributes" in rawData && Array.isArray(rawData.globalAttributes)
+        ? rawData.globalAttributes
+        : [],
+    valueSets:
+      "valueSets" in rawData && Array.isArray(rawData.valueSets)
+        ? rawData.valueSets
+        : [],
   });
 }

@@ -12,6 +12,7 @@ import {
   TextDocument,
   Range,
   FormattingOptions,
+  Settings,
   ClientCapabilities,
 } from "../modes/languageModes.js";
 
@@ -22,7 +23,7 @@ suite("HTML Embedded Formatting", () => {
   async function assertFormat(
     value: string,
     expected: string,
-    options?: any,
+    options: Settings = {},
     formatOptions?: FormattingOptions,
     message?: string,
   ): Promise<void> {
@@ -84,7 +85,7 @@ suite("HTML Embedded Formatting", () => {
   async function assertFormatWithFixture(
     fixtureName: string,
     expectedPath: string,
-    options?: any,
+    options?: Settings,
     formatOptions?: FormattingOptions,
   ): Promise<void> {
     const input = fs

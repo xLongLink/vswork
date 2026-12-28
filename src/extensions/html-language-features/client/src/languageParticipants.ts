@@ -5,18 +5,12 @@
 
 import { Event, EventEmitter, extensions } from "vscode";
 
-/**
- * HTML language participant contribution.
- */
-interface LanguageParticipantContribution {
-  /**
-   * The id of the language which participates with the HTML language server.
-   */
-  languageId: string;
-  /**
-   * true if the language activates the auto insertion and false otherwise.
-   */
-  autoInsert?: boolean;
+export function getHtmlContributions(manifest: unknown) {
+  if (manifest && typeof manifest === "object" && "contributes" in manifest) {
+    const { contributes } = manifest;
+    if (contributes && typeof contributes === "object") return contributes;
+  }
+  return {};
 }
 
 export interface LanguageParticipants {
@@ -42,17 +36,26 @@ export function getLanguageParticipants(): LanguageParticipants {
     autoInsert.add("html");
 
     for (const extension of extensions.allAcrossExtensionHosts) {
-      const htmlLanguageParticipants = extension.packageJSON?.contributes
-        ?.htmlLanguageParticipants as LanguageParticipantContribution[];
-      if (Array.isArray(htmlLanguageParticipants)) {
-        for (const htmlLanguageParticipant of htmlLanguageParticipants) {
-          const languageId = htmlLanguageParticipant.languageId;
-          if (typeof languageId === "string") {
-            languages.add(languageId);
-            if (htmlLanguageParticipant.autoInsert !== false) {
-              autoInsert.add(languageId);
-            }
-          }
+      const contributions = getHtmlContributions(extension.packageJSON);
+      if (!("htmlLanguageParticipants" in contributions)) continue;
+      const htmlLanguageParticipants = contributions.htmlLanguageParticipants;
+      if (!Array.isArray(htmlLanguageParticipants)) continue;
+      const participants: unknown[] = htmlLanguageParticipants;
+      for (const participant of participants) {
+        if (
+          !participant ||
+          typeof participant !== "object" ||
+          !("languageId" in participant) ||
+          typeof participant.languageId !== "string"
+        ) {
+          continue;
+        }
+        languages.add(participant.languageId);
+        if (
+          !("autoInsert" in participant) ||
+          participant.autoInsert !== false
+        ) {
+          autoInsert.add(participant.languageId);
         }
       }
     }
@@ -80,7 +83,9 @@ export function getLanguageParticipants(): LanguageParticipants {
     useAutoInsert(languageId: string) {
       return autoInsert.has(languageId);
     },
-    dispose: () => changeListener.dispose(),
+    dispose() {
+      changeListener.dispose();
+    },
   };
 }
 

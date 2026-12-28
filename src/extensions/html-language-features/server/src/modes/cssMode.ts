@@ -43,10 +43,12 @@ export function getCSSMode(
     },
     async doValidation(document: TextDocument, settings = workspace.settings) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.doValidation(
-        embedded,
-        cssStylesheets.get(embedded),
-        settings && settings.css,
+      return Promise.resolve(
+        cssLanguageService.doValidation(
+          embedded,
+          cssStylesheets.get(embedded),
+          settings && settings.css,
+        ),
       );
     },
     async doComplete(
@@ -73,48 +75,60 @@ export function getCSSMode(
       settings = workspace.settings,
     ) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.doHover(
-        embedded,
-        position,
-        cssStylesheets.get(embedded),
-        settings?.css?.hover,
+      return Promise.resolve(
+        cssLanguageService.doHover(
+          embedded,
+          position,
+          cssStylesheets.get(embedded),
+          settings?.css?.hover,
+        ),
       );
     },
     async findDocumentHighlight(document: TextDocument, position: Position) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.findDocumentHighlights(
-        embedded,
-        position,
-        cssStylesheets.get(embedded),
+      return Promise.resolve(
+        cssLanguageService.findDocumentHighlights(
+          embedded,
+          position,
+          cssStylesheets.get(embedded),
+        ),
       );
     },
     async findDocumentSymbols(document: TextDocument) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService
-        .findDocumentSymbols(embedded, cssStylesheets.get(embedded))
-        .filter((s) => s.name !== CSS_STYLE_RULE);
+      return Promise.resolve(
+        cssLanguageService
+          .findDocumentSymbols(embedded, cssStylesheets.get(embedded))
+          .filter((s) => s.name !== CSS_STYLE_RULE),
+      );
     },
     async findDefinition(document: TextDocument, position: Position) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.findDefinition(
-        embedded,
-        position,
-        cssStylesheets.get(embedded),
+      return Promise.resolve(
+        cssLanguageService.findDefinition(
+          embedded,
+          position,
+          cssStylesheets.get(embedded),
+        ),
       );
     },
     async findReferences(document: TextDocument, position: Position) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.findReferences(
-        embedded,
-        position,
-        cssStylesheets.get(embedded),
+      return Promise.resolve(
+        cssLanguageService.findReferences(
+          embedded,
+          position,
+          cssStylesheets.get(embedded),
+        ),
       );
     },
     async findDocumentColors(document: TextDocument) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.findDocumentColors(
-        embedded,
-        cssStylesheets.get(embedded),
+      return Promise.resolve(
+        cssLanguageService.findDocumentColors(
+          embedded,
+          cssStylesheets.get(embedded),
+        ),
       );
     },
     async getColorPresentations(
@@ -123,24 +137,28 @@ export function getCSSMode(
       range: Range,
     ) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.getColorPresentations(
-        embedded,
-        cssStylesheets.get(embedded),
-        color,
-        range,
+      return Promise.resolve(
+        cssLanguageService.getColorPresentations(
+          embedded,
+          cssStylesheets.get(embedded),
+          color,
+          range,
+        ),
       );
     },
     async getFoldingRanges(document: TextDocument) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.getFoldingRanges(embedded, {});
+      return Promise.resolve(cssLanguageService.getFoldingRanges(embedded, {}));
     },
     async getSelectionRange(document: TextDocument, position: Position) {
       const embedded = embeddedCSSDocuments.get(document);
-      return cssLanguageService.getSelectionRanges(
-        embedded,
-        [position],
-        cssStylesheets.get(embedded),
-      )[0];
+      return Promise.resolve(
+        cssLanguageService.getSelectionRanges(
+          embedded,
+          [position],
+          cssStylesheets.get(embedded),
+        )[0],
+      );
     },
     onDocumentRemoved(document: TextDocument) {
       embeddedCSSDocuments.onDocumentRemoved(document);

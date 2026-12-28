@@ -78,7 +78,7 @@ suite("HTML Embedded Support", () => {
     assert.deepStrictEqual(contents, expectedContents);
   }
 
-  test("Styles", function (): any {
+  test("Styles", function () {
     assertLanguageId("|<html><style>foo { }</style></html>", "html");
     assertLanguageId("<html|><style>foo { }</style></html>", "html");
     assertLanguageId("<html><st|yle>foo { }</style></html>", "html");
@@ -88,13 +88,13 @@ suite("HTML Embedded Support", () => {
     assertLanguageId("<html><style>foo { }</sty|le></html>", "html");
   });
 
-  test("Styles - Incomplete HTML", function (): any {
+  test("Styles - Incomplete HTML", function () {
     assertLanguageId("|<html><style>foo { }", "html");
     assertLanguageId("<html><style>fo|o { }", "css");
     assertLanguageId("<html><style>foo { }|", "css");
   });
 
-  test("Style in attribute", function (): any {
+  test("Style in attribute", function () {
     assertLanguageId('<div id="xy" |style="color: red"/>', "html");
     assertLanguageId('<div id="xy" styl|e="color: red"/>', "html");
     assertLanguageId('<div id="xy" style=|"color: red"/>', "html");
@@ -110,7 +110,7 @@ suite("HTML Embedded Support", () => {
     assertLanguageId('<div id="xy" style=color:red/|>', "html");
   });
 
-  test("Style content", function (): any {
+  test("Style content", function () {
     assertEmbeddedLanguageContent(
       "<html><style>foo { }</style></html>",
       "css",
@@ -144,7 +144,7 @@ suite("HTML Embedded Support", () => {
     );
   });
 
-  test("Scripts", function (): any {
+  test("Scripts", function () {
     assertLanguageId("|<html><script>var i = 0;</script></html>", "html");
     assertLanguageId("<html|><script>var i = 0;</script></html>", "html");
     assertLanguageId("<html><scr|ipt>var i = 0;</script></html>", "html");
@@ -179,7 +179,7 @@ suite("HTML Embedded Support", () => {
     );
   });
 
-  test("Scripts in attribute", function (): any {
+  test("Scripts in attribute", function () {
     assertLanguageId("<div |onKeyUp=\"foo()\" onkeydown='bar()'/>", "html");
     assertLanguageId("<div onKeyUp=|\"foo()\" onkeydown='bar()'/>", "html");
     assertLanguageId(
@@ -217,7 +217,7 @@ suite("HTML Embedded Support", () => {
     assertLanguageId('<label on="|Checkbox"/>', "html");
   });
 
-  test("Script content", function (): any {
+  test("Script content", function () {
     assertEmbeddedLanguageContent(
       "<html><script>var i = 0;</script></html>",
       "javascript",
@@ -281,7 +281,7 @@ suite("HTML Embedded Support", () => {
     );
   });
 
-  test("Scripts with type module", function (): any {
+  test("Scripts with type module", function () {
     assertLanguageId(
       '<script type="module">var| i = 0;</script>',
       "javascript",
@@ -294,7 +294,7 @@ suite("HTML Embedded Support", () => {
     assertLanguageId("<script type=MODULE>var| i = 0;</script>", "javascript");
   });
 
-  test("Script content - module validation documents", function (): any {
+  test("Script content - module validation documents", function () {
     assertEmbeddedLanguageContent(
       '<script>let a = 1;</script><script type="module">let a = 2;</script>',
       "javascript",
@@ -310,7 +310,7 @@ suite("HTML Embedded Support", () => {
     );
   });
 
-  test("Script content - HTML escape characters", function (): any {
+  test("Script content - HTML escape characters", function () {
     assertEmbeddedLanguageContent(
       '<div style="font-family: &quot;Arial&quot;"></div>',
       "css",

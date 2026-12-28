@@ -21,19 +21,12 @@ console.error = connection.console.error.bind(connection.console);
 
 const runtime: RuntimeEnvironment = {
   timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, 0, ...args);
+    setImmediate(callback: () => void): Disposable {
+      const handle = setTimeout(callback, 0);
       return { dispose: () => clearTimeout(handle) };
     },
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, ms, ...args);
+    setTimeout(callback: () => void, ms: number): Disposable {
+      const handle = setTimeout(callback, ms);
       return { dispose: () => clearTimeout(handle) };
     },
   },

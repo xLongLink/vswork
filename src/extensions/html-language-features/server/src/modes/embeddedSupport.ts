@@ -352,7 +352,7 @@ function updateContent(c: EmbeddedRegion, content: string): string {
   }
   if (c.languageId === "css") {
     const quoteEscape = /(&quot;|&#34;)/g;
-    return content.replace(quoteEscape, (match, _, offset) => {
+    return content.replace(quoteEscape, (match, _, offset: number) => {
       const spaces = " ".repeat(match.length - 1);
       const afterChar = content[offset + match.length];
       if (!afterChar || afterChar.includes(" ")) {

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { getDocumentContext } from "../utils/documentContext.js";
 
 suite("HTML Document Context", () => {
-  test("Context", function (): any {
+  test("Context", function () {
     const docURI = "file:///users/test/folder/test.html";
     const rootFolders = [{ name: "", uri: "file:///users/test/" }];
 
@@ -30,7 +30,7 @@ suite("HTML Document Context", () => {
     );
   });
 
-  test("Only resolves relative references against hierarchical bases", function (): any {
+  test("Only resolves relative references against hierarchical bases", function () {
     const docURI = "file:///users/test/folder/test.html";
     const context = getDocumentContext(docURI, [
       { name: "", uri: "file:///users/test/" },
