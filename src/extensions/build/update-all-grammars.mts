@@ -5,15 +5,20 @@
 
 import { $, file, Glob } from "bun";
 import { dirname } from "node:path";
+import { isJsonObject } from "./json.mts";
 
 if (import.meta.main) {
   await $`bun run setup`;
   const manifests = new Glob("src/extensions/*/package.json");
   for (const manifest of [...manifests.scanSync()].sort()) {
-    const pkg = await file(manifest)
+    const pkg: unknown = await file(manifest)
       .json()
       .catch(() => undefined);
-    if (pkg?.scripts?.["update-grammar"]) {
+    if (
+      isJsonObject(pkg) &&
+      isJsonObject(pkg.scripts) &&
+      pkg.scripts["update-grammar"]
+    ) {
       await $`bun run update-grammar`.cwd(dirname(manifest));
     }
   }

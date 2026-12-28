@@ -11,9 +11,11 @@ import { getProductionDependencies } from "../../../build/lib/dependencies.ts";
 import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
 import { listExtensionFiles } from "../../../build/lib/vsce.ts";
 import {
-  type IExtensionDefinition,
+  builtInExtensions,
   ensureBuiltInExtension,
+  webBuiltInExtensions,
 } from "./builtInExtensions.mts";
+import { isJsonObject } from "./json.mts";
 import { createGlobFilter } from "../../../build/lib/glob.ts";
 import { runTypeScript } from "../../../build/lib/typescript.ts";
 import {
@@ -43,17 +45,20 @@ function copyExtensionFile(
   if (kind !== "dependency" && minifyResource(relative)) {
     const contents = fs.readFileSync(source);
     const errors: jsoncParser.ParseError[] = [];
-    const data = jsoncParser.parse(contents.toString(), errors, {
+    const data: unknown = jsoncParser.parse(contents.toString(), errors, {
       allowTrailingComma: true,
     });
     if (relative === "package.json" && kind !== "plain") {
-      if (errors.length) {
+      if (errors.length || !isJsonObject(data)) {
         throw new Error(`Invalid extension manifest: ${source}`);
       }
       delete data.scripts;
       delete data.dependencies;
       delete data.devDependencies;
       if (kind === "bundled" && data.main) {
+        if (typeof data.main !== "string") {
+          throw new Error(`Invalid extension entry point: ${source}`);
+        }
         data.main = data.main.replace("/out/", "/dist/");
       }
     }
@@ -171,7 +176,7 @@ async function packageLocalExtension(
       ),
     ]);
   } else {
-    const manifest = require(path.join(folder, "package.json"));
+    const manifest = readManifest(path.join(folder, "package.json"));
     const dependencies = [
       ...Object.keys(manifest.dependencies ?? {}),
       ...Object.keys(manifest.optionalDependencies ?? {}),
@@ -241,27 +246,18 @@ const marketplaceWebExtensionsExclude = new Set([
   "ms-vscode.vscode-js-profile-table",
 ]);
 
-const productJson = JSON.parse(
-  fs.readFileSync(path.join(root, "product.json"), "utf8"),
-);
-const builtInExtensions: IExtensionDefinition[] =
-  productJson.builtInExtensions || [];
-const webBuiltInExtensions: IExtensionDefinition[] =
-  productJson.webBuiltInExtensions || [];
-
-type ExtensionKind = "ui" | "workspace" | "web";
-interface IExtensionManifest {
-  main?: string;
-  browser?: string;
-  extensionKind?: ExtensionKind | ExtensionKind[];
-  extensionPack?: string[];
-  extensionDependencies?: string[];
-  contributes?: { [id: string]: any };
+function readManifest(file: string) {
+  const manifest: unknown = require(file);
+  if (!isJsonObject(manifest)) {
+    throw new Error(`Invalid extension manifest: ${file}`);
+  }
+  return manifest;
 }
+
 /**
  * Loosely based on `getExtensionKind` from `src/workbench/src/services/extensions/common/extensionManifestPropertiesService.ts`
  */
-export function isWebExtension(manifest: IExtensionManifest): boolean {
+export function isWebExtension(manifest: Record<string, unknown>): boolean {
   if (manifest.browser) {
     return true;
   }
@@ -277,9 +273,9 @@ export function isWebExtension(manifest: IExtensionManifest): boolean {
       return true;
     }
   }
-  if (typeof manifest.contributes !== "undefined") {
+  if (isJsonObject(manifest.contributes)) {
     for (const id of ["debuggers", "terminal", "typescriptServerPlugins"]) {
-      if (manifest.contributes.hasOwnProperty(id)) {
+      if (Object.hasOwn(manifest.contributes, id)) {
         return false;
       }
     }
@@ -318,7 +314,7 @@ export async function packageLocalExtensions(
     ) {
       continue;
     }
-    if (!forWeb || isWebExtension(require(path.join(root, manifest)))) {
+    if (!forWeb || isWebExtension(readManifest(path.join(root, manifest)))) {
       tasks.push(packageLocalExtension(folder, output, forWeb));
     }
   }
