@@ -19,7 +19,7 @@ import {
   createRuleMatcher,
   type ILayerViolation,
   type IRule,
-} from "../../checker/layersChecker.ts";
+} from "../../config/checker/layersChecker.ts";
 
 suite("layersChecker", () => {
   let rootPath: string;

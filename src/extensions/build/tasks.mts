@@ -16,7 +16,7 @@ import {
   extensionProjectName,
   extensionProjects,
 } from "../../../build/lib/extensionProjects.ts";
-import { buildExtension } from "../../../build/extensions/compile.ts";
+import { buildExtension } from "./compile.mts";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 

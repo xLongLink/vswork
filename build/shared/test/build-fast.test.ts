@@ -484,8 +484,8 @@ suite("build-fast orchestration", () => {
       );
       await write(
         repoRoot,
-        "build/extensions/compile.ts",
-        `import '../../build-task.ts';`,
+        "src/extensions/build/compile.mts",
+        `import '../../../build-task.ts';`,
       );
       await write(
         repoRoot,

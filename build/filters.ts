@@ -15,7 +15,7 @@
 export const all = Object.freeze<string[]>([
   "*",
   "build/**/*",
-  "build/scripts/**/*",
+  "tools/**/*",
   "src/**/*",
   "!src/*/dist/**",
   "!src/core/src/common/yaml-parser.js",
@@ -103,7 +103,6 @@ export const indentationFilter = Object.freeze<string[]>([
   "!src/editor/src/common/languages/injections/*.scm",
   "!test/unit/assert.js",
   "!src/desktop/packaging/linux/snap/electron-launch",
-  "!build/ext.js",
   "!src/desktop/packaging/darwin/patch-dmg.py",
   "!product.overrides.json",
   "!src/platform/src/endpoint/common/licenseAgreement.ts",
@@ -124,7 +123,7 @@ export const indentationFilter = Object.freeze<string[]>([
   "!src/extensions/vscode-api-tests/testWorkspace2/**",
   "!src/editor/packaging/**",
   "!src/desktop/packaging/win32/**",
-  "!build/checker/**",
+  "!build/config/checker/**",
   "!src/workbench/src/contrib/terminal/common/scripts/psreadline/**",
 
   // except multiple specific files

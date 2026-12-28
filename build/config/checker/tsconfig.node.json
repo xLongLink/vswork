@@ -1,0 +1,31 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"lib": [
+			"ES2024",
+			"ESNext.Disposable"
+		],
+		"types": [
+			"node"
+		],
+		"noEmit": true,
+		"skipLibCheck": true
+	},
+	"include": [
+		"../../../src/core/src/bootstrap-*.ts",
+		"../../../src/desktop/src/*.ts",
+		"../../../src/server/src/*.ts",
+		"../../../src/*/src/**/common/**/*.ts",
+		"../../../src/*/src/**/node/**/*.ts",
+		"../../../src/typings/*.d.ts",
+		"../../../src/editor/src/monaco.d.ts",
+		"../../../src/vscode-dts/vscode.proposed.*.d.ts",
+		"../../../src/vscode-dts/vscode.d.ts",
+		"../../../node_modules/@types/trusted-types/index.d.ts",
+	],
+	"exclude": [
+		"../../../src/**/test/**",
+		"../../../src/**/fixtures/**",
+		"../../../src/typings/editContext.d.ts"
+	]
+}

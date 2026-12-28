@@ -46,7 +46,7 @@ import {
   getOSProxyResolverExcludeFilter,
   getOSProxyResolverPlatformFiles,
 } from "../../../build/lib/osProxyResolver.ts";
-import { readDictationRuntimeResults } from "../../../build/dictation-runtime/common.ts";
+import { readDictationRuntimeResults } from "./dictation-runtime/common.ts";
 import { patchWin32Dependencies } from "../../../build/lib/win32Resources.ts";
 import { runBundle } from "../../../build/bundle/run.ts";
 import {

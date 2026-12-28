@@ -31,7 +31,7 @@ const API_PROPOSALS_OUTPUT =
   "src/platform/src/extensions/common/extensionsApiProposals.ts";
 const EXTENSION_POINTS_OUTPUT =
   "src/workbench/src/services/extensions/common/extensionPoints.json";
-const EXTENSION_BUILD_ARGS = ["build/extensions/compile.ts", "transpile"];
+const EXTENSION_BUILD_ARGS = ["src/extensions/build/compile.mts", "transpile"];
 const CLIENT_BUILD_ARGS = ["build/shared/index.ts"];
 
 type Fingerprint = string | null;

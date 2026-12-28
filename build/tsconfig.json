@@ -23,11 +23,12 @@
 		"**/*.mts",
 		"../src/*/build/*.ts",
 		"../src/*/build/*.mts",
+		"../tools/licenses/**/*.ts",
+		"../src/desktop/build/dictation-runtime/**/*.ts",
 		"../src/desktop/packaging/**/*.ts"
 	],
 	"exclude": [
 		"node_modules/**",
-		"monaco-editor-playground/**",
 		"builtin/**",
 		"vite/**",
 		"scripts/**",

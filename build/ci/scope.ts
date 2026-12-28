@@ -22,7 +22,7 @@ const lightweight =
       (workflow.test(file) && file !== ".github/workflows/checks.yml"),
   );
 const build = changed.some((file) =>
-  /^(?:build\/|src\/[^/]+\/(?:build\/|packaging\/|package\.json$)|\.github\/workflows\/|[^/]+$)/.test(
+  /^(?:build\/|tools\/|src\/[^/]+\/(?:build\/|packaging\/|package\.json$)|\.github\/workflows\/|[^/]+$)/.test(
     file,
   ),
 );
