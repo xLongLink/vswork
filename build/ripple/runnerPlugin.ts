@@ -21,7 +21,7 @@ function valueReference(ref: Reference & { isValueReference?: boolean }) {
 	return true;
 }
 
-function moduleReferences(source: Context['sourceCode']) {
+export function moduleReferences(source: Context['sourceCode']) {
 	const { scopes, globalScope } = source.scopeManager;
 	const root = scopes.find(scope => scope.type === 'module') ?? globalScope!;
 	const references = new Map<number, Reference[]>();

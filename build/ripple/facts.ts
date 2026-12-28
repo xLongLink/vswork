@@ -53,7 +53,7 @@ type Operation =
 	| { kind: 'Tag'; tag: Root }
 	| { kind: 'Await' | 'Import' | 'Decorator' | 'StaticBlock' | 'OtherWrite' };
 
-interface Syntax {
+export interface Syntax {
 	scope: ScopeInput;
 	globals: [number, string][];
 	paths: [number, string][];
@@ -895,7 +895,7 @@ function syntaxBytes(s: Syntax, data: Buffer, { ranges, index, ordered, runtime 
 	return { content, initializers };
 }
 
-function extract(s: Syntax, data: Buffer) {
+export function extract(s: Syntax, data: Buffer) {
 	const scope = bind(s.scope, s.pure);
 	const { spans, refs, used, targets, keys, children, gates, members } = scope;
 	const { bindings, specs } = s;

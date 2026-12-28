@@ -44,14 +44,14 @@ pub struct ImportSpec {
 	pub data: Option<(String, String)>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Imported {
 	Named(String),
 	Default,
 	Namespace,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportBinding {
 	pub spec: u32,
 	pub imported: Imported,
@@ -1557,6 +1557,49 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		excluded: merged.into_iter().map(|s| (s.start, s.end)).collect(),
 	};
 	let result: Extracted = extract(syntax, &data)?;
+	finish(path, source, facts, paths, result)
+}
+
+#[derive(Deserialize)]
+pub struct ParsedModule {
+	specs: Vec<(String, bool)>,
+	bindings: Vec<ImportBinding>,
+	stars: Vec<u32>,
+	loads: Vec<u32>,
+	result: Extracted,
+}
+
+impl ParsedModule {
+	pub fn facts(self, path: &str, source: &str) -> anyhow::Result<FileFacts> {
+		let facts = FileFacts {
+			specs: self
+				.specs
+				.into_iter()
+				.map(|(specifier, type_only)| ImportSpec {
+					specifier,
+					type_only,
+					root: false,
+					data: None,
+				})
+				.collect(),
+			bindings: self.bindings,
+			stars: self.stars,
+			loads: self.loads,
+			..FileFacts::default()
+		};
+		finish(path, source, facts, Vec::new(), self.result)
+	}
+}
+
+type PathUse = (u32, String, bool, Option<(String, String)>);
+
+fn finish(
+	path: &str,
+	source: &str,
+	mut facts: FileFacts,
+	paths: Vec<PathUse>,
+	result: Extracted,
+) -> anyhow::Result<FileFacts> {
 	for (start, end) in result.trace {
 		let line = source[..start as usize].matches('\n').count() + 1;
 		let text = &source
@@ -1716,6 +1759,40 @@ mod tests {
 
 	fn analyze(path: &str, source: &str) -> FileFacts {
 		super::analyze(path, source, crate::config::for_tests()).unwrap()
+	}
+
+	#[test]
+	fn bun_module_facts_preserve_hashes_bindings_and_recovery() {
+		let sources = [
+			"export { x as value }; import { x } from './lib';",
+			"import * as lib from './lib'; export const caf\u{e9} = { label: '\u{1f352}', value: lib.x } as const; export const result = caf\u{e9}.value;",
+			"export enum E { A, B, C = 3 } export type T = { name: 'one' | 'two' };",
+			"export const x = ;",
+			"const x = 1; const x = 2; export { x };",
+		];
+		let parsed: Vec<Option<ParsedModule>> = crate::config::for_tests()
+			.session()
+			.unwrap()
+			.request(serde_json::json!({ "modules": sources }))
+			.unwrap();
+		assert_eq!(parsed.len(), sources.len());
+		for (i, (source, module)) in sources.iter().zip(parsed).enumerate() {
+			let expected = analyze("test.ts", source);
+			if i >= 3 {
+				assert!(module.is_none());
+				assert_eq!(expected.error, i == 3);
+				continue;
+			}
+			let actual = module
+				.expect("Bun skipped a supported module")
+				.facts("test.ts", source)
+				.unwrap();
+			assert_eq!(
+				serde_json::to_value(actual).unwrap(),
+				serde_json::to_value(expected).unwrap(),
+				"{source}"
+			);
+		}
 	}
 
 	fn key_hashes(f: &FileFacts) -> Vec<(String, u64)> {
