@@ -319,7 +319,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
     if (markdownTooltip || title) {
       this.renderDisposables.add(
         this.hoverService.setupDelayedHover(contextNode, {
-          content: markdownTooltip! ?? title!,
+          content: markdownTooltip ?? title!,
           appearance: { showPointer: true },
         }),
       );

@@ -1087,7 +1087,7 @@ export class PromptFilesLocator {
         this.findAgentMDsInFolder(folder.uri, token),
       ),
     );
-    return result.flat(1);
+    return result.flat();
   }
 
   private async findAgentMDsInFolder(

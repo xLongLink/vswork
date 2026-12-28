@@ -1136,7 +1136,7 @@ suite("Files - TextFileEditorModel", () => {
     assert.ok(Date.now() - now >= 10);
   });
 
-  test("Save Participant, bad participant", async function () {
+  test("Save succeeds when a participant throws", async function () {
     const model: TextFileEditorModel = disposables.add(
       instantiationService.createInstance(
         TextFileEditorModel,
@@ -1146,10 +1146,12 @@ suite("Files - TextFileEditorModel", () => {
       ),
     );
 
+    let participated = false;
     disposables.add(
       accessor.textFileService.files.addSaveParticipant({
         participate: async () => {
-          new Error("boom");
+          participated = true;
+          throw new Error("boom");
         },
       }),
     );
@@ -1157,7 +1159,9 @@ suite("Files - TextFileEditorModel", () => {
     await model.resolve();
     model.updateTextEditorModel(createTextBufferFactory("foo"));
 
-    await model.save();
+    assert.strictEqual(await model.save(), true);
+    assert.ok(participated);
+    assert.strictEqual(model.isDirty(), false);
   });
 
   test("Save Participant, participant cancelled when saved again", async function () {

@@ -851,7 +851,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
   private filePickBoxValue(): URI {
     // The file pick box can't render everything, so we use the current folder to create the uri so that it is an existing path.
     const directUri = this.remoteUriFrom(
-      this.filePickBox.value.trimRight(),
+      this.filePickBox.value.trimEnd(),
       this.currentFolder,
     );
     const currentPath = this.pathFromUri(this.currentFolder);

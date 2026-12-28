@@ -46,10 +46,7 @@ suite("mockService", () => {
         "Must execute overriden method correctly 2.",
       );
 
-      assert.throws(() => {
-        // property is not overriden so must throw
-        mock.foo;
-      });
+      assert.throws(() => mock.foo);
 
       assert.throws(() => {
         // function is not overriden so must throw
@@ -122,10 +119,7 @@ suite("mockService", () => {
         "Must execute overridden method correctly 2.",
       );
 
-      assert.throws(() => {
-        // property is not overridden so must throw
-        mock.prop1;
-      });
+      assert.throws(() => mock.prop1);
 
       assert.throws(() => {
         // function is not overridden so must throw

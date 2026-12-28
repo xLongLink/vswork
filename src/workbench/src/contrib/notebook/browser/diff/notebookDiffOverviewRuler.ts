@@ -220,11 +220,7 @@ export class NotebookDiffOverviewRuler extends Themable {
     const scrollTop = this.notebookEditor.getScrollTop();
     const scrollHeight = this.notebookEditor.getScrollHeight();
 
-    const computedAvailableSize = Math.max(0, layoutInfo.height);
-    const computedRepresentableSize = Math.max(
-      0,
-      computedAvailableSize - 2 * 0,
-    );
+    const computedRepresentableSize = Math.max(0, layoutInfo.height);
     const visibleSize = layoutInfo.height;
     const computedSliderSize = Math.round(
       Math.max(

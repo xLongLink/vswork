@@ -989,7 +989,7 @@ class StopTrackDisposables extends Action2 {
 
       for (const disposable of new Set(
         tracker.computeLeakingDisposables(1000)?.leaks,
-      ) ?? []) {
+      )) {
         if (trackedDisposables.has(disposable.value)) {
           disposableLeaks.add(disposable);
         }
