@@ -17,7 +17,7 @@
 	},
 	"server": {
 		"type": "http",
-		"cmd": "bun run serve-out-rspack",
+		"cmd": "bun test/componentFixtures/server.mts",
 		"cwd": "../../",
 		"wait": {
 			"stdout": "http://localhost:(?<port>\\d+)/"

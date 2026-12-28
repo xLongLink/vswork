@@ -26,6 +26,15 @@ export function readFixtureBinaryResource(resource: URI): Promise<ArrayBuffer> {
   );
 }
 
+export async function readImageHoverFixture(
+  layout: "portrait" | "wide",
+): Promise<Uint8Array> {
+  const uri = fixtureResourceUri(
+    `src/workbench/tests/browser/componentFixtures/chat/media/image-hover-${layout}.png`,
+  );
+  return new Uint8Array(await readFixtureBinaryResource(uri));
+}
+
 function requestFixtureResource(
   resource: URI,
   responseType: XMLHttpRequestResponseType,

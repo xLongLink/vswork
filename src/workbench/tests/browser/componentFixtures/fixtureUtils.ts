@@ -4,12 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 // This should be the only place that is allowed to import from @vscode/component-explorer
+// eslint-disable-next-line local/code-import-patterns
 import {
   defineFixture,
   defineFixtureGroup,
   defineFixtureVariants,
   FixtureInputControlOptions,
 } from "@vscode/component-explorer";
+// eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from "zod";
 import {
   DisposableStore,
@@ -27,7 +29,6 @@ import {
   setBaseLayerHoverDelegate,
 } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { disableScrollbarRevealOnScroll } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
-import "../../../../../../build/vite/style.css";
 import "../../../src/browser/media/style.css";
 // Import auxiliaryBarPart.css here (before any contrib/chat CSS) so the cascade
 // matches the product: chat.css loads later and overrides the auxiliarybar
@@ -276,6 +277,7 @@ import "@vswork/platform/theme/common/colors/listColors.js";
 import "@vswork/platform/theme/common/colors/miscColors.js";
 import "../../../src/common/theme.js";
 
+// eslint-disable-next-line local/code-import-patterns
 import sourceMapSupport from "source-map-support";
 sourceMapSupport.install({
   environment: "browser",
@@ -480,11 +482,8 @@ class NullStorageService implements IStorageService {
 // Themes
 // ============================================================================
 
-// Eagerly bundle the built-in color theme JSON files so they can be served
-// through the IExtensionResourceLoaderService code path. The
-// rspack config maps these JSON files to `asset/source`, so they are imported
-// as raw text (not parsed JSON) — this lets VS Code's JSONC parser handle
-// comments and trailing commas the way it does in the real product.
+// Bundle themes as text so the product JSONC parser handles comments and trailing commas.
+/* eslint-disable local/code-import-patterns */
 import dark_2026 from "../../../../extensions/theme-defaults/themes/2026-dark.json" with { type: "json" };
 import dark_modern from "../../../../extensions/theme-defaults/themes/dark_modern.json" with { type: "json" };
 import dark_plus from "../../../../extensions/theme-defaults/themes/dark_plus.json" with { type: "json" };
@@ -501,6 +500,7 @@ import quietlight from "../../../../extensions/theme-quietlight/themes/quietligh
 import solarized_dark from "../../../../extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json" with { type: "json" };
 import solarized_light from "../../../../extensions/theme-solarized-light/themes/solarized-light-color-theme.json" with { type: "json" };
 import { mainWindow } from "@vswork/core/browser/window.js";
+/* eslint-enable local/code-import-patterns */
 
 function toThemeJsonText(theme: string | object): string {
   return typeof theme === "string" ? theme : JSON.stringify(theme);

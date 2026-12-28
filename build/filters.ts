@@ -30,7 +30,6 @@ export const all = Object.freeze<string[]>([
   "!src/extensions/simple-browser/media/codicon.css",
   "!test/**/out/**",
   "!test/monaco/dist/**/*.js",
-  "!build/vite/dist/**",
   "!build/ripple/target/**",
   "!**/node_modules/**",
   "!**/*.js.map",

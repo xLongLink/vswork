@@ -28,10 +28,6 @@
     "watch": "bun run copy-policy-dto && bun watch.ts",
     "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./shared/ ./bundle/ ./npm/ ../tools/licenses/ ../src/desktop/build/launcher/"
   },
-  "workspaces": [
-    "rspack",
-    "vite"
-  ],
   "trustedDependencies": [
     "@vscode/vsce-sign",
     "fsevents"

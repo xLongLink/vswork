@@ -91,6 +91,7 @@ import {
   defineThemedFixtureGroup,
   type ServiceRegistration,
 } from "../fixtureUtils.js";
+import { readImageHoverFixture } from "../fixtureResourceLoader.js";
 import { registerChatFixtureServices } from "../chat/chatFixtureUtils.js";
 import {
   IFixtureMessage,
@@ -423,11 +424,10 @@ function registerSessionChatPillFixtureServices(
 async function createImageReferenceContent(
   resource: URI,
 ): Promise<IFileContent> {
-  const fixtureUrl = resource.path.includes("refined-chat")
-    ? new URL("../chat/media/image-hover-portrait.png", import.meta.url)
-    : new URL("../chat/media/image-hover-wide.png", import.meta.url);
   const value = VSBuffer.wrap(
-    new Uint8Array(await (await fetch(fixtureUrl)).arrayBuffer()),
+    await readImageHoverFixture(
+      resource.path.includes("refined-chat") ? "portrait" : "wide",
+    ),
   );
   return {
     resource,

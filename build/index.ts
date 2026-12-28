@@ -21,7 +21,6 @@ const BUILD_RECIPE = 6;
 const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = [
   "src",
-  ".vscode/extensions",
   "build",
   "package.json",
   "bun.lock",
@@ -573,10 +572,7 @@ function affectsLane(filePath: string, lane: BuildLane): boolean {
     case "client":
       return isClientSource(filePath);
     case "extensions":
-      return (
-        filePath.startsWith("src/extensions/") ||
-        filePath.startsWith(".vscode/extensions/")
-      );
+      return filePath.startsWith("src/extensions/");
   }
 }
 

@@ -6,9 +6,7 @@
 /**
  * Shared definition of the Copilot "policy" endpoints that
  * `DefaultAccountService` (src/workbench/src/services/accounts/browser/defaultAccount.ts)
- * calls, together with sample response bodies. This is the single source of
- * truth shared by the Node server (route table + default state) and the browser
- * GUI (endpoint tabs + preset dropdown).
+ * calls, together with sample response bodies.
  *
  * For the default (github.com) provider these URLs are read verbatim from
  * `product.json` -> `defaultChatAgent.<productKey>`. These paths are served
@@ -31,15 +29,12 @@ export type EndpointResponseMode =
   "json" | "malformed-json" | "disconnect" | "timeout";
 
 export interface EndpointDef {
-  /** Stable id used by the API + GUI. */
   id: string;
-  /** Human label for the GUI tab. */
   label: string;
   /** URL path the server serves / Code OSS calls. */
   path: string;
   /** Key under product.json `defaultChatAgent`. */
   productKey: string;
-  /** One-line summary for the GUI. */
   description: string;
   /**
    * Whether this endpoint is mocked when the server starts. Everything else

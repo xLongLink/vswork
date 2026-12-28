@@ -26,7 +26,7 @@
  * render manifest's `output` (requested via `--input '{"outputStylesheetFiles":true}'`),
  * so this script only ever deals in document indices and image hashes.
  *
- * Start the server with `bun run serve-out-rspack`, then run:
+ * Start the server with `bun test/componentFixtures/server.mts --port 5123`, then run:
  *   bun test/componentFixtures/cssOrderBisect.mts \
  *     --fixture-id-regex "aiCustomizationManagementEditor/LocalHarness/Dark"
  *
