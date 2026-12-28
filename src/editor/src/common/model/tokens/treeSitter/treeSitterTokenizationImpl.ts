@@ -452,7 +452,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
     if (!tokens) {
       return undefined;
     }
-    const tokensByLine: Uint32Array[] = new Array(lines.length);
+    const tokensByLine = new Array<Uint32Array>(lines.length);
     let tokensIndex: number = 0;
     let tokenStartOffset = 0;
     let lineStartOffset = 0;
@@ -679,6 +679,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
     return this._updateTreeForRanges(rangeChanges, versionId, captures).then(
       () => {
         if (
+          !this._store.isDisposed &&
           !this._textModel.isDisposed() &&
           this._tree.treeLastParsedVersion.get() ===
             this._textModel.getVersionId()
@@ -697,10 +698,8 @@ export class TreeSitterTokenizationImpl extends Disposable {
     let tokenUpdate: { newTokens: TokenUpdate[] } | undefined;
 
     for (let i = 0; i < rangeChanges.length; i++) {
-      if (
-        !this._textModel.isDisposed() &&
-        versionId !== this._textModel.getVersionId()
-      ) {
+      if (this._store.isDisposed || this._textModel.isDisposed()) return;
+      if (versionId !== this._textModel.getVersionId()) {
         // Our captures have become invalid and we need to re-capture
         break;
       }
@@ -738,7 +737,9 @@ export class TreeSitterTokenizationImpl extends Disposable {
         setTimeout0(resolve);
       });
     }
-    this._onDidCompleteBackgroundTokenization.fire();
+    if (!this._store.isDisposed && !this._textModel.isDisposed()) {
+      this._onDidCompleteBackgroundTokenization.fire();
+    }
   }
 
   private _refreshNeedsRefresh(versionId: number) {
@@ -746,7 +747,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
     if (rangesToRefresh.length === 0) {
       return;
     }
-    const rangeChanges: RangeChange[] = new Array(rangesToRefresh.length);
+    const rangeChanges = new Array<RangeChange>(rangesToRefresh.length);
 
     for (let i = 0; i < rangesToRefresh.length; i++) {
       const range = rangesToRefresh[i];
