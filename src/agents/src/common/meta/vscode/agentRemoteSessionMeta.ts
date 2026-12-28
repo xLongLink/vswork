@@ -82,8 +82,9 @@ export function readRemoteSessionOrigin(
 }
 
 export function parseRemoteSessionOrigin(value: string): IRemoteSessionOrigin {
+  const parsed: unknown = JSON.parse(value);
   const origin = readRemoteSessionOrigin({
-    _meta: { [REMOTE_SESSION_ORIGIN_METADATA_KEY]: JSON.parse(value) },
+    _meta: { [REMOTE_SESSION_ORIGIN_METADATA_KEY]: parsed },
   });
   if (!origin) {
     throw new Error("Invalid persisted remote session origin.");

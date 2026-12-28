@@ -68,42 +68,42 @@ export type RemoteAgentHostConnectionStatus =
       readonly vscodeUpgradeMethod?: string;
     };
 
-export namespace RemoteAgentHostConnectionStatus {
+export const RemoteAgentHostConnectionStatus = {
   /** Singleton "connected" status. */
-  export const connected: RemoteAgentHostConnectionStatus = Object.freeze({
+  connected: Object.freeze<RemoteAgentHostConnectionStatus>({
     kind: "connected",
-  });
+  }),
   /** Singleton "connecting" status. */
-  export const connecting: RemoteAgentHostConnectionStatus = Object.freeze({
+  connecting: Object.freeze<RemoteAgentHostConnectionStatus>({
     kind: "connecting",
-  });
+  }),
   /** Singleton "reconnecting" status. */
-  export const reconnecting: RemoteAgentHostConnectionStatus = Object.freeze({
+  reconnecting: Object.freeze<RemoteAgentHostConnectionStatus>({
     kind: "reconnecting",
-  });
+  }),
   /** Build a reconnecting status carrying its backoff deadline. */
-  export function reconnectingUntil(
+  reconnectingUntil(
     nextAttemptAt: number | undefined,
   ): RemoteAgentHostConnectionStatus {
     return nextAttemptAt === undefined
-      ? reconnecting
+      ? RemoteAgentHostConnectionStatus.reconnecting
       : Object.freeze({ kind: "reconnecting", nextAttemptAt });
-  }
+  },
   /** Singleton "disconnected" status. */
-  export const disconnected: RemoteAgentHostConnectionStatus = Object.freeze({
+  disconnected: Object.freeze<RemoteAgentHostConnectionStatus>({
     kind: "disconnected",
     reason: AgentHostTransportFailureReason.Unknown,
-  });
+  }),
   /** Build a disconnected status with a machine-readable reason. */
-  export function disconnectedBecause(
+  disconnectedBecause(
     reason: AgentHostTransportFailureReason,
   ): RemoteAgentHostConnectionStatus {
     return reason === AgentHostTransportFailureReason.Unknown
-      ? disconnected
+      ? RemoteAgentHostConnectionStatus.disconnected
       : Object.freeze({ kind: "disconnected", reason });
-  }
+  },
   /** Build an "incompatible" status from a host-supplied message and the versions involved. */
-  export function incompatible(
+  incompatible(
     message: string,
     supportedByClient: readonly string[],
     offeredByServer?: readonly string[],
@@ -116,50 +116,40 @@ export namespace RemoteAgentHostConnectionStatus {
       offeredByServer,
       vscodeUpgradeMethod,
     });
-  }
+  },
   /** Whether the connection is fully established and ready for traffic. */
-  export function isConnected(
-    status: RemoteAgentHostConnectionStatus | undefined,
-  ): boolean {
+  isConnected(status: RemoteAgentHostConnectionStatus | undefined): boolean {
     return status?.kind === "connected";
-  }
+  },
   /** Whether the connection is mid-handshake. */
-  export function isConnecting(
-    status: RemoteAgentHostConnectionStatus | undefined,
-  ): boolean {
+  isConnecting(status: RemoteAgentHostConnectionStatus | undefined): boolean {
     return status?.kind === "connecting";
-  }
+  },
   /** Whether the protocol client is restoring a dropped transport. */
-  export function isReconnecting(
-    status: RemoteAgentHostConnectionStatus | undefined,
-  ): boolean {
+  isReconnecting(status: RemoteAgentHostConnectionStatus | undefined): boolean {
     return status?.kind === "reconnecting";
-  }
+  },
   /** Whether the connection is in the plain disconnected state. */
-  export function isDisconnected(
-    status: RemoteAgentHostConnectionStatus | undefined,
-  ): boolean {
+  isDisconnected(status: RemoteAgentHostConnectionStatus | undefined): boolean {
     return status?.kind === "disconnected";
-  }
+  },
   /** Whether the connection rejected our protocol version. */
-  export function isIncompatible(
+  isIncompatible(
     status: RemoteAgentHostConnectionStatus | undefined,
   ): status is RemoteAgentHostConnectionStatus & { kind: "incompatible" } {
     return status?.kind === "incompatible";
-  }
+  },
   /** Whether the connection is anything except `connected`. */
-  export function isUnavailable(
-    status: RemoteAgentHostConnectionStatus | undefined,
-  ): boolean {
+  isUnavailable(status: RemoteAgentHostConnectionStatus | undefined): boolean {
     return status?.kind !== "connected";
-  }
+  },
   /**
    * If `err` is a protocol-version mismatch reported by an agent host
    * during the `initialize` handshake, returns an `incompatible` status
    * carrying the host's message. Returns `undefined` otherwise so callers
    * can fall back to their existing failure handling.
    */
-  export function fromConnectError(
+  fromConnectError(
     err: unknown,
     supportedByClient: readonly string[],
   ): RemoteAgentHostConnectionStatus | undefined {
@@ -175,7 +165,7 @@ export namespace RemoteAgentHostConnectionStatus {
       const vscodeUpgradeMethod = readUnsupportedProtocolVersionErrorMeta(
         err.data,
       )?.vscodeUpgradeMethod;
-      return incompatible(
+      return RemoteAgentHostConnectionStatus.incompatible(
         err.message,
         supportedByClient,
         offeredByServer,
@@ -183,8 +173,8 @@ export namespace RemoteAgentHostConnectionStatus {
       );
     }
     return undefined;
-  }
-}
+  },
+} as const;
 
 /** Configuration key for the list of WebSocket remote agent host addresses. */
 export const RemoteAgentHostsSettingId = "chat.remoteAgentHosts";

@@ -106,13 +106,16 @@ export function emitConnectionDiagnostic<T extends IConnectionDiagnosticEvent>(
   }
 }
 
+const escapeCharacter = "\u001b";
+const ansiColorSequence = new RegExp(`${escapeCharacter}\\[[0-9;]*m`, "g");
+
 /** Best-effort redaction for connection errors, never protocol bodies or authentication objects. */
 export function sanitizeConnectionDiagnosticText(
   value: string,
   limit = 1024,
 ): string {
   return value
-    .replace(/\u001b\[[0-9;]*m/g, "")
+    .replace(ansiColorSequence, "")
     .replace(/\b(?:Bearer|Basic)\s+[^\s,;]+/gi, "[redacted authorization]")
     .replace(/((?:https?|wss?):\/\/)[^\s/@]+(?::[^\s/@]*)?@/gi, "$1[redacted]@")
     .replace(/((?:https?|wss?):\/\/[^\s?#]+)[?#][^\s]*/gi, "$1?[redacted]")
@@ -156,11 +159,17 @@ function isErrorHeaders(value: unknown): value is IErrorHeaders {
   return typeof value === "object" && value !== null;
 }
 
+function hasHeaderGetter(
+  headers: IErrorHeaders,
+): headers is IErrorHeaders & { get(name: string): unknown } {
+  return typeof headers.get === "function";
+}
+
 function getRequestId(headers: unknown): unknown {
   if (!isErrorHeaders(headers)) {
     return undefined;
   }
-  if (typeof headers.get === "function") {
+  if (hasHeaderGetter(headers)) {
     for (const name of [
       "x-request-id",
       "x-ms-request-id",

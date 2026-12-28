@@ -32,8 +32,8 @@ export class NullGitHubEnvironmentDevTunnelService implements IGitHubEnvironment
   requestSignIn(): Promise<void> {
     return Promise.reject(new Error("Dev Tunnel sharing is unavailable"));
   }
-  async confirmDisconnect(): Promise<boolean> {
-    return true;
+  confirmDisconnect(): Promise<boolean> {
+    return Promise.resolve(true);
   }
   registerKeepTunnelHandler(
     _handler: (address: string, tunnelId: string) => void,

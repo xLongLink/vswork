@@ -5,6 +5,7 @@
 
 import { StringSHA1 } from "@vswork/core/common/hash.js";
 import { localize } from "@vswork/core/nls.js";
+import { hasAsciiControlCharacters } from "./validation.js";
 import type { ProtectedResourceMetadata } from "@vswork/platform/agentHost/common/state/protocol/state.js";
 
 /**
@@ -425,7 +426,7 @@ export function isByokEndpointHeader(
     value.length > 0 &&
     value.length <= MAX_HEADER_VALUE_LENGTH &&
     value === value.trim() &&
-    !/[\x00-\x1F\x7F]/.test(value) &&
+    !hasAsciiControlCharacters(value) &&
     !value.includes("${") &&
     !/^(bearer|basic)\s/i.test(value)
   );

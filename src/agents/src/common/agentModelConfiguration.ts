@@ -16,6 +16,7 @@ import type {
   ModelSelection,
 } from "@vswork/platform/agentHost/common/state/protocol/state.js";
 import { isObject } from "@vswork/core/common/types.js";
+import { isRecord } from "./validation.js";
 
 /** Model-configuration key for the selected context-window size, in tokens. */
 export const ContextSizeConfigKey = "contextSize";
@@ -99,27 +100,17 @@ export function readAgentModelConfigurationReport(
   chat: string,
 ): IAgentModelConfigurationReport | undefined {
   const reports = config?.[agentModelConfigurationReportKey];
-  const candidate: unknown = isObject(reports)
+  const value: unknown = isRecord(reports)
     ? Object.entries(reports).find(([key]) => key === chat)?.[1]
     : undefined;
-  if (!isObject(candidate)) {
-    return undefined;
-  }
-  const value: { models?: unknown; current?: unknown } = candidate;
-  if (!isObject(value.models)) {
+  if (!isRecord(value) || !isRecord(value.models)) {
     return undefined;
   }
   const models: [string, IAgentModelConfigurationOptions][] = [];
-  for (const [id, options] of Object.entries(value.models)) {
-    if (!isObject(options)) {
+  for (const [id, fields] of Object.entries(value.models)) {
+    if (!isRecord(fields)) {
       return undefined;
     }
-    const fields: {
-      defaults?: unknown;
-      readOnly?: unknown;
-      choices?: unknown;
-      managedDefaults?: unknown;
-    } = options;
     const defaults = readPrimitiveRecord(fields.defaults);
     const readOnly = fields.readOnly;
     if (
@@ -148,18 +139,13 @@ export function readAgentModelConfigurationReport(
       { values: JsonPrimitive[]; labels?: string[]; descriptions?: string[] }
     > = {};
     if (fields.choices !== undefined) {
-      if (!isObject(fields.choices)) {
+      if (!isRecord(fields.choices)) {
         return undefined;
       }
-      for (const [key, raw] of Object.entries(fields.choices)) {
-        if (!isObject(raw)) {
+      for (const [key, choice] of Object.entries(fields.choices)) {
+        if (!isRecord(choice)) {
           return undefined;
         }
-        const choice: {
-          values?: unknown;
-          labels?: unknown;
-          descriptions?: unknown;
-        } = raw;
         if (
           !Array.isArray(choice.values) ||
           !choice.values.every(isModelConfigurationPrimitive) ||

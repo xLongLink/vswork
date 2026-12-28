@@ -66,7 +66,6 @@ import {
   isAhpAutomationCatalogChannel,
   isAhpAutomationRunChannel,
   isAhpRootChannel,
-  ROOT_STATE_URI,
   StateComponents,
 } from "@vswork/platform/agentHost/common/state/sessionState.js";
 import { normalizeLegacyChatStateErrors } from "@vswork/platform/agentHost/common/state/legacyProtocolCompatibility.js";

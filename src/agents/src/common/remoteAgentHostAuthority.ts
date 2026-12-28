@@ -5,6 +5,7 @@
 
 import { decodeHex, encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
 import { isEqualAuthority } from "@vswork/core/common/resources.js";
+import { isRecord } from "./validation.js";
 import {
   IRemoteAgentHostEntry,
   RemoteAgentHostEntryType,
@@ -180,7 +181,7 @@ export function getAlternateSSHRemoteAuthority(
   if (
     !rawHost ||
     rawHost.toLowerCase() !== rawHost ||
-    /[\/\\+@:\s]/.test(rawHost)
+    /[/\\+@:\s]/.test(rawHost)
   ) {
     return undefined;
   }
@@ -213,7 +214,7 @@ export function sshAuthorityString(host: {
     !host.user &&
     !host.port &&
     hostName.toLowerCase() === hostName &&
-    !/[\/\\+]/.test(hostName)
+    !/[/\\+]/.test(hostName)
   ) {
     return hostName;
   }
@@ -251,9 +252,12 @@ function parseSSHRemoteAuthority(
 
 function readSSHAuthorityObject(host: string): ISSHRemoteAuthority | undefined {
   try {
-    const value: { hostName?: unknown; user?: unknown; port?: unknown } =
-      JSON.parse(decodeHex(host).toString());
-    if (typeof value?.hostName !== "string" || !value.hostName) {
+    const value: unknown = JSON.parse(decodeHex(host).toString());
+    if (
+      !isRecord(value) ||
+      typeof value.hostName !== "string" ||
+      !value.hostName
+    ) {
       return undefined;
     }
     return {

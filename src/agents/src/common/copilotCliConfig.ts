@@ -8,6 +8,7 @@ import { localize } from "@vswork/core/nls.js";
 import { createSchema, schemaProperty } from "./agentHostSchema.js";
 import { getLocalModelSafetyDisclosure } from "@vswork/platform/agentHost/common/localModel.js";
 import { reasoningEffortLevels } from "./reasoningEffort.js";
+import { hasAsciiControlCharacters } from "./validation.js";
 
 export const COPILOT_HYDRA_FUSION_MODEL_ID = "hydrafusion";
 /** The runtime's HydraFusion Max model, which it only offers with HydraFusion v2 (`HYDRAFUSION_PLAN_V2`). */
@@ -988,7 +989,6 @@ export const copilotCliConfigSchema = createSchema({
 // silently reject valid ones (`vendor/model`). Reject only what cannot be an
 // id at all.
 const MODEL_FAMILY_MAX_LENGTH = 128;
-const MODEL_FAMILY_CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
 
 /** Returns a usable model-family alias, or `undefined` for malformed values. */
 export function normalizeModelFamilyAlias(value: unknown): string | undefined {
@@ -999,7 +999,7 @@ export function normalizeModelFamilyAlias(value: unknown): string | undefined {
   ) {
     return undefined;
   }
-  return value.trim() === value && !MODEL_FAMILY_CONTROL_CHARS.test(value)
+  return value.trim() === value && !hasAsciiControlCharacters(value)
     ? value
     : undefined;
 }
