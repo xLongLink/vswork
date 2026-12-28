@@ -38,9 +38,12 @@ nursery = "off"
 "@typescript-eslint/only-throw-error" = "warn"
 "@typescript-eslint/prefer-promise-reject-errors" = "warn"
 "@typescript-eslint/prefer-readonly-parameter-types" = ["warn", { ignoreInferredTypes = true, checkParameterProperties = false, treatMethodsAsReadonly = true }]
+"import/group-exports" = "off"
 "import/no-named-export" = "off"
+"import/no-relative-parent-imports" = "off"
 "import/prefer-default-export" = "off"
 "no-magic-numbers" = ["warn", { ignore = [-1, 0, 1], ignoreArrayIndexes = true }]
+"no-ternary" = "off"
 "no-undefined" = "off"
 "no-underscore-dangle" = "off"
 "oxc/no-async-await" = "off"
