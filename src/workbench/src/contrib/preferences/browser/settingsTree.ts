@@ -568,7 +568,7 @@ function createObjectValueSuggester(
       }
     }
 
-    return;
+    return undefined;
   };
 }
 

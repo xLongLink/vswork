@@ -265,7 +265,6 @@ class Stack {
       }
     }
     this.count++;
-    return;
   }
 }
 

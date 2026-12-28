@@ -807,7 +807,6 @@ export class MockDebugAdapter extends AbstractDebugAdapter {
             return;
         }
         this.sendResponseBody(request, {});
-        return;
       }, 0);
     } else if (message.type === "response") {
       const response = message as DebugProtocol.Response;

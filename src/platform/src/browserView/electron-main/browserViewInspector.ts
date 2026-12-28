@@ -276,7 +276,7 @@ export class BrowserViewInspector extends Disposable {
           await this.browser.debugger.attachToTarget(targetId),
         );
       } catch {
-        return;
+        return undefined;
       }
     };
     this._register(this.browser.debugger.onTargetDiscovered(watchTarget));

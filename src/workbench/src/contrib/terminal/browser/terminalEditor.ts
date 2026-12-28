@@ -284,7 +284,6 @@ export class TerminalEditor extends EditorPane {
             event.preventDefault();
             event.stopImmediatePropagation();
             this._cancelContextMenu = false;
-            return;
           } else if (
             !this._cancelContextMenu &&
             rightClickBehavior !== "copyPaste" &&

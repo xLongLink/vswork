@@ -783,7 +783,7 @@ function registerOpenEditorAPICommands(): void {
 
       // do not allow to execute commands from here
       else if (matchesScheme(resourceOrString, Schemas.command)) {
-        return;
+        return undefined;
       }
 
       // finally, delegate to opener service

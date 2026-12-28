@@ -456,7 +456,7 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
           (env.isMacintosh && e.event.leftButton && e.event.ctrlKey)
         ) {
           // handled by editor gutter context menu
-          return;
+          return undefined;
         } else {
           const breakpoints = this.debugService
             .getModel()

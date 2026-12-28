@@ -629,7 +629,7 @@ export class GettingStartedPage extends EditorPane {
               case KeyCode.Enter:
               case KeyCode.Space:
                 this.runDispatchCommand(command, argument);
-                return;
+                break;
             }
           }),
         );

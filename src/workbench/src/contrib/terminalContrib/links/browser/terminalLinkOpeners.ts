@@ -243,7 +243,6 @@ export class TerminalSearchLinkOpener implements ITerminalLinkOpener {
         folder.name + pathSeparator
       ) {
         text = text.substring(folder.name.length + 1);
-        return;
       }
     });
     let cwdResolvedText = text;

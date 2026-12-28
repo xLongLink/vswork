@@ -229,7 +229,7 @@ export function getCommentCommandInfo(
       CommentAccessibilityHelpNLS.previousRange,
     ].join("\n");
   }
-  return;
+  return undefined;
 }
 
 export function getChatCommandInfo(
@@ -242,7 +242,7 @@ export function getChatCommandInfo(
       AccessibilityHelpNLS.startInlineChat,
     ].join("\n");
   }
-  return;
+  return undefined;
 }
 
 export function getChatEditInfo(
@@ -260,7 +260,7 @@ export function getChatEditInfo(
   } else if (editorContext.getValue<boolean>(ctxHasRequestInProgress.key)) {
     return AccessibilityHelpNLS.chatEditorRequestInProgress;
   }
-  return;
+  return undefined;
 }
 
 export function getDictationInfo(
@@ -273,5 +273,5 @@ export function getDictationInfo(
   ) {
     return AccessibilityHelpNLS.editorDictation;
   }
-  return;
+  return undefined;
 }

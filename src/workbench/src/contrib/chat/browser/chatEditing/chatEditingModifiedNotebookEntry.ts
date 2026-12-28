@@ -646,7 +646,6 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
       this.updateCellDiffInfo([], undefined);
       this.initializeModelsFromDiff();
-      return;
     }
   }
 

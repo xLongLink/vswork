@@ -210,7 +210,7 @@ export async function main(argv: string[]): Promise<void> {
     const cli = await import(cliProcessMain);
     await cli.main(args);
 
-    return;
+    return undefined;
   }
 
   // Write File

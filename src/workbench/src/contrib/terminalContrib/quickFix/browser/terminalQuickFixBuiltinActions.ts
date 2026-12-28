@@ -227,7 +227,7 @@ export function gitPushSetUpstream(): ITerminalQuickFixInternalOptions {
         });
         return actions;
       }
-      return;
+      return undefined;
     },
   };
 }

@@ -730,7 +730,6 @@ export class ExtensionManagementCLI {
         if (i.identifier.id === e) {
           if (i.location.scheme === Schemas.file) {
             this.logger.info(i.location.fsPath);
-            return;
           }
         }
       });

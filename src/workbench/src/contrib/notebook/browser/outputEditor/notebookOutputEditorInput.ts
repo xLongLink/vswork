@@ -137,7 +137,7 @@ export class NotebookOutputEditorInput extends EditorInput {
   }
 
   override get resource(): URI | undefined {
-    return;
+    return undefined;
   }
 
   override get capabilities() {

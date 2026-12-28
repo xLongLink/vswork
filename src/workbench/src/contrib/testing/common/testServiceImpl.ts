@@ -641,6 +641,5 @@ export class TestService extends Disposable implements ITestService {
     if (saveBeforeTest) {
       await editorService.saveAll();
     }
-    return;
   }
 }

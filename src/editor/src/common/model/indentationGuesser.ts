@@ -99,7 +99,6 @@ function spacesDiff(
   }
   if (spacesDiff % tabsDiff === 0) {
     result.spacesDiff = spacesDiff / tabsDiff;
-    return;
   }
 }
 

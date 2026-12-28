@@ -74,5 +74,5 @@ export function getAccessibleOutputProvider(editorService: IEditorService) {
     }
   }
 
-  return;
+  return undefined;
 }

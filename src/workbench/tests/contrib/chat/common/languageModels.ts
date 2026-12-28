@@ -73,13 +73,9 @@ export class NullLanguageModelsService implements ILanguageModelsService {
     return [];
   }
 
-  setContributedSessionModels(): void {
-    return;
-  }
+  setContributedSessionModels(): void {}
 
-  clearContributedSessionModels(): void {
-    return;
-  }
+  clearContributedSessionModels(): void {}
 
   getLanguageModelGroups(vendor: string): ILanguageModelsGroup[] {
     return [];

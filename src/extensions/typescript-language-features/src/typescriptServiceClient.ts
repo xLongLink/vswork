@@ -1475,7 +1475,6 @@ export default class TypeScriptServiceClient
             }),
           );
         }
-        return;
       }
     }
   }

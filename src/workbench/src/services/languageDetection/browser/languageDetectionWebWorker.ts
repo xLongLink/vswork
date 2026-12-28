@@ -162,7 +162,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
     } catch (e) {
       this._regexpLoadFailed = true;
       // console.warn('error loading language detection model', e);
-      return;
+      return undefined;
     }
   }
 

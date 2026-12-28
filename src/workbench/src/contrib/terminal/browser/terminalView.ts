@@ -458,7 +458,7 @@ export class TerminalViewPane extends ViewPane {
                 });
                 return newInstance?.focusWhenReady();
               }
-              return;
+              return undefined;
             }
           })(),
         );

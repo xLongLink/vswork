@@ -407,7 +407,6 @@ export class TerminalProfileService
       profilesConfig,
       ConfigurationTarget.USER,
     );
-    return;
   }
 
   registerInternalContributedProfile(

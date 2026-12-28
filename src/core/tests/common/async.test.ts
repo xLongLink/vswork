@@ -1396,7 +1396,6 @@ suite("Async", () => {
         1,
         async.timeout(1).then(() => {
           pendingDone = true;
-          return;
         }),
       );
 
@@ -1405,7 +1404,6 @@ suite("Async", () => {
       const res = sequentializer.queue(() =>
         Promise.resolve(null).then(() => {
           queuedDone = true;
-          return;
         }),
       );
 
@@ -1425,7 +1423,6 @@ suite("Async", () => {
         1,
         async.timeout(1).then(() => {
           pendingDone = true;
-          return;
         }),
       );
 
@@ -1434,7 +1431,6 @@ suite("Async", () => {
       const res = sequentializer.queue(() =>
         async.timeout(1).then(() => {
           queuedDone = true;
-          return;
         }),
       );
 
@@ -1459,7 +1455,6 @@ suite("Async", () => {
         1,
         async.timeout(1).then(() => {
           pendingDone = true;
-          return;
         }),
       );
 
@@ -1476,7 +1471,6 @@ suite("Async", () => {
         1,
         async.timeout(1).then(() => {
           pendingDone = true;
-          return;
         }),
       );
 
@@ -1485,7 +1479,6 @@ suite("Async", () => {
       sequentializer.queue(() =>
         async.timeout(1).then(() => {
           queuedDone = true;
-          return;
         }),
       );
 
@@ -1504,7 +1497,6 @@ suite("Async", () => {
         1,
         async.timeout(1).then(() => {
           pendingDone = true;
-          return;
         }),
       );
 
@@ -1513,7 +1505,6 @@ suite("Async", () => {
       const firstRes = sequentializer.queue(() =>
         async.timeout(2).then(() => {
           firstDone = true;
-          return;
         }),
       );
 
@@ -1521,7 +1512,6 @@ suite("Async", () => {
       const secondRes = sequentializer.queue(() =>
         async.timeout(3).then(() => {
           secondDone = true;
-          return;
         }),
       );
 
@@ -1529,7 +1519,6 @@ suite("Async", () => {
       const thirdRes = sequentializer.queue(() =>
         async.timeout(4).then(() => {
           thirdDone = true;
-          return;
         }),
       );
 

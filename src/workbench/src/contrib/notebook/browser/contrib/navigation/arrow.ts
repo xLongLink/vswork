@@ -95,7 +95,6 @@ registerAction2(
 
     run() {
       // noop, these are handled by the output webview
-      return;
     }
   },
 );

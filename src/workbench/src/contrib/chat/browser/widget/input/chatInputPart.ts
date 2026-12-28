@@ -6549,14 +6549,13 @@ export class ChatInputPart
           overflowAnchor?.focus();
           if (handler) {
             handler(anchor);
-          } else if (hostHandler?.(action.id, anchor)) {
-            return;
           } else if (
-            registeredFactory &&
-            showRegisteredOverflowPicker(registeredFactory, action, anchor)
+            !hostHandler?.(action.id, anchor) &&
+            !(
+              registeredFactory &&
+              showRegisteredOverflowPicker(registeredFactory, action, anchor)
+            )
           ) {
-            return;
-          } else {
             void action.run(createChatInputToolbarContext(widget));
           }
         }, 0);

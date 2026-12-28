@@ -109,8 +109,6 @@ export class ExtHostNotebookDocumentSaveParticipant implements ExtHostNotebookDo
             );
           }
         }
-
-        return;
       },
     );
 

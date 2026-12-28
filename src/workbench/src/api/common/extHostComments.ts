@@ -746,7 +746,7 @@ export function createExtHostComments(
         }
       }
 
-      return;
+      return undefined;
     }
 
     async reveal(

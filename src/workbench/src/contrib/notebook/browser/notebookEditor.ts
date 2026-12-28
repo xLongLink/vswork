@@ -730,7 +730,7 @@ export class NotebookEditor
                 });
               }
 
-              return;
+              return undefined;
             },
           }),
         ],
@@ -1036,7 +1036,7 @@ export class NotebookEditor
         return group.activeEditorPane._widget.value?.getEditorViewState();
       }
     }
-    return;
+    return undefined;
   }
 
   layout(dimension: DOM.Dimension, position: DOM.IDomPosition): void {

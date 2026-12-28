@@ -674,7 +674,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         }
         linesToDelete.add(cursor);
       }
-      return;
+      return undefined;
     };
 
     const endingCursorLines: Array<number | undefined> = [];

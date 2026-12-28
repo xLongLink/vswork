@@ -1096,7 +1096,6 @@ export class PlaywrightDriver {
   async robustClick(selector: string, timeoutMs: number = 2000): Promise<void> {
     try {
       await this.page.click(selector, { timeout: timeoutMs });
-      return;
     } catch (err) {
       if (!this.isPointerInterceptedError(err)) {
         throw err;

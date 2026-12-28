@@ -269,7 +269,7 @@ async function syncExtension(
         `${extension.name}: ${style("cyan", controlState)}`,
         style("green", "✔︎"),
       );
-      return;
+      break;
   }
 }
 

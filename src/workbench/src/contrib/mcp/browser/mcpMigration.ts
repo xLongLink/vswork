@@ -244,7 +244,7 @@ export class McpConfigMigrationContribution
           error,
         );
       }
-      return;
+      return undefined;
     }
   }
 

@@ -505,7 +505,6 @@ export class ExtHostConfigProvider {
           `${extensionIdText}Accessing a window scoped configuration for a resource is not expected. To associate '${key}' to a resource, define its scope to 'resource' in configuration contributions in 'package.json'.`,
         );
       }
-      return;
     }
   }
 

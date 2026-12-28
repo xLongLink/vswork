@@ -3780,7 +3780,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
         if (!event.shiftKey) {
           return { cancelContextMenu: true };
         }
-        return;
+        return undefined;
       }
     }
   }

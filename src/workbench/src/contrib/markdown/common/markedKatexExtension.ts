@@ -88,7 +88,7 @@ export namespace MarkedKatexExtension {
 
           indexSrc = indexSrc.substring(index + 1).replace(/^\$+/, "");
         }
-        return;
+        return undefined;
       },
       tokenizer(src: string, tokens: marked.Token[]) {
         const match = src.match(ruleReg);
@@ -100,7 +100,7 @@ export namespace MarkedKatexExtension {
             displayMode: match[1].length === 2,
           };
         }
-        return;
+        return undefined;
       },
       renderer,
     };
@@ -126,7 +126,7 @@ export namespace MarkedKatexExtension {
             displayMode: match[1].length === 2,
           };
         }
-        return;
+        return undefined;
       },
       renderer,
     };

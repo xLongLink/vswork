@@ -1127,7 +1127,7 @@ export class ExtHostChatSessions
         `Error calling provideChatSessionProviderOptions for handle ${handle}:`,
         error,
       );
-      return;
+      return undefined;
     }
   }
 

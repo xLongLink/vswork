@@ -373,7 +373,7 @@ export class ChatRequestParser {
       );
     }
 
-    return;
+    return undefined;
   }
 
   private tryToParseSlashCommand(
@@ -527,7 +527,7 @@ export class ChatRequestParser {
         );
       }
     }
-    return;
+    return undefined;
   }
 
   private tryToParseDynamicVariable(
@@ -563,6 +563,6 @@ export class ChatRequestParser {
       );
     }
 
-    return;
+    return undefined;
   }
 }

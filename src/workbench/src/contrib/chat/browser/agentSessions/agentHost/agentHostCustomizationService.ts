@@ -1241,7 +1241,7 @@ export abstract class AbstractAgentHostCustomizationService
             finish(McpAuthenticationOutcome.Authenticated);
           }
         } else if (!settled) {
-          return;
+          return undefined;
         } else if (
           state?.kind !== McpServerStatus.AuthRequired ||
           this._mcpAuthenticationChallenge(state) !== challenge

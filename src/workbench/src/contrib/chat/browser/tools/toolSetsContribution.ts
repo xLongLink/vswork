@@ -374,7 +374,6 @@ export class UserToolSetsContributions
                 this._languageModelToolsService.getToolSetByName(name);
               if (toolSet) {
                 toolSets.push(toolSet);
-                return;
               }
             });
 

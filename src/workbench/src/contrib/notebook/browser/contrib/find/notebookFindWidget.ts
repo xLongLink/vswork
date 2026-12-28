@@ -238,11 +238,9 @@ class NotebookFindWidget
     if (e.equals(KeyCode.Enter)) {
       this.find(false);
       e.preventDefault();
-      return;
     } else if (e.equals(KeyMod.Shift | KeyCode.Enter)) {
       this.find(true);
       e.preventDefault();
-      return;
     }
   }
 
@@ -250,7 +248,6 @@ class NotebookFindWidget
     if (e.equals(KeyCode.Enter)) {
       this.replaceOne();
       e.preventDefault();
-      return;
     }
   }
 

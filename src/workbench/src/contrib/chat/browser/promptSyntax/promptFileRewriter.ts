@@ -55,7 +55,7 @@ export class PromptFileRewriter {
     editor.setSelection(toolsAttr.range);
     if (newTools === undefined) {
       this.rewriteAttribute(model, "", toolsAttr.range);
-      return;
+      return undefined;
     } else {
       this.rewriteTools(
         model,

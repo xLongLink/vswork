@@ -459,7 +459,7 @@ export async function showMobileWorkspacePickerSheet(
             currentFolder = undefined;
             return MOBILE_PICKER_SHEET_CONFIRM;
           }
-          return;
+          return undefined;
         },
       },
     );

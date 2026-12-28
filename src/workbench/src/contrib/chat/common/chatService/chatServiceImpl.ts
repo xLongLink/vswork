@@ -795,7 +795,7 @@ export class ChatService extends Disposable implements IChatService {
       return persistedSessions;
     }
 
-    return;
+    return undefined;
   }
 
   private saveState(): void {
@@ -3833,12 +3833,11 @@ export class ChatService extends Disposable implements IChatService {
         }
 
         if (token.isCancellationRequested && !rawResult) {
-          return;
+          return undefined;
         } else if (!request) {
           // Silent slash command completed successfully — allow queued
           // requests to proceed.
           shouldProcessPending = !token.isCancellationRequested;
-          return;
         } else {
           if (!rawResult) {
             this.trace(

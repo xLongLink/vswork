@@ -1553,7 +1553,7 @@ export abstract class AbstractTaskService
       }
     }
 
-    return;
+    return undefined;
   }
 
   protected abstract _versionAndEngineCompatible(filter?: ITaskFilter): boolean;
@@ -6084,7 +6084,7 @@ export abstract class AbstractTaskService
     if (configTask) {
       return configTask;
     }
-    return;
+    return undefined;
   }
 
   private async _upgrade(): Promise<void> {

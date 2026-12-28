@@ -829,7 +829,6 @@ export class RemoteStatusIndicator
       RemoteStatusIndicator.DEFAULT_REMOTE_STATUS_LABEL,
       nls.localize("noHost.tooltip", "Open a Remote Window"),
     );
-    return;
   }
 
   private renderRemoteStatusIndicator(

@@ -159,7 +159,7 @@ export class ContentPart extends EditorPart implements IContentPart {
   }
 
   protected override saveState(): void {
-    return; // the owner keeps the state of the part
+    // the owner keeps the state of the part
   }
 
   close(): boolean {

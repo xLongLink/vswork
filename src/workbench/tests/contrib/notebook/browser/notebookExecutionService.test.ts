@@ -253,7 +253,6 @@ suite("NotebookExecutionService", () => {
 
         override async executeNotebookCellsRequest() {
           didExecute = true;
-          return;
         }
       })();
 

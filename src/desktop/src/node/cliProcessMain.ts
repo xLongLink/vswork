@@ -179,7 +179,6 @@ class CliMain extends Disposable {
           raceTimeout(a.flush(), 1000);
         }),
       );
-      return;
     });
   }
 

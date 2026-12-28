@@ -648,7 +648,7 @@ export class UserDataSyncWorkbenchContribution
             },
           });
         }
-        return;
+        break;
     }
   }
 

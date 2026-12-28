@@ -587,7 +587,7 @@ class ChatResponseAccessibleProvider
       this._setFocusedItem(next);
       return this._getContent(next);
     }
-    return;
+    return undefined;
   }
 
   providePreviousContent(): string | undefined {
@@ -596,7 +596,7 @@ class ChatResponseAccessibleProvider
       this._setFocusedItem(previous);
       return this._getContent(previous);
     }
-    return;
+    return undefined;
   }
 }
 

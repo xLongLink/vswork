@@ -146,7 +146,6 @@ export class UserDataSyncEnablementService
         resourceKey,
         this.isResourceEnabled(resourceKey),
       ]);
-      return;
     }
   }
 }

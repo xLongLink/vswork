@@ -236,7 +236,6 @@ function stopPropagationForMultiLineUpwards(
   const isMultiline = !!value.match(/\n/);
   if (textarea && isMultiline && textarea.selectionStart > 0) {
     event.stopPropagation();
-    return;
   }
 }
 
@@ -252,7 +251,6 @@ function stopPropagationForMultiLineDownwards(
     textarea.selectionEnd < textarea.value.length
   ) {
     event.stopPropagation();
-    return;
   }
 }
 
@@ -980,8 +978,6 @@ export class FindWidget
             this._codeEditor.getScrollTop() + scrollAdjustment,
           );
         }
-
-        return;
       } else {
         let scrollAdjustment = this._getHeight();
 

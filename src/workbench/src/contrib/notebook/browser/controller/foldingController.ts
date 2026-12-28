@@ -197,8 +197,6 @@ export class FoldingController
       );
       this._notebookEditor.focusElement(cellViewModel);
     }
-
-    return;
   }
 
   recompute() {

@@ -408,7 +408,6 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
           position,
         ),
       );
-      return;
     }
   }
 

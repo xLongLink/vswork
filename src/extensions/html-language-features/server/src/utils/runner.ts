@@ -39,7 +39,6 @@ export function runSafe<T>(
         (result) => {
           if (token.isCancellationRequested) {
             resolve(cancelValue());
-            return;
           } else {
             resolve(result);
           }

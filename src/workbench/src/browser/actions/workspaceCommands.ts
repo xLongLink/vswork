@@ -212,7 +212,7 @@ CommandsRegistry.registerCommand(
       return folders[folderPicks.indexOf(pick)];
     }
 
-    return;
+    return undefined;
   },
 );
 

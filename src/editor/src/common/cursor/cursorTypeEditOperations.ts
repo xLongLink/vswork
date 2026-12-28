@@ -102,7 +102,7 @@ export class AutoIndentOperation {
         autoClosingPair,
       );
     }
-    return;
+    return undefined;
   }
 
   private static _isAutoIndentType(
@@ -274,7 +274,7 @@ export class AutoClosingOvertypeOperation {
         ch,
       );
     }
-    return;
+    return undefined;
   }
 
   private static _runAutoClosingOvertype(
@@ -334,7 +334,7 @@ export class AutoClosingOvertypeWithInterceptorsOperation {
         shouldPushStackElementAfter: false,
       });
     }
-    return;
+    return undefined;
   }
 }
 
@@ -365,7 +365,7 @@ export class AutoClosingOpenCharTypeOperation {
         );
       }
     }
-    return;
+    return undefined;
   }
 
   private static _runAutoClosingOpenCharType(
@@ -795,7 +795,7 @@ export class SurroundSelectionOperation {
     ) {
       return this._runSurroundSelectionType(config, selections, ch);
     }
-    return;
+    return undefined;
   }
 
   private static _runSurroundSelectionType(
@@ -900,7 +900,7 @@ export class InterceptorElectricCharOperation {
         return r;
       }
     }
-    return;
+    return undefined;
   }
 
   private static _isTypeInterceptorElectricChar(
@@ -1048,7 +1048,7 @@ export class EnterOperation {
         shouldPushStackElementAfter: false,
       });
     }
-    return;
+    return undefined;
   }
 
   private static _enter(

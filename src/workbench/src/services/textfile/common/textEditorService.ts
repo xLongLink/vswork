@@ -283,7 +283,7 @@ export class TextEditorService
         (cachedInput) => {
           // Untitled
           if (cachedInput instanceof UntitledTextEditorInput) {
-            return;
+            return undefined;
           }
 
           // Files

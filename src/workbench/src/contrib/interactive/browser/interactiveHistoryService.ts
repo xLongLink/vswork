@@ -72,7 +72,6 @@ export class InteractiveHistoryService
     const history = this._history.get(uri);
     if (!history) {
       this._history.set(uri, new HistoryNavigator2<string>([value], 50));
-      return;
     } else {
       history.replaceLast(value);
       history.resetCursor();

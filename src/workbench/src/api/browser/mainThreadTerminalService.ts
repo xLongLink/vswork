@@ -643,7 +643,7 @@ export class MainThreadTerminalService
               return parseQuickFix(id, extensionId, result);
             }
           }
-          return;
+          return undefined;
         },
       }),
     );

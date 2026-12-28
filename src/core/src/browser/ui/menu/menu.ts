@@ -822,8 +822,6 @@ export class Menu extends ActionBar {
         item.open(true);
       } else if (item instanceof BaseMenuActionViewItem) {
         super.run(item._action, item._context);
-      } else {
-        return;
       }
     }
   }

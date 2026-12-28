@@ -5244,7 +5244,6 @@ export class Repository implements Disposable {
       this._isUsingVirtualFileSystem = result.length > 0;
     } catch (error) {
       this._isUsingVirtualFileSystem = false;
-      return;
     }
   }
 

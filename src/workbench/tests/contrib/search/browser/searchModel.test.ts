@@ -93,9 +93,7 @@ const nullEvent = new (class {
   startTime!: Date;
   stopTime!: Date;
 
-  stop(): void {
-    return;
-  }
+  stop(): void {}
 
   timeTaken(): number {
     return -1;

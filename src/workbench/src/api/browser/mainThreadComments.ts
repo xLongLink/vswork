@@ -808,7 +808,7 @@ export class MainThreadComments
     this._commentControllers.delete(handle);
 
     if (typeof providerId !== "string") {
-      return;
+      return undefined;
       // throw new Error('unknown handler');
     } else {
       this._commentService.unregisterCommentController(providerId);

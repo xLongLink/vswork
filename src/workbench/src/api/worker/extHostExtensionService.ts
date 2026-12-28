@@ -159,9 +159,7 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
 
   async $setRemoteEnvironment(_env: {
     [key: string]: string | null;
-  }): Promise<void> {
-    return;
-  }
+  }): Promise<void> {}
 
   private async _waitForDebuggerAttachment(waitTimeout = 5000) {
     // debugger attaches async, waiting for it fixes #106698 and #99222

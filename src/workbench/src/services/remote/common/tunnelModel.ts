@@ -1199,7 +1199,6 @@ export class TunnelModel extends Disposable {
       existingForwarded.name = name;
       await this.storeForwarded();
       this._onPortName.fire({ host, port });
-      return;
     } else if (this.detected.has(key)) {
       this.detected.get(key)!.name = name;
       this._onPortName.fire({ host, port });

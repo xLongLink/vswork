@@ -343,7 +343,6 @@ export class ChatRemovePendingRequestAction extends Action2 {
         context.sessionResource,
         context.pendingRequestId,
       );
-      return;
     }
   }
 }

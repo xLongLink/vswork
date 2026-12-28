@@ -739,7 +739,7 @@ class CellInfoContentProvider {
       };
     }
 
-    return;
+    return undefined;
   }
 
   private _getResult(

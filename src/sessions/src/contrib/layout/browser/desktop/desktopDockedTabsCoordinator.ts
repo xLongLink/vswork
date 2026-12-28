@@ -652,9 +652,6 @@ export class DesktopDockedTabsCoordinator extends Disposable {
       // [5] Open the Files placeholder after Changes for created sessions.
       if (openFiles && !openFilesFirst) {
         await this._openFilesTab(group, target.workspace);
-        if (isCancelled()) {
-          return;
-        }
       }
     } catch (error) {
       if (!this._store.isDisposed && !groupDisposed) {

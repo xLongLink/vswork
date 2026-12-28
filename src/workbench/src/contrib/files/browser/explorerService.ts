@@ -362,7 +362,7 @@ export class ExplorerService implements IExplorerService {
       } catch {
         // We will error out trying to resolve collapsed nodes that have not yet been resolved.
         // So we catch and ignore them in the multiSelect context
-        return;
+        return undefined;
       }
     });
 

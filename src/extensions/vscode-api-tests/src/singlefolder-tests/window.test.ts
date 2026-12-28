@@ -411,7 +411,6 @@ suite("vscode API - window", () => {
             `Cursor position (${pos1}) is not valid in the document ${e.textEditor.document.fileName} that has ${lineCount} lines.`,
           ),
         );
-        return;
       }
     });
 

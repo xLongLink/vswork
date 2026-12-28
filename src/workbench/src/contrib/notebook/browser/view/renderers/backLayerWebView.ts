@@ -2181,7 +2181,6 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
     );
 
     outputCache.versionId = content.source.model.versionId;
-    return;
   }
 
   async copyImage(output: ICellOutputViewModel): Promise<void> {

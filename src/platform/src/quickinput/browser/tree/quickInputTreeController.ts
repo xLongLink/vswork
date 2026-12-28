@@ -306,7 +306,7 @@ export class QuickInputTreeController extends Disposable {
       case QuickPickFocus.NextSeparator:
       case QuickPickFocus.PreviousSeparator:
         // These don't make sense for the tree
-        return;
+        break;
     }
   }
 

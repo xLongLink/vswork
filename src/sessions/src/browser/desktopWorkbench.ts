@@ -565,7 +565,6 @@ export class DesktopWorkbench extends Workbench {
         this._layoutDockedAuxBar();
         this._fireDidChangePartVisibility(Parts.EDITOR_PART, false);
         this._savePartVisibility();
-        return;
       }
     });
   }

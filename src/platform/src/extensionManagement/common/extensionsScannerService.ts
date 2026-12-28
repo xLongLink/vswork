@@ -1538,7 +1538,7 @@ class ExtensionsScanner extends Disposable {
         /* Ignore Error */
       }
     }
-    return;
+    return undefined;
   }
 
   /**

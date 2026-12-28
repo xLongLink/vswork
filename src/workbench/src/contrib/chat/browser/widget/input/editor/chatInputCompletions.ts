@@ -1903,7 +1903,7 @@ export class BuiltinDynamicCompletions extends Disposable {
               );
             }
 
-            return;
+            return undefined;
           },
         },
       ),

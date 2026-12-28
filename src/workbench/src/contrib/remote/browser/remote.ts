@@ -908,7 +908,7 @@ Registry.as<IViewContainersRegistry>(
           return -10;
         }
 
-        return;
+        return undefined;
       },
     },
     icon: icons.remoteExplorerViewIcon,

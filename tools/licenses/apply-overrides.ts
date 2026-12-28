@@ -206,7 +206,6 @@ export function fetchUriText(
         if (data.length > MAX_BODY_SIZE) {
           req.destroy();
           resolve(undefined);
-          return;
         }
       });
       res.on("end", () => resolve(data));

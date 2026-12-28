@@ -273,12 +273,10 @@ export async function getLink(
       const foundRepo = getRepositoryFromUrl(remote.fetchUrl);
       if (foundRepo && remote.name === gitRepo.state.HEAD?.upstream?.remote) {
         repo = foundRepo;
-        return;
       } else if (foundRepo && !repo) {
         repo = foundRepo;
       }
     }
-    return;
   });
   if (!repo) {
     return;

@@ -458,7 +458,7 @@ export const simplifyTestsToExecute = (
     }
 
     out.push(...thisChildren);
-    return;
+    return undefined;
   };
 
   for (const [id, node] of tree.entries) {

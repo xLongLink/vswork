@@ -174,7 +174,7 @@ export class ChatAgentResponseStream {
             notify.push(resolve);
           });
         }
-        return;
+        return undefined;
       }
 
       const _report = (

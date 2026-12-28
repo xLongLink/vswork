@@ -488,7 +488,6 @@ export class NotebookEditorWorkbenchToolbar extends Disposable {
       if (notebookEditor === this.notebookEditor) {
         // this is the active editor
         this._showNotebookActionsinEditorToolbar();
-        return;
       }
     }
   }
@@ -674,7 +673,6 @@ export class NotebookEditorWorkbenchToolbar extends Disposable {
           this._register(this._notebookLeftToolbar);
           this._notebookLeftToolbar.context = context;
           this._showNotebookActionsinEditorToolbar();
-          return;
         }
       }),
     );

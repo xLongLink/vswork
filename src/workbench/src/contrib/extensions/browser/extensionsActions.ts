@@ -3257,7 +3257,6 @@ export class EnableAIFeaturesInWorkspaceAction extends ExtensionAction {
       return;
     }
     this.enabled = true;
-    return;
   }
 
   override async run(): Promise<void> {
@@ -5533,7 +5532,6 @@ export class ExtensionStatusAction extends ExtensionAction {
           },
           true,
         );
-        return;
       }
     }
   }

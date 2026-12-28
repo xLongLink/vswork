@@ -1386,7 +1386,6 @@ export class Response extends AbstractResponse implements IDisposable {
       } else {
         this.clearToPreviousToolInvocation();
       }
-      return;
     } else if (progress.kind === "markdownContent") {
       // Nested subagent parts render inside their parent card and must not split parent markdown.
       const lastResponsePart = this._responseParts

@@ -69,7 +69,7 @@ export class GettingStartedAccessibleView implements IAccessibleViewImplementati
         currentStepIds,
       );
     }
-    return;
+    return undefined;
   };
 }
 

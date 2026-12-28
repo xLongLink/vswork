@@ -385,6 +385,5 @@ export class UserDataSyncConflictsViewPane
         override: DEFAULT_EDITOR_ASSOCIATION.id,
       },
     });
-    return;
   }
 }

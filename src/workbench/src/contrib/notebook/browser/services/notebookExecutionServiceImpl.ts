@@ -191,7 +191,6 @@ export class NotebookExecutionService
     for (const participant of this.cellExecutionParticipants) {
       await participant.onWillExecuteCell(executions);
     }
-    return;
   }
 
   dispose() {

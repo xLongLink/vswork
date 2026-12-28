@@ -541,7 +541,6 @@ export class BrowserView extends Disposable {
     webContents.on("will-navigate", (event) => {
       if (this._redirectPinnedNavigation(event.url)) {
         event.preventDefault();
-        return;
       }
     });
     webContents.on("will-redirect", (event) => {

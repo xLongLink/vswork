@@ -551,7 +551,7 @@ export class ArtifactProtocolChatAccess
           duration: 0,
         });
       } else if (turnId && state?.turns.some((turn) => turn.id === turnId)) {
-        return;
+        return undefined;
       } else if (queued && !found && state) {
         this.cancelled.set(
           new Set([

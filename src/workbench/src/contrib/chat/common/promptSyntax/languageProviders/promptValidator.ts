@@ -1291,7 +1291,6 @@ export class PromptValidator {
           MarkerSeverity.Error,
         ),
       );
-      return;
     }
   }
 
@@ -1329,7 +1328,6 @@ export class PromptValidator {
           MarkerSeverity.Error,
         ),
       );
-      return;
     }
   }
 
@@ -1367,7 +1365,6 @@ export class PromptValidator {
           MarkerSeverity.Warning,
         ),
       );
-      return;
     }
   }
 
@@ -2075,7 +2072,7 @@ export class PromptValidator {
           MarkerSeverity.Error,
         ),
       );
-      return;
+      return undefined;
     }
   }
 
@@ -3158,7 +3155,7 @@ export class PromptValidator {
           MarkerSeverity.Error,
         ),
       );
-      return;
+      return undefined;
     }
   }
 
@@ -3183,7 +3180,7 @@ export class PromptValidator {
           MarkerSeverity.Error,
         ),
       );
-      return;
+      return undefined;
     }
   }
 

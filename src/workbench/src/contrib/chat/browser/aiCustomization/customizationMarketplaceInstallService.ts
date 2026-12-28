@@ -2005,7 +2005,6 @@ export class CustomizationMarketplaceInstallService
         installed.pluginUri.toString(),
       );
       await this.pluginInstallService.uninstallPlugin(installed.pluginUri);
-      return;
     }
   }
 

@@ -488,7 +488,7 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
         };
       }
     }
-    return;
+    return undefined;
   }
 
   override async setInput(

@@ -70,7 +70,6 @@ export class PointerEventHandler extends MouseHandler {
           const pointerType = e.pointerType;
           if (pointerType === "mouse") {
             this._lastPointerType = "mouse";
-            return;
           } else if (pointerType === "touch") {
             this._lastPointerType = "touch";
           } else {

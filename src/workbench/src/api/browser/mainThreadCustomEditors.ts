@@ -586,7 +586,6 @@ export class MainThreadCustomEditors
             );
             additionalModelRefs.dispose();
             resolvedModelRef.dispose();
-            return;
           }
         },
       }),

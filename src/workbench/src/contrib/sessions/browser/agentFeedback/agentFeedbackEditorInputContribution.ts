@@ -1026,7 +1026,6 @@ export class AgentFeedbackEditorInputContribution
           e.preventDefault();
           e.stopPropagation();
           void this._addFeedback();
-          return;
         }
       }),
     );

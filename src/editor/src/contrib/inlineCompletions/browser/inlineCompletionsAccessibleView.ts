@@ -103,12 +103,12 @@ class InlineCompletionsAccessibleViewContentProvider
   public provideNextContent(): string | undefined {
     // asynchronously update the model and fire the event
     this._model.next().then(() => this._onDidChangeContent.fire());
-    return;
+    return undefined;
   }
   public providePreviousContent(): string | undefined {
     // asynchronously update the model and fire the event
     this._model.previous().then(() => this._onDidChangeContent.fire());
-    return;
+    return undefined;
   }
   public onClose(): void {
     this._model.stop();
