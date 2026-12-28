@@ -912,7 +912,7 @@ export function prepareI18nPackFiles(
       Promise.all(parsePromises)
         .then(() => {
           if (errors.length > 0) {
-            throw errors;
+            throw new AggregateError(errors, "Failed to parse translations");
           }
           const translatedMainFile = createI18nFile("./main", mainPack);
           resultingTranslationPaths.push({
@@ -955,7 +955,7 @@ export function prepareIslFiles(language: Language): ThroughStream {
           resolvedFiles.forEach((file) => {
             const translatedFile = createIslFile(
               file.name,
-              file.messages,
+              getRecordFromL10nJsonFormat(file.messages),
               language,
             );
             stream.push(translatedFile);
@@ -979,7 +979,7 @@ export function prepareIslFiles(language: Language): ThroughStream {
 
 function createIslFile(
   name: string,
-  messages: l10nJsonFormat,
+  messages: Record<string, string>,
   language: Language,
 ): File {
   const content: string[] = [];

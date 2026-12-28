@@ -55,7 +55,7 @@ function parsePolicies(policyData: ExportedPolicyDataDto): Policy[] {
 
     if (!result) {
       throw new Error(
-        `Unsupported policy type: ${policy.type} for policy ${policy.name}`,
+        `Unsupported policy type: ${String(policy.type)} for policy ${policy.name}`,
       );
     }
 

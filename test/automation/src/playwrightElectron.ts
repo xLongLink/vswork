@@ -113,7 +113,7 @@ async function launchElectron(
       // A mismatched window only wastes pixels in the recording, so never fail
       // a run because the window could not be resized.
       logger.log(
-        `Playwright (Electron): Failed to size the window to the recording (${error})`,
+        `Playwright (Electron): Failed to size the window to the recording (${String(error)})`,
       );
     }
   }
@@ -132,7 +132,7 @@ async function launchElectron(
       );
     } catch (error) {
       logger.log(
-        `Playwright (Electron): Failed to start playwright tracing (${error})`,
+        `Playwright (Electron): Failed to start playwright tracing (${String(error)})`,
       ); // do not fail the build when this fails
     }
   }

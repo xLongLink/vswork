@@ -1286,7 +1286,9 @@ export class AgentSubscriptionManager extends Disposable {
   refreshSubscription(resource: URI): Promise<void> {
     const entry = this._subscriptions.get(resource);
     if (!entry) {
-      return Promise.reject(new Error(`Subscription not found: ${resource}`));
+      return Promise.reject(
+        new Error(`Subscription not found: ${resource.toString()}`),
+      );
     }
     if (entry.refresh) {
       return entry.refresh;
@@ -1792,7 +1794,7 @@ export class AgentSubscriptionManager extends Disposable {
       default:
         assertNever(
           kind,
-          `_createSubscription: unsupported StateComponents kind: ${kind}`,
+          `_createSubscription: unsupported StateComponents kind: ${String(kind)}`,
         );
     }
   }

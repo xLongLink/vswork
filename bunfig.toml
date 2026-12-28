@@ -18,6 +18,32 @@ ignorePatterns = [
 
 [lint.rules]
 "bun/format" = "error"
+"@typescript-eslint/no-floating-promises" = ["error", { allowForKnownSafeCalls = [{ from = "package", package = "node:test", name = ["suite", "test"] }] }]
+
+[[lint.overrides]]
+files = ["src/workbench/tests/services/keybinding/node/{linux,mac,win}_*.js"]
+globals = { define = "readonly" }
+
+[[lint.overrides]]
+files = ["test/unit/electron/renderer.js"]
+globals = { Mocha = "readonly" }
+
+# Keep existing diagnostics visible while migrating the Code - OSS workspaces.
+[[lint.overrides]]
+files = ["src/{core,editor,extensions,platform,sessions,workbench}/**/*"]
+[lint.overrides.rules]
+"@typescript-eslint/unbound-method" = "warn"
+"@typescript-eslint/restrict-template-expressions" = "warn"
+
+[[lint.overrides]]
+files = ["src/{core,editor,extensions,workbench}/**/*"]
+[lint.overrides.rules]
+"@typescript-eslint/restrict-plus-operands" = "warn"
+
+[[lint.overrides]]
+files = ["src/{core,editor,extensions,platform,workbench}/**/*"]
+[lint.overrides.rules]
+"@typescript-eslint/only-throw-error" = "warn"
 
 [fmt]
 objectWrap = "collapse"
@@ -65,6 +91,28 @@ ignorePatterns = [
 	"src/extensions/html-language-features/server/src/modes/typescript/**",
 	"test/**/out/**",
 ]
+
+# Preserve import order and formatting in the original Code - OSS trees.
+[[fmt.overrides]]
+files = [
+	"src/{agents,artcraft,core,desktop,editor,extensions,platform,sessions,vscode-dts,workbench}/**/*",
+	"build/{bundle,config,lib,npm,scripts}/**/*", "build/*.ts", "build/docker/sanity.ts",
+	"build/shared/{compile,incremental,launch,startServer,watchClient}.*",
+	"build/shared/test/{build-fast,transpile}.test.ts", "test/**/*", "tools/**/*",
+]
+options = { printWidth = 80, tabWidth = 2, singleQuote = false, sortImports = false, trailingComma = "all", objectWrap = "preserve" }
+
+[[fmt.overrides]]
+files = ["src/extensions/{debug-auto-launch,tunnel-forwarding}/**/*"]
+options = { printWidth = 100, singleQuote = true }
+
+[[fmt.overrides]]
+files = [
+	"src/desktop/build/index.ts", "src/extensions/build/index.mts",
+	"build/bundle/{index,resources}.ts", "build/lib/{dependencies,extractExtensionPoints,licenses,node}.ts",
+	"build/lib/test/cloudSandbox.test.ts", "build/npm/{browserLibraries,postinstall,preinstall}.ts",
+]
+options = { printWidth = 120, tabWidth = 4, singleQuote = true, sortImports = true, trailingComma = "none", objectWrap = "collapse" }
 
 [install]
 linker = "isolated"

@@ -217,7 +217,7 @@ function main() {
   };
 
   let didErr = false;
-  const write = process.stderr.write;
+  const write = Reflect.get(process.stderr, "write");
   process.stderr.write = function (...args) {
     didErr = didErr || !!args[0];
     return Reflect.apply(write, process.stderr, args);

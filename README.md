@@ -107,8 +107,11 @@ The [workspace resolver](build/shared/layout.ts) follows production dependencies
 The [CI selector](build/shared/affected.ts) follows dependencies in reverse to test affected consumers.
 Shared changes trigger all component workflows.
 
-Run `bun run format:check --changed=origin/main` and `bun run lint --changed=origin/main`
-to check changed files against the Bun defaults.
+Run `bun run format:check` and `bun run lint` to check the full repository.
+CI publishes legacy warnings in `lint-report` and rejects warnings on added lines.
+The distribution scripts, web client
+and server also require zero warnings. Existing Code - OSS trees keep their original
+format and import order through scoped Bun overrides.
 
 ## Roadmap
 

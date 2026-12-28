@@ -450,7 +450,7 @@ export class PlaywrightDriver {
           .map(({ url, title }) => ({ url, title })),
       );
     } catch (error) {
-      return `unavailable (${error})`;
+      return `unavailable (${String(error)})`;
     }
   }
 
@@ -948,7 +948,9 @@ export class PlaywrightDriver {
         );
         exited = true;
       } catch (error) {
-        this.options.logger.log(`Error quitting application (${error})`);
+        this.options.logger.log(
+          `Error quitting application (${String(error)})`,
+        );
       }
     }
 
@@ -974,7 +976,9 @@ export class PlaywrightDriver {
           this.options.logger,
         );
       } catch (error) {
-        this.options.logger.log(`Error saving web client logs (${error})`);
+        this.options.logger.log(
+          `Error saving web client logs (${String(error)})`,
+        );
       }
     }
 
@@ -986,7 +990,7 @@ export class PlaywrightDriver {
         this.options.logger,
       );
     } catch (error) {
-      this.options.logger.log(`Error closing application (${error})`);
+      this.options.logger.log(`Error closing application (${String(error)})`);
     }
 
     // Chromium writes the network log when it closes
@@ -1004,7 +1008,7 @@ export class PlaywrightDriver {
           this.options.logger,
         );
       } catch (error) {
-        this.options.logger.log(`Error saving network log (${error})`);
+        this.options.logger.log(`Error saving network log (${String(error)})`);
       }
     }
 

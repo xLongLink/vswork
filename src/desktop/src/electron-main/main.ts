@@ -859,6 +859,7 @@ class CodeMain {
   }
 
   private quit(
+    this: void,
     accessor: ServicesAccessor,
     reason?: ExpectedError | Error,
   ): void {

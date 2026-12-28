@@ -71,10 +71,9 @@ function linkifyStack(stack: string): {
   let fileOrCell: location | undefined;
   let locationLink = "";
 
-  for (const i in lines) {
-    const original = lines[i];
+  for (const [i, original] of lines.entries()) {
     if (fileRegex.test(original)) {
-      const fileMatch = lines[i].match(fileRegex);
+      const fileMatch = original.match(fileRegex);
       fileOrCell = { kind: "file", path: stripFormatting(fileMatch![1]) };
 
       continue;

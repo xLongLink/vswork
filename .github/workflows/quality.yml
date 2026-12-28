@@ -21,10 +21,32 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Check changed files against the Bun defaults
+      - name: Check repository formatting and lint
         run: |
-          bun run format:check --changed=HEAD^1
-          bun run lint --changed=HEAD^1 --format github
+          bun run format:check
+          report="$RUNNER_TEMP/lint.txt"
+          if ! bun run lint --format unix > "$report"; then
+            grep -m 20 -F '[Error/' "$report" || tail -n 20 "$report"
+            exit 1
+          fi
+          if [[ -s "$report" ]]; then
+            echo "::warning::$(tail -n 1 "$report") in the full lint report"
+          fi
+      - name: Reject new warnings on pull requests
+        if: github.event_name == 'pull_request'
+        run: bun build/shared/lintChanges.ts HEAD^1 "$RUNNER_TEMP/lint.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: ${{ runner.temp }}/lint.txt
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Enforce zero warnings for distribution targets
+        run: |
+          bun run lint:targets
+          bun run --cwd src/server lint
+          bun run --cwd src/web lint
       - name: Check client types
         run: bun run check
       - name: Test build tools

@@ -509,15 +509,14 @@ export abstract class AHPFileSystemProvider
       }
       handleHolder.clear();
       attached = undefined;
-      const watchResource = next?.watchResource;
-      if (!next || !watchResource) {
+      if (!next?.watchResource) {
         return;
       }
       attaching = true;
       const target = next;
       const generation = connectionGeneration;
       try {
-        const handle = await watchResource.call(target, params);
+        const handle = await next.watchResource(params);
         if (store.isDisposed) {
           handle.dispose();
           return;

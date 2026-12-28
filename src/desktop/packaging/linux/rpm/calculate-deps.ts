@@ -38,7 +38,7 @@ function calculatePackageDeps(binaryPath: string): Set<string> {
   });
   if (findRequiresResult.status !== 0) {
     throw new Error(
-      `find-requires failed with exit code ${findRequiresResult.status}.\nstderr: ${findRequiresResult.stderr}`,
+      `find-requires failed with exit code ${findRequiresResult.status}.\nstderr: ${String(findRequiresResult.stderr)}`,
     );
   }
 

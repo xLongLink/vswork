@@ -339,7 +339,7 @@ async function main() {
     try {
       rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
     } catch (error) {
-      console.warn(`Cannot remove ${temp}: ${error}`);
+      console.warn(`Cannot remove ${temp}: ${String(error)}`);
     }
   }
 }

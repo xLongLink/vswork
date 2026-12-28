@@ -190,9 +190,8 @@ const testModules = (async function () {
 
 function consoleLogFn(msg: import("@playwright/test").ConsoleMessage) {
   const type = msg.type();
-  const candidate = console[type as keyof Console];
-  if (typeof candidate === "function") {
-    return candidate as typeof console.log;
+  if (typeof console[type as keyof Console] === "function") {
+    return (console[type as keyof Console] as typeof console.log).bind(console);
   }
 
   if (type === "warning") {
@@ -405,7 +404,7 @@ async function runTestsInBrowser(
   if (claims) {
     // the page selects the test files it claims as the other runners do, see renderer.html
     await page.addInitScript({
-      content: `globalThis.parallelTestFiles = { trackTestFiles: ${trackTestFiles}, distributeTestFiles: ${distributeClaimedTestFiles} };`,
+      content: `globalThis.parallelTestFiles = { trackTestFiles: ${trackTestFiles.toString()}, distributeTestFiles: ${distributeClaimedTestFiles.toString()} };`,
     });
   }
 
@@ -790,7 +789,7 @@ class EchoRunner extends events.EventEmitter {
       suites: suite.suites,
       tests: suite.tests,
       title:
-        titleExtra && suite.title
+        titleExtra && typeof suite.title === "string" && suite.title
           ? `${suite.title} - /${titleExtra}/`
           : suite.title,
       titlePath: () => suite.titlePath,
@@ -809,7 +808,9 @@ class EchoRunner extends events.EventEmitter {
     return {
       title: runnable.title,
       fullTitle: () =>
-        titleExtra && runnable.fullTitle
+        titleExtra &&
+        typeof runnable.fullTitle === "string" &&
+        runnable.fullTitle
           ? `${runnable.fullTitle} - /${titleExtra}/`
           : runnable.fullTitle,
       titlePath: () => runnable.titlePath,

@@ -37,7 +37,7 @@ export function getBootstrapEntryPointsForTarget(
     case "mobile":
       return [];
     default:
-      throw new Error(`Unknown target: ${target}`);
+      throw new Error(`Unknown target: ${String(target)}`);
   }
 }
 
@@ -133,7 +133,7 @@ export function getEntryPointsForTarget(target: BuildTarget): string[] {
         ...keyboardMapEntryPoints,
       ];
     default:
-      throw new Error(`Unknown target: ${target}`);
+      throw new Error(`Unknown target: ${String(target)}`);
   }
 }
 
@@ -158,6 +158,6 @@ export function getCssBundleEntryPointsForTarget(
     case "mobile":
       return new Set([mobileEntryPoint]);
     default:
-      throw new Error(`Unknown target: ${target}`);
+      throw new Error(`Unknown target: ${String(target)}`);
   }
 }

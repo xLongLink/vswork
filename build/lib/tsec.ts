@@ -28,18 +28,18 @@ const typescript: typeof ts = tsecRequire("typescript");
 const {
   performCheck,
 }: {
-  performCheck(program: ts.Program, host: ts.CompilerHost): ts.Diagnostic[];
+  performCheck: (program: ts.Program, host: ts.CompilerHost) => ts.Diagnostic[];
 } = tsecRequire("./lib/packages/tsec/build.js");
 const {
   createCompilerHost,
-}: { createCompilerHost(config: ts.ParsedCommandLine): ts.CompilerHost } =
+}: { createCompilerHost: (config: ts.ParsedCommandLine) => ts.CompilerHost } =
   tsecRequire("./lib/packages/tsec/compiler_host.js");
 const {
   createDiagnosticsReporter,
 }: {
-  createDiagnosticsReporter(
+  createDiagnosticsReporter: (
     options: ts.CompilerOptions,
-  ): (diagnostics: readonly ts.Diagnostic[], withSummary: boolean) => number;
+  ) => (diagnostics: readonly ts.Diagnostic[], withSummary: boolean) => number;
 } = tsecRequire("./lib/packages/tsec/report.js");
 
 const configPath = path.join(

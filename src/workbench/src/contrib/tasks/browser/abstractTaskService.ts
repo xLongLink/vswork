@@ -4765,7 +4765,7 @@ export abstract class AbstractTaskService
       }
     });
     const reversed = [...recentlyUsedTasks.keys()].reverse();
-    for (const key in reversed) {
+    for (const key of reversed) {
       const task = taskMap[key];
       if (task) {
         await this._setRecentlyUsedTask(task);

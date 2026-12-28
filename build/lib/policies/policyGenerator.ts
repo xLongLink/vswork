@@ -55,7 +55,7 @@ async function getSpecificNLS(
 
   if (res.status !== 200) {
     throw new Error(
-      `[${res.status}] Error downloading language pack ${languageId}@${version}`,
+      `[${res.status}] Error downloading language pack ${languageId}@${resource.version}`,
     );
   }
 
@@ -145,7 +145,7 @@ async function getNLS(
 
   if (!latestCompatibleVersion) {
     throw new Error(
-      `No compatible language pack found for ${languageId} for version ${version}`,
+      `No compatible language pack found for ${languageId} for version ${version.join(".")}`,
     );
   }
 
@@ -190,7 +190,7 @@ async function parsePolicies(policyDataFile: string): Promise<Policy[]> {
 
     if (!result) {
       throw new Error(
-        `Unsupported policy type: ${policy.type} for policy ${policy.name}`,
+        `Unsupported policy type: ${String(policy.type)} for policy ${policy.name}`,
       );
     }
 

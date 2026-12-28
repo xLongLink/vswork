@@ -45,8 +45,8 @@ async function testCellDnd(
         viewModel.cellAt(dragAction.dragOverIdx)!,
       );
 
-      for (const i in end.endOrder) {
-        assert.equal(viewModel.viewCells[i].getText(), end.endOrder[i]);
+      for (const [i, text] of end.endOrder.entries()) {
+        assert.equal(viewModel.viewCells[i].getText(), text);
       }
 
       assert.equal(editor.getSelections().length, 1);
