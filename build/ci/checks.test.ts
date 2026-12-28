@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseConfig } from '../ripple/classify.ts';
+import { dispatch } from '../ripple/cli.ts';
 import { blobs, changes, firstParentCommits, repoRoot, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
@@ -162,6 +163,20 @@ test('shared runner packages run all tests while integration dependencies stay s
 	assert.ok(shared.runAll);
 	assert.equal(shared.runAllIntegration, undefined);
 	assert.ok(select({}, ['helper.ts']).runAllIntegration);
+});
+
+test('Ripple CLI rejects misspelled options and missing values before opening a repository', () => {
+	assert.throws(() => dispatch(['plan', '--config']), /^Error: --config needs a value\n/);
+	assert.throws(() => dispatch(['plan', '--base', '--head', 'HEAD']), /^Error: --base needs a value\n/);
+	assert.throws(() => dispatch(['plan', '--lists', 'dir']), /^Error: unknown option '--lists'\n/);
+	assert.throws(() => dispatch(['plan', 'origin/main']), /^Error: unexpected argument 'origin\/main'\n/);
+	assert.throws(() => dispatch(['constructor', '--config', 'config.json']), /^Error: usage: ripple /);
+});
+
+test('Ripple CLI uses the first revision supplied and defaults the comparison to HEAD', () => {
+	const result = dispatch(['plan', '--base', 'main', '--config', 'config.json', '--base', 'later', '--out-dir', 'test lists']);
+	assert.deepEqual(result.operation, { Ok: { Plan: ['main', 'HEAD', 'test lists'] } });
+	assert.deepEqual(dispatch(['why', '--config', 'config.json']).operation, { Err: '--test is required' });
 });
 
 test('Ripple rejects duplicate schema fields but uses the last valid value of a repeated trigger', () => {

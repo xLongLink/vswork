@@ -19,65 +19,29 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
+use serde::Deserialize;
 
 use crate::config::{Config, Role};
 use crate::engine::Engine;
 use crate::graph::{Graph, Snapshot};
 
-const USAGE: &str = "usage: ripple <command> --config FILE [--repo PATH] [options]\n\
-	\n\
-	\tstats [--rev REV]: graph statistics of a commit\n\
-	\taffected --base REV [--head REV]: the test files a change can affect\n\
-	\tanalyze --file PATH: analysis summary of one module\n\
-	\tplan --base REV [--head REV] [--out-dir DIR]: the unit test files to run for a change\n\
-	\tblame --test PATH --since REV [--until REV]: the commits in a range that can affect a test\n\
-	\twhy --test PATH --base REV [--head REV]: how a change reaches a test that it selects\n\
-	\treplay --since DATE [--until REV] [--out FILE] [--hubs 1]: selection statistics over first-parent history";
-
-/// The commands of `USAGE`.
-const COMMANDS: &[&str] = &[
-	"stats", "affected", "analyze", "plan", "blame", "why", "replay",
-];
-
-/// The options of all commands. Each one takes a value.
-const OPTIONS: &[&str] = &[
-	"config", "repo", "rev", "base", "head", "file", "out-dir", "test", "since", "until", "out",
-	"hubs",
-];
-
-struct Args {
-	command: String,
-	options: Vec<(String, String)>,
+#[derive(Deserialize)]
+struct Invocation {
+	config: String,
+	repo: String,
+	operation: Result<Operation, String>,
 }
 
-impl Args {
-	/// Parses `<command> [--option value]...`, rejecting unknown options and missing values, so
-	/// that a typo or a renamed option fails instead of being ignored.
-	fn parse(mut it: impl Iterator<Item = String>) -> Result<Self> {
-		let command = it.next().unwrap_or_default();
-		let mut options = Vec::new();
-		while let Some(a) = it.next() {
-			let Some(name) = a.strip_prefix("--") else {
-				bail!("unexpected argument '{a}'\n\n{USAGE}");
-			};
-			if !OPTIONS.contains(&name) {
-				bail!("unknown option '--{name}'\n\n{USAGE}");
-			}
-			match it.next() {
-				Some(value) if !value.starts_with("--") => options.push((name.to_owned(), value)),
-				_ => bail!("--{name} needs a value\n\n{USAGE}"),
-			}
-		}
-		Ok(Self { command, options })
-	}
-
-	fn get(&self, name: &str) -> Option<&str> {
-		self.options
-			.iter()
-			.find(|(n, _)| n == name)
-			.map(|(_, v)| v.as_str())
-	}
+#[derive(Deserialize)]
+enum Operation {
+	Stats(String),
+	Affected(String, String),
+	Analyze(String),
+	Plan(String, String, Option<String>),
+	Blame(String, String, String),
+	Why(String, String, String),
+	Replay(String, String, Option<String>, bool),
 }
 
 /// The cost estimate of the unit tests among `files`: the number of tests in each unit test file.
@@ -92,63 +56,34 @@ fn weight<S: AsRef<str>>(snap: &Snapshot, files: impl Iterator<Item = S>) -> f64
 }
 
 fn main() -> Result<()> {
-	let args = Args::parse(std::env::args().skip(1))?;
-	let command = args.command.as_str();
-	if !COMMANDS.contains(&command) {
-		bail!("{USAGE}");
-	}
-	let config = args
-		.get("config")
-		.context("--config is required: the repository configuration (see README.md)")?;
-	let config = Config::load(Path::new(config))?;
-	let (snapshots, repo) = git::Snapshots::open(args.get("repo").unwrap_or("."))?;
+	let mut worker = Config::worker()?;
+	let reply: Result<Invocation, String> =
+		worker.request(std::env::args().skip(1).collect::<Vec<_>>())?;
+	let request = reply.map_err(anyhow::Error::msg)?;
+	let config = Config::load(Path::new(&request.config), worker)?;
+	let (snapshots, repo) = git::Snapshots::open(&request.repo)?;
 	let engine = Engine::new(snapshots, &config);
-	match command {
-		"stats" => stats(engine, args.get("rev").unwrap_or("HEAD")),
-		"affected" => affected(
-			engine,
-			args.get("base").context("--base is required")?,
-			args.get("head").unwrap_or("HEAD"),
-		),
-		"analyze" => {
-			let path = args.get("file").context("--file is required")?;
-			let source = std::fs::read_to_string(repo.join(path))?;
-			let facts = analyze::analyze(path, &source, &config)?;
+	match request.operation.map_err(anyhow::Error::msg)? {
+		Operation::Stats(rev) => stats(engine, &rev),
+		Operation::Affected(base, head) => affected(engine, &base, &head),
+		Operation::Plan(base, head, out) => plan(engine, &base, &head, out.as_deref()),
+		Operation::Blame(test, since, until) => blame(engine, &test, &since, &until),
+		Operation::Why(test, base, head) => why(engine, &test, &base, &head),
+		Operation::Replay(since, until, out, hubs) => {
+			replay(engine, &since, &until, out.as_deref(), hubs)
+		}
+		Operation::Analyze(path) => {
+			let source = std::fs::read_to_string(repo.join(&path))?;
+			let facts = analyze::analyze(&path, &source, &config)?;
 			println!(
 				"role={:?} global_effects={} decls={} loads={}",
-				config.classify(&[path])?[0].role,
+				config.classify(&[&path])?[0].role,
 				facts.global_effects,
 				facts.decls.len(),
 				facts.loads.len()
 			);
 			Ok(())
 		}
-		"plan" => plan(
-			engine,
-			args.get("base").context("--base is required")?,
-			args.get("head").unwrap_or("HEAD"),
-			args.get("out-dir"),
-		),
-		"blame" => blame(
-			engine,
-			args.get("test").context("--test is required")?,
-			args.get("since").context("--since is required")?,
-			args.get("until").unwrap_or("HEAD"),
-		),
-		"why" => why(
-			engine,
-			args.get("test").context("--test is required")?,
-			args.get("base").context("--base is required")?,
-			args.get("head").unwrap_or("HEAD"),
-		),
-		"replay" => replay(
-			engine,
-			args.get("since").context("--since is required")?,
-			args.get("until").unwrap_or("HEAD"),
-			args.get("out"),
-			args.get("hubs").is_some(),
-		),
-		_ => unreachable!(),
 	}
 }
 
@@ -742,45 +677,6 @@ fn replay(
 #[cfg(test)]
 mod tests {
 	use super::*;
-
-	fn parse(args: &[&str]) -> Result<Args> {
-		Args::parse(args.iter().map(|a| a.to_string()))
-	}
-
-	#[test]
-	fn options_must_be_known_and_have_values() {
-		let args = parse(&["plan", "--config", "c.jsonc", "--base", "main"]).unwrap();
-		assert_eq!(
-			(
-				args.command.as_str(),
-				args.get("config"),
-				args.get("base"),
-				args.get("head")
-			),
-			("plan", Some("c.jsonc"), Some("main"), None)
-		);
-		let errors: Vec<String> = [
-			&["plan", "--config"][..],
-			&["plan", "--base", "--head", "HEAD"],
-			&["plan", "--lists", "dir"],
-			&["plan", "origin/main"],
-		]
-		.iter()
-		.map(|args| {
-			let error = parse(args).err().map(|e| e.to_string()).unwrap_or_default();
-			error.lines().next().unwrap_or_default().to_owned()
-		})
-		.collect();
-		assert_eq!(
-			errors,
-			vec![
-				"--config needs a value",
-				"--base needs a value",
-				"unknown option '--lists'",
-				"unexpected argument 'origin/main'"
-			]
-		);
-	}
 
 	#[test]
 	fn no_selected_work_is_zero() {
