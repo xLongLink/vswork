@@ -32,9 +32,7 @@
       "name": "vscode-eslint-plugin-local",
       "devDependencies": {
         "@oxlint/plugins": "1.98.0",
-        "@types/minimatch": "^3.0.3",
         "@types/node": "24.x",
-        "minimatch": "^3.1.5",
       },
     },
     "rspack": {

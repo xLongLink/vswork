@@ -5,7 +5,7 @@
 
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import { dirname, relative } from 'path';
-import minimatch from 'minimatch';
+import { matchesPath } from './utils.ts';
 
 export default new class implements CreateRule {
 
@@ -34,7 +34,7 @@ export default new class implements CreateRule {
 		}
 		const ruleArgs = context.options[0] as Record<string, string[]>;
 
-		const matchingKey = Object.keys(ruleArgs).find(key => fileRelativePath.startsWith(key) || minimatch(fileRelativePath, key));
+		const matchingKey = Object.keys(ruleArgs).find(key => fileRelativePath.startsWith(key) || matchesPath(fileRelativePath, key));
 		if (!matchingKey) {
 			// nothing
 			return {};

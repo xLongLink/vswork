@@ -5,48 +5,9 @@
 
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import * as path from 'path';
-import minimatch from 'minimatch';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 const REPO_ROOT = path.normalize(path.join(import.meta.dirname, '../../'));
-
-const matchers = new Map<string, minimatch.IMinimatch>();
-
-function getMatcher(pattern: string): minimatch.IMinimatch {
-	let matcher = matchers.get(pattern);
-	if (!matcher) {
-		matcher = new minimatch.Minimatch(pattern);
-		matchers.set(pattern, matcher);
-	}
-	return matcher;
-}
-
-/**
- * Same as `minimatch(path, pattern)`, but compiles each pattern only once.
- */
-function match(path: string, pattern: string): boolean {
-	return getMatcher(pattern).match(path);
-}
-
-const literalStartsCache = new Map<string, string[][] | null>();
-
-/**
- * Returns `false` when `pattern` can't match the path split into `segments` like minimatch splits it, because a literal
- * segment at the start of the pattern is different. This is a cheap pre-check that avoids most calls to `match`.
- */
-function mayMatch(segments: readonly string[], pattern: string): boolean {
-	let literalStarts = literalStartsCache.get(pattern);
-	if (literalStarts === undefined) {
-		const matcher = getMatcher(pattern);
-		// minimatch compares the leading string parts of each alternative of the pattern with the path segments verbatim
-		literalStarts = matcher.negate || matcher.comment || matcher.empty ? null : matcher.set.map((parts: unknown[]) => {
-			const end = parts.findIndex(part => typeof part !== 'string');
-			return (end === -1 ? parts : parts.slice(0, end)) as string[];
-		});
-		literalStartsCache.set(pattern, literalStarts);
-	}
-	return !literalStarts || literalStarts.some(literals => literals.every((literal, i) => segments[i] === literal));
-}
 
 interface ConditionalPattern {
 	when?: 'hasBrowser' | 'hasNode' | 'hasElectron' | 'test';
@@ -96,10 +57,9 @@ export default new class implements CreateRule {
 		const options = context.options as unknown as readonly RawOption[];
 		const configs = this._processOptions(options);
 		const relativeFilename = getRelativeFilename(context);
-		const segments = relativeFilename.split(/\/+/);
 
 		for (const config of configs) {
-			if (mayMatch(segments, config.target) && match(relativeFilename, config.target)) {
+			if (matchesPath(relativeFilename, config.target)) {
 				const targetIsVS = /^src\/vs\//.test(relativeFilename);
 				const relativeDirname = path.posix.dirname(relativeFilename);
 				return createImportRuleListener((node, value) => this._checkImport(context, config, targetIsVS, relativeDirname, node, value));
@@ -326,7 +286,7 @@ function isAllowedImport(config: ImportPatternsConfig, importPath: string): bool
 	}
 	let allowed = allowedImports.get(importPath);
 	if (allowed === undefined) {
-		allowed = config.restrictions.some(pattern => match(importPath, pattern));
+		allowed = config.restrictions.some(pattern => matchesPath(importPath, pattern));
 		allowedImports.set(importPath, allowed);
 	}
 	return allowed;

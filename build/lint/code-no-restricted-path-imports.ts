@@ -4,9 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Context, CreateRule, ESTree, Location, RuleMeta, Scope, Visitor } from '@oxlint/plugins';
-import minimatch from 'minimatch';
 import { posix, resolve, win32 } from 'path';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 interface RestrictedPath {
 	readonly pattern: string;
@@ -75,7 +74,7 @@ export default new class NoRestrictedPathImports implements CreateRule {
 			if (resolved === undefined || !loc) {
 				return;
 			}
-			const restriction = paths.find(path => minimatch(resolved, path.pattern));
+			const restriction = paths.find(path => matchesPath(resolved, path.pattern));
 			if (restriction) {
 				context.report({
 					loc,
