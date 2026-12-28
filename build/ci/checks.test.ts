@@ -112,8 +112,11 @@ test('full-suite checks follow runner dependencies without treating type-only or
 	};
 	const files = new Map([
 		['test/main.ts', `import '../tools/entry.js'; import type { T } from '../tools/types.js';`],
-		['tools/entry.ts', `export * from './lib.mjs'; import '../test/fixtures/mock.ts';`],
+		['tools/entry.ts', `export * from './lib.mjs'; import '../test/fixtures/mock.ts'; import './nested/'; import './shadow.js';`],
 		['tools/lib.mts', `import './entry.js';`],
+		['tools/nested/index.ts', ''],
+		['tools/shadow.tsx', ''],
+		['tools/shadow.js', ''],
 		['tools/types.ts', 'export interface T {}'],
 		['test/fixtures/mock.ts', ''],
 		['integration.ts', ''],
@@ -122,6 +125,10 @@ test('full-suite checks follow runner dependencies without treating type-only or
 	const full = (file: string) => fullSuiteReason(config, new Set([file]), new Set(files.keys()), name => files.get(name)!);
 	assert.ok(full('test/deleted.ts'));
 	assert.ok(full('tools/lib.mts'));
+	assert.ok(full('tools/nested/index.ts'));
+	assert.equal(full('tools/shadow.js'), undefined);
+	files.delete('tools/shadow.tsx');
+	assert.ok(full('tools/shadow.js'));
 	assert.equal(full('tools/types.ts'), undefined);
 	assert.equal(full('test/fixtures/mock.ts'), undefined);
 	assert.equal(full('integration.ts'), undefined);

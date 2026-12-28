@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { posix } from 'node:path';
 import { dependencyImpact, runnerImpact, runnerScripts, type PackageConfig, type RunnerRoot } from './packageImpact.ts';
 
 interface Config {
@@ -22,15 +21,6 @@ function patterns(globs: string[]) {
 		matches: (file: string) => include.some(g => g.match(file)) && !exclude.some(g => g.match(file)),
 		excludes: (file: string) => exclude.some(g => g.match(file))
 	};
-}
-
-function resolveScript(file: string, files: Set<string>) {
-	const candidates = file.endsWith('.js')
-		? [file.slice(0, -3) + '.ts', file.slice(0, -3) + '.tsx', file]
-		: file.endsWith('.mjs')
-			? [file.slice(0, -4) + '.mts', file]
-			: [file, `${file}.ts`, `${file}/index.ts`, `${file}.js`];
-	return candidates.find(candidate => files.has(candidate));
 }
 
 // Only short-circuit to the full suite. A narrower selection needs Ripple's base and head declaration graphs.
@@ -76,22 +66,8 @@ export function fullSuiteReason(
 				roots.push({ path: file, group: group.reason, scope: 'all' });
 			}
 		}
-		const scan = (file: string) => {
-			const imports: string[] = [];
-			const targets: string[] = [];
-			for (const { path } of scanner.scanImports(read(file))) {
-				if (!path.startsWith('.')) {
-					imports.push(path);
-					continue;
-				}
-				const target = resolveScript(posix.join(posix.dirname(file), path), files);
-				if (target && isScript(target) && !isModule(target) && !exclusions.some(g => g.excludes(target))) {
-					targets.push(target);
-				}
-			}
-			return { imports, targets };
-		};
-		const walk = runnerScripts(roots);
+		const scan = (file: string) => scanner.scanImports(read(file)).map(spec => spec.path);
+		const walk = runnerScripts(roots, files, path => isScript(path) && !isModule(path) && !exclusions.some(g => g.excludes(path)));
 		let batch = walk.next();
 		while (!batch.done) {
 			batch = walk.next(batch.value.map(scan));

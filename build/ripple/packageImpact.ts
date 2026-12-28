@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { isBuiltin } from 'node:module';
+import { posix } from 'node:path';
 
 const metadata = new Set(['description', 'repository', 'bugs', 'homepage', 'author', 'license', 'private', 'funding', 'keywords']);
 const dependencies = new Set(['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides']);
@@ -147,13 +148,22 @@ export interface RunnerScript extends PendingScript {
 	imports: string[];
 }
 
-interface RuntimeImports {
-	imports: string[];
-	targets: string[];
+function resolveScript(importer: string, specifier: string, files: Set<string>) {
+	const joined = posix.join(posix.dirname(importer), specifier);
+	if (joined === '..' || joined.startsWith('../')) {
+		return;
+	}
+	const file = joined === '.' || joined === './' ? '' : joined.replace(/\/$/, '');
+	const candidates = file.endsWith('.js')
+		? [file.slice(0, -3) + '.ts', file.slice(0, -3) + '.tsx', file]
+		: file.endsWith('.mjs')
+			? [file.slice(0, -4) + '.mts', file]
+			: [file, `${file}.ts`, `${file}/index.ts`, `${file}.js`];
+	return candidates.find(candidate => files.has(candidate));
 }
 
 // Request one breadth-first layer at a time. A shared helper inherits the widest scope.
-export function* runnerScripts(roots: RunnerRoot[]): Generator<string[], RunnerScript[], RuntimeImports[]> {
+export function* runnerScripts(roots: RunnerRoot[], files: Set<string>, eligible: (path: string) => boolean): Generator<string[], RunnerScript[], string[][]> {
 	const seen = new Set<string>();
 	const scripts: RunnerScript[] = [];
 	for (const scope of ['all', 'integration'] as const) {
@@ -165,14 +175,20 @@ export function* runnerScripts(roots: RunnerRoot[]): Generator<string[], RunnerS
 			const facts = yield layer.map(script => script.path);
 			const next: typeof layer = [];
 			for (const [index, script] of layer.entries()) {
-				const { imports, targets } = facts[index];
-				scripts.push({ ...script, imports });
-				for (const path of targets) {
-					if (!seen.has(path)) {
+				const imports: string[] = [];
+				for (const specifier of facts[index]) {
+					if (!specifier.startsWith('.')) {
+						imports.push(specifier);
+						continue;
+					}
+					// Resolve before filtering: an excluded file can shadow a later candidate.
+					const path = resolveScript(script.path, specifier, files);
+					if (path && !seen.has(path) && eligible(path)) {
 						seen.add(path);
 						next.push({ path, scope, group: script.group, loadedBy: script.path });
 					}
 				}
+				scripts.push({ ...script, imports });
 			}
 			layer = next;
 		}
@@ -244,9 +260,10 @@ if (import.meta.main) {
 		}
 		return JSON.parse(line.value);
 	};
-	const { config, files, roots, changed } = await read();
+	const { config, files, snapshot, changed } = await read();
 	const impact = dependencyImpact(config, files);
-	const walk = runnerScripts(impact.packages.length || changed.length ? roots : []);
+	const targets = new Set<string>(snapshot.targets);
+	const walk = runnerScripts(impact.packages.length || changed.length ? snapshot.roots : [], new Set(snapshot.paths), path => targets.has(path));
 	let batch = walk.next();
 	while (!batch.done) {
 		console.log(JSON.stringify(batch.value));
