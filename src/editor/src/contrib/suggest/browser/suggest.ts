@@ -643,11 +643,7 @@ export interface ISuggestItemPreselector {
    * Is called to preselect a suggest item.
    * When -1 is returned, item preselectors with lower priority are asked.
    */
-  select(
-    model: ITextModel,
-    pos: IPosition,
-    items: CompletionItem[],
-  ): number | -1;
+  select(model: ITextModel, pos: IPosition, items: CompletionItem[]): number;
 }
 
 export abstract class QuickSuggestionsOptions {

@@ -167,7 +167,7 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
     const part = hoverParts[0];
 
     this._telemetryService.publicLog2<
-      {},
+      object,
       {
         owner: "hediet";
         comment: "This event tracks whenever an inline completion hover is shown.";

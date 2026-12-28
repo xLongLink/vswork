@@ -47,14 +47,15 @@ suite("SuggestWidget", () => {
     container.style.height = "300px";
     auxiliaryDocument.body.appendChild(container);
 
-    const createElement = auxiliaryDocument.createElement;
     auxiliaryDocument.createElement = () => {
       throw new Error(
         "Not allowed to create elements in child window JavaScript context.",
       );
     };
     store.add(
-      toDisposable(() => (auxiliaryDocument.createElement = createElement)),
+      toDisposable(() =>
+        Reflect.deleteProperty(auxiliaryDocument, "createElement"),
+      ),
     );
 
     const services = new ServiceCollection(

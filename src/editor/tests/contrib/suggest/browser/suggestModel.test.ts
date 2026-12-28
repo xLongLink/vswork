@@ -364,46 +364,38 @@ suite("SuggestModel - TriggerAndCancelOracle", function () {
     disposables.add(model);
   });
 
-  function withOracle(
-    callback: (model: SuggestModel, editor: ITestCodeEditor) => any,
-  ): Promise<any> {
-    return new Promise((resolve, reject) => {
-      const editor = createMockEditor(model, languageFeaturesService);
-      const oracle = editor.invokeWithinContext((accessor) =>
-        accessor
-          .get(IInstantiationService)
-          .createInstance(SuggestModel, editor),
-      );
-      disposables.add(oracle);
-      disposables.add(editor);
+  async function withOracle<T>(
+    callback: (model: SuggestModel, editor: ITestCodeEditor) => T,
+  ): Promise<T> {
+    const editor = createMockEditor(model, languageFeaturesService);
+    const oracle = editor.invokeWithinContext((accessor) =>
+      accessor.get(IInstantiationService).createInstance(SuggestModel, editor),
+    );
+    disposables.add(oracle);
+    disposables.add(editor);
 
-      try {
-        resolve(callback(oracle, editor));
-      } catch (err) {
-        reject(err);
-      }
-    });
+    return await callback(oracle, editor);
   }
 
-  function assertEvent<E>(
+  function assertEvent<E, T>(
     event: Event<E>,
-    action: () => any,
-    assert: (e: E) => any,
+    action: () => unknown,
+    assert: (e: E) => T,
   ) {
-    return new Promise((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
       const sub = event((e) => {
         sub.dispose();
         try {
           resolve(assert(e));
         } catch (err) {
-          reject(err);
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
       });
       try {
         action();
       } catch (err) {
         sub.dispose();
-        reject(err);
+        reject(err instanceof Error ? err : new Error(String(err)));
       }
     });
   }
@@ -2366,7 +2358,7 @@ suite(
               IDefaultAccountService,
               new (class extends mock<IDefaultAccountService>() {
                 override onDidChangeDefaultAccount = Event.None;
-                override getDefaultAccount = async () => null;
+                override getDefaultAccount = () => Promise.resolve(null);
                 override setDefaultAccountProvider = () => {};
               })(),
             ],

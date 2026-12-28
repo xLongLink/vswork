@@ -93,17 +93,18 @@ registerSingleton(
   InstantiationType.Delayed,
 );
 
-export namespace PeekContext {
-  export const inPeekEditor = new RawContextKey<boolean>(
+const inPeekEditor = new RawContextKey<boolean>(
+  "inReferenceSearchEditor",
+  true,
+  nls.localize(
     "inReferenceSearchEditor",
-    true,
-    nls.localize(
-      "inReferenceSearchEditor",
-      "Whether the current code editor is embedded inside peek",
-    ),
-  );
-  export const notInPeekEditor = inPeekEditor.toNegated();
-}
+    "Whether the current code editor is embedded inside peek",
+  ),
+);
+export const PeekContext = {
+  inPeekEditor,
+  notInPeekEditor: inPeekEditor.toNegated(),
+};
 
 class PeekContextController implements IEditorContribution {
   static readonly ID = "editor.contrib.referenceController";

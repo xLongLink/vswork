@@ -117,7 +117,7 @@ export async function showGoToContextMenu(
           notificationService.notify({
             severity: Severity.Error,
             source: part.item.provider.displayName,
-            message: err,
+            message: err instanceof Error ? err : String(err),
           });
         }
       }),
@@ -151,7 +151,7 @@ export async function goToDefinitionWithLocation(
   const resolverService = accessor.get(ITextModelService);
   const ref = await resolverService.createModelReference(location.uri);
 
-  await editor.invokeWithinContext(async (accessor) => {
+  await editor.invokeWithinContext((accessor) => {
     const openToSide = event.hasSideBySideModifier;
     const contextKeyService = accessor.get(IContextKeyService);
 

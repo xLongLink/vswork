@@ -720,7 +720,7 @@ export class MultiCursorSelectionController
       findController.getState().change(newState, false);
 
       this._sessionDispose.add(
-        this._editor.onDidChangeCursorSelection((e) => {
+        this._editor.onDidChangeCursorSelection(() => {
           if (this._ignoreSelectionChange) {
             return;
           }
@@ -890,7 +890,7 @@ export class MultiCursorSelectionController
       return;
     }
 
-    let matches: FindMatch[] | null = null;
+    let matches: FindMatch[] | null;
 
     const findState = findController.getState();
 

@@ -34,7 +34,10 @@ export class ParameterHintsController
 {
   public static readonly ID = "editor.controller.parameterHints";
 
-  public static get(editor: ICodeEditor): ParameterHintsController | null {
+  public static get(
+    this: void,
+    editor: ICodeEditor,
+  ): ParameterHintsController | null {
     return editor.getContribution<ParameterHintsController>(
       ParameterHintsController.ID,
     );

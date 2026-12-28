@@ -310,7 +310,7 @@ suite("SuggestController", function () {
 
   test("resolve additionalTextEdits async when needed (typing)", async function () {
     let resolveCallCount = 0;
-    let resolve: Function = () => {};
+    let resolve: () => void = () => {};
     disposables.add(
       languageFeaturesService.completionProvider.register(
         { scheme: "test-ctrl" },
@@ -330,7 +330,7 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => {
+            await new Promise<void>((_resolve) => {
               resolve = _resolve;
             });
             item.additionalTextEdits = [
@@ -386,7 +386,7 @@ suite("SuggestController", function () {
   // additional edit come late and are AFTER the selection -> cancel
   test("resolve additionalTextEdits async when needed (simple conflict)", async function () {
     let resolveCallCount = 0;
-    let resolve: Function = () => {};
+    let resolve: () => void = () => {};
     disposables.add(
       languageFeaturesService.completionProvider.register(
         { scheme: "test-ctrl" },
@@ -406,7 +406,7 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => {
+            await new Promise<void>((_resolve) => {
               resolve = _resolve;
             });
             item.additionalTextEdits = [
@@ -451,7 +451,7 @@ suite("SuggestController", function () {
   // additional edit come late and are AFTER the position at which the user typed -> cancelled
   test("resolve additionalTextEdits async when needed (conflict)", async function () {
     let resolveCallCount = 0;
-    let resolve: Function = () => {};
+    let resolve: () => void = () => {};
     disposables.add(
       languageFeaturesService.completionProvider.register(
         { scheme: "test-ctrl" },
@@ -471,7 +471,7 @@ suite("SuggestController", function () {
           },
           async resolveCompletionItem(item) {
             resolveCallCount += 1;
-            await new Promise((_resolve) => {
+            await new Promise<void>((_resolve) => {
               resolve = _resolve;
             });
             item.additionalTextEdits = [
@@ -523,7 +523,7 @@ suite("SuggestController", function () {
   });
 
   test("resolve additionalTextEdits async when needed (cancel)", async function () {
-    const resolve: Function[] = [];
+    const resolve: (() => void)[] = [];
     disposables.add(
       languageFeaturesService.completionProvider.register(
         { scheme: "test-ctrl" },
@@ -548,7 +548,7 @@ suite("SuggestController", function () {
             };
           },
           async resolveCompletionItem(item) {
-            await new Promise((_resolve) => {
+            await new Promise<void>((_resolve) => {
               resolve.push(_resolve);
             });
             item.additionalTextEdits = [

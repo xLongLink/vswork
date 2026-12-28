@@ -946,7 +946,12 @@ export class SnippetSession {
   }
 
   _logInfo(): string {
-    return `template="${this._template}", merged_templates="${this._templateMerges.join(" -> ")}"`;
+    const template =
+      typeof this._template === "string"
+        ? this._template
+        : JSON.stringify(this._template);
+    const merges = this._templateMerges.map((merge) => JSON.stringify(merge));
+    return `template="${template}", merged_templates="${merges.join(" -> ")}"`;
   }
 
   insert(editReason?: TextModelEditSource): void {

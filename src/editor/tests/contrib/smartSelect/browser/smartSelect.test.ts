@@ -108,7 +108,7 @@ suite("SmartSelect", () => {
     assert.deepStrictEqual(
       actualStr,
       desiredStr,
-      `\nA: ${actualStr} VS \nE: ${desiredStr}`,
+      `\nA: ${actualStr.join(",")} VS \nE: ${desiredStr.join(",")}`,
     );
     modelService.destroyModel(uri);
   }
@@ -268,7 +268,7 @@ suite("SmartSelect", () => {
       const exp = expected.shift() || null;
       assert.ok(
         Range.equalsRange(range.range, exp),
-        `A=${range.range} <> E=${exp}`,
+        `A=${JSON.stringify(range.range)} <> E=${JSON.stringify(exp)}`,
       );
     }
   }

@@ -224,7 +224,7 @@ class PersistedWidgetSize {
   restore(): dom.Dimension | undefined {
     const raw = this._service.get(this._key, StorageScope.PROFILE) ?? "";
     try {
-      const obj = JSON.parse(raw);
+      const obj: unknown = JSON.parse(raw);
       if (dom.Dimension.is(obj)) {
         return dom.Dimension.lift(obj);
       }

@@ -116,7 +116,7 @@ import { IInlineCompletionsService } from "../../../../browser/services/inlineCo
 import { TypingInterval } from "./typingSpeed.js";
 import { StringReplacement } from "../../../../common/core/edits/stringEdit.js";
 import { OffsetRange } from "../../../../common/core/ranges/offsetRange.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, isUriComponents } from "@vswork/core/common/uri.js";
 import { IDefaultAccountService } from "@vswork/platform/defaultAccount/common/defaultAccount.js";
 import { IDefaultAccount } from "@vswork/core/common/defaultAccount.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -1029,12 +1029,15 @@ export class InlineCompletionsModel extends Disposable {
             ).replacements
           : [];
 
-        let nextEditUri =
+        const target =
           (item.inlineEdit?.command?.id === "vscode.open" ||
             item.inlineEdit?.command?.id === "_workbench.open") &&
           item.inlineEdit?.command.arguments?.length
-            ? URI.from(<any>item.inlineEdit?.command.arguments[0])
+            ? item.inlineEdit.command.arguments[0]
             : undefined;
+        let nextEditUri = isUriComponents(target)
+          ? URI.from(target)
+          : undefined;
         if (!inlineEditResult.originalTextRef.targets(this.textModel)) {
           nextEditUri = inlineEditResult.originalTextRef.uri;
         }
@@ -1609,7 +1612,7 @@ export class InlineCompletionsModel extends Disposable {
         );
 
         const m1 = text.match(wordRegExp);
-        let acceptUntilIndexExclusive = 0;
+        let acceptUntilIndexExclusive: number;
         if (m1 && m1.index !== undefined) {
           if (m1.index === 0) {
             acceptUntilIndexExclusive = m1[0].length;
@@ -1861,7 +1864,7 @@ export class InlineCompletionsModel extends Disposable {
     viewData: InlineCompletionViewData,
     timeWhenShown: number,
   ): Promise<void> {
-    inlineCompletion.reportInlineEditShown(
+    return inlineCompletion.reportInlineEditShown(
       this._commandService,
       viewKind,
       viewData,

@@ -464,7 +464,7 @@ suite("ParameterHintsModel", () => {
               assert.strictEqual("1", newParamterHints!.signatures[0].label);
               resolve();
             } catch (e) {
-              reject(e);
+              reject(e instanceof Error ? e : new Error(String(e)));
             }
           }),
         );
@@ -729,8 +729,11 @@ suite("ParameterHintsModel", () => {
 
   test("Retrigger while a pending resolve is still going on should preserve last active signature #96702", () =>
     runWithFakedTimers({ useFakeTimers: true }, async () => {
-      const { promise: donePromise, resolve: done } =
-        Promise.withResolvers<void>();
+      const {
+        promise: donePromise,
+        resolve: done,
+        reject,
+      } = Promise.withResolvers<void>();
 
       const editor = createMockEditor("");
       const model = disposables.add(
@@ -796,7 +799,7 @@ suite("ParameterHintsModel", () => {
                 return emptySigHelpResult;
               } catch (err) {
                 console.error(err);
-                done(err);
+                reject(err instanceof Error ? err : new Error(String(err)));
                 throw err;
               }
             }

@@ -267,7 +267,7 @@ export async function provideSelectionRanges(
     providers.unshift(new BracketSelectionRangeProvider());
   }
 
-  const work: Promise<any>[] = [];
+  const work: Promise<unknown>[] = [];
   const allRawRanges: Range[][] = [];
 
   for (const provider of providers) {
@@ -404,7 +404,7 @@ CommandsRegistry.registerCommand(
       return provideSelectionRanges(
         registry,
         reference.object.textEditorModel,
-        positions.map(Position.lift),
+        positions.map((position) => Position.lift(position)),
         { selectLeadingAndTrailingWhitespace: true, selectSubwords: true },
         CancellationToken.None,
       );

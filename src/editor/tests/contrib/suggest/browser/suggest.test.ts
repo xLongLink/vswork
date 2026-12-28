@@ -133,16 +133,17 @@ suite("Suggest", function () {
   });
 
   test("only from", function (callback) {
-    const foo: any = {
+    const foo: CompletionItemProvider = {
+      _debugDisplayName: "foo",
       triggerCharacters: [],
-      provideCompletionItems() {
+      provideCompletionItems(_model, position) {
         return {
-          currentWord: "",
           incomplete: false,
           suggestions: [
             {
               label: "jjj",
-              type: "property",
+              kind: CompletionItemKind.Property,
+              range: Range.fromPositions(position),
               insertText: "jjj",
             },
           ],

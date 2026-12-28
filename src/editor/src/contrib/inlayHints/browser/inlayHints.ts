@@ -149,7 +149,7 @@ export class InlayHintsFragments {
       for (const hint of list.hints) {
         // compute the range to which the item should be attached to
         const position = model.validatePosition(hint.position);
-        let direction: "before" | "after" = "before";
+        let direction: "before" | "after";
 
         const wordRange = InlayHintsFragments._getRangeAtPosition(
           model,

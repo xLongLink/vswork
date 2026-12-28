@@ -62,7 +62,7 @@ export class MessageController implements IEditorContribution {
     ),
   );
 
-  static get(editor: ICodeEditor): MessageController | null {
+  static get(this: void, editor: ICodeEditor): MessageController | null {
     return editor.getContribution<MessageController>(MessageController.ID);
   }
 

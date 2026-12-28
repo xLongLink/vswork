@@ -118,7 +118,7 @@ export class LRUMemory extends Memory {
     }
 
     const topScore = items[0].score[0];
-    let indexPreselect = -1;
+
     let indexRecency = -1;
     let seq = -1;
     for (let i = 0; i < items.length; i++) {
@@ -137,15 +137,13 @@ export class LRUMemory extends Memory {
         seq = item.touch;
         indexRecency = i;
       }
-      if (items[i].completion.preselect && indexPreselect === -1) {
+      if (items[i].completion.preselect) {
         // stop when seeing an auto-select-item
-        return (indexPreselect = i);
+        return i;
       }
     }
     if (indexRecency !== -1) {
       return indexRecency;
-    } else if (indexPreselect !== -1) {
-      return indexPreselect;
     } else {
       return 0;
     }
@@ -318,7 +316,8 @@ export class SuggestMemoryService implements ISuggestMemoryService {
           scope,
         );
         if (raw) {
-          this._strategy.fromJSON(JSON.parse(raw));
+          const data: unknown = JSON.parse(raw);
+          if (Array.isArray(data)) this._strategy.fromJSON(data);
         }
       } catch {
         // things can go wrong with JSON...

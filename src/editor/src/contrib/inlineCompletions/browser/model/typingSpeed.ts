@@ -118,9 +118,14 @@ export class TypingInterval extends Disposable {
     return false;
   }
 
-  private _isUserTypingReason(reason: any): boolean {
+  private _isUserTypingReason(
+    reason: IModelContentChangedEvent["detailedReasons"][number],
+  ): boolean {
     // Handle undo/redo - not considered user typing
-    if (reason.metadata.isUndoing || reason.metadata.isRedoing) {
+    if (
+      ("isUndoing" in reason.metadata && reason.metadata.isUndoing) ||
+      ("isRedoing" in reason.metadata && reason.metadata.isRedoing)
+    ) {
       return false;
     }
 

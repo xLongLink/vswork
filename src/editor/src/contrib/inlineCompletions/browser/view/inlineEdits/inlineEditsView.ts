@@ -533,7 +533,7 @@ export class InlineEditsView extends Disposable {
     let diff: DetailedLineRangeMapping[];
     let mappings: RangeMapping[];
 
-    let newText: AbstractText | undefined = undefined;
+    let newText: AbstractText | undefined;
 
     if (inlineEdit.edit) {
       mappings = RangeMapping.fromEdit(inlineEdit.edit);

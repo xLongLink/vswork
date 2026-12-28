@@ -233,7 +233,7 @@ export class RenameWidget
     );
 
     this._disposables.add(
-      _themeService.onDidColorThemeChange(this._updateStyles, this),
+      _themeService.onDidColorThemeChange((theme) => this._updateStyles(theme)),
     );
   }
 
@@ -305,10 +305,10 @@ export class RenameWidget
       theme.getColor(editorWidgetBackground) ?? "",
     );
     this._domNode.style.boxShadow = widgetShadowColor
-      ? ` 0 0 8px 2px ${widgetShadowColor}`
+      ? ` 0 0 8px 2px ${widgetShadowColor.toString()}`
       : "";
     this._domNode.style.border = widgetBorderColor
-      ? `1px solid ${widgetBorderColor}`
+      ? `1px solid ${widgetBorderColor.toString()}`
       : "";
     this._domNode.style.color = String(theme.getColor(inputForeground) ?? "");
 

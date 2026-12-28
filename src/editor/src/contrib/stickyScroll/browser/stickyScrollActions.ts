@@ -56,10 +56,7 @@ export class ToggleStickyScroll extends EditorAction2 {
     });
   }
 
-  async runEditorCommand(
-    accessor: ServicesAccessor,
-    editor: ICodeEditor,
-  ): Promise<void> {
+  runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     const newValue = !configurationService.getValue(
       "editor.stickyScroll.enabled",

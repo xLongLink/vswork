@@ -244,7 +244,7 @@ export async function rename(
 class RenameController implements IEditorContribution {
   public static readonly ID = "editor.contrib.renameController";
 
-  static get(editor: ICodeEditor): RenameController | null {
+  static get(this: void, editor: ICodeEditor): RenameController | null {
     return editor.getContribution<RenameController>(RenameController.ID);
   }
 
@@ -449,7 +449,7 @@ class RenameController implements IEditorContribution {
       cts2.token,
     )
       .then(
-        async (renameResult) => {
+        (renameResult) => {
           if (!renameResult) {
             trace("returning early - no rename edits result");
             return;
@@ -518,7 +518,7 @@ class RenameController implements IEditorContribution {
                   "Rename failed to apply edits",
                 ),
               );
-              this._logService.error(err);
+              this._logService.error(err instanceof Error ? err : String(err));
             });
         },
         (err) => {
@@ -530,7 +530,7 @@ class RenameController implements IEditorContribution {
           this._notificationService.error(
             nls.localize("rename.failed", "Rename failed to compute edits"),
           );
-          this._logService.error(err);
+          this._logService.error(err instanceof Error ? err : String(err));
         },
       )
       .finally(() => {

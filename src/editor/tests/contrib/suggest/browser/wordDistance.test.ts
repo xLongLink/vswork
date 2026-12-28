@@ -145,7 +145,9 @@ suite("suggest, word distance", function () {
     };
     const provider: languages.CompletionItemProvider = {
       _debugDisplayName: "test",
-      provideCompletionItems(): any {},
+      provideCompletionItems() {
+        return undefined;
+      },
     };
     return new CompletionItem(position, suggestion, container, provider);
   }

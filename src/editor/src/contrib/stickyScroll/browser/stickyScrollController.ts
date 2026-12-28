@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IDisposable,
   Disposable,
@@ -178,9 +178,9 @@ export class StickyScrollController
       dom.addDisposableListener(
         stickyScrollDomNode,
         dom.EventType.CONTEXT_MENU,
-        handleAsync(async (event: MouseEvent) => {
+        (event: MouseEvent) => {
           this._onContextMenu(dom.getWindow(stickyScrollDomNode), event);
-        }),
+        },
       ),
     );
     this._stickyScrollFocusedContextKey =
@@ -563,7 +563,7 @@ export class StickyScrollController
       }),
     );
     this._register(
-      gesture.onExecute(async (e) => {
+      gesture.onExecute((e) => {
         if (
           e.target.type !== MouseTargetType.OVERLAY_WIDGET ||
           e.target.detail !== this._stickyScrollWidget.getId()
@@ -651,7 +651,7 @@ export class StickyScrollController
     const options = this._editor.getOption(EditorOption.stickyScroll);
     if (options.enabled === false) {
       this._editor.removeOverlayWidget(this._stickyScrollWidget);
-      this._resetState()?.catch(onUnexpectedError);
+      this._resetState();
       this._sessionStore.clear();
       this._enabled = false;
       return;
@@ -759,7 +759,7 @@ export class StickyScrollController
   private async _renderStickyScroll(rebuildFromLine?: number): Promise<void> {
     const model = this._editor.getModel();
     if (!model || model.isTooLargeForTokenization()) {
-      this._resetState()?.catch(onUnexpectedError);
+      this._resetState();
       return;
     }
     const nextRebuildFromLine =
@@ -844,7 +844,7 @@ export class StickyScrollController
     );
   }
 
-  private async _resetState(): Promise<void> {
+  private _resetState(): void {
     this._minRebuildFromLine = undefined;
     this._foldingModel = undefined;
     this._widgetState = StickyScrollWidgetState.Empty;

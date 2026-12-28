@@ -535,7 +535,7 @@ export class InlineCompletionsSource extends Disposable {
                 jumpToPosition: comp.jumpToPosition,
               };
               return {
-                ...(cloneAndChange(obj, (v) => {
+                ...(cloneAndChange(obj, (v: unknown) => {
                   if (Range.isIRange(v)) {
                     return Range.lift(v).toString();
                   }

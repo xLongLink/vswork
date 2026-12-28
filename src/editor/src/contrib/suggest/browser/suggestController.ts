@@ -159,7 +159,7 @@ const enum InsertFlags {
 export class SuggestController implements IEditorContribution {
   public static readonly ID: string = "editor.contrib.suggestController";
 
-  public static get(editor: ICodeEditor): SuggestController | null {
+  public static get(this: void, editor: ICodeEditor): SuggestController | null {
     return editor.getContribution<SuggestController>(SuggestController.ID);
   }
 
@@ -296,7 +296,7 @@ export class SuggestController implements IEditorContribution {
 
             // (ctx: canResolve)
             ctxCanResolve.set(
-              Boolean(item.provider.resolveCompletionItem) ||
+              typeof item.provider.resolveCompletionItem === "function" ||
                 Boolean(item.completion.documentation) ||
                 item.completion.detail !== item.completion.label,
             );

@@ -55,43 +55,30 @@ enum RenameKind {
   maybe = "maybe",
 }
 
-namespace RenameKind {
-  export function fromString(value: string): RenameKind {
-    switch (value) {
-      case "no":
-        return RenameKind.no;
-      case "yes":
-        return RenameKind.yes;
-      case "maybe":
-        return RenameKind.maybe;
-      default:
-        return RenameKind.no;
-    }
+function parseRenameKind(value: string): RenameKind {
+  switch (value) {
+    case "no":
+      return RenameKind.no;
+    case "yes":
+      return RenameKind.yes;
+    case "maybe":
+      return RenameKind.maybe;
+    default:
+      return RenameKind.no;
   }
 }
-
-export namespace PrepareNesRenameResult {
-  export type Yes = {
-    canRename: RenameKind.yes;
-    oldName: string;
-    onOldState: boolean;
-  };
-  export type Maybe = {
-    canRename: RenameKind.maybe;
-    oldName: string;
-    onOldState: boolean;
-  };
-  export type No = {
-    canRename: RenameKind.no;
-    timedOut: boolean;
-    reason?: string;
-  };
-}
-
+type RenameRejected = {
+  canRename: RenameKind.no;
+  timedOut: boolean;
+  reason?: string;
+};
 export type PrepareNesRenameResult =
-  | PrepareNesRenameResult.Yes
-  | PrepareNesRenameResult.Maybe
-  | PrepareNesRenameResult.No;
+  | RenameRejected
+  | {
+      canRename: RenameKind.yes | RenameKind.maybe;
+      oldName: string;
+      onOldState: boolean;
+    };
 
 export type TextChange = {
   range: {
@@ -798,7 +785,7 @@ export class RenameSymbolProcessor extends Disposable {
     newName: string,
     lastSymbolRename: IRange | undefined,
   ): Promise<PrepareNesRenameResult> {
-    const no: PrepareNesRenameResult.No = {
+    const no: RenameRejected = {
       canRename: RenameKind.no,
       timedOut: false,
     };
@@ -817,7 +804,7 @@ export class RenameSymbolProcessor extends Disposable {
       if (result === undefined) {
         return no;
       } else if (typeof result === "string") {
-        const canRename = RenameKind.fromString(result);
+        const canRename = parseRenameKind(result);
         if (canRename === RenameKind.yes || canRename === RenameKind.maybe) {
           return {
             canRename,

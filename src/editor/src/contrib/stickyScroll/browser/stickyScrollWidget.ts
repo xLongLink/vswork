@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { createTrustedTypesPolicy } from "@vswork/core/browser/trustedTypes.js";
 import { equals } from "@vswork/core/common/arrays.js";
@@ -208,7 +207,7 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
       this._lastLineRelativePosition,
       foldingModel,
       rebuildFromIndex,
-    )?.catch(onUnexpectedError);
+    );
     this._state = state;
   }
 
@@ -288,12 +287,12 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
     }
   }
 
-  private async _renderRootNode(
+  private _renderRootNode(
     lineNumbers: number[],
     lastLineRelativePosition: number,
     foldingModel: FoldingModel | undefined,
     rebuildFromIndex: number,
-  ): Promise<void> {
+  ): void {
     const viewModel = this._editor._getViewModel();
     if (!viewModel) {
       this._clearWidget();

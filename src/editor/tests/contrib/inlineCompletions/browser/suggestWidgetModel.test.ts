@@ -273,18 +273,16 @@ async function withAsyncTestCodeEditorAndInlineCompletionsModel(
         ],
         [
           IAccessibilitySignalService,
-          {
-            playSignal: async () => {},
-            isSoundEnabled(_signal: unknown) {
-              return false;
-            },
-          } as any,
+          new (class extends mock<IAccessibilitySignalService>() {
+            override playSignal = () => Promise.resolve();
+            override isSoundEnabled = () => false;
+          })(),
         ],
         [
           IDefaultAccountService,
           new (class extends mock<IDefaultAccountService>() {
             override onDidChangeDefaultAccount = Event.None;
-            override getDefaultAccount = async () => null;
+            override getDefaultAccount = () => Promise.resolve(null);
             override setDefaultAccountProvider = () => {};
           })(),
         ],
@@ -333,7 +331,8 @@ async function withAsyncTestCodeEditorAndInlineCompletionsModel(
             InlineCompletionsController.ID,
             InlineCompletionsController,
           );
-          const model = InlineCompletionsController.get(editor)?.model.get()!;
+          const model = InlineCompletionsController.get(editor)?.model.get();
+          assert.ok(model);
 
           const context = new GhostTextContext(model, editor);
           await callback({ editor, editorViewModel, model, context });

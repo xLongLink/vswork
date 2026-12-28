@@ -799,10 +799,7 @@ export class DisableHighlightingInCommentsAction
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
       this.runAction(configurationService)?.catch(onUnexpectedError);
@@ -841,10 +838,7 @@ export class DisableHighlightingInStringsAction
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
       this.runAction(configurationService)?.catch(onUnexpectedError);
@@ -884,10 +878,7 @@ export class DisableHighlightingOfAmbiguousCharactersAction
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
       this.runAction(configurationService)?.catch(onUnexpectedError);
@@ -927,10 +918,7 @@ export class DisableHighlightingOfInvisibleCharactersAction
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
       this.runAction(configurationService)?.catch(onUnexpectedError);
@@ -970,10 +958,7 @@ export class DisableHighlightingOfNonBasicAsciiCharactersAction
     });
   }
 
-  public async run(
-    accessor: ServicesAccessor,
-    _editor: ICodeEditor,
-  ): Promise<void> {
+  public run(accessor: ServicesAccessor, _editor: ICodeEditor): void {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
       this.runAction(configurationService)?.catch(onUnexpectedError);
@@ -1012,9 +997,11 @@ export class ShowExcludeOptions extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor, args: any): Promise<void> {
-    const { codePoint, reason, inString, inComment } =
-      args as ShowExcludeOptionsArgs;
+  public async run(
+    accessor: ServicesAccessor,
+    args: ShowExcludeOptionsArgs,
+  ): Promise<void> {
+    const { codePoint, reason, inString, inComment } = args;
 
     const char = String.fromCodePoint(codePoint);
 
@@ -1050,8 +1037,8 @@ export class ShowExcludeOptions extends Action2 {
             'Allow unicode characters that are more common in the language "{0}".',
             locale,
           ),
-          run: async () => {
-            excludeLocaleFromBeingHighlighted(configurationService, [
+          run: () => {
+            return excludeLocaleFromBeingHighlighted(configurationService, [
               locale,
             ])?.catch(onUnexpectedError);
           },
@@ -1121,13 +1108,13 @@ async function excludeCharFromBeingHighlighted(
   configurationService: IConfigurationService,
   charCodes: number[],
 ) {
-  const existingValue = configurationService.getValue(
+  const existingValue = configurationService.getValue<Record<string, boolean>>(
     unicodeHighlightConfigKeys.allowedCharacters,
   );
 
   let value: Record<string, boolean>;
   if (typeof existingValue === "object" && existingValue) {
-    value = existingValue as any;
+    value = existingValue;
   } else {
     value = {};
   }
@@ -1147,14 +1134,14 @@ async function excludeLocaleFromBeingHighlighted(
   configurationService: IConfigurationService,
   locales: string[],
 ) {
-  const existingValue = configurationService.inspect(
+  const existingValue = configurationService.inspect<Record<string, boolean>>(
     unicodeHighlightConfigKeys.allowedLocales,
   ).user?.value;
 
   let value: Record<string, boolean>;
   if (typeof existingValue === "object" && existingValue) {
     // Copy value, as the existing value is read only
-    value = Object.assign({}, existingValue as any);
+    value = { ...existingValue };
   } else {
     value = {};
   }
@@ -1171,7 +1158,7 @@ async function excludeLocaleFromBeingHighlighted(
 }
 
 function expectNever(value: never) {
-  throw new Error(`Unexpected value: ${value}`);
+  throw new Error(`Unexpected value: ${String(value)}`);
 }
 
 registerAction2(DisableHighlightingOfAmbiguousCharactersAction);

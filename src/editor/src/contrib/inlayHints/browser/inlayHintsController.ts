@@ -111,7 +111,7 @@ class InlayHintsCache {
   }
 }
 
-interface IInlayHintsCache extends InlayHintsCache {}
+type IInlayHintsCache = InlayHintsCache;
 const IInlayHintsCache = createDecorator<IInlayHintsCache>("IInlayHintsCache");
 registerSingleton(IInlayHintsCache, InlayHintsCache, InstantiationType.Delayed);
 
@@ -390,7 +390,7 @@ export class InlayHintsController implements IEditorContribution {
 
     const cursor = this._sessionDisposables.add(new MutableDisposable());
     this._sessionDisposables.add(
-      this._editor.onDidChangeModelContent((e) => {
+      this._editor.onDidChangeModelContent(() => {
         cancellationStore.cancel();
 
         // mark current cursor position and time after which the whole can be updated/redrawn
@@ -507,7 +507,7 @@ export class InlayHintsController implements IEditorContribution {
     return Array.from(lineHints);
   }
 
-  private _installDblClickGesture(updateInlayHints: Function): IDisposable {
+  private _installDblClickGesture(updateInlayHints: () => void): IDisposable {
     return this._editor.onMouseUp(async (e) => {
       if (e.event.detail !== 2) {
         return;
@@ -574,7 +574,7 @@ export class InlayHintsController implements IEditorContribution {
       this._notificationService.notify({
         severity: Severity.Error,
         source: item.provider.displayName,
-        message: err,
+        message: err instanceof Error ? err : String(err),
       });
     }
   }
@@ -679,27 +679,8 @@ export class InlayHintsController implements IEditorContribution {
       );
       const fixedLengths = Array.from(lengths.values());
 
-      // match up fixed lengths with items and distribute the remaining lengths to the last item
-      let lastItem: InlayHintItem | undefined;
-      while (true) {
-        const targetItem = newItemsWithFixedLength.shift();
-        const fixedLength = fixedLengths.shift();
-
-        if (!fixedLength && !targetItem) {
-          break; // DONE
-        }
-
-        if (targetItem) {
-          itemFixedLengths.set(targetItem, fixedLength ?? 0);
-          lastItem = targetItem;
-        } else if (lastItem && fixedLength) {
-          // still lengths but no more item. give it all to the last
-          let len = itemFixedLengths.get(lastItem)!;
-          len += fixedLength;
-          len += fixedLengths.reduce((p, c) => p + c, 0);
-          fixedLengths.length = 0;
-          break; // DONE
-        }
+      for (const [index, item] of newItemsWithFixedLength.entries()) {
+        itemFixedLengths.set(item, fixedLengths[index] ?? 0);
       }
     }
 

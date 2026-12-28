@@ -12,10 +12,10 @@ export type InlineSuggestAlternativeAction = {
   count: Promise<number>;
 };
 
-export namespace InlineSuggestAlternativeAction {
-  export function toString(
+export const InlineSuggestAlternativeAction = {
+  toString(
     action: InlineSuggestAlternativeAction | undefined,
   ): string | undefined {
     return action?.command.id ?? undefined;
-  }
-}
+  },
+};

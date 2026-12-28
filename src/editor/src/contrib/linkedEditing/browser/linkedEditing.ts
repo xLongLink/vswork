@@ -89,7 +89,10 @@ export class LinkedEditingContribution
     className: DECORATION_CLASS_NAME,
   });
 
-  static get(editor: ICodeEditor): LinkedEditingContribution | null {
+  static get(
+    this: void,
+    editor: ICodeEditor,
+  ): LinkedEditingContribution | null {
     return editor.getContribution<LinkedEditingContribution>(
       LinkedEditingContribution.ID,
     );
@@ -311,7 +314,6 @@ export class LinkedEditingContribution
           newValue,
         );
         rangeEndColumn -= commonSuffixLength;
-        oldValue = oldValue.substr(0, oldValue.length - commonSuffixLength);
         newValue = newValue.substr(0, newValue.length - commonSuffixLength);
 
         if (rangeStartColumn !== rangeEndColumn || newValue.length !== 0) {

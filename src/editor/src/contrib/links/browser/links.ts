@@ -337,7 +337,7 @@ export class LinkDetector extends Disposable implements IEditorContribution {
           fromWorkspace: true,
         });
       },
-      (err) => {
+      (err: unknown) => {
         const messageOrError = err instanceof Error ? err.message : err;
         // different error cases
         if (messageOrError === "invalid") {

@@ -289,6 +289,7 @@ export class CompletionModel {
   }
 
   private static _compareCompletionItems(
+    this: void,
     a: StrictCompletionItem,
     b: StrictCompletionItem,
   ): number {
@@ -310,6 +311,7 @@ export class CompletionModel {
   }
 
   private static _compareCompletionItemsSnippetsDown(
+    this: void,
     a: StrictCompletionItem,
     b: StrictCompletionItem,
   ): number {
@@ -324,6 +326,7 @@ export class CompletionModel {
   }
 
   private static _compareCompletionItemsSnippetsUp(
+    this: void,
     a: StrictCompletionItem,
     b: StrictCompletionItem,
   ): number {

@@ -652,7 +652,7 @@ export function rectToProps(
   };
 }
 
-export type FirstFnArg<T> = T extends (arg: infer U) => any ? U : never;
+export type FirstFnArg<T> = T extends (arg: infer U) => unknown ? U : never;
 
 export function observeEditorBoundingClientRect(
   editor: ICodeEditor,
