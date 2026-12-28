@@ -9,7 +9,7 @@
 //   bun build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]
 
 import path from "path";
-import { pathToFileURL } from "url";
+import { parseAllDocuments, parseDocument, type Document } from "yaml";
 import { parseBunLockfile } from "./bunLock.ts";
 
 export type Ecosystem = "npm" | "crates";
@@ -148,28 +148,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/**
- * Parses YAML with js-yaml, reading every scalar as a string (the failsafe schema). The Dependency Release Age job of
- * .github/workflows/pr.yml downloads a version that it pins with its integrity, and passes its path in
- * DEPENDENCY_RELEASE_AGE_JS_YAML, so that a pull request cannot change the parser that checks it. Elsewhere, such as in
- * the tests, it uses the js-yaml of the root package.json.
- */
-interface IYaml {
-  load(text: string, options: { readonly schema: unknown }): unknown;
-  loadAll(
-    text: string,
-    iterator: undefined,
-    options: { readonly schema: unknown },
-  ): unknown[];
-  readonly FAILSAFE_SCHEMA: unknown;
-  readonly CORE_SCHEMA: unknown;
+function yamlValue(doc: Document): unknown {
+  if (doc.errors.length || doc.warnings.length)
+    throw doc.errors[0] ?? doc.warnings[0];
+  return doc.toJS();
 }
-
-const yaml: IYaml = (await import(
-  process.env.DEPENDENCY_RELEASE_AGE_JS_YAML
-    ? pathToFileURL(process.env.DEPENDENCY_RELEASE_AGE_JS_YAML).href
-    : "js-yaml"
-)) as IYaml;
 
 function readResolution(
   key: string,
@@ -258,14 +241,13 @@ function resolvedPackageSource(
  */
 export function parsePnpmLockfile(text: string): ILockedPackage[] {
   assertNoConflictMarkers(text);
-  const documents = yaml.loadAll(text, undefined, {
-    schema: yaml.FAILSAFE_SCHEMA,
-  });
+  const documents = parseAllDocuments(text, { schema: "failsafe" });
   if (documents.length === 0) {
     throw new Error("is empty");
   }
   const packages: ILockedPackage[] = [];
-  for (const document of documents) {
+  for (const doc of documents) {
+    const document = yamlValue(doc);
     if (!isRecord(document) || typeof document.lockfileVersion !== "string") {
       throw new Error(
         "is not a pnpm lockfile: a document has no lockfileVersion",
@@ -634,7 +616,7 @@ export function registryConfigurationProblems(
       ? [`${file} overrides the npm registry`]
       : [];
   }
-  const settings = yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
+  const settings = yamlValue(parseDocument(text)) ?? {};
   if (!isRecord(settings)) {
     return [`${file} is not a mapping`];
   }
@@ -696,7 +678,7 @@ export function parseReleaseAgePolicy(
   const bun = file.endsWith("bunfig.toml");
   const settings = bun
     ? bunInstallSettings(text)
-    : (yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {});
+    : (yamlValue(parseDocument(text)) ?? {});
   if (!isRecord(settings)) {
     throw new Error(`${file} is not a mapping`);
   }
@@ -1083,7 +1065,7 @@ function findPolicy(
   }
 }
 
-/** The pnpm version of the `packageManager` field of package.json, such as `pnpm@10.0.0+sha512.abc`. */
+/** Read the package manager and version without the optional integrity suffix. */
 export function packageManagerPackage(
   packageJson: string | undefined,
 ): ILockedPackage | undefined {
@@ -1158,15 +1140,18 @@ export async function checkRevisions(
   // Registry versions that the base already locks, which pass the age check. Only registry entries count: a git crate
   // foo@1.0.0 doesn't make a newly published foo@1.0.0 on crates.io older.
   const lockedOnBase = new Set<string>();
+  const basePackages = new Map<string, ILockedPackage[]>();
   const errors: string[] = [];
   const problems: string[] = [];
   const notices: string[] = [];
   for (const lockfile of listLockfiles(cwd, base)) {
     try {
-      for (const pkg of parseLockfile(
+      const packages = parseLockfile(
         lockfile,
         readAt(cwd, base, lockfile) ?? "",
-      )) {
+      );
+      if (changedFiles.includes(lockfile)) basePackages.set(lockfile, packages);
+      for (const pkg of packages) {
         if (pkg.source.kind === "registry") {
           lockedOnBase.add(packageId(pkg));
         }
@@ -1234,15 +1219,10 @@ export async function checkRevisions(
     let policy: IReleaseAgePolicy;
     try {
       policy = policyFor(lockfile);
-      const baseText = readAt(cwd, base, lockfile);
-      let basePackages: ILockedPackage[] = [];
-      try {
-        basePackages =
-          baseText === undefined ? [] : parseLockfile(lockfile, baseText);
-      } catch {
-        // Then every package of the head counts as added.
-      }
-      added = addedPackages(basePackages, parseLockfile(lockfile, headText));
+      added = addedPackages(
+        basePackages.get(lockfile) ?? [],
+        parseLockfile(lockfile, headText),
+      );
     } catch (error) {
       errors.push(
         `${lockfile}: ${error instanceof Error ? error.message : String(error)}`,
@@ -1259,7 +1239,7 @@ export async function checkRevisions(
         readAt(cwd, base, "package.json"),
       );
     } catch {
-      // Then the pnpm version of the head counts as added.
+      // The head's package manager counts as added.
     }
     try {
       const headPackageManager = packageManagerPackage(

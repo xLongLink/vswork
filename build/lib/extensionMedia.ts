@@ -140,11 +140,16 @@ const mediaScripts: { script: string; tsconfig: string }[] = [
 export function buildExtensionMedia(
   isWatch: boolean,
   outputRoot?: string,
+  extensions?: ReadonlySet<string>,
+  bundleAll = false,
 ): Promise<void> {
+  const scripts = mediaScripts.filter(
+    ({ script }) => !extensions || extensions.has(script.split("/")[0]),
+  );
   const bundleTask = bundleExtensions(
     "extension media",
     isWatch,
-    mediaScripts.map(({ script }) => ({
+    (bundleAll ? mediaScripts : scripts).map(({ script }) => ({
       script: path.join(extensionsPath, script),
       outputRoot: outputRoot
         ? path.join(root, outputRoot, path.dirname(script))
@@ -152,7 +157,7 @@ export function buildExtensionMedia(
     })),
   );
 
-  const typeCheckTasks = mediaScripts.map(({ tsconfig }) => {
+  const typeCheckTasks = scripts.map(({ tsconfig }) => {
     const tsconfigPath = path.join(extensionsPath, tsconfig);
     const check = () =>
       runTypeScript(tsconfigPath, "typechecking extension media", {

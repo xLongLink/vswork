@@ -500,7 +500,7 @@ suite("dependencyReleaseAge", () => {
     );
     assert.deepStrictEqual(registry.lookups, []);
   });
-  test("reads the release-age policy of the pnpm-workspace.yaml files of the repository", () => {
+  test("reads Bun and historical pnpm release-age policies", () => {
     assert.deepStrictEqual(
       parseReleaseAgePolicy(
         "packages:\n  - a\nminimumReleaseAge: 10080\nminimumReleaseAgeExclude:\n  - '@vscode/*'\n  # comment\n  - electron # comment\nnodeLinker: isolated\n",
@@ -948,15 +948,23 @@ suite("dependencyReleaseAge", () => {
       };
       const lockfile = (...keys: string[]) =>
         `lockfileVersion: '9.0'\n\npackages:\n\n${keys.map((key) => `  ${key}:\n    resolution: {integrity: sha512-x==}\n`).join("\n")}`;
+      const bunLock = (...keys: string[]) =>
+        JSON.stringify({
+          lockfileVersion: 2,
+          workspaces: { "": {} },
+          packages: Object.fromEntries(
+            keys.map((key) => [key.split("@")[0], [key, "", {}, "sha512-x=="]]),
+          ),
+        });
       git("init", "--quiet");
       write("package.json", '{"packageManager": "pnpm@12.16.0"}');
       write("pnpm-workspace.yaml", "minimumReleaseAge: 10080\n");
       write("pnpm-lock.yaml", lockfile("a@1.0.0", "shared@1.0.0"));
       write(
-        "build/pnpm-workspace.yaml",
-        "minimumReleaseAge: 1440\nminimumReleaseAgeExclude:\n  - excluded\n",
+        "build/bunfig.toml",
+        '[install]\nminimumReleaseAge = 86400\nminimumReleaseAgeExcludes = ["excluded"]\n',
       );
-      write("build/pnpm-lock.yaml", lockfile("b@1.0.0"));
+      write("build/bun.lock", bunLock("b@1.0.0"));
       const crate = (source: string) =>
         `version = 4\n\n[[package]]\nname = "foo"\nversion = "1.0.0"\nsource = "${source}"\n`;
       write(
@@ -970,8 +978,8 @@ suite("dependencyReleaseAge", () => {
       write("package.json", '{"packageManager": "pnpm@12.17.0"}');
       write("pnpm-lock.yaml", lockfile("a@1.0.0", "a@2.0.0", "shared@1.0.0"));
       write(
-        "build/pnpm-lock.yaml",
-        lockfile("b@1.0.0", "b@2.0.0", "excluded@1.0.0", "shared@1.0.0"),
+        "build/bun.lock",
+        bunLock("b@2.0.0", "excluded@1.0.0", "shared@1.0.0"),
       );
       // A lockfile in a folder whose name git quotes, unless it lists paths NUL-separated.
       write("café/pnpm-lock.yaml", lockfile("c@1.0.0"));
@@ -1010,7 +1018,7 @@ suite("dependencyReleaseAge", () => {
         },
         {
           lockfiles: [
-            "build/pnpm-lock.yaml",
+            "build/bun.lock",
             "café/pnpm-lock.yaml",
             "cli/Cargo.lock",
             "pnpm-lock.yaml",
