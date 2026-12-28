@@ -5,8 +5,7 @@
 
 import type { Context, CreateRule, RuleMeta, Visitor } from '@oxlint/plugins';
 import { normalize } from 'path';
-import minimatch from 'minimatch';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 const restrictedModules = new Set(['http', 'https']);
 
@@ -38,7 +37,7 @@ export default new class implements CreateRule {
 		const targets = (context.options as { target: string }[]).map(o => o.target);
 		if (targets.length > 0) {
 			const relativeFilename = normalize(context.filename).substring(REPO_ROOT.length + 1).replace(/\\/g, '/');
-			const matched = targets.some(pattern => minimatch(relativeFilename, pattern));
+			const matched = targets.some(pattern => matchesPath(relativeFilename, pattern));
 			if (!matched) {
 				return {}; // file is not covered by any target pattern
 			}

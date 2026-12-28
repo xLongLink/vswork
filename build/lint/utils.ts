@@ -4,6 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { ESTree, Visitor } from '@oxlint/plugins';
+import { posix, sep } from 'node:path';
+
+export function matchesPath(file: string, pattern: string): boolean {
+	const normalized = sep === '\\' ? file.replaceAll('\\', '/') : file;
+	if (/(^|\/)\./.test(normalized)) {
+		return false;
+	}
+	// A directory import may include a trailing slash even when the rule omits it.
+	return posix.matchesGlob(normalized, pattern) || (normalized.endsWith('/') && posix.matchesGlob(normalized.slice(0, -1), pattern));
+}
 
 export function createImportRuleListener(validateImport: (node: ESTree.StringLiteral, value: string) => void): Visitor {
 

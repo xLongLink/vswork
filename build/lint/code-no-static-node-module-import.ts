@@ -6,8 +6,7 @@
 import type { Context, CreateRule, RuleMeta, Visitor } from '@oxlint/plugins';
 import { builtinModules } from 'module';
 import { join, normalize, relative } from 'path';
-import minimatch from 'minimatch';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 const nodeBuiltins = new Set([
 	...builtinModules,
@@ -38,7 +37,7 @@ export default new class implements CreateRule {
 		const filePath = normalize(relative(REPO_ROOT, normalize(context.filename))).replace(/\\/g, '/');
 
 		// Skip whitelisted files
-		if (allowedPaths.some(pattern => filePath === pattern || minimatch(filePath, pattern))) {
+		if (allowedPaths.some(pattern => filePath === pattern || matchesPath(filePath, pattern))) {
 			return {};
 		}
 

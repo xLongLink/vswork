@@ -5,8 +5,7 @@
 
 import type { Context, CreateRule, RuleMeta, Visitor } from '@oxlint/plugins';
 import { dirname, join, relative } from 'path';
-import minimatch from 'minimatch';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 export default new class implements CreateRule {
 
@@ -35,7 +34,7 @@ export default new class implements CreateRule {
 		}
 		const ruleArgs = context.options[0] as Record<string, string[]>;
 
-		const matchingKey = Object.keys(ruleArgs).find(key => fileRelativePath.startsWith(key) || minimatch(fileRelativePath, key));
+		const matchingKey = Object.keys(ruleArgs).find(key => fileRelativePath.startsWith(key) || matchesPath(fileRelativePath, key));
 		if (!matchingKey) {
 			// nothing
 			return {};
@@ -48,7 +47,7 @@ export default new class implements CreateRule {
 			}
 
 			if ((
-				restrictedImports.includes(path) || restrictedImports.some(restriction => minimatch(path, restriction))
+				restrictedImports.includes(path) || restrictedImports.some(restriction => matchesPath(path, restriction))
 			) && !(
 				(node.parent?.type === 'ImportDeclaration' && node.parent.importKind === 'type') ||
 				(node.parent && 'exportKind' in node.parent && node.parent.exportKind === 'type'))) { // the export could be multiple types

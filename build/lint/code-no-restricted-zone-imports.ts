@@ -4,9 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
-import minimatch from 'minimatch';
 import { posix, relative, resolve } from 'path';
-import { createImportRuleListener } from './utils.ts';
+import { createImportRuleListener, matchesPath } from './utils.ts';
 
 interface Zone {
 	readonly target: string | readonly string[];
@@ -157,8 +156,7 @@ function compileZones(options: Options): readonly CompiledZone[] {
  */
 function createMatcher(pattern: string, path: string): PathMatcher {
 	if (isGlob(pattern)) {
-		const glob = new minimatch.Minimatch(path);
-		return candidate => glob.match(candidate);
+		return candidate => matchesPath(candidate, path);
 	}
 	if (path === '') {
 		return candidate => candidate !== '..' && !candidate.startsWith('../');
