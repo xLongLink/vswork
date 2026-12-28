@@ -72,23 +72,17 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
     );
   }
 
-  private async onDidInstallExtensions(
+  private onDidInstallExtensions(
     results: readonly InstallExtensionResult[],
-  ): Promise<void> {
+  ): void {
     for (const result of results) {
       if (result.operation === InstallOperation.Install && result.local) {
-        await this.onDidInstallExtension(
-          result.local,
-          !!result.context?.extensionsSync,
-        );
+        this.onDidInstallExtension(result.local);
       }
     }
   }
 
-  private async onDidInstallExtension(
-    localExtension: ILocalExtension,
-    _fromSettingsSync: boolean,
-  ): Promise<void> {
+  private onDidInstallExtension(localExtension: ILocalExtension): void {
     const localization =
       localExtension.manifest.contributes?.localizations?.[0];
     if (!localization || platform.language === localization.languageId) {
@@ -149,7 +143,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
   private async checkAndInstall(): Promise<void> {
     const language = platform.language;
     let locale = platform.locale ?? "";
-    const languagePackSuggestionIgnoreList: string[] = JSON.parse(
+    const ignored: unknown = JSON.parse(
       this.storageService.get(
         NativeLocalizationWorkbenchContribution.LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY,
         StorageScope.APPLICATION,
@@ -157,6 +151,11 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
       ),
     );
 
+    const languagePackSuggestionIgnoreList = Array.isArray(ignored)
+      ? ignored.filter(
+          (item: unknown): item is string => typeof item === "string",
+        )
+      : [];
     if (!this.galleryService.isEnabled()) {
       return;
     }
@@ -224,10 +223,17 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
     const languageDisplayName = loc
       ? loc.localizedLanguageName || loc.languageName || locale
       : locale;
-    const translationsFromPack: { [key: string]: string } =
+    const pack =
       translation?.contents?.[
         "vs/workbench/contrib/localization/electron-browser/minimalTranslations"
-      ] ?? {};
+      ];
+    const translationsFromPack: Record<string, string> = {};
+    if (pack && typeof pack === "object") {
+      for (const key of Object.keys(minimumTranslatedStrings)) {
+        const value: unknown = Reflect.get(pack, key);
+        if (typeof value === "string") translationsFromPack[key] = value;
+      }
+    }
     const promptMessageKey = extensionToInstall
       ? "installAndRestartMessage"
       : "showLanguagePackExtensions";
