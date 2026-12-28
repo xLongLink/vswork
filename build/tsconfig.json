@@ -7,6 +7,7 @@
 		"types": [],
 		"module": "nodenext",
 		"noEmit": true,
+		"tsBuildInfoFile": "../.build/build.tsbuildinfo",
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true,
 		"allowImportingTsExtensions": true,

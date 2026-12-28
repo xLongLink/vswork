@@ -552,11 +552,7 @@ suite("dependencyReleaseAge", () => {
         ),
       /cannot read/,
     );
-    for (const file of [
-      "bunfig.toml",
-      "build/bunfig.toml",
-      "build/runtimes/bunfig.toml",
-    ]) {
+    for (const file of ["bunfig.toml", "build/runtimes/bunfig.toml"]) {
       const parsed = parseReleaseAgePolicy(
         fs.readFileSync(path.join(repositoryRoot, file), "utf8"),
         file,

@@ -2355,17 +2355,14 @@ async function main(): Promise<void> {
   );
 
   const hostPlatform = process.platform;
-  // The root project of the root, remote and build install roots, and the
-  // project of the dependencies that the built-in extensions share, a member of
-  // the root workspace (the root lockfile also records the other workspace
-  // members, which are covered elsewhere).
+  // Other workspace members are covered separately.
   const s6Projects = [
     { lockPath: path.join(repoRoot, "bun.lock"), importer: "." },
     {
       lockPath: path.join(repoRoot, "build/runtimes", "bun.lock"),
       importer: "server",
     },
-    { lockPath: path.join(repoRoot, "build", "bun.lock"), importer: "." },
+    { lockPath: path.join(repoRoot, "bun.lock"), importer: "build" },
     { lockPath: path.join(repoRoot, "bun.lock"), importer: "src/extensions" },
   ];
   const s6Importers = new Map<string, Map<string, BunLockfilePackageEntry[]>>();

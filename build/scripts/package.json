@@ -1,9 +1,0 @@
-{
-	"name": "vscode-dev-scripts",
-	"private": true,
-	"type": "commonjs",
-	"devDependencies": {
-		"@vscode/vscode-perf": "^0.0.19",
-		"open": "^10.1.2"
-	}
-}

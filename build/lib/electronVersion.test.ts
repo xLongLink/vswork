@@ -204,8 +204,8 @@ suite("Runtime versions", () => {
       assert.deepStrictEqual(messages, [
         `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron" and a version.`,
         `The nativeBuild field of ${path.join("<root>", "package.json")} must have the runtime "electron" and a version.`,
-        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: "target" must be a string. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
-        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: pin Electron only in devDependencies.electron. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
+        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: "target" must be a string. See NativeBuildConfig in build/setup/nativeBuildEnv.ts.`,
+        `Invalid nativeBuild field in ${path.join("<root>", "package.json")}: pin Electron only in devDependencies.electron. See NativeBuildConfig in build/setup/nativeBuildEnv.ts.`,
       ]);
     } finally {
       await fs.rm(repoRoot, { recursive: true, force: true });

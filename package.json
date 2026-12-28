@@ -46,7 +46,7 @@
     "test-extension": "bun test/integration/extensions.mts",
     "check-cyclic-dependencies": "bun build/lib/checkCyclicDependencies.ts out",
     "setup": "bun install --frozen-lockfile",
-    "postinstall": "bun build/npm/postinstall.ts",
+    "postinstall": "bun build/setup/postinstall.ts",
     "build": "bun build/index.ts",
     "build:linux": "bun build/linux/index.ts",
     "build:windows": "bun build/windows/index.ts",
@@ -217,7 +217,7 @@
     "windows-foreground-love": "0.6.1"
   },
   "workspaces": [
-    "build/shared",
+    "build",
     "src/*",
     "src/extensions/configuration-editing",
     "src/extensions/css-language-features",
@@ -258,7 +258,6 @@
     "src/extensions/vscode-colorize-perf-tests",
     "src/extensions/vscode-colorize-tests",
     "src/extensions/vscode-test-resolver",
-    "build/scripts",
     "src/sessions/tests/e2e",
     "test/automation",
     "test/componentFixtures/playwright",
@@ -274,6 +273,7 @@
     "@azure/msal-node-runtime",
     "@playwright/browser-chromium",
     "@vscode/ripgrep",
+    "@vscode/vsce-sign",
     "foundry-local-sdk",
     "fsevents"
   ],
@@ -285,6 +285,6 @@
     "lodash-es": "4.18.1"
   },
   "patchedDependencies": {
-    "foundry-local-sdk@2.2.1": "build/npm/patches/foundry-local-sdk.patch"
+    "foundry-local-sdk@2.2.1": "build/setup/patches/foundry-local-sdk.patch"
   }
 }

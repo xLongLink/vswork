@@ -15,7 +15,7 @@ import {
     prepareCloudSandbox,
     prepareCloudSandboxBun,
     raiseCloudSandboxFileLimit
-} from '../../npm/cloudSandbox.ts';
+} from '../../setup/cloudSandbox.ts';
 import { isExpectedElectronInstalled } from '../electronVersion.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
@@ -302,7 +302,7 @@ void suite('Cloud Sandbox install setup', () => {
             script,
             `
 			import { execFileSync, spawnSync } from 'node:child_process';
-			import { raiseCloudSandboxFileLimit } from ${JSON.stringify(new URL('../../npm/cloudSandbox.ts', import.meta.url).href)};
+			import { raiseCloudSandboxFileLimit } from ${JSON.stringify(new URL('../../setup/cloudSandbox.ts', import.meta.url).href)};
 			const hard = execFileSync('prlimit', ['--pid', String(process.pid), '--nofile', '--noheadings', '--raw', '--output', 'HARD'], { encoding: 'utf8' }).trim();
 			if (hard !== 'unlimited' && Number(hard) < 1048576) {
 				const probe = spawnSync('prlimit', ['--pid', String(process.pid), '--nofile=1048576:1048576'], {
@@ -542,20 +542,20 @@ void suite('Cloud Sandbox install setup', () => {
 
     void test('cold and frozen installs prepare headers before building for Electron', (t) => {
         const root = fixture(t);
-        const npmDirectory = path.join(root, 'build/npm');
+        const setupDirectory = path.join(root, 'build/setup');
         for (const file of [
-            'build/npm/preinstall.ts',
-            'build/npm/postinstall.ts',
-            'build/npm/nodeGypHeaders.ts',
-            'build/npm/nativeBuildEnv.ts',
+            'build/setup/preinstall.ts',
+            'build/setup/postinstall.ts',
+            'build/setup/nodeGypHeaders.ts',
+            'build/setup/nativeBuildEnv.ts',
             'build/lib/toolchain.ts',
-            'build/npm/headers/v8-source-location.h',
-            'build/npm/headers/v8config.h'
+            'build/setup/headers/v8-source-location.h',
+            'build/setup/headers/v8config.h'
         ]) {
             copyRepositoryFile(root, file);
         }
         fs.writeFileSync(
-            path.join(npmDirectory, 'cloudSandbox.ts'),
+            path.join(setupDirectory, 'cloudSandbox.ts'),
             `
 			import fs from 'node:fs';
 			export function isCloudSandbox() { return Boolean(process.env.GITHUB_ENVIRONMENT_ID); }
@@ -574,15 +574,17 @@ void suite('Cloud Sandbox install setup', () => {
             path.join(root, 'electron/package.json'),
             JSON.stringify({ name: 'electron', version: '43.7.7' })
         );
-        fs.writeFileSync(path.join(npmDirectory, 'browserLibraries.ts'), 'export function buildBrowserLibraries() {}');
-        fs.writeFileSync(path.join(root, 'build/package.json'), '{}');
+        fs.writeFileSync(
+            path.join(setupDirectory, 'browserLibraries.ts'),
+            'export function buildBrowserLibraries() {}'
+        );
         const manifest = path.join(root, 'package.json');
         const packageJson = {
             name: 'sandbox-install-test',
             workspaces: ['electron'],
             version: '1.0.0',
             type: 'module',
-            scripts: { postinstall: 'bun build/npm/postinstall.ts' },
+            scripts: { postinstall: 'bun build/setup/postinstall.ts' },
             devDependencies: { electron: '43.7.7' },
             nativeBuild: { runtime: 'electron', disturl: 'https://electronjs.org/headers', modules: [] }
         };
@@ -592,7 +594,7 @@ void suite('Cloud Sandbox install setup', () => {
             nodeGyp,
             `
 			import fs from 'node:fs';
-			import { getNodeGypHeadersDirectory } from './build/npm/nodeGypHeaders.ts';
+			import { getNodeGypHeadersDirectory } from './build/setup/nodeGypHeaders.ts';
 			if (process.argv[2] === 'rebuild') {
 				if (process.env.npm_config_target !== '43.7.7') { throw new Error('Incorrect target'); }
 				fs.mkdirSync('build/Release', { recursive: true });
@@ -661,7 +663,7 @@ void suite('Cloud Sandbox install setup', () => {
         fs.unlinkSync(path.join(root, 'calls'));
         // Bun replaces file: dependencies on install, so exercise the cache on the same installed module.
         const rebuild = (flags = process.env.CXXFLAGS) => {
-            const result = spawnSync('bun', ['build/npm/postinstall.ts'], {
+            const result = spawnSync('bun', ['build/setup/postinstall.ts'], {
                 ...options,
                 env: { ...env, CXXFLAGS: flags }
             });
@@ -681,9 +683,9 @@ void suite('Cloud Sandbox install setup', () => {
 
         fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
         fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
-        copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
+        copyRepositoryFile(root, 'build/setup/cloudSandboxSetup.ts');
         const runSetup = () =>
-            spawnSync(process.execPath, ['build/npm/cloudSandboxSetup.ts', '--agent-pid', String(process.pid)], {
+            spawnSync(process.execPath, ['build/setup/cloudSandboxSetup.ts', '--agent-pid', String(process.pid)], {
                 ...options,
                 env: { ...env, HOME: root, GITHUB_ENVIRONMENT_ID: 'test-environment' }
             });
@@ -735,7 +737,7 @@ void suite('Cloud Sandbox install setup', () => {
             'src/desktop/build/dev.ts',
             'build/shared/launch.ts',
             'build/lib/electronVersion.ts',
-            'build/npm/nativeBuildEnv.ts'
+            'build/setup/nativeBuildEnv.ts'
         ]) {
             const target = path.join(root, file);
             fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -773,7 +775,7 @@ void suite('Cloud Sandbox install setup', () => {
             return;
         }
         const root = fixture(t);
-        const npmDirectory = path.join(root, 'build/npm');
+        const setupDirectory = path.join(root, 'build/setup');
         fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
         fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
         // Run the header setup with the selected Bun executable.
@@ -788,13 +790,13 @@ exec ${quote(process.execPath)} "$@"
 `,
             { mode: 0o755 }
         );
-        copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
-        copyRepositoryFile(root, 'build/npm/nativeBuildEnv.ts');
-        copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
+        copyRepositoryFile(root, 'build/setup/cloudSandboxSetup.ts');
+        copyRepositoryFile(root, 'build/setup/nativeBuildEnv.ts');
+        copyRepositoryFile(root, 'build/setup/nodeGypHeaders.ts');
         copyRepositoryFile(root, 'build/lib/toolchain.ts');
 
         fs.writeFileSync(
-            path.join(npmDirectory, 'cloudSandbox.ts'),
+            path.join(setupDirectory, 'cloudSandbox.ts'),
             `
 			export function isCloudSandbox() { return true; }
 			export function prepareCloudSandbox() {}
@@ -803,7 +805,7 @@ exec ${quote(process.execPath)} "$@"
 		`
         );
         fs.writeFileSync(
-            path.join(npmDirectory, 'preinstall.ts'),
+            path.join(setupDirectory, 'preinstall.ts'),
             `
 			import assert from 'node:assert/strict';
 			import fs from 'node:fs';
@@ -812,7 +814,7 @@ exec ${quote(process.execPath)} "$@"
 			fs.mkdirSync(getNodeGypHeadersDirectory('43.7.7'), { recursive: true });
 		`
         );
-        const result = spawnSync(process.execPath, [path.join(npmDirectory, 'cloudSandboxSetup.ts')], {
+        const result = spawnSync(process.execPath, [path.join(setupDirectory, 'cloudSandboxSetup.ts')], {
             cwd: root,
             encoding: 'utf8',
             timeout: 10_000,
@@ -832,16 +834,16 @@ exec ${quote(process.execPath)} "$@"
     for (const failFirst of [false, true]) {
         void test(`concurrent sessions serialize setup and reuse success (initial failure: ${failFirst})`, async (t) => {
             const root = fixture(t);
-            const npmDirectory = path.join(root, 'build/npm');
+            const setupDirectory = path.join(root, 'build/setup');
             fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
             fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
-            copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
-            copyRepositoryFile(root, 'build/npm/nativeBuildEnv.ts');
-            copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
+            copyRepositoryFile(root, 'build/setup/cloudSandboxSetup.ts');
+            copyRepositoryFile(root, 'build/setup/nativeBuildEnv.ts');
+            copyRepositoryFile(root, 'build/setup/nodeGypHeaders.ts');
             copyRepositoryFile(root, 'build/lib/toolchain.ts');
 
             fs.writeFileSync(
-                path.join(npmDirectory, 'cloudSandbox.ts'),
+                path.join(setupDirectory, 'cloudSandbox.ts'),
                 `
 				import fs from 'node:fs';
 				export function isCloudSandbox() { return true; }
@@ -856,7 +858,7 @@ exec ${quote(process.execPath)} "$@"
 			`
             );
             fs.writeFileSync(
-                path.join(npmDirectory, 'preinstall.ts'),
+                path.join(setupDirectory, 'preinstall.ts'),
                 `
 				import fs from 'node:fs';
 				import { getNodeGypHeadersDirectory } from './nodeGypHeaders.ts';
@@ -885,7 +887,7 @@ exec ${quote(process.execPath)} "$@"
                 new Promise<{ code: number | null; output: string }>((resolve, reject) => {
                     const child = spawn(
                         process.execPath,
-                        ['build/npm/cloudSandboxSetup.ts', '--agent-pid', String(process.pid)],
+                        ['build/setup/cloudSandboxSetup.ts', '--agent-pid', String(process.pid)],
                         { ...options, timeout: 10_000 }
                     );
                     let output = '';
@@ -928,7 +930,7 @@ exec ${quote(process.execPath)} "$@"
             );
 
             // Changes to setup inputs or missing headers must invalidate completion.
-            fs.appendFileSync(path.join(npmDirectory, 'preinstall.ts'), '\n// Changed setup input\n');
+            fs.appendFileSync(path.join(setupDirectory, 'preinstall.ts'), '\n// Changed setup input\n');
             assert.equal((await start()).code, 0);
             for (const cache of ['Library', 'local-app-data', 'cache-home']) {
                 fs.rmSync(path.join(root, cache), { recursive: true, force: true });

@@ -5,7 +5,7 @@
 
 import { spawnSync } from "child_process";
 import { createHash } from "crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { componentVersion } from "./licenses.ts";
 
@@ -40,10 +40,6 @@ export const CHROMIUM_BUILD_FILES: readonly string[] = [
   ...chromiumChecksums.keys(),
 ];
 
-/**
- * The files of earlier downloads, by Chromium version, which the product build restores from a pipeline cache so that
- * its jobs don't depend on GitHub's rate limits (GH-429).
- */
 const DEFAULT_CACHE_DIR = path.join(
   import.meta.dirname,
   "..",
@@ -150,14 +146,14 @@ export interface DownloadChromiumFileOptions {
   readonly retryDelaysMs?: readonly number[];
   /** Rejects error pages served with a success status. Defaults to requiring a `#!` script header. */
   readonly validate?: (content: Buffer) => boolean;
-  /** Where prefetched files are kept by version, and read from first. `false` disables the cache. */
+  /** Directory to check for cached files by version. `false` disables the cache. */
   readonly cacheDir?: string | false;
 }
 
 /**
  * Downloads a file from the Chromium source tree at the version pinned in cgmanifest.json, trying
  * the GitHub API, the GitHub raw host and Chromium's Gitiles host, and retrying the set with backoff.
- * A file of the same version in the cache is used instead. Only prefetchChromiumBuildFiles adds files to the cache.
+ * A valid cached file of the same version skips the download.
  */
 export function downloadChromiumFile(
   filePath: string,
@@ -198,64 +194,6 @@ function sha256(content: Buffer): string {
   return createHash("sha256").update(content).digest("hex");
 }
 
-/**
- * Fills the cache with the Chromium build scripts, with one attempt per source, so that every job that restores the cache
- * also has something to save (Cache@2 fails to save a folder that doesn't exist). It writes all of them or none, since a
- * saved cache can't be completed later. Never throws.
- */
-export function prefetchChromiumBuildFiles(
-  options: DownloadChromiumFileOptions = {},
-): void {
-  const cacheDir = options.cacheDir ?? DEFAULT_CACHE_DIR;
-  if (!cacheDir) {
-    return;
-  }
-  const validate =
-    options.validate ??
-    ((content) => content.subarray(0, 2).toString("utf8") === "#!");
-  let version: string;
-  const missing = new Map<string, Buffer>();
-  try {
-    version = options.version ?? getChromiumVersion();
-    for (const file of CHROMIUM_BUILD_FILES) {
-      const checksumSha256 =
-        options.checksumSha256 ?? getChromiumFileChecksum(version, file);
-      if (!readCachedFile(cacheDir, version, file, validate, checksumSha256)) {
-        missing.set(
-          file,
-          fetchChromiumFile(
-            file,
-            version,
-            options,
-            validate,
-            checksumSha256,
-            [],
-          ),
-        );
-      }
-    }
-  } catch (err) {
-    console.log(
-      `Not caching the Chromium build scripts: ${err instanceof Error ? err.message.split("\n")[0] : String(err)}`,
-    );
-    return;
-  }
-  try {
-    for (const [file, content] of missing) {
-      writeCachedFile(cacheDir, version, file, content);
-    }
-  } catch (err) {
-    console.log(
-      `Not caching the Chromium build scripts: ${err instanceof Error ? err.message : String(err)}`,
-    );
-    // Saving an incomplete cache would keep it incomplete, so leave nothing to save
-    try {
-      rmSync(cacheDir, { recursive: true, force: true });
-    } catch {
-      // best effort
-    }
-  }
-}
 function readCachedFile(
   cacheDir: string,
   version: string,
@@ -291,18 +229,6 @@ function readCachedFile(
     return undefined;
   }
   return validate(content) ? content : undefined;
-}
-
-function writeCachedFile(
-  cacheDir: string,
-  version: string,
-  filePath: string,
-  content: Buffer,
-): void {
-  const file = path.join(cacheDir, version, filePath);
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, content);
-  writeFileSync(`${file}.sha256`, sha256(content));
 }
 
 function fetchChromiumFile(
