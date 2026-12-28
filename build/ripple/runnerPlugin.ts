@@ -6,6 +6,64 @@
 import type { Context, ESTree, Reference, Visitor } from '../lint/utils.ts';
 import { writeFileSync } from 'node:fs';
 
+function valueReference(ref: Reference & { isValueReference?: boolean }) {
+	if (ref.isValueReference === undefined) {
+		return undefined;
+	}
+	if (ref.init || !ref.isValueReference) {
+		return false;
+	}
+	for (let node: ESTree.Node | null = ref.identifier; node; node = node.parent) {
+		if (node.type === 'TSTypeQuery' || node.type === 'TSPropertySignature' || node.type === 'TSMethodSignature') {
+			return false;
+		}
+	}
+	return true;
+}
+
+function moduleReferences(source: Context['sourceCode']) {
+	const { scopes, globalScope } = source.scopeManager;
+	const root = scopes.find(scope => scope.type === 'module') ?? globalScope!;
+	const references = new Map<number, Reference[]>();
+	for (const variable of root.variables) {
+		const id = variable.identifiers[0];
+		if (!id) {
+			continue;
+		}
+		const spec = id.parent;
+		if (
+			(spec.type === 'ImportSpecifier' && spec.importKind === 'type') ||
+			(spec.parent?.type === 'ImportDeclaration' && spec.parent.importKind === 'type')
+		) {
+			continue;
+		}
+		const uses: Reference[] = [];
+		for (const ref of variable.references) {
+			const value = valueReference(ref);
+			if (value === undefined) {
+				return null;
+			}
+			if (value) {
+				uses.push(ref);
+			}
+		}
+		references.set(id.start, uses);
+	}
+	// Lint gives the inner class name its own scope. Both bindings refer to
+	// the same declaration; a named class expression has no outer binding.
+	for (const scope of root.childScopes) {
+		if (scope.type === 'class' && scope.block.type === 'ClassDeclaration' && scope.block.id) {
+			const id = scope.block.id;
+			const inner = scope.set.get(id.name);
+			const outer = root.set.get(id.name)?.identifiers[0];
+			if (inner && outer) {
+				references.get(outer.start)?.push(...inner.references.filter(valueReference));
+			}
+		}
+	}
+	return references;
+}
+
 // Runners have no declaration graph. Only their runtime dependencies and the
 // property names they use participate in selection.
 function capture({ sourceCode, filename }: Context): Visitor {
@@ -15,6 +73,7 @@ function capture({ sourceCode, filename }: Context): Visitor {
 	const paths: string[] = [];
 	const names = new Set<string>();
 	const excluded = new Set<ESTree.Node>();
+	let references: ReturnType<typeof moduleReferences>;
 	let supported = true;
 
 	function runtime(node: ESTree.Node) {
@@ -31,22 +90,6 @@ function capture({ sourceCode, filename }: Context): Visitor {
 	function parenthesized(node: ESTree.Node) {
 		const open = sourceCode.getTokenBefore(node);
 		return open?.value === '(' && sourceCode.getTokenBefore(open)?.value === '(';
-	}
-	function valueReference(ref: Reference & { isValueReference?: boolean }) {
-		if (ref.isValueReference === undefined) {
-			supported = false;
-		}
-		for (let node: ESTree.Node | null = ref.identifier; node; node = node.parent) {
-			if (
-				node.type === 'TSTypeQuery' ||
-				node.type === 'TSInterfaceDeclaration' ||
-				node.type === 'TSTypeAliasDeclaration' ||
-				(node.type === 'ClassDeclaration' && node.declare)
-			) {
-				return false;
-			}
-		}
-		return ref.isValueReference;
 	}
 	function literal(node: ESTree.Node, value: string) {
 		if (!runtime(node)) {
@@ -101,12 +144,20 @@ function capture({ sourceCode, filename }: Context): Visitor {
 					if (spec.type === 'ImportSpecifier' && spec.importKind === 'type') {
 						return false;
 					}
-					const [variable] = sourceCode.getDeclaredVariables(spec);
-					if (!variable) {
+					references ??= moduleReferences(sourceCode);
+					const uses = references?.get(spec.local.start);
+					if (!uses) {
 						supported = false;
 						return false;
 					}
-					return variable.references.some(valueReference);
+					return uses.some(ref => {
+						for (let node: ESTree.Node | null = ref.identifier; node; node = node.parent) {
+							if (node.type === 'ClassDeclaration' && node.declare) {
+								return false;
+							}
+						}
+						return true;
+					});
 				});
 			if (loaded) {
 				imports.push(node.source.value);
