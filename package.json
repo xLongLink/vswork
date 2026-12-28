@@ -87,6 +87,7 @@
     "watch-web": "bun src/extensions/build/extensionMedia.mts --watch",
     "watch-cli": "bun src/cli/build/cargo.ts --watch",
     "mock-policy-server": "bun tools/mock-policy-server/server.ts",
+    "prelint": "bun run --cwd build copy-policy-dto",
     "lint": "bun lint --no-script",
     "lint:targets": "bun lint --no-script --max-warnings 0 --tsconfig build/tsconfig.json build/{client,docker,linux,macos,server,windows} build/shared/{affected,desktop}.ts src/cli/build src/extensions/build/index.mts",
     "playwright-install": "playwright install",
