@@ -144,7 +144,8 @@ impl Harness {
 /// tests: those that their code names by a path alias, such as `'vs/workbench/test/common/utils'`
 /// or `` `${out}/vs/base/common/uri.js` ``. No test imports them.
 fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Result<Vec<Harness>> {
-	let mut modules: Vec<Harness> = Vec::new();
+	let mut runners = Vec::new();
+	let mut sources = Vec::new();
 	for e in snap
 		.entries
 		.iter()
@@ -160,28 +161,35 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 			.iter()
 			.flat_map(|d| d.uses.iter().copied())
 			.collect();
-		for path in alias_paths(&source, config) {
-			let Some(i) = config
-				.resolve_alias(path)
-				.and_then(|p| snap.resolve_file(&p))
-			else {
-				continue;
-			};
-			let (i, m) = (i as usize, &snap.entries[i as usize]);
-			if !m.role.is_module() || m.role.is_test() {
-				continue;
-			}
-			match modules.iter_mut().find(|h| h.file == i) {
-				Some(h) => h.names.extend(&names),
-				None => modules.push(Harness {
-					file: i,
-					reason: format!("test harness ({} loads {})", e.path, m.path),
-					names: names.clone(),
-				}),
-			}
-		}
+		runners.push((&e.path, names));
+		sources.push(source);
 	}
-	Ok(modules)
+	if runners.is_empty() || config.aliases().is_empty() {
+		return Ok(Vec::new());
+	}
+	let paths = snap.entries.iter().map(|e| e.path.as_ref()).collect();
+	let modules = crate::deps::harness_modules(config, paths, sources)?;
+	Ok(modules
+		.into_iter()
+		.filter_map(|module| {
+			let file = module.file;
+			let entry = &snap.entries[file];
+			if !entry.role.is_module() || entry.role.is_test() {
+				return None;
+			}
+			let first = runners[module.runners[0]].0;
+			let names = module
+				.runners
+				.iter()
+				.flat_map(|&i| runners[i].1.iter().copied())
+				.collect();
+			Some(Harness {
+				file,
+				reason: format!("test harness ({first} loads {})", entry.path),
+				names,
+			})
+		})
+		.collect())
 }
 
 /// The reason to run every unit test when a seed reaches what the test runners use of the modules
@@ -208,29 +216,6 @@ fn harness_reached(
 		.filter(|h| candidates[h.file])
 		.find(|h| graph.reaches_from(&h.roots(snap, graph), &h.names, &targets, &mut scratch))
 		.map(|h| h.reason))
-}
-
-/// The paths in a text that start with a path alias at the start of a path segment, such as
-/// `vs/base/common/uri.js` in `` `${out}/vs/base/common/uri.js` ``.
-fn alias_paths<'a>(text: &'a str, config: &Config) -> Vec<&'a str> {
-	let is_path = |c: char| c.is_ascii_alphanumeric() || "_-./@".contains(c);
-	let mut out = Vec::new();
-	for prefix in config.alias_prefixes() {
-		for (i, _) in text.match_indices(prefix) {
-			if text[..i]
-				.chars()
-				.next_back()
-				.is_some_and(|c| c != '/' && is_path(c))
-			{
-				continue;
-			}
-			let end = text[i..]
-				.find(|c: char| !is_path(c))
-				.map_or(text.len(), |n| i + n);
-			out.push(text[i..end].trim_end_matches(['.', '/']));
-		}
-	}
-	out
 }
 
 pub struct Engine<'c> {
@@ -1086,11 +1071,15 @@ mod tests {
 				"test/runner.js",
 				"const { assertClean } = await loadFn('lib/harness');\nconst { Server } = await import(`${out}/lib/server.js`);\nnew Server().serve();\nawait loadFn('lib/setup');\n// Not loaded: lib/test/a.test.js and lib/missing.js.\n",
 			),
+			(
+				"test/second.js",
+				"const { reset } = await loadFn('lib/harness.js'); reset();\n",
+			),
 			// Loaded for its load-time effects only.
 			("src/lib/setup.ts", "globalThis.y = 1;\n"),
 			(
 				"src/lib/harness.ts",
-				"import { check } from './helper.js';\nimport './effects.js';\nexport function assertClean() { return check(); }\nexport function unrelated() { return 1; }\n",
+				"import { check } from './helper.js';\nimport './effects.js';\nexport function assertClean() { return check(); }\nexport function reset() { return 0; }\nexport function unrelated() { return 1; }\n",
 			),
 			(
 				"src/lib/helper.ts",
@@ -1120,6 +1109,10 @@ mod tests {
 			selection(&files, &refs(&head)).run_all
 		};
 		let harness = |m: &str| Some(format!("test harness (test/runner.js loads {m})"));
+		assert_eq!(
+			case("src/lib/harness.ts", "return 0;", "return 2;"),
+			harness("src/lib/harness.ts")
+		);
 		assert_eq!(
 			(
 				case(
