@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use rayon::prelude::*;
+use serde::Deserialize;
 use serde_json::json;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_ids};
@@ -28,15 +29,12 @@ fn dependency_impact(
 	head: &Snapshot,
 	changes: &[Change],
 	script_changes: &[&str],
-) -> Result<Option<DepImpact>> {
+) -> Result<DepImpact> {
 	const LOCKFILE: &str = "package-lock.json";
 	let manifests: Vec<&Change> = changes
 		.iter()
 		.filter(|c| c.path == "package.json" || c.path == LOCKFILE)
 		.collect();
-	if manifests.is_empty() && script_changes.is_empty() {
-		return Ok(None);
-	}
 	let mut files = PackageFiles::default();
 	for c in &manifests {
 		let before = c.old.as_deref().map(&mut *read).transpose()?;
@@ -74,7 +72,7 @@ fn dependency_impact(
 			});
 		}
 	}
-	let impact = DepImpact::analyze(config, files, snapshot, script_changes, |path| {
+	DepImpact::analyze(config, files, snapshot, script_changes, |path| {
 		let i = head
 			.find(path)
 			.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
@@ -88,8 +86,7 @@ fn dependency_impact(
 			.filter(|spec| !spec.type_only && !spec.root && spec.data.is_none())
 			.map(|spec| spec.specifier)
 			.collect())
-	})?;
-	Ok(Some(impact))
+	})
 }
 
 /// Whether a file is a JavaScript or TypeScript script, as opposed to a declaration file or data.
@@ -100,39 +97,12 @@ fn is_script(path: &str) -> bool {
 		&& !path.ends_with(".d.ts")
 }
 
-/// A module that the test runners load into every test run, or that serves requests of the
-/// tests.
+#[derive(serde::Serialize)]
 struct Harness {
 	file: usize,
-	/// The reason to report when a change reaches it.
-	reason: String,
-	/// The names that the code of the runners that load it uses, as name ids.
-	names: Vec<u64>,
-}
-
-impl Harness {
-	/// What the runners use of the module: the exports whose names their code uses, or, when it
-	/// uses none, the module's initializer, which runs its load-time effects.
-	fn roots(&self, snap: &Snapshot, graph: &Graph) -> Result<Vec<u32>> {
-		let b = graph.summary.base[self.file];
-		let Some(facts) = snap.entries[self.file].facts.as_deref() else {
-			return Ok(graph.file_nodes(self.file).collect());
-		};
-		let mut roots = Vec::new();
-		let ids = name_ids(facts.exports.iter().map(|(name, _)| name.as_str()))?;
-		for ((_, target), id) in facts.exports.iter().zip(ids) {
-			if self.names.contains(&id) {
-				match target {
-					ExportTarget::Local(d) => roots.push(b + d),
-					_ => return Ok(graph.file_nodes(self.file).collect()),
-				}
-			}
-		}
-		if roots.is_empty() {
-			roots.push(b);
-		}
-		Ok(roots)
-	}
+	runner: String,
+	names: Vec<String>,
+	exports: Vec<(String, Option<u32>)>,
 }
 
 /// The modules that the test runners load into every test run, or that serve requests of the
@@ -160,49 +130,35 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 	}
 	let paths = snap.entries.iter().map(|e| e.path.as_ref()).collect();
 	let modules = crate::deps::harness_modules(config, paths, sources)?;
-	Ok(modules
+	modules
 		.into_iter()
-		.filter_map(|module| {
+		.map(|module| {
 			let file = module.file;
-			let entry = &snap.entries[file];
-			if !entry.class.role.is_module() || entry.class.role.is_test() {
-				return None;
-			}
-			let first = runners[module.runners[0]].0;
+			let runner = runners[module.runners[0]].0.to_string();
 			let names = module
 				.runners
 				.iter()
-				.flat_map(|&i| runners[i].1.iter().copied())
+				.flat_map(|&i| runners[i].1.iter().map(u64::to_string))
 				.collect();
-			Some(Harness {
+			let mut exports = Vec::new();
+			if let Some(facts) = &snap.entries[file].facts {
+				let ids = name_ids(facts.exports.iter().map(|(name, _)| name.as_str()))?;
+				for ((_, target), id) in facts.exports.iter().zip(ids) {
+					let local = match target {
+						ExportTarget::Local(d) => Some(*d),
+						_ => None,
+					};
+					exports.push((id.to_string(), local));
+				}
+			}
+			Ok(Harness {
 				file,
-				reason: format!("test harness ({first} loads {})", entry.path),
+				runner,
 				names,
+				exports,
 			})
 		})
-		.collect())
-}
-
-/// The reason to run every unit test when a seed reaches what the test runners use of the modules
-/// they load. Tests do not import these modules, so they cannot depend on the change.
-fn harness_reached(
-	config: &Config,
-	snap: &Snapshot,
-	graph: &Graph,
-	seeds: &[u32],
-	read: &mut ReadBlob,
-) -> Result<Option<String>> {
-	if seeds.is_empty() {
-		return Ok(None);
-	}
-	let harness = harness_modules(config, snap, read)?;
-	let candidates = graph.dependent_files(seeds)?;
-	for h in harness {
-		if candidates[h.file] && graph.reaches_from(&h.roots(snap, graph)?, &h.names, seeds)? {
-			return Ok(Some(h.reason));
-		}
-	}
-	Ok(None)
+		.collect()
 }
 
 pub struct Engine<'c> {
@@ -313,83 +269,16 @@ impl<'c> Engine<'c> {
 	}
 }
 
-/// Seeds for the impact query: nodes whose content changed, in the head graph (changed and added
-/// declarations) and in the base graph (changed and removed declarations).
-fn changed_nodes(
-	base: &Snapshot,
-	bg: &Graph,
-	head: &Snapshot,
-	hg: &Graph,
-	paths: &[&str],
-	explain: bool,
-) -> Result<(Vec<u32>, Vec<u32>)> {
-	let mut head_seeds = Vec::new();
-	let mut base_seeds = Vec::new();
-	let mut diagnostics = Vec::new();
-	for path in paths {
-		let data = !base.role(path).is_module() && !head.role(path).is_module();
-		head_seeds.extend(hg.readers(path, data).0);
-		base_seeds.extend(bg.readers(path, data).0);
-		let bi = base.find(path);
-		let hi = head.find(path);
-		let bf = bi.and_then(|i| base.entries[i as usize].facts.as_deref());
-		let hf = hi.and_then(|i| head.entries[i as usize].facts.as_deref());
-		match (bf, hf) {
-			(Some(bf), Some(hf)) => {
-				let (bi, hi) = (bi.unwrap() as usize, hi.unwrap() as usize);
-				let changes = hg.changes(hi, hf, bg, bi, bf, explain)?;
-				if explain {
-					diagnostics.push(json!([path, {
-						"names": changes.names,
-						"total": bf.decls.len().max(hf.decls.len())
-					}]));
-				}
-				if changes.loads_changed && std::env::var_os("RIPPLE_DEBUG").is_some() {
-					diagnostics.push(json!([path, "loads"]));
-				}
-				base_seeds.extend(
-					changes
-						.base_seeds
-						.into_iter()
-						.map(|d| bg.summary.base[bi] + d),
-				);
-				head_seeds.extend(
-					changes
-						.head_seeds
-						.into_iter()
-						.map(|d| hg.summary.base[hi] + d),
-				);
-			}
-			_ => {
-				if explain && (hf.is_some() || bf.is_some()) {
-					diagnostics.push(json!([
-						path,
-						if hf.is_some() { "added" } else { "removed" }
-					]));
-				}
-				if let Some(hi) = hi {
-					head_seeds.extend(hg.file_nodes(hi as usize));
-				}
-				if let Some(bi) = bi {
-					base_seeds.extend(bg.file_nodes(bi as usize));
-				}
-			}
-		}
-	}
-	if !diagnostics.is_empty() {
-		eprintln!("{}", hg.diagnostics(diagnostics)?);
-	}
-	Ok((head_seeds, base_seeds))
-}
-
 /// Test files selected for a change, at three levels of precision.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Selection {
 	/// Every file importing a changed file, including type-only imports.
-	pub file_all: HashSet<Arc<str>>,
+	pub file_all: HashSet<String>,
 	/// Every file loading a changed file at runtime.
-	pub file_runtime: HashSet<Arc<str>>,
+	pub file_runtime: HashSet<String>,
 	/// Every file with a declaration that depends on a changed declaration.
-	pub decl: HashSet<Arc<str>>,
+	pub decl: HashSet<String>,
 	pub changed_decls: usize,
 	pub head_file_seeds: usize,
 	/// Why every test must run, if a change reaches outside the module graph.
@@ -401,32 +290,9 @@ pub struct Selection {
 	/// npm packages whose resolved version changed.
 	pub packages: usize,
 	/// The nodes that the change changed in the head and in the base graph, which the selected
-	/// tests depend on: declarations (see `changed_nodes`), packages and injected globals.
+	/// tests depend on: declarations, packages and injected globals.
 	pub head_seeds: Vec<u32>,
 	pub base_seeds: Vec<u32>,
-}
-
-fn collect(snap: &Snapshot, marks: &[bool], out: &mut HashSet<Arc<str>>) {
-	for (i, m) in marks.iter().enumerate() {
-		let e = &snap.entries[i];
-		if *m && e.class.role.is_test() {
-			out.insert(e.path.clone());
-		}
-	}
-}
-
-fn dependent_tests(
-	snap: &Snapshot,
-	graph: &Graph,
-	seeds: &[u32],
-	out: &mut HashSet<Arc<str>>,
-) -> Result<()> {
-	if !seeds.is_empty() {
-		for i in graph.dependent_tests(seeds)? {
-			out.insert(snap.entries[i].path.clone());
-		}
-	}
-	Ok(())
 }
 
 fn select(
@@ -437,109 +303,77 @@ fn select(
 	changes: &[Change],
 	explain: bool,
 ) -> Result<Selection> {
-	let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
-	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths, explain)?;
-	let head_file_seeds = head_seeds.len();
-	let classification = |p: &str| {
-		head.find(p)
-			.map(|i| &head.entries[i as usize].class)
-			.or_else(|| base.find(p).map(|i| &base.entries[i as usize].class))
-	};
-	let mut run_all = paths.iter().find_map(|p| {
-		classification(p)?
-			.all
-			.as_ref()
-			.map(|reason| format!("{reason} ({p})"))
-	});
-	let mut run_all_integration = paths.iter().find_map(|p| {
-		classification(p)?
-			.integration
-			.as_ref()
-			.map(|reason| format!("{reason} ({p})"))
-	});
-	// A module that does not parse has no dependencies, so its tests would miss changes.
-	run_all = run_all.or_else(|| {
-		head.entries
-			.iter()
-			.chain(&base.entries)
-			.find(|e| e.facts.as_ref().is_some_and(|facts| facts.error))
-			.map(|e| format!("parse error ({})", e.path))
-	});
-	let script_changes: Vec<_> = paths
-		.iter()
-		.copied()
-		.filter(|p| run_all.is_none() && is_script(p) && !head.role(p).is_module())
-		.collect();
-	let deps = dependency_impact(config, read, head, changes, &script_changes)?;
-	let mut packages = 0;
-	if let Some(deps) = &deps {
-		run_all = run_all.or_else(|| deps.run_all.clone());
-		run_all_integration = run_all_integration.or_else(|| deps.run_all_integration.clone());
-		packages = deps.packages.len();
-		for name in &deps.packages {
-			head_seeds.extend(hg.summary.packages.get(name));
-			base_seeds.extend(bg.summary.packages.get(name));
-		}
+	#[derive(Deserialize)]
+	enum Request {
+		Dependencies(Vec<String>),
+		Harness(bool, Vec<u32>),
+		Base(Vec<u32>, Vec<u32>),
+		Done(Box<Selection>),
 	}
-	// An injected global changes with its file, and with package.json only when a field that code
-	// can read changes.
-	for (name, file) in &config.settings.injected_globals {
-		let changed = if file == "package.json" {
-			deps.as_ref().is_some_and(|d| d.package_json)
-		} else {
-			paths.contains(&file.as_str())
+	let mut files = Vec::with_capacity(changes.len());
+	for change in changes {
+		let path = change.path.as_str();
+		let bi = base.find(path).map(|i| i as usize);
+		let hi = head.find(path).map(|i| i as usize);
+		let before = bi.map(|i| &base.entries[i]);
+		let after = hi.map(|i| &head.entries[i]);
+		let class = after.or(before).map(|e| &e.class);
+		let module = |entry: Option<&Entry>| entry.is_some_and(|e| e.class.role.is_module());
+		let data = !module(before) && !module(after);
+		let side = |graph: &Graph, file: Option<usize>, entry: Option<&Entry>| {
+			let range = file.map(|i| graph.file_nodes(i)).unwrap_or_default();
+			json!({
+				"file": file, "start": range.start, "end": range.end,
+				"module": module(entry), "readers": graph.readers(path, data)
+			})
 		};
-		if changed {
-			head_seeds.extend(hg.summary.globals.get(name));
-			base_seeds.extend(bg.summary.globals.get(name));
-		}
-	}
-	if run_all.is_none() {
-		run_all = harness_reached(config, head, hg, &head_seeds, read)?;
-	}
-	if run_all.is_none() {
-		run_all = harness_reached(config, base, bg, &base_seeds, read)?;
-	}
-	let mut sel = Selection {
-		head_file_seeds,
-		file_all: HashSet::new(),
-		file_runtime: HashSet::new(),
-		decl: HashSet::new(),
-		changed_decls: head_seeds.len() + base_seeds.len(),
-		run_all,
-		run_all_integration,
-		packages,
-		head_seeds,
-		base_seeds,
-	};
-	dependent_tests(head, hg, &sel.head_seeds, &mut sel.decl)?;
-	dependent_tests(base, bg, &sel.base_seeds, &mut sel.decl)?;
-	let is_data = |p: &str| !base.role(p).is_module() && !head.role(p).is_module();
-	let head_files: Vec<u32> = paths
-		.iter()
-		.filter_map(|p| head.find(p))
-		.chain(paths.iter().flat_map(|p| hg.readers(p, is_data(p)).1))
-		.collect();
-	let base_files: Vec<u32> = paths
-		.iter()
-		.filter_map(|p| base.find(p))
-		.chain(paths.iter().flat_map(|p| bg.readers(p, is_data(p)).1))
-		.collect();
-	for runtime in [false, true] {
-		let out = if runtime {
-			&mut sel.file_runtime
-		} else {
-			&mut sel.file_all
+		let delta = match (
+			bi,
+			hi,
+			before.and_then(|e| e.facts.as_deref()),
+			after.and_then(|e| e.facts.as_deref()),
+		) {
+			(Some(bi), Some(hi), Some(bf), Some(hf)) => {
+				Some(hg.changes(hi, hf, bg, bi, bf, explain)?)
+			}
+			_ => None,
 		};
-		collect(head, &hg.importing_files(&head_files, runtime)?, out);
-		collect(base, &bg.importing_files(&base_files, runtime)?, out);
+		files.push(json!({
+			"path": path,
+			"all": class.and_then(|c| c.all.as_deref()),
+			"integration": class.and_then(|c| c.integration.as_deref()),
+			"base": side(bg, bi, before), "head": side(hg, hi, after), "changes": delta
+		}));
 	}
-	// The base graph finds the tests that depended on removed code; deleted and renamed tests
-	// themselves cannot run.
-	for set in [&mut sel.decl, &mut sel.file_all, &mut sel.file_runtime] {
-		set.retain(|p| head.find(p).is_some());
+	let error = head
+		.entries
+		.iter()
+		.chain(&base.entries)
+		.find(|e| e.facts.as_ref().is_some_and(|f| f.error));
+	let mut request = json!({
+		"kind": "select", "files": files, "explain": explain,
+		"parseError": error.map(|e| e.path.as_ref()),
+		"injectedGlobals": config.settings.injected_globals,
+		"base": {"packages": bg.summary.packages, "globals": bg.summary.globals}
+	});
+	loop {
+		let result = match hg.query::<Request>(request)? {
+			Request::Dependencies(scripts) => {
+				let scripts: Vec<_> = scripts.iter().map(String::as_str).collect();
+				json!(dependency_impact(config, read, head, changes, &scripts)?)
+			}
+			Request::Harness(current, seeds) => {
+				let (snap, graph) = if current { (head, hg) } else { (base, bg) };
+				let modules = harness_modules(config, snap, read)?;
+				graph.query(json!({"kind": "harness", "seeds": seeds, "modules": modules}))?
+			}
+			Request::Base(seeds, files) => {
+				bg.query(json!({"kind": "selected", "seeds": seeds, "files": files}))?
+			}
+			Request::Done(selection) => return Ok(*selection),
+		};
+		request = json!({"kind": "resume", "result": result});
 	}
-	Ok(sel)
 }
 
 #[cfg(test)]
@@ -547,6 +381,17 @@ mod tests {
 	use super::*;
 	use crate::analyze::name_id;
 	use crate::config::for_tests;
+
+	fn dependent_tests(graph: &Graph, seed: u32) -> Vec<String> {
+		#[derive(Deserialize)]
+		struct Tests {
+			decl: Vec<String>,
+		}
+		graph
+			.query::<Tests>(json!({"kind": "selected", "seeds": [seed], "files": []}))
+			.unwrap()
+			.decl
+	}
 
 	fn snapshot(files: &[(&str, &str)]) -> Snapshot {
 		let config = for_tests();
@@ -1251,10 +1096,14 @@ mod tests {
 			t("src/app/test/a.test.ts"),
 			t("src/app/test/renamed.test.ts"),
 		];
-		assert_eq!(
-			selected(&base, &head),
-			vec!["src/app/test/a.test.ts", "src/app/test/renamed.test.ts"]
-		);
+		let sel = selection(&base, &head);
+		let expected = HashSet::from([
+			"src/app/test/a.test.ts".to_owned(),
+			"src/app/test/renamed.test.ts".to_owned(),
+		]);
+		assert_eq!(sel.decl, expected);
+		assert_eq!(sel.file_all, expected);
+		assert_eq!(sel.file_runtime, expected);
 	}
 
 	#[test]
@@ -1305,6 +1154,12 @@ mod tests {
 		);
 		let docs = |content: &'static str| [("test/unit/README.md", content), TEST_A];
 		assert_eq!(selection(&docs("1"), &docs("2")).run_all, None);
+		let broken = ("src/app/broken.ts", "export const = {;\n");
+		let removed = selection(&[runner("1")[0], broken, TEST_A], &[TEST_A]);
+		assert_eq!(
+			removed.run_all.as_deref(),
+			Some("test runner (test/unit/index.js)")
+		);
 	}
 
 	#[test]
@@ -1964,19 +1819,7 @@ mod tests {
 			),
 		]);
 		let graph = Graph::build(&snap, for_tests()).unwrap();
-		let tests_of = |package: &str| {
-			let mut tests = HashSet::new();
-			dependent_tests(
-				&snap,
-				&graph,
-				&[graph.summary.packages[package]],
-				&mut tests,
-			)
-			.unwrap();
-			let mut tests: Vec<String> = tests.iter().map(|t| t.to_string()).collect();
-			tests.sort();
-			tests
-		};
+		let tests_of = |package: &str| dependent_tests(&graph, graph.summary.packages[package]);
 		assert_eq!(
 			(tests_of("pkg-x"), tests_of("pkg-y")),
 			(
@@ -2105,9 +1948,10 @@ mod tests {
 			}
 		}
 		let graph = Graph::build(&snap, for_tests()).unwrap();
-		let mut tests = HashSet::new();
-		dependent_tests(&snap, &graph, &[seed.unwrap()], &mut tests).unwrap();
-		assert_eq!(tests, HashSet::from([Arc::from("src/app/test/a.test.ts")]));
+		assert_eq!(
+			dependent_tests(&graph, seed.unwrap()),
+			["src/app/test/a.test.ts"]
+		);
 	}
 
 	#[test]

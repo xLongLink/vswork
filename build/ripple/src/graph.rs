@@ -167,7 +167,7 @@ pub struct Graph {
 	worker: RefCell<Worker>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModuleChanges {
 	pub base_seeds: Vec<u32>,
@@ -245,25 +245,6 @@ impl Graph {
 		})
 	}
 
-	pub fn dependent_files(&self, seeds: &[u32]) -> Result<Vec<bool>> {
-		self.worker
-			.borrow_mut()
-			.request(json!({"kind":"dependents","seeds":seeds}))
-	}
-
-	pub fn dependent_tests(&self, seeds: &[u32]) -> Result<Vec<usize>> {
-		self.worker
-			.borrow_mut()
-			.request(json!({"kind":"tests","seeds":seeds}))
-	}
-
-	pub fn reaches_from(&self, roots: &[u32], names: &[u64], seeds: &[u32]) -> Result<bool> {
-		let names: Vec<_> = names.iter().map(u64::to_string).collect();
-		self.worker.borrow_mut().request(json!({
-			"kind": "harness", "roots": roots, "names": names, "seeds": seeds
-		}))
-	}
-
 	pub fn path_from(&self, roots: &[u32], seeds: &[u32]) -> Result<Option<Vec<TraceStep>>> {
 		self.worker
 			.borrow_mut()
@@ -307,10 +288,8 @@ impl Graph {
 		}))
 	}
 
-	pub fn importing_files(&self, seeds: &[u32], runtime: bool) -> Result<Vec<bool>> {
-		self.worker
-			.borrow_mut()
-			.request(json!({"kind":"imports","seeds":seeds,"runtime":runtime}))
+	pub fn query<T: serde::de::DeserializeOwned>(&self, request: serde_json::Value) -> Result<T> {
+		self.worker.borrow_mut().request(request)
 	}
 
 	pub fn stats(&self, analyze_ms: u128, link_ms: u128) -> Result<String> {
@@ -336,9 +315,9 @@ impl Graph {
 				(
 					i,
 					count,
-					sel.file_all.contains(&e.path),
-					sel.file_runtime.contains(&e.path),
-					sel.decl.contains(&e.path),
+					sel.file_all.contains(e.path.as_ref()),
+					sel.file_runtime.contains(e.path.as_ref()),
+					sel.decl.contains(e.path.as_ref()),
 				)
 			})
 			.collect();
@@ -359,12 +338,6 @@ impl Graph {
 		self.worker
 			.borrow_mut()
 			.request(json!({"kind":"replay", "tests": tests, "seeds": seeds}))
-	}
-
-	pub fn diagnostics(&self, changes: Vec<serde_json::Value>) -> Result<String> {
-		self.worker
-			.borrow_mut()
-			.request(json!({"kind": "diagnostics", "changes": changes}))
 	}
 
 	/// The nodes of a snapshot entry.
