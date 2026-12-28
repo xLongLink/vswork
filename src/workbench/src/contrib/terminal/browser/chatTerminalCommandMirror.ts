@@ -532,7 +532,7 @@ export class DetachedTerminalCommandMirror
     if (this._store.isDisposed) {
       return undefined;
     }
-    let vt;
+    let vt: { text: string } | undefined;
     try {
       vt = await this._getCommandOutputAsVT(this._xtermTerminal);
     } catch {

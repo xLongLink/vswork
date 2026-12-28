@@ -1325,9 +1325,11 @@ Registry.as<IConfigurationMigrationRegistry>(
     key: TerminalSettingId.EnableBell,
     migrateFn: (enableBell, accessor) => {
       const configurationKeyValuePairs: ConfigurationKeyValuePairs = [];
-      let announcement =
-        accessor("accessibility.signals.terminalBell")?.announcement ??
-        accessor("accessibility.alert.terminalBell");
+      const bell: unknown = accessor("accessibility.signals.terminalBell");
+      let announcement: unknown =
+        (bell && typeof bell === "object" && "announcement" in bell
+          ? bell.announcement
+          : undefined) ?? accessor("accessibility.alert.terminalBell");
       if (announcement !== undefined && !isString(announcement)) {
         announcement = announcement ? "auto" : "off";
       }

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Orientation } from "@vswork/core/browser/ui/sash/sash.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -202,16 +202,18 @@ export class TerminalGroupService
     pane?.terminalTabbedView?.focusTabs();
   }
 
-  async focusHover(): Promise<void> {
-    if (this.instances.length === 0) {
-      return;
-    }
+  focusHover(): Promise<void> {
+    return asPromise(() => {
+      if (this.instances.length === 0) {
+        return;
+      }
 
-    const pane =
-      this._viewsService.getActiveViewWithId<TerminalViewPane>(
-        TERMINAL_VIEW_ID,
-      );
-    pane?.terminalTabbedView?.focusHover();
+      const pane =
+        this._viewsService.getActiveViewWithId<TerminalViewPane>(
+          TERMINAL_VIEW_ID,
+        );
+      pane?.terminalTabbedView?.focusHover();
+    });
   }
 
   async focusInstance(instance: ITerminalInstance): Promise<void> {

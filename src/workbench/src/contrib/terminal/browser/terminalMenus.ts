@@ -48,7 +48,6 @@ import {
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { HasSpeechProvider } from "../../speech/common/speechService.js";
 import { ChatContextKeys } from "../../chat/common/actions/chatContextKeys.js";
-import { hasKey } from "@vswork/core/common/types.js";
 import { TerminalContribContextKeyStrings } from "../terminalContribExports.js";
 
 export const enum TerminalContextMenuGroup {
@@ -973,7 +972,7 @@ export function setupTerminalMenus(): void {
 }
 
 export function getTerminalActionBarArgs(
-  location: ITerminalLocationOptions,
+  target: ITerminalLocationOptions,
   profiles: ITerminalProfile[],
   defaultProfileName: string | undefined,
   contributedProfiles: readonly IExtensionTerminalProfile[],
@@ -992,17 +991,13 @@ export function getTerminalActionBarArgs(
     splitContributedProfiles(contributedProfiles);
   const dropdownActions: IAction[] = [];
   const submenuActions: IAction[] = [];
+  const location =
+    target === TerminalLocation.Editor ? { viewColumn: ACTIVE_GROUP } : target;
+  const inEditor = typeof location === "object" && "viewColumn" in location;
   const splitLocation =
-    location === TerminalLocation.Editor ||
-    (typeof location === "object" &&
-      hasKey(location, { viewColumn: true }) &&
-      location.viewColumn === ACTIVE_GROUP)
+    inEditor && location.viewColumn === ACTIVE_GROUP
       ? { viewColumn: SIDE_GROUP }
       : { splitActiveTerminal: true };
-
-  if (location === TerminalLocation.Editor) {
-    location = { viewColumn: ACTIVE_GROUP };
-  }
 
   dropdownActions.push(
     disposableStore.add(
@@ -1128,7 +1123,7 @@ export function getTerminalActionBarArgs(
   return {
     dropdownAction,
     dropdownMenuActions: dropdownActions,
-    className: `terminal-tab-actions-${terminalService.resolveLocation(location)}`,
+    className: `terminal-tab-actions-${inEditor ? TerminalLocation.Editor : TerminalLocation.Panel}`,
   };
 }
 

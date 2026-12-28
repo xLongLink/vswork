@@ -80,12 +80,12 @@ export abstract class BasePty
     super();
   }
 
-  async getInitialCwd(): Promise<string> {
-    return this._properties.initialCwd;
+  getInitialCwd(): Promise<string> {
+    return Promise.resolve(this._properties.initialCwd);
   }
 
-  async getCwd(): Promise<string> {
-    return this._properties.cwd || this._properties.initialCwd;
+  getCwd(): Promise<string> {
+    return Promise.resolve(this._properties.cwd || this._properties.initialCwd);
   }
 
   handleData(e: string | IProcessDataEvent) {

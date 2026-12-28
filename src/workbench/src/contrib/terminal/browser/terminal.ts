@@ -73,11 +73,7 @@ import type {
 import { ScrollPosition } from "./xterm/markNavigationAddon.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import { GroupIdentifier } from "../../../common/editor.js";
-import {
-  ACTIVE_GROUP_TYPE,
-  AUX_WINDOW_GROUP_TYPE,
-  SIDE_GROUP_TYPE,
-} from "../../../services/editor/common/editorService.js";
+import {} from "../../../services/editor/common/editorService.js";
 import type { ICurrentPartialCommand } from "@vswork/platform/terminal/common/capabilities/commandDetection/terminalCommand.js";
 import type { IXtermCore, IBufferSet } from "./xterm-private.js";
 import type { IMenu } from "@vswork/platform/actions/common/actions.js";
@@ -777,14 +773,7 @@ export interface ITerminalService extends ITerminalInstanceHost {
    */
   moveToBackground(instance: ITerminalInstance): void;
   revealActiveTerminal(preserveFocus?: boolean): Promise<void>;
-  moveToEditor(
-    source: ITerminalInstance,
-    group?:
-      | GroupIdentifier
-      | SIDE_GROUP_TYPE
-      | ACTIVE_GROUP_TYPE
-      | AUX_WINDOW_GROUP_TYPE,
-  ): void;
+  moveToEditor(source: ITerminalInstance, group?: GroupIdentifier): void;
   moveIntoNewEditor(source: ITerminalInstance): void;
   moveToTerminalView(source: ITerminalInstance | URI): Promise<void>;
   getPrimaryBackend(): ITerminalBackend | undefined;
@@ -942,9 +931,9 @@ interface ITerminalEditorInputObject {
   readonly shellIntegrationNonce: string;
 }
 
-export interface ISerializedTerminalEditorInput extends ITerminalEditorInputObject {}
+export type ISerializedTerminalEditorInput = ITerminalEditorInputObject;
 
-export interface IDeserializedTerminalEditorInput extends ITerminalEditorInputObject {}
+export type IDeserializedTerminalEditorInput = ITerminalEditorInputObject;
 
 export type ITerminalLocationOptions =
   | TerminalLocation
@@ -981,11 +970,7 @@ export interface ICreateTerminalOptions {
 }
 
 export interface TerminalEditorLocation {
-  viewColumn:
-    | GroupIdentifier
-    | SIDE_GROUP_TYPE
-    | ACTIVE_GROUP_TYPE
-    | AUX_WINDOW_GROUP_TYPE;
+  viewColumn: GroupIdentifier;
   preserveFocus?: boolean;
   auxiliary?: IEditorOptions["auxiliary"];
 }

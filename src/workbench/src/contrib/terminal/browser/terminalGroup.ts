@@ -445,7 +445,7 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
     );
     const totalSize = instances
       .map((t) => this._splitPaneContainer?.getPaneSize(t) || 0)
-      .reduce((total, size) => (total += size), 0);
+      .reduce((total, size) => total + size, 0);
     return {
       isActive: isActive,
       activePersistentProcessId: this.activeInstance

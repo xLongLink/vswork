@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { asPromise } from "@vswork/core/common/async.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { deepStrictEqual } from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -117,11 +118,11 @@ class MockQuickInputService implements Partial<IQuickInputService> {
     token?: CancellationToken,
   ): Promise<IProfileQuickPickItem | undefined>;
   async pick(
-    picks: any,
-    _options?: any,
-    _token?: any,
+    picks:
+      | QuickPickInput<IProfileQuickPickItem>[]
+      | Promise<QuickPickInput<IProfileQuickPickItem>[]>,
   ): Promise<SingleOrMany<IProfileQuickPickItem> | undefined> {
-    await Promise.resolve(picks);
+    await picks;
     return this._pick;
   }
 
@@ -150,31 +151,20 @@ class TestTerminalContributionService implements ITerminalContributionService {
 }
 
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
-  private _profiles: Map<string, ITerminalProfile[]> = new Map();
-  private _hasReturnedNone = true;
-  getBackend(remoteAuthority: string | undefined): Promise<ITerminalBackend> {
-    return asPromise(() => {
-      return {
-        getProfiles: () =>
-          asPromise(() => {
-            if (this._hasReturnedNone) {
-              return this._profiles.get(remoteAuthority ?? "") || [];
-            } else {
-              this._hasReturnedNone = true;
-              return [];
-            }
-          }),
-      } satisfies Partial<ITerminalBackend> as unknown as ITerminalBackend;
-    });
+  private readonly _backends = new Map<string, ITerminalBackend>();
+  getRegisteredBackends() {
+    return this._backends.values();
+  }
+  getBackend(remoteAuthority: string | undefined) {
+    return Promise.resolve(this._backends.get(remoteAuthority ?? ""));
   }
   setProfiles(
     remoteAuthority: string | undefined,
     profiles: ITerminalProfile[],
   ) {
-    this._profiles.set(remoteAuthority ?? "", profiles);
-  }
-  setReturnNone() {
-    this._hasReturnedNone = false;
+    const backend = new (mock<ITerminalBackend>())();
+    backend.getProfiles = () => Promise.resolve(profiles);
+    this._backends.set(remoteAuthority ?? "", backend);
   }
 }
 
@@ -228,7 +218,7 @@ suite("TerminalProfileService", () => {
   let extensionService: TestTerminalExtensionService;
   let instantiationService: TestInstantiationService;
 
-  setup(async () => {
+  setup(() => {
     configurationService = new TestConfigurationService({
       files: {},
       terminal: {
@@ -264,10 +254,6 @@ suite("TerminalProfileService", () => {
     });
     instantiationService.stub(IThemeService, themeService);
 
-    terminalProfileService = store.add(
-      instantiationService.createInstance(TestTerminalProfileService),
-    );
-
     //reset as these properties are changed in each test
     powershellProfile = {
       profileName: "PowerShell",
@@ -292,9 +278,9 @@ suite("TerminalProfileService", () => {
     } else {
       remoteAgentService.setEnvironment(OperatingSystem.Macintosh);
     }
-    void configurationService.setUserConfiguration("terminal", {
-      integrated: defaultTerminalConfig,
-    });
+    terminalProfileService = store.add(
+      instantiationService.createInstance(TestTerminalProfileService),
+    );
   });
 
   suite("Contributed Profiles", () => {

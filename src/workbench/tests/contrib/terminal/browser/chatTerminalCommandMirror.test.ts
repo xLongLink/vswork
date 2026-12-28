@@ -51,13 +51,13 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
     let configurationService: TestConfigurationService;
     let XTermBaseCtor: typeof Terminal;
 
-    async function createXterm(
+    function createXterm(
       cols = 80,
       rows = 10,
       scrollback = 10,
     ): Promise<XtermTerminal> {
       const capabilities = store.add(new TerminalCapabilityStore());
-      return store.add(
+      const terminal = store.add(
         instantiationService.createInstance(
           XtermTerminal,
           undefined,
@@ -73,6 +73,8 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
           undefined,
         ),
       );
+      terminal.raw.options.scrollback = scrollback;
+      return Promise.resolve(terminal);
     }
 
     function write(xterm: XtermTerminal, data: string): Promise<void> {
@@ -1087,9 +1089,9 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
       } as Partial<ITerminalService>);
     });
 
-    async function createXterm(cols = 80, rows = 10): Promise<XtermTerminal> {
+    function createXterm(cols = 80, rows = 10): Promise<XtermTerminal> {
       const capabilities = store.add(new TerminalCapabilityStore());
-      return store.add(
+      const terminal = store.add(
         instantiationService.createInstance(
           XtermTerminal,
           undefined,
@@ -1105,6 +1107,8 @@ suite("Workbench - ChatTerminalCommandMirror", () => {
           undefined,
         ),
       );
+
+      return Promise.resolve(terminal);
     }
 
     function write(xterm: XtermTerminal, data: string): Promise<void> {

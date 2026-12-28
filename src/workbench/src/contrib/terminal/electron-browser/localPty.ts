@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -81,8 +82,10 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
       ?.catch(onUnexpectedError);
   }
 
-  async clearBuffer(): Promise<void> {
-    this._proxy.clearBuffer?.(this.id)?.catch(onUnexpectedError);
+  clearBuffer(): Promise<void> {
+    return asPromise(() => {
+      this._proxy.clearBuffer?.(this.id)?.catch(onUnexpectedError);
+    });
   }
 
   setParentWindow(handle: VSBuffer): Promise<void> {

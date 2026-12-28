@@ -5,6 +5,7 @@
 
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
+  asPromise,
   Barrier,
   DeferredPromise,
   disposableTimeout,
@@ -662,21 +663,23 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
     });
   }
 
-  override async getInitialCwd(): Promise<string> {
-    return this._initialCwd;
+  override getInitialCwd(): Promise<string> {
+    return Promise.resolve(this._initialCwd);
   }
 
-  override async getCwd(): Promise<string> {
-    return this._properties.cwd || this._initialCwd;
+  override getCwd(): Promise<string> {
+    return Promise.resolve(this._properties.cwd || this._initialCwd);
   }
 
-  async clearBuffer(): Promise<void> {
-    if (this._lifetime.token.isCancellationRequested) {
-      return;
-    }
-    // Send a clear action to the agent host
-    this._connection.dispatch(this._terminalUri.toString(), {
-      type: ActionType.TerminalCleared,
+  clearBuffer(): Promise<void> {
+    return asPromise(() => {
+      if (this._lifetime.token.isCancellationRequested) {
+        return;
+      }
+      // Send a clear action to the agent host
+      this._connection.dispatch(this._terminalUri.toString(), {
+        type: ActionType.TerminalCleared,
+      });
     });
   }
 
@@ -697,10 +700,10 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
     // Not applicable
   }
 
-  async refreshProperty<T extends ProcessPropertyType>(
+  refreshProperty<T extends ProcessPropertyType>(
     type: T,
   ): Promise<IProcessPropertyMap[T]> {
-    return this._properties[type];
+    return Promise.resolve(this._properties[type]);
   }
 
   async updateProperty<T extends ProcessPropertyType>(

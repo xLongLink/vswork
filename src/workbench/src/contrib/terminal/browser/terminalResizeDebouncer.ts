@@ -3,9 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
 import { getWindow, runWhenWindowIdle } from "@vswork/core/browser/dom.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import {
   Disposable,
   MutableDisposable,
@@ -46,61 +45,57 @@ export class TerminalResizeDebouncer extends Disposable {
     super();
   }
 
-  async resize(cols: number, rows: number, immediate: boolean): Promise<void> {
-    if (this._store.isDisposed) {
-      return;
-    }
-    this._latestX = cols;
-    this._latestY = rows;
+  resize(cols: number, rows: number, immediate: boolean): Promise<void> {
+    return asPromise(() => {
+      if (this._store.isDisposed) {
+        return;
+      }
+      this._latestX = cols;
+      this._latestY = rows;
 
-    // Resize immediately if requested explicitly or if the buffer is small
-    if (
-      immediate ||
-      this._getXterm()!.raw.buffer.normal.length <
-        Constants.StartDebouncingThreshold
-    ) {
-      this._resizeXJob.clear();
-      this._resizeYJob.clear();
-      this._debounceResizeXScheduler.cancel();
-      this._resizeBothCallback(cols, rows);
-      return;
-    }
+      // Resize immediately if requested explicitly or if the buffer is small
+      if (
+        immediate ||
+        this._getXterm()!.raw.buffer.normal.length <
+          Constants.StartDebouncingThreshold
+      ) {
+        this._resizeXJob.clear();
+        this._resizeYJob.clear();
+        this._debounceResizeXScheduler.cancel();
+        this._resizeBothCallback(cols, rows);
+        return;
+      }
 
-    // Resize in an idle callback if the terminal is not visible
-    const win = getWindow(this._getXterm()!.raw.element);
-    if (win && !this._isVisible()) {
-      if (!this._resizeXJob.value) {
-        this._resizeXJob.value = runWhenWindowIdle(
-          win,
-          handleAsync(async () => {
+      // Resize in an idle callback if the terminal is not visible
+      const win = getWindow(this._getXterm()!.raw.element);
+      if (win && !this._isVisible()) {
+        if (!this._resizeXJob.value) {
+          this._resizeXJob.value = runWhenWindowIdle(win, () => {
             if (this._store.isDisposed) {
               return;
             }
             this._resizeXCallback(this._latestX);
             this._resizeXJob.clear();
-          }),
-        );
-      }
-      if (!this._resizeYJob.value) {
-        this._resizeYJob.value = runWhenWindowIdle(
-          win,
-          handleAsync(async () => {
+          });
+        }
+        if (!this._resizeYJob.value) {
+          this._resizeYJob.value = runWhenWindowIdle(win, () => {
             if (this._store.isDisposed) {
               return;
             }
             this._resizeYCallback(this._latestY);
             this._resizeYJob.clear();
-          }),
-        );
+          });
+        }
+        return;
       }
-      return;
-    }
 
-    // Update dimensions independently as vertical resize is cheap and horizontal resize is
-    // expensive due to reflow.
-    this._resizeYCallback(rows);
-    this._latestX = cols;
-    this._debounceResizeXScheduler.schedule();
+      // Update dimensions independently as vertical resize is cheap and horizontal resize is
+      // expensive due to reflow.
+      this._resizeYCallback(rows);
+      this._latestX = cols;
+      this._debounceResizeXScheduler.schedule();
+    });
   }
 
   flush(): void {

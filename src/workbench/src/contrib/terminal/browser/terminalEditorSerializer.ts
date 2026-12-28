@@ -45,7 +45,9 @@ export class TerminalInputSerializer implements IEditorSerializer {
   ): EditorInput | undefined {
     const editorInput = JSON.parse(serializedEditorInput) as unknown;
     if (!isDeserializedTerminalEditorInput(editorInput)) {
-      throw new Error(`Could not revive terminal editor input, ${editorInput}`);
+      throw new Error(
+        `Could not revive terminal editor input, ${serializedEditorInput}`,
+      );
     }
     return this._terminalEditorService.reviveInput(editorInput);
   }

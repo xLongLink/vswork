@@ -69,10 +69,7 @@ const enum CssClass {
   ViewIsVertical = "terminal-side-view",
 }
 
-const enum WidthConstants {
-  StatusIcon = 30,
-  SplitAnnotation = 30,
-}
+const WidthConstants = { StatusIcon: 30, SplitAnnotation: 30 } as const;
 
 export class TerminalTabbedView extends Disposable {
   private _splitView: SplitView;
@@ -554,21 +551,21 @@ export class TerminalTabbedView extends Disposable {
       dom.addDisposableListener(
         this._tabContainer,
         "mouseleave",
-        handleAsync(async (event: MouseEvent) => {
+        (event: MouseEvent) => {
           this._terminalTabsMouseContextKey.set(false);
           this._refreshShowTabs();
           event.stopPropagation();
-        }),
+        },
       ),
     );
     this._register(
       dom.addDisposableListener(
         this._tabContainer,
         "mouseenter",
-        handleAsync(async (event: MouseEvent) => {
+        (event: MouseEvent) => {
           this._terminalTabsMouseContextKey.set(true);
           event.stopPropagation();
-        }),
+        },
       ),
     );
     this._register(
@@ -929,7 +926,7 @@ export class TerminalTabbedView extends Disposable {
             localize("moveTabsRight", "Move Tabs Right"),
             undefined,
             undefined,
-            async () => {
+            () => {
               this._configurationService
                 .updateValue(TerminalSettingId.TabsLocation, "right")
                 ?.catch(onUnexpectedError);
@@ -940,7 +937,7 @@ export class TerminalTabbedView extends Disposable {
             localize("moveTabsLeft", "Move Tabs Left"),
             undefined,
             undefined,
-            async () => {
+            () => {
               this._configurationService
                 .updateValue(TerminalSettingId.TabsLocation, "left")
                 ?.catch(onUnexpectedError);
@@ -951,7 +948,7 @@ export class TerminalTabbedView extends Disposable {
         localize("hideTabs", "Hide Tabs"),
         undefined,
         undefined,
-        async () => {
+        () => {
           this._configurationService
             .updateValue(TerminalSettingId.TabsEnabled, false)
             ?.catch(onUnexpectedError);

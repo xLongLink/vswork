@@ -33,6 +33,9 @@ import {
 } from "@vswork/platform/terminal/common/environmentVariable.js";
 import {
   ITerminalChildProcess,
+  type IProcessPropertyMap,
+  type IShellLaunchConfig,
+  ProcessPropertyType,
   TitleEventSource,
   type IProcessReadyEvent,
   type ITerminalBackend,
@@ -67,13 +70,12 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
   fireReady(pid: number): void {
     this._onProcessReady.fire({ pid, cwd: "", windowsPty: undefined });
   }
-  updateProperty(_property: any, _value: any): Promise<void> {
+  updateProperty<T extends ProcessPropertyType>(
+    _property: T,
+    _value: IProcessPropertyMap[T],
+  ): Promise<void> {
     throw new Error("Method not implemented.");
   }
-
-  readonly onProcessOverrideDimensions?: Event<any> | undefined;
-  readonly onProcessResolvedShellLaunchConfig?: Event<any> | undefined;
-  readonly onDidChangeHasChildProcesses?: Event<any> | undefined;
 
   onDidChangeProperty = Event.None;
   onProcessData = Event.None;
@@ -104,8 +106,18 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
     return Promise.resolve("");
   }
   async processBinary(_data: string): Promise<void> {}
-  refreshProperty(_property: any): Promise<any> {
-    return Promise.resolve("");
+  refreshProperty<T extends ProcessPropertyType>(
+    property: T,
+  ): Promise<IProcessPropertyMap[T]> {
+    const properties: Partial<IProcessPropertyMap> = {
+      cwd: "",
+      initialCwd: "",
+    };
+    const value = properties[property];
+    if (value === undefined) {
+      throw new Error(`Unexpected property: ${property}`);
+    }
+    return Promise.resolve(value);
   }
 }
 
@@ -128,7 +140,7 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
         onDidMoveWindowInstance: Event.None,
         onDidRequestDetach: Event.None,
         createProcess: (
-          shellLaunchConfig: any,
+          shellLaunchConfig: IShellLaunchConfig,
           cwd: string,
           cols: number,
           rows: number,
@@ -299,7 +311,7 @@ suite("Workbench - TerminalProcessManager", () => {
     const entered = new DeferredPromise<void>();
     const pending = new DeferredPromise<void>();
     const backend = await terminalInstanceService.getBackend();
-    const createProcess = backend.createProcess;
+    const createProcess = backend.createProcess.bind(backend);
     backend.createProcess = async (...args) => {
       const child = await createProcess(...args);
       await entered.complete();

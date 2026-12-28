@@ -75,13 +75,13 @@ export class EnvironmentVariableService
       TerminalStorageKeys.DeprecatedEnvironmentVariableCollections,
       StorageScope.WORKSPACE,
     );
-    const serializedPersistedCollections = this._storageService.get(
+    const collectionsJson = this._storageService.getObject<
+      ISerializableExtensionEnvironmentVariableCollection[]
+    >(
       TerminalStorageKeys.EnvironmentVariableCollections,
       StorageScope.WORKSPACE,
     );
-    if (serializedPersistedCollections) {
-      const collectionsJson: ISerializableExtensionEnvironmentVariableCollection[] =
-        JSON.parse(serializedPersistedCollections);
+    if (collectionsJson) {
       collectionsJson.forEach((c) =>
         this.collections.set(c.extensionIdentifier, {
           persistent: true,

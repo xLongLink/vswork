@@ -79,7 +79,6 @@ import { InlineEditInputBox } from "../../../browser/parts/views/inlineEditInput
 import {
   CodeDataTransfers,
   containsDragType,
-  getPathForFile,
 } from "@vswork/platform/dnd/browser/dnd.js";
 import {
   getTerminalAccessibleTitle,
@@ -89,6 +88,7 @@ import { ILifecycleService } from "../../../services/lifecycle/common/lifecycle.
 import { IProcessDetails } from "@vswork/platform/terminal/common/terminalProcess.js";
 import { TerminalContextKeys } from "../common/terminalContextKey.js";
 import {
+  getDroppedResource,
   getTerminalResourcesFromDragEvent,
   parseTerminalUri,
 } from "./terminalUri.js";
@@ -542,7 +542,7 @@ class TerminalTabsRenderer implements IListRenderer<
       getIconId,
       instance,
     );
-    let label: string = "";
+    let label: string;
     if (!hasText) {
       const primaryStatus = instance.statusList.primary;
       // Don't show ignore severity
@@ -687,16 +687,14 @@ class TerminalTabsRenderer implements IListRenderer<
           terminalStrings.split.short,
           ThemeIcon.asClassName(Codicon.splitHorizontal),
           true,
-          async () => {
+          () => {
             this._runForSelectionOrInstance(
               instance,
-              handleAsync(async (e) => {
-                this._terminalService
-                  .createTerminal({
-                    location: { parentTerminal: e },
-                  })
-                  ?.catch(onUnexpectedError);
-              }),
+              handleAsync((e) =>
+                this._terminalService.createTerminal({
+                  location: { parentTerminal: e },
+                }),
+              ),
             );
           },
         ),
@@ -711,7 +709,7 @@ class TerminalTabsRenderer implements IListRenderer<
               action.label,
               action.icon ? ThemeIcon.asClassName(action.icon) : undefined,
               true,
-              async () => {
+              () => {
                 this._runForSelectionOrInstance(
                   instance,
                   handleAsync((_e) =>
@@ -731,7 +729,7 @@ class TerminalTabsRenderer implements IListRenderer<
           terminalStrings.kill.short,
           ThemeIcon.asClassName(Codicon.trashcan),
           true,
-          async () => {
+          () => {
             this._runForSelectionOrInstance(
               instance,
               handleAsync((e) => this._terminalService.safeDisposeTerminal(e)),
@@ -801,7 +799,7 @@ export class TerminalTabsAccessibilityProvider implements IListAccessibilityProv
   }
 
   getAriaLabel(instance: ITerminalInstance): string {
-    let ariaLabel: string = "";
+    let ariaLabel: string;
     const title = getTerminalAccessibleTitle(
       instance.title,
       instance.shellLaunchConfig.hostLabel,
@@ -1065,27 +1063,7 @@ class TerminalTabsDragAndDrop
       return;
     }
 
-    // Check if files were dragged from the tree explorer
-    let resource: URI | undefined;
-    const rawResources = e.dataTransfer.getData(DataTransfers.RESOURCES);
-    if (rawResources) {
-      resource = URI.parse(JSON.parse(rawResources)[0]);
-    }
-
-    const rawCodeFiles = e.dataTransfer.getData(CodeDataTransfers.FILES);
-    if (!resource && rawCodeFiles) {
-      resource = URI.file(JSON.parse(rawCodeFiles)[0]);
-    }
-
-    if (
-      !resource &&
-      e.dataTransfer.files.length > 0 &&
-      getPathForFile(e.dataTransfer.files[0])
-    ) {
-      // Check if the file was dragged from the filesystem
-      resource = URI.file(getPathForFile(e.dataTransfer.files[0])!);
-    }
-
+    const resource = getDroppedResource(e.dataTransfer);
     if (!resource) {
       return;
     }
