@@ -148,15 +148,18 @@ export interface RunnerScript extends PendingScript {
 	imports: string[];
 }
 
-function resolveScript(importer: string, specifier: string, files: Set<string>) {
+function relativePath(importer: string, specifier: string) {
 	const joined = posix.join(posix.dirname(importer), specifier);
 	if (joined === '..' || joined.startsWith('../')) {
 		return;
 	}
-	return resolveFile(joined === '.' || joined === './' ? '' : joined.replace(/\/$/, ''), files);
+	return joined === '.' || joined === './' ? '' : joined.replace(/\/$/, '');
 }
 
-function resolveFile(file: string, files: Set<string> | Map<string, number>) {
+function resolveFile(file: string | undefined, files: Set<string> | Map<string, number>) {
+	if (file === undefined) {
+		return;
+	}
 	const candidates = file.endsWith('.js')
 		? [file.slice(0, -3) + '.ts', file.slice(0, -3) + '.tsx', file]
 		: file.endsWith('.mjs')
@@ -165,8 +168,15 @@ function resolveFile(file: string, files: Set<string> | Map<string, number>) {
 	return candidates.find(candidate => files.has(candidate));
 }
 
+type Aliases = [string, string][];
+
+function resolveAlias(specifier: string, aliases: Aliases) {
+	const alias = aliases.find(([key]) => specifier.startsWith(key));
+	return alias && alias[1] + specifier.slice(alias[0].length);
+}
+
 interface HarnessSnapshot {
-	aliases: [string, string][];
+	aliases: Aliases;
 	paths: string[];
 	sources: string[];
 }
@@ -192,9 +202,9 @@ function* aliasPaths(source: string, aliases: HarnessSnapshot['aliases']) {
 			}
 			const specifier = source.slice(start, end);
 			// Overlapping prefixes resolve to the first (longest) configured match.
-			const alias = aliases.find(([key]) => specifier.startsWith(key));
-			if (alias) {
-				yield alias[1] + specifier.slice(alias[0].length);
+			const path = resolveAlias(specifier, aliases);
+			if (path !== undefined) {
+				yield path;
 			}
 		}
 	}
@@ -237,7 +247,7 @@ export function* runnerScripts(roots: RunnerRoot[], files: Set<string>, eligible
 						continue;
 					}
 					// Resolve before filtering: an excluded file can shadow a later candidate.
-					const path = resolveScript(script.path, specifier, files);
+					const path = resolveFile(relativePath(script.path, specifier), files);
 					if (path && !seen.has(path) && eligible(path)) {
 						seen.add(path);
 						next.push({ path, scope, group: script.group, loadedBy: script.path });
@@ -256,13 +266,76 @@ interface RunnerConfig extends PackageConfig {
 	builtins?: string[];
 }
 
-function runnerPackage(specifier: string, config: RunnerConfig) {
+function importedPackage(specifier: string, config: RunnerConfig) {
 	if (/^(?:[./]|node:)|:\/\//.test(specifier) || config.aliases?.some(prefix => specifier.startsWith(prefix))) {
 		return;
 	}
 	const [first, second] = specifier.split('/', 2);
-	const name = first.startsWith('@') ? second && `${first}/${second}` : first;
-	return name && !(config.builtins?.includes(name) ?? isBuiltin(name)) ? name : undefined;
+	const name = first.startsWith('@') ? (second === undefined ? undefined : `${first}/${second}`) : first;
+	return name !== undefined && !(config.builtins?.includes(name) ?? isBuiltin(name)) ? name : undefined;
+}
+
+type GraphSpec = string | [specifier: string, root: boolean, data: [string, string] | null];
+
+interface GraphSnapshot {
+	aliases: Aliases;
+	builtins: string[];
+	entries: [path: string, specs: GraphSpec[] | null][];
+}
+
+function resolveGraph({ aliases, builtins, entries }: GraphSnapshot) {
+	const files = new Map<string, number>();
+	const directories = new Map<string, number[]>();
+	for (const [index, [path]] of entries.entries()) {
+		files.set(path, index);
+		for (let slash = path.indexOf('/'); slash !== -1; slash = path.indexOf('/', slash + 1)) {
+			const dir = path.slice(0, slash);
+			const children = directories.get(dir) ?? [];
+			children.push(index);
+			directories.set(dir, children);
+		}
+	}
+	const reads: string[] = [];
+	const dataDirs: [string, string, string][] = [];
+	const packages: string[] = [];
+	const read = (path: string) => ({ Read: reads.push(path) - 1 });
+
+	function resolve(from: string, spec: string, root = false, data: [string, string] | null = null) {
+		const relative = spec.startsWith('./') || spec.startsWith('../') || (data && (spec === '.' || spec === '..'));
+		const path = root ? spec : relative ? relativePath(from, spec) : resolveAlias(data ? `${spec}/` : spec, aliases);
+		if (path === undefined) {
+			const name = data || relative ? undefined : importedPackage(spec, { builtins });
+			return name === undefined ? 'None' : { Pkg: packages.push(name) - 1 };
+		}
+		if (!data) {
+			const file = resolveFile(path, files);
+			if (file !== undefined) {
+				// A path literal reads the file's contents without loading its imports.
+				return root ? read(file) : { File: files.get(file)! };
+			}
+		}
+		const dir = path.replace(/\/+$/, '');
+		const children = directories.get(dir);
+		if (!children) {
+			return 'None';
+		}
+		if (data) {
+			const [start, end] = data;
+			const matches = (index: number) => {
+				const name = entries[index][0].slice(dir.length + 1);
+				return entries[index][1] === null && name.length >= start.length + end.length && name.startsWith(start) && name.endsWith(end);
+			};
+			return dir.split('/').length >= 3 && children.some(matches) ? { DataDir: dataDirs.push([dir, start, end]) - 1 } : 'None';
+		}
+		// Large folders dominated by source files are usually path manipulation, not fixture reads.
+		if (children.length > 30 && children.filter(i => entries[i][1] !== null).length * 2 > children.length) {
+			return 'None';
+		}
+		return read(dir);
+	}
+
+	const resolutions = entries.map(([path, specs]) => specs?.map(spec => (typeof spec === 'string' ? resolve(path, spec) : resolve(path, ...spec))) ?? []);
+	return { resolutions, packages, reads, dataDirs };
 }
 
 export function runnerImpact(config: RunnerConfig, impact: ReturnType<typeof dependencyImpact>, scripts: Iterable<RunnerScript>, changed: Set<string>) {
@@ -279,8 +352,8 @@ export function runnerImpact(config: RunnerConfig, impact: ReturnType<typeof dep
 			}
 		}
 		for (const specifier of script.imports) {
-			const name = runnerPackage(specifier, config);
-			if (name && !packages.has(name)) {
+			const name = importedPackage(specifier, config);
+			if (name && !name.endsWith('/') && !packages.has(name)) {
 				packages.set(name, { scope: script.scope, reason: `${script.group} package '${name}' (${script.path})` });
 			}
 		}
@@ -315,8 +388,10 @@ if (import.meta.main) {
 		}
 		return JSON.parse(line.value);
 	};
-	const { config, files, snapshot, changed, harness } = await read();
-	if (harness) {
+	const { config, files, snapshot, changed, harness, graph } = await read();
+	if (graph) {
+		console.log(JSON.stringify(resolveGraph(graph)));
+	} else if (harness) {
 		console.log(JSON.stringify(harnessModules(harness)));
 	} else {
 		const impact = dependencyImpact(config, files);

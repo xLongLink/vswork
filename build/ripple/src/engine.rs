@@ -645,7 +645,10 @@ mod tests {
 	fn selection(base: &[(&str, &str)], head: &[(&str, &str)]) -> Selection {
 		let config = for_tests();
 		let (bs, hs) = (snapshot(base), snapshot(head));
-		let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
+		let (bg, hg) = (
+			Graph::build(&bs, config).unwrap(),
+			Graph::build(&hs, config).unwrap(),
+		);
 		let mut paths: Vec<&str> = bs
 			.entries
 			.iter()
@@ -1464,7 +1467,7 @@ mod tests {
 			(vec![test.0.to_owned()], vec![test.0.to_owned()])
 		);
 		// Strings that name no repository file are not packages either.
-		let graph = Graph::build(&snapshot(&[json("{}"), test]), for_tests());
+		let graph = Graph::build(&snapshot(&[json("{}"), test]), for_tests()).unwrap();
 		assert!(!graph.packages.contains_key("text"));
 	}
 
@@ -2034,7 +2037,7 @@ mod tests {
 				"import { other } from '../lib.js';\ntest('b', () => other());\n",
 			),
 		]);
-		let graph = Graph::build(&snap, for_tests());
+		let graph = Graph::build(&snap, for_tests()).unwrap();
 		let tests_of = |package: &str| {
 			let mut tests = HashSet::new();
 			dependent_tests(&snap, &graph, &[graph.packages[package]], &mut tests);
@@ -2146,7 +2149,7 @@ mod tests {
 		let base = [lib("export class Service { send() { return 1; } }\n"), test];
 		let head = [lib("export class Service { send() { return 2; } }\n"), test];
 		let (snap, seeds) = (snapshot(&head), selection(&base, &head).head_seeds);
-		let graph = Graph::build(&snap, for_tests());
+		let graph = Graph::build(&snap, for_tests()).unwrap();
 		let mut targets = vec![false; graph.node_count()];
 		for s in seeds {
 			targets[s as usize] = true;

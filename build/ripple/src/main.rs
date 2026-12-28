@@ -156,7 +156,7 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 	let snap = engine.snapshot(rev)?;
 	let analyze_ms = t.elapsed().as_millis();
 	let t = Instant::now();
-	let graph = Graph::build(&snap, engine.config);
+	let graph = Graph::build(&snap, engine.config)?;
 	let link_ms = t.elapsed().as_millis();
 	let code = snap.entries.iter().filter(|e| e.facts.is_some()).count();
 	let errors = snap
@@ -248,7 +248,7 @@ fn affected(mut engine: Engine<'_>, base: &str, head: &str) -> Result<()> {
 	let t = Instant::now();
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
+	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
 	// Explains the selection: the declarations that each changed module changed. Other files are
 	// opaque, and select the code that loads or reads them.
@@ -343,7 +343,7 @@ fn plan(mut engine: Engine<'_>, base: &str, head: &str, out_dir: Option<&str>) -
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
+	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
 
@@ -490,12 +490,12 @@ fn blame(mut engine: Engine<'_>, test: &str, since: &str, until: &str) -> Result
 	};
 	let t = Instant::now();
 	let mut base = engine.snapshot(&first.1)?;
-	let mut bg = Graph::build(&base, config);
+	let mut bg = Graph::build(&base, config)?;
 	let mut hits = 0;
 	for (sha, parent, subject) in &commits {
 		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
-		let hg = Graph::build(&head, config);
+		let hg = Graph::build(&head, config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
 		let run_all = sel
 			.run_all
@@ -535,7 +535,7 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config), Graph::build(&hs, config));
+	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes)?;
 	if let Some(reason) = &sel.run_all {
@@ -608,7 +608,7 @@ fn replay(
 
 	let t = Instant::now();
 	let mut base = engine.snapshot(&first.1)?;
-	let mut bg = Graph::build(&base, config);
+	let mut bg = Graph::build(&base, config)?;
 	eprintln!(
 		"initial snapshot: {} files analyzed in {} ms",
 		engine.analyzed,
@@ -626,7 +626,7 @@ fn replay(
 		let t = Instant::now();
 		let changes = engine.snapshots.changes(parent, sha)?;
 		let head = engine.apply(&base, &changes)?;
-		let hg = Graph::build(&head, config);
+		let hg = Graph::build(&head, config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes)?;
 		step_ms += t.elapsed().as_millis();
 		let touches_modules = changes.iter().any(|c| config.role(&c.path).is_module());
