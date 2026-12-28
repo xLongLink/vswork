@@ -1,42 +1,61 @@
-name: VSWork release
+name: Release
+
 on:
   push:
-    tags: ['v*']
-  workflow_dispatch:
-    inputs:
-      windows_only:
-        type: boolean
-        default: false
-      source:
-        type: string
-      publish_tag:
-        description: Rebuild and publish an existing release tag
-        type: string
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 permissions:
   contents: read
+
 env:
   IMAGE: ghcr.io/xlonglink/vswork
   DPKG_DEB_COMPRESSOR_TYPE: zstd
   DPKG_DEB_COMPRESSOR_LEVEL: '10'
   ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
 jobs:
-  regression:
-    if: ${{ !inputs.windows_only }}
-    uses: ./.github/workflows/checks.yml
-    with:
-      revision: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-  build:
-    if: ${{ !inputs.windows_only }}
+  validate:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify stable release tag and commit
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD "origin/$DEFAULT_BRANCH"
+
+  tests:
+    needs: validate
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: validate
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - &setup-bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
-      - uses: actions/cache/restore@v4
+      - &restore-artcraft
+        uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz
           key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
@@ -47,9 +66,7 @@ jobs:
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
           bash src/artcraft/build/install.sh ../VSCode-linux-x64/resources/app
-          VSWORK_VERSION="${RELEASE_TAG#v}" bash build/scripts/vswork-deb.sh
-        env:
-          RELEASE_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '0' }}
+          VSWORK_VERSION="${GITHUB_REF_NAME#v}" bash build/scripts/vswork-deb.sh
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
@@ -57,7 +74,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
   server:
-    if: ${{ !inputs.windows_only }}
+    needs: tests
     permissions:
       contents: read
       packages: write
@@ -67,16 +84,9 @@ jobs:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version-file: package.json
-      - uses: actions/cache/restore@v4
-        with:
-          path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
+      - *checkout
+      - *setup-bun
+      - *restore-artcraft
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev pigz
@@ -85,7 +95,7 @@ jobs:
           target="vscode-reh-web-linux-$(bun -p process.arch)"
           VSCODE_NO_SOURCEMAP=1 bun run task "$target-min"
           bash src/artcraft/build/install.sh "../$target"
-          GITHUB_REF_NAME="$RELEASE_TAG" bash build/scripts/vswork-server.sh
+          bash build/scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
           (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')
@@ -95,22 +105,18 @@ jobs:
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsSL -c cookies 'http://127.0.0.1:8080/?tkn=smoke-test' -o editor.html
           grep -q 'vscode-workbench' editor.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = 403
-        env:
-          RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
       - uses: actions/upload-artifact@v4
         with:
           name: release-server-${{ runner.arch }}
           path: dist/*
           compression-level: 0
-      - if: github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)
-        run: |
+      - run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           tag="$IMAGE:$GITHUB_RUN_ID-$(dpkg --print-architecture)"
           docker tag vswork:test "$tag"
           docker push "$tag"
   publish:
-    needs: [regression, build, server]
-    if: github.event_name == 'push' || inputs.publish_tag != ''
+    needs: [tests, build, server]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -122,29 +128,11 @@ jobs:
           path: dist
           merge-multiple: true
       - run: |
-          GITHUB_REF_NAME="$RELEASE_TAG"
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for file in VSWork-linux-amd64.deb VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
+          for file in VSWork-win-x64.exe VSWork-mac-arm64.dmg VSWork-linux-amd64.deb VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
           docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_RUN_ID-amd64" "$IMAGE:$GITHUB_RUN_ID-arm64"
           (cd dist && sha256sum VSWork-* > SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --generate-notes --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
-
-  native:
-    needs: publish
-    if: ${{ !cancelled() && (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && (!inputs.publish_tag || inputs.windows_only))) }}
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || '["windows-2025","macos-26"]') }}
-    uses: ./.github/workflows/desktop.yml
-    with:
-      os: ${{ matrix.os }}
-      source: ${{ inputs.source || github.sha }}
-      publish_tag: ${{ !inputs.windows_only && (inputs.publish_tag || (github.event_name == 'push' && github.ref_name)) || '' }}

@@ -10,9 +10,9 @@ inputs:
   suite:
     required: true
     description: Test suite or cache to prepare
-  electron:
+  electron-key:
     required: true
-    description: Electron version
+    description: Electron runtime cache key from dependency preparation
 runs:
   using: composite
   steps:
@@ -52,7 +52,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: .build/electron
-        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ inputs.electron }}-${{ hashFiles('bun.lock', 'product.json') }}
+        key: ${{ inputs.electron-key }}
     - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
       shell: bash
       run: bun run electron

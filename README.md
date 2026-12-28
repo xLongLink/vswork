@@ -8,7 +8,7 @@ One editor that can **open and edit any file**.
 
 
 [![Latest release](https://img.shields.io/github/v/release/xLongLink/vswork)](https://github.com/xLongLink/vswork/releases/latest)
-[![Checks](https://github.com/xLongLink/vswork/actions/workflows/checks.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/checks.yml)
+[![Tests](https://github.com/xLongLink/vswork/actions/workflows/tests.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/tests.yml)
 [![Container](https://img.shields.io/badge/ghcr.io-vswork-285eb9)](https://github.com/xLongLink/vswork/pkgs/container/vswork)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 

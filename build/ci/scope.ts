@@ -14,7 +14,7 @@ export function selectSuites(changed: string[]) {
   const paths = changed.filter(
     (file) =>
       !docs.test(file) &&
-      (!workflow.test(file) || file === ".github/workflows/checks.yml"),
+      (!workflow.test(file) || file === ".github/workflows/tests.yml"),
   );
   const lightweight = changed.length > 0 && paths.length === 0;
   const components = new Set<string>();
