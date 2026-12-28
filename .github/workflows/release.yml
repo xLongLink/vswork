@@ -62,7 +62,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
           GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 bun run setup
-          VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
+          VSCODE_NO_SOURCEMAP=1 bun run package
           mkdir dist
           bash src/artcraft/build/install.sh ../VSCode-linux-x64/resources/app
           VSWORK_VERSION="${GITHUB_REF_NAME#v}" bash build/scripts/vswork-deb.sh
@@ -92,7 +92,7 @@ jobs:
           # The separate remote install builds these modules for Node.js, not Electron.
           GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun run setup
           target="vscode-reh-web-linux-$(bun -p process.arch)"
-          VSCODE_NO_SOURCEMAP=1 bun run task "$target-min"
+          VSCODE_NO_SOURCEMAP=1 bun run --cwd src/server package:web
           bash src/artcraft/build/install.sh "../$target"
           bash build/scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb

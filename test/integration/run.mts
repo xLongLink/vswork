@@ -288,7 +288,7 @@ async function main() {
     if (code || onlyNode || fileFilter) return code;
   }
   if (remote && !positional.length) {
-    const code = await run([bun, "run", "task", "node"]);
+    const code = await run([bun, "run", "--cwd", "src/server", "node"]);
     if (code) return code;
   }
   if (!built && (parallel || (!remote && selected.some((s) => s.cli)))) {

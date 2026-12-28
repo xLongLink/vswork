@@ -56,7 +56,7 @@ async function emitClient() {
   );
 }
 
-export async function compileClient() {
+async function compileClient() {
   if (os.totalmem() < 4_000_000_000) {
     throw new Error("compilation requires 4GB of RAM");
   }
@@ -68,13 +68,10 @@ export async function compileClient() {
   await Promise.all([emitClient(), runTypeScript(project, "compile-src")]);
 }
 
-export const checkMonaco = () =>
-  runTypeScript(path.resolve("build/config/tsconfig.monaco.json"), "monaco");
-
 if (import.meta.main) {
   Promise.all([
     compileClient(),
-    checkMonaco(),
+    runTypeScript(path.resolve("build/config/tsconfig.monaco.json"), "monaco"),
     buildExtensions("compile"),
   ]).catch((error) => {
     console.error(error);

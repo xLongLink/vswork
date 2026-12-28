@@ -8,7 +8,6 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { materializeNpmPackageVersion } from "../../../build/lib/npmPackage.ts";
 import { watchBuild } from "../../../build/lib/watchBuild.ts";
-import * as task from "../../../build/lib/task.ts";
 
 const cli = path.resolve(import.meta.dirname, "..");
 const openssl = path.join(cli, "openssl", "package");
@@ -58,7 +57,4 @@ const watchCli = () => watchBuild(path.join(cli, "src"), compileCli);
 
 if (import.meta.main) {
   await (process.argv.includes("--watch") ? watchCli() : compileCli());
-} else {
-  task.task("compile-cli", compileCli);
-  task.task("watch-cli", watchCli);
 }

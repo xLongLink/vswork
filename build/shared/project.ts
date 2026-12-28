@@ -76,5 +76,9 @@ export async function packageTask(
   process.chdir(root);
   const task = await import("../lib/task.ts");
   await register();
-  await task.run([name]);
+  if (name === "--list") {
+    console.log([...task.names()].sort().join("\n"));
+    return;
+  }
+  await task.run(name);
 }

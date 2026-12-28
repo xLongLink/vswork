@@ -7,25 +7,12 @@ import { through } from "./streams.ts";
 import fs from "fs";
 import { UTF8_BOM } from "../shared/transpile.ts";
 import path from "path";
-import {
-  watchClient,
-  watchProposals,
-  watchExtensionPoints,
-  watchCodicons,
-} from "../shared/watchClient.ts";
 import * as nls from "./nls.ts";
 import { createReporter } from "./reporter.ts";
 import * as util from "./util.ts";
 import { BuildFile as File } from "./buildFiles.ts";
-import * as task from "./task.ts";
 import ts from "typescript";
 import * as tsb from "./tsb/index.ts";
-import {
-  checkApiProposalNames,
-  writeApiProposalNames,
-} from "./apiProposalNames.ts";
-import { writeExtensionPointNames } from "./extractExtensionPoints.ts";
-import { copyCodicons } from "./prepareClient.ts";
 
 const reporter = createReporter();
 
@@ -111,46 +98,3 @@ export function createEditorCompile(src: string) {
   }
   return pipeline;
 }
-
-export const watchTypeCheckTask = task.define(
-  "watch-typecheck-src",
-  watchClient,
-);
-
-export const checkApiProposalNamesTask = task.define(
-  "check-api-proposal-names",
-  async () => {
-    checkApiProposalNames(process.cwd());
-  },
-);
-
-export const compileApiProposalNamesTask = task.define(
-  "compile-api-proposal-names",
-  async () => {
-    writeApiProposalNames();
-  },
-);
-
-export const compileExtensionPointNamesTask = task.define(
-  "compile-extension-point-names",
-  async () => {
-    writeExtensionPointNames();
-  },
-);
-
-export const watchExtensionPointNamesTask = task.define(
-  "watch-extension-point-names",
-  watchExtensionPoints,
-);
-export const watchApiProposalNamesTask = task.define(
-  "watch-api-proposal-names",
-  watchProposals,
-);
-
-export const copyCodiconsTask = task.define("copy-codicons", async () => {
-  copyCodicons();
-});
-task.task(copyCodiconsTask);
-
-export const watchCodiconsTask = task.define("watch-codicons", watchCodicons);
-task.task(watchCodiconsTask);

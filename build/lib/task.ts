@@ -25,8 +25,8 @@ export function get(name: string) {
   return action;
 }
 
-export async function run(names: string[]) {
-  await Promise.all(names.map(get).map(execute));
+export function run(name: string) {
+  return execute(get(name));
 }
 
 export function task(name: string, fn: Task): Task;

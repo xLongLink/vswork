@@ -26,7 +26,6 @@ import { applyMonacoConditionals } from "../../../build/lib/monacoConditionals.t
 import * as compilation from "../../../build/lib/compilation.ts";
 import * as monacoapi from "../../../build/lib/monaco-api.ts";
 import * as fs from "fs";
-import { checkMonaco } from "@vswork/build/compile";
 import monacoPackage from "../packaging/package.json" with { type: "json" };
 import rootPackage from "../../../package.json" with { type: "json" };
 
@@ -262,14 +261,12 @@ task.task(
       normalizedCurrentEnums !== normalizedGeneratedEnums
     ) {
       throw new Error(
-        "Monaco declarations are no longer up to date. Run `bun run task monacodts` and commit the generated files.",
+        "Monaco declarations are no longer up to date. Run `bun run --cwd src/editor package monacodts` and commit the generated files.",
       );
     }
     return Promise.resolve(true);
   }),
 );
-
-export const monacoTypecheckTask = task.define("monaco-typecheck", checkMonaco);
 
 /**
  * Sets a field on an object only if it's not already set, otherwise throws an error
