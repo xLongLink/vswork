@@ -268,10 +268,10 @@ interface IExtensionManifest {
  * Loosely based on `getExtensionKind` from `src/workbench/src/services/extensions/common/extensionManifestPropertiesService.ts`
  */
 export function isWebExtension(manifest: IExtensionManifest): boolean {
-  if (Boolean(manifest.browser)) {
+  if (manifest.browser) {
     return true;
   }
-  if (Boolean(manifest.main)) {
+  if (manifest.main) {
     return false;
   }
   // neither browser nor main

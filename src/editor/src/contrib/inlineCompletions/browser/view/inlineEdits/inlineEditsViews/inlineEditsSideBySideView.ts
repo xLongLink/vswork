@@ -136,7 +136,7 @@ export class InlineEditsSideBySideView
     super();
     this._editorObs = observableCodeEditor(this._editor);
     this._display = derived(this, (reader) =>
-      !!this._uiState.read(reader) ? "block" : "none",
+      this._uiState.read(reader) ? "block" : "none",
     );
     this.previewRef = n.ref<HTMLDivElement>();
     const separatorWidthObs = this._uiState.map((s) =>

@@ -833,7 +833,7 @@ export class NativeLocalProcessExtensionHost
   }
 
   public async enableInspectPort(): Promise<boolean> {
-    if (!!this._inspectListener) {
+    if (this._inspectListener) {
       return true;
     }
 

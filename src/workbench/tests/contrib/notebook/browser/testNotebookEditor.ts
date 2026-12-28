@@ -809,7 +809,7 @@ export function createNotebookCellList(
     disposeTemplate() {},
   };
 
-  const notebookOptions = !!viewContext
+  const notebookOptions = viewContext
     ? viewContext.notebookOptions
     : disposables.add(
         new NotebookOptions(

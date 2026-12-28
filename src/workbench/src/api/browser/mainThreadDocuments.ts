@@ -459,10 +459,7 @@ export class MainThreadDocuments
       // don't create a new file ontop of an existing file
       return Promise.reject(new Error("file already exists"));
     }
-    return await this._doCreateUntitled(
-      Boolean(uri.path) ? uri : undefined,
-      options,
-    );
+    return await this._doCreateUntitled(uri.path ? uri : undefined, options);
   }
 
   private async _doCreateUntitled(

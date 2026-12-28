@@ -1647,5 +1647,5 @@ function getChatFocusKeybindingLabel(
         ?.getAriaLabel();
     }
   }
-  return !!kb ? ` (${kb})` : fallback;
+  return kb ? ` (${kb})` : fallback;
 }

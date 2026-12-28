@@ -393,7 +393,7 @@ export class InlineChatController implements IEditorContribution {
       // if so, update the location and use the notebook specific widget
       const notebookEditor =
         this.#notebookEditorService.getNotebookForPossibleCell(this.#editor);
-      if (!!notebookEditor) {
+      if (notebookEditor) {
         location.location = ChatAgentLocation.Notebook;
         if (notebookAgentConfig.get()) {
           location.resolveData = () => {

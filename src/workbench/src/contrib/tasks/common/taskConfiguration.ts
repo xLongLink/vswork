@@ -1276,7 +1276,7 @@ namespace CommandConfiguration {
     ) {
       runtime = Tasks.RuntimeType.Shell;
     } else if (config.isShellCommand !== undefined) {
-      runtime = !!config.isShellCommand
+      runtime = config.isShellCommand
         ? Tasks.RuntimeType.Shell
         : Tasks.RuntimeType.Process;
     }

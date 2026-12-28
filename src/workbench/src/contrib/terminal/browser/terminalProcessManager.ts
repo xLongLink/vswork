@@ -472,7 +472,7 @@ export class TerminalProcessManager
       // they're connected to the remote.
       this.userHome = this._pathService.resolvedUserHome?.fsPath;
       this.os = OS;
-      if (!!this.remoteAuthority) {
+      if (this.remoteAuthority) {
         const userHomeUri = await this._pathService.userHome();
         this.userHome = userHomeUri.path;
         const remoteEnv = await this._remoteAgentService.getEnvironment();
@@ -1047,7 +1047,7 @@ export class TerminalProcessManager
 
   async getBackendOS(): Promise<OperatingSystem> {
     let os = OS;
-    if (!!this.remoteAuthority) {
+    if (this.remoteAuthority) {
       const remoteEnv = await this._remoteAgentService.getEnvironment();
       if (!remoteEnv) {
         throw new Error(

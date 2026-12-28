@@ -145,10 +145,8 @@ function canShowQuickSuggest(
   configurationService: IConfigurationService,
 ): boolean {
   if (
-    !Boolean(
-      contextKeyService.getContextKeyValue(
-        InlineCompletionContextKeys.inlineSuggestionVisible.key,
-      ),
+    !contextKeyService.getContextKeyValue(
+      InlineCompletionContextKeys.inlineSuggestionVisible.key,
     )
   ) {
     // Allow if there is no inline suggestion.
@@ -168,9 +166,7 @@ function canShowSuggestOnTriggerCharacters(
   contextKeyService: IContextKeyService,
   configurationService: IConfigurationService,
 ): boolean {
-  if (
-    !Boolean(contextKeyService.getContextKeyValue("inlineSuggestionVisible"))
-  ) {
+  if (!contextKeyService.getContextKeyValue("inlineSuggestionVisible")) {
     // Allow if there is no inline suggestion.
     return true;
   }

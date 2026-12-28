@@ -114,7 +114,7 @@ export class CellDiagnostics
         !handled.has(e.cellHandle)
       ) {
         handled.add(e.cellHandle);
-        if (!!e.changed) {
+        if (e.changed) {
           // cell is running
           this.clear(e.cellHandle);
         } else {

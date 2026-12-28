@@ -1243,7 +1243,7 @@ CommandsRegistry.registerCommand({
           }
         })(
           {
-            muteMessage: !Boolean(noResultsMessage),
+            muteMessage: !noResultsMessage,
             openInPeek: Boolean(openInPeek),
             openToSide: false,
           },

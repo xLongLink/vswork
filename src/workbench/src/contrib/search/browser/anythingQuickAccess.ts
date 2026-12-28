@@ -1700,7 +1700,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
       description = fileSearchDelegate?.getItemDescription
         ? fileSearchDelegate.getItemDescription(resource)
         : this.labelService.getUriLabel(
-            !!customLabel ? resource : dirname(resource),
+            customLabel ? resource : dirname(resource),
             { relative: true },
           );
       isDirty =

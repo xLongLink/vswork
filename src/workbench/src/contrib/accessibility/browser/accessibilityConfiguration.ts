@@ -1586,28 +1586,28 @@ Registry.as<IConfigurationMigrationRegistry>(
       const debouncePositionChanges =
         getDebouncePositionChangesFromConfig(accessor);
       const result: [key: string, { value: any }][] = [];
-      if (!!volume) {
+      if (volume) {
         result.push(["accessibility.signalOptions.volume", { value: volume }]);
       }
-      if (!!delayGeneral) {
+      if (delayGeneral) {
         result.push([
           "accessibility.signalOptions.experimental.delays.general",
           { value: delayGeneral },
         ]);
       }
-      if (!!delayError) {
+      if (delayError) {
         result.push([
           "accessibility.signalOptions.experimental.delays.errorAtPosition",
           { value: delayError },
         ]);
       }
-      if (!!delayWarning) {
+      if (delayWarning) {
         result.push([
           "accessibility.signalOptions.experimental.delays.warningAtPosition",
           { value: delayWarning },
         ]);
       }
-      if (!!debouncePositionChanges) {
+      if (debouncePositionChanges) {
         result.push([
           "accessibility.signalOptions.debouncePositionChanges",
           { value: debouncePositionChanges },

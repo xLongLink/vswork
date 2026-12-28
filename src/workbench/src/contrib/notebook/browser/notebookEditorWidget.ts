@@ -3796,7 +3796,7 @@ export class NotebookEditorWidget
       this._list.webviewElement.domNode.style.top,
       10,
     );
-    const top = !!webviewTop ? 0 - webviewTop : 0;
+    const top = webviewTop ? 0 - webviewTop : 0;
 
     const cellTop = this._list.getCellViewScrollTop(cell);
     await this._webview.showMarkupPreview({
@@ -3904,7 +3904,7 @@ export class NotebookEditorWidget
           this._list.webviewElement.domNode.style.top,
           10,
         );
-        const top = !!webviewTop ? 0 - webviewTop : 0;
+        const top = webviewTop ? 0 - webviewTop : 0;
 
         const cellTop = this._list.getCellViewScrollTop(cell) + top;
 
@@ -4016,7 +4016,7 @@ export class NotebookEditorWidget
           this._list.webviewElement.domNode.style.top,
           10,
         );
-        const top = !!webviewTop ? 0 - webviewTop : 0;
+        const top = webviewTop ? 0 - webviewTop : 0;
 
         const cellTop = this._list.getCellViewScrollTop(cell) + top;
         this._webview.updateOutput(
@@ -4119,7 +4119,7 @@ export class NotebookEditorWidget
       this._list.webviewElement.domNode.style.top,
       10,
     );
-    const top = !!webviewTop ? 0 - webviewTop : 0;
+    const top = webviewTop ? 0 - webviewTop : 0;
 
     const updateItems: IDisplayOutputLayoutUpdateRequest[] = [];
     const removedItems: ICellOutputViewModel[] = [];
