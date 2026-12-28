@@ -6,18 +6,17 @@
 //! Snapshots at arbitrary commits, change detection between two snapshots, and test selection.
 
 use std::collections::HashSet;
-use std::sync::Arc;
 
 use anyhow::Result;
 use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::analyze::{ExportTarget, FileFacts, analyze, name_ids};
+use crate::analyze::analyze;
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
-use crate::graph::{Entry, Graph, Snapshot};
+use crate::graph::{Entry, Graph, Snapshot, Store};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
@@ -102,7 +101,6 @@ struct Harness {
 	file: usize,
 	runner: String,
 	names: Vec<String>,
-	exports: Vec<(String, Option<u32>)>,
 }
 
 /// The modules that the test runners load into every test run, or that serve requests of the
@@ -140,22 +138,10 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 				.iter()
 				.flat_map(|&i| runners[i].1.iter().map(u64::to_string))
 				.collect();
-			let mut exports = Vec::new();
-			if let Some(facts) = &snap.entries[file].facts {
-				let ids = name_ids(facts.exports.iter().map(|(name, _)| name.as_str()))?;
-				for ((_, target), id) in facts.exports.iter().zip(ids) {
-					let local = match target {
-						ExportTarget::Local(d) => Some(*d),
-						_ => None,
-					};
-					exports.push((id.to_string(), local));
-				}
-			}
 			Ok(Harness {
 				file,
 				runner,
 				names,
-				exports,
 			})
 		})
 		.collect()
@@ -164,16 +150,16 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 pub struct Engine<'c> {
 	pub snapshots: Snapshots,
 	pub config: &'c Config,
-	facts: Vec<Arc<FileFacts>>,
+	pub store: Store,
 }
 
 impl<'c> Engine<'c> {
-	pub fn new(snapshots: Snapshots, config: &'c Config) -> Self {
-		Self {
+	pub fn new(snapshots: Snapshots, config: &'c Config) -> Result<Self> {
+		Ok(Self {
 			snapshots,
 			config,
-			facts: Vec::new(),
-		}
+			store: Store::new()?,
+		})
 	}
 
 	pub fn snapshot(&mut self, rev: &str) -> Result<Snapshot> {
@@ -191,7 +177,7 @@ impl<'c> Engine<'c> {
 				path: path.into(),
 				oid: oid.into(),
 				class,
-				facts: None,
+				slot: None,
 			})
 			.collect();
 		let mut snap = Snapshot { entries };
@@ -219,7 +205,7 @@ impl<'c> Engine<'c> {
 	}
 
 	pub fn analyzed(&self) -> usize {
-		self.facts.len()
+		self.store.len
 	}
 
 	fn fill(&mut self, snap: &mut Snapshot) -> Result<()> {
@@ -251,19 +237,19 @@ impl<'c> Engine<'c> {
 				.map(|(i, data)| -> Result<_> {
 					let facts =
 						analyze(&modules[i].path, &String::from_utf8_lossy(&data?), config)?;
-					Ok((i, Arc::new(facts)))
+					Ok((i, facts))
 				})
 				.collect::<Result<_>>()?;
 			results.sort_unstable_by_key(|(i, _)| *i);
-			self.facts
-				.extend(results.into_iter().map(|(_, facts)| facts));
+			let facts: Vec<_> = results.into_iter().map(|(_, facts)| facts).collect();
+			self.store.append(&facts)?;
 		}
 		anyhow::ensure!(
 			modules.len() == batch.indices.len(),
 			"incomplete analysis batch"
 		);
 		for (entry, slot) in modules.into_iter().zip(batch.indices) {
-			entry.facts = Some(self.facts[slot].clone());
+			entry.slot = Some(slot);
 		}
 		Ok(())
 	}
@@ -305,10 +291,8 @@ fn select(
 ) -> Result<Selection> {
 	#[derive(Deserialize)]
 	enum Request {
-		Readers(Vec<(String, bool)>),
 		Dependencies(Vec<String>),
 		Harness(bool, Vec<u32>),
-		Base(Vec<u32>, Vec<u32>),
 		Done(Box<Selection>),
 	}
 	let mut files = Vec::with_capacity(changes.len());
@@ -319,46 +303,20 @@ fn select(
 		let before = bi.map(|i| &base.entries[i]);
 		let after = hi.map(|i| &head.entries[i]);
 		let class = after.or(before).map(|e| &e.class);
-		let module = |entry: Option<&Entry>| entry.is_some_and(|e| e.class.role.is_module());
-		let side = |graph: &Graph, file: Option<usize>, entry: Option<&Entry>| {
-			let range = file.map(|i| graph.file_nodes(i)).unwrap_or_default();
-			json!({
-				"file": file, "start": range.start, "end": range.end,
-				"module": module(entry)
-			})
-		};
-		let delta = match (
-			bi,
-			hi,
-			before.and_then(|e| e.facts.as_deref()),
-			after.and_then(|e| e.facts.as_deref()),
-		) {
-			(Some(bi), Some(hi), Some(bf), Some(hf)) => {
-				Some(hg.changes(hi, hf, bg, bi, bf, explain)?)
-			}
-			_ => None,
-		};
 		files.push(json!({
 			"path": path,
 			"all": class.and_then(|c| c.all.as_deref()),
 			"integration": class.and_then(|c| c.integration.as_deref()),
-			"base": side(bg, bi, before), "head": side(hg, hi, after), "changes": delta
+			"base": bi, "head": hi
 		}));
 	}
-	let error = head
-		.entries
-		.iter()
-		.chain(&base.entries)
-		.find(|e| e.facts.as_ref().is_some_and(|f| f.error));
 	let mut request = json!({
 		"kind": "select", "files": files, "explain": explain,
-		"parseError": error.map(|e| e.path.as_ref()),
+		"previous": bg.summary.id,
 		"injectedGlobals": config.settings.injected_globals,
-		"base": {"packages": bg.summary.packages, "globals": bg.summary.globals}
 	});
 	loop {
 		let result = match hg.query::<Request>(request)? {
-			Request::Readers(paths) => bg.query(json!({"kind": "readers", "paths": paths}))?,
 			Request::Dependencies(scripts) => {
 				let scripts: Vec<_> = scripts.iter().map(String::as_str).collect();
 				json!(dependency_impact(config, read, head, changes, &scripts)?)
@@ -367,9 +325,6 @@ fn select(
 				let (snap, graph) = if current { (head, hg) } else { (base, bg) };
 				let modules = harness_modules(config, snap, read)?;
 				graph.query(json!({"kind": "harness", "seeds": seeds, "modules": modules}))?
-			}
-			Request::Base(seeds, files) => {
-				bg.query(json!({"kind": "selected", "seeds": seeds, "files": files}))?
 			}
 			Request::Done(selection) => return Ok(*selection),
 		};
@@ -394,7 +349,16 @@ mod tests {
 			.decl
 	}
 
-	fn snapshot(files: &[(&str, &str)]) -> Snapshot {
+	fn snapshot(store: &mut Store, files: &[(&str, &str)]) -> Snapshot {
+		snapshot_with(store, files, |_| {})
+	}
+
+	fn snapshot_with(
+		store: &mut Store,
+		files: &[(&str, &str)],
+		mut edit: impl FnMut(&mut crate::analyze::FileFacts),
+	) -> Snapshot {
+		let mut facts = Vec::new();
 		let config = for_tests();
 		let classes = config
 			.classify(&files.iter().map(|(p, _)| *p).collect::<Vec<_>>())
@@ -408,12 +372,17 @@ mod tests {
 					path: (*path).into(),
 					oid: (*content).into(),
 					class,
-					facts: role
-						.is_module()
-						.then(|| Arc::new(analyze(path, content, config).unwrap())),
+					slot: role.is_module().then(|| {
+						let slot = store.len + facts.len();
+						let mut module = analyze(path, content, config).unwrap();
+						edit(&mut module);
+						facts.push(module);
+						slot
+					}),
 				}
 			})
 			.collect();
+		store.append(&facts).unwrap();
 		entries.sort_by(|a, b| a.path.cmp(&b.path));
 		Snapshot { entries }
 	}
@@ -421,10 +390,11 @@ mod tests {
 	/// The selection for the change from `base` to `head`.
 	fn selection(base: &[(&str, &str)], head: &[(&str, &str)]) -> Selection {
 		let config = for_tests();
-		let (bs, hs) = (snapshot(base), snapshot(head));
+		let mut store = Store::new().unwrap();
+		let (bs, hs) = (snapshot(&mut store, base), snapshot(&mut store, head));
 		let (bg, hg) = (
-			Graph::build(&bs, config).unwrap(),
-			Graph::build(&hs, config).unwrap(),
+			store.build(&bs, config).unwrap(),
+			store.build(&hs, config).unwrap(),
 		);
 		let mut paths: Vec<&str> = bs
 			.entries
@@ -1249,7 +1219,9 @@ mod tests {
 			(vec![test.0.to_owned()], vec![test.0.to_owned()])
 		);
 		// Strings that name no repository file are not packages either.
-		let graph = Graph::build(&snapshot(&[json("{}"), test]), for_tests()).unwrap();
+		let mut store = Store::new().unwrap();
+		let snap = snapshot(&mut store, &[json("{}"), test]);
+		let graph = store.build(&snap, for_tests()).unwrap();
 		assert!(!graph.summary.packages.contains_key("text"));
 	}
 
@@ -1805,21 +1777,25 @@ mod tests {
 
 	#[test]
 	fn module_loader_calls_depend_on_the_package() {
-		let snap = snapshot(&[
-			(
-				"src/app/lib.ts",
-				"export function load() { return loadModule('pkg-x', 'lib/x.js'); }\nexport function other() { return amd.loadModule('pkg-y', 'y.js'); }\n",
-			),
-			(
-				"src/app/test/a.test.ts",
-				"import { load } from '../lib.js';\ntest('a', () => load());\n",
-			),
-			(
-				"src/app/test/b.test.ts",
-				"import { other } from '../lib.js';\ntest('b', () => other());\n",
-			),
-		]);
-		let graph = Graph::build(&snap, for_tests()).unwrap();
+		let mut store = Store::new().unwrap();
+		let snap = snapshot(
+			&mut store,
+			&[
+				(
+					"src/app/lib.ts",
+					"export function load() { return loadModule('pkg-x', 'lib/x.js'); }\nexport function other() { return amd.loadModule('pkg-y', 'y.js'); }\n",
+				),
+				(
+					"src/app/test/a.test.ts",
+					"import { load } from '../lib.js';\ntest('a', () => load());\n",
+				),
+				(
+					"src/app/test/b.test.ts",
+					"import { other } from '../lib.js';\ntest('b', () => other());\n",
+				),
+			],
+		);
+		let graph = store.build(&snap, for_tests()).unwrap();
 		let tests_of = |package: &str| dependent_tests(&graph, graph.summary.packages[package]);
 		assert_eq!(
 			(tests_of("pkg-x"), tests_of("pkg-y")),
@@ -1916,39 +1892,72 @@ mod tests {
 	}
 
 	#[test]
-	fn distinct_method_names_survive_the_graph_worker_boundary() {
-		let mut snap = snapshot(&[
-			("src/app/lib.ts", "export class Service { send() {} }"),
-			(
-				"src/app/test/a.test.ts",
-				"import { Service } from '../lib.js'; new Service().send();",
-			),
-			(
-				"src/app/test/b.test.ts",
-				"import { Service } from '../lib.js'; new Service().other();",
-			),
-		]);
-		let mut seed = None;
-		for entry in &mut snap.entries {
-			for (i, decl) in Arc::make_mut(entry.facts.as_mut().unwrap())
-				.decls
-				.iter_mut()
-				.enumerate()
-			{
-				if decl.gate == name_id("send") {
-					decl.gate = u64::MAX;
-					seed = Some(i as u32);
+	fn cached_methods_keep_their_gates_when_the_base_class_changes() {
+		let mut store = Store::new().unwrap();
+		let mut method = None;
+		let mut snap = snapshot_with(
+			&mut store,
+			&[
+				("src/app/base.ts", "export { Base } from 'external';"),
+				(
+					"src/app/lib.ts",
+					"import { Base } from './base.js'; export class C extends Base { flush() {} }",
+				),
+				(
+					"src/app/test/a.test.ts",
+					"import { C } from '../lib.js'; test('a', () => new C());",
+				),
+			],
+			|facts| {
+				if let Some(i) = facts.decls.iter().position(|d| d.gate == name_id("flush")) {
+					method = Some(i as u32);
 				}
-				for id in &mut decl.uses {
-					if *id == name_id("send") {
-						*id = u64::MAX;
-					} else if *id == name_id("other") {
-						*id = u64::MAX - 2;
+			},
+		);
+		let external = store.build(&snap, for_tests()).unwrap();
+		let local = snapshot(&mut store, &[("src/app/base.ts", "export class Base {}")]);
+		snap.entries[0] = local.entries[0].clone();
+		let internal = store.build(&snap, for_tests()).unwrap();
+		let selected =
+			|graph: &Graph| dependent_tests(graph, graph.summary.base[1] + method.unwrap());
+		assert_eq!(selected(&external), ["src/app/test/a.test.ts"]);
+		assert!(selected(&internal).is_empty());
+	}
+
+	#[test]
+	fn distinct_method_names_survive_the_graph_worker_boundary() {
+		let mut store = Store::new().unwrap();
+		let mut seed = None;
+		let snap = snapshot_with(
+			&mut store,
+			&[
+				("src/app/lib.ts", "export class Service { send() {} }"),
+				(
+					"src/app/test/a.test.ts",
+					"import { Service } from '../lib.js'; new Service().send();",
+				),
+				(
+					"src/app/test/b.test.ts",
+					"import { Service } from '../lib.js'; new Service().other();",
+				),
+			],
+			|module| {
+				for (i, decl) in module.decls.iter_mut().enumerate() {
+					if decl.gate == name_id("send") {
+						decl.gate = u64::MAX;
+						seed = Some(i as u32);
+					}
+					for id in &mut decl.uses {
+						if *id == name_id("send") {
+							*id = u64::MAX;
+						} else if *id == name_id("other") {
+							*id = u64::MAX - 2;
+						}
 					}
 				}
-			}
-		}
-		let graph = Graph::build(&snap, for_tests()).unwrap();
+			},
+		);
+		let graph = store.build(&snap, for_tests()).unwrap();
 		assert_eq!(
 			dependent_tests(&graph, seed.unwrap()),
 			["src/app/test/a.test.ts"]
@@ -1964,15 +1973,17 @@ mod tests {
 		let lib = |body| ("src/app/lib.ts", body);
 		let base = [lib("export class Service { send() { return 1; } }\n"), test];
 		let head = [lib("export class Service { send() { return 2; } }\n"), test];
-		let (snap, seeds) = (snapshot(&head), selection(&base, &head).head_seeds);
-		let graph = Graph::build(&snap, for_tests()).unwrap();
+		let mut store = Store::new().unwrap();
+		let (snap, seeds) = (
+			snapshot(&mut store, &head),
+			selection(&base, &head).head_seeds,
+		);
+		let graph = store.build(&snap, for_tests()).unwrap();
 		let roots: Vec<u32> = graph
 			.file_nodes(snap.find(test.0).unwrap() as usize)
 			.collect();
 		let path = graph.path_from(&roots, &seeds).unwrap().unwrap();
-		let report = graph
-			.explain(&snap, test.0, None, true, &path, &[])
-			.unwrap();
+		let report = graph.explain(test.0, None, true, &path, &[]).unwrap();
 		assert_eq!(
 			report,
 			concat!(

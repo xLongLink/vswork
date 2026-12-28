@@ -12,6 +12,8 @@ export type ExportTarget = { Local?: number; Binding?: number; ReExport?: Named;
 export type Origin = 'External' | { Local?: string; Import?: Named };
 export type Heritage = 'External' | { Super?: Reference; Interface?: Named };
 interface Declaration {
+	key: string;
+	hash: string;
 	pinned: boolean;
 	children?: number[];
 	members?: [string, number][];
@@ -21,6 +23,9 @@ interface Declaration {
 	uses?: string[];
 }
 interface Facts {
+	tests: number;
+	path_segments: string[];
+	order: [string, number][];
 	error?: boolean;
 	decls: Declaration[];
 	specs: GraphSpec[];
@@ -90,7 +95,9 @@ function testDataFolders({ entries, tests }: SnapshotInput) {
 	return [...groups].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 }
 
-function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: ReturnType<typeof testDataFolders>, folderRoots: number[][]) {
+const nameId = (name: string) => (Bun.hash.xxHash3(Buffer.from(name)) | 1n).toString();
+
+function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 	const { entries, implicit } = input;
 	const facts = entries.map(([, module]) => module);
 	const { resolutions, packages: packageNames, reads: paths, dataDirs } = resolve(input);
@@ -304,8 +311,15 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: Return
 			}
 		}
 	}
-	for (const [i, [, folders]] of groups.entries()) {
-		const roots = folderRoots[i];
+	const groups = testDataFolders(input);
+	const byName = new Map(groups.map(([name]) => [nameId(name), [] as number[]]));
+	for (const [file, module] of facts.entries()) {
+		for (const segment of module?.path_segments ?? []) {
+			byName.get(segment)?.push(file);
+		}
+	}
+	for (const [name, folders] of groups) {
+		const roots = byName.get(nameId(name))!;
 		if (!roots.length) {
 			continue;
 		}
@@ -374,10 +388,12 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: Return
 			open.add(child);
 		}
 		for (const child of declarations[u]?.children ?? []) {
-			const decl = declarations[base[nodeFile[u]] + child]!;
+			const index = base[nodeFile[u]] + child;
+			const decl = declarations[index]!;
 			if (decl.gate) {
 				ungated++;
-				delete decl.gate;
+				// The same cached declaration can be gated in another graph.
+				declarations[index] = { ...decl, gate: undefined };
 			}
 		}
 	}
@@ -432,6 +448,8 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: Return
 	const units = input.tests.filter(([, role]) => role === 'UnitTest').length;
 	return {
 		summary,
+		facts,
+		parseError: entries.find(([, module]) => module?.error)?.[0],
 		reads,
 		computed,
 		forward,
@@ -455,18 +473,13 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: Return
 
 type Graph = ReturnType<typeof link>;
 type Step = [number, number | null];
-interface Revision {
-	decls: [string, string][];
-	order: [string, number][];
-}
-
-function compareRevisions(base: Revision, head: Revision, explain: boolean) {
-	const before = new Map(base.decls);
-	const after = new Map(head.decls);
+function compareRevisions(base: Facts, head: Facts, explain: boolean) {
+	const before = new Map(base.decls.map(d => [d.key, d.hash]));
+	const after = new Map(head.decls.map(d => [d.key, d.hash]));
 	const baseSeeds: number[] = [];
 	const headSeeds: number[] = [];
 	const names: string[] = [];
-	head.decls.forEach(([key, hash], i) => {
+	head.decls.forEach(({ key, hash }, i) => {
 		if (before.get(key) !== hash) {
 			headSeeds.push(i);
 			if (explain) {
@@ -474,7 +487,7 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 			}
 		}
 	});
-	base.decls.forEach(([key, hash], i) => {
+	base.decls.forEach(({ key, hash }, i) => {
 		if (after.get(key) !== hash) {
 			baseSeeds.push(i);
 			if (explain && !after.has(key)) {
@@ -483,7 +496,7 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 		}
 	});
 	// Ignore insertions and deletions when comparing relative evaluation order.
-	function common(a: Revision, b: Revision) {
+	function common(a: Facts, b: Facts) {
 		const ids = new Set(b.order.map(([id]) => id));
 		return a.order.filter(([id]) => ids.has(id));
 	}
@@ -536,9 +549,8 @@ interface ChangedFile {
 	path: string;
 	all: string | null;
 	integration: string | null;
-	base: FileSide;
-	head: FileSide;
-	changes: { headSeeds: number[]; baseSeeds: number[]; names: string[]; loadsChanged: boolean } | null;
+	base: number | null;
+	head: number | null;
 }
 
 interface FileSide {
@@ -552,9 +564,8 @@ interface SelectionInput {
 	kind: 'select';
 	files: ChangedFile[];
 	explain: boolean;
-	parseError: string | null;
+	previous: number;
 	injectedGlobals: [string, string][];
-	base: Pick<Graph['summary'], 'packages' | 'globals'>;
 }
 
 interface Dependencies {
@@ -574,7 +585,6 @@ interface Harness {
 	file: number;
 	runner: string;
 	names: string[];
-	exports: [id: string, local: number | null][];
 }
 
 function addFile(side: FileSide, readers: Readers, local: number[] | undefined, seeds: number[], files: number[]) {
@@ -598,10 +608,39 @@ function addFile(side: FileSide, readers: Readers, local: number[] | undefined, 
 	}
 }
 
+function side(graph: Graph, file: number | null): FileSide {
+	if (file === null) {
+		return { file, start: 0, end: 0, module: false };
+	}
+	const { base, fileEnd } = graph.summary;
+	return { file, start: base[file], end: base[file + 1] ?? fileEnd, module: graph.facts[file] !== null };
+}
+
+function moduleChanges(previous: Graph, index: number | null, graph: Graph, file: number | null, explain: boolean) {
+	if (index === null || file === null) {
+		return;
+	}
+	const base = previous.facts[index],
+		head = graph.facts[file];
+	if (!base || !head) {
+		return;
+	}
+	const changes = compareRevisions(base, head, explain);
+	const before = effectSequence(previous, index);
+	const effects = effectSequence(graph, file);
+	const loadsChanged = effects.length !== before.length || effects.some(([pkg, name], i) => pkg !== before[i][0] || name !== before[i][1]);
+	if (loadsChanged) {
+		changes.baseSeeds.push(0);
+		changes.headSeeds.push(0);
+	}
+	return { ...changes, loadsChanged };
+}
+
 // Yield only for data outside this graph. Harness queries can use this graph while selection is suspended.
 function* selectTests(
 	graph: Graph,
 	input: SelectionInput,
+	previous: LinkedGraph,
 	selected: (seeds: number[], files: number[]) => SelectedFiles
 ): Generator<unknown, unknown, unknown> {
 	const headSeeds: number[] = [];
@@ -612,12 +651,14 @@ function* selectTests(
 	let runAllIntegration: string | null = null;
 	const paths = new Set<string>();
 	const scripts: string[] = [];
-	const lookups: ReadPath[] = input.files.map(({ path, base, head }) => [path, !base.module && !head.module]);
-	const previous = (yield { Readers: lookups }) as Readers[];
-	for (const [i, { path, base, head, changes, all, integration }] of input.files.entries()) {
+	for (const { path, base: bi, head: hi, all, integration } of input.files) {
+		const base = side(previous.graph, bi),
+			head = side(graph, hi);
+		const lookup: ReadPath = [path, !base.module && !head.module];
+		const changes = moduleChanges(previous.graph, bi, graph, hi, input.explain);
 		paths.add(path);
-		addFile(head, readers(graph, lookups[i]), changes?.headSeeds, headSeeds, headFiles);
-		addFile(base, previous[i], changes?.baseSeeds, baseSeeds, baseFiles);
+		addFile(head, readers(graph, lookup), changes?.headSeeds, headSeeds, headFiles);
+		addFile(base, readers(previous.graph, lookup), changes?.baseSeeds, baseSeeds, baseFiles);
 		if (all !== null) {
 			runAll ??= `${all} (${path})`;
 		}
@@ -639,8 +680,9 @@ function* selectTests(
 		}
 	}
 	const headFileSeeds = headSeeds.length;
-	if (input.parseError !== null) {
-		runAll ??= `parse error (${input.parseError})`;
+	const parseError = graph.parseError ?? previous.graph.parseError;
+	if (parseError !== undefined) {
+		runAll ??= `parse error (${parseError})`;
 	}
 	let deps: Dependencies | null = null;
 	if (paths.has('package.json') || paths.has('package-lock.json') || (runAll === null && scripts.length)) {
@@ -650,7 +692,7 @@ function* selectTests(
 	runAllIntegration ??= deps?.runAllIntegration ?? null;
 	function addNamed(kind: 'packages' | 'globals', name: string) {
 		const head = graph.summary[kind][name];
-		const base = input.base[kind][name];
+		const base = previous.graph.summary[kind][name];
 		if (typeof head === 'number') {
 			headSeeds.push(head);
 		}
@@ -673,7 +715,7 @@ function* selectTests(
 		runAll = (yield { Harness: [false, baseSeeds] }) as string | null;
 	}
 	const head = selected(headSeeds, headFiles);
-	const base = (yield { Base: [baseSeeds, baseFiles] }) as SelectedFiles;
+	const base = previous.selected(baseSeeds, baseFiles);
 	// Removed code can select surviving tests through the base graph.
 	const present = new Set(graph.paths);
 	function union(key: keyof SelectedFiles) {
@@ -699,12 +741,9 @@ type Query =
 	| SelectionInput
 	| { kind: 'resume'; result: unknown }
 	| { kind: 'selected'; seeds: number[]; files: number[] }
-	| { kind: 'replay'; tests: [file: number, count: number | null, all: boolean, runtime: boolean, selected: boolean][]; seeds: [number, string][] }
-	| { kind: 'readers'; paths: ReadPath[] }
-	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; keys: Record<number, string>; reads: ReadPath[] }
+	| { kind: 'replay'; tests: [file: number, count: number | null, all: boolean, runtime: boolean, selected: boolean][]; seeds: number[] }
+	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; reads: ReadPath[] }
 	| { kind: 'stats'; analyzeMs: number; linkMs: number; threads: number }
-	| { kind: 'changes'; explain: boolean; file: number; base: Revision; head: Revision; effects: [boolean, string][] }
-	| { kind: 'effects'; file: number }
 	| { kind: 'harness'; seeds: number[]; modules: Harness[] }
 	| { kind: 'path'; seeds: number[]; roots: number[] };
 
@@ -740,7 +779,11 @@ function replayWork(graph: Graph, { tests, seeds }: Extract<Query, { kind: 'repl
 	let hub: [string, number] | null = null;
 	if (decl / total > 0.05 && seeds.length) {
 		const { base, fileEnd, nodeFile } = graph.summary;
-		for (const [seed, key] of seeds) {
+		for (const seed of seeds) {
+			if (nodeFile[seed] >= graph.paths.length) {
+				continue;
+			}
+			const key = graph.declarations[seed]?.key ?? '<asset>';
 			const seen = reach(graph.reverse, [seed]);
 			let reached = 0;
 			for (const [file, count] of tests) {
@@ -756,7 +799,7 @@ function replayWork(graph: Graph, { tests, seeds }: Extract<Query, { kind: 'repl
 	return { total, fileAll, fileRuntime, decl, declTestFiles, declIntegrationTestFiles, hub, units: graph.units };
 }
 
-function explain(graph: Graph, { test, runAll, selected, path, keys, reads }: Extract<Query, { kind: 'why' }>) {
+function explain(graph: Graph, { test, runAll, selected, path, reads }: Extract<Query, { kind: 'why' }>) {
 	if (runAll !== null) {
 		return { Ok: `every unit test runs: ${runAll}` };
 	}
@@ -770,7 +813,8 @@ function explain(graph: Graph, { test, runAll, selected, path, keys, reads }: Ex
 	function label(node: number) {
 		const file = summary.nodeFile[node];
 		if (file < paths.length) {
-			return keys[node] === undefined ? paths[file] : `${paths[file]} :: ${keys[node]}`;
+			const key = graph.declarations[node]?.key;
+			return key === undefined ? paths[file] : `${paths[file]} :: ${key}`;
 		}
 		for (const [module, surface] of surfaces) {
 			if (surface === node) {
@@ -866,7 +910,12 @@ function effectSequence(graph: Graph, file: number) {
 	return result;
 }
 
-function queryGraph(graph: Graph) {
+interface LinkedGraph {
+	graph: Graph;
+	selected: (seeds: number[], files: number[]) => SelectedFiles;
+	query: (request: Query) => unknown;
+}
+function queryGraph(graph: Graph, graphs: Map<number, LinkedGraph>): LinkedGraph {
 	const {
 		summary: { nodeFile, base, fileEnd },
 		forward,
@@ -994,17 +1043,17 @@ function queryGraph(graph: Graph) {
 	function harnessReason(seeds: number[], modules: Harness[]) {
 		const { files } = dependents(seeds);
 		const targets = new Set(seeds);
-		for (const { file, runner, names, exports } of modules) {
+		for (const { file, runner, names } of modules) {
 			if (!files[file] || graph.modules[file] === undefined || tests.includes(file)) {
 				continue;
 			}
 			let roots: number[] = [];
 			const used = new Set(names);
-			for (const [id, local] of exports) {
-				if (!used.has(id)) {
+			for (const [name, { Local: local }] of graph.facts[file]!.exports) {
+				if (!used.has(nameId(name))) {
 					continue;
 				}
-				if (local === null) {
+				if (local === undefined) {
 					// A re-export can reach any declaration through the module surface.
 					roots = fileNodes(file);
 					break;
@@ -1026,45 +1075,31 @@ function queryGraph(graph: Graph) {
 		return { decl: dependentTests(seeds).map(path), fileAll: imports(graph.all), fileRuntime: imports(graph.runtime) };
 	}
 	let selection: ReturnType<typeof selectTests>;
-	return (query: Query) => {
+	function dispatch(query: Query) {
 		switch (query.kind) {
 			case 'replay':
 				return replayWork(graph, query);
 			case 'why':
 				return explain(graph, query);
-			case 'readers':
-				return query.paths.map(item => readers(graph, item));
 			case 'stats':
 				return stats(graph, query);
 			case 'select':
-				selection = selectTests(graph, query, selected);
+				selection = selectTests(graph, query, graphs.get(query.previous)!, selected);
 				return selection.next().value;
 			case 'resume':
 				return selection.next(query.result).value;
 			case 'selected':
 				return selected(query.seeds, query.files);
-			case 'changes': {
-				const changes = compareRevisions(query.base, query.head, query.explain);
-				const effects = effectSequence(graph, query.file);
-				const loadsChanged =
-					effects.length !== query.effects.length || effects.some(([pkg, name], i) => pkg !== query.effects[i][0] || name !== query.effects[i][1]);
-				if (loadsChanged) {
-					changes.baseSeeds.push(0);
-					changes.headSeeds.push(0);
-				}
-				return { ...changes, loadsChanged };
-			}
-			case 'effects':
-				return effectSequence(graph, query.file);
 			case 'path':
 				return search(query.roots, [], new Set(query.seeds), true);
 			case 'harness':
 				return harnessReason(query.seeds, query.modules);
 		}
-	};
+	}
+	return { graph, selected, query: dispatch };
 }
 
-// The first request contains the entire snapshot. Decode it once, even across many pipe reads.
+// A batch of facts may span many pipe reads.
 async function* requests() {
 	let chunks: Uint8Array[] = [];
 	for await (const chunk of Bun.stdin.stream()) {
@@ -1082,13 +1117,45 @@ async function* requests() {
 	}
 }
 
-async function readGraph(input: ReturnType<typeof requests>, resolve: typeof resolveGraph) {
-	const snapshot: SnapshotInput = (await input.next()).value;
-	const groups = testDataFolders(snapshot);
-	// Ask for matching module indices instead of transferring every cached path segment.
-	console.log(JSON.stringify(groups.map(([name]) => name)));
-	const roots: number[][] = (await input.next()).value;
-	return link(snapshot, resolve, groups, roots);
+type Request =
+	['store', Facts[]] | ['build', Omit<SnapshotInput, 'entries'> & { entries: [string, number | null][] }] | ['release', number] | ['query', number, Query];
+
+function session(resolve: typeof resolveGraph) {
+	const facts: Facts[] = [];
+	const graphs = new Map<number, LinkedGraph>();
+	let next = 0;
+	return (request: Request) => {
+		if (request[0] === 'store') {
+			for (const module of request[1]) {
+				facts.push(module);
+			}
+			return facts.length;
+		}
+		if (request[0] === 'build') {
+			const input = request[1];
+			const entries: SnapshotInput['entries'] = input.entries.map(([path, slot]) => {
+				if (slot !== null && !facts[slot]) {
+					throw new Error('Missing module facts for ' + path);
+				}
+				return [path, slot === null ? null : facts[slot]];
+			});
+			const graph = link({ ...input, entries }, resolve);
+			const id = next++;
+			graphs.set(id, queryGraph(graph, graphs));
+			return {
+				id,
+				base: graph.summary.base,
+				fileEnd: graph.summary.fileEnd,
+				packages: graph.summary.packages,
+				counts: graph.tests.map(f => graph.facts[f]!.tests)
+			};
+		}
+		if (request[0] === 'release') {
+			graphs.delete(request[1]);
+			return null;
+		}
+		return graphs.get(request[1])!.query(request[2]);
+	};
 }
 
 if (import.meta.main) {
@@ -1096,11 +1163,8 @@ if (import.meta.main) {
 	const { resolveGraph }: typeof import('./packageImpact.ts') = await import(
 		'data:application/typescript;base64,' + Buffer.from(process.env.RIPPLE_RESOLVER!).toString('base64')
 	);
-	const input = requests();
-	const graph = await readGraph(input, resolveGraph);
-	const query = queryGraph(graph);
-	console.log(JSON.stringify(graph.summary));
-	for await (const request of input) {
-		console.log(JSON.stringify(query(request)));
+	const handle = session(resolveGraph);
+	for await (const request of requests()) {
+		console.log(JSON.stringify(handle(request)));
 	}
 }

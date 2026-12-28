@@ -110,9 +110,8 @@ pub enum ExportTarget {
 /// which holds the statements that run when the module is loaded.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Decl {
-	#[serde(skip)]
 	pub key: String,
-	#[serde(skip)]
+	#[serde(serialize_with = "serialize_id")]
 	pub hash: u64,
 	#[serde(skip_serializing_if = "Vec::is_empty")]
 	pub refs: Vec<Ref>,
@@ -127,7 +126,7 @@ pub struct Decl {
 	pub children: Vec<u32>,
 	/// For instance methods: the method name (as a name id). Code only reaches the method if
 	/// it uses that property name somewhere.
-	#[serde(serialize_with = "serialize_gate", skip_serializing_if = "is_zero")]
+	#[serde(serialize_with = "serialize_id", skip_serializing_if = "is_zero")]
 	pub gate: u64,
 	/// Property names (as name ids) this declaration accesses: `x.name`, `{ name } = x`, 'name'.
 	#[serde(
@@ -151,19 +150,18 @@ pub struct FileFacts {
 	/// Specs loaded when the module is evaluated, in source order.
 	pub loads: Vec<u32>,
 	/// Number of `test(...)` calls, used as a cost estimate for test files.
-	#[serde(skip)]
 	pub tests: u32,
 	/// The path segments in the module's strings and template literal parts (as name ids, sorted):
 	/// the names of the folders it may compute paths to, such as the `'__snapshots__'` of a
 	/// snapshot helper or the `test-cases` of `${dir}${sep}test-cases${sep}${name}`.
-	#[serde(skip)]
+	#[serde(serialize_with = "serialize_names")]
 	pub path_segments: Vec<u64>,
 	/// Loading the module has effects outside of it, such as registering with a registry.
 	pub global_effects: bool,
 	/// The top-level statements whose relative order affects module evaluation, in source
 	/// order: initializer statements and declarations whose load-time code has effects or reads
 	/// mutable module state, as (identity, declaration).
-	#[serde(skip)]
+	#[serde(serialize_with = "serialize_order")]
 	pub order: Vec<(u64, u32)>,
 	/// The node of each exported name, so retargeting an export changes its consumers.
 	pub export_decls: Vec<(String, u32)>,
@@ -181,8 +179,12 @@ fn is_zero(id: &u64) -> bool {
 }
 
 // Preserve 64-bit name identities across JSON and JavaScript.
-fn serialize_gate<S: Serializer>(id: &u64, serializer: S) -> Result<S::Ok, S::Error> {
+fn serialize_id<S: Serializer>(id: &u64, serializer: S) -> Result<S::Ok, S::Error> {
 	serializer.collect_str(id)
+}
+
+fn serialize_order<S: Serializer>(order: &[(u64, u32)], serializer: S) -> Result<S::Ok, S::Error> {
+	serializer.collect_seq(order.iter().map(|(id, node)| (id.to_string(), node)))
 }
 
 fn serialize_names<S: Serializer>(ids: &[u64], serializer: S) -> Result<S::Ok, S::Error> {
@@ -2238,7 +2240,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<File
 		types: type_decls,
 		classes,
 		segments,
-		keys: facts.decls.iter().map(|d| d.key.as_str()).collect(),
 		gates: gates.into_iter().collect(),
 		uses,
 		decls: &facts.decls,
@@ -2317,7 +2318,6 @@ struct Syntax<'a> {
 	types: Vec<(String, Vec<TypeOrigin>)>,
 	classes: Vec<ClassHeritage>,
 	segments: Vec<String>,
-	keys: Vec<&'a str>,
 	gates: Vec<(u32, String)>,
 	uses: Vec<(u32, String)>,
 	decls: &'a [Decl],

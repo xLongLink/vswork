@@ -22,7 +22,6 @@ use serde::Deserialize;
 
 use crate::config::{Config, Role};
 use crate::engine::Engine;
-use crate::graph::Graph;
 
 #[derive(Deserialize)]
 struct Invocation {
@@ -48,7 +47,7 @@ fn main() -> Result<ExitCode> {
 	let request = reply.map_err(anyhow::Error::msg)?;
 	let config = Config::load(Path::new(&request.config), worker)?;
 	let (snapshots, repo) = git::Snapshots::open(&request.repo)?;
-	let engine = Engine::new(snapshots, &config);
+	let engine = Engine::new(snapshots, &config)?;
 	match request.operation.map_err(anyhow::Error::msg)? {
 		Operation::Stats(rev) => stats(engine, &rev),
 		Operation::Affected(base, head) => report_tests(engine, &base, &head, true, None),
@@ -78,7 +77,7 @@ fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
 	let snap = engine.snapshot(rev)?;
 	let analyze_ms = t.elapsed().as_millis();
 	let t = Instant::now();
-	let graph = Graph::build(&snap, engine.config)?;
+	let graph = engine.store.build(&snap, engine.config)?;
 	let link_ms = t.elapsed().as_millis();
 	println!("{}", graph.stats(analyze_ms, link_ms)?);
 	Ok(())
@@ -95,7 +94,10 @@ fn report_tests(
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
+	let (bg, hg) = (
+		engine.store.build(&bs, config)?,
+		engine.store.build(&hs, config)?,
+	);
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, explain)?;
 
@@ -103,11 +105,12 @@ fn report_tests(
 		.entries
 		.iter()
 		.filter(|e| e.class.role.is_test())
-		.map(|e| {
+		.zip(&hg.summary.counts)
+		.map(|(e, &tests)| {
 			(
 				e.path.as_ref(),
 				e.class.role,
-				e.facts.as_ref().map_or(0, |f| f.tests),
+				tests,
 				sel.decl.contains(e.path.as_ref()),
 			)
 		})
@@ -147,11 +150,14 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	let config = engine.config;
 	let bs = engine.snapshot(base)?;
 	let hs = engine.snapshot(head)?;
-	let (bg, hg) = (Graph::build(&bs, config)?, Graph::build(&hs, config)?);
+	let (bg, hg) = (
+		engine.store.build(&bs, config)?,
+		engine.store.build(&hs, config)?,
+	);
 	let changes = engine.snapshots.changes(base, head)?;
 	let sel = engine.select(&bs, &bg, &hs, &hg, &changes, false)?;
 	let selected = sel.decl.contains(test);
-	let mut trace = (&hs, &hg, Vec::new());
+	let mut trace = (&hg, Vec::new());
 	if selected && sel.run_all.is_none() {
 		// Only the base graph has the code that the change removed.
 		for (snap, graph, seeds) in [(&hs, &hg, &sel.head_seeds), (&bs, &bg, &sel.base_seeds)] {
@@ -160,12 +166,12 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 			};
 			let roots: Vec<u32> = graph.file_nodes(f as usize).collect();
 			if let Some(path) = graph.path_from(&roots, seeds)? {
-				trace = (snap, graph, path);
+				trace = (graph, path);
 				break;
 			}
 		}
 	}
-	let (snap, graph, path) = trace;
+	let (graph, path) = trace;
 	let reads: Vec<_> = changes
 		.iter()
 		.map(|change| {
@@ -173,7 +179,7 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 			(p, !bs.role(p).is_module() && !hs.role(p).is_module())
 		})
 		.collect();
-	let report = graph.explain(snap, test, sel.run_all.as_deref(), selected, &path, &reads)?;
+	let report = graph.explain(test, sel.run_all.as_deref(), selected, &path, &reads)?;
 	println!("{report}");
 	Ok(())
 }
@@ -183,7 +189,7 @@ fn analyze_history(mut engine: Engine<'_>, options: serde_json::Value) -> Result
 	use serde_json::json;
 	let tree = engine.snapshots.start_history(options)?;
 	let mut base = engine.analyze_tree(tree)?;
-	let mut bg = Graph::build(&base, engine.config)?;
+	let mut bg = engine.store.build(&base, engine.config)?;
 	let mut result = json!(engine.analyzed());
 	loop {
 		let action = engine.snapshots.resume(result)?;
@@ -201,7 +207,7 @@ fn analyze_history(mut engine: Engine<'_>, options: serde_json::Value) -> Result
 		let changes = update.changes;
 		let fresh = engine.analyze_tree(update.fresh)?;
 		let head = base.ordered(&fresh, update.order)?;
-		let hg = Graph::build(&head, engine.config)?;
+		let hg = engine.store.build(&head, engine.config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
 		result = if let Some(test) = test {
 			json!({
