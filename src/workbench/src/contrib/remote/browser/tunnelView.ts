@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/tunnelView.css";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -588,7 +589,9 @@ class ActionBarRenderer extends PortsTableCellRenderer<
     templateData.button.element.title = element.tooltip;
     templateData.elementDisposables.add(
       templateData.button.onDidClick(() => {
-        this.commandService.executeCommand(ForwardPortAction.INLINE_ID);
+        this.commandService
+          .executeCommand(ForwardPortAction.INLINE_ID)
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -1129,10 +1132,9 @@ export class TunnelPanel extends ViewPane {
             selection.length === 0 ||
             (selection.length === 1 && selection[0] === e.element)
           ) {
-            this.commandService.executeCommand(
-              OpenPortInBrowserAction.ID,
-              e.element,
-            );
+            this.commandService
+              .executeCommand(OpenPortInBrowserAction.ID, e.element)
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1144,7 +1146,9 @@ export class TunnelPanel extends ViewPane {
           return;
         }
         if (e.browserEvent?.type === "dblclick") {
-          this.commandService.executeCommand(LabelTunnelAction.ID);
+          this.commandService
+            .executeCommand(LabelTunnelAction.ID)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1295,7 +1299,9 @@ export class TunnelPanel extends ViewPane {
 
   private onMouseDblClick(e: ITableMouseEvent<ITunnelItem>): void {
     if (!e.element) {
-      this.commandService.executeCommand(ForwardPortAction.INLINE_ID);
+      this.commandService
+        .executeCommand(ForwardPortAction.INLINE_ID)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1520,7 +1526,8 @@ export namespace ForwardPortAction {
                   parsed!.host,
                   parsed!.port,
                 ),
-              );
+              )
+              .catch(onUnexpectedError);
           }
         },
         validationMessage: (value) =>
@@ -1564,7 +1571,8 @@ export namespace ForwardPortAction {
           })
           .then((tunnel) =>
             error(notificationService, tunnel, parsed!.host, parsed!.port),
-          );
+          )
+          .catch(onUnexpectedError);
       }
     };
   }

@@ -8,7 +8,10 @@ import {
   disposableTimeout,
   RunOnceScheduler,
 } from "@vswork/core/common/async.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -164,7 +167,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
                 state: McpConnectionState.Kind.Error,
                 message: allowed.value,
               });
-              proxy.$stopMcp(id);
+              proxy.$stopMcp(id)?.catch(onUnexpectedError);
               break;
             }
           }
@@ -231,13 +234,15 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
               new Set([resolveLaunch.uri.toString(true)]),
             );
           }
-          proxy.$startMcp(id, {
-            launch: resolveLaunch,
-            defaultCwd:
-              serverDefiniton.defaultCwd ??
-              serverDefiniton.variableReplacement?.folder?.uri,
-            errorOnUserInteraction: options?.errorOnUserInteraction,
-          });
+          proxy
+            .$startMcp(id, {
+              launch: resolveLaunch,
+              defaultCwd:
+                serverDefiniton.defaultCwd ??
+                serverDefiniton.variableReplacement?.folder?.uri,
+              errorOnUserInteraction: options?.errorOnUserInteraction,
+            })
+            ?.catch(onUnexpectedError);
 
           return launch;
         },
@@ -276,7 +281,9 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
       }
     }
 
-    this._proxy.$onDidChangeMcpServerDefinitions(allServers);
+    this._proxy
+      .$onDidChangeMcpServerDefinitions(allServers)
+      ?.catch(onUnexpectedError);
   }
 
   $upsertMcpCollection(
@@ -930,7 +937,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
               providerLabel,
             ),
           );
-          server.stop();
+          server.stop()?.catch(onUnexpectedError);
         } else {
           server.pushLog(
             LogLevel.Warning,
@@ -1101,7 +1108,7 @@ class ExtHostMcpServerLaunch
 
   public override dispose(): void {
     if (McpConnectionState.isRunning(this.state.get())) {
-      this.stop();
+      this.stop()?.catch(onUnexpectedError);
     }
 
     super.dispose();

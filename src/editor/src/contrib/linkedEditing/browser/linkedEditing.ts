@@ -248,7 +248,7 @@ export class LinkedEditingContribution
         rangeSyncScheduler.dispose();
       },
     });
-    this.updateRanges();
+    this.updateRanges()?.catch(onUnexpectedError);
   }
 
   private _syncRanges(token: number): void {
@@ -539,10 +539,12 @@ export class LinkedEditingAction extends EditorAction {
             return;
           }
           editor.setPosition(pos);
-          editor.invokeWithinContext((accessor) => {
-            this.reportTelemetry(accessor, editor);
-            return this.run(accessor, editor);
-          });
+          editor
+            .invokeWithinContext((accessor) => {
+              this.reportTelemetry(accessor, editor);
+              return this.run(accessor, editor);
+            })
+            ?.catch(onUnexpectedError);
         }, onUnexpectedError);
     }
 

@@ -161,6 +161,7 @@ import { IV8Profile } from "../../profiling/common/profiling.js";
 import { IAuxiliaryWindowsMainService } from "../../auxiliaryWindow/electron-main/auxiliaryWindows.js";
 import { IAuxiliaryWindow } from "../../auxiliaryWindow/electron-main/auxiliaryWindow.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
 } from "@vswork/core/common/errors.js";
@@ -1331,9 +1332,11 @@ export class NativeHostMainService
     this.environmentMainService.unsetSnapExportedVariables();
     try {
       if (matchesSomeScheme(url, Schemas.http, Schemas.https)) {
-        this.openExternalBrowser(windowId, url, defaultApplication);
+        this.openExternalBrowser(windowId, url, defaultApplication)?.catch(
+          onUnexpectedError,
+        );
       } else {
-        this.doOpenShellExternal(windowId, url);
+        this.doOpenShellExternal(windowId, url)?.catch(onUnexpectedError);
       }
     } finally {
       this.environmentMainService.restoreSnapExportedVariables();
@@ -1451,7 +1454,7 @@ export class NativeHostMainService
         return;
       }
 
-      this.writeClipboardText(windowId, url);
+      this.writeClipboardText(windowId, url)?.catch(onUnexpectedError);
     }
   }
 
@@ -2181,7 +2184,7 @@ export class NativeHostMainService
 
     // Otherwise: normal quit
     else {
-      this.lifecycleMainService.quit();
+      this.lifecycleMainService.quit()?.catch(onUnexpectedError);
     }
   }
 
@@ -2337,7 +2340,7 @@ export class NativeHostMainService
 
     const window = new BrowserWindow(windowOptions);
     window.setMenuBarVisibility(false);
-    window.loadURL(url);
+    window.loadURL(url)?.catch(onUnexpectedError);
 
     window.once("ready-to-show", () => window.show());
 
@@ -2497,7 +2500,7 @@ export class NativeHostMainService
     );
 
     // Show item in explorer
-    this.showItemInFolder(undefined, path);
+    this.showItemInFolder(undefined, path)?.catch(onUnexpectedError);
   }
 
   //#endregion

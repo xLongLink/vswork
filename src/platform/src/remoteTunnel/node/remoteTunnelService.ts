@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Delayer } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -186,9 +187,9 @@ export class RemoteTunnelService
             e.affectsConfiguration(c),
           )
         ) {
-          this._startTunnelProcessDelayer.trigger(() =>
-            this.updateTunnelProcess(),
-          );
+          this._startTunnelProcessDelayer
+            .trigger(() => this.updateTunnelProcess())
+            ?.catch(onUnexpectedError);
         }
       }),
     );

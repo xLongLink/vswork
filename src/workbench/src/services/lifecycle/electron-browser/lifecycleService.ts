@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { handleVetos } from "@vswork/platform/lifecycle/common/lifecycle.js";
 import {
   ShutdownReason,
@@ -147,7 +148,8 @@ export class NativeLifecycleService extends AbstractLifecycleService {
                 );
               }
             })
-            .finally(() => pendingVetos.delete(id));
+            .finally(() => pendingVetos.delete(id))
+            .catch(onUnexpectedError);
         }
       },
       finalVeto(value, id) {
@@ -238,7 +240,9 @@ export class NativeLifecycleService extends AbstractLifecycleService {
             typeof promiseOrPromiseFn === "function"
               ? promiseOrPromiseFn()
               : promiseOrPromiseFn;
-          promise.finally(() => pendingJoiners.delete(joiner));
+          promise
+            .finally(() => pendingJoiners.delete(joiner))
+            .catch(onUnexpectedError);
           joiners.push(promise);
         }
       },

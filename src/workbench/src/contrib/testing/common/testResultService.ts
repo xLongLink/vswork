@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { findFirstIdxMonotonousOrArrLen } from "@vswork/core/common/arraysFind.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
@@ -118,7 +119,7 @@ export class TestResultService
    * @inheritdoc
    */
   public get results() {
-    this.loadResults();
+    this.loadResults()?.catch(onUnexpectedError);
     return this._results;
   }
 
@@ -353,6 +354,6 @@ export class TestResultService
     // ensure results are loaded before persisting to avoid deleting once
     // that we don't have yet.
     await this.loadResults();
-    this.storage.persist(this.results);
+    this.storage.persist(this.results)?.catch(onUnexpectedError);
   }
 }

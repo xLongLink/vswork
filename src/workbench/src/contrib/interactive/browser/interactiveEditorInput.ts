@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IReference } from "@vswork/core/common/lifecycle.js";
@@ -335,7 +336,9 @@ export class InteractiveEditorInput
 
   override dispose() {
     // we support closing the interactive window without prompt, so the editor model should not be dirty
-    this._editorModelReference?.revert({ soft: true });
+    this._editorModelReference
+      ?.revert({ soft: true })
+      ?.catch(onUnexpectedError);
 
     this._notebookEditorInput?.dispose();
     this._editorModelReference?.dispose();

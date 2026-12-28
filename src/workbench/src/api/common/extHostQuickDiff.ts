@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -99,7 +100,9 @@ class ExtHostSourceControlDiffInformation
   }
 
   dispose(): void {
-    this.proxy.$disposeSourceControlDiffInformation(this.handle);
+    this.proxy
+      .$disposeSourceControlDiffInformation(this.handle)
+      ?.catch(onUnexpectedError);
     this._onDidChange.dispose();
     this.onDispose(this.handle);
   }
@@ -157,16 +160,20 @@ export class ExtHostQuickDiff implements ExtHostQuickDiffShape {
     this.providers.set(handle, quickDiffProvider);
 
     const extensionId = ExtensionIdentifier.toKey(extension.identifier);
-    this.proxy.$registerQuickDiffProvider(
-      handle,
-      DocumentSelector.from(selector, this.uriTransformer),
-      `${extensionId}.${id}`,
-      label,
-      rootUri,
-    );
+    this.proxy
+      .$registerQuickDiffProvider(
+        handle,
+        DocumentSelector.from(selector, this.uriTransformer),
+        `${extensionId}.${id}`,
+        label,
+        rootUri,
+      )
+      ?.catch(onUnexpectedError);
     return {
       dispose: () => {
-        this.proxy.$unregisterQuickDiffProvider(handle);
+        this.proxy
+          .$unregisterQuickDiffProvider(handle)
+          ?.catch(onUnexpectedError);
         this.providers.delete(handle);
       },
     };
@@ -184,11 +191,13 @@ export class ExtHostQuickDiff implements ExtHostQuickDiffShape {
       (h) => this.informations.delete(h),
     );
     this.informations.set(handle, information);
-    this.proxy.$createSourceControlDiffInformation(
-      handle,
-      uri,
-      options?.includeChatEdits,
-    );
+    this.proxy
+      .$createSourceControlDiffInformation(
+        handle,
+        uri,
+        options?.includeChatEdits,
+      )
+      ?.catch(onUnexpectedError);
     return information;
   }
 }

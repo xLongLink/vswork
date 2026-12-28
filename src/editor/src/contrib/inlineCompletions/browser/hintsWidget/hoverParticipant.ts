@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -205,7 +206,7 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
       }),
     );
 
-    model.triggerExplicitly();
+    model.triggerExplicitly()?.catch(onUnexpectedError);
 
     const renderedHoverPart: IRenderedHoverPart<InlineCompletionsHover> = {
       hoverPart: part,

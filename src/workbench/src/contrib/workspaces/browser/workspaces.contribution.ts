@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   IWorkbenchContribution,
@@ -77,7 +78,7 @@ export class WorkspacesFinderContribution
   ) {
     super();
 
-    this.findWorkspaces();
+    this.findWorkspaces()?.catch(onUnexpectedError);
   }
 
   private async findWorkspaces(): Promise<void> {
@@ -174,11 +175,14 @@ export class WorkspacesFinderContribution
                 )
                 .then((pick) => {
                   if (pick) {
-                    this.hostService.openWindow([
-                      { workspaceUri: joinPath(folder, pick.label) },
-                    ]);
+                    this.hostService
+                      .openWindow([
+                        { workspaceUri: joinPath(folder, pick.label) },
+                      ])
+                      ?.catch(onUnexpectedError);
                   }
-                });
+                })
+                .catch(onUnexpectedError);
             },
           },
         ],

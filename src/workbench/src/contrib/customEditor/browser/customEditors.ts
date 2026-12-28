@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/customEditor.css";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -423,7 +424,7 @@ export class CustomEditorResolverContribution
           this.handleMovedFileInOpenedFileEditors(
             e.resource,
             this.uriIdentityService.asCanonicalUri(e.target.resource),
-          );
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -794,39 +795,41 @@ export class CustomEditorResolverContribution
     }
 
     for (const [group, entries] of editorsToReplace) {
-      this.editorService.replaceEditors(
-        entries.map((editor) => {
-          let replacement: EditorInput | IResourceEditorInput;
-          if (possibleEditors.defaultEditor) {
-            const viewType = possibleEditors.defaultEditor.id;
-            replacement = CustomEditorInput.create(
-              this.instantiationService,
-              {
+      this.editorService
+        .replaceEditors(
+          entries.map((editor) => {
+            let replacement: EditorInput | IResourceEditorInput;
+            if (possibleEditors.defaultEditor) {
+              const viewType = possibleEditors.defaultEditor.id;
+              replacement = CustomEditorInput.create(
+                this.instantiationService,
+                {
+                  resource: newResource,
+                  viewType,
+                  webviewTitle: undefined,
+                  preferredName: undefined,
+                  iconPath: undefined,
+                },
+                group,
+              );
+            } else {
+              replacement = {
                 resource: newResource,
-                viewType,
-                webviewTitle: undefined,
-                preferredName: undefined,
-                iconPath: undefined,
-              },
-              group,
-            );
-          } else {
-            replacement = {
-              resource: newResource,
-              options: { override: DEFAULT_EDITOR_ASSOCIATION.id },
-            };
-          }
+                options: { override: DEFAULT_EDITOR_ASSOCIATION.id },
+              };
+            }
 
-          return {
-            editor,
-            replacement,
-            options: {
-              preserveFocus: true,
-            },
-          };
-        }),
-        group,
-      );
+            return {
+              editor,
+              replacement,
+              options: {
+                preserveFocus: true,
+              },
+            };
+          }),
+          group,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }

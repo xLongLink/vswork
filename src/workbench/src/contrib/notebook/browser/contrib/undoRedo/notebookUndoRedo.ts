@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   WorkbenchPhase,
@@ -54,10 +55,12 @@ class NotebookUndoRedoContribution extends Disposable {
                 }
               }
 
-              editor?.setOptions({
-                cellOptions: { resource: cellResources[0] },
-                preserveFocus: true,
-              });
+              editor
+                ?.setOptions({
+                  cellOptions: { resource: cellResources[0] },
+                  preserveFocus: true,
+                })
+                ?.catch(onUnexpectedError);
             }
           });
         }
@@ -94,10 +97,12 @@ class NotebookUndoRedoContribution extends Disposable {
                 }
               }
 
-              editor?.setOptions({
-                cellOptions: { resource: cellResources[0] },
-                preserveFocus: true,
-              });
+              editor
+                ?.setOptions({
+                  cellOptions: { resource: cellResources[0] },
+                  preserveFocus: true,
+                })
+                ?.catch(onUnexpectedError);
             }
           });
         }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/interactive.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as domStylesheets from "@vswork/core/browser/domStylesheets.js";
@@ -640,9 +641,11 @@ export class InteractiveEditor
     model.notebook.setCellCollapseDefault(
       this._notebookOptions.getCellCollapseDefault(),
     );
-    this._notebookWidget.value!.setOptions({
-      isReadOnly: true,
-    });
+    this._notebookWidget
+      .value!.setOptions({
+        isReadOnly: true,
+      })
+      ?.catch(onUnexpectedError);
     this._widgetDisposableStore.add(
       this._notebookWidget.value!.onDidResizeOutput((cvm) => {
         this._scrollIfNecessary(cvm);
@@ -840,7 +843,7 @@ export class InteractiveEditor
   }
 
   override setOptions(options: INotebookEditorOptions | undefined): void {
-    this._notebookWidget.value?.setOptions(options);
+    this._notebookWidget.value?.setOptions(options)?.catch(onUnexpectedError);
     super.setOptions(options);
   }
 

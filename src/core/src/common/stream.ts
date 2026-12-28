@@ -311,7 +311,7 @@ class WriteableStreamImpl<T> implements WriteableStream<T> {
 
     // end with data if provided
     if (typeof result !== "undefined") {
-      this.write(result);
+      void this.write(result);
     }
 
     // flowing: send end event to listeners
@@ -835,7 +835,7 @@ export function prefixedStream<T>(
       if (!prefixHandled) {
         prefixHandled = true;
 
-        target.write(prefix);
+        void target.write(prefix);
       }
 
       target.end();

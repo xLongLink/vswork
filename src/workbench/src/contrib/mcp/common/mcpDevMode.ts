@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { Throttler } from "@vswork/core/common/async.js";
@@ -83,7 +84,7 @@ export class McpDevModeServerAttache extends Disposable {
           return;
         }
 
-        server.start();
+        server.start()?.catch(onUnexpectedError);
         didAutoStart = true;
       }),
     );
@@ -94,7 +95,7 @@ export class McpDevModeServerAttache extends Disposable {
     this._register(
       autorunDelta(debugMode, ({ lastValue, newValue }) => {
         if (!!newValue && !objectsEqual(lastValue, newValue)) {
-          restart();
+          restart()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -145,7 +146,7 @@ export class McpDevModeServerAttache extends Disposable {
                   includeParse.some((i) => i(uri.fsPath)) &&
                   !excludeParse.some((e) => e(uri.fsPath))
                 ) {
-                  restartScheduler.queue(restart);
+                  restartScheduler.queue(restart)?.catch(onUnexpectedError);
                   break;
                 }
               }
@@ -215,20 +216,22 @@ export class McpDevModeDebugging implements IMcpDevModeDebugging {
         }
 
         // We intentionally assert types as the DA has additional properties beyong IConfig
-        this._debugService.startDebugging(
-          undefined,
-          {
-            type: "pwa-node",
-            request: "attach",
-            name,
-            port,
-            host: DEBUG_HOST,
-            timeout: 30_000,
-            continueOnAttach: true,
-            ...commonConfig,
-          } as IConfig,
-          options,
-        );
+        this._debugService
+          .startDebugging(
+            undefined,
+            {
+              type: "pwa-node",
+              request: "attach",
+              name,
+              port,
+              host: DEBUG_HOST,
+              timeout: 30_000,
+              continueOnAttach: true,
+              ...commonConfig,
+            } as IConfig,
+            options,
+          )
+          ?.catch(onUnexpectedError);
         return {
           ...launch,
           args: [`--inspect-brk=${DEBUG_HOST}:${port}`, ...launch.args],

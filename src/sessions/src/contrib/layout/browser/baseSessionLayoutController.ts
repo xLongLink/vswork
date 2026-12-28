@@ -1828,10 +1828,9 @@ export abstract class BaseLayoutController extends Disposable {
     ) {
       return;
     }
-    this._paneCompositePartService.openPaneComposite(
-      viewContainerId,
-      ViewContainerLocation.Panel,
-    );
+    this._paneCompositePartService
+      .openPaneComposite(viewContainerId, ViewContainerLocation.Panel)
+      ?.catch(onUnexpectedError);
   }
 
   // --- Editor working sets [B2] ---

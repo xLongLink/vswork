@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -88,11 +89,9 @@ export class GotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProv
         preserveFocus: options.preserveFocus,
       };
 
-      this.editorService.openEditor(
-        this.editorService.activeEditor,
-        editorOptions,
-        SIDE_GROUP,
-      );
+      this.editorService
+        .openEditor(this.editorService.activeEditor, editorOptions, SIDE_GROUP)
+        ?.catch(onUnexpectedError);
     }
 
     // Otherwise let parent handle it

@@ -612,7 +612,7 @@ export class ChatTerminalToolProgressPart
         return;
       }
       didInitializeTerminalActions = true;
-      this._initializeTerminalActions();
+      this._initializeTerminalActions()?.catch(onUnexpectedError);
     };
     let pastTenseMessage: string | undefined;
     if (toolInvocation.pastTenseMessage) {
@@ -728,9 +728,11 @@ export class ChatTerminalToolProgressPart
       this._restoreOutputWhenVisible();
     }
     initializeTerminalActionsOnce();
-    this._terminalService.whenConnected.then(() => {
-      initializeTerminalActionsOnce();
-    });
+    this._terminalService.whenConnected
+      .then(() => {
+        initializeTerminalActionsOnce();
+      })
+      .catch(onUnexpectedError);
     this._register(this._terminalChatService.registerProgressPart(this));
   }
 
@@ -1280,7 +1282,7 @@ export class ChatTerminalToolProgressPart
           if (this._usesCollapsibleWrapper) {
             this.expandCollapsibleWrapper();
           }
-          this._toggleOutput(true);
+          this._toggleOutput(true)?.catch(onUnexpectedError);
         }),
       );
 
@@ -1326,7 +1328,7 @@ export class ChatTerminalToolProgressPart
 
     attachCommandDetection(
       terminalInstance.capabilities.get(TerminalCapability.CommandDetection),
-    );
+    )?.catch(onUnexpectedError);
     this._register(
       terminalInstance.capabilities.onDidAddCommandDetectionCapability((cd) =>
         attachCommandDetection(cd),
@@ -1391,7 +1393,7 @@ export class ChatTerminalToolProgressPart
         if (this._usesCollapsibleWrapper) {
           this.expandCollapsibleWrapper();
         }
-        this._toggleOutput(true);
+        this._toggleOutput(true)?.catch(onUnexpectedError);
       }),
     );
 
@@ -1717,7 +1719,9 @@ export class ChatTerminalToolProgressPart
     if (instance) {
       this._terminalService.setActiveInstance(instance);
       if (instance.target === TerminalLocation.Editor) {
-        this._terminalEditorService.openEditor(instance);
+        this._terminalEditorService
+          .openEditor(instance)
+          ?.catch(onUnexpectedError);
       } else {
         await this._terminalGroupService.showPanel(true);
       }
@@ -2362,7 +2366,7 @@ export class ChatTerminalToolOutputSection extends Disposable {
     this._register(
       mirror.onDidInput((data) => {
         if (!liveTerminalInstance.isDisposed) {
-          liveTerminalInstance.sendText(data, false);
+          liveTerminalInstance.sendText(data, false)?.catch(onUnexpectedError);
         }
       }),
     );

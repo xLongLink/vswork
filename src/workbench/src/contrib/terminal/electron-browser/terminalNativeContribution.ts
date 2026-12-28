@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ipcRenderer } from "@vswork/core/parts/sandbox/electron-browser/globals.js";
 import { INativeOpenFileRequest } from "@vswork/platform/window/common/window.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -35,7 +36,9 @@ export class TerminalNativeContribution
     super();
 
     ipcRenderer.on("vscode:openFiles", (_: unknown, ...args: unknown[]) => {
-      this._onOpenFileRequest(args[0] as INativeOpenFileRequest);
+      this._onOpenFileRequest(args[0] as INativeOpenFileRequest)?.catch(
+        onUnexpectedError,
+      );
     });
     this._register(nativeHostService.onDidResumeOS(() => this._onOsResume()));
 

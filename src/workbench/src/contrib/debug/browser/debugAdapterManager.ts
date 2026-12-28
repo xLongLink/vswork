@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IJSONSchema, IJSONSchemaMap } from "@vswork/core/common/jsonSchema.js";
@@ -156,7 +157,8 @@ export class AdapterManager extends Disposable implements IAdapterManager {
     );
     this.lifecycleService
       .when(LifecyclePhase.Eventually)
-      .then(() => this.debugExtensionsAvailable.set(this.debuggers.length > 0)); // If no extensions with a debugger contribution are loaded
+      .then(() => this.debugExtensionsAvailable.set(this.debuggers.length > 0))
+      .catch(onUnexpectedError); // If no extensions with a debugger contribution are loaded
 
     this._register(
       delegate.onDidNewSession((s) => {
@@ -230,10 +232,13 @@ export class AdapterManager extends Disposable implements IAdapterManager {
   }
 
   private updateTaskLabels() {
-    this.tasksService.getKnownTasks().then((tasks) => {
-      this.taskLabels = tasks.map((task) => task._label);
-      this.updateDebugAdapterSchema();
-    });
+    this.tasksService
+      .getKnownTasks()
+      .then((tasks) => {
+        this.taskLabels = tasks.map((task) => task._label);
+        this.updateDebugAdapterSchema();
+      })
+      .catch(onUnexpectedError);
   }
 
   private updateDebugAdapterSchema() {
@@ -652,15 +657,14 @@ export class AdapterManager extends Disposable implements IAdapterManager {
         }
 
         if (picked instanceof MenuItemAction) {
-          picked.run();
+          picked.run()?.catch(onUnexpectedError);
           return;
         }
 
         if (picked) {
-          this.commandService.executeCommand(
-            "debug.installAdditionalDebuggers",
-            languageLabel,
-          );
+          this.commandService
+            .executeCommand("debug.installAdditionalDebuggers", languageLabel)
+            ?.catch(onUnexpectedError);
         }
 
         return undefined;

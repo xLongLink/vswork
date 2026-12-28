@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   IWindowOpenable,
@@ -448,14 +449,16 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
   }
 
   protected addFileToRecentlyOpened(uri: URI): void {
-    this.workspacesService.addRecentlyOpened([
-      {
-        fileUri: uri,
-        label: this.labelService.getUriLabel(uri, {
-          appendWorkspaceSuffix: true,
-        }),
-      },
-    ]);
+    this.workspacesService
+      .addRecentlyOpened([
+        {
+          fileUri: uri,
+          label: this.labelService.getUriLabel(uri, {
+            appendWorkspaceSuffix: true,
+          }),
+        },
+      ])
+      ?.catch(onUnexpectedError);
   }
 
   protected async pickFolderAndOpenSimplified(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DECREASE_HOVER_VERBOSITY_ACTION_ID,
   INCREASE_HOVER_VERBOSITY_ACTION_ID,
@@ -508,11 +509,9 @@ export class ContentHoverController
     index: number,
     focus?: boolean,
   ): void {
-    this._getOrCreateContentWidget().updateHoverVerbosityLevel(
-      action,
-      index,
-      focus,
-    );
+    this._getOrCreateContentWidget()
+      .updateHoverVerbosityLevel(action, index, focus)
+      ?.catch(onUnexpectedError);
   }
 
   public focus(): void {

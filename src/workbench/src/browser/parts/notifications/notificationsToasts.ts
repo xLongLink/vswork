@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/notificationsToasts.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -220,19 +221,22 @@ export class NotificationsToasts
 
     // Delay some tasks until after we have restored
     // to reduce UI pressure from the startup phase
-    this.lifecycleService.when(LifecyclePhase.Restored).then(() => {
-      // Show toast for initial notifications if any
-      this.model.notifications.forEach((notification) =>
-        this.addToast(notification),
-      );
+    this.lifecycleService
+      .when(LifecyclePhase.Restored)
+      .then(() => {
+        // Show toast for initial notifications if any
+        this.model.notifications.forEach((notification) =>
+          this.addToast(notification),
+        );
 
-      // Update toasts on notification changes
-      this._register(
-        this.model.onDidChangeNotification((e) =>
-          this.onDidChangeNotification(e),
-        ),
-      );
-    });
+        // Update toasts on notification changes
+        this._register(
+          this.model.onDidChangeNotification((e) =>
+            this.onDidChangeNotification(e),
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
 
     // Filter
     this._register(

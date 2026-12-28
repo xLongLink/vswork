@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   extHostCustomer,
   IExtHostContext,
@@ -38,7 +39,9 @@ export class MainThreadRemoteConnectionData extends Disposable {
           const connectionData =
             remoteAuthorityResolverService.getConnectionData(remoteAuthority);
           if (connectionData) {
-            this._proxy.$updateRemoteConnectionData(connectionData);
+            this._proxy
+              .$updateRemoteConnectionData(connectionData)
+              ?.catch(onUnexpectedError);
           }
         }),
       );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isAncestorOfActiveElement } from "@vswork/core/browser/dom.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -1369,13 +1370,15 @@ export class DeleteAgentSessionAction extends BaseAgentSessionAction {
             .getWidgetBySessionResource(session.resource)
             ?.clear();
         } catch (err) {
-          dialogService.error(
-            localize(
-              "deleteSession.error",
-              "Failed to delete chat session: {0}",
-              toErrorMessage(err),
-            ),
-          );
+          dialogService
+            .error(
+              localize(
+                "deleteSession.error",
+                "Failed to delete chat session: {0}",
+                toErrorMessage(err),
+              ),
+            )
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -1660,7 +1663,10 @@ export class RefreshAgentSessionsViewerAction extends Action2 {
     if (control) {
       control.refresh();
     } else {
-      accessor.get(ICommandService).executeCommand("sessionsViewPane.refresh");
+      accessor
+        .get(ICommandService)
+        .executeCommand("sessionsViewPane.refresh")
+        ?.catch(onUnexpectedError);
     }
   }
 }

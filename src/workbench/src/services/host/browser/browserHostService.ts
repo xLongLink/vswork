@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IHostService, IToastOptions, IToastResult } from "./host.js";
 import {
@@ -170,7 +171,7 @@ export class BrowserHostService extends Disposable implements IHostService {
     this._register(
       this.onDidChangeFocus((focus) => {
         if (focus) {
-          this.clearToasts();
+          this.clearToasts()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -415,7 +416,7 @@ export class BrowserHostService extends Disposable implements IHostService {
           this.doOpen(
             { folderUri: openable.folderUri },
             { reuse: this.shouldReuse(options, false /* no file */), payload },
-          );
+          )?.catch(onUnexpectedError);
         }
       }
 
@@ -424,7 +425,7 @@ export class BrowserHostService extends Disposable implements IHostService {
         this.doOpen(
           { workspaceUri: openable.workspaceUri },
           { reuse: this.shouldReuse(options, false /* no file */), payload },
-        );
+        )?.catch(onUnexpectedError);
       }
 
       // File (handled later in bulk)
@@ -477,13 +478,15 @@ export class BrowserHostService extends Disposable implements IHostService {
 
           // Same Window: open via editor service in current window
           if (this.shouldReuse(options, true /* file */)) {
-            editorService.openEditor({
-              input1: { resource: editors[0].resource },
-              input2: { resource: editors[1].resource },
-              base: { resource: editors[2].resource },
-              result: { resource: editors[3].resource },
-              options: { pinned: true },
-            });
+            editorService
+              .openEditor({
+                input1: { resource: editors[0].resource },
+                input2: { resource: editors[1].resource },
+                base: { resource: editors[2].resource },
+                result: { resource: editors[3].resource },
+                options: { pinned: true },
+              })
+              ?.catch(onUnexpectedError);
           }
 
           // New Window: open into empty window
@@ -496,7 +499,7 @@ export class BrowserHostService extends Disposable implements IHostService {
 
             this.doOpen(undefined, {
               payload: Array.from(environment.entries()),
-            });
+            })?.catch(onUnexpectedError);
           }
         }
 
@@ -519,11 +522,13 @@ export class BrowserHostService extends Disposable implements IHostService {
 
           // Same Window: open via editor service in current window
           if (this.shouldReuse(options, true /* file */)) {
-            editorService.openEditor({
-              original: { resource: editors[0].resource },
-              modified: { resource: editors[1].resource },
-              options: { pinned: true },
-            });
+            editorService
+              .openEditor({
+                original: { resource: editors[0].resource },
+                modified: { resource: editors[1].resource },
+                options: { pinned: true },
+              })
+              ?.catch(onUnexpectedError);
           }
 
           // New Window: open into empty window
@@ -537,7 +542,7 @@ export class BrowserHostService extends Disposable implements IHostService {
 
             this.doOpen(undefined, {
               payload: Array.from(environment.entries()),
-            });
+            })?.catch(onUnexpectedError);
           }
         }
 
@@ -572,19 +577,21 @@ export class BrowserHostService extends Disposable implements IHostService {
                 openables = [openable];
               }
 
-              editorService.openEditors(
-                coalesce(
-                  await pathsToEditors(
-                    openables,
-                    this.fileService,
-                    this.logService,
+              editorService
+                .openEditors(
+                  coalesce(
+                    await pathsToEditors(
+                      openables,
+                      this.fileService,
+                      this.logService,
+                    ),
                   ),
-                ),
-                undefined,
-                {
-                  validateTrust: true,
-                },
-              );
+                  undefined,
+                  {
+                    validateTrust: true,
+                  },
+                )
+                ?.catch(onUnexpectedError);
             }
 
             // New Window: open into empty window
@@ -598,7 +605,7 @@ export class BrowserHostService extends Disposable implements IHostService {
 
               this.doOpen(undefined, {
                 payload: Array.from(environment.entries()),
-              });
+              })?.catch(onUnexpectedError);
             }
           }
         }
@@ -634,7 +641,7 @@ export class BrowserHostService extends Disposable implements IHostService {
 
             // ...before deleting the wait marker file
             await this.fileService.del(waitMarkerFileURI);
-          })();
+          })().catch(onUnexpectedError);
         }
       });
     }
@@ -863,9 +870,9 @@ export class BrowserHostService extends Disposable implements IHostService {
     if (webkitDocument.webkitIsFullScreen !== undefined) {
       try {
         if (!webkitDocument.webkitIsFullScreen) {
-          webkitElement.webkitRequestFullscreen(); // it's async, but doesn't return a real promise
+          webkitElement.webkitRequestFullscreen()?.catch(onUnexpectedError); // it's async, but doesn't return a real promise
         } else {
-          webkitDocument.webkitExitFullscreen(); // it's async, but doesn't return a real promise
+          webkitDocument.webkitExitFullscreen()?.catch(onUnexpectedError); // it's async, but doesn't return a real promise
         }
       } catch {
         this.logService.warn(
@@ -934,7 +941,7 @@ export class BrowserHostService extends Disposable implements IHostService {
   //#region Lifecycle
 
   async restart(): Promise<void> {
-    this.reload();
+    this.reload()?.catch(onUnexpectedError);
   }
 
   async reload(): Promise<void> {
@@ -999,7 +1006,7 @@ export class BrowserHostService extends Disposable implements IHostService {
 
       // Set the stream as the source of the video element
       video.srcObject = stream;
-      video.play();
+      video.play()?.catch(onUnexpectedError);
 
       // Wait for the video to load properly before capturing the screenshot
       await Promise.all([

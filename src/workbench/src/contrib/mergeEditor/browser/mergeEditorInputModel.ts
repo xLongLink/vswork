@@ -350,7 +350,7 @@ class TempFileMergeEditorInputModel
           .filter((e) => e.editor.typeId === "mergeEditor.Input");
         await this.editorService.closeEditors(editors);
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 
   public async revert(options?: IRevertOptions): Promise<void> {

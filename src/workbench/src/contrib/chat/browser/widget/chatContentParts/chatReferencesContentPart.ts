@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import {
@@ -158,18 +159,20 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
             ? uriOrLocation
             : uriOrLocation?.uri;
           if (uri) {
-            this.openerService.open(uri, {
-              fromUserGesture: true,
-              editorOptions: {
-                ...e.editorOptions,
-                ...{
-                  selection:
-                    uriOrLocation && "range" in uriOrLocation
-                      ? uriOrLocation.range
-                      : undefined,
+            this.openerService
+              .open(uri, {
+                fromUserGesture: true,
+                editorOptions: {
+                  ...e.editorOptions,
+                  ...{
+                    selection:
+                      uriOrLocation && "range" in uriOrLocation
+                        ? uriOrLocation.range
+                        : undefined,
+                  },
                 },
-              },
-            });
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -800,7 +803,7 @@ registerAction2(
 
       const widget = chatWidgetService.lastFocusedWidget;
       if (widget) {
-        widget.attachmentModel.addFile(resource);
+        widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
       }
     }
   },

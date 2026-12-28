@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
   IUpdateService,
@@ -52,7 +53,7 @@ export class BrowserUpdateService extends Disposable implements IUpdateService {
   ) {
     super();
 
-    this.checkForUpdates(false);
+    this.checkForUpdates(false)?.catch(onUnexpectedError);
   }
 
   async isLatestVersion(): Promise<boolean | undefined> {
@@ -108,11 +109,11 @@ export class BrowserUpdateService extends Disposable implements IUpdateService {
   }
 
   async applyUpdate(): Promise<void> {
-    this.hostService.reload();
+    this.hostService.reload()?.catch(onUnexpectedError);
   }
 
   async quitAndInstall(): Promise<void> {
-    this.hostService.reload();
+    this.hostService.reload()?.catch(onUnexpectedError);
   }
 
   async _applySpecificUpdate(packagePath: string): Promise<void> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { createTrustedTypesPolicy } from "@vswork/core/browser/trustedTypes.js";
 import {
   Disposable,
@@ -168,7 +169,7 @@ export class NotebookDeletedCellDecorator
       previousIndex: number;
     }[],
   ) {
-    this._createWidgetImpl(index, cells);
+    this._createWidgetImpl(index, cells)?.catch(onUnexpectedError);
   }
   private async _createWidgetImpl(
     index: number,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
@@ -57,7 +58,7 @@ export class RemoteStartEntry
     this.startCommand = remoteExtensionTips?.startEntry?.startCommand ?? "";
     this.remoteExtensionId = remoteExtensionTips?.extensionId ?? "";
 
-    this._init();
+    this._init()?.catch(onUnexpectedError);
     this.registerActions();
     this.registerListeners();
   }
@@ -126,7 +127,9 @@ export class RemoteStartEntry
   }
 
   private async showWebRemoteStartActions() {
-    this.commandService.executeCommand(this.startCommand);
+    this.commandService
+      .executeCommand(this.startCommand)
+      ?.catch(onUnexpectedError);
     this.telemetryService.publicLog2<
       WorkbenchActionExecutedEvent,
       WorkbenchActionExecutedClassification

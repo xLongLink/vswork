@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { TerminalShellExecutionCommandLineConfidence } from "./extHostTypes.js";
 import {
@@ -393,7 +394,7 @@ export class InternalTerminalShellIntegration extends Disposable {
         }
       }
       this._currentExecution.endExecution(undefined);
-      this._currentExecution.flush();
+      this._currentExecution.flush()?.catch(onUnexpectedError);
       this._onDidRequestEndExecution.fire({
         terminal: this._terminal,
         shellIntegration: this.value,
@@ -485,19 +486,22 @@ export class InternalTerminalShellIntegration extends Disposable {
       this._currentExecution = undefined;
       // IMPORTANT: Ensure the current execution's data events are flushed in order to
       // prevent data events firing after the end event fires.
-      currentExecution.flush().then(() => {
-        // Only fire if it's still the same execution, if it's changed it would have already
-        // been fired.
-        if (this._pendingEndingExecution === currentExecution) {
-          this._onDidRequestEndExecution.fire({
-            terminal: this._terminal,
-            shellIntegration: this.value,
-            execution: currentExecution.value,
-            exitCode,
-          });
-          this._pendingEndingExecution = undefined;
-        }
-      });
+      currentExecution
+        .flush()
+        .then(() => {
+          // Only fire if it's still the same execution, if it's changed it would have already
+          // been fired.
+          if (this._pendingEndingExecution === currentExecution) {
+            this._onDidRequestEndExecution.fire({
+              terminal: this._terminal,
+              shellIntegration: this.value,
+              execution: currentExecution.value,
+              exitCode,
+            });
+            this._pendingEndingExecution = undefined;
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 

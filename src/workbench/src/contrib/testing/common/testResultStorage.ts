@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   bufferToStream,
   newWriteableBufferStream,
@@ -130,7 +131,7 @@ export abstract class BaseTestResultStorage
    */
   public getResultOutputWriter(resultId: string) {
     const stream = newWriteableBufferStream();
-    this.storeOutputForResultId(resultId, stream);
+    this.storeOutputForResultId(resultId, stream)?.catch(onUnexpectedError);
     return stream;
   }
 

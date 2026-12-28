@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Promises } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toLocalISOString } from "@vswork/core/common/date.js";
@@ -44,7 +45,7 @@ export class UserDataSyncLocalStoreService
     private readonly userDataProfilesService: IUserDataProfilesService,
   ) {
     super();
-    this.cleanUp();
+    this.cleanUp()?.catch(onUnexpectedError);
   }
 
   private async cleanUp(): Promise<void> {

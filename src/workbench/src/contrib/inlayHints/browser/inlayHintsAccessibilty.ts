@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -208,11 +209,11 @@ export class InlayHintsAccessibility implements IEditorContribution {
       line,
     );
     if (!hints || hints.length === 0) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.noInlayHints,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.noInlayHints)
+        ?.catch(onUnexpectedError);
     } else {
-      this._read(line, hints);
+      this._read(line, hints)?.catch(onUnexpectedError);
     }
   }
 

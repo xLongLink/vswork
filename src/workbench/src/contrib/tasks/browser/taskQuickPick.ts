@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as Objects from "@vswork/core/common/objects.js";
 import {
@@ -421,9 +422,11 @@ export class TaskQuickPick extends Disposable {
         } else if (
           context.button.iconClass === ThemeIcon.asClassName(configureTaskIcon)
         ) {
-          this._quickInputService.cancel();
+          this._quickInputService.cancel()?.catch(onUnexpectedError);
           if (ContributedTask.is(task)) {
-            this._taskService.customize(task, undefined, true);
+            this._taskService
+              .customize(task, undefined, true)
+              ?.catch(onUnexpectedError);
           } else if (CustomTask.is(task) || ConfiguringTask.is(task)) {
             let canOpenConfig: boolean = false;
             try {
@@ -432,7 +435,9 @@ export class TaskQuickPick extends Disposable {
               // do nothing.
             }
             if (!canOpenConfig) {
-              this._taskService.customize(task, undefined, true);
+              this._taskService
+                .customize(task, undefined, true)
+                ?.catch(onUnexpectedError);
             }
           }
         }

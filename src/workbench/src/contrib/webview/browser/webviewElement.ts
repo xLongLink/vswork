@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isFirefox } from "@vswork/core/browser/browser.js";
 import {
   addDisposableListener,
@@ -411,7 +412,9 @@ export class WebviewElement
             y: elementBox.y + data.clientY,
           }),
         });
-        this._send("set-context-menu-visible", { visible: true });
+        this._send("set-context-menu-visible", { visible: true })?.catch(
+          onUnexpectedError,
+        );
       }),
     );
 
@@ -429,20 +432,20 @@ export class WebviewElement
           this.loadResource(entry.id, uri, {
             ifNoneMatch: entry.ifNoneMatch,
             range: entry.range,
-          });
+          })?.catch(onUnexpectedError);
         } catch (e) {
           this._send("did-load-resource", {
             id: entry.id,
             status: 404,
             path: entry.path,
-          });
+          })?.catch(onUnexpectedError);
         }
       }),
     );
 
     this._register(
       this.on("load-localhost", (entry) => {
-        this.localLocalhost(entry.id, entry.origin);
+        this.localLocalhost(entry.id, entry.origin)?.catch(onUnexpectedError);
       }),
     );
 
@@ -475,7 +478,10 @@ export class WebviewElement
           this._confirmBeforeClose = configurationService.getValue(
             "window.confirmBeforeClose",
           );
-          this._send("set-confirm-before-close", this._confirmBeforeClose);
+          this._send(
+            "set-confirm-before-close",
+            this._confirmBeforeClose,
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -714,18 +720,20 @@ export class WebviewElement
         return id;
       },
     );
-    originPromise.then((encodedWebviewOrigin) => {
-      if (!this._disposed && this._mountId === mountId) {
-        this._initElement(
-          encodedWebviewOrigin,
-          this.extension,
-          this._options,
-          targetWindow,
-        );
-        this.perfMark("mounted");
-        element.appendChild(this.element!);
-      }
-    });
+    originPromise
+      .then((encodedWebviewOrigin) => {
+        if (!this._disposed && this._mountId === mountId) {
+          this._initElement(
+            encodedWebviewOrigin,
+            this.extension,
+            this._options,
+            targetWindow,
+          );
+          this.perfMark("mounted");
+          element.appendChild(this.element!);
+        }
+      })
+      .catch(onUnexpectedError);
     this._registerMessageHandler(targetWindow);
 
     if (this._webviewFindWidget) {
@@ -953,7 +961,7 @@ export class WebviewElement
 
   public setTitle(title: string) {
     this._content = { ...this._content, title };
-    this._send("set-title", title);
+    this._send("set-title", title)?.catch(onUnexpectedError);
   }
 
   public set contentOptions(options: WebviewContentOptions) {
@@ -981,7 +989,7 @@ export class WebviewElement
   }
 
   public set initialScrollProgress(value: number) {
-    this._send("initial-scroll-position", value);
+    this._send("initial-scroll-position", value)?.catch(onUnexpectedError);
   }
 
   private doUpdateContent(newContent: WebviewContent) {
@@ -1006,7 +1014,7 @@ export class WebviewElement
       state: this._content.state,
       cspSource: webviewGenericCspSource,
       confirmBeforeClose: this._confirmBeforeClose,
-    });
+    })?.catch(onUnexpectedError);
   }
 
   protected style(): void {
@@ -1031,7 +1039,7 @@ export class WebviewElement
       themeLabel,
       reduceMotion,
       screenReader,
-    });
+    })?.catch(onUnexpectedError);
   }
 
   protected handleFocusChange(isFocused: boolean): void {
@@ -1125,7 +1133,7 @@ export class WebviewElement
 
   private execCommand(command: string) {
     if (this.element) {
-      this._send("execCommand", command);
+      this._send("execCommand", command)?.catch(onUnexpectedError);
     }
   }
 
@@ -1267,7 +1275,7 @@ export class WebviewElement
                 stream,
               },
               [stream],
-            );
+            )?.catch(onUnexpectedError);
           } else {
             // Safari: transferable streams not supported, fall back to chunk messages
             this._send("did-load-resource", {
@@ -1278,7 +1286,7 @@ export class WebviewElement
               etag: result.etag,
               mtime: result.mtime,
               range: rangeHeader,
-            });
+            })?.catch(onUnexpectedError);
             listenStream(
               result.stream,
               {
@@ -1291,14 +1299,19 @@ export class WebviewElement
                   const data = new Uint8Array(chunk.buffer);
                   this._send("did-load-resource-chunk", { id, data }, [
                     data.buffer,
-                  ]);
+                  ])?.catch(onUnexpectedError);
                 },
                 onError: () => {
-                  this._send("did-load-resource-end", { id, error: true });
+                  this._send("did-load-resource-end", {
+                    id,
+                    error: true,
+                  })?.catch(onUnexpectedError);
                   resolveStreamDone();
                 },
                 onEnd: () => {
-                  this._send("did-load-resource-end", { id });
+                  this._send("did-load-resource-end", { id })?.catch(
+                    onUnexpectedError,
+                  );
                   resolveStreamDone();
                 },
               },
@@ -1401,21 +1414,23 @@ export class WebviewElement
     //
     // Workaround this by debouncing the focus and making sure we are not focused on an input
     // when we try to re-focus.
-    this._focusDelayer.trigger(async () => {
-      if (!this.isFocused || !this.element) {
-        return;
-      }
+    this._focusDelayer
+      .trigger(async () => {
+        if (!this.isFocused || !this.element) {
+          return;
+        }
 
-      if (
-        this.window?.document.activeElement &&
-        this.window.document.activeElement !== this.element &&
-        this.window.document.activeElement?.tagName !== "BODY"
-      ) {
-        return;
-      }
+        if (
+          this.window?.document.activeElement &&
+          this.window.document.activeElement !== this.element &&
+          this.window.document.activeElement?.tagName !== "BODY"
+        ) {
+          return;
+        }
 
-      this._send("focus", undefined);
-    });
+        this._send("focus", undefined)?.catch(onUnexpectedError);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   protected readonly _hasFindResult = this._register(new Emitter<boolean>());
@@ -1436,21 +1451,23 @@ export class WebviewElement
       return;
     }
 
-    this._send("find", { value, previous });
+    this._send("find", { value, previous })?.catch(onUnexpectedError);
   }
 
   public updateFind(value: string) {
     if (!value || !this.element) {
       return;
     }
-    this._send("find", { value });
+    this._send("find", { value })?.catch(onUnexpectedError);
   }
 
   public stopFind(keepSelection?: boolean): void {
     if (!this.element) {
       return;
     }
-    this._send("find-stop", { clearSelection: !keepSelection });
+    this._send("find-stop", { clearSelection: !keepSelection })?.catch(
+      onUnexpectedError,
+    );
     this._onDidStopFind.fire();
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   ITerminalLaunchResult,
@@ -37,7 +38,7 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
   }
 
   shutdown(immediate: boolean): void {
-    this._proxy.shutdown(this.id, immediate);
+    this._proxy.shutdown(this.id, immediate)?.catch(onUnexpectedError);
   }
 
   async processBinary(data: string): Promise<void> {
@@ -51,14 +52,14 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
     if (this._inReplay) {
       return;
     }
-    this._proxy.input(this.id, data);
+    this._proxy.input(this.id, data)?.catch(onUnexpectedError);
   }
 
   sendSignal(signal: string): void {
     if (this._inReplay) {
       return;
     }
-    this._proxy.sendSignal(this.id, signal);
+    this._proxy.sendSignal(this.id, signal)?.catch(onUnexpectedError);
   }
 
   resize(
@@ -75,11 +76,13 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
     }
     this._lastDimensions.cols = cols;
     this._lastDimensions.rows = rows;
-    this._proxy.resize(this.id, cols, rows, pixelWidth, pixelHeight);
+    this._proxy
+      .resize(this.id, cols, rows, pixelWidth, pixelHeight)
+      ?.catch(onUnexpectedError);
   }
 
   async clearBuffer(): Promise<void> {
-    this._proxy.clearBuffer?.(this.id);
+    this._proxy.clearBuffer?.(this.id)?.catch(onUnexpectedError);
   }
 
   setParentWindow(handle: VSBuffer): Promise<void> {
@@ -114,7 +117,9 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
     if (this._inReplay) {
       return;
     }
-    this._proxy.acknowledgeDataEvent(this.id, charCount);
+    this._proxy
+      .acknowledgeDataEvent(this.id, charCount)
+      ?.catch(onUnexpectedError);
   }
 
   setUnicodeVersion(version: "6" | "11"): Promise<void> {
@@ -122,6 +127,6 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
   }
 
   handleOrphanQuestion() {
-    this._proxy.orphanQuestionReply(this.id);
+    this._proxy.orphanQuestionReply(this.id)?.catch(onUnexpectedError);
   }
 }

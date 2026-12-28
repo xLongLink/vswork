@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/menubarControl.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -348,10 +349,13 @@ export abstract class MenubarControl extends Disposable {
   protected onDidChangeRecentlyOpened(): void {
     // Do not update recently opened when the menubar is hidden #108712
     if (!this.menubarHidden) {
-      this.workspacesService.getRecentlyOpened().then((recentlyOpened) => {
-        this.recentlyOpened = recentlyOpened;
-        this.updateMenubar();
-      });
+      this.workspacesService
+        .getRecentlyOpened()
+        .then((recentlyOpened) => {
+          this.recentlyOpened = recentlyOpened;
+          this.updateMenubar();
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -549,9 +553,12 @@ export class CustomMenubarControl extends MenubarControl {
       }),
     );
 
-    this.workspacesService.getRecentlyOpened().then((recentlyOpened) => {
-      this.recentlyOpened = recentlyOpened;
-    });
+    this.workspacesService
+      .getRecentlyOpened()
+      .then((recentlyOpened) => {
+        this.recentlyOpened = recentlyOpened;
+      })
+      .catch(onUnexpectedError);
 
     this.registerListeners();
   }
@@ -779,10 +786,13 @@ export class CustomMenubarControl extends MenubarControl {
         ),
       );
 
-      this.accessibilityService.alwaysUnderlineAccessKeys().then((val) => {
-        this.alwaysOnMnemonics = val;
-        this.menubar?.update(this.getMenuBarOptions());
-      });
+      this.accessibilityService
+        .alwaysUnderlineAccessKeys()
+        .then((val) => {
+          this.alwaysOnMnemonics = val;
+          this.menubar?.update(this.getMenuBarOptions());
+        })
+        .catch(onUnexpectedError);
 
       this.reinstallDisposables.add(
         this.menubar.onFocusStateChange((focused) => {
@@ -1005,7 +1015,9 @@ export class CustomMenubarControl extends MenubarControl {
               class: action.class,
               enabled: action.enabled,
               run: async (event?: unknown) => {
-                this.commandService.executeCommand(action.id, event);
+                this.commandService
+                  .executeCommand(action.id, event)
+                  ?.catch(onUnexpectedError);
               },
             }),
           );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -115,7 +116,9 @@ export class BrowserWorkspacesService
     // in the history so that these can later be restored.
 
     for (const folder of e.added) {
-      this.addRecentlyOpened([{ folderUri: folder.uri }]);
+      this.addRecentlyOpened([{ folderUri: folder.uri }])?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -129,7 +132,7 @@ export class BrowserWorkspacesService
             folderUri: workspace.uri ?? workspace.folders[0].uri,
             remoteAuthority,
           },
-        ]);
+        ])?.catch(onUnexpectedError);
         break;
       }
       case WorkbenchState.WORKSPACE:
@@ -141,7 +144,7 @@ export class BrowserWorkspacesService
             },
             remoteAuthority,
           },
-        ]);
+        ])?.catch(onUnexpectedError);
         break;
     }
   }

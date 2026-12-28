@@ -10,7 +10,10 @@ import {
 } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableStore,
@@ -375,12 +378,14 @@ export class ToolTerminalCreator {
       }
     }
 
-    result.p.finally(() => {
-      this._logService.info(
-        `ToolTerminalCreator#_waitForShellIntegration: Promise complete, disposing store`,
-      );
-      store.dispose();
-    });
+    result.p
+      .finally(() => {
+        this._logService.info(
+          `ToolTerminalCreator#_waitForShellIntegration: Promise complete, disposing store`,
+        );
+        store.dispose();
+      })
+      .catch(onUnexpectedError);
 
     return result.p;
   }

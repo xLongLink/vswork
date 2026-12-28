@@ -392,7 +392,7 @@ export abstract class PickerQuickAccessProvider<
       }
     };
     disposables.add(picker.onDidChangeValue(() => updatePickerItems()));
-    updatePickerItems();
+    updatePickerItems()?.catch(onUnexpectedError);
 
     // Accept the pick on accept and hide picker
     disposables.add(
@@ -447,7 +447,7 @@ export abstract class PickerQuickAccessProvider<
             picker.hide();
             break;
           case TriggerAction.REFRESH_PICKER:
-            updatePickerItems();
+            updatePickerItems()?.catch(onUnexpectedError);
             break;
           case TriggerAction.REMOVE_ITEM: {
             const index = picker.items.indexOf(item);

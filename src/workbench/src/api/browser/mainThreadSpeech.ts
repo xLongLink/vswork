@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { raceCancellation } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -87,18 +88,18 @@ export class MainThreadSpeech implements MainThreadSpeechShape {
         const disposables = new DisposableStore();
         const session = Math.random();
 
-        this.proxy.$createSpeechToTextSession(
-          handle,
-          session,
-          options?.language,
-        );
+        this.proxy
+          .$createSpeechToTextSession(handle, session, options?.language)
+          ?.catch(onUnexpectedError);
 
         const onDidChange = disposables.add(new Emitter<ISpeechToTextEvent>());
         this.speechToTextSessions.set(session, { onDidChange });
 
         disposables.add(
           token.onCancellationRequested(() => {
-            this.proxy.$cancelSpeechToTextSession(session);
+            this.proxy
+              .$cancelSpeechToTextSession(session)
+              ?.catch(onUnexpectedError);
             this.speechToTextSessions.delete(session);
             disposables.dispose();
           }),
@@ -119,18 +120,18 @@ export class MainThreadSpeech implements MainThreadSpeechShape {
         const disposables = new DisposableStore();
         const session = Math.random();
 
-        this.proxy.$createTextToSpeechSession(
-          handle,
-          session,
-          options?.language,
-        );
+        this.proxy
+          .$createTextToSpeechSession(handle, session, options?.language)
+          ?.catch(onUnexpectedError);
 
         const onDidChange = disposables.add(new Emitter<ITextToSpeechEvent>());
         this.textToSpeechSessions.set(session, { onDidChange });
 
         disposables.add(
           token.onCancellationRequested(() => {
-            this.proxy.$cancelTextToSpeechSession(session);
+            this.proxy
+              .$cancelTextToSpeechSession(session)
+              ?.catch(onUnexpectedError);
             this.textToSpeechSessions.delete(session);
             disposables.dispose();
           }),
@@ -169,7 +170,9 @@ export class MainThreadSpeech implements MainThreadSpeechShape {
         const disposables = new DisposableStore();
         const session = Math.random();
 
-        this.proxy.$createKeywordRecognitionSession(handle, session);
+        this.proxy
+          .$createKeywordRecognitionSession(handle, session)
+          ?.catch(onUnexpectedError);
 
         const onDidChange = disposables.add(
           new Emitter<IKeywordRecognitionEvent>(),
@@ -178,7 +181,9 @@ export class MainThreadSpeech implements MainThreadSpeechShape {
 
         disposables.add(
           token.onCancellationRequested(() => {
-            this.proxy.$cancelKeywordRecognitionSession(session);
+            this.proxy
+              .$cancelKeywordRecognitionSession(session)
+              ?.catch(onUnexpectedError);
             this.keywordRecognitionSessions.delete(session);
             disposables.dispose();
           }),

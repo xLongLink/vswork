@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { Action } from "@vswork/core/common/actions.js";
 import {
@@ -2212,7 +2213,7 @@ export class ClearRecentFilesAction extends Action2 {
     }
 
     // Clear global recently opened
-    workspacesService.clearRecentlyOpened();
+    workspacesService.clearRecentlyOpened()?.catch(onUnexpectedError);
 
     // Clear workspace specific recently opened
     historyService.clearRecentlyOpened();
@@ -2461,7 +2462,7 @@ export class OpenNextRecentlyUsedEditorAction extends Action2 {
   override async run(accessor: ServicesAccessor): Promise<void> {
     const historyService = accessor.get(IHistoryService);
 
-    historyService.openNextRecentlyUsedEditor();
+    await historyService.openNextRecentlyUsedEditor();
   }
 }
 
@@ -2481,7 +2482,7 @@ export class OpenPreviousRecentlyUsedEditorAction extends Action2 {
   override async run(accessor: ServicesAccessor): Promise<void> {
     const historyService = accessor.get(IHistoryService);
 
-    historyService.openPreviouslyUsedEditor();
+    await historyService.openPreviouslyUsedEditor();
   }
 }
 
@@ -2502,7 +2503,7 @@ export class OpenNextRecentlyUsedEditorInGroupAction extends Action2 {
     const historyService = accessor.get(IHistoryService);
     const editorGroupsService = accessor.get(IEditorGroupsService);
 
-    historyService.openNextRecentlyUsedEditor(
+    await historyService.openNextRecentlyUsedEditor(
       editorGroupsService.activeGroup.id,
     );
   }
@@ -2525,7 +2526,9 @@ export class OpenPreviousRecentlyUsedEditorInGroupAction extends Action2 {
     const historyService = accessor.get(IHistoryService);
     const editorGroupsService = accessor.get(IEditorGroupsService);
 
-    historyService.openPreviouslyUsedEditor(editorGroupsService.activeGroup.id);
+    await historyService.openPreviouslyUsedEditor(
+      editorGroupsService.activeGroup.id,
+    );
   }
 }
 

@@ -3803,19 +3803,21 @@ function createSessionsListActions(): DisposableStore {
               try {
                 await sessionsManagementService.deleteSessions(sessions);
               } catch (err) {
-                dialogService.error(
-                  sessions.length === 1
-                    ? localize(
-                        "deleteSession.error",
-                        "Failed to delete the session: {0}",
-                        toErrorMessage(err),
-                      )
-                    : localize(
-                        "deleteSessions.error",
-                        "Failed to delete the sessions: {0}",
-                        toErrorMessage(err),
-                      ),
-                );
+                dialogService
+                  .error(
+                    sessions.length === 1
+                      ? localize(
+                          "deleteSession.error",
+                          "Failed to delete the session: {0}",
+                          toErrorMessage(err),
+                        )
+                      : localize(
+                          "deleteSessions.error",
+                          "Failed to delete the sessions: {0}",
+                          toErrorMessage(err),
+                        ),
+                  )
+                  ?.catch(onUnexpectedError);
               } finally {
                 hidden.dispose();
               }

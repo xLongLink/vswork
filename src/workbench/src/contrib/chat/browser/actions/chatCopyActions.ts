@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { CopyFeedback } from "@vswork/core/browser/ui/button/copyFeedback.js";
 import { IActionRunner } from "@vswork/core/common/actions.js";
@@ -301,7 +302,9 @@ export function registerChatCopyActions() {
             .map((item) => stringifyItem(item))
             .join("\n\n");
           if (sessionAsText) {
-            clipboardService.writeText(toPortableMarkdown(sessionAsText));
+            clipboardService
+              .writeText(toPortableMarkdown(sessionAsText))
+              ?.catch(onUnexpectedError);
           }
         }
       }

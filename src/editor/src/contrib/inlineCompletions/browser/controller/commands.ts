@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
   asyncTransaction,
@@ -79,7 +80,7 @@ export class ShowNextInlineSuggestionAction extends EditorAction {
     editor: ICodeEditor,
   ): Promise<void> {
     const controller = InlineCompletionsController.get(editor);
-    controller?.model.get()?.next();
+    await controller?.model.get()?.next();
   }
 }
 
@@ -108,7 +109,7 @@ export class ShowPreviousInlineSuggestionAction extends EditorAction {
     editor: ICodeEditor,
   ): Promise<void> {
     const controller = InlineCompletionsController.get(editor);
-    controller?.model.get()?.previous();
+    await controller?.model.get()?.previous();
   }
 }
 
@@ -353,7 +354,10 @@ export class AcceptInlineCompletion extends EditorAction {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
     if (controller) {
-      controller.model.get()?.accept(controller.editor);
+      controller.model
+        .get()
+        ?.accept(controller.editor)
+        ?.catch(onUnexpectedError);
       controller.editor.focus();
     }
   }
@@ -396,7 +400,10 @@ export class AcceptInlineCompletionAlternativeAction extends EditorAction {
     const controller =
       InlineCompletionsController.getInFocusedEditorOrParent(accessor);
     if (controller) {
-      controller.model.get()?.accept(controller.editor, true);
+      controller.model
+        .get()
+        ?.accept(controller.editor, true)
+        ?.catch(onUnexpectedError);
       controller.editor.focus();
     }
   }
@@ -518,7 +525,7 @@ export class ToggleInlineCompletionShowCollapsed extends EditorAction {
     const showCollapsed = configurationService.getValue<boolean>(
       "editor.inlineSuggest.edits.showCollapsed",
     );
-    configurationService.updateValue(
+    await configurationService.updateValue(
       "editor.inlineSuggest.edits.showCollapsed",
       !showCollapsed,
     );
@@ -567,7 +574,10 @@ export class ToggleAlwaysShowInlineSuggestionToolbar extends Action2 {
       "editor.inlineSuggest.showToolbar",
     );
     const newValue = currentValue === "always" ? "onHover" : "always";
-    configService.updateValue("editor.inlineSuggest.showToolbar", newValue);
+    await configService.updateValue(
+      "editor.inlineSuggest.showToolbar",
+      newValue,
+    );
   }
 }
 

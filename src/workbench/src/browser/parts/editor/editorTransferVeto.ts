@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
@@ -112,7 +113,9 @@ export function showEditorTransferVeto(
   dialogService: IDialogService,
   veto: IEditorTransferVeto,
 ): void {
-  dialogService.error(veto.message, getEditorTransferVetoDetail(veto));
+  dialogService
+    .error(veto.message, getEditorTransferVetoDetail(veto))
+    ?.catch(onUnexpectedError);
 }
 
 /** What {@link transferToNewWindow} needs of its caller. */

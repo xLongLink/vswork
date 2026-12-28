@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
   Disposable,
@@ -563,7 +564,9 @@ export function tokenize(
   languageId: string,
 ): languages.Token[][] {
   // Needed in order to get the mode registered for subsequent look-ups
-  languages.TokenizationRegistry.getOrCreate(languageId);
+  languages.TokenizationRegistry.getOrCreate(languageId)?.catch(
+    onUnexpectedError,
+  );
 
   const tokenizationSupport = getSafeTokenizationSupport(languageId);
   const lines = splitLines(text);

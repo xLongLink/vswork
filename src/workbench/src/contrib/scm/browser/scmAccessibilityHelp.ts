@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { ILanguageFeaturesService } from "@vswork/editor/common/services/languageFeatures.js";
 import { localize } from "@vswork/core/nls.js";
@@ -88,16 +89,24 @@ class SCMAccessibilityHelpContentProvider
   onClose(): void {
     switch (this._focusedView) {
       case "Source Control":
-        this._commandService.executeCommand("workbench.scm");
+        this._commandService
+          .executeCommand("workbench.scm")
+          ?.catch(onUnexpectedError);
         break;
       case "Source Control Repositories":
-        this._commandService.executeCommand("workbench.scm.repositories");
+        this._commandService
+          .executeCommand("workbench.scm.repositories")
+          ?.catch(onUnexpectedError);
         break;
       case "Source Control Graph":
-        this._commandService.executeCommand("workbench.scm.history");
+        this._commandService
+          .executeCommand("workbench.scm.history")
+          ?.catch(onUnexpectedError);
         break;
       default:
-        this._commandService.executeCommand("workbench.view.scm");
+        this._commandService
+          .executeCommand("workbench.view.scm")
+          ?.catch(onUnexpectedError);
     }
   }
 

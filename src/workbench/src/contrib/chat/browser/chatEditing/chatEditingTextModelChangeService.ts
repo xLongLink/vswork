@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { addDisposableListener, getWindow } from "@vswork/core/browser/dom.js";
 import { assert } from "@vswork/core/common/assert.js";
 import {
@@ -229,7 +230,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
     );
 
     if (!originalModel.equalsTextBuffer(modifiedModel.getTextBuffer())) {
-      this._updateDiffInfoSeq();
+      this._updateDiffInfoSeq()?.catch(onUnexpectedError);
     }
   }
 
@@ -392,7 +393,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
     }
 
     if (isLastEdits) {
-      this._updateDiffInfoSeq();
+      this._updateDiffInfoSeq()?.catch(onUnexpectedError);
       this._editDecorationClear.schedule();
     }
 
@@ -551,7 +552,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
       const e_ai = edit;
       this._originalToModifiedEdit = e_sum.compose(e_ai);
       if (isExternalEdit) {
-        this._updateDiffInfoSeq();
+        this._updateDiffInfoSeq()?.catch(onUnexpectedError);
       }
     } else {
       //           e_ai
@@ -586,7 +587,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
       }
 
       this._allEditsAreFromUs = false;
-      this._updateDiffInfoSeq();
+      this._updateDiffInfoSeq()?.catch(onUnexpectedError);
       if (!this._didUserEditModelFired) {
         this._didUserEditModelFired = true;
         this._didUserEditModel.fire();
@@ -616,9 +617,11 @@ export class ChatEditingTextModelChangeService extends Disposable {
     if (this._diffInfo.get().identical) {
       this._didAcceptOrRejectAllHunks.fire(ModifiedFileEntryState.Accepted);
     }
-    this._accessibilitySignalService.playSignal(AccessibilitySignal.editsKept, {
-      allowManyInParallel: true,
-    });
+    this._accessibilitySignalService
+      .playSignal(AccessibilitySignal.editsKept, {
+        allowManyInParallel: true,
+      })
+      ?.catch(onUnexpectedError);
     return true;
   }
 
@@ -636,16 +639,17 @@ export class ChatEditingTextModelChangeService extends Disposable {
     if (this._diffInfo.get().identical) {
       this._didAcceptOrRejectAllHunks.fire(ModifiedFileEntryState.Rejected);
     }
-    this._accessibilitySignalService.playSignal(
-      AccessibilitySignal.editsUndone,
-      { allowManyInParallel: true },
-    );
+    this._accessibilitySignalService
+      .playSignal(AccessibilitySignal.editsUndone, {
+        allowManyInParallel: true,
+      })
+      ?.catch(onUnexpectedError);
     return true;
   }
 
   public async getDiffInfo() {
     if (!this._diffOperation) {
-      this._updateDiffInfoSeq();
+      this._updateDiffInfoSeq()?.catch(onUnexpectedError);
     }
 
     await this._diffOperation;

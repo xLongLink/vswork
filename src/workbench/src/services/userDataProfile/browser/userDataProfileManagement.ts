@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { equals } from "@vswork/core/common/objects.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -90,14 +93,14 @@ export class UserDataProfileManagementService
           )
         ) {
           const profileToUse = this.getProfileToUseForCurrentWorkspace();
-          this.switchProfile(profileToUse);
+          this.switchProfile(profileToUse)?.catch(onUnexpectedError);
           this.changeCurrentProfile(
             profileToUse,
             localize(
               "reload message when removed",
               "The current profile has been removed. Please reload to switch back to default profile",
             ),
-          );
+          )?.catch(onUnexpectedError);
           return;
         }
 
@@ -107,14 +110,14 @@ export class UserDataProfileManagementService
         if (updatedCurrentProfile) {
           const profileToUse = this.getProfileToUseForCurrentWorkspace();
           if (profileToUse?.id !== updatedCurrentProfile.id) {
-            this.switchProfile(profileToUse);
+            this.switchProfile(profileToUse)?.catch(onUnexpectedError);
             this.changeCurrentProfile(
               profileToUse,
               localize(
                 "reload message when switched",
                 "The current workspace has been removed from the current profile. Please reload to switch back to the updated profile",
               ),
-            );
+            )?.catch(onUnexpectedError);
           } else {
             this.changeCurrentProfile(
               updatedCurrentProfile,
@@ -122,7 +125,7 @@ export class UserDataProfileManagementService
                 "reload message when updated",
                 "The current profile has been updated. Please reload to switch back to the updated profile",
               ),
-            );
+            )?.catch(onUnexpectedError);
           }
         }
       }),

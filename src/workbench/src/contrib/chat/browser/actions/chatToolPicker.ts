@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -461,13 +462,13 @@ export async function showToolsPicker(
                   promptType: "all-untrusted",
                 });
                 if (!ok) {
-                  mcpServer.showOutput();
+                  mcpServer.showOutput()?.catch(onUnexpectedError);
                   treePicker.hide();
                   return;
                 }
                 treePicker.busy = false;
                 computeItems(collectResults());
-              })();
+              })().catch(onUnexpectedError);
               return false;
             },
           });
@@ -798,13 +799,19 @@ export async function showToolsPicker(
   store.add(
     treePicker.onDidTriggerButton((button) => {
       if (button === addMcpServerButton) {
-        commandService.executeCommand(McpCommandIds.AddConfiguration);
+        commandService
+          .executeCommand(McpCommandIds.AddConfiguration)
+          ?.catch(onUnexpectedError);
       } else if (button === installExtension) {
-        extensionsWorkbenchService.openSearch("@tag:language-model-tools");
+        extensionsWorkbenchService
+          .openSearch("@tag:language-model-tools")
+          ?.catch(onUnexpectedError);
       } else if (button === configureToolSets) {
-        commandService.executeCommand(ConfigureToolSets.ID, {
-          selection: collectResults(),
-        });
+        commandService
+          .executeCommand(ConfigureToolSets.ID, {
+            selection: collectResults(),
+          })
+          ?.catch(onUnexpectedError);
       }
       treePicker.hide();
     }),

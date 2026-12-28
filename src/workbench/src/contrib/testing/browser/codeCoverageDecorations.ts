@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import {
@@ -243,7 +244,7 @@ export class CodeCoverageDecorations
             c.testId,
             coverage.showInline.read(reader),
             minimapEnabled.read(reader),
-          );
+          )?.catch(onUnexpectedError);
         } else {
           this.clear();
         }
@@ -1160,7 +1161,8 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
         .finally(() => {
           this.isRunning = false;
           this.setActions();
-        });
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -1258,7 +1260,9 @@ registerAction2(
         config,
         TestingConfigKeys.CoverageToolbarEnabled,
       );
-      config.updateValue(TestingConfigKeys.CoverageToolbarEnabled, !value);
+      config
+        .updateValue(TestingConfigKeys.CoverageToolbarEnabled, !value)
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1366,10 +1370,12 @@ registerAction2(
           ),
           placeHolder: coverUtils.labels.pickShowCoverage,
           onDidTriggerItemButton: (context) => {
-            commandService.executeCommand(
-              "vscode.revealTest",
-              context.item.testId?.toString(),
-            );
+            commandService
+              .executeCommand(
+                "vscode.revealTest",
+                context.item.testId?.toString(),
+              )
+              ?.catch(onUnexpectedError);
           },
           onDidFocus: (entry) => {
             if (!entry.testId) {
@@ -1410,7 +1416,8 @@ registerAction2(
             selected ? selected.testId : previousSelection,
             undefined,
           );
-        });
+        })
+        .catch(onUnexpectedError);
     }
   },
 );
@@ -1456,7 +1463,9 @@ registerAction2(
         config,
         TestingConfigKeys.ShowCoverageInExplorer,
       );
-      config.updateValue(TestingConfigKeys.ShowCoverageInExplorer, !value);
+      config
+        .updateValue(TestingConfigKeys.ShowCoverageInExplorer, !value)
+        ?.catch(onUnexpectedError);
     }
   },
 );

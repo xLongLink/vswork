@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -52,14 +53,14 @@ export class ExtensionsManifestCache extends Disposable {
   ): void {
     for (const r of results) {
       if (r.local) {
-        this.invalidate(r.profileLocation);
+        this.invalidate(r.profileLocation)?.catch(onUnexpectedError);
       }
     }
   }
 
   private onDidUnInstallExtension(e: DidUninstallExtensionEvent): void {
     if (!e.error) {
-      this.invalidate(e.profileLocation);
+      this.invalidate(e.profileLocation)?.catch(onUnexpectedError);
     }
   }
 

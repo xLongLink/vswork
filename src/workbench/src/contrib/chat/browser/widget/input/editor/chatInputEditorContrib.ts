@@ -71,7 +71,10 @@ import { NativeEditContextRegistry } from "@vswork/editor/browser/controller/edi
 import { TextAreaEditContextRegistry } from "@vswork/editor/browser/controller/editContext/textArea/textAreaEditContextRegistry.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { IEditorService } from "../../../../../../services/editor/common/editorService.js";
 import { getChatSessionType } from "../../../../common/model/chatUri.js";
 import { ICustomizationHarnessService } from "../../../../common/customizationHarnessService.js";
@@ -870,13 +873,17 @@ class InputEditorSlashCommandMode extends Disposable {
           (e.slashCommand && e.slashCommand.isSticky) ||
           (!e.slashCommand && e.agent.metadata.isSticky)
         ) {
-          this.repopulateAgentCommand(e.agent, e.slashCommand);
+          this.repopulateAgentCommand(e.agent, e.slashCommand)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );
     this._register(
       this.widget.onDidSubmitAgent((e) => {
-        this.repopulateAgentCommand(e.agent, e.slashCommand);
+        this.repopulateAgentCommand(e.agent, e.slashCommand)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
   }

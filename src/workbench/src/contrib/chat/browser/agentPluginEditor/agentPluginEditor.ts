@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   Dimension,
@@ -307,7 +308,7 @@ export class AgentPluginEditor extends EditorPane {
         addDisposableListener(link, EventType.CLICK, (e) => {
           e.preventDefault();
           e.stopPropagation();
-          this.openerService.open(URI.parse(url));
+          this.openerService.open(URI.parse(url))?.catch(onUnexpectedError);
         }),
       );
       reset(template.marketplace, link);
@@ -683,7 +684,7 @@ export class AgentPluginEditor extends EditorPane {
             matchesScheme(link, Schemas.https) ||
             matchesScheme(link, Schemas.mailto)
           ) {
-            this.openerService.open(link);
+            this.openerService.open(link)?.catch(onUnexpectedError);
           }
         }),
       );

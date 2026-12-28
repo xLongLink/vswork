@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   getZoomFactor,
   isSafari,
@@ -186,7 +187,7 @@ export abstract class BaseWindow extends Disposable {
         !this.environmentService.extensionTestsLocationURI &&
         !targetWindow.document.hasFocus()
       ) {
-        this.hostService.focus(targetWindow);
+        this.hostService.focus(targetWindow)?.catch(onUnexpectedError);
       }
     }
   }
@@ -487,36 +488,38 @@ export class BrowserWindow extends BaseWindow {
             .event,
         ),
       ),
-    ).then(async () => {
-      // Delay the dialog in case the user interacted
-      // with the page before it transitioned away
-      await timeout(3000);
+    )
+      .then(async () => {
+        // Delay the dialog in case the user interacted
+        // with the page before it transitioned away
+        await timeout(3000);
 
-      // This should normally not happen, but if for some reason
-      // the workbench was shutdown while the page is still there,
-      // inform the user that only a reload can bring back a working
-      // state.
-      await this.dialogService.prompt({
-        type: Severity.Error,
-        message: localize(
-          "shutdownError",
-          "An unexpected error occurred that requires a reload of this page.",
-        ),
-        detail: localize(
-          "shutdownErrorDetail",
-          "The workbench was unexpectedly disposed while running.",
-        ),
-        buttons: [
-          {
-            label: localize(
-              { key: "reload", comment: ["&& denotes a mnemonic"] },
-              "&&Reload",
-            ),
-            run: () => mainWindow.location.reload(), // do not use any services at this point since they are likely not functional at this point
-          },
-        ],
-      });
-    });
+        // This should normally not happen, but if for some reason
+        // the workbench was shutdown while the page is still there,
+        // inform the user that only a reload can bring back a working
+        // state.
+        await this.dialogService.prompt({
+          type: Severity.Error,
+          message: localize(
+            "shutdownError",
+            "An unexpected error occurred that requires a reload of this page.",
+          ),
+          detail: localize(
+            "shutdownErrorDetail",
+            "The workbench was unexpectedly disposed while running.",
+          ),
+          buttons: [
+            {
+              label: localize(
+                { key: "reload", comment: ["&& denotes a mnemonic"] },
+                "&&Reload",
+              ),
+              run: () => mainWindow.location.reload(), // do not use any services at this point since they are likely not functional at this point
+            },
+          ],
+        });
+      })
+      .catch(onUnexpectedError);
   }
 
   private create(): void {
@@ -667,7 +670,7 @@ export class BrowserWindow extends BaseWindow {
                   await this.openerService.open(URI.parse(downloadUrl));
 
                   // Re-show the dialog so that the user can come back after installing and try again
-                  showProtocolUrlOpenedDialog();
+                  showProtocolUrlOpenedDialog()?.catch(onUnexpectedError);
                 },
               });
             } else {

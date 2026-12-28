@@ -5,7 +5,10 @@
 
 import { disposableTimeout, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -46,11 +49,14 @@ export function startServerByFilter(
       const server = servers.find(filter);
 
       if (server) {
-        server.start({ promptType: "all-untrusted" }).then((state) => {
-          if (state.state === McpConnectionState.Kind.Error) {
-            server.showOutput();
-          }
-        });
+        server
+          .start({ promptType: "all-untrusted" })
+          .then((state) => {
+            if (state.state === McpConnectionState.Kind.Error) {
+              server.showOutput()?.catch(onUnexpectedError);
+            }
+          })
+          .catch(onUnexpectedError);
 
         resolve();
         reader.dispose();

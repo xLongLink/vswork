@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isAncestorOfActiveElement } from "@vswork/core/browser/dom.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import {
@@ -664,7 +665,9 @@ abstract class OpenChatGlobalAction extends Action2 {
         const range = file instanceof URI ? undefined : file.range;
 
         if (await fileService.exists(uri)) {
-          chatWidget.attachmentModel.addFile(uri, range);
+          chatWidget.attachmentModel
+            .addFile(uri, range)
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -2026,7 +2029,7 @@ export function registerChatActions() {
             ),
           );
         }
-        openerService.open(URI.parse(settingsUrl));
+        await openerService.open(URI.parse(settingsUrl));
       }
     },
   );
@@ -2050,7 +2053,7 @@ export function registerChatActions() {
         const extensionsWorkbenchService = accessor.get(
           IExtensionsWorkbenchService,
         );
-        extensionsWorkbenchService.openSearch(
+        await extensionsWorkbenchService.openSearch(
           `@contribute:${CopilotUsageExtensionFeatureId}`,
         );
       }
@@ -2081,7 +2084,7 @@ export function registerChatActions() {
 
       override async run(accessor: ServicesAccessor): Promise<void> {
         const commandService = accessor.get(ICommandService);
-        commandService.executeCommand(defaultChat.completionsMenuCommand);
+        await commandService.executeCommand(defaultChat.completionsMenuCommand);
       }
     },
   );
@@ -2185,7 +2188,9 @@ export function registerChatActions() {
                   id: commandId,
                   from: "chat-dialog",
                 });
-                commandService.executeCommand(commandId);
+                commandService
+                  .executeCommand(commandId)
+                  ?.catch(onUnexpectedError);
               },
             },
           ],
@@ -2484,7 +2489,7 @@ export function registerChatActions() {
 
       override async run(accessor: ServicesAccessor): Promise<void> {
         const preferencesService = accessor.get(IPreferencesService);
-        preferencesService.openSettings({ query: "@feature:chat " });
+        await preferencesService.openSettings({ query: "@feature:chat " });
       }
     },
   );
@@ -2847,7 +2852,7 @@ registerAction2(
       const currentValue = configurationService.getValue<"hidden" | unknown>(
         "workbench.secondarySideBar.defaultVisibility",
       );
-      configurationService.updateValue(
+      await configurationService.updateValue(
         "workbench.secondarySideBar.defaultVisibility",
         currentValue !== "hidden" ? "hidden" : "visible",
       );

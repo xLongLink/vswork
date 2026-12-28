@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -1416,7 +1417,8 @@ export class ChatTipService extends Disposable implements IChatTipService {
             value,
           );
         }
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private _createTip(tipDef: ITipDefinition): IChatTip {

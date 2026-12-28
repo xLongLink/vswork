@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/anythingQuickAccess.css";
 import {
   IQuickInputButton,
@@ -422,7 +423,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
     disposables.add(
       Event.once(picker.onDidHide)(({ reason }) => {
         if (reason === QuickInputHideReason.Gesture) {
-          this.pickState.editorViewState.restore();
+          this.pickState.editorViewState.restore()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1640,7 +1641,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
             keyMods,
             range: editorSymbolPick.range?.selection,
             forceOpenSideBySide: true,
-          });
+          })?.catch(onUnexpectedError);
 
           return TriggerAction.CLOSE_PICKER;
         },
@@ -1791,7 +1792,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
             keyMods,
             range: this.pickState.lastRange,
             forceOpenSideBySide: true,
-          });
+          })?.catch(onUnexpectedError);
 
           return TriggerAction.CLOSE_PICKER;
         }
@@ -1833,7 +1834,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
           range: this.pickState.lastRange,
           preserveFocus: event.inBackground,
           forcePinned: event.inBackground,
-        });
+        })?.catch(onUnexpectedError);
       },
     };
   }

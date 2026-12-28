@@ -21,7 +21,10 @@ import { INotificationService } from "@vswork/platform/notification/common/notif
 import { IHostService } from "../../host/browser/host.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { IUserDataProfileService } from "../../userDataProfile/common/userDataProfile.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { IWorkbenchExtensionManagementService } from "../../extensionManagement/common/extensionManagement.js";
 import { toExtensionDescription } from "../common/extensions.js";
 import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
@@ -199,7 +202,9 @@ export class CachedExtensionScanner {
             );
           },
         );
-        timeout(5000).then(() => disposable.dispose());
+        timeout(5000)
+          .then(() => disposable.dispose())
+          .catch(onUnexpectedError);
       }
 
       return r;

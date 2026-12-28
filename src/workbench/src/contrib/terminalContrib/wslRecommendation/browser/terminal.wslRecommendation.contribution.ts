@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, type IDisposable } from "@vswork/core/common/lifecycle.js";
 import { basename } from "@vswork/core/common/path.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -89,7 +90,8 @@ export class TerminalWslRecommendationContribution
               run: () => {
                 instantiationService
                   .createInstance(InstallRecommendedExtensionAction, extId)
-                  .run();
+                  .run()
+                  ?.catch(onUnexpectedError);
               },
             },
           ],

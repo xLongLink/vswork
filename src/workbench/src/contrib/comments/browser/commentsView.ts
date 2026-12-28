@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/panel.css";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -278,7 +279,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
           this.updateFilter();
         }
         if (event.sortBy) {
-          this.refresh();
+          this.refresh()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -403,7 +404,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
     this._register(
       this.onDidChangeBodyVisibility((visible) => {
         if (visible) {
-          this.refresh();
+          this.refresh()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -831,7 +832,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
         unresolved++;
       }
     }
-    this.refresh();
+    this.refresh()?.catch(onUnexpectedError);
   }
 
   private onCommentsUpdated(e: ICommentThreadChangedEvent): void {
@@ -849,13 +850,13 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
         }
       }
     }
-    this.refresh();
+    this.refresh()?.catch(onUnexpectedError);
   }
 
   private onDataProviderDeleted(owner: string | undefined): void {
     this.cachedFilterStats = undefined;
     this.totalComments = 0;
-    this.refresh();
+    this.refresh()?.catch(onUnexpectedError);
   }
 
   private updateSomeCommentsExpanded() {

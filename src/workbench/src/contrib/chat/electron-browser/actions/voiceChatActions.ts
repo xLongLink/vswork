@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import {
   RunOnceScheduler,
@@ -237,7 +238,7 @@ class VoiceChatSessionControllerFactory {
           const inlineChat = InlineChatController.get(activeCodeEditor);
           if (inlineChat) {
             if (!inlineChat.isActive) {
-              inlineChat.run();
+              inlineChat.run()?.catch(onUnexpectedError);
             }
             return VoiceChatSessionControllerFactory.doCreateForChatWidget(
               "inline",
@@ -585,11 +586,17 @@ class VoiceChatSessions {
       } else {
         context = controller;
       }
-      ChatSynthesizerSessions.getInstance(this.instantiationService).start(
-        this.instantiationService.invokeFunction((accessor) =>
-          ChatSynthesizerSessionController.create(accessor, context, response),
-        ),
-      );
+      ChatSynthesizerSessions.getInstance(this.instantiationService)
+        .start(
+          this.instantiationService.invokeFunction((accessor) =>
+            ChatSynthesizerSessionController.create(
+              accessor,
+              context,
+              response,
+            ),
+          ),
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -925,7 +932,9 @@ export class StopListeningAndSubmitAction extends Action2 {
   }
 
   run(accessor: ServicesAccessor): void {
-    VoiceChatSessions.getInstance(accessor.get(IInstantiationService)).accept();
+    VoiceChatSessions.getInstance(accessor.get(IInstantiationService))
+      .accept()
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1272,7 +1281,9 @@ export class ReadChatResponseAloud extends Action2 {
       "focused",
       response.model,
     );
-    ChatSynthesizerSessions.getInstance(instantiationService).start(controller);
+    ChatSynthesizerSessions.getInstance(instantiationService)
+      .start(controller)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1524,7 +1535,7 @@ export class KeywordActivationContribution
 
     // Start keyword activation
     if (enabled) {
-      this.enableKeywordActivation();
+      this.enableKeywordActivation()?.catch(onUnexpectedError);
     }
 
     // Stop keyword activation
@@ -1547,7 +1558,9 @@ export class KeywordActivationContribution
 
     if (result === KeywordRecognitionStatus.Recognized) {
       if (this.hostService.hasFocus) {
-        this.commandService.executeCommand(this.getKeywordCommand());
+        this.commandService
+          .executeCommand(this.getKeywordCommand())
+          ?.catch(onUnexpectedError);
       }
 
       // Immediately start another keyboard activation session

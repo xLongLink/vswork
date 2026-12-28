@@ -171,9 +171,9 @@ export abstract class AbstractDiskFileSystemProvider
       // Apply log levels dynamically
       this._register(
         this.logService.onDidChangeLogLevel(() => {
-          this.universalWatcher?.setVerboseLogging(
-            this.logService.getLevel() === LogLevel.Trace,
-          );
+          this.universalWatcher
+            ?.setVerboseLogging(this.logService.getLevel() === LogLevel.Trace)
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -248,9 +248,9 @@ export abstract class AbstractDiskFileSystemProvider
       // Apply log levels dynamically
       this._register(
         this.logService.onDidChangeLogLevel(() => {
-          this.nonRecursiveWatcher?.setVerboseLogging(
-            this.logService.getLevel() === LogLevel.Trace,
-          );
+          this.nonRecursiveWatcher
+            ?.setVerboseLogging(this.logService.getLevel() === LogLevel.Trace)
+            ?.catch(onUnexpectedError);
         }),
       );
     }

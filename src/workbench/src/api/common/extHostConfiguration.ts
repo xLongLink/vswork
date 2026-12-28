@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { mixin, deepClone } from "@vswork/core/common/objects.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import type * as vscode from "vscode";
@@ -170,9 +171,9 @@ export class ExtHostConfiguration implements ExtHostConfigurationShape {
     data: IConfigurationInitData,
     change: IConfigurationChange,
   ): void {
-    this.getConfigProvider().then((provider) =>
-      provider.$acceptConfigurationChanged(data, change),
-    );
+    this.getConfigProvider()
+      .then((provider) => provider.$acceptConfigurationChanged(data, change))
+      .catch(onUnexpectedError);
   }
 }
 

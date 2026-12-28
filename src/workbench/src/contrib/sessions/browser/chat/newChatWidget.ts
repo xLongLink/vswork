@@ -3372,7 +3372,7 @@ export class NewChatWidget extends Disposable {
     }
     if (this._newWorktree?.isAvailable()) {
       this._pendingWorktreePlacement.set(undefined, undefined);
-      this._newWorktree.setSelected(true);
+      this._newWorktree.setSelected(true)?.catch(onUnexpectedError);
     } else if (
       (!this._newWorktree || this._newWorktree.isResolved()) &&
       placement.isPreference

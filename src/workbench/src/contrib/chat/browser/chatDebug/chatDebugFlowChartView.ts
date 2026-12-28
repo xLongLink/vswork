@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { BreadcrumbsWidget } from "@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js";
@@ -528,7 +529,7 @@ export class ChatDebugFlowChartView extends Disposable {
                   } else {
                     const event = this.eventById.get(nodeId);
                     if (event) {
-                      this.detailPanel.show(event);
+                      this.detailPanel.show(event)?.catch(onUnexpectedError);
                     }
                   }
                 }
@@ -838,7 +839,7 @@ export class ChatDebugFlowChartView extends Disposable {
         } else {
           const event = this.eventById.get(nodeId);
           if (event) {
-            this.detailPanel.show(event);
+            this.detailPanel.show(event)?.catch(onUnexpectedError);
           }
         }
         return;

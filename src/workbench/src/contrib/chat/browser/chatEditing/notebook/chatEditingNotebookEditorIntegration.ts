@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import {
   Disposable,
@@ -225,9 +226,13 @@ class ChatEditingNotebookEditorWidgetIntegration
         }
         if (isReadOnly) {
           originalReadonly ??= notebookEditor.isReadOnly;
-          notebookEditor.setOptions({ isReadOnly: true });
+          notebookEditor
+            .setOptions({ isReadOnly: true })
+            ?.catch(onUnexpectedError);
         } else if (originalReadonly === false) {
-          notebookEditor.setOptions({ isReadOnly: false });
+          notebookEditor
+            .setOptions({ isReadOnly: false })
+            ?.catch(onUnexpectedError);
           // Ensure all cells area editable.
           // We make use of chatEditingCodeEditorIntegration to handle cell diffing and navigation.
           // However that also makes the cell read-only. We need to ensure that the cell is editable.
@@ -239,8 +244,12 @@ class ChatEditingNotebookEditorWidgetIntegration
           // & from the perpspective of chatEditingCodeEditorIntegration, the cell was readonly & should continue to be readonly.
           // To get around this, we wait for a few ms before restoring the original readonly state for each cell.
           const timeout = setTimeout(() => {
-            notebookEditor.setOptions({ isReadOnly: true });
-            notebookEditor.setOptions({ isReadOnly: false });
+            notebookEditor
+              .setOptions({ isReadOnly: true })
+              ?.catch(onUnexpectedError);
+            notebookEditor
+              .setOptions({ isReadOnly: false })
+              ?.catch(onUnexpectedError);
             disposable.dispose();
           }, 100);
           const disposable = toDisposable(() => clearTimeout(timeout));
@@ -546,10 +555,11 @@ class ChatEditingNotebookEditorWidgetIntegration
                 if (entry) {
                   return entry.keep(entry.diff.get().changes[0]);
                 }
-                accessibilitySignalService.playSignal(
-                  AccessibilitySignal.editsKept,
-                  { allowManyInParallel: true },
-                );
+                accessibilitySignalService
+                  .playSignal(AccessibilitySignal.editsKept, {
+                    allowManyInParallel: true,
+                  })
+                  ?.catch(onUnexpectedError);
                 return Promise.resolve(true);
               },
               reject() {
@@ -561,10 +571,11 @@ class ChatEditingNotebookEditorWidgetIntegration
                 if (entry) {
                   return entry.undo(entry.diff.get().changes[0]);
                 }
-                accessibilitySignalService.playSignal(
-                  AccessibilitySignal.editsUndone,
-                  { allowManyInParallel: true },
-                );
+                accessibilitySignalService
+                  .playSignal(AccessibilitySignal.editsUndone, {
+                    allowManyInParallel: true,
+                  })
+                  ?.catch(onUnexpectedError);
                 return Promise.resolve(true);
               },
             } satisfies IModifiedFileEntryChangeHunk;
@@ -905,7 +916,9 @@ class ChatEditingNotebookEditorWidgetIntegration
       const focused = this.getfocusedIntegration();
       // delete changes can't be focused
       if ((current && !focused) || current?.change.type === "delete") {
-        current.change.keep(current?.change.diff.get().changes[current.index]);
+        current.change
+          .keep(current?.change.diff.get().changes[current.index])
+          ?.catch(onUnexpectedError);
       } else if (focused) {
         await focused.acceptNearestChange();
       }
@@ -925,7 +938,9 @@ class ChatEditingNotebookEditorWidgetIntegration
       const focused = this.getfocusedIntegration();
       // delete changes can't be focused
       if ((current && !focused) || current?.change.type === "delete") {
-        current.change.undo(current.change.diff.get().changes[current.index]);
+        current.change
+          .undo(current.change.diff.get().changes[current.index])
+          ?.catch(onUnexpectedError);
       } else if (focused) {
         await focused.rejectNearestChange();
       }

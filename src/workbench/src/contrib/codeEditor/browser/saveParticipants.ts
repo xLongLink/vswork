@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -521,12 +522,12 @@ export class CodeActionOnSaveParticipant
 
     this._register(
       this.hostService.onDidChangeFocus(() => {
-        this.triggerCodeActionsCommand();
+        this.triggerCodeActionsCommand()?.catch(onUnexpectedError);
       }),
     );
     this._register(
       this.editorService.onDidActiveEditorChange(() => {
-        this.triggerCodeActionsCommand();
+        this.triggerCodeActionsCommand()?.catch(onUnexpectedError);
       }),
     );
   }

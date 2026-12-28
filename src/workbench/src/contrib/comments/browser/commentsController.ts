@@ -848,7 +848,8 @@ export function revealCommentThread(
           );
         }
       }
-    });
+    })
+    .catch(onUnexpectedError);
 }
 
 export class CommentController
@@ -1084,7 +1085,7 @@ export class CommentController
           this._pendingNewCommentCache = {};
           this._pendingEditsCache = {};
         }
-        this.beginCompute();
+        this.beginCompute()?.catch(onUnexpectedError);
       }),
     );
     store.add(
@@ -1114,7 +1115,7 @@ export class CommentController
       this.commentService.onDidChangeCommentingEnabled((e) => {
         if (e) {
           this.registerEditorListeners();
-          this.beginCompute();
+          this.beginCompute()?.catch(onUnexpectedError);
         } else {
           this.tryUpdateReservedSpace();
           this.clearEditorListeners();
@@ -1134,7 +1135,7 @@ export class CommentController
           e.affectsConfiguration("diffEditor.renderSideBySide") ||
           e.affectsConfiguration(COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING)
         ) {
-          this.beginCompute();
+          this.beginCompute()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1342,7 +1343,9 @@ export class CommentController
       },
       (error) => console.log(error),
     );
-    this._computePromise.then(() => (this._computeAndSetPromise = undefined));
+    this._computePromise
+      .then(() => (this._computeAndSetPromise = undefined))
+      .catch(onUnexpectedError);
     return this._computeAndSetPromise;
   }
 
@@ -1396,20 +1399,24 @@ export class CommentController
       commentThreadWidget[0].reveal(commentUniqueId, focus);
     } else if (fetchOnceIfNotExist) {
       if (this._computeAndSetPromise) {
-        this._computeAndSetPromise.then((_) => {
-          this.revealCommentThread(threadId, commentUniqueId, false, focus);
-        });
+        this._computeAndSetPromise
+          .then((_) => {
+            this.revealCommentThread(threadId, commentUniqueId, false, focus);
+          })
+          .catch(onUnexpectedError);
       } else {
-        this.beginCompute().then((_) => {
-          this.revealCommentThread(threadId, commentUniqueId, false, focus);
-        });
+        this.beginCompute()
+          .then((_) => {
+            this.revealCommentThread(threadId, commentUniqueId, false, focus);
+          })
+          .catch(onUnexpectedError);
       }
     }
   }
 
   public collapseAll(): void {
     for (const widget of this._commentWidgets) {
-      widget.collapse(true);
+      widget.collapse(true)?.catch(onUnexpectedError);
     }
   }
 
@@ -1634,7 +1641,7 @@ export class CommentController
     );
 
     if (matchedNewCommentThreadZones.length) {
-      matchedNewCommentThreadZones[0].update(thread);
+      matchedNewCommentThreadZones[0].update(thread)?.catch(onUnexpectedError);
       return;
     }
 
@@ -1795,8 +1802,8 @@ export class CommentController
           }
           if (matchedZones.length) {
             const matchedZone = matchedZones[0];
-            matchedZone.update(thread);
-            this.openCommentsView(thread);
+            matchedZone.update(thread)?.catch(onUnexpectedError);
+            this.openCommentsView(thread)?.catch(onUnexpectedError);
           }
         }
         const editorId = this.editor?.getId();
@@ -1880,47 +1887,52 @@ export class CommentController
   }
 
   private beginComputeAndHandleEditorChange(): void {
-    this.beginCompute().then(() => {
-      if (!this._hasRespondedToEditorChange) {
-        if (
-          this._commentInfos.some(
-            (commentInfo) =>
-              commentInfo.commentingRanges.ranges.length > 0 ||
-              commentInfo.commentingRanges.fileComments,
-          )
-        ) {
-          this._hasRespondedToEditorChange = true;
-          const verbose = this.configurationService.getValue(
-            AccessibilityVerbositySettingId.Comments,
-          );
-          if (verbose) {
-            const keybinding = this.keybindingService
-              .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
-              ?.getAriaLabel();
-            if (keybinding) {
-              status(
-                nls.localize(
-                  "hasCommentRangesKb",
-                  "Editor has commenting ranges, run the command Open Accessibility Help ({0}), for more information.",
-                  keybinding,
-                ),
-              );
+    this.beginCompute()
+      .then(() => {
+        if (!this._hasRespondedToEditorChange) {
+          if (
+            this._commentInfos.some(
+              (commentInfo) =>
+                commentInfo.commentingRanges.ranges.length > 0 ||
+                commentInfo.commentingRanges.fileComments,
+            )
+          ) {
+            this._hasRespondedToEditorChange = true;
+            const verbose = this.configurationService.getValue(
+              AccessibilityVerbositySettingId.Comments,
+            );
+            if (verbose) {
+              const keybinding = this.keybindingService
+                .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
+                ?.getAriaLabel();
+              if (keybinding) {
+                status(
+                  nls.localize(
+                    "hasCommentRangesKb",
+                    "Editor has commenting ranges, run the command Open Accessibility Help ({0}), for more information.",
+                    keybinding,
+                  ),
+                );
+              } else {
+                status(
+                  nls.localize(
+                    "hasCommentRangesNoKb",
+                    "Editor has commenting ranges, run the command Open Accessibility Help, which is currently not triggerable via keybinding, for more information.",
+                  ),
+                );
+              }
             } else {
               status(
                 nls.localize(
-                  "hasCommentRangesNoKb",
-                  "Editor has commenting ranges, run the command Open Accessibility Help, which is currently not triggerable via keybinding, for more information.",
+                  "hasCommentRanges",
+                  "Editor has commenting ranges.",
                 ),
               );
             }
-          } else {
-            status(
-              nls.localize("hasCommentRanges", "Editor has commenting ranges."),
-            );
           }
         }
-      }
-    });
+      })
+      .catch(onUnexpectedError);
   }
 
   private async openCommentsView(thread: languages.CommentThread) {
@@ -2046,7 +2058,7 @@ export class CommentController
     this.localToDispose.add(
       commentWidget.onDidClose(() => this._updateCommentWidgetVisibleContext()),
     );
-    this.openCommentsView(thread);
+    this.openCommentsView(thread)?.catch(onUnexpectedError);
   }
 
   private _getFloatingWidgetLayoutKey(widget: ReviewFloatingWidget): string {
@@ -2187,7 +2199,7 @@ export class CommentController
     }
 
     if (range) {
-      this.addOrToggleCommentAtLine(range, e);
+      this.addOrToggleCommentAtLine(range, e)?.catch(onUnexpectedError);
     }
   }
 
@@ -2222,7 +2234,7 @@ export class CommentController
         );
         this.processNextThreadToAdd();
       } else {
-        this.addCommentAtLine(commentRange, e);
+        this.addCommentAtLine(commentRange, e)?.catch(onUnexpectedError);
       }
     } else {
       this._emptyThreadsToAddQueue.push([commentRange, e]);
@@ -2233,7 +2245,7 @@ export class CommentController
     this._addInProgress = false;
     const info = this._emptyThreadsToAddQueue.shift();
     if (info) {
-      this.addOrToggleCommentAtLine(info[0], info[1]);
+      this.addOrToggleCommentAtLine(info[0], info[1])?.catch(onUnexpectedError);
     }
   }
 
@@ -2412,12 +2424,14 @@ export class CommentController
       return;
     }
     this.commentService.logCommentAction(ownerId, "startThread", 0);
-    this.commentService.createCommentThreadTemplate(
-      ownerId,
-      this.editor.getModel()!.uri,
-      range,
-      this.editor.getId(),
-    );
+    this.commentService
+      .createCommentThreadTemplate(
+        ownerId,
+        this.editor.getModel()!.uri,
+        range,
+        this.editor.getId(),
+      )
+      ?.catch(onUnexpectedError);
     this.processNextThreadToAdd();
   }
 
@@ -2672,7 +2686,9 @@ export class CommentController
     }
     for (const info of this._commentInfos) {
       for (const thread of info.pendingCommentThreads ?? []) {
-        this.resumePendingComment(this.editor.getModel()!.uri, thread);
+        this.resumePendingComment(this.editor.getModel()!.uri, thread)?.catch(
+          onUnexpectedError,
+        );
       }
     }
 
@@ -2689,7 +2705,8 @@ export class CommentController
   public collapseAndFocusRange(threadId: string): void {
     this._commentWidgets
       ?.find((widget) => widget.commentThread.threadId === threadId)
-      ?.collapseAndFocusRange();
+      ?.collapseAndFocusRange()
+      ?.catch(onUnexpectedError);
   }
 
   /**

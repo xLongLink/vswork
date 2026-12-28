@@ -1660,10 +1660,12 @@ export class SettingNewExtensionsRenderer implements ITreeRenderer<
     toDispose.add(
       button.onDidClick(() => {
         if (template.context) {
-          this._commandService.executeCommand(
-            "workbench.extensions.action.showExtensionsWithIds",
-            template.context.extensionIds,
-          );
+          this._commandService
+            .executeCommand(
+              "workbench.extensions.action.showExtensionsWithIds",
+              template.context.extensionIds,
+            )
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -3143,7 +3145,9 @@ class SettingsExtensionToggleRenderer
         >("ManageExtensionClick", {
           extensionId,
         });
-        this._commandService.executeCommand("extension.open", extensionId);
+        this._commandService
+          .executeCommand("extension.open", extensionId)
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -4013,7 +4017,7 @@ class SyncSettingAction extends Action {
         e.affectsConfiguration("settingsSync.ignoredSettings"),
       )(() => this.update()),
     );
-    this.update();
+    this.update()?.catch(onUnexpectedError);
   }
 
   async update() {
@@ -4047,11 +4051,13 @@ class SyncSettingAction extends Action {
       currentValue.push(this.setting.key);
     }
 
-    this.configService.updateValue(
-      "settingsSync.ignoredSettings",
-      currentValue.length ? currentValue : undefined,
-      ConfigurationTarget.USER,
-    );
+    this.configService
+      .updateValue(
+        "settingsSync.ignoredSettings",
+        currentValue.length ? currentValue : undefined,
+        ConfigurationTarget.USER,
+      )
+      ?.catch(onUnexpectedError);
 
     return Promise.resolve(undefined);
   }

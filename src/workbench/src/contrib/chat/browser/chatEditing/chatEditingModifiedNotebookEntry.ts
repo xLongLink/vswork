@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { streamToBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { StringSHA1 } from "@vswork/core/common/hash.js";
@@ -324,7 +325,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     this.originalModel = this._register(originalResourceRef).object.notebook;
     this.originalURI = this.originalModel.uri;
     this.initialContent = initialContent;
-    this.initializeModelsFromDiff();
+    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
     this._register(
       this.modifiedModel.onDidChangeContent(this.mirrorNotebookEdits, this),
     );
@@ -429,7 +430,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     ) {
       this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
       this.updateCellDiffInfo([], undefined);
-      this.initializeModelsFromDiff();
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
       this._notifySessionAction("rejected");
       return;
     }
@@ -645,7 +646,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     ) {
       this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
       this.updateCellDiffInfo([], undefined);
-      this.initializeModelsFromDiff();
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
     }
   }
 
@@ -657,7 +658,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       this.configurationService,
     );
     restoreSnapshot(this.originalModel, snapshot);
-    this.initializeModelsFromDiff();
+    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
     await this._collapse(undefined);
 
     const config = this._fileConfigService.getAutoSaveConfiguration(
@@ -712,7 +713,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
           });
         }
       });
-      this.initializeModelsFromDiff();
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
       await this._collapse(undefined);
     }
   }
@@ -802,7 +803,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
             : ModifiedFileEntryState.Rejected;
         this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
         this.updateCellDiffInfo([], undefined);
-        this.initializeModelsFromDiff();
+        this.initializeModelsFromDiff()?.catch(onUnexpectedError);
         this._notifySessionAction("userModified");
       },
       redo: async () => {
@@ -820,7 +821,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
         }
         this._stateObs.set(redoState, undefined);
         this.updateCellDiffInfo([], undefined);
-        this.initializeModelsFromDiff();
+        this.initializeModelsFromDiff()?.catch(onUnexpectedError);
         this._notifySessionAction("userModified");
       },
     };
@@ -1081,15 +1082,15 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     const modifiedCellModelPromise = this.resolveCellModel(modifiedCell.uri);
     const originalCellModelPromise = this.resolveCellModel(originalCell.uri);
 
-    Promise.all([modifiedCellModelPromise, originalCellModelPromise]).then(
-      ([modifiedCellModel, originalCellModel]) => {
+    Promise.all([modifiedCellModelPromise, originalCellModelPromise])
+      .then(([modifiedCellModel, originalCellModel]) => {
         this.getOrCreateModifiedTextFileEntryForCell(
           modifiedCell,
           modifiedCellModel,
           originalCellModel,
         );
-      },
-    );
+      })
+      .catch(onUnexpectedError);
 
     const diff = observableValue("diff", nullDocumentDiff);
     const unchangedCell: ICellDiffInfo = {
@@ -1167,18 +1168,20 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       this.computeStateAfterAcceptingRejectingChanges(false);
       return true;
     };
-    this.resolveCellModel(cell.uri).then((modifiedModel) => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      // We want decorators for the cell just as we display decorators for modified cells.
-      // This way we have the ability to accept/reject the entire cell.
-      this.getOrCreateModifiedTextFileEntryForCell(
-        cell,
-        modifiedModel,
-        originalModel,
-      );
-    });
+    this.resolveCellModel(cell.uri)
+      .then((modifiedModel) => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        // We want decorators for the cell just as we display decorators for modified cells.
+        // This way we have the ability to accept/reject the entire cell.
+        this.getOrCreateModifiedTextFileEntryForCell(
+          cell,
+          modifiedModel,
+          originalModel,
+        );
+      })
+      .catch(onUnexpectedError);
     return {
       type: "insert" as const,
       originalCellIndex: undefined,
@@ -1455,7 +1458,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     if (restoreToDisk) {
       this.restoreSnapshotInModifiedModel(snapshot.current);
     }
-    this.initializeModelsFromDiff();
+    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
   }
 
   async resetEditTrackerToInitialContent() {
@@ -1464,13 +1467,13 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     }
 
     this.updateCellDiffInfo([], undefined);
-    this.initializeModelsFromDiff();
+    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
   }
 
   override async resetToInitialContent(): Promise<void> {
     this.updateCellDiffInfo([], undefined);
     this.restoreSnapshotInModifiedModel(this.initialContent);
-    this.initializeModelsFromDiff();
+    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
   }
 
   public restoreModifiedModelFromSnapshot(snapshot: string) {

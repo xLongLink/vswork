@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asCSSUrl } from "@vswork/core/browser/cssValue.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { createCSSRule } from "@vswork/core/browser/domStylesheets.js";
@@ -299,7 +300,9 @@ export class ChatViewWelcomePart extends Disposable {
       if (target) {
         this._register(
           button.onDidClick(() => {
-            this.openerService.open(target, { allowCommands: true });
+            this.openerService
+              .open(target, { allowCommands: true })
+              ?.catch(onUnexpectedError);
           }),
         );
       }

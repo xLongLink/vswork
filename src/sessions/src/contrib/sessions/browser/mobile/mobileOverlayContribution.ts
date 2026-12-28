@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -143,9 +144,11 @@ class MobileOpenChangesViewAction extends Action2 {
     // exists — jump straight to the single-file diff view.
     if (diffs.length === 1) {
       const commandService = accessor.get(ICommandService);
-      commandService.executeCommand(MOBILE_OPEN_DIFF_VIEW_COMMAND_ID, {
-        diff: diffs[0],
-      });
+      commandService
+        .executeCommand(MOBILE_OPEN_DIFF_VIEW_COMMAND_ID, {
+          diff: diffs[0],
+        })
+        ?.catch(onUnexpectedError);
       return;
     }
 

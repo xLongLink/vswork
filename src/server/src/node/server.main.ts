@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as os from "os";
 import * as fs from "fs";
 import * as net from "net";
@@ -90,7 +91,7 @@ args["extensions-dir"] =
  * invoked by server-main.js
  */
 export function spawnCli() {
-  runCli(args, REMOTE_DATA_FOLDER, serverOptions);
+  runCli(args, REMOTE_DATA_FOLDER, serverOptions)?.catch(onUnexpectedError);
 }
 
 /**

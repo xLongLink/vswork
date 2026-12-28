@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -155,11 +156,13 @@ export class ChatQueueMessageAction extends Action2 {
       !widget.viewModel.model.requestInProgress.get() &&
       !widget.viewModel.model.requestNeedsInput.get()
     ) {
-      widget.acceptInput();
+      widget.acceptInput()?.catch(onUnexpectedError);
       return;
     }
 
-    widget.acceptInput(undefined, { queue: ChatRequestQueueKind.Queued });
+    widget
+      .acceptInput(undefined, { queue: ChatRequestQueueKind.Queued })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -219,15 +222,17 @@ export class ChatSteerWithMessageAction extends Action2 {
 
     // If no request is in progress, send as a normal message instead of steering
     if (!widget.viewModel.model.requestInProgress.get()) {
-      widget.acceptInput();
+      widget.acceptInput()?.catch(onUnexpectedError);
       return;
     }
 
-    widget.acceptInput(undefined, {
-      queue: widget.viewModel.model.lastRequest?.isHiddenFromTranscript
-        ? ChatRequestQueueKind.Queued
-        : ChatRequestQueueKind.Steering,
-    });
+    widget
+      .acceptInput(undefined, {
+        queue: widget.viewModel.model.lastRequest?.isHiddenFromTranscript
+          ? ChatRequestQueueKind.Queued
+          : ChatRequestQueueKind.Steering,
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 

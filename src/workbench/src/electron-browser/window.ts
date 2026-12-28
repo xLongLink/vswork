@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/window.css";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -405,7 +406,9 @@ export class NativeWindow extends BaseWindow {
     ipcRenderer.on(
       "vscode:openFiles",
       (event: unknown, ...argsRaw: unknown[]) => {
-        this.onOpenFiles(argsRaw[0] as IOpenFileRequest);
+        this.onOpenFiles(argsRaw[0] as IOpenFileRequest)?.catch(
+          onUnexpectedError,
+        );
       },
     );
 
@@ -491,9 +494,9 @@ export class NativeWindow extends BaseWindow {
               const stableURL = "https://code.visualstudio.com/docs/?dv=osx";
               const insidersURL =
                 "https://code.visualstudio.com/docs/?dv=osx&build=insiders";
-              this.openerService.open(
-                quality === "stable" ? stableURL : insidersURL,
-              );
+              this.openerService
+                .open(quality === "stable" ? stableURL : insidersURL)
+                ?.catch(onUnexpectedError);
             },
           },
         ],
@@ -656,11 +659,13 @@ export class NativeWindow extends BaseWindow {
           await getWorkbenchContribution<DynamicWorkbenchSecurityConfiguration>(
             DynamicWorkbenchSecurityConfiguration.ID,
           ).ready; // ensure this setting is registered
-          this.configurationService.updateValue(
-            "security.allowedUNCHosts",
-            [...allowedUncHosts.values()],
-            ConfigurationTarget.USER,
-          );
+          this.configurationService
+            .updateValue(
+              "security.allowedUNCHosts",
+              [...allowedUncHosts.values()],
+              ConfigurationTarget.USER,
+            )
+            ?.catch(onUnexpectedError);
         }
       },
     );
@@ -674,7 +679,9 @@ export class NativeWindow extends BaseWindow {
           kind === "local"
             ? "security.promptForLocalFileProtocolHandling"
             : "security.promptForRemoteFileProtocolHandling";
-        this.configurationService.updateValue(setting, false);
+        this.configurationService
+          .updateValue(setting, false)
+          ?.catch(onUnexpectedError);
       },
     );
 
@@ -734,7 +741,7 @@ export class NativeWindow extends BaseWindow {
       this.trackClosedWaitFiles(
         filesToWait.waitMarkerFileUri,
         coalesce(filesToWait.paths.map((path) => path.fileUri)),
-      );
+      )?.catch(onUnexpectedError);
     }
 
     // Unattended restart (e.g. to apply an update while the user is away)
@@ -886,9 +893,11 @@ export class NativeWindow extends BaseWindow {
     );
 
     // Represented Filename
-    this.nativeHostService.setRepresentedFilename(file?.fsPath ?? "", {
-      targetWindowId,
-    });
+    this.nativeHostService
+      .setRepresentedFilename(file?.fsPath ?? "", {
+        targetWindowId,
+      })
+      ?.catch(onUnexpectedError);
 
     // Custom title menu (main window only currently)
     if (targetWindowId === mainWindow.vscodeWindowId) {
@@ -948,32 +957,36 @@ export class NativeWindow extends BaseWindow {
   }
 
   private progressOnBeforeShutdown(reason: ShutdownReason): void {
-    this.progressService.withProgress(
-      {
-        location: ProgressLocation.Window, // use window progress to not be too annoying about this operation
-        delay: 800, // delay so that it only appears when operation takes a long time
-        title: this.toShutdownLabel(reason, false),
-      },
-      () => {
-        return Event.toPromise(
-          Event.any(
-            this.lifecycleService.onWillShutdown, // dismiss this dialog when we shutdown
-            this.lifecycleService.onShutdownVeto, // or when shutdown was vetoed
-            this.dialogService.onWillShowDialog, // or when a dialog asks for input
-          ),
-        );
-      },
-    );
+    this.progressService
+      .withProgress(
+        {
+          location: ProgressLocation.Window, // use window progress to not be too annoying about this operation
+          delay: 800, // delay so that it only appears when operation takes a long time
+          title: this.toShutdownLabel(reason, false),
+        },
+        () => {
+          return Event.toPromise(
+            Event.any(
+              this.lifecycleService.onWillShutdown, // dismiss this dialog when we shutdown
+              this.lifecycleService.onShutdownVeto, // or when shutdown was vetoed
+              this.dialogService.onWillShowDialog, // or when a dialog asks for input
+            ),
+          );
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private onBeforeShutdownError({
     error,
     reason,
   }: BeforeShutdownErrorEvent): void {
-    this.dialogService.error(
-      this.toShutdownLabel(reason, true),
-      localize("shutdownErrorDetail", "Error: {0}", toErrorMessage(error)),
-    );
+    this.dialogService
+      .error(
+        this.toShutdownLabel(reason, true),
+        localize("shutdownErrorDetail", "Error: {0}", toErrorMessage(error)),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private onWillShutdown({ reason, force, joiners }: WillShutdownEvent): void {
@@ -981,31 +994,33 @@ export class NativeWindow extends BaseWindow {
     const shutdownDialogScheduler = new RunOnceScheduler(() => {
       const pendingJoiners = joiners();
 
-      this.progressService.withProgress(
-        {
-          location: ProgressLocation.Dialog, // use a dialog to prevent the user from making any more interactions now
-          buttons: [this.toForceShutdownLabel(reason)], // allow to force shutdown anyway
-          cancellable: false, // do not allow to cancel
-          sticky: true, // do not allow to dismiss
-          title: this.toShutdownLabel(reason, false),
-          detail:
-            pendingJoiners.length > 0
-              ? localize(
-                  "willShutdownDetail",
-                  "The following operations are still running: \n{0}",
-                  pendingJoiners
-                    .map((joiner) => `- ${joiner.label}`)
-                    .join("\n"),
-                )
-              : undefined,
-        },
-        () => {
-          return Event.toPromise(this.lifecycleService.onDidShutdown); // dismiss this dialog when we actually shutdown
-        },
-        () => {
-          force();
-        },
-      );
+      this.progressService
+        .withProgress(
+          {
+            location: ProgressLocation.Dialog, // use a dialog to prevent the user from making any more interactions now
+            buttons: [this.toForceShutdownLabel(reason)], // allow to force shutdown anyway
+            cancellable: false, // do not allow to cancel
+            sticky: true, // do not allow to dismiss
+            title: this.toShutdownLabel(reason, false),
+            detail:
+              pendingJoiners.length > 0
+                ? localize(
+                    "willShutdownDetail",
+                    "The following operations are still running: \n{0}",
+                    pendingJoiners
+                      .map((joiner) => `- ${joiner.label}`)
+                      .join("\n"),
+                  )
+                : undefined,
+          },
+          () => {
+            return Event.toPromise(this.lifecycleService.onDidShutdown); // dismiss this dialog when we actually shutdown
+          },
+          () => {
+            force();
+          },
+        )
+        ?.catch(onUnexpectedError);
     }, 1200);
     shutdownDialogScheduler.schedule();
 
@@ -1094,7 +1109,9 @@ export class NativeWindow extends BaseWindow {
     ) {
       this.isDocumentedEdited = setDocumentEdited;
 
-      this.nativeHostService.setDocumentEdited(setDocumentEdited);
+      this.nativeHostService
+        .setDocumentEdited(setDocumentEdited)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1114,7 +1131,9 @@ export class NativeWindow extends BaseWindow {
   private onDidChangePanelPosition(pos: Position): void {
     const minWidth = this.getWindowMinimumWidth(pos);
 
-    this.nativeHostService.setMinimumSize(minWidth, undefined);
+    this.nativeHostService
+      .setMinimumSize(minWidth, undefined)
+      ?.catch(onUnexpectedError);
   }
 
   private maybeCloseWindow(): void {
@@ -1141,7 +1160,7 @@ export class NativeWindow extends BaseWindow {
       }
 
       if (editorPart === this.editorGroupService.mainPart) {
-        this.nativeHostService.closeWindow();
+        this.nativeHostService.closeWindow()?.catch(onUnexpectedError);
       } else {
         editorPart.removeGroup(editorPart.activeGroup);
       }
@@ -1199,14 +1218,18 @@ export class NativeWindow extends BaseWindow {
     // Notify some services about lifecycle phases
     this.lifecycleService
       .when(LifecyclePhase.Ready)
-      .then(() => this.nativeHostService.notifyReady());
-    this.lifecycleService.when(LifecyclePhase.Restored).then(() => {
-      this.sharedProcessService.notifyRestored();
-      this.utilityProcessWorkerWorkbenchService.notifyRestored();
-    });
+      .then(() => this.nativeHostService.notifyReady())
+      .catch(onUnexpectedError);
+    this.lifecycleService
+      .when(LifecyclePhase.Restored)
+      .then(() => {
+        this.sharedProcessService.notifyRestored();
+        this.utilityProcessWorkerWorkbenchService.notifyRestored();
+      })
+      .catch(onUnexpectedError);
 
     // Check for situations that are worth warning the user about
-    this.handleWarnings();
+    this.handleWarnings()?.catch(onUnexpectedError);
 
     // Touchbar menu (if enabled)
     this.updateTouchbarMenu();
@@ -1242,7 +1265,7 @@ export class NativeWindow extends BaseWindow {
           ),
         );
       }
-    })();
+    })().catch(onUnexpectedError);
 
     // Installation Dir Warning
     if (
@@ -1329,22 +1352,24 @@ export class NativeWindow extends BaseWindow {
 
     // Slow shell environment progress indicator
     const shellEnv = process.shellEnv();
-    this.progressService.withProgress(
-      {
-        title: localize(
-          "resolveShellEnvironment",
-          "Resolving shell environment...",
-        ),
-        location: ProgressLocation.Window,
-        delay: 1600,
-        buttons: [localize("learnMore", "Learn More")],
-      },
-      () => shellEnv,
-      () =>
-        this.openerService.open(
-          "https://go.microsoft.com/fwlink/?linkid=2149667",
-        ),
-    );
+    this.progressService
+      .withProgress(
+        {
+          title: localize(
+            "resolveShellEnvironment",
+            "Resolving shell environment...",
+          ),
+          location: ProgressLocation.Window,
+          delay: 1600,
+          buttons: [localize("learnMore", "Learn More")],
+        },
+        () => shellEnv,
+        () =>
+          this.openerService.open(
+            "https://go.microsoft.com/fwlink/?linkid=2149667",
+          ),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   async resolveExternalUri(
@@ -1365,7 +1390,7 @@ export class NativeWindow extends BaseWindow {
           // If the tunnel was mapped to a different port, dispose it, because some services
           // validate the port number in the query string.
           if (queryTunnel.tunnelRemotePort !== queryPortMapping.port) {
-            queryTunnel.dispose();
+            queryTunnel.dispose()?.catch(onUnexpectedError);
             queryTunnel = undefined;
           } else {
             if (!portMappingRequest) {
@@ -1394,9 +1419,9 @@ export class NativeWindow extends BaseWindow {
           return {
             resolved,
             dispose() {
-              tunnel.dispose();
+              tunnel.dispose()?.catch(onUnexpectedError);
               if (queryTunnel && typeof queryTunnel !== "string") {
-                queryTunnel.dispose();
+                queryTunnel.dispose()?.catch(onUnexpectedError);
               }
             },
           };
@@ -1555,7 +1580,7 @@ export class NativeWindow extends BaseWindow {
     // Only update if the actions have changed
     if (!equals(this.lastInstalledTouchedBar, items)) {
       this.lastInstalledTouchedBar = items;
-      this.nativeHostService.updateTouchBar(items);
+      this.nativeHostService.updateTouchBar(items)?.catch(onUnexpectedError);
     }
   }
 
@@ -1588,10 +1613,9 @@ export class NativeWindow extends BaseWindow {
       inactiveBorder = undefined;
     }
 
-    this.nativeHostService.updateWindowAccentColor(
-      activeBorder,
-      inactiveBorder,
-    );
+    this.nativeHostService
+      .updateWindowAccentColor(activeBorder, inactiveBorder)
+      ?.catch(onUnexpectedError);
   }
 
   //#endregion
@@ -1769,7 +1793,9 @@ export class NativeWindow extends BaseWindow {
         notifyZoomLevel = currentWindowZoomLevel;
       }
 
-      ipcRenderer.invoke("vscode:notifyZoomLevel", notifyZoomLevel);
+      ipcRenderer
+        .invoke("vscode:notifyZoomLevel", notifyZoomLevel)
+        ?.catch(onUnexpectedError);
     }
   }
 

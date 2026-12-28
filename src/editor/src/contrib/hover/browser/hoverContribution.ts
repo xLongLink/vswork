@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DecreaseHoverVerbosityLevel,
   GoToBottomHoverAction,
@@ -71,7 +72,8 @@ CommandsRegistry.registerCommand(
   (accessor) => {
     accessor
       .get(IConfigurationService)
-      .updateValue("editor.hover.showLongLineWarning", false);
+      .updateValue("editor.hover.showLongLineWarning", false)
+      ?.catch(onUnexpectedError);
   },
 );
 

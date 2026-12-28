@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/scm.css";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
@@ -604,12 +605,14 @@ export class SCMInputWidget {
         resource: textModel.uri,
       }) !== "off"
     ) {
-      this.configurationService.updateValue(
-        "editor.wordBasedSuggestions",
-        "off",
-        { resource: textModel.uri },
-        ConfigurationTarget.MEMORY,
-      );
+      this.configurationService
+        .updateValue(
+          "editor.wordBasedSuggestions",
+          "off",
+          { resource: textModel.uri },
+          ConfigurationTarget.MEMORY,
+        )
+        ?.catch(onUnexpectedError);
     }
 
     // Validation
@@ -687,7 +690,7 @@ export class SCMInputWidget {
     this.repositoryDisposables.add(
       textModel.onDidChangeContent(() => {
         input.setValue(textModel.getValue(), true);
-        triggerValidation();
+        triggerValidation()?.catch(onUnexpectedError);
       }),
     );
 
@@ -1195,7 +1198,11 @@ export class SCMInputWidget {
             message,
             {
               actionHandler: (link, mdStr) => {
-                openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
+                openLinkFromMarkdown(
+                  this.openerService,
+                  link,
+                  mdStr.isTrusted,
+                )?.catch(onUnexpectedError);
                 this.element.style.borderBottomLeftRadius = "2px";
                 this.element.style.borderBottomRightRadius = "2px";
                 this.contextViewService.hideContextView();

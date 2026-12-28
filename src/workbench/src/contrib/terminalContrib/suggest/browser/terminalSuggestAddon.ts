@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { ITerminalAddon, Terminal } from "@xterm/xterm";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -708,7 +709,7 @@ export class SuggestAddon
         !this._wasLastInputIncludedEscape() ||
         this._terminalSuggestWidgetVisibleContextKey.get()
       ) {
-        this.requestCompletions();
+        this.requestCompletions()?.catch(onUnexpectedError);
         return true;
       }
     }
@@ -1221,23 +1222,25 @@ export class SuggestAddon
               },
             );
 
-            this._currentSuggestionDetails.then(() => {
-              // Check if this is still the focused item and it's still in the list
-              if (
-                focusedItem !== this._focusedItem ||
-                !this._suggestWidget?.list ||
-                focusedIndex >= this._suggestWidget.list.length
-              ) {
-                return;
-              }
+            this._currentSuggestionDetails
+              .then(() => {
+                // Check if this is still the focused item and it's still in the list
+                if (
+                  focusedItem !== this._focusedItem ||
+                  !this._suggestWidget?.list ||
+                  focusedIndex >= this._suggestWidget.list.length
+                ) {
+                  return;
+                }
 
-              // Re-render the specific item to show resolved details (like editor does)
-              this._ignoreFocusEvents = true;
-              // Use splice to replace the item and trigger re-render
-              this._suggestWidget.list.splice(focusedIndex, 1, [focusedItem]);
-              this._suggestWidget.list.setFocus([focusedIndex]);
-              this._ignoreFocusEvents = false;
-            });
+                // Re-render the specific item to show resolved details (like editor does)
+                this._ignoreFocusEvents = true;
+                // Use splice to replace the item and trigger re-render
+                this._suggestWidget.list.splice(focusedIndex, 1, [focusedItem]);
+                this._suggestWidget.list.setFocus([focusedIndex]);
+                this._ignoreFocusEvents = false;
+              })
+              .catch(onUnexpectedError);
           }
         }),
       );

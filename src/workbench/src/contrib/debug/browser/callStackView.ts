@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { AriaRole } from "@vswork/core/browser/ui/aria/aria.js";
@@ -324,7 +325,9 @@ export class CallStackView extends ViewPane {
         ) {
           this.stateMessageLabel.textContent =
             stoppedDescription(stoppedDetails);
-          this.stateMessageLabelHover.update(stoppedText(stoppedDetails));
+          Promise.resolve(
+            this.stateMessageLabelHover.update(stoppedText(stoppedDetails)),
+          ).catch(onUnexpectedError);
           this.stateMessageLabel.classList.toggle(
             "exception",
             stoppedDetails.reason === "exception",
@@ -338,7 +341,9 @@ export class CallStackView extends ViewPane {
             { key: "running", comment: ["indicates state"] },
             "Running",
           );
-          this.stateMessageLabelHover.update(sessions[0].getLabel());
+          Promise.resolve(
+            this.stateMessageLabelHover.update(sessions[0].getLabel()),
+          ).catch(onUnexpectedError);
           this.stateMessageLabel.classList.remove("exception");
           this.stateMessage.hidden = false;
         } else {
@@ -466,7 +471,7 @@ export class CallStackView extends ViewPane {
 
     CONTEXT_CALLSTACK_FOCUSED.bindTo(this.tree.contextKeyService);
 
-    this.tree.setInput(this.debugService.getModel());
+    this.tree.setInput(this.debugService.getModel())?.catch(onUnexpectedError);
     this._register(this.tree);
     this._register(
       this.tree.onDidOpen(async (e) => {
@@ -487,10 +492,12 @@ export class CallStackView extends ViewPane {
         ) => {
           this.ignoreFocusStackFrameEvent = true;
           try {
-            this.debugService.focusStackFrame(stackFrame, thread, session, {
-              ...options,
-              ...{ explicit: true },
-            });
+            this.debugService
+              .focusStackFrame(stackFrame, thread, session, {
+                ...options,
+                ...{ explicit: true },
+              })
+              ?.catch(onUnexpectedError);
           } finally {
             this.ignoreFocusStackFrameEvent = false;
           }
@@ -536,7 +543,7 @@ export class CallStackView extends ViewPane {
           element.forEach((sf) =>
             this.dataSource.deemphasizedStackFramesToShow.add(sf),
           );
-          this.tree.updateChildren();
+          this.tree.updateChildren()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -919,18 +926,22 @@ class SessionsRenderer implements ICompressibleTreeRenderer<
 
     if (stoppedDetails) {
       data.stateLabel.textContent = stoppedDescription(stoppedDetails);
-      sessionHover.update(
-        `${session.getLabel()}: ${stoppedText(stoppedDetails)}`,
-      );
+      Promise.resolve(
+        sessionHover.update(
+          `${session.getLabel()}: ${stoppedText(stoppedDetails)}`,
+        ),
+      ).catch(onUnexpectedError);
       data.stateLabel.classList.toggle(
         "exception",
         stoppedDetails.reason === "exception",
       );
     } else if (thread && thread.stoppedDetails) {
       data.stateLabel.textContent = stoppedDescription(thread.stoppedDetails);
-      sessionHover.update(
-        `${session.getLabel()}: ${stoppedText(thread.stoppedDetails)}`,
-      );
+      Promise.resolve(
+        sessionHover.update(
+          `${session.getLabel()}: ${stoppedText(thread.stoppedDetails)}`,
+        ),
+      ).catch(onUnexpectedError);
       data.stateLabel.classList.toggle(
         "exception",
         thread.stoppedDetails.reason === "exception",

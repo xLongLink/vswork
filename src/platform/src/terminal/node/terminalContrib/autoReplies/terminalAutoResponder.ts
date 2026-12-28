@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { isString } from "@vswork/core/common/types.js";
@@ -52,7 +53,9 @@ export class TerminalAutoResponder extends Disposable {
             );
             proc.input(response);
             this._throttled = true;
-            timeout(1000).then(() => (this._throttled = false));
+            timeout(1000)
+              .then(() => (this._throttled = false))
+              .catch(onUnexpectedError);
             this._reset();
           }
         }

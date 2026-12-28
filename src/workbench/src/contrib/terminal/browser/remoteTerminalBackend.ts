@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { revive } from "@vswork/core/common/marshalling.js";
@@ -157,7 +158,7 @@ class RemoteTerminalBackend
     );
     this._register(
       this._remoteTerminalChannel.onProcessReplay((e) => {
-        this._ptys.get(e.id)?.handleReplay(e.event);
+        this._ptys.get(e.id)?.handleReplay(e.event)?.catch(onUnexpectedError);
         if (e.event.commands.commands.length > 0) {
           this._onRestoreCommands.fire({
             id: e.id,
@@ -214,11 +215,13 @@ class RemoteTerminalBackend
         const reqId = e.reqId;
         const commandId = e.commandId;
         if (!allowedCommands.includes(commandId)) {
-          this._remoteTerminalChannel.sendCommandResult(
-            reqId,
-            true,
-            "Invalid remote cli command: " + commandId,
-          );
+          this._remoteTerminalChannel
+            .sendCommandResult(
+              reqId,
+              true,
+              "Invalid remote cli command: " + commandId,
+            )
+            ?.catch(onUnexpectedError);
           return;
         }
         const commandArgs = e.commandArgs.map((arg) => revive(arg));
@@ -227,9 +230,13 @@ class RemoteTerminalBackend
             e.commandId,
             ...commandArgs,
           );
-          this._remoteTerminalChannel.sendCommandResult(reqId, false, result);
+          this._remoteTerminalChannel
+            .sendCommandResult(reqId, false, result)
+            ?.catch(onUnexpectedError);
         } catch (err) {
-          this._remoteTerminalChannel.sendCommandResult(reqId, true, err);
+          this._remoteTerminalChannel
+            .sendCommandResult(reqId, true, err)
+            ?.catch(onUnexpectedError);
         }
       }),
     );

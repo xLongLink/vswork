@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/modalEditorPart.css";
 import {
   $,
@@ -915,7 +916,7 @@ export class ModalEditorPart {
                   editorPart.partOptions,
                 )
               ) {
-                actionRunner.run(closeEditorAction);
+                actionRunner.run(closeEditorAction)?.catch(onUnexpectedError);
               }
             }
           }),
@@ -1605,7 +1606,9 @@ export class ModalEditorPart {
     );
 
     // Dim window controls to match the modal overlay
-    this.hostService.setWindowDimmed(mainWindow, true);
+    this.hostService
+      .setWindowDimmed(mainWindow, true)
+      ?.catch(onUnexpectedError);
     disposables.add(
       toDisposable(() => this.hostService.setWindowDimmed(mainWindow, false)),
     );

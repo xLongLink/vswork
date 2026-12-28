@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
 import { basename, dirname } from "@vswork/core/common/resources.js";
@@ -43,7 +44,7 @@ export class LogsDataCleaner extends Disposable {
           toDelete.map((stat) =>
             this.fileService.del(stat.resource, { recursive: true }),
           ),
-        );
+        )?.catch(onUnexpectedError);
       }
     }, 10 * 1000);
     this._register(

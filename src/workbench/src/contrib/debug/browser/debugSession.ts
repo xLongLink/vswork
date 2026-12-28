@@ -16,7 +16,7 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { canceled } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, canceled } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { normalizeDriveLetter } from "@vswork/core/common/labels.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
@@ -119,7 +119,7 @@ export class DebugSession implements IDebugSession {
   private readonly globalDisposables = new DisposableStore();
   private fetchThreadsScheduler = new Lazy(() => {
     const inst = new RunOnceScheduler(() => {
-      this.fetchThreads();
+      this.fetchThreads()?.catch(onUnexpectedError);
     }, 100);
     this.rawListeners.add(inst);
     return inst;
@@ -259,7 +259,9 @@ export class DebugSession implements IDebugSession {
               typeof toFocusThreadId === "number"
                 ? this.getThread(toFocusThreadId)
                 : undefined;
-            this.debugService.focusStackFrame(undefined, toFocusThread);
+            this.debugService
+              .focusStackFrame(undefined, toFocusThread)
+              ?.catch(onUnexpectedError);
           }
         } else {
           const session = this.debugService.getViewModel().focusedSession;
@@ -268,7 +270,9 @@ export class DebugSession implements IDebugSession {
             session.getId() === this.getId() &&
             session.state !== State.Stopped
           ) {
-            this.debugService.focusStackFrame(undefined);
+            this.debugService
+              .focusStackFrame(undefined)
+              ?.catch(onUnexpectedError);
           }
         }
       }
@@ -1665,7 +1669,7 @@ export class DebugSession implements IDebugSession {
             } catch (e) {
               // Disconnect the debug session on configuration done error #10596
               this.notificationService.error(e);
-              this.raw?.disconnect({});
+              this.raw?.disconnect({})?.catch(onUnexpectedError);
             }
           }
 
@@ -1701,12 +1705,11 @@ export class DebugSession implements IDebugSession {
           this.passFocusScheduler.cancel();
           if (focusedThread && event.body.threadId === focusedThread.threadId) {
             // De-focus the thread in case it was focused
-            this.debugService.focusStackFrame(
-              undefined,
-              undefined,
-              viewModel.focusedSession,
-              { explicit: false },
-            );
+            this.debugService
+              .focusStackFrame(undefined, undefined, viewModel.focusedSession, {
+                explicit: false,
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1797,102 +1800,111 @@ export class DebugSession implements IDebugSession {
           const children = container.getChildren();
           // we should put appendToRepl into queue to make sure the logs to be displayed in correct order
           // see https://github.com/microsoft/vscode/issues/126967#issuecomment-874954269
-          outputQueue.queue(async () => {
-            const resolved = await children;
-            // For single logged variables, try to use the output if we can so
-            // present a better (i.e. ANSI-aware) representation of the output
-            if (resolved.length === 1) {
-              this.appendToRepl(
-                {
-                  output: event.body.output,
-                  expression: resolved[0],
-                  sev: outputSeverity,
-                  source,
-                },
-                event.body.category === "important",
-              );
-              return;
-            }
-
-            resolved.forEach((child) => {
-              // Since we can not display multiple trees in a row, we are displaying these variables one after the other (ignoring their names)
-              (<any>child).name = null;
-              this.appendToRepl(
-                { output: "", expression: child, sev: outputSeverity, source },
-                event.body.category === "important",
-              );
-            });
-          });
-          return;
-        }
-        outputQueue.queue(async () => {
-          if (!event.body || !this.raw) {
-            return;
-          }
-
-          if (event.body.category === "telemetry") {
-            // only log telemetry events from debug adapter if the debug extension provided the telemetry key
-            // and the user opted in telemetry
-            const telemetryEndpoint =
-              this.raw.dbgr.getCustomTelemetryEndpoint();
-            if (
-              telemetryEndpoint &&
-              this.telemetryService.telemetryLevel !== TelemetryLevel.NONE
-            ) {
-              // __GDPR__TODO__ We're sending events in the name of the debug extension and we can not ensure that those are declared correctly.
-              let data = event.body.data;
-              if (!telemetryEndpoint.sendErrorTelemetry && event.body.data) {
-                data = filterExceptionsFromTelemetry(event.body.data);
+          outputQueue
+            .queue(async () => {
+              const resolved = await children;
+              // For single logged variables, try to use the output if we can so
+              // present a better (i.e. ANSI-aware) representation of the output
+              if (resolved.length === 1) {
+                this.appendToRepl(
+                  {
+                    output: event.body.output,
+                    expression: resolved[0],
+                    sev: outputSeverity,
+                    source,
+                  },
+                  event.body.category === "important",
+                );
+                return;
               }
 
-              this.customEndpointTelemetryService.publicLog(
-                telemetryEndpoint,
-                event.body.output,
-                data,
-              );
-            }
-
-            return;
-          }
-
-          // Make sure to append output in the correct order by properly waiting on preivous promises #33822
-          const source =
-            event.body.source && event.body.line
-              ? {
-                  lineNumber: event.body.line,
-                  column: event.body.column ? event.body.column : 1,
-                  source: this.getSource(event.body.source),
-                }
-              : undefined;
-
-          if (
-            event.body.group === "start" ||
-            event.body.group === "startCollapsed"
-          ) {
-            const expanded = event.body.group === "start";
-            this.repl.startGroup(
-              this,
-              event.body.output || "",
-              expanded,
-              source,
-            );
-            return;
-          }
-          if (event.body.group === "end") {
-            this.repl.endGroup();
-            if (!event.body.output) {
-              // Only return if the end event does not have additional output in it
+              resolved.forEach((child) => {
+                // Since we can not display multiple trees in a row, we are displaying these variables one after the other (ignoring their names)
+                (<any>child).name = null;
+                this.appendToRepl(
+                  {
+                    output: "",
+                    expression: child,
+                    sev: outputSeverity,
+                    source,
+                  },
+                  event.body.category === "important",
+                );
+              });
+            })
+            ?.catch(onUnexpectedError);
+          return;
+        }
+        outputQueue
+          .queue(async () => {
+            if (!event.body || !this.raw) {
               return;
             }
-          }
 
-          if (typeof event.body.output === "string") {
-            this.appendToRepl(
-              { output: event.body.output, sev: outputSeverity, source },
-              event.body.category === "important",
-            );
-          }
-        });
+            if (event.body.category === "telemetry") {
+              // only log telemetry events from debug adapter if the debug extension provided the telemetry key
+              // and the user opted in telemetry
+              const telemetryEndpoint =
+                this.raw.dbgr.getCustomTelemetryEndpoint();
+              if (
+                telemetryEndpoint &&
+                this.telemetryService.telemetryLevel !== TelemetryLevel.NONE
+              ) {
+                // __GDPR__TODO__ We're sending events in the name of the debug extension and we can not ensure that those are declared correctly.
+                let data = event.body.data;
+                if (!telemetryEndpoint.sendErrorTelemetry && event.body.data) {
+                  data = filterExceptionsFromTelemetry(event.body.data);
+                }
+
+                this.customEndpointTelemetryService.publicLog(
+                  telemetryEndpoint,
+                  event.body.output,
+                  data,
+                );
+              }
+
+              return;
+            }
+
+            // Make sure to append output in the correct order by properly waiting on preivous promises #33822
+            const source =
+              event.body.source && event.body.line
+                ? {
+                    lineNumber: event.body.line,
+                    column: event.body.column ? event.body.column : 1,
+                    source: this.getSource(event.body.source),
+                  }
+                : undefined;
+
+            if (
+              event.body.group === "start" ||
+              event.body.group === "startCollapsed"
+            ) {
+              const expanded = event.body.group === "start";
+              this.repl.startGroup(
+                this,
+                event.body.output || "",
+                expanded,
+                source,
+              );
+              return;
+            }
+            if (event.body.group === "end") {
+              this.repl.endGroup();
+              if (!event.body.output) {
+                // Only return if the end event does not have additional output in it
+                return;
+              }
+            }
+
+            if (typeof event.body.output === "string") {
+              this.appendToRepl(
+                { output: event.body.output, sev: outputSeverity, source },
+                event.body.category === "important",
+              );
+            }
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -2087,117 +2099,121 @@ export class DebugSession implements IDebugSession {
       );
     }
 
-    this.statusQueue.run(
-      this.fetchThreads(event).then(() =>
-        event.threadId === undefined ? this.threadIds : [event.threadId],
-      ),
-      async (threadId, token) => {
-        const hasLotsOfThreads =
-          event.threadId === undefined && this.threadIds.length > 10;
+    this.statusQueue
+      .run(
+        this.fetchThreads(event).then(() =>
+          event.threadId === undefined ? this.threadIds : [event.threadId],
+        ),
+        async (threadId, token) => {
+          const hasLotsOfThreads =
+            event.threadId === undefined && this.threadIds.length > 10;
 
-        // If the focus for the current session is on a non-existent thread, clear the focus.
-        const focusedThread = this.debugService.getViewModel().focusedThread;
-        const focusedThreadDoesNotExist =
-          focusedThread !== undefined &&
-          focusedThread.session === this &&
-          !this.threads.has(focusedThread.threadId);
-        if (focusedThreadDoesNotExist) {
-          this.debugService.focusStackFrame(undefined, undefined);
-        }
+          // If the focus for the current session is on a non-existent thread, clear the focus.
+          const focusedThread = this.debugService.getViewModel().focusedThread;
+          const focusedThreadDoesNotExist =
+            focusedThread !== undefined &&
+            focusedThread.session === this &&
+            !this.threads.has(focusedThread.threadId);
+          if (focusedThreadDoesNotExist) {
+            this.debugService
+              .focusStackFrame(undefined, undefined)
+              ?.catch(onUnexpectedError);
+          }
 
-        const thread =
-          typeof threadId === "number" ? this.getThread(threadId) : undefined;
-        if (thread) {
-          // Call fetch call stack twice, the first only return the top stack frame.
-          // Second retrieves the rest of the call stack. For performance reasons #25605
-          // Second call is only done if there's few threads that stopped in this event.
-          const promises = this.model.refreshTopOfCallstack(
-            <Thread>thread,
-            /* fetchFullStack= */ !hasLotsOfThreads,
-          );
-          const focus = async () => {
-            if (
-              focusedThreadDoesNotExist ||
-              (!event.preserveFocusHint && thread.getCallStack().length)
-            ) {
-              const focusedStackFrame =
-                this.debugService.getViewModel().focusedStackFrame;
+          const thread =
+            typeof threadId === "number" ? this.getThread(threadId) : undefined;
+          if (thread) {
+            // Call fetch call stack twice, the first only return the top stack frame.
+            // Second retrieves the rest of the call stack. For performance reasons #25605
+            // Second call is only done if there's few threads that stopped in this event.
+            const promises = this.model.refreshTopOfCallstack(
+              <Thread>thread,
+              /* fetchFullStack= */ !hasLotsOfThreads,
+            );
+            const focus = async () => {
               if (
-                !focusedStackFrame ||
-                focusedStackFrame.thread.session === this
+                focusedThreadDoesNotExist ||
+                (!event.preserveFocusHint && thread.getCallStack().length)
               ) {
-                // Only take focus if nothing is focused, or if the focus is already on the current session
-                const preserveFocus =
-                  !this.configurationService.getValue<IDebugConfiguration>(
-                    "debug",
-                  ).focusEditorOnBreak;
-                await this.debugService.focusStackFrame(
-                  undefined,
-                  thread,
-                  undefined,
-                  { preserveFocus },
-                );
-              }
-
-              if (thread.stoppedDetails && !token.isCancellationRequested) {
+                const focusedStackFrame =
+                  this.debugService.getViewModel().focusedStackFrame;
                 if (
-                  thread.stoppedDetails.reason === "breakpoint" &&
-                  this.configurationService.getValue<IDebugConfiguration>(
-                    "debug",
-                  ).openDebug === "openOnDebugBreak" &&
-                  !this.suppressDebugView
+                  !focusedStackFrame ||
+                  focusedStackFrame.thread.session === this
                 ) {
-                  await this.paneCompositeService.openPaneComposite(
-                    VIEWLET_ID,
-                    ViewContainerLocation.Sidebar,
+                  // Only take focus if nothing is focused, or if the focus is already on the current session
+                  const preserveFocus =
+                    !this.configurationService.getValue<IDebugConfiguration>(
+                      "debug",
+                    ).focusEditorOnBreak;
+                  await this.debugService.focusStackFrame(
+                    undefined,
+                    thread,
+                    undefined,
+                    { preserveFocus },
                   );
                 }
 
-                if (
-                  this.configurationService.getValue<IDebugConfiguration>(
-                    "debug",
-                  ).focusWindowOnBreak &&
-                  !this.workbenchEnvironmentService.extensionTestsLocationURI
-                ) {
-                  const activeWindow = getActiveWindow();
-                  if (!activeWindow.document.hasFocus()) {
-                    await this.hostService.focus(mainWindow, {
-                      mode: FocusMode.Force /* Application may not be active */,
-                    });
+                if (thread.stoppedDetails && !token.isCancellationRequested) {
+                  if (
+                    thread.stoppedDetails.reason === "breakpoint" &&
+                    this.configurationService.getValue<IDebugConfiguration>(
+                      "debug",
+                    ).openDebug === "openOnDebugBreak" &&
+                    !this.suppressDebugView
+                  ) {
+                    await this.paneCompositeService.openPaneComposite(
+                      VIEWLET_ID,
+                      ViewContainerLocation.Sidebar,
+                    );
+                  }
+
+                  if (
+                    this.configurationService.getValue<IDebugConfiguration>(
+                      "debug",
+                    ).focusWindowOnBreak &&
+                    !this.workbenchEnvironmentService.extensionTestsLocationURI
+                  ) {
+                    const activeWindow = getActiveWindow();
+                    if (!activeWindow.document.hasFocus()) {
+                      await this.hostService.focus(mainWindow, {
+                        mode: FocusMode.Force /* Application may not be active */,
+                      });
+                    }
                   }
                 }
               }
+            };
+
+            await promises.topCallStack;
+
+            if (!event.hitBreakpointIds) {
+              // if hitBreakpointIds are present, this is handled earlier on
+              this._waitToResume = this.enableDependentBreakpoints(thread);
             }
-          };
 
-          await promises.topCallStack;
+            if (token.isCancellationRequested) {
+              return;
+            }
 
-          if (!event.hitBreakpointIds) {
-            // if hitBreakpointIds are present, this is handled earlier on
-            this._waitToResume = this.enableDependentBreakpoints(thread);
+            focus()?.catch(onUnexpectedError);
+
+            await promises.wholeCallStack;
+            if (token.isCancellationRequested) {
+              return;
+            }
+
+            const focusedStackFrame =
+              this.debugService.getViewModel().focusedStackFrame;
+            if (!focusedStackFrame || isFrameDeemphasized(focusedStackFrame)) {
+              // The top stack frame can be deemphesized so try to focus again #68616
+              focus()?.catch(onUnexpectedError);
+            }
           }
-
-          if (token.isCancellationRequested) {
-            return;
-          }
-
-          focus();
-
-          await promises.wholeCallStack;
-          if (token.isCancellationRequested) {
-            return;
-          }
-
-          const focusedStackFrame =
-            this.debugService.getViewModel().focusedStackFrame;
-          if (!focusedStackFrame || isFrameDeemphasized(focusedStackFrame)) {
-            // The top stack frame can be deemphesized so try to focus again #68616
-            focus();
-          }
-        }
-        this._onDidChangeState.fire();
-      },
-    );
+          this._onDidChangeState.fire();
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private async enableDependentBreakpoints(
@@ -2291,7 +2307,7 @@ export class DebugSession implements IDebugSession {
     this.rawListeners.clear();
     if (this.raw) {
       // Send out disconnect and immediatly dispose (do not wait for response) #127418
-      this.raw.disconnect({});
+      this.raw.disconnect({})?.catch(onUnexpectedError);
       this.raw.dispose();
       this.raw = undefined;
     }

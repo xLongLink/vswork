@@ -143,6 +143,7 @@ import {
 } from "../agentSessions/agentHost/agentHostImportConversationStore.js";
 import { IAgentHostActiveClientService } from "../agentSessions/agentHost/agentHostActiveClientService.js";
 import {
+  onUnexpectedError,
   BugIndicatingError,
   CancellationError,
   isCancellationError,
@@ -1853,7 +1854,7 @@ export class ChatSessionsService
         pendingUpdated.clear();
         pendingRemoved.clear();
         this._onDidChangeSessionItems.fire(delta);
-        this.updateInProgressStatus(chatSessionType);
+        this.updateInProgressStatus(chatSessionType)?.catch(onUnexpectedError);
       }, ChatSessionsService.ITEM_CHANGE_DEBOUNCE_MS),
     );
 

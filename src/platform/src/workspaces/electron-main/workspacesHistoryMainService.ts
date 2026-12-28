@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { app, JumpListCategory, JumpListItem } from "electron";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
@@ -107,7 +108,8 @@ export class WorkspacesHistoryMainService
     // because perf measurements have shown this to be slow
     this.lifecycleMainService
       .when(LifecycleMainPhase.Eventually)
-      .then(() => this.handleWindowsJumpList());
+      .then(() => this.handleWindowsJumpList())
+      .catch(onUnexpectedError);
 
     // Add to history when entering workspace
     this._register(
@@ -196,9 +198,9 @@ export class WorkspacesHistoryMainService
     // Schedule update to recent documents on macOS dock
     // Skip in portable mode to avoid leaving traces on the machine
     if (isMacintosh && !this.environmentMainService.isPortable) {
-      this.macOSRecentDocumentsUpdater.trigger(() =>
-        this.updateMacOSRecentDocuments(),
-      );
+      this.macOSRecentDocumentsUpdater
+        .trigger(() => this.updateMacOSRecentDocuments())
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -228,9 +230,9 @@ export class WorkspacesHistoryMainService
       // Schedule update to recent documents on macOS dock
       // Skip in portable mode to avoid leaving traces on the machine
       if (isMacintosh && !this.environmentMainService.isPortable) {
-        this.macOSRecentDocumentsUpdater.trigger(() =>
-          this.updateMacOSRecentDocuments(),
-        );
+        this.macOSRecentDocumentsUpdater
+          .trigger(() => this.updateMacOSRecentDocuments())
+          ?.catch(onUnexpectedError);
       }
     }
   }

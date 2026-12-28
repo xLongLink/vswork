@@ -784,7 +784,7 @@ export class PluginMarketplaceService
           (e) => !this._pluginMetadata.has(e.pluginUri.toString()),
         );
         if (unhydrated.length > 0) {
-          this._hydratePluginMetadata(unhydrated);
+          this._hydratePluginMetadata(unhydrated)?.catch(onUnexpectedError);
         }
       }),
     );

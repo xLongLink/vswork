@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import {
@@ -120,6 +121,6 @@ export function createToolRiskBadge(
         widget.setHidden();
       }
     }
-  })();
+  })().catch(onUnexpectedError);
   return widget;
 }

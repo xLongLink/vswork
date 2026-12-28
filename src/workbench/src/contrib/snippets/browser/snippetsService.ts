@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import {
   combinedDisposable,
@@ -305,7 +306,7 @@ export class SnippetsService implements ISnippetsService {
       Promise.resolve(
         lifecycleService.when(LifecyclePhase.Restored).then(() => {
           this._initExtensionSnippets();
-          this._initUserSnippets();
+          this._initUserSnippets()?.catch(onUnexpectedError);
           this._initWorkspaceSnippets();
         }),
       ),
@@ -591,7 +592,7 @@ export class SnippetsService implements ISnippetsService {
           SnippetSource.Workspace,
           snippetFolder,
           bucket,
-        );
+        )?.catch(onUnexpectedError);
       } else {
         // watch
         bucket.add(
@@ -601,7 +602,7 @@ export class SnippetsService implements ISnippetsService {
                 SnippetSource.Workspace,
                 snippetFolder,
                 bucket,
-              );
+              )?.catch(onUnexpectedError);
             }
           }),
         );
@@ -663,7 +664,7 @@ export class SnippetsService implements ISnippetsService {
     bucket.add(
       this._textfileService.files.onDidSave((e) => {
         if (resources.isEqualOrParent(e.model.resource, folder)) {
-          addFolderSnippets();
+          addFolderSnippets()?.catch(onUnexpectedError);
         }
       }),
     );

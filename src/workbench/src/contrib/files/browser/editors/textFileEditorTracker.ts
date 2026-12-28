@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../../common/contributions.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -142,12 +143,14 @@ export class TextFileEditorTracker
       return;
     }
 
-    this.editorService.openEditors(
-      resources.map((resource) => ({
-        resource,
-        options: { inactive: true, pinned: true, preserveFocus: true },
-      })),
-    );
+    this.editorService
+      .openEditors(
+        resources.map((resource) => ({
+          resource,
+          options: { inactive: true, pinned: true, preserveFocus: true },
+        })),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   //#endregion

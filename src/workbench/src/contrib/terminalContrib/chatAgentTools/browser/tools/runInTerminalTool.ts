@@ -15,7 +15,10 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   appendEscapedMarkdownInlineCode,
@@ -3258,21 +3261,23 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
         // so we must wait on `startMarkerPromise` before registering the
         // listener — otherwise outputMonitor is still undefined here and
         // the sensitive event never reaches us.
-        startMarkerPromise.then(() => {
-          if (outputMonitor && !raceCleanup.isDisposed) {
-            raceCleanup.add(
-              this._registerSensitiveInputElicitation(
-                chatSessionResource,
-                toolTerminal.instance,
-                outputMonitor,
-                () => executeCancellation.cancel(),
-                () => {
-                  didSensitiveAutoCancelled = true;
-                },
-              ),
-            );
-          }
-        });
+        startMarkerPromise
+          .then(() => {
+            if (outputMonitor && !raceCleanup.isDisposed) {
+              raceCleanup.add(
+                this._registerSensitiveInputElicitation(
+                  chatSessionResource,
+                  toolTerminal.instance,
+                  outputMonitor,
+                  () => executeCancellation.cancel(),
+                  () => {
+                    didSensitiveAutoCancelled = true;
+                  },
+                ),
+              );
+            }
+          })
+          .catch(onUnexpectedError);
         const raceCandidates: Promise<
           | { type: "completed"; result: ITerminalExecuteStrategyResult }
           | { type: "background" }
@@ -3288,15 +3293,17 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
             type: "background" as const,
           })),
           new Promise<{ type: "inputNeeded" }>((resolve) => {
-            startMarkerPromise.then(() => {
-              if (outputMonitor && !raceCleanup.isDisposed) {
-                raceCleanup.add(
-                  outputMonitor.onDidDetectInputNeeded(() =>
-                    resolve({ type: "inputNeeded" as const }),
-                  ),
-                );
-              }
-            });
+            startMarkerPromise
+              .then(() => {
+                if (outputMonitor && !raceCleanup.isDisposed) {
+                  raceCleanup.add(
+                    outputMonitor.onDidDetectInputNeeded(() =>
+                      resolve({ type: "inputNeeded" as const }),
+                    ),
+                  );
+                }
+              })
+              .catch(onUnexpectedError);
           }),
         ];
         if (timeoutRacePromise) {
@@ -4028,7 +4035,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
       chatSessionOpenInWidget
     ) {
       this._terminalService.setActiveInstance(toolTerminal.instance);
-      this._terminalService.revealTerminal(toolTerminal.instance, true);
+      this._terminalService
+        .revealTerminal(toolTerminal.instance, true)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -4179,7 +4188,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
 
             // Listen for terminal disposal to clean up storage
             Event.once(instance.onDisposed)(() => {
-              this._removeProcessIdAssociation(instance.processId!);
+              this._removeProcessIdAssociation(instance.processId!)?.catch(
+                onUnexpectedError,
+              );
               this._removeExecutionAssociations(instance);
             });
           }
@@ -4207,7 +4218,9 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
     );
     Event.once(toolTerminal.instance.onDisposed)(() => {
       if (toolTerminal!.instance.processId) {
-        this._removeProcessIdAssociation(toolTerminal!.instance.processId);
+        this._removeProcessIdAssociation(
+          toolTerminal!.instance.processId,
+        )?.catch(onUnexpectedError);
       }
     });
   }
@@ -4802,7 +4815,8 @@ export class RunInTerminalTool extends Disposable implements IToolImpl {
             execution.dispose();
             this._deleteActiveExecution(termId);
             terminalInstance.dispose();
-          });
+          })
+          .catch(onUnexpectedError);
       }),
     );
 

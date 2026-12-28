@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { getVisibleWCOTitlebarAreaRect, isFirefox } from "../../browser.js";
 import { EventType as TouchEventType, Gesture } from "../../touch.js";
 import {
@@ -821,7 +822,7 @@ export class Menu extends ActionBar {
         super.focus(index);
         item.open(true);
       } else if (item instanceof BaseMenuActionViewItem) {
-        super.run(item._action, item._context);
+        super.run(item._action, item._context)?.catch(onUnexpectedError);
       }
     }
   }

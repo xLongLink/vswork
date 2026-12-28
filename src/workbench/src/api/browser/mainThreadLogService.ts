@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   extHostNamedCustomer,
   IExtHostContext,
@@ -43,9 +44,9 @@ export class MainThreadLoggerService implements MainThreadLoggerShape {
     this.disposables.add(
       loggerService.onDidChangeLogLevel((arg) => {
         if (isLogLevel(arg)) {
-          proxy.$setLogLevel(arg);
+          proxy.$setLogLevel(arg)?.catch(onUnexpectedError);
         } else {
-          proxy.$setLogLevel(arg[1], arg[0]);
+          proxy.$setLogLevel(arg[1], arg[0])?.catch(onUnexpectedError);
         }
       }),
     );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -240,7 +241,9 @@ export class WorkspaceStateSynchroniser
       this.storageService.storeAll(storageEntries, true);
     }
 
-    this.editSessionsStorageService.delete("workspaceState", resource.ref);
+    this.editSessionsStorageService
+      .delete("workspaceState", resource.ref)
+      ?.catch(onUnexpectedError);
     return null;
   }
 

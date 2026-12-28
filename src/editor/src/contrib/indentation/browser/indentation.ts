@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import * as strings from "@vswork/core/common/strings.js";
 import * as nls from "@vswork/core/nls.js";
@@ -200,7 +201,8 @@ export class ChangeIndentationSizeAction extends EditorAction {
               }
             }
           }
-        });
+        })
+        .catch(onUnexpectedError);
     }, 50 /* quick input is sensitive to being opened so soon after another */);
   }
 }

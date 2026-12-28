@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert as alertFn } from "@vswork/core/browser/ui/aria/aria.js";
 import { Delayer } from "@vswork/core/common/async.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -238,7 +239,7 @@ export class CommonFindController
             shouldAnimate: false,
             updateSearchScope: false,
             loop: this._editor.getOption(EditorOption.find).loop,
-          });
+          })?.catch(onUnexpectedError);
         }
       }),
     );
@@ -608,7 +609,7 @@ export class CommonFindController
       !this._editor.getModel().isTooLargeForSyncing()
     ) {
       // intentionally not awaited
-      this._clipboardService.writeFindText(text);
+      this._clipboardService.writeFindText(text)?.catch(onUnexpectedError);
     }
   }
 }

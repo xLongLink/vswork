@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   EventType,
@@ -329,12 +330,14 @@ export class WebviewViewPane extends ViewPane {
         },
 
         show: (preserveFocus) => {
-          this.viewService.openView(this.id, !preserveFocus);
+          this.viewService
+            .openView(this.id, !preserveFocus)
+            ?.catch(onUnexpectedError);
         },
       };
 
       await this.webviewViewService.resolve(this.id, webviewView, source.token);
-    });
+    })?.catch(onUnexpectedError);
   }
 
   protected override updateTitle(value: string | undefined) {

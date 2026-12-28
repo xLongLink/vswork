@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Sequencer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -125,7 +126,7 @@ export class MainThreadGitExtensionService
     super();
 
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostGitExtension);
-    this._initializeDelegate();
+    this._initializeDelegate()?.catch(onUnexpectedError);
   }
 
   private async _initializeDelegate(): Promise<void> {

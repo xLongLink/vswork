@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import {
@@ -101,7 +102,7 @@ export class NativeDialogHandler extends AbstractDialogHandler {
     });
 
     if (response === 0) {
-      this.clipboardService.writeText(detailsToCopy);
+      this.clipboardService.writeText(detailsToCopy)?.catch(onUnexpectedError);
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IEditorFactoryRegistry,
   IEditorIdentifier,
@@ -127,7 +128,7 @@ export class EditorsObserver extends Disposable {
     this.isScoped = !!editorGroupsContainer;
 
     this.registerListeners();
-    this.loadState();
+    this.loadState()?.catch(onUnexpectedError);
   }
 
   private registerListeners(): void {
@@ -211,7 +212,7 @@ export class EditorsObserver extends Disposable {
               this.ensureOpenedEditorsLimit(
                 { groupId: group.id, editor: e.editor },
                 group.id,
-              );
+              )?.catch(onUnexpectedError);
             }
 
             break;
@@ -256,7 +257,7 @@ export class EditorsObserver extends Disposable {
         exclude = { editor: activeGroup.activeEditor, groupId: activeGroup.id };
       }
 
-      this.ensureOpenedEditorsLimit(exclude);
+      this.ensureOpenedEditorsLimit(exclude)?.catch(onUnexpectedError);
     }
   }
 

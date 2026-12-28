@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IDisposable, dispose } from "@vswork/core/common/lifecycle.js";
 import {
@@ -48,57 +49,58 @@ export class DebugProgressContribution implements IWorkbenchContribution {
             });
 
             if (viewsService.isViewContainerVisible(VIEWLET_ID)) {
-              progressService.withProgress(
-                { location: VIEWLET_ID },
-                () => promise,
-              );
+              progressService
+                .withProgress({ location: VIEWLET_ID }, () => promise)
+                ?.catch(onUnexpectedError);
             }
             const source = debugService
               .getAdapterManager()
               .getDebuggerLabel(session.configuration.type);
-            progressService.withProgress(
-              {
-                location: ProgressLocation.Notification,
-                title: progressStartEvent.body.title,
-                cancellable: progressStartEvent.body.cancellable,
-                source,
-                delay: 500,
-              },
-              (progressStep) => {
-                let total = 0;
-                const reportProgress = (progress: {
-                  message?: string;
-                  percentage?: number;
-                }) => {
-                  let increment = undefined;
-                  if (typeof progress.percentage === "number") {
-                    increment = progress.percentage - total;
-                    total += increment;
-                  }
-                  progressStep.report({
-                    message: progress.message,
-                    increment,
-                    total: typeof increment === "number" ? 100 : undefined,
-                  });
-                };
-
-                if (progressStartEvent.body.message) {
-                  reportProgress(progressStartEvent.body);
-                }
-                const progressUpdateListener = session.onDidProgressUpdate(
-                  (e) => {
-                    if (
-                      e.body.progressId === progressStartEvent.body.progressId
-                    ) {
-                      reportProgress(e.body);
+            progressService
+              .withProgress(
+                {
+                  location: ProgressLocation.Notification,
+                  title: progressStartEvent.body.title,
+                  cancellable: progressStartEvent.body.cancellable,
+                  source,
+                  delay: 500,
+                },
+                (progressStep) => {
+                  let total = 0;
+                  const reportProgress = (progress: {
+                    message?: string;
+                    percentage?: number;
+                  }) => {
+                    let increment = undefined;
+                    if (typeof progress.percentage === "number") {
+                      increment = progress.percentage - total;
+                      total += increment;
                     }
-                  },
-                );
+                    progressStep.report({
+                      message: progress.message,
+                      increment,
+                      total: typeof increment === "number" ? 100 : undefined,
+                    });
+                  };
 
-                return promise.then(() => progressUpdateListener.dispose());
-              },
-              () => session.cancel(progressStartEvent.body.progressId),
-            );
+                  if (progressStartEvent.body.message) {
+                    reportProgress(progressStartEvent.body);
+                  }
+                  const progressUpdateListener = session.onDidProgressUpdate(
+                    (e) => {
+                      if (
+                        e.body.progressId === progressStartEvent.body.progressId
+                      ) {
+                        reportProgress(e.body);
+                      }
+                    },
+                  );
+
+                  return promise.then(() => progressUpdateListener.dispose());
+                },
+                () => session.cancel(progressStartEvent.body.progressId),
+              )
+              ?.catch(onUnexpectedError);
           },
         );
       }

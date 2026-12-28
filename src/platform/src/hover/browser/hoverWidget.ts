@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./hover.css";
 import {
   Disposable,
@@ -301,7 +302,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
               label: action.label,
               commandId: action.commandId,
               run: (e) => {
-                action.run(e);
+                Promise.resolve(action.run(e)).catch(onUnexpectedError);
                 this.dispose();
               },
               iconClass: action.iconClass,

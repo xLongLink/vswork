@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import {
   disposableTimeout,
@@ -529,7 +530,7 @@ export class McpPromptArgumentPick extends Disposable {
     ));
 
     this._terminalService.setActiveInstance(terminal);
-    this._terminalGroupService.showPanel(false);
+    this._terminalGroupService.showPanel(false)?.catch(onUnexpectedError);
 
     const shellIntegration = terminal.capabilities.get(
       TerminalCapability.CommandDetection,
@@ -605,7 +606,7 @@ export class McpPromptArgumentPick extends Disposable {
       store.add(token.onCancellationRequested(() => resolve(undefined)));
       store.add(terminal.onDisposed(() => resolve(undefined)));
 
-      terminal.runCommand(command, true);
+      terminal.runCommand(command, true)?.catch(onUnexpectedError);
     }).finally(() => {
       store.dispose();
     });

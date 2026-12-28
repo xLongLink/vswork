@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -174,9 +175,12 @@ export class ExtensionService
     );
 
     // Initialize installed extensions first and do it only after workbench is ready
-    lifecycleService.when(LifecyclePhase.Ready).then(async () => {
-      await this._initializeIfNeeded();
-    });
+    lifecycleService
+      .when(LifecyclePhase.Ready)
+      .then(async () => {
+        await this._initializeIfNeeded();
+      })
+      .catch(onUnexpectedError);
 
     this._initFetchFileSystem();
   }

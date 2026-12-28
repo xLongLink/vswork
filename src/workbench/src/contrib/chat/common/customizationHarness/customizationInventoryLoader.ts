@@ -6,6 +6,7 @@
 import { Throttler } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   getErrorMessage,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -37,7 +38,7 @@ export class CustomizationInventoryLoader<T> extends Disposable {
   ) {
     super();
     this._register(onDidChange(() => this.refresh()));
-    this.refresh();
+    this.refresh()?.catch(onUnexpectedError);
   }
 
   /** Reloads the inventory. Resolves once {@link inventory} reflects the reload. */

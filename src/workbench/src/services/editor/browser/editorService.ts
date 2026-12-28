@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
   IResourceEditorInput,
@@ -231,7 +232,9 @@ export class EditorService extends Disposable implements EditorServiceImpl {
       this.editorGroupsContainer === this.editorGroupService.mainPart ||
       this.editorGroupsContainer === this.editorGroupService
     ) {
-      this.editorGroupService.whenReady.then(() => this.onEditorGroupsReady());
+      this.editorGroupService.whenReady
+        .then(() => this.onEditorGroupsReady())
+        .catch(onUnexpectedError);
     } else {
       this.onEditorGroupsReady();
     }
@@ -416,7 +419,9 @@ export class EditorService extends Disposable implements EditorServiceImpl {
   private async onDidRunFileOperation(e: FileOperationEvent): Promise<void> {
     // Handle moves specially when file is opened
     if (e.isOperation(FileOperation.MOVE)) {
-      this.handleMovedFile(e.resource, e.target.resource);
+      this.handleMovedFile(e.resource, e.target.resource)?.catch(
+        onUnexpectedError,
+      );
     }
 
     // Handle deletes
@@ -509,7 +514,7 @@ export class EditorService extends Disposable implements EditorServiceImpl {
 
       // Apply replacements
       if (replacements.length) {
-        this.replaceEditors(replacements, group);
+        this.replaceEditors(replacements, group)?.catch(onUnexpectedError);
       }
     }
   }
@@ -592,7 +597,7 @@ export class EditorService extends Disposable implements EditorServiceImpl {
             editor.dispose();
           }
         }
-      })();
+      })().catch(onUnexpectedError);
     }
   }
 

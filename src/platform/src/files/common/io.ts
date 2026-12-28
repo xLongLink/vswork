@@ -157,7 +157,7 @@ async function doReadFileIntoStream<T>(
 
     // wrap up with last buffer, which is only partially filled
     if (posInBuffer > 0) {
-      target.write(transformer(buffer.slice(0, posInBuffer)));
+      await target.write(transformer(buffer.slice(0, posInBuffer)));
     }
   } catch (error) {
     throw ensureFileSystemProviderError(error);

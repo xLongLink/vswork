@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
   Disposable,
@@ -197,22 +198,26 @@ class ShellIntegrationTimeoutMigrationContribution
       target.userValue === undefined &&
       isNumber(deprecated.userValue)
     ) {
-      configurationService.updateValue(
-        TerminalSettingId.ShellIntegrationTimeout,
-        deprecated.userValue,
-        ConfigurationTarget.USER,
-      );
+      configurationService
+        .updateValue(
+          TerminalSettingId.ShellIntegrationTimeout,
+          deprecated.userValue,
+          ConfigurationTarget.USER,
+        )
+        ?.catch(onUnexpectedError);
     }
     if (
       deprecated.workspaceValue !== undefined &&
       target.workspaceValue === undefined &&
       isNumber(deprecated.workspaceValue)
     ) {
-      configurationService.updateValue(
-        TerminalSettingId.ShellIntegrationTimeout,
-        deprecated.workspaceValue,
-        ConfigurationTarget.WORKSPACE,
-      );
+      configurationService
+        .updateValue(
+          TerminalSettingId.ShellIntegrationTimeout,
+          deprecated.workspaceValue,
+          ConfigurationTarget.WORKSPACE,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -237,10 +242,9 @@ class OutputLocationMigrationContribution
       TerminalChatAgentToolsSettingId.OutputLocation,
     );
     if (currentValue === "none") {
-      configurationService.updateValue(
-        TerminalChatAgentToolsSettingId.OutputLocation,
-        "chat",
-      );
+      configurationService
+        .updateValue(TerminalChatAgentToolsSettingId.OutputLocation, "chat")
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -450,7 +454,8 @@ export class ChatAgentToolsContribution
           this._toolsService.executeToolSet.addTool(runInTerminalToolData),
         );
         this._runInTerminalToolRegistration.value = store;
-      });
+      })
+      .catch(onUnexpectedError);
   }
 }
 registerWorkbenchContribution2(

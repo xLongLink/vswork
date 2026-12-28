@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { asPromise } from "@vswork/core/common/async.js";
@@ -317,7 +318,8 @@ export abstract class ExtHostDebugServiceBase
           }),
         );
         this.registerAllDebugTypes(extensionRegistry);
-      });
+      })
+      .catch(onUnexpectedError);
 
     this._telemetryProxy = extHostRpcService.getProxy(
       MainContext.MainThreadTelemetry,
@@ -560,10 +562,9 @@ export abstract class ExtHostDebugServiceBase
 
     const command = visualizer.v.visualization;
     if (command && "command" in command) {
-      this._commands.executeCommand(
-        command.command,
-        ...(command.arguments || []),
-      );
+      this._commands
+        .executeCommand(command.command, ...(command.arguments || []))
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -792,14 +793,16 @@ export abstract class ExtHostDebugServiceBase
     const handle = this._configProviderHandleCounter++;
     this._configProviders.push({ type, handle, provider });
 
-    this._debugServiceProxy.$registerDebugConfigurationProvider(
-      type,
-      trigger,
-      !!provider.provideDebugConfigurations,
-      !!provider.resolveDebugConfiguration,
-      !!provider.resolveDebugConfigurationWithSubstitutedVariables,
-      handle,
-    );
+    this._debugServiceProxy
+      .$registerDebugConfigurationProvider(
+        type,
+        trigger,
+        !!provider.provideDebugConfigurations,
+        !!provider.resolveDebugConfiguration,
+        !!provider.resolveDebugConfigurationWithSubstitutedVariables,
+        handle,
+      )
+      ?.catch(onUnexpectedError);
 
     return new Disposable(() => {
       this._configProviders = this._configProviders.filter(
@@ -835,10 +838,9 @@ export abstract class ExtHostDebugServiceBase
     const handle = this._adapterFactoryHandleCounter++;
     this._adapterFactories.push({ type, handle, factory });
 
-    this._debugServiceProxy.$registerDebugAdapterDescriptorFactory(
-      type,
-      handle,
-    );
+    this._debugServiceProxy
+      .$registerDebugAdapterDescriptorFactory(type, handle)
+      ?.catch(onUnexpectedError);
 
     return new Disposable(() => {
       this._adapterFactories = this._adapterFactories.filter(

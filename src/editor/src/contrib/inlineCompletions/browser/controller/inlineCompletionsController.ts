@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
@@ -269,7 +270,7 @@ export class InlineCompletionsController extends Disposable {
             isEqual(nextEditUri, ctrl.editor.getModel()?.uri)
           ) {
             // The next edit in other edito is related to this controller, trigger it.
-            ctrl.model.read(undefined)?.trigger();
+            ctrl.model.read(undefined)?.trigger()?.catch(onUnexpectedError);
           } else {
             ctrl.reject();
           }
@@ -314,7 +315,7 @@ export class InlineCompletionsController extends Disposable {
           this._enabledInConfig.get() &&
           !this._isEditorDictationInProgress()
         ) {
-          this.model.get()?.trigger();
+          this.model.get()?.trigger()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -325,7 +326,7 @@ export class InlineCompletionsController extends Disposable {
           this._enabledInConfig.get() &&
           !this._isEditorDictationInProgress()
         ) {
-          this.model.get()?.trigger();
+          this.model.get()?.trigger()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -360,7 +361,10 @@ export class InlineCompletionsController extends Disposable {
           }
           this._editorObs.forceUpdate((tx) => {
             /** @description onDidExecuteCommand */
-            this.model.get()?.trigger(tx, { noDelay });
+            this.model
+              .get()
+              ?.trigger(tx, { noDelay })
+              ?.catch(onUnexpectedError);
           });
         }
       }),
@@ -509,11 +513,13 @@ export class InlineCompletionsController extends Disposable {
                   state.primaryGhostText.lineNumber,
                 )
               : "";
-          this._accessibilitySignalService.playSignal(
-            state.kind === "ghostText"
-              ? AccessibilitySignal.inlineSuggestion
-              : AccessibilitySignal.nextEditSuggestion,
-          );
+          this._accessibilitySignalService
+            .playSignal(
+              state.kind === "ghostText"
+                ? AccessibilitySignal.inlineSuggestion
+                : AccessibilitySignal.nextEditSuggestion,
+            )
+            ?.catch(onUnexpectedError);
 
           if (
             this.editor.getOption(

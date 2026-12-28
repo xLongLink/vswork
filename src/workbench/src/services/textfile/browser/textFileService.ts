@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -667,7 +668,9 @@ export abstract class AbstractTextFileService
       if (!confirmed) {
         return;
       } else {
-        this.filesConfigurationService.updateReadonly(target, false);
+        this.filesConfigurationService
+          .updateReadonly(target, false)
+          ?.catch(onUnexpectedError);
       }
     }
 

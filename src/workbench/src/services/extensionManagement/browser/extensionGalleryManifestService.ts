@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IExtensionGalleryManifestService } from "@vswork/platform/extensionManagement/common/extensionGalleryManifest.js";
 import { ExtensionGalleryManifestService } from "@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js";
 import {
@@ -24,14 +25,18 @@ class WebExtensionGalleryManifestService
     const remoteConnection = remoteAgentService.getConnection();
     if (remoteConnection) {
       const channel = remoteConnection.getChannel("extensionGalleryManifest");
-      this.getExtensionGalleryManifest().then((manifest) => {
-        channel.call("setExtensionGalleryManifest", [manifest]);
-        this._register(
-          this.onDidChangeExtensionGalleryManifest((manifest) =>
-            channel.call("setExtensionGalleryManifest", [manifest]),
-          ),
-        );
-      });
+      this.getExtensionGalleryManifest()
+        .then((manifest) => {
+          channel
+            .call("setExtensionGalleryManifest", [manifest])
+            ?.catch(onUnexpectedError);
+          this._register(
+            this.onDidChangeExtensionGalleryManifest((manifest) =>
+              channel.call("setExtensionGalleryManifest", [manifest]),
+            ),
+          );
+        })
+        .catch(onUnexpectedError);
     }
   }
 }

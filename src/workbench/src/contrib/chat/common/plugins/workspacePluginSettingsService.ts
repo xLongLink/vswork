@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { parse as parseJSONC } from "@vswork/core/common/json.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -202,7 +203,9 @@ class WorkspaceSettingsReader extends Disposable {
         }
 
         // Perform initial read immediately.
-        this._readSettings(dirs, logPrefix, fileService);
+        this._readSettings(dirs, logPrefix, fileService)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
   }

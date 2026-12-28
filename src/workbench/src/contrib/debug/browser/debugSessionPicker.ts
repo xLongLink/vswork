@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { matchesFuzzy } from "@vswork/core/common/filters.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -180,11 +181,13 @@ function _createPick(
       ariaLabel: pickInfo.ariaLabel,
       highlights: { label: highlights },
       accept: () => {
-        debugService.focusStackFrame(undefined, undefined, session, {
-          explicit: true,
-        });
+        debugService
+          .focusStackFrame(undefined, undefined, session, {
+            explicit: true,
+          })
+          ?.catch(onUnexpectedError);
         if (!viewsService.isViewVisible(REPL_VIEW_ID)) {
-          viewsService.openView(REPL_VIEW_ID, true);
+          viewsService.openView(REPL_VIEW_ID, true)?.catch(onUnexpectedError);
         }
       },
     };

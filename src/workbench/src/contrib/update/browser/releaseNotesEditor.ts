@@ -422,10 +422,9 @@ export class ReleaseNotesManager extends Disposable {
           } else if (e.message.type === "showReleaseNotes") {
             if (typeof e.message.value === "boolean") {
               this._telemetryDocument.value?.tracker.checkbox(e.message.value);
-              this._configurationService.updateValue(
-                "update.showReleaseNotes",
-                e.message.value,
-              );
+              this._configurationService
+                .updateValue("update.showReleaseNotes", e.message.value)
+                ?.catch(onUnexpectedError);
             }
           } else if (e.message.type === "clickSetting") {
             if (
@@ -441,11 +440,9 @@ export class ReleaseNotesManager extends Disposable {
             }
             const x = input.webview.container.offsetLeft + e.message.value.x;
             const y = input.webview.container.offsetTop + e.message.value.y;
-            this._simpleSettingRenderer.updateSetting(
-              URI.parse(e.message.value.uri),
-              x,
-              y,
-            );
+            this._simpleSettingRenderer
+              .updateSetting(URI.parse(e.message.value.uri), x, y)
+              ?.catch(onUnexpectedError);
           } else if (
             typeof e.message.type === "string" &&
             e.message.type.startsWith("releaseNotesTelemetry")
@@ -1392,13 +1389,15 @@ export class ReleaseNotesManager extends Disposable {
 
   private updateCheckboxWebview() {
     if (this._currentReleaseNotes) {
-      this._currentReleaseNotes.webview.postMessage({
-        type: "showReleaseNotes",
-        documentId: this._currentDocument.value?.documentId,
-        value: this._configurationService.getValue<boolean>(
-          "update.showReleaseNotes",
-        ),
-      });
+      this._currentReleaseNotes.webview
+        .postMessage({
+          type: "showReleaseNotes",
+          documentId: this._currentDocument.value?.documentId,
+          value: this._configurationService.getValue<boolean>(
+            "update.showReleaseNotes",
+          ),
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 }

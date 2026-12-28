@@ -12,7 +12,10 @@ import { ServicesAccessor } from "@vswork/platform/instantiation/common/instanti
 import { INativeHostService } from "@vswork/platform/native/common/native.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 const shellCommandCategory: ILocalizedString = localize2(
   "shellCommand",
@@ -41,19 +44,21 @@ export class InstallShellScriptAction extends Action2 {
     try {
       await nativeHostService.installShellCommand();
 
-      dialogService.info(
-        localize(
-          "successIn",
-          "Shell command '{0}' successfully installed in PATH.",
-          productService.applicationName,
-        ),
-      );
+      dialogService
+        .info(
+          localize(
+            "successIn",
+            "Shell command '{0}' successfully installed in PATH.",
+            productService.applicationName,
+          ),
+        )
+        ?.catch(onUnexpectedError);
     } catch (error) {
       if (isCancellationError(error)) {
         return;
       }
 
-      dialogService.error(toErrorMessage(error));
+      dialogService.error(toErrorMessage(error))?.catch(onUnexpectedError);
     }
   }
 }
@@ -80,19 +85,21 @@ export class UninstallShellScriptAction extends Action2 {
     try {
       await nativeHostService.uninstallShellCommand();
 
-      dialogService.info(
-        localize(
-          "successFrom",
-          "Shell command '{0}' successfully uninstalled from PATH.",
-          productService.applicationName,
-        ),
-      );
+      dialogService
+        .info(
+          localize(
+            "successFrom",
+            "Shell command '{0}' successfully uninstalled from PATH.",
+            productService.applicationName,
+          ),
+        )
+        ?.catch(onUnexpectedError);
     } catch (error) {
       if (isCancellationError(error)) {
         return;
       }
 
-      dialogService.error(toErrorMessage(error));
+      dialogService.error(toErrorMessage(error))?.catch(onUnexpectedError);
     }
   }
 }

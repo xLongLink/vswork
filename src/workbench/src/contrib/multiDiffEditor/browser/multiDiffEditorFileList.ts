@@ -444,7 +444,7 @@ export class MultiDiffEditorFileList extends Disposable {
           );
           this._structuralDiff.release(element);
         } else {
-          this._loadStructuralChanges(element);
+          this._loadStructuralChanges(element)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -685,7 +685,7 @@ export class MultiDiffEditorFileList extends Disposable {
       // An expanded file that becomes collapsible loads its structural changes through its collapse state change.
       this._tree.setCollapsible(item, collapsible);
     } else if (collapsible && !this._tree.isCollapsed(item)) {
-      this._loadStructuralChanges(item);
+      this._loadStructuralChanges(item)?.catch(onUnexpectedError);
     }
   }
 
@@ -696,7 +696,7 @@ export class MultiDiffEditorFileList extends Disposable {
         this._tree.isCollapsible(item) &&
         !this._tree.isCollapsed(item)
       ) {
-        this._loadStructuralChanges(item);
+        this._loadStructuralChanges(item)?.catch(onUnexpectedError);
       }
     }
   }

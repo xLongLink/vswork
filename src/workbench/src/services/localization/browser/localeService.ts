@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Language, LANGUAGE_DEFAULT } from "@vswork/core/common/platform.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
@@ -109,7 +110,7 @@ export class WebLocaleService implements ILocaleService {
     });
 
     if (restartDialog.confirmed) {
-      this.hostService.restart();
+      this.hostService.restart()?.catch(onUnexpectedError);
     }
   }
 
@@ -139,7 +140,7 @@ export class WebLocaleService implements ILocaleService {
     });
 
     if (restartDialog.confirmed) {
-      this.hostService.restart();
+      this.hostService.restart()?.catch(onUnexpectedError);
     }
   }
 }

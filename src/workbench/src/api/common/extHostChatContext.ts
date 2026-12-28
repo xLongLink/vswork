@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -401,7 +402,7 @@ export class ExtHostChatContext
       ),
     );
     // kick off initial workspace context fetch
-    provideWorkspaceContext();
+    provideWorkspaceContext()?.catch(onUnexpectedError);
   }
 
   public override dispose(): void {

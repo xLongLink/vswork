@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import {
@@ -178,14 +179,16 @@ export class UnmanagedProgress extends Disposable {
     @IProgressService progressService: IProgressService,
   ) {
     super();
-    progressService.withProgress(options, (reporter) => {
-      this.reporter = reporter;
-      if (this.lastStep) {
-        reporter.report(this.lastStep);
-      }
+    progressService
+      .withProgress(options, (reporter) => {
+        this.reporter = reporter;
+        if (this.lastStep) {
+          reporter.report(this.lastStep);
+        }
 
-      return this.deferred.p;
-    });
+        return this.deferred.p;
+      })
+      ?.catch(onUnexpectedError);
 
     this._register(toDisposable(() => this.deferred.complete()));
   }

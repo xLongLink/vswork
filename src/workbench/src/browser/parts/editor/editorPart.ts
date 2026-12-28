@@ -700,7 +700,9 @@ export class EditorPart
 
     // Ensure window on top unless disabled
     if (!preserveWindowOrder) {
-      this.hostService.moveTop(getWindow(this.element));
+      this.hostService
+        .moveTop(getWindow(this.element))
+        ?.catch(onUnexpectedError);
     }
 
     return groupView;
@@ -1754,11 +1756,11 @@ export class EditorPart
     this._isReady = true;
 
     // Signal restored
-    Promises.settled(this.groups.map((group) => group.whenRestored)).finally(
-      () => {
+    Promises.settled(this.groups.map((group) => group.whenRestored))
+      .finally(() => {
         void this.whenRestoredPromise.complete();
-      },
-    );
+      })
+      .catch(onUnexpectedError);
 
     return this.container;
   }
@@ -2552,7 +2554,7 @@ export class EditorPart
 
       const state = this.loadState();
       if (state) {
-        this.applyState(state);
+        this.applyState(state)?.catch(onUnexpectedError);
       }
     }
   }

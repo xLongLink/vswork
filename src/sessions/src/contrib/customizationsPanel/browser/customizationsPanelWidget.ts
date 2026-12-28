@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css";
 import "./media/customizationsPanel.css";
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -639,7 +640,9 @@ export class CustomizationsPanelWidget extends Disposable {
     this._register(
       this.tree.onDidOpen((event) => {
         if (event.element?.type === "row") {
-          this.dataSource.showDetails(event.element.row);
+          this.dataSource
+            .showDetails(event.element.row)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -799,15 +802,15 @@ export class CustomizationsPanelWidget extends Disposable {
   private toggleRow(element: IRowElement): void {
     const { row } = element;
     if (row.toggleable) {
-      this.dataSource.setEnabled(row, !row.enabled);
+      this.dataSource.setEnabled(row, !row.enabled)?.catch(onUnexpectedError);
     }
   }
 
   private runAttentionAction(row: ICustomizationsPanelRow): void {
     if (row.attention === "signIn") {
-      this.dataSource.signIn(row);
+      this.dataSource.signIn(row)?.catch(onUnexpectedError);
     } else if (row.attention === "failed") {
-      this.dataSource.showOutput(row);
+      this.dataSource.showOutput(row)?.catch(onUnexpectedError);
     }
   }
 

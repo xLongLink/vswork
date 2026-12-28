@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { basename, dirname, joinPath } from "@vswork/core/common/resources.js";
@@ -88,7 +89,7 @@ class FileLogger extends AbstractMessageLogger implements ILogger {
     } else {
       this.buffer += `${this.getCurrentTimestamp()} [${this.stringifyLogLevel(level)}] ${message}\n`;
     }
-    this.flushDelayer.trigger(() => this.flush());
+    this.flushDelayer.trigger(() => this.flush())?.catch(onUnexpectedError);
   }
 
   private getCurrentTimestamp(): string {
@@ -151,15 +152,17 @@ export class FileLoggerService
     options?: ILoggerOptions,
   ): ILogger {
     const logger = new BufferLogger(logLevel);
-    whenProviderRegistered(resource, this.fileService).then(
-      () =>
-        (logger.logger = new FileLogger(
-          resource,
-          logger.getLevel(),
-          !!options?.donotUseFormatters,
-          this.fileService,
-        )),
-    );
+    whenProviderRegistered(resource, this.fileService)
+      .then(
+        () =>
+          (logger.logger = new FileLogger(
+            resource,
+            logger.getLevel(),
+            !!options?.donotUseFormatters,
+            this.fileService,
+          )),
+      )
+      .catch(onUnexpectedError);
     return logger;
   }
 }

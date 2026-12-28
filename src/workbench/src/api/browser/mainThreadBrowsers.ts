@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -88,7 +89,7 @@ export class MainThreadBrowsers
       .values()) {
       this._track(editor);
     }
-    this._syncActiveBrowserTab();
+    this._syncActiveBrowserTab()?.catch(onUnexpectedError);
   }
 
   // #region Browser tab open

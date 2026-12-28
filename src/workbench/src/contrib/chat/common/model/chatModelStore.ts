@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -245,9 +246,11 @@ export class ChatModelStore extends Disposable {
     this._modelsToDispose.add(key);
     const promise = this.doDestroyReferencedObject(key, object);
     this._pendingDisposals.add(promise);
-    promise.finally(() => {
-      this._pendingDisposals.delete(promise);
-    });
+    promise
+      .finally(() => {
+        this._pendingDisposals.delete(promise);
+      })
+      .catch(onUnexpectedError);
   }
 
   private async doDestroyReferencedObject(

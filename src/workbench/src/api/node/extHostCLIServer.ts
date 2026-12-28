@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { createRandomIPCHandle } from "@vswork/core/parts/ipc/node/ipc.net.js";
 import type * as http from "http";
 import * as fs from "fs";
@@ -72,7 +73,7 @@ export class CLIServerBase {
     private readonly logService: ILogService,
     private readonly _ipcHandlePath: string,
   ) {
-    this.setup();
+    this.setup()?.catch(onUnexpectedError);
   }
 
   public get ipcHandlePath() {
@@ -199,11 +200,9 @@ export class CLIServerBase {
       waitMarkerFileURI,
       remoteAuthority,
     };
-    this._commands.executeCommand(
-      "_remoteCLI.windowOpen",
-      urisToOpen,
-      windowOpenArgs,
-    );
+    this._commands
+      .executeCommand("_remoteCLI.windowOpen", urisToOpen, windowOpenArgs)
+      ?.catch(onUnexpectedError);
   }
 
   private async openExternal(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -1260,7 +1261,7 @@ export function createTooLargeFileError(
             },
           };
 
-          group.openEditor(input, fileEditorOptions);
+          group.openEditor(input, fileEditorOptions)?.catch(onUnexpectedError);
         },
       }),
       toAction({

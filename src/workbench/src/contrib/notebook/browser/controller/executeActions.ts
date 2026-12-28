@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -133,10 +134,12 @@ async function runCell(
     (context.cell || context.selectedCells?.length) &&
     editorService
   ) {
-    editorService.openEditor({
-      resource: context.notebookEditor.textModel.uri,
-      options: { revealIfOpened: true },
-    });
+    editorService
+      .openEditor({
+        resource: context.notebookEditor.textModel.uri,
+        options: { revealIfOpened: true },
+      })
+      ?.catch(onUnexpectedError);
   }
 
   if (context.ui && context.cell) {
@@ -166,7 +169,9 @@ function handleAutoReveal(
   notebookEditor: IActiveNotebookEditor,
 ): void {
   // always focus the container, blue bar is a good visual aid in tracking what's happening
-  notebookEditor.focusNotebookCell(cell, "container", { skipReveal: true });
+  notebookEditor
+    .focusNotebookCell(cell, "container", { skipReveal: true })
+    ?.catch(onUnexpectedError);
 
   // Handle markup cells with simple reveal
   if (cell.cellKind === CellKind.Markup) {
@@ -474,7 +479,9 @@ registerAction2(
       if (typeof endCellIdx === "number") {
         const range = { start: 0, end: endCellIdx };
         const cells = context.notebookEditor.getCellsInRange(range);
-        context.notebookEditor.executeNotebookCells(cells);
+        context.notebookEditor
+          .executeNotebookCells(cells)
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -551,7 +558,9 @@ registerAction2(
           end: context.notebookEditor.getLength(),
         };
         const cells = context.notebookEditor.getCellsInRange(range);
-        context.notebookEditor.executeNotebookCells(cells);
+        context.notebookEditor
+          .executeNotebookCells(cells)
+          ?.catch(onUnexpectedError);
       }
     }
   },
@@ -869,7 +878,9 @@ registerAction2(
           EXECUTE_CELL_INSERT_BELOW,
         );
       } else {
-        runCell(editorGroupsService, context, editorService);
+        runCell(editorGroupsService, context, editorService)?.catch(
+          onUnexpectedError,
+        );
       }
     }
   },
@@ -1042,7 +1053,9 @@ registerAction2(
         const focusHandle = topStackFrameCell ?? executingCells[0].cellHandle;
         const cell = context.notebookEditor.getCellByHandle(focusHandle);
         if (cell) {
-          context.notebookEditor.focusNotebookCell(cell, "container");
+          context.notebookEditor
+            .focusNotebookCell(cell, "container")
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -1129,7 +1142,9 @@ registerAction2(
         const lastFailedCell =
           context.notebookEditor.getCellByHandle(lastFailedCellHandle);
         if (lastFailedCell) {
-          context.notebookEditor.focusNotebookCell(lastFailedCell, "container");
+          context.notebookEditor
+            .focusNotebookCell(lastFailedCell, "container")
+            ?.catch(onUnexpectedError);
         }
       }
     }

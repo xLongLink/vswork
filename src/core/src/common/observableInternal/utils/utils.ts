@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../errors.js";
 import { autorun } from "../reactions/autorun.js";
 import {
   IObservable,
@@ -32,9 +33,11 @@ export function observableFromPromise<T>(
   promise: Promise<T>,
 ): IObservable<{ value?: T }> {
   const observable = observableValue<{ value?: T }>("promiseValue", {});
-  promise.then((value) => {
-    observable.set({ value }, undefined);
-  });
+  promise
+    .then((value) => {
+      observable.set({ value }, undefined);
+    })
+    .catch(onUnexpectedError);
   return observable;
 }
 

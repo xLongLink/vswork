@@ -15,7 +15,10 @@ import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import {
@@ -572,13 +575,15 @@ export class AgentPluginsListView extends AbstractExtensionsListView<IAgentPlugi
         75,
         true,
       )((options) => {
-        this.editorService.openEditor(
-          this.instantiationService.createInstance(
-            AgentPluginEditorInput,
-            options.element!,
-          ),
-          options.editorOptions,
-        );
+        this.editorService
+          .openEditor(
+            this.instantiationService.createInstance(
+              AgentPluginEditorInput,
+              options.element!,
+            ),
+            options.editorOptions,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
   }

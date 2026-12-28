@@ -59,7 +59,10 @@ import {
   UserDataSyncMachinesService,
 } from "@vswork/platform/userDataSync/common/userDataSyncMachines.js";
 import { Emitter } from "@vswork/core/common/event.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { EditSessionsStoreClient } from "../common/editSessionsStorageClient.js";
 import { ISecretStorageService } from "@vswork/platform/secrets/common/secrets.js";
 
@@ -797,7 +800,9 @@ export class EditSessionsWorkbenchService
             });
             if (result.confirmed) {
               if (result.checkboxChecked) {
-                that.storeClient?.deleteResource("editSessions", null);
+                that.storeClient
+                  ?.deleteResource("editSessions", null)
+                  ?.catch(onUnexpectedError);
               }
               that.clearAuthenticationPreference();
             }

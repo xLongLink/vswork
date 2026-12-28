@@ -12,7 +12,10 @@ import {
 } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { isStringInSample } from "@vswork/core/common/hash.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -345,7 +348,7 @@ export class ChatEditingSession
         hasHistory && this._state.read(reader) === ChatEditingSessionState.Idle,
     );
 
-    this._init(transferFrom);
+    this._init(transferFrom)?.catch(onUnexpectedError);
   }
 
   private _getTimelineDelegate(): IChatEditingTimelineFsDelegate {
@@ -664,19 +667,21 @@ export class ChatEditingSession
 
   async accept(...uris: URI[]): Promise<void> {
     if (await this._operateEntry("accept", uris)) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.editsKept,
-        { allowManyInParallel: true },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.editsKept, {
+          allowManyInParallel: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
   async reject(...uris: URI[]): Promise<void> {
     if (await this._operateEntry("reject", uris)) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.editsUndone,
-        { allowManyInParallel: true },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.editsUndone, {
+          allowManyInParallel: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -813,68 +818,78 @@ export class ChatEditingSession
     // and also sequence the resource overall in the rare (currently invalid?) case
     // that edits are made in parallel to the same resource,
     const sequencer = new ThrottledSequencer(15, 1000);
-    sequencer.queue(() => startPromise.p);
+    sequencer.queue(() => startPromise.p)?.catch(onUnexpectedError);
 
     // Lock around creating the baseline so we don't fail to resolve models
     // in the edit pills if they render quickly
-    this._baselineCreationLocks.queue(resource.path, () => startPromise.p);
+    this._baselineCreationLocks
+      .queue(resource.path, () => startPromise.p)
+      ?.catch(onUnexpectedError);
 
-    this._streamingEditLocks.queue(resource.toString(), async () => {
-      await chatEditingSessionIsReady(this);
+    this._streamingEditLocks
+      .queue(resource.toString(), async () => {
+        await chatEditingSessionIsReady(this);
 
-      if (!this.isDisposed) {
-        await this._acceptStreamingEditsStart(
-          responseModel,
-          inUndoStop,
-          resource,
-        );
-      }
+        if (!this.isDisposed) {
+          await this._acceptStreamingEditsStart(
+            responseModel,
+            inUndoStop,
+            resource,
+          );
+        }
 
-      void startPromise.complete();
-      return completePromise.p;
-    });
+        void startPromise.complete();
+        return completePromise.p;
+      })
+      ?.catch(onUnexpectedError);
 
     let didComplete = false;
 
     return {
       pushText: (edits, isLastEdits, metadata) => {
-        sequencer.queue(async () => {
-          if (!this.isDisposed) {
-            await this._acceptEdits(
-              resource,
-              edits,
-              isLastEdits,
-              responseModel,
-              metadata,
-            );
-          }
-        });
+        sequencer
+          .queue(async () => {
+            if (!this.isDisposed) {
+              await this._acceptEdits(
+                resource,
+                edits,
+                isLastEdits,
+                responseModel,
+                metadata,
+              );
+            }
+          })
+          ?.catch(onUnexpectedError);
       },
       pushNotebookCellText: (cell, edits, isLastEdits, metadata) => {
-        sequencer.queue(async () => {
-          if (!this.isDisposed) {
-            await this._acceptEdits(
-              cell,
-              edits,
-              isLastEdits,
-              responseModel,
-              metadata,
-            );
-          }
-        });
+        sequencer
+          .queue(async () => {
+            if (!this.isDisposed) {
+              await this._acceptEdits(
+                cell,
+                edits,
+                isLastEdits,
+                responseModel,
+                metadata,
+              );
+            }
+          })
+          ?.catch(onUnexpectedError);
       },
       pushNotebook: (edits, isLastEdits, metadata) => {
-        sequencer.queue(async () => {
-          if (!this.isDisposed) {
-            await this._acceptEdits(
-              resource,
-              edits,
-              isLastEdits,
-              responseModel,
-              metadata,
-            );
-          }
-        });
+        sequencer
+          .queue(async () => {
+            if (!this.isDisposed) {
+              await this._acceptEdits(
+                resource,
+                edits,
+                isLastEdits,
+                responseModel,
+                metadata,
+              );
+            }
+          })
+          ?.catch(onUnexpectedError);
       },
       complete: () => {
         if (didComplete) {
@@ -882,13 +897,19 @@ export class ChatEditingSession
         }
 
         didComplete = true;
-        sequencer.queue(async () => {
-          if (!this.isDisposed) {
-            await this._acceptEdits(resource, [], true, responseModel, {});
-            await this._resolve(responseModel.requestId, inUndoStop, resource);
-            void completePromise.complete();
-          }
-        });
+        sequencer
+          .queue(async () => {
+            if (!this.isDisposed) {
+              await this._acceptEdits(resource, [], true, responseModel, {});
+              await this._resolve(
+                responseModel.requestId,
+                inUndoStop,
+                resource,
+              );
+              void completePromise.complete();
+            }
+          })
+          ?.catch(onUnexpectedError);
       },
     };
   }
@@ -901,79 +922,81 @@ export class ChatEditingSession
     this._assertNotDisposed();
 
     // Queue the deletion operation with proper locking
-    this._streamingEditLocks.queue(resource.toString(), async () => {
-      if (this.isDisposed) {
-        return;
-      }
+    this._streamingEditLocks
+      .queue(resource.toString(), async () => {
+        if (this.isDisposed) {
+          return;
+        }
 
-      await chatEditingSessionIsReady(this);
+        await chatEditingSessionIsReady(this);
 
-      // Check if file exists
-      let fileContent: string;
-      try {
-        const content = await this._fileService.readFile(resource);
-        fileContent = content.value.toString();
-      } catch (e) {
-        // File doesn't exist, nothing to delete
-        this._logService.warn(
-          `Cannot delete file ${resource.toString()}: file does not exist`,
+        // Check if file exists
+        let fileContent: string;
+        try {
+          const content = await this._fileService.readFile(resource);
+          fileContent = content.value.toString();
+        } catch (e) {
+          // File doesn't exist, nothing to delete
+          this._logService.warn(
+            `Cannot delete file ${resource.toString()}: file does not exist`,
+          );
+          return;
+        }
+
+        // Check if there's already an entry for this file
+        const existingEntry = this._getEntry(resource);
+        if (existingEntry) {
+          // If there's already an entry, we need to handle it differently
+          // For now, we'll just collapse it and proceed with deletion
+          existingEntry.dispose();
+          const entries = this._entriesObs
+            .get()
+            .filter((e) => e !== existingEntry);
+          this._entriesObs.set(entries, undefined);
+        }
+
+        // Store initial content for timeline restoration
+        if (!this._initialFileContents.has(resource)) {
+          this._initialFileContents.set(resource, fileContent);
+        }
+
+        // Delete the file on disk
+        await this._bulkEditService.apply({
+          edits: [
+            { oldResource: resource, options: { ignoreIfNotExists: true } },
+          ],
+        });
+
+        // Record the delete operation in the timeline
+        this._timeline.recordFileOperation({
+          type: FileOperationType.Delete,
+          uri: resource,
+          requestId: responseModel.requestId,
+          epoch: this._timeline.incrementEpoch(),
+          finalContent: fileContent,
+        });
+
+        // Create a deleted file entry
+        const telemetryInfo = this._getTelemetryInfoForModel(responseModel);
+        const languageSelection =
+          this._languageService.createByFilepathOrFirstLine(resource);
+        const entry = this._instantiationService.createInstance(
+          ChatEditingDeletedFileEntry,
+          resource,
+          fileContent,
+          {
+            collapse: (tx: ITransaction | undefined) =>
+              this._collapse(resource, tx),
+          },
+          telemetryInfo,
+          languageSelection.languageId,
         );
-        return;
-      }
 
-      // Check if there's already an entry for this file
-      const existingEntry = this._getEntry(resource);
-      if (existingEntry) {
-        // If there's already an entry, we need to handle it differently
-        // For now, we'll just collapse it and proceed with deletion
-        existingEntry.dispose();
-        const entries = this._entriesObs
-          .get()
-          .filter((e) => e !== existingEntry);
+        // Add entry to the entries observable
+        const entries = [...this._entriesObs.get(), entry];
         this._entriesObs.set(entries, undefined);
-      }
-
-      // Store initial content for timeline restoration
-      if (!this._initialFileContents.has(resource)) {
-        this._initialFileContents.set(resource, fileContent);
-      }
-
-      // Delete the file on disk
-      await this._bulkEditService.apply({
-        edits: [
-          { oldResource: resource, options: { ignoreIfNotExists: true } },
-        ],
-      });
-
-      // Record the delete operation in the timeline
-      this._timeline.recordFileOperation({
-        type: FileOperationType.Delete,
-        uri: resource,
-        requestId: responseModel.requestId,
-        epoch: this._timeline.incrementEpoch(),
-        finalContent: fileContent,
-      });
-
-      // Create a deleted file entry
-      const telemetryInfo = this._getTelemetryInfoForModel(responseModel);
-      const languageSelection =
-        this._languageService.createByFilepathOrFirstLine(resource);
-      const entry = this._instantiationService.createInstance(
-        ChatEditingDeletedFileEntry,
-        resource,
-        fileContent,
-        {
-          collapse: (tx: ITransaction | undefined) =>
-            this._collapse(resource, tx),
-        },
-        telemetryInfo,
-        languageSelection.languageId,
-      );
-
-      // Add entry to the entries observable
-      const entries = [...this._entriesObs.get(), entry];
-      this._entriesObs.set(entries, undefined);
-    });
+      })
+      ?.catch(onUnexpectedError);
   }
 
   applyWorkspaceEdit(
@@ -1015,67 +1038,69 @@ export class ChatEditingSession
       const acquiredLock = new DeferredPromise<void>();
       acquiredLockPromises.push(acquiredLock);
 
-      this._streamingEditLocks.queue(resource.toString(), async () => {
-        if (this.isDisposed) {
-          void acquiredLock.complete();
-          return;
-        }
-
-        let initialContent: string | undefined;
-        if (contentSource) {
-          // Read the before-content from the provided URI instead of disk
-          try {
-            const data = await this._fileService.readFile(contentSource);
-            initialContent = data.value.toString();
-          } catch {
-            initialContent = "";
+      this._streamingEditLocks
+        .queue(resource.toString(), async () => {
+          if (this.isDisposed) {
+            void acquiredLock.complete();
+            return;
           }
-        }
 
-        const entry = await this._getOrCreateModifiedFileEntry(
-          resource,
-          NotExistBehavior.Abort,
-          telemetryInfo,
-          initialContent,
-        );
-        if (entry) {
-          await this._acceptStreamingEditsStart(
-            responseModel,
-            undoStopId,
+          let initialContent: string | undefined;
+          if (contentSource) {
+            // Read the before-content from the provided URI instead of disk
+            try {
+              const data = await this._fileService.readFile(contentSource);
+              initialContent = data.value.toString();
+            } catch {
+              initialContent = "";
+            }
+          }
+
+          const entry = await this._getOrCreateModifiedFileEntry(
             resource,
+            NotExistBehavior.Abort,
+            telemetryInfo,
+            initialContent,
           );
-        }
-
-        const notebookUri = CellUri.parse(resource)?.notebook || resource;
-        progress.push(
-          ...createOpeningEditCodeBlock(
-            resource,
-            this._notebookService.hasSupportedNotebooks(notebookUri),
-            undoStopId,
-          ),
-        );
-
-        if (initialContent !== undefined) {
           if (entry) {
-            entry.initialContent = initialContent;
-            await entry.resetEditTrackerToInitialContent(); // in case it's reused
+            await this._acceptStreamingEditsStart(
+              responseModel,
+              undoStopId,
+              resource,
+            );
           }
-          snapshots.set(resource, initialContent);
-        } else {
-          // Save to disk to ensure disk state is current before external edits
-          await entry?.save();
-          // Take snapshot of current state
-          snapshots.set(
-            resource,
-            entry && this._getCurrentTextOrNotebookSnapshot(entry),
-          );
-        }
-        entry?.startExternalEdit();
-        void acquiredLock.complete();
 
-        // Wait for the lock to be released by stopExternalEdits
-        return releaseLock.p;
-      });
+          const notebookUri = CellUri.parse(resource)?.notebook || resource;
+          progress.push(
+            ...createOpeningEditCodeBlock(
+              resource,
+              this._notebookService.hasSupportedNotebooks(notebookUri),
+              undoStopId,
+            ),
+          );
+
+          if (initialContent !== undefined) {
+            if (entry) {
+              entry.initialContent = initialContent;
+              await entry.resetEditTrackerToInitialContent(); // in case it's reused
+            }
+            snapshots.set(resource, initialContent);
+          } else {
+            // Save to disk to ensure disk state is current before external edits
+            await entry?.save();
+            // Take snapshot of current state
+            snapshots.set(
+              resource,
+              entry && this._getCurrentTextOrNotebookSnapshot(entry),
+            );
+          }
+          entry?.startExternalEdit();
+          void acquiredLock.complete();
+
+          // Wait for the lock to be released by stopExternalEdits
+          return releaseLock.p;
+        })
+        ?.catch(onUnexpectedError);
     }
 
     await Promise.all(acquiredLockPromises.map((p) => p.p));
@@ -1676,9 +1701,9 @@ export class ChatEditingSession
         .get()
         .filter((e) => !isEqual(e.modifiedURI, entry.modifiedURI));
       this._entriesObs.set(newEntries, undefined);
-      this._editorService.closeEditors(
-        this._editorService.findEditors(entry.modifiedURI),
-      );
+      this._editorService
+        .closeEditors(this._editorService.findEditors(entry.modifiedURI))
+        ?.catch(onUnexpectedError);
 
       if (!existingExternalEntry) {
         // don't dispose entries that are not yours!
@@ -1760,15 +1785,17 @@ export class ChatEditingSession
           "accessibility.openChatEditedFiles",
         )
       ) {
-        this._editorService.openEditor({
-          resource,
-          options: {
-            inactive: true,
-            preserveFocus: true,
-            pinned: true,
-            isExplicit: false,
-          },
-        });
+        this._editorService
+          .openEditor({
+            resource,
+            options: {
+              inactive: true,
+              preserveFocus: true,
+              pinned: true,
+              isExplicit: false,
+            },
+          })
+          ?.catch(onUnexpectedError);
       }
 
       // Record file creation operation

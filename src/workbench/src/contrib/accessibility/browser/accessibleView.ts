@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   EventType,
   addDisposableListener,
@@ -377,13 +378,13 @@ export class AccessibleView extends Disposable {
     }
     const lineContent = model.getLineContent(position.lineNumber);
     if (lineContent?.startsWith("+")) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineInserted,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineInserted)
+        ?.catch(onUnexpectedError);
     } else if (lineContent?.startsWith("-")) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineDeleted,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineDeleted)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -758,9 +759,9 @@ export class AccessibleView extends Disposable {
     if (!this._currentProvider?.options.readMoreUrl) {
       return;
     }
-    this._openerService.open(
-      URI.parse(this._currentProvider.options.readMoreUrl),
-    );
+    this._openerService
+      .open(URI.parse(this._currentProvider.options.readMoreUrl))
+      ?.catch(onUnexpectedError);
   }
 
   configureKeybindings(unassigned: boolean): void {
@@ -912,10 +913,9 @@ export class AccessibleView extends Disposable {
     if (!isIAccessibleViewContentProvider(this._currentProvider)) {
       return;
     }
-    this._configurationService.updateValue(
-      this._currentProvider?.verbositySettingKey,
-      false,
-    );
+    this._configurationService
+      .updateValue(this._currentProvider?.verbositySettingKey, false)
+      ?.catch(onUnexpectedError);
     alert(
       localize(
         "disableAccessibilityHelp",
@@ -1027,8 +1027,8 @@ export class AccessibleView extends Disposable {
     const widgetIsFocused =
       this._editorWidget.hasTextFocus() || this._editorWidget.hasWidgetFocus();
     const stableUri = this._getStableUri(provider);
-    this._getTextModel(stableUri, !!provider.options.untrustedContent).then(
-      (model) => {
+    this._getTextModel(stableUri, !!provider.options.untrustedContent)
+      .then((model) => {
         // A newer render owns the content by now, and it can be for a model that extensions must not read.
         if (!model || this._currentProvider !== provider) {
           return;
@@ -1152,8 +1152,8 @@ export class AccessibleView extends Disposable {
             }
           }
         }
-      },
-    );
+      })
+      .catch(onUnexpectedError);
     this._updateToolbar(this._currentProvider.actions, provider.options.type);
 
     const hide = (e?: KeyboardEvent | IKeyboardEvent): void => {
@@ -1191,7 +1191,9 @@ export class AccessibleView extends Disposable {
       this._editorWidget.onKeyDown((e) => {
         if (e.keyCode === KeyCode.Enter) {
           if (!provider.options.untrustedContent) {
-            this._commandService.executeCommand("editor.action.openLink");
+            this._commandService
+              .executeCommand("editor.action.openLink")
+              ?.catch(onUnexpectedError);
           }
         } else if (
           e.keyCode === KeyCode.Escape ||
@@ -1205,7 +1207,7 @@ export class AccessibleView extends Disposable {
         } else if (e.keyCode === KeyCode.KeyH && provider.options.readMoreUrl) {
           const url: string = provider.options.readMoreUrl;
           alert(AccessibilityHelpNLS.openingDocs);
-          this._openerService.open(URI.parse(url));
+          this._openerService.open(URI.parse(url))?.catch(onUnexpectedError);
           e.preventDefault();
           e.stopPropagation();
         }

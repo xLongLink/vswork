@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -96,7 +97,8 @@ class DefineKeybindingEditorContribution
     if (isInterestingEditorModel(this._editor, this._userDataProfileService)) {
       this._defineWidget
         .start()
-        .then((keybinding) => this._onAccepted(keybinding));
+        .then((keybinding) => this._onAccepted(keybinding))
+        .catch(onUnexpectedError);
     }
   }
 

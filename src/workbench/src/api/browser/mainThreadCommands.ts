@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DisposableMap, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { revive } from "@vswork/core/common/marshalling.js";
 import {
@@ -92,7 +93,9 @@ export class MainThreadCommands implements MainThreadCommandsShape {
     if (!this._extensionService.activationEventIsDone(activationEvent)) {
       // this is NOT awaited because we only use it as drive-by-activation
       // for commands that are already known inside the extension host
-      this._extensionService.activateByEvent(activationEvent);
+      this._extensionService
+        .activateByEvent(activationEvent)
+        ?.catch(onUnexpectedError);
     }
   }
 

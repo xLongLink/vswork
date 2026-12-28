@@ -9,7 +9,10 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { CharCode } from "@vswork/core/common/charCode.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import * as strings from "@vswork/core/common/strings.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -223,7 +226,7 @@ export class InsertCodeBlockOperation {
 
   private notify(message: string) {
     //this.notificationService.notify({ severity: Severity.Info, message });
-    this.dialogService.info(message);
+    this.dialogService.info(message)?.catch(onUnexpectedError);
   }
 }
 
@@ -742,7 +745,7 @@ export class ApplyCodeBlockOperation {
 
   private notify(message: string) {
     //this.notificationService.notify({ severity: Severity.Info, message });
-    this.dialogService.info(message);
+    this.dialogService.info(message)?.catch(onUnexpectedError);
   }
 }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import type { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
 import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
@@ -91,7 +92,9 @@ export class TreeItemCheckbox extends Disposable {
           ),
         );
       } else {
-        this.hover.update(checkbox.tooltip);
+        Promise.resolve(this.hover.update(checkbox.tooltip)).catch(
+          onUnexpectedError,
+        );
       }
     }
   }

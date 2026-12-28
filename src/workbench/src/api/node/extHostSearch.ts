@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   IDisposable,
@@ -73,14 +74,17 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
       this._registerEHSearchProviders();
     }
 
-    configurationService.getConfigProvider().then((provider) => {
-      if (this.isDisposed) {
-        return;
-      }
-      this._disposables.add(
-        provider.onDidChangeConfiguration(this.handleConfigurationChanged),
-      );
-    });
+    configurationService
+      .getConfigProvider()
+      .then((provider) => {
+        if (this.isDisposed) {
+          return;
+        }
+        this._disposables.add(
+          provider.onDidChangeConfiguration(this.handleConfigurationChanged),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private handleConfigurationChanged(event: vscode.ConfigurationChangeEvent) {
@@ -226,7 +230,9 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
   }
 
   override $clearCache(cacheKey: string): Promise<void> {
-    this._internalFileSearchProvider?.clearCache(cacheKey);
+    this._internalFileSearchProvider
+      ?.clearCache(cacheKey)
+      ?.catch(onUnexpectedError);
 
     return super.$clearCache(cacheKey);
   }

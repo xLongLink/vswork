@@ -118,7 +118,10 @@ import type { IEditorGroup } from "../../../../services/editor/common/editorGrou
 import { NotebookMultiDiffEditorInput } from "../diff/notebookMultiDiffEditorInput.js";
 import { SnapshotContext } from "../../../../services/workingCopy/common/fileWorkingCopy.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { ICellRange } from "../../common/notebookRange.js";
 
 interface NotebookProviderInfoStoreMemento {
@@ -1004,8 +1007,12 @@ export class NotebookService extends Disposable implements INotebookService {
 
   private _postDocumentOpenActivation(viewType: string) {
     // send out activations on notebook text model creation
-    this._extensionService.activateByEvent(`onNotebook:${viewType}`);
-    this._extensionService.activateByEvent(`onNotebook:*`);
+    this._extensionService
+      .activateByEvent(`onNotebook:${viewType}`)
+      ?.catch(onUnexpectedError);
+    this._extensionService
+      .activateByEvent(`onNotebook:*`)
+      ?.catch(onUnexpectedError);
   }
 
   async canResolve(viewType: string): Promise<boolean> {
@@ -1156,11 +1163,13 @@ export class NotebookService extends Disposable implements INotebookService {
   }
 
   saveMimeDisplayOrder(target: ConfigurationTarget) {
-    this._configurationService.updateValue(
-      NotebookSetting.displayOrder,
-      this._displayOrder.toArray(),
-      target,
-    );
+    this._configurationService
+      .updateValue(
+        NotebookSetting.displayOrder,
+        this._displayOrder.toArray(),
+        target,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   getRenderers(): INotebookRendererInfo[] {

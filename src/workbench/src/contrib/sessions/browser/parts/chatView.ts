@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { $, size } from "@vswork/core/browser/dom.js";
 import {
   ISerializableView,
@@ -580,7 +581,7 @@ export abstract class AbstractChatView
         new ScopedProgressIndicator(progressBar, scope),
       );
     }
-    this._progressIndicator.showWhile(promise, delay);
+    this._progressIndicator.showWhile(promise, delay)?.catch(onUnexpectedError);
   }
 
   /**

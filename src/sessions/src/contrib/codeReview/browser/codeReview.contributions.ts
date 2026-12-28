@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -128,7 +129,8 @@ class RunSessionCodeReviewAction extends Action2 {
     } else {
       chatWidgetService
         .getWidgetBySessionResource(session.resource)
-        ?.acceptInput(CODE_REVIEW_QUERY);
+        ?.acceptInput(CODE_REVIEW_QUERY)
+        ?.catch(onUnexpectedError);
     }
   }
 }

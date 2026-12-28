@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isFirefox } from "@vswork/core/browser/browser.js";
 import { raceTimeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -155,12 +156,14 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
         },
       ],
       trigger: (): TriggerAction => {
-        this.preferencesService.openGlobalKeybindingSettings(false, {
-          query: createKeybindingCommandQuery(
-            picks.commandId,
-            picks.commandWhen,
-          ),
-        });
+        this.preferencesService
+          .openGlobalKeybindingSettings(false, {
+            query: createKeybindingCommandQuery(
+              picks.commandId,
+              picks.commandWhen,
+            ),
+          })
+          ?.catch(onUnexpectedError);
         return TriggerAction.CLOSE_PICKER;
       },
     }));

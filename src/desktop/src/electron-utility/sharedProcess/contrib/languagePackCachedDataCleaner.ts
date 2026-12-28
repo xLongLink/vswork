@@ -52,7 +52,7 @@ export class LanguagePackCachedDataCleaner extends Disposable {
     if (this.environmentService.isBuilt) {
       const scheduler = this._register(
         new RunOnceScheduler(() => {
-          this.cleanUpLanguagePackCache();
+          this.cleanUpLanguagePackCache()?.catch(onUnexpectedError);
         }, 40 * 1000 /* after 40s */),
       );
       scheduler.schedule();

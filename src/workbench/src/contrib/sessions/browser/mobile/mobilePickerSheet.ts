@@ -816,7 +816,7 @@ export function showMobilePickerSheet(
         const value = searchInput!.value;
         debounceTimer = setTimeout(() => {
           debounceTimer = undefined;
-          renderResults(value);
+          renderResults(value)?.catch(onUnexpectedError);
         }, 150);
       };
       const inputListener = DOM.addDisposableListener(
@@ -834,7 +834,7 @@ export function showMobilePickerSheet(
       }
 
       // Initial population (empty query).
-      renderResults("");
+      renderResults("")?.catch(onUnexpectedError);
 
       // Expose a programmatic setter so handleRowTap can drive
       // drill-down navigation when onDidSelect returns a string.
@@ -1157,7 +1157,9 @@ function buildMobileSheetShell(
       disposables.add(btnGesture);
       const onActivate = () => {
         if (options.onHeaderAction) {
-          options.onHeaderAction(action.id);
+          Promise.resolve(options.onHeaderAction(action.id)).catch(
+            onUnexpectedError,
+          );
         } else {
           options.onDismiss();
         }

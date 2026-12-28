@@ -161,7 +161,7 @@ export class HoverOperation<TArgs, TResult> extends Disposable {
         } catch (e) {
           onUnexpectedError(e);
         }
-      })();
+      })().catch(onUnexpectedError);
     } else {
       this._asyncIterableDone = true;
     }

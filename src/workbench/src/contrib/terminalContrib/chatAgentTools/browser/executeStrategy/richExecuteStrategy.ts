@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -239,13 +242,15 @@ export class RichExecuteStrategy
       markerRecreation.dispose();
       const forceBracketedPasteMode =
         isMacintosh || isMultilineCommand(commandLine);
-      this._instance.runCommand(
-        commandLine,
-        true,
-        commandId,
-        forceBracketedPasteMode,
-        commandLineForMetadata,
-      );
+      this._instance
+        .runCommand(
+          commandLine,
+          true,
+          commandId,
+          forceBracketedPasteMode,
+          commandLineForMetadata,
+        )
+        ?.catch(onUnexpectedError);
 
       // Wait for the terminal to idle
       this._log("Waiting for done event");

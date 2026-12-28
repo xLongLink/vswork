@@ -15,6 +15,7 @@ import {
   createCancelablePromise,
 } from "@vswork/core/common/async.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
   isCancellationError,
@@ -1004,7 +1005,7 @@ class Extensions extends Disposable {
         this.workbenchExtensionManagementService.onDidInstallExtensions((e) => {
           const result = e.filter((e) => e.workspaceScoped);
           if (result.length) {
-            this.onDidInstallExtensions(result);
+            this.onDidInstallExtensions(result)?.catch(onUnexpectedError);
           }
         }),
       );
@@ -1502,7 +1503,9 @@ class Extensions extends Disposable {
       for (const extension of extensions) {
         extension.setExtensionsControlManifest(manifest);
       }
-      this.matchInstalledExtensionsWithGallery(extensions);
+      this.matchInstalledExtensionsWithGallery(extensions)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1844,7 +1847,10 @@ export class ExtensionsWorkbenchService
     if (this._store.isDisposed) {
       return;
     }
-    this.onDidChangeRunningExtensions(this.extensionService.extensions, []);
+    this.onDidChangeRunningExtensions(
+      this.extensionService.extensions,
+      [],
+    )?.catch(onUnexpectedError);
     this._register(
       this.extensionService.onDidChangeExtensions(({ added, removed }) =>
         this.onDidChangeRunningExtensions(added, removed),
@@ -1938,7 +1944,9 @@ export class ExtensionsWorkbenchService
         }
         if (e.affectsConfiguration(AutoCheckUpdatesConfigurationKey)) {
           if (this.isAutoCheckUpdatesEnabled()) {
-            this.checkForUpdates(`Enabled auto check updates`);
+            this.checkForUpdates(`Enabled auto check updates`)?.catch(
+              onUnexpectedError,
+            );
           }
         }
       }),
@@ -1953,7 +1961,9 @@ export class ExtensionsWorkbenchService
               this.extensionEnablementService.isEnabled(e),
             )
           ) {
-            this.checkForUpdates("Extension enablement changed");
+            this.checkForUpdates("Extension enablement changed")?.catch(
+              onUnexpectedError,
+            );
           }
         },
       ),
@@ -1982,7 +1992,7 @@ export class ExtensionsWorkbenchService
             }
           >("extensions:updatecheckonproductupdate");
           if (this.isAutoCheckUpdatesEnabled()) {
-            this.checkForUpdates("Product update");
+            this.checkForUpdates("Product update")?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1992,7 +2002,9 @@ export class ExtensionsWorkbenchService
       this.allowedExtensionsService.onDidChangeAllowedExtensionsConfigValue(
         () => {
           if (this.isAutoCheckUpdatesEnabled()) {
-            this.checkForUpdates("Allowed extensions changed");
+            this.checkForUpdates("Allowed extensions changed")?.catch(
+              onUnexpectedError,
+            );
           }
         },
       ),
@@ -2001,10 +2013,12 @@ export class ExtensionsWorkbenchService
     this._register(
       this.meteredConnectionService.onDidChangeIsConnectionMetered(() => {
         if (this.isAutoCheckUpdatesEnabled()) {
-          this.checkForUpdates("Connection is no longer metered");
+          this.checkForUpdates("Connection is no longer metered")?.catch(
+            onUnexpectedError,
+          );
         }
         if (isWeb && !this.isAutoUpdateEnabled()) {
-          this.autoUpdateBuiltinExtensions();
+          this.autoUpdateBuiltinExtensions()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2016,10 +2030,10 @@ export class ExtensionsWorkbenchService
     this.eventuallyCheckForUpdates(true);
 
     if (isWeb) {
-      this.syncPinnedBuiltinExtensions();
+      this.syncPinnedBuiltinExtensions()?.catch(onUnexpectedError);
       // Always auto update builtin extensions in web
       if (!this.isAutoUpdateEnabled()) {
-        this.autoUpdateBuiltinExtensions();
+        this.autoUpdateBuiltinExtensions()?.catch(onUnexpectedError);
       }
     }
 
@@ -2173,7 +2187,9 @@ export class ExtensionsWorkbenchService
             this.configurationService.getValue(AutoRestartConfigurationKey) ===
               true
           ) {
-            this.updateRunningExtensions(undefined, true);
+            this.updateRunningExtensions(undefined, true)?.catch(
+              onUnexpectedError,
+            );
           }
         });
     }
@@ -2638,9 +2654,9 @@ export class ExtensionsWorkbenchService
               : nls.localize("restart extensions action", "Restart Extensions"),
             run: () => {
               if (needsReload) {
-                this.hostService.reload();
+                this.hostService.reload()?.catch(onUnexpectedError);
               } else {
-                this.updateRunningExtensions();
+                this.updateRunningExtensions()?.catch(onUnexpectedError);
               }
             },
           },
@@ -3744,43 +3760,45 @@ export class ExtensionsWorkbenchService
       return;
     }
 
-    this.progressService.withProgress(
-      {
-        location: ProgressLocation.Notification,
-        telemetry: NotificationTelemetryId.ExtensionDownload,
-      },
-      async (progress) => {
-        try {
-          progress.report({
-            message: nls.localize("downloading...", "Downloading VSIX..."),
-          });
-          const name = `${galleryExtension.identifier.id}-${galleryExtension.version}${targetPlatform !== TargetPlatform.UNDEFINED && targetPlatform !== TargetPlatform.UNIVERSAL && targetPlatform !== TargetPlatform.UNKNOWN ? `-${targetPlatform}` : ""}.vsix`;
-          await this.galleryService.download(
-            galleryExtension,
-            this.uriIdentityService.extUri.joinPath(result[0], name),
-            InstallOperation.None,
-          );
-          this.notificationService.notify({
-            severity: Severity.Info,
-            telemetry: NotificationTelemetryId.ExtensionDownloadComplete,
-            message: nls.localize(
-              "download.completed",
-              "Successfully downloaded the VSIX",
-            ),
-          });
-        } catch (error) {
-          this.notificationService.notify({
-            severity: Severity.Error,
-            telemetry: NotificationTelemetryId.ExtensionDownloadError,
-            message: nls.localize(
-              "download.failed",
-              "Error while downloading the VSIX: {0}",
-              getErrorMessage(error),
-            ),
-          });
-        }
-      },
-    );
+    this.progressService
+      .withProgress(
+        {
+          location: ProgressLocation.Notification,
+          telemetry: NotificationTelemetryId.ExtensionDownload,
+        },
+        async (progress) => {
+          try {
+            progress.report({
+              message: nls.localize("downloading...", "Downloading VSIX..."),
+            });
+            const name = `${galleryExtension.identifier.id}-${galleryExtension.version}${targetPlatform !== TargetPlatform.UNDEFINED && targetPlatform !== TargetPlatform.UNIVERSAL && targetPlatform !== TargetPlatform.UNKNOWN ? `-${targetPlatform}` : ""}.vsix`;
+            await this.galleryService.download(
+              galleryExtension,
+              this.uriIdentityService.extUri.joinPath(result[0], name),
+              InstallOperation.None,
+            );
+            this.notificationService.notify({
+              severity: Severity.Info,
+              telemetry: NotificationTelemetryId.ExtensionDownloadComplete,
+              message: nls.localize(
+                "download.completed",
+                "Successfully downloaded the VSIX",
+              ),
+            });
+          } catch (error) {
+            this.notificationService.notify({
+              severity: Severity.Error,
+              telemetry: NotificationTelemetryId.ExtensionDownloadError,
+              message: nls.localize(
+                "download.failed",
+                "Error while downloading the VSIX: {0}",
+                getErrorMessage(error),
+              ),
+            });
+          }
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private async pickVersionToDownload(
@@ -4263,7 +4281,7 @@ export class ExtensionsWorkbenchService
     }
 
     if (enable) {
-      this.autoUpdateExtensions();
+      this.autoUpdateExtensions()?.catch(onUnexpectedError);
     }
   }
 
@@ -4706,7 +4724,7 @@ export class ExtensionsWorkbenchService
           buttons.push({
             label: nls.localize("open", "Open Extension"),
             run: () => {
-              this.open(extension!);
+              this.open(extension!)?.catch(onUnexpectedError);
               return false;
             },
           });
@@ -5651,7 +5669,7 @@ export class ExtensionsWorkbenchService
             new Promise((resolve) => {
               this._activityCallBack = resolve;
             }),
-        );
+        )?.catch(onUnexpectedError);
       }
     } else {
       this._activityCallBack?.();
@@ -5671,7 +5689,7 @@ export class ExtensionsWorkbenchService
       } finally {
         const index = this.tasksInProgress.indexOf(cancelableTask);
         if (index !== -1) {
-          this.tasksInProgress.splice(index, 1);
+          void this.tasksInProgress.splice(index, 1);
         }
       }
     });

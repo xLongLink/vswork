@@ -989,9 +989,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
         }
 
         // Starts the window handle lookup early; createProcess waits for it before starting the shell
-        this._processManager.setParentWindow(
-          dom.getWindow(this._container).vscodeWindowId,
-        );
+        this._processManager
+          .setParentWindow(dom.getWindow(this._container).vscodeWindowId)
+          ?.catch(onUnexpectedError);
 
         await this._createProcess();
 
@@ -1039,7 +1039,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           await this._resize();
         }
         if (e.affectsConfiguration(TerminalSettingId.UnicodeVersion)) {
-          this._updateUnicodeVersion();
+          this._updateUnicodeVersion()?.catch(onUnexpectedError);
         }
         if (e.affectsConfiguration("editor.accessibilitySupport")) {
           this.updateAccessibilitySupport();
@@ -1101,11 +1101,13 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       } catch (err) {
         onUnexpectedError(err);
       }
-      this._xtermReadyPromise.then((xterm) => {
-        if (xterm) {
-          contribution.xtermReady?.(xterm);
-        }
-      });
+      this._xtermReadyPromise
+        .then((xterm) => {
+          if (xterm) {
+            contribution.xtermReady?.(xterm);
+          }
+        })
+        .catch(onUnexpectedError);
       this._register(
         this.onWillDispose(() => {
           contribution.dispose();
@@ -1383,7 +1385,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     this.updateAccessibilitySupport();
     this._register(
       this.xterm.onDidRequestRunCommand((e) => {
-        this.sendText(e.command.command, !e.noNewLine);
+        this.sendText(e.command.command, !e.noNewLine)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
     this._register(
@@ -1431,9 +1435,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
                 this._terminalConfigurationService.config.bellDuration,
               );
             }
-            this._accessibilitySignalService.playSignal(
-              AccessibilitySignal.terminalBell,
-            );
+            this._accessibilitySignalService
+              .playSignal(AccessibilitySignal.terminalBell)
+              ?.catch(onUnexpectedError);
           }),
         );
       },
@@ -1472,7 +1476,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
                 params.length === 0 ||
                 (params.length === 1 && params[0] === 0)
               ) {
-                this._handleOnData("\x1b[?61;4c");
+                this._handleOnData("\x1b[?61;4c")?.catch(onUnexpectedError);
                 return true;
               }
               return false;
@@ -1524,7 +1528,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       let onKeyListener: IDisposable | undefined = xterm.raw.onKey((e) => {
         const event = new StandardKeyboardEvent(e.domEvent);
         if (event.equals(KeyCode.Enter)) {
-          this._updateProcessCwd();
+          this._updateProcessCwd()?.catch(onUnexpectedError);
         }
       });
       this._register(
@@ -1539,9 +1543,12 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       this.capabilities.add(this.xterm.shellIntegration.capabilities);
     }
 
-    this._pathService.userHome().then((userHome) => {
-      this._userHome = userHome.fsPath;
-    });
+    this._pathService
+      .userHome()
+      .then((userHome) => {
+        this._userHome = userHome.fsPath;
+      })
+      .catch(onUnexpectedError);
 
     if (this._isVisible) {
       this._open();
@@ -1722,9 +1729,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // The container changed, reattach
     this._container = container;
     this._container.appendChild(this._wrapperElement);
-    this._processManager.setParentWindow(
-      dom.getWindow(container).vscodeWindowId,
-    );
+    this._processManager
+      .setParentWindow(dom.getWindow(container).vscodeWindowId)
+      ?.catch(onUnexpectedError);
 
     // If xterm is already attached, call open again to pick up any changes to the window.
     if (this.xterm?.raw.element) {
@@ -1774,11 +1781,13 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // Fire xtermOpen on all contributions
     for (const contribution of this._contributions.values()) {
       if (!this.xterm) {
-        this._xtermReadyPromise.then((xterm) => {
-          if (xterm) {
-            contribution.xtermOpen?.(xterm);
-          }
-        });
+        this._xtermReadyPromise
+          .then((xterm) => {
+            if (xterm) {
+              contribution.xtermOpen?.(xterm);
+            }
+          })
+          .catch(onUnexpectedError);
       } else {
         contribution.xtermOpen?.(this.xterm);
       }
@@ -2085,7 +2094,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     this._processManager.dispose();
     // Process manager dispose/shutdown doesn't fire process exit, trigger with undefined if it
     // hasn't happened yet
-    this._onProcessExit(undefined);
+    this._onProcessExit(undefined)?.catch(onUnexpectedError);
 
     // Fire onDisposed only after xterm has been disposed so that subscribers
     // observe a fully disposed instance.
@@ -2200,7 +2209,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       // Resize to re-evaluate dimensions, this will ensure when switching to a terminal it is
       // using the most up to date dimensions (eg. when terminal is created in the background
       // using cached dimensions of a split terminal).
-      this._resize();
+      this._resize()?.catch(onUnexpectedError);
     }
     if (didChange) {
       this._onDidChangeVisibility.fire(visible);
@@ -2232,7 +2241,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
   }
 
   clearBuffer(): void {
-    this._processManager.clearBuffer();
+    this._processManager.clearBuffer()?.catch(onUnexpectedError);
     this.xterm?.clearBuffer();
   }
 
@@ -2302,13 +2311,15 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           // Listen to xterm.js' sequence title change event, trigger this async to ensure
           // _xtermReadyPromise is ready constructed since this is called from the ctor
           setTimeout(() => {
-            this._xtermReadyPromise.then((xterm) => {
-              if (xterm) {
-                this._messageTitleDisposable.value = xterm.raw.onTitleChange(
-                  (e) => this._onTitleChange(e),
-                );
-              }
-            });
+            this._xtermReadyPromise
+              .then((xterm) => {
+                if (xterm) {
+                  this._messageTitleDisposable.value = xterm.raw.onTitleChange(
+                    (e) => this._onTitleChange(e),
+                  );
+                }
+              })
+              .catch(onUnexpectedError);
           });
           // When a title template is provided, use the name as the initial process name
           // so it can be referenced via ${process} in the template
@@ -2449,7 +2460,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           this._cwd,
           this._userHome,
         ),
-      });
+      })?.catch(onUnexpectedError);
       return;
     }
     // Re-evaluate dimensions if the container has been set since the xterm instance was created
@@ -2470,7 +2481,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       .then((result) => {
         if (result) {
           if (hasKey(result, { message: true })) {
-            this._onProcessExit(result);
+            this._onProcessExit(result)?.catch(onUnexpectedError);
           } else if (hasKey(result, { injectedArgs: true })) {
             this._injectedArgs = result.injectedArgs;
           }
@@ -2517,7 +2528,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     command: string,
   ): Promise<void> {
     await this._processManager?.freePortKillProcess(port);
-    this.runCommand(command, false);
+    this.runCommand(command, false)?.catch(onUnexpectedError);
   }
 
   private _onProcessData(ev: IProcessDataEvent): void {
@@ -2635,37 +2646,39 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       waitOnExit &&
       this._processManager.processState !== ProcessState.KilledByUser
     ) {
-      this._xtermReadyPromise.then((xterm) => {
-        if (!xterm) {
-          return;
-        }
-        if (exitMessage) {
-          xterm.raw.write(formatMessageForTerminal(exitMessage));
-        }
-        switch (typeof waitOnExit) {
-          case "string":
-            xterm.raw.write(
-              formatMessageForTerminal(waitOnExit, {
-                excludeLeadingNewLine: true,
-              }),
-            );
-            break;
-          case "function":
-            if (this.exitCode !== undefined) {
+      this._xtermReadyPromise
+        .then((xterm) => {
+          if (!xterm) {
+            return;
+          }
+          if (exitMessage) {
+            xterm.raw.write(formatMessageForTerminal(exitMessage));
+          }
+          switch (typeof waitOnExit) {
+            case "string":
               xterm.raw.write(
-                formatMessageForTerminal(waitOnExit(this.exitCode), {
+                formatMessageForTerminal(waitOnExit, {
                   excludeLeadingNewLine: true,
                 }),
               );
-            }
-            break;
-        }
-        // Disable all input if the terminal is exiting and listen for next keypress
-        xterm.raw.options.disableStdin = true;
-        if (xterm.raw.textarea) {
-          this._attachPressAnyKeyToCloseListener(xterm.raw);
-        }
-      });
+              break;
+            case "function":
+              if (this.exitCode !== undefined) {
+                xterm.raw.write(
+                  formatMessageForTerminal(waitOnExit(this.exitCode), {
+                    excludeLeadingNewLine: true,
+                  }),
+                );
+              }
+              break;
+          }
+          // Disable all input if the terminal is exiting and listen for next keypress
+          xterm.raw.options.disableStdin = true;
+          if (xterm.raw.textarea) {
+            this._attachPressAnyKeyToCloseListener(xterm.raw);
+          }
+        })
+        .catch(onUnexpectedError);
     } else {
       if (exitMessage) {
         const failedDuringLaunch =
@@ -2720,9 +2733,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
             "Learn more about shell integration",
           ),
           run: () => {
-            this._openerService.open(
-              "https://code.visualstudio.com/docs/terminal/shell-integration?referrer=in-product",
-            );
+            this._openerService
+              .open(
+                "https://code.visualstudio.com/docs/terminal/shell-integration?referrer=in-product",
+              )
+              ?.catch(onUnexpectedError);
           },
         },
         {
@@ -2732,10 +2747,12 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
             "Open user settings",
           ),
           run: () => {
-            this._commandService.executeCommand(
-              "workbench.action.openSettings",
-              "terminal.integrated.shellIntegration.enabled",
-            );
+            this._commandService
+              .executeCommand(
+                "workbench.action.openSettings",
+                "terminal.integrated.shellIntegration.enabled",
+              )
+              ?.catch(onUnexpectedError);
           },
         },
       ],
@@ -2878,7 +2895,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       .then((result) => {
         if (result) {
           if (hasKey(result, { message: true })) {
-            this._onProcessExit(result);
+            this._onProcessExit(result)?.catch(onUnexpectedError);
           } else if (hasKey(result, { injectedArgs: true })) {
             this._injectedArgs = result.injectedArgs;
           }
@@ -2893,7 +2910,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     const shellLaunchConfig = { ...this._shellLaunchConfig };
     delete shellLaunchConfig.attachPersistentProcess;
 
-    this.reuseTerminal(shellLaunchConfig, true);
+    this.reuseTerminal(shellLaunchConfig, true)?.catch(onUnexpectedError);
   }
 
   private _onTitleChange(title: string): void {
@@ -2942,7 +2959,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           "workspaceNotTrustedCreateTerminal",
           "Cannot launch a terminal process in an untrusted workspace",
         ),
-      });
+      })?.catch(onUnexpectedError);
       return false;
     }
     return true;
@@ -2995,13 +3012,15 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
   updateConfig(): void {
     this._refreshEnvironmentVariableInfoWidgetState(
       this._processManager.environmentVariableInfo,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   private async _updateUnicodeVersion(): Promise<void> {
-    this._processManager.setUnicodeVersion(
-      this._terminalConfigurationService.config.unicodeVersion,
-    );
+    this._processManager
+      .setUnicodeVersion(
+        this._terminalConfigurationService.config.unicodeVersion,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   updateAccessibilitySupport(): void {
@@ -3030,7 +3049,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       return;
     }
 
-    this._resize();
+    this._resize()?.catch(onUnexpectedError);
 
     // Signal the container is ready
     if (!this._containerReadyBarrier.isOpen()) {
@@ -3040,11 +3059,13 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     // Layout all contributions
     for (const contribution of this._contributions.values()) {
       if (!this.xterm) {
-        this._xtermReadyPromise.then((xterm) => {
-          if (xterm) {
-            contribution.layout?.(xterm, dimension);
-          }
-        });
+        this._xtermReadyPromise
+          .then((xterm) => {
+            if (xterm) {
+              contribution.layout?.(xterm, dimension);
+            }
+          })
+          .catch(onUnexpectedError);
       } else {
         contribution.layout?.(this.xterm, dimension);
       }
@@ -3110,7 +3131,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     }
 
     TerminalInstance._lastKnownGridDimensions = { cols, rows };
-    this._resizeDebouncer?.resize(cols, rows, immediate ?? false);
+    this._resizeDebouncer
+      ?.resize(cols, rows, immediate ?? false)
+      ?.catch(onUnexpectedError);
   }
 
   private async _updatePtyDimensions(rawXterm: XTermTerminal): Promise<void> {
@@ -3271,9 +3294,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     }
     this._dimensionsOverride = dimensions;
     if (immediate) {
-      this._resize(true);
+      this._resize(true)?.catch(onUnexpectedError);
     } else {
-      this._resize();
+      this._resize()?.catch(onUnexpectedError);
     }
   }
 
@@ -3319,7 +3342,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     this._fixedRows = this._parseFixedDimension(rows);
     this._labelComputer?.refreshLabel(this);
     await this._refreshScrollbar();
-    this._resize();
+    this._resize()?.catch(onUnexpectedError);
     this.focus();
   }
 
@@ -3467,7 +3490,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
     } else {
       this._setAriaLabel(this.xterm?.raw, this._instanceId, this._title);
     }
-    this._refreshEnvironmentVariableInfoWidgetState(info);
+    this._refreshEnvironmentVariableInfoWidgetState(info)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private async _refreshEnvironmentVariableInfoWidgetState(

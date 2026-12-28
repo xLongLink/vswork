@@ -32,6 +32,7 @@ import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IExtHostApiDeprecationService } from "./extHostApiDeprecationService.js";
 import { USER_TASKS_GROUP_KEY } from "../../contrib/tasks/common/tasks.js";
 import {
+  onUnexpectedError,
   ErrorNoTelemetry,
   NotSupportedError,
 } from "@vswork/core/common/errors.js";
@@ -505,7 +506,7 @@ class TaskExecutionImpl implements vscode.TaskExecution {
   }
 
   public terminate(): void {
-    this.#tasks.terminateTask(this);
+    this.#tasks.terminateTask(this)?.catch(onUnexpectedError);
   }
 
   public fireDidStartProcess(value: tasks.ITaskProcessStartedDTO): void {}
@@ -605,7 +606,7 @@ export abstract class ExtHostTaskBase
     this._activeCustomExecutions2 = new Map<string, types.CustomExecution>();
     this._logService = logService;
     this._deprecationService = deprecationService;
-    this._proxy.$registerSupportedExecutions(true);
+    this._proxy.$registerSupportedExecutions(true)?.catch(onUnexpectedError);
   }
 
   public registerTaskProvider(
@@ -624,7 +625,7 @@ export abstract class ExtHostTaskBase
       isDisposed: false,
     };
     this._handlers.set(handle, handler);
-    this._proxy.$registerTaskProvider(handle, type);
+    this._proxy.$registerTaskProvider(handle, type)?.catch(onUnexpectedError);
     return new types.Disposable(() => {
       handler.isDisposed = true;
       this._handlers.delete(handle);

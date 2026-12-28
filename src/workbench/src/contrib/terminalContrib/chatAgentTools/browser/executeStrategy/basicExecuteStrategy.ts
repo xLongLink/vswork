@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -306,7 +309,9 @@ export class BasicExecuteStrategy
       markerRecreation.dispose();
       const forceBracketedPasteMode =
         isMacintosh || isMultilineCommand(commandLine);
-      this._instance.sendText(commandLine, true, forceBracketedPasteMode);
+      this._instance
+        .sendText(commandLine, true, forceBracketedPasteMode)
+        ?.catch(onUnexpectedError);
 
       // Wait for the next end execution event - note that this may not correspond to the actual
       // execution requested

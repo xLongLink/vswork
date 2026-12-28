@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./simpleFindWidget.css";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -466,7 +467,7 @@ export abstract class SimpleFindWidget
 
     this._isVisible = true;
     this._updateFindInputAriaLabel();
-    this.updateResultCount();
+    this.updateResultCount()?.catch(onUnexpectedError);
     this.layout();
 
     this._visibilityTimer.cancelAndSet(() => {
@@ -542,7 +543,9 @@ export abstract class SimpleFindWidget
   }
 
   protected _delayedUpdateHistory() {
-    this._updateHistoryDelayer.trigger(this._updateHistory.bind(this));
+    this._updateHistoryDelayer
+      .trigger(this._updateHistory.bind(this))
+      ?.catch(onUnexpectedError);
   }
 
   protected _updateHistory() {

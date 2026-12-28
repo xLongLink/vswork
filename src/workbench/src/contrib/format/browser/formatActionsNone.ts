@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import {
@@ -89,9 +90,9 @@ registerEditorAction(
           ),
         });
         if (confirmed) {
-          extensionsWorkbenchService.openSearch(
-            `category:formatters ${langName}`,
-          );
+          extensionsWorkbenchService
+            .openSearch(`category:formatters ${langName}`)
+            ?.catch(onUnexpectedError);
         }
       }
     }

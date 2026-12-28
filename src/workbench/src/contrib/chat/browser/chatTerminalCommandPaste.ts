@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
 import { Handler } from "@vswork/editor/common/editorCommon.js";
 import { localize } from "@vswork/core/nls.js";
@@ -174,11 +175,11 @@ export function handleTerminalCommandPaste(
   e.preventDefault();
   e.stopImmediatePropagation();
 
-  shouldPasteTerminalCommand(dialogService, storageService, prefix).then(
-    (result) => {
+  shouldPasteTerminalCommand(dialogService, storageService, prefix)
+    .then((result) => {
       if (result === "paste") {
         editor.trigger("keyboard", Handler.Paste, { text: pastedText });
       }
-    },
-  );
+    })
+    .catch(onUnexpectedError);
 }

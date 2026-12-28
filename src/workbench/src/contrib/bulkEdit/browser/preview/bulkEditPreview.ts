@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ITextModelContentProvider,
   ITextModelService,
@@ -460,7 +461,7 @@ export class BulkEditPreviewProvider implements ITextModelContentProvider {
         MicrotaskDelay,
       )((e) => {
         const uri = this._operations.getUriOfEdit(e);
-        this._applyTextEditsToPreviewModel(uri);
+        this._applyTextEditsToPreviewModel(uri)?.catch(onUnexpectedError);
       }),
     );
   }

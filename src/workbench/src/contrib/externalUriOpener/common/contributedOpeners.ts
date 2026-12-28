@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   IStorageService,
@@ -50,7 +51,7 @@ export class ContributedExternalUriOpenersStore extends Disposable {
       }
     }
 
-    this.invalidateOpenersOnExtensionsChanged();
+    this.invalidateOpenersOnExtensionsChanged()?.catch(onUnexpectedError);
 
     this._register(
       this._extensionService.onDidChangeExtensions(() =>

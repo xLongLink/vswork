@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../errors.js";
 import { IObservableWithChange } from "../base.js";
 import {
   CancellationToken,
@@ -91,7 +92,9 @@ export function runOnChangeWithCancellationToken<T, TChange>(
   return runOnChangeWithStore(
     observable,
     (value, previousValue, deltas, store) => {
-      cb(value, previousValue, deltas, cancelOnDispose(store));
+      cb(value, previousValue, deltas, cancelOnDispose(store))?.catch(
+        onUnexpectedError,
+      );
     },
   );
 }

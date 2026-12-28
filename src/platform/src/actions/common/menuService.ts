@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { DebounceEmitter, Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -785,10 +786,12 @@ export function createConfigureKeybindingAction(
       // It is possible that the action and the keybinding have different when clauses
       const hasKeybinding = !!keybindingService.lookupKeybinding(commandId); // This may only be called inside the `run()` method as it can be expensive on startup. #210529
       const whenValue = !hasKeybinding && when ? when.serialize() : undefined;
-      commandService.executeCommand(
-        "workbench.action.openGlobalKeybindings",
-        `@command:${commandId}` + (whenValue ? ` +when:${whenValue}` : ""),
-      );
+      commandService
+        .executeCommand(
+          "workbench.action.openGlobalKeybindings",
+          `@command:${commandId}` + (whenValue ? ` +when:${whenValue}` : ""),
+        )
+        ?.catch(onUnexpectedError);
     },
   });
 }

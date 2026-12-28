@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../../common/contributions.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
@@ -81,7 +82,7 @@ export class ChatGettingStartedContribution
               extensionStatus[ext.value].activationTimes &&
               this.recentlyInstalled
             ) {
-              this.onDidInstallChat();
+              this.onDidInstallChat()?.catch(onUnexpectedError);
               return;
             }
           }
@@ -91,7 +92,7 @@ export class ChatGettingStartedContribution
   }
 
   private async onDidInstallChat() {
-    this.chatWidgetService.revealWidget();
+    this.chatWidgetService.revealWidget()?.catch(onUnexpectedError);
 
     // Only do this once
     this.storageService.store(

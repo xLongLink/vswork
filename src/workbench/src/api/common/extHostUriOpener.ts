@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -53,16 +54,13 @@ export class ExtHostUriOpeners implements ExtHostUriOpenersShape {
     }
 
     this._openers.set(id, opener);
-    this._proxy.$registerUriOpener(
-      id,
-      metadata.schemes,
-      extensionId,
-      metadata.label,
-    );
+    this._proxy
+      .$registerUriOpener(id, metadata.schemes, extensionId, metadata.label)
+      ?.catch(onUnexpectedError);
 
     return toDisposable(() => {
       this._openers.delete(id);
-      this._proxy.$unregisterUriOpener(id);
+      this._proxy.$unregisterUriOpener(id)?.catch(onUnexpectedError);
     });
   }
 

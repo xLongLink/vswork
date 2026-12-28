@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Barrier } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -287,7 +288,7 @@ export abstract class AbstractExtensionService
         }
         this._handleDeltaExtensions(
           new DeltaExtensionsQueueItem(toAdd, toRemove),
-        );
+        )?.catch(onUnexpectedError);
       }),
     );
 
@@ -302,7 +303,7 @@ export abstract class AbstractExtensionService
             }
             this._handleDeltaExtensions(
               new DeltaExtensionsQueueItem(added, removed),
-            );
+            )?.catch(onUnexpectedError);
           }
         },
       ),
@@ -318,7 +319,7 @@ export abstract class AbstractExtensionService
           }
           this._handleDeltaExtensions(
             new DeltaExtensionsQueueItem(extensions, []),
-          );
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -348,7 +349,7 @@ export abstract class AbstractExtensionService
           }
           this._handleDeltaExtensions(
             new DeltaExtensionsQueueItem(extensions, toRemove),
-          );
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -364,7 +365,7 @@ export abstract class AbstractExtensionService
           }
           this._handleDeltaExtensions(
             new DeltaExtensionsQueueItem([], [event.identifier.id]),
-          );
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -557,7 +558,7 @@ export abstract class AbstractExtensionService
     );
 
     for (let i = 0; i < toAdd.length; i++) {
-      this._activateAddedExtensionIfNeeded(toAdd[i]);
+      this._activateAddedExtensionIfNeeded(toAdd[i])?.catch(onUnexpectedError);
     }
   }
 
@@ -779,7 +780,7 @@ export abstract class AbstractExtensionService
 
     // Activate deferred remote events now that remote hosts are starting
     // This is done after the barrier is released to avoid blocking initialization
-    this._activateDeferredRemoteEvents();
+    this._activateDeferredRemoteEvents()?.catch(onUnexpectedError);
 
     await this._handleExtensionTests();
   }
@@ -999,7 +1000,7 @@ export abstract class AbstractExtensionService
       exitCode = 1; /* ERROR */
     }
 
-    this._onExtensionHostExit(exitCode);
+    this._onExtensionHostExit(exitCode)?.catch(onUnexpectedError);
   }
 
   private findTestExtensionHost(
@@ -1384,7 +1385,7 @@ export abstract class AbstractExtensionService
       return;
     }
 
-    this._onExtensionHostExit(code);
+    this._onExtensionHostExit(code)?.catch(onUnexpectedError);
   }
 
   protected _onExtensionHostCrashed(
@@ -1396,12 +1397,16 @@ export abstract class AbstractExtensionService
       `Extension host (${extensionHost.friendyName}) terminated unexpectedly. Code: ${code}, Signal: ${signal}`,
     );
     if (extensionHost.kind === ExtensionHostKind.LocalProcess) {
-      this._doStopExtensionHosts();
+      this._doStopExtensionHosts()?.catch(onUnexpectedError);
     } else if (extensionHost.kind === ExtensionHostKind.Remote) {
       if (signal) {
-        this._onRemoteExtensionHostCrashed(extensionHost, signal);
+        this._onRemoteExtensionHostCrashed(extensionHost, signal)?.catch(
+          onUnexpectedError,
+        );
       }
-      this._extensionHostManagers.stopOne(extensionHost);
+      this._extensionHostManagers
+        .stopOne(extensionHost)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1542,11 +1547,13 @@ export abstract class AbstractExtensionService
           snapshot.extensions,
           extHostManager,
         );
-        extHostManager.start(
-          snapshot.versionId,
-          snapshot.extensions,
-          extensions.map((extension) => extension.identifier),
-        );
+        extHostManager
+          .start(
+            snapshot.versionId,
+            snapshot.extensions,
+            extensions.map((extension) => extension.identifier),
+          )
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -2064,7 +2071,7 @@ class ExtensionHostCollection extends Disposable {
   public override dispose() {
     for (let i = this._extensionHostManagers.length - 1; i >= 0; i--) {
       const manager = this._extensionHostManagers[i];
-      manager.extensionHost.disconnect();
+      manager.extensionHost.disconnect()?.catch(onUnexpectedError);
       manager.dispose();
     }
     this._extensionHostManagers = [];

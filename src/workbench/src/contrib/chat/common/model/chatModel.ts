@@ -7,7 +7,10 @@ import { asArray, equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import { softAssertNever } from "@vswork/core/common/assert.js";
 import { VSBuffer, decodeHex, encodeHex } from "@vswork/core/common/buffer.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   appendEscapedMarkdownInlineCode,
@@ -1613,17 +1616,20 @@ export class Response extends AbstractResponse implements IDisposable {
         this._contentChanged(false);
       });
 
-      progress.task?.().then((content) => {
-        // Stop listening for progress updates once the task settles
-        disp.dispose();
+      progress
+        .task?.()
+        .then((content) => {
+          // Stop listening for progress updates once the task settles
+          disp.dispose();
 
-        // Replace the resolving part's content with the resolved response
-        if (typeof content === "string") {
-          (this._responseParts[responsePosition] as IChatTask).content =
-            new MarkdownString(content);
-        }
-        this._contentChanged(false);
-      });
+          // Replace the resolving part's content with the resolved response
+          if (typeof content === "string") {
+            (this._responseParts[responsePosition] as IChatTask).content =
+              new MarkdownString(content);
+          }
+          this._contentChanged(false);
+        })
+        ?.catch(onUnexpectedError);
     } else if (progress.kind === "toolInvocation") {
       // An invocation rebuilt from replayed history was not seen starting.
       if (restored && progress instanceof ChatToolInvocation) {
@@ -1832,12 +1838,14 @@ export class Response extends AbstractResponse implements IDisposable {
         existingInvocation.toolSpecificData = progress.toolSpecificData;
       }
       if (progress.isComplete) {
-        existingInvocation.didExecuteTool({
-          content: [],
-          toolResultMessage: progress.pastTenseMessage,
-          toolResultError: progress.errorMessage,
-          toolResultDetails: progress.resultDetails,
-        });
+        existingInvocation
+          .didExecuteTool({
+            content: [],
+            toolResultMessage: progress.pastTenseMessage,
+            toolResultError: progress.errorMessage,
+            toolResultDetails: progress.resultDetails,
+          })
+          ?.catch(onUnexpectedError);
       }
       return;
     }
@@ -1872,12 +1880,14 @@ export class Response extends AbstractResponse implements IDisposable {
       if (progress.toolSpecificData !== undefined) {
         invocation.toolSpecificData = progress.toolSpecificData;
       }
-      invocation.didExecuteTool({
-        content: [],
-        toolResultMessage: progress.pastTenseMessage,
-        toolResultError: progress.errorMessage,
-        toolResultDetails: progress.resultDetails,
-      });
+      invocation
+        .didExecuteTool({
+          content: [],
+          toolResultMessage: progress.pastTenseMessage,
+          toolResultError: progress.errorMessage,
+          toolResultDetails: progress.resultDetails,
+        })
+        ?.catch(onUnexpectedError);
     }
 
     this._responseParts.push(invocation);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -272,7 +273,7 @@ class ReplWindowWorkingCopyEditorHandler
   ) {
     super();
 
-    this._installHandler();
+    this._installHandler()?.catch(onUnexpectedError);
   }
 
   async handles(workingCopy: IWorkingCopyIdentifier) {
@@ -394,7 +395,9 @@ registerAction2(
         const lastCellIndex = viewModel.length - 1;
         if (lastCellIndex >= 0) {
           const cell = viewModel.viewCells[lastCellIndex];
-          notebookEditor.focusNotebookCell(cell, "container");
+          notebookEditor
+            .focusNotebookCell(cell, "container")
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -565,7 +568,7 @@ registerAction2(
           historyService,
           notebookEditorService,
           editorControl,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
   },
@@ -599,7 +602,7 @@ async function executeReplInput(
       // Just accept any existing inline chat hunk
       const ctrl = InlineChatController.get(editorControl.activeCodeEditor);
       if (ctrl) {
-        ctrl.acceptSession();
+        ctrl.acceptSession()?.catch(onUnexpectedError);
       }
 
       historyService.replaceLast(notebookDocument.uri, value);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { isLinux } from "@vswork/core/common/platform.js";
 import Severity from "@vswork/core/common/severity.js";
@@ -56,19 +57,21 @@ export class NativeSecretStorageService extends BaseSecretStorageService {
   }
 
   override set(key: string, value: string): Promise<void> {
-    this._sequencer.queue(key, async () => {
-      await this.resolvedStorageService;
+    this._sequencer
+      .queue(key, async () => {
+        await this.resolvedStorageService;
 
-      if (
-        this.type !== "persisted" &&
-        !this._environmentService.useInMemorySecretStorage
-      ) {
-        this._logService.trace(
-          "[NativeSecretStorageService] Notifying user that secrets are not being stored on disk.",
-        );
-        await this.notifyOfNoEncryptionOnce();
-      }
-    });
+        if (
+          this.type !== "persisted" &&
+          !this._environmentService.useInMemorySecretStorage
+        ) {
+          this._logService.trace(
+            "[NativeSecretStorageService] Notifying user that secrets are not being stored on disk.",
+          );
+          await this.notifyOfNoEncryptionOnce();
+        }
+      })
+      ?.catch(onUnexpectedError);
 
     return super.set(key, value);
   }

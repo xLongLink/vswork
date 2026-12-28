@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { IIdentityProvider } from "../list/list.js";
 import {
   ICollapseStateChangeEvent,
@@ -434,7 +435,9 @@ export class IndexTreeModel<
     while (node) {
       if (node.visibility === TreeVisibility.Recurse) {
         // delayed to avoid excessive refiltering, see #135941
-        this.refilterDelayer.trigger(() => this.refilter());
+        this.refilterDelayer
+          .trigger(() => this.refilter())
+          ?.catch(onUnexpectedError);
         break;
       }
 

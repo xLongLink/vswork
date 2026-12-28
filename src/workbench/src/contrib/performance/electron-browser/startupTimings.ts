@@ -166,7 +166,7 @@ export class NativeStartupTimings
         exitCode = 1;
         console.error(error);
       } finally {
-        this._nativeHostService.exit(exitCode);
+        this._nativeHostService.exit(exitCode)?.catch(onUnexpectedError);
       }
     }
   }

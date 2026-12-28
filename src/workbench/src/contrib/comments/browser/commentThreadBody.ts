@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as nls from "@vswork/core/nls.js";
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
@@ -391,7 +392,9 @@ export class CommentThreadBody<
         : [];
 
       if (newComment.length) {
-        this._commentElements[i].update(newComment[0]);
+        this._commentElements[i]
+          .update(newComment[0])
+          ?.catch(onUnexpectedError);
       } else {
         commentElementsToDelIndex.push(i);
         commentElementsToDel.push(this._commentElements[i]);

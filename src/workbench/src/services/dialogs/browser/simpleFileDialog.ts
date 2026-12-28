@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as resources from "@vswork/core/common/resources.js";
 import * as objects from "@vswork/core/common/objects.js";
@@ -321,9 +322,11 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
     this.options.canSelectFiles = true;
 
     return new Promise<URI | undefined>((resolve) => {
-      this.pickResource(true).then((result) => {
-        resolve(Array.isArray(result) ? result[0] : result);
-      });
+      this.pickResource(true)
+        .then((result) => {
+          resolve(Array.isArray(result) ? result[0] : result);
+        })
+        .catch(onUnexpectedError);
     });
   }
 
@@ -648,17 +651,19 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 
         isAcceptHandled = true;
         isResolving++;
-        this.onDidAccept().then((resolveValue) => {
-          if (resolveValue) {
-            this.filePickBox.hide();
-            doResolve(resolveValue);
-          } else if (this.hidden) {
-            doResolve(undefined);
-          } else {
-            isResolving--;
-            isAcceptHandled = false;
-          }
-        });
+        this.onDidAccept()
+          .then((resolveValue) => {
+            if (resolveValue) {
+              this.filePickBox.hide();
+              doResolve(resolveValue);
+            } else if (this.hidden) {
+              doResolve(undefined);
+            } else {
+              isResolving--;
+              isAcceptHandled = false;
+            }
+          })
+          .catch(onUnexpectedError);
       };
 
       this._register(
@@ -712,22 +717,27 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 
       this.filePickBox.show();
       this.contextKey.set(true);
-      this.updateItems(homedir, true, this.trailing).then(() => {
-        if (!isSave && this.shouldSelectInitialValue()) {
-          this.filePickBox.valueSelection = [0, this.filePickBox.value.length];
-        } else if (this.trailing) {
-          this.filePickBox.valueSelection = [
-            this.filePickBox.value.length - this.trailing.length,
-            this.filePickBox.value.length - ext.length,
-          ];
-        } else {
-          this.filePickBox.valueSelection = [
-            this.filePickBox.value.length,
-            this.filePickBox.value.length,
-          ];
-        }
-        this.busy = false;
-      });
+      this.updateItems(homedir, true, this.trailing)
+        .then(() => {
+          if (!isSave && this.shouldSelectInitialValue()) {
+            this.filePickBox.valueSelection = [
+              0,
+              this.filePickBox.value.length,
+            ];
+          } else if (this.trailing) {
+            this.filePickBox.valueSelection = [
+              this.filePickBox.value.length - this.trailing.length,
+              this.filePickBox.value.length - ext.length,
+            ];
+          } else {
+            this.filePickBox.valueSelection = [
+              this.filePickBox.value.length,
+              this.filePickBox.value.length,
+            ];
+          }
+          this.busy = false;
+        })
+        .catch(onUnexpectedError);
     });
   }
 
@@ -1250,11 +1260,11 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
       getActiveDocument().execCommand("insertText", false, insertText);
       if (this.filePickBox.value !== wholeValue) {
         this.filePickBox.value = wholeValue;
-        this.handleValueChange(wholeValue);
+        this.handleValueChange(wholeValue)?.catch(onUnexpectedError);
       }
     } else {
       this.filePickBox.value = wholeValue;
-      this.handleValueChange(wholeValue);
+      this.handleValueChange(wholeValue)?.catch(onUnexpectedError);
     }
   }
 

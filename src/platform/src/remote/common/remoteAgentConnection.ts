@@ -849,7 +849,7 @@ export abstract class PersistentConnection extends Disposable {
             this._options.logService.error(e.event);
           }
         }
-        this._beginReconnecting();
+        this._beginReconnecting()?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -862,7 +862,7 @@ export abstract class PersistentConnection extends Disposable {
         this._options.logService.info(
           `${logPrefix} received socket timeout event (reason: ${e.reason}, unacknowledgedMsgCount: ${e.unacknowledgedMsgCount}, timeSinceOldestUnacknowledgedMsg: ${e.timeSinceOldestUnacknowledgedMsg}, timeSinceLastReceivedSomeData: ${e.timeSinceLastReceivedSomeData}).`,
         );
-        this._beginReconnecting();
+        this._beginReconnecting()?.catch(onUnexpectedError);
       }),
     );
 

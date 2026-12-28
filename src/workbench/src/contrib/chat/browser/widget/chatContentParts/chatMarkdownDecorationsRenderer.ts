@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -391,16 +392,18 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
             return;
           }
 
-          this.chatService.sendRequest(
-            widget.viewModel!.sessionResource,
-            agent.metadata.sampleRequest ?? "",
-            {
-              location: widget.location,
-              agentId: agent.id,
-              ...widget.getSelectedModelRequestOptions(),
-              modeInfo: widget.input.currentModeInfo,
-            },
-          );
+          this.chatService
+            .sendRequest(
+              widget.viewModel!.sessionResource,
+              agent.metadata.sampleRequest ?? "",
+              {
+                location: widget.location,
+                agentId: agent.id,
+                ...widget.getSelectedModelRequestOptions(),
+                modeInfo: widget.input.currentModeInfo,
+              },
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
     } else {
@@ -453,17 +456,19 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
         const command = agent.slashCommands.find(
           (c) => c.name === args.command,
         );
-        this.chatService.sendRequest(
-          widget.viewModel!.sessionResource,
-          command?.sampleRequest ?? "",
-          {
-            location: widget.location,
-            agentId: agent.id,
-            slashCommand: args.command,
-            ...widget.getSelectedModelRequestOptions(),
-            modeInfo: widget.input.currentModeInfo,
-          },
-        );
+        this.chatService
+          .sendRequest(
+            widget.viewModel!.sessionResource,
+            command?.sampleRequest ?? "",
+            {
+              location: widget.location,
+              agentId: agent.id,
+              slashCommand: args.command,
+              ...widget.getSelectedModelRequestOptions(),
+              modeInfo: widget.input.currentModeInfo,
+            },
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 

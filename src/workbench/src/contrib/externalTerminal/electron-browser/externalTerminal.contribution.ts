@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as paths from "@vswork/core/common/path.js";
 import { IExternalTerminalSettings } from "@vswork/platform/externalTerminal/common/externalTerminal.js";
@@ -90,7 +91,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
     // It's a local workspace, open the root
     if (root?.scheme === Schemas.file) {
-      terminalService.openTerminal(config, root.fsPath);
+      terminalService
+        .openTerminal(config, root.fsPath)
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -100,7 +103,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         const canonicalUri =
           await remoteAuthorityResolverService.getCanonicalURI(root);
         if (canonicalUri.scheme === Schemas.file) {
-          terminalService.openTerminal(config, canonicalUri.fsPath);
+          terminalService
+            .openTerminal(config, canonicalUri.fsPath)
+            ?.catch(onUnexpectedError);
           return;
         }
       }
@@ -110,7 +115,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     // Opens current file's folder, if no folder is open in editor
     const activeFile = historyService.getLastActiveFile(Schemas.file);
     if (activeFile?.scheme === Schemas.file) {
-      terminalService.openTerminal(config, paths.dirname(activeFile.fsPath));
+      terminalService
+        .openTerminal(config, paths.dirname(activeFile.fsPath))
+        ?.catch(onUnexpectedError);
       return;
     }
     try {
@@ -118,14 +125,16 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         const canonicalUri =
           await remoteAuthorityResolverService.getCanonicalURI(activeFile);
         if (canonicalUri.scheme === Schemas.file) {
-          terminalService.openTerminal(config, canonicalUri.fsPath);
+          terminalService
+            .openTerminal(config, canonicalUri.fsPath)
+            ?.catch(onUnexpectedError);
           return;
         }
       }
     } catch {}
 
     // Fallback to opening without a cwd which will end up using the local home path
-    terminalService.openTerminal(config, undefined);
+    terminalService.openTerminal(config, undefined)?.catch(onUnexpectedError);
   },
 });
 
@@ -144,7 +153,7 @@ export class ExternalTerminalContribution implements IWorkbenchContribution {
     @IExternalTerminalService
     private readonly _externalTerminalService: IExternalTerminalService,
   ) {
-    this._updateConfiguration();
+    this._updateConfiguration()?.catch(onUnexpectedError);
   }
 
   private async _updateConfiguration(): Promise<void> {

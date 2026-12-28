@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
   EditorContributionInstantiation,
@@ -326,7 +327,10 @@ CommandsRegistry.registerCommand({
         typeof testId === "string" ? testId : testId.extId,
         undefined,
       );
-    accessor.get(IViewsService).openView(Testing.ExplorerViewId, focus);
+    accessor
+      .get(IViewsService)
+      .openView(Testing.ExplorerViewId, focus)
+      ?.catch(onUnexpectedError);
   },
 });
 CommandsRegistry.registerCommand({

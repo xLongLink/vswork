@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -139,7 +140,7 @@ export abstract class FilesystemMcpDiscovery
           }),
         );
         reader.store.add(watcher.onDidChange(() => throttler.schedule()));
-        updateFile();
+        updateFile()?.catch(onUnexpectedError);
       }),
     );
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -105,7 +106,7 @@ class BrowserExtensionHostDebugService
           environmentService.isExtensionDevelopment &&
           environmentService.debugExtensionHost.debugId === event.sessionId
         ) {
-          hostService.reload();
+          hostService.reload()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -117,7 +118,7 @@ class BrowserExtensionHostDebugService
           environmentService.isExtensionDevelopment &&
           environmentService.debugExtensionHost.debugId === event.sessionId
         ) {
-          hostService.close();
+          hostService.close()?.catch(onUnexpectedError);
         }
       }),
     );

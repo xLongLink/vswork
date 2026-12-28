@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import {
@@ -393,7 +394,9 @@ export class ContextMenuController implements IEditorContribution {
       }
       const createRunner = (value: T) => {
         return () => {
-          this._configurationService.updateValue(configName, value);
+          this._configurationService
+            .updateValue(configName, value)
+            ?.catch(onUnexpectedError);
         };
       };
       const actions: IAction[] = [];
@@ -415,10 +418,9 @@ export class ContextMenuController implements IEditorContribution {
         label: nls.localize("context.minimap.minimap", "Minimap"),
         checked: minimapOptions.enabled,
         run: () => {
-          this._configurationService.updateValue(
-            `editor.minimap.enabled`,
-            !minimapOptions.enabled,
-          );
+          this._configurationService
+            .updateValue(`editor.minimap.enabled`, !minimapOptions.enabled)
+            ?.catch(onUnexpectedError);
         },
       }),
     );
@@ -432,10 +434,12 @@ export class ContextMenuController implements IEditorContribution {
         enabled: minimapOptions.enabled,
         checked: minimapOptions.renderCharacters,
         run: () => {
-          this._configurationService.updateValue(
-            `editor.minimap.renderCharacters`,
-            !minimapOptions.renderCharacters,
-          );
+          this._configurationService
+            .updateValue(
+              `editor.minimap.renderCharacters`,
+              !minimapOptions.renderCharacters,
+            )
+            ?.catch(onUnexpectedError);
         },
       }),
     );

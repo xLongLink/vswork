@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   DisposableMap,
@@ -130,7 +131,9 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
     );
 
     // Once everything is read go ahead and initialize the model
-    this._editorGroupsService.whenReady.then(() => this._createTabsModel());
+    this._editorGroupsService.whenReady
+      .then(() => this._createTabsModel())
+      .catch(onUnexpectedError);
   }
 
   dispose(): void {

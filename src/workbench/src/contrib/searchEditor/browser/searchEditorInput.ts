@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/searchEditor.css";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { basename } from "@vswork/core/common/path.js";
@@ -303,7 +304,7 @@ export class SearchEditorInput extends EditorInput {
             getOrMakeSearchEditorInput,
             { fileUri: path, from: "existingFile" },
           );
-          input.setMatchRanges(this.getMatchRanges());
+          input.setMatchRanges(this.getMatchRanges())?.catch(onUnexpectedError);
           return input;
         }
         return this;
@@ -428,7 +429,7 @@ export class SearchEditorInput extends EditorInput {
     } else {
       (await this.resolveModels()).resultsModel.setValue("");
     }
-    super.revert(group, options);
+    super.revert(group, options)?.catch(onUnexpectedError);
     this.setDirty(false);
   }
 

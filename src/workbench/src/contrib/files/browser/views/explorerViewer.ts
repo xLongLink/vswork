@@ -292,13 +292,15 @@ export class ExplorerDataSource implements IAsyncDataSource<
       },
     );
 
-    this.progressService.withProgress(
-      {
-        location: ProgressLocation.Explorer,
-        delay: this.layoutService.isRestored() ? 800 : 1500, // reduce progress visibility when still restoring
-      },
-      (_progress) => promise,
-    );
+    this.progressService
+      .withProgress(
+        {
+          location: ProgressLocation.Explorer,
+          delay: this.layoutService.isRestored() ? 800 : 1500, // reduce progress visibility when still restoring
+        },
+        (_progress) => promise,
+      )
+      ?.catch(onUnexpectedError);
 
     return promise;
   }
@@ -699,7 +701,7 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
     );
 
     this.filterSessionStartState = undefined;
-    this.explorerService.refresh();
+    this.explorerService.refresh()?.catch(onUnexpectedError);
   }
 
   private clearPhantomElements(): void {
@@ -2687,7 +2689,7 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
         );
       }
     } catch (error) {
-      this.dialogService.error(toErrorMessage(error));
+      this.dialogService.error(toErrorMessage(error))?.catch(onUnexpectedError);
     }
   }
 

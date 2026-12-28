@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { Action } from "@vswork/core/common/actions.js";
@@ -343,7 +344,7 @@ export class ChatAgentMergeContentPart extends Disposable {
       item.appendChild(rendered.element);
     });
 
-    this._linkMirroredComments(fileElements);
+    this._linkMirroredComments(fileElements)?.catch(onUnexpectedError);
   }
 
   /**

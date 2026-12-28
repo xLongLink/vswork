@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   Action2,
@@ -1131,9 +1132,11 @@ class LinkOpenedHintPill extends BrowserEditorContribution {
           commandId: "workbench.action.openSettings",
           iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
           run: () => {
-            this.preferencesService.openUserSettings({
-              query: "workbench.browser.openLocalhostLinks",
-            });
+            this.preferencesService
+              .openUserSettings({
+                query: "workbench.browser.openLocalhostLinks",
+              })
+              ?.catch(onUnexpectedError);
           },
         },
         {

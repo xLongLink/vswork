@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -131,27 +132,30 @@ export class DefaultEditorTelemetry
     );
 
     // Compare against defaults once editors contributed by extensions are known.
-    extensionService.whenInstalledExtensionsRegistered().then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._updateDefaults(false);
-      this._register(
-        this._editorResolverService.onDidChangeEditorRegistrations(() =>
-          this._updateDefaults(false),
-        ),
-      );
-      this._register(
-        this._configurationService.onDidChangeConfiguration((e) => {
-          if (
-            e.affectsConfiguration(editorsAssociationsSettingId) ||
-            e.affectsConfiguration(diffEditorsAssociationsSettingId)
-          ) {
-            this._updateDefaults(true);
-          }
-        }),
-      );
-    });
+    extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        this._updateDefaults(false);
+        this._register(
+          this._editorResolverService.onDidChangeEditorRegistrations(() =>
+            this._updateDefaults(false),
+          ),
+        );
+        this._register(
+          this._configurationService.onDidChangeConfiguration((e) => {
+            if (
+              e.affectsConfiguration(editorsAssociationsSettingId) ||
+              e.affectsConfiguration(diffEditorsAssociationsSettingId)
+            ) {
+              this._updateDefaults(true);
+            }
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private _updateDefaults(isAssociationChange: boolean): void {

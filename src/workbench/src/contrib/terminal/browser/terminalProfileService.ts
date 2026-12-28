@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as arrays from "@vswork/core/common/arrays.js";
 import * as objects from "@vswork/core/common/objects.js";
 import { AutoOpenBarrier } from "@vswork/core/common/async.js";
@@ -152,7 +153,7 @@ export class TerminalProfileService
         return this._profilesReadyBarrier.wait().then(() => {});
       });
     this.refreshAvailableProfiles();
-    this._setupConfigListener();
+    this._setupConfigListener()?.catch(onUnexpectedError);
   }
 
   private async _setupConfigListener(): Promise<void> {
@@ -225,7 +226,7 @@ export class TerminalProfileService
 
   @throttle(2000)
   refreshAvailableProfiles(): void {
-    this._refreshAvailableProfilesNow();
+    this._refreshAvailableProfilesNow()?.catch(onUnexpectedError);
   }
 
   protected async _refreshAvailableProfilesNow(): Promise<void> {

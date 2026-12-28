@@ -633,7 +633,7 @@ export namespace MarkdownString {
       return "";
     };
 
-    marked.marked.walkTokens(marked.marked.lexer(res.value), (token) => {
+    void marked.marked.walkTokens(marked.marked.lexer(res.value), (token) => {
       if (token.type === "link") {
         collectUri({ href: token.href });
       } else if (token.type === "image") {

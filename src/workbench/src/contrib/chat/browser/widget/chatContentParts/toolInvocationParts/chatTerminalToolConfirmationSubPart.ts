@@ -13,7 +13,10 @@ import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { Separator } from "@vswork/core/common/actions.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import {
   createCommandUri,
   escapeMarkdownSyntaxTokens,
@@ -631,13 +634,15 @@ export class ChatTerminalToolConfirmationSubPart extends BaseChatToolInvocationS
                     ConfigurationTarget.WORKSPACE,
                   );
                 } else {
-                  this.preferencesService.openSettings({
-                    jsonEditor: true,
-                    target: ConfigurationTarget.WORKSPACE,
-                    revealSetting: {
-                      key: TerminalContribSettingId.AutoApprove,
-                    },
-                  });
+                  this.preferencesService
+                    .openSettings({
+                      jsonEditor: true,
+                      target: ConfigurationTarget.WORKSPACE,
+                      revealSetting: {
+                        key: TerminalContribSettingId.AutoApprove,
+                      },
+                    })
+                    ?.catch(onUnexpectedError);
                   throw new ErrorNoTelemetry(
                     `Cannot add new rule, existing workspace setting is unexpected format`,
                   );
@@ -663,13 +668,15 @@ export class ChatTerminalToolConfirmationSubPart extends BaseChatToolInvocationS
                     ConfigurationTarget.USER,
                   );
                 } else {
-                  this.preferencesService.openSettings({
-                    jsonEditor: true,
-                    target: ConfigurationTarget.USER,
-                    revealSetting: {
-                      key: TerminalContribSettingId.AutoApprove,
-                    },
-                  });
+                  this.preferencesService
+                    .openSettings({
+                      jsonEditor: true,
+                      target: ConfigurationTarget.USER,
+                      revealSetting: {
+                        key: TerminalContribSettingId.AutoApprove,
+                      },
+                    })
+                    ?.catch(onUnexpectedError);
                   throw new ErrorNoTelemetry(
                     `Cannot add new rule, existing setting is unexpected format`,
                   );
@@ -760,10 +767,12 @@ export class ChatTerminalToolConfirmationSubPart extends BaseChatToolInvocationS
               break;
             }
             case "configure": {
-              this.preferencesService.openSettings({
-                target: ConfigurationTarget.USER,
-                query: `@id:${TerminalContribSettingId.AutoApprove}`,
-              });
+              this.preferencesService
+                .openSettings({
+                  target: ConfigurationTarget.USER,
+                  query: `@id:${TerminalContribSettingId.AutoApprove}`,
+                })
+                ?.catch(onUnexpectedError);
               doComplete = false;
               break;
             }

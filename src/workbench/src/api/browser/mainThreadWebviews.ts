@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -139,14 +140,16 @@ export class MainThreadWebviews
   ): void {
     const webview = this.getWebview(handle);
     if (this.isSupportedLink(webview, URI.parse(link))) {
-      this._openerService.open(link, {
-        fromUserGesture: true,
-        allowContributedOpeners: true,
-        allowCommands:
-          Array.isArray(webview.contentOptions.enableCommandUris) ||
-          webview.contentOptions.enableCommandUris === true,
-        fromWorkspace: true,
-      });
+      this._openerService
+        .open(link, {
+          fromUserGesture: true,
+          allowContributedOpeners: true,
+          allowCommands:
+            Array.isArray(webview.contentOptions.enableCommandUris) ||
+            webview.contentOptions.enableCommandUris === true,
+          fromWorkspace: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

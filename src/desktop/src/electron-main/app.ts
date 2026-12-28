@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   app,
   BrowserWindow,
@@ -1020,7 +1021,9 @@ export class CodeApplication extends Disposable {
             `webContents#setWindowOpenHandler: Prevented opening window with URL ${details.url}}`,
           );
 
-          this.nativeHostMainService?.openExternal(undefined, details.url);
+          this.nativeHostMainService
+            ?.openExternal(undefined, details.url)
+            ?.catch(onUnexpectedError);
 
           return { action: "deny" };
         }
@@ -2293,9 +2296,9 @@ export class CodeApplication extends Disposable {
       new PolicyChannel(accessor.get(IPolicyService)),
     );
     mainProcessElectronServer.registerChannel("policy", policyChannel);
-    sharedProcessClient.then((client) =>
-      client.registerChannel("policy", policyChannel),
-    );
+    sharedProcessClient
+      .then((client) => client.registerChannel("policy", policyChannel))
+      .catch(onUnexpectedError);
 
     const nativeManagedSettingsChannel = disposables.add(
       new NativeManagedSettingsChannel(
@@ -2329,12 +2332,14 @@ export class CodeApplication extends Disposable {
       LOCAL_FILE_SYSTEM_CHANNEL_NAME,
       fileSystemProviderChannel,
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel(
-        LOCAL_FILE_SYSTEM_CHANNEL_NAME,
-        fileSystemProviderChannel,
-      ),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel(
+          LOCAL_FILE_SYSTEM_CHANNEL_NAME,
+          fileSystemProviderChannel,
+        ),
+      )
+      .catch(onUnexpectedError);
 
     // User Data Profiles
     const userDataProfilesService = ProxyChannel.fromService(
@@ -2345,9 +2350,11 @@ export class CodeApplication extends Disposable {
       "userDataProfiles",
       userDataProfilesService,
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel("userDataProfiles", userDataProfilesService),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel("userDataProfiles", userDataProfilesService),
+      )
+      .catch(onUnexpectedError);
 
     // Update
     const updateService = accessor.get(IUpdateService);
@@ -2371,12 +2378,14 @@ export class CodeApplication extends Disposable {
       METERED_CONNECTION_CHANNEL,
       meteredConnectionChannel,
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel(
-        METERED_CONNECTION_CHANNEL,
-        meteredConnectionChannel,
-      ),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel(
+          METERED_CONNECTION_CHANNEL,
+          meteredConnectionChannel,
+        ),
+      )
+      .catch(onUnexpectedError);
 
     // Process
     const processChannel = ProxyChannel.fromService(
@@ -2408,9 +2417,11 @@ export class CodeApplication extends Disposable {
       ipcBrowserViewChannelName,
       browserViewChannel,
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel(ipcBrowserViewChannelName, browserViewChannel),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel(ipcBrowserViewChannelName, browserViewChannel),
+      )
+      .catch(onUnexpectedError);
 
     // Browser View Group
     const browserViewGroupChannel = ProxyChannel.fromService(
@@ -2421,12 +2432,14 @@ export class CodeApplication extends Disposable {
       ipcBrowserViewGroupChannelName,
       browserViewGroupChannel,
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel(
-        ipcBrowserViewGroupChannelName,
-        browserViewGroupChannel,
-      ),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel(
+          ipcBrowserViewGroupChannelName,
+          browserViewGroupChannel,
+        ),
+      )
+      .catch(onUnexpectedError);
 
     // Signing
     const signChannel = ProxyChannel.fromService(
@@ -2461,9 +2474,9 @@ export class CodeApplication extends Disposable {
       },
     );
     mainProcessElectronServer.registerChannel("nativeHost", nativeHostChannel);
-    sharedProcessClient.then((client) =>
-      client.registerChannel("nativeHost", nativeHostChannel),
-    );
+    sharedProcessClient
+      .then((client) => client.registerChannel("nativeHost", nativeHostChannel))
+      .catch(onUnexpectedError);
 
     // Web Content Extractor
     const webContentExtractorChannel = ProxyChannel.fromService(
@@ -2511,9 +2524,9 @@ export class CodeApplication extends Disposable {
       ),
     );
     mainProcessElectronServer.registerChannel("storage", storageChannel);
-    sharedProcessClient.then((client) =>
-      client.registerChannel("storage", storageChannel),
-    );
+    sharedProcessClient
+      .then((client) => client.registerChannel("storage", storageChannel))
+      .catch(onUnexpectedError);
 
     // Profile Storage Changes Listener (shared process)
     const profileStorageListener = disposables.add(
@@ -2523,9 +2536,14 @@ export class CodeApplication extends Disposable {
         this.logService,
       ),
     );
-    sharedProcessClient.then((client) =>
-      client.registerChannel("profileStorageListener", profileStorageListener),
-    );
+    sharedProcessClient
+      .then((client) =>
+        client.registerChannel(
+          "profileStorageListener",
+          profileStorageListener,
+        ),
+      )
+      .catch(onUnexpectedError);
 
     // Terminal
     const ptyHostChannel = createLocalPtyChannel(
@@ -2572,9 +2590,9 @@ export class CodeApplication extends Disposable {
       new LoggerChannel(accessor.get(ILoggerMainService)),
     );
     mainProcessElectronServer.registerChannel("logger", loggerChannel);
-    sharedProcessClient.then((client) =>
-      client.registerChannel("logger", loggerChannel),
-    );
+    sharedProcessClient
+      .then((client) => client.registerChannel("logger", loggerChannel))
+      .catch(onUnexpectedError);
 
     // Extension Host Debug Broadcasting
     const electronExtensionHostDebugBroadcastChannel =
@@ -2752,11 +2770,11 @@ export class CodeApplication extends Disposable {
   private afterWindowOpen(instantiationService: IInstantiationService): void {
     // Accurate Windows version info
     if (isWindows) {
-      initWindowsVersionInfo();
+      initWindowsVersionInfo()?.catch(onUnexpectedError);
     }
 
     // Windows: mutex
-    this.installMutex();
+    this.installMutex()?.catch(onUnexpectedError);
 
     // Remote Authorities
     protocol.handle(
@@ -2775,10 +2793,10 @@ export class CodeApplication extends Disposable {
       this.environmentMainService.args,
       process.env,
       true,
-    );
+    )?.catch(onUnexpectedError);
 
     // Crash reporter
-    this.updateCrashReporterEnablement();
+    this.updateCrashReporterEnablement()?.catch(onUnexpectedError);
 
     // macOS: rosetta translation warning
     if (isMacintosh && app.runningUnderARM64Translation) {
@@ -3080,7 +3098,9 @@ export class CodeApplication extends Disposable {
   ): void {
     // Validate Device ID is up to date (delay this as it has shown significant perf impact)
     // Refs: https://github.com/microsoft/vscode/issues/234064
-    validateDevDeviceId(this.stateService, this.logService);
+    validateDevDeviceId(this.stateService, this.logService)?.catch(
+      onUnexpectedError,
+    );
 
     instantiationService.invokeFunction((accessor) => {
       const telemetryService = accessor.get(ITelemetryService);

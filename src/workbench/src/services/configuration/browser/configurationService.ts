@@ -1373,7 +1373,9 @@ export class WorkspaceService
   private checkAndMarkWorkspaceComplete(fromCache: boolean): void {
     if (!this.completeWorkspaceBarrier.isOpen() && this.workspace.initialized) {
       this.completeWorkspaceBarrier.open();
-      this.validateWorkspaceFoldersAndReload(fromCache);
+      this.validateWorkspaceFoldersAndReload(fromCache)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -2601,28 +2603,31 @@ class RegisterConfigurationSchemasContribution
       ),
     );
 
-    extensionService.whenInstalledExtensionsRegistered().then(() => {
-      this.registerConfigurationSchemas();
+    extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        this.registerConfigurationSchemas();
 
-      const configurationRegistry = Registry.as<IConfigurationRegistry>(
-        Extensions.Configuration,
-      );
-      const delayer = this._register(new Delayer<void>(50));
-      this._register(
-        Event.any(
-          configurationRegistry.onDidUpdateConfiguration,
-          configurationRegistry.onDidSchemaChange,
-          workspaceTrustManagementService.onDidChangeTrust,
-        )(() =>
-          delayer.trigger(
-            () => this.registerConfigurationSchemas(),
-            lifecycleService.phase === LifecyclePhase.Eventually
-              ? undefined
-              : 2500 /* delay longer in early phases */,
+        const configurationRegistry = Registry.as<IConfigurationRegistry>(
+          Extensions.Configuration,
+        );
+        const delayer = this._register(new Delayer<void>(50));
+        this._register(
+          Event.any(
+            configurationRegistry.onDidUpdateConfiguration,
+            configurationRegistry.onDidSchemaChange,
+            workspaceTrustManagementService.onDidChangeTrust,
+          )(() =>
+            delayer.trigger(
+              () => this.registerConfigurationSchemas(),
+              lifecycleService.phase === LifecyclePhase.Eventually
+                ? undefined
+                : 2500 /* delay longer in early phases */,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private registerConfigurationSchemas(): void {
@@ -2950,7 +2955,7 @@ export class ConfigurationDefaultOverridesContribution
   ) {
     super();
 
-    this.throttler.queue(() => this.updateDefaults());
+    this.throttler.queue(() => this.updateDefaults())?.catch(onUnexpectedError);
     // Re-resolve `auto` settings and any still-pending `startup` settings on each refetch.
     this._register(
       workbenchAssignmentService.onDidRefetchAssignments(() =>
@@ -3004,9 +3009,9 @@ export class ConfigurationDefaultOverridesContribution
       this.logService.trace(
         "ConfigurationService#updateDefaults: resetting the defaults",
       );
-      this.configurationService.reloadConfiguration(
-        ConfigurationTarget.DEFAULT,
-      );
+      this.configurationService
+        .reloadConfiguration(ConfigurationTarget.DEFAULT)
+        ?.catch(onUnexpectedError);
     }
   }
 

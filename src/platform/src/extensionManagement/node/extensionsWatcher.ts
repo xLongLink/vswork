@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   combinedDisposable,
@@ -235,7 +238,9 @@ export class ExtensionsWatcher extends Disposable {
           FileChangeType.ADDED,
         )
       ) {
-        this.onDidExtensionsProfileChange(profile.extensionsResource);
+        this.onDidExtensionsProfileChange(profile.extensionsResource)?.catch(
+          onUnexpectedError,
+        );
       }
     }
   }

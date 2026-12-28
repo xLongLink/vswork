@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
@@ -50,7 +51,7 @@ export class AgentPluginRecommendations
       this._chatService.onDidSubmitRequest(() => {
         if (!this._hasNotified) {
           this._hasNotified = true;
-          this._checkForRecommendedPlugins();
+          this._checkForRecommendedPlugins()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -119,9 +120,9 @@ export class AgentPluginRecommendations
         {
           label: localize("showPlugins", "Show Plugins"),
           run: () => {
-            this._extensionsWorkbenchService.openSearch(
-              "@agentPlugins @recommended",
-            );
+            this._extensionsWorkbenchService
+              .openSearch("@agentPlugins @recommended")
+              ?.catch(onUnexpectedError);
           },
         },
       ],

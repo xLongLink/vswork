@@ -6,7 +6,10 @@
 import "./media/extensionsViewlet.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { timeout, Delayer } from "@vswork/core/common/async.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { createErrorWithActions } from "@vswork/core/common/errorMessage.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
 import {
@@ -1020,11 +1023,12 @@ export class ExtensionsViewPaneContainer
           extensionGalleryManifestService.onDidChangeExtensionGalleryManifest(
             (galleryManifest) => {
               this.extensionGalleryManifest = galleryManifest;
-              this.refresh();
+              this.refresh()?.catch(onUnexpectedError);
             },
           ),
         );
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   get searchValue(): string | undefined {
@@ -1098,7 +1102,7 @@ export class ExtensionsViewPaneContainer
       ),
     );
 
-    this.updateInstalledExtensionsContexts();
+    this.updateInstalledExtensionsContexts()?.catch(onUnexpectedError);
     if (this.searchBox.getValue()) {
       this.triggerSearch();
     }
@@ -1248,9 +1252,11 @@ export class ExtensionsViewPaneContainer
 
   async refresh(): Promise<void> {
     await this.updateInstalledExtensionsContexts();
-    this.doSearch(true);
+    this.doSearch(true)?.catch(onUnexpectedError);
     if (this.configurationService.getValue(AutoCheckUpdatesConfigurationKey)) {
-      this.extensionsWorkbenchService.checkForUpdates();
+      this.extensionsWorkbenchService
+        .checkForUpdates()
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1485,7 +1491,7 @@ export class ExtensionsViewPaneContainer
     added: IAddedViewDescriptorRef[],
   ): ViewPane[] {
     const addedViews = super.onDidAddViewDescriptors(added);
-    this.showExtensionsViews(addedViews);
+    this.showExtensionsViews(addedViews)?.catch(onUnexpectedError);
     return addedViews;
   }
 
@@ -1573,7 +1579,7 @@ export class ExtensionsViewPaneContainer
         return group.closeEditors(editors);
       });
 
-      Promise.all(promises);
+      Promise.all(promises).catch(onUnexpectedError);
     }
   }
 
@@ -1755,7 +1761,8 @@ export class MaliciousExtensionChecker implements IWorkbenchContribution {
   private loopCheckForMaliciousExtensions(): void {
     this.checkForMaliciousExtensions()
       .then(() => timeout(1000 * 60 * 5)) // every five minutes
-      .then(() => this.loopCheckForMaliciousExtensions());
+      .then(() => this.loopCheckForMaliciousExtensions())
+      .catch(onUnexpectedError);
   }
 
   private async checkForMaliciousExtensions(): Promise<void> {
@@ -1847,7 +1854,7 @@ export class ExtensionMarketplaceStatusUpdater
     private readonly extensionGalleryManifestService: IExtensionGalleryManifestService,
   ) {
     super();
-    this.updateBadge();
+    this.updateBadge()?.catch(onUnexpectedError);
     this._register(
       this.extensionGalleryManifestService.onDidChangeExtensionGalleryManifestStatus(
         () => this.updateBadge(),

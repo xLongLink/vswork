@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { PixelRatio } from "@vswork/core/browser/pixelRatio.js";
 import {
   $,
@@ -397,7 +398,8 @@ export class DisassemblyView extends EditorPane {
             })
             .finally(() => {
               this._loadingLock = false;
-            });
+            })
+            .catch(onUnexpectedError);
         } else if (
           e.oldScrollTop < e.scrollTop &&
           e.scrollTop + e.height > e.scrollHeight - e.height
@@ -405,9 +407,11 @@ export class DisassemblyView extends EditorPane {
           this._loadingLock = true;
           this.scrollDown_LoadDisassembledInstructions(
             DisassemblyView.NUM_INSTRUCTIONS_TO_LOAD,
-          ).finally(() => {
-            this._loadingLock = false;
-          });
+          )
+            .finally(() => {
+              this._loadingLock = false;
+            })
+            .catch(onUnexpectedError);
         }
       }),
     );
@@ -429,7 +433,7 @@ export class DisassemblyView extends EditorPane {
             this.goToInstructionAndOffset(
               stackFrame.instructionPointerReference,
               0,
-            );
+            )?.catch(onUnexpectedError);
           }
           this._onDidChangeStackFrame.fire();
         }),
@@ -801,35 +805,39 @@ export class DisassemblyView extends EditorPane {
       offset,
       -DisassemblyView.NUM_INSTRUCTIONS_TO_LOAD * 4,
       DisassemblyView.NUM_INSTRUCTIONS_TO_LOAD * 8,
-    ).then(() => {
-      // on load, set the target instruction as the current instructionReference.
-      if (this._disassembledInstructions!.length > 0) {
-        let targetIndex: number | undefined = undefined;
-        const refBaseAddress =
-          this._referenceToMemoryAddress.get(instructionReference);
-        if (refBaseAddress !== undefined) {
-          const da = this._disassembledInstructions!;
-          targetIndex = binarySearch2(da.length, (i) =>
-            Number(da.row(i).address - refBaseAddress),
-          );
-          if (targetIndex < 0) {
-            targetIndex = ~targetIndex; // shouldn't happen, but fail gracefully if it does
+    )
+      .then(() => {
+        // on load, set the target instruction as the current instructionReference.
+        if (this._disassembledInstructions!.length > 0) {
+          let targetIndex: number | undefined = undefined;
+          const refBaseAddress =
+            this._referenceToMemoryAddress.get(instructionReference);
+          if (refBaseAddress !== undefined) {
+            const da = this._disassembledInstructions!;
+            targetIndex = binarySearch2(da.length, (i) =>
+              Number(da.row(i).address - refBaseAddress),
+            );
+            if (targetIndex < 0) {
+              targetIndex = ~targetIndex; // shouldn't happen, but fail gracefully if it does
+            }
           }
+
+          // If didn't find the instructonReference, set the target instruction in the middle of the page.
+          if (targetIndex === undefined) {
+            targetIndex = Math.floor(
+              this._disassembledInstructions!.length / 2,
+            );
+          }
+
+          this._disassembledInstructions!.reveal(targetIndex, 0.5);
+
+          // Always focus the target address on reload, or arrow key navigation would look terrible
+          this._disassembledInstructions!.domFocus();
+          this._disassembledInstructions!.setFocus([targetIndex]);
         }
-
-        // If didn't find the instructonReference, set the target instruction in the middle of the page.
-        if (targetIndex === undefined) {
-          targetIndex = Math.floor(this._disassembledInstructions!.length / 2);
-        }
-
-        this._disassembledInstructions!.reveal(targetIndex, 0.5);
-
-        // Always focus the target address on reload, or arrow key navigation would look terrible
-        this._disassembledInstructions!.domFocus();
-        this._disassembledInstructions!.setFocus([targetIndex]);
-      }
-      this._loadingLock = false;
-    });
+        this._loadingLock = false;
+      })
+      .catch(onUnexpectedError);
   }
 
   private clear() {
@@ -926,21 +934,21 @@ class BreakpointRenderer implements ITableRenderer<
             // for the same location after symbol reloads / certain steps,
             // so a reference+offset lookup would otherwise fail to remove
             // the breakpoint (microsoft/vscode#289678).
-            this._debugService.removeInstructionBreakpoints(
-              reference,
-              offset,
-              address,
-            );
+            this._debugService
+              .removeInstructionBreakpoints(reference, offset, address)
+              ?.catch(onUnexpectedError);
           } else if (
             currentElement.element.allowBreakpoint &&
             !currentElement.element.isBreakpointSet
           ) {
-            this._debugService.addInstructionBreakpoint({
-              instructionReference: reference,
-              offset,
-              address,
-              canPersist: false,
-            });
+            this._debugService
+              .addInstructionBreakpoint({
+                instructionReference: reference,
+                offset,
+                address,
+                canPersist: false,
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1089,7 +1097,9 @@ class InstructionRenderer
     index: number,
     templateData: IInstructionColumnTemplateData,
   ): void {
-    this.renderElementInner(element, index, templateData);
+    this.renderElementInner(element, index, templateData)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private async renderElementInner(
@@ -1248,21 +1258,23 @@ class InstructionRenderer
               instruction.endColumn || Constants.MAX_SAFE_SMALL_INTEGER,
           };
 
-      this.editorService.openEditor({
-        resource: sourceURI,
-        description: localize(
-          "editorOpenedFromDisassemblyDescription",
-          "from disassembly",
-        ),
-        options: {
-          preserveFocus: false,
-          selection: selection,
-          revealIfOpened: true,
-          selectionRevealType:
-            TextEditorSelectionRevealType.CenterIfOutsideViewport,
-          pinned: false,
-        },
-      });
+      this.editorService
+        .openEditor({
+          resource: sourceURI,
+          description: localize(
+            "editorOpenedFromDisassemblyDescription",
+            "from disassembly",
+          ),
+          options: {
+            preserveFocus: false,
+            selection: selection,
+            revealIfOpened: true,
+            selectionRevealType:
+              TextEditorSelectionRevealType.CenterIfOutsideViewport,
+            pinned: false,
+          },
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1386,7 +1398,9 @@ CommandsRegistry.registerCommand({
   ) => {
     if (entry?.instruction?.address) {
       const clipboardService = accessor.get(IClipboardService);
-      clipboardService.writeText(entry.instruction.address);
+      clipboardService
+        .writeText(entry.instruction.address)
+        ?.catch(onUnexpectedError);
     }
   },
 });

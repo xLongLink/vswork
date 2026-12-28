@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { INativeHostService } from "@vswork/platform/native/common/native.js";
 import {
@@ -67,7 +68,8 @@ export class NativeHostColorSchemeService
     // fetch the actual value from the OS
     this.nativeHostService
       .getOSColorScheme()
-      .then((scheme) => this.update(scheme));
+      .then((scheme) => this.update(scheme))
+      .catch(onUnexpectedError);
   }
 
   private getStoredValue(dftl: IColorScheme): IColorScheme {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import {
   InstantiationType,
@@ -37,14 +38,18 @@ export class McpGalleryManifestService
     );
 
     const channel = sharedProcessService.getChannel("mcpGalleryManifest");
-    this.getMcpGalleryManifest().then((manifest) => {
-      channel.call("setMcpGalleryManifest", [manifest]);
-      this._register(
-        this.onDidChangeMcpGalleryManifest((manifest) =>
-          channel.call("setMcpGalleryManifest", [manifest]),
-        ),
-      );
-    });
+    this.getMcpGalleryManifest()
+      .then((manifest) => {
+        channel
+          .call("setMcpGalleryManifest", [manifest])
+          ?.catch(onUnexpectedError);
+        this._register(
+          this.onDidChangeMcpGalleryManifest((manifest) =>
+            channel.call("setMcpGalleryManifest", [manifest]),
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 }
 

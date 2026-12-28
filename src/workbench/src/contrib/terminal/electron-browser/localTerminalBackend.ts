@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   IProcessEnvironment,
@@ -180,7 +181,7 @@ export class LocalTerminalBackend
       this.onPtyHostRestart(() => {
         this._directProxy = undefined;
         this._directProxyClientEventually = undefined;
-        this._connectToDirectProxy();
+        this._connectToDirectProxy()?.catch(onUnexpectedError);
       }),
     );
   }
@@ -220,71 +221,75 @@ export class LocalTerminalBackend
     acquirePort(
       "vscode:createPtyHostMessageChannel",
       "vscode:createPtyHostMessageChannelResult",
-    ).then((port) => {
-      mark("code/terminal/didConnectPtyHost");
-      this._logService.trace(
-        "Renderer->PtyHost#connect: connection established",
-      );
+    )
+      .then((port) => {
+        mark("code/terminal/didConnectPtyHost");
+        this._logService.trace(
+          "Renderer->PtyHost#connect: connection established",
+        );
 
-      const store = new DisposableStore();
-      this._directProxyDisposables.value = store;
+        const store = new DisposableStore();
+        this._directProxyDisposables.value = store;
 
-      // There are two connections to the pty host; one to the regular shared process
-      // _localPtyService, and one directly via message port _ptyHostDirectProxy. The former is
-      // used for pty host management messages, it would make sense in the future to use a
-      // separate interface/service for this one.
-      const client = store.add(
-        new MessagePortClient(
-          port,
-          `window:${this._nativeHostService.windowId}`,
-        ),
-      );
-      void directProxyClientEventually.complete(client);
-      this._onPtyHostConnected.fire();
+        // There are two connections to the pty host; one to the regular shared process
+        // _localPtyService, and one directly via message port _ptyHostDirectProxy. The former is
+        // used for pty host management messages, it would make sense in the future to use a
+        // separate interface/service for this one.
+        const client = store.add(
+          new MessagePortClient(
+            port,
+            `window:${this._nativeHostService.windowId}`,
+          ),
+        );
+        void directProxyClientEventually.complete(client);
+        this._onPtyHostConnected.fire();
 
-      // Attach process listeners
-      store.add(
-        directProxy.onProcessData((e) =>
-          this._ptys.get(e.id)?.handleData(e.event),
-        ),
-      );
-      store.add(
-        directProxy.onDidChangeProperty((e) =>
-          this._ptys.get(e.id)?.handleDidChangeProperty(e.property),
-        ),
-      );
-      store.add(
-        directProxy.onProcessExit((e) => {
-          const pty = this._ptys.get(e.id);
-          if (pty) {
-            pty.handleExit(e.event);
-            pty.dispose();
-            this._ptys.delete(e.id);
-          }
-        }),
-      );
-      store.add(
-        directProxy.onProcessReady((e) =>
-          this._ptys.get(e.id)?.handleReady(e.event),
-        ),
-      );
-      store.add(
-        directProxy.onProcessReplay((e) =>
-          this._ptys.get(e.id)?.handleReplay(e.event),
-        ),
-      );
-      store.add(
-        directProxy.onProcessOrphanQuestion((e) =>
-          this._ptys.get(e.id)?.handleOrphanQuestion(),
-        ),
-      );
-      store.add(
-        directProxy.onDidRequestDetach((e) => this._onDidRequestDetach.fire(e)),
-      );
+        // Attach process listeners
+        store.add(
+          directProxy.onProcessData((e) =>
+            this._ptys.get(e.id)?.handleData(e.event),
+          ),
+        );
+        store.add(
+          directProxy.onDidChangeProperty((e) =>
+            this._ptys.get(e.id)?.handleDidChangeProperty(e.property),
+          ),
+        );
+        store.add(
+          directProxy.onProcessExit((e) => {
+            const pty = this._ptys.get(e.id);
+            if (pty) {
+              pty.handleExit(e.event);
+              pty.dispose();
+              this._ptys.delete(e.id);
+            }
+          }),
+        );
+        store.add(
+          directProxy.onProcessReady((e) =>
+            this._ptys.get(e.id)?.handleReady(e.event),
+          ),
+        );
+        store.add(
+          directProxy.onProcessReplay((e) =>
+            this._ptys.get(e.id)?.handleReplay(e.event),
+          ),
+        );
+        store.add(
+          directProxy.onProcessOrphanQuestion((e) =>
+            this._ptys.get(e.id)?.handleOrphanQuestion(),
+          ),
+        );
+        store.add(
+          directProxy.onDidRequestDetach((e) =>
+            this._onDidRequestDetach.fire(e),
+          ),
+        );
 
-      // Eagerly fetch the backend's environment for memoization
-      this.getEnvironment();
-    });
+        // Eagerly fetch the backend's environment for memoization
+        this.getEnvironment()?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   async requestDetachInstance(
@@ -454,7 +459,7 @@ export class LocalTerminalBackend
   }
 
   async reduceConnectionGraceTime(): Promise<void> {
-    this._proxy.reduceConnectionGraceTime();
+    this._proxy.reduceConnectionGraceTime()?.catch(onUnexpectedError);
   }
 
   async getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string> {

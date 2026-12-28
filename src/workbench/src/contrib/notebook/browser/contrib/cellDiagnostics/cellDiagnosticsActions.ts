@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
 import { Range } from "@vswork/editor/common/core/range.js";
@@ -179,7 +180,9 @@ registerAction2(
             ? `${error.name}: ${error.message}`
             : error.message;
           // TODO: can we add special prompt instructions? e.g. use "%pip install"
-          chatWidget?.acceptInput("@workspace /explain " + message);
+          chatWidget
+            ?.acceptInput("@workspace /explain " + message)
+            ?.catch(onUnexpectedError);
         }
       }
     }

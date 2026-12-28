@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IReference } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -216,7 +217,9 @@ export class ReplEditorInput
   override dispose() {
     if (!this.isDisposing) {
       this.isDisposing = true;
-      this.editorModelReference?.object.revert({ soft: true });
+      this.editorModelReference?.object
+        .revert({ soft: true })
+        ?.catch(onUnexpectedError);
       this.inputModelRef?.dispose();
       super.dispose();
     }

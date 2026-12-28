@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveElement } from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -49,10 +50,9 @@ export class ToggleCollapseUnchangedRegions extends Action2 {
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.hideUnchangedRegions.enabled",
     );
-    configurationService.updateValue(
-      "diffEditor.hideUnchangedRegions.enabled",
-      newValue,
-    );
+    configurationService
+      .updateValue("diffEditor.hideUnchangedRegions.enabled", newValue)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -73,10 +73,9 @@ export class ToggleShowMovedCodeBlocks extends Action2 {
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.experimental.showMoves",
     );
-    configurationService.updateValue(
-      "diffEditor.experimental.showMoves",
-      newValue,
-    );
+    configurationService
+      .updateValue("diffEditor.experimental.showMoves", newValue)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -97,10 +96,9 @@ export class ToggleUseInlineViewWhenSpaceIsLimited extends Action2 {
     const newValue = !configurationService.getValue<boolean>(
       "diffEditor.useInlineViewWhenSpaceIsLimited",
     );
-    configurationService.updateValue(
-      "diffEditor.useInlineViewWhenSpaceIsLimited",
-      newValue,
-    );
+    configurationService
+      .updateValue("diffEditor.useInlineViewWhenSpaceIsLimited", newValue)
+      ?.catch(onUnexpectedError);
   }
 }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   MainThreadTunnelServiceShape,
@@ -113,7 +114,9 @@ export class MainThreadTunnelService
       this.remoteExplorerService.portsFeaturesEnabled ===
       PortsEnablement.AdditionalFeatures
     ) {
-      this._proxy.$registerCandidateFinder(this.processFindingEnabled());
+      this._proxy
+        .$registerCandidateFinder(this.processFindingEnabled())
+        ?.catch(onUnexpectedError);
     } else {
       this._register(
         this.remoteExplorerService.onEnabledPortsFeatures(() =>
@@ -234,7 +237,9 @@ export class MainThreadTunnelService
       tunnel.tunnelLocalPort !== tunnelOptions.localAddressPort &&
       this.tunnelService.canElevate
     ) {
-      this.elevationPrompt(tunnelOptions, tunnel, source);
+      this.elevationPrompt(tunnelOptions, tunnel, source)?.catch(
+        onUnexpectedError,
+      );
     }
     return TunnelDtoConverter.fromServiceTunnel(tunnel);
   }

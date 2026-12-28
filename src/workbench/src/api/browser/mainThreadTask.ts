@@ -86,7 +86,10 @@ import {
 } from "../common/shared/tasks.js";
 import { IConfigurationResolverService } from "../../services/configurationResolver/common/configurationResolver.js";
 import { ConfigurationTarget } from "@vswork/platform/configuration/common/configuration.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { ConfigurationResolverExpression } from "../../services/configurationResolver/common/configurationResolverExpression.js";
 
@@ -1008,7 +1011,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
   ): void {
     requested.task = task;
     if (requested.terminateRequested) {
-      this._terminateRequestedExecution(requested);
+      this._terminateRequestedExecution(requested)?.catch(onUnexpectedError);
     }
   }
 
@@ -1025,22 +1028,27 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 
   public $customExecutionComplete(id: string, result?: number): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      this._taskService.getActiveTasks().then((tasks) => {
-        for (const task of tasks) {
-          if (id === task._id) {
-            this._taskService.extensionCallbackTaskComplete(task, result).then(
-              (value) => {
-                resolve(undefined);
-              },
-              (error) => {
-                reject(error);
-              },
-            );
-            return;
+      this._taskService
+        .getActiveTasks()
+        .then((tasks) => {
+          for (const task of tasks) {
+            if (id === task._id) {
+              this._taskService
+                .extensionCallbackTaskComplete(task, result)
+                .then(
+                  (value) => {
+                    resolve(undefined);
+                  },
+                  (error) => {
+                    reject(error);
+                  },
+                );
+              return;
+            }
           }
-        }
-        reject(new Error("Task to mark as complete not found"));
-      });
+          reject(new Error("Task to mark as complete not found"));
+        })
+        .catch(onUnexpectedError);
     });
   }
 
@@ -1053,22 +1061,25 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
       return this._terminateRequestedExecution(requested);
     }
     return new Promise<void>((resolve, reject) => {
-      this._taskService.getActiveTasks().then((tasks) => {
-        for (const task of tasks) {
-          if (id === task._id) {
-            this._taskService.terminate(task).then(
-              (value) => {
-                resolve(undefined);
-              },
-              (error) => {
-                reject(undefined);
-              },
-            );
-            return;
+      this._taskService
+        .getActiveTasks()
+        .then((tasks) => {
+          for (const task of tasks) {
+            if (id === task._id) {
+              this._taskService.terminate(task).then(
+                (value) => {
+                  resolve(undefined);
+                },
+                (error) => {
+                  reject(undefined);
+                },
+              );
+              return;
+            }
           }
-        }
-        reject(new ErrorNoTelemetry("Task to terminate not found"));
-      });
+          reject(new ErrorNoTelemetry("Task to terminate not found"));
+        })
+        .catch(onUnexpectedError);
     });
   }
 

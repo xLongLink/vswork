@@ -1733,7 +1733,7 @@ export class ActionListWidget<T> extends Disposable {
     this._register(
       this._list.onMouseOver((e) => {
         if (!this._ignoreInitialHover) {
-          this.onListHover(e);
+          this.onListHover(e)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1742,7 +1742,7 @@ export class ActionListWidget<T> extends Disposable {
       if (e.browserEvent.movementX !== 0 || e.browserEvent.movementY !== 0) {
         initialMouseMove.clear();
         this._ignoreInitialHover = false;
-        this.onListHover(e);
+        this.onListHover(e)?.catch(onUnexpectedError);
       }
     });
     this._register(
@@ -3514,7 +3514,9 @@ export class ActionListWidget<T> extends Disposable {
       const toggle = this._standaloneToggles.get(element);
       if (toggle && !toggle.disabled) {
         toggle.checked = !toggle.checked;
-        element.standaloneToggle.onChange(toggle.checked);
+        Promise.resolve(
+          element.standaloneToggle.onChange(toggle.checked),
+        ).catch(onUnexpectedError);
       }
       return;
     }
@@ -3979,7 +3981,9 @@ export class ActionListWidget<T> extends Disposable {
             if (linkHandler) {
               linkHandler(uri, element);
             } else {
-              this._openerService.open(uri, { allowCommands: true });
+              this._openerService
+                .open(uri, { allowCommands: true })
+                ?.catch(onUnexpectedError);
             }
           },
         });

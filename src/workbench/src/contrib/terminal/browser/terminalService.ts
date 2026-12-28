@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as domStylesheets from "@vswork/core/browser/domStylesheets.js";
 import * as cssValue from "@vswork/core/browser/cssValue.js";
 import {
@@ -477,7 +478,7 @@ export class TerminalService extends Disposable implements ITerminalService {
       _lifecycleService.onWillShutdown((e) => this._onWillShutdown(e)),
     );
 
-    this._initializePrimaryBackend();
+    this._initializePrimaryBackend()?.catch(onUnexpectedError);
 
     // Create async as the class depends on `this`
     disposableTimeout(
@@ -550,7 +551,7 @@ export class TerminalService extends Disposable implements ITerminalService {
       }
 
       if (instance && defaultLocation !== TerminalLocation.Editor) {
-        this._terminalGroupService.showPanel(true);
+        this._terminalGroupService.showPanel(true)?.catch(onUnexpectedError);
         this.setActiveInstance(instance);
         return instance;
       }
@@ -622,40 +623,42 @@ export class TerminalService extends Disposable implements ITerminalService {
     } else {
       reconnectedPromise = Promise.resolve();
     }
-    reconnectedPromise.then(async () => {
-      this._setConnected();
-      mark("code/terminal/didReconnect");
-      mark("code/terminal/willReplay");
-      const instances =
-        (await this._reconnectedTerminalGroups?.then((groups) =>
-          groups.map((e) => e.terminalInstances).flat(),
-        )) ?? [];
-      await Promise.all(
-        instances.map(
-          (e) =>
-            new Promise<void>((r) => {
-              Event.once(e.onProcessReplayComplete)(r);
-            }),
-        ),
-      );
-      mark("code/terminal/didReplay");
-      mark("code/terminal/willGetPerformanceMarks");
-      await Promise.all(
-        Array.from(this._terminalInstanceService.getRegisteredBackends()).map(
-          async (backend) => {
-            this._timerService.setPerformanceMarks(
-              backend.remoteAuthority === undefined
-                ? "localPtyHost"
-                : "remotePtyHost",
-              await backend.getPerformanceMarks(),
-            );
-            backend.setReady();
-          },
-        ),
-      );
-      mark("code/terminal/didGetPerformanceMarks");
-      void this._whenConnected.complete();
-    });
+    reconnectedPromise
+      .then(async () => {
+        this._setConnected();
+        mark("code/terminal/didReconnect");
+        mark("code/terminal/willReplay");
+        const instances =
+          (await this._reconnectedTerminalGroups?.then((groups) =>
+            groups.map((e) => e.terminalInstances).flat(),
+          )) ?? [];
+        await Promise.all(
+          instances.map(
+            (e) =>
+              new Promise<void>((r) => {
+                Event.once(e.onProcessReplayComplete)(r);
+              }),
+          ),
+        );
+        mark("code/terminal/didReplay");
+        mark("code/terminal/willGetPerformanceMarks");
+        await Promise.all(
+          Array.from(this._terminalInstanceService.getRegisteredBackends()).map(
+            async (backend) => {
+              this._timerService.setPerformanceMarks(
+                backend.remoteAuthority === undefined
+                  ? "localPtyHost"
+                  : "remotePtyHost",
+                await backend.getPerformanceMarks(),
+              );
+              backend.setReady();
+            },
+          ),
+        );
+        mark("code/terminal/didGetPerformanceMarks");
+        void this._whenConnected.complete();
+      })
+      .catch(onUnexpectedError);
   }
 
   getPrimaryBackend(): ITerminalBackend | undefined {
@@ -733,7 +736,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     // If this was a hideFromUser terminal created by the API this was triggered by show,
     // in which case we need to create the terminal group
     if (value.shellLaunchConfig.hideFromUser) {
-      this.showBackgroundTerminal(value);
+      this.showBackgroundTerminal(value)?.catch(onUnexpectedError);
     }
     if (value.target === TerminalLocation.Editor) {
       this._terminalEditorService.setActiveInstance(value);
@@ -827,7 +830,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     mark("code/terminal/willGetTerminalLayoutInfo");
     const layoutInfo = await backend.getTerminalLayoutInfo();
     mark("code/terminal/didGetTerminalLayoutInfo");
-    backend.reduceConnectionGraceTime();
+    backend.reduceConnectionGraceTime()?.catch(onUnexpectedError);
     mark("code/terminal/willRecreateTerminalGroups");
     await this._recreateTerminalGroups(layoutInfo);
     mark("code/terminal/didRecreateTerminalGroups");
@@ -899,9 +902,9 @@ export class TerminalService extends Disposable implements ITerminalService {
         }
       }
       if (layoutInfo.tabs.length) {
-        activeGroup?.then(
-          (group) => (this._terminalGroupService.activeGroup = group),
-        );
+        activeGroup
+          ?.then((group) => (this._terminalGroupService.activeGroup = group))
+          ?.catch(onUnexpectedError);
       }
     }
     return Promise.all(groupPromises).then(
@@ -953,11 +956,13 @@ export class TerminalService extends Disposable implements ITerminalService {
           ? { parentTerminal: lastInstance }
           : TerminalLocation.Panel,
       });
-      lastInstance.then(() =>
-        mark(
-          `code/terminal/didRecreateTerminal/${attachPersistentProcess.id}-${attachPersistentProcess.pid}`,
-        ),
-      );
+      lastInstance
+        .then(() =>
+          mark(
+            `code/terminal/didRecreateTerminal/${attachPersistentProcess.id}-${attachPersistentProcess.pid}`,
+          ),
+        )
+        .catch(onUnexpectedError);
     }
     const group = lastInstance?.then((instance) => {
       const g = this._terminalGroupService.getGroupForInstance(instance);
@@ -1169,7 +1174,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       ...this._backgroundedTerminalInstances.map((bg) => bg.instance),
     ]) {
       if (shouldPersistTerminals && instance.shouldPersist) {
-        instance.detachProcessAndDispose(TerminalExitReason.Shutdown);
+        instance
+          .detachProcessAndDispose(TerminalExitReason.Shutdown)
+          ?.catch(onUnexpectedError);
       } else {
         instance.dispose(TerminalExitReason.Shutdown);
       }
@@ -1177,7 +1184,9 @@ export class TerminalService extends Disposable implements ITerminalService {
 
     // Clear terminal layout info only when not persisting
     if (!shouldPersistTerminals && !this._shouldReviveProcesses(e.reason)) {
-      this._primaryBackend?.setTerminalLayoutInfo(undefined);
+      this._primaryBackend
+        ?.setTerminalLayoutInfo(undefined)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1201,7 +1210,9 @@ export class TerminalService extends Disposable implements ITerminalService {
         .map((i) => i.persistentProcessId)
         .filter((e): e is number => e !== undefined),
     };
-    this._primaryBackend?.setTerminalLayoutInfo(state);
+    this._primaryBackend
+      ?.setTerminalLayoutInfo(state)
+      ?.catch(onUnexpectedError);
   }
 
   @debounce(500)
@@ -1217,17 +1228,21 @@ export class TerminalService extends Disposable implements ITerminalService {
       return;
     }
     if (instance.staticTitle) {
-      this._primaryBackend?.updateTitle(
-        instance.persistentProcessId,
-        instance.staticTitle,
-        TitleEventSource.Api,
-      );
+      this._primaryBackend
+        ?.updateTitle(
+          instance.persistentProcessId,
+          instance.staticTitle,
+          TitleEventSource.Api,
+        )
+        ?.catch(onUnexpectedError);
     } else {
-      this._primaryBackend?.updateTitle(
-        instance.persistentProcessId,
-        instance.title,
-        instance.titleSource,
-      );
+      this._primaryBackend
+        ?.updateTitle(
+          instance.persistentProcessId,
+          instance.title,
+          instance.titleSource,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1257,12 +1272,14 @@ export class TerminalService extends Disposable implements ITerminalService {
       ) {
         continue;
       }
-      this._primaryBackend?.updateIcon(
-        instance.persistentProcessId,
-        userInitiated,
-        instance.icon,
-        instance.color,
-      );
+      this._primaryBackend
+        ?.updateIcon(
+          instance.persistentProcessId,
+          userInitiated,
+          instance.icon,
+          instance.color,
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -1297,7 +1314,7 @@ export class TerminalService extends Disposable implements ITerminalService {
     const instance = this.getInstanceFromResource(resource);
     if (instance) {
       this.setActiveInstance(instance);
-      this.revealTerminal(instance);
+      this.revealTerminal(instance)?.catch(onUnexpectedError);
       const commands = instance.capabilities.get(
         TerminalCapability.CommandDetection,
       )?.commands;
@@ -1331,10 +1348,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       return;
     }
     sourceGroup.removeInstance(source);
-    this._terminalEditorService.openEditor(
-      source,
-      group ? { viewColumn: group } : undefined,
-    );
+    this._terminalEditorService
+      .openEditor(source, group ? { viewColumn: group } : undefined)
+      ?.catch(onUnexpectedError);
   }
 
   moveIntoNewEditor(source: ITerminalInstance): void {
@@ -1420,9 +1436,9 @@ export class TerminalService extends Disposable implements ITerminalService {
     instanceDisposables.add(
       Event.runAndSubscribe(instance.capabilities.onDidAddCapability, () => {
         if (instance.capabilities.has(TerminalCapability.CommandDetection)) {
-          this._extensionService.activateByEvent(
-            `onTerminalShellIntegration:${instance.shellType}`,
-          );
+          this._extensionService
+            .activateByEvent(`onTerminalShellIntegration:${instance.shellType}`)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1477,7 +1493,9 @@ export class TerminalService extends Disposable implements ITerminalService {
     // Terminal editors
     sourceInstance = this._terminalEditorService.getInstanceFromResource(e.uri);
     if (sourceInstance) {
-      this.moveToTerminalView(sourceInstance, instance, e.side);
+      this.moveToTerminalView(sourceInstance, instance, e.side)?.catch(
+        onUnexpectedError,
+      );
     }
   }
 
@@ -1754,7 +1772,9 @@ export class TerminalService extends Disposable implements ITerminalService {
 
     const parent = await this._getSplitParent(options?.location);
     this._terminalHasBeenCreated.set(true);
-    this._extensionService.activateByEvent("onTerminal:*");
+    this._extensionService
+      .activateByEvent("onTerminal:*")
+      ?.catch(onUnexpectedError);
     let instance;
     if (parent) {
       instance = await this._splitTerminal(shellLaunchConfig, location, parent);
@@ -1762,9 +1782,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       instance = this._createTerminal(shellLaunchConfig, location, options);
     }
     if (instance.shellType) {
-      this._extensionService.activateByEvent(
-        `onTerminal:${instance.shellType}`,
-      );
+      this._extensionService
+        .activateByEvent(`onTerminal:${instance.shellType}`)
+        ?.catch(onUnexpectedError);
     }
 
     return instance;
@@ -1988,7 +2008,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       );
       if (!shellLaunchConfig.hideFromUser) {
         const editorOptions = this._getEditorOptions(options?.location);
-        this._terminalEditorService.openEditor(instance, editorOptions);
+        this._terminalEditorService
+          .openEditor(instance, editorOptions)
+          ?.catch(onUnexpectedError);
       }
     } else {
       // TODO: pass resource?
@@ -2177,7 +2199,9 @@ export class TerminalService extends Disposable implements ITerminalService {
       const editorOptions = backgroundTerminal.terminalLocationOptions
         ? this._getEditorOptions(backgroundTerminal.terminalLocationOptions)
         : this._getEditorOptions(instance.target);
-      this._terminalEditorService.openEditor(instance, editorOptions);
+      this._terminalEditorService
+        .openEditor(instance, editorOptions)
+        ?.catch(onUnexpectedError);
     }
 
     this._onDidChangeInstances.fire();

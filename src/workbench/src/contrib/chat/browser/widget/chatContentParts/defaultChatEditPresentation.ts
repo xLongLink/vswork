@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ITextModelService } from "@vswork/editor/common/services/resolverService.js";
@@ -130,7 +131,9 @@ class DefaultChatTextEditPresentation
         } satisfies ICodeCompareBlockDiffData;
       })(),
     };
-    this.comparePart.object.render(data, width, cts.token);
+    this.comparePart.object
+      .render(data, width, cts.token)
+      ?.catch(onUnexpectedError);
     this.domNode = this.comparePart.object.element;
   }
 

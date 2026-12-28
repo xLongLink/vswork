@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { ILabelService } from "@vswork/platform/label/common/label.js";
@@ -63,7 +64,7 @@ export class TerminalMainContribution
       terminalEditorService,
       terminalGroupService,
       terminalInstanceService,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   private async _init(

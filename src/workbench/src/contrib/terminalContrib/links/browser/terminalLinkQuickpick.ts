@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { EventType } from "@vswork/core/browser/dom.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
@@ -219,7 +220,7 @@ export class TerminalLinkQuickpick extends DisposableStore {
           // gesture and not e.g. when focus was lost because that
           // could mean the user clicked into the editor directly.
           if (reason === QuickInputHideReason.Gesture) {
-            this._editorViewState.restore();
+            this._editorViewState.restore()?.catch(onUnexpectedError);
           }
           disposables.dispose();
           if (pick.selectedItems.length === 0) {
@@ -355,17 +356,19 @@ export class TerminalLinkQuickpick extends DisposableStore {
           };
 
     this._editorViewState.set();
-    this._editorSequencer.queue(async () => {
-      await this._editorViewState.openTransientEditor({
-        resource: link.uri,
-        options: {
-          preserveFocus: true,
-          revealIfOpened: true,
-          ignoreError: true,
-          selection,
-        },
-      });
-    });
+    this._editorSequencer
+      .queue(async () => {
+        await this._editorViewState.openTransientEditor({
+          resource: link.uri,
+          options: {
+            preserveFocus: true,
+            revealIfOpened: true,
+            ignoreError: true,
+            selection,
+          },
+        });
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _terminalScrollStateSaved: boolean = false;

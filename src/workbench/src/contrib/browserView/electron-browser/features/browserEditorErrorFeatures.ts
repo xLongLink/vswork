@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   $,
@@ -293,7 +294,7 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
       : localize("browser.certCloseTab", "Close Tab");
     primaryButton.onDidClick(() => {
       if (canGoBack) {
-        this.editor.model?.goBack();
+        this.editor.model?.goBack()?.catch(onUnexpectedError);
       } else {
         this.editor.closeTab();
       }
@@ -308,10 +309,9 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
       "Proceed anyway (unsafe)",
     );
     secondaryButton.onDidClick(() => {
-      this.editor.model?.trustCertificate(
-        certError.host,
-        certError.fingerprint,
-      );
+      this.editor.model
+        ?.trustCertificate(certError.host, certError.fingerprint)
+        ?.catch(onUnexpectedError);
     });
 
     return actionContainer;
@@ -467,20 +467,18 @@ class SiteInfoWidget extends Disposable {
       revokeLink.addEventListener("click", () => {
         hover?.dispose();
         // This automatically closes the browser view.
-        this._editor.model?.untrustCertificate(
-          certError.host,
-          certError.fingerprint,
-        );
+        this._editor.model
+          ?.untrustCertificate(certError.host, certError.fingerprint)
+          ?.catch(onUnexpectedError);
       });
       revokeLink.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           hover?.dispose();
           // This automatically closes the browser view.
-          this._editor.model?.untrustCertificate(
-            certError.host,
-            certError.fingerprint,
-          );
+          this._editor.model
+            ?.untrustCertificate(certError.host, certError.fingerprint)
+            ?.catch(onUnexpectedError);
         }
       });
       content.appendChild(revokeLink);

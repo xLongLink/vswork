@@ -34,7 +34,10 @@ import { extractFileListData } from "@vswork/platform/dnd/browser/dnd.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { WebFileSystemAccess } from "@vswork/platform/files/browser/webFileSystemAccess.js";
 import { EmbeddedCodeEditorWidget } from "@vswork/editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 
 export class FileDialogService
   extends AbstractFileDialogService
@@ -388,15 +391,17 @@ export class FileDialogService
               )
             ).filter((fileData) => !fileData.isDirectory);
             if (filesData.length > 0) {
-              this.editorService.openEditors(
-                filesData.map((fileData) => {
-                  return {
-                    resource: fileData.resource,
-                    contents: fileData.contents?.toString(),
-                    options: { pinned: true },
-                  };
-                }),
-              );
+              this.editorService
+                .openEditors(
+                  filesData.map((fileData) => {
+                    return {
+                      resource: fileData.resource,
+                      contents: fileData.contents?.toString(),
+                      options: { pinned: true },
+                    };
+                  }),
+                )
+                ?.catch(onUnexpectedError);
             }
           }
         },

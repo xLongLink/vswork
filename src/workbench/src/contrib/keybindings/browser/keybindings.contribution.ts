@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   Action2,
@@ -52,7 +53,9 @@ class ToggleKeybindingsLogAction extends Action2 {
     const logging = accessor.get(IKeybindingService).toggleLogging();
     if (logging) {
       const commandService = accessor.get(ICommandService);
-      commandService.executeCommand(showWindowLogActionId);
+      commandService
+        .executeCommand(showWindowLogActionId)
+        ?.catch(onUnexpectedError);
     }
 
     if (ToggleKeybindingsLogAction.disposable) {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   extHostNamedCustomer,
@@ -44,7 +45,7 @@ export class MainThreadSecretState
       this.secretStorageService.onDidChangeSecret((e: string) => {
         const parsedKey = this.parseKey(e);
         if (parsedKey) {
-          this._proxy.$onDidChangePassword(parsedKey);
+          this._proxy.$onDidChangePassword(parsedKey)?.catch(onUnexpectedError);
         }
       }),
     );

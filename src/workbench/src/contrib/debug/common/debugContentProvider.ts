@@ -21,7 +21,10 @@ import { EditOperation } from "@vswork/editor/common/core/editOperation.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { PLAINTEXT_LANGUAGE_ID } from "@vswork/editor/common/languages/modesRegistry.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 
 /**
@@ -82,7 +85,10 @@ export class DebugContentProvider
    * If there is no model for the given resource, this method does nothing.
    */
   static refreshDebugContent(resource: uri): void {
-    DebugContentProvider.INSTANCE?.createOrUpdateContentModel(resource, false);
+    DebugContentProvider.INSTANCE?.createOrUpdateContentModel(
+      resource,
+      false,
+    )?.catch(onUnexpectedError);
   }
 
   /**

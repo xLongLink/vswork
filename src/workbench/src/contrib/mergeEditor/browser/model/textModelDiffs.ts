@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { compareBy, numberComparator } from "@vswork/core/common/arrays.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
 import { DetailedLineRangeMapping } from "./mapping.js";
@@ -123,39 +126,41 @@ export class TextModelDiffs extends Disposable {
       reader,
     );
 
-    result.then((result) => {
-      if (this._isDisposed) {
-        return;
-      }
-
-      if (currentRecomputeIdx !== this._recomputeCount) {
-        // There is a newer recompute call
-        return;
-      }
-
-      transaction((tx) => {
-        /** @description Completed Diff Computation */
-        if (result.diffs) {
-          this._state.set(
-            TextModelDiffState.upToDate,
-            tx,
-            TextModelDiffChangeReason.textChange,
-          );
-          this._diffs.set(
-            result.diffs,
-            tx,
-            TextModelDiffChangeReason.textChange,
-          );
-        } else {
-          this._state.set(
-            TextModelDiffState.error,
-            tx,
-            TextModelDiffChangeReason.textChange,
-          );
+    result
+      .then((result) => {
+        if (this._isDisposed) {
+          return;
         }
-        this._isInitializing = false;
-      });
-    });
+
+        if (currentRecomputeIdx !== this._recomputeCount) {
+          // There is a newer recompute call
+          return;
+        }
+
+        transaction((tx) => {
+          /** @description Completed Diff Computation */
+          if (result.diffs) {
+            this._state.set(
+              TextModelDiffState.upToDate,
+              tx,
+              TextModelDiffChangeReason.textChange,
+            );
+            this._diffs.set(
+              result.diffs,
+              tx,
+              TextModelDiffChangeReason.textChange,
+            );
+          } else {
+            this._state.set(
+              TextModelDiffState.error,
+              tx,
+              TextModelDiffChangeReason.textChange,
+            );
+          }
+          this._isInitializing = false;
+        });
+      })
+      .catch(onUnexpectedError);
   }
 
   private ensureUpToDate(): void {

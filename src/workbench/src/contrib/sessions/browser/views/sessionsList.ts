@@ -3174,10 +3174,12 @@ export class SessionsList extends Disposable implements ISessionsList {
           e.element.comparison &&
           e.browserEvent.button === 0
         ) {
-          this.commandService.executeCommand(
-            OPEN_SESSION_COMPARISON_COMMAND_ID,
-            e.element.comparison.id,
-          );
+          this.commandService
+            .executeCommand(
+              OPEN_SESSION_COMPARISON_COMMAND_ID,
+              e.element.comparison.id,
+            )
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -3233,18 +3235,22 @@ export class SessionsList extends Disposable implements ISessionsList {
           element.workspace?.known &&
           this.canOpenWorkspaceEditor()
         ) {
-          this.commandService.executeCommand(
-            EDIT_SESSION_WORKSPACE_COMMAND_ID,
-            element.workspace.uri,
-            "sessionsList" satisfies SessionWorkspaceActionSource,
-          );
+          this.commandService
+            .executeCommand(
+              EDIT_SESSION_WORKSPACE_COMMAND_ID,
+              element.workspace.uri,
+              "sessionsList" satisfies SessionWorkspaceActionSource,
+            )
+            ?.catch(onUnexpectedError);
         } else if (isSessionGroupItem(element) && !element.comparison) {
           if (this.canOpenWorkspaceEditor()) {
-            this.commandService.executeCommand(
-              EDIT_SESSION_GROUP_COMMAND_ID,
-              element.group.id,
-              "sessionsList" satisfies SessionWorkspaceActionSource,
-            );
+            this.commandService
+              .executeCommand(
+                EDIT_SESSION_GROUP_COMMAND_ID,
+                element.group.id,
+                "sessionsList" satisfies SessionWorkspaceActionSource,
+              )
+              ?.catch(onUnexpectedError);
           } else if (this.appearanceCustomization.enabled) {
             this.beginRenameGroup(element.group.id);
           }
@@ -3355,10 +3361,12 @@ export class SessionsList extends Disposable implements ISessionsList {
             !DOM.isMouseEvent(e.browserEvent) ||
             e.browserEvent.button !== 0
           ) {
-            this.commandService.executeCommand(
-              OPEN_SESSION_COMPARISON_COMMAND_ID,
-              element.comparison.id,
-            );
+            this.commandService
+              .executeCommand(
+                OPEN_SESSION_COMPARISON_COMMAND_ID,
+                element.comparison.id,
+              )
+              ?.catch(onUnexpectedError);
           }
           return;
         }
@@ -3408,10 +3416,12 @@ export class SessionsList extends Disposable implements ISessionsList {
           // session, just not focused), so the voice controller would never
           // re-activate it. Ask it to narrate the pending item explicitly.
           if (this.voicePlaybackService.hasPendingResponse(element.resource)) {
-            this.commandService.executeCommand(
-              "_chat.voice.activateSession",
-              element.resource.toString(),
-            );
+            this.commandService
+              .executeCommand(
+                "_chat.voice.activateSession",
+                element.resource.toString(),
+              )
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -3804,7 +3814,8 @@ export class SessionsList extends Disposable implements ISessionsList {
             this.changedWhileHidden = true;
           }
         }
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   /**
@@ -10557,11 +10568,13 @@ export class SessionsList extends Disposable implements ISessionsList {
   }
 
   markRead(session: ISession): void {
-    this._sessionsManagementService.markRead(session);
+    this._sessionsManagementService.markRead(session)?.catch(onUnexpectedError);
   }
 
   markUnread(session: ISession): void {
-    this._sessionsManagementService.markUnread(session);
+    this._sessionsManagementService
+      .markUnread(session)
+      ?.catch(onUnexpectedError);
   }
 
   // -- Archived filtering --

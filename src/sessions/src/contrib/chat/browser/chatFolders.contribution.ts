@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatFolders.css";
 import {
   $,
@@ -384,15 +385,20 @@ export class ChatFoldersContribution
       }
       chatRemovals.add(folder);
       removalsChanged.trigger(undefined);
-      this._removeFolder(chatResource, folder).finally(() => {
-        chatRemovals.delete(folder);
-        if (!chatRemovals.size && removing.get(chatResource) === chatRemovals) {
-          removing.delete(chatResource);
-        }
-        if (!store.isDisposed) {
-          removalsChanged.trigger(undefined);
-        }
-      });
+      this._removeFolder(chatResource, folder)
+        .finally(() => {
+          chatRemovals.delete(folder);
+          if (
+            !chatRemovals.size &&
+            removing.get(chatResource) === chatRemovals
+          ) {
+            removing.delete(chatResource);
+          }
+          if (!store.isDisposed) {
+            removalsChanged.trigger(undefined);
+          }
+        })
+        .catch(onUnexpectedError);
     };
 
     const attachments = widget.inputPart.attachmentsContainerElement;

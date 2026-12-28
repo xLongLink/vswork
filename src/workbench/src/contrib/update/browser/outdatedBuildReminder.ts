@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { equals } from "@vswork/core/common/arrays.js";
@@ -116,16 +117,19 @@ export class OutdatedBuildReminderContribution
     this._register(
       hostService.onDidChangeFocus((focused) => {
         if (focused) {
-          this.showReminderIfDue(buildDate);
+          this.showReminderIfDue(buildDate)?.catch(onUnexpectedError);
         }
       }),
     );
 
-    hostService.hadLastFocus().then((hadLastFocus) => {
-      if (hadLastFocus && !this._store.isDisposed) {
-        this.showReminderIfDue(buildDate);
-      }
-    });
+    hostService
+      .hadLastFocus()
+      .then((hadLastFocus) => {
+        if (hadLastFocus && !this._store.isDisposed) {
+          this.showReminderIfDue(buildDate)?.catch(onUnexpectedError);
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   private async showReminderIfDue(buildDate: number): Promise<void> {

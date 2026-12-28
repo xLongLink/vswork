@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IHostService, IToastOptions, IToastResult } from "../browser/host.js";
 import {
@@ -117,7 +118,7 @@ class WorkbenchHostService extends Disposable implements IHostService {
     this._register(
       this.onDidChangeFocus((focus) => {
         if (focus) {
-          this.clearToasts();
+          this.clearToasts()?.catch(onUnexpectedError);
         }
       }),
     );

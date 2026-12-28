@@ -20,6 +20,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { memoize } from "@vswork/core/common/decorators.js";
 import {
+  onUnexpectedError,
   illegalArgument,
   onUnexpectedExternalError,
 } from "@vswork/core/common/errors.js";
@@ -413,7 +414,7 @@ export class DebugEditorContribution implements IDebugEditorContribution {
     this.registerListeners();
     this.exceptionWidgetVisible =
       CONTEXT_EXCEPTION_WIDGET_VISIBLE.bindTo(contextKeyService);
-    this.toggleExceptionWidget();
+    this.toggleExceptionWidget()?.catch(onUnexpectedError);
   }
 
   private registerListeners(): void {
@@ -478,7 +479,7 @@ export class DebugEditorContribution implements IDebugEditorContribution {
     this.toDispose.push(
       this.editor.onDidChangeModel(async () => {
         this.addDocumentListeners();
-        this.toggleExceptionWidget();
+        this.toggleExceptionWidget()?.catch(onUnexpectedError);
         this.hideHoverWidget();
         this._wordToLineNumbersMap = undefined;
         const stackFrame = this.debugService.getViewModel().focusedStackFrame;
@@ -509,7 +510,7 @@ export class DebugEditorContribution implements IDebugEditorContribution {
     this.toDispose.push(
       this.debugService.onDidChangeState((state: State) => {
         if (state !== State.Stopped) {
-          this.toggleExceptionWidget();
+          this.toggleExceptionWidget()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -705,7 +706,7 @@ export class DebugEditorContribution implements IDebugEditorContribution {
           this.hoverPosition.position,
           false,
           this.hoverPosition.event,
-        );
+        )?.catch(onUnexpectedError);
       }
     }, this.hoverDelay);
     this.toDispose.push(scheduler);
@@ -1044,11 +1045,13 @@ export class DebugEditorContribution implements IDebugEditorContribution {
       ) {
         this.editor.setPosition(position);
         this.instantiationService.invokeFunction((accessor) => {
-          CoreEditingCommands.LineBreakInsert.runEditorCommand(
-            accessor,
-            this.editor,
-            null,
-          );
+          Promise.resolve(
+            CoreEditingCommands.LineBreakInsert.runEditorCommand(
+              accessor,
+              this.editor,
+              null,
+            ),
+          ).catch(onUnexpectedError);
         });
       }
       this.editor.setPosition(position);

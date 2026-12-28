@@ -237,17 +237,19 @@ export class ExtensionHostManager
         return null;
       },
     );
-    this._proxy.then(() => {
-      this._hasStarted = true;
-      initialActivationEvents.forEach((activationEvent) =>
-        this.activateByEvent(activationEvent, ActivationKind.Normal),
-      );
-      this._register(
-        registerLatencyTestProvider({
-          measure: () => this.measure(),
-        }),
-      );
-    });
+    this._proxy
+      .then(() => {
+        this._hasStarted = true;
+        initialActivationEvents.forEach((activationEvent) =>
+          this.activateByEvent(activationEvent, ActivationKind.Normal),
+        );
+        this._register(
+          registerLatencyTestProvider({
+            measure: () => this.measure(),
+          }),
+        );
+      })
+      .catch(errors.onUnexpectedError);
   }
 
   public async disconnect(): Promise<void> {
@@ -896,7 +898,7 @@ registerAction2(
       const measurements = await Promise.all(
         getLatencyTestProviders().map((provider) => provider.measure()),
       );
-      editorService.openEditor({
+      await editorService.openEditor({
         resource: undefined,
         contents: measurements
           .map(MeasureExtHostLatencyAction._print)

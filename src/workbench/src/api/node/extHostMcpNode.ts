@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import { readFile } from "fs/promises";
 import { homedir } from "os";
@@ -47,7 +48,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
     errorOnUserInteraction?: boolean,
   ): void {
     if (launch.type === McpServerTransportType.Stdio) {
-      this.startNodeMpc(id, launch, defaultCwd);
+      this.startNodeMpc(id, launch, defaultCwd)?.catch(onUnexpectedError);
     } else if (launch.type === McpServerTransportType.HTTP) {
       this._sseEventSources.set(
         id,

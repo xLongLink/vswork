@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { IContextMenuProvider } from "../../contextmenu.js";
 import {
   addDisposableListener,
@@ -458,7 +459,7 @@ export class Button extends Disposable implements IButton {
         ),
       );
     } else if (this._hover) {
-      this._hover.update(title);
+      Promise.resolve(this._hover.update(title)).catch(onUnexpectedError);
     }
   }
 

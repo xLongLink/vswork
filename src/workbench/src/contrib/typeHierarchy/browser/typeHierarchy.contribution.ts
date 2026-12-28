@@ -5,7 +5,10 @@
 
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -208,7 +211,7 @@ class TypeHierarchyController implements IEditorContribution {
         }
         if (model) {
           this._sessionDisposables.add(model);
-          this._widget!.showModel(model);
+          this._widget!.showModel(model)?.catch(onUnexpectedError);
         } else {
           this._widget!.showMessage(localize("no.item", "No results"));
         }
@@ -252,12 +255,16 @@ class TypeHierarchyController implements IEditorContribution {
   }
 
   showSupertypes(): void {
-    this._widget?.updateDirection(TypeHierarchyDirection.Supertypes);
+    this._widget
+      ?.updateDirection(TypeHierarchyDirection.Supertypes)
+      ?.catch(onUnexpectedError);
     this._ctxDirection.set(TypeHierarchyDirection.Supertypes);
   }
 
   showSubtypes(): void {
-    this._widget?.updateDirection(TypeHierarchyDirection.Subtypes);
+    this._widget
+      ?.updateDirection(TypeHierarchyDirection.Subtypes)
+      ?.catch(onUnexpectedError);
     this._ctxDirection.set(TypeHierarchyDirection.Subtypes);
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import { getZoomFactor, isChrome } from "../../browser.js";
 import * as dom from "../../dom.js";
 import { FastDomNode, createFastDomNode } from "../../fastDomNode.js";
@@ -658,7 +659,7 @@ export abstract class AbstractScrollableElement extends Widget {
         this._inertialSpeed.X =
           (deltaX < 0 ? -1 : 1) * Math.abs(deltaX) ** 1.02;
         if (startPeriodic) {
-          this._periodicSync();
+          this._periodicSync()?.catch(onUnexpectedError);
         }
       }
 

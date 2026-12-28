@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
@@ -105,9 +106,9 @@ class NotebookViewportContribution
         cell?.getEditState() === CellEditState.Preview &&
         !cell.isInputCollapsed
       ) {
-        (this._notebookEditor as INotebookEditorDelegate).createMarkupPreview(
-          cell,
-        );
+        (this._notebookEditor as INotebookEditorDelegate)
+          .createMarkupPreview(cell)
+          ?.catch(onUnexpectedError);
       } else if (cell?.cellKind === CellKind.Code) {
         this._warmupCodeCell(cell as CodeCellViewModel);
       }
@@ -156,7 +157,9 @@ class NotebookViewportContribution
         source: output,
         mimeType: pickedMimeTypeRenderer.mimeType,
       };
-      this._notebookEditor.createOutput(viewCell, result, 0, true);
+      this._notebookEditor
+        .createOutput(viewCell, result, 0, true)
+        ?.catch(onUnexpectedError);
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { HoverPosition } from "@vswork/core/browser/ui/hover/hoverWidget.js";
@@ -145,14 +146,14 @@ export class ChatPlanWelcome
   ) {
     super();
 
-    this.updateTreatment();
+    this.updateTreatment()?.catch(onUnexpectedError);
     this._register(
       assignmentService.onDidRefetchAssignments(() => this.updateTreatment()),
     );
     this._register(
       configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("experiments.override")) {
-          this.updateTreatment();
+          this.updateTreatment()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -376,7 +377,9 @@ export class ChatPlanWelcome
       name = observableValue<string | undefined>(this, remembered);
       this.organizationNames.set(key, name);
       if (remembered === undefined) {
-        this.resolveOrganizationName(login, key, enterprise, name);
+        this.resolveOrganizationName(login, key, enterprise, name)?.catch(
+          onUnexpectedError,
+        );
       }
     }
     return name;

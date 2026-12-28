@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DefaultURITransformer } from "@vswork/core/common/uriIpc.js";
 import { ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { Server as ChildProcessServer } from "@vswork/core/parts/ipc/node/ipc.cp.js";
@@ -31,7 +32,7 @@ import { timeout } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { markNodeCompileCacheReady } from "@vswork/core/node/nodeCompileCache.js";
 
-startPtyHost();
+startPtyHost()?.catch(onUnexpectedError);
 
 async function startPtyHost() {
   // Parse environment variables

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/explorerviewlet.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { mark } from "@vswork/core/common/performance.js";
@@ -113,7 +114,8 @@ export class ExplorerViewletViewsContribution
             this.registerViews(),
           ),
         );
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private registerViews(): void {

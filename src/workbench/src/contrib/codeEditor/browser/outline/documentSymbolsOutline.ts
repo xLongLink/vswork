@@ -309,7 +309,9 @@ export class DocumentSymbolsOutline implements IOutline<DocumentSymbolItem> {
     this._disposables.add(this._editor.onDidDispose(() => this.dispose()));
 
     // initial load
-    this._createOutline().finally(() => firstLoadBarrier.open());
+    this._createOutline()
+      .finally(() => firstLoadBarrier.open())
+      .catch(onUnexpectedError);
   }
 
   dispose(): void {

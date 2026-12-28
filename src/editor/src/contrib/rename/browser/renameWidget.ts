@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
@@ -577,10 +578,12 @@ export class RenameWidget
 
     const inputResult = new DeferredPromise<RenameWidgetResult | boolean>();
 
-    inputResult.p.finally(() => {
-      disposeOnDone.dispose();
-      this._hide();
-    });
+    inputResult.p
+      .finally(() => {
+        disposeOnDone.dispose();
+        this._hide();
+      })
+      .catch(onUnexpectedError);
 
     this._currentCancelInput = (focusEditor) => {
       this._trace("invoking _currentCancelInput");
@@ -705,7 +708,7 @@ export class RenameWidget
         candidates,
         currentName,
         this._renameCts.token,
-      );
+      )?.catch(onUnexpectedError);
     }
   }
 

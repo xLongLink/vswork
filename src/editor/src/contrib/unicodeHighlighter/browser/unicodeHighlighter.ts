@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { CharCode } from "@vswork/core/common/charCode.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -417,7 +418,8 @@ class DocumentUnicodeHighlighter extends Disposable {
           }
         }
         this._decorations.set(decorations);
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   public getDecorationInfo(
@@ -803,7 +805,7 @@ export class DisableHighlightingInCommentsAction
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
-      this.runAction(configurationService);
+      this.runAction(configurationService)?.catch(onUnexpectedError);
     }
   }
 
@@ -845,7 +847,7 @@ export class DisableHighlightingInStringsAction
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
-      this.runAction(configurationService);
+      this.runAction(configurationService)?.catch(onUnexpectedError);
     }
   }
 
@@ -888,7 +890,7 @@ export class DisableHighlightingOfAmbiguousCharactersAction
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
-      this.runAction(configurationService);
+      this.runAction(configurationService)?.catch(onUnexpectedError);
     }
   }
 
@@ -931,7 +933,7 @@ export class DisableHighlightingOfInvisibleCharactersAction
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
-      this.runAction(configurationService);
+      this.runAction(configurationService)?.catch(onUnexpectedError);
     }
   }
 
@@ -974,7 +976,7 @@ export class DisableHighlightingOfNonBasicAsciiCharactersAction
   ): Promise<void> {
     const configurationService = accessor.get(IConfigurationService);
     if (configurationService) {
-      this.runAction(configurationService);
+      this.runAction(configurationService)?.catch(onUnexpectedError);
     }
   }
 
@@ -1049,7 +1051,9 @@ export class ShowExcludeOptions extends Action2 {
             locale,
           ),
           run: async () => {
-            excludeLocaleFromBeingHighlighted(configurationService, [locale]);
+            excludeLocaleFromBeingHighlighted(configurationService, [
+              locale,
+            ])?.catch(onUnexpectedError);
           },
         });
       }

@@ -11,6 +11,7 @@ import {
 } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -336,7 +337,7 @@ export class QuickChat extends Disposable {
   }
 
   show(): void {
-    this.initializeModel();
+    this.initializeModel()?.catch(onUnexpectedError);
     this.widget.setVisible(true);
     // If the mutable disposable is set, then we are keeping the existing scroll position
     // so we should not update the layout.
@@ -422,7 +423,7 @@ export class QuickChat extends Disposable {
     );
     this.widget.setVisible(true);
     this.widget.setDynamicChatTreeItemLayout(2, this.maxHeight);
-    this.initializeModel();
+    this.initializeModel()?.catch(onUnexpectedError);
     this.sash = this._register(
       new Sash(
         parent,

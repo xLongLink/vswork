@@ -767,12 +767,14 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
           });
 
         const restoringSession = this.restoringSession;
-        restoringSession.finally(() => {
-          if (this.restoringSession === restoringSession) {
-            this.restoringSession = undefined;
-            this.sessionsLayoutScheduler?.schedule();
-          }
-        });
+        restoringSession
+          .finally(() => {
+            if (this.restoringSession === restoringSession) {
+              this.restoringSession = undefined;
+              this.sessionsLayoutScheduler?.schedule();
+            }
+          })
+          .catch(onUnexpectedError);
       }
     }
 
@@ -1766,10 +1768,12 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
     }
 
     if (options.updateConfiguration) {
-      this.configurationService.updateValue(
-        ChatConfiguration.ChatViewSessionsOrientation,
-        validatedOrientation,
-      );
+      this.configurationService
+        .updateValue(
+          ChatConfiguration.ChatViewSessionsOrientation,
+          validatedOrientation,
+        )
+        ?.catch(onUnexpectedError);
     }
 
     if (options.layout) {
@@ -2281,7 +2285,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
             currentSessionResource &&
             isEqual(currentSessionResource, e.resource)
           ) {
-            this.clear();
+            this.clear()?.catch(onUnexpectedError);
           }
         }
       }),
@@ -2305,7 +2309,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
           sessionType !== localChatSessionType &&
           !this.chatSessionsService.getChatSessionContribution(sessionType)
         ) {
-          this.clear();
+          this.clear()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2416,12 +2420,14 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
       }
     });
     const restoringSession = this.restoringSession;
-    restoringSession.finally(() => {
-      if (this.restoringSession === restoringSession) {
-        this.restoringSession = undefined;
-        this.sessionsLayoutScheduler?.schedule();
-      }
-    });
+    restoringSession
+      .finally(() => {
+        if (this.restoringSession === restoringSession) {
+          this.restoringSession = undefined;
+          this.sessionsLayoutScheduler?.schedule();
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _applyModel(token: CancellationToken): Promise<void> {
@@ -3353,16 +3359,18 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
         this.sessionsViewerOrientation ===
         AgentSessionsViewerOrientation.SideBySide
       ) {
-        updatePromise.then((didUpdate) => {
-          if (!didUpdate) {
-            return;
-          }
+        updatePromise
+          .then((didUpdate) => {
+            if (!didUpdate) {
+              return;
+            }
 
-          const sessionResource = this._widget?.viewModel?.sessionResource;
-          if (sessionResource) {
-            this.sessionsControl?.reveal(sessionResource);
-          }
-        });
+            const sessionResource = this._widget?.viewModel?.sessionResource;
+            if (sessionResource) {
+              this.sessionsControl?.reveal(sessionResource);
+            }
+          })
+          .catch(onUnexpectedError);
       }
     }
 

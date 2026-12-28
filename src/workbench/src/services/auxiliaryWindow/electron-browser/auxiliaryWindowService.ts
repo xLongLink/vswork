@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   InstantiationType,
@@ -84,7 +85,7 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
       this.handleMaximizedState();
     }
 
-    this.handleFullScreenState();
+    this.handleFullScreenState()?.catch(onUnexpectedError);
     this.handleAlwaysOnTopState();
   }
 
@@ -93,7 +94,7 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
       this.maximized = await this.nativeHostService.isMaximized({
         targetWindowId: this.window.vscodeWindowId,
       });
-    })();
+    })().catch(onUnexpectedError);
 
     this._register(
       this.nativeHostService.onDidMaximizeWindow((windowId) => {
@@ -117,7 +118,7 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
       this.alwaysOnTop = await this.nativeHostService.isWindowAlwaysOnTop({
         targetWindowId: this.window.vscodeWindowId,
       });
-    })();
+    })().catch(onUnexpectedError);
 
     this._register(
       this.nativeHostService.onDidChangeWindowAlwaysOnTop(
@@ -175,9 +176,11 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
     );
     if (confirmed) {
       this.skipUnloadConfirmation = true;
-      this.nativeHostService.closeWindow({
-        targetWindowId: this.window.vscodeWindowId,
-      });
+      this.nativeHostService
+        .closeWindow({
+          targetWindowId: this.window.vscodeWindowId,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

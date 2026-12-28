@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { sequence } from "@vswork/core/common/async.js";
 import {
@@ -174,14 +175,14 @@ export class ConfigurationManager implements IConfigurationManager {
         previousSelectedName,
         undefined,
         dynamicConfig,
-      );
+      )?.catch(onUnexpectedError);
     } else if (this.launches.length > 0) {
       this.selectConfiguration(
         undefined,
         previousSelectedName,
         undefined,
         dynamicConfig,
-      );
+      )?.catch(onUnexpectedError);
     }
     this.resolveTargetOperatingSystem();
   }
@@ -568,7 +569,7 @@ export class ConfigurationManager implements IConfigurationManager {
       this.selectedType === type &&
       this.selectedDynamic
     ) {
-      this.selectConfiguration(undefined, undefined);
+      this.selectConfiguration(undefined, undefined)?.catch(onUnexpectedError);
     } else {
       this._onDidSelectConfigurationName.fire();
     }
@@ -591,7 +592,7 @@ export class ConfigurationManager implements IConfigurationManager {
         this.contextService.onDidChangeWorkbenchState,
       )(() => {
         this.initLaunches();
-        this.selectConfiguration(undefined);
+        this.selectConfiguration(undefined)?.catch(onUnexpectedError);
         this.setCompoundSchemaValues();
       }),
     );
@@ -645,7 +646,7 @@ export class ConfigurationManager implements IConfigurationManager {
       this.selectedLaunch &&
       this.launches.indexOf(this.selectedLaunch) === -1
     ) {
-      this.selectConfiguration(undefined);
+      this.selectConfiguration(undefined)?.catch(onUnexpectedError);
     }
   }
 

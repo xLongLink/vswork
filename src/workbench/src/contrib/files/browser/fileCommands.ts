@@ -95,7 +95,10 @@ import { ICodeEditorService } from "@vswork/editor/browser/services/codeEditorSe
 import { EmbeddedCodeEditorWidget } from "@vswork/editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js";
 import { ITextFileService } from "../../../services/textfile/common/textfiles.js";
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { EditorOpenSource } from "@vswork/platform/editor/common/editor.js";
 import { hash } from "@vswork/core/common/hash.js";
@@ -163,7 +166,7 @@ export const openWindowCommand = (
       return openable;
     });
 
-    hostService.openWindow(toOpen, options);
+    hostService.openWindow(toOpen, options)?.catch(onUnexpectedError);
   }
 };
 
@@ -172,7 +175,7 @@ export const newWindowCommand = (
   options?: IOpenEmptyWindowOptions,
 ) => {
   const hostService = accessor.get(IHostService);
-  hostService.openWindow(options);
+  hostService.openWindow(options)?.catch(onUnexpectedError);
 };
 
 // Command registration
@@ -391,11 +394,13 @@ CommandsRegistry.registerCommand({
       accessor.get(IListService),
     );
     if (globalResourceToCompare && rightResource) {
-      editorService.openEditor({
-        original: { resource: globalResourceToCompare },
-        modified: { resource: rightResource },
-        options: { pinned: true },
-      });
+      editorService
+        .openEditor({
+          original: { resource: globalResourceToCompare },
+          modified: { resource: rightResource },
+          options: { pinned: true },
+        })
+        ?.catch(onUnexpectedError);
     }
   },
 });

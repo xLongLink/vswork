@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { ICommandHandler } from "@vswork/platform/commands/common/commands.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -327,7 +328,7 @@ registerAction2(
     async run(accessor: ServicesAccessor, ...args: unknown[]) {
       const searchView = getSearchView(accessor.get(IViewsService));
       if (searchView) {
-        searchView.requestAIResults();
+        searchView.requestAIResults()?.catch(onUnexpectedError);
       }
     }
   },
@@ -376,7 +377,7 @@ export async function forcedExpandRecursively(
       if (isSearchResult(child.element)) {
         throw Error("SearchResult should not be a child of a RenderableMatch");
       }
-      forcedExpandRecursively(viewer, child.element);
+      forcedExpandRecursively(viewer, child.element)?.catch(onUnexpectedError);
     }
   }
 }

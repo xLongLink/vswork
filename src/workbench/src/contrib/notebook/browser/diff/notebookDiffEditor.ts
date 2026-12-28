@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IStorageService } from "@vswork/platform/storage/common/storage.js";
@@ -450,12 +451,14 @@ export class NotebookTextDiffEditor
         this._lastLayoutProperties?.dimension,
         this._lastLayoutProperties?.position,
       );
-      this.inlineDiffWidget?.show(
-        this.input as NotebookDiffEditorInput,
-        this._model?.modified.notebook,
-        this._model?.original.notebook,
-        this._options as INotebookEditorOptions | undefined,
-      );
+      this.inlineDiffWidget
+        ?.show(
+          this.input as NotebookDiffEditorInput,
+          this._model?.modified.notebook,
+          this._model?.original.notebook,
+          this._options as INotebookEditorOptions | undefined,
+        )
+        ?.catch(onUnexpectedError);
     } else {
       this.layout(
         this._lastLayoutProperties?.dimension,
@@ -465,7 +468,9 @@ export class NotebookTextDiffEditor
     }
 
     this._layoutCancellationTokenSource = new CancellationTokenSource();
-    this.updateLayout(this._layoutCancellationTokenSource.token);
+    this.updateLayout(this._layoutCancellationTokenSource.token)?.catch(
+      onUnexpectedError,
+    );
   }
 
   protected createEditor(parent: HTMLElement): void {
@@ -735,12 +740,9 @@ export class NotebookTextDiffEditor
 
     if (this._inlineView) {
       this._listViewContainer.style.display = "none";
-      this.inlineDiffWidget?.show(
-        input,
-        model.modified.notebook,
-        model.original.notebook,
-        options,
-      );
+      this.inlineDiffWidget
+        ?.show(input, model.modified.notebook, model.original.notebook, options)
+        ?.catch(onUnexpectedError);
     } else {
       this._listViewContainer.style.display = "block";
       this.inlineDiffWidget?.hide();
@@ -763,7 +765,9 @@ export class NotebookTextDiffEditor
         if (this._model !== null && this.editorService.activeEditor !== input) {
           this._layoutCancellationTokenSource?.dispose();
           this._layoutCancellationTokenSource = new CancellationTokenSource();
-          this.updateLayout(this._layoutCancellationTokenSource.token);
+          this.updateLayout(this._layoutCancellationTokenSource.token)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );
@@ -977,7 +981,7 @@ export class NotebookTextDiffEditor
       "afterbegin",
       this._modifiedWebview.element,
     );
-    this._modifiedWebview.createWebview(this.window);
+    this._modifiedWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._modifiedWebview.element.style.width = `calc(50% - 16px)`;
     this._modifiedWebview.element.style.left = `calc(50%)`;
   }
@@ -1018,7 +1022,7 @@ export class NotebookTextDiffEditor
       "afterbegin",
       this._originalWebview.element,
     );
-    this._originalWebview.createWebview(this.window);
+    this._originalWebview.createWebview(this.window)?.catch(onUnexpectedError);
     this._originalWebview.element.style.width = `calc(50% - 16px)`;
     this._originalWebview.element.style.left = `16px`;
   }
@@ -1267,55 +1271,57 @@ export class NotebookTextDiffEditor
     getOffset: () => number,
     diffSide: DiffSide,
   ): void {
-    this._insetModifyQueueByOutputId.queue(
-      output.source.model.outputId +
-        (diffSide === DiffSide.Modified ? "-right" : "left"),
-      async () => {
-        const activeWebview =
-          diffSide === DiffSide.Modified
-            ? this._modifiedWebview
-            : this._originalWebview;
-        if (!activeWebview) {
-          return;
-        }
+    this._insetModifyQueueByOutputId
+      .queue(
+        output.source.model.outputId +
+          (diffSide === DiffSide.Modified ? "-right" : "left"),
+        async () => {
+          const activeWebview =
+            diffSide === DiffSide.Modified
+              ? this._modifiedWebview
+              : this._originalWebview;
+          if (!activeWebview) {
+            return;
+          }
 
-        if (!activeWebview.insetMapping.has(output.source)) {
-          const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
-          activeWebview.createOutput(
-            {
-              diffElement: cellDiffViewModel,
-              cellHandle: cellViewModel.handle,
-              cellId: cellViewModel.id,
-              cellUri: cellViewModel.uri,
-            },
-            output,
-            cellTop,
-            getOffset(),
-          );
-        } else {
-          const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
-          const outputIndex = cellViewModel.outputsViewModels.indexOf(
-            output.source,
-          );
-          const outputOffset = cellDiffViewModel.getOutputOffsetInCell(
-            diffSide,
-            outputIndex,
-          );
-          activeWebview.updateScrollTops(
-            [
+          if (!activeWebview.insetMapping.has(output.source)) {
+            const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
+            activeWebview.createOutput(
               {
-                cell: cellViewModel,
-                output: output.source,
-                cellTop,
-                outputOffset,
-                forceDisplay: true,
+                diffElement: cellDiffViewModel,
+                cellHandle: cellViewModel.handle,
+                cellId: cellViewModel.id,
+                cellUri: cellViewModel.uri,
               },
-            ],
-            [],
-          );
-        }
-      },
-    );
+              output,
+              cellTop,
+              getOffset(),
+            );
+          } else {
+            const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
+            const outputIndex = cellViewModel.outputsViewModels.indexOf(
+              output.source,
+            );
+            const outputOffset = cellDiffViewModel.getOutputOffsetInCell(
+              diffSide,
+              outputIndex,
+            );
+            activeWebview.updateScrollTops(
+              [
+                {
+                  cell: cellViewModel,
+                  output: output.source,
+                  cellTop,
+                  outputOffset,
+                  forceDisplay: true,
+                },
+              ],
+              [],
+            );
+          }
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   updateMarkupCellHeight() {
@@ -1336,25 +1342,27 @@ export class NotebookTextDiffEditor
     displayOutput: ICellOutputViewModel,
     diffSide: DiffSide,
   ) {
-    this._insetModifyQueueByOutputId.queue(
-      displayOutput.model.outputId +
-        (diffSide === DiffSide.Modified ? "-right" : "left"),
-      async () => {
-        const activeWebview =
-          diffSide === DiffSide.Modified
-            ? this._modifiedWebview
-            : this._originalWebview;
-        if (!activeWebview) {
-          return;
-        }
+    this._insetModifyQueueByOutputId
+      .queue(
+        displayOutput.model.outputId +
+          (diffSide === DiffSide.Modified ? "-right" : "left"),
+        async () => {
+          const activeWebview =
+            diffSide === DiffSide.Modified
+              ? this._modifiedWebview
+              : this._originalWebview;
+          if (!activeWebview) {
+            return;
+          }
 
-        if (!activeWebview.insetMapping.has(displayOutput)) {
-          return;
-        }
+          if (!activeWebview.insetMapping.has(displayOutput)) {
+            return;
+          }
 
-        activeWebview.removeInsets([displayOutput]);
-      },
-    );
+          activeWebview.removeInsets([displayOutput]);
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   showInset(
@@ -1363,43 +1371,45 @@ export class NotebookTextDiffEditor
     displayOutput: ICellOutputViewModel,
     diffSide: DiffSide,
   ) {
-    this._insetModifyQueueByOutputId.queue(
-      displayOutput.model.outputId +
-        (diffSide === DiffSide.Modified ? "-right" : "left"),
-      async () => {
-        const activeWebview =
-          diffSide === DiffSide.Modified
-            ? this._modifiedWebview
-            : this._originalWebview;
-        if (!activeWebview) {
-          return;
-        }
+    this._insetModifyQueueByOutputId
+      .queue(
+        displayOutput.model.outputId +
+          (diffSide === DiffSide.Modified ? "-right" : "left"),
+        async () => {
+          const activeWebview =
+            diffSide === DiffSide.Modified
+              ? this._modifiedWebview
+              : this._originalWebview;
+          if (!activeWebview) {
+            return;
+          }
 
-        if (!activeWebview.insetMapping.has(displayOutput)) {
-          return;
-        }
+          if (!activeWebview.insetMapping.has(displayOutput)) {
+            return;
+          }
 
-        const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
-        const outputIndex =
-          cellViewModel.outputsViewModels.indexOf(displayOutput);
-        const outputOffset = cellDiffViewModel.getOutputOffsetInCell(
-          diffSide,
-          outputIndex,
-        );
-        activeWebview.updateScrollTops(
-          [
-            {
-              cell: cellViewModel,
-              output: displayOutput,
-              cellTop,
-              outputOffset,
-              forceDisplay: true,
-            },
-          ],
-          [],
-        );
-      },
-    );
+          const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
+          const outputIndex =
+            cellViewModel.outputsViewModels.indexOf(displayOutput);
+          const outputOffset = cellDiffViewModel.getOutputOffsetInCell(
+            diffSide,
+            outputIndex,
+          );
+          activeWebview.updateScrollTops(
+            [
+              {
+                cell: cellViewModel,
+                output: displayOutput,
+                cellTop,
+                outputOffset,
+                forceDisplay: true,
+              },
+            ],
+            [],
+          );
+        },
+      )
+      ?.catch(onUnexpectedError);
   }
 
   hideInset(

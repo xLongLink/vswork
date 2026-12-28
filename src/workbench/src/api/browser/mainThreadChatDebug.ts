@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -65,7 +66,9 @@ export class MainThreadChatDebug
     this._coreEventForwarder.value = this._chatDebugService.onDidAddEvent(
       (event) => {
         if (this._chatDebugService.isCoreEvent(event)) {
-          this._proxy.$onCoreDebugEvent(this._serializeEvent(event));
+          this._proxy
+            .$onCoreDebugEvent(this._serializeEvent(event))
+            ?.catch(onUnexpectedError);
         }
       },
     );

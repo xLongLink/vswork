@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   isEmptyPattern,
   parse,
@@ -2946,7 +2947,9 @@ export class PromptValidator {
                 ),
               );
             } else {
-              this.validateAgentValue(prop.value, report);
+              this.validateAgentValue(prop.value, report)?.catch(
+                onUnexpectedError,
+              );
             }
             break;
           case "prompt":

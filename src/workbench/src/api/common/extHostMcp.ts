@@ -14,7 +14,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -268,7 +271,8 @@ export class ExtHostMcpService
     this._sseEventSources
       .get(id)
       ?.close()
-      .then(() => this._didClose(id));
+      .then(() => this._didClose(id))
+      ?.catch(onUnexpectedError);
   }
 
   private _didClose(id: number) {
@@ -276,7 +280,7 @@ export class ExtHostMcpService
   }
 
   $sendMessage(id: number, message: string): void {
-    this._sseEventSources.get(id)?.send(message);
+    this._sseEventSources.get(id)?.send(message)?.catch(onUnexpectedError);
   }
 
   async $waitForInitialCollectionProviders(): Promise<void> {
@@ -663,7 +667,7 @@ export class McpHTTPHandle extends Disposable {
         LogLevel.Info,
         `${res.status} status sending message to ${this._launch.uri}, will attempt to fall back to legacy SSE`,
       );
-      this._sseFallbackWithMessage(message);
+      this._sseFallbackWithMessage(message)?.catch(onUnexpectedError);
       return;
     }
 
@@ -690,7 +694,7 @@ export class McpHTTPHandle extends Disposable {
       this._mode = { value: HttpMode.Http, sessionId: undefined };
     }
     if (wasUnknown) {
-      this._attachStreamableBackchannel();
+      this._attachStreamableBackchannel()?.catch(onUnexpectedError);
     }
 
     await this._handleSuccessfulStreamableHttp(res, message);
@@ -727,7 +731,7 @@ export class McpHTTPHandle extends Disposable {
             LogLevel.Warning,
             `Received SSE endpoint from a POST to ${this._launch.uri}, will fall back to legacy SSE`,
           );
-          this._sseFallbackWithMessage(message);
+          this._sseFallbackWithMessage(message)?.catch(onUnexpectedError);
           throw new CancellationError(); // just to end the SSE stream
         }
       });

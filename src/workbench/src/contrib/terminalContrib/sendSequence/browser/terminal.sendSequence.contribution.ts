@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isIOS, isMacintosh, isWindows } from "@vswork/core/common/platform.js";
@@ -107,7 +108,7 @@ export const terminalSendSequenceCommand = async (
       lastActiveWorkspaceRoot,
       text,
     );
-    instance.sendText(resolvedText, false);
+    instance.sendText(resolvedText, false)?.catch(onUnexpectedError);
   }
 };
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { createDecorator } from "../../instantiation/common/instantiation.js";
@@ -65,7 +66,7 @@ export class UserDataSyncAccountService
           this.wasTokenFailed,
           code,
         );
-        this.updateAccount(undefined);
+        this.updateAccount(undefined)?.catch(onUnexpectedError);
         if (code === UserDataSyncErrorCode.Forbidden) {
           this._onTokenFailed.fire(true /*bail out immediately*/);
         } else {

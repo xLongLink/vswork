@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import {
   asGitHubAccount,
@@ -180,27 +181,37 @@ export class AccountPolicyService
     this.nativeManagedSettingsService = nativeManagedSettingsService;
     this.fileManagedSettingsService = fileManagedSettingsService;
 
-    this._updatePolicyDefinitions(this.policyDefinitions);
+    this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+      onUnexpectedError,
+    );
     this._register(
       this.defaultAccountService.onDidChangePolicyData(() => {
-        this._updatePolicyDefinitions(this.policyDefinitions);
+        this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
     this._register(
       this.defaultAccountService.onDidChangeDefaultAccount(() => {
-        this._updatePolicyDefinitions(this.policyDefinitions);
+        this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
     this._register(
       this.defaultAccountService.onDidChangeManagedSettingsFreshness(() => {
-        this._updatePolicyDefinitions(this.policyDefinitions);
+        this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+          onUnexpectedError,
+        );
       }),
     );
     if (this.managedPolicyReader) {
       this._register(
         this.managedPolicyReader.onDidChange((names) => {
           if (names.includes(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME)) {
-            this._updatePolicyDefinitions(this.policyDefinitions);
+            this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+              onUnexpectedError,
+            );
           }
         }),
       );
@@ -208,14 +219,18 @@ export class AccountPolicyService
     if (this.nativeManagedSettingsService) {
       this._register(
         this.nativeManagedSettingsService.onDidChangeManagedSettings(() => {
-          this._updatePolicyDefinitions(this.policyDefinitions);
+          this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+            onUnexpectedError,
+          );
         }),
       );
     }
     if (this.fileManagedSettingsService) {
       this._register(
         this.fileManagedSettingsService.onDidChangeRawManagedSettings(() => {
-          this._updatePolicyDefinitions(this.policyDefinitions);
+          this._updatePolicyDefinitions(this.policyDefinitions)?.catch(
+            onUnexpectedError,
+          );
         }),
       );
     }

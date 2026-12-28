@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IAgentFeedbackService } from "../agentFeedback.js";
@@ -42,7 +43,7 @@ export class AgentFeedbackAttachmentContribution extends Disposable {
         if (this._isAgentHostSession(e.sessionResource)) {
           return;
         }
-        this._updateAttachment(e.sessionResource);
+        this._updateAttachment(e.sessionResource)?.catch(onUnexpectedError);
         this._ensureAcceptListener(e.sessionResource);
       }),
     );

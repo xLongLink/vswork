@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   Disposable,
@@ -177,7 +178,7 @@ export class TipEligibilityTracker extends Disposable {
       if (tip.excludeWhenPromptFilesExist!.excludeUntilChecked) {
         this._excludedByFiles.add(tip.id);
       }
-      this._checkForPromptFiles(tip);
+      this._checkForPromptFiles(tip)?.catch(onUnexpectedError);
     }
 
     // Re-check agent file exclusions when custom agents change (covers late discovery)
@@ -187,7 +188,7 @@ export class TipEligibilityTracker extends Disposable {
           if (
             tip.excludeWhenPromptFilesExist!.promptType === PromptsType.agent
           ) {
-            this._checkForPromptFiles(tip);
+            this._checkForPromptFiles(tip)?.catch(onUnexpectedError);
           }
         }
       }),
@@ -302,7 +303,7 @@ export class TipEligibilityTracker extends Disposable {
       if (tip.excludeWhenPromptFilesExist!.excludeUntilChecked) {
         this._excludedByFiles.add(tip.id);
       }
-      this._checkForPromptFiles(tip);
+      this._checkForPromptFiles(tip)?.catch(onUnexpectedError);
     }
   }
 

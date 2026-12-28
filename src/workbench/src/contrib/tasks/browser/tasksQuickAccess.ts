@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   IQuickPickSeparator,
@@ -98,9 +99,11 @@ export class TasksQuickAccessProvider extends PickerQuickAccessProvider<IPickerQ
           return TriggerAction.REFRESH_PICKER;
         } else {
           if (ContributedTask.is(task)) {
-            this._taskService.customize(task, undefined, true);
+            this._taskService
+              .customize(task, undefined, true)
+              ?.catch(onUnexpectedError);
           } else if (CustomTask.is(task)) {
-            this._taskService.openConfig(task);
+            this._taskService.openConfig(task)?.catch(onUnexpectedError);
           }
           return TriggerAction.CLOSE_PICKER;
         }
@@ -114,12 +117,16 @@ export class TasksQuickAccessProvider extends PickerQuickAccessProvider<IPickerQ
             task,
           );
           if (showResult) {
-            this._taskService.run(showResult, { attachProblemMatcher: true });
+            this._taskService
+              .run(showResult, { attachProblemMatcher: true })
+              ?.catch(onUnexpectedError);
           }
         } else {
-          this._taskService.run(await this._toTask(task), {
-            attachProblemMatcher: true,
-          });
+          this._taskService
+            .run(await this._toTask(task), {
+              attachProblemMatcher: true,
+            })
+            ?.catch(onUnexpectedError);
         }
       };
 

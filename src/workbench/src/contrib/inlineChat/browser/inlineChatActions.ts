@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
@@ -397,7 +398,9 @@ export class FixDiagnosticsAction extends AbstractInlineChatAction {
     _editor: ICodeEditor,
     ..._args: unknown[]
   ): void {
-    ctrl.run({ autoSend: true, attachDiagnostics: true });
+    ctrl
+      .run({ autoSend: true, attachDiagnostics: true })
+      ?.catch(onUnexpectedError);
   }
 }
 

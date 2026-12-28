@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isSafari, isWebkitWebView } from "@vswork/core/browser/browser.js";
 import {
   $,
@@ -146,7 +147,9 @@ export class BrowserClipboardService
         this.webKitPendingClipboardWritePromise &&
         !this.webKitPendingClipboardWritePromise.isSettled
       ) {
-        this.webKitPendingClipboardWritePromise.cancel();
+        this.webKitPendingClipboardWritePromise
+          .cancel()
+          ?.catch(onUnexpectedError);
       }
       this.webKitPendingClipboardWritePromise = currentWritePromise;
 

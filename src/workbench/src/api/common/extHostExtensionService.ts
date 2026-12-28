@@ -338,11 +338,13 @@ export abstract class AbstractExtHostExtensionService
             error: Error,
             missingExtensionDependency: MissingExtensionDependency | null,
           ): void => {
-            this._mainThreadExtensionsProxy.$onExtensionActivationError(
-              extensionId,
-              errors.transformErrorForSerialization(error),
-              missingExtensionDependency,
-            );
+            this._mainThreadExtensionsProxy
+              .$onExtensionActivationError(
+                extensionId,
+                errors.transformErrorForSerialization(error),
+                missingExtensionDependency,
+              )
+              ?.catch(errors.onUnexpectedError);
           },
 
           actualActivateExtension: async (
@@ -390,7 +392,7 @@ export abstract class AbstractExtHostExtensionService
       this._readyToStartExtensionHost.open();
 
       if (this._initData.autoStart) {
-        this._startExtensionHost();
+        this._startExtensionHost()?.catch(errors.onUnexpectedError);
       }
     } catch (err) {
       errors.onUnexpectedError(err);
@@ -443,8 +445,8 @@ export abstract class AbstractExtHostExtensionService
     });
 
     // Give extensions at most 5 seconds to wrap up their lock tasks and any async deactivate, then exit
-    Promise.race([this._getTerminationBudget(), extensionsDeactivated]).finally(
-      () => {
+    Promise.race([this._getTerminationBudget(), extensionsDeactivated])
+      .finally(() => {
         if (this._hostUtils.pid) {
           this._logService.info(
             `Extension host with pid ${this._hostUtils.pid} exiting with code ${code}`,
@@ -455,8 +457,8 @@ export abstract class AbstractExtHostExtensionService
         this._logService.flush();
         this._logService.dispose();
         this._hostUtils.exit(code);
-      },
-    );
+      })
+      .catch(errors.onUnexpectedError);
   }
 
   /**
@@ -663,9 +665,9 @@ export abstract class AbstractExtHostExtensionService
     } else {
       // remote extension host process
       // do not wait for renderer confirmation
-      this._mainThreadExtensionsProxy.$onWillActivateExtension(
-        extensionDescription.identifier,
-      );
+      this._mainThreadExtensionsProxy
+        .$onWillActivateExtension(extensionDescription.identifier)
+        ?.catch(errors.onUnexpectedError);
     }
     return this._doActivateExtension(extensionDescription, reason).then(
       (activatedExtension) => {
@@ -1059,30 +1061,33 @@ export abstract class AbstractExtHostExtensionService
 
   private _activateAllStartupFinished(): void {
     // startup is considered finished
-    this._mainThreadExtensionsProxy.$setPerformanceMarks(
-      performance.getMarks(),
-    );
+    this._mainThreadExtensionsProxy
+      .$setPerformanceMarks(performance.getMarks())
+      ?.catch(errors.onUnexpectedError);
 
-    this._extHostConfiguration.getConfigProvider().then((configProvider) => {
-      const shouldDeferActivation = configProvider
-        .getConfiguration("extensions.experimental")
-        .get<boolean>("deferredStartupFinishedActivation");
-      const allExtensionDescriptions =
-        this._myRegistry.getAllExtensionDescriptions();
-      if (shouldDeferActivation) {
-        this._activateAllStartupFinishedDeferred(allExtensionDescriptions);
-      } else {
-        for (const desc of allExtensionDescriptions) {
-          if (desc.activationEvents) {
-            for (const activationEvent of desc.activationEvents) {
-              if (activationEvent === "onStartupFinished") {
-                this._activateOneStartupFinished(desc, activationEvent);
+    this._extHostConfiguration
+      .getConfigProvider()
+      .then((configProvider) => {
+        const shouldDeferActivation = configProvider
+          .getConfiguration("extensions.experimental")
+          .get<boolean>("deferredStartupFinishedActivation");
+        const allExtensionDescriptions =
+          this._myRegistry.getAllExtensionDescriptions();
+        if (shouldDeferActivation) {
+          this._activateAllStartupFinishedDeferred(allExtensionDescriptions);
+        } else {
+          for (const desc of allExtensionDescriptions) {
+            if (desc.activationEvents) {
+              for (const activationEvent of desc.activationEvents) {
+                if (activationEvent === "onStartupFinished") {
+                  this._activateOneStartupFinished(desc, activationEvent);
+                }
               }
             }
           }
         }
-      }
-    });
+      })
+      .catch(errors.onUnexpectedError);
   }
 
   // Handle "eager" activation extensions
@@ -1112,9 +1117,11 @@ export abstract class AbstractExtHostExtensionService
       workspaceContainsActivation,
     ]).then(() => {});
 
-    Promise.race([eagerExtensionsActivation, timeout(10000)]).then(() => {
-      this._activateAllStartupFinished();
-    });
+    Promise.race([eagerExtensionsActivation, timeout(10000)])
+      .then(() => {
+        this._activateAllStartupFinished();
+      })
+      .catch(errors.onUnexpectedError);
 
     return eagerExtensionsActivation;
   }

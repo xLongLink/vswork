@@ -205,14 +205,14 @@ export abstract class BaseWatcher extends Disposable implements IWatcher {
 
     this.updateWatchers(
       true /* delay this call as we might accumulate many failing watch requests on startup */,
-    );
+    )?.catch(onUnexpectedError);
   }
 
   private resumeWatchRequest(request: ISuspendedWatchRequest): void {
     this.suspendedWatchRequests.deleteAndDispose(request.id);
     this.suspendedWatchRequestsWithPolling.delete(request.id);
 
-    this.updateWatchers(false);
+    this.updateWatchers(false)?.catch(onUnexpectedError);
   }
 
   private monitorSuspendedWatchRequest(

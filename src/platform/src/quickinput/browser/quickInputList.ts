@@ -43,7 +43,10 @@ import {
 } from "@vswork/core/common/async.js";
 import { compareAnything } from "@vswork/core/common/comparers.js";
 import { memoize } from "@vswork/core/common/decorators.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   Emitter,
   Event,
@@ -1618,30 +1621,34 @@ export class QuickInputList extends Disposable {
         break;
       }
       case QuickPickFocus.NextPage:
-        this._tree.focusNextPage(undefined, (e) => {
-          if (!(e.element instanceof QuickPickItemElement)) {
-            return false;
-          }
-          this._tree.reveal(e.element);
-          return true;
-        });
+        this._tree
+          .focusNextPage(undefined, (e) => {
+            if (!(e.element instanceof QuickPickItemElement)) {
+              return false;
+            }
+            this._tree.reveal(e.element);
+            return true;
+          })
+          ?.catch(onUnexpectedError);
         break;
       case QuickPickFocus.PreviousPage:
-        this._tree.focusPreviousPage(undefined, (e) => {
-          if (!(e.element instanceof QuickPickItemElement)) {
-            return false;
-          }
-          const parent = this._tree.getParentElement(e.element);
-          if (
-            parent === null ||
-            this._getFirstVisibleItem(parent) !== e.element
-          ) {
-            this._tree.reveal(e.element);
-          } else {
-            this._tree.reveal(parent);
-          }
-          return true;
-        });
+        this._tree
+          .focusPreviousPage(undefined, (e) => {
+            if (!(e.element instanceof QuickPickItemElement)) {
+              return false;
+            }
+            const parent = this._tree.getParentElement(e.element);
+            if (
+              parent === null ||
+              this._getFirstVisibleItem(parent) !== e.element
+            ) {
+              this._tree.reveal(e.element);
+            } else {
+              this._tree.reveal(parent);
+            }
+            return true;
+          })
+          ?.catch(onUnexpectedError);
         break;
       case QuickPickFocus.NextSeparator:
       case QuickPickFocus.PreviousSeparator: {

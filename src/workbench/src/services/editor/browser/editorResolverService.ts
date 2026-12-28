@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { distinct, insert } from "@vswork/core/common/arrays.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, PauseableEmitter } from "@vswork/core/common/event.js";
@@ -1164,7 +1165,9 @@ export class EditorResolverService
       this.getAllUserAssociationsForSetting(settingId),
     );
     newSettingObject[globPattern] = editorID;
-    this.configurationService.updateValue(settingId, newSettingObject);
+    this.configurationService
+      .updateValue(settingId, newSettingObject)
+      ?.catch(onUnexpectedError);
   }
 
   private getDefaultEditorIdAfterRemovingAssociation(
@@ -1274,10 +1277,12 @@ export class EditorResolverService
     ) {
       return;
     }
-    this.configurationService.updateValue(
-      settingId,
-      this.toEditorAssociationSetting(currentAssociations, globPattern),
-    );
+    this.configurationService
+      .updateValue(
+        settingId,
+        this.toEditorAssociationSetting(currentAssociations, globPattern),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private toEditorAssociationSetting(

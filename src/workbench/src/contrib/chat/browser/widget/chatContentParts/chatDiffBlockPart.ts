@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { hashAsync } from "@vswork/core/common/hash.js";
 import {
@@ -230,7 +231,9 @@ export class MarkdownDiffBlockPart extends Disposable {
       }),
     };
 
-    this.comparePart.object.render(compareData, currentWidth, cts.token);
+    this.comparePart.object
+      .render(compareData, currentWidth, cts.token)
+      ?.catch(onUnexpectedError);
     this.element = this.comparePart.object.element;
   }
 

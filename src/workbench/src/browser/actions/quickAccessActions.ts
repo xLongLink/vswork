@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   MenuId,
@@ -140,7 +141,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   linux: { primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Minus },
   handler: (accessor) => {
     const quickInputService = accessor.get(IQuickInputService);
-    quickInputService.back();
+    quickInputService.back()?.catch(onUnexpectedError);
   },
 });
 

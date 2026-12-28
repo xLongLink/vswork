@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -207,13 +208,16 @@ class SessionsSetUpWidget extends Disposable {
     // can tell "signed out" from "not resolved yet". On first load the account
     // is populated silently (no change event fires), so awaiting it once is the
     // only signal that resolution has happened.
-    this.defaultAccountService.getDefaultAccount().then(() => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._accountResolved = true;
-      this._onProviderAvailabilityChanged();
-    });
+    this.defaultAccountService
+      .getDefaultAccount()
+      .then(() => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        this._accountResolved = true;
+        this._onProviderAvailabilityChanged();
+      })
+      .catch(onUnexpectedError);
 
     if (isWeb) {
       void this._checkWebAuth().finally(() => (this._initialSetupFlow = false));
@@ -257,7 +261,7 @@ class SessionsSetUpWidget extends Disposable {
     } catch {
       // Provider not available yet — show dialog
     }
-    this._showWelcome(false);
+    this._showWelcome(false)?.catch(onUnexpectedError);
   }
 
   private _watchWebAuth(): void {
@@ -282,7 +286,7 @@ class SessionsSetUpWidget extends Disposable {
           WELCOME_COMPLETE_KEY,
           StorageScope.APPLICATION,
         );
-        this._showWelcome(false);
+        this._showWelcome(false)?.catch(onUnexpectedError);
       }),
     );
   }
@@ -305,7 +309,7 @@ class SessionsSetUpWidget extends Disposable {
       if (welcomeComplete) {
         await this._proceedWithoutGitHub();
       } else {
-        this._showWelcome(false);
+        this._showWelcome(false)?.catch(onUnexpectedError);
       }
       return;
     }
@@ -339,7 +343,7 @@ class SessionsSetUpWidget extends Disposable {
       this.configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(AIDisabledConfig)) {
           if (this.configurationService.getValue<boolean>(AIDisabledConfig)) {
-            this._showAIDisabledDialog();
+            this._showAIDisabledDialog()?.catch(onUnexpectedError);
           } else {
             // AI features re-enabled — dismiss any AI disabled dialog
             this.dialogRef.clear();
@@ -547,7 +551,7 @@ class SessionsSetUpWidget extends Disposable {
             StorageTarget.MACHINE,
           );
           this.dialogRef.clear();
-          this._watchSignInState();
+          this._watchSignInState()?.catch(onUnexpectedError);
           return;
         }
 
@@ -585,7 +589,7 @@ class SessionsSetUpWidget extends Disposable {
 
     this.dialogRef.clear();
     await this._ensureAIFeaturesEnabled();
-    this._watchSignInState();
+    this._watchSignInState()?.catch(onUnexpectedError);
   }
 
   private _showLoadingOverlay(): { element: HTMLElement } & IDisposable {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as arrays from "@vswork/core/common/arrays.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -301,20 +302,22 @@ export class TestingContinuousRunService
         ({ addedValues, removedValues }) => {
           for (const profile of addedValues) {
             const cts = new CancellationTokenSource();
-            this.testService.startContinuousRun(
-              {
-                continuous: true,
-                group: profile.group,
-                targets: [
-                  {
-                    testIds: [testId ?? profile.controllerId],
-                    controllerId: profile.controllerId,
-                    profileId: profile.profileId,
-                  },
-                ],
-              },
-              cts.token,
-            );
+            this.testService
+              .startContinuousRun(
+                {
+                  continuous: true,
+                  group: profile.group,
+                  targets: [
+                    {
+                      testIds: [testId ?? profile.controllerId],
+                      controllerId: profile.controllerId,
+                      profileId: profile.profileId,
+                    },
+                  ],
+                },
+                cts.token,
+              )
+              ?.catch(onUnexpectedError);
             cancellationStores.set(profile, cts);
           }
 

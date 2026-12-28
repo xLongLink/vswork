@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -72,7 +73,7 @@ export class MergeEditorCopyContentsToJSON extends Action2 {
       initialResult: model.getInitialResultValue(),
     };
     const jsonStr = JSON.stringify(contents, undefined, 4);
-    clipboardService.writeText(jsonStr);
+    clipboardService.writeText(jsonStr)?.catch(onUnexpectedError);
 
     notificationService.info({
       name: localize("mergeEditor.name", "Merge Editor"),
@@ -244,7 +245,7 @@ export class MergeEditorLoadContentsFromFolder extends Action2 {
       },
       result: { resource: resultUri },
     };
-    editorService.openEditor(input);
+    await editorService.openEditor(input);
   }
 }
 

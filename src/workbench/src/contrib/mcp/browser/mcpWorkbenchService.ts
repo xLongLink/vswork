@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -2042,17 +2043,20 @@ export class MCPContextsInitialisation
 
     const hasInstalledMcpServersContextKey =
       HasInstalledMcpServersContext.bindTo(contextKeyService);
-    mcpWorkbenchService.queryLocal().finally(() => {
-      hasInstalledMcpServersContextKey.set(
-        mcpWorkbenchService.local.length > 0,
-      );
-      this._register(
-        mcpWorkbenchService.onChange(() =>
-          hasInstalledMcpServersContextKey.set(
-            mcpWorkbenchService.local.length > 0,
+    mcpWorkbenchService
+      .queryLocal()
+      .finally(() => {
+        hasInstalledMcpServersContextKey.set(
+          mcpWorkbenchService.local.length > 0,
+        );
+        this._register(
+          mcpWorkbenchService.onChange(() =>
+            hasInstalledMcpServersContextKey.set(
+              mcpWorkbenchService.local.length > 0,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      })
+      .catch(onUnexpectedError);
   }
 }

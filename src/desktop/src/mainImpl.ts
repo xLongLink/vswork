@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as path from "node:path";
 import * as fs from "original-fs";
 import * as os from "node:os";
@@ -237,9 +238,12 @@ app.once("ready", function () {
       };
     }
 
-    contentTracing.startRecording(traceOptions).finally(() => onReady());
+    contentTracing
+      .startRecording(traceOptions)
+      .finally(() => onReady())
+      .catch(onUnexpectedError);
   } else {
-    onReady();
+    onReady()?.catch(onUnexpectedError);
   }
 });
 

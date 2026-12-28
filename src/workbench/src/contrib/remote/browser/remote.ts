@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/remoteViewlet.css";
 import * as nls from "@vswork/core/nls.js";
 import { NotificationTelemetryId } from "@vswork/platform/notification/common/notificationTelemetry.js";
@@ -505,14 +506,15 @@ class GetStartedHelpItem extends HelpItemBase {
         URI.parse(urlOrWalkthroughId).scheme,
       )
     ) {
-      this.openerService.open(urlOrWalkthroughId, { allowCommands: true });
+      this.openerService
+        .open(urlOrWalkthroughId, { allowCommands: true })
+        ?.catch(onUnexpectedError);
       return;
     }
 
-    this.commandService.executeCommand(
-      "workbench.action.openWalkthrough",
-      urlOrWalkthroughId,
-    );
+    this.commandService
+      .executeCommand("workbench.action.openWalkthrough", urlOrWalkthroughId)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -686,7 +688,7 @@ class HelpPanel extends ViewPane {
       ),
     );
 
-    this.tree.setInput(model);
+    this.tree.setInput(model)?.catch(onUnexpectedError);
 
     this._register(
       Event.debounce(
@@ -695,7 +697,7 @@ class HelpPanel extends ViewPane {
         75,
         true,
       )((e) => {
-        e.element?.handleClick();
+        e.element?.handleClick()?.catch(onUnexpectedError);
       }),
     );
   }
@@ -924,11 +926,14 @@ export class RemoteMarkers implements IWorkbenchContribution {
     @IRemoteAgentService remoteAgentService: IRemoteAgentService,
     @ITimerService timerService: ITimerService,
   ) {
-    remoteAgentService.getEnvironment().then((remoteEnv) => {
-      if (remoteEnv) {
-        timerService.setPerformanceMarks("server", remoteEnv.marks);
-      }
-    });
+    remoteAgentService
+      .getEnvironment()
+      .then((remoteEnv) => {
+        if (remoteEnv) {
+          timerService.setPerformanceMarks("server", remoteEnv.marks);
+        }
+      })
+      .catch(onUnexpectedError);
   }
 }
 
@@ -965,20 +970,22 @@ class VisibleProgress {
       this._currentProgressPromiseResolve = resolve;
     });
 
-    progressService.withProgress(
-      {
-        location: location,
-        buttons: buttons,
-        telemetry: NotificationTelemetryId.RemoteReconnect,
-      },
-      (progress) => {
-        if (!this._isDisposed) {
-          this._currentProgress = progress;
-        }
-        return promise;
-      },
-      (choice) => onDidCancel(choice, this._lastReport),
-    );
+    progressService
+      .withProgress(
+        {
+          location: location,
+          buttons: buttons,
+          telemetry: NotificationTelemetryId.RemoteReconnect,
+        },
+        (progress) => {
+          if (!this._isDisposed) {
+            this._currentProgress = progress;
+          }
+          return promise;
+        },
+        (choice) => onDidCancel(choice, this._lastReport),
+      )
+      ?.catch(onUnexpectedError);
 
     if (this._lastReport) {
       this.report();
@@ -1208,7 +1215,9 @@ export class RemoteAgentConnectionStatusListener
             attempt: reconnectionAttempts,
           });
 
-          commandService.executeCommand(ReloadWindowAction.ID);
+          commandService
+            .executeCommand(ReloadWindowAction.ID)
+            ?.catch(onUnexpectedError);
         },
       };
 
@@ -1436,9 +1445,12 @@ export class RemoteAgentConnectionStatusListener
                   })
                   .then((result) => {
                     if (result.confirmed) {
-                      commandService.executeCommand(ReloadWindowAction.ID);
+                      commandService
+                        .executeCommand(ReloadWindowAction.ID)
+                        ?.catch(onUnexpectedError);
                     }
-                  });
+                  })
+                  .catch(onUnexpectedError);
               }
               break;
 

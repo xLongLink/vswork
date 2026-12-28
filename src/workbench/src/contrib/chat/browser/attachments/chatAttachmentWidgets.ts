@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { $ } from "@vswork/core/browser/dom.js";
@@ -370,7 +371,9 @@ abstract class AbstractChatAttachmentWidget extends Disposable {
   ): Promise<void> {
     if (isDirectory) {
       // Reveal Directory in explorer
-      this.commandService.executeCommand(revealInSideBarCommand.id, resource);
+      this.commandService
+        .executeCommand(revealInSideBarCommand.id, resource)
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -771,7 +774,7 @@ function createTerminalCommandElements(
     dom.addDisposableListener(element, dom.EventType.CLICK, (e) => {
       e.preventDefault();
       e.stopPropagation();
-      clickHandler();
+      clickHandler()?.catch(onUnexpectedError);
     }),
   );
 
@@ -1840,9 +1843,9 @@ export class DefaultChatAttachmentWidget extends AbstractChatAttachmentWidget {
         this.element.style.cursor = "pointer";
         this._register(
           dom.addDisposableListener(this.element, dom.EventType.CLICK, () => {
-            this.commandService.executeCommand(
-              "workbench.panel.markers.view.focus",
-            );
+            this.commandService
+              .executeCommand("workbench.panel.markers.view.focus")
+              ?.catch(onUnexpectedError);
           }),
         );
       }
@@ -1887,11 +1890,13 @@ export class DefaultChatAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(this.element, dom.EventType.CLICK, () => {
           const d = new Date(attachment.snapshotTime);
           const filter = `before:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
-          this.commandService.executeCommand(
-            "workbench.action.chat.openAgentDebugPanelForSession",
-            attachment.sessionResource,
-            filter,
-          );
+          this.commandService
+            .executeCommand(
+              "workbench.action.chat.openAgentDebugPanelForSession",
+              attachment.sessionResource,
+              filter,
+            )
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -2187,7 +2192,7 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
           dom.EventType.CLICK,
           async (e: MouseEvent) => {
             dom.EventHelper.stop(e, true);
-            openSettings();
+            openSettings()?.catch(onUnexpectedError);
           },
         ),
       );
@@ -2200,7 +2205,7 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
             const event = new StandardKeyboardEvent(e);
             if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
               dom.EventHelper.stop(e, true);
-              openSettings();
+              openSettings()?.catch(onUnexpectedError);
             }
           },
         ),
@@ -3221,7 +3226,7 @@ export class SCMHistoryItemAttachmentWidget extends AbstractChatAttachmentWidget
         dom.EventType.CLICK,
         (e: MouseEvent) => {
           dom.EventHelper.stop(e, true);
-          this._openAttachment(attachment);
+          this._openAttachment(attachment)?.catch(onUnexpectedError);
         },
       ),
     );
@@ -3234,7 +3239,7 @@ export class SCMHistoryItemAttachmentWidget extends AbstractChatAttachmentWidget
           const event = new StandardKeyboardEvent(e);
           if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
             dom.EventHelper.stop(e, true);
-            this._openAttachment(attachment);
+            this._openAttachment(attachment)?.catch(onUnexpectedError);
           }
         },
       ),

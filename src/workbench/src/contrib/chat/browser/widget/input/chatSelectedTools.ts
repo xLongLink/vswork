@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -280,7 +281,9 @@ export class ChatSelectedTools extends Disposable {
     if (mode.kind === ChatModeKind.Agent && mode.customTools && mode.uri) {
       if (mode.source?.storage !== PromptsStorage.extension) {
         // apply directly to mode file.
-        this.updateCustomModeTools(mode.uri.get(), enablementMap);
+        this.updateCustomModeTools(mode.uri.get(), enablementMap)?.catch(
+          onUnexpectedError,
+        );
         return;
       } else {
         // can not write to extensions, store

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import product from "@vswork/platform/product/common/product.js";
 import { Barrier } from "@vswork/core/common/async.js";
 import {
@@ -814,7 +815,7 @@ export class ChatEntitlementService
             cts.value.cancel();
           }
           cts.value = new CancellationTokenSource();
-          this.update(cts.value.token);
+          this.update(cts.value.token)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1123,7 +1124,7 @@ export class ChatEntitlementService
   }
 
   markSetupCompleted(): void {
-    this.context?.value.update({ completed: true });
+    this.context?.value.update({ completed: true })?.catch(onUnexpectedError);
   }
 
   setForceHidden(hidden: boolean): void {
@@ -1846,7 +1847,7 @@ export class ChatEntitlementRequests extends Disposable {
 
     this.registerListeners();
 
-    this.resolve();
+    this.resolve()?.catch(onUnexpectedError);
   }
 
   private registerListeners(): void {
@@ -2117,13 +2118,15 @@ export class ChatEntitlementRequests extends Disposable {
   private update(state: IEntitlements): void {
     this.state = state;
 
-    this.context.update({
-      entitlement: this.state.entitlement,
-      organisations: this.state.organisations,
-      isStaff: this.state.isStaff,
-      sku: this.state.sku,
-      copilotTrackingId: this.state.copilotTrackingId,
-    });
+    this.context
+      .update({
+        entitlement: this.state.entitlement,
+        organisations: this.state.organisations,
+        isStaff: this.state.isStaff,
+        sku: this.state.sku,
+        copilotTrackingId: this.state.copilotTrackingId,
+      })
+      ?.catch(onUnexpectedError);
 
     if (state.quotas) {
       this.chatQuotasAccessor.acceptQuotas(state.quotas);
@@ -2325,29 +2328,31 @@ export class ChatEntitlementRequests extends Disposable {
     this.logService.error(logMessage);
 
     if (!this.lifecycleService.willShutdown) {
-      this.dialogService.prompt({
-        type: Severity.Error,
-        message: localize(
-          "unprocessableSignUpError",
-          "An error occurred while signing up for the GitHub Copilot Free plan.",
-        ),
-        detail: logDetails,
-        buttons: [
-          {
-            label: localize("ok", "OK"),
-            run: () => {
-              /* noop */
+      this.dialogService
+        .prompt({
+          type: Severity.Error,
+          message: localize(
+            "unprocessableSignUpError",
+            "An error occurred while signing up for the GitHub Copilot Free plan.",
+          ),
+          detail: logDetails,
+          buttons: [
+            {
+              label: localize("ok", "OK"),
+              run: () => {
+                /* noop */
+              },
             },
-          },
-          {
-            label: localize("learnMore", "Learn More"),
-            run: () =>
-              this.openerService.open(
-                URI.parse(defaultChatAgent.upgradePlanUrl),
-              ),
-          },
-        ],
-      });
+            {
+              label: localize("learnMore", "Learn More"),
+              run: () =>
+                this.openerService.open(
+                  URI.parse(defaultChatAgent.upgradePlanUrl),
+                ),
+            },
+          ],
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -2564,7 +2569,7 @@ export class ChatEntitlementContext extends Disposable {
     this._register(
       this.configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-          this.updateContext();
+          this.updateContext()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2591,7 +2596,7 @@ export class ChatEntitlementContext extends Disposable {
   setForceHidden(hidden: boolean): void {
     if (this._forceHidden !== hidden) {
       this._forceHidden = hidden;
-      this.updateContext();
+      this.updateContext()?.catch(onUnexpectedError);
     }
   }
 

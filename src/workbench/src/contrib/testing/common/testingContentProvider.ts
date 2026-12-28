@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { removeAnsiEscapeCodes } from "@vswork/core/common/strings.js";
@@ -93,17 +94,22 @@ export class TestingContentProvider
           append(removeAnsiEscapeCodes(d.toString()));
         }),
       );
-      task.output.endPromise.then(() => {
-        if (dispose.isDisposed) {
-          return;
-        }
-        if (!hadContent) {
-          append(
-            localize("runNoOutout", "The test run did not record any output."),
-          );
-          dispose.dispose();
-        }
-      });
+      task.output.endPromise
+        .then(() => {
+          if (dispose.isDisposed) {
+            return;
+          }
+          if (!hadContent) {
+            append(
+              localize(
+                "runNoOutout",
+                "The test run did not record any output.",
+              ),
+            );
+            dispose.dispose();
+          }
+        })
+        .catch(onUnexpectedError);
       dispose.add(model.onWillDispose(() => dispose.dispose()));
 
       return model;

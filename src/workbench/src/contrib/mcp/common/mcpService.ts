@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import {
@@ -324,7 +325,7 @@ export class McpService extends Disposable implements IMcpService {
           match.serverDefinition,
         )
       ) {
-        rec.object.stop();
+        rec.object.stop()?.catch(onUnexpectedError);
         this._logService.debug(
           `MCP server ${rec.object.definition.id} stopped because the definition changed`,
         );

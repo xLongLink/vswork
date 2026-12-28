@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IWorkbenchContribution,
   registerWorkbenchContribution2,
@@ -63,7 +64,7 @@ export class EmergencyAlert
       return; // no emergency alert configured
     }
 
-    this.fetchAlerts(emergencyAlertUrl);
+    this.fetchAlerts(emergencyAlertUrl)?.catch(onUnexpectedError);
 
     const pollingTimer = this._register(new IntervalTimer());
     pollingTimer.cancelAndSet(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { extname, isEqual } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -320,7 +321,7 @@ class SearchEditorInputSerializer implements IEditorSerializer {
           },
         );
         input.setDirty(dirty);
-        input.setMatchRanges(matchRanges);
+        input.setMatchRanges(matchRanges)?.catch(onUnexpectedError);
         return input;
       } else {
         if (backingUri) {
@@ -616,9 +617,11 @@ registerAction2(
       const editorService = accessor.get(IEditorService);
       const input = editorService.activeEditor;
       if (input instanceof SearchEditorInput) {
-        (editorService.activeEditorPane as SearchEditor).triggerSearch({
-          resetCursor: false,
-        });
+        (editorService.activeEditorPane as SearchEditor)
+          .triggerSearch({
+            resetCursor: false,
+          })
+          ?.catch(onUnexpectedError);
       }
     }
   },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { ConfigurationTarget } from "@vswork/platform/configuration/common/configuration.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
@@ -63,7 +64,7 @@ export class McpConfigMigrationContribution
     @ICommandService private readonly commandService: ICommandService,
   ) {
     super();
-    this.migrateMcpConfig();
+    this.migrateMcpConfig()?.catch(onUnexpectedError);
   }
 
   private async migrateMcpConfig(): Promise<void> {
@@ -142,7 +143,9 @@ export class McpConfigMigrationContribution
     this._register(
       this.fileService.onDidFilesChange((e) => {
         if (e.contains(file)) {
-          this.checkForMcpConfigInFile(file, isRemote);
+          this.checkForMcpConfigInFile(file, isRemote)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );

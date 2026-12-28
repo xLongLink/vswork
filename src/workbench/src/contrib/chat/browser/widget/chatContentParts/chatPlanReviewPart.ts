@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -809,7 +810,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 
       this._commentRowDisposables.add(
         dom.addDisposableListener(revealButton, dom.EventType.CLICK, () => {
-          this.revealInlineComment(item);
+          this.revealInlineComment(item)?.catch(onUnexpectedError);
         }),
       );
 
@@ -1007,7 +1008,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
             undefined,
             true,
             () => {
-              this.submitApproval(action);
+              this.submitApproval(action)?.catch(onUnexpectedError);
               return Promise.resolve();
             },
           );

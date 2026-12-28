@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   IViewportRange,
   IBufferRange,
@@ -74,7 +75,7 @@ export class TerminalLink extends Disposable implements ILink {
   }
 
   activate(event: MouseEvent | undefined, text: string): void {
-    this._activateCallback(event, text);
+    this._activateCallback(event, text)?.catch(onUnexpectedError);
   }
 
   hover(event: MouseEvent, text: string): void {

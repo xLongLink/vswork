@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { NotificationText } from "@vswork/platform/notification/common/notificationMessage.js";
@@ -307,9 +308,9 @@ export class RemoteTunnelWorkbenchContribution
 
     this.registerCommands();
 
-    this.initialize();
+    this.initialize()?.catch(onUnexpectedError);
 
-    this.recommendRemoteExtensionIfNeeded();
+    this.recommendRemoteExtensionIfNeeded()?.catch(onUnexpectedError);
   }
 
   private handleTunnelStatusUpdate(status: TunnelStatus) {
@@ -511,7 +512,7 @@ export class RemoteTunnelWorkbenchContribution
         doInitialStateDiscovery,
       );
     } else {
-      doInitialStateDiscovery(undefined);
+      doInitialStateDiscovery(undefined)?.catch(onUnexpectedError);
     }
   }
 
@@ -616,20 +617,23 @@ export class RemoteTunnelWorkbenchContribution
               asService,
               session: account,
             });
-            started.then((status) => {
-              if (
-                !completed &&
-                (status.type === "connected" || status.type === "disconnected")
-              ) {
-                listener.dispose();
-                if (status.type === "connected") {
-                  s(status.info);
-                } else {
-                  tokenProblems = !!status.onTokenFailed;
-                  s(undefined);
+            started
+              .then((status) => {
+                if (
+                  !completed &&
+                  (status.type === "connected" ||
+                    status.type === "disconnected")
+                ) {
+                  listener.dispose();
+                  if (status.type === "connected") {
+                    s(status.info);
+                  } else {
+                    tokenProblems = !!status.onTokenFailed;
+                    s(undefined);
+                  }
                 }
-              }
-            });
+              })
+              .catch(onUnexpectedError);
           });
         },
       );
@@ -1224,7 +1228,7 @@ export class RemoteTunnelWorkbenchContribution
           }
 
           async run() {
-            that.showManageOptions();
+            await that.showManageOptions();
           }
         },
       ),
@@ -1287,7 +1291,7 @@ export class RemoteTunnelWorkbenchContribution
           }
 
           async run() {
-            that.showManageOptions();
+            await that.showManageOptions();
           }
         },
       ),
@@ -1359,7 +1363,7 @@ export class RemoteTunnelWorkbenchContribution
 
           async run(accessor: ServicesAccessor) {
             const outputService = accessor.get(IOutputService);
-            outputService.showChannel(LOG_ID);
+            await outputService.showChannel(LOG_ID);
           }
         },
       ),
@@ -1387,7 +1391,7 @@ export class RemoteTunnelWorkbenchContribution
 
           async run(accessor: ServicesAccessor) {
             const preferencesService = accessor.get(IPreferencesService);
-            preferencesService.openSettings({
+            await preferencesService.openSettings({
               query: CONFIGURATION_KEY_PREFIX,
             });
           }
@@ -1429,7 +1433,9 @@ export class RemoteTunnelWorkbenchContribution
             const clipboardService = accessor.get(IClipboardService);
             if (that.connectionInfo?.link) {
               const linkToOpen = that.getLinkToOpen(that.connectionInfo.link);
-              clipboardService.writeText(linkToOpen.toString(true));
+              clipboardService
+                .writeText(linkToOpen.toString(true))
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -1548,7 +1554,9 @@ export class RemoteTunnelWorkbenchContribution
       disposables.add(
         quickPick.onDidAccept(() => {
           if (quickPick.selectedItems[0] && quickPick.selectedItems[0].id) {
-            this.commandService.executeCommand(quickPick.selectedItems[0].id);
+            this.commandService
+              .executeCommand(quickPick.selectedItems[0].id)
+              ?.catch(onUnexpectedError);
           }
           quickPick.hide();
         }),

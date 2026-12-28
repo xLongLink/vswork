@@ -19,6 +19,7 @@ import { Codicon } from "@vswork/core/common/codicons.js";
 import { arrayEqualsC } from "@vswork/core/common/equals.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1367,7 +1368,9 @@ export class LanguageModelToolsService
 
       throw err;
     } finally {
-      toolInvocation?.didExecuteTool(toolResult, true);
+      toolInvocation
+        ?.didExecuteTool(toolResult, true)
+        ?.catch(onUnexpectedError);
       if (store) {
         this.cleanupCallDisposables(requestId, store);
       }
@@ -1958,7 +1961,7 @@ export class LanguageModelToolsService
       options.toolCallId,
       undefined,
       CancellationToken.None,
-    );
+    )?.catch(onUnexpectedError);
 
     return invocation;
   }
@@ -2073,17 +2076,16 @@ export class LanguageModelToolsService
       this._accessibilityService.isScreenReaderOptimized() &&
       setting.announcement === "auto";
     if (soundEnabled || announcementEnabled) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.chatUserActionRequired,
-        {
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.chatUserActionRequired, {
           customAlertMessage: this._instantiationService.invokeFunction(
             getToolConfirmationAlert,
             pendingInvocations,
           ),
           userGesture: true,
           modality: !soundEnabled ? "announcement" : undefined,
-        },
-      );
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

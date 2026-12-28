@@ -43,6 +43,7 @@ import { isEqual } from "@vswork/core/common/resources.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { isObject } from "@vswork/core/common/types.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1829,7 +1830,7 @@ export class VoiceSessionController
           // covering voice instructions, mic warm-up, and the session command.
           this._armConnectWatchdog();
           const pbCtx = this.ttsPlaybackService.ensureContext(window);
-          pbCtx.resume();
+          pbCtx.resume()?.catch(onUnexpectedError);
 
           const isResuming = this.voiceClientService.isResuming;
 

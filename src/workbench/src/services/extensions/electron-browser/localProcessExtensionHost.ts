@@ -5,7 +5,10 @@
 
 import { timeout } from "@vswork/core/common/async.js";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import * as objects from "@vswork/core/common/objects.js";
@@ -210,7 +213,7 @@ export class NativeLocalProcessExtensionHost
           this._environmentService.debugExtensionHost.debugId ===
             event.sessionId
         ) {
-          this._nativeHostService.closeWindow();
+          this._nativeHostService.closeWindow()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -221,7 +224,7 @@ export class NativeLocalProcessExtensionHost
           this._environmentService.debugExtensionHost.debugId ===
             event.sessionId
         ) {
-          this._hostService.reload();
+          this._hostService.reload()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -589,29 +592,31 @@ export class NativeLocalProcessExtensionHost
         reject("The local extension host took longer than 60s to connect.");
       }, 60 * 1000);
 
-      portPromise.then((port) => {
-        this._register(
-          toDisposable(() => {
-            // Close the message port when the extension host is disposed
-            port.close();
-            port.onmessage = null;
-          }),
-        );
-        clearTimeout(handle);
+      portPromise
+        .then((port) => {
+          this._register(
+            toDisposable(() => {
+              // Close the message port when the extension host is disposed
+              port.close();
+              port.onmessage = null;
+            }),
+          );
+          clearTimeout(handle);
 
-        const onMessage = new BufferedEmitter<VSBuffer>();
-        port.onmessage = (e) => {
-          if (e.data) {
-            onMessage.fire(VSBuffer.wrap(e.data));
-          }
-        };
-        port.start();
+          const onMessage = new BufferedEmitter<VSBuffer>();
+          port.onmessage = (e) => {
+            if (e.data) {
+              onMessage.fire(VSBuffer.wrap(e.data));
+            }
+          };
+          port.start();
 
-        resolve({
-          onMessage: onMessage.event,
-          send: (message) => port.postMessage(message.buffer),
-        });
-      });
+          resolve({
+            onMessage: onMessage.event,
+            send: (message) => port.postMessage(message.buffer),
+          });
+        })
+        .catch(onUnexpectedError);
 
       // Now that the message port listener is installed, start the ext host process
       const sw = StopWatch.create(false);
@@ -662,12 +667,14 @@ export class NativeLocalProcessExtensionHost
           // 1) Extension Host is ready to receive messages, initialize it
           uninstallTimeoutCheck();
 
-          this._createExtHostInitData().then((data) => {
-            // Wait 60s for the initialized message
-            installTimeoutCheck();
+          this._createExtHostInitData()
+            .then((data) => {
+              // Wait 60s for the initialized message
+              installTimeoutCheck();
 
-            protocol.send(VSBuffer.fromString(JSON.stringify(data)));
-          });
+              protocol.send(VSBuffer.fromString(JSON.stringify(data)));
+            })
+            .catch(onUnexpectedError);
           return;
         }
 

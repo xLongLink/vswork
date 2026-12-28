@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import {
   addDisposableListener,
@@ -241,7 +242,7 @@ export class TerminalClipboardContribution
           }
         }
         if (pasteClipboard) {
-          this.paste();
+          this.paste()?.catch(onUnexpectedError);
           return { handled: true };
         }
         break;
@@ -268,7 +269,7 @@ export class TerminalClipboardContribution
           this._ctx.instance.clearSelection();
         } else {
           if (BrowserFeatures.clipboard.readText) {
-            this.paste();
+            this.paste()?.catch(onUnexpectedError);
           } else {
             this._notificationService.info(
               `This browser doesn't support the clipboard.readText API needed to trigger a paste, try ${isMacintosh ? "⌘" : "Ctrl"}+V instead.`,

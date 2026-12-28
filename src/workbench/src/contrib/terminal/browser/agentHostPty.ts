@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Barrier,
   DeferredPromise,
@@ -559,15 +560,18 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
     if (this._inReplay || this._lifetime.token.isCancellationRequested) {
       return;
     }
-    this._startBarrier.wait().then(() => {
-      if (this._lifetime.token.isCancellationRequested) {
-        return;
-      }
-      this._connection.dispatch(this._terminalUri.toString(), {
-        type: ActionType.TerminalInput,
-        data,
-      });
-    });
+    this._startBarrier
+      .wait()
+      .then(() => {
+        if (this._lifetime.token.isCancellationRequested) {
+          return;
+        }
+        this._connection.dispatch(this._terminalUri.toString(), {
+          type: ActionType.TerminalInput,
+          data,
+        });
+      })
+      .catch(onUnexpectedError);
   }
 
   resize(cols: number, rows: number): void {
@@ -580,16 +584,19 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
     }
     this._lastDimensions.cols = cols;
     this._lastDimensions.rows = rows;
-    this._startBarrier.wait().then(() => {
-      if (this._lifetime.token.isCancellationRequested) {
-        return;
-      }
-      this._connection.dispatch(this._terminalUri.toString(), {
-        type: ActionType.TerminalResized,
-        cols,
-        rows,
-      });
-    });
+    this._startBarrier
+      .wait()
+      .then(() => {
+        if (this._lifetime.token.isCancellationRequested) {
+          return;
+        }
+        this._connection.dispatch(this._terminalUri.toString(), {
+          type: ActionType.TerminalResized,
+          cols,
+          rows,
+        });
+      })
+      .catch(onUnexpectedError);
   }
 
   shutdown(_immediate: boolean): void {

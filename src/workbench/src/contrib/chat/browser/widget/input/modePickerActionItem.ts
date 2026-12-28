@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { IAction } from "@vswork/core/common/actions.js";
@@ -201,7 +202,7 @@ export class ModePickerActionItem extends ChatInputPickerActionViewItem {
             class: ThemeIcon.asClassName(icon),
             enabled: true,
             run: async () => {
-              openerService.open(modeResource.get());
+              openerService.open(modeResource.get())?.catch(onUnexpectedError);
             },
           });
         }
@@ -471,7 +472,8 @@ export class ModePickerActionItem extends ChatInputPickerActionViewItem {
           { showOldAskMode: showOldAskMode === "enabled" },
           undefined,
         );
-      });
+      })
+      .catch(onUnexpectedError);
     this._register(
       assignmentService.onDidRefetchAssignments(async () => {
         assignments.set(

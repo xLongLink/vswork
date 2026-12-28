@@ -48,7 +48,10 @@ import {
   LOG_MIME,
   OutputChannelUpdateMode,
 } from "../../../services/output/common/output.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { TextModel } from "@vswork/editor/common/model/textModel.js";
 import { binarySearch, sortedDiff } from "@vswork/core/common/arrays.js";
 
@@ -964,19 +967,21 @@ export class FileOutputChannelModel
     const loadModelPromise = this.loadModelPromise
       ? this.loadModelPromise
       : Promise.resolve();
-    loadModelPromise.then(() => {
-      if (
-        mode === OutputChannelUpdateMode.Clear ||
-        mode === OutputChannelUpdateMode.Replace
-      ) {
-        if (isNumber(till)) {
-          this.fileOutput.reset(till);
-        } else {
-          this.fileOutput.resetToEnd();
+    loadModelPromise
+      .then(() => {
+        if (
+          mode === OutputChannelUpdateMode.Clear ||
+          mode === OutputChannelUpdateMode.Replace
+        ) {
+          if (isNumber(till)) {
+            this.fileOutput.reset(till);
+          } else {
+            this.fileOutput.resetToEnd();
+          }
         }
-      }
-      this.doUpdate(mode, immediate);
-    });
+        this.doUpdate(mode, immediate);
+      })
+      .catch(onUnexpectedError);
   }
 
   override updateChannelSources(files: IOutputContentSource[]): void {
@@ -1030,10 +1035,12 @@ export class MultiFileOutputChannelModel
     const loadModelPromise = this.loadModelPromise
       ? this.loadModelPromise
       : Promise.resolve();
-    loadModelPromise.then(() => {
-      this.multifileOutput.resetToEnd();
-      this.doUpdate(OutputChannelUpdateMode.Clear, true);
-    });
+    loadModelPromise
+      .then(() => {
+        this.multifileOutput.resetToEnd();
+        this.doUpdate(OutputChannelUpdateMode.Clear, true);
+      })
+      .catch(onUnexpectedError);
   }
 
   override update(
@@ -1173,9 +1180,9 @@ export class DelegatedOutputChannelModel
   }
 
   append(output: string): void {
-    this.outputChannelModel.then((outputChannelModel) =>
-      outputChannelModel.append(output),
-    );
+    this.outputChannelModel
+      .then((outputChannelModel) => outputChannelModel.append(output))
+      .catch(onUnexpectedError);
   }
 
   update(
@@ -1183,9 +1190,11 @@ export class DelegatedOutputChannelModel
     till: number | undefined,
     immediate: boolean,
   ): void {
-    this.outputChannelModel.then((outputChannelModel) =>
-      outputChannelModel.update(mode, till, immediate),
-    );
+    this.outputChannelModel
+      .then((outputChannelModel) =>
+        outputChannelModel.update(mode, till, immediate),
+      )
+      .catch(onUnexpectedError);
   }
 
   loadModel(): Promise<ITextModel> {
@@ -1195,20 +1204,22 @@ export class DelegatedOutputChannelModel
   }
 
   clear(): void {
-    this.outputChannelModel.then((outputChannelModel) =>
-      outputChannelModel.clear(),
-    );
+    this.outputChannelModel
+      .then((outputChannelModel) => outputChannelModel.clear())
+      .catch(onUnexpectedError);
   }
 
   replace(value: string): void {
-    this.outputChannelModel.then((outputChannelModel) =>
-      outputChannelModel.replace(value),
-    );
+    this.outputChannelModel
+      .then((outputChannelModel) => outputChannelModel.replace(value))
+      .catch(onUnexpectedError);
   }
 
   updateChannelSources(files: IOutputContentSource[]): void {
-    this.outputChannelModel.then((outputChannelModel) =>
-      outputChannelModel.updateChannelSources(files),
-    );
+    this.outputChannelModel
+      .then((outputChannelModel) =>
+        outputChannelModel.updateChannelSources(files),
+      )
+      .catch(onUnexpectedError);
   }
 }

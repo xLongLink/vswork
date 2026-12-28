@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
@@ -215,7 +216,7 @@ export class ChatArtifactsWidget extends Disposable {
             }
             if (isGroupNode(e.element)) {
               if (e.element.onlyShowGroup) {
-                this._openGroupInCarousel(e.element);
+                this._openGroupInCarousel(e.element)?.catch(onUnexpectedError);
               }
             } else if (isLeafNode(e.element)) {
               this._openLeafArtifact(e.element.artifact);
@@ -316,20 +317,22 @@ export class ChatArtifactsWidget extends Disposable {
         ChatConfiguration.ImageCarouselEnabled,
       )
     ) {
-      this._openScreenshotInCarousel(artifact);
+      this._openScreenshotInCarousel(artifact)?.catch(onUnexpectedError);
     } else if (artifact.uri) {
       const uri = URI.parse(artifact.uri);
       if (ChatMemoryFileResource.isChatMemoryFileUri(uri)) {
-        this._openMemoryFileArtifact(uri);
+        this._openMemoryFileArtifact(uri)?.catch(onUnexpectedError);
       } else {
         const editorOverride = getEditorOverrideForChatResource(
           uri,
           this._configurationService,
         );
-        this._openerService.open(uri, {
-          fromUserGesture: true,
-          editorOptions: { override: editorOverride },
-        });
+        this._openerService
+          .open(uri, {
+            fromUserGesture: true,
+            editorOptions: { override: editorOverride },
+          })
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -360,10 +363,12 @@ export class ChatArtifactsWidget extends Disposable {
         resolvedUri,
         this._configurationService,
       );
-      this._openerService.open(resolvedUri, {
-        fromUserGesture: true,
-        editorOptions: { override: editorOverride },
-      });
+      this._openerService
+        .open(resolvedUri, {
+          fromUserGesture: true,
+          editorOptions: { override: editorOverride },
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

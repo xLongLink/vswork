@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { IReference } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -63,7 +64,7 @@ export class CustomEditorModelManager implements ICustomEditorModelManager {
         dispose: createSingleCallFunction(() => {
           // The model may already be disposed and replaced, for example after its resource was deleted
           if (--entry.counter <= 0 && this._references.get(key) === entry) {
-            entry.model.then((x) => x.dispose());
+            entry.model.then((x) => x.dispose()).catch(onUnexpectedError);
             this._references.delete(key);
           }
         }),

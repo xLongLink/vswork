@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -256,12 +257,14 @@ export class HoverService extends Disposable implements IHoverService {
           "workbench.hover.reducedDelay",
         )
       : this._configurationService.getValue<number>("workbench.hover.delay");
-    timeout(delay).then(() => {
-      if (hover.hover && !hover.hover.isDisposed) {
-        this._currentDelayedHoverWasShown = true;
-        this._showHover(hover, options);
-      }
-    });
+    timeout(delay)
+      .then(() => {
+        if (hover.hover && !hover.hover.isDisposed) {
+          this._currentDelayedHoverWasShown = true;
+          this._showHover(hover, options);
+        }
+      })
+      .catch(onUnexpectedError);
 
     return hover.hover;
   }

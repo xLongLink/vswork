@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { decodeBase64 } from "@vswork/core/common/buffer.js";
@@ -98,7 +99,9 @@ export class ChatResourceGroupWidget extends Disposable {
     ]);
 
     this.domNode = el.root;
-    this._fillInResourceGroup(parts, el.items, el.actions);
+    this._fillInResourceGroup(parts, el.items, el.actions)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private async _fillInResourceGroup(
@@ -365,10 +368,9 @@ class SaveResourcesAction extends Action2 {
       );
 
       if (workspaceContextService.isInsideWorkspace(thenReveal)) {
-        commandService.executeCommand(
-          REVEAL_IN_EXPLORER_COMMAND_ID,
-          thenReveal,
-        );
+        commandService
+          .executeCommand(REVEAL_IN_EXPLORER_COMMAND_ID, thenReveal)
+          ?.catch(onUnexpectedError);
       } else {
         notificationService.info(
           localize(

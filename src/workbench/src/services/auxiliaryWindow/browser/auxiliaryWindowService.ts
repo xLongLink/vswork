@@ -712,7 +712,8 @@ export class BrowserAuxiliaryWindowService
     const stylesLoaded = new Barrier();
     stylesLoaded
       .wait()
-      .then(() => mark("code/auxiliaryWindow/didLoadCSSStyles"));
+      .then(() => mark("code/auxiliaryWindow/didLoadCSSStyles"))
+      .catch(onUnexpectedError);
 
     const pendingLinksDisposables = disposables.add(new DisposableStore());
 

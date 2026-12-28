@@ -560,7 +560,7 @@ export class NotebookEditorWidget
     this._register(
       notebookKernelService.onDidChangeSelectedNotebooks((e) => {
         if (isEqual(e.notebook, this.viewModel?.uri)) {
-          this._loadKernelPreloads();
+          this._loadKernelPreloads()?.catch(onUnexpectedError);
           this._onDidChangeActiveKernel.fire();
         }
       }),
@@ -1725,7 +1725,7 @@ export class NotebookEditorWidget
     this._restoreSelectedKernel(viewState);
 
     // load preloads for matching kernel
-    this._loadKernelPreloads();
+    this._loadKernelPreloads()?.catch(onUnexpectedError);
 
     // clear state
     this._dndController?.clearGlobalDragState();
@@ -1777,7 +1777,7 @@ export class NotebookEditorWidget
           return;
         }
 
-        this.createMarkupPreview(firstMarkupCell);
+        this.createMarkupPreview(firstMarkupCell)?.catch(onUnexpectedError);
       } finally {
         this._backgroundMarkdownRenderRunning = false;
       }
@@ -1848,10 +1848,12 @@ export class NotebookEditorWidget
             ),
           );
         } else {
-          this._list.revealCell(
-            cell,
-            options?.cellRevealType ?? CellRevealType.CenterIfOutsideViewport,
-          );
+          this._list
+            .revealCell(
+              cell,
+              options?.cellRevealType ?? CellRevealType.CenterIfOutsideViewport,
+            )
+            ?.catch(onUnexpectedError);
         }
 
         const editor = this._renderedEditors.get(cell)!;
@@ -1893,7 +1895,9 @@ export class NotebookEditorWidget
           focus: { start: focusCellIndex, end: focusCellIndex + 1 },
           selections: options.cellSelections,
         });
-        this.revealInCenterIfOutsideViewport(focusedCell);
+        this.revealInCenterIfOutsideViewport(focusedCell)?.catch(
+          onUnexpectedError,
+        );
       }
     }
 
@@ -2121,7 +2125,7 @@ export class NotebookEditorWidget
     this._localStore.add(
       this.viewModel.onDidChangeSelection(() => {
         this._onDidChangeSelection.fire();
-        this.updateSelectedMarkdownPreviews();
+        this.updateSelectedMarkdownPreviews()?.catch(onUnexpectedError);
       }),
     );
 
@@ -2187,8 +2191,8 @@ export class NotebookEditorWidget
           }
         }
 
-        this.hideMarkupPreviews(hiddenCells);
-        this.deleteMarkupPreviews(deletedCells);
+        this.hideMarkupPreviews(hiddenCells)?.catch(onUnexpectedError);
+        this.deleteMarkupPreviews(deletedCells)?.catch(onUnexpectedError);
       }),
     );
 
@@ -2258,7 +2262,11 @@ export class NotebookEditorWidget
       cell.onDidChangeLayout((e) => {
         // e.totalHeight will be false it's not changed
         if (e.totalHeight || e.outerWidth) {
-          this.layoutNotebookCell(cell, cell.layoutInfo.totalHeight, e.context);
+          this.layoutNotebookCell(
+            cell,
+            cell.layoutInfo.totalHeight,
+            e.context,
+          )?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2278,7 +2286,9 @@ export class NotebookEditorWidget
           cell.isInputCollapsed &&
           cell.cellKind === CellKind.Markup
         ) {
-          this.hideMarkupPreviews([cell as MarkupCellViewModel]);
+          this.hideMarkupPreviews([cell as MarkupCellViewModel])?.catch(
+            onUnexpectedError,
+          );
         }
 
         if (
@@ -2643,9 +2653,9 @@ export class NotebookEditorWidget
       // In floating windows, we need to ensure that the
       // container is ready for us to compute certain
       // layout related properties.
-      whenContainerStylesLoaded.then(() =>
-        this.layoutNotebook(dimension, shadowElement),
-      );
+      whenContainerStylesLoaded
+        .then(() => this.layoutNotebook(dimension, shadowElement))
+        .catch(onUnexpectedError);
     } else {
       this.layoutNotebook(dimension, shadowElement);
     }
@@ -2964,11 +2974,13 @@ export class NotebookEditorWidget
   }
 
   revealInViewAtTop(cell: ICellViewModel) {
-    this._list.revealCell(cell, CellRevealType.Top);
+    this._list.revealCell(cell, CellRevealType.Top)?.catch(onUnexpectedError);
   }
 
   revealInCenter(cell: ICellViewModel) {
-    this._list.revealCell(cell, CellRevealType.Center);
+    this._list
+      .revealCell(cell, CellRevealType.Center)
+      ?.catch(onUnexpectedError);
   }
 
   async revealInCenterIfOutsideViewport(cell: ICellViewModel) {
@@ -3171,7 +3183,7 @@ export class NotebookEditorWidget
     if (!this._webview?.isResolved()) {
       await this._resolveWebview();
     }
-    this._webview?.updateKernelPreloads(selected);
+    this._webview?.updateKernelPreloads(selected)?.catch(onUnexpectedError);
   }
 
   get activeKernel() {
@@ -3359,7 +3371,7 @@ export class NotebookEditorWidget
       cell.focusedOutputId = options?.outputId;
       this._outputFocus.set(true);
       if (!options?.skipReveal) {
-        this.revealInCenterIfOutsideViewport(cell);
+        this.revealInCenterIfOutsideViewport(cell)?.catch(onUnexpectedError);
       }
     } else {
       // focus container
@@ -3472,11 +3484,11 @@ export class NotebookEditorWidget
             }),
           );
         });
-        this.createOutput(viewCell, result, 0, false);
+        this.createOutput(viewCell, result, 0, false)?.catch(onUnexpectedError);
         await p;
       } else {
         // request to update its visibility
-        this.createOutput(viewCell, result, 0, false);
+        this.createOutput(viewCell, result, 0, false)?.catch(onUnexpectedError);
       }
 
       return;
@@ -3877,9 +3889,8 @@ export class NotebookEditorWidget
     offset: number,
     createWhenIdle: boolean,
   ): Promise<void> {
-    this._insetModifyQueueByOutputId.queue(
-      output.source.model.outputId,
-      async () => {
+    this._insetModifyQueueByOutputId
+      .queue(output.source.model.outputId, async () => {
         if (this._isDisposed || !this._webview) {
           return;
         }
@@ -3980,8 +3991,8 @@ export class NotebookEditorWidget
             [],
           );
         }
-      },
-    );
+      })
+      ?.catch(onUnexpectedError);
   }
 
   async updateOutput(
@@ -3989,9 +4000,8 @@ export class NotebookEditorWidget
     output: IInsetRenderOutput,
     offset: number,
   ): Promise<void> {
-    this._insetModifyQueueByOutputId.queue(
-      output.source.model.outputId,
-      async () => {
+    this._insetModifyQueueByOutputId
+      .queue(output.source.model.outputId, async () => {
         if (this._isDisposed || !this._webview || cell.isOutputCollapsed) {
           return;
         }
@@ -4025,38 +4035,42 @@ export class NotebookEditorWidget
           cellTop,
           offset,
         );
-      },
-    );
+      })
+      ?.catch(onUnexpectedError);
   }
 
   async copyOutputImage(cellOutput: ICellOutputViewModel): Promise<void> {
-    this._webview?.copyImage(cellOutput);
+    this._webview?.copyImage(cellOutput)?.catch(onUnexpectedError);
   }
 
   removeInset(output: ICellOutputViewModel) {
-    this._insetModifyQueueByOutputId.queue(output.model.outputId, async () => {
-      if (this._isDisposed || !this._webview) {
-        return;
-      }
+    this._insetModifyQueueByOutputId
+      .queue(output.model.outputId, async () => {
+        if (this._isDisposed || !this._webview) {
+          return;
+        }
 
-      if (this._webview?.isResolved()) {
-        this._webview.removeInsets([output]);
-      }
+        if (this._webview?.isResolved()) {
+          this._webview.removeInsets([output]);
+        }
 
-      this._onDidRemoveOutput.fire(output);
-    });
+        this._onDidRemoveOutput.fire(output);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   hideInset(output: ICellOutputViewModel) {
-    this._insetModifyQueueByOutputId.queue(output.model.outputId, async () => {
-      if (this._isDisposed || !this._webview) {
-        return;
-      }
+    this._insetModifyQueueByOutputId
+      .queue(output.model.outputId, async () => {
+        if (this._isDisposed || !this._webview) {
+          return;
+        }
 
-      if (this._webview?.isResolved()) {
-        this._webview.hideInset(output);
-      }
-    });
+        if (this._webview?.isResolved()) {
+          this._webview.hideInset(output);
+        }
+      })
+      ?.catch(onUnexpectedError);
   }
 
   //#region --- webview IPC ----
@@ -4192,7 +4206,9 @@ export class NotebookEditorWidget
       if (outputIndex > -1) {
         this._debug("update cell output", cell.handle, outputHeight);
         cell.updateOutputHeight(outputIndex, outputHeight, source);
-        this.layoutNotebookCell(cell, cell.layoutInfo.totalHeight);
+        this.layoutNotebookCell(cell, cell.layoutInfo.totalHeight)?.catch(
+          onUnexpectedError,
+        );
 
         if (isInit) {
           this._onDidRenderOutput.fire(output);
@@ -4267,7 +4283,7 @@ export class NotebookEditorWidget
   ): void {
     const cell = this._getCellById(cellId);
     if (cell instanceof MarkupCellViewModel) {
-      this.revealInView(cell);
+      this.revealInView(cell)?.catch(onUnexpectedError);
       cell.updateEditState(editState, "setMarkdownCellEditState");
     }
   }

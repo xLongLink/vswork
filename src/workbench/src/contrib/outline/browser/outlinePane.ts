@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./outlinePane.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ProgressBar } from "@vswork/core/browser/ui/progressbar/progressbar.js";
@@ -163,10 +164,12 @@ export class OutlinePane extends ViewPane implements IOutlinePane {
   }
 
   override focus(): void {
-    this._editorControlChangePromise.then(() => {
-      super.focus();
-      this._tree?.domFocus();
-    });
+    this._editorControlChangePromise
+      .then(() => {
+        super.focus();
+        this._tree?.domFocus();
+      })
+      .catch(onUnexpectedError);
   }
 
   protected override renderBody(container: HTMLElement): void {

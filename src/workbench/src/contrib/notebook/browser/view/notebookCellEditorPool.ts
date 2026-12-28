@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   CancelablePromise,
@@ -148,7 +149,7 @@ export class NotebookCellEditorPool extends Disposable {
             cell.setSelections(editorSelections);
           }
 
-          this.notebookEditor.revealInView(cell);
+          this.notebookEditor.revealInView(cell)?.catch(onUnexpectedError);
           this._editor.setModel(null);
           ref.dispose();
         };

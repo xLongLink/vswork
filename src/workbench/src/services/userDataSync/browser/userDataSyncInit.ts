@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IStorageService,
   StorageScope,
@@ -88,11 +89,13 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
     @IUriIdentityService
     private readonly uriIdentityService: IUriIdentityService,
   ) {
-    this.createUserDataSyncStoreClient().then((userDataSyncStoreClient) => {
-      if (!userDataSyncStoreClient) {
-        this.initializationFinished.open();
-      }
-    });
+    this.createUserDataSyncStoreClient()
+      .then((userDataSyncStoreClient) => {
+        if (!userDataSyncStoreClient) {
+          this.initializationFinished.open();
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   private _userDataSyncStoreClientPromise:

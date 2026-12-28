@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   SessionItemStatusContext,
   SessionItemIsAutomationContext,
@@ -333,7 +334,9 @@ export class SessionsFlatList extends Disposable {
           getMainWindowHost(this._sessionHostService).session.get()
             ?.sessionId !== element.sessionId
         ) {
-          this._sessionsManagementService.markRead(element);
+          this._sessionsManagementService
+            .markRead(element)
+            ?.catch(onUnexpectedError);
         }
         const isLeftClick =
           DOM.isMouseEvent(e.browserEvent) && e.browserEvent.button === 0;

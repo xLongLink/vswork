@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/markers.css";
 
 import * as dom from "@vswork/core/browser/dom.js";
@@ -476,7 +477,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
   public showQuickFixes(marker: Marker): void {
     const viewModel = this.markersViewModel.getViewModel(marker);
     if (viewModel) {
-      viewModel.quickFixAction.run();
+      viewModel.quickFixAction.run()?.catch(onUnexpectedError);
     }
   }
 
@@ -520,7 +521,8 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
           } else {
             this.rangeHighlightDecorations.removeHighlightRange();
           }
-        });
+        })
+        .catch(onUnexpectedError);
       return true;
     } else {
       this.rangeHighlightDecorations.removeHighlightRange();

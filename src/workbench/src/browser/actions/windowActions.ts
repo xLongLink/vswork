@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { IWindowOpenable } from "@vswork/platform/window/common/window.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
@@ -373,10 +374,12 @@ abstract class BaseOpenRecentAction extends Action2 {
           });
 
           if (confirmed) {
-            hostService.openWindow([context.item.openable], {
-              remoteAuthority: context.item.remoteAuthority || null, // local window if remoteAuthority is not set or can not be deducted from the openable
-            });
-            quickInputService.cancel();
+            hostService
+              .openWindow([context.item.openable], {
+                remoteAuthority: context.item.remoteAuthority || null, // local window if remoteAuthority is not set or can not be deducted from the openable
+              })
+              ?.catch(onUnexpectedError);
+            quickInputService.cancel()?.catch(onUnexpectedError);
           }
         }
       },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -136,14 +137,14 @@ export class InlineCompletionsUnificationImpl
             relevantExtensions.includes(ext.identifier.id.toLowerCase()),
           )
         ) {
-          this._update();
+          this._update()?.catch(onUnexpectedError);
         }
       }),
     );
     this._register(
       this._configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(ExtensionUnificationSetting)) {
-          this._update();
+          this._update()?.catch(onUnexpectedError);
           this._onDidChangeExtensionUnificationSetting.fire();
         }
       }),
@@ -155,14 +156,14 @@ export class InlineCompletionsUnificationImpl
             relevantExtensions.includes(ext.identifier.value.toLowerCase()),
           )
         ) {
-          this._update();
+          this._update()?.catch(onUnexpectedError);
         }
       }),
     );
     this._register(
       this._assignmentService.onDidRefetchAssignments(() => this._update()),
     );
-    this._update();
+    this._update()?.catch(onUnexpectedError);
   }
 
   private async _update(): Promise<void> {

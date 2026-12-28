@@ -8,7 +8,10 @@ import {
   createCancelablePromise,
   TimeoutTimer,
 } from "@vswork/core/common/async.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { HierarchicalKind } from "@vswork/core/common/hierarchicalKind.js";
 import {
@@ -553,7 +556,9 @@ export class CodeActionModel extends Disposable {
           });
 
           if (trigger.trigger.type === CodeActionTriggerType.Invoke) {
-            this._progressService?.showWhile(actions, 250);
+            this._progressService
+              ?.showWhile(actions, 250)
+              ?.catch(onUnexpectedError);
           }
           const newState = new CodeActionsState.Triggered(
             trigger.trigger,

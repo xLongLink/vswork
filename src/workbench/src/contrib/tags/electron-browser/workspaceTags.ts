@@ -60,13 +60,13 @@ export class WorkspaceTags implements IWorkbenchContribution {
     @INativeHostService private readonly nativeHostService: INativeHostService,
   ) {
     if (this.telemetryService.telemetryLevel === TelemetryLevel.USAGE) {
-      this.report();
+      this.report()?.catch(onUnexpectedError);
     }
   }
 
   private async report(): Promise<void> {
     // Windows-only Edition Event
-    this.reportWindowsEdition();
+    this.reportWindowsEdition()?.catch(onUnexpectedError);
 
     // Workspace Tags
     this.workspaceTagsService.getTags().then(
@@ -79,9 +79,9 @@ export class WorkspaceTags implements IWorkbenchContribution {
 
     this.reportProxyStats();
 
-    this.getWorkspaceInformation().then((stats) =>
-      this.diagnosticsService.reportWorkspaceStats(stats),
-    );
+    this.getWorkspaceInformation()
+      .then((stats) => this.diagnosticsService.reportWorkspaceStats(stats))
+      .catch(onUnexpectedError);
   }
 
   private async reportWindowsEdition(): Promise<void> {

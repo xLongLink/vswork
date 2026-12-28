@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as cp from "child_process";
 import * as net from "net";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -299,7 +300,10 @@ export class ExtensionHostConnection extends Disposable {
       return;
     }
 
-    this._sendSocketToExtensionHost(this._extensionHostProcess, connectionData);
+    this._sendSocketToExtensionHost(
+      this._extensionHostProcess,
+      connectionData,
+    )?.catch(onUnexpectedError);
   }
 
   private _cleanResources(): void {
@@ -420,7 +424,9 @@ export class ExtensionHostConnection extends Disposable {
       if (extHostNamedPipeServer) {
         extHostNamedPipeServer.on("connection", (socket) => {
           extHostNamedPipeServer.close();
-          this._pipeSockets(socket, this._connectionData!);
+          this._pipeSockets(socket, this._connectionData!)?.catch(
+            onUnexpectedError,
+          );
         });
       } else {
         const messageListener = (msg: IExtHostReadyMessage) => {
@@ -432,7 +438,7 @@ export class ExtensionHostConnection extends Disposable {
             this._sendSocketToExtensionHost(
               this._extensionHostProcess!,
               this._connectionData!,
-            );
+            )?.catch(onUnexpectedError);
             this._connectionData = null;
           }
         };

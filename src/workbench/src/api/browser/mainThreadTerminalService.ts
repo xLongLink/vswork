@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   Disposable,
@@ -229,9 +230,9 @@ export class MainThreadTerminalService
     // Set initial ext host state
     for (const instance of this._terminalService.instances) {
       this._onTerminalOpened(instance);
-      instance.processReady.then(() =>
-        this._onTerminalProcessIdReady(instance),
-      );
+      instance.processReady
+        .then(() => this._onTerminalProcessIdReady(instance))
+        .catch(onUnexpectedError);
       if (instance.shellType) {
         this._proxy.$acceptTerminalShellType(
           instance.instanceId,
@@ -266,10 +267,13 @@ export class MainThreadTerminalService
       });
       this._proxy.$initEnvironmentVariableCollections(serializedCollections);
     }
-    remoteAgentService.getEnvironment().then(async (env) => {
-      this._os = env?.os || OS;
-      this._updateDefaultProfile();
-    });
+    remoteAgentService
+      .getEnvironment()
+      .then(async (env) => {
+        this._os = env?.os || OS;
+        this._updateDefaultProfile()?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
     this._register(
       this._terminalProfileService.onDidChangeAvailableProfiles(() =>
         this._updateDefaultProfile(),
@@ -764,7 +768,8 @@ export class MainThreadTerminalService
 
     this._proxy
       .$startExtensionTerminal(proxy.instanceId, initialDimensions)
-      .then(request.callback);
+      .then(request.callback)
+      .catch(onUnexpectedError);
 
     store.add(
       proxy.onInput((data) =>
@@ -809,9 +814,11 @@ export class MainThreadTerminalService
   ): void {
     if (property.type === ProcessPropertyType.Title) {
       const instance = this._terminalService.getInstanceFromId(terminalId);
-      instance?.rename(
-        property.value as IProcessPropertyMap[ProcessPropertyType.Title],
-      );
+      instance
+        ?.rename(
+          property.value as IProcessPropertyMap[ProcessPropertyType.Title],
+        )
+        ?.catch(onUnexpectedError);
     }
     this._terminalProcessProxies
       .get(terminalId)

@@ -483,7 +483,7 @@ export class SearchView extends ViewPane {
       this.contextKeyService.onDidChangeContext((e) => {
         const keys = Constants.SearchContext.hasAIResultProvider.keys();
         if (e.affectsSome(new Set(keys))) {
-          this.refreshHasAISetting();
+          this.refreshHasAISetting()?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -794,14 +794,16 @@ export class SearchView extends ViewPane {
     asyncResults: Promise<ISearchComplete>,
   ): Promise<void> {
     let progressComplete: () => void;
-    this.progressService.withProgress(
-      { location: this.getProgressLocation(), delay: 0 },
-      (_progress) => {
-        return new Promise<void>((resolve) => {
-          progressComplete = resolve;
-        });
-      },
-    );
+    this.progressService
+      .withProgress(
+        { location: this.getProgressLocation(), delay: 0 },
+        (_progress) => {
+          return new Promise<void>((resolve) => {
+            progressComplete = resolve;
+          });
+        },
+      )
+      ?.catch(errors.onUnexpectedError);
 
     const slowTimer = setTimeout(() => {
       this.state = SearchUIState.SlowSearch;
@@ -827,7 +829,9 @@ export class SearchView extends ViewPane {
     this.searchedFolders = searchModel.searchResult.query?.folderQueries.map(
       (folderQuery) => folderQuery.folder,
     );
-    this.tree.setInput(this.viewModel.searchResult);
+    this.tree
+      .setInput(this.viewModel.searchResult)
+      ?.catch(errors.onUnexpectedError);
 
     await this.onSearchResultsChanged();
     this.refreshInputs();
@@ -1108,7 +1112,9 @@ export class SearchView extends ViewPane {
           this.tree.hasNode(this.searchResult.aiTextSearchResult) &&
           !e.removed
         ) {
-          this.tree.updateChildren(this.searchResult.aiTextSearchResult);
+          this.tree
+            .updateChildren(this.searchResult.aiTextSearchResult)
+            ?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -1301,9 +1307,9 @@ export class SearchView extends ViewPane {
     this._register(
       this.searchWidget.onReplaceValueChanged(() => {
         this.viewModel.replaceString = this.searchWidget.getReplaceValue();
-        this.delayedRefresh.trigger(async () =>
-          this.refreshTreeController.queue(),
-        );
+        this.delayedRefresh
+          .trigger(async () => this.refreshTreeController.queue())
+          ?.catch(errors.onUnexpectedError);
       }),
     );
 
@@ -1422,16 +1428,22 @@ export class SearchView extends ViewPane {
     let progressComplete: () => void;
     let progressReporter: IProgress<IProgressStep>;
 
-    this.progressService.withProgress(
-      { location: this.getProgressLocation(), delay: 100, total: occurrences },
-      (p) => {
-        progressReporter = p;
+    this.progressService
+      .withProgress(
+        {
+          location: this.getProgressLocation(),
+          delay: 100,
+          total: occurrences,
+        },
+        (p) => {
+          progressReporter = p;
 
-        return new Promise<void>((resolve) => {
-          progressComplete = resolve;
-        });
-      },
-    );
+          return new Promise<void>((resolve) => {
+            progressComplete = resolve;
+          });
+        },
+      )
+      ?.catch(errors.onUnexpectedError);
 
     const confirmation: IConfirmation = {
       title: nls.localize("replaceAll.confirmation.title", "Replace All"),
@@ -1449,26 +1461,29 @@ export class SearchView extends ViewPane {
       ),
     };
 
-    this.dialogService.confirm(confirmation).then((res) => {
-      if (res.confirmed) {
-        this.searchWidget.setReplaceAllActionState(false);
-        this.viewModel.searchResult.replaceAll(progressReporter).then(
-          () => {
-            progressComplete();
-            const messageEl = this.clearMessage();
-            dom.append(messageEl, afterReplaceAllMessage);
-            this.reLayout();
-          },
-          (error) => {
-            progressComplete();
-            errors.isCancellationError(error);
-            this.notificationService.error(error);
-          },
-        );
-      } else {
-        progressComplete();
-      }
-    });
+    this.dialogService
+      .confirm(confirmation)
+      .then((res) => {
+        if (res.confirmed) {
+          this.searchWidget.setReplaceAllActionState(false);
+          this.viewModel.searchResult.replaceAll(progressReporter).then(
+            () => {
+              progressComplete();
+              const messageEl = this.clearMessage();
+              dom.append(messageEl, afterReplaceAllMessage);
+              this.reLayout();
+            },
+            (error) => {
+              progressComplete();
+              errors.isCancellationError(error);
+              this.notificationService.error(error);
+            },
+          );
+        } else {
+          progressComplete();
+        }
+      })
+      .catch(errors.onUnexpectedError);
   }
 
   private buildAfterReplaceAllMessage(
@@ -1774,13 +1789,15 @@ export class SearchView extends ViewPane {
       this.tree.contextKeyService,
     );
 
-    this.tree.setInput(this.viewModel.searchResult);
+    this.tree
+      .setInput(this.viewModel.searchResult)
+      ?.catch(errors.onUnexpectedError);
     this._register(this.tree.onContextMenu((e) => this.onContextMenu(e)));
     const updateHasSomeCollapsible = () =>
       this.toggleCollapseStateDelayer.trigger(() =>
         this.hasSomeCollapsibleResultKey.set(this.hasSomeCollapsible()),
       );
-    updateHasSomeCollapsible();
+    updateHasSomeCollapsible()?.catch(errors.onUnexpectedError);
     this._register(
       this.tree.onDidChangeCollapseState(() => updateHasSomeCollapsible()),
     );
@@ -1806,7 +1823,7 @@ export class SearchView extends ViewPane {
             options.editorOptions.preserveFocus,
             options.sideBySide,
             options.editorOptions.pinned,
-          );
+          )?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -1821,7 +1838,7 @@ export class SearchView extends ViewPane {
         const selection = this.tree.getSelection();
         const focus = this.tree.getFocus()[0];
         if (selection.length > 1 && isSearchTreeMatch(focus)) {
-          this.onFocus(focus, true);
+          this.onFocus(focus, true)?.catch(errors.onUnexpectedError);
         }
       }),
     );
@@ -2291,7 +2308,9 @@ export class SearchView extends ViewPane {
     this.viewModel.cancelAISearch();
     this.tree.ariaLabel = nls.localize("emptySearch", "Empty Search");
 
-    this.accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+    this.accessibilitySignalService
+      .playSignal(AccessibilitySignal.clear)
+      ?.catch(errors.onUnexpectedError);
     this.reLayout();
   }
 
@@ -2510,15 +2529,17 @@ export class SearchView extends ViewPane {
 
     if (!this.pauseSearching) {
       const delay = options.triggeredOnType ? options.delay : 0;
-      this.triggerQueryDelayer.trigger(() => {
-        this._onQueryChanged(
-          options.preserveFocus,
-          options.triggeredOnType,
-          options.shouldKeepAIResults,
-          options.shouldUpdateAISearch,
-          options.skipAISearch,
-        );
-      }, delay);
+      this.triggerQueryDelayer
+        .trigger(() => {
+          this._onQueryChanged(
+            options.preserveFocus,
+            options.triggeredOnType,
+            options.shouldKeepAIResults,
+            options.shouldUpdateAISearch,
+            options.skipAISearch,
+          );
+        }, delay)
+        ?.catch(errors.onUnexpectedError);
     }
   }
 
@@ -2723,11 +2744,13 @@ export class SearchView extends ViewPane {
     shouldUpdateAISearch: boolean,
     skipAISearch: boolean,
   ): void {
-    this.addToSearchHistoryDelayer.trigger(() => {
-      this.searchWidget.searchInput?.onSearchSubmit();
-      this.inputPatternExcludes.onSearchSubmit();
-      this.inputPatternIncludes.onSearchSubmit();
-    });
+    this.addToSearchHistoryDelayer
+      .trigger(() => {
+        this.searchWidget.searchInput?.onSearchSubmit();
+        this.inputPatternExcludes.onSearchSubmit();
+        this.inputPatternIncludes.onSearchSubmit();
+      })
+      ?.catch(errors.onUnexpectedError);
 
     this.viewModel.cancelSearch(true);
     if (!shouldKeepAIResults) {
@@ -2798,9 +2821,9 @@ export class SearchView extends ViewPane {
       new SearchLinkButton(
         searchWithAIButtonText,
         () => {
-          this.commandService.executeCommand(
-            Constants.SearchCommandIds.SearchWithAIActionId,
-          );
+          this.commandService
+            .executeCommand(Constants.SearchCommandIds.SearchWithAIActionId)
+            ?.catch(errors.onUnexpectedError);
         },
         this.hoverService,
         searchWithAIButtonTooltip,
@@ -2844,7 +2867,9 @@ export class SearchView extends ViewPane {
       this.tree.hasNode(this.searchResult.aiTextSearchResult) &&
       this.tree.isCollapsed(this.searchResult.aiTextSearchResult)
     ) {
-      this.tree.expand(this.searchResult.aiTextSearchResult);
+      this.tree
+        .expand(this.searchResult.aiTextSearchResult)
+        ?.catch(errors.onUnexpectedError);
       return;
     }
 
@@ -3130,17 +3155,19 @@ export class SearchView extends ViewPane {
     skipAISearch: boolean,
   ): Thenable<void> {
     let progressComplete: () => void;
-    this.progressService.withProgress(
-      {
-        location: this.getProgressLocation(),
-        delay: triggeredOnType ? 300 : 0,
-      },
-      (_progress) => {
-        return new Promise<void>((resolve) => {
-          progressComplete = resolve;
-        });
-      },
-    );
+    this.progressService
+      .withProgress(
+        {
+          location: this.getProgressLocation(),
+          delay: triggeredOnType ? 300 : 0,
+        },
+        (_progress) => {
+          return new Promise<void>((resolve) => {
+            progressComplete = resolve;
+          });
+        },
+      )
+      ?.catch(errors.onUnexpectedError);
 
     this.searchWidget.searchInput?.clearMessage();
     this.state = SearchUIState.Searching;
@@ -3181,7 +3208,7 @@ export class SearchView extends ViewPane {
         "search",
       ).searchView.keywordSuggestions
     ) {
-      this.getKeywordSuggestions();
+      this.getKeywordSuggestions()?.catch(errors.onUnexpectedError);
     }
 
     return result.asyncResults.then(
@@ -3224,7 +3251,7 @@ export class SearchView extends ViewPane {
     dom.EventHelper.stop(e, false);
     this.openSettings(
       "@id:files.exclude,search.exclude,search.useParentIgnoreFiles,search.useGlobalIgnoreFiles,search.useIgnoreFiles",
-    );
+    )?.catch(errors.onUnexpectedError);
   }
 
   private openSettings(query: string): Promise<IEditorPane | undefined> {
@@ -3680,7 +3707,7 @@ export class SearchView extends ViewPane {
       const elemParent = element.parent() as INotebookFileInstanceMatch;
       if (isSearchTreeMatch(element)) {
         if (isIMatchInNotebook(element)) {
-          element.parent().showMatch(element);
+          element.parent().showMatch(element)?.catch(errors.onUnexpectedError);
         } else {
           const editorWidget = editor.getControl();
           if (editorWidget) {
@@ -3699,7 +3726,7 @@ export class SearchView extends ViewPane {
                 : matches[matchIndex];
 
             if (isIMatchInNotebook(match)) {
-              elemParent.showMatch(match);
+              elemParent.showMatch(match)?.catch(errors.onUnexpectedError);
               if (
                 !this.tree.getFocus().includes(match) ||
                 !this.tree.getSelection().includes(match)
@@ -3806,9 +3833,9 @@ export class SearchView extends ViewPane {
         this.searchConfig.sortOrder === SearchSortOrder.Modified
       ) {
         // No matches need to be removed, but modified files need to have their file stat updated.
-        this.updateFileStats(changedMatches).then(async () =>
-          this.refreshTreeController.queue(),
-        );
+        this.updateFileStats(changedMatches)
+          .then(async () => this.refreshTreeController.queue())
+          .catch(errors.onUnexpectedError);
       }
     }
   }
@@ -4187,7 +4214,7 @@ class SearchViewDataSource implements IAsyncDataSource<
         if (this.searchView.cachedResults) {
           return this.createTextSearchResultIterator(element);
         }
-        this.searchView.addAIResults();
+        this.searchView.addAIResults()?.catch(errors.onUnexpectedError);
         return new Promise<Iterable<RenderableMatch>>((resolve) => {
           const disposable = element.onChange(() => {
             disposable.dispose(); // Clean up listener after first result
@@ -4294,7 +4321,10 @@ class RefreshTreeController extends Disposable {
             }),
           );
         } else {
-          this.searchView.getControl().updateChildren(undefined);
+          this.searchView
+            .getControl()
+            .updateChildren(undefined)
+            ?.catch(errors.onUnexpectedError);
         }
       }
     }

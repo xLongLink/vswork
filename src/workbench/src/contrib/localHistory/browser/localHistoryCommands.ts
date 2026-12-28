@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -697,11 +698,9 @@ registerAction2(
       if (entry) {
         const rename = (name: string) => {
           if (name) {
-            workingCopyHistoryService.updateEntry(
-              entry,
-              { source: name },
-              CancellationToken.None,
-            );
+            workingCopyHistoryService
+              .updateEntry(entry, { source: name }, CancellationToken.None)
+              ?.catch(onUnexpectedError);
           }
         };
 

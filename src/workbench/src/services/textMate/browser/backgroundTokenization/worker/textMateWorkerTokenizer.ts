@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { setTimeout0 } from "@vswork/core/common/platform.js";
@@ -82,7 +83,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
   ) {
     super(uri, lines, eol, versionId);
     this._maxTokenizationLineLength.set(maxTokenizationLineLength, undefined);
-    this._resetTokenization();
+    this._resetTokenization()?.catch(onUnexpectedError);
   }
 
   public override dispose(): void {
@@ -94,7 +95,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
   public onLanguageId(languageId: string, encodedLanguageId: LanguageId): void {
     this._languageId = languageId;
     this._encodedLanguageId = encodedLanguageId;
-    this._resetTokenization();
+    this._resetTokenization()?.catch(onUnexpectedError);
   }
 
   override onEvents(e: IModelChangedEvent): void {
@@ -169,7 +170,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
     } else {
       this._tokenizerWithStateStore = null;
     }
-    this._tokenize();
+    this._tokenize()?.catch(onUnexpectedError);
   }
 
   private async _tokenize(): Promise<void> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import { ToolBar } from "@vswork/core/browser/ui/toolbar/toolbar.js";
@@ -912,19 +913,21 @@ export class QuickInputController extends Disposable {
       input.anchor = options.anchor;
       input.anchorPosition = options.anchorPosition;
       input.busy = true;
-      Promise.all([picks, options.activeItem]).then(([items, _activeItem]) => {
-        activeItem = _activeItem;
-        input.busy = false;
-        input.items = items;
-        if (input.canSelectMany) {
-          input.selectedItems = items.filter(
-            (item) => item.type !== "separator" && item.picked,
-          ) as T[];
-        }
-        if (activeItem) {
-          input.activeItems = [activeItem];
-        }
-      });
+      Promise.all([picks, options.activeItem])
+        .then(([items, _activeItem]) => {
+          activeItem = _activeItem;
+          input.busy = false;
+          input.items = items;
+          if (input.canSelectMany) {
+            input.selectedItems = items.filter(
+              (item) => item.type !== "separator" && item.picked,
+            ) as T[];
+          }
+          if (activeItem) {
+            input.activeItems = [activeItem];
+          }
+        })
+        .catch(onUnexpectedError);
       input.show();
       Promise.resolve(picks).then(undefined, (err) => {
         reject(err);
@@ -982,11 +985,13 @@ export class QuickInputController extends Disposable {
             validation = Promise.resolve(validateInput(value));
             validationValue = value;
           }
-          validation.then((result) => {
-            if (value === validationValue) {
-              this.setValidationOnInput(input, result);
-            }
-          });
+          validation
+            .then((result) => {
+              if (value === validationValue) {
+                this.setValidationOnInput(input, result);
+              }
+            })
+            .catch(onUnexpectedError);
         }),
         input.onDidAccept(() => {
           const value = input.value;
@@ -994,17 +999,19 @@ export class QuickInputController extends Disposable {
             validation = Promise.resolve(validateInput(value));
             validationValue = value;
           }
-          validation.then((result) => {
-            if (
-              !result ||
-              (!isString(result) && result.severity !== Severity.Error)
-            ) {
-              resolve(value);
-              input.hide();
-            } else if (value === validationValue) {
-              this.setValidationOnInput(input, result);
-            }
-          });
+          validation
+            .then((result) => {
+              if (
+                !result ||
+                (!isString(result) && result.severity !== Severity.Error)
+              ) {
+                resolve(value);
+                input.hide();
+              } else if (value === validationValue) {
+                this.setValidationOnInput(input, result);
+              }
+            })
+            .catch(onUnexpectedError);
         }),
         token.onCancellationRequested(() => {
           input.hide();

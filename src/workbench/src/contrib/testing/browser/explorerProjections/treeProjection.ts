@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { ObjectTree } from "@vswork/core/browser/ui/tree/objectTree.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -354,7 +355,9 @@ export class TreeProjection extends Disposable implements ITestTreeProjection {
       return;
     }
 
-    this.testService.collection.expand(element.test.item.extId, depth);
+    this.testService.collection
+      .expand(element.test.item.extId, depth)
+      ?.catch(onUnexpectedError);
   }
 
   private createItem(item: InternalTestItem): TreeTestItemElement {

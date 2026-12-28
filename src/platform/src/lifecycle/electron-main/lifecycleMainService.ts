@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import electron from "electron";
 import { validatedIpcMain } from "@vswork/core/parts/ipc/electron-main/ipcMain.js";
 import { Barrier, Promises, timeout } from "@vswork/core/common/async.js";
@@ -296,7 +297,9 @@ export class LifecycleMainService
     super();
 
     this.resolveRestarted();
-    this.when(LifecycleMainPhase.Ready).then(() => this.registerListeners());
+    this.when(LifecycleMainPhase.Ready)
+      .then(() => this.registerListeners())
+      .catch(onUnexpectedError);
   }
 
   private resolveRestarted(): void {
@@ -329,7 +332,7 @@ export class LifecycleMainService
       // the onWillShutdown() event directly because there is no veto
       // to be expected.
       if (isMacintosh && this.windowCounter === 0) {
-        this.fireOnWillShutdown(ShutdownReason.QUIT);
+        this.fireOnWillShutdown(ShutdownReason.QUIT)?.catch(onUnexpectedError);
       }
     };
     electron.app.addListener("before-quit", beforeQuitListener);
@@ -360,26 +363,28 @@ export class LifecycleMainService
       const shutdownPromise = this.fireOnWillShutdown(ShutdownReason.QUIT);
 
       // Wait until shutdown is signaled to be complete
-      shutdownPromise.finally(() => {
-        this.trace("Lifecycle#app.on(will-quit) - after fireOnWillShutdown");
+      shutdownPromise
+        .finally(() => {
+          this.trace("Lifecycle#app.on(will-quit) - after fireOnWillShutdown");
 
-        // Resolve pending quit promise now without veto
-        this.resolvePendingQuitPromise(false /* no veto */);
+          // Resolve pending quit promise now without veto
+          this.resolvePendingQuitPromise(false /* no veto */);
 
-        // Quit again, this time do not prevent this, since our
-        // will-quit listener is only installed "once". Also
-        // remove any listener we have that is no longer needed
+          // Quit again, this time do not prevent this, since our
+          // will-quit listener is only installed "once". Also
+          // remove any listener we have that is no longer needed
 
-        electron.app.removeListener("before-quit", beforeQuitListener);
-        electron.app.removeListener(
-          "window-all-closed",
-          windowAllClosedListener,
-        );
+          electron.app.removeListener("before-quit", beforeQuitListener);
+          electron.app.removeListener(
+            "window-all-closed",
+            windowAllClosedListener,
+          );
 
-        this.trace("Lifecycle#app.on(will-quit) - calling app.quit()");
+          this.trace("Lifecycle#app.on(will-quit) - calling app.quit()");
 
-        electron.app.quit();
-      });
+          electron.app.quit();
+        })
+        .catch(onUnexpectedError);
     });
   }
 
@@ -493,23 +498,25 @@ export class LifecycleMainService
 
         // Otherwise prevent unload and handle it from window
         e.preventDefault();
-        this.unload(window, UnloadReason.CLOSE).then((veto) => {
-          if (veto) {
-            this.windowToCloseRequest.delete(windowId);
-            return;
-          }
+        this.unload(window, UnloadReason.CLOSE)
+          .then((veto) => {
+            if (veto) {
+              this.windowToCloseRequest.delete(windowId);
+              return;
+            }
 
-          this.windowToCloseRequest.add(windowId);
+            this.windowToCloseRequest.add(windowId);
 
-          // Fire onBeforeCloseWindow before actually closing
-          this.trace(
-            `Lifecycle#onBeforeCloseWindow.fire() - window ID ${windowId}`,
-          );
-          this._onBeforeCloseWindow.fire(window);
+            // Fire onBeforeCloseWindow before actually closing
+            this.trace(
+              `Lifecycle#onBeforeCloseWindow.fire() - window ID ${windowId}`,
+            );
+            this._onBeforeCloseWindow.fire(window);
 
-          // No veto, close window now
-          window.close();
-        });
+            // No veto, close window now
+            window.close();
+          })
+          .catch(onUnexpectedError);
       }),
     );
     windowListeners.add(
@@ -529,7 +536,9 @@ export class LifecycleMainService
         // we are on macOS where it is perfectly fine to close the last window and
         // the application continues running (unless quit was actually requested)
         if (this.windowCounter === 0 && (!isMacintosh || this._quitRequested)) {
-          this.fireOnWillShutdown(ShutdownReason.QUIT);
+          this.fireOnWillShutdown(ShutdownReason.QUIT)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );

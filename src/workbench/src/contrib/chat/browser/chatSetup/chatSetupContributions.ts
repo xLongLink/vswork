@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   BaseActionViewItem,
@@ -211,7 +212,7 @@ export class ChatSetupContribution
     this.registerActions(context, requests, controller);
     this.registerSignInTitleBarEntry(actionViewItemService);
     this.registerUrlLinkHandler();
-    this.checkExtensionInstallation(context);
+    this.checkExtensionInstallation(context)?.catch(onUnexpectedError);
   }
 
   private registerSetupAgents(
@@ -464,7 +465,9 @@ export class ChatSetupContribution
         const configurationService = accessor.get(IConfigurationService);
 
         await context.update({ hidden: false });
-        configurationService.updateValue(ChatAIDisabledSettingId, false);
+        configurationService
+          .updateValue(ChatAIDisabledSettingId, false)
+          ?.catch(onUnexpectedError);
 
         if (mode) {
           const chatWidget = await widgetService.revealWidget();
@@ -803,7 +806,7 @@ export class ChatSetupContribution
           productService.quality,
           defaultChat.chatExtensionId,
         );
-        openerService.open(upgradeUrl);
+        openerService.open(upgradeUrl)?.catch(onUnexpectedError);
 
         const entitlement = context.state.entitlement;
         if (!isProUser(entitlement)) {
@@ -896,7 +899,7 @@ export class ChatSetupContribution
             ),
           );
         }
-        openerService.open(URI.parse(budgetsUrl));
+        await openerService.open(URI.parse(budgetsUrl));
       }
     }
 
@@ -1054,12 +1057,14 @@ export class ChatSetupContribution
           ),
         )
       ) {
-        context.update({
-          installed: true,
-          disabled: false,
-          untrusted: false,
-          disabledInWorkspace: false,
-        });
+        context
+          .update({
+            installed: true,
+            disabled: false,
+            untrusted: false,
+            disabledInWorkspace: false,
+          })
+          ?.catch(onUnexpectedError);
         return;
       }
     }
@@ -1113,12 +1118,14 @@ export class ChatSetupContribution
             disabled = false;
           }
 
-          context.update({
-            installed,
-            disabled,
-            untrusted,
-            disabledInWorkspace,
-          });
+          context
+            .update({
+              installed,
+              disabled,
+              untrusted,
+              disabledInWorkspace,
+            })
+            ?.catch(onUnexpectedError);
         },
       ),
     );
@@ -1231,7 +1238,7 @@ export class ChatTeardownContribution
       return; // disabled
     }
 
-    this.registerListeners();
+    this.registerListeners()?.catch(onUnexpectedError);
     this.registerActions();
 
     this.handleChatDisabled(false);
@@ -1246,7 +1253,7 @@ export class ChatTeardownContribution
         typeof chatDisabled.workspaceValue === "boolean"
           ? EnablementState.DisabledWorkspace
           : EnablementState.DisabledGlobally,
-      );
+      )?.catch(onUnexpectedError);
       if (fromEvent) {
         this.maybeHideAuxiliaryBar();
       }
@@ -1258,7 +1265,7 @@ export class ChatTeardownContribution
         typeof chatDisabled.workspaceValue === "boolean"
           ? EnablementState.EnabledWorkspace
           : EnablementState.EnabledGlobally,
-      );
+      )?.catch(onUnexpectedError);
     }
   }
 
@@ -1307,17 +1314,18 @@ export class ChatTeardownContribution
               this.configurationService.inspect(ChatAIDisabledSettingId)
                 .workspaceValue === true
             ) {
-              this.configurationService.updateValue(
-                ChatAIDisabledSettingId,
-                false,
-                ConfigurationTarget.WORKSPACE,
-              );
+              this.configurationService
+                .updateValue(
+                  ChatAIDisabledSettingId,
+                  false,
+                  ConfigurationTarget.WORKSPACE,
+                )
+                ?.catch(onUnexpectedError);
             }
           } else {
-            this.configurationService.updateValue(
-              ChatAIDisabledSettingId,
-              false,
-            );
+            this.configurationService
+              .updateValue(ChatAIDisabledSettingId, false)
+              ?.catch(onUnexpectedError);
           }
         }
       }),
@@ -1418,7 +1426,7 @@ export class ChatTeardownContribution
       override async run(accessor: ServicesAccessor): Promise<void> {
         const preferencesService = accessor.get(IPreferencesService);
 
-        preferencesService.openSettings({
+        await preferencesService.openSettings({
           jsonEditor: false,
           query: `@id:${ChatAIDisabledSettingId}`,
         });

@@ -720,7 +720,9 @@ export class ChatService extends Disposable implements IChatService {
     this._chatSessionStore = this._register(
       this.instantiationService.createInstance(ChatSessionStore),
     );
-    this._chatSessionStore.migrateDataIfNeeded(() => this.migrateData());
+    this._chatSessionStore
+      .migrateDataIfNeeded(() => this.migrateData())
+      ?.catch(onUnexpectedError);
 
     const transferredData = this._chatSessionStore.getTransferredSessionData();
     if (transferredData) {
@@ -823,8 +825,12 @@ export class ChatService extends Disposable implements IChatService {
     );
 
     // Kick off async file writes for session data.
-    this._chatSessionStore.storeSessions(liveLocalChats);
-    this._chatSessionStore.storeSessionsMetadataOnly(liveNonLocalChats);
+    this._chatSessionStore
+      .storeSessions(liveLocalChats)
+      ?.catch(onUnexpectedError);
+    this._chatSessionStore
+      .storeSessionsMetadataOnly(liveNonLocalChats)
+      ?.catch(onUnexpectedError);
   }
 
   /**
@@ -2099,7 +2105,8 @@ export class ChatService extends Disposable implements IChatService {
               if (!userConfirmedInterruption) {
                 trackNewCancellableRequest();
               }
-            });
+            })
+            ?.catch(onUnexpectedError);
         });
       };
 
@@ -2374,7 +2381,8 @@ export class ChatService extends Disposable implements IChatService {
                   ) {
                     ensureCancellationTracking();
                   }
-                });
+                })
+                ?.catch(onUnexpectedError);
             });
           }),
         );
@@ -3958,28 +3966,31 @@ export class ChatService extends Disposable implements IChatService {
       source: "sendRequest",
       ...getChatSessionTelemetryIds(model.sessionResource),
     });
-    rawResponsePromise.finally(() => {
-      markChat(sessionResource, ChatPerfMark.RequestComplete);
-      clearChatMarks(sessionResource);
-      if (
-        this._pendingRequests.get(model.sessionResource) === cancellableRequest
-      ) {
-        this._pendingRequests.deleteAndDispose(model.sessionResource);
-        this.telemetryService.publicLog2<
-          ChatPendingRequestChangeEvent,
-          ChatPendingRequestChangeClassification
-        >(ChatPendingRequestChangeEventName, {
-          action: "remove",
-          source: "sendRequestComplete",
-          requestId: cancellableRequest.requestId,
-          ...getChatSessionTelemetryIds(model.sessionResource),
-        });
-      }
-      // Process the next pending request from the queue if any
-      if (shouldProcessPending) {
-        this.processNextPendingRequest(model);
-      }
-    });
+    rawResponsePromise
+      .finally(() => {
+        markChat(sessionResource, ChatPerfMark.RequestComplete);
+        clearChatMarks(sessionResource);
+        if (
+          this._pendingRequests.get(model.sessionResource) ===
+          cancellableRequest
+        ) {
+          this._pendingRequests.deleteAndDispose(model.sessionResource);
+          this.telemetryService.publicLog2<
+            ChatPendingRequestChangeEvent,
+            ChatPendingRequestChangeClassification
+          >(ChatPendingRequestChangeEventName, {
+            action: "remove",
+            source: "sendRequestComplete",
+            requestId: cancellableRequest.requestId,
+            ...getChatSessionTelemetryIds(model.sessionResource),
+          });
+        }
+        // Process the next pending request from the queue if any
+        if (shouldProcessPending) {
+          this.processNextPendingRequest(model);
+        }
+      })
+      .catch(onUnexpectedError);
     this._onDidSubmitRequest.fire({
       chatSessionResource: model.sessionResource,
       message: parsedRequest,

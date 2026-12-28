@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { raceTimeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { LcsDiff, StringDiffSequence } from "@vswork/core/common/diff/diff.js";
@@ -637,7 +638,9 @@ export class RenameSymbolProcessor extends Disposable {
             if (workspaceEdit === undefined) {
               return;
             }
-            bulkEditService.apply(workspaceEdit, { reason: source });
+            bulkEditService
+              .apply(workspaceEdit, { reason: source })
+              ?.catch(onUnexpectedError);
           } finally {
             if (this._renameRunnable === renameRunnable) {
               this._renameRunnable = undefined;

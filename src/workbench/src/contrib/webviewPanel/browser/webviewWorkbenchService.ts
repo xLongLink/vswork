@@ -12,7 +12,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import {
@@ -232,7 +235,7 @@ class RevivalPool {
       input.webview.onDidDispose(remove),
       token.onCancellationRequested(() => {
         remove();
-        promise.cancel();
+        promise.cancel()?.catch(onUnexpectedError);
       }),
     );
 
@@ -371,19 +374,21 @@ export class WebviewEditorService
       },
       webview,
     );
-    this._editorService.openEditor(
-      webviewInput,
-      {
-        pinned: true,
-        preserveFocus: showOptions.preserveFocus,
-        // preserve pre 1.38 behaviour to not make group active when preserveFocus: true
-        // but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
-        activation: showOptions.preserveFocus
-          ? EditorActivation.RESTORE
-          : undefined,
-      },
-      showOptions.group,
-    );
+    this._editorService
+      .openEditor(
+        webviewInput,
+        {
+          pinned: true,
+          preserveFocus: showOptions.preserveFocus,
+          // preserve pre 1.38 behaviour to not make group active when preserveFocus: true
+          // but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
+          activation: showOptions.preserveFocus
+            ? EditorActivation.RESTORE
+            : undefined,
+        },
+        showOptions.group,
+      )
+      ?.catch(onUnexpectedError);
     return webviewInput;
   }
 
@@ -394,16 +399,18 @@ export class WebviewEditorService
   ): void {
     const topLevelEditor = this.findTopLevelEditorForWebview(webview);
 
-    this._editorService.openEditor(
-      topLevelEditor,
-      {
-        preserveFocus,
-        // preserve pre 1.38 behaviour to not make group active when preserveFocus: true
-        // but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
-        activation: preserveFocus ? EditorActivation.RESTORE : undefined,
-      },
-      group,
-    );
+    this._editorService
+      .openEditor(
+        topLevelEditor,
+        {
+          preserveFocus,
+          // preserve pre 1.38 behaviour to not make group active when preserveFocus: true
+          // but make sure to restore the editor to fix https://github.com/microsoft/vscode/issues/79633
+          activation: preserveFocus ? EditorActivation.RESTORE : undefined,
+        },
+        group,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private findTopLevelEditorForWebview(webview: WebviewInput): EditorInput {

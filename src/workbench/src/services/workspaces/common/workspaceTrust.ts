@@ -252,13 +252,15 @@ export class WorkspaceTrustManagementService
 
   private initializeWorkspaceTrust(): void {
     // Resolve canonical Uris
-    this.updateWorkspaceTrust().finally(() => {
-      this._workspaceResolvedPromiseResolve();
+    this.updateWorkspaceTrust()
+      .finally(() => {
+        this._workspaceResolvedPromiseResolve();
 
-      if (!this.environmentService.remoteAuthority) {
-        this._workspaceTrustInitializedPromiseResolve();
-      }
-    });
+        if (!this.environmentService.remoteAuthority) {
+          this._workspaceTrustInitializedPromiseResolve();
+        }
+      })
+      .catch(onUnexpectedError);
 
     // Remote - resolve remote authority
     if (this.environmentService.remoteAuthority) {
@@ -271,17 +273,20 @@ export class WorkspaceTrustManagementService
         })
         .finally(() => {
           this._workspaceTrustInitializedPromiseResolve();
-        });
+        })
+        .catch(onUnexpectedError);
     }
 
     // Empty workspace - save initial state to memento
     if (this.isEmptyWorkspace()) {
-      this._workspaceTrustInitializedPromise.then(() => {
-        if (this._storedTrustState.isEmptyWorkspaceTrusted === undefined) {
-          this._storedTrustState.isEmptyWorkspaceTrusted =
-            this.isWorkspaceTrusted();
-        }
-      });
+      this._workspaceTrustInitializedPromise
+        .then(() => {
+          if (this._storedTrustState.isEmptyWorkspaceTrusted === undefined) {
+            this._storedTrustState.isEmptyWorkspaceTrusted =
+              this.isWorkspaceTrusted();
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -1399,10 +1404,9 @@ export class WorkspaceTrustRequestService
   }
 
   private set untrustedFilesSetting(value: "prompt" | "open" | "newWindow") {
-    this.configurationService.updateValue(
-      WORKSPACE_TRUST_UNTRUSTED_FILES,
-      value,
-    );
+    this.configurationService
+      .updateValue(WORKSPACE_TRUST_UNTRUSTED_FILES, value)
+      ?.catch(onUnexpectedError);
   }
 
   async completeOpenFilesTrustRequest(

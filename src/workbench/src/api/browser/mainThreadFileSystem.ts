@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   IDisposable,
@@ -67,10 +68,12 @@ export class MainThreadFileSystem implements MainThreadFileSystemShape {
     );
 
     for (const entry of _fileService.listCapabilities()) {
-      infoProxy.$acceptProviderInfos(
-        URI.from({ scheme: entry.scheme, path: "/dummy" }),
-        entry.capabilities,
-      );
+      infoProxy
+        .$acceptProviderInfos(
+          URI.from({ scheme: entry.scheme, path: "/dummy" }),
+          entry.capabilities,
+        )
+        ?.catch(onUnexpectedError);
     }
     this._disposables.add(
       _fileService.onDidChangeFileSystemProviderRegistrations((e) =>

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
@@ -64,9 +65,9 @@ export class TerminalAccessibilityHelpProvider
       ),
     );
     if (expr?.evaluate(this._contextKeyService.getContext(null))) {
-      this._commandService.executeCommand(
-        TerminalAccessibilityCommandId.FocusAccessibleBuffer,
-      );
+      this._commandService
+        .executeCommand(TerminalAccessibilityCommandId.FocusAccessibleBuffer)
+        ?.catch(onUnexpectedError);
     } else {
       this._instance.focus();
     }

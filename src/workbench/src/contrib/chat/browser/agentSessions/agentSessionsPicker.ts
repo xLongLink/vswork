@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -175,13 +176,13 @@ export class AgentSessionsPicker {
           };
 
           if (this.options?.overrideSessionOpen) {
-            this.options.overrideSessionOpen(pick.session, openOptions);
+            this.options
+              .overrideSessionOpen(pick.session, openOptions)
+              ?.catch(onUnexpectedError);
           } else {
-            this.instantiationService.invokeFunction(
-              openSession,
-              pick.session,
-              openOptions,
-            );
+            this.instantiationService
+              .invokeFunction(openSession, pick.session, openOptions)
+              ?.catch(onUnexpectedError);
           }
         }
 
@@ -215,7 +216,7 @@ export class AgentSessionsPicker {
 
         if (reopenResolved) {
           await this.agentSessionsService.model.resolve(session.providerType);
-          this.pickAgentSession();
+          this.pickAgentSession()?.catch(onUnexpectedError);
         } else {
           picker.items = this.createPickerItems(filter);
         }

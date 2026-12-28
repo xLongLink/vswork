@@ -8,7 +8,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -121,14 +124,16 @@ export class McpTaskManager extends Disposable {
         ),
       );
     } else {
-      executionPromise.finally(() => {
-        const timeout = this._register(
-          disposableTimeout(() => {
-            this._serverTasks.deleteAndDispose(taskId);
-            this._store.delete(timeout);
-          }, 60_000),
-        );
-      });
+      executionPromise
+        .finally(() => {
+          const timeout = this._register(
+            disposableTimeout(() => {
+              this._serverTasks.deleteAndDispose(taskId);
+              this._store.delete(timeout);
+            }, 60_000),
+          );
+        })
+        .catch(onUnexpectedError);
     }
 
     this._serverTasks.set(taskId, {

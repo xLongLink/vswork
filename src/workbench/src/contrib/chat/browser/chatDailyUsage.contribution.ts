@@ -239,11 +239,14 @@ export class ChatDailyUsageContribution
       reportIfDue,
       reportCheckInterval,
     );
-    lifecycleService.when(LifecyclePhase.Eventually).then(() => {
-      if (!this._store.isDisposed) {
-        startupCompleted = true;
-        reportIfDue();
-      }
-    });
+    lifecycleService
+      .when(LifecyclePhase.Eventually)
+      .then(() => {
+        if (!this._store.isDisposed) {
+          startupCompleted = true;
+          reportIfDue();
+        }
+      })
+      .catch(onUnexpectedError);
   }
 }

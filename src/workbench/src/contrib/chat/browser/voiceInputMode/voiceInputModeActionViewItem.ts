@@ -173,7 +173,7 @@ export class ChatVoiceInputModeToggleListenAction extends Action2 {
     // before starting voice capture so the two never record simultaneously.
     const speechToText = accessor.get(IChatSpeechToTextService);
     if (speechToText.state !== ChatSpeechToTextState.Idle) {
-      speechToText.cancel();
+      speechToText.cancel()?.catch(onUnexpectedError);
     }
 
     // Capture the key-hold FIRST (synchronously) — it must be requested before any await.
@@ -1157,10 +1157,9 @@ export class VoiceInputModeActionViewItem extends BaseActionViewItem {
     if (this._options?.toggleDictation) {
       this._options.toggleDictation();
     } else {
-      this.commandService.executeCommand(
-        DICTATION_TOGGLE_COMMAND_ID,
-        this._context,
-      );
+      this.commandService
+        .executeCommand(DICTATION_TOGGLE_COMMAND_ID, this._context)
+        ?.catch(onUnexpectedError);
     }
   }
 

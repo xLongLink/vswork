@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -157,7 +158,7 @@ export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
       this._extensionHostProfileService.onDidChangeLastProfile(() => {
         this._profileInfo = this._extensionHostProfileService.lastProfile;
         this._extensionsHostRecorded.set(!!this._profileInfo);
-        this._updateExtensions();
+        this._updateExtensions()?.catch(onUnexpectedError);
       }),
     );
     this._register(

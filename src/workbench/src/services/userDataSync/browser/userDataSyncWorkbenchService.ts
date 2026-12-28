@@ -84,7 +84,10 @@ import { isWeb } from "@vswork/core/common/platform.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { UserDataSyncStoreClient } from "@vswork/platform/userDataSync/common/userDataSyncStoreService.js";
 import { UserDataSyncStoreTypeSynchronizer } from "@vswork/platform/userDataSync/common/globalStateSync.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { raceCancellationError } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
@@ -275,7 +278,7 @@ export class UserDataSyncWorkbenchService
         ),
       );
 
-      this.waitAndInitialize();
+      this.waitAndInitialize()?.catch(onUnexpectedError);
     }
   }
 
@@ -354,9 +357,11 @@ export class UserDataSyncWorkbenchService
       this.authenticationService.onDidChangeDeclaredProviders(() => {
         if (this.updateAuthenticationProviders()) {
           // Trigger update only after the initialization is done
-          initPromise.finally(() =>
-            this.update("declared authentication providers changed"),
-          );
+          initPromise
+            .finally(() =>
+              this.update("declared authentication providers changed"),
+            )
+            .catch(onUnexpectedError);
         }
       }),
     );
@@ -1243,7 +1248,7 @@ export class UserDataSyncWorkbenchService
     ) {
       this.currentSessionId = undefined;
     }
-    this.update("change in sessions");
+    this.update("change in sessions")?.catch(onUnexpectedError);
   }
 
   private onDidChangeStorage(): void {
@@ -1252,7 +1257,7 @@ export class UserDataSyncWorkbenchService
       this.getStoredCachedSessionId() /* This checks if current window changed the value or not */
     ) {
       this._cachedCurrentSessionId = null;
-      this.update("change in storage");
+      this.update("change in storage")?.catch(onUnexpectedError);
     }
   }
 

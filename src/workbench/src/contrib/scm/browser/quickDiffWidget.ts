@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
@@ -1358,22 +1359,28 @@ async function playAccessibilitySymbolForChange(
   const changeType = getChangeType(change);
   switch (changeType) {
     case ChangeType.Add:
-      accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineInserted,
-        { allowManyInParallel: true, source: "quickDiffDecoration" },
-      );
+      accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineInserted, {
+          allowManyInParallel: true,
+          source: "quickDiffDecoration",
+        })
+        ?.catch(onUnexpectedError);
       break;
     case ChangeType.Delete:
-      accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineDeleted,
-        { allowManyInParallel: true, source: "quickDiffDecoration" },
-      );
+      accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineDeleted, {
+          allowManyInParallel: true,
+          source: "quickDiffDecoration",
+        })
+        ?.catch(onUnexpectedError);
       break;
     case ChangeType.Modify:
-      accessibilitySignalService.playSignal(
-        AccessibilitySignal.diffLineModified,
-        { allowManyInParallel: true, source: "quickDiffDecoration" },
-      );
+      accessibilitySignalService
+        .playSignal(AccessibilitySignal.diffLineModified, {
+          allowManyInParallel: true,
+          source: "quickDiffDecoration",
+        })
+        ?.catch(onUnexpectedError);
       break;
   }
 }

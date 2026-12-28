@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
   Disposable,
@@ -151,10 +152,12 @@ export class UtilityProcessWorkerWorkbenchService
           process,
         );
 
-        this.utilityProcessWorkerService.disposeWorker({
-          process,
-          reply: { windowId: this.windowId },
-        });
+        this.utilityProcessWorkerService
+          .disposeWorker({
+            process,
+            reply: { windowId: this.windowId },
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -169,17 +172,19 @@ export class UtilityProcessWorkerWorkbenchService
       "Renderer->UtilityProcess#createWorkerChannel: connection established",
     );
 
-    onDidTerminate.then(({ reason }) => {
-      if (reason?.code === 0) {
-        this.logService.trace(
-          `[UtilityProcessWorker]: terminated normally with code ${reason.code}, signal: ${reason.signal}`,
-        );
-      } else {
-        this.logService.error(
-          `[UtilityProcessWorker]: terminated unexpectedly with code ${reason?.code}, signal: ${reason?.signal}`,
-        );
-      }
-    });
+    onDidTerminate
+      .then(({ reason }) => {
+        if (reason?.code === 0) {
+          this.logService.trace(
+            `[UtilityProcessWorker]: terminated normally with code ${reason.code}, signal: ${reason.signal}`,
+          );
+        } else {
+          this.logService.error(
+            `[UtilityProcessWorker]: terminated unexpectedly with code ${reason?.code}, signal: ${reason?.signal}`,
+          );
+        }
+      })
+      .catch(onUnexpectedError);
 
     return { client, onDidTerminate, dispose: () => disposables.dispose() };
   }

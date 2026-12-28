@@ -13,7 +13,10 @@ import {
   timeout,
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -621,7 +624,9 @@ export class ExtensionRecommendationNotificationService
         let accepted = false;
         const choices: (IPromptChoice | IPromptChoiceWithMenu)[] = [];
         const installExtensions = async (isMachineScoped: boolean) => {
-          this.extensionsWorkbenchService.openSearch(searchValue);
+          this.extensionsWorkbenchService
+            .openSearch(searchValue)
+            ?.catch(onUnexpectedError);
           onDidInstallRecommendedExtensions(extensions);
           const galleryExtensions: IGalleryExtension[] = [];
           const resourceExtensions: IExtension[] = [];
@@ -683,11 +688,15 @@ export class ExtensionRecommendationNotificationService
               run: async () => {
                 onDidShowRecommendedExtensions(extensions);
                 for (const extension of extensions) {
-                  this.extensionsWorkbenchService.open(extension, {
-                    pinned: true,
-                  });
+                  this.extensionsWorkbenchService
+                    .open(extension, {
+                      pinned: true,
+                    })
+                    ?.catch(onUnexpectedError);
                 }
-                this.extensionsWorkbenchService.openSearch(searchValue);
+                this.extensionsWorkbenchService
+                  .openSearch(searchValue)
+                  ?.catch(onUnexpectedError);
               },
             },
             {
@@ -829,18 +838,20 @@ export class ExtensionRecommendationNotificationService
       index > -1 ? this.pendingNotificaitons.splice(index, 1) : [];
 
     // Show the next notification after a delay of 500ms (after the current notification is dismissed)
-    timeout(nextNotificaiton ? 500 : 0).then(() => {
-      this.unsetVisibileNotification();
-      if (nextNotificaiton) {
-        this.visibleNotification = {
-          recommendationsNotification:
-            nextNotificaiton.recommendationsNotification,
-          source: nextNotificaiton.source,
-          from: Date.now(),
-        };
-        nextNotificaiton.recommendationsNotification.show();
-      }
-    });
+    timeout(nextNotificaiton ? 500 : 0)
+      .then(() => {
+        this.unsetVisibileNotification();
+        if (nextNotificaiton) {
+          this.visibleNotification = {
+            recommendationsNotification:
+              nextNotificaiton.recommendationsNotification,
+            source: nextNotificaiton.source,
+            from: Date.now(),
+          };
+          nextNotificaiton.recommendationsNotification.show();
+        }
+      })
+      .catch(onUnexpectedError);
   }
 
   /**
@@ -867,9 +878,9 @@ export class ExtensionRecommendationNotificationService
       this.hideVisibleNotificationPromise = timeout(
         Math.max(timeInMillis - (Date.now() - visibleNotification.from), 0),
       );
-      this.hideVisibleNotificationPromise.then(() =>
-        visibleNotification.recommendationsNotification.hide(),
-      );
+      this.hideVisibleNotificationPromise
+        .then(() => visibleNotification.recommendationsNotification.hide())
+        .catch(onUnexpectedError);
     }
   }
 
@@ -943,10 +954,9 @@ export class ExtensionRecommendationNotificationService
   }
 
   private setIgnoreRecommendationsConfig(configVal: boolean) {
-    this.configurationService.updateValue(
-      "extensions.ignoreRecommendations",
-      configVal,
-    );
+    this.configurationService
+      .updateValue("extensions.ignoreRecommendations", configVal)
+      ?.catch(onUnexpectedError);
   }
 
   private _registerP<T>(o: CancelablePromise<T>): CancelablePromise<T> {

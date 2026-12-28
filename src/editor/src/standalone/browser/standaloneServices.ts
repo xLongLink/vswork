@@ -1230,7 +1230,7 @@ export function updateConfigurationService(
     }
   });
   if (toUpdate.length > 0) {
-    configurationService.updateValues(toUpdate);
+    configurationService.updateValues(toUpdate)?.catch(onUnexpectedError);
   }
 }
 

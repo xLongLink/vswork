@@ -15,7 +15,11 @@ import {
   CancellationTokenSource,
 } from "../../../common/cancellation.js";
 import { memoize } from "../../../common/decorators.js";
-import { CancellationError, ErrorNoTelemetry } from "../../../common/errors.js";
+import {
+  CancellationError,
+  ErrorNoTelemetry,
+  onUnexpectedError,
+} from "../../../common/errors.js";
 import {
   Emitter,
   Event,
@@ -1418,7 +1422,8 @@ export function getNextTickChannel<T extends IChannel>(channel: T): T {
 
       timeout(0)
         .then(() => (didTick = true))
-        .then(() => (relay.input = channel.listen<T>(event, arg)));
+        .then(() => (relay.input = channel.listen<T>(event, arg)))
+        .catch(onUnexpectedError);
 
       return relay.event;
     },

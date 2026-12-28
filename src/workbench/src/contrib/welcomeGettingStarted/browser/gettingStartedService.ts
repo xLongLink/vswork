@@ -397,13 +397,16 @@ export class WalkthroughsService
       ),
     );
 
-    this.extensionManagementService.getInstalled().then((installed) => {
-      installed.forEach((ext) =>
-        this.progressByEvent(
-          `extensionInstalled:${ext.identifier.id.toLowerCase()}`,
-        ),
-      );
-    });
+    this.extensionManagementService
+      .getInstalled()
+      .then((installed) => {
+        installed.forEach((ext) =>
+          this.progressByEvent(
+            `extensionInstalled:${ext.identifier.id.toLowerCase()}`,
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.extensionManagementService.onDidInstallExtensions((result) => {
@@ -742,15 +745,15 @@ export class WalkthroughsService
       });
       const activeEditor = this.editorService.activeEditor;
       if (activeEditor instanceof GettingStartedInput) {
-        this.commandService.executeCommand("workbench.action.keepEditor");
+        this.commandService
+          .executeCommand("workbench.action.keepEditor")
+          ?.catch(onUnexpectedError);
       }
-      this.commandService.executeCommand(
-        "workbench.action.openWalkthrough",
-        sectionToOpen,
-        {
+      this.commandService
+        .executeCommand("workbench.action.openWalkthrough", sectionToOpen, {
           inactive: this.layoutService.hasFocus(Parts.EDITOR_PART), // do not steal the active editor away
-        },
-      );
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

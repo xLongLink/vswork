@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas, matchesScheme } from "@vswork/core/common/network.js";
 import Severity from "@vswork/core/common/severity.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -164,11 +165,13 @@ export class OpenerValidatorContributions implements IWorkbenchContribution {
               "&&Copy",
             ),
             run: () => {
-              this._clipboardService.writeText(
-                typeof originalResource === "string"
-                  ? originalResource
-                  : resourceUri.toString(true),
-              );
+              this._clipboardService
+                .writeText(
+                  typeof originalResource === "string"
+                    ? originalResource
+                    : resourceUri.toString(true),
+                )
+                ?.catch(onUnexpectedError);
               return false;
             },
           },

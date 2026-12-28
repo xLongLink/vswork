@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { EXTENSION_IDENTIFIER_PATTERN } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
 import { distinct, equals } from "@vswork/core/common/arrays.js";
 import {
@@ -124,7 +125,7 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
         this.uriIdentityService.extUri.isEqual(a, b),
       )
     ) {
-      this.onDidChangeExtensionsConfigs();
+      this.onDidChangeExtensionsConfigs()?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Delayer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -889,17 +890,19 @@ export class TerminalMessagePeek
     height = this.dimensions?.height ?? this.container.clientHeight,
   ) {
     width -= 10 + 20; // scrollbar width + margin
-    this.xtermLayoutDelayer.trigger(() => {
-      const scaled = getXtermScaledDimensions(
-        dom.getWindow(this.container),
-        xterm.getFont(),
-        width,
-        height,
-      );
-      if (scaled) {
-        xterm.resize(scaled.cols, scaled.rows);
-      }
-    });
+    this.xtermLayoutDelayer
+      .trigger(() => {
+        const scaled = getXtermScaledDimensions(
+          dom.getWindow(this.container),
+          xterm.getFont(),
+          width,
+          height,
+        );
+        if (scaled) {
+          xterm.resize(scaled.cols, scaled.rows);
+        }
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 

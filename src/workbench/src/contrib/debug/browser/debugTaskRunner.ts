@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -209,14 +210,16 @@ export class DebugTaskRunner implements IDisposable {
       const debugAnyway = result === DebugChoice.DebugAnyway;
       const abort = result === DebugChoice.Cancel;
       if (checkboxChecked) {
-        this.configurationService.updateValue(
-          "debug.onTaskErrors",
-          result === DebugChoice.DebugAnyway
-            ? "debugAnyway"
-            : abort
-              ? "abort"
-              : "showErrors",
-        );
+        this.configurationService
+          .updateValue(
+            "debug.onTaskErrors",
+            result === DebugChoice.DebugAnyway
+              ? "debugAnyway"
+              : abort
+                ? "abort"
+                : "showErrors",
+          )
+          ?.catch(onUnexpectedError);
       }
 
       if (abort) {
@@ -481,30 +484,34 @@ export class DebugTaskRunner implements IDisposable {
                   );
                 }
 
-                this.progressService.withProgress(
-                  {
-                    location: ProgressLocation.Notification,
-                    title: message,
-                    buttons,
-                  },
-                  () => result.catch(() => {}),
-                  (choice) => {
-                    if (choice === undefined) {
-                      // no-op, keep waiting
-                    } else if (choice === 0) {
-                      // debug anyway
-                      resolve({ exitCode: 0 });
-                    } else {
-                      // abort or configure
-                      resolve({ exitCode: undefined, cancelled: true });
-                      this.taskService.terminate(task).catch(() => {});
-                      if (canConfigure && choice === 1) {
-                        // configure
-                        this.taskService.openConfig(task as CustomTask);
+                Promise.resolve(
+                  this.progressService.withProgress(
+                    {
+                      location: ProgressLocation.Notification,
+                      title: message,
+                      buttons,
+                    },
+                    () => result.catch(() => {}),
+                    (choice) => {
+                      if (choice === undefined) {
+                        // no-op, keep waiting
+                      } else if (choice === 0) {
+                        // debug anyway
+                        resolve({ exitCode: 0 });
+                      } else {
+                        // abort or configure
+                        resolve({ exitCode: undefined, cancelled: true });
+                        this.taskService.terminate(task).catch(() => {});
+                        if (canConfigure && choice === 1) {
+                          // configure
+                          this.taskService
+                            .openConfig(task as CustomTask)
+                            ?.catch(onUnexpectedError);
+                        }
                       }
-                    }
-                  },
-                );
+                    },
+                  ),
+                ).catch(onUnexpectedError);
               }, 10_000),
             );
           }

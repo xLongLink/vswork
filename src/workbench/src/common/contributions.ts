@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IInstantiationService,
   IConstructorSignature,
@@ -425,7 +426,7 @@ export class WorkbenchContributionsRegistry
         logService,
         environmentService,
         phase,
-      );
+      )?.catch(onUnexpectedError);
     }
 
     // Otherwise wait for phase to be reached
@@ -439,7 +440,8 @@ export class WorkbenchContributionsRegistry
             environmentService,
             phase,
           ),
-        );
+        )
+        .catch(onUnexpectedError);
     }
   }
 

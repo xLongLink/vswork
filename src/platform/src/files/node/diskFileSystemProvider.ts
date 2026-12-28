@@ -12,6 +12,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -374,7 +375,7 @@ export class DiskFileSystemProvider
         bufferSize: 256 * 1024, // read into chunks of 256kb each to reduce IPC overhead
       },
       token,
-    );
+    )?.catch(onUnexpectedError);
 
     return stream;
   }

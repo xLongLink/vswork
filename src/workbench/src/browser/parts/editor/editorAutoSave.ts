@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../common/contributions.js";
 import {
   Disposable,
@@ -172,9 +173,11 @@ export class EditorAutoSave
             workingCopyResult.workingCopy.resource.toString(),
             workingCopyResult.workingCopy.typeId,
           );
-          workingCopyResult.workingCopy.save({
-            reason: workingCopyResult.reason,
-          });
+          workingCopyResult.workingCopy
+            .save({
+              reason: workingCopyResult.reason,
+            })
+            ?.catch(onUnexpectedError);
         }
       }
 
@@ -196,9 +199,11 @@ export class EditorAutoSave
           this.logService.trace(
             `[editor auto save] running auto save from condition change event with reason ${editorResult.reason}`,
           );
-          this.editorService.save(editorResult.editor, {
-            reason: editorResult.reason,
-          });
+          this.editorService
+            .save(editorResult.editor, {
+              reason: editorResult.reason,
+            })
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -276,7 +281,9 @@ export class EditorAutoSave
           this.logService.trace(
             `[editor auto save] triggering auto save with reason ${reason}`,
           );
-          this.editorService.save(editorIdentifier, { reason });
+          this.editorService
+            .save(editorIdentifier, { reason })
+            ?.catch(onUnexpectedError);
         }
       } else if (
         editorIdentifier.editor.resource &&
@@ -329,7 +336,7 @@ export class EditorAutoSave
         reason,
       );
       if (autoSaveMode.mode !== AutoSaveMode.OFF) {
-        workingCopy.save({ reason });
+        workingCopy.save({ reason })?.catch(onUnexpectedError);
       } else if (
         autoSaveMode.reason === AutoSaveDisabledReason.ERRORS ||
         autoSaveMode.reason === AutoSaveDisabledReason.DISABLED
@@ -410,7 +417,7 @@ export class EditorAutoSave
             workingCopy.resource.toString(),
             workingCopy.typeId,
           );
-          workingCopy.save({ reason });
+          workingCopy.save({ reason })?.catch(onUnexpectedError);
         } else if (
           autoSaveMode.reason === AutoSaveDisabledReason.ERRORS ||
           autoSaveMode.reason === AutoSaveDisabledReason.DISABLED

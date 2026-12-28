@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/workbench/contrib/sessions/browser/media/sidebarActionButton.css";
 import "./media/accountWidget.css";
 import "./media/accountTitleBarWidget.css";
@@ -376,7 +377,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
         }
       }),
     );
-    this.refreshAccount();
+    this.refreshAccount()?.catch(onUnexpectedError);
   }
 
   override setFocusable(_focusable: boolean): void {

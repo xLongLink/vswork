@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -227,11 +228,11 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
               const disposable = protocol.onMessage((msg) => {
                 if (isMessageOfType(msg, MessageType.Ready)) {
                   // 1) Extension Host is ready to receive messages, initialize it
-                  this._createExtHostInitData(isExtensionDevelopmentDebug).then(
-                    (data) => {
+                  this._createExtHostInitData(isExtensionDevelopmentDebug)
+                    .then((data) => {
                       protocol.send(VSBuffer.fromString(JSON.stringify(data)));
-                    },
-                  );
+                    })
+                    .catch(onUnexpectedError);
                   return;
                 }
 
@@ -381,7 +382,7 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
     super.dispose();
 
     this._terminating = true;
-    this.disconnect();
+    this.disconnect()?.catch(onUnexpectedError);
 
     if (this._protocol) {
       // Send the extension host a request to terminate itself

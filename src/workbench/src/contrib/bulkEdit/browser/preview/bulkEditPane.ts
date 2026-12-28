@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ButtonBar } from "@vswork/core/browser/ui/button/button.js";
 import type { IAsyncDataTreeViewState } from "@vswork/core/browser/ui/tree/asyncDataTree.js";
 import { ITreeContextMenuEvent } from "@vswork/core/browser/ui/tree/tree.js";
@@ -313,12 +314,12 @@ export class BulkEditPane extends ViewPane {
       token.onCancellationRequested(() => resolve(undefined));
 
       this._currentResolve = resolve;
-      this._setTreeInput(input);
+      this._setTreeInput(input)?.catch(onUnexpectedError);
 
       // refresh when check state changes
       this._sessionDisposables.add(
         input.checked.onDidChange(() => {
-          this._tree.updateChildren();
+          this._tree.updateChildren()?.catch(onUnexpectedError);
           this._ctxHasCheckedChanges.set(input.checked.checkedCount > 0);
         }),
       );
@@ -377,7 +378,10 @@ export class BulkEditPane extends ViewPane {
       );
     }
 
-    this._dialogService.warn(message).finally(() => this._done(false));
+    this._dialogService
+      .warn(message)
+      .finally(() => this._done(false))
+      .catch(onUnexpectedError);
   }
 
   discard() {
@@ -426,7 +430,7 @@ export class BulkEditPane extends ViewPane {
 
       // (2) toggle and update
       this._treeDataSource.groupByFile = !this._treeDataSource.groupByFile;
-      this._setTreeInput(input);
+      this._setTreeInput(input)?.catch(onUnexpectedError);
 
       // (3) remember preference
       this._storageService.store(
@@ -476,17 +480,19 @@ export class BulkEditPane extends ViewPane {
     };
     const multiDiffSource = URI.from({ scheme: BulkEditPane.Schema });
     const label = "Refactor Preview";
-    this._editorService.openEditor(
-      {
-        multiDiffSource,
-        label,
-        options,
-        isTransient: true,
-        description: label,
-        resources: result.resources,
-      },
-      e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
-    );
+    this._editorService
+      .openEditor(
+        {
+          multiDiffSource,
+          label,
+          options,
+          isTransient: true,
+          description: label,
+          resources: result.resources,
+        },
+        e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP,
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private readonly _computeResourceDiffEditorInputs = new LRUCachedFunction<

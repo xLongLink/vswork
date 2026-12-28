@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { hash, StringSHA1 } from "@vswork/core/common/hash.js";
 import {
@@ -179,7 +180,7 @@ export class NotebookCellTextModel extends Disposable implements ICell {
         if (!this._textModel) {
           this._onDidChangeContent.fire("content");
         }
-        this.autoDetectLanguage();
+        this.autoDetectLanguage()?.catch(onUnexpectedError);
       }),
     );
 
@@ -317,14 +318,14 @@ export class NotebookCellTextModel extends Disposable implements ICell {
 
   enableAutoLanguageDetection() {
     this._autoLanguageDetectionEnabled = true;
-    this.autoDetectLanguage();
+    this.autoDetectLanguage()?.catch(onUnexpectedError);
   }
 
   async autoDetectLanguage(): Promise<void> {
     if (this._autoLanguageDetectionEnabled) {
-      this.autoDetectLanguageThrottler.trigger(() =>
-        this._doAutoDetectLanguage(),
-      );
+      this.autoDetectLanguageThrottler
+        .trigger(() => this._doAutoDetectLanguage())
+        ?.catch(onUnexpectedError);
     }
   }
 

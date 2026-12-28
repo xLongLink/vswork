@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as TreeSitter from "@vscode/tree-sitter-wasm";
 import { TaskQueue } from "@vswork/core/common/async.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -87,59 +88,61 @@ export class TreeSitterTree extends Disposable {
     }
 
     this._onDidChangeContentQueue.clearPending();
-    this._onDidChangeContentQueue.schedule(async () => {
-      if (this._store.isDisposed) {
-        // No need to continue the queue if we are disposed
-        return;
-      }
+    this._onDidChangeContentQueue
+      .schedule(async () => {
+        if (this._store.isDisposed) {
+          // No need to continue the queue if we are disposed
+          return;
+        }
 
-      const oldTree = this._lastFullyParsed;
-      let changedNodes: TreeSitter.Range[] | undefined;
-      if (this._lastFullyParsedWithEdits && this._lastFullyParsed) {
-        changedNodes = this._findChangedNodes(
-          this._lastFullyParsedWithEdits,
-          this._lastFullyParsed,
-        );
-      }
+        const oldTree = this._lastFullyParsed;
+        let changedNodes: TreeSitter.Range[] | undefined;
+        if (this._lastFullyParsedWithEdits && this._lastFullyParsed) {
+          changedNodes = this._findChangedNodes(
+            this._lastFullyParsedWithEdits,
+            this._lastFullyParsed,
+          );
+        }
 
-      const completed = await this._parseAndUpdateTree(version);
-      if (completed) {
-        let ranges: RangeChange[] | undefined;
-        if (!changedNodes) {
-          if (this._ranges) {
-            ranges = this._ranges.map((r) => ({
-              newRange: new Range(
-                r.startPosition.row + 1,
-                r.startPosition.column + 1,
-                r.endPosition.row + 1,
-                r.endPosition.column + 1,
-              ),
-              oldRangeLength: r.endIndex - r.startIndex,
-              newRangeStartOffset: r.startIndex,
-              newRangeEndOffset: r.endIndex,
-            }));
+        const completed = await this._parseAndUpdateTree(version);
+        if (completed) {
+          let ranges: RangeChange[] | undefined;
+          if (!changedNodes) {
+            if (this._ranges) {
+              ranges = this._ranges.map((r) => ({
+                newRange: new Range(
+                  r.startPosition.row + 1,
+                  r.startPosition.column + 1,
+                  r.endPosition.row + 1,
+                  r.endPosition.column + 1,
+                ),
+                oldRangeLength: r.endIndex - r.startIndex,
+                newRangeStartOffset: r.startIndex,
+                newRangeEndOffset: r.endIndex,
+              }));
+            }
+          } else if (oldTree && changedNodes) {
+            ranges = this._findTreeChanges(completed, changedNodes, newRanges);
           }
-        } else if (oldTree && changedNodes) {
-          ranges = this._findTreeChanges(completed, changedNodes, newRanges);
-        }
-        if (!ranges) {
-          ranges = [
-            {
-              newRange: this.textModel.getFullModelRange(),
-              newRangeStartOffset: 0,
-              newRangeEndOffset: this.textModel.getValueLength(),
-            },
-          ];
-        }
+          if (!ranges) {
+            ranges = [
+              {
+                newRange: this.textModel.getFullModelRange(),
+                newRangeStartOffset: 0,
+                newRangeEndOffset: this.textModel.getValueLength(),
+              },
+            ];
+          }
 
-        const previousTree = this._tree.get();
-        transaction((tx) => {
-          this._tree.set(completed, tx, { ranges, versionId: version });
-          this._treeLastParsedVersion.set(version, tx);
-        });
-        previousTree?.delete();
-      }
-    });
+          const previousTree = this._tree.get();
+          transaction((tx) => {
+            this._tree.set(completed, tx, { ranges, versionId: version });
+            this._treeLastParsedVersion.set(version, tx);
+          });
+          previousTree?.delete();
+        }
+      })
+      ?.catch(onUnexpectedError);
   }
 
   get ranges(): TreeSitter.Range[] | undefined {

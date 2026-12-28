@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -68,11 +69,13 @@ export class ChatCodeCitationContentPart
                 `## License: ${c.license}\n${c.value.toString()}\n\n\`\`\`\n${c.snippet}\n\`\`\`\n\n`,
             )
             .join("\n");
-        this.editorService.openEditor({
-          resource: undefined,
-          contents: citationText,
-          languageId: "markdown",
-        });
+        this.editorService
+          .openEditor({
+            resource: undefined,
+            contents: citationText,
+            languageId: "markdown",
+          })
+          ?.catch(onUnexpectedError);
         this.telemetryService.publicLog2<
           {},
           ChatCodeCitationOpenedClassification

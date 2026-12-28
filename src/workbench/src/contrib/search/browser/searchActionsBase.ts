@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import * as nls from "@vswork/core/nls.js";
 import * as SearchEditorConstants from "../../searchEditor/browser/constants.js";
@@ -179,28 +180,32 @@ export async function findInFilesCommand(
 
   const mode = searchConfig?.mode;
   if (mode === "view") {
-    openSearchView(viewsService, false).then((openedView) => {
-      if (openedView) {
-        const searchAndReplaceWidget = openedView.searchAndReplaceWidget;
-        searchAndReplaceWidget.toggleReplace(typeof args.replace === "string");
-        let updatedText = false;
-        if (typeof args.query !== "string") {
-          updatedText = openedView.updateTextFromFindWidgetOrSelection({
-            allowUnselectedWord: typeof args.replace !== "string",
-          });
-        }
-        openedView.setSearchParameters(args);
-        if (typeof args.showIncludesExcludes === "boolean") {
-          openedView.toggleQueryDetails(false, args.showIncludesExcludes);
-        }
+    openSearchView(viewsService, false)
+      .then((openedView) => {
+        if (openedView) {
+          const searchAndReplaceWidget = openedView.searchAndReplaceWidget;
+          searchAndReplaceWidget.toggleReplace(
+            typeof args.replace === "string",
+          );
+          let updatedText = false;
+          if (typeof args.query !== "string") {
+            updatedText = openedView.updateTextFromFindWidgetOrSelection({
+              allowUnselectedWord: typeof args.replace !== "string",
+            });
+          }
+          openedView.setSearchParameters(args);
+          if (typeof args.showIncludesExcludes === "boolean") {
+            openedView.toggleQueryDetails(false, args.showIncludesExcludes);
+          }
 
-        openedView.searchAndReplaceWidget.focus(
-          undefined,
-          updatedText,
-          updatedText,
-        );
-      }
-    });
+          openedView.searchAndReplaceWidget.focus(
+            undefined,
+            updatedText,
+            updatedText,
+          );
+        }
+      })
+      .catch(onUnexpectedError);
   } else {
     const convertArgs = (args: IFindInFilesArgs): OpenSearchEditorArgs => ({
       location: mode === "newEditor" ? "new" : "reuse",
@@ -218,9 +223,11 @@ export async function findInFilesCommand(
         !args.useExcludeSettingsAndIgnoreFiles
       ),
     });
-    commandService.executeCommand(
-      SearchEditorConstants.OpenEditorCommandId,
-      convertArgs(args),
-    );
+    commandService
+      .executeCommand(
+        SearchEditorConstants.OpenEditorCommandId,
+        convertArgs(args),
+      )
+      ?.catch(onUnexpectedError);
   }
 }

@@ -315,13 +315,15 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
       }
     }
 
-    proxy.$watch(
-      extension.identifier.value,
-      this.session,
-      globPattern.baseUri,
-      { recursive, excludes, includes, filter },
-      Boolean(correlate),
-    );
+    proxy
+      .$watch(
+        extension.identifier.value,
+        this.session,
+        globPattern.baseUri,
+        { recursive, excludes, includes, filter },
+        Boolean(correlate),
+      )
+      ?.catch(onUnexpectedError);
 
     return Disposable.from({ dispose: () => proxy.$unwatch(this.session) });
   }

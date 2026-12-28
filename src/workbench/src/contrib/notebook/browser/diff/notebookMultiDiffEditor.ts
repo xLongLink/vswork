@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   IWorkbenchUIElementFactory,
@@ -179,7 +180,7 @@ export class NotebookMultiTextDiffEditor extends EditorPane {
     context: IEditorOpenContext,
     token: CancellationToken,
   ): Promise<void> {
-    super.setInput(input, options, context, token);
+    super.setInput(input, options, context, token)?.catch(onUnexpectedError);
     const model = await input.resolve();
     if (this._model !== model) {
       this._detachModel();

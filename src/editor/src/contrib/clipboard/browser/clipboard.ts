@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as browser from "@vswork/core/browser/browser.js";
 import {
   getActiveDocument,
@@ -322,7 +323,7 @@ function executeClipboardCopyWithWorkaround(
       undefined,
       browser.isFirefox,
     );
-    clipboardService.writeText(dataToCopy.text);
+    clipboardService.writeText(dataToCopy.text)?.catch(onUnexpectedError);
   }
 }
 

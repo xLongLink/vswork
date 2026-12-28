@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
 import { Event } from "@vswork/core/common/event.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -116,10 +117,9 @@ class TerminalMouseWheelZoomContribution
           const newFontSize = this._clampFontSize(
             this._getConfigFontSize() + delta,
           );
-          this._configurationService.updateValue(
-            TerminalSettingId.FontSize,
-            newFontSize,
-          );
+          this._configurationService
+            .updateValue(TerminalSettingId.FontSize, newFontSize)
+            ?.catch(onUnexpectedError);
           // EditorZoom.setZoomLevel(zoomLevel + delta);
           browserEvent.preventDefault();
           browserEvent.stopPropagation();
@@ -144,10 +144,9 @@ class TerminalMouseWheelZoomContribution
           const deltaDirection = gestureAccumulatedDelta > 0 ? -1 : 1;
           const delta = deltaAbs * deltaDirection;
           const newFontSize = this._clampFontSize(gestureStartFontSize + delta);
-          this._configurationService.updateValue(
-            TerminalSettingId.FontSize,
-            newFontSize,
-          );
+          this._configurationService
+            .updateValue(TerminalSettingId.FontSize, newFontSize)
+            ?.catch(onUnexpectedError);
           gestureAccumulatedDelta += browserEvent.deltaY;
           browserEvent.preventDefault();
           browserEvent.stopPropagation();

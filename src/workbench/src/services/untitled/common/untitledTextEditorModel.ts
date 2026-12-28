@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ISaveOptions,
   UntitledTextEditorOrigin,
@@ -537,7 +538,7 @@ export class UntitledTextEditorModel
     this._onDidChangeContent.fire();
 
     // Detect language from content
-    this.autoDetectLanguage();
+    this.autoDetectLanguage()?.catch(onUnexpectedError);
   }
 
   private updateNameFromFirstLine(textEditorModel: ITextModel): void {

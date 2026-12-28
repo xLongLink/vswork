@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Terminal } from "@xterm/xterm";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -334,13 +335,13 @@ export class TerminalAccessibleViewContribution
     }
 
     if (command.exitCode) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.terminalCommandFailed,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.terminalCommandFailed)
+        ?.catch(onUnexpectedError);
     } else {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.terminalCommandSucceeded,
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.terminalCommandSucceeded)
+        ?.catch(onUnexpectedError);
     }
   }
 

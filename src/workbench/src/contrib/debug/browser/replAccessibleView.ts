@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   AccessibleViewProviderId,
   AccessibleViewType,
@@ -89,7 +90,7 @@ class ReplOutputAccessibleViewProvider
       return "No output in the debug console.";
     }
     if (!this._content) {
-      this._updateContent(elements);
+      this._updateContent(elements)?.catch(onUnexpectedError);
     }
     // Content is loaded asynchronously, so we need to check if it's available or fallback to the elements that are already available.
     return this._content ?? elements.map((e) => e.toString(true)).join("\n");

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { sumBy } from "@vswork/core/common/arrays.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
@@ -158,7 +159,7 @@ export class McpResourceFilesystem
       return Disposable.None;
     }
 
-    server.start();
+    server.start()?.catch(onUnexpectedError);
 
     const store = new DisposableStore();
     let watchedOnHandler: McpServerRequestHandler | undefined;

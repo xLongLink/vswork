@@ -67,7 +67,7 @@ export async function bootstrapWindow(
   }
 
   performance.mark("code/didLoadWorkbenchMain");
-  result.main(configuration);
+  await result.main(configuration);
 }
 
 async function resolveWindowConfiguration(): Promise<INativeWindowConfiguration> {

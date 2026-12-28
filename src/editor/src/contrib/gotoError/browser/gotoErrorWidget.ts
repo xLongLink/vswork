@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
 import { ScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
@@ -183,7 +184,7 @@ class MessageWidget {
           this._codeLink.setAttribute("href", `${code.target.toString()}`);
 
           this._codeLink.onclick = (e) => {
-            this._openerService.open(code.target);
+            this._openerService.open(code.target)?.catch(onUnexpectedError);
             e.preventDefault();
             e.stopPropagation();
           };

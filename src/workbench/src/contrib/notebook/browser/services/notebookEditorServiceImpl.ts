@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CodeWindow } from "@vswork/core/browser/window.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import {
@@ -138,9 +139,9 @@ export class NotebookEditorWidgetService implements INotebookEditorService {
       this.groupListener.set(id, listeners);
     };
     this._disposables.add(editorGroupService.onDidAddGroup(onNewGroup));
-    editorGroupService.whenReady.then(() =>
-      editorGroupService.groups.forEach(onNewGroup),
-    );
+    editorGroupService.whenReady
+      .then(() => editorGroupService.groups.forEach(onNewGroup))
+      .catch(onUnexpectedError);
 
     // group removed -> clean up listeners, clean up widgets
     this._disposables.add(

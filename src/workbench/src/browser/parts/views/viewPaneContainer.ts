@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   $,
   addDisposableListener,
@@ -777,20 +778,23 @@ export class ViewPaneContainer<MementoType extends object = object>
     }
 
     // Update headers after and title contributed views after available, since we read from cache in the beginning to know if the viewlet has single view or not. Ref #29609
-    this.extensionService.whenInstalledExtensionsRegistered().then(() => {
-      this.areExtensionsReady = true;
-      if (this.panes.length) {
-        this.updateTitleArea();
-        this.updateViewHeaders();
-      }
-      this._register(
-        this.configurationService.onDidChangeConfiguration((e) => {
-          if (e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION)) {
-            this.updateViewHeaders();
-          }
-        }),
-      );
-    });
+    this.extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        this.areExtensionsReady = true;
+        if (this.panes.length) {
+          this.updateTitleArea();
+          this.updateViewHeaders();
+        }
+        this._register(
+          this.configurationService.onDidChangeConfiguration((e) => {
+            if (e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION)) {
+              this.updateViewHeaders();
+            }
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.viewContainerModel.onDidChangeActiveViewDescriptors(() =>

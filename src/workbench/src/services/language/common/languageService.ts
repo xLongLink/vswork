@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   clearConfiguredLanguageAssociations,
@@ -402,15 +403,22 @@ export class WorkbenchLanguageService extends LanguageService {
         }
       }),
     );
-    this._extensionService.whenInstalledExtensionsRegistered().then(() => {
-      this.updateMime();
-    });
+    this._extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        this.updateMime();
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.onDidRequestRichLanguageFeatures((languageId) => {
         // extension activation
-        this._extensionService.activateByEvent(`onLanguage:${languageId}`);
-        this._extensionService.activateByEvent(`onLanguage`);
+        this._extensionService
+          .activateByEvent(`onLanguage:${languageId}`)
+          ?.catch(onUnexpectedError);
+        this._extensionService
+          .activateByEvent(`onLanguage`)
+          ?.catch(onUnexpectedError);
       }),
     );
   }

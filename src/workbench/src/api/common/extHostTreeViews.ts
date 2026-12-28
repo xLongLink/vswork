@@ -34,7 +34,10 @@ import {
 import { ExtHostCommands, CommandsConverter } from "./extHostCommands.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import * as extHostTypes from "./extHostTypes.js";
 import { isUndefinedOrNull, isString } from "@vswork/core/common/types.js";
 import { equals, coalesce, distinct } from "@vswork/core/common/arrays.js";
@@ -243,7 +246,7 @@ export class ExtHostTreeViews
         // registration may have already updated _treeViews before this async dispose runs.
         if (this._treeViews.get(viewId) === treeView) {
           this._treeViews.delete(viewId);
-          this._proxy.$disposeTree(viewId);
+          this._proxy.$disposeTree(viewId)?.catch(onUnexpectedError);
         }
         this._store.deleteAndLeak(view);
         markAsDisposed(view);
@@ -385,7 +388,9 @@ export class ExtHostTreeViews
   }
 
   $releaseDragOperation(operationUuid: string): void {
-    this._treeDragAndDropService.removeDragOperationTransfer(operationUuid);
+    this._treeDragAndDropService
+      .removeDragOperationTransfer(operationUuid)
+      ?.catch(onUnexpectedError);
   }
 
   async $hasResolve(treeViewId: string): Promise<boolean> {
@@ -451,7 +456,7 @@ export class ExtHostTreeViews
     if (!treeView) {
       throw new NoTreeViewError(treeViewId);
     }
-    treeView.setCheckboxState(checkboxUpdate);
+    treeView.setCheckboxState(checkboxUpdate)?.catch(onUnexpectedError);
   }
 
   private _createExtHostTreeView<T>(

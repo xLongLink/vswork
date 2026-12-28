@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/paneCompositePart.css";
 import { Event } from "@vswork/core/common/event.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -313,7 +314,9 @@ export abstract class AbstractPaneCompositePart
               const containerToOpen =
                 activeContainers.filter((c) => c.id === defaultViewletId)[0] ||
                 activeContainers[0];
-              this.doOpenPaneComposite(containerToOpen.id);
+              this.doOpenPaneComposite(containerToOpen.id)?.catch(
+                onUnexpectedError,
+              );
             }
           } else {
             this.layoutService.setPartHidden(true, this.partId);
@@ -473,7 +476,9 @@ export abstract class AbstractPaneCompositePart
                   undefined,
                   "dnd",
                 );
-                this.openPaneComposite(currentContainer.id, true);
+                this.openPaneComposite(currentContainer.id, true)?.catch(
+                  onUnexpectedError,
+                );
               } else if (dragData.type === "view") {
                 const viewToMove =
                   this.viewDescriptorService.getViewDescriptorById(
@@ -491,11 +496,11 @@ export abstract class AbstractPaneCompositePart
                       viewToMove.id,
                     )!;
 
-                  this.openPaneComposite(newContainer.id, true).then(
-                    (composite) => {
+                  this.openPaneComposite(newContainer.id, true)
+                    .then((composite) => {
                       composite?.openView(viewToMove.id, true);
-                    },
-                  );
+                    })
+                    .catch(onUnexpectedError);
                 }
               }
             }

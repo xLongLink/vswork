@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/workspaceTrustEditor.css";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
@@ -722,19 +723,19 @@ export class WorkspaceTrustUXHandler
 
         // Show modal dialog
         if (this.hostService.hasFocus) {
-          this.showModalOnStart();
+          this.showModalOnStart()?.catch(onUnexpectedError);
         } else {
           const focusDisposable = this.hostService.onDidChangeFocus(
             (focused) => {
               if (focused) {
                 focusDisposable.dispose();
-                this.showModalOnStart();
+                this.showModalOnStart()?.catch(onUnexpectedError);
               }
             },
           );
         }
       }
-    })();
+    })().catch(onUnexpectedError);
   }
 
   private registerListeners(): void {
@@ -947,7 +948,7 @@ export class WorkspaceTrustUXHandler
             },
             markdownStrings,
             checkboxText,
-          );
+          )?.catch(onUnexpectedError);
         },
       ),
     );
@@ -1416,10 +1417,13 @@ registerAction2(
     }
 
     run(accessor: ServicesAccessor) {
-      accessor.get(IPreferencesService).openUserSettings({
-        jsonEditor: false,
-        query: `@tag:${WORKSPACE_TRUST_SETTING_TAG}`,
-      });
+      accessor
+        .get(IPreferencesService)
+        .openUserSettings({
+          jsonEditor: false,
+          query: `@tag:${WORKSPACE_TRUST_SETTING_TAG}`,
+        })
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1449,7 +1453,9 @@ registerAction2(
         WorkspaceTrustEditorInput,
       );
 
-      editorService.openEditor(input, { pinned: true });
+      editorService
+        .openEditor(input, { pinned: true })
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1581,18 +1587,20 @@ class WorkspaceTrustTelemetryContribution
   ) {
     super();
 
-    this.workspaceTrustManagementService.workspaceTrustInitialized.then(() => {
-      this.logInitialWorkspaceTrustInfo();
-      this.logWorkspaceTrust(
-        this.workspaceTrustManagementService.isWorkspaceTrusted(),
-      );
+    this.workspaceTrustManagementService.workspaceTrustInitialized
+      .then(() => {
+        this.logInitialWorkspaceTrustInfo();
+        this.logWorkspaceTrust(
+          this.workspaceTrustManagementService.isWorkspaceTrusted(),
+        )?.catch(onUnexpectedError);
 
-      this._register(
-        this.workspaceTrustManagementService.onDidChangeTrust((isTrusted) =>
-          this.logWorkspaceTrust(isTrusted),
-        ),
-      );
-    });
+        this._register(
+          this.workspaceTrustManagementService.onDidChangeTrust((isTrusted) =>
+            this.logWorkspaceTrust(isTrusted),
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private logInitialWorkspaceTrustInfo(): void {

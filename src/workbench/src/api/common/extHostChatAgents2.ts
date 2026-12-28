@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
@@ -165,7 +166,8 @@ export class ChatAgentResponseStream {
               .$handleProgressChunk(that._request.requestId, sendQueue)
               .finally(() => {
                 toNotify.forEach((f) => f());
-              });
+              })
+              .catch(onUnexpectedError);
             sendQueue.length = 0;
           });
         }
@@ -204,31 +206,35 @@ export class ChatAgentResponseStream {
                 | vscode.ChatResponseWarningPart
                 | vscode.ChatResponseReferencePart,
             ) => {
-              progressReporterPromise.then(() => {
-                if (extHostTypes.MarkdownString.isMarkdownString(p.value)) {
-                  send(
-                    typeConvert.ChatResponseWarningPart.from(
-                      <vscode.ChatResponseWarningPart>p,
-                    ),
-                    myHandle,
-                  );
-                } else {
-                  send(
-                    typeConvert.ChatResponseReferencePart.from(
-                      <vscode.ChatResponseReferencePart>p,
-                    ),
-                    myHandle,
-                  );
-                }
-              });
+              progressReporterPromise
+                .then(() => {
+                  if (extHostTypes.MarkdownString.isMarkdownString(p.value)) {
+                    send(
+                      typeConvert.ChatResponseWarningPart.from(
+                        <vscode.ChatResponseWarningPart>p,
+                      ),
+                      myHandle,
+                    )?.catch(onUnexpectedError);
+                  } else {
+                    send(
+                      typeConvert.ChatResponseReferencePart.from(
+                        <vscode.ChatResponseReferencePart>p,
+                      ),
+                      myHandle,
+                    )?.catch(onUnexpectedError);
+                  }
+                })
+                .catch(onUnexpectedError);
             },
           };
 
-          Promise.all([progressReporterPromise, task(progressReporter)]).then(
-            ([_void, res]) => {
-              send(typeConvert.ChatTaskResult.from(res), myHandle);
-            },
-          );
+          Promise.all([progressReporterPromise, task(progressReporter)])
+            .then(([_void, res]) => {
+              send(typeConvert.ChatTaskResult.from(res), myHandle)?.catch(
+                onUnexpectedError,
+              );
+            })
+            .catch(onUnexpectedError);
         } else {
           send(progress);
         }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DeferredPromise,
   Limiter,
@@ -144,9 +145,9 @@ export class ChatUtilityModelService
         (error) => this._settle(pending, undefined, error),
       );
     if (pending.request.background) {
-      this._backgroundLimiter.queue(run);
+      this._backgroundLimiter.queue(run)?.catch(onUnexpectedError);
     } else {
-      run();
+      run()?.catch(onUnexpectedError);
     }
   }
 

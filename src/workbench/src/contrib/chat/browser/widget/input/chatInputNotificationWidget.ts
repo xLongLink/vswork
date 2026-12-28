@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -645,10 +646,9 @@ export class ChatInputNotificationWidget
               id: mute.commandId,
               from: "chatInputNotification",
             });
-            this._commandService.executeCommand(
-              mute.commandId,
-              ...(mute.commandArgs ?? []),
-            );
+            this._commandService
+              .executeCommand(mute.commandId, ...(mute.commandArgs ?? []))
+              ?.catch(onUnexpectedError);
           }),
       });
       this._contentDisposables.add(

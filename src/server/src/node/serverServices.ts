@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hostname, release } from "os";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -603,7 +604,8 @@ export async function setupServerServices(
     // clean up extensions folder
     remoteExtensionsScanner
       .whenExtensionsReady()
-      .then(() => extensionManagementService.cleanUp());
+      .then(() => extensionManagementService.cleanUp())
+      .catch(onUnexpectedError);
 
     disposables.add(new ErrorTelemetry(accessor.get(ITelemetryService)));
 

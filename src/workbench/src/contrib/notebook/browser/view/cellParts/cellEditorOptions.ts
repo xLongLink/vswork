@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
@@ -293,9 +294,13 @@ registerAction2(
         "on";
 
       if (renderLiNumbers) {
-        configurationService.updateValue("notebook.lineNumbers", "off");
+        configurationService
+          .updateValue("notebook.lineNumbers", "off")
+          ?.catch(onUnexpectedError);
       } else {
-        configurationService.updateValue("notebook.lineNumbers", "on");
+        configurationService
+          .updateValue("notebook.lineNumbers", "on")
+          ?.catch(onUnexpectedError);
       }
     }
   },

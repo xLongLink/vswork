@@ -18,7 +18,10 @@ import { assertNever } from "@vswork/core/common/assert.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { groupBy } from "@vswork/core/common/collections.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   createMarkdownCommandLink,
@@ -269,7 +272,7 @@ export class ListMcpServerCommand extends Action2 {
     const pick = quickInput.createQuickPick<ItemType>({ useSeparators: true });
     pick.placeholder = localize("mcp.selectServer", "Select an MCP Server");
 
-    mcpService.activateCollections();
+    mcpService.activateCollections()?.catch(onUnexpectedError);
 
     store.add(pick);
 
@@ -358,9 +361,13 @@ export class ListMcpServerCommand extends Action2 {
     if (!picked) {
       // no-op
     } else if (picked.id === "$add") {
-      commandService.executeCommand(McpCommandIds.AddConfiguration);
+      commandService
+        .executeCommand(McpCommandIds.AddConfiguration)
+        ?.catch(onUnexpectedError);
     } else {
-      commandService.executeCommand(McpCommandIds.ServerOptions, picked.id);
+      commandService
+        .executeCommand(McpCommandIds.ServerOptions, picked.id)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -892,7 +899,9 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
     }
 
     if (picked.action === "showOutput") {
-      agentHostCustomizations.showMcpServerLog(agentHostSession, server.id);
+      agentHostCustomizations
+        .showMcpServerLog(agentHostSession, server.id)
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -1015,16 +1024,15 @@ export class McpConfirmationServerOptionsCommand extends Action2 {
       if (tool?.source.type === "mcp") {
         accessor
           .get(ICommandService)
-          .executeCommand(
-            McpCommandIds.ServerOptions,
-            tool.source.definitionId,
-          );
+          .executeCommand(McpCommandIds.ServerOptions, tool.source.definitionId)
+          ?.catch(onUnexpectedError);
       }
     } else if (arg.kind === "elicitation2") {
       if (arg.source?.type === "mcp") {
         accessor
           .get(ICommandService)
-          .executeCommand(McpCommandIds.ServerOptions, arg.source.definitionId);
+          .executeCommand(McpCommandIds.ServerOptions, arg.source.definitionId)
+          ?.catch(onUnexpectedError);
       }
     } else {
       assertNever(arg);
@@ -1174,7 +1182,7 @@ export class McpServerOptionsCommand extends Action2 {
         break;
       case "start":
         await server.start({ promptType: "all-untrusted" });
-        server.showOutput();
+        server.showOutput()?.catch(onUnexpectedError);
         break;
       case "stop":
         await server.stop();
@@ -1202,17 +1210,21 @@ export class McpServerOptionsCommand extends Action2 {
         );
         break;
       case "showOutput":
-        server.showOutput();
+        server.showOutput()?.catch(onUnexpectedError);
         break;
       case "config":
-        editorService.openEditor({
-          resource: URI.isUri(configTarget) ? configTarget : configTarget!.uri,
-          options: {
-            selection: URI.isUri(configTarget)
-              ? undefined
-              : configTarget!.range,
-          },
-        });
+        editorService
+          .openEditor({
+            resource: URI.isUri(configTarget)
+              ? configTarget
+              : configTarget!.uri,
+            options: {
+              selection: URI.isUri(configTarget)
+                ? undefined
+                : configTarget!.range,
+            },
+          })
+          ?.catch(onUnexpectedError);
         break;
       case "configSampling":
         return commandService.executeCommand(
@@ -1225,15 +1237,17 @@ export class McpServerOptionsCommand extends Action2 {
           server,
         );
       case "samplingLog":
-        editorService.openEditor({
-          resource: undefined,
-          contents: samplingService.getLogText(server),
-          label: localize(
-            "mcp.samplingLog.title",
-            "MCP Sampling: {0}",
-            server.definition.label,
-          ),
-        });
+        editorService
+          .openEditor({
+            resource: undefined,
+            contents: samplingService.getLogText(server),
+            label: localize(
+              "mcp.samplingLog.title",
+              "MCP Sampling: {0}",
+              server.definition.label,
+            ),
+          })
+          ?.catch(onUnexpectedError);
         break;
       default:
         assertNever(pick);
@@ -1477,20 +1491,26 @@ export class MCPServerActionRendering
                     .forEach((server) =>
                       server.stop().then(() => server.start({ interaction })),
                     );
-                  mcpService.activateCollections();
+                  mcpService.activateCollections()?.catch(onUnexpectedError);
                 } else if (state === DisplayedState.Refreshing) {
-                  findLast(servers, isServer)?.showOutput();
+                  findLast(servers, isServer)
+                    ?.showOutput()
+                    ?.catch(onUnexpectedError);
                 } else if (state === DisplayedState.Error) {
                   const server = findLast(servers, isServer);
                   if (server) {
                     await server.showOutput(true);
-                    commandService.executeCommand(
-                      McpCommandIds.ServerOptions,
-                      server.definition.id,
-                    );
+                    commandService
+                      .executeCommand(
+                        McpCommandIds.ServerOptions,
+                        server.definition.id,
+                      )
+                      ?.catch(onUnexpectedError);
                   }
                 } else {
-                  commandService.executeCommand(McpCommandIds.ListServer);
+                  commandService
+                    .executeCommand(McpCommandIds.ListServer)
+                    ?.catch(onUnexpectedError);
                 }
               }
 
@@ -1618,10 +1638,9 @@ export class MCPServerActionRendering
                       const newValue = checkbox.checked
                         ? McpAutoStartValue.NewAndOutdated
                         : McpAutoStartValue.Never;
-                      configurationService.updateValue(
-                        mcpAutoStartConfig,
-                        newValue,
-                      );
+                      configurationService
+                        .updateValue(mcpAutoStartConfig, newValue)
+                        ?.catch(onUnexpectedError);
                     };
 
                     store.add(checkbox.onChange(onChange));
@@ -1829,7 +1848,10 @@ export class RemoveStoredInput extends Action2 {
   }
 
   run(accessor: ServicesAccessor, scope: StorageScope, id?: string): void {
-    accessor.get(IMcpRegistry).clearSavedInputs(scope, id);
+    accessor
+      .get(IMcpRegistry)
+      .clearSavedInputs(scope, id)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1859,7 +1881,8 @@ export class EditStoredInput extends Action2 {
         workspaceFolder || undefined,
         configSection,
         target,
-      );
+      )
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -2021,14 +2044,18 @@ export class ShowConfiguration extends Action2 {
       .find((s) => s.id === serverId);
     const editorService = accessor.get(IEditorService);
     if (server?.presentation?.origin) {
-      editorService.openEditor({
-        resource: server.presentation.origin.uri,
-        options: { selection: server.presentation.origin.range },
-      });
+      editorService
+        .openEditor({
+          resource: server.presentation.origin.uri,
+          options: { selection: server.presentation.origin.range },
+        })
+        ?.catch(onUnexpectedError);
     } else if (collection.presentation?.origin) {
-      editorService.openEditor({
-        resource: collection.presentation.origin,
-      });
+      editorService
+        .openEditor({
+          resource: collection.presentation.origin,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -2048,7 +2075,8 @@ export class ShowOutput extends Action2 {
       .get(IMcpService)
       .servers.get()
       .find((s) => s.definition.id === serverId)
-      ?.showOutput();
+      ?.showOutput()
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -2115,7 +2143,7 @@ export class RestartServer extends Action2 {
       .get(IMcpService)
       .servers.get()
       .find((s) => s.definition.id === serverId);
-    s?.showOutput();
+    s?.showOutput()?.catch(onUnexpectedError);
     await s?.stop();
     await s?.start({ promptType: "all-untrusted", ...opts });
   }
@@ -2657,7 +2685,8 @@ export class McpBrowseResourcesCommand extends Action2 {
       accessor
         .get(IInstantiationService)
         .createInstance(McpResourceQuickPick, server)
-        .pick();
+        .pick()
+        ?.catch(onUnexpectedError);
     } else {
       accessor
         .get(IQuickInputService)

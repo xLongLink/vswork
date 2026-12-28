@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type {
   IBuffer,
   ITerminalOptions,
@@ -452,7 +453,7 @@ export class XtermTerminal
             this.updateConfig();
           }
           if (e.affectsConfiguration(TerminalSettingId.UnicodeVersion)) {
-            this._updateUnicodeVersion();
+            this._updateUnicodeVersion()?.catch(onUnexpectedError);
           }
           if (
             e.affectsConfiguration(
@@ -489,7 +490,7 @@ export class XtermTerminal
     this._register(this.raw.onData((e) => (this._lastInputEvent = e)));
 
     // Load addons
-    this._updateUnicodeVersion();
+    this._updateUnicodeVersion()?.catch(onUnexpectedError);
     this._markNavigationAddon = this._instantiationService.createInstance(
       MarkNavigationAddon,
       options.capabilities,
@@ -526,67 +527,73 @@ export class XtermTerminal
       this._logService,
     );
     this.raw.loadAddon(this._shellIntegrationAddon);
-    this._xtermAddonLoader.importAddon("clipboard").then((ClipboardAddon) => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      this._clipboardAddon = this._instantiationService.createInstance(
-        ClipboardAddon,
-        undefined,
-        {
-          async readText(type: string): Promise<string> {
-            return _clipboardService.readText(
-              type === "p" ? "selection" : "clipboard",
-            );
-          },
-          async writeText(type: string, text: string): Promise<void> {
-            return _clipboardService.writeText(
-              text,
-              type === "p" ? "selection" : "clipboard",
-            );
-          },
-        },
-      );
-      this.raw.loadAddon(this._clipboardAddon);
-    });
-    this._xtermAddonLoader.importAddon("progress").then((ProgressAddon) => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      const progressAddon =
-        this._instantiationService.createInstance(ProgressAddon);
-      this.raw.loadAddon(progressAddon);
-      const updateProgress = () => {
-        if (!equals(this._progressState, progressAddon.progress)) {
-          this._progressState = progressAddon.progress;
-          this._onDidChangeProgress.fire(this._progressState);
+    this._xtermAddonLoader
+      .importAddon("clipboard")
+      .then((ClipboardAddon) => {
+        if (this._store.isDisposed) {
+          return;
         }
-      };
-      this._register(progressAddon.onChange(() => updateProgress()));
-      updateProgress();
-      const commandDetection = this._capabilities.get(
-        TerminalCapability.CommandDetection,
-      );
-      if (commandDetection) {
-        this._register(
-          commandDetection.onCommandFinished(
-            () => (progressAddon.progress = { state: 0, value: 0 }),
-          ),
+        this._clipboardAddon = this._instantiationService.createInstance(
+          ClipboardAddon,
+          undefined,
+          {
+            async readText(type: string): Promise<string> {
+              return _clipboardService.readText(
+                type === "p" ? "selection" : "clipboard",
+              );
+            },
+            async writeText(type: string, text: string): Promise<void> {
+              return _clipboardService.writeText(
+                text,
+                type === "p" ? "selection" : "clipboard",
+              );
+            },
+          },
         );
-      } else {
-        const disposable = this._capabilities.onDidAddCapability((e) => {
-          if (e.id === TerminalCapability.CommandDetection) {
-            this._register(
-              (e.capability as CommandDetectionCapability).onCommandFinished(
-                () => (progressAddon.progress = { state: 0, value: 0 }),
-              ),
-            );
-            this._store.delete(disposable);
+        this.raw.loadAddon(this._clipboardAddon);
+      })
+      .catch(onUnexpectedError);
+    this._xtermAddonLoader
+      .importAddon("progress")
+      .then((ProgressAddon) => {
+        if (this._store.isDisposed) {
+          return;
+        }
+        const progressAddon =
+          this._instantiationService.createInstance(ProgressAddon);
+        this.raw.loadAddon(progressAddon);
+        const updateProgress = () => {
+          if (!equals(this._progressState, progressAddon.progress)) {
+            this._progressState = progressAddon.progress;
+            this._onDidChangeProgress.fire(this._progressState);
           }
-        });
-        this._store.add(disposable);
-      }
-    });
+        };
+        this._register(progressAddon.onChange(() => updateProgress()));
+        updateProgress();
+        const commandDetection = this._capabilities.get(
+          TerminalCapability.CommandDetection,
+        );
+        if (commandDetection) {
+          this._register(
+            commandDetection.onCommandFinished(
+              () => (progressAddon.progress = { state: 0, value: 0 }),
+            ),
+          );
+        } else {
+          const disposable = this._capabilities.onDidAddCapability((e) => {
+            if (e.id === TerminalCapability.CommandDetection) {
+              this._register(
+                (e.capability as CommandDetectionCapability).onCommandFinished(
+                  () => (progressAddon.progress = { state: 0, value: 0 }),
+                ),
+              );
+              this._store.delete(disposable);
+            }
+          });
+          this._store.add(disposable);
+        }
+      })
+      .catch(onUnexpectedError);
 
     this._anyTerminalFocusContextKey =
       TerminalContextKeys.focusInAny.bindTo(contextKeyService);
@@ -759,7 +766,7 @@ export class XtermTerminal
     // TODO: Move before open so the DOM renderer doesn't initialize
     if (options.enableGpu) {
       if (this._shouldLoadWebgl()) {
-        this._enableWebglRenderer();
+        this._enableWebglRenderer()?.catch(onUnexpectedError);
       }
     }
 
@@ -804,7 +811,7 @@ export class XtermTerminal
       ),
     );
 
-    this._refreshLigaturesAddon();
+    this._refreshLigaturesAddon()?.catch(onUnexpectedError);
 
     this._attached = { container, options };
     // Screen must be created at this point as xterm.open is called
@@ -902,12 +909,12 @@ export class XtermTerminal
     if (this._attached) {
       if (this._attached.options.enableGpu) {
         if (this._shouldLoadWebgl()) {
-          this._enableWebglRenderer();
+          this._enableWebglRenderer()?.catch(onUnexpectedError);
         } else {
           this._disposeOfWebglRenderer();
         }
       }
-      this._refreshLigaturesAddon();
+      this._refreshLigaturesAddon()?.catch(onUnexpectedError);
     }
   }
 
@@ -1163,7 +1170,9 @@ export class XtermTerminal
         .get(TerminalCapability.CommandDetection)
         ?.handleCommandStart();
     }
-    this._accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+    this._accessibilitySignalService
+      .playSignal(AccessibilitySignal.clear)
+      ?.catch(onUnexpectedError);
   }
 
   reset(): void {
@@ -1353,7 +1362,7 @@ export class XtermTerminal
           this._disposeOfWebglRenderer();
         },
       );
-      this._refreshImageAddon();
+      this._refreshImageAddon()?.catch(onUnexpectedError);
       // WebGL renderer cell dimensions differ from the DOM renderer, make sure the terminal
       // gets resized after the webgl addon is loaded
       this._onDidRequestRefreshDimensions.fire();
@@ -1480,7 +1489,7 @@ export class XtermTerminal
     }
     this._disposeOfWebglRenderer();
     if (this._attached?.options.enableGpu && this._shouldLoadWebgl()) {
-      this._enableWebglRenderer();
+      this._enableWebglRenderer()?.catch(onUnexpectedError);
     }
   }
 
@@ -1499,7 +1508,7 @@ export class XtermTerminal
       // ignore
     }
     this._webglAddon = undefined;
-    this._refreshImageAddon();
+    this._refreshImageAddon()?.catch(onUnexpectedError);
     // WebGL renderer cell dimensions differ from the DOM renderer, make sure the terminal
     // gets resized after the webgl addon is disposed
     this._onDidRequestRefreshDimensions.fire();

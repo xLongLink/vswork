@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { isContextViewFocused } from "@vswork/core/browser/ui/contextview/contextview.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
@@ -1713,9 +1714,11 @@ export class NotebookCellList
     if (element.editorAttached) {
       element.setSelection(range);
     } else {
-      getEditorAttachedPromise(element).then(() => {
-        element.setSelection(range);
-      });
+      getEditorAttachedPromise(element)
+        .then(() => {
+          element.setSelection(range);
+        })
+        .catch(onUnexpectedError);
     }
   }
 

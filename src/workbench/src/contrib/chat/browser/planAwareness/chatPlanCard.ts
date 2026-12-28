@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -68,7 +69,10 @@ registerAction2(
     run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
       const keybindingService = accessor.get(IKeybindingService);
-      accessor.get(ICommandService).executeCommand(FOCUS_PLAN_CARD_COMMAND_ID);
+      accessor
+        .get(ICommandService)
+        .executeCommand(FOCUS_PLAN_CARD_COMMAND_ID)
+        ?.catch(onUnexpectedError);
       const helpKeybinding = keybindingService
         .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
         ?.getAriaLabel();

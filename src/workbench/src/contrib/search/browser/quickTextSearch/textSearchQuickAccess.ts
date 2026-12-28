@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -199,17 +200,19 @@ export class TextSearchQuickAccess extends PickerQuickAccessProvider<ITextSearch
         // we must remember our curret view state to be able to restore (will automatically track if there is already stored state)
         this.editorViewState.set();
         const itemMatch = item.match;
-        this.editorSequencer.queue(async () => {
-          await this.editorViewState.openTransientEditor({
-            resource: itemMatch.parent().resource,
-            options: {
-              preserveFocus: true,
-              revealIfOpened: true,
-              ignoreError: true,
-              selection: itemMatch.range(),
-            },
-          });
-        });
+        this.editorSequencer
+          .queue(async () => {
+            await this.editorViewState.openTransientEditor({
+              resource: itemMatch.parent().resource,
+              options: {
+                preserveFocus: true,
+                revealIfOpened: true,
+                ignoreError: true,
+                selection: itemMatch.range(),
+              },
+            });
+          })
+          ?.catch(onUnexpectedError);
       }
     };
 
@@ -228,7 +231,7 @@ export class TextSearchQuickAccess extends PickerQuickAccessProvider<ITextSearch
         // gesture and not e.g. when focus was lost because that
         // could mean the user clicked into the editor directly.
         if (reason === QuickInputHideReason.Gesture) {
-          this.editorViewState.restore();
+          this.editorViewState.restore()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -323,7 +326,7 @@ export class TextSearchQuickAccess extends PickerQuickAccessProvider<ITextSearch
   private async moveToSearchViewlet(currentElem: RenderableMatch | undefined) {
     // this function takes this._searchModel and moves it to the search viewlet's search model.
     // then, this._searchModel will construct a new (empty) SearchModel.
-    this._viewsService.openView(VIEW_ID, false);
+    this._viewsService.openView(VIEW_ID, false)?.catch(onUnexpectedError);
     const viewlet: SearchView | undefined =
       this._viewsService.getActiveViewWithId(VIEW_ID) as SearchView;
     await viewlet.replaceSearchModel(this.searchModel, this.currentAsyncSearch);

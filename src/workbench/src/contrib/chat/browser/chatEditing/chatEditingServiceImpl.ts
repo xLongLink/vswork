@@ -7,7 +7,10 @@ import { compareBy, delta } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { groupBy } from "@vswork/core/common/collections.js";
-import { ErrorNoTelemetry } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  ErrorNoTelemetry,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import {
@@ -173,7 +176,7 @@ export class ChatEditingService
     this._register(
       this._chatService.onDidDisposeSession((e) => {
         for (const resource of e.sessionResources) {
-          this.getEditingSession(resource)?.stop();
+          this.getEditingSession(resource)?.stop()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -464,15 +467,17 @@ export class ChatEditingService
                   .find((entry) => isEqual(activeUri, entry.modifiedURI)),
               );
 
-            this._editorService.openEditor({
-              resource: uri,
-              options: {
-                inactive,
-                preserveFocus: true,
-                pinned: true,
-                isExplicit: false,
-              },
-            });
+            this._editorService
+              .openEditor({
+                resource: uri,
+                options: {
+                  inactive,
+                  preserveFocus: true,
+                  pinned: true,
+                  isExplicit: false,
+                },
+              })
+              ?.catch(onUnexpectedError);
           }
         })(),
       );
@@ -590,21 +595,25 @@ export class ChatEditingService
     };
 
     if (responseModel.isComplete) {
-      handleResponseParts().then(() => {
-        onResponseComplete();
-      });
+      handleResponseParts()
+        .then(() => {
+          onResponseComplete();
+        })
+        .catch(onUnexpectedError);
     } else {
       const disposable = observerDisposables.add(
         responseModel.onDidChange((e2) => {
           if (e2.reason === "undoStop") {
             session.createSnapshot(requestId, e2.id);
           } else {
-            handleResponseParts().then(() => {
-              if (responseModel.isComplete) {
-                onResponseComplete();
-                observerDisposables.delete(disposable);
-              }
-            });
+            handleResponseParts()
+              .then(() => {
+                if (responseModel.isComplete) {
+                  onResponseComplete();
+                  observerDisposables.delete(disposable);
+                }
+              })
+              .catch(onUnexpectedError);
           }
         }),
       );

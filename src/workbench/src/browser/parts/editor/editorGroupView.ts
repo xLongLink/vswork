@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorgroupview.css";
 import {
   EditorGroupModel,
@@ -543,9 +544,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
       this.restoreEditors(from, options) ?? Promise.resolve();
 
     // Signal restored once editors have restored
-    restoreEditorsPromise.finally(() => {
-      void this.whenRestoredPromise.complete();
-    });
+    restoreEditorsPromise
+      .finally(() => {
+        void this.whenRestoredPromise.complete();
+      })
+      .catch(onUnexpectedError);
 
     // Register Listeners
     this.registerListeners();
@@ -883,17 +886,19 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
         if (this.isEmpty) {
           EventHelper.stop(e);
 
-          this.editorService.openEditor(
-            {
-              resource: undefined,
-              untitledOrigin: "emptyGroupDoubleClick",
-              options: {
-                pinned: true,
-                override: DEFAULT_EDITOR_ASSOCIATION.id,
+          this.editorService
+            .openEditor(
+              {
+                resource: undefined,
+                untitledOrigin: "emptyGroupDoubleClick",
+                options: {
+                  pinned: true,
+                  override: DEFAULT_EDITOR_ASSOCIATION.id,
+                },
               },
-            },
-            this.id,
-          );
+              this.id,
+            )
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1636,7 +1641,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
     // Clear selection when group no longer active
     if (!isActive && this.activeEditor && this.selectedEditors.length > 1) {
-      this.setSelection(this.activeEditor, []);
+      this.setSelection(this.activeEditor, [])?.catch(onUnexpectedError);
     }
 
     // Update container
@@ -2305,10 +2310,12 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
     ) {
       const canMoveVeto = editor.canMove(this.id, target.id);
       if (typeof canMoveVeto === "string") {
-        this.dialogService.error(
-          canMoveVeto,
-          getEditorTransferVetoDetail({ dirty: editor.isDirty() }),
-        );
+        this.dialogService
+          .error(
+            canMoveVeto,
+            getEditorTransferVetoDetail({ dirty: editor.isDirty() }),
+          )
+          ?.catch(onUnexpectedError);
 
         return false;
       }
@@ -2333,11 +2340,9 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
     }
 
     // A move to another group is an open first...
-    target.doOpenEditor(
-      keepCopy ? editor.copy() : editor,
-      options,
-      internalOptions,
-    );
+    target
+      .doOpenEditor(keepCopy ? editor.copy() : editor, options, internalOptions)
+      ?.catch(onUnexpectedError);
 
     // ...and a close afterwards (unless we copy)
     if (!keepCopy) {
@@ -2539,7 +2544,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
         preserveWindowOrder: true,
       };
 
-      this.doOpenEditor(nextActiveEditor, options, internalEditorOpenOptions);
+      this.doOpenEditor(
+        nextActiveEditor,
+        options,
+        internalEditorOpenOptions,
+      )?.catch(onUnexpectedError);
     }
 
     // Otherwise we are empty, so clear from editor control and send event

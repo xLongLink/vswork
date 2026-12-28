@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { KeyMod, KeyChord, KeyCode } from "@vswork/core/common/keyCodes.js";
 import { ModesRegistry } from "@vswork/editor/common/languages/modesRegistry.js";
@@ -250,7 +251,10 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             channelId: string,
           ): Promise<void> {
             if (channelId) {
-              accessor.get(IOutputService).showChannel(channelId, true);
+              accessor
+                .get(IOutputService)
+                .showChannel(channelId, true)
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -380,9 +384,9 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
               canPickMany: true,
             });
             if (result?.length) {
-              outputService.showChannel(
-                outputService.registerCompoundLogChannel(result),
-              );
+              outputService
+                .showChannel(outputService.registerCompoundLogChannel(result))
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -523,7 +527,9 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             const activeChannel = outputService.getActiveChannel();
             if (activeChannel) {
               activeChannel.clear();
-              accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+              accessibilitySignalService
+                .playSignal(AccessibilitySignal.clear)
+                ?.catch(onUnexpectedError);
             }
           }
         },
@@ -598,7 +604,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             });
           }
           async run(): Promise<void> {
-            that.openActiveOutput();
+            await that.openActiveOutput();
           }
         },
       ),
@@ -630,7 +636,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             });
           }
           async run(): Promise<void> {
-            that.openActiveOutput(AUX_WINDOW_GROUP);
+            await that.openActiveOutput(AUX_WINDOW_GROUP);
           }
         },
       ),
@@ -1202,7 +1208,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
                         name: basename(resource).split(".")[0],
                       })),
               });
-              outputService.showChannel(channelId);
+              outputService.showChannel(channelId)?.catch(onUnexpectedError);
             }
           }
         },

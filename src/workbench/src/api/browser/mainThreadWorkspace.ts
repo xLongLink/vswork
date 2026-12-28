@@ -148,17 +148,20 @@ export class MainThreadWorkspace
       );
       this._updateFolderLocations();
     } else {
-      this._contextService.getCompleteWorkspace().then((workspace) => {
-        if (this._store.isDisposed) {
-          return;
-        }
-        this._proxy.$initializeWorkspace(
-          this.getWorkspaceData(workspace),
-          this._contextService.getWorkbenchMode(),
-          this.isWorkspaceTrusted(),
-        );
-        this._updateFolderLocations();
-      });
+      this._contextService
+        .getCompleteWorkspace()
+        .then((workspace) => {
+          if (this._store.isDisposed) {
+            return;
+          }
+          this._proxy.$initializeWorkspace(
+            this.getWorkspaceData(workspace),
+            this._contextService.getWorkbenchMode(),
+            this.isWorkspaceTrusted(),
+          );
+          this._updateFolderLocations();
+        })
+        .catch(onUnexpectedError);
     }
     this._register(
       this._folderLocationService.onDidChangeProviders(() =>

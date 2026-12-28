@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IActionViewItem } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
@@ -218,7 +219,9 @@ export class NotebookEditor
   }
 
   private _updateReadonly(input: NotebookEditorInput): void {
-    this._widget.value?.setOptions({ isReadOnly: !!input.isReadonly() });
+    this._widget.value
+      ?.setOptions({ isReadOnly: !!input.isReadonly() })
+      ?.catch(onUnexpectedError);
   }
 
   get textModel(): NotebookTextModel | undefined {
@@ -376,13 +379,15 @@ export class NotebookEditor
             id: "workbench.notebook.action.openAsText",
             label: localize("notebookOpenAsText", "Open As Text"),
             run: async () => {
-              this._editorService.openEditor({
-                resource: input.resource,
-                options: {
-                  override: DEFAULT_EDITOR_ASSOCIATION.id,
-                  pinned: true,
-                },
-              });
+              this._editorService
+                .openEditor({
+                  resource: input.resource,
+                  options: {
+                    override: DEFAULT_EDITOR_ASSOCIATION.id,
+                    pinned: true,
+                  },
+                })
+                ?.catch(onUnexpectedError);
             },
           }),
         ],
@@ -414,10 +419,12 @@ export class NotebookEditor
     try {
       let perfMarksCaptured = false;
       const fileOpenMonitor = timeout(10000);
-      fileOpenMonitor.then(() => {
-        perfMarksCaptured = true;
-        this._handlePerfMark(perf, input);
-      });
+      fileOpenMonitor
+        .then(() => {
+          perfMarksCaptured = true;
+          this._handlePerfMark(perf, input);
+        })
+        .catch(onUnexpectedError);
 
       const perf = new NotebookPerfMarks();
       perf.mark("startTime");
@@ -542,9 +549,11 @@ export class NotebookEditor
                 const d = this._notebookService.onAddViewType((viewType) => {
                   if (viewType === input.viewType) {
                     // serializer is registered, try to open again
-                    this._editorService.openEditor({
-                      resource: input.resource,
-                    });
+                    this._editorService
+                      .openEditor({
+                        resource: input.resource,
+                      })
+                      ?.catch(onUnexpectedError);
                     d.dispose();
                   }
                 });
@@ -593,19 +602,23 @@ export class NotebookEditor
                   // with a backup present, we must resort to opening the backup contents
                   // as untitled text file to not show the wrong data to the user
                   const contents = await streamToBuffer(backup.value);
-                  this._editorService.openEditor({
-                    resource: undefined,
-                    contents: contents.toString(),
-                  });
+                  this._editorService
+                    .openEditor({
+                      resource: undefined,
+                      contents: contents.toString(),
+                    })
+                    ?.catch(onUnexpectedError);
                 } else {
                   // without a backup present, we can open the original resource
-                  this._editorService.openEditor({
-                    resource: input.resource,
-                    options: {
-                      override: DEFAULT_EDITOR_ASSOCIATION.id,
-                      pinned: true,
-                    },
-                  });
+                  this._editorService
+                    .openEditor({
+                      resource: input.resource,
+                      options: {
+                        override: DEFAULT_EDITOR_ASSOCIATION.id,
+                        pinned: true,
+                      },
+                    })
+                    ?.catch(onUnexpectedError);
                 }
               },
             }),
@@ -950,7 +963,7 @@ export class NotebookEditor
   }
 
   override setOptions(options: INotebookEditorOptions | undefined): void {
-    this._widget.value?.setOptions(options);
+    this._widget.value?.setOptions(options)?.catch(onUnexpectedError);
     super.setOptions(options);
   }
 

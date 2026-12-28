@@ -727,7 +727,9 @@ CommandsRegistry.registerCommand(
       areSameExtensions(e.identifier, { id: extensionId }),
     );
     if (extension) {
-      extensionService.open(extension, { tab, preserveFocus, feature });
+      extensionService
+        .open(extension, { tab, preserveFocus, feature })
+        ?.catch(onUnexpectedError);
     } else {
       throw new Error(
         localize("notFound", "Extension '{0}' not found.", extensionId),
@@ -1059,7 +1061,7 @@ class ExtensionsContributions
       hasWebServerContext.set(true);
     }
 
-    this.updateExtensionGalleryStatusContexts();
+    this.updateExtensionGalleryStatusContexts()?.catch(onUnexpectedError);
     this._register(
       extensionGalleryManifestService.onDidChangeExtensionGalleryManifestStatus(
         () => this.updateExtensionGalleryStatusContexts(),
@@ -1068,14 +1070,17 @@ class ExtensionsContributions
     extensionGalleryManifestService
       .getExtensionGalleryManifest()
       .then((extensionGalleryManifest) => {
-        this.updateGalleryCapabilitiesContexts(extensionGalleryManifest);
+        this.updateGalleryCapabilitiesContexts(extensionGalleryManifest)?.catch(
+          onUnexpectedError,
+        );
         this._register(
           extensionGalleryManifestService.onDidChangeExtensionGalleryManifest(
             (extensionGalleryManifest) =>
               this.updateGalleryCapabilitiesContexts(extensionGalleryManifest),
           ),
         );
-      });
+      })
+      .catch(onUnexpectedError);
     this.registerGlobalActions();
     this.registerContextMenuActions();
     this.registerQuickAccessProvider();
@@ -1197,7 +1202,10 @@ class ExtensionsContributions
         ),
       },
       run: async (accessor: ServicesAccessor) => {
-        accessor.get(IViewsService).openViewContainer(VIEWLET_ID, true);
+        accessor
+          .get(IViewsService)
+          .openViewContainer(VIEWLET_ID, true)
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -2414,9 +2422,11 @@ class ExtensionsContributions
             CancellationToken.None,
           )
         )[0];
-        extensionWorkbenchService.open(extension, {
-          showPreReleaseVersion: true,
-        });
+        extensionWorkbenchService
+          .open(extension, {
+            showPreReleaseVersion: true,
+          })
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -2445,9 +2455,11 @@ class ExtensionsContributions
             CancellationToken.None,
           )
         )[0];
-        extensionWorkbenchService.open(extension, {
-          showPreReleaseVersion: false,
-        });
+        extensionWorkbenchService
+          .open(extension, {
+            showPreReleaseVersion: false,
+          })
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -2832,7 +2844,8 @@ class ExtensionsContributions
       run: async (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
-          .downloadVSIX(extensionId, "release");
+          .downloadVSIX(extensionId, "release")
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -2851,7 +2864,8 @@ class ExtensionsContributions
       run: async (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
-          .downloadVSIX(extensionId, "prerelease");
+          .downloadVSIX(extensionId, "prerelease")
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -2872,7 +2886,8 @@ class ExtensionsContributions
       run: async (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
-          .downloadVSIX(extensionId, "any");
+          .downloadVSIX(extensionId, "any")
+          ?.catch(onUnexpectedError);
       },
     });
 
@@ -3313,7 +3328,7 @@ class ExtensionStorageCleaner implements IWorkbenchContribution {
     ExtensionStorageService.removeOutdatedExtensionVersions(
       extensionManagementService,
       storageService,
-    );
+    )?.catch(onUnexpectedError);
   }
 }
 
@@ -3371,7 +3386,8 @@ class TrustedPublishersInitializer implements IWorkbenchContribution {
               StorageScope.APPLICATION,
               StorageTarget.MACHINE,
             );
-          });
+          })
+          .catch(onUnexpectedError);
       }
     }
   }

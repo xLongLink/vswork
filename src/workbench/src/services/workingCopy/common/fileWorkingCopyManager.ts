@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Promises } from "@vswork/core/common/async.js";
@@ -489,7 +490,9 @@ export class FileWorkingCopyManager<
       if (!confirmed) {
         return;
       } else {
-        this.filesConfigurationService.updateReadonly(target, false);
+        this.filesConfigurationService
+          .updateReadonly(target, false)
+          ?.catch(onUnexpectedError);
       }
     }
 

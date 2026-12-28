@@ -272,7 +272,7 @@ export class ExplorerService implements IExplorerService {
     );
     this.disposables.add(
       this.model.onDidChangeRoots(() => {
-        this.view?.setTreeInput();
+        this.view?.setTreeInput()?.catch(onUnexpectedError);
       }),
     );
 
@@ -283,7 +283,7 @@ export class ExplorerService implements IExplorerService {
           if (this.editable) {
             this.shouldRefreshAfterEditing = true;
           } else {
-            this.refresh(false);
+            this.refresh(false)?.catch(onUnexpectedError);
           }
         }
       }),
@@ -621,7 +621,7 @@ export class ExplorerService implements IExplorerService {
 
       if (reveal && resource && autoReveal) {
         // We did a top level refresh, reveal the active file #67118
-        this.select(resource, autoReveal);
+        this.select(resource, autoReveal)?.catch(onUnexpectedError);
       }
     }
   }

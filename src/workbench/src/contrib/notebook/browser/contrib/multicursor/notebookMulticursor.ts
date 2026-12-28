@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -908,7 +909,7 @@ export class NotebookMultiCursorController
         match.contentMatches.map((match) =>
           Selection.fromRange(match.range, SelectionDirection.LTR),
         ),
-      );
+      )?.catch(onUnexpectedError);
 
       if (this.anchorCell && match.cell.handle === this.anchorCell[0].handle) {
         // only explicitly set the focused cell's selections, the rest are handled by cursor controllers + decorations
@@ -1432,9 +1433,11 @@ class NotebookSelectAllFindMatches extends NotebookAction {
 
     if (findController.widget.isFocused) {
       const findModel = findController.widget.findModel;
-      cursorController.selectAllMatches(context.cell, findModel.findMatches);
+      cursorController
+        .selectAllMatches(context.cell, findModel.findMatches)
+        ?.catch(onUnexpectedError);
     } else {
-      cursorController.selectAllMatches(context.cell);
+      cursorController.selectAllMatches(context.cell)?.catch(onUnexpectedError);
     }
   }
 }
@@ -1484,7 +1487,9 @@ class NotebookAddMatchToMultiSelectionAction extends NotebookAction {
     const controller = editor.getContribution<NotebookMultiCursorController>(
       NotebookMultiCursorController.id,
     );
-    controller.findAndTrackNextSelection(context.cell);
+    controller
+      .findAndTrackNextSelection(context.cell)
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1584,7 +1589,7 @@ class NotebookDeleteLeftMultiSelectionAction extends NotebookAction {
     const controller = editor.getContribution<NotebookMultiCursorController>(
       NotebookMultiCursorController.id,
     );
-    controller.deleteLeft();
+    controller.deleteLeft()?.catch(onUnexpectedError);
   }
 }
 
@@ -1643,16 +1648,18 @@ class NotebookDeleteRightMultiSelectionAction extends NotebookAction {
     }
 
     // need to run the command manually since we are overriding the command, this ensures proper cursor animation behavior
-    CoreEditingCommands.DeleteRight.runEditorCommand(
-      accessor,
-      cellEditor,
-      null,
-    );
+    Promise.resolve(
+      CoreEditingCommands.DeleteRight.runEditorCommand(
+        accessor,
+        cellEditor,
+        null,
+      ),
+    ).catch(onUnexpectedError);
 
     const controller = nbEditor.getContribution<NotebookMultiCursorController>(
       NotebookMultiCursorController.id,
     );
-    controller.deleteRight();
+    controller.deleteRight()?.catch(onUnexpectedError);
   }
 }
 

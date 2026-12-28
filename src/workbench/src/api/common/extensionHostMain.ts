@@ -60,7 +60,9 @@ export abstract class ErrorHandler {
     errors.setUnexpectedErrorHandler((err) => {
       logService.error(err);
       const data = errors.transformErrorForSerialization(err);
-      mainThreadErrors.$onUnexpectedError(data);
+      mainThreadErrors
+        .$onUnexpectedError(data)
+        ?.catch(errors.onUnexpectedError);
     });
   }
 
@@ -180,16 +182,18 @@ export abstract class ErrorHandler {
           );
         }
       } else {
-        mainThreadExtensions.$onExtensionRuntimeError(extension, errorData);
+        mainThreadExtensions
+          .$onExtensionRuntimeError(extension, errorData)
+          ?.catch(errors.onUnexpectedError);
         const reported = extensionTelemetry.onExtensionError(extension, err);
         logService.trace("forwarded error to extension?", reported, extension);
       }
     });
 
     errors.errorHandler.addListener((err) => {
-      mainThreadErrors.$onUnexpectedError(
-        errors.transformErrorForSerialization(err),
-      );
+      mainThreadErrors
+        .$onUnexpectedError(errors.transformErrorForSerialization(err))
+        ?.catch(errors.onUnexpectedError);
     });
   }
 }
@@ -232,7 +236,9 @@ export class ExtensionHostMain {
       true,
     );
 
-    instaService.invokeFunction(ErrorHandler.installEarlyHandler);
+    instaService
+      .invokeFunction(ErrorHandler.installEarlyHandler)
+      ?.catch(errors.onUnexpectedError);
 
     // ugly self - inject
     this._logService = instaService.invokeFunction((accessor) =>
@@ -255,10 +261,12 @@ export class ExtensionHostMain {
     this._extensionService = instaService.invokeFunction((accessor) =>
       accessor.get(IExtHostExtensionService),
     );
-    this._extensionService.initialize();
+    this._extensionService.initialize()?.catch(errors.onUnexpectedError);
 
     // install error handler that is extension-aware
-    instaService.invokeFunction(ErrorHandler.installFullHandler);
+    instaService
+      .invokeFunction(ErrorHandler.installFullHandler)
+      ?.catch(errors.onUnexpectedError);
   }
 
   async asBrowserUri(uri: URI): Promise<URI> {

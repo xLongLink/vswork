@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./accessibility.css";
 import * as nls from "@vswork/core/nls.js";
 import {
@@ -63,11 +64,13 @@ class ToggleScreenReaderMode extends Action2 {
     const configurationService = accessor.get(IConfigurationService);
     const isScreenReaderOptimized =
       accessibiiltyService.isScreenReaderOptimized();
-    configurationService.updateValue(
-      "editor.accessibilitySupport",
-      isScreenReaderOptimized ? "off" : "on",
-      ConfigurationTarget.USER,
-    );
+    configurationService
+      .updateValue(
+        "editor.accessibilitySupport",
+        isScreenReaderOptimized ? "off" : "on",
+        ConfigurationTarget.USER,
+      )
+      ?.catch(onUnexpectedError);
     alert(
       isScreenReaderOptimized
         ? AccessibilityHelpNLS.screenReaderModeDisabled

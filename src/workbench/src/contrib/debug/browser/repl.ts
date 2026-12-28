@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import { IHistoryNavigationWidget } from "@vswork/core/browser/history.js";
@@ -316,12 +317,14 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
 
   private registerListeners(): void {
     if (this.debugService.getViewModel().focusedSession) {
-      this.onDidFocusSession(this.debugService.getViewModel().focusedSession);
+      this.onDidFocusSession(
+        this.debugService.getViewModel().focusedSession,
+      )?.catch(onUnexpectedError);
     }
 
     this._register(
       this.debugService.getViewModel().onDidFocusSession((session) => {
-        this.onDidFocusSession(session);
+        this.onDidFocusSession(session)?.catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -372,7 +375,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
 
         const focusedSession = this.debugService.getViewModel().focusedSession;
         if (this.tree && this.tree.getInput() !== focusedSession) {
-          this.onDidFocusSession(focusedSession);
+          this.onDidFocusSession(focusedSession)?.catch(onUnexpectedError);
         }
 
         this.setMode();
@@ -386,7 +389,9 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
           // (no debug session has been focused since this view was created),
           // in which case `_updateChildren` would throw `Tree input not set`.
           if (this.tree?.getInput()) {
-            this.tree.updateChildren(undefined, true, false);
+            this.tree
+              .updateChildren(undefined, true, false)
+              ?.catch(onUnexpectedError);
           }
           this.onDidStyleChange();
         }
@@ -773,10 +778,12 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
   acceptReplInput(): void {
     const session = this.tree?.getInput();
     if (session && !this.isReadonly) {
-      session.addReplExpression(
-        this.debugService.getViewModel().focusedStackFrame,
-        this.replInput.getValue(),
-      );
+      session
+        .addReplExpression(
+          this.debugService.getViewModel().focusedStackFrame,
+          this.replInput.getValue(),
+        )
+        ?.catch(onUnexpectedError);
       revealLastElement(this.tree!);
       this.history.add(this.replInput.getValue());
       this.replInput.setValue("");
@@ -793,10 +800,12 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
   sendReplInput(input: string): void {
     const session = this.tree?.getInput();
     if (session && !this.isReadonly) {
-      session.addReplExpression(
-        this.debugService.getViewModel().focusedStackFrame,
-        input,
-      );
+      session
+        .addReplExpression(
+          this.debugService.getViewModel().focusedStackFrame,
+          input,
+        )
+        ?.catch(onUnexpectedError);
       revealLastElement(this.tree!);
       this.history.add(input);
     }
@@ -959,7 +968,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
           if (this.filterWidget.hasFocus()) {
             this.tree?.domFocus();
           } else if (element && dom.isActiveElement(element)) {
-            this.focus();
+            this.focus()?.catch(onUnexpectedError);
           }
         },
         focusPreviousWidget: () => {
@@ -1083,7 +1092,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
       }),
     );
     // Make sure to select the session if debugging is already active
-    this.selectSession();
+    this.selectSession()?.catch(onUnexpectedError);
     this.styleElement = domStylesheetsJs.createStyleSheet(
       this.container,
       undefined,
@@ -1629,8 +1638,10 @@ registerAction2(
       const accessibilitySignalService = _accessor.get(
         IAccessibilitySignalService,
       );
-      view.clearRepl();
-      accessibilitySignalService.playSignal(AccessibilitySignal.clear);
+      view.clearRepl()?.catch(onUnexpectedError);
+      accessibilitySignalService
+        .playSignal(AccessibilitySignal.clear)
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1652,7 +1663,7 @@ registerAction2(
 
     runInView(_accessor: ServicesAccessor, view: Repl): void {
       view.collapseAll();
-      view.focus();
+      view.focus()?.catch(onUnexpectedError);
     }
   },
 );
@@ -1681,7 +1692,7 @@ registerAction2(
       if (clipboardText) {
         const replInput = view.getReplInput();
         replInput.setValue(replInput.getValue().concat(clipboardText));
-        view.focus();
+        view.focus()?.catch(onUnexpectedError);
         const model = replInput.getModel();
         const lineNumber = model ? model.getLineCount() : 0;
         const column = model?.getLineMaxColumn(lineNumber);

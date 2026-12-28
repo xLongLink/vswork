@@ -12,7 +12,10 @@ import {
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { VSDataTransfer } from "@vswork/core/common/dataTransfer.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { HierarchicalKind } from "@vswork/core/common/hierarchicalKind.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
@@ -224,17 +227,19 @@ export class DropIntoEditorController
       }
     });
 
-    this._dropProgressManager.showWhile(
-      position,
-      localize(
-        "dropIntoEditorProgress",
-        "Running drop handlers. Click to cancel",
-      ),
-      p,
-      {
-        cancel: () => p.cancel(),
-      },
-    );
+    this._dropProgressManager
+      .showWhile(
+        position,
+        localize(
+          "dropIntoEditorProgress",
+          "Running drop handlers. Click to cancel",
+        ),
+        p,
+        {
+          cancel: () => p.cancel(),
+        },
+      )
+      ?.catch(onUnexpectedError);
     DropIntoEditorController._currentDropOperation = p;
   }
 

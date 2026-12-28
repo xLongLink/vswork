@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   IExtensionManagementService,
@@ -344,7 +345,7 @@ registerAction2(
 
       if (res.confirmed) {
         await extensionsBisect.start(extensions);
-        hostService.reload();
+        hostService.reload()?.catch(onUnexpectedError);
       }
     }
   },
@@ -390,12 +391,12 @@ registerAction2(
       }
       if (seeingBad === undefined) {
         await bisectService.reset();
-        hostService.reload();
+        hostService.reload()?.catch(onUnexpectedError);
         return;
       }
       const done = await bisectService.next(seeingBad);
       if (!done) {
-        hostService.reload();
+        hostService.reload()?.catch(onUnexpectedError);
         return;
       }
 
@@ -443,7 +444,7 @@ registerAction2(
         }
       }
       await bisectService.reset();
-      hostService.reload();
+      hostService.reload()?.catch(onUnexpectedError);
     }
 
     private async _checkForBad(
@@ -512,7 +513,7 @@ registerAction2(
       const extensionsBisect = accessor.get(IExtensionBisectService);
       const hostService = accessor.get(IHostService);
       await extensionsBisect.reset();
-      hostService.reload();
+      hostService.reload()?.catch(onUnexpectedError);
     }
   },
 );

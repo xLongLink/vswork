@@ -229,7 +229,7 @@ export class TextMateTokenizationFeature
     );
 
     for (const createdMode of this._createdModes) {
-      TokenizationRegistry.getOrCreate(createdMode);
+      TokenizationRegistry.getOrCreate(createdMode)?.catch(onUnexpectedError);
     }
   }
 
@@ -341,39 +341,43 @@ export class TextMateTokenizationFeature
     this._debugMode = true;
 
     if (this._debugMode) {
-      this._progressService.withProgress(
-        {
-          location: ProgressLocation.Notification,
-          buttons: [nls.localize("stop", "Stop")],
-        },
-        (progress) => {
-          progress.report({
-            message: nls.localize(
-              "progress1",
-              "Preparing to log TM Grammar parsing. Press Stop when finished.",
-            ),
-          });
-
-          return this._getVSCodeOniguruma().then((vscodeOniguruma) => {
-            vscodeOniguruma.setDefaultDebugCall(true);
+      this._progressService
+        .withProgress(
+          {
+            location: ProgressLocation.Notification,
+            buttons: [nls.localize("stop", "Stop")],
+          },
+          (progress) => {
             progress.report({
               message: nls.localize(
-                "progress2",
-                "Now logging TM Grammar parsing. Press Stop when finished.",
+                "progress1",
+                "Preparing to log TM Grammar parsing. Press Stop when finished.",
               ),
             });
-            return new Promise<void>((resolve, reject) => {});
-          });
-        },
-        (choice) => {
-          this._getVSCodeOniguruma().then((vscodeOniguruma) => {
-            this._debugModePrintFunc = () => {};
-            this._debugMode = false;
-            vscodeOniguruma.setDefaultDebugCall(false);
-            onStop();
-          });
-        },
-      );
+
+            return this._getVSCodeOniguruma().then((vscodeOniguruma) => {
+              vscodeOniguruma.setDefaultDebugCall(true);
+              progress.report({
+                message: nls.localize(
+                  "progress2",
+                  "Now logging TM Grammar parsing. Press Stop when finished.",
+                ),
+              });
+              return new Promise<void>((resolve, reject) => {});
+            });
+          },
+          (choice) => {
+            this._getVSCodeOniguruma()
+              .then((vscodeOniguruma) => {
+                this._debugModePrintFunc = () => {};
+                this._debugMode = false;
+                vscodeOniguruma.setDefaultDebugCall(false);
+                onStop();
+              })
+              .catch(onUnexpectedError);
+          },
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { ICodeEditor } from "../../../browser/editorBrowser.js";
 import { ICodeEditorService } from "../../../browser/services/codeEditorService.js";
@@ -102,12 +103,18 @@ class InlineCompletionsAccessibleViewContentProvider
   }
   public provideNextContent(): string | undefined {
     // asynchronously update the model and fire the event
-    this._model.next().then(() => this._onDidChangeContent.fire());
+    this._model
+      .next()
+      .then(() => this._onDidChangeContent.fire())
+      .catch(onUnexpectedError);
     return undefined;
   }
   public providePreviousContent(): string | undefined {
     // asynchronously update the model and fire the event
-    this._model.previous().then(() => this._onDidChangeContent.fire());
+    this._model
+      .previous()
+      .then(() => this._onDidChangeContent.fire())
+      .catch(onUnexpectedError);
     return undefined;
   }
   public onClose(): void {

@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   AccessibleViewType,
   AccessibleContentProvider,
@@ -138,9 +139,13 @@ class GettingStartedAccessibleProvider
               if (!Array.isArray(args)) {
                 args = [args];
               }
-              this.commandService.executeCommand(commandURI.path, ...args);
+              this.commandService
+                .executeCommand(commandURI.path, ...args)
+                ?.catch(onUnexpectedError);
             } else {
-              this.openerService.open(command, { allowCommands: true });
+              this.openerService
+                .open(command, { allowCommands: true })
+                ?.catch(onUnexpectedError);
             }
           },
         ),
@@ -220,10 +225,9 @@ class GettingStartedAccessibleProvider
   onClose(): void {
     if (this._currentStepIndex > -1) {
       const currentStep = this._activeWalkthroughSteps[this._currentStepIndex];
-      this._gettingStartedPage.makeCategoryVisibleWhenAvailable(
-        this._walkthrough.id,
-        currentStep.id,
-      );
+      this._gettingStartedPage
+        .makeCategoryVisibleWhenAvailable(this._walkthrough.id, currentStep.id)
+        ?.catch(onUnexpectedError);
     }
   }
 }

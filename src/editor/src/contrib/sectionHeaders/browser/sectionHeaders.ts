@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   CancelablePromise,
   RunOnceScheduler,
@@ -202,7 +203,8 @@ export class SectionHeaderDetector
           return;
         }
         this.updateDecorations(sectionHeaders);
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private updateDecorations(sectionHeaders: SectionHeader[]): void {

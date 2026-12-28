@@ -78,7 +78,10 @@ import {
   IProgressStep,
   ProgressLocation,
 } from "@vswork/platform/progress/common/progress.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 
 /**
  * Stored file specific working copy model factory.
@@ -1462,7 +1465,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
                 writeElevated: true,
                 writeUnlock: triedToUnlock,
                 reason: SaveReason.EXPLICIT,
-              });
+              })?.catch(onUnexpectedError);
             },
           }),
         );

@@ -755,7 +755,7 @@ export class SessionsListModelService
     if (!wasRead) {
       return;
     }
-    this.sessionsManagementService.markRead(session);
+    this.sessionsManagementService.markRead(session)?.catch(onUnexpectedError);
     this._migratedReadSessionIds.add(sessionId);
     this.saveSet(
       SessionsListModelService.READ_MIGRATION_DONE_KEY,

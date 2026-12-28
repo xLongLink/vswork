@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Color } from "@vswork/core/common/color.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -92,7 +93,7 @@ export class StandaloneColorPickerRenderedParts extends Disposable {
           color,
           colorHover.range,
           colorHover,
-        );
+        )?.catch(onUnexpectedError);
       }),
     );
     let editorUpdatedByColorPicker = false;
@@ -112,7 +113,7 @@ export class StandaloneColorPickerRenderedParts extends Disposable {
       this.color,
       colorHover.range,
       colorHover,
-    );
+    )?.catch(onUnexpectedError);
   }
 }
 

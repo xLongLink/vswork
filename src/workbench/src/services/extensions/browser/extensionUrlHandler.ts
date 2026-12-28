@@ -58,7 +58,10 @@ import {
   CommandsRegistry,
   ICommandService,
 } from "@vswork/platform/commands/common/commands.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { equalsIgnoreCase } from "@vswork/core/common/strings.js";
@@ -203,7 +206,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
       this.storageService.remove(URL_TO_HANDLE, StorageScope.WORKSPACE);
       this.handleURL(URI.revive(JSON.parse(urlToHandleValue)), {
         trusted: true,
-      });
+      })?.catch(onUnexpectedError);
     }
 
     const cache = ExtensionUrlBootstrapHandler.cache;
@@ -363,7 +366,9 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
       this.uriBuffer.get(ExtensionIdentifier.toKey(extensionId)) || [];
 
     for (const { uri } of uris) {
-      this.handleURLByExtension(extensionId, handler, uri);
+      this.handleURLByExtension(extensionId, handler, uri)?.catch(
+        onUnexpectedError,
+      );
     }
 
     this.uriBuffer.delete(ExtensionIdentifier.toKey(extensionId));

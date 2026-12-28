@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -485,7 +486,7 @@ export class NotebookDocumentMetadataElement extends Disposable {
           }
         }),
       );
-      this._initializeSourceDiffEditor();
+      this._initializeSourceDiffEditor()?.catch(onUnexpectedError);
     };
 
     this._cellHeader = this._register(
@@ -893,7 +894,7 @@ abstract class AbstractElementRenderer extends Disposable {
           this._metadataInfoContainer,
           DOM.$(".metadata-editor-container"),
         );
-        this._buildMetadataEditor();
+        this._buildMetadataEditor()?.catch(onUnexpectedError);
       } else {
         this.cell.metadataHeight = this._metadataEditor.getContentHeight();
       }
@@ -1590,7 +1591,9 @@ abstract class SingleSideDiffElement extends AbstractElementRenderer {
           }
         }),
       );
-      this._initializeSourceDiffEditor(this.nestedCellViewModel);
+      this._initializeSourceDiffEditor(this.nestedCellViewModel)?.catch(
+        onUnexpectedError,
+      );
     };
 
     this._cellHeader = this._register(
@@ -1614,7 +1617,9 @@ abstract class SingleSideDiffElement extends AbstractElementRenderer {
     this._cellHeader.buildHeader();
     renderSourceEditor();
 
-    this._initializeSourceDiffEditor(this.nestedCellViewModel);
+    this._initializeSourceDiffEditor(this.nestedCellViewModel)?.catch(
+      onUnexpectedError,
+    );
   }
   protected calculateDiagonalFillHeight() {
     return (
@@ -2616,7 +2621,7 @@ export class ModifiedElement extends AbstractElementRenderer {
           }
         }),
       );
-      this._initializeSourceDiffEditor();
+      this._initializeSourceDiffEditor()?.catch(onUnexpectedError);
     };
 
     this._cellHeader = this._register(

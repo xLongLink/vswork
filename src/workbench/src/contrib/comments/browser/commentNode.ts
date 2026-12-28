@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as languages from "@vswork/editor/common/languages.js";
@@ -300,7 +301,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
     );
 
     if (pendingEdit) {
-      this.switchToEditMode();
+      this.switchToEditMode()?.catch(onUnexpectedError);
     }
 
     this.activeCommentListeners();
@@ -312,10 +313,12 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
         this._domNode,
         dom.EventType.FOCUS_IN,
         () => {
-          this.commentService.setActiveCommentAndThread(this.owner, {
-            thread: this.commentThread,
-            comment: this.comment,
-          });
+          this.commentService
+            .setActiveCommentAndThread(this.owner, {
+              thread: this.commentThread,
+              comment: this.comment,
+            })
+            ?.catch(onUnexpectedError);
         },
         true,
       ),
@@ -520,7 +523,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
         );
         this._register(this._timestampWidget);
       } else {
-        this._timestampWidget.setTimestamp(timestamp);
+        this._timestampWidget.setTimestamp(timestamp)?.catch(onUnexpectedError);
       }
     }
   }
@@ -939,10 +942,12 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
       value: this.commentBodyValue,
     };
     this.commentService.setActiveEditingCommentThread(commentThread);
-    this.commentService.setActiveCommentAndThread(this.owner, {
-      thread: commentThread,
-      comment: this.comment,
-    });
+    this.commentService
+      .setActiveCommentAndThread(this.owner, {
+        thread: commentThread,
+        comment: this.comment,
+      })
+      ?.catch(onUnexpectedError);
 
     this._editModeDisposables.add(
       this._commentEditor.onDidFocusEditorWidget(() => {
@@ -951,10 +956,12 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
           value: this.commentBodyValue,
         };
         this.commentService.setActiveEditingCommentThread(commentThread);
-        this.commentService.setActiveCommentAndThread(this.owner, {
-          thread: commentThread,
-          comment: this.comment,
-        });
+        this.commentService
+          .setActiveCommentAndThread(this.owner, {
+            thread: commentThread,
+            comment: this.comment,
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -971,10 +978,12 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
             input.value = newVal;
             commentThread.input = input;
             this.commentService.setActiveEditingCommentThread(commentThread);
-            this.commentService.setActiveCommentAndThread(this.owner, {
-              thread: commentThread,
-              comment: this.comment,
-            });
+            this.commentService
+              .setActiveCommentAndThread(this.owner, {
+                thread: commentThread,
+                comment: this.comment,
+              })
+              ?.catch(onUnexpectedError);
           }
         }
       }),

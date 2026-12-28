@@ -34,7 +34,10 @@ import { Position } from "../../../core/position.js";
 import { Range } from "../../../core/range.js";
 import { isDefined } from "@vswork/core/common/types.js";
 import { ITreeSitterThemeService } from "../../../services/treeSitter/treeSitterThemeService.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 
 export class TreeSitterTokenizationImpl extends Disposable {
   private readonly _tokenStore: TokenStore;
@@ -109,7 +112,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
             if (ctx.tree) {
               this._firstTreeUpdate(
                 this._tree.treeLastParsedVersion.read(reader),
-              );
+              )?.catch(onUnexpectedError);
             }
           } else {
             if (this.hasTokens()) {
@@ -122,9 +125,14 @@ export class TreeSitterTokenizationImpl extends Disposable {
 
             // First time we see a tree we need to build a token store.
             if (!this.hasTokens()) {
-              this._firstTreeUpdate(changeEvent.versionId);
+              this._firstTreeUpdate(changeEvent.versionId)?.catch(
+                onUnexpectedError,
+              );
             } else {
-              this._handleTreeUpdate(changeEvent.ranges, changeEvent.versionId);
+              this._handleTreeUpdate(
+                changeEvent.ranges,
+                changeEvent.versionId,
+              )?.catch(onUnexpectedError);
             }
           }
         },
@@ -749,7 +757,7 @@ export class TreeSitterTokenizationImpl extends Disposable {
       };
     }
 
-    this._handleTreeUpdate(rangeChanges, versionId);
+    this._handleTreeUpdate(rangeChanges, versionId)?.catch(onUnexpectedError);
   }
 
   private _rangeTokensAsUpdates(

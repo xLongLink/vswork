@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
@@ -166,28 +167,27 @@ function changeNotebookIndentation(
         if (pick) {
           const pickedVal = parseInt(pick.label, 10);
           if (displaySizeOnly) {
-            configurationService.updateValue(
-              NotebookSetting.cellEditorOptionsCustomizations,
-              {
+            configurationService
+              .updateValue(NotebookSetting.cellEditorOptionsCustomizations, {
                 ...initialConfig,
                 "editor.tabSize": pickedVal,
                 "editor.indentSize": pickedVal,
                 "editor.insertSpaces": initialInsertSpaces,
-              },
-            );
+              })
+              ?.catch(onUnexpectedError);
           } else {
-            configurationService.updateValue(
-              NotebookSetting.cellEditorOptionsCustomizations,
-              {
+            configurationService
+              .updateValue(NotebookSetting.cellEditorOptionsCustomizations, {
                 ...initialConfig,
                 "editor.tabSize": pickedVal,
                 "editor.indentSize": pickedVal,
                 "editor.insertSpaces": insertSpaces,
-              },
-            );
+              })
+              ?.catch(onUnexpectedError);
           }
         }
-      });
+      })
+      .catch(onUnexpectedError);
   }, 50 /* quick input is sensitive to being opened so soon after another */);
 }
 
@@ -236,34 +236,37 @@ function convertNotebookIndentation(
           tabsToSpaces,
         );
 
-        bulkEditService.apply(edits, {
-          label: nls.localize("convertIndentation", "Convert Indentation"),
-          code: "undoredo.convertIndentation",
-        });
+        bulkEditService
+          .apply(edits, {
+            label: nls.localize("convertIndentation", "Convert Indentation"),
+            code: "undoredo.convertIndentation",
+          })
+          ?.catch(onUnexpectedError);
       }),
-    ).then(() => {
-      // store the initial values of the configuration
-      const initialConfig = configurationService.getValue(
-        NotebookSetting.cellEditorOptionsCustomizations,
-      ) as Record<string, unknown>;
-      const initialIndentSize = initialConfig["editor.indentSize"];
-      const initialTabSize = initialConfig["editor.tabSize"];
-      // remove the initial values from the configuration
-      delete initialConfig["editor.indentSize"];
-      delete initialConfig["editor.tabSize"];
-      delete initialConfig["editor.insertSpaces"];
+    )
+      .then(() => {
+        // store the initial values of the configuration
+        const initialConfig = configurationService.getValue(
+          NotebookSetting.cellEditorOptionsCustomizations,
+        ) as Record<string, unknown>;
+        const initialIndentSize = initialConfig["editor.indentSize"];
+        const initialTabSize = initialConfig["editor.tabSize"];
+        // remove the initial values from the configuration
+        delete initialConfig["editor.indentSize"];
+        delete initialConfig["editor.tabSize"];
+        delete initialConfig["editor.insertSpaces"];
 
-      configurationService.updateValue(
-        NotebookSetting.cellEditorOptionsCustomizations,
-        {
-          ...initialConfig,
-          "editor.tabSize": initialTabSize,
-          "editor.indentSize": initialIndentSize,
-          "editor.insertSpaces": tabsToSpaces,
-        },
-      );
-      disposable.dispose();
-    });
+        configurationService
+          .updateValue(NotebookSetting.cellEditorOptionsCustomizations, {
+            ...initialConfig,
+            "editor.tabSize": initialTabSize,
+            "editor.indentSize": initialIndentSize,
+            "editor.insertSpaces": tabsToSpaces,
+          })
+          ?.catch(onUnexpectedError);
+        disposable.dispose();
+      })
+      .catch(onUnexpectedError);
   } catch {
     logService.error(
       "Failed to convert indentation to spaces for notebook cells.",

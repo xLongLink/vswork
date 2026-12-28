@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { EditorContextKeys } from "../../../common/editorContextKeys.js";
 import { ContentHoverController } from "./contentHoverController.js";
@@ -316,7 +317,8 @@ export class HoverAccessibleViewProvider
       () => {
         editor
           .getAction(actionId)
-          ?.run({ index: this._focusedHoverPartIndex, focus: false });
+          ?.run({ index: this._focusedHoverPartIndex, focus: false })
+          ?.catch(onUnexpectedError);
       },
     );
   }

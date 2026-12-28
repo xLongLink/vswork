@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { LanguageId } from "@vswork/editor/common/encodedTokenAttributes.js";
 import { IModelChangedEvent } from "@vswork/editor/common/model/mirrorTextModel.js";
@@ -192,13 +193,15 @@ export class TextMateTokenizationWorker implements IWebWorkerServerRequestHandle
             fontTokens: ISerializedAnnotation<IFontTokenOption>[],
             stateDeltas: StateDeltas[],
           ): void {
-            that._host.$setTokensAndStates(
-              data.controllerId,
-              versionId,
-              tokens,
-              fontTokens,
-              stateDeltas,
-            );
+            that._host
+              .$setTokensAndStates(
+                data.controllerId,
+                versionId,
+                tokens,
+                fontTokens,
+                stateDeltas,
+              )
+              ?.catch(onUnexpectedError);
           },
           reportTokenizationTime(
             timeMs: number,

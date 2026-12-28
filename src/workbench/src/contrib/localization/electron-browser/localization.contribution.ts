@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   registerWorkbenchContribution2,
@@ -58,7 +59,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
   ) {
     super();
 
-    this.checkAndInstall();
+    this.checkAndInstall()?.catch(onUnexpectedError);
     this._register(
       this.extensionManagementService.onDidInstallExtensions((e) =>
         this.onDidInstallExtensions(e),
@@ -136,10 +137,12 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
     _event: DidUninstallExtensionEvent,
   ): Promise<void> {
     if (!(await this.isLocaleInstalled(platform.language))) {
-      this.localeService.setLocale({
-        id: "en",
-        label: "English",
-      });
+      this.localeService
+        .setLocale({
+          id: "en",
+          label: "English",
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

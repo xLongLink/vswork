@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatSessionPickerActionItem.css";
 import { IAction } from "@vswork/core/common/actions.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -186,7 +187,9 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
             ? { label: "", order: Number.MAX_SAFE_INTEGER }
             : undefined,
           run: () => {
-            this.commandService.executeCommand(command.command, ...args);
+            this.commandService
+              .executeCommand(command.command, ...args)
+              ?.catch(onUnexpectedError);
           },
         } satisfies IActionWidgetDropdownAction);
       }

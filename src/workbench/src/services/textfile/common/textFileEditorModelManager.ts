@@ -289,13 +289,15 @@ export class TextFileEditorModelManager
     // to have a size of 2 (1 running resolve and 1 queued resolve).
     const queueSize = this.modelResolveQueue.queueSize(model.resource);
     if (queueSize <= 1) {
-      this.modelResolveQueue.queueFor(model.resource, async () => {
-        try {
-          await this.reload(model);
-        } catch (error) {
-          onUnexpectedError(error);
-        }
-      });
+      this.modelResolveQueue
+        .queueFor(model.resource, async () => {
+          try {
+            await this.reload(model);
+          } catch (error) {
+            onUnexpectedError(error);
+          }
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -566,7 +568,7 @@ export class TextFileEditorModelManager
                 onUnexpectedError(error); // only log if the model is still around
               }
             }
-          })();
+          })().catch(onUnexpectedError);
         }
 
         // sync reload: do not return until model reloaded

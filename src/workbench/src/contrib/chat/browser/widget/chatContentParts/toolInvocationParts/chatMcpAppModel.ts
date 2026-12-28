@@ -15,7 +15,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { hash } from "@vswork/core/common/hash.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -331,7 +334,7 @@ export class ChatMcpAppModel
           this._sendNotification({
             method: "ui/notifications/host-context-changed",
             params: context,
-          });
+          })?.catch(onUnexpectedError);
         }
       }),
     );
@@ -348,11 +351,13 @@ export class ChatMcpAppModel
         if (!this._announcedCapabilities) {
           return;
         }
-        this._webview.postMessage({
-          jsonrpc: "2.0",
-          method: n.method,
-          params: n.params,
-        });
+        this._webview
+          .postMessage({
+            jsonrpc: "2.0",
+            method: n.method,
+            params: n.params,
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -649,7 +654,7 @@ export class ChatMcpAppModel
       return;
     }
     this._loadState.set({ status: "loading" }, undefined);
-    this._loadContent();
+    this._loadContent()?.catch(onUnexpectedError);
   }
 
   /**
@@ -1231,7 +1236,7 @@ export class ChatMcpAppModel
       this._sendNotification({
         method: "ui/notifications/tool-result",
         params: resultDetails.mcpOutput as MCP.CallToolResult,
-      });
+      })?.catch(onUnexpectedError);
     }
   }
 

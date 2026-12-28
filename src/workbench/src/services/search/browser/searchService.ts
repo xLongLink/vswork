@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
@@ -127,7 +128,7 @@ export class LocalFileSearchWorkerClient
 
   private async cancelQuery(queryId: number) {
     const proxy = this._getOrCreateWorker().proxy;
-    proxy.$cancelQuery(queryId);
+    proxy.$cancelQuery(queryId)?.catch(onUnexpectedError);
   }
 
   async textSearch(

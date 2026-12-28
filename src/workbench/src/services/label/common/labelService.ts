@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -293,7 +294,7 @@ export class LabelService extends Disposable implements ILabelService {
     this.formatters = this.storedFormatters?.formatters?.slice() || [];
 
     // Remote environment is potentially long running
-    this.resolveRemoteEnvironment();
+    this.resolveRemoteEnvironment()?.catch(onUnexpectedError);
   }
 
   private async resolveRemoteEnvironment(): Promise<void> {

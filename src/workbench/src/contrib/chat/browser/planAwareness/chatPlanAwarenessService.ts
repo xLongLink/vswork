@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { disposableTimeout, raceTimeout } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -794,7 +795,7 @@ export class ChatPlanAwarenessService
           return;
         }
         seeding = true;
-        this.seedRecentChatRequests(chatService);
+        this.seedRecentChatRequests(chatService)?.catch(onUnexpectedError);
       }),
     );
 

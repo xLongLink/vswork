@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/activitybarpart.css";
 import "./media/activityaction.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -1051,10 +1052,12 @@ registerAction2(
     }
     run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
-      configurationService.updateValue(
-        LayoutSettings.ACTIVITY_BAR_LOCATION,
-        ActivityBarPosition.DEFAULT,
-      );
+      configurationService
+        .updateValue(
+          LayoutSettings.ACTIVITY_BAR_LOCATION,
+          ActivityBarPosition.DEFAULT,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1097,10 +1100,12 @@ registerAction2(
     }
     run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
-      configurationService.updateValue(
-        LayoutSettings.ACTIVITY_BAR_LOCATION,
-        ActivityBarPosition.TOP,
-      );
+      configurationService
+        .updateValue(
+          LayoutSettings.ACTIVITY_BAR_LOCATION,
+          ActivityBarPosition.TOP,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1146,10 +1151,12 @@ registerAction2(
     }
     run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
-      configurationService.updateValue(
-        LayoutSettings.ACTIVITY_BAR_LOCATION,
-        ActivityBarPosition.BOTTOM,
-      );
+      configurationService
+        .updateValue(
+          LayoutSettings.ACTIVITY_BAR_LOCATION,
+          ActivityBarPosition.BOTTOM,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1192,10 +1199,12 @@ registerAction2(
     }
     run(accessor: ServicesAccessor): void {
       const configurationService = accessor.get(IConfigurationService);
-      configurationService.updateValue(
-        LayoutSettings.ACTIVITY_BAR_LOCATION,
-        ActivityBarPosition.HIDDEN,
-      );
+      configurationService
+        .updateValue(
+          LayoutSettings.ACTIVITY_BAR_LOCATION,
+          ActivityBarPosition.HIDDEN,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );

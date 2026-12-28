@@ -4010,7 +4010,7 @@ export class SessionsService extends Disposable implements ISessionsService {
     // removeMany already picked a fallback active session (or cleared the
     // active observable when no slot remains); drive the full open flow.
     if (!this._activeGridSession()) {
-      this.openNewSession();
+      this.openNewSession()?.catch(onUnexpectedError);
     }
   }
 

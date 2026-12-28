@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, PauseableEmitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -230,7 +231,9 @@ export class SearchResultImpl extends Disposable implements ISearchResult {
     // listen to view model change as we are searching on both inputs and outputs
     this._onDidChangeModelListener.value = widget.onDidAttachViewModel(() => {
       if (widget.hasModel()) {
-        this.onNotebookEditorWidgetAdded(widget, widget.textModel.uri);
+        this.onNotebookEditorWidgetAdded(widget, widget.textModel.uri)?.catch(
+          onUnexpectedError,
+        );
       }
     });
   }

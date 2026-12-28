@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { findFirstIdxMonotonousOrArrLen } from "@vswork/core/common/arraysFind.js";
 import {
   CancelablePromise,
@@ -124,7 +125,7 @@ export class FindModel extends Disposable {
           e.filters ||
           e.isReplaceRevealed
         ) {
-          this.research();
+          this.research()?.catch(onUnexpectedError);
         }
 
         if (e.isRevealed && !this._state.isRevealed) {
@@ -143,7 +144,7 @@ export class FindModel extends Disposable {
       this._notebookEditor.onDidChangeCellState((e) => {
         if (e.cell.cellKind === CellKind.Markup && e.source.editStateChanged) {
           // research when markdown cell is switching between markdown preview and editing mode.
-          this.research();
+          this.research()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -296,8 +297,8 @@ export class FindModel extends Disposable {
         : (this._findMatchesStarts?.getPrefixSum(findMatchIndex - 1) ?? 0);
     this._currentMatch = matchesBefore + index;
 
-    this.highlightCurrentFindMatchDecoration(findMatchIndex, index).then(
-      async (offset) => {
+    this.highlightCurrentFindMatchDecoration(findMatchIndex, index)
+      .then(async (offset) => {
         await this.revealCellRange(findMatchIndex, index, offset);
 
         this._state.changeMatchInfo(
@@ -305,8 +306,8 @@ export class FindModel extends Disposable {
           this._findMatches.reduce((p, c) => p + c.length, 0),
           undefined,
         );
-      },
-    );
+      })
+      .catch(onUnexpectedError);
   }
 
   find(option: { previous: boolean } | { index: number }) {
@@ -341,15 +342,21 @@ export class FindModel extends Disposable {
     this.highlightCurrentFindMatchDecoration(
       nextIndex.index,
       nextIndex.remainder,
-    ).then(async (offset) => {
-      await this.revealCellRange(nextIndex.index, nextIndex.remainder, offset);
+    )
+      .then(async (offset) => {
+        await this.revealCellRange(
+          nextIndex.index,
+          nextIndex.remainder,
+          offset,
+        );
 
-      this._state.changeMatchInfo(
-        this._currentMatch,
-        this._findMatches.reduce((p, c) => p + c.length, 0),
-        undefined,
-      );
-    });
+        this._state.changeMatchInfo(
+          this._currentMatch,
+          this._findMatches.reduce((p, c) => p + c.length, 0),
+          undefined,
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   private async revealCellRange(
@@ -380,10 +387,9 @@ export class FindModel extends Disposable {
       // First ensure the cell is visible in the notebook viewport
       await this._notebookEditor.revealInView(findMatch.cell);
       // Then reveal the specific range within the cell editor
-      this._notebookEditor.revealRangeInCenterIfOutsideViewportAsync(
-        findMatch.cell,
-        match.range,
-      );
+      this._notebookEditor
+        .revealRangeInCenterIfOutsideViewportAsync(findMatch.cell, match.range)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -403,12 +409,12 @@ export class FindModel extends Disposable {
             return;
           }
 
-          this.research();
+          this.research()?.catch(onUnexpectedError);
         }),
       );
     }
 
-    this.research();
+    this.research()?.catch(onUnexpectedError);
   }
 
   async research() {
@@ -622,7 +628,7 @@ export class FindModel extends Disposable {
 
     if (autoStart) {
       this._currentMatch = 0;
-      this.highlightCurrentFindMatchDecoration(0, 0);
+      this.highlightCurrentFindMatchDecoration(0, 0)?.catch(onUnexpectedError);
     }
 
     this._state.changeMatchInfo(
@@ -675,7 +681,7 @@ export class FindModel extends Disposable {
     this.highlightCurrentFindMatchDecoration(
       nextIndex.index,
       nextIndex.remainder,
-    );
+    )?.catch(onUnexpectedError);
 
     this._state.changeMatchInfo(
       this._currentMatch,

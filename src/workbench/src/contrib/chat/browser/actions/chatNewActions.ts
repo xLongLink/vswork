@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { isEqual } from "@vswork/core/common/resources.js";
@@ -570,7 +571,9 @@ async function runNewChatAction(
     if (executeCommandContext.isPartialQuery) {
       widget.setInput(executeCommandContext.inputValue);
     } else {
-      widget.acceptInput(executeCommandContext.inputValue);
+      widget
+        .acceptInput(executeCommandContext.inputValue)
+        ?.catch(onUnexpectedError);
     }
   }
 }

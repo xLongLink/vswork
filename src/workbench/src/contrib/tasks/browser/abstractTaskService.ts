@@ -180,7 +180,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { toFormattedString } from "@vswork/core/common/jsonFormatter.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -580,9 +583,11 @@ export abstract class AbstractTaskService
     this._tasksAvailableState =
       TasksAvailableContext.bindTo(_contextKeyService);
     this._onDidStateChange = this._register(new Emitter());
-    this._registerCommands().then(() =>
-      TaskCommandsRegistered.bindTo(this._contextKeyService).set(true),
-    );
+    this._registerCommands()
+      .then(() =>
+        TaskCommandsRegistered.bindTo(this._contextKeyService).set(true),
+      )
+      .catch(onUnexpectedError);
     ServerlessWebContext.bindTo(this._contextKeyService).set(
       Platform.isWeb && !remoteAgentService.getConnection()?.remoteAuthority,
     );
@@ -651,7 +656,7 @@ export abstract class AbstractTaskService
               this._handleLongRunningTaskCompletion(
                 processEndedEvent,
                 durationMs,
-              );
+              )?.catch(onUnexpectedError);
             }
             this._taskRunStartTimes.delete(e.taskId);
             this._taskRunSources.delete(e.taskId);
@@ -669,7 +674,7 @@ export abstract class AbstractTaskService
               this._handleLongRunningTaskCompletion(
                 processEndedEvent,
                 durationMs,
-              );
+              )?.catch(onUnexpectedError);
             }
             this._taskRunStartTimes.delete(e.taskId);
             this._taskRunSources.delete(e.taskId);
@@ -697,7 +702,7 @@ export abstract class AbstractTaskService
           e.__task &&
           e.__task.getWorkspaceFolder()
         ) {
-          this._setPersistentTask(e.__task);
+          this._setPersistentTask(e.__task)?.catch(onUnexpectedError);
         }
       }),
     );
@@ -707,19 +712,21 @@ export abstract class AbstractTaskService
       );
     });
 
-    this._terminalService.whenConnected.then(() => {
-      const reconnectedInstances = this._terminalService.instances.filter(
-        (e) => e.reconnectionProperties?.ownerId === TaskTerminalType,
-      );
-      if (reconnectedInstances.length) {
-        this._attemptTaskReconnection();
-      } else {
-        this._tasksReconnected = true;
-        this._onDidReconnectToTasks.fire();
-      }
-    });
+    this._terminalService.whenConnected
+      .then(() => {
+        const reconnectedInstances = this._terminalService.instances.filter(
+          (e) => e.reconnectionProperties?.ownerId === TaskTerminalType,
+        );
+        if (reconnectedInstances.length) {
+          this._attemptTaskReconnection();
+        } else {
+          this._tasksReconnected = true;
+          this._onDidReconnectToTasks.fire();
+        }
+      })
+      .catch(onUnexpectedError);
 
-    this._upgrade();
+    this._upgrade()?.catch(onUnexpectedError);
   }
 
   public registerSupportedExecutions(
@@ -797,17 +804,19 @@ export abstract class AbstractTaskService
       ),
       true,
     );
-    this.getWorkspaceTasks(TaskRunSource.Reconnect).then(async () => {
-      this._tasksReconnected = await this._reconnectTasks();
-      this._log(
-        nls.localize(
-          "TaskService.reconnected",
-          "Reconnected to running tasks.",
-        ),
-        true,
-      );
-      this._onDidReconnectToTasks.fire();
-    });
+    this.getWorkspaceTasks(TaskRunSource.Reconnect)
+      .then(async () => {
+        this._tasksReconnected = await this._reconnectTasks();
+        this._log(
+          nls.localize(
+            "TaskService.reconnected",
+            "Reconnected to running tasks.",
+          ),
+          true,
+        );
+        this._onDidReconnectToTasks.fire();
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _handleLongRunningTaskCompletion(
@@ -857,7 +866,9 @@ export abstract class AbstractTaskService
           "Task finished in {0}.",
           durationText,
         );
-    this._hostService.focus(targetWindow, { mode: FocusMode.Notify });
+    this._hostService
+      .focus(targetWindow, { mode: FocusMode.Notify })
+      ?.catch(onUnexpectedError);
     const cts = new CancellationTokenSource();
     this.toast.value = toDisposable(() => cts.dispose(true));
     const { clicked } = await this._hostService.showToast(
@@ -866,7 +877,9 @@ export abstract class AbstractTaskService
     );
     this.toast.clear();
     if (clicked) {
-      this._hostService.focus(targetWindow, { mode: FocusMode.Force });
+      this._hostService
+        .focus(targetWindow, { mode: FocusMode.Force })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -912,10 +925,14 @@ export abstract class AbstractTaskService
       if (ConfiguringTask.is(task)) {
         const resolved = await this.tryResolveTask(task);
         if (resolved) {
-          this.run(resolved, undefined, TaskRunSource.Reconnect);
+          this.run(resolved, undefined, TaskRunSource.Reconnect)?.catch(
+            onUnexpectedError,
+          );
         }
       } else {
-        this.run(task, undefined, TaskRunSource.Reconnect);
+        this.run(task, undefined, TaskRunSource.Reconnect)?.catch(
+          onUnexpectedError,
+        );
       }
     }
     return true;
@@ -995,7 +1012,7 @@ export abstract class AbstractTaskService
       "workbench.action.tasks.restartTask",
       async (accessor, arg?: string | ITaskIdentifier) => {
         if (await this._trust()) {
-          this._runRestartTaskCommand(arg);
+          this._runRestartTaskCommand(arg)?.catch(onUnexpectedError);
         }
       },
     );
@@ -1004,7 +1021,7 @@ export abstract class AbstractTaskService
       RerunAllRunningTasksCommandId,
       async (accessor) => {
         if (await this._trust()) {
-          this._runRerunAllRunningTasksCommand();
+          this._runRerunAllRunningTasksCommand()?.catch(onUnexpectedError);
         }
       },
     );
@@ -1043,7 +1060,7 @@ export abstract class AbstractTaskService
       "workbench.action.tasks.configureTaskRunner",
       async () => {
         if (await this._trust()) {
-          this._runConfigureTasks();
+          this._runConfigureTasks()?.catch(onUnexpectedError);
         }
       },
     );
@@ -1231,7 +1248,9 @@ export abstract class AbstractTaskService
         runSource === TaskRunSource.ConfigurationChange)
     ) {
       if (userRequested) {
-        this._outputService.showChannel(this._outputChannel.id, true);
+        this._outputService
+          .showChannel(this._outputChannel.id, true)
+          ?.catch(onUnexpectedError);
       } else {
         const chatEnabled = this._chatService.isEnabled(ChatAgentLocation.Chat);
         const actions = [];
@@ -1252,10 +1271,12 @@ export abstract class AbstractTaskService
               actions.push({
                 label: nls.localize("troubleshootWithChat", "Fix with AI"),
                 run: async () => {
-                  this._commandService.executeCommand(CHAT_OPEN_ACTION_ID, {
-                    mode: ChatModeKind.Agent,
-                    query: `Fix this task configuration error: ${customMessage}`,
-                  });
+                  this._commandService
+                    .executeCommand(CHAT_OPEN_ACTION_ID, {
+                      mode: ChatModeKind.Agent,
+                      query: `Fix this task configuration error: ${customMessage}`,
+                    })
+                    ?.catch(onUnexpectedError);
                 },
               });
             }
@@ -1264,7 +1285,9 @@ export abstract class AbstractTaskService
         actions.push({
           label: nls.localize("showOutput", "Show Output"),
           run: () => {
-            this._outputService.showChannel(this._outputChannel.id, true);
+            this._outputService
+              .showChannel(this._outputChannel.id, true)
+              ?.catch(onUnexpectedError);
           },
         });
         if (chatEnabled && actions.length > 1) {
@@ -2105,11 +2128,13 @@ export abstract class AbstractTaskService
   }
 
   private _openDocumentation(): void {
-    this._openerService.open(
-      URI.parse(
-        "https://code.visualstudio.com/docs/editor/tasks#_defining-a-problem-matcher",
-      ),
-    );
+    this._openerService
+      .open(
+        URI.parse(
+          "https://code.visualstudio.com/docs/editor/tasks#_defining-a-problem-matcher",
+        ),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private async _findSingleWorkspaceTaskOfGroup(
@@ -2457,7 +2482,9 @@ export abstract class AbstractTaskService
       return undefined;
     }
     if (problemMatcher.never) {
-      this.customize(task, { problemMatcher: [] }, true);
+      this.customize(task, { problemMatcher: [] }, true)?.catch(
+        onUnexpectedError,
+      );
       return task;
     }
     if (problemMatcher.matcher) {
@@ -2472,7 +2499,7 @@ export abstract class AbstractTaskService
         properties.isBackground = true;
         newTask.configurationProperties.isBackground = true;
       }
-      this.customize(task, properties, true);
+      this.customize(task, properties, true)?.catch(onUnexpectedError);
       return newTask;
     }
     if (problemMatcher.setting) {
@@ -2794,7 +2821,10 @@ export abstract class AbstractTaskService
     }
 
     if (openConfig) {
-      this._openEditorAtTask(this._getResourceForTask(task), toCustomize);
+      this._openEditorAtTask(
+        this._getResourceForTask(task),
+        toCustomize,
+      )?.catch(onUnexpectedError);
     }
   }
 
@@ -3235,7 +3265,7 @@ export abstract class AbstractTaskService
         );
       }
     }
-    this._setRecentlyUsedTask(executeResult.task);
+    this._setRecentlyUsedTask(executeResult.task)?.catch(onUnexpectedError);
     return executeResult.promise;
   }
 
@@ -3245,10 +3275,14 @@ export abstract class AbstractTaskService
     }
     switch (policy) {
       case InstancePolicy.terminateNewest:
-        this._restart(this._getTaskSystem().getLastInstance(task) ?? task);
+        this._restart(
+          this._getTaskSystem().getLastInstance(task) ?? task,
+        )?.catch(onUnexpectedError);
         break;
       case InstancePolicy.terminateOldest:
-        this._restart(this._getTaskSystem().getFirstInstance(task) ?? task);
+        this._restart(
+          this._getTaskSystem().getFirstInstance(task) ?? task,
+        )?.catch(onUnexpectedError);
         break;
       case InstancePolicy.silent:
         break;
@@ -3283,13 +3317,17 @@ export abstract class AbstractTaskService
           false,
           true,
           undefined,
-        ).then((entry) => {
-          const task: Task | undefined | null = entry ? entry.task : undefined;
-          if (task === undefined || task === null) {
-            return;
-          }
-          this._restart(task);
-        });
+        )
+          .then((entry) => {
+            const task: Task | undefined | null = entry
+              ? entry.task
+              : undefined;
+            if (task === undefined || task === null) {
+              return;
+            }
+            this._restart(task)?.catch(onUnexpectedError);
+          })
+          .catch(onUnexpectedError);
       }
     }
   }
@@ -3550,36 +3588,38 @@ export abstract class AbstractTaskService
                 }
               }
             };
-            raceTimeout(
-              provider.provideTasks(validTypes).then(
-                (taskSet: ITaskSet) => {
-                  // Check that the tasks provided are of the correct type
-                  for (const task of taskSet.tasks) {
-                    if (task.type !== this._providerTypes.get(handle)) {
-                      this._log(
-                        nls.localize(
-                          "unexpectedTaskType",
-                          'The task provider for "{0}" tasks unexpectedly provided a task of type "{1}".\n',
-                          this._providerTypes.get(handle),
-                          task.type,
-                        ),
-                      );
-                      if (task.type !== "shell" && task.type !== "process") {
-                        this._showOutput();
+            Promise.resolve(
+              raceTimeout(
+                provider.provideTasks(validTypes).then(
+                  (taskSet: ITaskSet) => {
+                    // Check that the tasks provided are of the correct type
+                    for (const task of taskSet.tasks) {
+                      if (task.type !== this._providerTypes.get(handle)) {
+                        this._log(
+                          nls.localize(
+                            "unexpectedTaskType",
+                            'The task provider for "{0}" tasks unexpectedly provided a task of type "{1}".\n',
+                            this._providerTypes.get(handle),
+                            task.type,
+                          ),
+                        );
+                        if (task.type !== "shell" && task.type !== "process") {
+                          this._showOutput();
+                        }
+                        break;
                       }
-                      break;
                     }
-                  }
-                  return done(taskSet);
+                    return done(taskSet);
+                  },
+                  (err) => error(err, () => done(undefined)),
+                ),
+                5000,
+                () => {
+                  // onTimeout
+                  done(undefined);
                 },
-                (err) => error(err, () => done(undefined)),
               ),
-              5000,
-              () => {
-                // onTimeout
-                done(undefined);
-              },
-            );
+            ).catch(onUnexpectedError);
           }
         }
         if (!foundAnyProviders) {
@@ -4432,7 +4472,7 @@ export abstract class AbstractTaskService
           undefined,
           true,
           () => {
-            thisCapture._runConfigureTasks();
+            thisCapture._runConfigureTasks()?.catch(onUnexpectedError);
             return Promise.resolve(undefined);
           },
         );
@@ -4460,7 +4500,7 @@ export abstract class AbstractTaskService
                 : nls.localize("TerminateAction.label", "Terminate Task"),
               run: () => {
                 if (needsConfig) {
-                  this._runConfigureTasks();
+                  this._runConfigureTasks()?.catch(onUnexpectedError);
                 } else {
                   this._runTerminateCommand();
                 }
@@ -4697,11 +4737,11 @@ export abstract class AbstractTaskService
       matchOnDescription: true,
       onDidTriggerItemButton: (context) => {
         const task = context.item.task;
-        this._quickInputService.cancel();
+        this._quickInputService.cancel()?.catch(onUnexpectedError);
         if (ContributedTask.is(task)) {
-          this.customize(task, undefined, true);
+          this.customize(task, undefined, true)?.catch(onUnexpectedError);
         } else if (CustomTask.is(task)) {
-          this.openConfig(task);
+          this.openConfig(task)?.catch(onUnexpectedError);
         }
       },
     });
@@ -4820,7 +4860,7 @@ export abstract class AbstractTaskService
       for (const uri of folderURIs) {
         const task = await resolver.resolve(uri, identifier);
         if (task) {
-          this.run(task);
+          this.run(task)?.catch(onUnexpectedError);
           return;
         }
       }
@@ -4891,7 +4931,7 @@ export abstract class AbstractTaskService
         return;
       }
       if (task === null) {
-        this._runConfigureTasks();
+        this._runConfigureTasks()?.catch(onUnexpectedError);
       } else {
         this.run(task, { attachProblemMatcher: true }, TaskRunSource.User).then(
           undefined,
@@ -4907,74 +4947,82 @@ export abstract class AbstractTaskService
       "Select the task to run",
     );
 
-    this._showIgnoredFoldersMessage().then(() => {
-      if (this._configurationService.getValue(USE_SLOW_PICKER)) {
-        let taskResult:
-          { tasks: Promise<Task[]>; grouped: Promise<TaskMap> } | undefined =
-          undefined;
-        if (!tasks) {
-          taskResult = this._tasksAndGroupedTasks();
+    this._showIgnoredFoldersMessage()
+      .then(() => {
+        if (this._configurationService.getValue(USE_SLOW_PICKER)) {
+          let taskResult:
+            { tasks: Promise<Task[]>; grouped: Promise<TaskMap> } | undefined =
+            undefined;
+          if (!tasks) {
+            taskResult = this._tasksAndGroupedTasks();
+          }
+          this._showQuickPick(
+            tasks ? tasks : taskResult!.tasks,
+            placeholder,
+            {
+              label:
+                "$(plus) " +
+                nls.localize("TaskService.noEntryToRun", "Configure a Task"),
+              task: null,
+            },
+            true,
+            undefined,
+            undefined,
+            undefined,
+            name,
+          )
+            .then((entry) => {
+              return pickThen(entry ? entry.task : undefined);
+            })
+            .catch(onUnexpectedError);
+        } else {
+          this._showTwoLevelQuickPick(
+            placeholder,
+            {
+              label:
+                "$(plus) " +
+                nls.localize("TaskService.noEntryToRun", "Configure a Task"),
+              task: null,
+            },
+            type,
+            name,
+          )
+            .then(pickThen)
+            .catch(onUnexpectedError);
         }
-        this._showQuickPick(
-          tasks ? tasks : taskResult!.tasks,
-          placeholder,
-          {
-            label:
-              "$(plus) " +
-              nls.localize("TaskService.noEntryToRun", "Configure a Task"),
-            task: null,
-          },
-          true,
-          undefined,
-          undefined,
-          undefined,
-          name,
-        ).then((entry) => {
-          return pickThen(entry ? entry.task : undefined);
-        });
-      } else {
-        this._showTwoLevelQuickPick(
-          placeholder,
-          {
-            label:
-              "$(plus) " +
-              nls.localize("TaskService.noEntryToRun", "Configure a Task"),
-            task: null,
-          },
-          type,
-          name,
-        ).then(pickThen);
-      }
-    });
+      })
+      .catch(onUnexpectedError);
   }
 
   async rerun(terminalInstanceId: number): Promise<void> {
     const task = await this._taskSystem?.getTaskForTerminal(terminalInstanceId);
     if (task) {
-      this._restart(task);
+      this._restart(task)?.catch(onUnexpectedError);
     } else {
       this._reRunTaskCommand(true);
     }
   }
 
   private _reRunTaskCommand(onlyRerun?: boolean): void {
-    ProblemMatcherRegistry.onReady().then(() => {
-      return this._editorService
-        .saveAll({ reason: SaveReason.EXPLICIT })
-        .then(() => {
-          // make sure all dirty editors are saved
-          const executeResult = this._getTaskSystem().rerun();
-          if (executeResult) {
-            return this._handleExecuteResult(executeResult);
-          } else {
-            if (!onlyRerun && !this._taskRunningState.get()) {
-              // No task running, prompt to ask which to run
-              this._doRunTaskCommand();
+    ProblemMatcherRegistry.onReady()
+      .then(() => {
+        return this._editorService
+          .saveAll({ reason: SaveReason.EXPLICIT })
+          .then(() => {
+            // make sure all dirty editors are saved
+            const executeResult = this._getTaskSystem().rerun();
+            if (executeResult) {
+              return this._handleExecuteResult(executeResult);
+            } else {
+              if (!onlyRerun && !this._taskRunningState.get()) {
+                // No task running, prompt to ask which to run
+                this._doRunTaskCommand();
+              }
+              return Promise.resolve(undefined);
             }
-            return Promise.resolve(undefined);
-          }
-        });
-    });
+          });
+      })
+      .catch(onUnexpectedError);
   }
 
   /**
@@ -5037,29 +5085,37 @@ export abstract class AbstractTaskService
           });
       }
       const chooseAndRunTask = (tasks: Task[]) => {
-        this._showIgnoredFoldersMessage().then(() => {
-          this._showQuickPick(
-            tasks,
-            strings.select,
-            {
-              label: strings.notFoundConfigure,
-              task: null,
-            },
-            true,
-          ).then((entry) => {
-            const task: Task | undefined | null = entry
-              ? entry.task
-              : undefined;
-            if (task === undefined) {
-              return;
-            }
-            if (task === null) {
-              configure.apply(this);
-              return;
-            }
-            runSingleTask(task, { attachProblemMatcher: true }, this);
-          });
-        });
+        this._showIgnoredFoldersMessage()
+          .then(() => {
+            this._showQuickPick(
+              tasks,
+              strings.select,
+              {
+                label: strings.notFoundConfigure,
+                task: null,
+              },
+              true,
+            )
+              .then((entry) => {
+                const task: Task | undefined | null = entry
+                  ? entry.task
+                  : undefined;
+                if (task === undefined) {
+                  return;
+                }
+                if (task === null) {
+                  configure.apply(this);
+                  return;
+                }
+                runSingleTask(
+                  task,
+                  { attachProblemMatcher: true },
+                  this,
+                )?.catch(onUnexpectedError);
+              })
+              .catch(onUnexpectedError);
+          })
+          .catch(onUnexpectedError);
       };
       let groupTasks: (Task | ConfiguringTask)[] = [];
       const { globGroupTasks, globTasksDetected } = await this._getGlobTasks(
@@ -5077,7 +5133,9 @@ export abstract class AbstractTaskService
             // then put globs in the defaults and everything else in none
             const defaults = this._getDefaultTasks(tasks, areGlobTasks);
             if (defaults.length === 1) {
-              runSingleTask(defaults[0], undefined, this);
+              runSingleTask(defaults[0], undefined, this)?.catch(
+                onUnexpectedError,
+              );
               return;
             } else if (defaults.length > 0) {
               tasks = defaults;
@@ -5091,11 +5149,17 @@ export abstract class AbstractTaskService
 
       const resolveTaskAndRun = (taskGroupTask: Task | ConfiguringTask) => {
         if (ConfiguringTask.is(taskGroupTask)) {
-          this.tryResolveTask(taskGroupTask).then((resolvedTask) => {
-            runSingleTask(resolvedTask, undefined, this);
-          });
+          this.tryResolveTask(taskGroupTask)
+            .then((resolvedTask) => {
+              runSingleTask(resolvedTask, undefined, this)?.catch(
+                onUnexpectedError,
+              );
+            })
+            .catch(onUnexpectedError);
         } else {
-          runSingleTask(taskGroupTask, undefined, this);
+          runSingleTask(taskGroupTask, undefined, this)?.catch(
+            onUnexpectedError,
+          );
         }
       };
 
@@ -5123,7 +5187,9 @@ export abstract class AbstractTaskService
       // Multiple default tasks returned, show the quickPicker
       return handleMultipleTasks(false);
     })();
-    this._progressService.withProgress(options, () => promise);
+    this._progressService
+      .withProgress(options, () => promise)
+      ?.catch(onUnexpectedError);
   }
 
   private async _getGlobTasks(taskGroupId: string): Promise<{
@@ -5232,7 +5298,7 @@ export abstract class AbstractTaskService
 
   private _runTerminateCommand(arg?: string | ITaskIdentifier): void {
     if (arg === "terminateAll") {
-      this._terminateAll();
+      this._terminateAll()?.catch(onUnexpectedError);
       return;
     }
     const runQuickPick = (promise?: Promise<Task[]>) => {
@@ -5262,64 +5328,72 @@ export abstract class AbstractTaskService
             task: undefined,
           },
         ],
-      ).then((entry) => {
-        if (entry && entry.id === "terminateAll") {
-          this._terminateAll();
-        }
-        const task: Task | undefined | null = entry ? entry.task : undefined;
-        if (task === undefined || task === null) {
-          return;
-        }
-        this.terminate(task);
-      });
+      )
+        .then((entry) => {
+          if (entry && entry.id === "terminateAll") {
+            this._terminateAll()?.catch(onUnexpectedError);
+          }
+          const task: Task | undefined | null = entry ? entry.task : undefined;
+          if (task === undefined || task === null) {
+            return;
+          }
+          this.terminate(task)?.catch(onUnexpectedError);
+        })
+        .catch(onUnexpectedError);
     };
     if (this.inTerminal()) {
       const identifier = this._getTaskIdentifier(arg);
       let promise: Promise<Task[]>;
       if (identifier !== undefined) {
         promise = this.getActiveTasks();
-        promise.then((tasks) => {
-          for (const task of tasks) {
-            if (task.matches(identifier)) {
-              this.terminate(task);
-              return;
+        promise
+          .then((tasks) => {
+            for (const task of tasks) {
+              if (task.matches(identifier)) {
+                this.terminate(task)?.catch(onUnexpectedError);
+                return;
+              }
             }
-          }
-          runQuickPick(promise);
-        });
+            runQuickPick(promise);
+          })
+          .catch(onUnexpectedError);
       } else {
         runQuickPick();
       }
     } else {
-      this._isActive().then((active) => {
-        if (active) {
-          this._terminateAll().then((responses) => {
-            // the output runner has only one task
-            const response = responses[0];
-            if (response.success) {
-              return;
-            }
-            if (
-              response.code &&
-              response.code === TerminateResponseCode.ProcessNotFound
-            ) {
-              this._notificationService.error(
-                nls.localize(
-                  "TerminateAction.noProcess",
-                  "The launched process doesn't exist anymore. If the task spawned background tasks exiting VS Code might result in orphaned processes.",
-                ),
-              );
-            } else {
-              this._notificationService.error(
-                nls.localize(
-                  "TerminateAction.failed",
-                  "Failed to terminate running task",
-                ),
-              );
-            }
-          });
-        }
-      });
+      this._isActive()
+        .then((active) => {
+          if (active) {
+            this._terminateAll()
+              .then((responses) => {
+                // the output runner has only one task
+                const response = responses[0];
+                if (response.success) {
+                  return;
+                }
+                if (
+                  response.code &&
+                  response.code === TerminateResponseCode.ProcessNotFound
+                ) {
+                  this._notificationService.error(
+                    nls.localize(
+                      "TerminateAction.noProcess",
+                      "The launched process doesn't exist anymore. If the task spawned background tasks exiting VS Code might result in orphaned processes.",
+                    ),
+                  );
+                } else {
+                  this._notificationService.error(
+                    nls.localize(
+                      "TerminateAction.failed",
+                      "Failed to terminate running task",
+                    ),
+                  );
+                }
+              })
+              .catch(onUnexpectedError);
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -5329,7 +5403,7 @@ export abstract class AbstractTaskService
     const activeTasks = await this.getActiveTasks();
 
     if (activeTasks.length === 1) {
-      this._restart(activeTasks[0]);
+      this._restart(activeTasks[0])?.catch(onUnexpectedError);
       return;
     }
 
@@ -5339,7 +5413,7 @@ export abstract class AbstractTaskService
       if (identifier !== undefined) {
         for (const task of activeTasks) {
           if (task.matches(identifier)) {
-            this._restart(task);
+            this._restart(task)?.catch(onUnexpectedError);
             return;
           }
         }
@@ -5359,11 +5433,11 @@ export abstract class AbstractTaskService
         true,
       );
       if (entry && entry.task) {
-        this._restart(entry.task);
+        this._restart(entry.task)?.catch(onUnexpectedError);
       }
     } else {
       if (activeTasks.length > 0) {
-        this._restart(activeTasks[0]);
+        this._restart(activeTasks[0])?.catch(onUnexpectedError);
       }
     }
   }
@@ -5473,12 +5547,14 @@ export abstract class AbstractTaskService
         } else if (fileExists && (tasksExistInFile || content)) {
           const statResource = stat?.resource;
           if (content && statResource) {
-            this._configurationService.updateValue(
-              "tasks",
-              json.parse(content),
-              { resource: statResource },
-              target,
-            );
+            this._configurationService
+              .updateValue(
+                "tasks",
+                json.parse(content),
+                { resource: statResource },
+                target,
+              )
+              ?.catch(onUnexpectedError);
           }
           return statResource;
         }
@@ -5488,13 +5564,16 @@ export abstract class AbstractTaskService
         if (!resource) {
           return;
         }
-        this._editorService.openEditor({
-          resource,
-          options: {
-            pinned: configFileCreated, // pin only if config file is created #8727
-          },
-        });
-      });
+        this._editorService
+          .openEditor({
+            resource,
+            options: {
+              pinned: configFileCreated, // pin only if config file is created #8727
+            },
+          })
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   private _isTaskEntry(
@@ -5515,9 +5594,9 @@ export abstract class AbstractTaskService
 
   private _configureTask(task: Task) {
     if (ContributedTask.is(task)) {
-      this.customize(task, undefined, true);
+      this.customize(task, undefined, true)?.catch(onUnexpectedError);
     } else if (CustomTask.is(task)) {
-      this.openConfig(task);
+      this.openConfig(task)?.catch(onUnexpectedError);
     } else if (ConfiguringTask.is(task)) {
       // Do nothing.
     }
@@ -5532,7 +5611,9 @@ export abstract class AbstractTaskService
     } else if (this._isSettingEntry(selection)) {
       const taskQuickPick =
         this._instantiationService.createInstance(TaskQuickPick);
-      taskQuickPick.handleSettingOption(selection.settingType);
+      taskQuickPick
+        .handleSettingOption(selection.settingType)
+        ?.catch(onUnexpectedError);
     } else if (
       selection.folder &&
       this._contextService.getWorkbenchState() !== WorkbenchState.EMPTY
@@ -5646,7 +5727,7 @@ export abstract class AbstractTaskService
 
     const timeout: boolean = await Promise.race([
       new Promise<boolean>((resolve) => {
-        entries.then(() => resolve(false));
+        entries.then(() => resolve(false)).catch(onUnexpectedError);
       }),
       new Promise<boolean>((resolve) => {
         const timer = setTimeout(() => {
@@ -5695,244 +5776,284 @@ export abstract class AbstractTaskService
           }
         }
         this._handleSelection(selection);
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private _runConfigureDefaultBuildTask(): void {
     if (this.schemaVersion === JsonSchemaVersion.V2_0_0) {
-      this.tasks().then((tasks) => {
-        if (tasks.length === 0) {
-          this._runConfigureTasks();
-          return;
-        }
-        const entries: QuickPickInput<TaskQuickPickEntryType>[] = [];
-        let selectedTask: Task | undefined;
-        let selectedEntry: TaskQuickPickEntryType | undefined;
-        this._showIgnoredFoldersMessage().then(async () => {
-          const { globGroupTasks } = await this._getGlobTasks(
-            TaskGroup.Build._id,
-          );
-          let defaultTasks = globGroupTasks;
-          if (!defaultTasks?.length) {
-            defaultTasks = this._getDefaultTasks(tasks, false);
+      this.tasks()
+        .then((tasks) => {
+          if (tasks.length === 0) {
+            this._runConfigureTasks()?.catch(onUnexpectedError);
+            return;
           }
-          let defaultBuildTask;
-          if (defaultTasks.length === 1) {
-            const group: string | TaskGroup | undefined =
-              defaultTasks[0].configurationProperties.group;
-            if (group) {
-              if (typeof group === "string" && group === TaskGroup.Build._id) {
-                defaultBuildTask = defaultTasks[0];
-              } else {
-                defaultBuildTask = defaultTasks[0];
+          const entries: QuickPickInput<TaskQuickPickEntryType>[] = [];
+          let selectedTask: Task | undefined;
+          let selectedEntry: TaskQuickPickEntryType | undefined;
+          this._showIgnoredFoldersMessage()
+            .then(async () => {
+              const { globGroupTasks } = await this._getGlobTasks(
+                TaskGroup.Build._id,
+              );
+              let defaultTasks = globGroupTasks;
+              if (!defaultTasks?.length) {
+                defaultTasks = this._getDefaultTasks(tasks, false);
               }
-            }
-          }
-          for (const task of tasks) {
-            if (task === defaultBuildTask) {
-              const label = nls.localize(
-                "TaskService.defaultBuildTaskExists",
-                "{0} is already marked as the default build task",
-                TaskQuickPick.getTaskLabelWithIcon(
-                  task,
-                  task.getQualifiedLabel(),
-                ),
-              );
-              selectedTask = task;
-              selectedEntry = {
-                label,
-                task,
-                description: this.getTaskDescription(task),
-                detail: this._showDetail()
-                  ? task.configurationProperties.detail
-                  : undefined,
-              };
-              TaskQuickPick.applyColorStyles(
-                task,
-                selectedEntry,
-                this._themeService,
-              );
-            } else {
-              const entry = {
-                label: TaskQuickPick.getTaskLabelWithIcon(task),
-                task,
-                description: this.getTaskDescription(task),
-                detail: this._showDetail()
-                  ? task.configurationProperties.detail
-                  : undefined,
-              };
-              TaskQuickPick.applyColorStyles(task, entry, this._themeService);
-              entries.push(entry);
-            }
-          }
-          if (selectedEntry) {
-            entries.unshift(selectedEntry);
-          }
-          const tokenSource = new CancellationTokenSource();
-          const cancellationToken: CancellationToken = tokenSource.token;
-          this._quickInputService
-            .pick(
-              entries,
-              {
-                placeHolder: nls.localize(
-                  "TaskService.pickTask",
-                  "Select a task to configure",
-                ),
-              },
-              cancellationToken,
-            )
-            .then(async (entry) => {
-              if (cancellationToken.isCancellationRequested) {
-                // canceled when there's only one task
-                const task = entries[0];
-                if ((task as IQuickPickItem & { task: Task }).task) {
-                  entry = <TaskQuickPickEntryType>task;
+              let defaultBuildTask;
+              if (defaultTasks.length === 1) {
+                const group: string | TaskGroup | undefined =
+                  defaultTasks[0].configurationProperties.group;
+                if (group) {
+                  if (
+                    typeof group === "string" &&
+                    group === TaskGroup.Build._id
+                  ) {
+                    defaultBuildTask = defaultTasks[0];
+                  } else {
+                    defaultBuildTask = defaultTasks[0];
+                  }
                 }
               }
-              const task: Task | undefined | null =
-                entry && Object.hasOwn(entry, "task")
-                  ? (entry as IQuickPickItem & { task: Task }).task
-                  : undefined;
-              if (task === undefined || task === null) {
-                return;
+              for (const task of tasks) {
+                if (task === defaultBuildTask) {
+                  const label = nls.localize(
+                    "TaskService.defaultBuildTaskExists",
+                    "{0} is already marked as the default build task",
+                    TaskQuickPick.getTaskLabelWithIcon(
+                      task,
+                      task.getQualifiedLabel(),
+                    ),
+                  );
+                  selectedTask = task;
+                  selectedEntry = {
+                    label,
+                    task,
+                    description: this.getTaskDescription(task),
+                    detail: this._showDetail()
+                      ? task.configurationProperties.detail
+                      : undefined,
+                  };
+                  TaskQuickPick.applyColorStyles(
+                    task,
+                    selectedEntry,
+                    this._themeService,
+                  );
+                } else {
+                  const entry = {
+                    label: TaskQuickPick.getTaskLabelWithIcon(task),
+                    task,
+                    description: this.getTaskDescription(task),
+                    detail: this._showDetail()
+                      ? task.configurationProperties.detail
+                      : undefined,
+                  };
+                  TaskQuickPick.applyColorStyles(
+                    task,
+                    entry,
+                    this._themeService,
+                  );
+                  entries.push(entry);
+                }
               }
-              if (task === selectedTask && CustomTask.is(task)) {
-                this.openConfig(task);
+              if (selectedEntry) {
+                entries.unshift(selectedEntry);
               }
-              if (!InMemoryTask.is(task)) {
-                this.customize(
-                  task,
-                  { group: { kind: "build", isDefault: true } },
-                  true,
-                ).then(() => {
-                  if (
-                    selectedTask &&
-                    task !== selectedTask &&
-                    !InMemoryTask.is(selectedTask)
-                  ) {
-                    this.customize(selectedTask, { group: "build" }, false);
+              const tokenSource = new CancellationTokenSource();
+              const cancellationToken: CancellationToken = tokenSource.token;
+              this._quickInputService
+                .pick(
+                  entries,
+                  {
+                    placeHolder: nls.localize(
+                      "TaskService.pickTask",
+                      "Select a task to configure",
+                    ),
+                  },
+                  cancellationToken,
+                )
+                .then(async (entry) => {
+                  if (cancellationToken.isCancellationRequested) {
+                    // canceled when there's only one task
+                    const task = entries[0];
+                    if ((task as IQuickPickItem & { task: Task }).task) {
+                      entry = <TaskQuickPickEntryType>task;
+                    }
                   }
-                });
-              }
-            });
-          this._quickInputService
-            .pick(entries, {
-              placeHolder: nls.localize(
-                "TaskService.pickDefaultBuildTask",
-                "Select the task to be used as the default build task",
-              ),
+                  const task: Task | undefined | null =
+                    entry && Object.hasOwn(entry, "task")
+                      ? (entry as IQuickPickItem & { task: Task }).task
+                      : undefined;
+                  if (task === undefined || task === null) {
+                    return;
+                  }
+                  if (task === selectedTask && CustomTask.is(task)) {
+                    this.openConfig(task)?.catch(onUnexpectedError);
+                  }
+                  if (!InMemoryTask.is(task)) {
+                    this.customize(
+                      task,
+                      { group: { kind: "build", isDefault: true } },
+                      true,
+                    )
+                      .then(() => {
+                        if (
+                          selectedTask &&
+                          task !== selectedTask &&
+                          !InMemoryTask.is(selectedTask)
+                        ) {
+                          this.customize(
+                            selectedTask,
+                            { group: "build" },
+                            false,
+                          )?.catch(onUnexpectedError);
+                        }
+                      })
+                      .catch(onUnexpectedError);
+                  }
+                })
+                .catch(onUnexpectedError);
+              this._quickInputService
+                .pick(entries, {
+                  placeHolder: nls.localize(
+                    "TaskService.pickDefaultBuildTask",
+                    "Select the task to be used as the default build task",
+                  ),
+                })
+                .then((entry) => {
+                  const task: Task | undefined | null =
+                    entry && Object.hasOwn(entry, "task")
+                      ? (entry as IQuickPickItem & { task: Task }).task
+                      : undefined;
+                  if (task === undefined || task === null) {
+                    return;
+                  }
+                  if (task === selectedTask && CustomTask.is(task)) {
+                    this.openConfig(task)?.catch(onUnexpectedError);
+                  }
+                  if (!InMemoryTask.is(task)) {
+                    this.customize(
+                      task,
+                      { group: { kind: "build", isDefault: true } },
+                      true,
+                    )
+                      .then(() => {
+                        if (
+                          selectedTask &&
+                          task !== selectedTask &&
+                          !InMemoryTask.is(selectedTask)
+                        ) {
+                          this.customize(
+                            selectedTask,
+                            { group: "build" },
+                            false,
+                          )?.catch(onUnexpectedError);
+                        }
+                      })
+                      .catch(onUnexpectedError);
+                  }
+                })
+                .catch(onUnexpectedError);
             })
-            .then((entry) => {
-              const task: Task | undefined | null =
-                entry && Object.hasOwn(entry, "task")
-                  ? (entry as IQuickPickItem & { task: Task }).task
-                  : undefined;
-              if (task === undefined || task === null) {
-                return;
-              }
-              if (task === selectedTask && CustomTask.is(task)) {
-                this.openConfig(task);
-              }
-              if (!InMemoryTask.is(task)) {
-                this.customize(
-                  task,
-                  { group: { kind: "build", isDefault: true } },
-                  true,
-                ).then(() => {
-                  if (
-                    selectedTask &&
-                    task !== selectedTask &&
-                    !InMemoryTask.is(selectedTask)
-                  ) {
-                    this.customize(selectedTask, { group: "build" }, false);
-                  }
-                });
-              }
-            });
-        });
-      });
+            .catch(onUnexpectedError);
+        })
+        .catch(onUnexpectedError);
     } else {
-      this._runConfigureTasks();
+      this._runConfigureTasks()?.catch(onUnexpectedError);
     }
   }
 
   private _runConfigureDefaultTestTask(): void {
     if (this.schemaVersion === JsonSchemaVersion.V2_0_0) {
-      this.tasks().then((tasks) => {
-        if (tasks.length === 0) {
-          this._runConfigureTasks();
-          return;
-        }
-        let selectedTask: Task | undefined;
-        let selectedEntry: ITaskQuickPickEntry;
-
-        for (const task of tasks) {
-          const taskGroup: TaskGroup | undefined = TaskGroup.from(
-            task.configurationProperties.group,
-          );
-          if (
-            taskGroup &&
-            taskGroup.isDefault &&
-            taskGroup._id === TaskGroup.Test._id
-          ) {
-            selectedTask = task;
-            break;
+      this.tasks()
+        .then((tasks) => {
+          if (tasks.length === 0) {
+            this._runConfigureTasks()?.catch(onUnexpectedError);
+            return;
           }
-        }
-        if (selectedTask) {
-          selectedEntry = {
-            label: nls.localize(
-              "TaskService.defaultTestTaskExists",
-              "{0} is already marked as the default test task.",
-              selectedTask.getQualifiedLabel(),
-            ),
-            task: selectedTask,
-            detail: this._showDetail()
-              ? selectedTask.configurationProperties.detail
-              : undefined,
-          };
-        }
+          let selectedTask: Task | undefined;
+          let selectedEntry: ITaskQuickPickEntry;
 
-        this._showIgnoredFoldersMessage().then(() => {
-          this._showQuickPick(
-            tasks,
-            nls.localize(
-              "TaskService.pickDefaultTestTask",
-              "Select the task to be used as the default test task",
-            ),
-            undefined,
-            true,
-            false,
-            selectedEntry,
-          ).then((entry) => {
-            const task: Task | undefined | null =
-              entry && Object.hasOwn(entry, "task") ? entry.task : undefined;
-            if (!task) {
-              return;
+          for (const task of tasks) {
+            const taskGroup: TaskGroup | undefined = TaskGroup.from(
+              task.configurationProperties.group,
+            );
+            if (
+              taskGroup &&
+              taskGroup.isDefault &&
+              taskGroup._id === TaskGroup.Test._id
+            ) {
+              selectedTask = task;
+              break;
             }
-            if (task === selectedTask && CustomTask.is(task)) {
-              this.openConfig(task);
-            }
-            if (!InMemoryTask.is(task)) {
-              this.customize(
-                task,
-                { group: { kind: "test", isDefault: true } },
+          }
+          if (selectedTask) {
+            selectedEntry = {
+              label: nls.localize(
+                "TaskService.defaultTestTaskExists",
+                "{0} is already marked as the default test task.",
+                selectedTask.getQualifiedLabel(),
+              ),
+              task: selectedTask,
+              detail: this._showDetail()
+                ? selectedTask.configurationProperties.detail
+                : undefined,
+            };
+          }
+
+          this._showIgnoredFoldersMessage()
+            .then(() => {
+              this._showQuickPick(
+                tasks,
+                nls.localize(
+                  "TaskService.pickDefaultTestTask",
+                  "Select the task to be used as the default test task",
+                ),
+                undefined,
                 true,
-              ).then(() => {
-                if (
-                  selectedTask &&
-                  task !== selectedTask &&
-                  !InMemoryTask.is(selectedTask)
-                ) {
-                  this.customize(selectedTask, { group: "test" }, false);
-                }
-              });
-            }
-          });
-        });
-      });
+                false,
+                selectedEntry,
+              )
+                .then((entry) => {
+                  const task: Task | undefined | null =
+                    entry && Object.hasOwn(entry, "task")
+                      ? entry.task
+                      : undefined;
+                  if (!task) {
+                    return;
+                  }
+                  if (task === selectedTask && CustomTask.is(task)) {
+                    this.openConfig(task)?.catch(onUnexpectedError);
+                  }
+                  if (!InMemoryTask.is(task)) {
+                    this.customize(
+                      task,
+                      { group: { kind: "test", isDefault: true } },
+                      true,
+                    )
+                      .then(() => {
+                        if (
+                          selectedTask &&
+                          task !== selectedTask &&
+                          !InMemoryTask.is(selectedTask)
+                        ) {
+                          this.customize(
+                            selectedTask,
+                            { group: "test" },
+                            false,
+                          )?.catch(onUnexpectedError);
+                        }
+                      })
+                      .catch(onUnexpectedError);
+                  }
+                })
+                .catch(onUnexpectedError);
+            })
+            .catch(onUnexpectedError);
+        })
+        .catch(onUnexpectedError);
     } else {
-      this._runConfigureTasks();
+      this._runConfigureTasks()?.catch(onUnexpectedError);
     }
   }
 
@@ -5975,13 +6096,15 @@ export abstract class AbstractTaskService
         },
         false,
         true,
-      ).then((entry) => {
-        const task: Task | undefined | null = entry ? entry.task : undefined;
-        if (task === undefined || task === null) {
-          return;
-        }
-        this._taskSystem!.revealTask(task);
-      });
+      )
+        .then((entry) => {
+          const task: Task | undefined | null = entry ? entry.task : undefined;
+          if (task === undefined || task === null) {
+            return;
+          }
+          this._taskSystem!.revealTask(task);
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -6097,7 +6220,7 @@ export abstract class AbstractTaskService
         Event.once(this._workspaceTrustManagementService.onDidChangeTrust)(
           (isTrusted) => {
             if (isTrusted) {
-              this._upgrade();
+              this._upgrade()?.catch(onUnexpectedError);
             }
           },
         ),

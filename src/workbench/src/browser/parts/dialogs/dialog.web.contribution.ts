@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IDialogHandler,
   IDialogResult,
@@ -55,12 +56,12 @@ export class DialogHandlerContribution
     this._register(
       this.model.onWillShowDialog(() => {
         if (!this.currentDialog) {
-          this.processDialogs();
+          this.processDialogs()?.catch(onUnexpectedError);
         }
       }),
     );
 
-    this.processDialogs();
+    this.processDialogs()?.catch(onUnexpectedError);
   }
 
   private async processDialogs(): Promise<void> {

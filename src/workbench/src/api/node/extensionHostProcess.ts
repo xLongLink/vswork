@@ -523,7 +523,7 @@ async function startExtensionHostProcess(): Promise<void> {
       const idx = unhandledPromises.indexOf(promise);
       if (idx >= 0) {
         promise.catch((e) => {
-          unhandledPromises.splice(idx, 1);
+          void unhandledPromises.splice(idx, 1);
           if (!isCancellationError(e)) {
             console.warn(`rejected promise not handled within 1 second: ${e}`);
             if (e && e.stack) {
@@ -541,7 +541,7 @@ async function startExtensionHostProcess(): Promise<void> {
   process.on("rejectionHandled", (promise: Promise<any>) => {
     const idx = unhandledPromises.indexOf(promise);
     if (idx >= 0) {
-      unhandledPromises.splice(idx, 1);
+      void unhandledPromises.splice(idx, 1);
     }
   });
 

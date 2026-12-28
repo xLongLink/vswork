@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import type { IManagedHover } from "@vswork/core/browser/ui/hover/hover.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -40,7 +41,7 @@ export class TimestampWidget extends Disposable {
         "",
       ),
     );
-    this.setTimestamp(timeStamp);
+    this.setTimestamp(timeStamp)?.catch(onUnexpectedError);
   }
 
   private get useRelativeTimeSetting(): boolean {
@@ -79,7 +80,9 @@ export class TimestampWidget extends Disposable {
       }
 
       this._date.textContent = textContent;
-      this.hover.update(tooltip ?? "");
+      Promise.resolve(this.hover.update(tooltip ?? "")).catch(
+        onUnexpectedError,
+      );
     }
   }
 

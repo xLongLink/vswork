@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { illegalArgument } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  illegalArgument,
+} from "@vswork/core/common/errors.js";
 import { MainThreadNotebookEditorsShape } from "./extHost.protocol.js";
 import * as extHostConverter from "./extHostTypeConverters.js";
 import * as extHostTypes from "./extHostTypes.js";
@@ -62,11 +65,13 @@ export class ExtHostNotebookEditor {
           return that._visibleRanges;
         },
         revealRange(range, revealType) {
-          that._proxy.$tryRevealRange(
-            that.id,
-            extHostConverter.NotebookRange.from(range),
-            revealType ?? extHostTypes.NotebookEditorRevealType.Default,
-          );
+          that._proxy
+            .$tryRevealRange(
+              that.id,
+              extHostConverter.NotebookRange.from(range),
+              revealType ?? extHostTypes.NotebookEditorRevealType.Default,
+            )
+            ?.catch(onUnexpectedError);
         },
         get viewColumn() {
           return that._viewColumn;

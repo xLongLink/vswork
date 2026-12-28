@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyMod, KeyCode, KeyChord } from "@vswork/core/common/keyCodes.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
@@ -129,7 +130,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         false,
         fakeKeyboardEvent,
       );
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -150,7 +151,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         false,
         fakeKeyboardEvent,
       );
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -171,7 +172,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         false,
         fakeKeyboardEvent,
       );
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -192,7 +193,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         false,
         fakeKeyboardEvent,
       );
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -205,7 +206,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       await widget.focusNextPage(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -218,7 +219,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       await widget.focusPreviousPage(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -231,7 +232,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusFirst(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -244,7 +245,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusLast(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -257,7 +258,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusFirst(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -270,7 +271,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusLast(fakeKeyboardEvent);
-    });
+    })?.catch(onUnexpectedError);
   },
 });
 
@@ -498,7 +499,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         navigate(widget, (widget) => {
           const fakeKeyboardEvent = new KeyboardEvent("keydown");
           widget.setFocus([parent], fakeKeyboardEvent);
-        });
+        })?.catch(onUnexpectedError);
       }
     }
   },
@@ -610,7 +611,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       navigate(widget, (widget) => {
         const fakeKeyboardEvent = new KeyboardEvent("keydown");
         widget.setFocus([parent], fakeKeyboardEvent);
-      });
+      })?.catch(onUnexpectedError);
     }
   },
 });
@@ -653,7 +654,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
             navigate(widget, (widget) => {
               const fakeKeyboardEvent = new KeyboardEvent("keydown");
               widget.setFocus([child], fakeKeyboardEvent);
-            });
+            })?.catch(onUnexpectedError);
           }
         }
       }
@@ -666,22 +667,25 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       }
 
       const focus = focusedElements[0];
-      widget.expand(focus).then((didExpand) => {
-        if (focus && !didExpand) {
-          const child = widget.getFirstElementChild(focus);
+      widget
+        .expand(focus)
+        .then((didExpand) => {
+          if (focus && !didExpand) {
+            const child = widget.getFirstElementChild(focus);
 
-          if (child) {
-            const node = widget.getNode(child);
+            if (child) {
+              const node = widget.getNode(child);
 
-            if (node.visible) {
-              navigate(widget, (widget) => {
-                const fakeKeyboardEvent = new KeyboardEvent("keydown");
-                widget.setFocus([child], fakeKeyboardEvent);
-              });
+              if (node.visible) {
+                navigate(widget, (widget) => {
+                  const fakeKeyboardEvent = new KeyboardEvent("keydown");
+                  widget.setFocus([child], fakeKeyboardEvent);
+                })?.catch(onUnexpectedError);
+              }
             }
           }
-        }
-      });
+        })
+        .catch(onUnexpectedError);
     }
   },
 });
@@ -1254,10 +1258,9 @@ registerAction2(
       const newValue = !configurationService.getValue<boolean>(
         "workbench.tree.enableStickyScroll",
       );
-      configurationService.updateValue(
-        "workbench.tree.enableStickyScroll",
-        newValue,
-      );
+      configurationService
+        .updateValue("workbench.tree.enableStickyScroll", newValue)
+        ?.catch(onUnexpectedError);
     }
   },
 );

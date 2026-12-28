@@ -255,11 +255,13 @@ export class ModelPicker extends Disposable {
         this._updatePickerState(),
       ),
     );
-    this._workspaceTrustManagementService.workspaceTrustInitialized.then(() => {
-      if (!this._store.isDisposed) {
-        this._updatePickerState();
-      }
-    });
+    this._workspaceTrustManagementService.workspaceTrustInitialized
+      .then(() => {
+        if (!this._store.isDisposed) {
+          this._updatePickerState();
+        }
+      })
+      .catch(onUnexpectedError);
 
     // Re-evaluate when entitlement / sentiment / anonymous access change: when
     // Chat needs sign-in the shared widget renders a Sign In state, so the

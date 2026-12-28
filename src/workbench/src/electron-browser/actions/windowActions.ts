@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/actions.css";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -120,7 +121,9 @@ export class CloseOtherWindowsAction extends Action2 {
 
     for (const window of windows) {
       if (window.id !== currentWindowId) {
-        nativeHostService.closeWindow({ targetWindowId: window.id });
+        nativeHostService
+          .closeWindow({ targetWindowId: window.id })
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -470,7 +473,9 @@ abstract class BaseSwitchWindow extends Action2 {
     });
 
     if (pick) {
-      nativeHostService.focusWindow({ targetWindowId: pick.windowId });
+      nativeHostService
+        .focusWindow({ targetWindowId: pick.windowId })
+        ?.catch(onUnexpectedError);
     }
   }
 }

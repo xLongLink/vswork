@@ -21,7 +21,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -176,7 +179,7 @@ class NavBar extends Disposable {
   switch(id: string): boolean {
     const action = this.actions.find((action) => action.id === id);
     if (action) {
-      action.run();
+      action.run()?.catch(onUnexpectedError);
       return true;
     }
     return false;
@@ -677,15 +680,17 @@ export class McpServerEditor extends EditorPane {
     if (id) {
       const cts = new CancellationTokenSource();
       this.contentDisposables.add(toDisposable(() => cts.dispose(true)));
-      this.open(id, extension, template, cts.token).then((activeElement) => {
-        if (cts.token.isCancellationRequested) {
-          return;
-        }
-        this.activeElement = activeElement;
-        if (focus) {
-          this.focus();
-        }
-      });
+      this.open(id, extension, template, cts.token)
+        .then((activeElement) => {
+          if (cts.token.isCancellationRequested) {
+            return;
+          }
+          this.activeElement = activeElement;
+          if (focus) {
+            this.focus();
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -804,7 +809,7 @@ export class McpServerEditor extends EditorPane {
             matchesScheme(link, Schemas.https) ||
             matchesScheme(link, Schemas.mailto)
           ) {
-            this.openerService.open(link);
+            this.openerService.open(link)?.catch(onUnexpectedError);
           }
         }),
       );
@@ -1444,7 +1449,9 @@ class AdditionalDetailsWidget extends Disposable {
       this.renderMarketplaceInfo(this.container, extension);
     }
     this.renderTags(this.container, extension);
-    this.renderExtensionResources(this.container, extension);
+    this.renderExtensionResources(this.container, extension)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private renderTags(

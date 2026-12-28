@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -154,7 +155,7 @@ import product from "@vswork/platform/product/common/product.js";
         }
       }
 
-      nativeHostService.quit();
+      nativeHostService.quit()?.catch(onUnexpectedError);
     },
     when: undefined,
     mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyQ },

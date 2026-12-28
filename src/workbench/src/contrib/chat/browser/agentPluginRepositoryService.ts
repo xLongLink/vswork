@@ -10,6 +10,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -894,7 +895,9 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
                 undefined,
                 true,
                 () => {
-                  this._commandService.executeCommand("git.showOutput");
+                  this._commandService
+                    .executeCommand("git.showOutput")
+                    ?.catch(onUnexpectedError);
                 },
               ),
             ],

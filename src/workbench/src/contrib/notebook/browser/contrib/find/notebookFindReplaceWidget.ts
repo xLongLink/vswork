@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import "./notebookFindReplaceWidget.css";
@@ -1227,7 +1228,9 @@ export abstract class SimpleFindReplaceWidget extends Widget {
   }
 
   protected _delayedUpdateFindHistory() {
-    this._updateFindHistoryDelayer.trigger(this._updateFindHistory.bind(this));
+    this._updateFindHistoryDelayer
+      .trigger(this._updateFindHistory.bind(this))
+      ?.catch(onUnexpectedError);
   }
 
   protected _updateFindHistory() {
@@ -1235,9 +1238,9 @@ export abstract class SimpleFindReplaceWidget extends Widget {
   }
 
   protected _delayedUpdateReplaceHistory() {
-    this._updateReplaceHistoryDelayer.trigger(
-      this._updateReplaceHistory.bind(this),
-    );
+    this._updateReplaceHistoryDelayer
+      .trigger(this._updateReplaceHistory.bind(this))
+      ?.catch(onUnexpectedError);
   }
 
   protected _updateReplaceHistory() {

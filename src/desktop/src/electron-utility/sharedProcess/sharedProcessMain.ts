@@ -320,7 +320,9 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
       this.registerErrorHandler(logService);
 
       // Report Client OS/DE Info
-      this.reportClientOSInfo(telemetryService, logService);
+      this.reportClientOSInfo(telemetryService, logService)?.catch(
+        onUnexpectedError,
+      );
     });
 
     // Instantiate Contributions
@@ -1177,5 +1179,5 @@ const handle = setTimeout(() => {
 
 process.parentPort.once("message", (e: Electron.MessageEvent) => {
   clearTimeout(handle);
-  main(e.data as ISharedProcessConfiguration);
+  main(e.data as ISharedProcessConfiguration)?.catch(onUnexpectedError);
 });

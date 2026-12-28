@@ -54,7 +54,10 @@ import { IAuthenticationUsageService } from "../../services/authentication/brows
 import { getAuthenticationProviderActivationEvent } from "../../services/authentication/browser/authenticationService.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { ExtensionHostKind } from "../../services/extensions/common/extensionHostKind.js";
 import {
@@ -278,7 +281,9 @@ export class MainThreadAuthentication
       this.authenticationService.onDidUnregisterAuthenticationProvider((e) => {
         if (!this._suppressUnregisterEvent) {
           this._registrations.deleteAndDispose(e.id);
-          this._proxy.$onDidUnregisterAuthenticationProvider(e.id);
+          this._proxy
+            .$onDidUnregisterAuthenticationProvider(e.id)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -287,22 +292,26 @@ export class MainThreadAuthentication
         const providerInfo = this.authenticationService.getProvider(
           e.providerId,
         );
-        this._proxy.$onDidChangeAuthenticationSessions(
-          providerInfo.id,
-          providerInfo.label,
-          e.extensionIds,
-        );
+        this._proxy
+          .$onDidChangeAuthenticationSessions(
+            providerInfo.id,
+            providerInfo.label,
+            e.extensionIds,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 
     // Listen for dynamic authentication provider token changes
     this._register(
       this.dynamicAuthProviderStorageService.onDidChangeTokens((e) => {
-        this._proxy.$onDidChangeDynamicAuthProviderTokens(
-          e.authProviderId,
-          e.clientId,
-          e.tokens,
-        );
+        this._proxy
+          .$onDidChangeDynamicAuthProviderTokens(
+            e.authProviderId,
+            e.clientId,
+            e.tokens,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 

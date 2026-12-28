@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import "./media/searchEditor.css";
@@ -257,7 +258,9 @@ export const openNewSearchEditor = async (
     args.triggerSearch === true ||
     (args.triggerSearch !== false && searchOnType && args.query)
   ) {
-    editor.triggerSearch({ focusResults: args.focusResults });
+    editor
+      .triggerSearch({ focusResults: args.focusResults })
+      ?.catch(onUnexpectedError);
   }
 
   if (!args.focusResults) {
@@ -320,7 +323,7 @@ export const createEditorFromSearchResult = async (
       { resultsContents: text, config, from: "rawData" },
     );
     await editorService.openEditor(input, { pinned: true });
-    input.setMatchRanges(matchRanges);
+    input.setMatchRanges(matchRanges)?.catch(onUnexpectedError);
   } else {
     const input = instantiationService.invokeFunction(
       getOrMakeSearchEditorInput,
@@ -333,6 +336,6 @@ export const createEditorFromSearchResult = async (
     const editor = (await editorService.openEditor(input, {
       pinned: true,
     })) as SearchEditor;
-    editor.triggerSearch();
+    editor.triggerSearch()?.catch(onUnexpectedError);
   }
 };

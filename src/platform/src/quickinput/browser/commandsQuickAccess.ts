@@ -10,7 +10,10 @@ import {
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   IMatch,
   matchesBaseContiguousSubString,
@@ -429,14 +432,16 @@ export abstract class AbstractCommandsQuickAccessProvider
             : await this.commandService.executeCommand(commandPick.commandId);
         } catch (error) {
           if (!isCancellationError(error)) {
-            this.dialogService.error(
-              localize(
-                "canNotRun",
-                "Command '{0}' resulted in an error",
-                commandPick.label,
-              ),
-              toErrorMessage(error),
-            );
+            this.dialogService
+              .error(
+                localize(
+                  "canNotRun",
+                  "Command '{0}' resulted in an error",
+                  commandPick.label,
+                ),
+                toErrorMessage(error),
+              )
+              ?.catch(onUnexpectedError);
           }
         }
       },

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as path from "@vswork/core/common/path.js";
 
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -72,7 +73,9 @@ export class ExtHostTask extends ExtHostTaskBase {
         platform: process.platform,
       });
     }
-    this._proxy.$registerSupportedExecutions(true, true, true);
+    this._proxy
+      .$registerSupportedExecutions(true, true, true)
+      ?.catch(onUnexpectedError);
   }
 
   public async executeTask(

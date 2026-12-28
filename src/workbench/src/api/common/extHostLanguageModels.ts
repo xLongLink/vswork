@@ -15,6 +15,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  onUnexpectedError,
   SerializedError,
   transformErrorFromSerialization,
 } from "@vswork/core/common/errors.js";
@@ -446,10 +447,12 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
     const queue: IChatResponsePart[] = [];
     const sendNow = () => {
       if (queue.length > 0) {
-        this._proxy.$reportResponsePart(
-          requestId,
-          new SerializableObjectWithBuffers(queue),
-        );
+        this._proxy
+          .$reportResponsePart(
+            requestId,
+            new SerializableObjectWithBuffers(queue),
+          )
+          ?.catch(onUnexpectedError);
         queue.length = 0;
       }
     };
@@ -553,15 +556,19 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
       () => {
         sendNow();
         this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy.$reportResponseDone(requestId, undefined);
+        this._proxy
+          .$reportResponseDone(requestId, undefined)
+          ?.catch(onUnexpectedError);
       },
       (err) => {
         sendNow();
         this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy.$reportResponseDone(
-          requestId,
-          extHostTypes.serializeLanguageModelError(err),
-        );
+        this._proxy
+          .$reportResponseDone(
+            requestId,
+            extHostTypes.serializeLanguageModelError(err),
+          )
+          ?.catch(onUnexpectedError);
       },
     );
   }

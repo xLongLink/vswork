@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -91,12 +92,14 @@ export class ChatSessionTargetResultPillSubPart extends BaseChatToolInvocationSu
           const presentation =
             watcher.presentation.read(reader) ?? fallbackPresentation;
           richLink.update(presentation);
-          hover.update(
-            presentation.tooltip ??
-              presentation.title ??
-              this.data.fullTitle ??
-              this.data.label,
-          );
+          Promise.resolve(
+            hover.update(
+              presentation.tooltip ??
+                presentation.title ??
+                this.data.fullTitle ??
+                this.data.label,
+            ),
+          ).catch(onUnexpectedError);
         }),
       );
     }

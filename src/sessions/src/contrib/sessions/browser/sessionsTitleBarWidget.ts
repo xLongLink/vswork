@@ -1358,7 +1358,9 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
   }
 
   private _showSessionsPicker(): void {
-    this.commandService.executeCommand(SHOW_SESSIONS_PICKER_COMMAND_ID);
+    this.commandService
+      .executeCommand(SHOW_SESSIONS_PICKER_COMMAND_ID)
+      ?.catch(onUnexpectedError);
   }
 }
 

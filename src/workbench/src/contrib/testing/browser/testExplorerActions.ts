@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -318,18 +319,20 @@ export class RunUsingProfileAction extends Action2 {
       return;
     }
 
-    testService.runResolvedTests({
-      group: profile.group,
-      targets: [
-        {
-          profileId: profile.profileId,
-          controllerId: profile.controllerId,
-          testIds: elements
-            .filter((t) => canUseProfileWithTest(profile, t.test))
-            .map((t) => t.test.item.extId),
-        },
-      ],
-    });
+    testService
+      .runResolvedTests({
+        group: profile.group,
+        targets: [
+          {
+            profileId: profile.profileId,
+            controllerId: profile.controllerId,
+            testIds: elements
+              .filter((t) => canUseProfileWithTest(profile, t.test))
+              .map((t) => t.test.item.extId),
+          },
+        ],
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -1184,7 +1187,7 @@ export class CollapseAllAction extends ViewAction<TestingExplorerView> {
    * @override
    */
   public runInView(_accessor: ServicesAccessor, view: TestingExplorerView) {
-    view.viewModel.collapseAll();
+    view.viewModel.collapseAll()?.catch(onUnexpectedError);
   }
 }
 
@@ -1266,7 +1269,8 @@ export class GoToTest extends Action2 {
           "vscode.revealTest",
           element.test.item.extId,
           preserveFocus,
-        );
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -2128,7 +2132,9 @@ export class SearchForTestExtension extends Action2 {
   }
 
   public async run(accessor: ServicesAccessor) {
-    accessor.get(IExtensionsWorkbenchService).openSearch('@category:"testing"');
+    await accessor
+      .get(IExtensionsWorkbenchService)
+      .openSearch('@category:"testing"');
   }
 }
 
@@ -2328,7 +2334,10 @@ export class OpenCoverage extends Action2 {
       return;
     }
 
-    accessor.get(ITestCoverageService).openCoverage(task, true);
+    accessor
+      .get(ITestCoverageService)
+      .openCoverage(task, true)
+      ?.catch(onUnexpectedError);
   }
 }
 

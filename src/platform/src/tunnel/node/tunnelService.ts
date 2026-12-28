@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as net from "net";
 import * as os from "os";
 import {
@@ -51,7 +52,7 @@ async function createRemoteTunnel(
 ): Promise<RemoteTunnel> {
   let readyTunnel: NodeRemoteTunnel | undefined;
   for (let attempts = 3; attempts; attempts--) {
-    readyTunnel?.dispose();
+    readyTunnel?.dispose()?.catch(onUnexpectedError);
     const tunnel = new NodeRemoteTunnel(
       options,
       defaultTunnelHost,
@@ -62,7 +63,7 @@ async function createRemoteTunnel(
     try {
       readyTunnel = await tunnel.waitForReady();
     } catch (error) {
-      tunnel.dispose();
+      tunnel.dispose()?.catch(onUnexpectedError);
       throw error;
     }
     if (
@@ -392,7 +393,7 @@ export class SharedTunnelsService
       this._tunnelServices.set(authority, tunnelService);
       tunnelService.onTunnelClosed(async () => {
         if ((await tunnelService.tunnels).length === 0) {
-          tunnelService.dispose();
+          tunnelService.dispose()?.catch(onUnexpectedError);
           this._tunnelServices.delete(authority);
         }
       });

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
 import {
   Disposable,
@@ -382,43 +383,47 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
     }
 
     const [exeName, tips] = [...this.highImportanceTipsByExe.entries()][0];
-    this.promptExeRecommendations(tips).then((result) => {
-      switch (result) {
-        case RecommendationsNotificationResult.Accepted:
-          this.addToRecommendedExecutables(tips[0].exeName, tips);
-          break;
-        case RecommendationsNotificationResult.Ignored:
-          this.highImportanceTipsByExe.delete(exeName);
-          break;
-        case RecommendationsNotificationResult.IncompatibleWindow: {
-          // Recommended in incompatible window. Schedule the prompt after active window change
-          const onActiveWindowChange = Event.once(
-            Event.latch(
-              Event.any(
-                this.windowEvents.onDidOpenMainWindow,
-                this.windowEvents.onDidFocusMainWindow,
+    this.promptExeRecommendations(tips)
+      .then((result) => {
+        switch (result) {
+          case RecommendationsNotificationResult.Accepted:
+            this.addToRecommendedExecutables(tips[0].exeName, tips);
+            break;
+          case RecommendationsNotificationResult.Ignored:
+            this.highImportanceTipsByExe.delete(exeName);
+            break;
+          case RecommendationsNotificationResult.IncompatibleWindow: {
+            // Recommended in incompatible window. Schedule the prompt after active window change
+            const onActiveWindowChange = Event.once(
+              Event.latch(
+                Event.any(
+                  this.windowEvents.onDidOpenMainWindow,
+                  this.windowEvents.onDidFocusMainWindow,
+                ),
               ),
-            ),
-          );
-          this._register(
-            onActiveWindowChange(() => this.promptHighImportanceExeBasedTip()),
-          );
-          break;
+            );
+            this._register(
+              onActiveWindowChange(() =>
+                this.promptHighImportanceExeBasedTip(),
+              ),
+            );
+            break;
+          }
+          case RecommendationsNotificationResult.TooMany: {
+            // Too many notifications. Schedule the prompt after one hour
+            const disposable = this._register(new MutableDisposable());
+            disposable.value = disposableTimeout(
+              () => {
+                disposable.dispose();
+                this.promptHighImportanceExeBasedTip();
+              },
+              60 * 60 * 1000 /* 1 hour */,
+            );
+            break;
+          }
         }
-        case RecommendationsNotificationResult.TooMany: {
-          // Too many notifications. Schedule the prompt after one hour
-          const disposable = this._register(new MutableDisposable());
-          disposable.value = disposableTimeout(
-            () => {
-              disposable.dispose();
-              this.promptHighImportanceExeBasedTip();
-            },
-            60 * 60 * 1000 /* 1 hour */,
-          );
-          break;
-        }
-      }
-    });
+      })
+      .catch(onUnexpectedError);
   }
 
   /**
@@ -443,59 +448,61 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
     }
 
     const [exeName, tips] = [...this.mediumImportanceTipsByExe.entries()][0];
-    this.promptExeRecommendations(tips).then((result) => {
-      switch (result) {
-        case RecommendationsNotificationResult.Accepted: {
-          // Accepted: Update the last prompted time and caches.
-          this.updateLastPromptedMediumExeTime(Date.now());
-          this.mediumImportanceTipsByExe.delete(exeName);
-          this.addToRecommendedExecutables(tips[0].exeName, tips);
+    this.promptExeRecommendations(tips)
+      .then((result) => {
+        switch (result) {
+          case RecommendationsNotificationResult.Accepted: {
+            // Accepted: Update the last prompted time and caches.
+            this.updateLastPromptedMediumExeTime(Date.now());
+            this.mediumImportanceTipsByExe.delete(exeName);
+            this.addToRecommendedExecutables(tips[0].exeName, tips);
 
-          // Schedule the next recommendation for next internval
-          const disposable1 = this._register(new MutableDisposable());
-          disposable1.value = disposableTimeout(() => {
-            disposable1.dispose();
-            this.promptMediumImportanceExeBasedTip();
-          }, promptInterval);
-          break;
-        }
-        case RecommendationsNotificationResult.Ignored:
-          // Ignored: Remove from the cache and prompt next recommendation
-          this.mediumImportanceTipsByExe.delete(exeName);
-          this.promptMediumImportanceExeBasedTip();
-          break;
-
-        case RecommendationsNotificationResult.IncompatibleWindow: {
-          // Recommended in incompatible window. Schedule the prompt after active window change
-          const onActiveWindowChange = Event.once(
-            Event.latch(
-              Event.any(
-                this.windowEvents.onDidOpenMainWindow,
-                this.windowEvents.onDidFocusMainWindow,
-              ),
-            ),
-          );
-          this._register(
-            onActiveWindowChange(() =>
-              this.promptMediumImportanceExeBasedTip(),
-            ),
-          );
-          break;
-        }
-        case RecommendationsNotificationResult.TooMany: {
-          // Too many notifications. Schedule the prompt after one hour
-          const disposable2 = this._register(new MutableDisposable());
-          disposable2.value = disposableTimeout(
-            () => {
-              disposable2.dispose();
+            // Schedule the next recommendation for next internval
+            const disposable1 = this._register(new MutableDisposable());
+            disposable1.value = disposableTimeout(() => {
+              disposable1.dispose();
               this.promptMediumImportanceExeBasedTip();
-            },
-            60 * 60 * 1000 /* 1 hour */,
-          );
-          break;
+            }, promptInterval);
+            break;
+          }
+          case RecommendationsNotificationResult.Ignored:
+            // Ignored: Remove from the cache and prompt next recommendation
+            this.mediumImportanceTipsByExe.delete(exeName);
+            this.promptMediumImportanceExeBasedTip();
+            break;
+
+          case RecommendationsNotificationResult.IncompatibleWindow: {
+            // Recommended in incompatible window. Schedule the prompt after active window change
+            const onActiveWindowChange = Event.once(
+              Event.latch(
+                Event.any(
+                  this.windowEvents.onDidOpenMainWindow,
+                  this.windowEvents.onDidFocusMainWindow,
+                ),
+              ),
+            );
+            this._register(
+              onActiveWindowChange(() =>
+                this.promptMediumImportanceExeBasedTip(),
+              ),
+            );
+            break;
+          }
+          case RecommendationsNotificationResult.TooMany: {
+            // Too many notifications. Schedule the prompt after one hour
+            const disposable2 = this._register(new MutableDisposable());
+            disposable2.value = disposableTimeout(
+              () => {
+                disposable2.dispose();
+                this.promptMediumImportanceExeBasedTip();
+              },
+              60 * 60 * 1000 /* 1 hour */,
+            );
+            break;
+          }
         }
-      }
-    });
+      })
+      .catch(onUnexpectedError);
   }
 
   private async promptExeRecommendations(

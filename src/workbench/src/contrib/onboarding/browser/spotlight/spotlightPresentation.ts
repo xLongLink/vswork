@@ -451,10 +451,12 @@ export class SpotlightPresentation
       store.add(
         autorun((reader) => {
           if (!this._modalUi.dialogVisible.read(reader)) {
-            this.hostService.setWindowDimmed(
-              targetWindow,
-              !this._modalUi.quickInputVisible.read(reader),
-            );
+            this.hostService
+              .setWindowDimmed(
+                targetWindow,
+                !this._modalUi.quickInputVisible.read(reader),
+              )
+              ?.catch(onUnexpectedError);
           }
         }),
       );

@@ -16,7 +16,10 @@ import { coalesce } from "@vswork/core/common/arrays.js";
 import { findLast } from "@vswork/core/common/arraysFind.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import {
@@ -1696,19 +1699,25 @@ export class CollapsedCodeBlock extends ChatEditPillElement {
         )) &&
         this.uri
       ) {
-        this.editorService.openEditor({ resource: this.uri, options }, group);
+        this.editorService
+          .openEditor({ resource: this.uri, options }, group)
+          ?.catch(onUnexpectedError);
         return;
       }
-      this.editorService.openEditor(
-        {
-          original: { resource: this.currentDiff.originalURI },
-          modified: { resource: this.currentDiff.modifiedURI },
-          options,
-        },
-        group,
-      );
+      this.editorService
+        .openEditor(
+          {
+            original: { resource: this.currentDiff.originalURI },
+            modified: { resource: this.currentDiff.modifiedURI },
+            options,
+          },
+          group,
+        )
+        ?.catch(onUnexpectedError);
     } else if (this.uri) {
-      this.editorService.openEditor({ resource: this.uri, options }, group);
+      this.editorService
+        .openEditor({ resource: this.uri, options }, group)
+        ?.catch(onUnexpectedError);
     }
   }
 

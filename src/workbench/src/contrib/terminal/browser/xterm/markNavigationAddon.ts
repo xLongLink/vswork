@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
   Disposable,
@@ -543,13 +544,15 @@ export class MarkNavigationAddon
         });
         // Number picked to align with symbol highlight in the editor
         if (showOutline) {
-          timeout(350).then(() => {
-            if (renderedElement) {
-              renderedElement.classList.remove(
-                "terminal-scroll-highlight-outline",
-              );
-            }
-          });
+          timeout(350)
+            .then(() => {
+              if (renderedElement) {
+                renderedElement.classList.remove(
+                  "terminal-scroll-highlight-outline",
+                );
+              }
+            })
+            .catch(onUnexpectedError);
         }
       }
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { applyEdits, removeProperty } from "@vswork/core/common/jsonEdit.js";
@@ -1286,7 +1287,7 @@ export class AICustomizationManagementActionsContribution
         refreshExtensionContext,
       ),
     );
-    this.updateChatCustomizationExtensionContext();
+    this.updateChatCustomizationExtensionContext()?.catch(onUnexpectedError);
     this.registerActions();
   }
 

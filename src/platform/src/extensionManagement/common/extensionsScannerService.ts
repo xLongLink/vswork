@@ -7,7 +7,10 @@ import { coalesce } from "@vswork/core/common/arrays.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import * as objects from "@vswork/core/common/objects.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { getNodeType, parse, ParseError } from "@vswork/core/common/json.js";
 import { getParseErrorMessage } from "@vswork/core/common/jsonErrorMessages.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -1555,24 +1558,27 @@ class ExtensionsScanner extends Disposable {
           extensionLocation,
           `package.nls.${locale}.json`,
         );
-        this.fileService.exists(toCheck).then((exists) => {
-          if (exists) {
-            c({
-              localized: toCheck,
-              original: joinPath(extensionLocation, "package.nls.json"),
-            });
-          }
-          const index = locale.lastIndexOf("-");
-          if (index === -1) {
-            c({
-              localized: joinPath(extensionLocation, "package.nls.json"),
-              original: null,
-            });
-          } else {
-            locale = locale.substring(0, index);
-            loop(locale);
-          }
-        });
+        this.fileService
+          .exists(toCheck)
+          .then((exists) => {
+            if (exists) {
+              c({
+                localized: toCheck,
+                original: joinPath(extensionLocation, "package.nls.json"),
+              });
+            }
+            const index = locale.lastIndexOf("-");
+            if (index === -1) {
+              c({
+                localized: joinPath(extensionLocation, "package.nls.json"),
+                original: null,
+              });
+            } else {
+              locale = locale.substring(0, index);
+              loop(locale);
+            }
+          })
+          .catch(onUnexpectedError);
       };
       if (
         nlsConfiguration.devMode ||
@@ -1647,7 +1653,9 @@ class CachedExtensionsScanner extends ExtensionsScanner {
       );
       // Each cache file needs validating on its own, scanning one language says nothing about the others
       this.pendingValidations.set(cacheFile, input);
-      this.cacheValidatorThrottler.trigger(() => this.validatePendingCaches());
+      this.cacheValidatorThrottler
+        .trigger(() => this.validatePendingCaches())
+        ?.catch(onUnexpectedError);
       return cacheContents.result.map((extension) => {
         // revive URI object
         extension.location = URI.revive(extension.location);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -74,27 +75,33 @@ export class LoggerChannelClient
   createConsoleMainLogger(): ILogger {
     return new AdapterLogger({
       log: (level: LogLevel, args: any[]) => {
-        this.channel.call("consoleLog", [level, args]);
+        this.channel
+          .call("consoleLog", [level, args])
+          ?.catch(onUnexpectedError);
       },
     });
   }
 
   override registerLogger(logger: ILoggerResource): void {
     super.registerLogger(logger);
-    this.channel.call("registerLogger", [logger, this.windowId]);
+    this.channel
+      .call("registerLogger", [logger, this.windowId])
+      ?.catch(onUnexpectedError);
   }
 
   override deregisterLogger(idOrResource: URI | string): void {
     const resource = this.toResource(idOrResource);
     super.deregisterLogger(resource);
-    this.channel.call("deregisterLogger", [resource, this.windowId]);
+    this.channel
+      .call("deregisterLogger", [resource, this.windowId])
+      ?.catch(onUnexpectedError);
   }
 
   override setLogLevel(logLevel: LogLevel): void;
   override setLogLevel(resource: URI, logLevel: LogLevel): void;
   override setLogLevel(arg1: any, arg2?: any): void {
     super.setLogLevel(arg1, arg2);
-    this.channel.call("setLogLevel", [arg1, arg2]);
+    this.channel.call("setLogLevel", [arg1, arg2])?.catch(onUnexpectedError);
   }
 
   override setVisibility(
@@ -102,10 +109,9 @@ export class LoggerChannelClient
     visibility: boolean,
   ): void {
     super.setVisibility(resourceOrId, visibility);
-    this.channel.call("setVisibility", [
-      this.toResource(resourceOrId),
-      visibility,
-    ]);
+    this.channel
+      .call("setVisibility", [this.toResource(resourceOrId), visibility])
+      ?.catch(onUnexpectedError);
   }
 
   protected doCreateLogger(
@@ -149,7 +155,8 @@ class Logger extends AbstractMessageLogger {
       .then(() => {
         this.doLog(this.buffer);
         this.isLoggerCreated = true;
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   protected log(level: LogLevel, message: string) {
@@ -162,7 +169,7 @@ class Logger extends AbstractMessageLogger {
   }
 
   private doLog(messages: [LogLevel, string][]) {
-    this.channel.call("log", [this.file, messages]);
+    this.channel.call("log", [this.file, messages])?.catch(onUnexpectedError);
   }
 }
 
@@ -240,21 +247,26 @@ export class RemoteLoggerChannelClient extends Disposable {
   constructor(loggerService: ILoggerService, channel: IChannel) {
     super();
 
-    channel.call("setLogLevel", [loggerService.getLogLevel()]);
+    channel
+      .call("setLogLevel", [loggerService.getLogLevel()])
+      ?.catch(onUnexpectedError);
     this._register(
       loggerService.onDidChangeLogLevel((arg) =>
         channel.call("setLogLevel", [arg]),
       ),
     );
 
-    channel.call<ILoggerResource[]>("getRegisteredLoggers").then((loggers) => {
-      for (const loggerResource of loggers) {
-        loggerService.registerLogger({
-          ...loggerResource,
-          resource: URI.revive(loggerResource.resource),
-        });
-      }
-    });
+    channel
+      .call<ILoggerResource[]>("getRegisteredLoggers")
+      .then((loggers) => {
+        for (const loggerResource of loggers) {
+          loggerService.registerLogger({
+            ...loggerResource,
+            resource: URI.revive(loggerResource.resource),
+          });
+        }
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       channel.listen<[URI, boolean]>("onDidChangeVisibility")(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ILocalizedString, localize, localize2 } from "@vswork/core/nls.js";
 import {
   MenuId,
@@ -1236,10 +1237,12 @@ export class ConfigureEditorTabsAction extends Action2 {
 
   run(accessor: ServicesAccessor) {
     const preferencesService = accessor.get(IPreferencesService);
-    preferencesService.openSettings({
-      jsonEditor: false,
-      query: "workbench.editor tab",
-    });
+    preferencesService
+      .openSettings({
+        jsonEditor: false,
+        query: "workbench.editor tab",
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 registerAction2(ConfigureEditorTabsAction);
@@ -1259,10 +1262,12 @@ export class ConfigureEditorAction extends Action2 {
 
   run(accessor: ServicesAccessor) {
     const preferencesService = accessor.get(IPreferencesService);
-    preferencesService.openSettings({
-      jsonEditor: false,
-      query: "workbench.editor",
-    });
+    preferencesService
+      .openSettings({
+        jsonEditor: false,
+        query: "workbench.editor",
+      })
+      ?.catch(onUnexpectedError);
   }
 }
 registerAction2(ConfigureEditorAction);
@@ -1611,24 +1616,28 @@ class MoveFocusedViewAction extends Action2 {
       viewId || FocusedViewContext.getValue(contextKeyService);
 
     if (focusedViewId === undefined || focusedViewId.trim() === "") {
-      dialogService.error(
-        localize(
-          "moveFocusedView.error.noFocusedView",
-          "There is no view currently focused.",
-        ),
-      );
+      dialogService
+        .error(
+          localize(
+            "moveFocusedView.error.noFocusedView",
+            "There is no view currently focused.",
+          ),
+        )
+        ?.catch(onUnexpectedError);
       return;
     }
 
     const viewDescriptor =
       viewDescriptorService.getViewDescriptorById(focusedViewId);
     if (!viewDescriptor?.canMoveView) {
-      dialogService.error(
-        localize(
-          "moveFocusedView.error.nonMovableView",
-          "The currently focused view is not movable.",
-        ),
-      );
+      dialogService
+        .error(
+          localize(
+            "moveFocusedView.error.nonMovableView",
+            "The currently focused view is not movable.",
+          ),
+        )
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -1800,21 +1809,21 @@ class MoveFocusedViewAction extends Action2 {
             ViewContainerLocation.Panel,
             this.desc.id,
           );
-          viewsService.openView(focusedViewId, true);
+          viewsService.openView(focusedViewId, true)?.catch(onUnexpectedError);
         } else if (destination.id === "_.sidebar.newcontainer") {
           viewDescriptorService.moveViewToLocation(
             viewDescriptor,
             ViewContainerLocation.Sidebar,
             this.desc.id,
           );
-          viewsService.openView(focusedViewId, true);
+          viewsService.openView(focusedViewId, true)?.catch(onUnexpectedError);
         } else if (destination.id === "_.auxiliarybar.newcontainer") {
           viewDescriptorService.moveViewToLocation(
             viewDescriptor,
             ViewContainerLocation.AuxiliaryBar,
             this.desc.id,
           );
-          viewsService.openView(focusedViewId, true);
+          viewsService.openView(focusedViewId, true)?.catch(onUnexpectedError);
         } else if (destination.id) {
           viewDescriptorService.moveViewsToContainer(
             [viewDescriptor],
@@ -1822,7 +1831,7 @@ class MoveFocusedViewAction extends Action2 {
             undefined,
             this.desc.id,
           );
-          viewsService.openView(focusedViewId, true);
+          viewsService.openView(focusedViewId, true)?.catch(onUnexpectedError);
         }
 
         quickPick.hide();
@@ -1869,12 +1878,14 @@ registerAction2(
       }
 
       if (!viewDescriptor) {
-        dialogService.error(
-          localize(
-            "resetFocusedView.error.noFocusedView",
-            "There is no view currently focused.",
-          ),
-        );
+        dialogService
+          .error(
+            localize(
+              "resetFocusedView.error.noFocusedView",
+              "There is no view currently focused.",
+            ),
+          )
+          ?.catch(onUnexpectedError);
         return;
       }
 
@@ -1895,7 +1906,7 @@ registerAction2(
         undefined,
         this.desc.id,
       );
-      viewsService.openView(viewDescriptor.id, true);
+      viewsService.openView(viewDescriptor.id, true)?.catch(onUnexpectedError);
     }
   },
 );
@@ -2599,7 +2610,9 @@ registerAction2(
         quickPick.onDidAccept((event) => {
           if (quickPick.selectedItems.length) {
             selectedItem = quickPick.selectedItems[0] as CustomizeLayoutItem;
-            commandService.executeCommand(selectedItem.id);
+            commandService
+              .executeCommand(selectedItem.id)
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -2608,7 +2621,9 @@ registerAction2(
         quickPick.onDidTriggerItemButton((event) => {
           if (event.item) {
             selectedItem = event.item as CustomizeLayoutItem;
-            commandService.executeCommand(selectedItem.id);
+            commandService
+              .executeCommand(selectedItem.id)
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -2620,7 +2635,9 @@ registerAction2(
           } else if (button === resetButton) {
             const resetSetting = (id: string) => {
               const config = configurationService.inspect(id);
-              configurationService.updateValue(id, config.defaultValue);
+              configurationService
+                .updateValue(id, config.defaultValue)
+                ?.catch(onUnexpectedError);
             };
 
             // Reset all layout options
@@ -2634,10 +2651,12 @@ registerAction2(
               resetSetting("window.menuBarVisibility");
             }
 
-            commandService.executeCommand("workbench.action.alignPanelCenter");
-            commandService.executeCommand(
-              "workbench.action.alignQuickInputTop",
-            );
+            commandService
+              .executeCommand("workbench.action.alignPanelCenter")
+              ?.catch(onUnexpectedError);
+            commandService
+              .executeCommand("workbench.action.alignQuickInputTop")
+              ?.catch(onUnexpectedError);
           }
         }),
       );

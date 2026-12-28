@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { importAMDNodeModule } from "@vswork/core/amdX.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -90,7 +91,9 @@ export class TextMateWorkerTokenizerController extends Disposable {
             changes: changesToString(e.changes),
           });
         }
-        this._worker.$acceptModelChanged(this.controllerId, e);
+        this._worker
+          .$acceptModelChanged(this.controllerId, e)
+          ?.catch(onUnexpectedError);
         this._pendingChanges.push(e);
       }),
     );
@@ -100,55 +103,61 @@ export class TextMateWorkerTokenizerController extends Disposable {
         const languageId = this._model.getLanguageId();
         const encodedLanguageId =
           this._languageIdCodec.encodeLanguageId(languageId);
-        this._worker.$acceptModelLanguageChanged(
-          this.controllerId,
-          languageId,
-          encodedLanguageId,
-        );
+        this._worker
+          .$acceptModelLanguageChanged(
+            this.controllerId,
+            languageId,
+            encodedLanguageId,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
 
     const languageId = this._model.getLanguageId();
     const encodedLanguageId =
       this._languageIdCodec.encodeLanguageId(languageId);
-    this._worker.$acceptNewModel({
-      uri: this._model.uri,
-      versionId: this._model.getVersionId(),
-      lines: this._model.getLinesContent(),
-      EOL: this._model.getEOL(),
-      languageId,
-      encodedLanguageId,
-      maxTokenizationLineLength: this._maxTokenizationLineLength.get(),
-      controllerId: this.controllerId,
-    });
+    this._worker
+      .$acceptNewModel({
+        uri: this._model.uri,
+        versionId: this._model.getVersionId(),
+        lines: this._model.getLinesContent(),
+        EOL: this._model.getEOL(),
+        languageId,
+        encodedLanguageId,
+        maxTokenizationLineLength: this._maxTokenizationLineLength.get(),
+        controllerId: this.controllerId,
+      })
+      ?.catch(onUnexpectedError);
 
     this._register(
       autorun((reader) => {
         /** @description update maxTokenizationLineLength */
         const maxTokenizationLineLength =
           this._maxTokenizationLineLength.read(reader);
-        this._worker.$acceptMaxTokenizationLineLength(
-          this.controllerId,
-          maxTokenizationLineLength,
-        );
+        this._worker
+          .$acceptMaxTokenizationLineLength(
+            this.controllerId,
+            maxTokenizationLineLength,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
   }
 
   public override dispose(): void {
     super.dispose();
-    this._worker.$acceptRemovedModel(this.controllerId);
+    this._worker
+      .$acceptRemovedModel(this.controllerId)
+      ?.catch(onUnexpectedError);
   }
 
   public requestTokens(
     startLineNumber: number,
     endLineNumberExclusive: number,
   ): void {
-    this._worker.$retokenize(
-      this.controllerId,
-      startLineNumber,
-      endLineNumberExclusive,
-    );
+    this._worker
+      .$retokenize(this.controllerId, startLineNumber, endLineNumberExclusive)
+      ?.catch(onUnexpectedError);
   }
 
   /**

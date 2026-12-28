@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
 import { createDecorator } from "../../instantiation/common/instantiation.js";
 import { ILogService } from "../../log/common/log.js";
@@ -64,7 +65,7 @@ export class UtilityProcessWorkerMainService
         `[UtilityProcessWorker]: createWorker() found an existing worker that will be terminated (${workerLogId})`,
       );
 
-      this.disposeWorker(configuration);
+      this.disposeWorker(configuration)?.catch(onUnexpectedError);
     }
 
     // Create new worker

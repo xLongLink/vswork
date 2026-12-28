@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -270,8 +271,8 @@ export class UserDataSyncServiceChannelClient
         "_getInitialData",
       )
       .then(([status, conflicts, lastSyncTime]) => {
-        this.updateStatus(status);
-        this.updateConflicts(conflicts);
+        this.updateStatus(status)?.catch(onUnexpectedError);
+        this.updateConflicts(conflicts)?.catch(onUnexpectedError);
         if (lastSyncTime) {
           this.updateLastSyncTime(lastSyncTime);
         }
@@ -285,7 +286,8 @@ export class UserDataSyncServiceChannelClient
             (lastSyncTime) => this.updateLastSyncTime(lastSyncTime),
           ),
         );
-      });
+      })
+      .catch(onUnexpectedError);
     this._register(
       this.channel.listen<IUserDataSyncResourceConflicts[]>(
         "onDidChangeConflicts",
@@ -445,7 +447,7 @@ class ManualSyncTaskChannelClient
   }
 
   override dispose(): void {
-    this.channel.call("dispose");
+    this.channel.call("dispose")?.catch(onUnexpectedError);
     super.dispose();
   }
 }

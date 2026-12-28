@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatInlineAnchorWidget.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -627,7 +628,7 @@ registerAction2(
 
       const widget = chatWidgetService.lastFocusedWidget;
       if (widget) {
-        widget.attachmentModel.addFile(resource);
+        widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
       }
     }
   },
@@ -669,7 +670,7 @@ registerAction2(
         anchor.data.kind === "symbol"
           ? anchor.data.symbol.location.uri
           : anchor.data.uri;
-      clipboardService.writeResources([resource]);
+      await clipboardService.writeResources([resource]);
     }
   },
 );

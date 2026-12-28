@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   WorkbenchActionExecutedClassification,
   WorkbenchActionExecutedEvent,
@@ -367,7 +368,7 @@ export class SetupAgent extends Disposable implements IChatAgentImplementation {
             chatWidgetService.getWidgetBySessionResource(sessionResource);
           await widget?.clear();
 
-          hostService.reload();
+          hostService.reload()?.catch(onUnexpectedError);
         },
       ),
     );

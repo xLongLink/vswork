@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
@@ -368,7 +369,7 @@ class RemoteExplorerService implements IRemoteExplorerService {
   }
 
   onFoundNewCandidates(candidates: CandidatePort[]): void {
-    this.tunnelModel.setCandidates(candidates);
+    this.tunnelModel.setCandidates(candidates)?.catch(onUnexpectedError);
   }
 
   restore(): Promise<void> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -176,10 +177,12 @@ export class ChatDebugHomeView extends Disposable {
       );
       this.renderDisposables.add(
         enableButton.onDidClick(() => {
-          this.preferencesService.openSettings({
-            jsonEditor: false,
-            query: "agentDebugLog",
-          });
+          this.preferencesService
+            .openSettings({
+              jsonEditor: false,
+              query: "agentDebugLog",
+            })
+            ?.catch(onUnexpectedError);
         }),
       );
       return;

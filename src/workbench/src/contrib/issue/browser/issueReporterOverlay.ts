@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeybindingLabel } from "@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import { OS } from "@vswork/core/common/platform.js";
@@ -2036,7 +2037,7 @@ export class IssueReporterOverlay {
       this.descriptionGuidanceDisposables.add(
         addDisposableListener(link, EventType.CLICK, (e) => {
           e.preventDefault();
-          this.openExternalLink?.(perfWikiUrl);
+          this.openExternalLink?.(perfWikiUrl)?.catch(onUnexpectedError);
         }),
       );
       this.descriptionGuidance.appendChild(link);

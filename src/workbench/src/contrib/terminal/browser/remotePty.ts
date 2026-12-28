@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Barrier } from "@vswork/core/common/async.js";
 import {
   ITerminalLaunchResult,
@@ -71,9 +72,14 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
   }
 
   shutdown(immediate: boolean): void {
-    this._startBarrier.wait().then((_) => {
-      this._remoteTerminalChannel.shutdown(this.id, immediate);
-    });
+    this._startBarrier
+      .wait()
+      .then((_) => {
+        this._remoteTerminalChannel
+          .shutdown(this.id, immediate)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   input(data: string): void {
@@ -81,9 +87,14 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
       return;
     }
 
-    this._startBarrier.wait().then((_) => {
-      this._remoteTerminalChannel.input(this.id, data);
-    });
+    this._startBarrier
+      .wait()
+      .then((_) => {
+        this._remoteTerminalChannel
+          .input(this.id, data)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   sendSignal(signal: string): void {
@@ -91,9 +102,14 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
       return;
     }
 
-    this._startBarrier.wait().then((_) => {
-      this._remoteTerminalChannel.sendSignal(this.id, signal);
-    });
+    this._startBarrier
+      .wait()
+      .then((_) => {
+        this._remoteTerminalChannel
+          .sendSignal(this.id, signal)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   processBinary(e: string): Promise<void> {
@@ -114,15 +130,14 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
     }
     this._lastDimensions.cols = cols;
     this._lastDimensions.rows = rows;
-    this._startBarrier.wait().then((_) => {
-      this._remoteTerminalChannel.resize(
-        this.id,
-        cols,
-        rows,
-        pixelWidth,
-        pixelHeight,
-      );
-    });
+    this._startBarrier
+      .wait()
+      .then((_) => {
+        this._remoteTerminalChannel
+          .resize(this.id, cols, rows, pixelWidth, pixelHeight)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   async clearBuffer(): Promise<void> {
@@ -146,9 +161,14 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
       return;
     }
 
-    this._startBarrier.wait().then((_) => {
-      this._remoteTerminalChannel.acknowledgeDataEvent(this.id, charCount);
-    });
+    this._startBarrier
+      .wait()
+      .then((_) => {
+        this._remoteTerminalChannel
+          .acknowledgeDataEvent(this.id, charCount)
+          ?.catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   async setUnicodeVersion(version: "6" | "11"): Promise<void> {
@@ -169,6 +189,8 @@ export class RemotePty extends BasePty implements ITerminalChildProcess {
   }
 
   handleOrphanQuestion() {
-    this._remoteTerminalChannel.orphanQuestionReply(this.id);
+    this._remoteTerminalChannel
+      .orphanQuestionReply(this.id)
+      ?.catch(onUnexpectedError);
   }
 }

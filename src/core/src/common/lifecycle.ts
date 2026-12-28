@@ -1032,12 +1032,14 @@ export function thenIfNotDisposed<T>(
   then: (result: T) => void,
 ): IDisposable {
   let disposed = false;
-  promise.then((result) => {
-    if (disposed) {
-      return;
-    }
-    then(result);
-  });
+  promise
+    .then((result) => {
+      if (disposed) {
+        return;
+      }
+      then(result);
+    })
+    .catch(onUnexpectedError);
   return toDisposable(() => {
     disposed = true;
   });

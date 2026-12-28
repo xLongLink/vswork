@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./editorDictation.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -517,7 +518,7 @@ export class EditorDictation extends Disposable implements IEditorContribution {
         cancelDictation();
         return;
       }
-      stopDictation();
+      stopDictation()?.catch(onUnexpectedError);
       return;
     }
     this.sessionDisposables.clear();

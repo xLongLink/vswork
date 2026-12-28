@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { patternsEquals } from "@vswork/core/common/glob.js";
 import { BaseWatcher } from "../baseWatcher.js";
@@ -203,7 +204,7 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
   }
 
   override async setVerboseLogging(enabled: boolean): Promise<void> {
-    super.setVerboseLogging(enabled);
+    super.setVerboseLogging(enabled)?.catch(onUnexpectedError);
 
     for (const watcher of this.watchers) {
       watcher.instance.setVerboseLogging(enabled);

@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { matchesFuzzy } from "@vswork/core/common/filters.js";
 import { Source } from "./debugSource.js";
@@ -169,12 +170,14 @@ function _createPick(
       iconClasses: getIconClasses(modelService, languageService, source.uri),
       accept: () => {
         if (source.available) {
-          source.openInEditor(editorService, {
-            startLineNumber: 0,
-            startColumn: 0,
-            endLineNumber: 0,
-            endColumn: 0,
-          });
+          source
+            .openInEditor(editorService, {
+              startLineNumber: 0,
+              startColumn: 0,
+              endLineNumber: 0,
+              endColumn: 0,
+            })
+            ?.catch(onUnexpectedError);
         }
       },
     };

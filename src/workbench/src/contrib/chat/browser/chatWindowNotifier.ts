@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { RunOnceScheduler, timeout } from "@vswork/core/common/async.js";
@@ -181,7 +182,7 @@ export class ChatWindowNotifier
 
         // Only notify on transition from false -> true
         if (!previousNeedsInput && currentNeedsInput && newValue) {
-          this._notifyIfNeeded(model, newValue);
+          this._notifyIfNeeded(model, newValue)?.catch(onUnexpectedError);
         } else if (previousNeedsInput && !currentNeedsInput) {
           // Clear any active notification for this session when input is no longer needed
           this._clearNotification(model.sessionResource);

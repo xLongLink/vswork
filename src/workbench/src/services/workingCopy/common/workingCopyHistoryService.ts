@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -791,7 +792,7 @@ export abstract class WorkingCopyHistoryService
   ) {
     super();
 
-    this.resolveLocalHistoryHome();
+    this.resolveLocalHistoryHome()?.catch(onUnexpectedError);
   }
 
   private async resolveLocalHistoryHome(): Promise<void> {

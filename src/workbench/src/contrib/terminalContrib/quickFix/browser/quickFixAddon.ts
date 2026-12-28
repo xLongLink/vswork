@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { ITerminalAddon } from "@xterm/headless";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -181,11 +182,13 @@ export class TerminalQuickFixAddon
         this.registerCommandFinishedListener(convertToQuickFixOptions(result)),
       ),
     );
-    this._quickFixService.extensionQuickFixes.then((quickFixSelectors) => {
-      for (const selector of quickFixSelectors) {
-        this.registerCommandSelector(selector);
-      }
-    });
+    this._quickFixService.extensionQuickFixes
+      .then((quickFixSelectors) => {
+        for (const selector of quickFixSelectors) {
+          this.registerCommandSelector(selector);
+        }
+      })
+      .catch(onUnexpectedError);
     this._register(
       this._quickFixService.onDidRegisterCommandSelector((selector) =>
         this.registerCommandSelector(selector),
@@ -462,9 +465,9 @@ export class TerminalQuickFixAddon
         );
 
         updateLayout(this._configurationService, e);
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.terminalQuickFix,
-        );
+        this._accessibilitySignalService
+          .playSignal(AccessibilitySignal.terminalQuickFix)
+          ?.catch(onUnexpectedError);
 
         const parentElement = e.closest(".xterm")?.parentElement;
         if (!parentElement) {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -100,12 +101,16 @@ export class ShowSignalSoundHelp extends Action2 {
               ? "auto"
               : "on";
           if (announcement) {
-            configurationService.updateValue(signal.settingsKey, {
-              sound,
-              announcement,
-            });
+            configurationService
+              .updateValue(signal.settingsKey, {
+                sound,
+                announcement,
+              })
+              ?.catch(onUnexpectedError);
           } else {
-            configurationService.updateValue(signal.settingsKey, { sound });
+            configurationService
+              .updateValue(signal.settingsKey, { sound })
+              ?.catch(onUnexpectedError);
           }
         }
 
@@ -118,26 +123,32 @@ export class ShowSignalSoundHelp extends Action2 {
             accessibilityService.isScreenReaderOptimized(),
           );
           const value = announcement ? { sound, announcement } : { sound };
-          configurationService.updateValue(signal.settingsKey, value);
+          configurationService
+            .updateValue(signal.settingsKey, value)
+            ?.catch(onUnexpectedError);
         }
         qp.hide();
       }),
     );
     disposables.add(
       qp.onDidTriggerItemButton((e) => {
-        preferencesService.openUserSettings({
-          jsonEditor: true,
-          revealSetting: { key: e.item.signal.settingsKey, edit: true },
-        });
+        preferencesService
+          .openUserSettings({
+            jsonEditor: true,
+            revealSetting: { key: e.item.signal.settingsKey, edit: true },
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
     disposables.add(
       qp.onDidChangeActive(() => {
-        accessibilitySignalService.playSound(
-          qp.activeItems[0].signal.sound.getSound(true),
-          true,
-          AcknowledgeDocCommentsToken,
-        );
+        accessibilitySignalService
+          .playSound(
+            qp.activeItems[0].signal.sound.getSound(true),
+            true,
+            AcknowledgeDocCommentsToken,
+          )
+          ?.catch(onUnexpectedError);
       }),
     );
     disposables.add(qp.onDidHide(() => disposables.dispose()));
@@ -259,10 +270,12 @@ export class ShowAccessibilityAnnouncementHelp extends Action2 {
                 accessibilityService.isScreenReaderOptimized()
               ? "auto"
               : undefined;
-          configurationService.updateValue(signal.settingsKey, {
-            sound,
-            announcement,
-          });
+          configurationService
+            .updateValue(signal.settingsKey, {
+              sound,
+              announcement,
+            })
+            ?.catch(onUnexpectedError);
         }
 
         for (const signal of disabledAnnouncements) {
@@ -274,17 +287,21 @@ export class ShowAccessibilityAnnouncementHelp extends Action2 {
             signal.settingsKey + ".sound",
           );
           const value = announcement ? { sound, announcement } : { sound };
-          configurationService.updateValue(signal.settingsKey, value);
+          configurationService
+            .updateValue(signal.settingsKey, value)
+            ?.catch(onUnexpectedError);
         }
         qp.hide();
       }),
     );
     disposables.add(
       qp.onDidTriggerItemButton((e) => {
-        preferencesService.openUserSettings({
-          jsonEditor: true,
-          revealSetting: { key: e.item.signal.settingsKey, edit: true },
-        });
+        preferencesService
+          .openUserSettings({
+            jsonEditor: true,
+            revealSetting: { key: e.item.signal.settingsKey, edit: true },
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
     disposables.add(qp.onDidHide(() => disposables.dispose()));

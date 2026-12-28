@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import {
   EditorAction2,
@@ -64,7 +65,9 @@ export class ToggleStickyScroll extends EditorAction2 {
       "editor.stickyScroll.enabled",
     );
     const isFocused = StickyScrollController.get(editor)?.isFocused();
-    configurationService.updateValue("editor.stickyScroll.enabled", newValue);
+    configurationService
+      .updateValue("editor.stickyScroll.enabled", newValue)
+      ?.catch(onUnexpectedError);
     if (isFocused) {
       editor.focus();
     }

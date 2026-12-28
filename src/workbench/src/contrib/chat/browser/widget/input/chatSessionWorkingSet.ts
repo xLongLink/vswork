@@ -657,10 +657,11 @@ export class ChatSessionWorkingSet extends Disposable {
       return;
     }
     if (await this._fileActions.keep(diffs, automatic)) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.editsKept,
-        { allowManyInParallel: true },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.editsKept, {
+          allowManyInParallel: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -673,10 +674,11 @@ export class ChatSessionWorkingSet extends Disposable {
       return;
     }
     if (await sessionUndo.undo(diffs, all)) {
-      this._accessibilitySignalService.playSignal(
-        AccessibilitySignal.editsUndone,
-        { allowManyInParallel: true },
-      );
+      this._accessibilitySignalService
+        .playSignal(AccessibilitySignal.editsUndone, {
+          allowManyInParallel: true,
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 }

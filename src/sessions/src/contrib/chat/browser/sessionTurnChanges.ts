@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   constObservable,
   derived,
@@ -237,14 +238,16 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
     const source = URI.parse(
       `multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`,
     );
-    this._editorService.openEditor({
-      multiDiffSource: source,
-      label: localize("chatTurnPills.changes.title", "Turn File Changes"),
-      resources: diffs.map((diff) => ({
-        original: { resource: diff.originalURI },
-        modified: { resource: diff.modifiedURI },
-      })),
-    });
+    this._editorService
+      .openEditor({
+        multiDiffSource: source,
+        label: localize("chatTurnPills.changes.title", "Turn File Changes"),
+        resources: diffs.map((diff) => ({
+          original: { resource: diff.originalURI },
+          modified: { resource: diff.modifiedURI },
+        })),
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private _isMostRecentChat(

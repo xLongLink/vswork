@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IDisposable,
   Disposable,
@@ -153,7 +154,7 @@ export class StickyScrollController
         e.changes.forEach((change) => {
           const lineNumber = change.lineNumber;
           if (this._widgetState.startLineNumbers.includes(lineNumber)) {
-            this._renderStickyScroll(lineNumber);
+            this._renderStickyScroll(lineNumber)?.catch(onUnexpectedError);
           }
         });
       }),
@@ -163,7 +164,7 @@ export class StickyScrollController
         e.changes.forEach((change) => {
           const lineNumber = change.lineNumber;
           if (this._widgetState.startLineNumbers.includes(lineNumber)) {
-            this._renderStickyScroll(lineNumber);
+            this._renderStickyScroll(lineNumber)?.catch(onUnexpectedError);
           }
         });
       }),
@@ -487,7 +488,7 @@ export class StickyScrollController
       dom.addDisposableListener(mainWindow, dom.EventType.KEY_UP, () => {
         if (this._showEndForLine !== undefined) {
           this._showEndForLine = undefined;
-          this._renderStickyScroll();
+          this._renderStickyScroll()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -523,35 +524,37 @@ export class StickyScrollController
           new Position(range.startLineNumber, range.startColumn + 1),
           false,
           cancellationToken.token,
-        ).then((candidateDefinitions) => {
-          if (cancellationToken.token.isCancellationRequested) {
-            return;
-          }
-          if (candidateDefinitions.length !== 0) {
-            this._candidateDefinitionsLength = candidateDefinitions.length;
-            const childHTML: HTMLElement = textElement;
-            if (currentHTMLChild !== childHTML) {
-              sessionStore.clear();
-              currentHTMLChild = childHTML;
-              currentHTMLChild.style.textDecoration = "underline";
-              sessionStore.add(
-                toDisposable(() => {
-                  currentHTMLChild.style.textDecoration = "none";
-                }),
-              );
-            } else if (!currentHTMLChild) {
-              currentHTMLChild = childHTML;
-              currentHTMLChild.style.textDecoration = "underline";
-              sessionStore.add(
-                toDisposable(() => {
-                  currentHTMLChild.style.textDecoration = "none";
-                }),
-              );
+        )
+          .then((candidateDefinitions) => {
+            if (cancellationToken.token.isCancellationRequested) {
+              return;
             }
-          } else {
-            sessionStore.clear();
-          }
-        });
+            if (candidateDefinitions.length !== 0) {
+              this._candidateDefinitionsLength = candidateDefinitions.length;
+              const childHTML: HTMLElement = textElement;
+              if (currentHTMLChild !== childHTML) {
+                sessionStore.clear();
+                currentHTMLChild = childHTML;
+                currentHTMLChild.style.textDecoration = "underline";
+                sessionStore.add(
+                  toDisposable(() => {
+                    currentHTMLChild.style.textDecoration = "none";
+                  }),
+                );
+              } else if (!currentHTMLChild) {
+                currentHTMLChild = childHTML;
+                currentHTMLChild.style.textDecoration = "underline";
+                sessionStore.add(
+                  toDisposable(() => {
+                    currentHTMLChild.style.textDecoration = "none";
+                  }),
+                );
+              }
+            } else {
+              sessionStore.clear();
+            }
+          })
+          .catch(onUnexpectedError);
       }),
     );
     this._register(
@@ -584,15 +587,12 @@ export class StickyScrollController
           }
           this._revealPosition({ lineNumber: position.lineNumber, column: 1 });
         }
-        this._instaService.invokeFunction(
-          goToDefinitionWithLocation,
-          e,
-          this._editor,
-          {
+        this._instaService
+          .invokeFunction(goToDefinitionWithLocation, e, this._editor, {
             uri: this._editor.getModel().uri,
             range: this._stickyRangeProjectedOnEditor,
-          },
-        );
+          })
+          ?.catch(onUnexpectedError);
       }),
     );
   }
@@ -623,7 +623,7 @@ export class StickyScrollController
       return;
     }
     this._showEndForLine = currentEndForLineIndex;
-    this._renderStickyScroll();
+    this._renderStickyScroll()?.catch(onUnexpectedError);
   }
 
   private _toggleFoldingRegionForLine(line: number | null) {
@@ -644,14 +644,14 @@ export class StickyScrollController
       this._editor.getOption(EditorOption.lineHeight) * stickyLine.index +
       1;
     this._editor.setScrollTop(scrollTop);
-    this._renderStickyScroll(line);
+    this._renderStickyScroll(line)?.catch(onUnexpectedError);
   }
 
   private _readConfiguration() {
     const options = this._editor.getOption(EditorOption.stickyScroll);
     if (options.enabled === false) {
       this._editor.removeOverlayWidget(this._stickyScrollWidget);
-      this._resetState();
+      this._resetState()?.catch(onUnexpectedError);
       this._sessionStore.clear();
       this._enabled = false;
       return;
@@ -662,7 +662,7 @@ export class StickyScrollController
         this._editor.onDidScrollChange((e) => {
           if (e.scrollTopChanged) {
             this._showEndForLine = undefined;
-            this._renderStickyScroll();
+            this._renderStickyScroll()?.catch(onUnexpectedError);
           }
         }),
       );
@@ -675,7 +675,7 @@ export class StickyScrollController
       this._sessionStore.add(
         this._stickyLineCandidateProvider.onDidChangeStickyScroll(() => {
           this._showEndForLine = undefined;
-          this._renderStickyScroll();
+          this._renderStickyScroll()?.catch(onUnexpectedError);
         }),
       );
       this._enabled = true;
@@ -691,7 +691,7 @@ export class StickyScrollController
             }
             this._positionLineNumber = e.position.lineNumber;
             this._showEndForLine = undefined;
-            this._renderStickyScroll(0);
+            this._renderStickyScroll(0)?.catch(onUnexpectedError);
           },
         );
         this._sessionStore.add(this._cursorPositionListener);
@@ -721,7 +721,7 @@ export class StickyScrollController
       event.hasChanged(EditorOption.fontInfo) ||
       event.hasChanged(EditorOption.effectiveFullwidthCharacterWidth)
     ) {
-      this._renderStickyScroll(0);
+      this._renderStickyScroll(0)?.catch(onUnexpectedError);
     }
   }
 
@@ -743,7 +743,7 @@ export class StickyScrollController
   private _onTokensChange(event: IModelTokensChangedEvent) {
     if (this._needsUpdate(event)) {
       // Rebuilding the whole widget from line 0
-      this._renderStickyScroll(0);
+      this._renderStickyScroll(0)?.catch(onUnexpectedError);
     }
   }
 
@@ -753,13 +753,13 @@ export class StickyScrollController
     const theoreticalLines =
       layoutInfo.height / this._editor.getOption(EditorOption.lineHeight);
     this._maxStickyLines = Math.round(theoreticalLines * 0.25);
-    this._renderStickyScroll(0);
+    this._renderStickyScroll(0)?.catch(onUnexpectedError);
   }
 
   private async _renderStickyScroll(rebuildFromLine?: number): Promise<void> {
     const model = this._editor.getModel();
     if (!model || model.isTooLargeForTokenization()) {
-      this._resetState();
+      this._resetState()?.catch(onUnexpectedError);
       return;
     }
     const nextRebuildFromLine =

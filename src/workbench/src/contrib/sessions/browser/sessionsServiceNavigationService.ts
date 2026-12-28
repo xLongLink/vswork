@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IObservable } from "@vswork/core/common/observable.js";
 import { localize } from "@vswork/core/nls.js";
 import { isMobile, isWeb } from "@vswork/core/common/platform.js";
@@ -197,9 +198,9 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
     // On mobile web, the sidebar drawer covers the viewport; close it so the new session view becomes visible after
     // creation. Routes through the drawer-close command to keep the mobile nav/history stack in sync.
     if (isWeb && isMobile) {
-      this.commandService.executeCommand(
-        CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID,
-      );
+      this.commandService
+        .executeCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID)
+        ?.catch(onUnexpectedError);
     }
 
     this.sessionsService.focusActiveSession();

@@ -18,6 +18,7 @@ import {
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  onUnexpectedError,
   CancellationError,
   ErrorNoTelemetry,
   isCancellationError,
@@ -1495,7 +1496,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
           ? chatEditingService.getEditingSession(viewModel.sessionResource)
           : undefined;
         this._editingSession.set(undefined, undefined);
-        this.renderChatEditingSessionState(); // this is necessary to make sure we dispose previous buttons, etc.
+        this.renderChatEditingSessionState()?.catch(onUnexpectedError); // this is necessary to make sure we dispose previous buttons, etc.
 
         if (!session) {
           // none or for a different chat widget
@@ -1512,7 +1513,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
         r.store.add(
           session.onDidDispose(() => {
             this._editingSession.set(undefined, undefined);
-            this.renderChatEditingSessionState();
+            this.renderChatEditingSessionState()?.catch(onUnexpectedError);
           }),
         );
         r.store.add(
@@ -1522,7 +1523,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
             }
           }),
         );
-        this.renderChatEditingSessionState();
+        this.renderChatEditingSessionState()?.catch(onUnexpectedError);
       }),
     );
 
@@ -1611,7 +1612,9 @@ export class ChatWidget extends Disposable implements IChatWidget {
     this._register(
       this.chatTodoListService.onDidUpdateTodos((sessionResource) => {
         if (isEqual(this.viewModel?.sessionResource, sessionResource)) {
-          this.inputPart.renderChatTodoListWidget(sessionResource);
+          this.inputPart
+            .renderChatTodoListWidget(sessionResource)
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -2449,7 +2452,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
         this.layoutDynamicChatTreeItemMode();
       }
 
-      this.renderFollowups();
+      this.renderFollowups()?.catch(onUnexpectedError);
     }
   }
 
@@ -3015,9 +3018,13 @@ export class ChatWidget extends Disposable implements IChatWidget {
   private async renderFollowups(): Promise<void> {
     const lastItem = this.listWidget.lastItem;
     if (lastItem && isResponseVM(lastItem) && lastItem.isComplete) {
-      this.input.renderFollowups(lastItem.replyFollowups, lastItem);
+      this.input
+        .renderFollowups(lastItem.replyFollowups, lastItem)
+        ?.catch(onUnexpectedError);
     } else {
-      this.input.renderFollowups(undefined, undefined);
+      this.input
+        .renderFollowups(undefined, undefined)
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -3788,7 +3795,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
     this._register(
       this.listWidget.onDidClickFollowup((item) => {
         // is this used anymore?
-        this.acceptInput(item.message);
+        this.acceptInput(item.message)?.catch(onUnexpectedError);
       }),
     );
 
@@ -4633,7 +4640,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
         }
 
         msg += e.followup.message;
-        this.acceptInput(msg);
+        this.acceptInput(msg)?.catch(onUnexpectedError);
 
         if (!e.response) {
           // Followups can be shown by the welcome message, then there is no response associated.
@@ -4677,7 +4684,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
       input.onDidChangeCurrentChatMode(() => {
         this.renderWelcomeViewContentIfNeeded();
         this.refreshParsedInput();
-        this.renderFollowups();
+        this.renderFollowups()?.catch(onUnexpectedError);
         this.renderChatSuggestNextWidget();
       }),
     );
@@ -5135,7 +5142,9 @@ export class ChatWidget extends Disposable implements IChatWidget {
 
     this.renderChatSuggestNextWidget();
     this.updateChatInputContext();
-    this.input.renderChatTodoListWidget(this.viewModel.sessionResource);
+    this.input
+      .renderChatTodoListWidget(this.viewModel.sessionResource)
+      ?.catch(onUnexpectedError);
     if (this.viewOptions.renderArtifactsWidget !== false) {
       this.input.renderArtifactsWidget(this.viewModel.sessionResource);
     }
@@ -6548,10 +6557,9 @@ export class ChatWidget extends Disposable implements IChatWidget {
           request.shouldBeBlocked.get() ||
           request === this.viewModel.model.checkpoint
         ) {
-          this.chatService.removeRequest(
-            this.viewModel.sessionResource,
-            request.id,
-          );
+          this.chatService
+            .removeRequest(this.viewModel.sessionResource, request.id)
+            ?.catch(onUnexpectedError);
         }
       }
       this.viewModel.model.setCheckpoint(undefined);
@@ -6726,11 +6734,13 @@ export class ChatWidget extends Disposable implements IChatWidget {
 
     // visibility sync before firing events to hide the welcome view
     this.updateChatViewVisibility();
-    this.input.acceptInput(
-      options?.storeToHistory ?? isUserQuery,
-      options?.preserveFocus,
-      forkPromptSourceInput ? true : options?.preserveInput,
-    );
+    this.input
+      .acceptInput(
+        options?.storeToHistory ?? isUserQuery,
+        options?.preserveFocus,
+        forkPromptSourceInput ? true : options?.preserveInput,
+      )
+      ?.catch(onUnexpectedError);
 
     if (!options.preserveInput) {
       // A maintenance command is not the user's goal.
@@ -6759,9 +6769,9 @@ export class ChatWidget extends Disposable implements IChatWidget {
     if (forkPromptSourceInput) {
       // The silent command settles after this method returns; its success
       // callback clears the draft, and anything else retains it.
-      sent.data.responseCompletePromise.finally(() =>
-        forkPromptSourceInput.dispose(),
-      );
+      sent.data.responseCompletePromise
+        .finally(() => forkPromptSourceInput.dispose())
+        .catch(onUnexpectedError);
     }
     if (isUserQuery) {
       this.chatPetService.unlockAchievement(
@@ -6783,7 +6793,10 @@ export class ChatWidget extends Disposable implements IChatWidget {
         slashCommand: sent.data.slashCommand,
       });
     }
-    this.handleDelegationExitIfNeeded(this._lockedAgent, sent.data.agent);
+    this.handleDelegationExitIfNeeded(
+      this._lockedAgent,
+      sent.data.agent,
+    )?.catch(onUnexpectedError);
 
     // If the session was replaced (untitled -> real contributed session), swap the widget's model
     if (sent.newSessionResource) {
@@ -6793,33 +6806,37 @@ export class ChatWidget extends Disposable implements IChatWidget {
       }
     }
 
-    sent.data.responseCreatedPromise.then(() => {
-      // Only start accessibility progress once a real request/response model exists.
-      this.chatAccessibilityService.acceptRequest(submittedSessionResource);
-      sent.data.responseCompletePromise.then(() => {
-        const responses = this.viewModel?.getItems().filter(isResponseVM);
-        const lastResponse = responses?.[responses.length - 1];
-        this.chatAccessibilityService.acceptResponse(
-          lastResponse,
-          submittedSessionResource,
-          options?.isVoiceInput,
-        );
-        if (!options.preserveInput && lastResponse?.result?.nextQuestion) {
-          const { prompt, participant, command } =
-            lastResponse.result.nextQuestion;
-          const question = formatChatQuestion(
-            this.chatAgentService,
-            this.location,
-            prompt,
-            participant,
-            command,
-          );
-          if (question) {
-            this.input.setValue(question, false);
-          }
-        }
-      });
-    });
+    sent.data.responseCreatedPromise
+      .then(() => {
+        // Only start accessibility progress once a real request/response model exists.
+        this.chatAccessibilityService.acceptRequest(submittedSessionResource);
+        sent.data.responseCompletePromise
+          .then(() => {
+            const responses = this.viewModel?.getItems().filter(isResponseVM);
+            const lastResponse = responses?.[responses.length - 1];
+            this.chatAccessibilityService.acceptResponse(
+              lastResponse,
+              submittedSessionResource,
+              options?.isVoiceInput,
+            );
+            if (!options.preserveInput && lastResponse?.result?.nextQuestion) {
+              const { prompt, participant, command } =
+                lastResponse.result.nextQuestion;
+              const question = formatChatQuestion(
+                this.chatAgentService,
+                this.location,
+                prompt,
+                participant,
+                command,
+              );
+              if (question) {
+                this.input.setValue(question, false);
+              }
+            }
+          })
+          .catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
 
     return sent.data.responseCreatedPromise;
   }
@@ -6883,7 +6900,9 @@ export class ChatWidget extends Disposable implements IChatWidget {
     }
 
     if (!clearOwnedForkPromptInput) {
-      this.input.acceptInput(storeToHistory, preserveFocus);
+      this.input
+        .acceptInput(storeToHistory, preserveFocus)
+        ?.catch(onUnexpectedError);
     }
     const prompt = parsedRequest.text
       .slice(commandPart.range.endExclusive)

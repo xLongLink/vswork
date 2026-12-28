@@ -26,7 +26,10 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
@@ -225,7 +228,7 @@ class NavBar extends Disposable {
   switch(id: string): boolean {
     const action = this.actions.find((action) => action.id === id);
     if (action) {
-      action.run();
+      action.run()?.catch(onUnexpectedError);
       return true;
     }
     return false;
@@ -794,7 +797,7 @@ export class ExtensionEditor extends EditorPane {
         (this.input as ExtensionsInput).extension,
         this.template,
         !!options?.preserveFocus,
-      );
+      )?.catch(onUnexpectedError);
       return;
     }
 
@@ -1092,15 +1095,17 @@ export class ExtensionEditor extends EditorPane {
     if (id) {
       const cts = new CancellationTokenSource();
       this.contentDisposables.add(toDisposable(() => cts.dispose(true)));
-      this.open(id, extension, template, cts.token).then((activeElement) => {
-        if (cts.token.isCancellationRequested) {
-          return;
-        }
-        this.activeElement = activeElement;
-        if (focus) {
-          this.focus();
-        }
-      });
+      this.open(id, extension, template, cts.token)
+        .then((activeElement) => {
+          if (cts.token.isCancellationRequested) {
+            return;
+          }
+          this.activeElement = activeElement;
+          if (focus) {
+            this.focus();
+          }
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -1264,14 +1269,16 @@ export class ExtensionEditor extends EditorPane {
             matchesScheme(link, Schemas.https) ||
             matchesScheme(link, Schemas.mailto)
           ) {
-            this.openerService.open(link);
+            this.openerService.open(link)?.catch(onUnexpectedError);
           } else if (
             matchesScheme(link, Schemas.command) &&
             extension.type === ExtensionType.System
           ) {
-            this.openerService.open(link, {
-              allowCommands: [ShowCurrentReleaseNotesActionId],
-            });
+            this.openerService
+              .open(link, {
+                allowCommands: [ShowCurrentReleaseNotesActionId],
+              })
+              ?.catch(onUnexpectedError);
           }
         }),
       );
@@ -1890,7 +1897,8 @@ class AdditionalDetailsWidget extends Disposable {
               );
             }
           }
-        });
+        })
+        .catch(onUnexpectedError);
     }
   }
 
@@ -2107,44 +2115,48 @@ class AdditionalDetailsWidget extends Disposable {
         );
       }
     }
-    this.getCacheLocation(extension).then((cacheLocation) => {
-      if (!cacheLocation) {
-        return;
-      }
-      computeSize(cacheLocation, this.fileService).then((cacheSize) => {
-        if (!cacheSize) {
+    this.getCacheLocation(extension)
+      .then((cacheLocation) => {
+        if (!cacheLocation) {
           return;
         }
-        const element = $("div", undefined, ByteSize.formatSize(cacheSize));
-        append(
-          installInfo,
-          $(
-            ".more-info-entry",
-            undefined,
-            $(
-              "div.more-info-entry-name",
-              { title: localize("disk space used", "Cache size") },
-              localize("cache size", "Cache"),
-            ),
-            element,
-          ),
-        );
-        if (isNative && extension.location.scheme === Schemas.file) {
-          element.classList.add("link");
-          element.tabIndex = 0;
-          element.setAttribute("role", "link");
-          element.title = cacheLocation.fsPath;
-          this.disposables.add(
-            onClick(element, () =>
-              this.openerService.open(
-                cacheLocation.with({ scheme: Schemas.file }),
-                { openExternal: true },
+        computeSize(cacheLocation, this.fileService)
+          .then((cacheSize) => {
+            if (!cacheSize) {
+              return;
+            }
+            const element = $("div", undefined, ByteSize.formatSize(cacheSize));
+            append(
+              installInfo,
+              $(
+                ".more-info-entry",
+                undefined,
+                $(
+                  "div.more-info-entry-name",
+                  { title: localize("disk space used", "Cache size") },
+                  localize("cache size", "Cache"),
+                ),
+                element,
               ),
-            ),
-          );
-        }
-      });
-    });
+            );
+            if (isNative && extension.location.scheme === Schemas.file) {
+              element.classList.add("link");
+              element.tabIndex = 0;
+              element.setAttribute("role", "link");
+              element.title = cacheLocation.fsPath;
+              this.disposables.add(
+                onClick(element, () =>
+                  this.openerService.open(
+                    cacheLocation.with({ scheme: Schemas.file }),
+                    { openExternal: true },
+                  ),
+                ),
+              );
+            }
+          })
+          .catch(onUnexpectedError);
+      })
+      .catch(onUnexpectedError);
   }
 
   private async getCacheLocation(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { getZoomFactor } from "@vswork/core/browser/browser.js";
 import {
@@ -144,7 +145,9 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 
     this.tahoeOrNewer = isTahoeOrNewer(environmentService.os.release);
 
-    this.handleWindowsAlwaysOnTop(targetWindow.vscodeWindowId);
+    this.handleWindowsAlwaysOnTop(targetWindow.vscodeWindowId)?.catch(
+      onUnexpectedError,
+    );
   }
 
   private async handleWindowsAlwaysOnTop(
@@ -265,7 +268,9 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 
       this._register(
         addDisposableListener(this.appIcon, EventType.DBLCLICK, () => {
-          this.nativeHostService.closeWindow({ targetWindowId });
+          this.nativeHostService
+            .closeWindow({ targetWindowId })
+            ?.catch(onUnexpectedError);
         }),
       );
     }
@@ -286,7 +291,9 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
       );
       this._register(
         addDisposableListener(minimizeIcon, EventType.CLICK, () => {
-          this.nativeHostService.minimizeWindow({ targetWindowId });
+          this.nativeHostService
+            .minimizeWindow({ targetWindowId })
+            ?.catch(onUnexpectedError);
         }),
       );
 
@@ -324,7 +331,9 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
       );
       this._register(
         addDisposableListener(closeIcon, EventType.CLICK, () => {
-          this.nativeHostService.closeWindow({ targetWindowId });
+          this.nativeHostService
+            .closeWindow({ targetWindowId })
+            ?.catch(onUnexpectedError);
         }),
       );
 
@@ -412,11 +421,13 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
             this.element.style.backgroundColor ||
           this.cachedWindowControlStyles.fgColor !== this.element.style.color
         ) {
-          this.nativeHostService.updateWindowControls({
-            targetWindowId: getWindowId(getWindow(this.element)),
-            backgroundColor: this.element.style.backgroundColor,
-            foregroundColor: this.element.style.color,
-          });
+          this.nativeHostService
+            .updateWindowControls({
+              targetWindowId: getWindowId(getWindow(this.element)),
+              backgroundColor: this.element.style.backgroundColor,
+              foregroundColor: this.element.style.color,
+            })
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -431,10 +442,12 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
       );
       if (newHeight !== this.cachedWindowControlHeight) {
         this.cachedWindowControlHeight = newHeight;
-        this.nativeHostService.updateWindowControls({
-          targetWindowId: getWindowId(getWindow(this.element)),
-          height: newHeight,
-        });
+        this.nativeHostService
+          .updateWindowControls({
+            targetWindowId: getWindowId(getWindow(this.element)),
+            height: newHeight,
+          })
+          ?.catch(onUnexpectedError);
       }
     }
   }

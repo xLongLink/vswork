@@ -18,6 +18,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  onUnexpectedError,
   getErrorMessage,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -835,7 +836,7 @@ export class EmbeddedAgentPluginDetail extends Disposable {
         localize("pluginNoDescription", "No description provided.");
       this.descriptionEl.style.display = "";
     }
-    this.renderReadme(item, readmeRenderGeneration);
+    this.renderReadme(item, readmeRenderGeneration)?.catch(onUnexpectedError);
     this._onDidChangeContent.fire();
   }
 
@@ -1183,7 +1184,7 @@ export class EmbeddedAgentPluginDetail extends Disposable {
       disposables.add(
         DOM.addDisposableListener(link, "click", (e) => {
           e.preventDefault();
-          this.openerService.open(uri);
+          this.openerService.open(uri)?.catch(onUnexpectedError);
         }),
       );
       return link;

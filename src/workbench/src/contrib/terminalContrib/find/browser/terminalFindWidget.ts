@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { SimpleFindWidget } from "../../../codeEditor/browser/find/simpleFindWidget.js";
 import {
@@ -143,7 +144,7 @@ export class TerminalFindWidget extends SimpleFindWidget {
     );
 
     this._setupSearchEventListeners();
-    this.updateResultCount();
+    this.updateResultCount()?.catch(onUnexpectedError);
   }
 
   private _setupSearchEventListeners(): void {
@@ -182,13 +183,13 @@ export class TerminalFindWidget extends SimpleFindWidget {
         wholeWord: this._getWholeWordValue(),
         caseSensitive: this._getCaseSensitiveValue(),
         incremental: update,
-      });
+      })?.catch(onUnexpectedError);
     } else {
       this._findNextWithEvent(xterm, this.inputValue, {
         regex: this._getRegexValue(),
         wholeWord: this._getWholeWordValue(),
         caseSensitive: this._getCaseSensitiveValue(),
-      });
+      })?.catch(onUnexpectedError);
     }
   }
 
@@ -206,14 +207,16 @@ export class TerminalFindWidget extends SimpleFindWidget {
         regex: this._getRegexValue(),
         wholeWord: this._getWholeWordValue(),
         caseSensitive: this._getCaseSensitiveValue(),
-      }).then((foundMatch) => {
-        this.updateButtons(foundMatch);
-        this._register(
-          Event.once(xterm.onDidChangeSelection)(() =>
-            xterm.clearActiveSearchDecoration(),
-          ),
-        );
-      });
+      })
+        .then((foundMatch) => {
+          this.updateButtons(foundMatch);
+          this._register(
+            Event.once(xterm.onDidChangeSelection)(() =>
+              xterm.clearActiveSearchDecoration(),
+            ),
+          );
+        })
+        .catch(onUnexpectedError);
     }
     this.updateButtons(false);
 
@@ -253,9 +256,11 @@ export class TerminalFindWidget extends SimpleFindWidget {
         wholeWord: this._getWholeWordValue(),
         caseSensitive: this._getCaseSensitiveValue(),
         incremental: true,
-      }).then((foundMatch) => {
-        this.updateButtons(foundMatch);
-      });
+      })
+        .then((foundMatch) => {
+          this.updateButtons(foundMatch);
+        })
+        .catch(onUnexpectedError);
     }
     return false;
   }
@@ -294,7 +299,7 @@ export class TerminalFindWidget extends SimpleFindWidget {
         regex: this._getRegexValue(),
         wholeWord: this._getWholeWordValue(),
         caseSensitive: this._getCaseSensitiveValue(),
-      });
+      })?.catch(onUnexpectedError);
     }
   }
 

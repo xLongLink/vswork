@@ -353,19 +353,21 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
       event = Event.once(progressEmitter.event)(resolve);
     });
 
-    Promise.race([asyncResults, progressEmitterPromise]).finally(() => {
-      /* __GDPR__
+    Promise.race([asyncResults, progressEmitterPromise])
+      .finally(() => {
+        /* __GDPR__
 				"searchResultsFirstRender" : {
 					"owner": "roblourens",
 					"duration" : { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "isMeasurement": true }
 				}
 			*/
-      event?.dispose();
-      this._store.delete(progressEmitter);
-      this.telemetryService.publicLog("searchResultsFirstRender", {
-        duration: Date.now() - start,
-      });
-    });
+        event?.dispose();
+        this._store.delete(progressEmitter);
+        this.telemetryService.publicLog("searchResultsFirstRender", {
+          duration: Date.now() - start,
+        });
+      })
+      .catch(errors.onUnexpectedError);
 
     try {
       return {
@@ -506,12 +508,14 @@ export class SearchModelImpl extends Disposable implements ISearchModel {
           targetQueue.length = 0;
         }
       } else {
-        this._startStreamDelay.then(() => {
-          if (targetQueue.length) {
-            this._searchResult.add(targetQueue, searchInstanceID, ai, !ai);
-            targetQueue.length = 0;
-          }
-        });
+        this._startStreamDelay
+          .then(() => {
+            if (targetQueue.length) {
+              this._searchResult.add(targetQueue, searchInstanceID, ai, !ai);
+              targetQueue.length = 0;
+            }
+          })
+          .catch(errors.onUnexpectedError);
       }
     }
   }

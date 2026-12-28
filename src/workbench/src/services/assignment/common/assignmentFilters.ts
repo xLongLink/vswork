@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { IExperimentationFilterProvider } from "tas-client";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -162,7 +163,7 @@ export class CopilotAssignmentFilterProvider
       StorageScope.PROFILE,
     );
 
-    this.updateExtensionVersions();
+    this.updateExtensionVersions()?.catch(onUnexpectedError);
     this.updateCopilotEntitlementInfo();
     this.updateCopilotTokenInfo();
 
@@ -176,7 +177,7 @@ export class CopilotAssignmentFilterProvider
                 ExtensionIdentifier.equals(identifier, "github.copilot-chat"),
             )
           ) {
-            this.updateExtensionVersions();
+            this.updateExtensionVersions()?.catch(onUnexpectedError);
           }
         },
       ),

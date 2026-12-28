@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { ParseError, parse, getNodeType } from "@vswork/core/common/json.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
@@ -127,8 +128,11 @@ export class LanguageConfigurationFileHandler extends Disposable {
           this._extensionService
             .whenInstalledExtensionsRegistered()
             .then(() => {
-              this._loadConfigurationsForMode(languageIdentifier);
-            });
+              this._loadConfigurationsForMode(languageIdentifier)?.catch(
+                onUnexpectedError,
+              );
+            })
+            .catch(onUnexpectedError);
         },
       ),
     );
@@ -136,7 +140,7 @@ export class LanguageConfigurationFileHandler extends Disposable {
       this._languageService.onDidChange(() => {
         // reload language configurations as necessary
         for (const [languageId] of this._done) {
-          this._loadConfigurationsForMode(languageId);
+          this._loadConfigurationsForMode(languageId)?.catch(onUnexpectedError);
         }
       }),
     );

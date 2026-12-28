@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -777,7 +778,7 @@ export class AgentSessionsModel
         }
 
         for (const chatSessionType of changedChatSessionTypes) {
-          this.resolveProvider(chatSessionType, {});
+          this.resolveProvider(chatSessionType, {})?.catch(onUnexpectedError);
         }
       }),
     );

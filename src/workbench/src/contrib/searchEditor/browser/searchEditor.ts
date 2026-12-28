@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
@@ -486,9 +487,9 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
               this.searchResultEditor.setSelection(
                 Range.fromPositions(position),
               );
-              this.commandService.executeCommand(
-                "editor.action.peekDefinition",
-              );
+              this.commandService
+                .executeCommand("editor.action.peekDefinition")
+                ?.catch(onUnexpectedError);
             }
           }
         } else if (e.event.detail === 2) {
@@ -503,18 +504,20 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
               this.searchResultEditor.setSelection(
                 Range.fromPositions(position),
               );
-              this.commandService.executeCommand(
-                behaviour === "goToLocation"
-                  ? "editor.action.goToDeclaration"
-                  : "editor.action.openDeclarationToTheSide",
-              );
+              this.commandService
+                .executeCommand(
+                  behaviour === "goToLocation"
+                    ? "editor.action.goToDeclaration"
+                    : "editor.action.openDeclarationToTheSide",
+                )
+                ?.catch(onUnexpectedError);
             } else if (line.match(FILE_LINE_REGEX)) {
               this.searchResultEditor.setSelection(
                 Range.fromPositions(position),
               );
-              this.commandService.executeCommand(
-                "editor.action.peekDefinition",
-              );
+              this.commandService
+                .executeCommand("editor.action.peekDefinition")
+                ?.catch(onUnexpectedError);
             }
           }
         }
@@ -614,21 +617,21 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
     this.queryEditorWidget.searchInput?.setWholeWords(
       !this.queryEditorWidget.searchInput.getWholeWords(),
     );
-    this.triggerSearch({ resetCursor: false });
+    this.triggerSearch({ resetCursor: false })?.catch(onUnexpectedError);
   }
 
   toggleRegex() {
     this.queryEditorWidget.searchInput?.setRegex(
       !this.queryEditorWidget.searchInput.getRegex(),
     );
-    this.triggerSearch({ resetCursor: false });
+    this.triggerSearch({ resetCursor: false })?.catch(onUnexpectedError);
   }
 
   toggleCaseSensitive() {
     this.queryEditorWidget.searchInput?.setCaseSensitive(
       !this.queryEditorWidget.searchInput.getCaseSensitive(),
     );
-    this.triggerSearch({ resetCursor: false });
+    this.triggerSearch({ resetCursor: false })?.catch(onUnexpectedError);
   }
 
   toggleContextLines() {
@@ -872,11 +875,13 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
       return;
     }
 
-    this.searchHistoryDelayer.trigger(() => {
-      this.queryEditorWidget.searchInput?.onSearchSubmit();
-      this.inputPatternExcludes.onSearchSubmit();
-      this.inputPatternIncludes.onSearchSubmit();
-    });
+    this.searchHistoryDelayer
+      .trigger(() => {
+        this.queryEditorWidget.searchInput?.onSearchSubmit();
+        this.inputPatternExcludes.onSearchSubmit();
+        this.inputPatternIncludes.onSearchSubmit();
+      })
+      ?.catch(onUnexpectedError);
 
     const config = this.readConfigFromWidget();
 
@@ -1002,7 +1007,7 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
     this.reLayout();
 
     input.setDirty(!input.hasCapability(EditorInputCapabilities.Untitled));
-    input.setMatchRanges(results.matchRanges);
+    input.setMatchRanges(results.matchRanges)?.catch(onUnexpectedError);
   }
 
   private addMessage(message: TextSearchCompleteMessage) {
@@ -1182,9 +1187,13 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
 
     if (newInput.ongoingSearchOperation) {
       const existingConfig = this.readConfigFromWidget();
-      newInput.ongoingSearchOperation.then((complete) => {
-        this.onSearchComplete(complete, existingConfig, newInput);
-      });
+      newInput.ongoingSearchOperation
+        .then((complete) => {
+          this.onSearchComplete(complete, existingConfig, newInput)?.catch(
+            onUnexpectedError,
+          );
+        })
+        .catch(onUnexpectedError);
     }
   }
 

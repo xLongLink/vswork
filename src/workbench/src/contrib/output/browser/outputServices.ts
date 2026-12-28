@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -469,7 +470,7 @@ export class OutputService
       Extensions.OutputChannels,
     );
     for (const channelIdentifier of registry.getChannels()) {
-      this.onDidRegisterChannel(channelIdentifier.id);
+      this.onDidRegisterChannel(channelIdentifier.id)?.catch(onUnexpectedError);
     }
     this._register(
       registry.onDidRegisterChannel((id) => this.onDidRegisterChannel(id)),
@@ -511,12 +512,12 @@ export class OutputService
     this._register(
       this.loggerService.onDidChangeLogLevel(() => {
         this.setLevelContext();
-        this.setLevelIsDefaultContext();
+        this.setLevelIsDefaultContext()?.catch(onUnexpectedError);
       }),
     );
     this._register(
       this.defaultLogLevelsService.onDidChangeDefaultLogLevels(() => {
-        this.setLevelIsDefaultContext();
+        this.setLevelIsDefaultContext()?.catch(onUnexpectedError);
       }),
     );
 
@@ -748,7 +749,7 @@ export class OutputService
     if (this.activeChannel?.id === channel.id) {
       const channels = this.getChannelDescriptors();
       if (channels[0]) {
-        this.showChannel(channels[0].id);
+        this.showChannel(channels[0].id)?.catch(onUnexpectedError);
       }
     }
     this.channels.deleteAndDispose(channel.id);
@@ -762,7 +763,7 @@ export class OutputService
           ? this.getChannel(channels[0].id)
           : undefined;
         if (channel && this.viewsService.isViewVisible(OUTPUT_VIEW_ID)) {
-          this.showChannel(channel.id);
+          this.showChannel(channel.id)?.catch(onUnexpectedError);
         } else {
           this.setActiveChannel(undefined);
         }
@@ -836,7 +837,7 @@ export class OutputService
     this.activeOutputChannelLevelSettableContext.set(
       descriptor !== undefined && this.canSetLogLevel(descriptor),
     );
-    this.setLevelIsDefaultContext();
+    this.setLevelIsDefaultContext()?.catch(onUnexpectedError);
     this.setLevelContext();
 
     if (this.activeChannel) {

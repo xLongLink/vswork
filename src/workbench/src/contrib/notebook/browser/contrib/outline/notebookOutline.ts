@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { ToolBar } from "@vswork/core/browser/ui/toolbar/toolbar.js";
@@ -943,14 +944,14 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
       this._editor.onDidChangeModel(() => {
         this.setDataSources();
         this.setModelListeners();
-        this.computeSymbols();
+        this.computeSymbols()?.catch(onUnexpectedError);
       }),
     );
 
     // recompute symbols as document symbol providers are updated in the language features registry
     this._disposables.add(
       this._languageFeaturesService.documentSymbolProvider.onDidChange(() => {
-        this.delayedComputeSymbols();
+        this.delayedComputeSymbols()?.catch(onUnexpectedError);
       }),
     );
 
@@ -1013,7 +1014,7 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
             this._configurationService.getValue<boolean>(
               NotebookSetting.outlineShowCodeCellSymbols,
             );
-          this.computeSymbols();
+          this.computeSymbols()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1087,7 +1088,7 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
 
     // Perhaps this is the first time we're building the outline
     if (!this.entries.length) {
-      this.computeSymbols();
+      this.computeSymbols()?.catch(onUnexpectedError);
     }
 
     // recompute state when there are notebook content changes
@@ -1127,9 +1128,11 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
   private async delayedComputeSymbols() {
     this.delayerRecomputeState.cancel();
     this.delayerRecomputeActive.cancel();
-    this.delayerRecomputeSymbols.trigger(() => {
-      this.computeSymbols();
-    });
+    this.delayerRecomputeSymbols
+      .trigger(() => {
+        this.computeSymbols()?.catch(onUnexpectedError);
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private recomputeState() {
@@ -1137,18 +1140,22 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
   }
   private delayedRecomputeState() {
     this.delayerRecomputeActive.cancel(); // Active is always recomputed after a recomputing the State.
-    this.delayerRecomputeState.trigger(() => {
-      this.recomputeState();
-    });
+    this.delayerRecomputeState
+      .trigger(() => {
+        this.recomputeState();
+      })
+      ?.catch(onUnexpectedError);
   }
 
   private recomputeActive() {
     this._outlineDataSourceReference?.object?.recomputeActive();
   }
   private delayedRecomputeActive() {
-    this.delayerRecomputeActive.trigger(() => {
-      this.recomputeActive();
-    });
+    this.delayerRecomputeActive
+      .trigger(() => {
+        this.recomputeActive();
+      })
+      ?.catch(onUnexpectedError);
   }
 
   async reveal(
@@ -1180,9 +1187,13 @@ export class NotebookCellOutline implements IOutline<OutlineEntry> {
 
     if (entry.range) {
       const range = Range.lift(entry.range);
-      widget.revealRangeInCenterIfOutsideViewportAsync(entry.cell, range);
+      widget
+        .revealRangeInCenterIfOutsideViewportAsync(entry.cell, range)
+        ?.catch(onUnexpectedError);
     } else {
-      widget.revealInCenterIfOutsideViewport(entry.cell);
+      widget
+        .revealInCenterIfOutsideViewport(entry.cell)
+        ?.catch(onUnexpectedError);
     }
 
     const ids = widget.deltaCellDecorations(
@@ -1399,10 +1410,12 @@ registerAction2(
       const showMarkdownHeadersOnly = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowMarkdownHeadersOnly,
       );
-      configurationService.updateValue(
-        NotebookSetting.outlineShowMarkdownHeadersOnly,
-        !showMarkdownHeadersOnly,
-      );
+      configurationService
+        .updateValue(
+          NotebookSetting.outlineShowMarkdownHeadersOnly,
+          !showMarkdownHeadersOnly,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1433,10 +1446,9 @@ registerAction2(
       const showCodeCells = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowCodeCells,
       );
-      configurationService.updateValue(
-        NotebookSetting.outlineShowCodeCells,
-        !showCodeCells,
-      );
+      configurationService
+        .updateValue(NotebookSetting.outlineShowCodeCells, !showCodeCells)
+        ?.catch(onUnexpectedError);
     }
   },
 );
@@ -1467,10 +1479,12 @@ registerAction2(
       const showCodeCellSymbols = configurationService.getValue<boolean>(
         NotebookSetting.outlineShowCodeCellSymbols,
       );
-      configurationService.updateValue(
-        NotebookSetting.outlineShowCodeCellSymbols,
-        !showCodeCellSymbols,
-      );
+      configurationService
+        .updateValue(
+          NotebookSetting.outlineShowCodeCellSymbols,
+          !showCodeCellSymbols,
+        )
+        ?.catch(onUnexpectedError);
     }
   },
 );

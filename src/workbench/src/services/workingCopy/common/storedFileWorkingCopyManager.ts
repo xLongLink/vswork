@@ -411,13 +411,15 @@ export class StoredFileWorkingCopyManager<M extends IStoredFileWorkingCopyModel>
       workingCopy.resource,
     );
     if (queueSize <= 1) {
-      this.workingCopyResolveQueue.queueFor(workingCopy.resource, async () => {
-        try {
-          await this.reload(workingCopy);
-        } catch (error) {
-          this.logService.error(error);
-        }
-      });
+      this.workingCopyResolveQueue
+        .queueFor(workingCopy.resource, async () => {
+          try {
+            await this.reload(workingCopy);
+          } catch (error) {
+            this.logService.error(error);
+          }
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -670,7 +672,7 @@ export class StoredFileWorkingCopyManager<M extends IStoredFileWorkingCopyModel>
                 onUnexpectedError(error); // only log if the working copy is still around
               }
             }
-          })();
+          })().catch(onUnexpectedError);
         }
 
         // Sync reload: do not return until working copy reloaded

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -181,7 +182,7 @@ export class TtsPlaybackService
   closeContext(): void {
     this.stopPlayback();
     if (this._playbackCtx) {
-      this._playbackCtx.close();
+      this._playbackCtx.close()?.catch(onUnexpectedError);
       this._playbackCtx = undefined;
     }
   }

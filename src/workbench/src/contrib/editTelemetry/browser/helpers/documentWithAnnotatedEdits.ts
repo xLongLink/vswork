@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   AsyncReader,
   AsyncReaderEndOfStream,
@@ -329,7 +330,7 @@ export class CombineStreamedChanges<
 
     this._diffService = this._instantiationService.createInstance(DiffService);
     this.value = this._value = observableValue(this, _originalDoc.value.get());
-    this._restart();
+    this._restart()?.catch(onUnexpectedError);
   }
 
   private _restart(onDrained?: () => void | Promise<void>): Promise<void> {

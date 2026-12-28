@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import {
   Disposable,
@@ -303,7 +304,7 @@ export class SettingsChangeRelauncher
               "&&Reload",
             ),
         () => this.hostService.restart(),
-      );
+      )?.catch(onUnexpectedError);
     }
   }
 
@@ -389,7 +390,7 @@ export class WorkspaceChangeExtHostRelauncher
         }
 
         if (environmentService.remoteAuthority) {
-          hostService.reload(); // TODO@aeschli, workaround
+          hostService.reload()?.catch(onUnexpectedError); // TODO@aeschli, workaround
         } else if (isNative) {
           const stopped = await extensionService.stopExtensionHosts(
             localize(
@@ -398,22 +399,25 @@ export class WorkspaceChangeExtHostRelauncher
             ),
           );
           if (stopped) {
-            extensionService.startExtensionHosts();
+            extensionService.startExtensionHosts()?.catch(onUnexpectedError);
           }
         }
       }, 10),
     );
 
-    this.contextService.getCompleteWorkspace().then((workspace) => {
-      this.firstFolderResource =
-        workspace.folders.length > 0 ? workspace.folders[0].uri : undefined;
-      this.handleWorkbenchState();
-      this._register(
-        this.contextService.onDidChangeWorkbenchState(() =>
-          setTimeout(() => this.handleWorkbenchState()),
-        ),
-      );
-    });
+    this.contextService
+      .getCompleteWorkspace()
+      .then((workspace) => {
+        this.firstFolderResource =
+          workspace.folders.length > 0 ? workspace.folders[0].uri : undefined;
+        this.handleWorkbenchState();
+        this._register(
+          this.contextService.onDidChangeWorkbenchState(() =>
+            setTimeout(() => this.handleWorkbenchState()),
+          ),
+        );
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       toDisposable(() => {

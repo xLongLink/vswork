@@ -285,7 +285,9 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 
     // workbench web UI
     if (this._webClientServer) {
-      this._webClientServer.handle(req, res, parsedUrl, pathname);
+      this._webClientServer
+        .handle(req, res, parsedUrl, pathname)
+        ?.catch(onUnexpectedError);
       return;
     }
 
@@ -406,7 +408,9 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
     const rejectWebSocketConnection = (msg: string) => {
       state = State.Error;
       listener.dispose();
-      this._rejectWebSocketConnection(logPrefix, protocol, msg);
+      this._rejectWebSocketConnection(logPrefix, protocol, msg)?.catch(
+        onUnexpectedError,
+      );
     };
 
     const listener = protocol.onControlMessage((raw) => {
@@ -520,7 +524,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
           isReconnection,
           reconnectionToken,
           msg2,
-        );
+        )?.catch(onUnexpectedError);
       }
     });
   }
@@ -713,7 +717,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
       }
 
       const tunnelStartParams = <ITunnelConnectionStartParams>msg.args;
-      this._createTunnel(protocol, tunnelStartParams);
+      this._createTunnel(protocol, tunnelStartParams)?.catch(onUnexpectedError);
     } else {
       return this._rejectWebSocketConnection(
         logPrefix,
@@ -1007,90 +1011,92 @@ export async function createServer(
   const vscodeServerCodeLoadedTime: number = (<any>global)
     .vscodeServerCodeLoadedTime;
 
-  instantiationService.invokeFunction(async (accessor) => {
-    const telemetryService = accessor.get(ITelemetryService);
+  instantiationService
+    .invokeFunction(async (accessor) => {
+      const telemetryService = accessor.get(ITelemetryService);
 
-    type ServerStartClassification = {
-      owner: "alexdima";
-      comment: "The server has started up";
-      startTime: {
-        classification: "SystemMetaData";
-        purpose: "PerformanceAndHealth";
-        comment: "The time the server started at.";
+      type ServerStartClassification = {
+        owner: "alexdima";
+        comment: "The server has started up";
+        startTime: {
+          classification: "SystemMetaData";
+          purpose: "PerformanceAndHealth";
+          comment: "The time the server started at.";
+        };
+        startedTime: {
+          classification: "SystemMetaData";
+          purpose: "PerformanceAndHealth";
+          comment: "The time the server began listening for connections.";
+        };
+        codeLoadedTime: {
+          classification: "SystemMetaData";
+          purpose: "PerformanceAndHealth";
+          comment: "The time which the code loaded on the server";
+        };
+        readyTime: {
+          classification: "SystemMetaData";
+          purpose: "PerformanceAndHealth";
+          comment: "The time when the server was completely ready";
+        };
       };
-      startedTime: {
-        classification: "SystemMetaData";
-        purpose: "PerformanceAndHealth";
-        comment: "The time the server began listening for connections.";
+      type ServerStartEvent = {
+        startTime: number;
+        startedTime: number;
+        codeLoadedTime: number;
+        readyTime: number;
       };
-      codeLoadedTime: {
-        classification: "SystemMetaData";
-        purpose: "PerformanceAndHealth";
-        comment: "The time which the code loaded on the server";
-      };
-      readyTime: {
-        classification: "SystemMetaData";
-        purpose: "PerformanceAndHealth";
-        comment: "The time when the server was completely ready";
-      };
-    };
-    type ServerStartEvent = {
-      startTime: number;
-      startedTime: number;
-      codeLoadedTime: number;
-      readyTime: number;
-    };
-    telemetryService.publicLog2<ServerStartEvent, ServerStartClassification>(
-      "serverStart",
-      {
-        startTime: vscodeServerStartTime,
-        startedTime: vscodeServerListenTime,
-        codeLoadedTime: vscodeServerCodeLoadedTime,
-        readyTime: currentTime,
-      },
-    );
-
-    if (platform.isLinux) {
-      const logService = accessor.get(ILogService);
-      const releaseInfo = await getOSReleaseInfo(
-        logService.error.bind(logService),
+      telemetryService.publicLog2<ServerStartEvent, ServerStartClassification>(
+        "serverStart",
+        {
+          startTime: vscodeServerStartTime,
+          startedTime: vscodeServerListenTime,
+          codeLoadedTime: vscodeServerCodeLoadedTime,
+          readyTime: currentTime,
+        },
       );
-      if (releaseInfo) {
-        type ServerPlatformInfoClassification = {
-          platformId: {
-            classification: "SystemMetaData";
-            purpose: "FeatureInsight";
-            comment: "A string identifying the operating system without any version information.";
+
+      if (platform.isLinux) {
+        const logService = accessor.get(ILogService);
+        const releaseInfo = await getOSReleaseInfo(
+          logService.error.bind(logService),
+        );
+        if (releaseInfo) {
+          type ServerPlatformInfoClassification = {
+            platformId: {
+              classification: "SystemMetaData";
+              purpose: "FeatureInsight";
+              comment: "A string identifying the operating system without any version information.";
+            };
+            platformVersionId: {
+              classification: "SystemMetaData";
+              purpose: "FeatureInsight";
+              comment: "A string identifying the operating system version excluding any name information or release code.";
+            };
+            platformIdLike: {
+              classification: "SystemMetaData";
+              purpose: "FeatureInsight";
+              comment: "A string identifying the operating system the current OS derivate is closely related to.";
+            };
+            owner: "deepak1556";
+            comment: "Provides insight into the distro information on Linux.";
           };
-          platformVersionId: {
-            classification: "SystemMetaData";
-            purpose: "FeatureInsight";
-            comment: "A string identifying the operating system version excluding any name information or release code.";
+          type ServerPlatformInfoEvent = {
+            platformId: string;
+            platformVersionId: string | undefined;
+            platformIdLike: string | undefined;
           };
-          platformIdLike: {
-            classification: "SystemMetaData";
-            purpose: "FeatureInsight";
-            comment: "A string identifying the operating system the current OS derivate is closely related to.";
-          };
-          owner: "deepak1556";
-          comment: "Provides insight into the distro information on Linux.";
-        };
-        type ServerPlatformInfoEvent = {
-          platformId: string;
-          platformVersionId: string | undefined;
-          platformIdLike: string | undefined;
-        };
-        telemetryService.publicLog2<
-          ServerPlatformInfoEvent,
-          ServerPlatformInfoClassification
-        >("serverPlatformInfo", {
-          platformId: releaseInfo.id,
-          platformVersionId: releaseInfo.version_id,
-          platformIdLike: releaseInfo.id_like,
-        });
+          telemetryService.publicLog2<
+            ServerPlatformInfoEvent,
+            ServerPlatformInfoClassification
+          >("serverPlatformInfo", {
+            platformId: releaseInfo.id,
+            platformVersionId: releaseInfo.version_id,
+            platformIdLike: releaseInfo.id_like,
+          });
+        }
       }
-    }
-  });
+    })
+    ?.catch(onUnexpectedError);
 
   if (args["print-startup-performance"]) {
     let output = "";

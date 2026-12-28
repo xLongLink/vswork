@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChatContextKeys } from "../../../common/actions/chatContextKeys.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
@@ -520,10 +521,9 @@ export class SessionTypePickerActionItem extends ChatInputPickerActionViewItem {
       this.delegate.setActiveSessionProvider(sessionTypeItem.type);
     } else {
       // Execute command to create new session
-      this.commandService.executeCommand(
-        sessionTypeItem.commandId,
-        this.chatSessionPosition,
-      );
+      this.commandService
+        .executeCommand(sessionTypeItem.commandId, this.chatSessionPosition)
+        ?.catch(onUnexpectedError);
     }
     if (this.element) {
       this.renderLabel(this.element);

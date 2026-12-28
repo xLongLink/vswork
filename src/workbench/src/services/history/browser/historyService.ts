@@ -411,13 +411,13 @@ export class HistoryService extends Disposable implements IHistoryService {
       case 3:
         EventHelper.stop(event);
         if (isMouseDown) {
-          this.goBack();
+          this.goBack()?.catch(onUnexpectedError);
         }
         break;
       case 4:
         EventHelper.stop(event);
         if (isMouseDown) {
-          this.goForward();
+          this.goForward()?.catch(onUnexpectedError);
         }
 
         break;
@@ -582,7 +582,9 @@ export class HistoryService extends Disposable implements IHistoryService {
     }
 
     if (resource) {
-      this.workspacesService.removeRecentlyOpened([resource]);
+      this.workspacesService
+        .removeRecentlyOpened([resource])
+        ?.catch(onUnexpectedError);
     }
   }
 
@@ -2294,7 +2296,7 @@ export class HistoryService extends Disposable implements IHistoryService {
           if (!this.historyLoaded) {
             this.loadHistory();
           }
-        })();
+        })().catch(onUnexpectedError);
       }
     }
   }

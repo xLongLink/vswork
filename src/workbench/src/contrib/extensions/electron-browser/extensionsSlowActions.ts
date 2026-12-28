@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { disposableTimeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -205,9 +206,9 @@ class ReportExtensionSlowAction extends Action {
 - VS Code version: \`${this._productService.version}\`\n\n${message}`);
 
     const url = `${this.repoInfo.base}/${this.repoInfo.owner}/${this.repoInfo.repo}/issues/new/?body=${body}&title=${title}`;
-    this._openerService.open(URI.parse(url));
+    this._openerService.open(URI.parse(url))?.catch(onUnexpectedError);
 
-    this._dialogService.info(
+    await this._dialogService.info(
       localize("attach.title", "Did you attach the CPU-Profile?"),
       localize(
         "attach.msg",
@@ -246,9 +247,9 @@ class ShowExtensionSlowAction extends Action {
 
     // show issues
     const url = `${this.repoInfo.base}/${this.repoInfo.owner}/${this.repoInfo.repo}/issues?utf8=✓&q=is%3Aissue+state%3Aopen+%22Extension+causes+high+cpu+load%22`;
-    this._openerService.open(URI.parse(url));
+    this._openerService.open(URI.parse(url))?.catch(onUnexpectedError);
 
-    this._dialogService.info(
+    await this._dialogService.info(
       localize("attach.title", "Did you attach the CPU-Profile?"),
       localize(
         "attach.msg2",

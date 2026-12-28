@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -191,7 +192,7 @@ export class LanguageService extends Disposable implements ILanguageService {
       this.requestBasicLanguageFeatures(languageId);
 
       // Ensure tokenizers are created
-      TokenizationRegistry.getOrCreate(languageId);
+      TokenizationRegistry.getOrCreate(languageId)?.catch(onUnexpectedError);
 
       this._onDidRequestRichLanguageFeatures.fire(languageId);
     }

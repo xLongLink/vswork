@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   IDisposable,
@@ -849,10 +850,9 @@ export class SCMViewService implements ISCMViewService {
   }
 
   toggleSelectionMode(selectionMode: "multiple" | "single"): void {
-    this.configurationService.updateValue(
-      "scm.repositories.selectionMode",
-      selectionMode,
-    );
+    this.configurationService
+      .updateValue("scm.repositories.selectionMode", selectionMode)
+      ?.catch(onUnexpectedError);
   }
 
   focus(repository: ISCMRepository | undefined): void {

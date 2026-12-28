@@ -9,6 +9,7 @@ import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
 } from "@vswork/core/common/errors.js";
@@ -218,7 +219,7 @@ export class ExtensionManagementService
         this.onDidChangeExtensionsFromAnotherSource(e),
       ),
     );
-    this.watchForExtensionsNotInstalledBySystem();
+    this.watchForExtensionsNotInstalledBySystem()?.catch(onUnexpectedError);
   }
 
   private _targetPlatformPromise: Promise<TargetPlatform> | undefined;
@@ -445,7 +446,7 @@ export class ExtensionManagementService
       metadata,
       profileLocation,
     );
-    this.manifestCache.invalidate(profileLocation);
+    this.manifestCache.invalidate(profileLocation)?.catch(onUnexpectedError);
     this._onDidUpdateExtensionMetadata.fire({ local, profileLocation });
     return local;
   }
@@ -599,9 +600,11 @@ export class ExtensionManagementService
               token,
             )),
           );
-          promise.finally(() =>
-            this.extractingGalleryExtensions.delete(extensionKey.toString()),
-          );
+          promise
+            .finally(() =>
+              this.extractingGalleryExtensions.delete(extensionKey.toString()),
+            )
+            .catch(onUnexpectedError);
         }
         return promise;
       },
@@ -2225,7 +2228,7 @@ class InstallExtensionInProfileTask
     }
 
     if (this.source instanceof URI) {
-      this.updateMetadata(local, token);
+      this.updateMetadata(local, token)?.catch(onUnexpectedError);
     }
 
     return result;

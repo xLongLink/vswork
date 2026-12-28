@@ -195,7 +195,7 @@ export abstract class ReferencesController implements IEditorContribution {
             break;
           case "goto":
             if (peekMode) {
-              this._gotoReference(element, true);
+              this._gotoReference(element, true)?.catch(onUnexpectedError);
             } else {
               this.openReference(element, false, true);
             }
@@ -386,18 +386,20 @@ export abstract class ReferencesController implements IEditorContribution {
     }
 
     const { uri, range } = ref;
-    this._editorService.openCodeEditor(
-      {
-        resource: uri,
-        options: {
-          selection: range,
-          selectionSource: TextEditorSelectionSource.JUMP,
-          pinned,
+    this._editorService
+      .openCodeEditor(
+        {
+          resource: uri,
+          options: {
+            selection: range,
+            selectionSource: TextEditorSelectionSource.JUMP,
+            pinned,
+          },
         },
-      },
-      this._editor,
-      sideBySide,
-    );
+        this._editor,
+        sideBySide,
+      )
+      ?.catch(onUnexpectedError);
   }
 }
 
@@ -435,7 +437,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: ContextKeyExpr.or(ctxReferenceSearchVisible, PeekContext.inPeekEditor),
   handler(accessor) {
     withController(accessor, (controller) => {
-      controller.goToNextOrPreviousReference(true);
+      controller.goToNextOrPreviousReference(true)?.catch(onUnexpectedError);
     });
   },
 });
@@ -448,7 +450,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: ContextKeyExpr.or(ctxReferenceSearchVisible, PeekContext.inPeekEditor),
   handler(accessor) {
     withController(accessor, (controller) => {
-      controller.goToNextOrPreviousReference(false);
+      controller.goToNextOrPreviousReference(false)?.catch(onUnexpectedError);
     });
   },
 });

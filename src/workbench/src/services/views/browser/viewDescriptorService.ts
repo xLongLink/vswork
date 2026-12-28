@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ViewContainerLocation,
   IViewDescriptorService,
@@ -315,7 +316,8 @@ export class ViewDescriptorService
 
     this.extensionService
       .whenInstalledExtensionsRegistered()
-      .then(() => this.whenExtensionsRegistered());
+      .then(() => this.whenExtensionsRegistered())
+      .catch(onUnexpectedError);
   }
 
   private migrateToViewsCustomizationsStorage(): void {
@@ -1573,7 +1575,10 @@ export class ViewDescriptorService
             undefined,
             this.desc.id,
           );
-          accessor.get(IViewsService).openViewContainer(viewContainer.id, true);
+          accessor
+            .get(IViewsService)
+            .openViewContainer(viewContainer.id, true)
+            ?.catch(onUnexpectedError);
         }
       },
     );

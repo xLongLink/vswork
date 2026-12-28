@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import * as nls from "@vswork/core/nls.js";
@@ -172,7 +173,7 @@ export class NotebookExecutionService
     this.cancelNotebookCellHandles(
       notebook,
       Array.from(cells, (cell) => cell.handle),
-    );
+    )?.catch(onUnexpectedError);
   }
 
   private readonly cellExecutionParticipants =

@@ -311,7 +311,7 @@ export class SessionsRecentWorkspacesService
     this._register(
       toDisposable(() => this._workspaceFileRereadCancellation.dispose(true)),
     );
-    this._refreshVSCodeRecentWorkspaces();
+    this._refreshVSCodeRecentWorkspaces()?.catch(onUnexpectedError);
     this._register(
       this.workspacesService.onDidChangeRecentlyOpened(() =>
         this._refreshVSCodeRecentWorkspaces(),
@@ -666,7 +666,9 @@ export class SessionsRecentWorkspacesService
     } else {
       this._onDidChangeRecentWorkspaces.fire();
     }
-    this.workspacesService.removeRecentlyOpened([folderUri, ...vsCodeUris]);
+    this.workspacesService
+      .removeRecentlyOpened([folderUri, ...vsCodeUris])
+      ?.catch(onUnexpectedError);
     const removedWorkspaces = new Map<string, URI>();
     for (const uri of [folderUri, ...storedUris, ...vsCodeUris]) {
       removedWorkspaces.set(

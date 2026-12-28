@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -296,7 +297,9 @@ export function runCopyCells(
     );
 
     if (!containingSelection) {
-      clipboardService.writeText(targetCell.getText());
+      clipboardService
+        .writeText(targetCell.getText())
+        ?.catch(onUnexpectedError);
       notebookService.setToCopy([targetCell.model], true);
       return true;
     }
@@ -312,9 +315,9 @@ export function runCopyCells(
     return false;
   }
 
-  clipboardService.writeText(
-    selectedCells.map((cell) => cell.getText()).join("\n"),
-  );
+  clipboardService
+    .writeText(selectedCells.map((cell) => cell.getText()).join("\n"))
+    ?.catch(onUnexpectedError);
   notebookService.setToCopy(
     selectedCells.map((cell) => cell.model),
     true,
@@ -345,7 +348,9 @@ export function runCutCells(
     );
 
     if (!containingSelection) {
-      clipboardService.writeText(targetCell.getText());
+      clipboardService
+        .writeText(targetCell.getText())
+        ?.catch(onUnexpectedError);
       // delete cell
       const focus = editor.getFocus();
       const newFocus =
@@ -395,7 +400,7 @@ export function runCutCells(
   if (!containingSelection) {
     // focus is out of any selection, we should only cut this cell
     const targetCell = editor.cellAt(focus.start);
-    clipboardService.writeText(targetCell.getText());
+    clipboardService.writeText(targetCell.getText())?.catch(onUnexpectedError);
     const newFocus =
       focus.end === editor.getLength()
         ? { start: focus.start - 1, end: focus.end - 1 }
@@ -443,9 +448,9 @@ export function runCutCells(
     return false;
   }
 
-  clipboardService.writeText(
-    selectedCells.map((cell) => cell.getText()).join("\n"),
-  );
+  clipboardService
+    .writeText(selectedCells.map((cell) => cell.getText()).join("\n"))
+    ?.catch(onUnexpectedError);
   const edits: ICellEditOperation[] = selectionRanges.map((range) => ({
     editType: CellEditType.Replace,
     index: range.start,
@@ -907,7 +912,9 @@ registerAction2(
       toggleLogging();
       if (_logging) {
         const commandService = accessor.get(ICommandService);
-        commandService.executeCommand(showWindowLogActionId);
+        commandService
+          .executeCommand(showWindowLogActionId)
+          ?.catch(onUnexpectedError);
       }
     }
   },

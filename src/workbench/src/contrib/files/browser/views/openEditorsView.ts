@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/openeditors.css";
 import * as nls from "@vswork/core/nls.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
@@ -497,9 +498,11 @@ export class OpenEditorsView extends ViewPane {
             return;
           }
 
-          e.element.group.closeEditor(e.element.editor, {
-            preserveFocus: true,
-          });
+          e.element.group
+            .closeEditor(e.element.editor, {
+              preserveFocus: true,
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );
@@ -732,7 +735,7 @@ export class OpenEditorsView extends ViewPane {
       const targetGroup = options.sideBySide
         ? this.editorGroupService.sideGroup
         : element.group;
-      targetGroup.openEditor(element.editor, options);
+      targetGroup.openEditor(element.editor, options)?.catch(onUnexpectedError);
     }
   }
 
@@ -1359,13 +1362,15 @@ class OpenEditorsDragAndDrop implements IListDragAndDrop<
       }
       this.editorGroupService.activateGroup(group);
     } else {
-      this.dropHandler.handleDrop(
-        originalEvent,
-        mainWindow,
-        () => group,
-        () => group.focus(),
-        { index: targetEditorIndex },
-      );
+      this.dropHandler
+        .handleDrop(
+          originalEvent,
+          mainWindow,
+          () => group,
+          () => group.focus(),
+          { index: targetEditorIndex },
+        )
+        ?.catch(onUnexpectedError);
     }
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -147,10 +148,12 @@ export class QuickInputService extends Themable implements IQuickInputService {
       backKeybindingLabel: () => undefined,
       setContextKey: (id?: string) => this.setContextKey(id),
       linkOpenerDelegate: (content) => {
-        this.openerService.open(content, {
-          allowCommands: true,
-          fromUserGesture: true,
-        });
+        this.openerService
+          .open(content, {
+            allowCommands: true,
+            fromUserGesture: true,
+          })
+          ?.catch(onUnexpectedError);
       },
       returnFocus: () => host.focus(),
       styles: this.computeStyles(),

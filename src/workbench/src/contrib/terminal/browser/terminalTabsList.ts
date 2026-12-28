@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IListService,
   WorkbenchList,
@@ -574,7 +575,9 @@ class TerminalTabsRenderer implements IListRenderer<
         (e) => {
           e.stopImmediatePropagation();
           if (e.button === 1 /*middle*/) {
-            this._terminalService.safeDisposeTerminal(instance);
+            this._terminalService
+              .safeDisposeTerminal(instance)
+              ?.catch(onUnexpectedError);
           }
         },
       ),
@@ -686,9 +689,11 @@ class TerminalTabsRenderer implements IListRenderer<
           true,
           async () => {
             this._runForSelectionOrInstance(instance, async (e) => {
-              this._terminalService.createTerminal({
-                location: { parentTerminal: e },
-              });
+              this._terminalService
+                .createTerminal({
+                  location: { parentTerminal: e },
+                })
+                ?.catch(onUnexpectedError);
             });
           },
         ),
@@ -966,7 +971,9 @@ class TerminalTabsDragAndDrop
           } else {
             sourceInstances = [instance];
           }
-          this._terminalService.moveToTerminalView(instance);
+          this._terminalService
+            .moveToTerminalView(instance)
+            ?.catch(onUnexpectedError);
         } else if (this._primaryBackend) {
           const terminalIdentifier = parseTerminalUri(uri);
           if (terminalIdentifier.instanceId) {
@@ -998,7 +1005,9 @@ class TerminalTabsDragAndDrop
 
     if (sourceInstances === undefined) {
       if (!(data instanceof ElementsDragAndDropData)) {
-        this._handleExternalDrop(targetInstance, originalEvent);
+        this._handleExternalDrop(targetInstance, originalEvent)?.catch(
+          onUnexpectedError,
+        );
         return;
       }
 

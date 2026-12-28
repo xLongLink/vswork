@@ -464,9 +464,11 @@ export class NotebookEditorInput extends AbstractResourceEditorInput {
         this._onDidChangeDirty.fire();
       }
     } else {
-      this.editorModelReference.object.load({
-        limits: this.ensureLimits(_options),
-      });
+      this.editorModelReference.object
+        .load({
+          limits: this.ensureLimits(_options),
+        })
+        ?.catch(onUnexpectedError);
     }
 
     if (this.options._backupId) {

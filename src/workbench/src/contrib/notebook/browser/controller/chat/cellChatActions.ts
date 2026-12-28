@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -76,7 +77,9 @@ async function startChat(
       )?.[1];
       if (codeEditor) {
         codeEditor.focus();
-        commandService.executeCommand("inlineChat.start");
+        commandService
+          .executeCommand("inlineChat.start")
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -362,7 +365,7 @@ export class AcceptChangesAndRun extends EditorAction2 {
       return;
     }
 
-    ctrl.acceptSession();
+    ctrl.acceptSession()?.catch(onUnexpectedError);
     return editor.notebookEditor.executeNotebookCells(Iterable.single(cell));
   }
 }

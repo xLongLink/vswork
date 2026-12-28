@@ -53,7 +53,10 @@ import {
   EditorOpenSource,
   IEditorOptions,
 } from "@vswork/platform/editor/common/editor.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
@@ -199,7 +202,7 @@ export class EditorPanes extends Disposable {
     const editor = this._activeEditorPane?.input;
     const options = this._activeEditorPane?.options;
     if (editor?.hasCapability(EditorInputCapabilities.RequiresTrust)) {
-      this.groupView.openEditor(editor, options);
+      this.groupView.openEditor(editor, options)?.catch(onUnexpectedError);
     }
   }
 
@@ -386,9 +389,9 @@ export class EditorPanes extends Disposable {
       if (focus && this.shouldRestoreFocus(activeElement)) {
         pane.focus();
       } else if (!internalOptions?.preserveWindowOrder) {
-        this.hostService.moveTop(
-          getWindowById(this.groupView.windowId, true).window,
-        );
+        this.hostService
+          .moveTop(getWindowById(this.groupView.windowId, true).window)
+          ?.catch(onUnexpectedError);
       }
     }
 

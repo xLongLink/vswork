@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "../../../common/errors.js";
 import * as dom from "../../dom.js";
 import type { IManagedHover } from "../hover/hover.js";
 import { IHoverDelegate } from "../hover/hoverDelegate.js";
@@ -157,7 +158,9 @@ export class HighlightedLabel extends Disposable {
         ),
       );
     } else if (this.customHover) {
-      this.customHover.update(this.title);
+      Promise.resolve(this.customHover.update(this.title)).catch(
+        onUnexpectedError,
+      );
     }
 
     this.didEverRender = true;

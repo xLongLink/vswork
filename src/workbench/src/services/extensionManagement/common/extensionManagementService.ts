@@ -85,6 +85,7 @@ import {
 } from "@vswork/platform/files/common/files.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
+  onUnexpectedError,
   CancellationError,
   getErrorMessage,
 } from "@vswork/core/common/errors.js";
@@ -1642,14 +1643,16 @@ export class ExtensionManagementService
             .map((e) => e.identifier.id)
             .join(","),
         });
-        this.instantiationService.invokeFunction((accessor) =>
-          accessor
-            .get(ICommandService)
-            .executeCommand(
-              "vscode.open",
-              URI.parse("https://aka.ms/vscode-extension-security"),
-            ),
-        );
+        this.instantiationService
+          .invokeFunction((accessor) =>
+            accessor
+              .get(ICommandService)
+              .executeCommand(
+                "vscode.open",
+                URI.parse("https://aka.ms/vscode-extension-security"),
+              ),
+          )
+          ?.catch(onUnexpectedError);
         throw new CancellationError();
       },
     };
@@ -2316,7 +2319,9 @@ class WorkspaceExtensionsManagementService extends Disposable {
             events.some((e) => e.affects(extension.location)),
         );
         if (changedInvalidExtensions.length) {
-          this.checkExtensionsValidity(changedInvalidExtensions);
+          this.checkExtensionsValidity(changedInvalidExtensions)?.catch(
+            onUnexpectedError,
+          );
         }
       }),
     );

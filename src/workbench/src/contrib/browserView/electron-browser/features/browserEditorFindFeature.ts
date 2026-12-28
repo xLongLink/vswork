@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   $,
@@ -160,7 +161,7 @@ class BrowserFindWidget extends SimpleFindWidget {
           };
           this._hasFoundMatch = result.matches > 0;
           this.updateButtons(this._hasFoundMatch);
-          this.updateResultCount();
+          this.updateResultCount()?.catch(onUnexpectedError);
         }),
       );
 
@@ -191,8 +192,8 @@ class BrowserFindWidget extends SimpleFindWidget {
     this._findWidgetVisible.reset();
 
     // Stop find and clear highlights in the browser view
-    this._model?.stopFindInPage(true);
-    this._model?.focus();
+    this._model?.stopFindInPage(true)?.catch(onUnexpectedError);
+    this._model?.focus()?.catch(onUnexpectedError);
     this._lastFindResult = undefined;
     this._hasFoundMatch = false;
   }
@@ -200,28 +201,32 @@ class BrowserFindWidget extends SimpleFindWidget {
   find(previous: boolean): void {
     const value = this.inputValue;
     if (value && this._model) {
-      this._model.findInPage(value, {
-        forward: !previous,
-        recompute: false,
-        matchCase: this._getCaseSensitiveValue(),
-      });
+      this._model
+        .findInPage(value, {
+          forward: !previous,
+          recompute: false,
+          matchCase: this._getCaseSensitiveValue(),
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
   findFirst(): void {
     const value = this.inputValue;
     if (value && this._model) {
-      this._model.findInPage(value, {
-        forward: true,
-        recompute: true,
-        matchCase: this._getCaseSensitiveValue(),
-      });
+      this._model
+        .findInPage(value, {
+          forward: true,
+          recompute: true,
+          matchCase: this._getCaseSensitiveValue(),
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 
   clear(): void {
     if (this._model) {
-      this._model.stopFindInPage(false);
+      this._model.stopFindInPage(false)?.catch(onUnexpectedError);
       this._lastFindResult = undefined;
       this._hasFoundMatch = false;
     }

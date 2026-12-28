@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -712,7 +713,7 @@ class PlaywrightSession extends Disposable {
       promise.catch(() => {
         /* prevent unhandled rejection if deferred */
       });
-      deferred.settleWith(promise);
+      deferred.settleWith(promise)?.catch(onUnexpectedError);
       return promise;
     });
 

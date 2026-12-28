@@ -12,6 +12,7 @@ import { coalesce, distinct } from "@vswork/core/common/arrays.js";
 import { Promises, retry } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  onUnexpectedError,
   ExpectedError,
   setUnexpectedErrorHandler,
 } from "@vswork/core/common/errors.js";
@@ -151,7 +152,7 @@ import { LINUX_SYSTEM_POLICY_FILE_PATH } from "@vswork/core/common/policy.js";
 class CodeMain {
   main(): void {
     try {
-      this.startup();
+      this.startup()?.catch(onUnexpectedError);
     } catch (error) {
       console.error(error.message);
       app.exit(1);
@@ -882,7 +883,7 @@ class CodeMain {
       }
     }
 
-    lifecycleMainService.kill(exitCode);
+    lifecycleMainService.kill(exitCode)?.catch(onUnexpectedError);
   }
 
   private async checkInnoSetupMutex(

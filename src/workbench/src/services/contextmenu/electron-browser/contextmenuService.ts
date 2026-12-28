@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   getActionForAltMode,
   IAction,
@@ -417,7 +418,9 @@ export class NativeContextMenuService
           onHide();
 
           // Run action which will close the menu
-          this.runAction(entry, delegate, event, targetWindow);
+          this.runAction(entry, delegate, event, targetWindow)?.catch(
+            onUnexpectedError,
+          );
         },
       };
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -72,7 +73,7 @@ class RemoteBrowserViewGroup extends Disposable implements IBrowserViewGroup {
 
   override dispose(fromService = false): void {
     if (!fromService) {
-      this.groupService.destroyGroup(this.id);
+      this.groupService.destroyGroup(this.id)?.catch(onUnexpectedError);
     }
     super.dispose();
   }

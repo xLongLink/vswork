@@ -390,7 +390,7 @@ export class EditorWorker
    */
   private _getLoadedPackageDiffComputer(): IResolvedPackageDiffComputer {
     if (!this._loadedPackageDiffComputer) {
-      this._loadPackageDiffComputer();
+      this._loadPackageDiffComputer()?.catch(onUnexpectedError);
     }
     return {
       computer: this._loadedPackageDiffComputer,

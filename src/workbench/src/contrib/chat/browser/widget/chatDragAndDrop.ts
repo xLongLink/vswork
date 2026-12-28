@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DataTransfers } from "@vswork/core/browser/dnd.js";
 import {
   $,
@@ -371,7 +372,7 @@ export class ChatDragAndDrop extends Themable {
 
   private onDrop(e: DragEvent, target: HTMLElement): void {
     this.updateDropFeedback(e, target, undefined);
-    this.drop(e);
+    this.drop(e)?.catch(onUnexpectedError);
   }
 
   private async drop(e: DragEvent): Promise<void> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Sequencer } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
@@ -1629,20 +1630,22 @@ export class LanguageModelToolsConfirmationService
           i.button === viewArgsButton &&
           i.item.combinationArgs
         ) {
-          this._dialogService.prompt({
-            message: localize("combinationArguments", "Arguments"),
-            buttons: [],
-            custom: {
-              markdownDetails: [
-                {
-                  markdown: new MarkdownString().appendCodeblock(
-                    "json",
-                    i.item.combinationArgs,
-                  ),
-                },
-              ],
-            },
-          });
+          this._dialogService
+            .prompt({
+              message: localize("combinationArguments", "Arguments"),
+              buttons: [],
+              custom: {
+                markdownDetails: [
+                  {
+                    markdown: new MarkdownString().appendCodeblock(
+                      "json",
+                      i.item.combinationArgs,
+                    ),
+                  },
+                ],
+              },
+            })
+            ?.catch(onUnexpectedError);
         }
       }),
     );

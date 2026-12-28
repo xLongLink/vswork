@@ -454,7 +454,7 @@ export class ChatStatusBarEntry
 
       this.evaluateQuotaResumeState();
       this.update();
-    })();
+    })().catch(onUnexpectedError);
   }
 
   private initializeQuotaResumeState(): void {

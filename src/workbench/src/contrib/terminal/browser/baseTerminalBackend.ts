@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -137,16 +138,15 @@ export abstract class BaseTerminalBackend extends Disposable {
           );
         });
         const result = await Promise.all(resolveCalls);
-        this._ptyHostController.acceptPtyHostResolvedVariables(
-          e.requestId,
-          result,
-        );
+        this._ptyHostController
+          .acceptPtyHostResolvedVariables(e.requestId, result)
+          ?.catch(onUnexpectedError);
       }),
     );
   }
 
   restartPtyHost(): void {
-    this._ptyHostController.restartPtyHost();
+    this._ptyHostController.restartPtyHost()?.catch(onUnexpectedError);
   }
 
   protected _deserializeTerminalState(

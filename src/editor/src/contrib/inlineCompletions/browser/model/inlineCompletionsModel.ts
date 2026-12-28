@@ -6,6 +6,7 @@
 import { mapFindFirst } from "@vswork/core/common/arraysFind.js";
 import { arrayEqualsC } from "@vswork/core/common/equals.js";
 import {
+  onUnexpectedError,
   BugIndicatingError,
   onUnexpectedExternalError,
 } from "@vswork/core/common/errors.js";
@@ -277,7 +278,8 @@ export class InlineCompletionsModel extends Disposable {
           (account) => this.sku.set(skuFromAccount(account), undefined),
           this._store,
         ),
-      );
+      )
+      .catch(onUnexpectedError);
     this._register(
       defaultAccountService.onDidChangeDefaultAccount((account) =>
         this.sku.set(skuFromAccount(account), undefined),
@@ -409,7 +411,9 @@ export class InlineCompletionsModel extends Disposable {
 
             if (this._triggerCommandOnProviderChange.get()) {
               // TODO@hediet remove this and always do the else branch.
-              this.trigger(undefined, { onlyFetchInlineEdits: true });
+              this.trigger(undefined, { onlyFetchInlineEdits: true })?.catch(
+                onUnexpectedError,
+              );
               return;
             }
 
@@ -428,7 +432,7 @@ export class InlineCompletionsModel extends Disposable {
                 provider,
                 changeHint: changeHint ?? undefined,
               });
-              this.trigger(tx);
+              this.trigger(tx)?.catch(onUnexpectedError);
             });
           }),
         );
@@ -1571,7 +1575,7 @@ export class InlineCompletionsModel extends Disposable {
 
       // TODO: how can we make alternative actions to retrigger?
       if (followUpTrigger) {
-        this.trigger(undefined);
+        this.trigger(undefined)?.catch(onUnexpectedError);
       }
 
       completion.reportEndOfLife({
@@ -1678,7 +1682,7 @@ export class InlineCompletionsModel extends Disposable {
       acceptUntilIndexExclusive === ghostTextVal.length &&
       ghostText.parts.length === 1
     ) {
-      this.accept(editor);
+      this.accept(editor)?.catch(onUnexpectedError);
       return;
     }
     const partialGhostTextVal = ghostTextVal.substring(
@@ -1800,7 +1804,7 @@ export class InlineCompletionsModel extends Disposable {
     const suggestion = s.inlineSuggestion;
 
     if (!suggestion.originalTextRef.targets(this.textModel)) {
-      this.accept(this._editor);
+      this.accept(this._editor)?.catch(onUnexpectedError);
       return;
     }
 

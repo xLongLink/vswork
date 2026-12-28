@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -145,17 +146,19 @@ export class MarkerController implements IEditorContribution {
     // open related
     this._sessionDispoables.add(
       this._widget.onDidSelectRelatedInformation((related) => {
-        this._editorService.openCodeEditor(
-          {
-            resource: related.resource,
-            options: {
-              pinned: true,
-              revealIfOpened: true,
-              selection: Range.lift(related).collapseToStart(),
+        this._editorService
+          .openCodeEditor(
+            {
+              resource: related.resource,
+              options: {
+                pinned: true,
+                revealIfOpened: true,
+                selection: Range.lift(related).collapseToStart(),
+              },
             },
-          },
-          this._editor,
-        );
+            this._editor,
+          )
+          ?.catch(onUnexpectedError);
         this.close(false);
       }),
     );
@@ -226,7 +229,9 @@ export class MarkerController implements IEditorContribution {
 
       if (otherEditor) {
         MarkerController.get(otherEditor)?.close();
-        MarkerController.get(otherEditor)?.navigate(next, multiFile);
+        MarkerController.get(otherEditor)
+          ?.navigate(next, multiFile)
+          ?.catch(onUnexpectedError);
       }
     } else {
       // show in this editor

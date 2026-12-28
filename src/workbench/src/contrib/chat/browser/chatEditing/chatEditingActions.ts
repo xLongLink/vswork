@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -252,7 +253,10 @@ registerAction2(
         }
 
         const editedFile = currentEditingSession.getEntry(uri);
-        editedFile?.getEditorIntegration(pane).toggleDiff(undefined, true);
+        editedFile
+          ?.getEditorIntegration(pane)
+          .toggleDiff(undefined, true)
+          ?.catch(onUnexpectedError);
       }
     }
 

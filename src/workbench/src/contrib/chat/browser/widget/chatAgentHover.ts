@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   IHoverAction,
@@ -145,7 +146,8 @@ export class ChatAgentHover extends Disposable {
             this.domNode.classList.toggle("verifiedPublisher", true);
             this._onDidChangeContents.fire();
           }
-        });
+        })
+        .catch(onUnexpectedError);
     }
   }
 }
@@ -160,9 +162,11 @@ export function getChatAgentHoverOptions(
     run: () => {
       const agent = getAgent();
       if (agent) {
-        commandService.executeCommand(showExtensionsWithIdsCommandId, [
-          agent.extensionId.value,
-        ]);
+        commandService
+          .executeCommand(showExtensionsWithIdsCommandId, [
+            agent.extensionId.value,
+          ])
+          ?.catch(onUnexpectedError);
       }
     },
   };

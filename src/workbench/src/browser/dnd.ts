@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/dnd.css";
 import { DataTransfers, IDragAndDropData } from "@vswork/core/browser/dnd.js";
 import {
@@ -604,9 +605,11 @@ export class ResourcesDropHandler {
         .map((editor) => editor.resource),
     );
     if (externalLocalFiles.length) {
-      this.workspacesService.addRecentlyOpened(
-        externalLocalFiles.map((resource) => ({ fileUri: resource })),
-      );
+      this.workspacesService
+        .addRecentlyOpened(
+          externalLocalFiles.map((resource) => ({ fileUri: resource })),
+        )
+        ?.catch(onUnexpectedError);
     }
 
     // Open in Editor

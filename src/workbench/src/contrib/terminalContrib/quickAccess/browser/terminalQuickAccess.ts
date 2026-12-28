@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { IQuickPickSeparator } from "@vswork/platform/quickinput/common/quickInput.js";
 import {
@@ -177,13 +178,14 @@ export class TerminalQuickAccessProvider extends PickerQuickAccessProvider<IPick
         trigger: (buttonIndex) => {
           switch (buttonIndex) {
             case 0:
-              this._commandService.executeCommand(
-                TerminalCommandId.Rename,
-                terminal,
-              );
+              this._commandService
+                .executeCommand(TerminalCommandId.Rename, terminal)
+                ?.catch(onUnexpectedError);
               return TriggerAction.NO_ACTION;
             case 1:
-              this._terminalService.safeDisposeTerminal(terminal);
+              this._terminalService
+                .safeDisposeTerminal(terminal)
+                ?.catch(onUnexpectedError);
               return TriggerAction.REMOVE_ITEM;
           }
 
@@ -194,12 +196,16 @@ export class TerminalQuickAccessProvider extends PickerQuickAccessProvider<IPick
             const existingEditors = this._editorService.findEditors(
               terminal.resource,
             );
-            this._terminalEditorService.openEditor(terminal, {
-              viewColumn: existingEditors?.[0].groupId,
-            });
+            this._terminalEditorService
+              .openEditor(terminal, {
+                viewColumn: existingEditors?.[0].groupId,
+              })
+              ?.catch(onUnexpectedError);
             this._terminalEditorService.setActiveInstance(terminal);
           } else {
-            this._terminalGroupService.showPanel(!event.inBackground);
+            this._terminalGroupService
+              .showPanel(!event.inBackground)
+              ?.catch(onUnexpectedError);
             this._terminalGroupService.setActiveInstance(terminal);
           }
         },

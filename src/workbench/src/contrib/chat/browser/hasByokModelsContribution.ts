@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -76,19 +77,24 @@ export class HasByokModelsContribution
     this._restore();
     this._update();
 
-    extensionService.whenInstalledExtensionsRegistered().then(() => {
-      if (!this._store.isDisposed) {
-        this._extensionsRegistered = true;
-        this._update();
-      }
-    });
+    extensionService
+      .whenInstalledExtensionsRegistered()
+      .then(() => {
+        if (!this._store.isDisposed) {
+          this._extensionsRegistered = true;
+          this._update();
+        }
+      })
+      .catch(onUnexpectedError);
 
-    this._languageModelsConfigurationService.whenReady.then(() => {
-      if (!this._store.isDisposed) {
-        this._configurationLoaded = true;
-        this._update();
-      }
-    });
+    this._languageModelsConfigurationService.whenReady
+      .then(() => {
+        if (!this._store.isDisposed) {
+          this._configurationLoaded = true;
+          this._update();
+        }
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       Event.any(

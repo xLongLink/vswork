@@ -126,7 +126,7 @@ export class ClearNotificationAction extends Action {
   }
 
   override async run(notification: INotificationViewItem): Promise<void> {
-    this.commandService.executeCommand(CLEAR_NOTIFICATION, notification);
+    await this.commandService.executeCommand(CLEAR_NOTIFICATION, notification);
   }
 }
 
@@ -146,7 +146,7 @@ export class ClearAllNotificationsAction extends Action {
   }
 
   override async run(): Promise<void> {
-    this.commandService.executeCommand(CLEAR_ALL_NOTIFICATIONS);
+    await this.commandService.executeCommand(CLEAR_ALL_NOTIFICATIONS);
   }
 }
 
@@ -166,7 +166,7 @@ export class ToggleDoNotDisturbAction extends Action {
   }
 
   override async run(): Promise<void> {
-    this.commandService.executeCommand(TOGGLE_DO_NOT_DISTURB_MODE);
+    await this.commandService.executeCommand(TOGGLE_DO_NOT_DISTURB_MODE);
   }
 }
 
@@ -186,7 +186,9 @@ export class ToggleDoNotDisturbBySourceAction extends Action {
   }
 
   override async run(): Promise<void> {
-    this.commandService.executeCommand(TOGGLE_DO_NOT_DISTURB_MODE_BY_SOURCE);
+    await this.commandService.executeCommand(
+      TOGGLE_DO_NOT_DISTURB_MODE_BY_SOURCE,
+    );
   }
 }
 
@@ -230,7 +232,7 @@ export class HideNotificationsCenterAction extends Action {
   }
 
   override async run(): Promise<void> {
-    this.commandService.executeCommand(HIDE_NOTIFICATIONS_CENTER);
+    await this.commandService.executeCommand(HIDE_NOTIFICATIONS_CENTER);
   }
 }
 
@@ -247,7 +249,7 @@ export class ExpandNotificationAction extends Action {
   }
 
   override async run(notification: INotificationViewItem): Promise<void> {
-    this.commandService.executeCommand(EXPAND_NOTIFICATION, notification);
+    await this.commandService.executeCommand(EXPAND_NOTIFICATION, notification);
   }
 }
 
@@ -267,7 +269,10 @@ export class CollapseNotificationAction extends Action {
   }
 
   override async run(notification: INotificationViewItem): Promise<void> {
-    this.commandService.executeCommand(COLLAPSE_NOTIFICATION, notification);
+    await this.commandService.executeCommand(
+      COLLAPSE_NOTIFICATION,
+      notification,
+    );
   }
 }
 

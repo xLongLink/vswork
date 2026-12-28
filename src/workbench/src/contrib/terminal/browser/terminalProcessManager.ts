@@ -101,7 +101,10 @@ import { mainWindow } from "@vswork/core/browser/window.js";
 import { shouldUseEnvironmentVariableCollection } from "@vswork/platform/terminal/common/terminalEnvironment.js";
 import { TerminalContribSettingId } from "../terminalContribExports.js";
 import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import type { MaybePromise } from "@vswork/core/common/async.js";
 import { isString } from "@vswork/core/common/types.js";
 import { IHostService } from "../../../services/host/browser/host.js";
@@ -644,7 +647,7 @@ export class TerminalProcessManager
     this._setProcessState(ProcessState.Launching);
 
     // Before start() so the shell's first GetConsoleWindow() already has its owner
-    this._updateProcessParentWindow();
+    this._updateProcessParentWindow()?.catch(onUnexpectedError);
 
     // Add any capabilities inherent to the backend
     if (
@@ -731,11 +734,14 @@ export class TerminalProcessManager
 
     // Report the latency to the pty host when idle
     runWhenWindowIdle(getActiveWindow(), () => {
-      this.backend?.getLatency().then((measurements) => {
-        this._logService.info(
-          `Latency measurements for ${this.remoteAuthority ?? "local"} backend\n${measurements.map((e) => `${e.label}: ${e.latency.toFixed(2)}ms`).join("\n")}`,
-        );
-      });
+      this.backend
+        ?.getLatency()
+        .then((measurements) => {
+          this._logService.info(
+            `Latency measurements for ${this.remoteAuthority ?? "local"} backend\n${measurements.map((e) => `${e.label}: ${e.latency.toFixed(2)}ms`).join("\n")}`,
+          );
+        })
+        ?.catch(onUnexpectedError);
     });
 
     return undefined;
@@ -1179,7 +1185,7 @@ export class TerminalProcessManager
     await this.ptyProcessReady;
     this._dataFilter.disableSeamlessRelaunch();
     this._hasWrittenData = true;
-    this._process?.processBinary(data);
+    this._process?.processBinary(data)?.catch(onUnexpectedError);
   }
 
   get initialCwd(): string {
@@ -1266,7 +1272,7 @@ export class TerminalProcessManager
   }
 
   async clearBuffer(): Promise<void> {
-    this._process?.clearBuffer?.();
+    Promise.resolve(this._process?.clearBuffer?.()).catch(onUnexpectedError);
   }
 
   async setParentWindow(windowId: number): Promise<void> {

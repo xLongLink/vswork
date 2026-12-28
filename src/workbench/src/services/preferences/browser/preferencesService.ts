@@ -3,7 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { parse } from "@vswork/core/common/json.js";
 import {
@@ -500,7 +503,7 @@ export class PreferencesService
         target: ConfigurationTarget.USER_REMOTE,
       };
 
-      this.open(environment.settingsPath, options);
+      this.open(environment.settingsPath, options)?.catch(onUnexpectedError);
     }
     return undefined;
   }
@@ -1169,7 +1172,7 @@ export class PreferencesService
     const settingInfo = uri.path.split("/").filter((part) => !!part);
     const settingId = settingInfo.length > 0 ? settingInfo[0] : undefined;
     if (!settingId) {
-      this.openSettings();
+      this.openSettings()?.catch(onUnexpectedError);
       return true;
     }
 
@@ -1189,7 +1192,7 @@ export class PreferencesService
       openSettingsOptions.query = settingId;
     }
 
-    this.openSettings(openSettingsOptions);
+    this.openSettings(openSettingsOptions)?.catch(onUnexpectedError);
     return true;
   }
 

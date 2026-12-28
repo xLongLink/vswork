@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import Severity from "@vswork/core/common/severity.js";
 import { dispose, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -114,7 +115,7 @@ export class TerminalEditorInput
       this._copyLaunchConfig || {},
       TerminalLocation.Editor,
     );
-    instance.focusWhenReady();
+    instance.focusWhenReady()?.catch(onUnexpectedError);
     this._copyLaunchConfig = undefined;
     return this._instantiationService.createInstance(
       TerminalEditorInput,
@@ -269,7 +270,9 @@ export class TerminalEditorInput
             TerminalSettingId.EnablePersistentSessions,
           ) && e.reason === ShutdownReason.RELOAD;
         if (shouldPersistTerminals && instance.shouldPersist) {
-          instance.detachProcessAndDispose(TerminalExitReason.Shutdown);
+          instance
+            .detachProcessAndDispose(TerminalExitReason.Shutdown)
+            ?.catch(onUnexpectedError);
         } else {
           instance.dispose(TerminalExitReason.Shutdown);
         }

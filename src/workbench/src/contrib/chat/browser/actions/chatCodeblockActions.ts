@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveElement, isHTMLElement } from "@vswork/core/browser/dom.js";
 import { AsyncIterableProducer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -760,14 +761,16 @@ export function registerChatCodeBlockActions(): DisposableStore {
             const existingEditors = editorService.findEditors(
               terminal.resource,
             );
-            terminalEditorService.openEditor(terminal, {
-              viewColumn: existingEditors?.[0].groupId,
-            });
+            terminalEditorService
+              .openEditor(terminal, {
+                viewColumn: existingEditors?.[0].groupId,
+              })
+              ?.catch(onUnexpectedError);
           } else {
             await terminalGroupService.showPanel(true);
           }
 
-          terminal.runCommand(context.code, false);
+          terminal.runCommand(context.code, false)?.catch(onUnexpectedError);
 
           if (isResponseVM(context.element)) {
             chatService.notifyUserAction({
@@ -1019,13 +1022,15 @@ export function registerChatCodeCompareBlockActions() {
           editorToApply.revealLineInCenterIfOutsideViewport(
             firstEdit.range.startLineNumber,
           );
-          instaService.invokeFunction(
-            reviewEdits,
-            editorToApply,
-            textEdits,
-            CancellationToken.None,
-            undefined,
-          );
+          instaService
+            .invokeFunction(
+              reviewEdits,
+              editorToApply,
+              textEdits,
+              CancellationToken.None,
+              undefined,
+            )
+            ?.catch(onUnexpectedError);
           response.setEditApplied(item, 1);
           return true;
         }

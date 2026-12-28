@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
   Gesture,
@@ -1112,11 +1113,13 @@ export class SessionTypePicker extends Disposable {
       this._onDidChangeSelectedPick.fire(this._picked);
       if (peerChatHarness) {
         // The peer chat's harness is the source of truth: show it again once it is switched (or not).
-        this._options!.peerChat!.selectHarness(peerChatHarness).finally(() => {
-          if (!this._store.isDisposed) {
-            this._recompute();
-          }
-        });
+        this._options!.peerChat!.selectHarness(peerChatHarness)
+          .finally(() => {
+            if (!this._store.isDisposed) {
+              this._recompute();
+            }
+          })
+          .catch(onUnexpectedError);
       }
     }
   }

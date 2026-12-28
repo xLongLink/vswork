@@ -43,7 +43,10 @@ import {
   IAuthenticationProviderSessionOptions,
 } from "../common/authentication.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 
@@ -765,7 +768,7 @@ export class AuthenticationMcpService
           mcpServerId,
           mcpServerName,
           scopes,
-        );
+        )?.catch(onUnexpectedError);
       },
     });
 

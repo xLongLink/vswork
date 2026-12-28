@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { tmpdir } from "os";
 import { Queue } from "@vswork/core/common/async.js";
@@ -74,20 +75,24 @@ export async function readFromStdin(
 
   process.stdin.on("data", (chunk) => {
     const chunkStr = decoder.write(chunk);
-    appendFileQueue.queue(() => fs.promises.appendFile(targetPath, chunkStr));
+    appendFileQueue
+      .queue(() => fs.promises.appendFile(targetPath, chunkStr))
+      ?.catch(onUnexpectedError);
   });
 
   process.stdin.on("end", () => {
     const end = decoder.end();
 
-    appendFileQueue.queue(async () => {
-      try {
-        if (typeof end === "string") {
-          await fs.promises.appendFile(targetPath, end);
+    appendFileQueue
+      .queue(async () => {
+        try {
+          if (typeof end === "string") {
+            await fs.promises.appendFile(targetPath, end);
+          }
+        } finally {
+          onEnd?.();
         }
-      } finally {
-        onEnd?.();
-      }
-    });
+      })
+      ?.catch(onUnexpectedError);
   });
 }

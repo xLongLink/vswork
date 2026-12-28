@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { fromNow } from "@vswork/core/common/date.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -192,12 +193,14 @@ class ManageTrustedMcpServersForAccountActionImpl {
       );
 
     if (!agentHostServers.length && !workbenchServers.length) {
-      this._dialogService.info(
-        localize(
-          "noTrustedMcpServers",
-          "This account has not been used by any MCP servers.",
-        ),
-      );
+      this._dialogService
+        .info(
+          localize(
+            "noTrustedMcpServers",
+            "This account has not been used by any MCP servers.",
+          ),
+        )
+        ?.catch(onUnexpectedError);
       return [];
     }
 

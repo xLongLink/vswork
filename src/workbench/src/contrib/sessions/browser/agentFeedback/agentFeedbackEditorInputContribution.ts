@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import "./media/agentFeedbackEditorInput.css";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -1177,19 +1180,21 @@ export class AgentFeedbackEditorInputContribution
 
     const sessionResource = this._sessionResource;
     this._hideAndRefocusEditor();
-    this._agentFeedbackService.addFeedbackAndSubmit(
-      sessionResource,
-      model.uri,
-      range,
-      text,
-      undefined,
-      createAgentFeedbackContext(
-        this._editor,
-        this._codeEditorService,
+    this._agentFeedbackService
+      .addFeedbackAndSubmit(
+        sessionResource,
         model.uri,
         range,
-      ),
-    );
+        text,
+        undefined,
+        createAgentFeedbackContext(
+          this._editor,
+          this._codeEditorService,
+          model.uri,
+          range,
+        ),
+      )
+      ?.catch(onUnexpectedError);
   }
 
   private _updatePosition(): void {

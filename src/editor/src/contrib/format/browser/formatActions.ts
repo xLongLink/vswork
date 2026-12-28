@@ -188,16 +188,16 @@ export class FormatOnType implements IEditorContribution {
           return;
         }
         if (isNonEmptyArray(edits)) {
-          this._accessibilitySignalService.playSignal(
-            AccessibilitySignal.format,
-            { userGesture: false },
-          );
+          this._accessibilitySignalService
+            .playSignal(AccessibilitySignal.format, { userGesture: false })
+            ?.catch(onUnexpectedError);
           FormattingEdit.execute(this._editor, edits, true);
         }
       })
       .finally(() => {
         this._sessionDisposables.delete(disposables);
-      });
+      })
+      .catch(onUnexpectedError);
   }
 }
 

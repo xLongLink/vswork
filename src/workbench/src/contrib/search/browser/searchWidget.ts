@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -649,9 +650,9 @@ export class SearchWidget extends Widget {
 
     this._register(
       this.onReplaceValueChanged(() => {
-        this._replaceHistoryDelayer.trigger(() =>
-          this.replaceInput?.inputBox.addToHistory(),
-        );
+        this._replaceHistoryDelayer
+          .trigger(() => this.replaceInput?.inputBox.addToHistory())
+          ?.catch(onUnexpectedError);
       }),
     );
 
@@ -953,7 +954,7 @@ export class SearchWidget extends Widget {
             true,
             this.searchConfiguration.searchOnTypeDebouncePeriod *
               delayMultiplier,
-          );
+          )?.catch(onUnexpectedError);
         } catch {
           // pass
         }
@@ -961,7 +962,7 @@ export class SearchWidget extends Widget {
         this.submitSearch(
           true,
           this.searchConfiguration.searchOnTypeDebouncePeriod,
-        );
+        )?.catch(onUnexpectedError);
       }
     }
   }
@@ -974,7 +975,7 @@ export class SearchWidget extends Widget {
 
     if (keyboardEvent.equals(KeyCode.Enter)) {
       this.searchInput?.onSearchSubmit();
-      this.submitSearch();
+      this.submitSearch()?.catch(onUnexpectedError);
       keyboardEvent.preventDefault();
     } else if (keyboardEvent.equals(KeyCode.Escape)) {
       this._onSearchCancel.fire({ focus: true });
@@ -1055,7 +1056,7 @@ export class SearchWidget extends Widget {
     }
 
     if (keyboardEvent.equals(KeyCode.Enter)) {
-      this.submitSearch();
+      this.submitSearch()?.catch(onUnexpectedError);
       keyboardEvent.preventDefault();
     } else if (keyboardEvent.equals(KeyCode.Tab)) {
       this.searchInput?.focusOnCaseSensitive();
@@ -1145,7 +1146,9 @@ export function registerContributions() {
       if (isSearchViewFocused(viewsService)) {
         const searchView = getSearchView(viewsService);
         if (searchView) {
-          new ReplaceAllAction(searchView.searchAndReplaceWidget).run();
+          new ReplaceAllAction(searchView.searchAndReplaceWidget)
+            .run()
+            ?.catch(onUnexpectedError);
         }
       }
     },

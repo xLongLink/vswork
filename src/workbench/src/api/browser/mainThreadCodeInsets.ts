@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { isEqual } from "@vswork/core/common/resources.js";
@@ -165,7 +166,7 @@ export class MainThreadEditorInsets implements MainThreadEditorInsetsShape {
 
   async $postMessage(handle: number, value: unknown): Promise<boolean> {
     const inset = this.getInset(handle);
-    inset.webview.postMessage(value);
+    inset.webview.postMessage(value)?.catch(onUnexpectedError);
     return true;
   }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/progressService.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -235,13 +236,15 @@ export class ProgressService extends Disposable implements IProgressService {
       this.updateWindowProgress();
 
       // show progress for at least 150ms
-      Promise.all([timeout(150), promise]).finally(() => {
-        const idx = this.windowProgressStack.indexOf(task);
-        if (idx !== -1) {
-          this.windowProgressStack.splice(idx, 1);
-        }
-        this.updateWindowProgress();
-      });
+      Promise.all([timeout(150), promise])
+        .finally(() => {
+          const idx = this.windowProgressStack.indexOf(task);
+          if (idx !== -1) {
+            this.windowProgressStack.splice(idx, 1);
+          }
+          this.updateWindowProgress();
+        })
+        .catch(onUnexpectedError);
     }, 150);
 
     // cancel delay if promise finishes below 150ms
@@ -357,9 +360,11 @@ export class ProgressService extends Disposable implements IProgressService {
 
         this.promise = callback(this);
 
-        this.promise.finally(() => {
-          this.dispose();
-        });
+        this.promise
+          .finally(() => {
+            this.dispose();
+          })
+          .catch(onUnexpectedError);
       }
 
       report(step: IProgressStep): void {
@@ -418,7 +423,9 @@ export class ProgressService extends Disposable implements IProgressService {
           const onDidReportListener = progressStateModel.onDidReport((step) =>
             reportProgress(step),
           );
-          promise.p.finally(() => onDidReportListener.dispose());
+          promise.p
+            .finally(() => onDidReportListener.dispose())
+            .catch(onUnexpectedError);
 
           // When the progress model gets disposed, we are done as well
           Event.once(progressStateModel.onWillDispose)(() =>
@@ -427,7 +434,7 @@ export class ProgressService extends Disposable implements IProgressService {
 
           return promise.p;
         },
-      );
+      )?.catch(onUnexpectedError);
 
       // Dispose means completing our promise
       return toDisposable(() => promise.complete());
@@ -622,7 +629,7 @@ export class ProgressService extends Disposable implements IProgressService {
         clearTimeout(notificationTimeout);
         notificationHandle?.close();
       }
-    })();
+    })().catch(onUnexpectedError);
 
     return progressStateModel.promise;
   }
@@ -700,10 +707,12 @@ export class ProgressService extends Disposable implements IProgressService {
         },
       };
     }, options.delay || 300);
-    promise.finally(() => {
-      clearTimeout(delayHandle);
-      dispose(activityProgress);
-    });
+    promise
+      .finally(() => {
+        clearTimeout(delayHandle);
+        dispose(activityProgress);
+      })
+      .catch(onUnexpectedError);
   }
 
   private withCompositeProgress<P extends Promise<R>, R = unknown>(
@@ -747,7 +756,9 @@ export class ProgressService extends Disposable implements IProgressService {
       // Infinite
       else {
         discreteProgressRunner?.done();
-        progressIndicator.showWhile(promise, options.delay);
+        progressIndicator
+          .showWhile(promise, options.delay)
+          ?.catch(onUnexpectedError);
       }
 
       return discreteProgressRunner;
@@ -819,18 +830,21 @@ export class ProgressService extends Disposable implements IProgressService {
 
       disposables.add(dialog);
 
-      dialog.show().then((dialogResult) => {
-        // The dialog may close as a result of disposing it after the
-        // task has completed. In that case, we do not want to trigger
-        // the `onDidCancel` callback.
-        // However, if the task is still running, this means that the
-        // user has clicked the cancel button and we want to trigger
-        // the `onDidCancel` callback.
-        if (!taskCompleted) {
-          onDidCancel?.(dialogResult.button);
-        }
-        dispose(dialog);
-      });
+      dialog
+        .show()
+        .then((dialogResult) => {
+          // The dialog may close as a result of disposing it after the
+          // task has completed. In that case, we do not want to trigger
+          // the `onDidCancel` callback.
+          // However, if the task is still running, this means that the
+          // user has clicked the cancel button and we want to trigger
+          // the `onDidCancel` callback.
+          if (!taskCompleted) {
+            onDidCancel?.(dialogResult.button);
+          }
+          dispose(dialog);
+        })
+        .catch(onUnexpectedError);
 
       return dialog;
     };
@@ -868,10 +882,12 @@ export class ProgressService extends Disposable implements IProgressService {
       },
     });
 
-    promise.finally(() => {
-      taskCompleted = true;
-      dispose(disposables);
-    });
+    promise
+      .finally(() => {
+        taskCompleted = true;
+        dispose(disposables);
+      })
+      .catch(onUnexpectedError);
 
     if (options.title) {
       updateDialog(options.title);

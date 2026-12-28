@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { getActiveWindow } from "@vswork/core/browser/dom.js";
-import { BugIndicatingError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  BugIndicatingError,
+} from "@vswork/core/common/errors.js";
 import { autorun, runOnChange } from "@vswork/core/common/observable.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
@@ -118,7 +121,7 @@ export class ViewLinesGpu
       }),
     );
 
-    this.initWebgpu();
+    this.initWebgpu()?.catch(onUnexpectedError);
   }
 
   async initWebgpu() {

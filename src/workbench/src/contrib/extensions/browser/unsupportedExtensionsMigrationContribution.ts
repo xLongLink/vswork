@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IExtensionGalleryService,
   IGlobalExtensionEnablementService,
@@ -36,7 +37,7 @@ export class UnsupportedExtensionsMigrationContrib implements IWorkbenchContribu
         extensionStorageService,
         extensionEnablementService,
         logService,
-      );
+      )?.catch(onUnexpectedError);
     }
     if (extensionManagementServerService.webExtensionManagementServer) {
       migrateUnsupportedExtensions(
@@ -47,7 +48,7 @@ export class UnsupportedExtensionsMigrationContrib implements IWorkbenchContribu
         extensionStorageService,
         extensionEnablementService,
         logService,
-      );
+      )?.catch(onUnexpectedError);
     }
   }
 }

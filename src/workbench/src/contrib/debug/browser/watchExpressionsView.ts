@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IDragAndDropData } from "@vswork/core/browser/dnd.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IHighlight } from "@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js";
@@ -160,7 +161,7 @@ export class WatchExpressionsView
     this.watchExpressionsUpdatedScheduler = this._register(
       new RunOnceScheduler(() => {
         this.needsRefresh = false;
-        this.tree.updateChildren();
+        this.tree.updateChildren()?.catch(onUnexpectedError);
       }, 50),
     );
     this.watchExpressionsExist =
@@ -229,7 +230,7 @@ export class WatchExpressionsView
       },
     );
     this._register(this.tree);
-    this.tree.setInput(this.debugService);
+    this.tree.setInput(this.debugService)?.catch(onUnexpectedError);
     CONTEXT_WATCH_EXPRESSIONS_FOCUSED.bindTo(this.tree.contextKeyService);
 
     this._register(
@@ -275,7 +276,7 @@ export class WatchExpressionsView
     this._register(
       this.debugService.getViewModel().onWillUpdateViews(() => {
         if (!ignoreViewUpdates) {
-          this.tree.updateChildren();
+          this.tree.updateChildren()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -1008,7 +1009,7 @@ registerAction2(
         value = view.treeSelection.at(-1);
       }
       if (value) {
-        clipboardService.writeText(value.name);
+        clipboardService.writeText(value.name)?.catch(onUnexpectedError);
       }
     }
   },
@@ -1039,7 +1040,7 @@ registerAction2(
       const debugService = accessor.get(IDebugService);
       const watches = debugService.getModel().getWatchExpressions();
       const lines = watches.map((w) => `${w.name}: ${w.value}`);
-      clipboardService.writeText(lines.join("\n"));
+      clipboardService.writeText(lines.join("\n"))?.catch(onUnexpectedError);
     }
   },
 );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -738,7 +739,7 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
       }
     }
 
-    inputStorage.setPlainText(inputs);
+    inputStorage.setPlainText(inputs)?.catch(onUnexpectedError);
     await inputStorage.setSecrets(secrets);
     this._onDidChangeInputs.fire();
   }

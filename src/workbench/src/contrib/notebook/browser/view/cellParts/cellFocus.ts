@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { INotebookEditor } from "../../notebookBrowser.js";
 import { CellContentPart } from "../cellPart.js";
@@ -36,7 +37,9 @@ export class CellFocusPart extends CellContentPart {
             this.currentCell &&
             (this.currentCell as CodeCellViewModel).outputsViewModels.length
           ) {
-            notebookEditor.focusNotebookCell(this.currentCell, "output");
+            notebookEditor
+              .focusNotebookCell(this.currentCell, "output")
+              ?.catch(onUnexpectedError);
           }
         }),
       );

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as cp from "child_process";
 import { memoize } from "@vswork/core/common/decorators.js";
 import { FileAccess } from "@vswork/core/common/network.js";
@@ -324,51 +325,53 @@ export class LinuxExternalTerminalService
       : LinuxExternalTerminalService.getDefaultTerminalLinuxReady();
 
     return new Promise<number | undefined>((resolve, reject) => {
-      execPromise.then((exec) => {
-        const basename = path.basename(exec).toLowerCase();
-        if (basename === "ghostty") {
-          const ghosttyArgs: string[] = [];
-          if (dir) {
-            ghosttyArgs.push(`--working-directory=${dir}`);
+      execPromise
+        .then((exec) => {
+          const basename = path.basename(exec).toLowerCase();
+          if (basename === "ghostty") {
+            const ghosttyArgs: string[] = [];
+            if (dir) {
+              ghosttyArgs.push(`--working-directory=${dir}`);
+            }
+            ghosttyArgs.push("--wait-after-command=true");
+            if (args.length) {
+              ghosttyArgs.push("-e", ...args);
+            }
+            LinuxExternalTerminalService.spawnTerminalWithEnv(
+              exec,
+              ghosttyArgs,
+              dir,
+              envVars,
+              resolve,
+              reject,
+            );
+            return;
           }
-          ghosttyArgs.push("--wait-after-command=true");
-          if (args.length) {
-            ghosttyArgs.push("-e", ...args);
+
+          const termArgs: string[] = [];
+          //termArgs.push('--title');
+          //termArgs.push(`"${TERMINAL_TITLE}"`);
+          if (exec.indexOf("gnome-terminal") >= 0) {
+            termArgs.push("-x");
+          } else {
+            termArgs.push("-e");
           }
+          termArgs.push("bash");
+          termArgs.push("-c");
+
+          const bashCommand = `${quote(args)}; echo; read -p "${LinuxExternalTerminalService.WAIT_MESSAGE}" -n1;`;
+          termArgs.push(`''${bashCommand}''`); // wrapping argument in two sets of ' because node is so "friendly" that it removes one set...
+
           LinuxExternalTerminalService.spawnTerminalWithEnv(
             exec,
-            ghosttyArgs,
+            termArgs,
             dir,
             envVars,
             resolve,
             reject,
           );
-          return;
-        }
-
-        const termArgs: string[] = [];
-        //termArgs.push('--title');
-        //termArgs.push(`"${TERMINAL_TITLE}"`);
-        if (exec.indexOf("gnome-terminal") >= 0) {
-          termArgs.push("-x");
-        } else {
-          termArgs.push("-e");
-        }
-        termArgs.push("bash");
-        termArgs.push("-c");
-
-        const bashCommand = `${quote(args)}; echo; read -p "${LinuxExternalTerminalService.WAIT_MESSAGE}" -n1;`;
-        termArgs.push(`''${bashCommand}''`); // wrapping argument in two sets of ' because node is so "friendly" that it removes one set...
-
-        LinuxExternalTerminalService.spawnTerminalWithEnv(
-          exec,
-          termArgs,
-          dir,
-          envVars,
-          resolve,
-          reject,
-        );
-      });
+        })
+        .catch(onUnexpectedError);
     });
   }
 
@@ -438,15 +441,17 @@ export class LinuxExternalTerminalService
       : LinuxExternalTerminalService.getDefaultTerminalLinuxReady();
 
     return new Promise<void>((c, e) => {
-      execPromise.then((exec) => {
-        const env = getSanitizedEnvironment(process);
-        const basename = path.basename(exec).toLowerCase();
-        const args =
-          basename === "ghostty" && cwd ? [`--working-directory=${cwd}`] : [];
-        const child = spawner.spawn(exec, args, { cwd, env });
-        child.on("error", e);
-        child.on("exit", () => c());
-      });
+      execPromise
+        .then((exec) => {
+          const env = getSanitizedEnvironment(process);
+          const basename = path.basename(exec).toLowerCase();
+          const args =
+            basename === "ghostty" && cwd ? [`--working-directory=${cwd}`] : [];
+          const child = spawner.spawn(exec, args, { cwd, env });
+          child.on("error", e);
+          child.on("exit", () => c());
+        })
+        .catch(onUnexpectedError);
     });
   }
 }

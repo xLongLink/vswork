@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -134,11 +135,14 @@ export class WebviewViewService
 
     const pending = this._awaitingRevival.get(viewType);
     if (pending) {
-      resolver.resolve(pending.webview, CancellationToken.None).then(() => {
-        this._awaitingRevival.delete(viewType);
-        pending.subscription.dispose();
-        pending.resolve();
-      });
+      resolver
+        .resolve(pending.webview, CancellationToken.None)
+        .then(() => {
+          this._awaitingRevival.delete(viewType);
+          pending.subscription.dispose();
+          pending.resolve();
+        })
+        .catch(onUnexpectedError);
     }
 
     return toDisposable(() => {

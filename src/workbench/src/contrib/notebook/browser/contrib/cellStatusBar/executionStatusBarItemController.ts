@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   disposableTimeout,
   RunOnceScheduler,
@@ -177,14 +178,14 @@ class ExecutionStateCellStatusBarItem extends Disposable {
   ) {
     super();
 
-    this._update();
+    this._update()?.catch(onUnexpectedError);
     this._register(
       this._executionStateService.onDidChangeExecution((e) => {
         if (
           e.type === NotebookExecutionType.cell &&
           e.affectsCell(this._cell.uri)
         ) {
-          this._update();
+          this._update()?.catch(onUnexpectedError);
         }
       }),
     );
@@ -229,7 +230,7 @@ class ExecutionStateCellStatusBarItem extends Disposable {
           this._clearExecutingStateTimer.value = disposableTimeout(() => {
             this._showedExecutingStateTime = undefined;
             this._clearExecutingStateTimer.clear();
-            this._update();
+            this._update()?.catch(onUnexpectedError);
           }, timeUntilMin);
         }
 
@@ -363,7 +364,7 @@ class TimerCellStatusBarItem extends Disposable {
         TimerCellStatusBarItem.UPDATE_INTERVAL,
       ),
     );
-    this._update();
+    this._update()?.catch(onUnexpectedError);
     this._register(
       this._cell.model.onDidChangeInternalMetadata(() => this._update()),
     );
@@ -377,7 +378,7 @@ class TimerCellStatusBarItem extends Disposable {
             this._configurationService.getValue(
               NotebookSetting.cellExecutionTimeVerbosity,
             ) === "verbose";
-          this._update();
+          this._update()?.catch(onUnexpectedError);
         }
       }),
     );

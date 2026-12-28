@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   IDisposable,
@@ -84,9 +85,9 @@ export class AccessibilitySignalLineDebuggerContribution
       const stoppedDetails = session.getStoppedDetails();
       const BREAKPOINT_STOP_REASON = "breakpoint";
       if (stoppedDetails && stoppedDetails.reason === BREAKPOINT_STOP_REASON) {
-        this.accessibilitySignalService.playSignal(
-          AccessibilitySignal.onDebugBreak,
-        );
+        this.accessibilitySignalService
+          .playSignal(AccessibilitySignal.onDebugBreak)
+          ?.catch(onUnexpectedError);
       }
     });
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -101,16 +102,19 @@ export class GrowthSessionController
     // Dismiss the growth session when the user opens chat.
     // Wait until the workbench is fully restored so we skip widgets
     // that were restored from a previous session at startup.
-    this.lifecycleService.when(LifecyclePhase.Restored).then(() => {
-      if (this._store.isDisposed || this._dismissed) {
-        return;
-      }
-      this._register(
-        this.chatWidgetService.onDidAddWidget(() => {
-          this.dismiss();
-        }),
-      );
-    });
+    this.lifecycleService
+      .when(LifecyclePhase.Restored)
+      .then(() => {
+        if (this._store.isDisposed || this._dismissed) {
+          return;
+        }
+        this._register(
+          this.chatWidgetService.onDidAddWidget(() => {
+            this.dismiss();
+          }),
+        );
+      })
+      .catch(onUnexpectedError);
   }
 
   get items(): readonly IChatSessionItem[] {

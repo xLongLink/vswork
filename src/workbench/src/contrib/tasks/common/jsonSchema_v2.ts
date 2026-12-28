@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as Objects from "@vswork/core/common/objects.js";
 import { IJSONSchema, IJSONSchemaMap } from "@vswork/core/common/jsonSchema.js";
@@ -677,9 +678,11 @@ const taskConfiguration: IJSONSchema = {
 };
 
 const taskDefinitions: IJSONSchema[] = [];
-TaskDefinitionRegistry.onReady().then(() => {
-  updateTaskDefinitions();
-});
+TaskDefinitionRegistry.onReady()
+  .then(() => {
+    updateTaskDefinitions();
+  })
+  .catch(onUnexpectedError);
 
 export function updateTaskDefinitions() {
   for (const taskType of TaskDefinitionRegistry.all()) {
@@ -933,8 +936,10 @@ export function updateProblemMatchers() {
   }
 }
 
-ProblemMatcherRegistry.onReady().then(() => {
-  updateProblemMatchers();
-});
+ProblemMatcherRegistry.onReady()
+  .then(() => {
+    updateProblemMatchers();
+  })
+  .catch(onUnexpectedError);
 
 export default schema;

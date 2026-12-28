@@ -8,6 +8,7 @@ import { SequencerByKey } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  onUnexpectedError,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1033,7 +1034,9 @@ export class PluginInstallService implements IPluginInstallService {
               undefined,
               true,
               () => {
-                this._commandService.executeCommand("git.showOutput");
+                this._commandService
+                  .executeCommand("git.showOutput")
+                  ?.catch(onUnexpectedError);
               },
             ),
           ],

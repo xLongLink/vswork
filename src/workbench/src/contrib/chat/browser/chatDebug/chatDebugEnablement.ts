@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -38,10 +39,12 @@ export function renderChatDebugLoggingDisabledMessage(
   enableButton.label = localize("chatDebug.openSetting", "Enable in Settings");
   disposables.add(
     enableButton.onDidClick(() => {
-      preferencesService.openSettings({
-        jsonEditor: false,
-        query: AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING,
-      });
+      preferencesService
+        .openSettings({
+          jsonEditor: false,
+          query: AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING,
+        })
+        ?.catch(onUnexpectedError);
     }),
   );
 }

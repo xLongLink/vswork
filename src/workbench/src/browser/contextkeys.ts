@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   IContextKeyService,
@@ -433,11 +434,13 @@ export class WorkbenchContextKeysHandler extends Disposable {
   }
 
   private registerListeners(): void {
-    this.editorGroupService.whenReady.then(() => {
-      this.updateEditorAreaContextKeys();
-      this.updateActiveEditorGroupContextKeys();
-      this.updateVisiblePanesContextKeys();
-    });
+    this.editorGroupService.whenReady
+      .then(() => {
+        this.updateEditorAreaContextKeys();
+        this.updateActiveEditorGroupContextKeys();
+        this.updateVisiblePanesContextKeys();
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.editorService.onDidActiveEditorChange(() =>
@@ -546,18 +549,20 @@ export class WorkbenchContextKeysHandler extends Disposable {
     );
 
     // The layout reads whether the chat part shows from its stored state while it is created, which fires no visibility event
-    this.layoutService.whenRestored.then(() => {
-      this.mainEditorAreaVisibleContext.set(
-        this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-      );
-      this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
-      this.chatPartVisibleContext.set(
-        this.layoutService.isVisible(Parts.CHAT_PART),
-      );
-      this.editorAreaHiddenByChatContext.set(
-        this.layoutService.isEditorHiddenByChat(),
-      );
-    });
+    this.layoutService.whenRestored
+      .then(() => {
+        this.mainEditorAreaVisibleContext.set(
+          this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
+        );
+        this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
+        this.chatPartVisibleContext.set(
+          this.layoutService.isVisible(Parts.CHAT_PART),
+        );
+        this.editorAreaHiddenByChatContext.set(
+          this.layoutService.isEditorHiddenByChat(),
+        );
+      })
+      .catch(onUnexpectedError);
 
     this._register(
       this.layoutService.onDidChangeChatPartVisibility((visible) =>

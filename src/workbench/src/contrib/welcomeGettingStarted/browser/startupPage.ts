@@ -209,9 +209,9 @@ export class StartupPageRunnerContribution
         ) {
           await this.openGettingStarted(true);
         } else if (startupEditorSetting.value === "terminal") {
-          this.commandService.executeCommand(
-            TerminalCommandId.CreateTerminalEditor,
-          );
+          this.commandService
+            .executeCommand(TerminalCommandId.CreateTerminalEditor)
+            ?.catch(onUnexpectedError);
         }
       }
     }
@@ -238,10 +238,12 @@ export class StartupPageRunnerContribution
           pinned: false,
           preserveFocus: this.shouldPreserveFocus(),
         };
-        this.editorService.openEditor({
-          resource: GettingStartedInput.RESOURCE,
-          options,
-        });
+        this.editorService
+          .openEditor({
+            resource: GettingStartedInput.RESOURCE,
+            options,
+          })
+          ?.catch(onUnexpectedError);
         this.storageService.remove(
           restoreWalkthroughsConfigurationKey,
           StorageScope.PROFILE,
@@ -325,15 +327,17 @@ export class StartupPageRunnerContribution
     }
 
     if (startupEditorTypeID === gettingStartedInputTypeId) {
-      this.editorService.openEditor({
-        resource: GettingStartedInput.RESOURCE,
-        options: {
-          index: editor ? 0 : undefined,
-          pinned: false,
-          preserveFocus: this.shouldPreserveFocus(),
-          ...{ showTelemetryNotice },
-        },
-      });
+      this.editorService
+        .openEditor({
+          resource: GettingStartedInput.RESOURCE,
+          options: {
+            index: editor ? 0 : undefined,
+            pinned: false,
+            preserveFocus: this.shouldPreserveFocus(),
+            ...{ showTelemetryNotice },
+          },
+        })
+        ?.catch(onUnexpectedError);
     }
   }
 

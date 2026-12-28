@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   WorkbenchPhase,
@@ -105,7 +106,9 @@ class UXState {
         }
 
         if (previewEditors.length) {
-          group.closeEditors(previewEditors, { preserveFocus: true });
+          group
+            .closeEditors(previewEditors, { preserveFocus: true })
+            ?.catch(onUnexpectedError);
         }
       }
     }

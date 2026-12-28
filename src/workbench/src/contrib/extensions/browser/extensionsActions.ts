@@ -307,11 +307,13 @@ export class PromptExtensionInstallFailureAction extends Action {
         cancelButton: localize("close", "Close"),
       });
       if (confirmed) {
-        this.openerService.open(
-          isWeb
-            ? URI.parse("https://aka.ms/vscode-web-extensions-guide")
-            : URI.parse("https://aka.ms/vscode-remote"),
-        );
+        this.openerService
+          .open(
+            isWeb
+              ? URI.parse("https://aka.ms/vscode-web-extensions-guide")
+              : URI.parse("https://aka.ms/vscode-remote"),
+          )
+          ?.catch(onUnexpectedError);
       }
       return;
     }
@@ -840,7 +842,9 @@ export class InstallAction extends ExtensionAction {
   }
 
   update(): void {
-    this.updateThrottler.queue(() => this.computeAndUpdateEnablement());
+    this.updateThrottler
+      .queue(() => this.computeAndUpdateEnablement())
+      ?.catch(onUnexpectedError);
   }
 
   protected async computeAndUpdateEnablement(): Promise<void> {
@@ -1049,9 +1053,11 @@ export class InstallAction extends ExtensionAction {
     }
 
     if (this.opensExtensionEditor) {
-      this.extensionsWorkbenchService.open(this.extension, {
-        showPreReleaseVersion: this.options.installPreReleaseVersion,
-      });
+      this.extensionsWorkbenchService
+        .open(this.extension, {
+          showPreReleaseVersion: this.options.installPreReleaseVersion,
+        })
+        ?.catch(onUnexpectedError);
 
       alert(
         localize(
@@ -1470,7 +1476,9 @@ export abstract class InstallInOtherServerAction extends ExtensionAction {
     if (!this.server) {
       return;
     }
-    this.extensionsWorkbenchService.open(this.extension);
+    this.extensionsWorkbenchService
+      .open(this.extension)
+      ?.catch(onUnexpectedError);
     alert(
       localize(
         "installExtensionStart",
@@ -1657,7 +1665,9 @@ export class UninstallAction extends ExtensionAction {
       );
     } catch (error) {
       if (!isCancellationError(error)) {
-        this.dialogService.error(getErrorMessage(error));
+        this.dialogService
+          .error(getErrorMessage(error))
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -1688,7 +1698,9 @@ export class UpdateAction extends ExtensionAction {
   }
 
   update(): void {
-    this.updateThrottler.queue(() => this.computeAndUpdateEnablement());
+    this.updateThrottler
+      .queue(() => this.computeAndUpdateEnablement())
+      ?.catch(onUnexpectedError);
     if (this.extension) {
       this.label = this.verbose
         ? localize("update to", "Update to v{0}", this.extension.latestVersion)
@@ -1816,7 +1828,8 @@ export class UpdateAction extends ExtensionAction {
           InstallOperation.Update,
           err,
         )
-        .run();
+        .run()
+        ?.catch(onUnexpectedError);
     }
   }
 }
@@ -2728,9 +2741,11 @@ export class TogglePreReleaseExtensionAction extends ExtensionAction {
     if (!this.extension) {
       return;
     }
-    this.extensionsWorkbenchService.open(this.extension, {
-      showPreReleaseVersion: !this.extension.preRelease,
-    });
+    this.extensionsWorkbenchService
+      .open(this.extension, {
+        showPreReleaseVersion: !this.extension.preRelease,
+      })
+      ?.catch(onUnexpectedError);
     await this.extensionsWorkbenchService.togglePreRelease(this.extension);
   }
 }
@@ -2848,7 +2863,8 @@ export class InstallAnotherVersionAction extends ExtensionAction {
             InstallOperation.Install,
             error,
           )
-          .run();
+          .run()
+          ?.catch(onUnexpectedError);
       }
     }
     return null;
@@ -3629,12 +3645,15 @@ export class SetColorThemeAction extends ExtensionAction {
   }
 
   update(): void {
-    this.workbenchThemeService.getColorThemes().then((colorThemes) => {
-      this.enabled = this.computeEnablement(colorThemes);
-      this.class = this.enabled
-        ? SetColorThemeAction.EnabledClass
-        : SetColorThemeAction.DisabledClass;
-    });
+    this.workbenchThemeService
+      .getColorThemes()
+      .then((colorThemes) => {
+        this.enabled = this.computeEnablement(colorThemes);
+        this.class = this.enabled
+          ? SetColorThemeAction.EnabledClass
+          : SetColorThemeAction.DisabledClass;
+      })
+      .catch(onUnexpectedError);
   }
 
   private computeEnablement(colorThemes: IWorkbenchColorTheme[]): boolean {
@@ -3720,12 +3739,15 @@ export class SetFileIconThemeAction extends ExtensionAction {
   }
 
   update(): void {
-    this.workbenchThemeService.getFileIconThemes().then((fileIconThemes) => {
-      this.enabled = this.computeEnablement(fileIconThemes);
-      this.class = this.enabled
-        ? SetFileIconThemeAction.EnabledClass
-        : SetFileIconThemeAction.DisabledClass;
-    });
+    this.workbenchThemeService
+      .getFileIconThemes()
+      .then((fileIconThemes) => {
+        this.enabled = this.computeEnablement(fileIconThemes);
+        this.class = this.enabled
+          ? SetFileIconThemeAction.EnabledClass
+          : SetFileIconThemeAction.DisabledClass;
+      })
+      .catch(onUnexpectedError);
   }
 
   private computeEnablement(
@@ -3821,7 +3843,8 @@ export class SetProductIconThemeAction extends ExtensionAction {
         this.class = this.enabled
           ? SetProductIconThemeAction.EnabledClass
           : SetProductIconThemeAction.DisabledClass;
-      });
+      })
+      .catch(onUnexpectedError);
   }
 
   private computeEnablement(
@@ -4061,7 +4084,8 @@ export class InstallRecommendedExtensionAction extends Action {
             InstallOperation.Install,
             err,
           )
-          .run();
+          .run()
+          ?.catch(onUnexpectedError);
       }
     }
   }
@@ -4747,7 +4771,7 @@ export class ExtensionStatusAction extends ExtensionAction {
   }
 
   update(): void {
-    this.recomputeStatus();
+    this.recomputeStatus()?.catch(onUnexpectedError);
   }
 
   /**
@@ -5712,7 +5736,8 @@ export abstract class AbstractInstallExtensionsInServerAction extends Action {
     this.update();
     this.extensionsWorkbenchService
       .queryLocal()
-      .then(() => this.updateExtensions());
+      .then(() => this.updateExtensions())
+      .catch(onUnexpectedError);
     this._register(
       this.extensionsWorkbenchService.onChange(() => {
         if (this.extensions) {
@@ -5751,7 +5776,7 @@ export abstract class AbstractInstallExtensionsInServerAction extends Action {
       disposable.dispose();
       quickPick.hide();
       quickPick.dispose();
-      this.onDidAccept(quickPick.selectedItems);
+      this.onDidAccept(quickPick.selectedItems)?.catch(onUnexpectedError);
     });
     quickPick.show();
     const localExtensionsToInstall = await this.queryExtensionsToInstall();
