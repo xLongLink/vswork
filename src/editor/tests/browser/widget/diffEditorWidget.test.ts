@@ -246,7 +246,8 @@ suite("DiffEditorWidget2", () => {
   suite("UnchangedRegion", () => {
     function serialize(regions: UnchangedRegion[]): unknown {
       return regions.map(
-        (r) => `${r.originalUnchangedRange} - ${r.modifiedUnchangedRange}`,
+        (r) =>
+          `${String(r.originalUnchangedRange)} - ${String(r.modifiedUnchangedRange)}`,
       );
     }
 

@@ -154,7 +154,7 @@ export class RenderedLinesCollection<T extends ILine> {
     // Adjust this._rendLineNumberStart for lines deleted above
     if (deleteFromLineNumber < startLineNumber) {
       // Something was deleted above
-      let deleteAboveCount = 0;
+      let deleteAboveCount: number;
 
       if (deleteToLineNumber < startLineNumber) {
         // the entire deleted lines are above

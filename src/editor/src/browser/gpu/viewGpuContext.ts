@@ -327,8 +327,7 @@ export class ViewGpuContext extends Disposable {
           }
           for (const r of rule.style) {
             if (!supportsCssRule(r, rule.style)) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              problemRules.push(`${r}: ${rule.style[r as any]}`);
+              problemRules.push(`${r}: ${rule.style.getPropertyValue(r)}`);
               return false;
             }
           }

@@ -135,9 +135,12 @@ suite("Common Editor Config", () => {
     config.dispose();
   });
 
+  function legacyWordWrap(wordWrap: boolean): Record<string, boolean> {
+    return { wordWrap };
+  }
   test("wordWrap compat false", () => {
     const config = new TestWrappingConfiguration({
-      wordWrap: <any>false,
+      ...legacyWordWrap(false),
     });
     assertWrapping(config, false, -1);
     config.dispose();
@@ -145,7 +148,7 @@ suite("Common Editor Config", () => {
 
   test("wordWrap compat true", () => {
     const config = new TestWrappingConfiguration({
-      wordWrap: <any>true,
+      ...legacyWordWrap(true),
     });
     assertWrapping(config, true, 80);
     config.dispose();
@@ -477,7 +480,7 @@ suite("Common Editor Config", () => {
 suite("migrateOptions", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  function migrate(options: any): any {
+  function migrate(options: Record<string, unknown>) {
     migrateOptions(options);
     return options;
   }

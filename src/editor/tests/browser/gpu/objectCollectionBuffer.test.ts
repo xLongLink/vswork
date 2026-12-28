@@ -14,7 +14,7 @@ suite("ObjectCollectionBuffer", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   function assertUsedData(
-    buffer: IObjectCollectionBuffer<any>,
+    buffer: Pick<IObjectCollectionBuffer<never>, "view" | "viewUsedSize">,
     expected: number[],
   ) {
     deepStrictEqual(

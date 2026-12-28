@@ -433,30 +433,20 @@ export class FontMeasurementsImpl extends Disposable {
 }
 
 class FontMeasurementsCache {
-  private readonly _keys: { [key: string]: BareFontInfo };
-  private readonly _values: { [key: string]: FontInfo };
+  private readonly _values = new Map<string, FontInfo>();
   private _wasPopulatedWithRestoredValues = false;
   private _wasPopulatedWithCurrentSessionValues = false;
 
-  constructor() {
-    this._keys = Object.create(null);
-    this._values = Object.create(null);
-  }
-
   public has(item: BareFontInfo): boolean {
-    const itemId = item.getId();
-    return !!this._values[itemId];
+    return this._values.has(item.getId());
   }
 
   public get(item: BareFontInfo): FontInfo {
-    const itemId = item.getId();
-    return this._values[itemId];
+    return this._values.get(item.getId())!;
   }
 
   public put(item: BareFontInfo, value: FontInfo, isRestored: boolean): void {
-    const itemId = item.getId();
-    this._keys[itemId] = item;
-    this._values[itemId] = value;
+    this._values.set(item.getId(), value);
     if (isRestored) {
       this._wasPopulatedWithRestoredValues = true;
     } else {
@@ -465,13 +455,11 @@ class FontMeasurementsCache {
   }
 
   public remove(item: FontInfo): void {
-    const itemId = item.getId();
-    delete this._keys[itemId];
-    delete this._values[itemId];
+    this._values.delete(item.getId());
   }
 
   public getValues(): FontInfo[] {
-    return Object.keys(this._keys).map((id) => this._values[id]);
+    return Array.from(this._values.values());
   }
 
   public shouldPreservePersistedValues(): boolean {

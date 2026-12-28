@@ -151,7 +151,7 @@ export abstract class Command {
 
   public register(): void {
     if (Array.isArray(this._menuOpts)) {
-      this._menuOpts.forEach(this._registerMenuItem, this);
+      this._menuOpts.forEach((item) => this._registerMenuItem(item));
     } else if (this._menuOpts) {
       this._registerMenuItem(this._menuOpts);
     }
@@ -647,18 +647,15 @@ export function registerModelAndPositionCommand(
       .get(ITextModelService)
       .createModelReference(resource)
       .then((reference) => {
-        return new Promise((resolve, reject) => {
-          try {
-            const result = instaService.invokeFunction(
+        return new Promise((resolve) => {
+          resolve(
+            instaService.invokeFunction(
               handler,
               reference.object.textEditorModel,
               Position.lift(position),
               args.slice(2),
-            );
-            resolve(result);
-          } catch (err) {
-            reject(err);
-          }
+            ),
+          );
         }).finally(() => {
           reference.dispose();
         });
@@ -727,31 +724,29 @@ export function registerDiffEditorContribution<
   EditorContributionRegistry.INSTANCE.registerDiffEditorContribution(id, ctor);
 }
 
-export namespace EditorExtensionsRegistry {
-  export function getEditorCommand(commandId: string): EditorCommand {
+export const EditorExtensionsRegistry = {
+  getEditorCommand(commandId: string): EditorCommand {
     return EditorContributionRegistry.INSTANCE.getEditorCommand(commandId);
-  }
+  },
 
-  export function getEditorActions(): Iterable<EditorAction> {
+  getEditorActions(): Iterable<EditorAction> {
     return EditorContributionRegistry.INSTANCE.getEditorActions();
-  }
+  },
 
-  export function getEditorContributions(): IEditorContributionDescription[] {
+  getEditorContributions(): IEditorContributionDescription[] {
     return EditorContributionRegistry.INSTANCE.getEditorContributions();
-  }
+  },
 
-  export function getSomeEditorContributions(
-    ids: string[],
-  ): IEditorContributionDescription[] {
+  getSomeEditorContributions(ids: string[]): IEditorContributionDescription[] {
     return EditorContributionRegistry.INSTANCE.getEditorContributions().filter(
       (c) => ids.indexOf(c.id) >= 0,
     );
-  }
+  },
 
-  export function getDiffEditorContributions(): IDiffEditorContributionDescription[] {
+  getDiffEditorContributions(): IDiffEditorContributionDescription[] {
     return EditorContributionRegistry.INSTANCE.getDiffEditorContributions();
-  }
-}
+  },
+};
 
 // Editor extension points
 const Extensions = {
@@ -765,10 +760,11 @@ class EditorContributionRegistry {
   private readonly diffEditorContributions: IDiffEditorContributionDescription[] =
     [];
   private readonly editorActions: EditorAction[] = [];
-  private readonly editorCommands: { [commandId: string]: EditorCommand } =
-    Object.create(null);
+  private readonly editorCommands: Record<string, EditorCommand> = {};
 
-  constructor() {}
+  constructor() {
+    Object.setPrototypeOf(this.editorCommands, null);
+  }
 
   public registerEditorContribution<Services extends BrandedService[]>(
     id: string,

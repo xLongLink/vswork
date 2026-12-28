@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter, Event } from "@vswork/core/common/event.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { ICodeEditor } from "../../src/browser/editorBrowser.js";
 import {
   AbstractCodeEditorService,
@@ -82,21 +83,19 @@ export class TestCommandService implements ICommandService {
   }
 
   public executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
-    const command = CommandsRegistry.getCommand(id);
-    if (!command) {
-      return Promise.reject(new Error(`command '${id}' not found`));
-    }
+    return asPromise(() => {
+      const command = CommandsRegistry.getCommand(id);
+      if (!command) {
+        throw new Error(`command '${id}' not found`);
+      }
 
-    try {
       this._onWillExecuteCommand.fire({ commandId: id, args });
       const result = this._instantiationService.invokeFunction.apply(
         this._instantiationService,
         [command.handler, ...args],
       ) as T;
       this._onDidExecuteCommand.fire({ commandId: id, args });
-      return Promise.resolve(result);
-    } catch (err) {
-      return Promise.reject(err);
-    }
+      return result;
+    });
   }
 }

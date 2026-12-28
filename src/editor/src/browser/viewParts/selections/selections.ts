@@ -541,7 +541,7 @@ registerThemingParticipant((theme, collector) => {
     !editorSelectionForegroundColor.isTransparent()
   ) {
     collector.addRule(
-      `.monaco-editor .view-line span.inline-selected-text { color: ${editorSelectionForegroundColor}; }`,
+      `.monaco-editor .view-line span.inline-selected-text { color: ${String(editorSelectionForegroundColor)}; }`,
     );
   }
 });

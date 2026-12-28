@@ -946,7 +946,7 @@ export class ViewLinesGpu
       contentSegmenter = createContentSegmenter(lineData, viewLineOptions);
     }
 
-    let chars: string | undefined = "";
+    let chars: string | undefined;
 
     let resolvedStartColumn = 0;
     let resolvedStartCssPixelOffset = 0;
@@ -1086,7 +1086,7 @@ export class ViewLinesGpu
     );
 
     let widthSoFar = 0;
-    let charWidth = 0;
+    let charWidth: number;
     let tabXOffset = 0;
     let column = 0;
     for (let x = 0; x < content.length; x++) {

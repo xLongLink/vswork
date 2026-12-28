@@ -617,7 +617,12 @@ suite("Cursor move command - foldedLine unit", () => {
 
 // Move command
 
-function move(viewModel: ViewModel, args: any) {
+function move(
+  viewModel: ViewModel,
+  args: Parameters<
+    typeof CoreNavigationCommands.CursorMove.runCoreEditorCommand
+  >[1],
+) {
   CoreNavigationCommands.CursorMove.runCoreEditorCommand(viewModel, args);
 }
 

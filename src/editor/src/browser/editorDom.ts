@@ -506,7 +506,7 @@ class RefCountedCssRule {
       }
 
       const cssPropName = camelToDashes(prop);
-      str += `\n\t${cssPropName}: ${cssValue};`;
+      str += `\n\t${cssPropName}: ${String(cssValue)};`;
     }
     str += `\n}`;
     return str;

@@ -290,11 +290,11 @@ registerThemingParticipant((theme, collector) => {
   const editorDimmedLineNumberColor = theme.getColor(editorDimmedLineNumber);
   if (editorDimmedLineNumberColor) {
     collector.addRule(
-      `.monaco-editor .line-numbers.dimmed-line-number { color: ${editorDimmedLineNumberColor}; }`,
+      `.monaco-editor .line-numbers.dimmed-line-number { color: ${String(editorDimmedLineNumberColor)}; }`,
     );
   } else if (editorLineNumbersColor) {
     collector.addRule(
-      `.monaco-editor .line-numbers.dimmed-line-number { color: ${editorLineNumbersColor.transparent(0.4)}; }`,
+      `.monaco-editor .line-numbers.dimmed-line-number { color: ${String(editorLineNumbersColor.transparent(0.4))}; }`,
     );
   }
 });

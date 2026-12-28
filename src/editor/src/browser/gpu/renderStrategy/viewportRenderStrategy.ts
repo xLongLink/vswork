@@ -246,20 +246,20 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
     // avoid potential additional blocking time in garbage collector which is a common cause of
     // dropped frames.
 
-    let chars = "";
+    let chars: string;
     let segment: string | undefined;
-    let charWidth = 0;
-    let y = 0;
-    let x = 0;
-    let absoluteOffsetX = 0;
-    let absoluteOffsetY = 0;
-    let tabXOffset = 0;
+    let charWidth: number;
+    let y: number;
+    let x: number;
+    let absoluteOffsetX: number;
+    let absoluteOffsetY: number;
+    let tabXOffset: number;
     let glyph: Readonly<ITextureAtlasPageGlyph>;
-    let cellIndex = 0;
+    let cellIndex: number;
 
-    let tokenStartIndex = 0;
-    let tokenEndIndex = 0;
-    let tokenMetadata = 0;
+    let tokenStartIndex: number;
+    let tokenEndIndex: number;
+    let tokenMetadata: number;
 
     let decorationStyleSetBold: boolean | undefined;
     let decorationStyleSetColor: number | undefined;
@@ -270,8 +270,8 @@ export class ViewportRenderStrategy extends BaseRenderStrategy {
 
     let lineData: ViewLineRenderingData;
     let decoration: InlineDecoration;
-    let fillStartIndex = 0;
-    let fillEndIndex = 0;
+    let fillStartIndex: number;
+    let fillEndIndex: number;
 
     let tokens: IViewLineTokens;
 

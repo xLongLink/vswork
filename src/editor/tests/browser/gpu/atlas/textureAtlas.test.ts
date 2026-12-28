@@ -54,11 +54,11 @@ class TestGlyphRasterizer implements IGlyphRasterizer {
       );
     }
     const imageData = new ImageData(w, h);
-    let i = 0;
+
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const [r, g, b, a] = this.nextGlyphColor;
-        i = (y * w + x) * 4;
+        const i = (y * w + x) * 4;
         imageData.data[i + 0] = r;
         imageData.data[i + 1] = g;
         imageData.data[i + 2] = b;

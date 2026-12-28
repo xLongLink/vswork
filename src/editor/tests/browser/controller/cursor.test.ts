@@ -500,7 +500,7 @@ suite("Editor Controller - Cursor", () => {
       (editor, viewModel) => {
         viewModel.setSelections("test", [new Selection(1, 1, 1, 1)]);
 
-        const cursorPositions: any[] = [];
+        const cursorPositions: string[] = [];
         function reportCursorPosition() {
           cursorPositions.push(
             viewModel.getCursorStates()[0].viewState.position.toString(),
@@ -576,7 +576,7 @@ suite("Editor Controller - Cursor", () => {
         });
         viewModel.setSelections("test", [new Selection(1, 1, 1, 1)]);
 
-        const cursorPositions: any[] = [];
+        const cursorPositions: string[] = [];
         function reportCursorPosition() {
           cursorPositions.push(
             viewModel.getCursorStates()[0].viewState.position.toString(),
@@ -1060,12 +1060,15 @@ suite("Editor Controller - Cursor", () => {
       moveTo(editor, viewModel, 2, 1, true);
       assertCursor(viewModel, new Selection(1, 1, 2, 1));
 
-      const savedState = JSON.stringify(viewModel.saveCursorState());
+      const state = viewModel.saveCursorState();
+      const savedState = JSON.stringify(state);
 
       moveTo(editor, viewModel, 1, 1, false);
       assertCursor(viewModel, new Position(1, 1));
 
-      viewModel.restoreCursorState(JSON.parse(savedState));
+      const restored: unknown = JSON.parse(savedState);
+      assert.deepStrictEqual(restored, state);
+      viewModel.restoreCursorState(restored);
       assertCursor(viewModel, new Selection(1, 1, 2, 1));
     });
   });

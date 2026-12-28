@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   addStandardDisposableListener,
   getDomNodePagePosition,
@@ -166,9 +167,7 @@ export class InlineDiffDeletedCodeMargin extends Disposable {
                 ),
                 undefined,
                 true,
-                async () => {
-                  this._editor.revert(this._diff);
-                },
+                () => asPromise(() => this._editor.revert(this._diff)),
               ),
             );
           }

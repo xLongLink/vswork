@@ -479,7 +479,7 @@ registerThemingParticipant((theme, collector) => {
     for (let level = 0; level < 30; level++) {
       const colors = colorValues[level % colorValues.length];
       collector.addRule(
-        `.monaco-editor .${colorProvider.getInlineClassNameOfLevel(level).replace(/ /g, ".")} { --guide-color: ${colors.guideColor}; --guide-color-active: ${colors.guideColorActive}; }`,
+        `.monaco-editor .${colorProvider.getInlineClassNameOfLevel(level).replace(/ /g, ".")} { --guide-color: ${String(colors.guideColor)}; --guide-color-active: ${String(colors.guideColorActive)}; }`,
       );
     }
 
@@ -508,7 +508,7 @@ registerThemingParticipant((theme, collector) => {
     for (let level = 0; level < 30; level++) {
       const colors = indentColorValues[level % indentColorValues.length];
       collector.addRule(
-        `.monaco-editor .lines-content .core-guide-indent.lvl-${level} { --indent-color: ${colors.indentColor}; --indent-color-active: ${colors.indentColorActive}; }`,
+        `.monaco-editor .lines-content .core-guide-indent.lvl-${level} { --indent-color: ${String(colors.indentColor)}; --indent-color-active: ${String(colors.indentColorActive)}; }`,
       );
     }
 

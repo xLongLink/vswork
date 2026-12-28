@@ -85,7 +85,7 @@ suite("ViewController - Bracket content selection", () => {
       disposables.add(new TestLanguageConfigurationService()),
       new TestThemeService(),
       { setVisibleLines() {} },
-      { batchChanges: (cb: any) => cb() },
+      { batchChanges: (cb) => cb() },
     );
 
     return new ViewController(
@@ -276,7 +276,7 @@ suite("ViewController - String content selection", () => {
       disposables.add(new TestLanguageConfigurationService()),
       new TestThemeService(),
       { setVisibleLines() {} },
-      { batchChanges: (cb: any) => cb() },
+      { batchChanges: (cb) => cb() },
     );
 
     return new ViewController(

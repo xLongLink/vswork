@@ -69,7 +69,7 @@ import { IME } from "@vswork/core/common/ime.js";
 import { OffsetRange } from "../../../../common/core/ranges/offsetRange.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { inputLatency } from "@vswork/core/browser/performance.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
 
 // Corresponds to classes in nativeEditContext.css
@@ -235,7 +235,7 @@ export class NativeEditContext extends AbstractEditContext {
       addDisposableListener(
         this.domNode.domNode,
         "keydown",
-        handleAsync(async (e) => this._onKeyDown(e)),
+        handleAsync((e) => asPromise(() => this._onKeyDown(e))),
       ),
     );
     this._register(
@@ -247,27 +247,29 @@ export class NativeEditContext extends AbstractEditContext {
       addDisposableListener(
         this._imeTextArea.domNode,
         "keydown",
-        handleAsync(async (e) => this._onKeyDown(e)),
+        handleAsync((e) => asPromise(() => this._onKeyDown(e))),
       ),
     );
     this._register(
       addDisposableListener(
         this.domNode.domNode,
         "beforeinput",
-        handleAsync(async (e) => {
-          inputLatency.onBeforeInput();
-          if (
-            e.inputType === "insertParagraph" ||
-            e.inputType === "insertLineBreak"
-          ) {
-            this._onType(this._viewController, {
-              text: "\n",
-              replacePrevCharCnt: 0,
-              replaceNextCharCnt: 0,
-              positionDelta: 0,
-            });
-          }
-        }),
+        handleAsync((e) =>
+          asPromise(() => {
+            inputLatency.onBeforeInput();
+            if (
+              e.inputType === "insertParagraph" ||
+              e.inputType === "insertLineBreak"
+            ) {
+              this._onType(this._viewController, {
+                text: "\n",
+                replacePrevCharCnt: 0,
+                replaceNextCharCnt: 0,
+                positionDelta: 0,
+              });
+            }
+          }),
+        ),
       ),
     );
     this._register(

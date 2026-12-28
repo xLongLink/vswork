@@ -323,12 +323,7 @@ export class TextureAtlasSlabAllocator implements ITextureAtlasAllocator {
     ctx.fillStyle = UsagePreviewColors.Unused;
     ctx.fillRect(0, 0, w, h);
 
-    let slabEntryPixels = 0;
-    let usedPixels = 0;
-    let slabEdgePixels = 0;
-    let restrictedPixels = 0;
     const slabW = 64 << (Math.floor(getActiveWindow().devicePixelRatio) - 1);
-    const slabH = slabW;
 
     // Draw wasted underneath glyphs first
     for (const slab of this._slabs) {
@@ -342,19 +337,12 @@ export class TextureAtlasSlabAllocator implements ITextureAtlasAllocator {
         ctx.fillStyle = UsagePreviewColors.Wasted;
         ctx.fillRect(slab.x + x, slab.y + y, slab.entryW, slab.entryH);
 
-        slabEntryPixels += slab.entryW * slab.entryH;
         x += slab.entryW;
       }
-      const entriesPerRow = Math.floor(slabW / slab.entryW);
-      const entriesPerCol = Math.floor(slabH / slab.entryH);
-      const thisSlabPixels =
-        slab.entryW * entriesPerRow * slab.entryH * entriesPerCol;
-      slabEdgePixels += slabW * slabH - thisSlabPixels;
     }
 
     // Draw glyphs
     for (const g of this._allocatedGlyphs) {
-      usedPixels += g.w * g.h;
       ctx.fillStyle = UsagePreviewColors.Used;
       ctx.fillRect(g.x, g.y, g.w, g.h);
     }
@@ -366,7 +354,6 @@ export class TextureAtlasSlabAllocator implements ITextureAtlasAllocator {
     for (const r of unusedRegions) {
       ctx.fillStyle = UsagePreviewColors.Restricted;
       ctx.fillRect(r.x, r.y, r.w, r.h);
-      restrictedPixels += r.w * r.h;
     }
 
     // Overlay actual glyphs on top
@@ -384,24 +371,14 @@ export class TextureAtlasSlabAllocator implements ITextureAtlasAllocator {
     let slabEntryPixels = 0;
     let usedPixels = 0;
     let slabEdgePixels = 0;
-    let wastedPixels = 0;
     let restrictedPixels = 0;
     const totalPixels = w * h;
     const slabW = 64 << (Math.floor(getActiveWindow().devicePixelRatio) - 1);
     const slabH = slabW;
 
-    // Draw wasted underneath glyphs first
     for (const slab of this._slabs) {
-      let x = 0;
-      let y = 0;
-      for (let i = 0; i < slab.count; i++) {
-        if (x + slab.entryW > slabW) {
-          x = 0;
-          y += slab.entryH;
-        }
-        slabEntryPixels += slab.entryW * slab.entryH;
-        x += slab.entryW;
-      }
+      slabEntryPixels += slab.count * slab.entryW * slab.entryH;
+
       const entriesPerRow = Math.floor(slabW / slab.entryW);
       const entriesPerCol = Math.floor(slabH / slab.entryH);
       const thisSlabPixels =
@@ -423,7 +400,7 @@ export class TextureAtlasSlabAllocator implements ITextureAtlasAllocator {
     }
 
     const edgeUsedPixels = slabEdgePixels - restrictedPixels;
-    wastedPixels = slabEntryPixels - (usedPixels - edgeUsedPixels);
+    const wastedPixels = slabEntryPixels - (usedPixels - edgeUsedPixels);
 
     // usedPixels += slabEdgePixels - restrictedPixels;
     const efficiency =

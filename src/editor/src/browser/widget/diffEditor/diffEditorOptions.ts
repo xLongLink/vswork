@@ -377,6 +377,13 @@ function validateDiffEditorOptions(
   options: Readonly<IDiffEditorOptions>,
   defaults: typeof diffEditorDefaultOptions | ValidDiffEditorBaseOptions,
 ): ValidDiffEditorBaseOptions {
+  const experimental = options.experimental;
+  const collapseUnchangedRegions =
+    experimental &&
+    typeof experimental === "object" &&
+    "collapseUnchangedRegions" in experimental
+      ? experimental.collapseUnchangedRegions
+      : undefined;
   return {
     enableSplitViewResizing: validateBooleanOption(
       options.enableSplitViewResizing,
@@ -462,8 +469,7 @@ function validateDiffEditorOptions(
     },
     hideUnchangedRegions: {
       enabled: validateBooleanOption(
-        options.hideUnchangedRegions?.enabled ??
-          (options.experimental as any)?.collapseUnchangedRegions,
+        options.hideUnchangedRegions?.enabled ?? collapseUnchangedRegions,
         defaults.hideUnchangedRegions.enabled!,
       ),
       contextLineCount: clampedInt(

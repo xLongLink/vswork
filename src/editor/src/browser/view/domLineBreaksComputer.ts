@@ -248,7 +248,7 @@ function createLineBreaks(
   targetWindow.document.body.appendChild(containerDomNode);
 
   const range = document.createRange();
-  const lineDomNodes = Array.prototype.slice.call(containerDomNode.children, 0);
+  const lineDomNodes = Array.from(containerDomNode.children);
 
   const result: (ModelLineProjectionData | null)[] = [];
   for (let i = 0; i < lineNumbers.length; i++) {
@@ -510,7 +510,7 @@ function renderLine(
 
 function readLineBreaks(
   range: Range,
-  lineDomNode: HTMLDivElement,
+  lineDomNode: Element,
   lineContent: string,
   charOffsets: number[],
   spanStartOffsets: number[],

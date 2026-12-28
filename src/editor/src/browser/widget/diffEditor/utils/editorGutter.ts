@@ -50,7 +50,7 @@ export class EditorGutter<
     this.scrollTop = observableFromEvent(
       this,
       this._editor.onDidScrollChange,
-      (e) =>
+      () =>
         /** @description editor.onDidScrollChange */ this._editor.getScrollTop(),
     );
     this.isScrollTopZero = this.scrollTop.map(
@@ -59,8 +59,7 @@ export class EditorGutter<
     this.modelAttached = observableFromEvent(
       this,
       this._editor.onDidChangeModel,
-      (e) =>
-        /** @description editor.onDidChangeModel */ this._editor.hasModel(),
+      () => /** @description editor.onDidChangeModel */ this._editor.hasModel(),
     );
     this.editorOnDidChangeViewZones = observableSignalFromEvent(
       "onDidChangeViewZones",

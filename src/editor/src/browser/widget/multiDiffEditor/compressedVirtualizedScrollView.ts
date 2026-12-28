@@ -348,7 +348,7 @@ export class CompressedVirtualizedScrollView<
       itemOffset > itemRange.length
     ) {
       throw new BugIndicatingError(
-        `Item anchor ${itemOffset} is outside item range ${itemRange}`,
+        `Item anchor ${itemOffset} is outside item range ${String(itemRange)}`,
       );
     }
     const position = {
@@ -494,7 +494,7 @@ export class CompressedVirtualizedScrollView<
             itemOffset > itemRange.length
           ) {
             throw new BugIndicatingError(
-              `Mapped item anchor ${itemOffset} is outside item range ${itemRange}`,
+              `Mapped item anchor ${itemOffset} is outside item range ${String(itemRange)}`,
             );
           }
           mappedAnchor = {

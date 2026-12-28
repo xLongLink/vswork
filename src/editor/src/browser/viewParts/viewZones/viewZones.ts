@@ -337,7 +337,7 @@ export class ViewZones extends ViewPart {
     whitespaceAccessor: IWhitespaceChangeAccessor,
     id: string,
   ): boolean {
-    if (this._zones.hasOwnProperty(id)) {
+    if (Object.hasOwn(this._zones, id)) {
       const zone = this._zones[id];
       delete this._zones[id];
       whitespaceAccessor.removeWhitespace(zone.whitespaceId);
@@ -363,7 +363,7 @@ export class ViewZones extends ViewPart {
     whitespaceAccessor: IWhitespaceChangeAccessor,
     id: string,
   ): boolean {
-    if (this._zones.hasOwnProperty(id)) {
+    if (Object.hasOwn(this._zones, id)) {
       const zone = this._zones[id];
       const props = this._computeWhitespaceProps(zone.delegate);
       zone.isInHiddenArea = props.isInHiddenArea;
@@ -384,7 +384,7 @@ export class ViewZones extends ViewPart {
   }
 
   public shouldSuppressMouseDownOnViewZone(id: string): boolean {
-    if (this._zones.hasOwnProperty(id)) {
+    if (Object.hasOwn(this._zones, id)) {
       const zone = this._zones[id];
       return Boolean(zone.delegate.suppressMouseDown);
     }
@@ -453,7 +453,7 @@ export class ViewZones extends ViewPart {
       let newTop = 0;
       let newHeight = 0;
       let newDisplay = "none";
-      if (visibleZones.hasOwnProperty(id)) {
+      if (Object.hasOwn(visibleZones, id)) {
         newTop = visibleZones[id].verticalOffset - ctx.bigNumbersDelta;
         newHeight = visibleZones[id].height;
         newDisplay = "block";
@@ -494,7 +494,10 @@ export class ViewZones extends ViewPart {
   }
 }
 
-function safeInvoke1Arg(func: Function, arg1: unknown): unknown {
+function safeInvoke1Arg(
+  func: (arg: IViewZoneChangeAccessor) => void,
+  arg1: IViewZoneChangeAccessor,
+): unknown {
   try {
     return func(arg1);
   } catch (e) {
