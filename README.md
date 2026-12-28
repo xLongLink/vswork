@@ -114,7 +114,7 @@ Scheduled builds also verify native installers, Chromium tests, both server pack
 
 Run `bun run format:check` to verify formatting.
 `bun run lint` rejects all warnings. Pass a path to check one component, for example `bun run lint src/server`.
-CI publishes legacy warnings in `lint-report` and rejects warnings on added lines.
+CI runs the same repository-wide check and publishes diagnostics in `lint-report`.
 The distribution scripts, web client
 and server also require zero warnings. Existing Code - OSS trees keep their original
 format and import order through scoped Bun overrides.
