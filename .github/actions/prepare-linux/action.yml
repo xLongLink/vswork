@@ -94,10 +94,10 @@ runs:
             touch "$RUNNER_TEMP/apt.ready"
           ) >"$RUNNER_TEMP/apt.log" 2>&1 &
         fi
-    - if: inputs.prepare != 'true' || inputs.unpack == 'true' || steps.plan.outputs.missing != ''
+    - if: (inputs.prepare != 'true' || inputs.unpack == 'true') && steps.plan.outputs.cached != ''
       shell: bash
       env:
-        CACHED: ${{ (inputs.prepare != 'true' || inputs.unpack == 'true') && steps.plan.outputs.cached || '' }}
+        CACHED: ${{ steps.plan.outputs.cached }}
       run: |
         jobs=()
         for dir in ${CACHED//,/ }; do
