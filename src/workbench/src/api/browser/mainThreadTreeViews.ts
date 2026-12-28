@@ -567,7 +567,7 @@ class TreeViewDataProvider implements ITreeViewDataProvider {
     parents: ITreeItem[],
     children: TreeChildrenGroupDto[] | undefined,
   ) {
-    const convertedChildren: (readonly ITreeItem[] | undefined)[] = Array(
+    const convertedChildren = new Array<readonly ITreeItem[] | undefined>(
       parents.length,
     );
     if (children) {

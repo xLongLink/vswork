@@ -257,7 +257,7 @@ export class TaskQuickPick extends Disposable {
     recentTasks: (Task | ConfiguringTask)[];
   } {
     let dedupedConfiguredTasks: (Task | ConfiguringTask)[] = [];
-    const foundRecentTasks: boolean[] = Array(recentTasks.length).fill(false);
+    const foundRecentTasks = new Array<boolean>(recentTasks.length).fill(false);
     for (let j = 0; j < configuredTasks.length; j++) {
       const workspaceFolder = configuredTasks[j]
         .getWorkspaceFolder()

@@ -1829,7 +1829,7 @@ export class EditorViewGpu
     textStyle?: ILineTextStyle,
   ): TokenInput[] {
     const count = tokens.getCount();
-    let result: TokenInput[] = new Array(count);
+    let result = new Array<TokenInput>(count);
     let start = 0;
     for (let i = 0; i < count; i++) {
       const end = tokens.getEndOffset(i);
@@ -1876,7 +1876,7 @@ export class EditorViewGpu
     if (!themeColorMap) {
       return [];
     }
-    const result: number[] = new Array(themeColorMap.length);
+    const result = new Array<number>(themeColorMap.length);
     for (let i = 0; i < themeColorMap.length; i++) {
       result[i] = this._packColor(themeColorMap[i], 0xd4d4d4ff);
     }
@@ -2331,7 +2331,7 @@ export class EditorViewGpu
       end = Math.min(viewModel.getLineCount(), range.end + margin);
     }
     const decorations: DecorationInput[] = [];
-    const controls: (FoldingControlInput | null)[] = new Array(
+    const controls = new Array<FoldingControlInput | null>(
       Math.max(0, end - start),
     ).fill(null);
     const foldingControls = new Map<number, FoldingControlInput>();

@@ -378,7 +378,7 @@ export function renderSwimlanes(history: ExecutionHistory): string {
           }
         }
         const maxSlot = Math.max(...activeSlots, -1);
-        const chars: string[] = new Array(Math.max(maxSlot + 1, 0)).fill("   ");
+        const chars = new Array<string>(Math.max(maxSlot + 1, 0)).fill("   ");
         for (const s of activeSlots) {
           chars[s] = "│  ";
         }
@@ -454,7 +454,7 @@ export function renderSwimlanes(history: ExecutionHistory): string {
               }
             }
             const maxSlot = Math.max(...activeSlots, -1);
-            const chars: string[] = new Array(Math.max(maxSlot + 1, 0)).fill(
+            const chars = new Array<string>(Math.max(maxSlot + 1, 0)).fill(
               "   ",
             );
             for (const s of activeSlots) {

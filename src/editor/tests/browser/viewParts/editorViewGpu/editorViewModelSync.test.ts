@@ -99,7 +99,9 @@ class Sim {
   public sync(): void {
     const plan = this._sync.takePlan();
     if (plan.fullReload) {
-      this._mirror = new Array(this._refText.length).fill(undefined);
+      this._mirror = new Array<string | undefined>(this._refText.length).fill(
+        undefined,
+      );
       return;
     }
     for (const splice of plan.structural) {

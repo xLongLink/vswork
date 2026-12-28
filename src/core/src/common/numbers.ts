@@ -63,7 +63,7 @@ export class SlidingWindowAverage {
   private _sum = 0;
 
   constructor(size: number) {
-    this._values = new Array(size);
+    this._values = new Array<number>(size);
     this._values.fill(0, 0, size);
   }
 

@@ -251,7 +251,7 @@ export function shorten(
   paths: string[],
   defaultPathSeparator: string = sep,
 ): string[] {
-  const shortenedPaths: string[] = new Array(paths.length);
+  const shortenedPaths = new Array<string>(paths.length);
 
   // for every path
   let match = false;

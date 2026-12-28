@@ -49,7 +49,7 @@ class SessionEventBuffer {
   private _size = 0;
 
   constructor(readonly capacity: number) {
-    this._buffer = new Array(capacity);
+    this._buffer = new Array<IChatDebugEvent | undefined>(capacity);
   }
 
   get size(): number {

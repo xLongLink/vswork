@@ -120,9 +120,8 @@ export class GlyphHoverWidget
   }
 
   private _updateFont(): void {
-    const codeClasses: HTMLElement[] = Array.prototype.slice.call(
-      this._hover.contentsDomNode.getElementsByClassName("code"),
-    );
+    const codeClasses =
+      this._hover.contentsDomNode.querySelectorAll<HTMLElement>(".code");
     codeClasses.forEach((node) => this._editor.applyFontInfo(node));
   }
 

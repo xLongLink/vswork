@@ -693,7 +693,7 @@ suite("ExtHostDiagnostics", () => {
     );
     const uri = URI.parse("sparse:uri");
     const diag = new Diagnostic(new Range(0, 0, 0, 0), "holey");
-    const sparseDiagnostics: Diagnostic[] = new Array(3);
+    const sparseDiagnostics = new Array<Diagnostic>(3);
     sparseDiagnostics[1] = diag;
 
     collection.set(uri, sparseDiagnostics);

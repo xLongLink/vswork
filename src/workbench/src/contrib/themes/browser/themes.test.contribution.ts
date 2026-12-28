@@ -166,7 +166,7 @@ class Snapper {
     languageId: string,
   ): IThemedToken[] {
     const colorMap = TokenizationRegistry.getColorMap();
-    const result: IThemedToken[] = Array(tokens.length);
+    const result = new Array<IThemedToken>(tokens.length);
     const colorThemeData = this.themeService.getColorTheme() as ColorThemeData;
     for (let i = 0, len = tokens.length; i < len; i++) {
       const token = tokens[i];

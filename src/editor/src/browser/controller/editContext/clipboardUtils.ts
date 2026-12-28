@@ -200,7 +200,7 @@ const ClipboardEventUtils = {
       // No textual data pasted. This is what Chromium does when files copied in a file manager are pasted:
       // it only exposes the files and withholds the text (which on Linux contains their full paths).
       // Generate text from the file paths, or from the file names when the paths are not available (e.g. web).
-      const files: File[] = Array.prototype.slice.call(clipboardData.files, 0);
+      const files = Array.from(clipboardData.files);
       return [
         files.map((file) => getFilePath(file) || file.name).join("\n"),
         null,

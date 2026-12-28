@@ -880,13 +880,13 @@ class MessageBuffer {
   }
 
   public readMixedArray(): Array<
-    string | VSBuffer | SerializableObjectWithBuffers<any> | undefined
+    string | VSBuffer | SerializableObjectWithBuffers<unknown> | undefined
   > {
     const arrLen = this._buff.readUInt8(this._offset);
     this._offset += 1;
-    const arr: Array<
-      string | VSBuffer | SerializableObjectWithBuffers<any> | undefined
-    > = new Array(arrLen);
+    const arr = new Array<
+      string | VSBuffer | SerializableObjectWithBuffers<unknown> | undefined
+    >(arrLen);
     for (let i = 0; i < arrLen; i++) {
       const argType: ArgType = this.readUInt8();
       switch (argType) {
@@ -1087,7 +1087,7 @@ class MessageIO {
     const rpcId = buff.readUInt8();
     const method = buff.readShortString();
     const rawargs = buff.readMixedArray();
-    const args: any[] = new Array(rawargs.length);
+    const args = new Array<unknown>(rawargs.length);
     for (let i = 0, len = rawargs.length; i < len; i++) {
       const rawarg = rawargs[i];
       if (typeof rawarg === "string") {

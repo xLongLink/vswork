@@ -331,7 +331,7 @@ export class UsagesTool extends Disposable implements IToolImpl {
     workingDirectory: URI | undefined,
     token: CancellationToken,
   ): Promise<(string | undefined)[]> {
-    const previews: (string | undefined)[] = new Array(references.length);
+    const previews = new Array<string | undefined>(references.length);
 
     // Build a lookup: (uriString, lineNumber) → index in references array
     const lookup = new Map<string, number>();

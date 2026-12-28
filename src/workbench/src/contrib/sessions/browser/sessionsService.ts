@@ -4482,7 +4482,7 @@ export class SessionsService extends Disposable implements ISessionsService {
 
     // Sessions resolved so far, indexed by their position in `targets`.
     // `null` marks the empty (new-session) slot, which has no session.
-    const resolved: (ISession | null | undefined)[] = new Array(
+    const resolved = new Array<ISession | null | undefined>(
       targets.length,
     ).fill(undefined);
 

@@ -313,7 +313,7 @@ async function getValidatedProfile(
 
     const resolved = await variableResolver(mapped);
     // Convert resolved back to (T | string)[]
-    paths = new Array(originalPaths.length);
+    paths = new Array<string | ITerminalUnsafePath>(originalPaths.length);
     for (let i = 0; i < originalPaths.length; i++) {
       if (isString(originalPaths[i])) {
         paths[i] = resolved[i];
