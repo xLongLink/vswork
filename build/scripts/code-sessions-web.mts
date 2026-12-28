@@ -24,7 +24,7 @@ async function main() {
 
   if (args.help) {
     console.log(
-      "./build/scripts/code-sessions-web.sh [options]\n" +
+      "bun run sessions:web [options]\n" +
         "  --host <host>   Host to bind to (default: localhost)\n" +
         "  --port <port>   Port to bind to (default: 8081)\n" +
         "  --no-open       Do not open browser automatically\n" +

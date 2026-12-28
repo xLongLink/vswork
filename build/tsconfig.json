@@ -26,6 +26,8 @@
 		"../tools/licenses/**/*.ts",
 		"../test/componentFixtures/server.mts",
 		"../test/integration/extensions.mts",
+		"../test/integration/run.mts",
+		"../test/unit/electron/run.mts",
 		"../src/desktop/build/dictation-runtime/**/*.ts",
 		"../src/desktop/packaging/**/*.ts"
 	],

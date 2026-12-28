@@ -58,7 +58,7 @@ jobs:
           VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports
         run: |
           mkdir -p "$VSWORK_ELECTRON_REPORT"
-          xvfb-run -a ./build/scripts/test.sh --workers 4 --runList "$RUNNER_TEMP/tests.txt"
+          xvfb-run -a bun run test:electron --workers 4 --runList "$RUNNER_TEMP/tests.txt"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -70,4 +70,4 @@ jobs:
         if: hashFiles(format('src/{0}/tests/**/*.integrationTest.ts', inputs.component)) != ''
         env:
           TMPDIR: ${{ runner.temp }}
-        run: xvfb-run -a ./build/scripts/test-integration.sh --only-node-tests --runList "$RUNNER_TEMP/tests.txt"
+        run: xvfb-run -a bun run test:integration --only-node-tests --runList "$RUNNER_TEMP/tests.txt"

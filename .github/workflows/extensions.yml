@@ -50,4 +50,4 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
           INTEGRATION_TEST_PARALLEL: '3'
-        run: xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests ${SUITES:+--suite "$SUITES"}
+        run: xvfb-run -a bun run test:integration --only-extension-host-tests ${SUITES:+--suite "$SUITES"}

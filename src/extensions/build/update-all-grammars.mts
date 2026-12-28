@@ -18,11 +18,5 @@ if (import.meta.main) {
     }
   }
 
-  const integration =
-    process.platform === "win32"
-      ? ["cmd.exe", "/c", "build\\scripts\\test-integration.bat"]
-      : ["/bin/bash", "./build/scripts/test-integration.sh"];
-  process.exitCode = await Bun.spawn(integration, {
-    stdio: ["inherit", "inherit", "inherit"],
-  }).exited;
+  process.exitCode = (await $`bun run test:integration`.nothrow()).exitCode;
 }

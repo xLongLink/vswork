@@ -881,23 +881,7 @@ export function getSection6SeedReason(
  * the `download-builtin-extensions-cg` build step) to recover that coverage.
  */
 export function readBuiltInExtensionNames(productJson: unknown): string[] {
-  const names: string[] = [];
-  const pj = productJson as
-    { builtInExtensions?: unknown; webBuiltInExtensions?: unknown } | undefined;
-  if (!pj) {
-    return names;
-  }
-  for (const list of [pj.builtInExtensions, pj.webBuiltInExtensions]) {
-    if (Array.isArray(list)) {
-      for (const ext of list) {
-        const n = (ext as { name?: unknown })?.name;
-        if (typeof n === "string" && n) {
-          names.push(n);
-        }
-      }
-    }
-  }
-  return names;
+  return readBuiltInExtensionManifest(productJson).map(({ name }) => name);
 }
 
 /**

@@ -15,16 +15,13 @@ test("grammar updates run in the extension directory and propagate integration f
   const extension = join(root, "src/extensions/example");
   await Bun.write(
     join(root, "package.json"),
-    JSON.stringify({ scripts: { setup: "echo installed" } }),
+    JSON.stringify({
+      scripts: { setup: "echo installed", "test:integration": "exit 23" },
+    }),
   );
   await Bun.write(
     join(extension, "package.json"),
     JSON.stringify({ scripts: { "update-grammar": "echo updated > result" } }),
-  );
-  await Bun.write(join(root, "build/scripts/test-integration.sh"), "exit 23\n");
-  await Bun.write(
-    join(root, "build/scripts/test-integration.bat"),
-    "@exit /b 23\r\n",
   );
 
   const script = join(

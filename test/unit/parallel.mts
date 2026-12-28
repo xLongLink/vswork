@@ -241,7 +241,7 @@ async function runInWorkers({
       child.on("error", (error) => output.push(Buffer.from(`${error}\n`)));
       child.on("close", async (code, signal) => {
         running.delete(id);
-        // test.bat treats 255 as success too, see https://github.com/microsoft/vscode/issues/28582
+        // Electron can exit with 255 on Windows: https://github.com/microsoft/vscode/issues/28582
         const exitedNormally =
           code === 0 || (process.platform === "win32" && code === 255);
         const report = readWorkerReport(workerDir, id);
@@ -370,7 +370,7 @@ async function runEachFileAlone({
           resolve({ code, signal });
         });
       });
-      // test.bat treats 255 as success too, see https://github.com/microsoft/vscode/issues/28582
+      // Electron can exit with 255 on Windows: https://github.com/microsoft/vscode/issues/28582
       const passed =
         signal === null &&
         (code === 0 || (process.platform === "win32" && code === 255));

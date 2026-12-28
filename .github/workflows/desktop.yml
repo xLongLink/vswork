@@ -62,11 +62,7 @@ jobs:
           bun run transpile-client
           bash src/artcraft/build/install.sh .
           bun run test-node --workers 4
-      - if: runner.os == 'macOS'
-        run: ./build/scripts/test.sh --workers 4
-      - if: runner.os == 'Windows'
-        shell: cmd
-        run: call build\scripts\test.bat --workers 4
+      - run: bun run test:electron --workers 4
       - if: env.PACKAGE == 'true'
         run: |
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min

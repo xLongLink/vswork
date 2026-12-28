@@ -2,12 +2,6 @@
 	// Chat
 	"inlineChat.affordance": "editor",
 	"chat.editing.explainChanges.enabled": true,
-	"chat.tools.terminal.autoApprove": {
-		"build/scripts/test.bat": true,
-		"build/scripts/test.sh": true,
-		"build/scripts/test-integration.bat": true,
-		"build/scripts/test-integration.sh": true
-	},
 
 	// Editor
 	"editor.occurrencesHighlightDelay": 0,
