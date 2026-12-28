@@ -13,18 +13,16 @@ mod git;
 mod graph;
 mod worker;
 
-use std::collections::{HashMap, HashSet};
-use std::io::Write;
 use std::path::Path;
-use std::sync::Arc;
+use std::process::ExitCode;
 use std::time::Instant;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use serde::Deserialize;
 
 use crate::config::{Config, Role};
 use crate::engine::Engine;
-use crate::graph::{Graph, Snapshot};
+use crate::graph::Graph;
 
 #[derive(Deserialize)]
 struct Invocation {
@@ -44,18 +42,7 @@ enum Operation {
 	Replay(String, String, Option<String>, bool),
 }
 
-/// The cost estimate of the unit tests among `files`: the number of tests in each unit test file.
-fn weight<S: AsRef<str>>(snap: &Snapshot, files: impl Iterator<Item = S>) -> f64 {
-	files
-		.filter_map(|p| snap.find(p.as_ref()))
-		.map(|i| &snap.entries[i as usize])
-		.filter(|e| e.class.role == Role::UnitTest)
-		.map(|e| e.facts.as_ref().map_or(1, |f| f.tests.max(1)) as f64)
-		// Not `sum()`: an empty float sum is -0.0, which prints as "-0.0%".
-		.fold(0.0, |total, w| total + w)
-}
-
-fn main() -> Result<()> {
+fn main() -> Result<ExitCode> {
 	let mut worker = Config::worker()?;
 	let reply: Result<Invocation, String> =
 		worker.request(std::env::args().skip(1).collect::<Vec<_>>())?;
@@ -69,10 +56,20 @@ fn main() -> Result<()> {
 		Operation::Plan(base, head, out) => {
 			report_tests(engine, &base, &head, false, out.as_deref())
 		}
-		Operation::Blame(test, since, until) => blame(engine, &test, &since, &until),
+		Operation::Blame(test, since, until) => {
+			return history(engine, &since, &until, History::Blame(&test));
+		}
 		Operation::Why(test, base, head) => why(engine, &test, &base, &head),
 		Operation::Replay(since, until, out, hubs) => {
-			replay(engine, &since, &until, out.as_deref(), hubs)
+			return history(
+				engine,
+				&since,
+				&until,
+				History::Replay {
+					out: out.as_deref(),
+					hubs,
+				},
+			);
 		}
 		Operation::Analyze(path) => {
 			let source = std::fs::read_to_string(repo.join(&path))?;
@@ -86,7 +83,8 @@ fn main() -> Result<()> {
 			);
 			Ok(())
 		}
-	}
+	}?;
+	Ok(ExitCode::SUCCESS)
 }
 
 fn stats(mut engine: Engine<'_>, rev: &str) -> Result<()> {
@@ -157,37 +155,6 @@ fn report_tests(
 	Ok(())
 }
 
-/// Lists the first-parent commits in `since..until` whose changes can affect a test: the
-/// candidates when that test starts failing, without bisecting builds.
-fn blame(mut engine: Engine<'_>, test: &str, since: &str, until: &str) -> Result<()> {
-	let config = engine.config;
-	let (parent, commits) = engine.snapshots.blame_range(since, until, test)?;
-	let t = Instant::now();
-	let mut base = engine.snapshot(&parent)?;
-	let mut bg = Graph::build(&base, config)?;
-	for _ in 0..commits {
-		let changes = engine.snapshots.blame_changes()?;
-		let head = engine.apply(&base, &changes)?;
-		let hg = Graph::build(&head, config)?;
-		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
-		if let Some(line) = engine.snapshots.blame_commit(serde_json::json!({
-			"selected": sel.decl.contains(test),
-			"integration": head.role(test) == Role::IntegrationTest,
-			"runAll": sel.run_all,
-			"runAllIntegration": sel.run_all_integration,
-		}))? {
-			println!("{line}");
-		}
-		base = head;
-		bg = hg;
-	}
-	eprintln!(
-		"{}",
-		engine.snapshots.blame_summary(t.elapsed().as_millis())?
-	);
-	Ok(())
-}
-
 /// Explains why a change selects a test: a path from the test's code to what the change changed,
 /// through the declarations, whole modules, packages and globals in between.
 fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()> {
@@ -228,206 +195,78 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 	Ok(())
 }
 
-/// Replays first-parent history and compares the share of unit test work that file-level and
-/// declaration-level selection pick for each commit.
-fn replay(
+enum History<'a> {
+	Blame(&'a str),
+	Replay { out: Option<&'a str>, hubs: bool },
+}
+
+fn history(
 	mut engine: Engine<'_>,
 	since: &str,
 	until: &str,
-	out: Option<&str>,
-	hubs: bool,
-) -> Result<()> {
+	mode: History<'_>,
+) -> Result<ExitCode> {
 	let config = engine.config;
-	let commits = engine.snapshots.commits_since(since, until)?;
-	let Some(first) = commits.first() else {
-		bail!("no commits")
+	let (parent, commits) = match mode {
+		History::Blame(test) => engine.snapshots.blame_range(since, until, test)?,
+		History::Replay { out, hubs } => engine.snapshots.replay_range(since, until, out, hubs)?,
 	};
-	let mut out = match out {
-		Some(p) => Some(std::fs::File::create(p)?),
-		None => None,
-	};
-
-	let t = Instant::now();
-	let mut base = engine.snapshot(&first.1)?;
+	let start = Instant::now();
+	let mut base = engine.snapshot(&parent)?;
 	let mut bg = Graph::build(&base, config)?;
-	eprintln!(
-		"initial snapshot: {} files analyzed in {} ms",
-		engine.analyzed,
-		t.elapsed().as_millis()
-	);
-
-	let mut rows: Vec<[f64; 4]> = Vec::new();
-	// Per changed declaration: (commits where it was the widest change, share of tests it selects, summed share).
-	let mut hub_stats: HashMap<String, (usize, f64, f64)> = HashMap::new();
-	let mut zero = [0usize; 4];
-	let mut run_all_commits = 0;
-	let mut module_commits = 0;
-	let mut step_ms = 0u128;
-	for (sha, parent, subject) in &commits {
+	if matches!(mode, History::Replay { .. }) {
+		let initial = engine
+			.snapshots
+			.replay_initial(engine.analyzed, start.elapsed().as_millis())?;
+		eprintln!("{initial}");
+	}
+	for _ in 0..commits {
 		let t = Instant::now();
-		let changes = engine.snapshots.changes(parent, sha)?;
+		let changes = engine.snapshots.next_changes()?;
 		let head = engine.apply(&base, &changes)?;
 		let hg = Graph::build(&head, config)?;
 		let sel = engine.select(&base, &bg, &head, &hg, &changes, false)?;
-		step_ms += t.elapsed().as_millis();
-		let touches_modules = changes
-			.iter()
-			.any(|c| head.role(&c.path).is_module() || base.role(&c.path).is_module());
-		module_commits += touches_modules as usize;
-		let all_tests: HashSet<Arc<str>> = head
-			.entries
-			.iter()
-			.filter(|e| e.class.role == Role::UnitTest)
-			.map(|e| e.path.clone())
-			.collect();
-		let total = weight(&head, all_tests.iter());
-		let frac = |files: &HashSet<Arc<str>>| -> f64 {
-			if sel.run_all.is_some() {
-				1.0
-			} else {
-				weight(&head, files.iter()) / total
+		let step = match mode {
+			History::Blame(test) => serde_json::json!({
+				"selected": sel.decl.contains(test),
+				"integration": head.role(test) == Role::IntegrationTest,
+				"runAll": sel.run_all,
+				"runAllIntegration": sel.run_all_integration,
+			}),
+			History::Replay { hubs, .. } => {
+				let ms = t.elapsed().as_millis();
+				let modules = changes
+					.iter()
+					.any(|c| head.role(&c.path).is_module() || base.role(&c.path).is_module());
+				let work = hg.replay_work(&head, &sel, hubs)?;
+				serde_json::json!({
+					"ms": ms, "work": work, "modules": modules, "changed": changes.len(),
+					"packages": sel.packages, "changedDecls": sel.changed_decls,
+					"runAll": sel.run_all, "runAllIntegration": sel.run_all_integration,
+				})
 			}
 		};
-		let row = [
-			1.0,
-			frac(&sel.file_all),
-			frac(&sel.file_runtime),
-			frac(&sel.decl),
-		];
-		run_all_commits += sel.run_all.is_some() as usize;
-		for (i, f) in row.iter().enumerate() {
-			zero[i] += (*f == 0.0) as usize;
-		}
-		rows.push(row);
-		if hubs && sel.run_all.is_none() && row[3] > 0.05 {
-			let unit_tests = all_tests.len() as f64;
-			let mut widest: Option<(String, f64)> = None;
-			for &seed in &sel.head_seeds[..sel.head_file_seeds] {
-				let f = hg.summary.node_file[seed as usize];
-				if f == u32::MAX {
-					continue;
-				}
-				let reached = hg
-					.dependent_files(&[seed])?
-					.iter()
-					.enumerate()
-					.filter(|(i, r)| **r && head.entries[*i].class.role == Role::UnitTest)
-					.count() as f64 / unit_tests;
-				let entry = &head.entries[f as usize];
-				let local = (seed - hg.summary.base[f as usize]) as usize;
-				let key = entry
-					.facts
-					.as_ref()
-					.map_or("<asset>".to_owned(), |facts| facts.decls[local].key.clone());
-				if widest.as_ref().is_none_or(|(_, r)| reached > *r) {
-					widest = Some((format!("{}#{key}", entry.path), reached));
-				}
-			}
-			if let Some((name, reached)) = widest {
-				let s = hub_stats.entry(name).or_insert((0, 0.0, 0.0));
-				s.0 += 1;
-				s.1 = s.1.max(reached);
-				s.2 += row[3];
-			}
-		}
-		if let Some(out) = &mut out {
-			let pr = subject
-				.rsplit_once("(#")
-				.and_then(|(_, r)| r.split_once(')'))
-				.map(|(n, _)| n)
-				.unwrap_or("");
-			let decl_tests = sel
-				.decl
-				.iter()
-				.filter(|p| head.role(p) == Role::UnitTest)
-				.count();
-			let decl_integration_tests = sel
-				.decl
-				.iter()
-				.filter(|p| head.role(p) == Role::IntegrationTest)
-				.count();
-			writeln!(
-				out,
-				"{}",
-				serde_json::json!({
-					"sha": sha,
-					"pr": pr,
-					"changed": changes.len(),
-					"modules": touches_modules,
-					"packages": sel.packages,
-					"runAll": sel.run_all,
-					"runAllIntegration": sel.run_all_integration,
-					"changedDecls": sel.changed_decls,
-					"fileAll": row[1],
-					"fileRuntime": row[2],
-					"decl": row[3],
-					"declTestFiles": decl_tests,
-					"declIntegrationTestFiles": decl_integration_tests,
-				})
-			)?;
+		if let Some(line) = engine.snapshots.history_step(step)? {
+			println!("{line}");
 		}
 		base = head;
 		bg = hg;
 	}
-
-	let n = rows.len();
-	println!(
-		"replayed {n} first-parent commits since {since} ({module_commits} change modules, {run_all_commits} run everything)"
-	);
-	println!(
-		"average time per commit (diff, analyze changed blobs, relink, select): {} ms",
-		step_ms / n.max(1) as u128
-	);
-	println!(
-		"\nshare of unit test work selected per commit (weighted by test count, run everything = 100%):"
-	);
-	println!(
-		"{:<38} {:>8} {:>8} {:>8} {:>8} {:>10}",
-		"level", "mean", "p50", "p75", "p90", "selects 0"
-	);
-	let names = [
-		"everything",
-		"file-level imports (incl. types)",
-		"file-level runtime loads",
-		"ripple: declaration-level",
-	];
-	for (i, name) in names.iter().enumerate() {
-		let mut v: Vec<f64> = rows.iter().map(|r| r[i]).collect();
-		v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-		let q = |p: f64| v[((v.len() as f64 - 1.0) * p).round() as usize] * 100.0;
-		let mean = v.iter().sum::<f64>() / n as f64 * 100.0;
-		println!(
-			"{name:<38} {mean:>7.1}% {:>7.1}% {:>7.1}% {:>7.1}% {:>9.1}%",
-			q(0.5),
-			q(0.75),
-			q(0.9),
-			zero[i] as f64 / n as f64 * 100.0
-		);
-	}
-	if hubs {
-		let mut list: Vec<(String, (usize, f64, f64))> = hub_stats.into_iter().collect();
-		list.sort_by(|a, b| b.1.2.partial_cmp(&a.1.2).unwrap());
-		println!(
-			"\nwidest changed declaration in commits selecting >5% (points of the mean it explains):"
-		);
-		for (name, (commits, reach, total)) in list.iter().take(30) {
-			println!(
-				"{:>6.2} pts  {commits:>3} commits  reaches {:>5.1}%  {name}",
-				total / n as f64 * 100.0,
-				reach * 100.0
-			);
+	match mode {
+		History::Blame(_) => eprintln!(
+			"{}",
+			engine
+				.snapshots
+				.blame_summary(start.elapsed().as_millis())?
+		),
+		History::Replay { .. } => {
+			let (summary, error) = engine.snapshots.replay_summary()?;
+			println!("{summary}");
+			if let Some(message) = error {
+				eprintln!("Error: {message}");
+				return Ok(ExitCode::from(101));
+			}
 		}
 	}
-	Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-	use super::*;
-
-	#[test]
-	fn no_selected_work_is_zero() {
-		let share = weight(&Snapshot::default(), std::iter::empty::<&str>());
-		assert_eq!(format!("{:.1}%", share * 100.0), "0.0%");
-	}
+	Ok(ExitCode::SUCCESS)
 }
