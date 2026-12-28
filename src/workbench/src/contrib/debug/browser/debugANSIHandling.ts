@@ -188,16 +188,13 @@ export function handleANSIOutput(
    * @returns Whether to show the character.
    */
   function keepCharacter(limit: number): boolean {
-    const charCode = text.charCodeAt(currentPos);
+    const charCode: CharCode = text.charCodeAt(currentPos);
     if (charCode === CharCode.LineFeed) {
       lineLength = 0;
       lineTruncated = false;
       return true;
     }
-    if (
-      charCode === CharCode.CarriageReturn &&
-      text.charCodeAt(currentPos + 1) === CharCode.LineFeed
-    ) {
+    if (charCode === CharCode.CarriageReturn && text[currentPos + 1] === "\n") {
       return true;
     }
     if (lineTruncated) {
@@ -271,7 +268,7 @@ export function handleANSIOutput(
         nextLineBreak = textLength;
       } else if (
         nextLineBreak > currentPos + 1 &&
-        text.charCodeAt(nextLineBreak - 1) === CharCode.CarriageReturn
+        text[nextLineBreak - 1] === "\r"
       ) {
         nextLineBreak--;
       }

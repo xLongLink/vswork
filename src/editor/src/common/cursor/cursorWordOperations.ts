@@ -471,8 +471,8 @@ export class WordOperations {
 
     const lineContent = model.getLineContent(lineNumber);
     for (let column = position.column - 1; column > 1; column--) {
-      const left = lineContent.charCodeAt(column - 2);
-      const right = lineContent.charCodeAt(column - 1);
+      const left: CharCode = lineContent.charCodeAt(column - 2);
+      const right: CharCode = lineContent.charCodeAt(column - 1);
 
       if (left === CharCode.Underline && right !== CharCode.Underline) {
         // snake_case_variables
@@ -615,8 +615,8 @@ export class WordOperations {
 
     const lineContent = model.getLineContent(lineNumber);
     for (let column = position.column + 1; column < maxColumn; column++) {
-      const left = lineContent.charCodeAt(column - 2);
-      const right = lineContent.charCodeAt(column - 1);
+      const left: CharCode = lineContent.charCodeAt(column - 2);
+      const right: CharCode = lineContent.charCodeAt(column - 1);
 
       if (left !== CharCode.Underline && right === CharCode.Underline) {
         // snake_case_variables
@@ -799,7 +799,7 @@ export class WordOperations {
   }
 
   private static _charAtIsWhitespace(str: string, index: number): boolean {
-    const charCode = str.charCodeAt(index);
+    const charCode: CharCode = str.charCodeAt(index);
     return charCode === CharCode.Space || charCode === CharCode.Tab;
   }
 

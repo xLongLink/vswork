@@ -439,7 +439,7 @@ interface IRenderedViewLine {
   getColumnOfNodeOffset(spanNode: HTMLElement, offset: number): number;
 }
 
-const enum Constants {
+const Constants = {
   /**
    * It seems that rounding errors occur with long lines, so the purely multiplication based
    * method is only viable for short lines. For longer lines, we look up the real position of
@@ -447,8 +447,8 @@ const enum Constants {
    *
    * See https://github.com/microsoft/vscode/issues/33178
    */
-  MaxMonospaceDistance = 300,
-}
+  MaxMonospaceDistance: 300,
+} as const;
 
 /**
  * A rendered line which is guaranteed to contain only regular ASCII and is rendered with a monospace font.

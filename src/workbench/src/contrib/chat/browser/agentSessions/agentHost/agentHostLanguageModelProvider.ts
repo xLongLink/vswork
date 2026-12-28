@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { PolicyState } from "@vswork/platform/agentHost/common/state/protocol/channels-root/state.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -247,7 +248,7 @@ export class AgentHostLanguageModelProvider
       ...this._models,
       ...this._additionalModels.filter((model) => !hostModelIds.has(model.id)),
     ]
-      .filter((m) => m.policyState !== "disabled")
+      .filter((m) => m.policyState !== PolicyState.Disabled)
       .map((m) => {
         const modelGroup = this._modelGroupFor(m);
         const additional = additionalModels.get(m.id);

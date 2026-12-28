@@ -24,7 +24,7 @@ import * as strings from "@vswork/core/common/strings.js";
  */
 export class CursorColumns {
   private static _nextVisibleColumn(
-    codePoint: number,
+    codePoint: CharCode,
     visibleColumn: number,
     tabSize: number,
   ): number {
@@ -85,7 +85,7 @@ export class CursorColumns {
 
     let result = 0;
     while (!iterator.eol()) {
-      const codePoint = iterator.nextCodePoint();
+      const codePoint: CharCode = iterator.nextCodePoint();
 
       if (codePoint === CharCode.Tab) {
         result = CursorColumns.nextRenderTabStop(result, tabSize);

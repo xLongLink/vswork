@@ -17,6 +17,7 @@ import {
 } from "@vswork/platform/actions/common/actions.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
+  CellLayoutState,
   getNotebookEditorFromEditorPane,
   ICellViewModel,
   INotebookDeltaCellStatusBarItems,
@@ -233,7 +234,7 @@ export class TroubleshootController
     const getLayoutInfo = () => {
       const eol = cell.textBuffer.getEOL() === "\n" ? "LF" : "CRLF";
       let scrollTop = "";
-      if (cell.layoutInfo.layoutState > 0) {
+      if (cell.layoutInfo.layoutState > CellLayoutState.Uninitialized) {
         scrollTop = `| AbsoluteTopOfElement: ${this._notebookEditor.getAbsoluteTopOfElement(cell)}px`;
       }
       return `cell #${index} (handle: ${cell.handle}) ${scrollTop} | EOL: ${eol}`;

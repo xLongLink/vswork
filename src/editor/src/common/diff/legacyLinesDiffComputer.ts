@@ -267,7 +267,7 @@ class LineSequence implements ISequence {
 }
 
 class CharSequence implements ISequence {
-  private readonly _charCodes: number[];
+  private readonly _charCodes: CharCode[];
   private readonly _lineNumbers: number[];
   private readonly _columns: number[];
 
@@ -282,7 +282,7 @@ class CharSequence implements ISequence {
       "[" +
       this._charCodes
         .map(
-          (s, idx) =>
+          (s: CharCode, idx) =>
             (s === CharCode.LineFeed ? "\\n" : String.fromCharCode(s)) +
             `-(${this._lineNumbers[idx]},${this._columns[idx]})`,
         )

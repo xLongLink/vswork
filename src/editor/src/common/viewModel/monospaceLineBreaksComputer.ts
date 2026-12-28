@@ -342,7 +342,7 @@ function createLineBreaksFromPreviousLineBreaks(
       let hitATabCharacter = false;
       for (let i = prevBreakOffset - 1; i >= lastBreakingOffset; i--) {
         const charStartOffset = i + 1;
-        const prevCharCode = lineText.charCodeAt(i);
+        const prevCharCode: CharCode = lineText.charCodeAt(i);
 
         if (prevCharCode === CharCode.Tab) {
           // cannot determine the width of a tab when going backwards, so we must go forwards
@@ -780,7 +780,7 @@ function createLineBreaks(
 }
 
 function computeCharWidth(
-  charCode: number,
+  charCode: CharCode,
   visibleColumn: number,
   tabSize: number,
   columnsForFullWidthChar: number,
@@ -795,7 +795,7 @@ function computeCharWidth(
       useTwoCellFullwidthCharacters,
     );
   }
-  if (charCode < 32) {
+  if (charCode < CharCode.Space) {
     // when using `editor.renderControlCharacters`, the substitutions are often wide
     return columnsForFullWidthChar;
   }
@@ -822,7 +822,7 @@ function tabCharacterWidth(visibleColumn: number, tabSize: number): number {
  * in real widths because injected text can request an arbitrary width via `widthInEm`.
  */
 function computeCharPixelWidth(
-  charCode: number,
+  charCode: CharCode,
   visibleColumn: number,
   tabSize: number,
   fontInfo: FontInfo,
@@ -839,7 +839,7 @@ function computeCharPixelWidth(
       ? 2 * fontInfo.typicalHalfwidthCharacterWidth
       : fontInfo.typicalFullwidthCharacterWidth;
   }
-  if (charCode < 32) {
+  if (charCode < CharCode.Space) {
     // when using `editor.renderControlCharacters`, the substitutions are often wide
     return fontInfo.typicalFullwidthCharacterWidth;
   }
@@ -899,7 +899,7 @@ function isEscapedLineBreakAtPosition(lineText: string, i: number): boolean {
 function canBreak(
   prevCharCode: number,
   prevCharCodeClass: CharacterClass,
-  charCode: number,
+  charCode: CharCode,
   charCodeClass: CharacterClass,
   isKeepAll: boolean,
 ): boolean {
@@ -937,7 +937,7 @@ function computeWrappedTextIndentLength(
           break;
         }
         const charWidth =
-          lineText.charCodeAt(i) === CharCode.Tab
+          lineText[i] === "\t"
             ? tabCharacterWidth(wrappedTextIndentLength, tabSize)
             : 1;
         wrappedTextIndentLength += charWidth;

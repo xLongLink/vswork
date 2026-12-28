@@ -26,7 +26,7 @@ export class Array2D<T> {
   }
 }
 
-export function isSpace(charCode: number): boolean {
+export function isSpace(charCode: CharCode): boolean {
   return charCode === CharCode.Space || charCode === CharCode.Tab;
 }
 

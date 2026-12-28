@@ -142,7 +142,7 @@ export function activate(context: vscode.ExtensionContext) {
         function processOutput(output: string) {
           outputChannel.append(output);
           for (let i = 0; i < output.length; i++) {
-            const chr = output.charCodeAt(i);
+            const chr: CharCode = output.charCodeAt(i);
             if (chr === CharCode.LineFeed) {
               const match = lastProgressLine.match(
                 /Extension host agent listening on (\d+)/,

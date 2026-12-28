@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ProgressReportStage } from "@vscode/test-electron";
 import fs from "node:fs";
 import { gracefulify } from "graceful-fs";
 import * as cp from "child_process";
@@ -410,7 +411,7 @@ async function ensureStableCode(): Promise<void> {
                   lastProgressMessage = progressMessage;
                   lastProgressReportedAt = now;
 
-                  if (report.stage === "downloading") {
+                  if (report.stage === ProgressReportStage.Downloading) {
                     progressMessage += ` (${report.bytesSoFar}/${report.totalBytes})`;
                   }
 

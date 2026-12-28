@@ -224,7 +224,7 @@ export class Scanner {
     while (!this._isAtEnd()) {
       this._start = this._current;
 
-      const ch = this._advance();
+      const ch: CharCode = this._advance();
       switch (ch) {
         case CharCode.OpenParen:
           this._addToken(TokenType.LParen);
@@ -331,7 +331,7 @@ export class Scanner {
     return this._input.charCodeAt(this._current++);
   }
 
-  private _peek(): number {
+  private _peek(): CharCode {
     return this._isAtEnd()
       ? CharCode.Null
       : this._input.charCodeAt(this._current);
@@ -410,7 +410,7 @@ export class Scanner {
         return;
       }
 
-      const ch = this._input.charCodeAt(p);
+      const ch: CharCode = this._input.charCodeAt(p);
 
       if (inEscape) {
         // parsing an escape character

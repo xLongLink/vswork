@@ -50,17 +50,17 @@ import {
 } from "@vswork/core/common/types.js";
 import { IPaneCompositePartService } from "../../../services/panecomposite/browser/panecomposite.js";
 
-const enum Constants {
+const Constants = {
   /**
    * The minimum size in pixels of a split pane.
    */
-  SplitPaneMinSize = 80,
+  SplitPaneMinSize: 80,
   /**
    * The number of cells the terminal gets added or removed when asked to increase or decrease
    * the view size.
    */
-  ResizePartCellCount = 4,
-}
+  ResizePartCellCount: 4,
+} as const;
 
 class SplitPaneContainer extends Disposable {
   private _height: number;

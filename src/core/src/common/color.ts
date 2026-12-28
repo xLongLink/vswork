@@ -1066,7 +1066,7 @@ export namespace Color {
           return null;
         }
 
-        if (hex.charCodeAt(0) !== CharCode.Hash) {
+        if (hex[0] !== "#") {
           // Does not begin with a #
           return null;
         }

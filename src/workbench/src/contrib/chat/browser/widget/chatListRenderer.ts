@@ -376,7 +376,10 @@ import {
   isImageGenerationToolInvocation,
   isMcpToolInvocation,
 } from "./chatContentParts/toolInvocationParts/chatToolPartUtilities.js";
-import { isToolResultInputOutputDetails } from "../../common/tools/languageModelToolsService.js";
+import {
+  ToolInvocationPresentation,
+  isToolResultInputOutputDetails,
+} from "../../common/tools/languageModelToolsService.js";
 import { isAgentHostTarget } from "../agentSessions/agentSessions.js";
 
 const $ = dom.$;
@@ -5104,7 +5107,10 @@ export class ChatListItemRenderer
     partsToRender: readonly IChatRendererContent[],
   ): IChatWorkingProgress {
     const pendingConfirmationCount = partsToRender.filter((part) => {
-      if (part.kind !== "toolInvocation" || part.presentation === "hidden") {
+      if (
+        part.kind !== "toolInvocation" ||
+        part.presentation === ToolInvocationPresentation.Hidden
+      ) {
         return false;
       }
       const state = part.state.get().type;
@@ -8932,7 +8938,7 @@ export class ChatListItemRenderer
     }
     if (
       isParentSubagentTool(toolInvocation) ||
-      toolInvocation.presentation === "hidden" ||
+      toolInvocation.presentation === ToolInvocationPresentation.Hidden ||
       isMcpToolInvocation(toolInvocation)
     ) {
       return;

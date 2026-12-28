@@ -77,10 +77,10 @@ const enum TokenModifier {
   _ = 6,
 }
 
-const enum TokenEncodingConsts {
-  typeOffset = 8,
-  modifierMask = 255,
-}
+const TokenEncodingConsts = {
+  typeOffset: 8,
+  modifierMask: 255,
+} as const;
 
 function getTokenTypeFromClassification(
   tsClassification: number,

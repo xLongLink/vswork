@@ -295,7 +295,7 @@ export class WindowsKeyboardMapper implements IKeyboardMapper {
           // This key produces a letter representable with multiple UTF-16 code units.
           this._keyCodeToLabel[keyCode] = value;
         } else {
-          const charCode = value.charCodeAt(0);
+          const charCode: CharCode = value.charCodeAt(0);
 
           if (charCode >= CharCode.a && charCode <= CharCode.z) {
             const upperCaseValue = CharCode.A + (charCode - CharCode.a);

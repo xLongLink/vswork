@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ConfirmationOptionKind } from "@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js";
 import {
   getPendingSessionActions,
   IPendingSessionItem,
@@ -9938,7 +9939,7 @@ export class SessionsList extends Disposable implements ISessionsList {
                     );
               if (
                 confirmed?.type === ToolConfirmKind.UserAction &&
-                confirmed.selectedButtonKind !== "deny"
+                confirmed.selectedButtonKind !== ConfirmationOptionKind.Deny
               ) {
                 this.advanceInboxAfterReplyOrApproval(model.sessionResource);
               }

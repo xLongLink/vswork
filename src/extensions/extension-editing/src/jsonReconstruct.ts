@@ -33,13 +33,13 @@ export class JsonStringScanner {
         return start;
       }
 
-      const ch = this.text.charCodeAt(this.pos);
+      const ch: CharacterCodes = this.text.charCodeAt(this.pos);
 
       if (ch === CharacterCodes.backslash) {
         start = this.pos;
         this.pos++;
 
-        const ch2 = this.text.charCodeAt(this.pos++);
+        const ch2: CharacterCodes = this.text.charCodeAt(this.pos++);
         switch (ch2) {
           case CharacterCodes.doubleQuote:
           case CharacterCodes.backslash:
@@ -72,7 +72,7 @@ export class JsonStringScanner {
     let value = 0;
     const limit = exact ? count : Infinity;
     while (digits < limit) {
-      const ch = this.text.charCodeAt(this.pos);
+      const ch: CharacterCodes = this.text.charCodeAt(this.pos);
       if (ch >= CharacterCodes._0 && ch <= CharacterCodes._9) {
         value = value * 16 + ch - CharacterCodes._0;
       } else if (ch >= CharacterCodes.A && ch <= CharacterCodes.F) {

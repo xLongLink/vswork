@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { McpServerType } from "@vswork/platform/mcp/common/mcpPlatformTypes.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { Throttler } from "@vswork/core/common/async.js";
@@ -145,7 +146,7 @@ export class InstalledMcpServersDiscovery
           continue;
         }
         const defaultCwd =
-          config.type === "http"
+          config.type === McpServerType.REMOTE
             ? undefined
             : mcpConfigPath?.workspaceFolder?.uri;
 
@@ -154,7 +155,9 @@ export class InstalledMcpServersDiscovery
           label: server.name,
           launch,
           sandboxEnabled:
-            config.type === "http" ? undefined : config.sandboxEnabled,
+            config.type === McpServerType.REMOTE
+              ? undefined
+              : config.sandboxEnabled,
           defaultCwd,
           cacheNonce: await McpServerLaunch.hash(launch),
           roots: mcpConfigPath?.workspaceFolder

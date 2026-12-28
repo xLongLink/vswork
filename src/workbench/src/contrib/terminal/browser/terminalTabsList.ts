@@ -109,17 +109,17 @@ import { isObject } from "@vswork/core/common/types.js";
 
 const $ = DOM.$;
 
-export const enum TerminalTabsListSizes {
-  TabHeight = 22,
-  NarrowViewWidth = 46,
-  WideViewMinimumWidth = 80,
-  DefaultWidth = 120,
-  MidpointViewWidth = (TerminalTabsListSizes.NarrowViewWidth +
-    TerminalTabsListSizes.WideViewMinimumWidth) /
-    2,
-  ActionbarMinimumWidth = 105,
-  MaximumWidth = 500,
-}
+const narrowViewWidth = 46;
+const wideViewMinimumWidth = 80;
+export const TerminalTabsListSizes = {
+  TabHeight: 22,
+  NarrowViewWidth: narrowViewWidth,
+  WideViewMinimumWidth: wideViewMinimumWidth,
+  DefaultWidth: 120,
+  MidpointViewWidth: (narrowViewWidth + wideViewMinimumWidth) / 2,
+  ActionbarMinimumWidth: 105,
+  MaximumWidth: 500,
+} as const;
 
 export class TerminalTabList extends WorkbenchList<ITerminalInstance> {
   private _decorationsProvider: TabDecorationsProvider | undefined;

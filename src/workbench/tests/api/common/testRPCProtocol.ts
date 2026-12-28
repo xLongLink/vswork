@@ -5,7 +5,6 @@
 
 import { isThenable } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { IExtHostRpcService } from "../../../src/api/common/extHostRpcService.js";
 import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
 import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
@@ -114,11 +113,7 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
   private _createProxy<T>(proxyId: string): T {
     const handler = {
       get: (target: any, name: PropertyKey) => {
-        if (
-          typeof name === "string" &&
-          !target[name] &&
-          name.charCodeAt(0) === CharCode.DollarSign
-        ) {
+        if (typeof name === "string" && !target[name] && name[0] === "$") {
           target[name] = (...myArgs: any[]) => {
             return this._remoteCall(proxyId, name, myArgs);
           };

@@ -248,7 +248,7 @@ export class LinesSliceCharSequence implements ISequence {
   }
 }
 
-function isWordChar(charCode: number): boolean {
+function isWordChar(charCode: CharCode): boolean {
   return (
     (charCode >= CharCode.a && charCode <= CharCode.z) ||
     (charCode >= CharCode.A && charCode <= CharCode.Z) ||
@@ -256,7 +256,7 @@ function isWordChar(charCode: number): boolean {
   );
 }
 
-function isUpperCase(charCode: number): boolean {
+function isUpperCase(charCode: CharCode): boolean {
   return charCode >= CharCode.A && charCode <= CharCode.Z;
 }
 
@@ -288,8 +288,10 @@ function getCategoryBoundaryScore(category: CharBoundaryCategory): number {
   return score[category];
 }
 
-function getCategory(charCode: number): CharBoundaryCategory {
-  if (charCode === CharCode.LineFeed) {
+function getCategory(charCode: CharCode | -1): CharBoundaryCategory {
+  if (charCode === -1) {
+    return CharBoundaryCategory.End;
+  } else if (charCode === CharCode.LineFeed) {
     return CharBoundaryCategory.LineBreakLF;
   } else if (charCode === CharCode.CarriageReturn) {
     return CharBoundaryCategory.LineBreakCR;
@@ -301,8 +303,6 @@ function getCategory(charCode: number): CharBoundaryCategory {
     return CharBoundaryCategory.WordUpper;
   } else if (charCode >= CharCode.Digit0 && charCode <= CharCode.Digit9) {
     return CharBoundaryCategory.WordNumber;
-  } else if (charCode === -1) {
-    return CharBoundaryCategory.End;
   } else if (charCode === CharCode.Comma || charCode === CharCode.Semicolon) {
     return CharBoundaryCategory.Separator;
   } else {

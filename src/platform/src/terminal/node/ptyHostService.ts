@@ -60,9 +60,9 @@ import * as performance from "@vswork/core/common/performance.js";
 import { getSystemShell } from "@vswork/core/node/shell.js";
 import { StopWatch } from "@vswork/core/common/stopwatch.js";
 
-enum Constants {
-  MaxRestarts = 5,
-}
+const Constants = {
+  MaxRestarts: 5,
+} as const;
 
 /**
  * This service implements IPtyService by launching a pty host process, forwarding messages to and

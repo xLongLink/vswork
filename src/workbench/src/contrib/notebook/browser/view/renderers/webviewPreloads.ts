@@ -3409,7 +3409,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
       if (!!data.executionId && !!data.rendererId) {
         let outputSize: number | undefined = undefined;
-        if (data.content.type === 1 /* extension */) {
+        if ("output" in data.content) {
           outputSize = data.content.output.valueBytes.length;
         }
 
@@ -3651,7 +3651,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       this.renderTaskAbort = undefined;
 
       this._content = { preferredRendererId, preloadErrors };
-      if (content.type === 0 /* RenderOutputType.Html */) {
+      if ("htmlContent" in content) {
         const trustedHtml =
           ttPolicy?.createHTML(content.htmlContent) ?? content.htmlContent;
         this.element.innerHTML = trustedHtml as string; // CodeQL [SM03712] The content comes from renderer extensions, not from direct user input.

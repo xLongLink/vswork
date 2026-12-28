@@ -71,27 +71,27 @@ export const enum ShellIntegrationOscPs {
 /**
  * Sequences pioneered by FinalTerm.
  */
-const enum FinalTermOscPt {
+const FinalTermOscPt = {
   /**
    * The start of the prompt, this is expected to always appear at the start of a line.
    *
    * Format: `OSC 133 ; A ST`
    */
-  PromptStart = "A",
+  PromptStart: "A",
 
   /**
    * The start of a command, ie. where the user inputs their command.
    *
    * Format: `OSC 133 ; B ST`
    */
-  CommandStart = "B",
+  CommandStart: "B",
 
   /**
    * Sent just before the command output begins.
    *
    * Format: `OSC 133 ; C ST`
    */
-  CommandExecuted = "C",
+  CommandExecuted: "C",
 
   /**
    * Sent just after a command has finished. The exit code is optional, when not specified it
@@ -99,8 +99,8 @@ const enum FinalTermOscPt {
    *
    * Format: `OSC 133 ; D [; <ExitCode>] ST`
    */
-  CommandFinished = "D",
-}
+  CommandFinished: "D",
+} as const;
 
 /**
  * VS Code-specific shell integration sequences. Some of these are based on more common alternatives
@@ -114,7 +114,7 @@ const enum FinalTermOscPt {
  * Code or when there are no other alternatives (eg. {@link CommandLine `633 ; E`}). These sequences
  * support mix-and-matching.
  */
-const enum VSCodeOscPt {
+const VSCodeOscPt = {
   /**
    * The start of the prompt, this is expected to always appear at the start of a line.
    *
@@ -122,7 +122,7 @@ const enum VSCodeOscPt {
    *
    * Based on {@link FinalTermOscPt.PromptStart}.
    */
-  PromptStart = "A",
+  PromptStart: "A",
 
   /**
    * The start of a command, ie. where the user inputs their command.
@@ -131,7 +131,7 @@ const enum VSCodeOscPt {
    *
    * Based on  {@link FinalTermOscPt.CommandStart}.
    */
-  CommandStart = "B",
+  CommandStart: "B",
 
   /**
    * Sent just before the command output begins.
@@ -140,7 +140,7 @@ const enum VSCodeOscPt {
    *
    * Based on {@link FinalTermOscPt.CommandExecuted}.
    */
-  CommandExecuted = "C",
+  CommandExecuted: "C",
 
   /**
    * Sent just after a command has finished. This should generally be used on the new line
@@ -152,7 +152,7 @@ const enum VSCodeOscPt {
    *
    * Based on {@link FinalTermOscPt.CommandFinished}.
    */
-  CommandFinished = "D",
+  CommandFinished: "D",
 
   /**
    * Explicitly set the command line. This helps workaround performance and reliability problems
@@ -180,7 +180,7 @@ const enum VSCodeOscPt {
    *
    * Format: `OSC 633 ; E [; <CommandLine> [; <Nonce>]] ST`
    */
-  CommandLine = "E",
+  CommandLine: "E",
 
   /**
    * Similar to prompt start but for line continuations.
@@ -189,7 +189,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  ContinuationStart = "F",
+  ContinuationStart: "F",
 
   /**
    * Similar to command start but for line continuations.
@@ -198,7 +198,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  ContinuationEnd = "G",
+  ContinuationEnd: "G",
 
   /**
    * The start of the right prompt.
@@ -207,7 +207,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  RightPromptStart = "H",
+  RightPromptStart: "H",
 
   /**
    * The end of the right prompt.
@@ -216,7 +216,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  RightPromptEnd = "I",
+  RightPromptEnd: "I",
 
   /**
    * Set the value of an arbitrary property, only known properties will be handled by VS Code.
@@ -238,7 +238,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: Any other properties may be changed and are not guaranteed to work in the future.
    */
-  Property = "P",
+  Property: "P",
 
   /**
    * Sets a mark/point-of-interest in the buffer.
@@ -250,7 +250,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  SetMark = "SetMark",
+  SetMark: "SetMark",
 
   /**
    * Sends the shell's complete environment in JSON format.
@@ -264,7 +264,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  EnvJson = "EnvJson",
+  EnvJson: "EnvJson",
 
   /**
    * Delete a single environment variable from cached environment.
@@ -276,7 +276,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  EnvSingleDelete = "EnvSingleDelete",
+  EnvSingleDelete: "EnvSingleDelete",
 
   /**
    * The start of the collecting user's environment variables individually.
@@ -289,7 +289,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  EnvSingleStart = "EnvSingleStart",
+  EnvSingleStart: "EnvSingleStart",
 
   /**
    * Sets an entry of single environment variable to transactional pending map of environment variables.
@@ -301,7 +301,7 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  EnvSingleEntry = "EnvSingleEntry",
+  EnvSingleEntry: "EnvSingleEntry",
 
   /**
    * The end of the collecting user's environment variables individually.
@@ -314,27 +314,27 @@ const enum VSCodeOscPt {
    *
    * WARNING: This sequence is unfinalized, DO NOT use this in your shell integration script.
    */
-  EnvSingleEnd = "EnvSingleEnd",
-}
+  EnvSingleEnd: "EnvSingleEnd",
+} as const;
 
 /**
  * ITerm sequences
  */
-const enum ITermOscPt {
+const ITermOscPt = {
   /**
    * Sets a mark/point-of-interest in the buffer.
    *
    * Format: `OSC 1337 ; SetMark ST`
    */
-  SetMark = "SetMark",
+  SetMark: "SetMark",
 
   /**
    * Reports current working directory (CWD).
    *
    * Format: `OSC 1337 ; CurrentDir=<Cwd> ST`
    */
-  CurrentDir = "CurrentDir",
-}
+  CurrentDir: "CurrentDir",
+} as const;
 
 /**
  * The shell integration addon extends xterm by reading shell integration sequences and creating

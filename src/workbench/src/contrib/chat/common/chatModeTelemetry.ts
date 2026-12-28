@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { PromptsStorage } from "./promptSyntax/service/promptsService.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
 import { IChatMode, getModeNameForTelemetry } from "./chatModes.js";
 import { isInClaudeAgentsFolder } from "./promptSyntax/config/promptFileLocations.js";
@@ -86,7 +87,7 @@ export function reportChatModeChange(
 
   const storage = targetMode.source?.storage ?? "builtin";
   const extensionId =
-    targetMode.source?.storage === "extension"
+    targetMode.source?.storage === PromptsStorage.extension
       ? targetMode.source.extensionId.value
       : undefined;
   const modeUri = targetMode.uri?.get();

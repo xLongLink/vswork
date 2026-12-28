@@ -77,7 +77,7 @@ export function asWebviewUri(
 
 function encodeAuthority(authority: string): string {
   return authority.replace(/./g, (char) => {
-    const code = char.charCodeAt(0);
+    const code: CharCode = char.charCodeAt(0);
     if (
       (code >= CharCode.a && code <= CharCode.z) ||
       (code >= CharCode.A && code <= CharCode.Z) ||

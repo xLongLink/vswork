@@ -1106,7 +1106,8 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
       for (const [index, edits] of editGroups.entries()) {
         if (index > 0) {
           // Preserve the normalization previously performed when recreating the buffer.
-          if (textBuffer.getLineCharCode(1, 0) === CharCode.UTF8_BOM) {
+          const firstChar: CharCode = textBuffer.getLineCharCode(1, 0);
+          if (firstChar === CharCode.UTF8_BOM) {
             textBuffer.applyEdits(
               [
                 new ValidAnnotatedEditOperation(

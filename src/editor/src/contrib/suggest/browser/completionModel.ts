@@ -203,7 +203,7 @@ export class CompletionModel {
         // we have hit the replace range (overwriteBefore)
         let wordPos = 0;
         while (wordPos < overwriteBefore) {
-          const ch = word.charCodeAt(wordPos);
+          const ch: CharCode = word.charCodeAt(wordPos);
           if (ch === CharCode.Space || ch === CharCode.Tab) {
             wordPos += 1;
           } else {

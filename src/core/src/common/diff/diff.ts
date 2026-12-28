@@ -225,9 +225,9 @@ class MyArray {
 // Our total memory usage for storing history is (worst-case):
 // 2 * [(MaxDifferencesHistory + 1) * (MaxDifferencesHistory + 1) - 1] * sizeof(int)
 // 2 * [1448*1448 - 1] * 4 = 16773624 = 16MB
-const enum LocalConstants {
-  MaxDifferencesHistory = 1447,
-}
+const LocalConstants = {
+  MaxDifferencesHistory: 1447,
+} as const;
 
 /**
  * A utility class which helps to create the set of DiffChanges from

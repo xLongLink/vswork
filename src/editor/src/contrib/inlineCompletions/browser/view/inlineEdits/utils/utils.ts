@@ -48,7 +48,6 @@ import {
 import { RangeMapping } from "../../../../../../common/diff/rangeMapping.js";
 import { ITextModel } from "../../../../../../common/model.js";
 import { indentOfLine } from "../../../../../../common/model/textModel.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { BugIndicatingError } from "@vswork/core/common/errors.js";
 import { Size2D } from "../../../../../../common/core/2d/size.js";
 
@@ -329,11 +328,11 @@ function offsetRangeToRange(
 function getIndentationSize(line: string, tabSize: number): number {
   let currentSize = 0;
   loop: for (let i = 0, len = line.length; i < len; i++) {
-    switch (line.charCodeAt(i)) {
-      case CharCode.Tab:
+    switch (line[i]) {
+      case "	":
         currentSize += tabSize;
         break;
-      case CharCode.Space:
+      case " ":
         currentSize++;
         break;
       default:
@@ -360,11 +359,11 @@ function indentSizeToIndentLength(
     if (remainingSize === 0) {
       break;
     }
-    switch (line.charCodeAt(i)) {
-      case CharCode.Tab:
+    switch (line[i]) {
+      case "	":
         remainingSize -= tabSize;
         break;
-      case CharCode.Space:
+      case " ":
         remainingSize--;
         break;
       default:

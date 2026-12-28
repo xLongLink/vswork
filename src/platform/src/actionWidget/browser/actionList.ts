@@ -1002,7 +1002,7 @@ function getKeyboardNavigationLabel<T>(
   item: IActionListItem<T>,
 ): string | undefined {
   // Filter out header vs. action vs. separator
-  if (item.kind === "action") {
+  if (item.kind === ActionListItemKind.Action) {
     return item.label;
   }
   return undefined;

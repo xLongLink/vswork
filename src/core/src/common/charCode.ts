@@ -224,6 +224,14 @@ export const enum CharCode {
    * The `~` character.
    */
   Tilde = 126,
+  Delete = 127,
+  ArabicLetterMark = 0x061c,
+  LeftToRightMark = 0x200e,
+  RightToLeftMark = 0x200f,
+  LeftToRightEmbedding = 0x202a,
+  RightToLeftOverride = 0x202e,
+  LeftToRightIsolate = 0x2066,
+  PopDirectionalIsolate = 0x2069,
 
   /**
    * The &nbsp; (no-break space) character.

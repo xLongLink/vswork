@@ -36,7 +36,7 @@ export class AtomicTabMoveOperations {
         prevTabStopPosition = i;
         prevTabStopVisibleColumn = visibleColumn;
       }
-      const chCode = lineContent.charCodeAt(i);
+      const chCode: CharCode = lineContent.charCodeAt(i);
       switch (chCode) {
         case CharCode.Space:
           visibleColumn += 1;
@@ -127,7 +127,7 @@ export class AtomicTabMoveOperations {
           return prevTabStopPosition;
         }
 
-        const chCode = lineContent.charCodeAt(i);
+        const chCode: CharCode = lineContent.charCodeAt(i);
         switch (chCode) {
           case CharCode.Space:
             currentVisibleColumn += 1;
@@ -162,7 +162,7 @@ export class AtomicTabMoveOperations {
         return i;
       }
 
-      const chCode = lineContent.charCodeAt(i);
+      const chCode: CharCode = lineContent.charCodeAt(i);
       switch (chCode) {
         case CharCode.Space:
           currentVisibleColumn += 1;

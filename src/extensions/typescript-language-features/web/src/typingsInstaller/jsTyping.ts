@@ -22,11 +22,6 @@ interface ScopedPackageNameValidationResult {
   readonly result: NameValidationResult;
 }
 
-enum CharacterCodes {
-  _ = 0x5f,
-  dot = 0x2e,
-}
-
 const maxPackageNameLength = 214;
 
 // Validates package name using rules defined at https://docs.npmjs.com/files/package.json
@@ -49,10 +44,10 @@ export function validatePackageNameWorker(
   if (packageName.length > maxPackageNameLength) {
     return NameValidationResult.NameTooLong;
   }
-  if (packageName.charCodeAt(0) === CharacterCodes.dot) {
+  if (packageName[0] === ".") {
     return NameValidationResult.NameStartsWithDot;
   }
-  if (packageName.charCodeAt(0) === CharacterCodes._) {
+  if (packageName[0] === "_") {
     return NameValidationResult.NameStartsWithUnderscore;
   }
 

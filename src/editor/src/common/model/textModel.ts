@@ -8,7 +8,6 @@ import {
   VSBuffer,
   VSBufferReadableStream,
 } from "@vswork/core/common/buffer.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { SetWithKey } from "@vswork/core/common/collections.js";
 import { Color } from "@vswork/core/common/color.js";
 import {
@@ -1814,8 +1813,7 @@ export class TextModel
     let opText = rawOperation.text;
     if (opText) {
       const endsWithLoneCR =
-        opText.length > 0 &&
-        opText.charCodeAt(opText.length - 1) === CharCode.CarriageReturn;
+        opText.length > 0 && opText[opText.length - 1] === "\r";
       const removeTrailingCR =
         this.getEOL() === "\r\n" &&
         endsWithLoneCR &&

@@ -765,7 +765,8 @@ export class ExplorerService implements IExplorerService {
         await Promise.all(
           parents.map(async (p) => {
             // We have to check if the parent is resolved #29177
-            const resolveMetadata = this.config.sortOrder === `modified`;
+            const resolveMetadata =
+              this.config.sortOrder === SortOrder.Modified;
             if (!p.isDirectoryResolved) {
               const stat = await this.fileService.resolve(p.resource, {
                 resolveMetadata,

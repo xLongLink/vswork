@@ -253,7 +253,7 @@ export class ChatToolInvocationPart
       "generated-image-tool-invocation",
       this.renderedGeneratedImageResult,
     );
-    if (toolInvocation.presentation === "hidden") {
+    if (toolInvocation.presentation === ToolInvocationPresentation.Hidden) {
       this._isVisible.set(false, undefined);
       return;
     }

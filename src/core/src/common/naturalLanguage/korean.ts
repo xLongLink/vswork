@@ -145,7 +145,7 @@ function getCodesFromArray(
   }
 }
 
-function addCodesToBuffer(codes: number): void {
+function addCodesToBuffer(codes: AsciiCode): void {
   // NUL is ignored, this is used for archaic characters to avoid using a Map
   // for the data
   if (codes === AsciiCode.NUL) {

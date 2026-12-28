@@ -265,11 +265,11 @@ export class InlineEditsView extends Disposable {
         return undefined;
       }
       if (
-        e.state.kind === "wordReplacements" ||
-        e.state.kind === "insertionMultiLine" ||
-        e.state.kind === "collapsed" ||
-        e.state.kind === "custom" ||
-        e.state.kind === "jumpTo"
+        e.state.kind === InlineCompletionViewKind.WordReplacements ||
+        e.state.kind === InlineCompletionViewKind.InsertionMultiLine ||
+        e.state.kind === InlineCompletionViewKind.Collapsed ||
+        e.state.kind === InlineCompletionViewKind.Custom ||
+        e.state.kind === InlineCompletionViewKind.JumpTo
       ) {
         return undefined;
       }
@@ -449,7 +449,7 @@ export class InlineEditsView extends Disposable {
         return undefined;
       }
 
-      if (state.state?.kind === "custom") {
+      if (state.state?.kind === InlineCompletionViewKind.Custom) {
         const range = state.state.displayLocation?.range;
         if (!range) {
           throw new BugIndicatingError("custom view should have a range");
@@ -457,7 +457,7 @@ export class InlineEditsView extends Disposable {
         return new LineRange(range.startLineNumber, range.endLineNumber);
       }
 
-      if (state.state?.kind === "insertionMultiLine") {
+      if (state.state?.kind === InlineCompletionViewKind.InsertionMultiLine) {
         return this._insertion.originalLines.read(reader);
       }
 
@@ -677,7 +677,10 @@ export class InlineEditsView extends Disposable {
 
   public readonly gutterIndicatorOffset = derived<number>(this, (reader) => {
     // TODO: have a better way to tell the gutter indicator view where the edit is inside a viewzone
-    if (this._uiState.read(reader)?.state?.kind === "insertionMultiLine") {
+    if (
+      this._uiState.read(reader)?.state?.kind ===
+      InlineCompletionViewKind.InsertionMultiLine
+    ) {
       return this._insertion.startLineOffset.read(reader);
     }
     return 0;

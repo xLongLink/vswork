@@ -118,6 +118,7 @@ import { IVoicePlaybackService } from "../../common/voicePlaybackService.js";
 import { IAgentSessionsService } from "../agentSessions/agentSessionsService.js";
 import { AgentSessionStatus } from "../agentSessions/agentSessionsModel.js";
 import {
+  ElicitationState,
   ChatRequestQueueKind,
   ChatSendResult,
   ConfirmedReason,
@@ -9897,7 +9898,7 @@ export class VoiceSessionController
       );
     }
     if (part.kind === "elicitation2") {
-      return part.state.get() === "pending";
+      return part.state.get() === ElicitationState.Pending;
     }
     if (part.kind === "planReview" || part.kind === "confirmation") {
       return !part.isUsed;

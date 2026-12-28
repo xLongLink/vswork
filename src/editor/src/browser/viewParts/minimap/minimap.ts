@@ -3121,7 +3121,7 @@ class InnerMinimap extends Disposable {
       lineIndexToXOffset = [MINIMAP_GUTTER_WIDTH];
       let prevx = MINIMAP_GUTTER_WIDTH;
       for (let i = 1; i < lineData.length + 1; i++) {
-        const charCode = lineData.charCodeAt(i - 1);
+        const charCode: CharCode = lineData.charCodeAt(i - 1);
         const dx =
           charCode === CharCode.Tab
             ? tabSize * charWidth
@@ -3631,7 +3631,7 @@ class InnerMinimap extends Disposable {
           // hit edge of minimap
           return;
         }
-        const charCode = content.charCodeAt(charIndex);
+        const charCode: CharCode = content.charCodeAt(charIndex);
 
         if (charCode === CharCode.Tab) {
           const insertSpacesCount =

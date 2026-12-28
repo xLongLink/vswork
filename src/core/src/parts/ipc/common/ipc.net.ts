@@ -322,31 +322,31 @@ function protocolMessageTypeToString(messageType: ProtocolMessageType) {
   }
 }
 
-export const enum ProtocolConstants {
-  HeaderLength = 13,
+export const ProtocolConstants = Object.freeze({
+  HeaderLength: 13,
   /**
    * Send an Acknowledge message at most 2 seconds later...
    */
-  AcknowledgeTime = 2000, // 2 seconds
+  AcknowledgeTime: 2000, // 2 seconds
   /**
    * If there is a sent message that has been unacknowledged for 20 seconds,
    * and we didn't see any incoming server data in the past 20 seconds,
    * then consider the connection has timed out.
    */
-  TimeoutTime = 20000, // 20 seconds
+  TimeoutTime: 20000, // 20 seconds
   /**
    * If there is no reconnection within this time-frame, consider the connection permanently closed...
    */
-  ReconnectionGraceTime = 3 * 60 * 60 * 1000, // 3hrs
+  ReconnectionGraceTime: 3 * 60 * 60 * 1000, // 3hrs
   /**
    * Maximal grace time between the first and the last reconnection...
    */
-  ReconnectionShortGraceTime = 5 * 60 * 1000, // 5min
+  ReconnectionShortGraceTime: 5 * 60 * 1000, // 5min
   /**
    * Send a message every 5 seconds to avoid that the connection is closed by the OS.
    */
-  KeepAliveSendTime = 5000, // 5 seconds
-}
+  KeepAliveSendTime: 5000, // 5 seconds
+});
 
 class ProtocolMessage {
   public writtenTime: number;
@@ -374,7 +374,13 @@ class ProtocolReader extends Disposable {
   private readonly _onMessage = this._register(new Emitter<ProtocolMessage>());
   public readonly onMessage: Event<ProtocolMessage> = this._onMessage.event;
 
-  private readonly _state = {
+  private readonly _state: {
+    readHead: boolean;
+    readLen: number;
+    messageType: ProtocolMessageType;
+    id: number;
+    ack: number;
+  } = {
     readHead: true,
     readLen: ProtocolConstants.HeaderLength,
     messageType: ProtocolMessageType.None,

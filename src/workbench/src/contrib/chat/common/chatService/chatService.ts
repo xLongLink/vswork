@@ -66,6 +66,7 @@ import { HookTypeValue } from "../promptSyntax/hookTypes.js";
 import { IParsedChatRequest } from "../requestParser/chatParserTypes.js";
 import { IChatParserContext } from "../requestParser/chatRequestParser.js";
 import {
+  ToolInvocationPresentation,
   IPreparedToolInvocation,
   IToolConfirmationMessages,
   IToolResult,
@@ -1443,11 +1444,12 @@ export namespace IChatToolInvocation {
     invocation: IChatToolInvocation | IChatToolInvocationSerialized,
     reader?: IReader,
   ): boolean {
-    if (invocation.presentation === "hidden") {
+    if (invocation.presentation === ToolInvocationPresentation.Hidden) {
       return true;
     }
     if (
-      invocation.presentation === "hiddenAfterComplete" &&
+      invocation.presentation ===
+        ToolInvocationPresentation.HiddenAfterComplete &&
       isComplete(invocation, reader)
     ) {
       return true;

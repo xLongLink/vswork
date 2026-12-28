@@ -1435,7 +1435,9 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
         }
         let insertText: string;
         if (!toolRange.isEmpty()) {
-          const firstChar = model.getValueInRange(toolRange).charCodeAt(0);
+          const firstChar: CharCode = model
+            .getValueInRange(toolRange)
+            .charCodeAt(0);
           insertText =
             firstChar === CharCode.SingleQuote
               ? `'${entryName}'`

@@ -9,7 +9,6 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import * as errors from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -304,11 +303,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
   private _createProxy<T>(rpcId: number, debugName: string): T {
     const handler = {
       get: (target: any, name: PropertyKey) => {
-        if (
-          typeof name === "string" &&
-          !target[name] &&
-          name.charCodeAt(0) === CharCode.DollarSign
-        ) {
+        if (typeof name === "string" && !target[name] && name[0] === "$") {
           target[name] = (...myArgs: any[]) => {
             return this._remoteCall(rpcId, name, myArgs);
           };

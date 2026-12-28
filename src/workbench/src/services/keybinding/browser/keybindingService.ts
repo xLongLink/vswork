@@ -1165,7 +1165,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
     }
 
     const keycode = IMMUTABLE_CODE_TO_KEY_CODE[code];
-    if (keycode !== -1) {
+    if (keycode !== KeyCode.DependsOnKbLayout) {
       // https://github.com/microsoft/vscode/issues/74934
       return false;
     }

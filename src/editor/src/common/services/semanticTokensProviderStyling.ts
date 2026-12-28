@@ -14,9 +14,9 @@ import { ILogService, LogLevel } from "@vswork/platform/log/common/log.js";
 import { SparseMultilineTokens } from "../tokens/sparseMultilineTokens.js";
 import { ILanguageService } from "../languages/language.js";
 
-const enum SemanticTokensProviderStylingConstants {
-  NO_STYLING = 0b01111111111111111111111111111111,
-}
+const SemanticTokensProviderStylingConstants = {
+  NO_STYLING: 0b01111111111111111111111111111111,
+} as const;
 
 const ENABLE_TRACE = false;
 

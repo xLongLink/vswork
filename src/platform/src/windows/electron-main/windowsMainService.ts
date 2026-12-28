@@ -10,10 +10,9 @@ import { addUNCHostToAllowlist } from "@vswork/core/node/unc.js";
 import { hostname, release, arch } from "os";
 import { coalesce, distinct } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
-  isWindowsDriveLetter,
+  hasDriveLetter,
   parseLineAndColumnAware,
   sanitizeFilePath,
   toSlashes,
@@ -1918,7 +1917,6 @@ export class WindowsMainService
     path: string,
     options: IPathResolveOptions,
   ): IPathToOpen<ITextEditorOptions> | undefined {
-    const first = path.charCodeAt(0);
     const remoteAuthority = options.remoteAuthority;
 
     // Extract line/col information from path
@@ -1934,11 +1932,8 @@ export class WindowsMainService
     }
 
     // make absolute
-    if (first !== CharCode.Slash) {
-      if (
-        isWindowsDriveLetter(first) &&
-        path.charCodeAt(path.charCodeAt(1)) === CharCode.Colon
-      ) {
+    if (!path.startsWith("/")) {
+      if (hasDriveLetter(path, true)) {
         path = toSlashes(path);
       }
 
@@ -1955,7 +1950,7 @@ export class WindowsMainService
     // - if it ends with a slash it's a folder
     // - if in goto line mode or if it has a file extension, it's a file or a workspace
     // - by defaults it's a folder
-    if (path.charCodeAt(path.length - 1) !== CharCode.Slash) {
+    if (!path.endsWith("/")) {
       // file name ends with .code-workspace
       if (hasWorkspaceFileExtension(path)) {
         if (options.forceOpenWorkspaceAsFile) {

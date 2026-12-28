@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   isChrome,
@@ -405,9 +404,9 @@ export class Parser {
               let followingToken = this._peek();
               let parenBalance = 0;
               for (let i = 0; i < expr.lexeme.length; i++) {
-                if (expr.lexeme.charCodeAt(i) === CharCode.OpenParen) {
+                if (expr.lexeme[i] === "(") {
                   parenBalance++;
-                } else if (expr.lexeme.charCodeAt(i) === CharCode.CloseParen) {
+                } else if (expr.lexeme[i] === ")") {
                   parenBalance--;
                 }
               }
@@ -427,14 +426,9 @@ export class Parser {
                   case TokenType.RegexStr:
                   case TokenType.QuotedStr:
                     for (let i = 0; i < followingToken.lexeme.length; i++) {
-                      if (
-                        followingToken.lexeme.charCodeAt(i) ===
-                        CharCode.OpenParen
-                      ) {
+                      if (followingToken.lexeme[i] === "(") {
                         parenBalance++;
-                      } else if (
-                        expr.lexeme.charCodeAt(i) === CharCode.CloseParen
-                      ) {
+                      } else if (expr.lexeme[i] === ")") {
                         parenBalance--;
                       }
                     }

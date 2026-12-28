@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as cp from "child_process";
-import type { ProgressReport } from "@vscode/test-electron";
+import {
+  type ProgressReport,
+  ProgressReportStage,
+} from "@vscode/test-electron";
 
 const childFlag = "--download-stable-code";
 
@@ -82,7 +85,7 @@ export function downloadStableCode(
     child.on("message", (message: ChildMessage) => {
       switch (message.type) {
         case "progress":
-          if (message.report.stage === "downloading") {
+          if (message.report.stage === ProgressReportStage.Downloading) {
             bytesSoFar = message.report.bytesSoFar;
             totalBytes = message.report.totalBytes;
             windowStart ??= { at: Date.now(), bytes: bytesSoFar };
@@ -132,7 +135,7 @@ async function runChild(): Promise<void> {
       extractSync: true,
       reporter: {
         report: (report) => {
-          if (report.stage === "downloading") {
+          if (report.stage === ProgressReportStage.Downloading) {
             // The parent only needs the byte count every so often, not for every chunk.
             const now = Date.now();
             if (

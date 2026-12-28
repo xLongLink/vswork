@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ToolInvocationPresentation } from "../../../common/tools/languageModelToolsService.js";
 import {
   $,
   addDisposableListener,
@@ -3610,7 +3611,10 @@ export class ChatThinkingContentPart
           ) {
             isStreaming = false;
 
-            if (toolInvocationOrMarkdown.presentation === "hidden") {
+            if (
+              toolInvocationOrMarkdown.presentation ===
+              ToolInvocationPresentation.Hidden
+            ) {
               this.pendingRemovals.push(toolInvocationOrMarkdown.toolCallId);
               this.schedulePendingRemovalsFlush();
               isComplete = true;
@@ -3624,8 +3628,10 @@ export class ChatThinkingContentPart
           ) {
             // Remove tools that should be hidden now or after completion.
             if (
-              toolInvocationOrMarkdown.presentation === "hidden" ||
-              toolInvocationOrMarkdown.presentation === "hiddenAfterComplete"
+              toolInvocationOrMarkdown.presentation ===
+                ToolInvocationPresentation.Hidden ||
+              toolInvocationOrMarkdown.presentation ===
+                ToolInvocationPresentation.HiddenAfterComplete
             ) {
               this.pendingRemovals.push(toolInvocationOrMarkdown.toolCallId);
               this.schedulePendingRemovalsFlush();

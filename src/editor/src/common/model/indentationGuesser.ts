@@ -43,7 +43,7 @@ function spacesDiff(
   let aSpacesCnt = 0;
   let aTabsCount = 0;
   for (let j = i; j < aLength; j++) {
-    const aCharCode = a.charCodeAt(j);
+    const aCharCode: CharCode = a.charCodeAt(j);
     if (aCharCode === CharCode.Space) {
       aSpacesCnt++;
     } else {
@@ -54,7 +54,7 @@ function spacesDiff(
   let bSpacesCnt = 0;
   let bTabsCount = 0;
   for (let j = i; j < bLength; j++) {
-    const bCharCode = b.charCodeAt(j);
+    const bCharCode: CharCode = b.charCodeAt(j);
     if (bCharCode === CharCode.Space) {
       bSpacesCnt++;
     } else {
@@ -83,11 +83,8 @@ function spacesDiff(
       bSpacesCnt - 1 < a.length &&
       bSpacesCnt < b.length
     ) {
-      if (
-        b.charCodeAt(bSpacesCnt) !== CharCode.Space &&
-        a.charCodeAt(bSpacesCnt - 1) === CharCode.Space
-      ) {
-        if (a.charCodeAt(a.length - 1) === CharCode.Comma) {
+      if (b[bSpacesCnt] !== " " && a[bSpacesCnt - 1] === " ") {
+        if (a[a.length - 1] === ",") {
           // This looks like an alignment desire: e.g.
           // const a = b + c,
           //       d = b - c;
@@ -149,7 +146,7 @@ export function guessIndentation(
     let currentLineSpacesCount = 0; // count of spaces found in `currentLineText` indentation
     let currentLineTabsCount = 0; // count of tabs found in `currentLineText` indentation
     for (let j = 0, lenJ = currentLineLength; j < lenJ; j++) {
-      const charCode = useCurrentLineText
+      const charCode: CharCode = useCurrentLineText
         ? currentLineText.charCodeAt(j)
         : source.getLineCharCode(lineNumber, j);
 

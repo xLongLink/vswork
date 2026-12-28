@@ -55,7 +55,7 @@ export class WordSelectionRangeProvider implements SelectionRangeProvider {
 
     // LEFT anchor (start)
     for (; start >= 0; start--) {
-      const ch = word.charCodeAt(start);
+      const ch: CharCode = word.charCodeAt(start);
       if (
         start !== offset &&
         (ch === CharCode.Underline || ch === CharCode.Dash)
@@ -72,7 +72,7 @@ export class WordSelectionRangeProvider implements SelectionRangeProvider {
 
     // RIGHT anchor (end)
     for (; end < word.length; end++) {
-      const ch = word.charCodeAt(end);
+      const ch: CharCode = word.charCodeAt(end);
       if (isUpperAsciiLetter(ch) && isLowerAsciiLetter(lastCh)) {
         // fooBar
         break;

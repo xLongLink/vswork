@@ -903,7 +903,7 @@ export class SCMViewService implements ISCMViewService {
 
     // Sort by path
     if (
-      this._repositoriesSortKey === "path" &&
+      this._repositoriesSortKey === ISCMRepositorySortKey.Path &&
       op1.repository.provider.rootUri &&
       op2.repository.provider.rootUri
     ) {

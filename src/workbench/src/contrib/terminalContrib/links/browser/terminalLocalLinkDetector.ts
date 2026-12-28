@@ -32,24 +32,24 @@ import {
   ITerminalLogService,
 } from "@vswork/platform/terminal/common/terminal.js";
 
-const enum Constants {
+const Constants = {
   /**
    * The max line length to try extract word links from.
    */
-  MaxLineLength = 2000,
+  MaxLineLength: 2000,
 
   /**
    * The maximum number of links in a line to resolve against the file system. This limit is put
    * in place to avoid sending excessive data when remote connections are in place.
    */
-  MaxResolvedLinksInLine = 10,
+  MaxResolvedLinksInLine: 10,
 
   /**
    * The maximum length of a link to resolve against the file system. This limit is put in place
    * to avoid sending excessive data when remote connections are in place.
    */
-  MaxResolvedLinkLength = 1024,
-}
+  MaxResolvedLinkLength: 1024,
+} as const;
 
 const fallbackMatchers: RegExp[] = [
   // Python style error: File "<path>", line <line>

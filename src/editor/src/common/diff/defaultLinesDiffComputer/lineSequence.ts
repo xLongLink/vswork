@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { OffsetRange } from "../../core/ranges/offsetRange.js";
 import { ISequence } from "./algorithms/diffAlgorithm.js";
 
@@ -40,10 +39,7 @@ export class LineSequence implements ISequence {
 
 function getIndentation(str: string): number {
   let i = 0;
-  while (
-    i < str.length &&
-    (str.charCodeAt(i) === CharCode.Space || str.charCodeAt(i) === CharCode.Tab)
-  ) {
+  while (i < str.length && (str[i] === " " || str[i] === "\t")) {
     i++;
   }
   return i;

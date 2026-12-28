@@ -53,23 +53,26 @@ export const enum ZenModeSettings {
   SILENT_NOTIFICATIONS = "zenMode.silentNotifications",
 }
 
-export const enum LayoutSettings {
-  ACTIVITY_BAR_LOCATION = "workbench.activityBar.location",
-  ACTIVITY_BAR_AUTO_HIDE = "workbench.activityBar.autoHide",
-  ACTIVITY_BAR_COMPACT = "workbench.activityBar.compact",
-  EDITOR_TABS_MODE = "workbench.editor.showTabs",
-  EDITOR_ACTIONS_LOCATION = "workbench.editor.editorActionsLocation",
-  COMMAND_CENTER = "window.commandCenter",
-  LAYOUT_ACTIONS = "workbench.layoutControl.enabled",
-  NAMED_LAYOUTS = "workbench.namedLayouts.enabled",
-  SHADOWS = "workbench.shadows",
-  MODERN_UI = "workbench.experimental.modernUI",
-  MODERN_UI_DENSITY = "window.density.layout",
-  MODERN_UI_FROSTED_GLASS = "workbench.modernUIFrostedGlass",
-  MODERN_UI_FROSTED_GLASS_OPACITY = "workbench.modernUIFrostedGlassOpacity",
-  MODERN_UI_EDITOR_TAB_STYLE = "workbench.experimental.modernUIEditorTabStyle",
-  MODERN_UI_UPPERCASE_VIEW_HEADERS = "workbench.experimental.modernUIUppercaseViewHeaders",
-}
+export const LayoutSettings = {
+  ACTIVITY_BAR_LOCATION: "workbench.activityBar.location",
+  ACTIVITY_BAR_AUTO_HIDE: "workbench.activityBar.autoHide",
+  ACTIVITY_BAR_COMPACT: "workbench.activityBar.compact",
+  EDITOR_TABS_MODE: "workbench.editor.showTabs",
+  EDITOR_ACTIONS_LOCATION: "workbench.editor.editorActionsLocation",
+  COMMAND_CENTER: "window.commandCenter",
+  LAYOUT_ACTIONS: "workbench.layoutControl.enabled",
+  NAMED_LAYOUTS: "workbench.namedLayouts.enabled",
+  SHADOWS: "workbench.shadows",
+  MODERN_UI: "workbench.experimental.modernUI",
+  MODERN_UI_DENSITY: "window.density.layout",
+  MODERN_UI_FROSTED_GLASS: "workbench.modernUIFrostedGlass",
+  MODERN_UI_FROSTED_GLASS_OPACITY: "workbench.modernUIFrostedGlassOpacity",
+  MODERN_UI_EDITOR_TAB_STYLE: "workbench.experimental.modernUIEditorTabStyle",
+  MODERN_UI_UPPERCASE_VIEW_HEADERS:
+    "workbench.experimental.modernUIUppercaseViewHeaders",
+} as const;
+export type LayoutSettings =
+  (typeof LayoutSettings)[keyof typeof LayoutSettings];
 
 export const enum ModernUIFrostedGlassOpacity {
   Minimum = 50,

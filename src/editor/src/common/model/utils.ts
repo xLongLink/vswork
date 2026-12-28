@@ -16,7 +16,7 @@ export function computeIndentLevel(line: string, tabSize: number): number {
   const len = line.length;
 
   while (i < len) {
-    const chCode = line.charCodeAt(i);
+    const chCode: CharCode = line.charCodeAt(i);
     if (chCode === CharCode.Space) {
       indent++;
     } else if (chCode === CharCode.Tab) {

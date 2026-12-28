@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isHighSurrogate } from "@vswork/core/common/strings.js";
 import { CharCode } from "@vswork/core/common/charCode.js";
 import { Position } from "../../core/position.js";
 import { Range } from "../../core/range.js";
@@ -51,10 +52,10 @@ export function createLineStartsFast(
   let rLength = 1;
 
   for (let i = 0, len = str.length; i < len; i++) {
-    const chr = str.charCodeAt(i);
+    const chr: CharCode = str.charCodeAt(i);
 
     if (chr === CharCode.CarriageReturn) {
-      if (i + 1 < len && str.charCodeAt(i + 1) === CharCode.LineFeed) {
+      if (i + 1 < len && str[i + 1] === "\n") {
         // \r\n... case
         r[rLength++] = i + 2;
         i++; // skip \n
@@ -82,10 +83,10 @@ export function createLineStarts(r: number[], str: string): LineStarts {
   let crlf = 0;
   let isBasicASCII = true;
   for (let i = 0, len = str.length; i < len; i++) {
-    const chr = str.charCodeAt(i);
+    const chr: CharCode = str.charCodeAt(i);
 
     if (chr === CharCode.CarriageReturn) {
-      if (i + 1 < len && str.charCodeAt(i + 1) === CharCode.LineFeed) {
+      if (i + 1 < len && str[i + 1] === "\n") {
         // \r\n... case
         crlf++;
         r[rLength++] = i + 2;
@@ -100,7 +101,10 @@ export function createLineStarts(r: number[], str: string): LineStarts {
       r[rLength++] = i + 1;
     } else {
       if (isBasicASCII) {
-        if (chr !== CharCode.Tab && (chr < 32 || chr > 126)) {
+        if (
+          chr !== CharCode.Tab &&
+          (chr < CharCode.Space || chr > CharCode.Tilde)
+        ) {
           isBasicASCII = false;
         }
       }
@@ -613,7 +617,7 @@ export class PieceTreeBase {
       let pieceStartOffset = lineStarts[pieceStartLine] + piece.start.column;
 
       if (danglingCR) {
-        if (buffer.charCodeAt(pieceStartOffset) === CharCode.LineFeed) {
+        if (buffer[pieceStartOffset] === "\n") {
           // pretend the \n was in the previous piece..
           pieceStartOffset++;
           pieceLength--;
@@ -630,8 +634,7 @@ export class PieceTreeBase {
         // this piece has no new lines
         if (
           !this._EOLNormalized &&
-          buffer.charCodeAt(pieceStartOffset + pieceLength - 1) ===
-            CharCode.CarriageReturn
+          buffer[pieceStartOffset + pieceLength - 1] === "\r"
         ) {
           danglingCR = true;
           currentLine += buffer.substr(pieceStartOffset, pieceLength - 1);
@@ -669,8 +672,7 @@ export class PieceTreeBase {
 
       if (
         !this._EOLNormalized &&
-        buffer.charCodeAt(lineStarts[pieceEndLine] + piece.end.column - 1) ===
-          CharCode.CarriageReturn
+        buffer[lineStarts[pieceEndLine] + piece.end.column - 1] === "\r"
       ) {
         danglingCR = true;
         if (piece.end.column === 0) {
@@ -1528,12 +1530,9 @@ export class PieceTreeBase {
       // so here we split it into smaller chunks, just like what we did for CR/LF normalization
       const newPieces: Piece[] = [];
       while (text.length > AverageBufferSize) {
-        const lastChar = text.charCodeAt(AverageBufferSize - 1);
+        const lastChar: CharCode = text.charCodeAt(AverageBufferSize - 1);
         let splitText;
-        if (
-          lastChar === CharCode.CarriageReturn ||
-          (lastChar >= 0xd800 && lastChar <= 0xdbff)
-        ) {
+        if (lastChar === CharCode.CarriageReturn || isHighSurrogate(lastChar)) {
           // last character is \r or a high surrogate => keep it back
           splitText = text.substring(0, AverageBufferSize - 1);
           text = text.substring(AverageBufferSize - 1);

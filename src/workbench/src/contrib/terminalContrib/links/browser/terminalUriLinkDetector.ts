@@ -24,13 +24,13 @@ import {
 } from "@vswork/platform/terminal/common/terminal.js";
 import { isString } from "@vswork/core/common/types.js";
 
-const enum Constants {
+const Constants = {
   /**
    * The maximum number of links in a line to resolve against the file system. This limit is put
    * in place to avoid sending excessive data when remote connections are in place.
    */
-  MaxResolvedLinksInLine = 10,
-}
+  MaxResolvedLinksInLine: 10,
+} as const;
 
 export class TerminalUriLinkDetector implements ITerminalLinkDetector {
   static id = "uri";

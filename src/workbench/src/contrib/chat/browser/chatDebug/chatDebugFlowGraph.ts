@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from "@vswork/core/nls.js";
-import { IChatDebugEvent } from "../../common/chatDebugService.js";
+import {
+  ChatDebugLogLevel,
+  IChatDebugEvent,
+} from "../../common/chatDebugService.js";
 
 // ---- Data model ----
 
@@ -838,8 +841,7 @@ function formatDuration(ms: number): string {
 function isErrorEvent(event: IChatDebugEvent): boolean {
   return (
     (event.kind === "toolCall" && event.result === "error") ||
-    (event.kind === "generic" &&
-      event.level === 3) /* ChatDebugLogLevel.Error */ ||
+    (event.kind === "generic" && event.level === ChatDebugLogLevel.Error) ||
     (event.kind === "subagentInvocation" && event.status === "failed")
   );
 }

@@ -74,7 +74,11 @@ import {
   type ResourceWriteResult,
 } from "@vswork/platform/agentHost/common/state/protocol/commands.js";
 import { AhpErrorCodes } from "@vswork/platform/agentHost/common/state/protocol/errors.js";
-import { ProtocolError } from "@vswork/platform/agentHost/common/state/sessionProtocol.js";
+import {
+  ResourceType,
+  ResourceChangeType,
+  ProtocolError,
+} from "@vswork/platform/agentHost/common/state/sessionProtocol.js";
 import {
   ActionType,
   type ActionEnvelope,
@@ -177,9 +181,9 @@ export async function createRemoteWatchHandle(
       items.map((item) => ({
         resource: URI.parse(item.uri),
         type:
-          item.type === "added"
+          item.type === ResourceChangeType.Added
             ? FileChangeType.ADDED
-            : item.type === "deleted"
+            : item.type === ResourceChangeType.Deleted
               ? FileChangeType.DELETED
               : FileChangeType.UPDATED,
       })),
@@ -645,9 +649,9 @@ export abstract class AHPFileSystemProvider
 
       return {
         type:
-          resolved.type === "directory"
+          resolved.type === ResourceType.Directory
             ? FileType.Directory
-            : resolved.type === "symlink"
+            : resolved.type === ResourceType.Symlink
               ? FileType.SymbolicLink
               : FileType.File,
         mtime: resolved.mtime ? Date.parse(resolved.mtime) : 0,

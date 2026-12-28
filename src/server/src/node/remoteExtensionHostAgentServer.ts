@@ -9,7 +9,6 @@ import * as net from "net";
 import { createRequire } from "node:module";
 import { performance } from "perf_hooks";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import {
   isSigPipeError,
   onUnexpectedError,
@@ -150,7 +149,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 
     if (
       serverBasePath !== undefined &&
-      serverBasePath.charCodeAt(serverBasePath.length - 1) === CharCode.Slash
+      serverBasePath[serverBasePath.length - 1] === "/"
     ) {
       // Remove trailing slash from base path
       serverBasePath = serverBasePath.substring(0, serverBasePath.length - 1);
@@ -206,7 +205,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
     // for now accept all paths, with or without server product path
     if (
       pathname.startsWith(this._serverProductPath) &&
-      pathname.charCodeAt(this._serverProductPath.length) === CharCode.Slash
+      pathname[this._serverProductPath.length] === "/"
     ) {
       pathname = pathname.substring(this._serverProductPath.length);
     }

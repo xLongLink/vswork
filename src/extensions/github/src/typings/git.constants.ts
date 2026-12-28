@@ -8,21 +8,21 @@ import type * as git from './git.d.ts';
 export type ForcePushMode = git.ForcePushMode;
 export type RefType = git.RefType;
 export type Status = git.Status;
-export type GitErrorCodes = git.GitErrorCodes;
+export type GitErrorCodes = `${git.GitErrorCodes}`;
 
-export const ForcePushMode = Object.freeze({
+export const ForcePushMode: typeof git.ForcePushMode = Object.freeze({
 	Force: 0,
 	ForceWithLease: 1,
 	ForceWithLeaseIfIncludes: 2,
-}) satisfies typeof git.ForcePushMode;
+});
 
-export const RefType = Object.freeze({
+export const RefType: typeof git.RefType = Object.freeze({
 	Head: 0,
 	RemoteHead: 1,
 	Tag: 2,
-}) satisfies typeof git.RefType;
+});
 
-export const Status = Object.freeze({
+export const Status: typeof git.Status = Object.freeze({
 	INDEX_MODIFIED: 0,
 	INDEX_ADDED: 1,
 	INDEX_DELETED: 2,
@@ -44,7 +44,7 @@ export const Status = Object.freeze({
 	BOTH_ADDED: 16,
 	BOTH_DELETED: 17,
 	BOTH_MODIFIED: 18,
-}) satisfies typeof git.Status;
+});
 
 export const GitErrorCodes = Object.freeze({
 	BadConfigFile: 'BadConfigFile',
@@ -95,4 +95,4 @@ export const GitErrorCodes = Object.freeze({
 	WorktreeContainsChanges: 'WorktreeContainsChanges',
 	WorktreeAlreadyExists: 'WorktreeAlreadyExists',
 	WorktreeBranchAlreadyUsed: 'WorktreeBranchAlreadyUsed',
-}) satisfies Record<keyof typeof git.GitErrorCodes, string>;
+}) satisfies { [K in keyof typeof git.GitErrorCodes]: `${(typeof git.GitErrorCodes)[K]}` };

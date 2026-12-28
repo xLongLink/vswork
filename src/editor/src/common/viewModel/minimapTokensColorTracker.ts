@@ -68,7 +68,7 @@ export class MinimapTokensColorTracker extends Disposable {
   }
 
   public getColor(colorId: ColorId): RGBA8 {
-    if (colorId < 1 || colorId >= this._colors.length) {
+    if (colorId < ColorId.DefaultForeground || colorId >= this._colors.length) {
       // background color (basically invisible)
       colorId = ColorId.DefaultBackground;
     }

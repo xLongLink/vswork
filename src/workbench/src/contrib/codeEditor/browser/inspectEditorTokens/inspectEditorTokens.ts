@@ -213,7 +213,7 @@ function renderTokenText(tokenText: string): string {
     charIndex < len;
     charIndex++
   ) {
-    const charCode = tokenText.charCodeAt(charIndex);
+    const charCode: CharCode = tokenText.charCodeAt(charIndex);
     switch (charCode) {
       case CharCode.Tab:
         result += "\u2192"; // &rarr;

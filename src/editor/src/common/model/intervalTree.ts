@@ -29,34 +29,34 @@ export const enum NodeColor {
   Red = 1,
 }
 
-const enum Constants {
-  ColorMask = 0b00000001,
-  ColorMaskInverse = 0b11111110,
-  ColorOffset = 0,
+const Constants = {
+  ColorMask: 0b00000001,
+  ColorMaskInverse: 0b11111110,
+  ColorOffset: 0,
 
-  IsVisitedMask = 0b00000010,
-  IsVisitedMaskInverse = 0b11111101,
-  IsVisitedOffset = 1,
+  IsVisitedMask: 0b00000010,
+  IsVisitedMaskInverse: 0b11111101,
+  IsVisitedOffset: 1,
 
-  IsForValidationMask = 0b00000100,
-  IsForValidationMaskInverse = 0b11111011,
-  IsForValidationOffset = 2,
+  IsForValidationMask: 0b00000100,
+  IsForValidationMaskInverse: 0b11111011,
+  IsForValidationOffset: 2,
 
-  StickinessMask = 0b00011000,
-  StickinessMaskInverse = 0b11100111,
-  StickinessOffset = 3,
+  StickinessMask: 0b00011000,
+  StickinessMaskInverse: 0b11100111,
+  StickinessOffset: 3,
 
-  CollapseOnReplaceEditMask = 0b00100000,
-  CollapseOnReplaceEditMaskInverse = 0b11011111,
-  CollapseOnReplaceEditOffset = 5,
+  CollapseOnReplaceEditMask: 0b00100000,
+  CollapseOnReplaceEditMaskInverse: 0b11011111,
+  CollapseOnReplaceEditOffset: 5,
 
-  IsMarginMask = 0b01000000,
-  IsMarginMaskInverse = 0b10111111,
-  IsMarginOffset = 6,
+  IsMarginMask: 0b01000000,
+  IsMarginMaskInverse: 0b10111111,
+  IsMarginOffset: 6,
 
-  AffectsFontMask = 0b10000000,
-  AffectsFontMaskInverse = 0b01111111,
-  AffectsFontOffset = 7,
+  AffectsFontMask: 0b10000000,
+  AffectsFontMaskInverse: 0b01111111,
+  AffectsFontOffset: 7,
 
   /**
    * Due to how deletion works (in order to avoid always walking the right subtree of the deleted node),
@@ -71,15 +71,15 @@ const enum Constants {
    * one bit is lost for sign flag.
    * See https://thibaultlaurens.github.io/javascript/2013/04/29/how-the-v8-engine-works/#tagged-values
    */
-  MIN_SAFE_DELTA = -(1 << 30),
+  MIN_SAFE_DELTA: -(1 << 30),
   /**
    * MAX SMI (SMall Integer) as defined in v8.
    * one bit is lost for boxing/unboxing flag.
    * one bit is lost for sign flag.
    * See https://thibaultlaurens.github.io/javascript/2013/04/29/how-the-v8-engine-works/#tagged-values
    */
-  MAX_SAFE_DELTA = 1 << 30,
-}
+  MAX_SAFE_DELTA: 1 << 30,
+} as const;
 
 export function getNodeColor(node: IntervalNode): NodeColor {
   return (node.metadata & Constants.ColorMask) >>> Constants.ColorOffset;

@@ -885,7 +885,7 @@ export function computeIndentation(
   let length = 0;
   const len = line.length;
   while (i < len) {
-    const chCode = line.charCodeAt(i);
+    const chCode: CharCode = line.charCodeAt(i);
     if (chCode === CharCode.Space) {
       nSpaces++;
       if (nSpaces === tabSize) {
