@@ -237,7 +237,7 @@ export class TextSearchQuickAccess extends PickerQuickAccessProvider<ITextSearch
     );
 
     disposables.add(
-      Event.once(picker.onDidHide)(({ reason }) => {
+      Event.once(picker.onDidHide)(() => {
         this.searchModel.searchResult.toggleHighlights(false);
       }),
     );

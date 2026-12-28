@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import * as glob from "@vswork/core/common/glob.js";
 import { ResourceSet, ResourceMap } from "@vswork/core/common/map.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -35,7 +34,6 @@ import { IEditorResolverService } from "../../../../services/editor/common/edito
 import { INotebookFileMatchNoModel } from "../../common/searchNotebookHelpers.js";
 import { INotebookEditorService } from "../../../notebook/browser/services/notebookEditorService.js";
 import { NotebookPriorityInfo } from "../../common/search.js";
-import { INotebookExclusiveDocumentFilter } from "../../../notebook/common/notebookCommon.js";
 import { QueryBuilder } from "../../../../services/search/common/queryBuilder.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 
@@ -251,9 +249,13 @@ export class NotebookSearchService implements INotebookSearchService {
           (async () => {
             const includes = notebook.selectors.map((selector) => {
               const globPattern =
-                (selector as INotebookExclusiveDocumentFilter).include ||
-                (selector as glob.IRelativePattern | string);
-              return globPattern.toString();
+                (typeof selector === "object" &&
+                  "include" in selector &&
+                  selector.include) ||
+                selector;
+              return typeof globPattern === "string"
+                ? globPattern
+                : globPattern.toString.call(globPattern);
             });
 
             const isInWorkspace = await this.doesFileExist(

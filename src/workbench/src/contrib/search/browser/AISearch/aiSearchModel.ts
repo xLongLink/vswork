@@ -333,7 +333,7 @@ export class AIFolderMatchWorkspaceRootImpl
     }
     return null;
   }
-  replaceAll(): Promise<any> {
+  replaceAll(): Promise<void> {
     throw new Error("Cannot replace in AI search");
   }
   recursiveFileCount(): number {
@@ -367,7 +367,7 @@ export class AIFolderMatchWorkspaceRootImpl
     }
   }
 
-  replace(_match: ISearchTreeFileMatch): Promise<any> {
+  replace(_match: ISearchTreeFileMatch): Promise<void> {
     throw new Error("Cannot replace in AI search");
   }
   replacingAll: boolean = false;

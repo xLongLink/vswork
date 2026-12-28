@@ -142,7 +142,7 @@ export async function findInFilesCommand(
     .getValue<ISearchConfiguration>().search;
   const viewsService = accessor.get(IViewsService);
   const commandService = accessor.get(ICommandService);
-  const args: IFindInFilesArgs = {};
+  const args: IFindInFilesArgs & Record<string, unknown> = {};
   if (Object.keys(_args).length !== 0) {
     // resolve variables in the same way as in
     // https://github.com/microsoft/vscode/blob/8b76efe9d317d50cb5b57a7658e09ce6ebffaf36/src/vs/workbench/contrib/searchEditor/browser/searchEditorActions.ts#L152-L158
@@ -163,11 +163,9 @@ export async function findInFilesCommand(
         ) ?? undefined)
       : undefined;
 
-    for (const entry of Object.entries(_args)) {
-      const name = entry[0];
-      const value = entry[1];
+    for (const [name, value] of Object.entries<unknown>({ ..._args })) {
       if (value !== undefined) {
-        (args as any)[name as any] =
+        args[name] =
           typeof value === "string"
             ? await configurationResolverService.resolveAsync(
                 lastActiveWorkspaceRoot,

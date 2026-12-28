@@ -33,7 +33,7 @@ import { FolderMatchImpl } from "../../../../src/contrib/search/browser/searchTr
 import {
   ISearchTreeFileMatch,
   ISearchTreeMatch,
-  FileMatchOrMatch,
+  RenderableMatch,
 } from "../../../../src/contrib/search/browser/searchTreeModel/searchTreeCommon.js";
 import { NotebookCompatibleFileMatch } from "../../../../src/contrib/search/browser/notebookSearch/notebookSearchModel.js";
 import { INotebookFileInstanceMatch } from "../../../../src/contrib/search/browser/notebookSearch/notebookSearchModelBase.js";
@@ -241,7 +241,7 @@ suite("Search Actions", () => {
     return match;
   }
 
-  function aTree(elements: FileMatchOrMatch[]): any {
+  function aTree(elements: RenderableMatch[]) {
     return new MockObjectTree(elements);
   }
 });

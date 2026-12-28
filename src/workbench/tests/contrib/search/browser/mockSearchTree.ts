@@ -13,7 +13,7 @@ const someEvent = new Emitter().event;
 /**
  * Add stub methods as needed
  */
-export class MockObjectTree<T, TRef> implements IDisposable {
+export class MockObjectTree<T> implements IDisposable {
   get onDidChangeFocus() {
     return someEvent;
   }
@@ -65,19 +65,19 @@ export class MockObjectTree<T, TRef> implements IDisposable {
     return this.elements[this.elements.length - 1];
   }
 
-  constructor(private elements: any[]) {}
+  constructor(private elements: T[]) {}
 
   domFocus(): void {}
 
-  collapse(location: TRef, recursive: boolean = false): boolean {
+  collapse(_location: T): boolean {
     return true;
   }
 
-  expand(location: TRef, recursive: boolean = false): boolean {
-    return true;
+  expand(_location: T): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
-  navigate(start?: TRef): ITreeNavigator<T> {
+  navigate(start?: T): ITreeNavigator<T> {
     const startIdx = start ? this.elements.indexOf(start) : undefined;
 
     return new ArrayNavigator(this.elements, startIdx);

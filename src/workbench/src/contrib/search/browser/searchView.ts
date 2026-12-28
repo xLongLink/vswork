@@ -14,6 +14,7 @@ import {
   ObjectTreeElementCollapseState,
 } from "@vswork/core/browser/ui/tree/tree.js";
 import {
+  asPromise,
   Delayer,
   RunOnceScheduler,
   Throttler,
@@ -1127,7 +1128,9 @@ export class SearchView extends ViewPane {
 
     this.updateIndentStyles(this.themeService.getFileIconTheme());
     this._register(
-      this.themeService.onDidFileIconThemeChange(this.updateIndentStyles, this),
+      this.themeService.onDidFileIconThemeChange((theme) =>
+        this.updateIndentStyles(theme),
+      ),
     );
   }
 
@@ -1220,7 +1223,7 @@ export class SearchView extends ViewPane {
 
     if (!this.searchWidget.searchInput || !this.searchWidget.replaceInput) {
       this.logService.warn(
-        `Cannot fully create search widget. Search or replace input undefined. SearchInput: ${this.searchWidget.searchInput}, ReplaceInput: ${this.searchWidget.replaceInput}`,
+        `Cannot fully create search widget. Search or replace input undefined. SearchInput: ${this.searchWidget.searchInput && Object.prototype.toString.call(this.searchWidget.searchInput)}, ReplaceInput: ${this.searchWidget.replaceInput && Object.prototype.toString.call(this.searchWidget.replaceInput)}`,
       );
       return;
     }
@@ -1476,7 +1479,9 @@ export class SearchView extends ViewPane {
             (error) => {
               progressComplete();
               errors.isCancellationError(error);
-              this.notificationService.error(error);
+              this.notificationService.error(
+                error instanceof Error ? error : errors.getErrorMessage(error),
+              );
             },
           );
         } else {
@@ -1718,27 +1723,27 @@ export class SearchView extends ViewPane {
           },
         },
         [
-          this._register(
+          this._register<FolderMatchRenderer>(
             this.instantiationService.createInstance(
               FolderMatchRenderer,
               this,
               this.treeLabels,
             ),
           ),
-          this._register(
+          this._register<FileMatchRenderer>(
             this.instantiationService.createInstance(
               FileMatchRenderer,
               this,
               this.treeLabels,
             ),
           ),
-          this._register(
+          this._register<TextSearchResultRenderer>(
             this.instantiationService.createInstance(
               TextSearchResultRenderer,
               this.treeLabels,
             ),
           ),
-          this._register(
+          this._register<MatchRenderer>(
             this.instantiationService.createInstance(MatchRenderer, this),
           ),
         ],
@@ -1844,7 +1849,7 @@ export class SearchView extends ViewPane {
     );
 
     this._register(
-      Event.any<any>(
+      Event.any<unknown>(
         this.tree.onDidFocus,
         this.tree.onDidChangeFocus,
       )(() => {
@@ -1921,14 +1926,8 @@ export class SearchView extends ViewPane {
     e.browserEvent.preventDefault();
     e.browserEvent.stopPropagation();
     const selection = this.tree.getSelection();
-    let arg: any;
-    let context: any;
-    if (selection && selection.length > 0) {
-      arg = e.element;
-      context = selection;
-    } else {
-      context = e.element;
-    }
+    const arg = selection.length ? e.element : undefined;
+    const context = selection.length ? selection : e.element;
 
     this.contextMenuService.showContextMenu({
       menuId: MenuId.SearchContext,
@@ -2646,9 +2645,9 @@ export class SearchView extends ViewPane {
       expandPatterns: true,
     };
 
-    const onQueryValidationError = (err: Error) => {
+    const onQueryValidationError = (err: unknown) => {
       this.searchWidget.searchInput?.showMessage({
-        content: err.message,
+        content: errors.getErrorMessage(err),
         type: MessageType.ERROR,
       });
       this.viewModel.searchResult.clear();
@@ -3036,7 +3035,7 @@ export class SearchView extends ViewPane {
   }
 
   private async onSearchError(
-    e: any,
+    e: unknown,
     progressComplete: () => void,
     excludePatternText?: string,
     includePatternText?: string,
@@ -3055,7 +3054,7 @@ export class SearchView extends ViewPane {
     } else {
       progressComplete();
       this.searchWidget.searchInput?.showMessage({
-        content: e.message,
+        content: errors.getErrorMessage(e),
         type: MessageType.ERROR,
       });
       this.viewModel.searchResult.clear();
@@ -3092,7 +3091,11 @@ export class SearchView extends ViewPane {
     );
   }
 
-  public async addAIResults() {
+  public addAIResults() {
+    return asPromise(() => this.startAIResults());
+  }
+
+  private startAIResults() {
     const excludePatternText = this._getExcludePattern();
     const includePatternText = this._getIncludePattern();
 
@@ -3629,14 +3632,12 @@ export class SearchView extends ViewPane {
     preserveFocus?: boolean,
     sideBySide?: boolean,
     pinned?: boolean,
-  ): Promise<any> {
+  ): Promise<void> {
     const useReplacePreview =
       this.configurationService.getValue<ISearchConfiguration>().search
         ?.useReplacePreview;
 
-    const resource = isSearchTreeMatch(lineMatch)
-      ? lineMatch.parent().resource
-      : (<ISearchTreeFileMatch>lineMatch).resource;
+    const resource = lineMatch.parent().resource;
     return useReplacePreview &&
       this.viewModel.isReplaceActive() &&
       !!this.viewModel.replaceString &&
@@ -3928,7 +3929,7 @@ export class SearchView extends ViewPane {
     if (this.searchWidget === undefined) {
       return;
     }
-    const history: ISearchHistoryValues = Object.create(null);
+    const history: ISearchHistoryValues = {};
 
     const searchHistory = this.searchWidget.getSearchHistory();
     if (searchHistory && searchHistory.length) {

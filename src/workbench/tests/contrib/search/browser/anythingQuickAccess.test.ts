@@ -172,16 +172,16 @@ suite("AnythingQuickAccess - links", () => {
 
   async function getLinkPicks(
     filter: string,
-  ): Promise<(IAnythingQuickPickItem | IQuickPickSeparator)[]> {
+  ): Promise<readonly (IAnythingQuickPickItem | IQuickPickSeparator)[]> {
     return getLinkPicksWith(filter);
   }
 
   async function getLinkPicksWith(
     filter: string,
     options?: IAnythingQuickAccessProviderRunOptions,
-  ): Promise<(IAnythingQuickPickItem | IQuickPickSeparator)[]> {
+  ): Promise<readonly (IAnythingQuickPickItem | IQuickPickSeparator)[]> {
     const picks = await provider.getPicks(filter, options);
-    assert.ok(Array.isArray(picks));
+    assert.ok(picks instanceof Array);
     return picks;
   }
 
@@ -486,14 +486,9 @@ suite("AnythingQuickAccess - links", () => {
   ]) {
     test(`reports an invalid or disallowed link without an open action: ${link}`, async () => {
       const pick = await getLinkPick(link);
-      assert.deepStrictEqual(
-        { label: pick.label, accept: pick.accept, trigger: pick.trigger },
-        {
-          label: "Invalid Link",
-          accept: undefined,
-          trigger: undefined,
-        },
-      );
+      assert.strictEqual(pick.label, "Invalid Link");
+      assert.ok(!pick.accept);
+      assert.ok(!pick.trigger);
     });
   }
 

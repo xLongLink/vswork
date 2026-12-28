@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
 import * as Constants from "../common/constants.js";
@@ -29,16 +30,18 @@ registerAction2(
       });
     }
 
-    override async run(
+    override run(
       accessor: ServicesAccessor,
       _match: RenderableMatch | undefined,
-    ): Promise<any> {
-      const quickInputService = accessor.get(IQuickInputService);
-      const searchText = getSearchText(accessor) ?? "";
-      quickInputService.quickAccess.show(
-        TEXT_SEARCH_QUICK_ACCESS_PREFIX + searchText,
-        { preserveValue: !!searchText },
-      );
+    ) {
+      return asPromise(() => {
+        const quickInputService = accessor.get(IQuickInputService);
+        const searchText = getSearchText(accessor) ?? "";
+        quickInputService.quickAccess.show(
+          TEXT_SEARCH_QUICK_ACCESS_PREFIX + searchText,
+          { preserveValue: !!searchText },
+        );
+      });
     }
   },
 );

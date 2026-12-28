@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isMacintosh } from "@vswork/core/common/platform.js";
 import * as nls from "@vswork/core/nls.js";
@@ -44,6 +45,9 @@ import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from "@vswork/platform/accessibili
 import { getActiveElement } from "@vswork/core/browser/dom.js";
 import {
   FileMatchOrMatch,
+  hasSearchMethod,
+  isSearchTreeFileMatch,
+  isSearchTreeMatch,
   RenderableMatch,
   ISearchResult,
   isSearchTreeFolderMatch,
@@ -154,8 +158,8 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      toggleCaseSensitiveCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => toggleCaseSensitiveCommand(accessor));
     }
   },
 );
@@ -180,8 +184,8 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      return toggleWholeWordCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => toggleWholeWordCommand(accessor));
     }
   },
 );
@@ -203,8 +207,8 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      return toggleRegexCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => toggleRegexCommand(accessor));
     }
   },
 );
@@ -229,8 +233,8 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      return togglePreserveCaseCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => togglePreserveCaseCommand(accessor));
     }
   },
 );
@@ -336,17 +340,14 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      const searchView = getSearchView(accessor.get(IViewsService));
-      if (searchView) {
-        const tree: WorkbenchCompressibleAsyncDataTree<
-          ISearchResult,
-          RenderableMatch
-        > = searchView.getControl();
-        searchView
-          .openEditorWithMultiCursor(<FileMatchOrMatch>tree.getFocus()[0])
-          ?.catch(onUnexpectedError);
-      }
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        const searchView = getSearchView(accessor.get(IViewsService));
+        const focus = searchView?.getControl().getFocus()[0];
+        if (isSearchTreeFileMatch(focus) || isSearchTreeMatch(focus)) {
+          searchView?.openEditorWithMultiCursor(focus).catch(onUnexpectedError);
+        }
+      });
     }
   },
 );
@@ -377,16 +378,21 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      const editorService = accessor.get(IEditorService);
-      const input = editorService.activeEditor;
-      if (input instanceof SearchEditorInput) {
-        // cast as we cannot import SearchEditor as a value b/c cyclic dependency.
-        (editorService.activeEditorPane as SearchEditor).focusNextInput();
-      }
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const input = editorService.activeEditor;
+        const pane = editorService.activeEditorPane;
+        if (
+          input instanceof SearchEditorInput &&
+          hasSearchMethod(pane, "focusNextInput")
+        ) {
+          pane.focusNextInput();
+        }
 
-      const searchView = getSearchView(accessor.get(IViewsService));
-      searchView?.focusNextInputBox();
+        const searchView = getSearchView(accessor.get(IViewsService));
+        searchView?.focusNextInputBox();
+      });
     }
   },
 );
@@ -419,16 +425,21 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      const editorService = accessor.get(IEditorService);
-      const input = editorService.activeEditor;
-      if (input instanceof SearchEditorInput) {
-        // cast as we cannot import SearchEditor as a value b/c cyclic dependency.
-        (editorService.activeEditorPane as SearchEditor).focusPrevInput();
-      }
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const input = editorService.activeEditor;
+        const pane = editorService.activeEditorPane;
+        if (
+          input instanceof SearchEditorInput &&
+          hasSearchMethod(pane, "focusPrevInput")
+        ) {
+          pane.focusPrevInput();
+        }
 
-      const searchView = getSearchView(accessor.get(IViewsService));
-      searchView?.focusPreviousInputBox();
+        const searchView = getSearchView(accessor.get(IViewsService));
+        searchView?.focusPreviousInputBox();
+      });
     }
   },
 );
@@ -475,7 +486,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
+    override async run(accessor: ServicesAccessor) {
       const configurationService = accessor.get(IConfigurationService);
       const searchOnType = configurationService.getValue<boolean>(
         ToggleSearchOnTypeAction.searchOnTypeKey,
@@ -499,8 +510,10 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
-      focusSearchListCommand(accessor);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        focusSearchListCommand(accessor);
+      });
     }
   },
 );
@@ -529,7 +542,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
+    override async run(accessor: ServicesAccessor) {
       return await focusNextSearchResult(accessor);
     }
   },
@@ -559,7 +572,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
+    override async run(accessor: ServicesAccessor) {
       return await focusPreviousSearchResult(accessor);
     }
   },
@@ -591,7 +604,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<any> {
+    override async run(accessor: ServicesAccessor) {
       return await findOrReplaceInFiles(accessor, true);
     }
   },
@@ -629,7 +642,7 @@ const focusSearchListCommand: ICommandHandler = (accessor) => {
     .catch(onUnexpectedError);
 };
 
-async function focusNextSearchResult(accessor: ServicesAccessor): Promise<any> {
+async function focusNextSearchResult(accessor: ServicesAccessor) {
   const editorService = accessor.get(IEditorService);
   const input = editorService.activeEditor;
   if (input instanceof SearchEditorInput) {
@@ -642,9 +655,7 @@ async function focusNextSearchResult(accessor: ServicesAccessor): Promise<any> {
   );
 }
 
-async function focusPreviousSearchResult(
-  accessor: ServicesAccessor,
-): Promise<any> {
+async function focusPreviousSearchResult(accessor: ServicesAccessor) {
   const editorService = accessor.get(IEditorService);
   const input = editorService.activeEditor;
   if (input instanceof SearchEditorInput) {
@@ -662,7 +673,7 @@ async function focusPreviousSearchResult(
 async function findOrReplaceInFiles(
   accessor: ServicesAccessor,
   expandSearchReplaceWidget: boolean,
-): Promise<any> {
+) {
   return openSearchView(accessor.get(IViewsService), false).then(
     (openedView) => {
       if (openedView) {

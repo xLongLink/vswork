@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { dirname } from "@vswork/core/common/resources.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
@@ -131,7 +132,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: any) {
+    override async run(accessor: ServicesAccessor) {
       return expandSelectSubtree(accessor);
     }
   },
@@ -192,8 +193,10 @@ registerAction2(
         ],
       });
     }
-    async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
-      await modifySearchFileTypePattern(accessor, fileMatch, true);
+    run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
+      return asPromise(() =>
+        modifySearchFileTypePattern(accessor, fileMatch, true),
+      );
     }
   },
 );
@@ -218,8 +221,10 @@ registerAction2(
         ],
       });
     }
-    async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
-      await modifySearchFileTypePattern(accessor, fileMatch, false);
+    run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
+      return asPromise(() =>
+        modifySearchFileTypePattern(accessor, fileMatch, false),
+      );
     }
   },
 );
@@ -245,7 +250,7 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor, args: any): Promise<any> {
+    override async run(accessor: ServicesAccessor, args: unknown) {
       const paneCompositeService = accessor.get(IPaneCompositePartService);
       const explorerService = accessor.get(IExplorerService);
       const contextService = accessor.get(IWorkspaceContextService);
@@ -255,13 +260,10 @@ registerAction2(
         return;
       }
 
-      let fileMatch: ISearchTreeFileMatch;
-      if (isSearchTreeFileMatch(args)) {
-        fileMatch = args;
-      } else {
-        args = searchView.getControl().getFocus()[0];
+      if (!isSearchTreeFileMatch(args)) {
         return;
       }
+      const fileMatch = args;
 
       await paneCompositeService
         .openPaneComposite(
@@ -354,7 +356,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       args: IFindInFilesArgs = {},
-    ): Promise<any> {
+    ) {
       await findInFilesCommand(accessor, args);
     }
   },
@@ -584,7 +586,7 @@ function getMultiSelectedSearchResources(
     );
 }
 
-async function modifySearchFileTypePattern(
+function modifySearchFileTypePattern(
   accessor: ServicesAccessor,
   fileMatch: ISearchTreeFileMatch | undefined,
   isExclude: boolean,

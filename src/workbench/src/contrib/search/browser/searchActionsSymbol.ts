@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
 import * as Constants from "../common/constants.js";
@@ -54,10 +55,12 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      accessor
-        .get(IQuickInputService)
-        .quickAccess.show(ShowAllSymbolsAction.ALL_SYMBOLS_PREFIX);
+    override run(accessor: ServicesAccessor) {
+      return asPromise(() => {
+        accessor
+          .get(IQuickInputService)
+          .quickAccess.show(ShowAllSymbolsAction.ALL_SYMBOLS_PREFIX);
+      });
     }
   },
 );

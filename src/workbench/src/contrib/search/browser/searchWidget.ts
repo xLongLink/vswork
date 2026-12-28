@@ -917,8 +917,8 @@ export class SearchWidget extends Widget {
     }
     try {
       new RegExp(value, "u");
-    } catch (e) {
-      return { content: e.message };
+    } catch (e: unknown) {
+      return { content: e instanceof Error ? e.message : String(e) };
     }
 
     return null;

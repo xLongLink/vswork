@@ -76,7 +76,7 @@ export class MatchImpl implements ISearchTreeMatch {
       MATCH_PREFIX +
       this._parent.resource.toString() +
       ">" +
-      this._range +
+      this._range.toString() +
       this.getMatchString();
   }
 

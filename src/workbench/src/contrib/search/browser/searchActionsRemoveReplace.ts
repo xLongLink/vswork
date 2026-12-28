@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ITreeNavigator } from "@vswork/core/browser/ui/tree/tree.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import {
@@ -245,7 +245,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       context: ISearchActionContext | undefined,
-    ): Promise<any> {
+    ) {
       return performReplace(accessor, context);
     }
   },
@@ -298,7 +298,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       context: ISearchActionContext | undefined,
-    ): Promise<any> {
+    ) {
       return performReplace(accessor, context);
     }
   },
@@ -351,7 +351,7 @@ registerAction2(
     override async run(
       accessor: ServicesAccessor,
       context: ISearchActionContext | undefined,
-    ): Promise<any> {
+    ) {
       return performReplace(accessor, context);
     }
   },
@@ -400,7 +400,7 @@ async function performReplace(
   if (elementsToReplace.length === 0) {
     return;
   }
-  let nextFocusElement: RenderableMatch | undefined;
+  let nextFocusElement: RenderableMatch | null | undefined;
   if (focusElement) {
     nextFocusElement = await getElementToFocusAfterRemoved(
       viewer,
@@ -507,40 +507,31 @@ function compareLevels(elem1: RenderableMatch, elem2: RenderableMatch) {
  * Returns element to focus after removing the given element
  */
 export async function getElementToFocusAfterRemoved(
-  viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch>,
+  viewer: Pick<ISearchActionContext["viewer"], "expand"> & {
+    navigate(element: RenderableMatch): ITreeNavigator<RenderableMatch>;
+  },
   element: RenderableMatch,
   elementsToRemove: RenderableMatch[],
-): Promise<RenderableMatch | undefined> {
-  const navigator: ITreeNavigator<any> = viewer.navigate(element);
-  if (isSearchTreeFolderMatch(element)) {
-    while (
-      !!navigator.next() &&
-      (!isSearchTreeFolderMatch(navigator.current()) ||
-        arrayContainsElementOrParent(navigator.current(), elementsToRemove))
-    ) {}
-  } else if (isSearchTreeFileMatch(element)) {
-    while (
-      !!navigator.next() &&
-      (!isSearchTreeFileMatch(navigator.current()) ||
-        arrayContainsElementOrParent(navigator.current(), elementsToRemove))
+): Promise<RenderableMatch | null | undefined> {
+  const navigator = viewer.navigate(element);
+  const folder = isSearchTreeFolderMatch(element);
+  const sameType = folder
+    ? isSearchTreeFolderMatch
+    : isSearchTreeFileMatch(element)
+      ? isSearchTreeFileMatch
+      : isSearchTreeMatch;
+  for (let next = navigator.next(); next; next = navigator.next()) {
+    if (
+      sameType(next) &&
+      !arrayContainsElementOrParent(next, elementsToRemove)
     ) {
-      // Never expand AI search results by default
-      if (navigator.current() instanceof AITextSearchHeadingImpl) {
-        return navigator.current();
-      }
-      await viewer.expand(navigator.current());
+      return next;
     }
-  } else {
-    while (
-      navigator.next() &&
-      (!isSearchTreeMatch(navigator.current()) ||
-        arrayContainsElementOrParent(navigator.current(), elementsToRemove))
-    ) {
-      // Never expand AI search results by default
-      if (navigator.current() instanceof AITextSearchHeadingImpl) {
-        return navigator.current();
+    if (!folder) {
+      if (next instanceof AITextSearchHeadingImpl) {
+        return next;
       }
-      await viewer.expand(navigator.current());
+      await viewer.expand(next);
     }
   }
   return navigator.current();
@@ -550,7 +541,10 @@ export async function getElementToFocusAfterRemoved(
  * Finds the last element in the tree with the same type as `element`
  */
 export async function getLastNodeFromSameType(
-  viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch>,
+  viewer: Pick<
+    ISearchActionContext["viewer"],
+    "expand" | "lastVisibleElement" | "getParentElement"
+  >,
   element: RenderableMatch,
 ): Promise<RenderableMatch | undefined> {
   let lastElem: RenderableMatch | null = viewer.lastVisibleElement ?? null;

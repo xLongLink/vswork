@@ -163,7 +163,7 @@ export interface ISearchResult {
       | (ISearchTreeFileMatch | ISearchTreeFolderMatch)[],
     ai?: boolean,
   ): void;
-  replace(match: ISearchTreeFileMatch): Promise<any>;
+  replace(match: ISearchTreeFileMatch): Promise<void>;
   matches(ai?: boolean): ISearchTreeFileMatch[];
   isEmpty(): boolean;
   fileCount(ignoreSemanticSearchResults?: boolean): number;
@@ -176,7 +176,7 @@ export interface ISearchResult {
   getCachedSearchComplete(ai: boolean): ISearchComplete | undefined;
   toggleHighlights(value: boolean, ai?: boolean): void;
   getRangeHighlightDecorations(ai?: boolean): RangeHighlightDecorations;
-  replaceAll(progress: IProgress<IProgressStep>): Promise<any>;
+  replaceAll(progress: IProgress<IProgressStep>): Promise<void>;
   setAIQueryUsingTextQuery(query?: ITextQuery | null): void;
   dispose(): void;
 }
@@ -226,8 +226,8 @@ export interface ITextSearchHeading {
 }
 
 export interface IPlainTextSearchHeading extends ITextSearchHeading {
-  replace(match: ISearchTreeFileMatch): Promise<any>;
-  replaceAll(progress: IProgress<IProgressStep>): Promise<any>;
+  replace(match: ISearchTreeFileMatch): Promise<void>;
+  replaceAll(progress: IProgress<IProgressStep>): Promise<void>;
 }
 
 export interface ISearchTreeFolderMatch {
@@ -258,11 +258,11 @@ export interface ISearchTreeFolderMatch {
   showHighlights: boolean;
   searchModel: ISearchModel;
   query: ITextSearchQuery | null;
-  replace(match: ISearchTreeFileMatch): Promise<any>;
+  replace(match: ISearchTreeFileMatch): Promise<void>;
   replacingAll: boolean;
   bindModel(model: ITextModel): void;
   getDownstreamFileMatch(uri: URI): ISearchTreeFileMatch | null;
-  replaceAll(): Promise<any>;
+  replaceAll(): Promise<void>;
   recursiveFileCount(): number;
   doRemoveFile(
     fileMatches: ISearchTreeFileMatch[],
@@ -354,103 +354,89 @@ export interface ISearchTreeMatch {
   isReadonly: boolean;
 }
 
-export function isSearchModel(obj: any): obj is ISearchModel {
+export function hasSearchMethod<K extends string>(
+  obj: unknown,
+  key: K,
+): obj is Record<K, () => unknown> {
   return (
     typeof obj === "object" &&
     obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(SEARCH_MODEL_PREFIX)
+    typeof Reflect.get(obj, key) === "function"
   );
 }
 
-export function isSearchResult(obj: any): obj is ISearchResult {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(SEARCH_RESULT_PREFIX)
-  );
+function hasSearchId(obj: unknown, prefix: string): boolean {
+  if (!hasSearchMethod(obj, "id")) {
+    return false;
+  }
+  const id = obj.id();
+  return typeof id === "string" && id.startsWith(prefix);
 }
 
-export function isTextSearchHeading(obj: any): obj is ITextSearchHeading {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(TEXT_SEARCH_HEADING_PREFIX)
-  );
+export function isSearchModel(obj: unknown): obj is ISearchModel {
+  return hasSearchId(obj, SEARCH_MODEL_PREFIX);
+}
+
+export function isSearchResult(obj: unknown): obj is ISearchResult {
+  return hasSearchId(obj, SEARCH_RESULT_PREFIX);
+}
+
+export function isTextSearchHeading(obj: unknown): obj is ITextSearchHeading {
+  return hasSearchId(obj, TEXT_SEARCH_HEADING_PREFIX);
 }
 
 export function isPlainTextSearchHeading(
-  obj: any,
+  obj: unknown,
 ): obj is IPlainTextSearchHeading {
   return (
     isTextSearchHeading(obj) &&
-    typeof (<any>obj).replace === "function" &&
-    typeof (<any>obj).replaceAll === "function"
+    hasSearchMethod(obj, "replace") &&
+    hasSearchMethod(obj, "replaceAll")
   );
 }
 
 export function isSearchTreeFolderMatch(
-  obj: any,
+  obj: unknown,
 ): obj is ISearchTreeFolderMatch {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(FOLDER_MATCH_PREFIX)
-  );
+  return hasSearchId(obj, FOLDER_MATCH_PREFIX);
 }
 
 export function isSearchTreeFolderMatchWithResource(
-  obj: any,
+  obj: unknown,
 ): obj is ISearchTreeFolderMatchWithResource {
   return isSearchTreeFolderMatch(obj) && obj.resource instanceof URI;
 }
 
 export function isSearchTreeFolderMatchWorkspaceRoot(
-  obj: any,
+  obj: unknown,
 ): obj is ISearchTreeFolderMatchWorkspaceRoot {
   return (
     isSearchTreeFolderMatchWithResource(obj) &&
-    typeof (<any>obj).createAndConfigureFileMatch === "function"
+    hasSearchMethod(obj, "createAndConfigureFileMatch")
   );
 }
 
 export function isSearchTreeFolderMatchNoRoot(
-  obj: any,
+  obj: unknown,
 ): obj is ISearchTreeFolderMatchNoRoot {
   return (
     isSearchTreeFolderMatch(obj) &&
-    typeof (<any>obj).createAndConfigureFileMatch === "function"
+    hasSearchMethod(obj, "createAndConfigureFileMatch")
   );
 }
 
-export function isSearchTreeFileMatch(obj: any): obj is ISearchTreeFileMatch {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(FILE_MATCH_PREFIX)
-  );
+export function isSearchTreeFileMatch(
+  obj: unknown,
+): obj is ISearchTreeFileMatch {
+  return hasSearchId(obj, FILE_MATCH_PREFIX);
 }
 
-export function isSearchTreeMatch(obj: any): obj is ISearchTreeMatch {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(MATCH_PREFIX)
-  );
+export function isSearchTreeMatch(obj: unknown): obj is ISearchTreeMatch {
+  return hasSearchId(obj, MATCH_PREFIX);
 }
 
-export function isSearchHeader(obj: any): boolean {
-  return (
-    typeof obj === "object" &&
-    obj !== null &&
-    typeof obj.id === "function" &&
-    obj.id().startsWith(TEXT_SEARCH_HEADING_PREFIX)
-  );
+export function isSearchHeader(obj: unknown): boolean {
+  return isTextSearchHeading(obj);
 }
 
 export function getFileMatches(

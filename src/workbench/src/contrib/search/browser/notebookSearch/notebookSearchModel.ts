@@ -88,7 +88,7 @@ export class MatchInNotebook extends MatchImpl implements IMatchInNotebook {
       (webviewIndex ? "_" + webviewIndex : "") +
       "_" +
       this.notebookMatchTypeString() +
-      this._range +
+      this._range.toString() +
       this.getMatchString();
     this._webviewIndex = webviewIndex;
   }
@@ -206,9 +206,7 @@ export class CellMatch implements ICellMatch {
           this.parent.parent().query!,
         );
         const contexts = textResultsWithContext.filter(
-          ((result) => !resultIsMatch(result)) as (
-            a: any,
-          ) => a is ITextSearchContext,
+          (result): result is ITextSearchContext => !resultIsMatch(result),
         );
         contexts
           .map((context) => ({

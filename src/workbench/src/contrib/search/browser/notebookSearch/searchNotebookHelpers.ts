@@ -43,9 +43,11 @@ export interface INotebookCellMatchWithModel extends INotebookCellMatchNoModel<U
 }
 
 export function isINotebookFileMatchWithModel(
-  object: any,
+  object: unknown,
 ): object is INotebookFileMatchWithModel {
   return (
+    typeof object === "object" &&
+    object !== null &&
     "cellResults" in object &&
     object.cellResults instanceof Array &&
     object.cellResults.every(isINotebookCellMatchWithModel)
@@ -53,9 +55,9 @@ export function isINotebookFileMatchWithModel(
 }
 
 export function isINotebookCellMatchWithModel(
-  object: any,
+  object: unknown,
 ): object is INotebookCellMatchWithModel {
-  return "cell" in object;
+  return typeof object === "object" && object !== null && "cell" in object;
 }
 
 export function contentMatchesToTextSearchMatches(

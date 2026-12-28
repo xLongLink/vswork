@@ -38,7 +38,7 @@ export class RangeHighlightDecorations implements IDisposable {
   highlightRange(
     resource: URI | ITextModel,
     range: Range,
-    ownerId: number = 0,
+    _ownerId: number = 0,
   ): void {
     let model: ITextModel | null;
     if (URI.isUri(resource)) {

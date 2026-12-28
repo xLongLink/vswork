@@ -58,8 +58,10 @@ export const renderSearchMessage = (
           }
           const parsed = URI.parse(href, true);
           if (parsed.scheme === Schemas.command && message.trusted) {
-            const result = await commandService.executeCommand(parsed.path);
-            if ((result as any)?.triggerSearch) {
+            const result = await commandService.executeCommand<{
+              triggerSearch?: boolean;
+            }>(parsed.path);
+            if (result?.triggerSearch) {
               triggerSearch();
             }
           } else if (parsed.scheme === Schemas.https) {

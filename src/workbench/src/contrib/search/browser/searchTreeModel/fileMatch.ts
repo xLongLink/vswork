@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { themeColorFromId } from "@vswork/core/common/themables.js";
@@ -231,10 +231,10 @@ export class FileMatchImpl extends Disposable implements ISearchTreeFileMatch {
     this.updateMatches(matches, true, this._model, false);
   }
 
-  protected async updatesMatchesForLineAfterReplace(
+  protected updatesMatchesForLineAfterReplace(
     lineNumber: number,
     modelChange: boolean,
-  ): Promise<void> {
+  ): void {
     if (!this._model) {
       return;
     }
@@ -361,9 +361,11 @@ export class FileMatchImpl extends Disposable implements ISearchTreeFileMatch {
   async replace(toReplace: ISearchTreeMatch): Promise<void> {
     return (this.replaceQ = this.replaceQ.finally(async () => {
       await this.replaceService.replace(toReplace);
-      await this.updatesMatchesForLineAfterReplace(
-        toReplace.range().startLineNumber,
-        false,
+      await asPromise(() =>
+        this.updatesMatchesForLineAfterReplace(
+          toReplace.range().startLineNumber,
+          false,
+        ),
       );
     }));
   }
@@ -408,9 +410,7 @@ export class FileMatchImpl extends Disposable implements ISearchTreeFileMatch {
     }
 
     const contexts = results.filter(
-      ((result) => !resultIsMatch(result)) as (
-        a: any,
-      ) => a is ITextSearchContext,
+      (result): result is ITextSearchContext => !resultIsMatch(result),
     );
 
     return contexts.forEach((context) =>

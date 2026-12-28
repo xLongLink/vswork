@@ -150,7 +150,7 @@ export abstract class TextSearchHeadingImpl<QueryType extends ITextSearchQuery>
       | ISearchTreeFileMatch
       | ISearchTreeFolderMatch
       | (ISearchTreeFileMatch | ISearchTreeFolderMatch)[],
-    ai = false,
+    _ai = false,
   ): void {
     if (!Array.isArray(matches)) {
       matches = [matches];
@@ -356,7 +356,7 @@ export class PlainTextSearchHeadingImpl
     return false;
   }
 
-  replace(match: ISearchTreeFileMatch): Promise<any> {
+  replace(match: ISearchTreeFileMatch): Promise<void> {
     return (
       this.getFolderMatch(match.resource)?.replace(match) ?? Promise.resolve()
     );
@@ -366,7 +366,7 @@ export class PlainTextSearchHeadingImpl
     return "Text";
   }
 
-  replaceAll(progress: IProgress<IProgressStep>): Promise<any> {
+  replaceAll(progress: IProgress<IProgressStep>): Promise<void> {
     this.replacingAll = true;
 
     const promise = this.replaceService.replace(this.matches(), progress);

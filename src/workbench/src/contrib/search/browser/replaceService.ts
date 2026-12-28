@@ -65,8 +65,13 @@ const toReplaceResource = (fileResource: URI): URI => {
 };
 
 const toFileResource = (replaceResource: URI): URI => {
+  const query: unknown = JSON.parse(replaceResource.query);
+  const scheme =
+    query && typeof query === "object" && "scheme" in query
+      ? query.scheme
+      : undefined;
   return replaceResource.with({
-    scheme: JSON.parse(replaceResource.query).scheme,
+    scheme: typeof scheme === "string" ? scheme : undefined,
     fragment: "",
     query: "",
   });
@@ -184,21 +189,21 @@ export class ReplaceService implements IReplaceService {
     private readonly notebookEditorModelResolverService: INotebookEditorModelResolverService,
   ) {}
 
-  replace(match: ISearchTreeMatch): Promise<any>;
+  replace(match: ISearchTreeMatch): Promise<(boolean | undefined)[]>;
   replace(
     files: ISearchTreeFileMatch[],
     progress?: IProgress<IProgressStep>,
-  ): Promise<any>;
+  ): Promise<(boolean | undefined)[]>;
   replace(
     match: FileMatchOrMatch,
     progress?: IProgress<IProgressStep>,
     resource?: URI,
-  ): Promise<any>;
+  ): Promise<(boolean | undefined)[]>;
   async replace(
-    arg: any,
+    arg: FileMatchOrMatch | ISearchTreeFileMatch[],
     progress: IProgress<IProgressStep> | undefined = undefined,
     resource: URI | null = null,
-  ): Promise<any> {
+  ): Promise<(boolean | undefined)[]> {
     const edits = this.createEdits(arg, resource);
     await this.bulkEditorService.apply(edits, { progress });
 
@@ -235,7 +240,7 @@ export class ReplaceService implements IReplaceService {
     preserveFocus?: boolean,
     sideBySide?: boolean,
     pinned?: boolean,
-  ): Promise<any> {
+  ): Promise<void> {
     const fileMatch = isSearchTreeMatch(element) ? element.parent() : element;
 
     const editor = await this.editorService.openEditor({
