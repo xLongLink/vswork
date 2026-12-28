@@ -175,7 +175,7 @@ export function startServer(
   ): Thenable<Settings | undefined> {
     if (scopedSettingsSupport && needsDocumentSettings()) {
       let promise = documentSettings[textDocument.uri];
-      if (!promise) {
+      if (promise === undefined) {
         const scopeUri = textDocument.uri;
         const sections = ["css", "html", "javascript", "js/ts"];
         const configRequestParam: ConfigurationParams = {

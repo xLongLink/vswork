@@ -210,18 +210,11 @@ class FolderDetector {
         continue;
       }
 
-      if (!exists(filename)) {
-        continue;
-      }
-
       const basename = path.basename(filename, ext).toLowerCase();
-      if (basename === "gulpfile") {
-        return true;
-      }
-      if (basename === "gulpfile.esm") {
-        return true;
-      }
-      if (basename === "gulpfile.babel") {
+      if (
+        ["gulpfile", "gulpfile.esm", "gulpfile.babel"].includes(basename) &&
+        (await exists(path.join(root, filename)))
+      ) {
         return true;
       }
     }

@@ -189,9 +189,11 @@ export class UserToolSetsContributions
   ) {
     super();
     Promise.allSettled([
-      extensionService.whenInstalledExtensionsRegistered,
+      extensionService.whenInstalledExtensionsRegistered(),
       lifecycleService.when(LifecyclePhase.Restored),
-    ]).then(() => this._initToolSets());
+    ])
+      .then(() => this._initToolSets())
+      .catch((error) => this._logService.error(error));
 
     const toolsObs = observableFromEvent(
       this,

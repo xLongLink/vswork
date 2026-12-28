@@ -621,12 +621,12 @@ export class RemoteTerminalChannel
     includeDetectedProfiles?: boolean,
   ): Promise<ITerminalProfile[]> {
     return (
-      this._ptyHostService.getProfiles(
+      (await this._ptyHostService.getProfiles(
         workspaceId,
         profiles,
         defaultProfile,
         includeDetectedProfiles,
-      ) || []
+      )) ?? []
     );
   }
 

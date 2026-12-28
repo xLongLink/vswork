@@ -471,7 +471,10 @@ class RemoteTerminalBackend
   }
 
   async getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string> {
-    return this._remoteTerminalChannel.getDefaultSystemShell(osOverride) || "";
+    return (
+      (await this._remoteTerminalChannel.getDefaultSystemShell(osOverride)) ??
+      ""
+    );
   }
 
   async getProfiles(
@@ -480,16 +483,16 @@ class RemoteTerminalBackend
     includeDetectedProfiles?: boolean,
   ): Promise<ITerminalProfile[]> {
     return (
-      this._remoteTerminalChannel.getProfiles(
+      (await this._remoteTerminalChannel.getProfiles(
         profiles,
         defaultProfile,
         includeDetectedProfiles,
-      ) || []
+      )) ?? []
     );
   }
 
   async getEnvironment(): Promise<IProcessEnvironment> {
-    return this._remoteTerminalChannel.getEnvironment() || {};
+    return (await this._remoteTerminalChannel.getEnvironment()) ?? {};
   }
 
   async getShellEnvironment(): Promise<IProcessEnvironment | undefined> {

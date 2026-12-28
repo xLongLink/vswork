@@ -7249,7 +7249,7 @@ suite("mcpListWidget", () => {
         false,
         () => {
           const authentication = authentications[attempts++];
-          if (!authentication) {
+          if (authentication === undefined) {
             throw new Error("Unexpected authentication attempt");
           }
           return authentication;
