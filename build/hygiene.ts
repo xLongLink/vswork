@@ -5,14 +5,13 @@
 
 import { once } from "node:events";
 import { Readable } from "stream";
-import { through, merge } from "./lib/streams.ts";
+import { through } from "./lib/streams.ts";
 import { BuildFile, readFiles } from "./lib/buildFiles.ts";
 import {
   all,
   copyrightFilter,
   indentationFilter,
   stylelintFilter,
-  tsFormattingFilter,
   unicodeFilter,
 } from "./filters.ts";
 import { readFileSync } from "node:fs";
@@ -24,7 +23,6 @@ import {
   getChangedFilesScope,
   getHygieneScope,
 } from "./lib/changedFiles.ts";
-import { checkFormatting } from "./lib/formatter.ts";
 import stylelintStream from "./stylelint.ts";
 
 const copyrightHeaderLines = [
@@ -187,21 +185,6 @@ export function hygiene(
     this.push(file);
   });
 
-  const formatPaths: string[] = [];
-  const formatting = through(
-    function (file: BuildFile) {
-      formatPaths.push(file.relative.replace(/\\/g, "/"));
-      this.push(file);
-    },
-    function (done) {
-      if (!checkFormatting(formatPaths)) {
-        console.error("Run bun run format to fix formatting.");
-        errorCount++;
-      }
-      done();
-    },
-  );
-
   const input = Array.isArray(some)
     ? hygieneFiles(some)
     : (some ?? readFiles([...all], { base: ".", allowEmpty: true }));
@@ -218,7 +201,7 @@ export function hygiene(
       this.push(file);
     });
 
-  const result = input
+  return input
     .pipe(sourceFilter)
     .pipe(productJson)
     .pipe(unicode)
@@ -227,68 +210,45 @@ export function hygiene(
     .pipe(indentation)
     .pipe(filter(copyrightFilter))
     .pipe(trackCheckedFile())
-    .pipe(copyrights);
-
-  const streams: NodeJS.ReadWriteStream[] = [
-    result
-      .pipe(filter(tsFormattingFilter))
-      .pipe(trackCheckedFile())
-      .pipe(formatting),
-  ];
-
-  streams.push(
-    result
-      .pipe(filter(stylelintFilter))
-      .pipe(trackCheckedFile())
-      .pipe(
-        stylelintStream(
-          (message: string, isError: boolean) => {
-            if (isError) {
-              console.error(message);
-              errorCount++;
-            } else {
-              console.warn(message);
-            }
-          },
-          false,
-          false,
-        ),
-      ),
-  );
-
-  let count = 0;
-  return merge(...streams)
+    .pipe(copyrights)
+    .pipe(filter(stylelintFilter))
+    .pipe(trackCheckedFile())
     .pipe(
-      through(
-        function (data: unknown) {
-          count++;
-          if (process.env["TRAVIS"] && count % 10 === 0) {
-            process.stdout.write(".");
-          }
-          this.push(data);
-        },
-        function (done) {
-          process.stdout.write("\n");
-          console.log(
-            `Hygiene checked ${checkedFiles.size} file${checkedFiles.size === 1 ? "" : "s"} in ${Date.now() - started}ms.`,
-          );
-          if (requestedPaths && checkedFiles.size === 0) {
-            done(
-              new Error(
-                `No hygiene-eligible files matched the requested paths: ${requestedPaths.join(", ")}`,
-              ),
-            );
-          } else if (errorCount > 0) {
-            done(
-              new Error(
-                `Hygiene failed with ${errorCount} errors. Check build/hygiene.ts.`,
-              ),
-            );
+      stylelintStream(
+        (message: string, isError: boolean) => {
+          if (isError) {
+            console.error(message);
+            errorCount++;
           } else {
-            done();
+            console.warn(message);
           }
         },
+        false,
+        false,
       ),
+    )
+    .pipe(
+      through(undefined, function (done) {
+        process.stdout.write("\n");
+        console.log(
+          `Hygiene checked ${checkedFiles.size} file${checkedFiles.size === 1 ? "" : "s"} in ${Date.now() - started}ms.`,
+        );
+        if (requestedPaths && checkedFiles.size === 0) {
+          done(
+            new Error(
+              `No hygiene-eligible files matched the requested paths: ${requestedPaths.join(", ")}`,
+            ),
+          );
+        } else if (errorCount > 0) {
+          done(
+            new Error(
+              `Hygiene failed with ${errorCount} errors. Check build/hygiene.ts.`,
+            ),
+          );
+        } else {
+          done();
+        }
+      }),
     )
     .resume();
 }

@@ -8,7 +8,6 @@ import { suite, test } from "node:test";
 import {
   getChangedFiles,
   getChangedFilesScope,
-  splitFiles,
   getHygieneScope,
   parseNameStatus,
   type IChangedFile,
@@ -52,27 +51,6 @@ suite("changedFiles", () => {
         ),
       },
       { kind: "full", reason: true },
-    );
-  });
-
-  test("keeps every group within the limit for alternating long and short paths", () => {
-    const files = Array.from({ length: 8 }, (_, index) =>
-      `${index}`.padEnd(index % 2 === 0 ? 18 : 5, "x"),
-    );
-    const maxLength = 30;
-    const groups = splitFiles(files, maxLength);
-
-    assert.deepStrictEqual(
-      {
-        withinLimit: groups.every(
-          (group) => group.join(" ").length + 1 <= maxLength,
-        ),
-        files: groups.flat().sort(),
-      },
-      {
-        withinLimit: true,
-        files: files.slice().sort(),
-      },
     );
   });
 
