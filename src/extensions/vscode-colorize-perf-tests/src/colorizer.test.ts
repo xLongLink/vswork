@@ -161,28 +161,18 @@ async function doTest(file: Uri, times: number) {
 suite("Tokenization Performance", () => {
   const testPath = normalize(join(__dirname, "../test"));
   const fixturesPath = join(testPath, "colorize-fixtures");
-  let originalSettingValue: unknown;
+  const setting = "editor.experimental.preferTreeSitter.typescript";
+  let originalSettingValue: boolean | undefined;
 
   suiteSetup(async function () {
-    originalSettingValue = workspace
-      .getConfiguration("editor")
-      .get("experimental.preferTreeSitter");
-    await workspace
-      .getConfiguration("editor")
-      .update(
-        "experimental.preferTreeSitter",
-        ["typescript"],
-        ConfigurationTarget.Global,
-      );
+    const configuration = workspace.getConfiguration();
+    originalSettingValue = configuration.inspect<boolean>(setting)?.globalValue;
+    await configuration.update(setting, true, ConfigurationTarget.Global);
   });
   suiteTeardown(async function () {
     await workspace
-      .getConfiguration("editor")
-      .update(
-        "experimental.preferTreeSitter",
-        originalSettingValue,
-        ConfigurationTarget.Global,
-      );
+      .getConfiguration()
+      .update(setting, originalSettingValue, ConfigurationTarget.Global);
   });
 
   for (const fixture of fs.readdirSync(fixturesPath)) {
