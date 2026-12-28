@@ -18,7 +18,7 @@ use serde::Deserialize;
 use crate::worker::Worker;
 
 /// What a repository file is to the engine.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, serde::Serialize)]
 pub enum Role {
 	/// Not analyzed: a single opaque node.
 	#[default]
@@ -102,7 +102,9 @@ impl Config {
 				include_str!("../cli.ts"),
 				"\n",
 				include_str!("../classify.ts"),
-				"\nawait serve(dispatch);"
+				"\n",
+				include_str!("../planOutput.ts"),
+				"\nawait serve(dispatch, preparePlan);"
 			),
 			&[],
 		)
@@ -132,11 +134,14 @@ impl Config {
 		})
 	}
 
-	pub fn classify(&self, paths: &[&str]) -> Result<Vec<Classification>> {
-		let mut worker = self
-			.classifier
+	pub fn session(&self) -> Result<std::sync::MutexGuard<'_, Worker>> {
+		self.classifier
 			.lock()
-			.map_err(|_| anyhow::anyhow!("classifier lock poisoned"))?;
+			.map_err(|_| anyhow::anyhow!("classifier lock poisoned"))
+	}
+
+	pub fn classify(&self, paths: &[&str]) -> Result<Vec<Classification>> {
+		let mut worker = self.session()?;
 		let mut results = Vec::with_capacity(paths.len());
 		for batch in paths.chunks(1024) {
 			let classes: Vec<Classification> = worker.request(batch)?;

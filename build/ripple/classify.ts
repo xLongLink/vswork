@@ -262,7 +262,7 @@ export function classifier(config: PathConfig) {
 	return { classify, isModule, runEverything: all.reason, excluded };
 }
 
-export async function serve(dispatch: (args: string[]) => unknown) {
+export async function serve(dispatch: (args: string[]) => unknown, plan: typeof import('./planOutput.ts').preparePlan) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
@@ -271,7 +271,7 @@ export async function serve(dispatch: (args: string[]) => unknown) {
 		if (chunk.at(-1) !== 10) {
 			continue;
 		}
-		const input: string | string[] = JSON.parse(Buffer.concat(chunks).toString());
+		const input: string | string[] | import('./planOutput.ts').PlanInput = JSON.parse(Buffer.concat(chunks).toString());
 		chunks = [];
 		if (Array.isArray(input)) {
 			if (classify) {
@@ -282,6 +282,18 @@ export async function serve(dispatch: (args: string[]) => unknown) {
 				} catch (error) {
 					console.log(JSON.stringify({ Err: error.message }));
 				}
+			}
+		} else if (typeof input === 'object') {
+			const output = plan(input);
+			console.log(JSON.stringify([output.json, output.reason, output.integrationReason]));
+			try {
+				output.write(process.env);
+				console.log('null');
+			} catch (error) {
+				if (typeof error.errno !== 'number') {
+					throw error;
+				}
+				console.log(Math.abs(error.errno));
 			}
 		} else {
 			try {

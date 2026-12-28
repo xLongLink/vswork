@@ -68,7 +68,7 @@ impl Worker {
 		self.reply()
 	}
 
-	fn reply<T: serde::de::DeserializeOwned>(&mut self) -> Result<T> {
+	pub fn reply<T: serde::de::DeserializeOwned>(&mut self) -> Result<T> {
 		let mut line = String::new();
 		ensure!(
 			self.stdout.read_line(&mut line)? > 0,
