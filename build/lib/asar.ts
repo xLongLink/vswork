@@ -8,7 +8,7 @@ import { through } from "./streams.ts";
 import pickle from "chromium-pickle-js";
 import Filesystem from "asar/lib/filesystem.js";
 import { BuildFile } from "./buildFiles.ts";
-import { createGlobFilter } from "./changedFiles.ts";
+import { createGlobFilter } from "./glob.ts";
 
 export function createAsar(
   folderPath: string,

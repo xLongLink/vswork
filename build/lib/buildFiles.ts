@@ -13,7 +13,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
-import { createGlobFilter } from "./changedFiles.ts";
+import { createGlobFilter } from "./glob.ts";
 import type { RawSourceMap } from "source-map";
 import { UTF8_BOM } from "../shared/transpile.ts";
 

@@ -14,7 +14,7 @@ import {
   type IExtensionDefinition,
   ensureBuiltInExtension,
 } from "./builtInExtensions.mts";
-import { createGlobFilter } from "../../../build/lib/changedFiles.ts";
+import { createGlobFilter } from "../../../build/lib/glob.ts";
 import { runTypeScript } from "../../../build/lib/typescript.ts";
 import {
   bundleExtensions,

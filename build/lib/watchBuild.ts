@@ -8,7 +8,7 @@ import path from "node:path";
 
 export async function watchBuild(
   directory: string,
-  build: (changes: string[]) => Promise<void>,
+  build: (changes: string[]) => void | Promise<unknown>,
   accepts: (file: string, root: string) => boolean = () => true,
   additionalPaths: readonly string[] = [],
 ): Promise<void> {

@@ -5,7 +5,7 @@
 
 import path from "path";
 import fs from "fs";
-import { createGlobFilter } from "../../../../build/lib/changedFiles.ts";
+import { createGlobFilter } from "../../../../build/lib/glob.ts";
 import { makeUniversalApp } from "vscode-universal-bundler";
 
 const root = path.resolve(import.meta.dirname, "../../../..");

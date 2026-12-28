@@ -6,7 +6,7 @@
 import assert from "assert";
 import path from "path";
 import { stat, readdir, realpath } from "fs/promises";
-import { createGlobFilter } from "../../../../build/lib/changedFiles.ts";
+import { createGlobFilter } from "../../../../build/lib/glob.ts";
 
 const MACHO_PREFIX = "Mach-O ";
 const MACHO_64_MAGIC_LE = 0xfeedfacf;

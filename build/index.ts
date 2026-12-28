@@ -30,8 +30,6 @@ const API_PROPOSALS_OUTPUT =
   "src/platform/src/extensions/common/extensionsApiProposals.ts";
 const EXTENSION_POINTS_OUTPUT =
   "src/workbench/src/services/extensions/common/extensionPoints.json";
-const EXTENSION_BUILD_ARGS = ["src/extensions/build/compile.mts", "transpile"];
-const CLIENT_BUILD_ARGS = ["build/shared/index.ts"];
 
 export async function runBuildFast(
   root: string,
@@ -101,7 +99,7 @@ async function build(
 
   const builds: Promise<void>[] = [];
   if (plan.client === "full") {
-    builds.push(runCommand(root, CLIENT_BUILD_ARGS, "client"));
+    builds.push(runCommand(root, ["build/shared/index.ts"], "client"));
   } else if (plan.client === "incremental") {
     builds.push(
       runTimed("client", () =>
@@ -110,16 +108,16 @@ async function build(
     );
   }
   if (plan.extensions !== "skip") {
-    const args = plan.selectedExtensions
-      ? [
-          ...EXTENSION_BUILD_ARGS,
-          "--extensions",
-          plan.selectedExtensions.join(","),
-        ]
-      : EXTENSION_BUILD_ARGS;
+    const args = ["src/extensions/build/compile.mts", "transpile"];
+    if (plan.selectedExtensions) {
+      args.push("--extensions", plan.selectedExtensions.join(","));
+    }
     builds.push(runCommand(root, args, "extensions"));
   }
-  await waitForTasks(builds);
+  // Keep the build lock until both processes finish, even when one fails.
+  for (const result of await Promise.allSettled(builds)) {
+    if (result.status === "rejected") throw result.reason;
+  }
 
   const outputs = outputStatus(root);
   if (!outputs.client)
@@ -227,16 +225,6 @@ async function runCommand(
       throw new Error(`${label} build failed with exit code ${code}`);
     }
   });
-}
-
-async function waitForTasks(tasks: readonly Promise<void>[]): Promise<void> {
-  const results = await Promise.allSettled(tasks);
-  const failure = results.find(
-    (result): result is PromiseRejectedResult => result.status === "rejected",
-  );
-  if (failure) {
-    throw failure.reason;
-  }
 }
 
 async function runTimed(

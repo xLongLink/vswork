@@ -9,8 +9,6 @@ import { watchBuild } from "./lib/watchBuild.ts";
 const project = process.argv[2] ?? "tsconfig.json";
 await watchBuild(
   process.cwd(),
-  async () => {
-    await $`bun check --no-script -p ${project} --incremental`.nothrow();
-  },
+  () => $`bun check --no-script -p ${project} --incremental`.nothrow(),
   (file) => /\.(?:[mc]?ts|json)$/.test(file),
 );

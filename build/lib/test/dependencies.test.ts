@@ -13,7 +13,7 @@ import { mapStreamSync } from "../streams.ts";
 import { collectStream } from "./collectStream.ts";
 import { BuildFile } from "../buildFiles.ts";
 import { nodeModuleGlobs } from "../../config/nodeModules.ts";
-import { createGlobFilter } from "../changedFiles.ts";
+import { createGlobFilter } from "../glob.ts";
 import {
   getProductionDependencies,
   toFlatProductionDependencies,
