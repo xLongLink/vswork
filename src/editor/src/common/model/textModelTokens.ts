@@ -30,9 +30,9 @@ import { IModelContentChange } from "./mirrorTextModel.js";
 import { ContiguousMultilineTokensBuilder } from "../tokens/contiguousMultilineTokensBuilder.js";
 import { LineTokens } from "../tokens/lineTokens.js";
 
-const enum Constants {
-  CHEAP_TOKENIZATION_LENGTH_LIMIT = 2048,
-}
+const Constants = {
+  CHEAP_TOKENIZATION_LENGTH_LIMIT: 2048,
+} as const;
 
 export class TokenizerWithStateStore<TState extends IState = IState> {
   private readonly initialState;

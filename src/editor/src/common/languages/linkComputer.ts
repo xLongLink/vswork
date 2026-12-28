@@ -193,8 +193,10 @@ export class LinkComputer {
 
     // Handle links enclosed in parens, square brackets and curlys.
     if (linkBeginIndex > 0) {
-      const charCodeBeforeLink = line.charCodeAt(linkBeginIndex - 1);
-      const lastCharCodeInLink = line.charCodeAt(lastIncludedCharIndex);
+      const charCodeBeforeLink: CharCode = line.charCodeAt(linkBeginIndex - 1);
+      const lastCharCodeInLink: CharCode = line.charCodeAt(
+        lastIncludedCharIndex,
+      );
 
       if (
         (charCodeBeforeLink === CharCode.OpenParen &&
@@ -235,7 +237,7 @@ export class LinkComputer {
 
       let j = 0;
       let linkBeginIndex = 0;
-      let linkBeginChCode = 0;
+      let linkBeginChCode: CharCode = 0;
       let state = State.Start;
       let hasOpenParens = false;
       let hasOpenSquareBracket = false;
@@ -244,7 +246,7 @@ export class LinkComputer {
 
       while (j < len) {
         let resetStateMachine = false;
-        const chCode = line.charCodeAt(j);
+        const chCode: CharCode = line.charCodeAt(j);
 
         if (state === State.Accept) {
           let chClass: CharacterClass;

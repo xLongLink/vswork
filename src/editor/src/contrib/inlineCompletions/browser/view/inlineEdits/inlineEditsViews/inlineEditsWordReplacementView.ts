@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ColorScheme } from "@vswork/platform/theme/common/theme.js";
 import { $, n, ObserverNodeWithElement } from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import {
@@ -347,7 +348,10 @@ export class InlineEditsWordReplacementView
               this._themeService.onDidColorThemeChange,
               () => {
                 const theme = this._themeService.getColorTheme();
-                return theme.type === "hcDark" || theme.type === "hcLight";
+                return (
+                  theme.type === ColorScheme.HIGH_CONTRAST_DARK ||
+                  theme.type === ColorScheme.HIGH_CONTRAST_LIGHT
+                );
               },
             ).read(reader);
             const hcBorderColor = isHighContrast

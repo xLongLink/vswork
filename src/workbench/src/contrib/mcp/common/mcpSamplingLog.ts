@@ -17,12 +17,14 @@ import {
 import { IMcpServer } from "./mcpTypes.js";
 import { MCP } from "./modelContextProtocol.js";
 
-const enum Constants {
-  SamplingRetentionDays = 7,
-  MsPerDay = 24 * 60 * 60 * 1000,
-  SamplingRetentionMs = SamplingRetentionDays * MsPerDay,
-  SamplingLastNMessage = 30,
-}
+const SamplingRetentionDays = 7;
+const MsPerDay = 24 * 60 * 60 * 1000;
+const Constants = {
+  SamplingRetentionDays,
+  MsPerDay,
+  SamplingRetentionMs: SamplingRetentionDays * MsPerDay,
+  SamplingLastNMessage: 30,
+} as const;
 
 export interface ISamplingStoredData {
   // UTC day ordinal of the first bin in the bins

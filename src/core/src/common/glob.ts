@@ -693,7 +693,7 @@ function normalizeLiteralKey(value: string, ignoreCase: boolean): string {
   let result = "";
   let changed = false;
   for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
+    const code: CharCode = value.charCodeAt(i);
     let normalized = code === CharCode.Backslash ? CharCode.Slash : code;
     if (ignoreCase) {
       normalized = canonicalizeIgnoreCaseCode(normalized);
@@ -722,8 +722,8 @@ function matchesLiteral(
   }
 
   for (let i = 0; i < target.length; i++) {
-    const targetCode = target.charCodeAt(i);
-    const pathCode = path.charCodeAt(i);
+    const targetCode: CharCode = target.charCodeAt(i);
+    const pathCode: CharCode = path.charCodeAt(i);
     if (targetCode === pathCode) {
       continue;
     }
@@ -1275,7 +1275,7 @@ export function parseExcludeExpression(
     }
 
     for (let i = 1; i < path.length; i++) {
-      const ch = path.charCodeAt(i);
+      const ch: CharCode = path.charCodeAt(i);
       if (ch === CharCode.Slash || ch === CharCode.Backslash) {
         const ancestor = path.substring(0, i);
         if (ancestorFallbackMatchers.some((matcher) => !!matcher(ancestor))) {
@@ -1736,7 +1736,7 @@ function aggregateBasenameMatches(
     if (!basename) {
       let i: number;
       for (i = path.length; i > 0; i--) {
-        const ch = path.charCodeAt(i - 1);
+        const ch: CharCode = path.charCodeAt(i - 1);
         if (ch === CharCode.Slash || ch === CharCode.Backslash) {
           break;
         }

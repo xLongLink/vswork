@@ -12,13 +12,13 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import type { XtermTerminal } from "./xterm/xtermTerminal.js";
 
-const enum Constants {
+const Constants = {
   /**
    * The _normal_ buffer length threshold at which point resizing starts being debounced.
    */
-  StartDebouncingThreshold = 200,
-  DebounceResizeXDelay = 100,
-}
+  StartDebouncingThreshold: 200,
+  DebounceResizeXDelay: 100,
+} as const;
 
 export class TerminalResizeDebouncer extends Disposable {
   private _latestX: number = 0;

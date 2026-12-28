@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { ColorScheme } from "@vswork/platform/theme/common/theme.js";
 import {
   ChildNode,
   n,
@@ -137,7 +138,10 @@ export class InlineEditsLongDistanceHint
         this._themeService.onDidColorThemeChange,
         () => {
           const theme = this._themeService.getColorTheme();
-          return theme.type === "hcDark" || theme.type === "hcLight";
+          return (
+            theme.type === ColorScheme.HIGH_CONTRAST_DARK ||
+            theme.type === ColorScheme.HIGH_CONTRAST_LIGHT
+          );
         },
       ).read(reader);
 

@@ -2853,14 +2853,14 @@ class SettingNumberRenderer
     onChange: (value: number | null) => void,
   ): void {
     const numParseFn =
-      dataElement.valueType === "integer" ||
-      dataElement.valueType === "nullable-integer"
+      dataElement.valueType === SettingValueType.Integer ||
+      dataElement.valueType === SettingValueType.NullableInteger
         ? parseInt
         : parseFloat;
 
     const nullNumParseFn =
-      dataElement.valueType === "nullable-integer" ||
-      dataElement.valueType === "nullable-number"
+      dataElement.valueType === SettingValueType.NullableInteger ||
+      dataElement.valueType === SettingValueType.NullableNumber
         ? (v: string) => (v === "" ? null : numParseFn(v))
         : numParseFn;
 

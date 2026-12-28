@@ -258,7 +258,7 @@ export function parseReplaceString(replaceString: string): ReplacePattern {
   const result = new ReplacePieceBuilder(replaceString);
 
   for (let i = 0, len = replaceString.length; i < len; i++) {
-    const chCode = replaceString.charCodeAt(i);
+    const chCode: CharCode = replaceString.charCodeAt(i);
 
     if (chCode === CharCode.Backslash) {
       // move to next char
@@ -269,7 +269,7 @@ export function parseReplaceString(replaceString: string): ReplacePattern {
         break;
       }
 
-      const nextChCode = replaceString.charCodeAt(i);
+      const nextChCode: CharCode = replaceString.charCodeAt(i);
       // let replaceWithCharacter: string | null = null;
 
       switch (nextChCode) {
@@ -313,7 +313,7 @@ export function parseReplaceString(replaceString: string): ReplacePattern {
         break;
       }
 
-      const nextChCode = replaceString.charCodeAt(i);
+      const nextChCode: CharCode = replaceString.charCodeAt(i);
 
       if (nextChCode === CharCode.DollarSign) {
         // $$ => inserts a "$"
@@ -337,7 +337,7 @@ export function parseReplaceString(replaceString: string): ReplacePattern {
 
         // peek next char to probe for $nn
         if (i + 1 < len) {
-          const nextNextChCode = replaceString.charCodeAt(i + 1);
+          const nextNextChCode: CharCode = replaceString.charCodeAt(i + 1);
           if (
             CharCode.Digit0 <= nextNextChCode &&
             nextNextChCode <= CharCode.Digit9

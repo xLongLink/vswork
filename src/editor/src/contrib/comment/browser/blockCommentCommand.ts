@@ -49,8 +49,8 @@ export class BlockCommentCommand implements ICommand {
     }
 
     for (let i = 0; i < needleLength; i++) {
-      const codeA = haystack.charCodeAt(offset + i);
-      const codeB = needle.charCodeAt(i);
+      const codeA: CharCode = haystack.charCodeAt(offset + i);
+      const codeB: CharCode = needle.charCodeAt(i);
 
       if (codeA === codeB) {
         continue;
@@ -130,8 +130,7 @@ export class BlockCommentCommand implements ICommand {
       if (
         insertSpace &&
         startTokenIndex + startToken.length < startLineText.length &&
-        startLineText.charCodeAt(startTokenIndex + startToken.length) ===
-          CharCode.Space
+        startLineText[startTokenIndex + startToken.length] === " "
       ) {
         // Pretend the start token contains a trailing space
         startToken = startToken + " ";
@@ -140,7 +139,7 @@ export class BlockCommentCommand implements ICommand {
       if (
         insertSpace &&
         endTokenIndex > 0 &&
-        endLineText.charCodeAt(endTokenIndex - 1) === CharCode.Space
+        endLineText[endTokenIndex - 1] === " "
       ) {
         // Pretend the end token contains a leading space
         endToken = " " + endToken;

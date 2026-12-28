@@ -1032,12 +1032,12 @@ export const enum LocalReconnectConstants {
   ShortGraceTime = 6000, // 6 seconds
 }
 
-export const enum FlowControlConstants {
+export const FlowControlConstants = {
   /**
    * The number of _unacknowledged_ chars to have been sent before the pty is paused in order for
    * the client to catch up.
    */
-  HighWatermarkChars = 100000,
+  HighWatermarkChars: 100000,
   /**
    * After flow control pauses the pty for the client the catch up, this is the number of
    * _unacknowledged_ chars to have been caught up to on the client before resuming the pty again.
@@ -1047,13 +1047,13 @@ export const enum FlowControlConstants {
    * will likely pause as latency grows, not flooding the connection is the important thing as
    * it's shared with other core functionality.
    */
-  LowWatermarkChars = 5000,
+  LowWatermarkChars: 5000,
   /**
    * The number characters that are accumulated on the client side before sending an ack event.
    * This must be less than or equal to LowWatermarkChars or the terminal max never unpause.
    */
-  CharCountAckSize = 5000,
-}
+  CharCountAckSize: 5000,
+} as const;
 
 export interface IProcessDataEvent {
   data: string;

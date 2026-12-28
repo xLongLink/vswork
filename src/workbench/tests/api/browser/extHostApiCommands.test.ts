@@ -1620,7 +1620,7 @@ suite("ExtHostLanguageFeatureCommands", function () {
               signatures: [
                 {
                   label: "abc",
-                  documentation: `${context.triggerKind === 1 /* vscode.SignatureHelpTriggerKind.Invoke */ ? "invoked" : "unknown"} ${context.triggerCharacter}`,
+                  documentation: `${context.triggerKind === types.SignatureHelpTriggerKind.Invoke ? "invoked" : "unknown"} ${context.triggerCharacter}`,
                   parameters: [],
                 },
               ],

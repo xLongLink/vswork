@@ -19,26 +19,28 @@ import {
  * values are forwarded verbatim from the agent host harnesses (Copilot CLI,
  * Claude, Codex) over `_meta`, so they MUST stay in sync with the extension.
  */
-export const enum ChatFetchResponseType {
-  OffTopic = "offTopic",
-  Canceled = "canceled",
-  Filtered = "filtered",
-  FilteredRetry = "filteredRetry",
-  PromptFiltered = "promptFiltered",
-  Length = "length",
-  RateLimited = "rateLimited",
-  QuotaExceeded = "quotaExceeded",
-  ExtensionBlocked = "extensionBlocked",
-  BadRequest = "badRequest",
-  NotFound = "notFound",
-  Failed = "failed",
-  Unknown = "unknown",
-  NetworkError = "networkError",
-  AgentUnauthorized = "agent_unauthorized",
-  AgentFailedDependency = "agent_failed_dependency",
-  InvalidStatefulMarker = "invalid_stateful_marker",
-  Success = "success",
-}
+export const ChatFetchResponseType = {
+  OffTopic: "offTopic",
+  Canceled: "canceled",
+  Filtered: "filtered",
+  FilteredRetry: "filteredRetry",
+  PromptFiltered: "promptFiltered",
+  Length: "length",
+  RateLimited: "rateLimited",
+  QuotaExceeded: "quotaExceeded",
+  ExtensionBlocked: "extensionBlocked",
+  BadRequest: "badRequest",
+  NotFound: "notFound",
+  Failed: "failed",
+  Unknown: "unknown",
+  NetworkError: "networkError",
+  AgentUnauthorized: "agent_unauthorized",
+  AgentFailedDependency: "agent_failed_dependency",
+  InvalidStatefulMarker: "invalid_stateful_marker",
+  Success: "success",
+} as const;
+export type ChatFetchResponseType =
+  (typeof ChatFetchResponseType)[keyof typeof ChatFetchResponseType];
 
 /**
  * Mirror of the Copilot extension's `FilterReason` (see

@@ -73,26 +73,26 @@ export class DisplayPartKind {
   public static readonly text = "text";
 }
 
-export enum EventName {
-  syntaxDiag = "syntaxDiag",
-  semanticDiag = "semanticDiag",
-  suggestionDiag = "suggestionDiag",
-  regionSemanticDiag = "regionSemanticDiag",
-  configFileDiag = "configFileDiag",
-  telemetry = "telemetry",
-  projectLanguageServiceState = "projectLanguageServiceState",
-  projectsUpdatedInBackground = "projectsUpdatedInBackground",
-  beginInstallTypes = "beginInstallTypes",
-  endInstallTypes = "endInstallTypes",
-  typesInstallerInitializationFailed = "typesInstallerInitializationFailed",
-  surveyReady = "surveyReady",
-  projectLoadingStart = "projectLoadingStart",
-  projectLoadingFinish = "projectLoadingFinish",
-  createFileWatcher = "createFileWatcher",
-  createDirectoryWatcher = "createDirectoryWatcher",
-  closeFileWatcher = "closeFileWatcher",
-  requestCompleted = "requestCompleted",
-}
+export const EventName = {
+  syntaxDiag: "syntaxDiag",
+  semanticDiag: "semanticDiag",
+  suggestionDiag: "suggestionDiag",
+  regionSemanticDiag: "regionSemanticDiag",
+  configFileDiag: "configFileDiag",
+  telemetry: "telemetry",
+  projectLanguageServiceState: "projectLanguageServiceState",
+  projectsUpdatedInBackground: "projectsUpdatedInBackground",
+  beginInstallTypes: "beginInstallTypes",
+  endInstallTypes: "endInstallTypes",
+  typesInstallerInitializationFailed: "typesInstallerInitializationFailed",
+  surveyReady: "surveyReady",
+  projectLoadingStart: "projectLoadingStart",
+  projectLoadingFinish: "projectLoadingFinish",
+  createFileWatcher: "createFileWatcher",
+  createDirectoryWatcher: "createDirectoryWatcher",
+  closeFileWatcher: "closeFileWatcher",
+  requestCompleted: "requestCompleted",
+} as const;
 
 export enum OrganizeImportsMode {
   All = "All",

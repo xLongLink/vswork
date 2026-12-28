@@ -20,9 +20,9 @@ import { SymbolKind } from "@vswork/editor/common/languages.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import { ITextModelService } from "@vswork/editor/common/services/resolverService.js";
 
-export const enum NotebookOutlineConstants {
-  NonHeaderOutlineLevel = 7,
-}
+export const NotebookOutlineConstants = {
+  NonHeaderOutlineLevel: 7,
+} as const;
 
 type entryDesc = {
   name: string;

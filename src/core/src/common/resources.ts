@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "./charCode.js";
 import * as extpath from "./extpath.js";
 import { Schemas } from "./network.js";
 import * as paths from "./path.js";
@@ -272,11 +271,7 @@ export class ExtUri implements IExtUri {
       dirname = URI.file(paths.dirname(originalFSPath(resource))).path;
     } else {
       dirname = paths.posix.dirname(resource.path);
-      if (
-        resource.authority &&
-        dirname.length &&
-        dirname.charCodeAt(0) !== CharCode.Slash
-      ) {
+      if (resource.authority && dirname.length && dirname[0] !== "/") {
         console.error(
           `dirname("${resource.toString})) resulted in a relative path`,
         );
@@ -373,7 +368,7 @@ export class ExtUri implements IExtUri {
       const p = resource.path;
       return (
         p.length > 1 &&
-        p.charCodeAt(p.length - 1) === CharCode.Slash &&
+        p[p.length - 1] === "/" &&
         !/^[a-zA-Z]:(\/$|\\$)/.test(resource.fsPath)
       ); // ignore the slash at offset 0
     }
@@ -400,8 +395,7 @@ export class ExtUri implements IExtUri {
     } else {
       sep = "/";
       const p = resource.path;
-      isRootSep =
-        p.length === 1 && p.charCodeAt(p.length - 1) === CharCode.Slash;
+      isRootSep = p.length === 1 && p[p.length - 1] === "/";
     }
     if (!isRootSep && !hasTrailingPathSeparator(resource, sep)) {
       return resource.with({ path: resource.path + "/" });

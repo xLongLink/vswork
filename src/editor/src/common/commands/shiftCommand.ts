@@ -226,9 +226,7 @@ export class ShiftCommand implements ICommand {
                     j < lenJ && extraSpaces < indentSize;
                     j++
                   ) {
-                    if (
-                      enterAction.appendText.charCodeAt(j) === CharCode.Space
-                    ) {
+                    if (enterAction.appendText[j] === " ") {
                       extraSpaces++;
                     } else {
                       break;
@@ -246,8 +244,7 @@ export class ShiftCommand implements ICommand {
                 for (let j = 0; j < extraSpaces; j++) {
                   if (
                     indentationEndIndex === 0 ||
-                    lineText.charCodeAt(indentationEndIndex - 1) !==
-                      CharCode.Space
+                    lineText[indentationEndIndex - 1] !== " "
                   ) {
                     break;
                   }
@@ -341,7 +338,7 @@ export class ShiftCommand implements ICommand {
         if (this._opts.isUnshift) {
           indentationEndIndex = Math.min(indentationEndIndex, indentSize);
           for (let i = 0; i < indentationEndIndex; i++) {
-            const chr = lineText.charCodeAt(i);
+            const chr: CharCode = lineText.charCodeAt(i);
             if (chr === CharCode.Tab) {
               indentationEndIndex = i + 1;
               break;

@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "../charCode.js";
 import {
   onUnexpectedError,
   SerializedError,
@@ -207,7 +206,7 @@ class WebWorkerProtocol {
           } else if (propertyIsEvent(name)) {
             // on...
             target[name] = this.listen(channel, name, undefined);
-          } else if (name.charCodeAt(0) === CharCode.DollarSign) {
+          } else if (name[0] === "$") {
             // $...
             target[name] = async (...myArgs: unknown[]) => {
               await sendMessageBarrier?.();

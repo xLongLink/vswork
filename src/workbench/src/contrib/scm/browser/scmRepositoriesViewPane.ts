@@ -26,7 +26,12 @@ import {
   IOpenEvent,
   WorkbenchCompressibleAsyncDataTree,
 } from "@vswork/platform/list/browser/listService.js";
-import { ISCMRepository, ISCMService, ISCMViewService } from "../common/scm.js";
+import {
+  ISCMRepositorySelectionMode,
+  ISCMRepository,
+  ISCMService,
+  ISCMViewService,
+} from "../common/scm.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { IContextMenuService } from "@vswork/platform/contextview/browser/contextView.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
@@ -917,7 +922,8 @@ export class SCMRepositoriesViewPane extends ViewPane {
         compressionEnabled: true,
         overrideStyles: this.getLocationBasedColors().listOverrideStyles,
         multipleSelectionSupport:
-          this.scmViewService.selectionModeConfig.get() === "multiple",
+          this.scmViewService.selectionModeConfig.get() ===
+          ISCMRepositorySelectionMode.Multiple,
         expandOnDoubleClick: true,
         expandOnlyOnTwistieClick: true,
         accessibilityProvider: {
@@ -945,7 +951,8 @@ export class SCMRepositoriesViewPane extends ViewPane {
         const selectionMode =
           this.scmViewService.selectionModeConfig.read(reader);
         this.tree.updateOptions({
-          multipleSelectionSupport: selectionMode === "multiple",
+          multipleSelectionSupport:
+            selectionMode === ISCMRepositorySelectionMode.Multiple,
         });
       }),
     );

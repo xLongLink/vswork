@@ -22,12 +22,12 @@ import {
 } from "../../../terminal/common/terminal.js";
 import type { IBufferLine, Terminal } from "@xterm/xterm";
 
-const enum Constants {
+const Constants = {
   /**
    * The max line length to try extract word links from.
    */
-  MaxLineLength = 2000,
-}
+  MaxLineLength: 2000,
+} as const;
 
 interface Word {
   startIndex: number;

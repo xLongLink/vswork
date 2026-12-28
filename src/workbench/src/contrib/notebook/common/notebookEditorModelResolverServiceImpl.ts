@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { RegisteredEditorPriority } from "../../../services/editor/common/editorResolverService.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -326,8 +327,14 @@ export class NotebookModelResolverServiceImpl implements INotebookEditorModelRes
         const providers =
           this._notebookService.getContributedNotebookTypes(resource);
         viewType =
-          providers.find((provider) => provider.priority === "exclusive")?.id ??
-          providers.find((provider) => provider.priority === "default")?.id ??
+          providers.find(
+            (provider) =>
+              provider.priority === RegisteredEditorPriority.exclusive,
+          )?.id ??
+          providers.find(
+            (provider) =>
+              provider.priority === RegisteredEditorPriority.default,
+          )?.id ??
           providers[0]?.id;
       }
     }

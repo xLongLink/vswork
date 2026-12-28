@@ -53,15 +53,15 @@ export type ParsedTestUri =
   | ITestDiffOutputReference
   | ITestOutputReference;
 
-const enum TestUriParts {
-  Results = "results",
+const TestUriParts = {
+  Results: "results",
 
-  AllOutput = "output",
-  Messages = "message",
-  Text = "TestFailureMessage",
-  ActualOutput = "ActualOutput",
-  ExpectedOutput = "ExpectedOutput",
-}
+  AllOutput: "output",
+  Messages: "message",
+  Text: "TestFailureMessage",
+  ActualOutput: "ActualOutput",
+  ExpectedOutput: "ExpectedOutput",
+} as const;
 
 export const parseTestUri = (uri: URI): ParsedTestUri | undefined => {
   const type = uri.authority;

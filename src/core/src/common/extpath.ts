@@ -9,7 +9,7 @@ import { isWindows } from "./platform.js";
 import { equalsIgnoreCase, rtrim, startsWithIgnoreCase } from "./strings.js";
 import { isNumber } from "./types.js";
 
-export function isPathSeparator(code: number) {
+export function isPathSeparator(code: CharCode) {
   return code === CharCode.Slash || code === CharCode.Backslash;
 }
 
@@ -83,7 +83,7 @@ export function getRoot(path: string, sep: string = posix.sep): string {
   } else if (isWindowsDriveLetter(firstLetter)) {
     // check for windows drive letter c:\ or c:
 
-    if (path.charCodeAt(1) === CharCode.Colon) {
+    if (path[1] === ":") {
       if (isPathSeparator(path.charCodeAt(2))) {
         // C:\fff
         // ^^^
@@ -130,7 +130,7 @@ export function isUNC(path: string): boolean {
     return false;
   }
 
-  let code = path.charCodeAt(0);
+  let code: CharCode = path.charCodeAt(0);
   if (code !== CharCode.Backslash) {
     return false;
   }
@@ -287,7 +287,7 @@ export function isEqualOrParent(
   return base.indexOf(parentCandidate) === 0;
 }
 
-export function isWindowsDriveLetter(char0: number): boolean {
+export function isWindowsDriveLetter(char0: CharCode | -1): boolean {
   return (
     (char0 >= CharCode.A && char0 <= CharCode.Z) ||
     (char0 >= CharCode.a && char0 <= CharCode.z)
@@ -342,7 +342,7 @@ export function isRootOrDriveLetter(path: string): boolean {
 
     return (
       hasDriveLetter(pathNormalized) &&
-      (path.length === 2 || pathNormalized.charCodeAt(2) === CharCode.Backslash)
+      (path.length === 2 || pathNormalized[2] === "\\")
     );
   }
 
@@ -354,10 +354,7 @@ export function hasDriveLetter(
   isWindowsOS: boolean = isWindows,
 ): boolean {
   if (isWindowsOS) {
-    return (
-      isWindowsDriveLetter(path.charCodeAt(0)) &&
-      path.charCodeAt(1) === CharCode.Colon
-    );
+    return isWindowsDriveLetter(path.charCodeAt(0)) && path[1] === ":";
   }
 
   return false;

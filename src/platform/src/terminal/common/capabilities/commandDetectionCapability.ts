@@ -866,11 +866,11 @@ class UnixPtyHeuristics extends Disposable {
   }
 }
 
-const enum AdjustCommandStartMarkerConstants {
-  MaxCheckLineCount = 10,
-  Interval = 20,
-  MaximumPollCount = 10,
-}
+const AdjustCommandStartMarkerConstants = {
+  MaxCheckLineCount: 10,
+  Interval: 20,
+  MaximumPollCount: 10,
+} as const;
 
 /**
  * An object that integrated with and decorates the command detection capability to add heuristics

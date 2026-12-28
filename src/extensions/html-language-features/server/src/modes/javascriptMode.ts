@@ -419,7 +419,7 @@ export function getJavaScriptMode(
           out.push({
             range: convertRange(jsDocument, highlight.textSpan),
             kind:
-              highlight.kind === "writtenReference"
+              highlight.kind === ts.HighlightSpanKind.writtenReference
                 ? DocumentHighlightKind.Write
                 : DocumentHighlightKind.Text,
           });
@@ -441,7 +441,10 @@ export function getJavaScriptMode(
           containerLabel?: string,
         ) => {
           const sig = item.text + item.kind + item.spans[0].start;
-          if (item.kind !== "script" && !existing[sig]) {
+          if (
+            item.kind !== ts.ScriptElementKind.scriptElement &&
+            !existing[sig]
+          ) {
             const symbol: SymbolInformation = {
               name: item.text,
               kind: convertSymbolKind(item.kind),
@@ -729,146 +732,114 @@ function convertRange(
   return Range.create(startPosition, endPosition);
 }
 
-function convertKind(kind: string): CompletionItemKind {
+function convertKind(kind: ts.ScriptElementKind): CompletionItemKind {
   switch (kind) {
-    case Kind.primitiveType:
-    case Kind.keyword:
+    case ts.ScriptElementKind.primitiveType:
+    case ts.ScriptElementKind.keyword:
       return CompletionItemKind.Keyword;
 
-    case Kind.const:
-    case Kind.let:
-    case Kind.variable:
-    case Kind.localVariable:
-    case Kind.alias:
-    case Kind.parameter:
+    case ts.ScriptElementKind.constElement:
+    case ts.ScriptElementKind.letElement:
+    case ts.ScriptElementKind.variableElement:
+    case ts.ScriptElementKind.localVariableElement:
+    case ts.ScriptElementKind.alias:
+    case ts.ScriptElementKind.parameterElement:
       return CompletionItemKind.Variable;
 
-    case Kind.memberVariable:
-    case Kind.memberGetAccessor:
-    case Kind.memberSetAccessor:
+    case ts.ScriptElementKind.memberVariableElement:
+    case ts.ScriptElementKind.memberGetAccessorElement:
+    case ts.ScriptElementKind.memberSetAccessorElement:
       return CompletionItemKind.Field;
 
-    case Kind.function:
-    case Kind.localFunction:
+    case ts.ScriptElementKind.functionElement:
+    case ts.ScriptElementKind.localFunctionElement:
       return CompletionItemKind.Function;
 
-    case Kind.method:
-    case Kind.constructSignature:
-    case Kind.callSignature:
-    case Kind.indexSignature:
+    case ts.ScriptElementKind.memberFunctionElement:
+    case ts.ScriptElementKind.constructSignatureElement:
+    case ts.ScriptElementKind.callSignatureElement:
+    case ts.ScriptElementKind.indexSignatureElement:
       return CompletionItemKind.Method;
 
-    case Kind.enum:
+    case ts.ScriptElementKind.enumElement:
       return CompletionItemKind.Enum;
 
-    case Kind.enumMember:
+    case ts.ScriptElementKind.enumMemberElement:
       return CompletionItemKind.EnumMember;
 
-    case Kind.module:
-    case Kind.externalModuleName:
+    case ts.ScriptElementKind.moduleElement:
+    case ts.ScriptElementKind.externalModuleName:
       return CompletionItemKind.Module;
 
-    case Kind.class:
-    case Kind.type:
+    case ts.ScriptElementKind.classElement:
+    case ts.ScriptElementKind.typeElement:
       return CompletionItemKind.Class;
 
-    case Kind.interface:
+    case ts.ScriptElementKind.interfaceElement:
       return CompletionItemKind.Interface;
 
-    case Kind.warning:
+    case ts.ScriptElementKind.warning:
       return CompletionItemKind.Text;
 
-    case Kind.script:
+    case ts.ScriptElementKind.scriptElement:
       return CompletionItemKind.File;
 
-    case Kind.directory:
+    case ts.ScriptElementKind.directory:
       return CompletionItemKind.Folder;
 
-    case Kind.string:
+    case ts.ScriptElementKind.string:
       return CompletionItemKind.Constant;
 
     default:
       return CompletionItemKind.Property;
   }
 }
-const enum Kind {
-  alias = "alias",
-  callSignature = "call",
-  class = "class",
-  const = "const",
-  constructorImplementation = "constructor",
-  constructSignature = "construct",
-  directory = "directory",
-  enum = "enum",
-  enumMember = "enum member",
-  externalModuleName = "external module name",
-  function = "function",
-  indexSignature = "index",
-  interface = "interface",
-  keyword = "keyword",
-  let = "let",
-  localFunction = "local function",
-  localVariable = "local var",
-  method = "method",
-  memberGetAccessor = "getter",
-  memberSetAccessor = "setter",
-  memberVariable = "property",
-  module = "module",
-  primitiveType = "primitive type",
-  script = "script",
-  type = "type",
-  variable = "var",
-  warning = "warning",
-  string = "string",
-  parameter = "parameter",
-  typeParameter = "type parameter",
-}
 
-function convertSymbolKind(kind: string): SymbolKind {
+function convertSymbolKind(kind: ts.ScriptElementKind): SymbolKind {
   switch (kind) {
-    case Kind.module:
+    case ts.ScriptElementKind.moduleElement:
       return SymbolKind.Module;
-    case Kind.class:
+    case ts.ScriptElementKind.classElement:
       return SymbolKind.Class;
-    case Kind.enum:
+    case ts.ScriptElementKind.enumElement:
       return SymbolKind.Enum;
-    case Kind.enumMember:
+    case ts.ScriptElementKind.enumMemberElement:
       return SymbolKind.EnumMember;
-    case Kind.interface:
+    case ts.ScriptElementKind.interfaceElement:
       return SymbolKind.Interface;
-    case Kind.indexSignature:
+    case ts.ScriptElementKind.indexSignatureElement:
       return SymbolKind.Method;
-    case Kind.callSignature:
+    case ts.ScriptElementKind.callSignatureElement:
       return SymbolKind.Method;
-    case Kind.method:
+    case ts.ScriptElementKind.memberFunctionElement:
       return SymbolKind.Method;
-    case Kind.memberVariable:
+    case ts.ScriptElementKind.memberVariableElement:
       return SymbolKind.Property;
-    case Kind.memberGetAccessor:
+    case ts.ScriptElementKind.memberGetAccessorElement:
       return SymbolKind.Property;
-    case Kind.memberSetAccessor:
+    case ts.ScriptElementKind.memberSetAccessorElement:
       return SymbolKind.Property;
-    case Kind.variable:
+    case ts.ScriptElementKind.variableElement:
       return SymbolKind.Variable;
-    case Kind.let:
+    case ts.ScriptElementKind.letElement:
       return SymbolKind.Variable;
-    case Kind.const:
+    case ts.ScriptElementKind.constElement:
       return SymbolKind.Variable;
-    case Kind.localVariable:
+    case ts.ScriptElementKind.localVariableElement:
       return SymbolKind.Variable;
-    case Kind.alias:
+    case ts.ScriptElementKind.alias:
       return SymbolKind.Variable;
-    case Kind.function:
+    case ts.ScriptElementKind.functionElement:
       return SymbolKind.Function;
-    case Kind.localFunction:
+    case ts.ScriptElementKind.localFunctionElement:
       return SymbolKind.Function;
-    case Kind.constructSignature:
+    case ts.ScriptElementKind.constructSignatureElement:
       return SymbolKind.Constructor;
-    case Kind.constructorImplementation:
+    case ts.ScriptElementKind.constructorImplementationElement:
       return SymbolKind.Constructor;
-    case Kind.typeParameter:
+    case ts.ScriptElementKind.typeParameterElement:
       return SymbolKind.TypeParameter;
-    case Kind.string:
+    case ts.ScriptElementKind.string:
       return SymbolKind.String;
     default:
       return SymbolKind.Variable;

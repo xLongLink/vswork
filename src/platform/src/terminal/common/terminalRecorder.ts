@@ -6,9 +6,9 @@
 import { IPtyHostProcessReplayEvent } from "./capabilities/capabilities.js";
 import { ReplayEntry } from "./terminalProcess.js";
 
-const enum Constants {
-  MaxRecorderDataSize = 10 * 1024 * 1024, // 10MB
-}
+const Constants = {
+  MaxRecorderDataSize: 10 * 1024 * 1024, // 10MB
+} as const;
 
 interface RecorderEntry {
   cols: number;

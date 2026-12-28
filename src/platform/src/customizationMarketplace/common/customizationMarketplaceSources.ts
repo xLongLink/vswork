@@ -28,12 +28,16 @@ import {
   ICustomizationMarketplaceSourceInfo,
 } from "./customizationMarketplaceService.js";
 
-export const enum CustomizationMarketplaceConfiguration {
-  MarketplaceEnabled = "chat.customizations.marketplace.enabled",
-  AgentFinderPublicFeedEnabled = "chat.customizations.marketplace.sources.publicFeed.enabled",
-  CopilotConnectorsEnabled = "chat.customizations.copilotConnectors.enabled",
-  CopilotConnectorSuggestionsEnabled = "chat.customizations.copilotConnectors.suggestions.enabled",
-}
+export const CustomizationMarketplaceConfiguration = {
+  MarketplaceEnabled: "chat.customizations.marketplace.enabled",
+  AgentFinderPublicFeedEnabled:
+    "chat.customizations.marketplace.sources.publicFeed.enabled",
+  CopilotConnectorsEnabled: "chat.customizations.copilotConnectors.enabled",
+  CopilotConnectorSuggestionsEnabled:
+    "chat.customizations.copilotConnectors.suggestions.enabled",
+} as const;
+export type CustomizationMarketplaceConfiguration =
+  (typeof CustomizationMarketplaceConfiguration)[keyof typeof CustomizationMarketplaceConfiguration];
 
 export const CustomizationMarketplaceSources = {
   PluginMarketplaces: {

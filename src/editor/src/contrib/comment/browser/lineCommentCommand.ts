@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "@vswork/core/common/charCode.js";
 import * as strings from "@vswork/core/common/strings.js";
 import { Constants } from "@vswork/core/common/uint.js";
 import {
@@ -214,7 +213,7 @@ export class LineCommentCommand implements ICommand {
           lineContentStartOffset + lineData.commentStrLength;
         if (
           commentStrEndOffset < lineContent.length &&
-          lineContent.charCodeAt(commentStrEndOffset) === CharCode.Space
+          lineContent[commentStrEndOffset] === " "
         ) {
           lineData.commentStrLength += 1;
         }
@@ -376,9 +375,9 @@ export class LineCommentCommand implements ICommand {
     // For Space after startToken, add Space to startToken - range math will work out.
     if (
       startTokenIndex !== -1 &&
-      model
-        .getLineContent(startLineNumber)
-        .charCodeAt(startTokenIndex + startToken.length) === CharCode.Space
+      model.getLineContent(startLineNumber)[
+        startTokenIndex + startToken.length
+      ] === " "
     ) {
       startToken += " ";
     }
@@ -386,8 +385,7 @@ export class LineCommentCommand implements ICommand {
     // For Space before endToken, add Space before endToken and shift index one left.
     if (
       endTokenIndex !== -1 &&
-      model.getLineContent(endLineNumber).charCodeAt(endTokenIndex - 1) ===
-        CharCode.Space
+      model.getLineContent(endLineNumber)[endTokenIndex - 1] === " "
     ) {
       endToken = " " + endToken;
       endTokenIndex -= 1;
@@ -651,7 +649,7 @@ export class LineCommentCommand implements ICommand {
         currentVisibleColumn = LineCommentCommand.nextVisibleColumn(
           currentVisibleColumn,
           indentSize,
-          lineContent.charCodeAt(j) === CharCode.Tab,
+          lineContent[j] === "\t",
           1,
         );
       }
@@ -679,7 +677,7 @@ export class LineCommentCommand implements ICommand {
         currentVisibleColumn = LineCommentCommand.nextVisibleColumn(
           currentVisibleColumn,
           indentSize,
-          lineContent.charCodeAt(j) === CharCode.Tab,
+          lineContent[j] === "\t",
           1,
         );
       }

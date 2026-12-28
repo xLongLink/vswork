@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ThemeTypeSelector } from "@vswork/platform/theme/common/theme.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   bootstrapWindow,
@@ -39,15 +40,19 @@ import {
         configuration.colorScheme.highContrast
       ) {
         if (
-          (configuration.colorScheme.dark && data.baseTheme !== "hc-black") ||
-          (!configuration.colorScheme.dark && data.baseTheme !== "hc-light")
+          (configuration.colorScheme.dark &&
+            data.baseTheme !== ThemeTypeSelector.HC_BLACK) ||
+          (!configuration.colorScheme.dark &&
+            data.baseTheme !== ThemeTypeSelector.HC_LIGHT)
         ) {
           data = undefined; // high contrast mode has been turned by the OS -> ignore stored colors and layouts
         }
       } else if (configuration.autoDetectColorScheme) {
         if (
-          (configuration.colorScheme.dark && data.baseTheme !== "vs-dark") ||
-          (!configuration.colorScheme.dark && data.baseTheme !== "vs")
+          (configuration.colorScheme.dark &&
+            data.baseTheme !== ThemeTypeSelector.VS_DARK) ||
+          (!configuration.colorScheme.dark &&
+            data.baseTheme !== ThemeTypeSelector.VS)
         ) {
           data = undefined; // OS color scheme is tracked and has changed
         }

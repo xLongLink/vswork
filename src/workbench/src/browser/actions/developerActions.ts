@@ -92,7 +92,11 @@ import {
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 import { IDefaultAccountService } from "@vswork/platform/defaultAccount/common/defaultAccount.js";
-import { isManagedSettingsFreshnessBlocking } from "@vswork/platform/policy/common/managedSettingsFreshness.js";
+import {
+  ManagedSettingsFreshnessState,
+  ManagedSettingsFreshnessFailure,
+  isManagedSettingsFreshnessBlocking,
+} from "@vswork/platform/policy/common/managedSettingsFreshness.js";
 import { IAuthenticationService } from "../../services/authentication/common/authentication.js";
 import { IAuthenticationAccessService } from "../../services/authentication/browser/authenticationAccessService.js";
 import {
@@ -1578,10 +1582,12 @@ class PolicyDiagnosticsAction extends Action2 {
         defaultAccountService.managedSettingsCompatibilityError;
       const freshness = defaultAccountService.managedSettingsFreshness;
       const freshnessScope =
-        freshness.state === "notRequired" ? undefined : freshness.scope;
+        freshness.state === ManagedSettingsFreshnessState.NotRequired
+          ? undefined
+          : freshness.scope;
       const freshnessFailure =
-        freshness.state === "blocked"
-          ? freshness.failure === "httpError"
+        freshness.state === ManagedSettingsFreshnessState.Blocked
+          ? freshness.failure === ManagedSettingsFreshnessFailure.HttpError
             ? `${freshness.failure} (${freshness.httpStatus})`
             : freshness.failure
           : "none";
@@ -1599,11 +1605,14 @@ class PolicyDiagnosticsAction extends Action2 {
           ["Freshness", freshness.state],
           [
             "Freshness source",
-            freshness.state === "notRequired" ? "none" : freshness.source,
+            freshness.state === ManagedSettingsFreshnessState.NotRequired
+              ? "none"
+              : freshness.source,
           ],
           [
             "Last freshness attempt",
-            freshness.state !== "notRequired" && freshness.lastAttemptAt
+            freshness.state !== ManagedSettingsFreshnessState.NotRequired &&
+            freshness.lastAttemptAt
               ? new Date(freshness.lastAttemptAt).toLocaleString()
               : "never",
           ],

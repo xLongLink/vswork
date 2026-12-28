@@ -80,7 +80,7 @@ export function tokenizeLineToHTML(
     let partContent = "";
 
     for (; charIndex < tokenEndIndex && charIndex < endOffset; charIndex++) {
-      const charCode = text.charCodeAt(charIndex);
+      const charCode: CharCode = text.charCodeAt(charIndex);
       const isTab = charCode === CharCode.Tab;
 
       width += strings.isFullWidthCharacter(charCode) ? 2 : isTab ? 0 : 1;

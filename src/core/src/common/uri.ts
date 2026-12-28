@@ -595,7 +595,7 @@ function encodeURIComponentFast(
   let nativeEncodePos = -1;
 
   for (let pos = 0; pos < uriComponent.length; pos++) {
-    const code = uriComponent.charCodeAt(pos);
+    const code: CharCode = uriComponent.charCodeAt(pos);
 
     // unreserved characters: https://tools.ietf.org/html/rfc3986#section-2.3
     if (
@@ -666,7 +666,7 @@ function encodeURIComponentMinimal(path: string): string {
   let res = path.substring(0, pos);
   let copyStart = pos;
   for (; pos < path.length; pos++) {
-    const code = path.charCodeAt(pos);
+    const code: CharCode = path.charCodeAt(pos);
     if (code === CharCode.Hash || code === CharCode.QuestionMark) {
       if (copyStart < pos) {
         res += path.substring(copyStart, pos);
@@ -690,12 +690,10 @@ export function uriToFsPath(uri: URI, keepDriveLetterCasing: boolean): string {
     // unc path: file://shares/c$/far/boo
     value = `//${uri.authority}${uri.path}`;
   } else if (
-    uri.path.charCodeAt(0) === CharCode.Slash &&
-    ((uri.path.charCodeAt(1) >= CharCode.A &&
-      uri.path.charCodeAt(1) <= CharCode.Z) ||
-      (uri.path.charCodeAt(1) >= CharCode.a &&
-        uri.path.charCodeAt(1) <= CharCode.z)) &&
-    uri.path.charCodeAt(2) === CharCode.Colon
+    uri.path[0] === "/" &&
+    ((uri.path[1] >= "A" && uri.path[1] <= "Z") ||
+      (uri.path[1] >= "a" && uri.path[1] <= "z")) &&
+    uri.path[2] === ":"
   ) {
     if (!keepDriveLetterCasing) {
       // windows drive letter: file:///c:/far/boo
@@ -769,12 +767,8 @@ function _asFormatted(uri: URI, skipEncoding: boolean): string {
   if (path) {
     // HTTP paths are case-sensitive, even when their first segment resembles a drive letter.
     const lowerScheme = scheme.toLowerCase();
-    if (
-      path.length >= 3 &&
-      path.charCodeAt(0) === CharCode.Slash &&
-      path.charCodeAt(2) === CharCode.Colon
-    ) {
-      const code = path.charCodeAt(1);
+    if (path.length >= 3 && path[0] === "/" && path[2] === ":") {
+      const code: CharCode = path.charCodeAt(1);
       if (
         code >= CharCode.A &&
         code <= CharCode.Z &&
@@ -783,8 +777,8 @@ function _asFormatted(uri: URI, skipEncoding: boolean): string {
       ) {
         path = `/${String.fromCharCode(code + 32)}:${path.substr(3)}`; // "/c:".length === 3
       }
-    } else if (path.length >= 2 && path.charCodeAt(1) === CharCode.Colon) {
-      const code = path.charCodeAt(0);
+    } else if (path.length >= 2 && path[1] === ":") {
+      const code: CharCode = path.charCodeAt(0);
       if (
         code >= CharCode.A &&
         code <= CharCode.Z &&

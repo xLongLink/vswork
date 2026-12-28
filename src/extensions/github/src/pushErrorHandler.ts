@@ -153,7 +153,7 @@ export class GithubPushErrorHandler implements PushErrorHandler {
     repository: Repository,
     remote: Remote,
     refspec: string,
-    error: Error & { stderr: string; gitErrorCode: GitErrorCodes },
+    error: Error & { stderr?: string; gitErrorCode: GitErrorCodes },
   ): Promise<boolean> {
     if (
       error.gitErrorCode !== GitErrorCodes.PermissionDenied &&
@@ -202,7 +202,7 @@ export class GithubPushErrorHandler implements PushErrorHandler {
     }
 
     // Push protection
-    if (/GH009: Secrets detected!/i.test(error.stderr)) {
+    if (error.stderr && /GH009: Secrets detected!/i.test(error.stderr)) {
       await this.handlePushProtectionError(owner, repo, error.stderr);
 
       /* __GDPR__

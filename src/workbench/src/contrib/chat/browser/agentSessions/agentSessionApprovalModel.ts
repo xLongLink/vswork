@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ToolInvocationPresentation } from "../../common/tools/languageModelToolsService.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import {
   Disposable,
@@ -204,7 +205,7 @@ export class AgentSessionApprovalModel extends Disposable {
 
         for (const part of response.pendingToolInvocations.read(reader)) {
           if (
-            part.presentation === "hidden" ||
+            part.presentation === ToolInvocationPresentation.Hidden ||
             (part.toolSpecificData?.kind === "modifiedFilesConfirmation" &&
               part.toolSpecificData.options.length !== 1)
           ) {

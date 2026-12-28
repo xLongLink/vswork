@@ -573,7 +573,7 @@ export class SnippetSession {
         } else {
           // check if text start is after a linebreak
           snippetTextString = snippetTextString ?? snippet.toString();
-          const prevChar = snippetTextString.charCodeAt(offset - 1);
+          const prevChar: CharCode = snippetTextString.charCodeAt(offset - 1);
           if (
             prevChar === CharCode.LineFeed ||
             prevChar === CharCode.CarriageReturn

@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import { ContextKeyExpression } from "../../contextkey/common/contextkey.js";
 
@@ -52,7 +51,7 @@ export class ResolvedKeybindingItem {
         resolvedKeybinding.getSingleModifierDispatchChords(),
       );
     }
-    this.bubble = command ? command.charCodeAt(0) === CharCode.Caret : false;
+    this.bubble = command ? command[0] === "^" : false;
     this.command = this.bubble ? command!.substr(1) : command;
     this.commandArgs = commandArgs;
     this.when = when;

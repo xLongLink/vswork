@@ -189,7 +189,7 @@ export function truncateLongLines(
     const contentEnd =
       lineEnd > lineStart &&
       lineEnd < value.length &&
-      value.charCodeAt(lineEnd - 1) === CharCode.CarriageReturn
+      value[lineEnd - 1] === "\r"
         ? lineEnd - 1
         : lineEnd;
     if (contentEnd - lineStart > maxLineLength) {
@@ -376,7 +376,7 @@ export function indexOfPattern(str: string, re: RegExp) {
  */
 export function firstNonWhitespaceIndex(str: string): number {
   for (let i = 0, len = str.length; i < len; i++) {
-    const chCode = str.charCodeAt(i);
+    const chCode: CharCode = str.charCodeAt(i);
     if (chCode !== CharCode.Space && chCode !== CharCode.Tab) {
       return i;
     }
@@ -394,7 +394,7 @@ export function getLeadingWhitespace(
   end: number = str.length,
 ): string {
   for (let i = start; i < end; i++) {
-    const chCode = str.charCodeAt(i);
+    const chCode: CharCode = str.charCodeAt(i);
     if (chCode !== CharCode.Space && chCode !== CharCode.Tab) {
       return str.substring(start, i);
     }
@@ -411,7 +411,7 @@ export function lastNonWhitespaceIndex(
   startIndex: number = str.length - 1,
 ): number {
   for (let i = startIndex; i >= 0; i--) {
-    const chCode = str.charCodeAt(i);
+    const chCode: CharCode = str.charCodeAt(i);
     if (chCode !== CharCode.Space && chCode !== CharCode.Tab) {
       return i;
     }
@@ -554,15 +554,15 @@ export function compareSubstringIgnoreCase(
   return 0;
 }
 
-export function isAsciiDigit(code: number): boolean {
+export function isAsciiDigit(code: CharCode): boolean {
   return code >= CharCode.Digit0 && code <= CharCode.Digit9;
 }
 
-export function isLowerAsciiLetter(code: number): boolean {
+export function isLowerAsciiLetter(code: CharCode): boolean {
   return code >= CharCode.a && code <= CharCode.z;
 }
 
-export function isUpperAsciiLetter(code: number): boolean {
+export function isUpperAsciiLetter(code: CharCode): boolean {
   return code >= CharCode.A && code <= CharCode.Z;
 }
 
@@ -1084,7 +1084,7 @@ export function removeAnsiEscapeCodesFromPrompt(str: string): string {
 export const UTF8_BOM_CHARACTER = String.fromCharCode(CharCode.UTF8_BOM);
 
 export function startsWithUTF8BOM(str: string): boolean {
-  return !!(str && str.length > 0 && str.charCodeAt(0) === CharCode.UTF8_BOM);
+  return !!(str && str.length > 0 && str[0] === "\uFEFF");
 }
 
 export function stripUTF8BOM(str: string): string {
@@ -1338,9 +1338,9 @@ class GraphemeBreakTree {
     this._data = getGraphemeBreakRawData();
   }
 
-  public getGraphemeBreakType(codePoint: number): GraphemeBreakType {
+  public getGraphemeBreakType(codePoint: CharCode): GraphemeBreakType {
     // !!! Let's make 7bit ASCII a bit faster: 0..31
-    if (codePoint < 32) {
+    if (codePoint < CharCode.Space) {
       if (codePoint === CharCode.LineFeed) {
         return GraphemeBreakType.LF;
       }
@@ -1350,7 +1350,7 @@ class GraphemeBreakTree {
       return GraphemeBreakType.Control;
     }
     // !!! Let's make 7bit ASCII a bit faster: 32..126
-    if (codePoint < 127) {
+    if (codePoint < CharCode.Delete) {
       return GraphemeBreakType.Other;
     }
 
@@ -1411,7 +1411,7 @@ function getOffsetBeforeLastEmojiComponent(
   // See https://www.unicode.org/reports/tr51/tr51-14.html#EBNF_and_Regex for the
   // structure of emojis.
   const iterator = new CodePointIterator(str, initialOffset);
-  let codePoint = iterator.prevCodePoint();
+  let codePoint: CodePoint = iterator.prevCodePoint();
 
   // Skip modifiers
   while (
@@ -1438,7 +1438,7 @@ function getOffsetBeforeLastEmojiComponent(
     // Skip optional ZWJ code points that combine multiple emojis.
     // In theory, we should check if that ZWJ actually combines multiple emojis
     // to prevent deleting ZWJs in situations we didn't account for.
-    const optionalZwjCodePoint = iterator.prevCodePoint();
+    const optionalZwjCodePoint: CodePoint = iterator.prevCodePoint();
     if (optionalZwjCodePoint === CodePoint.zwj) {
       resultOffset = iterator.offset;
     }
@@ -1614,7 +1614,7 @@ export class InvisibleCharacters {
 
   public static containsInvisibleCharacter(str: string): boolean {
     for (let i = 0; i < str.length; i++) {
-      const codePoint = str.codePointAt(i);
+      const codePoint: CodePoint | undefined = str.codePointAt(i);
       if (
         typeof codePoint === "number" &&
         (InvisibleCharacters.isInvisibleCharacter(codePoint) ||

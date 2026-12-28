@@ -163,19 +163,19 @@ function _matchesSubString(
 
 // CamelCase
 
-function isLower(code: number): boolean {
+function isLower(code: CharCode): boolean {
   return CharCode.a <= code && code <= CharCode.z;
 }
 
-export function isUpper(code: number): boolean {
+export function isUpper(code: CharCode): boolean {
   return CharCode.A <= code && code <= CharCode.Z;
 }
 
-function isNumber(code: number): boolean {
+function isNumber(code: CharCode): boolean {
   return CharCode.Digit0 <= code && code <= CharCode.Digit9;
 }
 
-function isWhitespace(code: number): boolean {
+function isWhitespace(code: CharCode): boolean {
   return (
     code === CharCode.Space ||
     code === CharCode.Tab ||
@@ -844,7 +844,7 @@ function isWhitespaceAtPos(value: string, index: number): boolean {
   if (index < 0 || index >= value.length) {
     return false;
   }
-  const code = value.charCodeAt(index);
+  const code: CharCode = value.charCodeAt(index);
   switch (code) {
     case CharCode.Space:
     case CharCode.Tab:

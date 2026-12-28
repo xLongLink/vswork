@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { ColorScheme } from "@vswork/platform/theme/common/theme.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -2447,7 +2448,7 @@ const getActionableElementActions = (
 };
 
 registerThemingParticipant((theme, collector) => {
-  if (theme.type === "dark") {
+  if (theme.type === ColorScheme.DARK) {
     const foregroundColor = theme.getColor(foreground);
     if (foregroundColor) {
       const fgWithOpacity = new Color(

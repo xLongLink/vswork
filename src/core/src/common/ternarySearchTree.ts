@@ -76,7 +76,7 @@ export class ConfigKeysIterator implements IKeyIterator<string> {
     this._from = this._to;
     let justSeps = true;
     for (; this._to < this._value.length; this._to++) {
-      const ch = this._value.charCodeAt(this._to);
+      const ch: CharCode = this._value.charCodeAt(this._to);
       if (ch === CharCode.Period) {
         if (justSeps) {
           this._from++;
@@ -125,7 +125,7 @@ export class PathIterator implements IKeyIterator<string> {
     this._value = key;
     this._valueLen = key.length;
     for (let pos = key.length - 1; pos >= 0; pos--, this._valueLen--) {
-      const ch = this._value.charCodeAt(pos);
+      const ch: CharCode = this._value.charCodeAt(pos);
       if (!(
         ch === CharCode.Slash ||
         (this._splitOnBackslash && ch === CharCode.Backslash)
@@ -146,7 +146,7 @@ export class PathIterator implements IKeyIterator<string> {
     this._from = this._to;
     let justSeps = true;
     for (; this._to < this._valueLen; this._to++) {
-      const ch = this._value.charCodeAt(this._to);
+      const ch: CharCode = this._value.charCodeAt(this._to);
       if (
         ch === CharCode.Slash ||
         (this._splitOnBackslash && ch === CharCode.Backslash)

@@ -362,7 +362,7 @@ export class TerminalTabbedView extends Disposable {
 
   private _handleOnDidSashReset(): void {
     // Calculate ideal size of list to display all text based on its contents
-    let idealWidth = TerminalTabsListSizes.WideViewMinimumWidth;
+    let idealWidth: number = TerminalTabsListSizes.WideViewMinimumWidth;
     const offscreenCanvas = document.createElement("canvas");
     offscreenCanvas.width = 1;
     offscreenCanvas.height = 1;

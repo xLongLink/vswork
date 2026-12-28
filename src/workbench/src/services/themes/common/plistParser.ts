@@ -42,7 +42,7 @@ function _parse(
   let char = 0;
 
   // Skip UTF8 BOM
-  if (len > 0 && content.charCodeAt(0) === ChCode.BOM) {
+  if (len > 0 && content[0] === "\uFEFF") {
     pos = 1;
   }
 
@@ -51,7 +51,7 @@ function _parse(
       pos = pos + by;
     } else {
       while (by > 0) {
-        const chCode = content.charCodeAt(pos);
+        const chCode: ChCode = content.charCodeAt(pos);
         if (chCode === ChCode.LINE_FEED) {
           pos++;
           line++;
@@ -74,7 +74,7 @@ function _parse(
 
   function skipWhitespace(): void {
     while (pos < len) {
-      const chCode = content.charCodeAt(pos);
+      const chCode: ChCode = content.charCodeAt(pos);
       if (
         chCode !== ChCode.SPACE &&
         chCode !== ChCode.TAB &&
@@ -387,7 +387,7 @@ function _parse(
   function parseOpenTag(): IParsedTag {
     let r = captureUntil(">");
     let isClosed = false;
-    if (r.charCodeAt(r.length - 1) === ChCode.SLASH) {
+    if (r.endsWith("/")) {
       isClosed = true;
       r = r.substring(0, r.length - 1);
     }
@@ -413,7 +413,7 @@ function _parse(
       break;
     }
 
-    const chCode = content.charCodeAt(pos);
+    const chCode: ChCode = content.charCodeAt(pos);
     advancePosBy(1);
     if (chCode !== ChCode.LESS_THAN) {
       return fail("expected <");
@@ -423,7 +423,7 @@ function _parse(
       return fail("unexpected end of input");
     }
 
-    const peekChCode = content.charCodeAt(pos);
+    const peekChCode: ChCode = content.charCodeAt(pos);
 
     if (peekChCode === ChCode.QUESTION_MARK) {
       advancePosBy(1);

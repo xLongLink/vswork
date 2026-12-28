@@ -320,7 +320,7 @@ export class MouseTarget {
 }
 
 class ElementPath {
-  public static isTextArea(path: Uint8Array): boolean {
+  public static isTextArea(path: readonly PartFingerprint[]): boolean {
     return (
       path.length === 2 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -328,7 +328,7 @@ class ElementPath {
     );
   }
 
-  public static isChildOfViewLines(path: Uint8Array): boolean {
+  public static isChildOfViewLines(path: readonly PartFingerprint[]): boolean {
     return (
       path.length >= 4 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -336,7 +336,9 @@ class ElementPath {
     );
   }
 
-  public static isStrictChildOfViewLines(path: Uint8Array): boolean {
+  public static isStrictChildOfViewLines(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length > 4 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -344,7 +346,9 @@ class ElementPath {
     );
   }
 
-  public static isChildOfScrollableElement(path: Uint8Array): boolean {
+  public static isChildOfScrollableElement(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length >= 2 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -352,7 +356,7 @@ class ElementPath {
     );
   }
 
-  public static isChildOfMinimap(path: Uint8Array): boolean {
+  public static isChildOfMinimap(path: readonly PartFingerprint[]): boolean {
     return (
       path.length >= 2 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -360,7 +364,9 @@ class ElementPath {
     );
   }
 
-  public static isChildOfContentWidgets(path: Uint8Array): boolean {
+  public static isChildOfContentWidgets(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length >= 4 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -368,17 +374,23 @@ class ElementPath {
     );
   }
 
-  public static isChildOfOverflowGuard(path: Uint8Array): boolean {
+  public static isChildOfOverflowGuard(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return path.length >= 1 && path[0] === PartFingerprint.OverflowGuard;
   }
 
-  public static isChildOfOverflowingContentWidgets(path: Uint8Array): boolean {
+  public static isChildOfOverflowingContentWidgets(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length >= 1 && path[0] === PartFingerprint.OverflowingContentWidgets
     );
   }
 
-  public static isChildOfOverlayWidgets(path: Uint8Array): boolean {
+  public static isChildOfOverlayWidgets(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length >= 2 &&
       path[0] === PartFingerprint.OverflowGuard &&
@@ -386,7 +398,9 @@ class ElementPath {
     );
   }
 
-  public static isChildOfOverflowingOverlayWidgets(path: Uint8Array): boolean {
+  public static isChildOfOverflowingOverlayWidgets(
+    path: readonly PartFingerprint[],
+  ): boolean {
     return (
       path.length >= 1 && path[0] === PartFingerprint.OverflowingOverlayWidgets
     );
@@ -643,7 +657,7 @@ class HitTestRequest extends BareHitTestRequest {
   );
   private _useHitTestTarget: boolean;
   private _targetPathCacheElement: HTMLElement | null = null;
-  private _targetPathCacheValue: Uint8Array = new Uint8Array(0);
+  private _targetPathCacheValue: readonly PartFingerprint[] = [];
 
   public get target(): HTMLElement | null {
     if (this._useHitTestTarget) {
@@ -652,7 +666,7 @@ class HitTestRequest extends BareHitTestRequest {
     return this._eventTarget;
   }
 
-  public get targetPath(): Uint8Array {
+  public get targetPath(): readonly PartFingerprint[] {
     if (this._targetPathCacheElement !== this.target) {
       this._targetPathCacheElement = this.target;
       this._targetPathCacheValue = PartFingerprints.collect(

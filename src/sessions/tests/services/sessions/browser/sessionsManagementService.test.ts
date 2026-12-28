@@ -1774,7 +1774,7 @@ suite("SessionsManagementService", () => {
           .get()
           .map(
             (pane) =>
-              `${pane.kind}:${pane.session.get()?.sessionId ?? "new session"}${pane.kind === "detached" ? `:${pane.chat.get()?.resource.fragment}` : ""}`,
+              `${pane.kind}:${pane.session.get()?.sessionId ?? "new session"}${pane.kind === SessionGridPaneKind.Detached ? `:${pane.chat.get()?.resource.fragment}` : ""}`,
           );
       const contentOf = (sessionId: string, detached = false) => {
         const pane = view.panes

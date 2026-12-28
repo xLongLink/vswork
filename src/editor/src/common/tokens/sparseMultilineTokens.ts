@@ -624,7 +624,7 @@ class SparseMultilineTokensStorage {
     eolCount: number,
     firstLineLength: number,
     lastLineLength: number,
-    firstCharCode: number,
+    firstCharCode: CharCode,
   ): void {
     // Here are the cases I used to think about this:
     //

@@ -206,10 +206,10 @@ class ScanCodeCombo {
   }
 
   public getProducedChar(mapping: IMacLinuxKeyMapping): string {
-    const charCode = MacLinuxKeyboardMapper.getCharCode(
+    const charCode: CharCode = MacLinuxKeyboardMapper.getCharCode(
       this.getProducedCharCode(mapping),
     );
-    if (charCode === 0) {
+    if (charCode === CharCode.Null) {
       return " --- ";
     }
     if (
@@ -597,7 +597,9 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
           }
 
           const rawMapping = rawMappings[strScanCode];
-          const value = MacLinuxKeyboardMapper.getCharCode(rawMapping.value);
+          const value: CharCode = MacLinuxKeyboardMapper.getCharCode(
+            rawMapping.value,
+          );
 
           if (value >= CharCode.a && value <= CharCode.z) {
             const upperCaseValue = CharCode.A + (value - CharCode.a);
@@ -669,7 +671,9 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
 
         const rawMapping =
           missingLatinLettersOverride[strScanCode] || rawMappings[strScanCode];
-        const value = MacLinuxKeyboardMapper.getCharCode(rawMapping.value);
+        const value: CharCode = MacLinuxKeyboardMapper.getCharCode(
+          rawMapping.value,
+        );
         const withShift = MacLinuxKeyboardMapper.getCharCode(
           rawMapping.withShift,
         );
@@ -1179,7 +1183,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
     }
 
     const character = mapping.value;
-    const charCode = character.charCodeAt(0);
+    const charCode: CharCode = character.charCodeAt(0);
     const isPrintableAscii =
       charCode >= CharCode.Space && charCode <= CharCode.Tilde;
     const isUppercaseLetter = charCode >= CharCode.A && charCode <= CharCode.Z;
@@ -1270,7 +1274,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
         code === ScanCode.NumpadDecimal
       ) {
         // "Dispatch" on keyCode for all numpad keys in order for NumLock to work correctly
-        if (keyCode >= 0) {
+        if (keyCode >= KeyCode.Unknown) {
           const immutableScanCode = IMMUTABLE_KEY_CODE_TO_CODE[keyCode];
           if (immutableScanCode !== ScanCode.DependsOnKbLayout) {
             code = immutableScanCode;
@@ -1312,7 +1316,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
     return this._toResolvedKeybinding(chords);
   }
 
-  private static _redirectCharCode(charCode: number): number {
+  private static _redirectCharCode(charCode: CharCode): number {
     switch (charCode) {
       // allow-any-unicode-next-line
       // CJK: 。 「 」 【 】 ； ，
@@ -1354,7 +1358,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
     if (char.length === 0) {
       return 0;
     }
-    const charCode = char.charCodeAt(0);
+    const charCode: CharCode = char.charCodeAt(0);
     switch (charCode) {
       case CharCode.U_Combining_Grave_Accent:
         return CharCode.U_GRAVE_ACCENT;

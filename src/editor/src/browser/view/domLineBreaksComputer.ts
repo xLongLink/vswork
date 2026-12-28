@@ -176,7 +176,7 @@ function createLineBreaks(
             break;
           } else {
             const charWidth =
-              lineContent.charCodeAt(i) === CharCode.Tab
+              lineContent[i] === "\t"
                 ? tabSize - (wrappedTextIndentLength % tabSize)
                 : 1;
             wrappedTextIndentLength += charWidth;
@@ -307,9 +307,9 @@ function createLineBreaks(
   return result;
 }
 
-const enum Constants {
-  SPAN_MODULO_LIMIT = 16384,
-}
+const Constants = {
+  SPAN_MODULO_LIMIT: 16384,
+} as const;
 
 function renderLine(
   lineContent: string,
@@ -351,7 +351,7 @@ function renderLine(
     let fixedWidthRange = fixedWidthRanges[fixedWidthRangeIndex];
     const startsFixedWidth =
       fixedWidthRange && fixedWidthRange.startOffset === charIndex;
-    const charCode = lineContent.charCodeAt(charIndex);
+    const charCode: CharCode = lineContent.charCodeAt(charIndex);
     const isFullWidthCharacter =
       fullwidthCharacterWidth !== undefined &&
       strings.isFullWidthCharacter(charCode);
@@ -437,7 +437,7 @@ function renderLine(
 
         case CharCode.Space:
           // `charCodeAt` past the end of the line yields `NaN`, which is not a space either.
-          if (lineContent.charCodeAt(charIndex + 1) === CharCode.Space) {
+          if (lineContent[charIndex + 1] === " ") {
             sb.appendCharCode(0xa0); // &nbsp;
           } else {
             sb.appendASCIICharCode(CharCode.Space);
@@ -471,7 +471,7 @@ function renderLine(
           if (strings.isFullWidthCharacter(charCode)) {
             charWidth++;
           }
-          if (charCode < 32) {
+          if (charCode < CharCode.Space) {
             sb.appendCharCode(9216 + charCode);
           } else {
             sb.appendCharCode(charCode);

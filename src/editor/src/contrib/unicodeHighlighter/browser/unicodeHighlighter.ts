@@ -720,7 +720,7 @@ function formatCodePointMarkdown(codePoint: number) {
   return value;
 }
 
-function renderCodePointAsInlineCode(codePoint: number): string {
+function renderCodePointAsInlineCode(codePoint: CharCode): string {
   if (codePoint === CharCode.BackTick) {
     return "`` ` ``";
   }

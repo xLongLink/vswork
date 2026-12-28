@@ -209,7 +209,7 @@ export class WhitespaceOverlay extends DynamicViewOverlay {
     let maxLeft = 0;
 
     for (let charIndex = fauxIndentLength; charIndex < len; charIndex++) {
-      const chCode = lineContent.charCodeAt(charIndex);
+      const chCode: CharCode = lineContent.charCodeAt(charIndex);
 
       if (currentSelection && currentSelection.endExclusive <= charIndex) {
         currentSelectionIndex++;
@@ -236,11 +236,11 @@ export class WhitespaceOverlay extends DynamicViewOverlay {
         chCode === CharCode.Space
       ) {
         // rendering only boundary whitespace
-        const prevChCode =
+        const prevChCode: CharCode =
           charIndex - 1 >= 0
             ? lineContent.charCodeAt(charIndex - 1)
             : CharCode.Null;
-        const nextChCode =
+        const nextChCode: CharCode =
           charIndex + 1 < len
             ? lineContent.charCodeAt(charIndex + 1)
             : CharCode.Null;
@@ -250,7 +250,7 @@ export class WhitespaceOverlay extends DynamicViewOverlay {
       }
 
       if (onlyBoundary && continuesWithWrappedLine && charIndex === len - 1) {
-        const prevCharCode =
+        const prevCharCode: CharCode =
           charIndex - 1 >= 0
             ? lineContent.charCodeAt(charIndex - 1)
             : CharCode.Null;

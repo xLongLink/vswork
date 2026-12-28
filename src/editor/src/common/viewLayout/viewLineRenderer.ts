@@ -692,9 +692,9 @@ function transformAndRemoveOverflowing(
 /**
  * written as a const enum to get value inlining.
  */
-const enum Constants {
-  LongToken = 50,
-}
+const Constants = {
+  LongToken: 50,
+} as const;
 
 /**
  * See https://github.com/microsoft/vscode/issues/6885.
@@ -723,7 +723,7 @@ function splitLargeTokens(
         let lastSpaceOffset = -1;
         let currTokenStart = lastTokenEndIndex;
         for (let j = lastTokenEndIndex; j < tokenEndIndex; j++) {
-          if (lineContent.charCodeAt(j) === CharCode.Space) {
+          if (lineContent[j] === " ") {
             lastSpaceOffset = j;
           }
           if (
@@ -811,7 +811,7 @@ function splitLeadingWhitespaceFromRTL(
   const firstTokenEndIndex = firstToken.endIndex;
   let firstNonWhitespaceIndex = 0;
   for (let i = 0; i < firstTokenEndIndex; i++) {
-    const charCode = lineContent.charCodeAt(i);
+    const charCode: CharCode = lineContent.charCodeAt(i);
     if (charCode !== CharCode.Space && charCode !== CharCode.Tab) {
       firstNonWhitespaceIndex = i;
       break;
@@ -850,20 +850,23 @@ function splitLeadingWhitespaceFromRTL(
   return result;
 }
 
-function isControlCharacter(charCode: number): boolean {
-  if (charCode < 32) {
+function isControlCharacter(charCode: CharCode): boolean {
+  if (charCode < CharCode.Space) {
     return charCode !== CharCode.Tab;
   }
-  if (charCode === 127) {
+  if (charCode === CharCode.Delete) {
     // DEL
     return true;
   }
 
   if (
-    (charCode >= 0x202a && charCode <= 0x202e) ||
-    (charCode >= 0x2066 && charCode <= 0x2069) ||
-    (charCode >= 0x200e && charCode <= 0x200f) ||
-    charCode === 0x061c
+    (charCode >= CharCode.LeftToRightEmbedding &&
+      charCode <= CharCode.RightToLeftOverride) ||
+    (charCode >= CharCode.LeftToRightIsolate &&
+      charCode <= CharCode.PopDirectionalIsolate) ||
+    (charCode >= CharCode.LeftToRightMark &&
+      charCode <= CharCode.RightToLeftMark) ||
+    charCode === CharCode.ArabicLetterMark
   ) {
     // Unicode Directional Formatting Characters
     // LRE	U+202A	LEFT-TO-RIGHT EMBEDDING
@@ -975,7 +978,7 @@ function _applyRenderWhitespace(
   let currentSelection = selections && selections[currentSelectionIndex];
   let tmpIndent = startVisibleColumn % tabSize;
   for (let charIndex = fauxIndentLength; charIndex < len; charIndex++) {
-    const chCode = lineContent.charCodeAt(charIndex);
+    const chCode: CharCode = lineContent.charCodeAt(charIndex);
 
     if (currentSelection && currentSelection.endExclusive <= charIndex) {
       currentSelectionIndex++;
@@ -999,7 +1002,7 @@ function _applyRenderWhitespace(
         if (wasInWhitespace) {
           isInWhitespace = true;
         } else {
-          const nextChCode =
+          const nextChCode: CharCode =
             charIndex + 1 < len
               ? lineContent.charCodeAt(charIndex + 1)
               : CharCode.Null;
@@ -1112,9 +1115,9 @@ function _applyRenderWhitespace(
   if (wasInWhitespace) {
     // was in whitespace token
     if (continuesWithWrappedLine && onlyBoundary) {
-      const lastCharCode =
+      const lastCharCode: CharCode =
         len > 0 ? lineContent.charCodeAt(len - 1) : CharCode.Null;
-      const prevCharCode =
+      const prevCharCode: CharCode =
         len > 1 ? lineContent.charCodeAt(len - 2) : CharCode.Null;
       const isSingleTrailingSpace =
         lastCharCode === CharCode.Space &&
@@ -1345,7 +1348,7 @@ function _renderLine(
         let _visibleColumn = visibleColumn;
 
         for (; _charIndex < partEndIndex; _charIndex++) {
-          const charCode = lineContent.charCodeAt(_charIndex);
+          const charCode: CharCode = lineContent.charCodeAt(_charIndex);
           const charWidth =
             (charCode === CharCode.Tab
               ? tabSize - (_visibleColumn % tabSize)
@@ -1372,7 +1375,7 @@ function _renderLine(
           charHorizontalOffset,
         );
         partDisplacement = 0;
-        const charCode = lineContent.charCodeAt(charIndex);
+        const charCode: CharCode = lineContent.charCodeAt(charIndex);
 
         let producedCharacters: number;
         let charWidth: number;
@@ -1415,7 +1418,7 @@ function _renderLine(
           charHorizontalOffset,
         );
         partDisplacement = 0;
-        const charCode = lineContent.charCodeAt(charIndex);
+        const charCode: CharCode = lineContent.charCodeAt(charIndex);
 
         let producedCharacters = 1;
         let charWidth = 1;
@@ -1466,9 +1469,12 @@ function _renderLine(
               charWidth++;
             }
             // See https://unicode-table.com/en/blocks/control-pictures/
-            if (renderControlCharacters && charCode < 32) {
+            if (renderControlCharacters && charCode < CharCode.Space) {
               sb.appendCharCode(9216 + charCode);
-            } else if (renderControlCharacters && charCode === 127) {
+            } else if (
+              renderControlCharacters &&
+              charCode === CharCode.Delete
+            ) {
               // DEL
               sb.appendCharCode(9249);
             } else if (

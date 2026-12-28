@@ -89,7 +89,7 @@ export class PieceTreeTextBufferBuilder implements ITextBufferBuilder {
   private BOM: string;
 
   private _hasPreviousChar: boolean;
-  private _previousChar: number;
+  private _previousChar: CharCode;
   private readonly _tmpLineStarts: number[];
 
   private cr: number;
@@ -127,10 +127,10 @@ export class PieceTreeTextBufferBuilder implements ITextBufferBuilder {
       }
     }
 
-    const lastChar = chunk.charCodeAt(chunk.length - 1);
+    const lastChar: CharCode = chunk.charCodeAt(chunk.length - 1);
     if (
       lastChar === CharCode.CarriageReturn ||
-      (lastChar >= 0xd800 && lastChar <= 0xdbff)
+      strings.isHighSurrogate(lastChar)
     ) {
       // last character is \r or a high surrogate => keep it back
       this._acceptChunk1(chunk.substr(0, chunk.length - 1), false);

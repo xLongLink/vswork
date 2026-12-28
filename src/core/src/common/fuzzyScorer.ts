@@ -321,7 +321,7 @@ function considerAsEqual(a: string, b: string): boolean {
   return false;
 }
 
-function scoreSeparatorAtPos(charCode: number): number {
+function scoreSeparatorAtPos(charCode: CharCode): number {
   switch (charCode) {
     case CharCode.Slash:
     case CharCode.Backslash:

@@ -44,11 +44,11 @@ export class Scanner {
     [CharCode.QuestionMark]: TokenType.QuestionMark,
   };
 
-  static isDigitCharacter(ch: number): boolean {
+  static isDigitCharacter(ch: CharCode): boolean {
     return ch >= CharCode.Digit0 && ch <= CharCode.Digit9;
   }
 
-  static isVariableCharacter(ch: number): boolean {
+  static isVariableCharacter(ch: CharCode): boolean {
     return (
       ch === CharCode.Underline ||
       (ch >= CharCode.a && ch <= CharCode.z) ||

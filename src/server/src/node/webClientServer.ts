@@ -43,7 +43,6 @@ import { URI } from "@vswork/core/common/uri.js";
 import { streamToBuffer } from "@vswork/core/common/buffer.js";
 import { IProductConfiguration } from "@vswork/core/common/product.js";
 import { isString, Mutable } from "@vswork/core/common/types.js";
-import { CharCode } from "@vswork/core/common/charCode.js";
 import { IExtensionManifest } from "@vswork/platform/extensions/common/extensions.js";
 import { ICSSDevelopmentService } from "@vswork/platform/cssDev/node/cssDevService.js";
 import { htmlAttributeEncodeValue } from "@vswork/core/common/strings.js";
@@ -253,7 +252,7 @@ export class WebClientServer {
       }
       if (
         pathname.startsWith(STATIC_PATH) &&
-        pathname.charCodeAt(STATIC_PATH.length) === CharCode.Slash
+        pathname[STATIC_PATH.length] === "/"
       ) {
         return this._handleStatic(
           req,
@@ -270,7 +269,7 @@ export class WebClientServer {
       }
       if (
         pathname.startsWith(WEB_EXTENSION_PATH) &&
-        pathname.charCodeAt(WEB_EXTENSION_PATH.length) === CharCode.Slash
+        pathname[WEB_EXTENSION_PATH.length] === "/"
       ) {
         // extension resource support
         return this._handleWebExtensionResource(

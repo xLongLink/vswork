@@ -1415,9 +1415,10 @@ export class McpGalleryService
       };
     } else if (server.icons && server.icons.length > 0) {
       const lightIcon =
-        server.icons.find((icon) => icon.theme === "light") ?? server.icons[0];
+        server.icons.find((icon) => icon.theme === IconTheme.LIGHT) ??
+        server.icons[0];
       const darkIcon =
-        server.icons.find((icon) => icon.theme === "dark") ?? lightIcon;
+        server.icons.find((icon) => icon.theme === IconTheme.DARK) ?? lightIcon;
       icon = {
         light: lightIcon.src,
         dark: darkIcon.src,

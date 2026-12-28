@@ -11,12 +11,12 @@ import {
 } from "./capabilities.js";
 import type { IMarker, Terminal } from "@xterm/headless";
 
-const enum Constants {
+const Constants = {
   /**
    * The minimum size of the prompt in which to assume the line is a command.
    */
-  MinimumPromptLength = 2,
-}
+  MinimumPromptLength: 2,
+} as const;
 
 /**
  * This capability guesses where commands are based on where the cursor was when enter was pressed.

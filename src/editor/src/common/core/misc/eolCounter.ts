@@ -18,14 +18,14 @@ export function countEOL(text: string): [number, number, number, StringEOL] {
   let lastLineStart = 0;
   let eol: StringEOL = StringEOL.Unknown;
   for (let i = 0, len = text.length; i < len; i++) {
-    const chr = text.charCodeAt(i);
+    const chr: CharCode = text.charCodeAt(i);
 
     if (chr === CharCode.CarriageReturn) {
       if (eolCount === 0) {
         firstLineLength = i;
       }
       eolCount++;
-      if (i + 1 < len && text.charCodeAt(i + 1) === CharCode.LineFeed) {
+      if (i + 1 < len && text[i + 1] === "\n") {
         // \r\n... case
         eol |= StringEOL.CRLF;
         i++; // skip \n

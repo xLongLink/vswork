@@ -1464,10 +1464,7 @@ function normalizeColor(
     color = Color.Format.CSS.formatHexA(color, true);
   }
   const len = color.length;
-  if (
-    color.charCodeAt(0) !== CharCode.Hash ||
-    (len !== 4 && len !== 5 && len !== 7 && len !== 9)
-  ) {
+  if (color[0] !== "#" || (len !== 4 && len !== 5 && len !== 7 && len !== 9)) {
     return undefined;
   }
   const result = [CharCode.Hash];

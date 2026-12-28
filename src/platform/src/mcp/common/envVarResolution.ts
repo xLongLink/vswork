@@ -90,13 +90,13 @@ function isAsciiDigit(code: number): boolean {
 }
 
 function identifierEnd(value: string, start: number): number | undefined {
-  const first = value.charCodeAt(start);
+  const first: Char = value.charCodeAt(start);
   if (!isAsciiAlpha(first) && first !== Char.Underscore) {
     return undefined;
   }
   let end = start + 1;
   while (end < value.length) {
-    const code = value.charCodeAt(end);
+    const code: Char = value.charCodeAt(end);
     if (
       !isAsciiAlpha(code) &&
       !isAsciiDigit(code) &&
@@ -123,8 +123,8 @@ function balancedCloseBrace(value: string, start: number): number | undefined {
 
   let cursor = start;
   while (cursor < value.length) {
-    const code = value.charCodeAt(cursor);
-    const next = value.charCodeAt(cursor + 1);
+    const code: Char = value.charCodeAt(cursor);
+    const next: Char = value.charCodeAt(cursor + 1);
     let consumed = 1;
 
     if (quoting === ShellQuoting.Single) {
@@ -225,7 +225,7 @@ function parseBracedReference(
   }
   const name = value.slice(nameStart, nameEnd);
 
-  if (value.charCodeAt(nameEnd) === Char.CloseBrace) {
+  if (value[nameEnd] === "}") {
     return {
       name,
       defaultValue: undefined,
@@ -233,10 +233,7 @@ function parseBracedReference(
     };
   }
 
-  if (
-    value.charCodeAt(nameEnd) !== Char.Colon ||
-    value.charCodeAt(nameEnd + 1) !== Char.Dash
-  ) {
+  if (value[nameEnd] !== ":" || value[nameEnd + 1] !== "-") {
     return undefined;
   }
   const defaultStart = nameEnd + 2;
@@ -257,7 +254,7 @@ function parseReference(
   start: number,
   options: IEnvVarResolverOptions | undefined,
 ): IEnvVarReference | undefined {
-  if (value.charCodeAt(start + 1) === Char.OpenBrace) {
+  if (value[start + 1] === "{") {
     return parseBracedReference(value, start);
   }
   if (options?.bareReferences === false) {

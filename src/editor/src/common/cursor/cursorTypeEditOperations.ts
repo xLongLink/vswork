@@ -1354,11 +1354,11 @@ export class PasteOperation {
     if (config.multiCursorPaste === "spread") {
       // Try to spread the pasted text in case the line count matches the cursor count
       // Remove trailing \n if present
-      if (text.charCodeAt(text.length - 1) === CharCode.LineFeed) {
+      if (text[text.length - 1] === "\n") {
         text = text.substring(0, text.length - 1);
       }
       // Remove trailing \r if present
-      if (text.charCodeAt(text.length - 1) === CharCode.CarriageReturn) {
+      if (text[text.length - 1] === "\r") {
         text = text.substring(0, text.length - 1);
       }
       const lines = strings.splitLines(text);
@@ -1895,7 +1895,7 @@ function isAutoClosingOvertype(
     }
     // Do not over-type quotes after a backslash
     const chIsQuote = isQuote(ch);
-    const beforeCharacter =
+    const beforeCharacter: CharCode =
       position.column > 2
         ? lineText.charCodeAt(position.column - 2)
         : CharCode.Null;

@@ -68,7 +68,7 @@ const enum ShutdownConstants {
   MaximumShutdownTime = 5000,
 }
 
-const enum Constants {
+const Constants = {
   /**
    * The minimum duration between kill and spawn calls on Windows/conpty as a mitigation for a
    * hang issue. See:
@@ -76,14 +76,14 @@ const enum Constants {
    * - https://github.com/microsoft/vscode/issues/117956
    * - https://github.com/microsoft/vscode/issues/121336
    */
-  KillSpawnThrottleInterval = 250,
+  KillSpawnThrottleInterval: 250,
   /**
    * The amount of time to wait when a call is throttled beyond the exact amount, this is used to
    * try prevent early timeouts causing a kill/spawn call to happen at double the regular
    * interval.
    */
-  KillSpawnSpacingDuration = 50,
-}
+  KillSpawnSpacingDuration: 50,
+} as const;
 
 const posixShellTypeMap = new Map<string, PosixShellType>([
   ["bash", PosixShellType.Bash],

@@ -205,7 +205,7 @@ export class ReplacePattern {
     let substrFrom = 0;
     let result = "";
     for (let i = 0, len = replaceString.length; i < len; i++) {
-      const chCode = replaceString.charCodeAt(i);
+      const chCode: CharCode = replaceString.charCodeAt(i);
 
       if (chCode === CharCode.Backslash) {
         // move to next char
@@ -216,7 +216,7 @@ export class ReplacePattern {
           break;
         }
 
-        const nextChCode = replaceString.charCodeAt(i);
+        const nextChCode: CharCode = replaceString.charCodeAt(i);
         let replaceWithCharacter: string | null = null;
 
         switch (nextChCode) {
@@ -250,7 +250,7 @@ export class ReplacePattern {
           break;
         }
 
-        const nextChCode = replaceString.charCodeAt(i);
+        const nextChCode: CharCode = replaceString.charCodeAt(i);
         let replaceWithCharacter: string | null = null;
 
         switch (nextChCode) {

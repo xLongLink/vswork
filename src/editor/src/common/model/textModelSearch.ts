@@ -90,7 +90,7 @@ export function isMultilineRegexSource(searchString: string): boolean {
   }
 
   for (let i = 0, len = searchString.length; i < len; i++) {
-    const chCode = searchString.charCodeAt(i);
+    const chCode: CharCode = searchString.charCodeAt(i);
 
     if (chCode === CharCode.LineFeed) {
       return true;
@@ -105,7 +105,7 @@ export function isMultilineRegexSource(searchString: string): boolean {
         break;
       }
 
-      const nextChCode = searchString.charCodeAt(i);
+      const nextChCode: CharCode = searchString.charCodeAt(i);
       if (
         nextChCode === CharCode.n ||
         nextChCode === CharCode.r ||
@@ -141,7 +141,7 @@ class LineFeedCounter {
     const lineFeedsOffsets: number[] = [];
     let lineFeedsOffsetsLen = 0;
     for (let i = 0, textLen = text.length; i < textLen; i++) {
-      if (text.charCodeAt(i) === CharCode.LineFeed) {
+      if (text[i] === "\n") {
         lineFeedsOffsets[lineFeedsOffsetsLen++] = i;
       }
     }
@@ -746,7 +746,7 @@ function leftIsWordBounday(
     return true;
   }
 
-  const charBefore = text.charCodeAt(matchStartIndex - 1);
+  const charBefore: CharCode = text.charCodeAt(matchStartIndex - 1);
   if (wordSeparators.get(charBefore) !== WordCharacterClass.Regular) {
     // The character before the match is a word separator
     return true;
@@ -783,7 +783,7 @@ function rightIsWordBounday(
     return true;
   }
 
-  const charAfter = text.charCodeAt(matchStartIndex + matchLength);
+  const charAfter: CharCode = text.charCodeAt(matchStartIndex + matchLength);
   if (wordSeparators.get(charAfter) !== WordCharacterClass.Regular) {
     // The character after the match is a word separator
     return true;

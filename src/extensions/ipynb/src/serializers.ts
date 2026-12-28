@@ -15,6 +15,7 @@ import { CellOutputMetadata, hasKey, type CellMetadata } from "./common";
 import {
   textMimeTypes,
   NotebookCellKindMarkup,
+  NotebookCellKindCode,
   CellOutputMimeTypes,
   defaultNotebookFormat,
 } from "./constants";
@@ -529,7 +530,7 @@ export function serializeNotebookToString(data: NotebookData): string {
   // use the preferred language from document metadata or the first cell language as the notebook preferred cell language
   const preferredCellLanguage =
     notebookContent.metadata?.language_info?.name ??
-    data.cells.find((cell) => cell.kind === 2)?.languageId;
+    data.cells.find((cell) => cell.kind === NotebookCellKindCode)?.languageId;
 
   notebookContent.cells = data.cells
     .map((cell) =>

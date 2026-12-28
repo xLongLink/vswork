@@ -22,6 +22,7 @@ import {
 import { IChatProgressResponseContent } from "../../../../common/model/chatModel.js";
 import { IChatRendererContent } from "../../../../common/model/chatViewModel.js";
 import {
+  ToolInvocationPresentation,
   isToolResultInputOutputDetails,
   ToolDataSource,
 } from "../../../../common/tools/languageModelToolsService.js";
@@ -289,7 +290,7 @@ export function isCarouselToolConfirmation(
 ): toolInvocation is IChatToolInvocation {
   if (
     toolInvocation.kind !== "toolInvocation" ||
-    toolInvocation.presentation === "hidden" ||
+    toolInvocation.presentation === ToolInvocationPresentation.Hidden ||
     isMcpToolInvocation(toolInvocation)
   ) {
     return false;
