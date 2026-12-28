@@ -252,8 +252,7 @@ export class DebugViewPaneContainer extends ViewPaneContainer {
   ): void {
     super.addPanes(panes);
 
-    for (const { pane: pane } of panes) {
-      // attach event listener to
+    for (const { pane } of panes) {
       if (pane.id === BREAKPOINTS_VIEW_ID) {
         this.breakpointView = pane;
         this.updateBreakpointsMaxSize();
