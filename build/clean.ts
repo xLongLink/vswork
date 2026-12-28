@@ -6,9 +6,11 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import { bundleOutputs } from './bundle/targets.ts';
+import { moduleRoots } from './shared/layout.ts';
 
 const outputs = [
 	'out', 'out-build', '.build/build-fast/state.json', '.build/client-files.json',
+	...[...moduleRoots.keys()].map(name => `src/${name}/dist`),
 	...Object.values(bundleOutputs).flatMap(dir => [dir, `${dir}-min`])
 ];
 

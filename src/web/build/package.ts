@@ -13,7 +13,7 @@ import { runBundle } from '../../../build/bundle/run.ts';
 import { bundleDirectory } from '../../../build/bundle/targets.ts';
 import { getVersion } from '../../../build/lib/getVersion.ts';
 import { copyCodicons } from '../../../build/lib/prepareClient.ts';
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../../build/client/transpile.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '@vswork/build/transpile';
 import { packageWebExtensions } from '../../../build/ci/extensions.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');

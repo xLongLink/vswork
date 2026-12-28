@@ -883,7 +883,7 @@ export const importPatterns: LintOverride[] = [
 					'target': 'test/unit/**',
 					'restrictions': [
 						'test/unit/**',
-						'build/client/layout.ts',
+						'build/shared/layout.ts',
 						'*' // node modules
 					]
 				},

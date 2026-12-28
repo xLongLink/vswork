@@ -7,10 +7,11 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"bundle": "bun run --cwd ../.. bundle mobile",
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean",
+		"bundle": "bun build/index.ts bundle"
 	},
 	"dependencies": {
 		"@vswork/agents": "workspace:*",
@@ -20,6 +21,7 @@
 		"@vswork/workbench": "workspace:*"
 	},
 	"devDependencies": {
+		"@vswork/build": "workspace:*",
 		"sinon": "^12.0.1"
 	}
 }

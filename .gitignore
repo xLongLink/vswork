@@ -25,7 +25,7 @@ src/core/src/browser/ui/codicons/codicon/codicon.ttf
 /out*/
 /src/extensions/**/out/
 build/node_modules
-build/darwin/.dmgbuild
+src/desktop/packaging/darwin/.dmgbuild
 coverage/
 !/src/agents/src/test/node/e2e/coverage/
 test_data/

@@ -7,13 +7,16 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",
 		"@vswork/platform": "workspace:*"
 	},
-	"devDependencies": {}
+	"devDependencies": {
+		"@vswork/build": "workspace:*"
+	}
 }

@@ -13,7 +13,7 @@ function code() {
 	# Sync built-in extensions
 	bun run download-builtin-extensions
 
-	bun ./build/scripts/code-web.mts "$@"
+	bun ./src/web/build/dev.mts "$@"
 }
 
 code "$@"

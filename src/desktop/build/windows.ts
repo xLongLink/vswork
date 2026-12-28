@@ -61,7 +61,7 @@ function buildWin32Setup(arch: string, target: string) {
 		const quality = (product as typeof product & { quality?: string }).quality || 'dev';
 		const useVersionedUpdate = (product as typeof product & { win32VersionedUpdate?: boolean })?.win32VersionedUpdate;
 		const versionedResourcesFolder = useVersionedUpdate ? commit!.substring(0, 10) : '';
-		const issPath = path.join(import.meta.dirname, '../../../build', 'win32', 'code.iss');
+		const issPath = path.join(import.meta.dirname, '../packaging', 'win32', 'code.iss');
 		const productJsonRelativePath = path.join(versionedResourcesFolder, 'resources/app/product.json');
 		const originalProductJsonPath = path.join(sourcePath, productJsonRelativePath);
 		const productJsonPath = path.join(outputPath, 'product.json');
@@ -128,7 +128,9 @@ defineWin32SetupTasks('arm64', 'user');
 
 function copyInnoUpdater(arch: string) {
 	return () => {
-		return readFiles('build/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'build/win32' }).pipe(writeFiles(path.join(buildPath(arch), 'tools')));
+		return readFiles('src/desktop/packaging/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'src/desktop/packaging/win32' }).pipe(
+			writeFiles(path.join(buildPath(arch), 'tools'))
+		);
 	};
 }
 

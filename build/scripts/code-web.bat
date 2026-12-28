@@ -9,7 +9,7 @@ pushd %~dp0\..\..
 call bun run download-builtin-extensions
 
 :: Launch Server
-call bun build\scripts\code-web.mts %*
+call bun src\web\build\dev.mts %*
 
 popd
 

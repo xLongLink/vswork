@@ -13,7 +13,7 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { copyResources, getResourcePaths, type BuildTarget } from '../resources.ts';
 import { optimizeSvgFiles } from '../svg.ts';
-import { applyIncrementalClientChanges, copyFile, stageSources } from '../../client/transpile.ts';
+import { applyIncrementalClientChanges, copyFile, stageSources } from '../../shared/transpile.ts';
 
 const sources = stageSources('resource-test');
 const preDirectory = 'vs/workbench/contrib/webview/browser/pre';

@@ -83,7 +83,7 @@
 		"transpiler": [
 			"build/lib/prepareClient.ts",
 			"build/lib/apiProposalNames.ts",
-			"build/client/**",
+			"build/shared/**",
 			"build/index.ts",
 			// Inputs of the Dev Tunnels web bundle, which packaging builds, not the transpile step.
 			"build/package.json",

@@ -7,12 +7,13 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"bundle": "bun run --cwd ../.. bundle web",
-		"package": "bun build/package.ts --minify",
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun run --cwd ../.. check-mobile-boundary",
-		"dev": "bun ../../build/client/component.ts assemble && bun ../../build/scripts/code-web.mts"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean",
+		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"bundle": "bun build/index.ts bundle",
+		"package": "bun build/package.ts --minify"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",
@@ -20,5 +21,9 @@
 		"@vswork/workbench": "workspace:*",
 		"@vswork/sessions": "workspace:*"
 	},
-	"devDependencies": {}
+	"devDependencies": {
+		"@vscode/test-web": "^0.0.81",
+		"@vswork/build": "workspace:*",
+		"open": "^10.1.2"
+	}
 }

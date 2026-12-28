@@ -82,7 +82,7 @@ tests. `bun run test-node` runs application tests after a build.
 
 - DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
-- DO update `build/client/layout.ts` and `build/ripple/vscode.jsonc` when moving module roots.
+- DO update `build/shared/layout.ts` and `build/ripple/vscode.jsonc` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.
 
 ## Modernize the codebase

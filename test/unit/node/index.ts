@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { runtimePath } from '../../../build/client/layout.ts';
+import { runtimePath } from '../../../build/shared/layout.ts';
 process.env.MOCHA_COLORS = '1'; // Force colors (note that this must come before any mocha imports)
 
 import * as assert from 'assert';

@@ -18,6 +18,13 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true
 	},
+	"include": [
+		"**/*.ts",
+		"**/*.mts",
+		"../src/*/build/*.ts",
+		"../src/*/build/*.mts",
+		"../src/desktop/packaging/**/*.ts"
+	],
 	"exclude": [
 		"node_modules/**",
 		"monaco-editor-playground/**",

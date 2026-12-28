@@ -13,9 +13,10 @@
 		"./browser/dompurify/dompurify.js": "./src/browser/dompurify/dompurify.js"
 	},
 	"scripts": {
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean"
 	},
 	"dependencies": {
 		"@vscode/deviceid": "^0.1.1",
@@ -29,6 +30,7 @@
 		"yazl": "^2.4.3"
 	},
 	"devDependencies": {
+		"@vswork/build": "workspace:*",
 		"@vswork/platform": "workspace:*",
 		"dompurify": "3.5.0",
 		"events": "^3.3.0",

@@ -5,20 +5,23 @@
 import { EventEmitter } from 'events';
 EventEmitter.defaultMaxListeners = 100;
 
-import './tasks/cli.ts';
-import './tasks/hygiene.ts';
+import '../src/cli/build/cargo.ts';
+import { checkPackages, runHygiene } from './ci/hygiene.ts';
 import '../src/server/build/package.ts';
-import './tasks/scan.ts';
+import '../src/desktop/build/scan.ts';
 import '../src/desktop/build/desktop.ts';
 import '../src/desktop/build/linux.ts';
 import '../src/web/build/tasks.ts';
 import '../src/desktop/build/windows.ts';
 import { monacoTypecheckTask } from '../src/editor/build/monaco.ts';
-import { compileExtensionMediaTask, compileExtensionsTask, watchExtensionsTask } from './tasks/extensions.ts';
+import { compileExtensionMediaTask, compileExtensionsTask, watchExtensionsTask } from '../src/extensions/build/tasks.mts';
 import * as compilation from './lib/compilation.ts';
 import * as task from './lib/task.ts';
-import { compileClient } from './client/compile.ts';
-import { transpileClient } from './client/index.ts';
+import { compileClient } from './shared/compile.ts';
+import { transpileClient } from './shared/index.ts';
+
+task.task('check-package-json', async () => checkPackages());
+task.task('hygiene', runHygiene);
 
 // Extension point names
 task.task(compilation.compileExtensionPointNamesTask);

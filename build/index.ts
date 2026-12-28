@@ -8,8 +8,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from 'node:util';
 import { getGitCommitDate } from './lib/date.ts';
-import { moduleRoots } from './client/layout.ts';
-import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './client/transpile.ts';
+import { moduleRoots } from './shared/layout.ts';
+import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './shared/transpile.ts';
 
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 6;
@@ -18,7 +18,7 @@ const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun
 const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/workbench/src/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['build/extensions/compile.ts', 'transpile'];
-const CLIENT_BUILD_ARGS = ['build/client/index.ts'];
+const CLIENT_BUILD_ARGS = ['build/shared/index.ts'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';

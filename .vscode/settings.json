@@ -46,7 +46,7 @@
 		"**/*.tsbuildinfo": true,
 		"src/cli/target": true,
 		"build/ripple/target": true,
-		"build/win32/target": true
+		"src/desktop/packaging/win32/target": true
 	},
 	"files.readonlyInclude": {
 		"**/node_modules/**": true,

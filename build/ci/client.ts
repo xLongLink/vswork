@@ -3,9 +3,9 @@
 import { $, CryptoHasher, file, write } from 'bun';
 import { getGitCommitDate } from '../lib/date.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { transpileClient } from '../client/index.ts';
+import { transpileClient } from '../shared/index.ts';
 import { browserLibraries } from '../npm/browserLibraries.ts';
-import { isClientSource, applyIncrementalClientChanges } from '../client/transpile.ts';
+import { isClientSource, applyIncrementalClientChanges } from '../shared/transpile.ts';
 
 const manifest = file('.build/client-files.json');
 const previous = new Map<string, string>((await manifest.exists()) ? await manifest.json() : []);

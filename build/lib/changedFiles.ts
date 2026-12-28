@@ -63,7 +63,7 @@ const typeAwareLintInputs = [
 const hygieneFullCheckPaths = [
 	'build/hygiene.ts',
 	'build/ci/hygiene.ts',
-	'build/tasks/hygiene.ts',
+	'build/tasks.ts',
 	'build/filters.ts',
 	'build/lib/formatter.ts',
 	'bunfig.toml',

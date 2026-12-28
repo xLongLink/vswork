@@ -7,9 +7,10 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"build": "bun ../../build/client/component.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../../build/client/component.ts test"
+		"test": "bun build/index.ts test",
+		"clean": "bun build/index.ts clean"
 	},
 	"dependencies": {
 		"@vscode/iconv-lite-umd": "0.7.1",
@@ -45,6 +46,7 @@
 	},
 	"devDependencies": {
 		"@vscode/component-explorer": "^0.2.1-161",
+		"@vswork/build": "workspace:*",
 		"@vswork/sessions": "workspace:*",
 		"events": "^3.3.0",
 		"sinon": "^12.0.1",
