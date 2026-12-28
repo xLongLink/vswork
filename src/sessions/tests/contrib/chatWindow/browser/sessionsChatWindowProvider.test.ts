@@ -2458,13 +2458,13 @@ suite("Sessions chat window provider", () => {
               ? "its own"
               : `the main window's`;
           actual[
-            `${density}, beside the ${neighbor}, main window ${mainWindowState}`
+            `${density}, beside the ${neighbor}, main window ${mainWindowState.toString()}`
           ] = {
             ...distances(docked, stripElement, card, frameInset),
             corners,
           };
           expected[
-            `${density}, beside the ${neighbor}, main window ${mainWindowState}`
+            `${density}, beside the ${neighbor}, main window ${mainWindowState.toString()}`
           ] = { ...(expected[density] as object), corners: "its own" };
           windowStore.dispose();
         }
@@ -3212,12 +3212,9 @@ suite("Sessions chat window provider", () => {
     storage.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 
     assert.deepStrictEqual(
-      JSON.parse(
+      parse<{ chat?: string; session?: string; chats?: string[] }[]>(
         storage.get(OPEN_CHAT_WINDOWS_STORAGE_KEY, StorageScope.WORKSPACE)!,
-      ).map((entry: { chat?: string; session?: string; chats?: string[] }) => [
-        entry.chat ?? entry.session,
-        ...(entry.chats ?? []),
-      ]),
+      ).map((entry) => [entry.chat ?? entry.session, ...(entry.chats ?? [])]),
       [["vscode-agents-composer:/b"]],
     );
   });
@@ -3231,7 +3228,7 @@ suite("Sessions chat window provider", () => {
         StorageScope.WORKSPACE,
       );
       return raw
-        ? (parse(raw) as { input: { inputText: string } }[]).map(
+        ? parse<{ input: { inputText: string } }[]>(raw).map(
             (entry) => entry.input.inputText,
           )
         : [];
@@ -3479,7 +3476,10 @@ suite("Sessions chat window provider", () => {
           // Opening it in that window again, which does not open its editor there either, does not take it as shown
           await services
             .chatWindowService!.open(composer, { window, preserveFocus: true })
-            .catch((error) => reported.push(error.message));
+            .catch((error: unknown) => {
+              assert.ok(error instanceof Error);
+              reported.push(error.message);
+            });
         }
       } finally {
         setUnexpectedErrorHandler(original);

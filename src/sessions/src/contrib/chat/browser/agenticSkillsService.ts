@@ -192,7 +192,7 @@ export class AgenticSkillsService
           skills.push({ uri: skillFileUri, name, description });
         } catch (e) {
           this.logService.warn(
-            `[AgenticSkillsService] Failed to parse built-in skill: ${skillFileUri}`,
+            `[AgenticSkillsService] Failed to parse built-in skill: ${skillFileUri.toString()}`,
             e instanceof Error ? e.message : String(e),
           );
         }

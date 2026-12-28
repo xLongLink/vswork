@@ -316,8 +316,12 @@ export class SessionsTasksService
         }
       }),
     );
-    this._pinnedTaskLabels = this._loadPinnedTaskLabels();
-    this._browserUrls = this._loadBrowserUrls();
+    this._pinnedTaskLabels = this._loadStringMap(
+      SessionsTasksService._PINNED_TASK_LABELS_KEY,
+    );
+    this._browserUrls = this._loadStringMap(
+      SessionsTasksService._BROWSER_URLS_KEY,
+    );
     this._pinnedBrowsers = this._loadPinnedBrowsers();
   }
 
@@ -813,14 +817,19 @@ export class SessionsTasksService
       .map((t) => ({ task: t, target }));
   }
 
-  private _loadPinnedTaskLabels(): Map<string, string> {
-    const raw = this._storageService.get(
-      SessionsTasksService._PINNED_TASK_LABELS_KEY,
-      StorageScope.APPLICATION,
-    );
+  private _loadStringMap(key: string): Map<string, string> {
+    const raw = this._storageService.get(key, StorageScope.APPLICATION);
     if (raw) {
       try {
-        return new Map(Object.entries(JSON.parse(raw)));
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return new Map(
+            Object.entries(parsed).filter(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === "string",
+            ),
+          );
+        }
       } catch {
         // ignore corrupt data
       }
@@ -855,21 +864,6 @@ export class SessionsTasksService
     }
   }
 
-  private _loadBrowserUrls(): Map<string, string> {
-    const raw = this._storageService.get(
-      SessionsTasksService._BROWSER_URLS_KEY,
-      StorageScope.APPLICATION,
-    );
-    if (raw) {
-      try {
-        return new Map(Object.entries(JSON.parse(raw)));
-      } catch {
-        // ignore corrupt data
-      }
-    }
-    return new Map();
-  }
-
   private _saveBrowserUrls(): void {
     this._storageService.store(
       SessionsTasksService._BROWSER_URLS_KEY,
@@ -886,9 +880,11 @@ export class SessionsTasksService
     );
     if (raw) {
       try {
-        const arr = JSON.parse(raw);
+        const arr: unknown = JSON.parse(raw);
         if (Array.isArray(arr)) {
-          return new Set(arr);
+          return new Set(
+            arr.filter((entry): entry is string => typeof entry === "string"),
+          );
         }
       } catch {
         // ignore corrupt data

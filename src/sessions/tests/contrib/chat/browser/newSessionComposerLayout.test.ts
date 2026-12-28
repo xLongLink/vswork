@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createChatHarness } from "./chatTestHarness.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -80,7 +81,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: environmentPickerProperty.type,
-        default: environmentPickerProperty.default,
+        default: environmentPickerProperty.default as unknown,
         scope: environmentPickerProperty.scope,
         tags: environmentPickerProperty.tags,
         experiment: environmentPickerProperty.experiment,
@@ -99,7 +100,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: workspaceOptOutProperty.type,
-        default: workspaceOptOutProperty.default,
+        default: workspaceOptOutProperty.default as unknown,
         scope: workspaceOptOutProperty.scope,
         tags: workspaceOptOutProperty.tags,
         experiment: workspaceOptOutProperty.experiment,
@@ -150,7 +151,8 @@ suite("New session composer layout", () => {
   test("can be configured in Agents settings", () => {
     assert.deepStrictEqual(
       {
-        optionsDefault: newSessionComposerOptionsExpandedProperty.default,
+        optionsDefault:
+          newSessionComposerOptionsExpandedProperty.default as unknown,
         optionsScope: newSessionComposerOptionsExpandedProperty.scope,
         optionsExperimentMode:
           newSessionComposerOptionsExpandedProperty.experiment?.mode,
@@ -194,7 +196,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: newSessionWelcomePhrasesProperty.type,
-        default: newSessionWelcomePhrasesProperty.default,
+        default: newSessionWelcomePhrasesProperty.default as unknown,
         scope: newSessionWelcomePhrasesProperty.scope,
         tags: newSessionWelcomePhrasesProperty.tags,
         experiment: newSessionWelcomePhrasesProperty.experiment,
@@ -313,23 +315,17 @@ suite("New session composer layout", () => {
     harnessPicker.textContent = "Harness";
     pickerRow.append(workspacePicker, harnessPicker);
     let visibilityUpdates = 0;
-    const harness = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
-      {
-        _repositoryControlsContainer: repositoryControls,
-        _repositoryControlsHome: repositoryControlsHome,
-        _updateBottomContainerVisibility: () => visibilityUpdates++,
-      },
-    );
-    const placeRepositoryControls =
-      SharedChatInputComposer.prototype.placeRepositoryControls;
-
-    placeRepositoryControls.call(harness, pickerRow);
+    const harness = createChatHarness(SharedChatInputComposer, {
+      _repositoryControlsContainer: repositoryControls,
+      _repositoryControlsHome: repositoryControlsHome,
+      _updateBottomContainerVisibility: () => visibilityUpdates++,
+    });
+    harness.placeRepositoryControls(pickerRow);
     const experimentalOrder = Array.from(
       pickerRow.children,
       (element) => element.textContent,
     );
-    placeRepositoryControls.call(harness);
+    harness.placeRepositoryControls();
 
     assert.deepStrictEqual(
       {
@@ -372,27 +368,14 @@ suite("New session composer layout", () => {
     root.append(repositoryControlsHome, pickerRow);
     document.body.append(root);
     store.add(toDisposable(() => root.remove()));
-    const harness = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
-      {
-        _repositoryControlsContainer: repositoryControls,
-        _repositoryControlsHome: repositoryControlsHome,
-        _updateBottomContainerVisibility: () => {},
-      },
-    );
-    const placeRepositoryControls =
-      SharedChatInputComposer.prototype.placeRepositoryControls;
-    const navigateRepositoryControls = (
-      SharedChatInputComposer.prototype as unknown as {
-        _navigateRepositionedRepositoryControls(
-          this: typeof harness,
-          event: KeyboardEvent,
-        ): void;
-      }
-    )._navigateRepositionedRepositoryControls;
-    placeRepositoryControls.call(harness, pickerRow);
+    const harness = createChatHarness(SharedChatInputComposer, {
+      _repositoryControlsContainer: repositoryControls,
+      _repositoryControlsHome: repositoryControlsHome,
+      _updateBottomContainerVisibility: () => {},
+    });
+    harness.placeRepositoryControls(pickerRow);
     repositoryControls.addEventListener("keydown", (event) =>
-      navigateRepositoryControls.call(harness, event),
+      harness["_navigateRepositionedRepositoryControls"](event),
     );
 
     controls[0].focus();

@@ -100,7 +100,7 @@ suite("NewChatInSessionsWindowAction", () => {
               }),
             setModel: (sessionId, chatResource, modelId, source) => {
               selectedModels.push(
-                `${sessionId} ${chatResource} ${modelId} ${source}`,
+                `${sessionId} ${chatResource.toString()} ${modelId} ${source}`,
               );
             },
           }) as T,
@@ -261,7 +261,9 @@ suite("NewChatInSessionsWindowAction", () => {
         notOffered: notOffered.selectedModels,
       },
       {
-        offered: [`session-1 ${resource} resolved:copilot:opus chosen`],
+        offered: [
+          `session-1 ${resource.toString()} resolved:copilot:opus chosen`,
+        ],
         notOffered: [],
       },
     );

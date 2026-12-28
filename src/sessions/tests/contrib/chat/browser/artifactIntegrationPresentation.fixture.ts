@@ -281,22 +281,24 @@ class FixtureArtifactModel implements IArtifactModel {
     });
   }
 
-  async getRuns(
+  getRuns(
     before?: string,
     limit = 20,
   ): Promise<{ runs: readonly ArtifactRun[]; next?: string }> {
-    const runs = [...this.snapshot.get().runs].reverse();
-    const cursor =
-      before === undefined ? -1 : runs.findIndex((run) => run.id === before);
-    if (before !== undefined && cursor === -1) {
-      throw new Error(`Unknown preview activity cursor: ${before}`);
-    }
-    const page = runs.slice(cursor + 1, cursor + 1 + limit);
-    return {
-      runs: page,
-      next:
-        cursor + 1 + page.length < runs.length ? page.at(-1)?.id : undefined,
-    };
+    return asPromise(() => {
+      const runs = [...this.snapshot.get().runs].reverse();
+      const cursor =
+        before === undefined ? -1 : runs.findIndex((run) => run.id === before);
+      if (before !== undefined && cursor === -1) {
+        throw new Error(`Unknown preview activity cursor: ${before}`);
+      }
+      const page = runs.slice(cursor + 1, cursor + 1 + limit);
+      return {
+        runs: page,
+        next:
+          cursor + 1 + page.length < runs.length ? page.at(-1)?.id : undefined,
+      };
+    });
   }
 
   acquireDetails(

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $ } from "@vswork/core/browser/dom.js";
-import { Sequencer, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer, timeout } from "@vswork/core/common/async.js";
 import { encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -201,79 +201,81 @@ Changes persist across chats for the active color scheme, leaving the other sche
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    let input: SetChatBackgroundInput | undefined;
-    try {
-      input = parseInput(context.parameters);
-    } catch {
-      // Invalid input is reported by `invoke`.
-    }
-    switch (input?.kind) {
-      case "preset":
-        return input.preset === "none"
-          ? {
-              invocationMessage: localize(
-                "setChatBackground.invocation.none",
-                "Removing the chat background",
-              ),
-              pastTenseMessage: localize(
-                "setChatBackground.past.none",
-                "Removed the chat background",
-              ),
-            }
-          : {
-              invocationMessage: localize(
-                "setChatBackground.invocation.preset",
-                "Setting the chat background to {0}",
-                getChatBackgroundPresetLabel(input.preset),
-              ),
-              pastTenseMessage: localize(
-                "setChatBackground.past.preset",
-                "Set the chat background to {0}",
-                getChatBackgroundPresetLabel(input.preset),
-              ),
-            };
-      case "image": {
-        const name = getFileName(input.image);
-        return {
-          invocationMessage: localize(
-            "setChatBackground.invocation.image",
-            "Setting the chat background to {0}",
-            name,
-          ),
-          pastTenseMessage: localize(
-            "setChatBackground.past.image",
-            "Set the chat background to {0}",
-            name,
-          ),
-        };
+    return asPromise(() => {
+      let input: SetChatBackgroundInput | undefined;
+      try {
+        input = parseInput(context.parameters);
+      } catch {
+        // Invalid input is reported by `invoke`.
       }
-      case "layout":
-        return {
-          invocationMessage: localize(
-            "setChatBackground.invocation.layout",
-            "Changing the chat background layout",
-          ),
-          pastTenseMessage: localize(
-            "setChatBackground.past.layout",
-            "Changed the chat background layout",
-          ),
-        };
-      default:
-        return {
-          invocationMessage: localize(
-            "setChatBackground.invocation",
-            "Setting the chat background",
-          ),
-          pastTenseMessage: localize(
-            "setChatBackground.past",
-            "Set the chat background",
-          ),
-        };
-    }
+      switch (input?.kind) {
+        case "preset":
+          return input.preset === "none"
+            ? {
+                invocationMessage: localize(
+                  "setChatBackground.invocation.none",
+                  "Removing the chat background",
+                ),
+                pastTenseMessage: localize(
+                  "setChatBackground.past.none",
+                  "Removed the chat background",
+                ),
+              }
+            : {
+                invocationMessage: localize(
+                  "setChatBackground.invocation.preset",
+                  "Setting the chat background to {0}",
+                  getChatBackgroundPresetLabel(input.preset),
+                ),
+                pastTenseMessage: localize(
+                  "setChatBackground.past.preset",
+                  "Set the chat background to {0}",
+                  getChatBackgroundPresetLabel(input.preset),
+                ),
+              };
+        case "image": {
+          const name = getFileName(input.image);
+          return {
+            invocationMessage: localize(
+              "setChatBackground.invocation.image",
+              "Setting the chat background to {0}",
+              name,
+            ),
+            pastTenseMessage: localize(
+              "setChatBackground.past.image",
+              "Set the chat background to {0}",
+              name,
+            ),
+          };
+        }
+        case "layout":
+          return {
+            invocationMessage: localize(
+              "setChatBackground.invocation.layout",
+              "Changing the chat background layout",
+            ),
+            pastTenseMessage: localize(
+              "setChatBackground.past.layout",
+              "Changed the chat background layout",
+            ),
+          };
+        default:
+          return {
+            invocationMessage: localize(
+              "setChatBackground.invocation",
+              "Setting the chat background",
+            ),
+            pastTenseMessage: localize(
+              "setChatBackground.past",
+              "Set the chat background",
+            ),
+          };
+      }
+    });
   }
 
   invoke(

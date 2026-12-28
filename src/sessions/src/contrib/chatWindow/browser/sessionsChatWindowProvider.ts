@@ -5,7 +5,7 @@
 
 import { ISessionAgentMergeService } from "@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js";
 import "./media/chatWindow.css";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -975,33 +975,35 @@ export class SessionsChatWindowProvider
     };
   }
 
-  async resolveContent(
+  resolveContent(
     resource: URI,
   ): Promise<SessionsChatWindowContent | undefined> {
-    if (
-      isChatWindowComposerResource(resource)
-        ? !this._composers.hasStored(resource)
-        : !resolveSessionChat(this._sessionsManagementService, resource)
-    ) {
-      return undefined;
-    }
-    const content = this._instantiationService.createInstance(
-      SessionsChatWindowContent,
-      this._composers,
-      (original: URI, canonical: URI) => {
-        if (!this._restoreFinished) {
-          this._restoredAs.set(original.toString(), canonical);
-        }
-      },
-    );
-    this._contents.set([...this._contents.get(), content], undefined);
-    Event.once(content.onWillDispose)(() =>
-      this._contents.set(
-        this._contents.get().filter((candidate) => candidate !== content),
-        undefined,
-      ),
-    );
-    return content;
+    return asPromise(() => {
+      if (
+        isChatWindowComposerResource(resource)
+          ? !this._composers.hasStored(resource)
+          : !resolveSessionChat(this._sessionsManagementService, resource)
+      ) {
+        return undefined;
+      }
+      const content = this._instantiationService.createInstance(
+        SessionsChatWindowContent,
+        this._composers,
+        (original: URI, canonical: URI) => {
+          if (!this._restoreFinished) {
+            this._restoredAs.set(original.toString(), canonical);
+          }
+        },
+      );
+      this._contents.set([...this._contents.get(), content], undefined);
+      Event.once(content.onWillDispose)(() =>
+        this._contents.set(
+          this._contents.get().filter((candidate) => candidate !== content),
+          undefined,
+        ),
+      );
+      return content;
+    });
   }
 
   async moveToMainWindow(

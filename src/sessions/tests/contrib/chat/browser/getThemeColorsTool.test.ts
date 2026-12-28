@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parse } from "@vswork/core/common/marshalling.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Color } from "@vswork/core/common/color.js";
@@ -87,7 +88,7 @@ async function readPalette(
   );
   const part = result.content[0];
   assert.ok(part?.kind === "text" && !result.toolResultError);
-  return JSON.parse(part.value);
+  return parse<IThemePalette>(part.value);
 }
 
 suite("Sessions - Get Theme Colors tool", () => {

@@ -183,7 +183,9 @@ function readDevContainerHostPath(config: string): string | undefined {
     return decoded || undefined;
   }
   try {
-    const parsed: { hostPath?: unknown } = JSON.parse(decoded);
+    const parsed: unknown = JSON.parse(decoded);
+    if (!parsed || typeof parsed !== "object" || !("hostPath" in parsed))
+      return undefined;
     return typeof parsed.hostPath === "string" && parsed.hostPath
       ? parsed.hostPath
       : undefined;

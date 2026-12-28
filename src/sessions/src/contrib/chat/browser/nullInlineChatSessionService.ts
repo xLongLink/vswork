@@ -27,13 +27,15 @@ class NullInlineChatSessionService implements IInlineChatSessionService {
 
   dispose(): void {}
 
-  async createSession(
+  createSession(
     _editor: ICodeEditor,
     _isNotebook: boolean,
     _token: CancellationToken,
   ): Promise<IInlineChatSession> {
-    throw new Error(
-      "Inline chat sessions are not supported in the sessions window",
+    return Promise.reject(
+      new Error(
+        "Inline chat sessions are not supported in the sessions window",
+      ),
     );
   }
 

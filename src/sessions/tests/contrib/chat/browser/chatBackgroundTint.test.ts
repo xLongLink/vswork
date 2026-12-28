@@ -172,8 +172,8 @@ function createTheme(
   return ColorThemeData.createUnloadedThemeForThemeType(
     type,
     Object.fromEntries([
-      ...backgroundColors.map((color) => [color, background]),
-      ...foregroundColors.map((color) => [color, foreground]),
+      ...backgroundColors.map((color) => [color, background] as const),
+      ...foregroundColors.map((color) => [color, foreground] as const),
       [editorForeground, foreground],
     ]),
   );
@@ -211,9 +211,9 @@ class TestOverlayThemeService extends TestThemeService {
   private refresh(): void {
     this.theme.setTransientColors(undefined);
     this.theme.setTransientColors(
-      Object.assign(
+      [...this.overlays].reduce<IColorMap>(
+        (colors, getColors) => Object.assign(colors, getColors(this.theme)),
         {},
-        ...[...this.overlays].map((getColors) => getColors(this.theme)),
       ),
     );
     super.setTheme(this.theme);

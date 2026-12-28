@@ -3066,7 +3066,8 @@ suite("SessionChatInputToolbar", () => {
     assert.ok(element instanceof HTMLElement);
     mainWindow.document.body.appendChild(element);
     store.add(toDisposable(() => element.remove()));
-    const control = first.getTabbableElements?.()[1]!;
+    const control = first.getTabbableElements?.()[1];
+    assert.ok(control);
     control.focus();
     const refreshed = build({
       ...issue,
@@ -3879,7 +3880,7 @@ suite("SessionChatInputToolbar", () => {
         let menuActions: readonly IAction[] = [];
         instantiationService.stub(IContextMenuService, {
           showContextMenu: (delegate) => {
-            assert.ok(delegate.getActions);
+            assert.ok(typeof delegate.getActions === "function");
             menuActions = delegate.getActions();
           },
         });
@@ -5059,7 +5060,7 @@ suite("SessionChatInputToolbar", () => {
     );
     instantiationService.stub(IContextMenuService, {
       showContextMenu: (delegate) => {
-        assert.ok(delegate.getActions);
+        assert.ok(typeof delegate.getActions === "function");
         menu = delegate.getActions();
       },
     });
@@ -5297,7 +5298,7 @@ suite("SessionChatInputToolbar", () => {
     );
     instantiationService.stub(IContextMenuService, {
       showContextMenu: (delegate) => {
-        assert.ok(delegate.getActions);
+        assert.ok(typeof delegate.getActions === "function");
         menu = delegate.getActions();
       },
     });
@@ -5305,58 +5306,62 @@ suite("SessionChatInputToolbar", () => {
       ISessionsManagementService,
       upcastPartial<ISessionsManagementService>({
         onDidChangeSessions: Event.None,
-        acquireArtifactIntegration: async (_session, id) =>
-          new ImmortalReference(
-            upcastPartial<IArtifactModel>({
-              snapshot: constObservable<ArtifactSnapshot>({
-                authority: {
-                  id: "client",
-                  targetHost: "vendor",
-                  location: "client",
-                },
-                session: "vendor-session://opaque",
-                artifact: {
-                  id,
-                  label: `Recorded ${id}`,
-                  resource: `https://experiments.test/${id}`,
-                  isArtifact: true,
-                },
-                mainIntegrationId: "experiments",
-                runs: [],
-                contributions: [
-                  {
-                    integrationId: "experiments",
-                    label: "Experiment",
-                    groupLabel: "Experiments",
-                    actions: [],
-                    options: [],
-                    configuration: {
-                      revision: 0,
-                      values: {},
-                      generations: {},
-                      disablements: {},
-                    },
-                    view: {
-                      availability: { kind: "available" },
-                      main: {
-                        icon: { id: "beaker" },
-                        label: id,
-                        detailsId: "main",
-                      },
-                      groupId: "experiments",
-                      group: {
-                        icon: { id: priorities[id] === 3 ? "error" : "beaker" },
-                        priority: priorities[id],
-                      },
-                      sections: [],
-                      stateActions: [],
-                      generalActions: [],
-                      automationAvailability: [],
-                    },
+        acquireArtifactIntegration: (_session, id) =>
+          Promise.resolve(
+            new ImmortalReference(
+              upcastPartial<IArtifactModel>({
+                snapshot: constObservable<ArtifactSnapshot>({
+                  authority: {
+                    id: "client",
+                    targetHost: "vendor",
+                    location: "client",
                   },
-                ],
+                  session: "vendor-session://opaque",
+                  artifact: {
+                    id,
+                    label: `Recorded ${id}`,
+                    resource: `https://experiments.test/${id}`,
+                    isArtifact: true,
+                  },
+                  mainIntegrationId: "experiments",
+                  runs: [],
+                  contributions: [
+                    {
+                      integrationId: "experiments",
+                      label: "Experiment",
+                      groupLabel: "Experiments",
+                      actions: [],
+                      options: [],
+                      configuration: {
+                        revision: 0,
+                        values: {},
+                        generations: {},
+                        disablements: {},
+                      },
+                      view: {
+                        availability: { kind: "available" },
+                        main: {
+                          icon: { id: "beaker" },
+                          label: id,
+                          detailsId: "main",
+                        },
+                        groupId: "experiments",
+                        group: {
+                          icon: {
+                            id: priorities[id] === 3 ? "error" : "beaker",
+                          },
+                          priority: priorities[id],
+                        },
+                        sections: [],
+                        stateActions: [],
+                        generalActions: [],
+                        automationAvailability: [],
+                      },
+                    },
+                  ],
+                }),
               }),
-            }),
+            ),
           ),
       }),
     );
@@ -6944,7 +6949,7 @@ suite("SessionChatInputToolbar", () => {
           }),
       }),
     );
-    let menu: readonly IAction[] = [];
+    let menu: readonly IAction[];
     instantiationService.stub(IContextMenuService, {
       showContextMenu: (delegate) => {
         menu = delegate.getActions!();

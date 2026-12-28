@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Color } from "@vswork/core/common/color.js";
@@ -119,11 +120,11 @@ export class GetThemeColorsTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "getThemeColors.invocation",
         "Reading the current theme colors",
@@ -132,58 +133,60 @@ export class GetThemeColorsTool implements IToolImpl {
         "getThemeColors.past",
         "Read the current theme colors",
       ),
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     _invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     token: CancellationToken,
   ): Promise<IToolResult> {
-    if (token.isCancellationRequested) {
-      throw new CancellationError();
-    }
-    if (
-      this.configurationService.getValue<boolean>(
-        AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
-      ) !== true
-    ) {
-      throw new Error(
-        localize(
-          "getThemeColors.disabled",
-          "Appearance tools are disabled by {0}.",
+    return asPromise(() => {
+      if (token.isCancellationRequested) {
+        throw new CancellationError();
+      }
+      if (
+        this.configurationService.getValue<boolean>(
           AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
+        ) !== true
+      ) {
+        throw new Error(
+          localize(
+            "getThemeColors.disabled",
+            "Appearance tools are disabled by {0}.",
+            AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
+          ),
+        );
+      }
+      const theme = this.themeService.getColorTheme();
+      const result = {
+        theme: {
+          name: theme.label,
+          colorScheme: theme.type,
+          isHighContrast: isHighContrast(theme.type),
+        },
+        colors: Object.fromEntries(
+          Object.entries(themeColorRoles).map(([role, id]) => {
+            const color = theme.getColor(id);
+            return [
+              role,
+              {
+                id,
+                value: color ? Color.Format.CSS.formatHexA(color, true) : null,
+              },
+            ];
+          }),
         ),
-      );
-    }
-    const theme = this.themeService.getColorTheme();
-    const result = {
-      theme: {
-        name: theme.label,
-        colorScheme: theme.type,
-        isHighContrast: isHighContrast(theme.type),
-      },
-      colors: Object.fromEntries(
-        Object.entries(themeColorRoles).map(([role, id]) => {
-          const color = theme.getColor(id);
-          return [
-            role,
-            {
-              id,
-              value: color ? Color.Format.CSS.formatHexA(color, true) : null,
-            },
-          ];
-        }),
-      ),
-    };
-    return {
-      content: [{ kind: "text", value: JSON.stringify(result) }],
-      toolResultMessage: localize(
-        "getThemeColors.result",
-        "Read the current theme colors",
-      ),
-    };
+      };
+      return {
+        content: [{ kind: "text", value: JSON.stringify(result) }],
+        toolResultMessage: localize(
+          "getThemeColors.result",
+          "Read the current theme colors",
+        ),
+      };
+    });
   }
 }
 

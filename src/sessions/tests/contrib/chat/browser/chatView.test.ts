@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createChatHarness } from "./chatTestHarness.js";
 import assert from "assert";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
 import * as sinon from "sinon";
@@ -111,10 +112,7 @@ import { ILanguageModelChatMetadataAndIdentifier } from "@vswork/workbench/contr
 import { ChatInputModelSelectionController } from "@vswork/workbench/contrib/chat/browser/widget/input/chatInputModelSelectionController.js";
 import { filterModelsForSession } from "@vswork/workbench/contrib/chat/browser/widget/input/chatInputModelUtils.js";
 import { IChatAgentService } from "@vswork/workbench/contrib/chat/common/participants/chatAgents.js";
-import {
-  ISendRequestOptions,
-  ISessionsProvider,
-} from "@vswork/workbench/contrib/sessions/common/sessionsProvider.js";
+import { ISessionsProvider } from "@vswork/workbench/contrib/sessions/common/sessionsProvider.js";
 import { ChatWidget } from "@vswork/workbench/contrib/chat/browser/widget/chatWidget.js";
 import { CHAT_INPUT_PILLS_ROW_HEIGHT } from "@vswork/workbench/browser/chatPills.js";
 import { PromptTimelineRulerRail } from "@vswork/workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.js";
@@ -1152,36 +1150,33 @@ suite("Sessions - Chat View", () => {
           return bannerHeight;
         },
       });
-      const view: { _layoutChatWidget(): void } = Object.assign(
-        Object.create(ChatView.prototype),
-        {
-          element,
-          _lastLayout: { width: 500, height: 400 },
-          _composerOnly: inputOnly,
-          _inputOnly: observableValue("inputOnly", false),
-          _externalSessionBanner: { domNode: banner },
-          _widgetContainer: widgetContainer,
-          _widget: {
-            layout: (height: number, width: number) =>
-              layouts.push([height, width]),
-            setInputPartMaxHeightOverride: (height: number) =>
-              inputMaxHeights.push(height),
-          },
-          _comparisonResult: { layout: () => {} },
-          _layoutStickyScrollBackground: () => {},
+      const view = createChatHarness(ChatView, {
+        element,
+        _lastLayout: { width: 500, height: 400 },
+        _composerOnly: inputOnly,
+        _inputOnly: observableValue("inputOnly", false),
+        _externalSessionBanner: { domNode: banner },
+        _widgetContainer: widgetContainer,
+        _widget: {
+          layout: (height: number, width: number) =>
+            layouts.push([height, width]),
+          setInputPartMaxHeightOverride: (height: number) =>
+            inputMaxHeights.push(height),
         },
-      );
-      view._layoutChatWidget();
+        _comparisonResult: { layout: () => {} },
+        _layoutStickyScrollBackground: () => {},
+      });
+      view["_layoutChatWidget"]();
       const hiddenReads = offsetReads;
       progressOffsets.push(progress.style.top);
       banner.classList.remove("hidden");
-      view._layoutChatWidget();
+      view["_layoutChatWidget"]();
       progressOffsets.push(progress.style.top);
       bannerHeight = 60;
-      view._layoutChatWidget();
+      view["_layoutChatWidget"]();
       progressOffsets.push(progress.style.top);
       banner.classList.add("hidden");
-      view._layoutChatWidget();
+      view["_layoutChatWidget"]();
       progressOffsets.push(progress.style.top);
       assert.deepStrictEqual(
         {
@@ -1229,47 +1224,44 @@ suite("Sessions - Chat View", () => {
         return bannerHeight;
       },
     });
-    const view: { _layoutChatWidget(): void } = Object.assign(
-      Object.create(ChatView.prototype),
-      {
-        element,
-        _lastLayout: { width: 500, height: 400 },
-        _externalSessionBanner: { domNode: banner },
-        _widgetContainer: widgetContainer,
-        _widget: {
-          layout: (height: number, width: number) =>
-            layouts.push([height, width]),
-        },
-        _comparisonResult: { layout: () => {} },
-        _layoutStickyScrollBackground: () => {},
-        _inputOnly: observableValue("inputOnly", false),
-        _inputOnlyMaxHeight: 300,
+    const view = createChatHarness(ChatView, {
+      element,
+      _lastLayout: { width: 500, height: 400 },
+      _externalSessionBanner: { domNode: banner },
+      _widgetContainer: widgetContainer,
+      _widget: {
+        layout: (height: number, width: number) =>
+          layouts.push([height, width]),
       },
-    );
+      _comparisonResult: { layout: () => {} },
+      _layoutStickyScrollBackground: () => {},
+      _inputOnly: observableValue("inputOnly", false),
+      _inputOnlyMaxHeight: 300,
+    });
     const inputOnlyState = view as unknown as {
       _inputOnly: ISettableObservable<boolean>;
       _inputOnlyStatusShown: boolean;
     };
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     const hiddenReads = offsetReads;
     progressOffsets.push(progress.style.top);
     banner.classList.remove("hidden");
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     progressOffsets.push(progress.style.top);
     bannerHeight = 60;
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     progressOffsets.push(progress.style.top);
     banner.classList.add("hidden");
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     progressOffsets.push(progress.style.top);
     // Showing only the input, the widget gets the room the input may grow into, less the padding above it in an empty
     // chat, and less the rows above it too once there is a message.
     bannerHeight = 12;
     inputOnlyState._inputOnly.set(true, undefined);
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     bannerHeight = 72;
     inputOnlyState._inputOnlyStatusShown = true;
-    view._layoutChatWidget();
+    view["_layoutChatWidget"]();
     assert.deepStrictEqual(
       {
         hiddenReads,
@@ -1655,17 +1647,7 @@ suite("Sessions - Chat View", () => {
     const enabled = observableValue("enabled", false);
     const needsConversation = observableValue("needsConversation", false);
     const pillsElement = dom.$("div");
-    const view: {
-      element: HTMLElement;
-      inputOnly: IObservable<boolean>;
-      enableInputOnly(options: {
-        maxHeight: number;
-        inputOnly?: boolean;
-      }): void;
-      disableInputOnly(): void;
-      setInputOnly(inputOnly: boolean): void;
-      _renderInputOnlyStatus(): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       element: dom.$("div"),
       _inputOnly: observableValue("inputOnly", false),
       _inputOnlyEnabled: enabled,
@@ -1701,7 +1683,7 @@ suite("Sessions - Chat View", () => {
       ),
     });
     const step = (name: string) => {
-      view._renderInputOnlyStatus();
+      view["_renderInputOnlyStatus"]();
       const shown = (element: HTMLElement, text: string) =>
         element.classList.contains("hidden") ? "hidden" : text;
       const request = `${requestIconElement.getAttribute("aria-label")} (${requestIconElement.classList.contains("hidden") ? "no icon" : statuses.at(-1)}): ${requestText.textContent}`;
@@ -2185,24 +2167,18 @@ suite("Sessions - Chat View", () => {
 
   test("forwards workspace acknowledgement only from a new-session widget", () => {
     const calls: { folder: URI; options?: ISelectWorkspaceOptions }[] = [];
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      {
-        selectWorkspace: (folder: URI, options?: ISelectWorkspaceOptions) => {
-          calls.push({ folder, options });
-          return "applied";
-        },
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+      selectWorkspace: (folder: URI, options?: ISelectWorkspaceOptions) => {
+        calls.push({ folder, options });
+        return "applied";
       },
-    );
+    });
     const results = [
       undefined,
-      Object.create(NewChatInSessionWidget.prototype),
+      createChatHarness(NewChatInSessionWidget),
       widget,
     ].map((_widget) => {
-      const view: NewChatView = Object.assign(
-        Object.create(NewChatView.prototype),
-        { _widget },
-      );
+      const view: NewChatView = createChatHarness(NewChatView, { _widget });
       return view.selectWorkspace(URI.file("/requested"), { isDefault: true });
     });
     assert.deepStrictEqual(
@@ -2347,46 +2323,45 @@ suite("Sessions - Chat View", () => {
     let inputState = { readOnly: false, keepInputVisible: false };
     let displayedHistoryStatus: IChatSessionHistoryStatus | undefined;
     let attempts = 0;
-    const view: { setChat: ChatView["setChat"]; _handleDraftInput(): void } =
-      Object.assign(Object.create(ChatView.prototype), {
-        _currentChatResource: resource,
-        _currentSessionObs: observableValue<ISession | undefined>(
-          "session",
-          undefined,
-        ),
-        _isPrimaryObs: constObservable(false),
-        _modelRef: { value: undefined },
-        _respondentBinding: disposables.add(new MutableDisposable()),
-        _interactiveDisposable: disposables.add(new MutableDisposable()),
-        _liveModelReady: liveModelReady,
-        _modelReadOnly: modelReadOnly,
-        _loadedChatResource: loadedChatResource,
-        _loadFailure: loadFailure,
-        historyStatus: constObservable(undefined),
-        isInputBlocked: inputBlocked,
-        chatPillsDebugService: { clear: () => {} },
-        _externalSessionBanner: { setSession: () => {} },
-        _chatPills: { setChat: () => {} },
-        _selectionSideChatController: { setChat: () => {} },
-        _banners: { setDebugData: () => {} },
-        _applyHistoryKey: () => {},
-        _widget: {
-          setReadOnly: (
-            readOnly: boolean,
-            keepInputVisible: boolean,
-            status?: IChatSessionHistoryStatus,
-          ) => {
-            inputState = { readOnly, keepInputVisible };
-            displayedHistoryStatus = status;
-          },
+    const view = createChatHarness(ChatView, {
+      _currentChatResource: resource,
+      _currentSessionObs: observableValue<ISession | undefined>(
+        "session",
+        undefined,
+      ),
+      _isPrimaryObs: constObservable(false),
+      _modelRef: { value: undefined },
+      _respondentBinding: disposables.add(new MutableDisposable()),
+      _interactiveDisposable: disposables.add(new MutableDisposable()),
+      _liveModelReady: liveModelReady,
+      _modelReadOnly: modelReadOnly,
+      _loadedChatResource: loadedChatResource,
+      _loadFailure: loadFailure,
+      historyStatus: constObservable(undefined),
+      isInputBlocked: inputBlocked,
+      chatPillsDebugService: { clear: () => {} },
+      _externalSessionBanner: { setSession: () => {} },
+      _chatPills: { setChat: () => {} },
+      _selectionSideChatController: { setChat: () => {} },
+      _banners: { setDebugData: () => {} },
+      _applyHistoryKey: () => {},
+      _widget: {
+        setReadOnly: (
+          readOnly: boolean,
+          keepInputVisible: boolean,
+          status?: IChatSessionHistoryStatus,
+        ) => {
+          inputState = { readOnly, keepInputVisible };
+          displayedHistoryStatus = status;
         },
-      });
+      },
+    });
     view.setChat(chat, undefined, session, () => attempts++);
     const restoringSavedDraft = inputState;
-    view._handleDraftInput();
+    view["_handleDraftInput"]();
     loadedChatResource.set(resource, undefined);
     const offline = { inputState, attempts };
-    view._handleDraftInput();
+    view["_handleDraftInput"]();
     transaction((tx) => {
       modelReadOnly.set(true, tx);
       inputBlocked.set(true, tx);
@@ -2418,7 +2393,7 @@ suite("Sessions - Chat View", () => {
     inputBlocked.set(true, undefined);
     interactivity.set(ChatInteractivity.ReadOnly, undefined);
     view.setChat(chat, undefined, session);
-    view._handleDraftInput();
+    view["_handleDraftInput"]();
 
     assert.deepStrictEqual(
       {
@@ -3003,17 +2978,7 @@ suite("Sessions - Chat View", () => {
     const loadCts = disposables.add(
       new MutableDisposable<CancellationTokenSource>(),
     );
-    const view: {
-      _currentChatResource: URI | undefined;
-      _onInput?: () => void;
-      _handleDraftInput(): void;
-      _retryUnresolvedChatLoad(addedSessionTypes: readonly string[]): void;
-      _loadChat(
-        resource: URI,
-        session: ISession | undefined,
-        options?: { inputModelToPreserve?: IInputModel },
-      ): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _currentChatResource: resource,
       _currentChatResourceObs: currentResource,
       _currentSessionObs: observableValue<ISession | undefined>(
@@ -3107,13 +3072,13 @@ suite("Sessions - Chat View", () => {
     disposables.add(
       autorun((reader) => {
         if (!currentResource.read(reader) && requests.length < 3) {
-          view._currentChatResource = resource;
+          view["_currentChatResource"] = resource;
           currentResource.set(resource, undefined);
-          view._loadChat(resource, undefined);
+          void view["_loadChat"](resource, undefined);
         }
       }),
     );
-    view._loadChat(resource, undefined);
+    void view["_loadChat"](resource, undefined);
     await fail(0, new Error("Saved transcript is missing"));
     assert.deepStrictEqual(
       { requests: requests.length, loading: loading.at(-1), bindings },
@@ -3125,7 +3090,7 @@ suite("Sessions - Chat View", () => {
     const resource = URI.parse("agent-host-codex:/missing-history");
     const { view, requests, loadFailure, loading, bindings, fail, complete } =
       createChatLoadView(resource);
-    view._loadChat(resource, undefined);
+    void view["_loadChat"](resource, undefined);
     await fail(
       0,
       new Error(
@@ -3135,7 +3100,7 @@ suite("Sessions - Chat View", () => {
     const failure = loadFailure.get();
     assert.deepStrictEqual(
       {
-        resource: view._currentChatResource?.toString(),
+        resource: view["_currentChatResource"]?.toString(),
         kind: failure?.status.kind,
         message: failure?.status.message,
         action: failure?.status.action?.label,
@@ -3179,9 +3144,9 @@ suite("Sessions - Chat View", () => {
     const resource = URI.parse("agent-host-claude:/history");
     const { view, requests, fail, complete, loadFailure } =
       createChatLoadView(resource);
-    view._loadChat(resource, undefined);
+    void view["_loadChat"](resource, undefined);
     await fail(0, new Error("Provider unavailable"));
-    view._retryUnresolvedChatLoad([resource.scheme]);
+    view["_retryUnresolvedChatLoad"]([resource.scheme]);
     assert.strictEqual(requests.length, 2);
     const incoming = createChatModel(resource);
     incoming.inputModel.setState(createInputState("Restored draft"));
@@ -3193,12 +3158,12 @@ suite("Sessions - Chat View", () => {
     const resource = URI.parse("agent-host-claude:/cancelled-history");
     const { view, loadCts, loadFailure, loading, fail } =
       createChatLoadView(resource);
-    view._loadChat(resource, undefined);
+    void view["_loadChat"](resource, undefined);
     loadCts.value?.cancel();
     await fail(0, new Error("Cancelled load"));
     assert.deepStrictEqual(
       {
-        resource: view._currentChatResource?.toString(),
+        resource: view["_currentChatResource"]?.toString(),
         failure: loadFailure.get(),
         loading: loading.at(-1),
       },
@@ -3218,17 +3183,17 @@ suite("Sessions - Chat View", () => {
       fail,
       complete,
     } = createChatLoadView(resource);
-    view._loadChat(resource, undefined);
-    view._currentChatResource = next;
+    void view["_loadChat"](resource, undefined);
+    view["_currentChatResource"] = next;
     currentResource.set(next, undefined);
-    view._loadChat(next, undefined);
+    void view["_loadChat"](next, undefined);
     const incoming = createChatModel(next);
     incoming.inputModel.setState(createInputState("New conversation draft"));
     await complete(1, incoming);
     await fail(0, new Error("Old conversation failed"));
     assert.deepStrictEqual(
       {
-        resource: view._currentChatResource?.toString(),
+        resource: view["_currentChatResource"]?.toString(),
         failure: loadFailure.get(),
         loading: loading.at(-1),
         boundDraft: bindings[0].inputText,
@@ -3247,13 +3212,13 @@ suite("Sessions - Chat View", () => {
     const next = URI.parse("agent-host-codex:/new-history");
     const { view, requests, currentResource, loadFailure, fail, complete } =
       createChatLoadView(resource);
-    view._loadChat(resource, undefined);
+    void view["_loadChat"](resource, undefined);
     await fail(0, new Error("Old conversation failed"));
     const retry = loadFailure.get()?.status.action;
     assert.ok(retry);
-    view._currentChatResource = next;
+    view["_currentChatResource"] = next;
     currentResource.set(next, undefined);
-    view._loadChat(next, undefined);
+    void view["_loadChat"](next, undefined);
     await retry.run();
     assert.strictEqual(requests.length, 2);
     const incoming = createChatModel(next);
@@ -3270,7 +3235,7 @@ suite("Sessions - Chat View", () => {
       const { view, focus, bindings, setInputState, complete } =
         createChatLoadView(resource);
 
-      view._loadChat(resource, undefined, {
+      void view["_loadChat"](resource, undefined, {
         inputModelToPreserve: outgoing.inputModel,
       });
       const latestDraft = createInputState(
@@ -3305,7 +3270,7 @@ suite("Sessions - Chat View", () => {
     const { view, bindings, setInputState, complete } =
       createChatLoadView(resource);
 
-    view._loadChat(resource, undefined, {
+    void view["_loadChat"](resource, undefined, {
       inputModelToPreserve: outgoing.inputModel,
     });
     const emptiedDraft = {
@@ -3336,7 +3301,7 @@ suite("Sessions - Chat View", () => {
         focus,
       } = createChatLoadView(resource);
 
-      view._loadChat(resource, undefined, {
+      void view["_loadChat"](resource, undefined, {
         inputModelToPreserve: outgoing.inputModel,
       });
       const latestDraft: IChatModelInputState = clearDraft
@@ -3359,7 +3324,7 @@ suite("Sessions - Chat View", () => {
       };
       outgoing.inputModel.setIntendedModel(intendedModel);
       setInputState(latestDraft);
-      view._retryUnresolvedChatLoad([resource.scheme]);
+      view["_retryUnresolvedChatLoad"]([resource.scheme]);
       await fail(1, new Error("Replacement provider unavailable"));
       const retry = loadFailure.get()?.status.action;
       assert.ok(retry);
@@ -3387,7 +3352,7 @@ suite("Sessions - Chat View", () => {
     const { view, bindings, setInputState, complete } =
       createChatLoadView(resource);
 
-    view._loadChat(resource, undefined, {
+    void view["_loadChat"](resource, undefined, {
       inputModelToPreserve: outgoing.inputModel,
     });
     const latestDraft = createInputState("text typed while reconnecting");
@@ -3411,11 +3376,11 @@ suite("Sessions - Chat View", () => {
     const { view, bindings, disposedReferences, complete, focus } =
       createChatLoadView(resource);
 
-    view._loadChat(resource, undefined, {
+    void view["_loadChat"](resource, undefined, {
       inputModelToPreserve: outgoing.inputModel,
     });
-    view._currentChatResource = nextResource;
-    view._loadChat(nextResource, undefined);
+    view["_currentChatResource"] = nextResource;
+    void view["_loadChat"](nextResource, undefined);
     await complete(1, incoming);
     await complete(0, stale);
 
@@ -3439,10 +3404,10 @@ suite("Sessions - Chat View", () => {
     const { view, bindings, setInputState, complete } =
       createChatLoadView(resource);
     let attempts = 0;
-    view._onInput = () => attempts++;
-    view._loadChat(resource, undefined);
+    view["_onInput"] = () => attempts++;
+    void view["_loadChat"](resource, undefined);
     setInputState(createInputState("leftover widget input"));
-    view._handleDraftInput();
+    view["_handleDraftInput"]();
     await complete(0, incoming);
 
     assert.deepStrictEqual(
@@ -3496,17 +3461,7 @@ suite("Sessions - Chat View", () => {
       { resource: URI; status: IChatSessionHistoryStatus } | undefined
     >("loadFailure", undefined);
     const loading = observableValue("loading", false);
-    const view: {
-      setChat(
-        chat: IChat,
-        historyKey?: string,
-        session?: ISession,
-        onInput?: () => void,
-      ): void;
-      reopenChat(resource: URI): Promise<void>;
-      _retryUnresolvedChatLoad(addedSessionTypes: readonly string[]): void;
-      dispose(): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _composerOnly: options.inputOnly === true,
       _store: disposables.add(new DisposableStore()),
       _transcriptDisposables: disposables.add(new DisposableStore()),
@@ -3701,7 +3656,7 @@ suite("Sessions - Chat View", () => {
       return model && { object: model, dispose: () => {} };
     };
     const chatService: Pick<IChatService, "acquireOrLoadSession"> =
-      Object.assign(Object.create(ChatService.prototype), {
+      createChatHarness(ChatService, {
         _remoteSessionLoads: new ResourceMap(),
         _abandonedRemoteSessionLoads: new ResourceMap<
           Promise<IChatModelReference | undefined>
@@ -3725,7 +3680,7 @@ suite("Sessions - Chat View", () => {
     const harness = createSwitchingView(chatService);
     disposables.add(
       contentService.onDidChangeContentProviderSchemes(({ added }) =>
-        harness.view._retryUnresolvedChatLoad(added),
+        harness.view["_retryUnresolvedChatLoad"](added),
       ),
     );
     return { ...harness, contentService };
@@ -4203,7 +4158,7 @@ suite("Sessions - Chat View", () => {
   test("updates chat visibility before making the archive nudge eligible for exposure", () => {
     const isVisible = observableValue(disposables, false);
     const forwarded: boolean[] = [];
-    const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _isVisibleObs: isVisible,
       _widget: { setVisible: () => forwarded.push(isVisible.get()) },
     });
@@ -4220,15 +4175,12 @@ suite("Sessions - Chat View", () => {
   test("forwards new chat visibility to the aquarium host", () => {
     const forwarded: boolean[] = [];
     const isVisible = observableValue(disposables, true);
-    const view: NewChatView = Object.assign(
-      Object.create(NewChatView.prototype),
-      {
-        _isVisibleObs: isVisible,
-        _widget: Object.assign(Object.create(NewChatWidget.prototype), {
-          setHostVisible: (visible: boolean) => forwarded.push(visible),
-        }),
-      },
-    );
+    const view: NewChatView = createChatHarness(NewChatView, {
+      _isVisibleObs: isVisible,
+      _widget: createChatHarness(NewChatWidget, {
+        setHostVisible: (visible: boolean) => forwarded.push(visible),
+      }),
+    });
 
     view.setVisible(false);
     view.setVisible(true);
@@ -4637,13 +4589,10 @@ suite("Sessions - Chat View", () => {
 
   test("does not forward aquarium visibility to the peer chat composer", () => {
     const isVisible = observableValue(disposables, true);
-    const view: NewChatView = Object.assign(
-      Object.create(NewChatView.prototype),
-      {
-        _isVisibleObs: isVisible,
-        _widget: Object.create(NewChatInSessionWidget.prototype),
-      },
-    );
+    const view: NewChatView = createChatHarness(NewChatView, {
+      _isVisibleObs: isVisible,
+      _widget: createChatHarness(NewChatInSessionWidget),
+    });
 
     assert.doesNotThrow(() => view.setVisible(false));
     assert.strictEqual(isVisible.get(), false);
@@ -4780,10 +4729,9 @@ suite("Sessions - Chat View", () => {
       ),
     );
     const beforeChat = inputOptions?.chat?.get();
-    const view: NewChatView = Object.assign(
-      Object.create(NewChatView.prototype),
-      { _widget: widget },
-    );
+    const view: NewChatView = createChatHarness(NewChatView, {
+      _widget: widget,
+    });
     const viewChat = upcastPartial<IChat>({
       resource: URI.parse("chat:/composer"),
     });
@@ -5605,7 +5553,7 @@ suite("Sessions - Chat View", () => {
       let reads = 0;
       Object.defineProperty(part, "clientWidth", {
         configurable: true,
-        get() {
+        get(): unknown {
           reads++;
           return clientWidth.get!.call(this);
         },
@@ -5649,7 +5597,7 @@ suite("Sessions - Chat View", () => {
       let opacityWrites = 0;
       for (const icon of icons) {
         const style = new Proxy(icon.style, {
-          get(target, property) {
+          get(target, property): unknown {
             return Reflect.get(target, property, target);
           },
           set(target, property, value: string) {
@@ -7401,29 +7349,23 @@ suite("Sessions - Chat View", () => {
     pills.style.height = `${CHAT_INPUT_PILLS_ROW_HEIGHT}px`;
     const input = dom.append(inputPart, dom.$(".chat-input-container"));
     input.style.height = "80px";
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        container: session,
-        _persistentContentHeight: 0,
-        _chatPetListPadding: 0,
-        listWidget: {
-          setPaddingBottom: () => {},
-          updateRendererOptions: () => {},
-        },
+    const widget: ChatWidget = createChatHarness(ChatWidget, {
+      container: session,
+      _persistentContentHeight: 0,
+      _chatPetListPadding: 0,
+      listWidget: {
+        setPaddingBottom: () => {},
+        updateRendererOptions: () => {},
       },
-    );
+    });
     widget.setPersistentContentHeight(CHAT_INPUT_PILLS_ROW_HEIGHT);
     let background: ISessionsChatBackground | undefined;
-    const view: IStickyBackgroundChatView = Object.assign(
-      Object.create(ChatView.prototype),
-      {
-        _widget: widget,
-        _stickyScrollBackgroundReplica: { value: undefined },
-        _background: { hasBackground: () => !!background },
-        _chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(false),
-      },
-    );
+    const view = createChatHarness(ChatView, {
+      _widget: widget,
+      _stickyScrollBackgroundReplica: { value: undefined },
+      _background: { hasBackground: () => !!background },
+      _chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(false),
+    });
     const inputBottom = input.getBoundingClientRect().bottom;
     const readLayout = () => ({
       transcriptOverlapsControls:
@@ -7438,7 +7380,7 @@ suite("Sessions - Chat View", () => {
     const setBackground = (value: ISessionsChatBackground | undefined) => {
       background = value;
       part.classList.toggle("has-chat-background", !!background);
-      view._updateChatBackground();
+      view["_updateChatBackground"]();
       return readLayout();
     };
     const image = setBackground({
@@ -8541,7 +8483,7 @@ suite("Sessions - Chat View", () => {
 
   test("focuses the composer while session preparation is in progress", () => {
     let inputFocused = false;
-    const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _currentSessionObs: constObservable({
         isNewSessionRequestInProgress: constObservable(true),
       }),
@@ -8568,7 +8510,7 @@ suite("Sessions - Chat View", () => {
           }),
       },
     };
-    const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _widget: widget,
       notificationService: {
         info: (message: string) => messages.push(message),
@@ -8722,26 +8664,23 @@ suite("Sessions - Chat View", () => {
     const container = dom.append(document.body, dom.$(".interactive-session"));
     disposables.add(toDisposable(() => container.remove()));
     const contextKeyService = disposables.add(new MockContextKeyService());
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _store: disposables,
-        container,
-        listContainer: dom.append(container, dom.$(".interactive-list")),
-        instantiationService: workbenchInstantiationService(
-          undefined,
-          disposables,
-        ),
-        transcriptProgressPart: disposables.add(
-          new MutableDisposable<DisposableStore>(),
-        ),
-        transcriptProgressAction: observableValue("progressAction", undefined),
-        transcriptProgressActiveContext:
-          ChatContextKeys.transcriptProgressActive.bindTo(contextKeyService),
-        _readOnly: false,
-        updateChatViewVisibility: () => {},
-      },
-    );
+    const widget: ChatWidget = createChatHarness(ChatWidget, {
+      _store: disposables,
+      container,
+      listContainer: dom.append(container, dom.$(".interactive-list")),
+      instantiationService: workbenchInstantiationService(
+        undefined,
+        disposables,
+      ),
+      transcriptProgressPart: disposables.add(
+        new MutableDisposable<DisposableStore>(),
+      ),
+      transcriptProgressAction: observableValue("progressAction", undefined),
+      transcriptProgressActiveContext:
+        ChatContextKeys.transcriptProgressActive.bindTo(contextKeyService),
+      _readOnly: false,
+      updateChatViewVisibility: () => {},
+    });
     const renderedProgress = () => {
       const progress = container.querySelector<HTMLElement>(
         ".chat-transcript-progress",
@@ -8754,11 +8693,7 @@ suite("Sessions - Chat View", () => {
         complete: !!progress.querySelector(".show-checkmarks"),
       };
     };
-    const view: {
-      _setupTranscriptPreparationProgress(
-        model: IObservable<IChatModel | undefined>,
-      ): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _store: disposables,
       _transcriptDisposables: disposables.add(new DisposableStore()),
       _currentChatResourceObs: constObservable(resource),
@@ -8766,7 +8701,7 @@ suite("Sessions - Chat View", () => {
       _preparationModel: { value: undefined },
       _widget: widget,
     });
-    view._setupTranscriptPreparationProgress(constObservable(model));
+    view["_setupTranscriptPreparationProgress"](constObservable(model));
     const snapshots = [renderedProgress()];
     for (const message of [
       "Creating isolated worktree (fetching pull request)",
@@ -8833,11 +8768,7 @@ suite("Sessions - Chat View", () => {
       override readonly preparationProgress = preparationProgress;
     })();
     const calls: Parameters<ChatWidget["setTranscriptProgress"]>[] = [];
-    const view: {
-      _setupTranscriptPreparationProgress(
-        model: IObservable<IChatModel | undefined>,
-      ): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _store: disposables,
       _transcriptDisposables: disposables.add(new DisposableStore()),
       _currentChatResourceObs: constObservable(URI.parse("test:///draft")),
@@ -8849,7 +8780,7 @@ suite("Sessions - Chat View", () => {
         ) => calls.push(args),
       },
     });
-    view._setupTranscriptPreparationProgress(constObservable(undefined));
+    view["_setupTranscriptPreparationProgress"](constObservable(undefined));
     let canceled = false;
     let logOpened = false;
     const cancel = () => {
@@ -8910,12 +8841,7 @@ suite("Sessions - Chat View", () => {
         preparationProgress.set(undefined, undefined);
       }),
     );
-    const view: {
-      _setupTranscriptPreparationProgress(
-        model: IObservable<IChatModel | undefined>,
-      ): void;
-      dispose(): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _store: viewStore,
       _transcriptDisposables: viewStore.add(new DisposableStore()),
       _currentChatResourceObs: constObservable(URI.parse("test:///draft")),
@@ -8928,7 +8854,7 @@ suite("Sessions - Chat View", () => {
           calls.push(message),
       },
     });
-    view._setupTranscriptPreparationProgress(constObservable(undefined));
+    view["_setupTranscriptPreparationProgress"](constObservable(undefined));
 
     view.dispose();
     preparationProgress.set(
@@ -8958,15 +8884,7 @@ suite("Sessions - Chat View", () => {
       }>(),
     );
     const viewStore = disposables.add(new DisposableStore());
-    const view: {
-      _loadChat(resource: URI, session: ISession | undefined): void;
-      _trackUnregisteredContentProvider(
-        removedSessionTypes: readonly string[],
-      ): void;
-      _reloadChatForReplacedProvider(
-        addedSessionTypes: readonly string[],
-      ): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _store: disposables,
       _currentChatResource: undefined,
       _currentChatResourceObs: observableValue<URI | undefined>(
@@ -9027,7 +8945,7 @@ suite("Sessions - Chat View", () => {
     });
     const open = (resource: URI) => {
       Object.assign(view, { _currentChatResource: resource });
-      view._loadChat(resource, undefined);
+      void view["_loadChat"](resource, undefined);
     };
     const attach = async (index: number, resource: URI) => {
       await requests[index].complete({
@@ -9037,8 +8955,8 @@ suite("Sessions - Chat View", () => {
       await timeout(0);
     };
     const reload = () => {
-      view._trackUnregisteredContentProvider(["remote-agent"]);
-      view._reloadChatForReplacedProvider(["remote-agent"]);
+      view["_trackUnregisteredContentProvider"](["remote-agent"]);
+      view["_reloadChatForReplacedProvider"](["remote-agent"]);
     };
     const release = (resource: URI) =>
       onDidDisposeSession.fire({
@@ -9167,17 +9085,7 @@ suite("Sessions - Chat View", () => {
       new MutableDisposable<ChatModel>(),
     );
     const progressCalls: Parameters<ChatWidget["setTranscriptProgress"]>[] = [];
-    const view: {
-      _showPreparationInput(
-        input: Pick<ISendRequestOptions, "query" | "attachedContext">,
-        session: ISession,
-        chat: IChat,
-      ): void;
-      _setupTranscriptPreparationProgress(
-        model: IObservable<IChatModel | undefined>,
-      ): void;
-      _saveCurrentViewState(): void;
-    } = Object.assign(Object.create(ChatView.prototype), {
+    const view = createChatHarness(ChatView, {
       _store: disposables,
       _transcriptDisposables: disposables.add(new DisposableStore()),
       instantiationService,
@@ -9192,14 +9100,14 @@ suite("Sessions - Chat View", () => {
         ) => progressCalls.push(args),
       },
     });
-    view._setupTranscriptPreparationProgress(chatModel);
+    view["_setupTranscriptPreparationProgress"](chatModel);
     const attachment = {
       kind: "file" as const,
       id: "readme",
       name: "README.md",
       value: URI.file("/workspace/README.md"),
     };
-    view._showPreparationInput(
+    view["_showPreparationInput"](
       {
         query: "Review this file\nand explain it.",
         attachedContext: [attachment],
@@ -9217,7 +9125,7 @@ suite("Sessions - Chat View", () => {
       { message: "Initializing Agent Host session", cancel: () => {} },
       undefined,
     );
-    view._saveCurrentViewState();
+    view["_saveCurrentViewState"]();
     assert.deepStrictEqual(
       {
         sameModel: chatModel.get() === model,
@@ -9327,13 +9235,7 @@ suite("Sessions - Chat View", () => {
           applyModel: () => {},
         }),
       );
-      const view: {
-        _showPreparationInput(
-          input: Pick<ISendRequestOptions, "query" | "attachedContext">,
-          session: ISession,
-          chat: IChat,
-        ): void;
-      } = Object.assign(Object.create(ChatView.prototype), {
+      const view = createChatHarness(ChatView, {
         instantiationService,
         sessionsProvidersService: { getProvider: () => provider },
         _preparationModel: preparationModel,
@@ -9355,7 +9257,7 @@ suite("Sessions - Chat View", () => {
       });
 
       // The preparation shows the model of the chat being prepared.
-      view._showPreparationInput(
+      view["_showPreparationInput"](
         { query: "Hi" },
         session,
         upcastPartial<IChat>({ modelId: session.modelId }),

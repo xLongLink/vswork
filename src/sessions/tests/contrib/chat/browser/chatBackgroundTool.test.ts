@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parse } from "@vswork/core/common/marshalling.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
@@ -210,13 +211,13 @@ suite("Sessions - Set Chat Background tool", () => {
         );
         const part = result.content[0];
         assert.ok(part?.kind === "text");
-        return result.toolResultError
-          ? { error: result.toolResultError }
-          : {
-              raw: JSON.parse(part.value),
-              output: redact(JSON.parse(part.value)),
-              message: redact(result.toolResultMessage),
-            };
+        if (result.toolResultError) return { error: result.toolResultError };
+        const raw = parse<IInvokeResult["raw"]>(part.value);
+        return {
+          raw,
+          output: redact(raw),
+          message: redact(result.toolResultMessage),
+        };
       },
       listStore: async () => {
         const exists = await fileService.exists(importFolder);
