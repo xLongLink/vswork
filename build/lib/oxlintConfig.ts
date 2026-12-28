@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import minimatch from 'minimatch';
+import { posix } from 'node:path';
 import config from '../../oxlint.config.ts';
 
 function matchesAny(file: string, patterns: readonly string[] | undefined): boolean {
-	return !!patterns?.some(pattern => minimatch(file, pattern, { dot: true }));
+	return !!patterns?.some(pattern => posix.matchesGlob(file, pattern));
 }
 
 /**
@@ -19,9 +19,9 @@ function isIgnored(file: string, patterns: readonly string[]): boolean {
 	let ignored = false;
 	for (const pattern of patterns) {
 		if (pattern.startsWith('!')) {
-			ignored &&= !minimatch(file, pattern.slice(1), { dot: true });
+			ignored &&= !posix.matchesGlob(file, pattern.slice(1));
 		} else {
-			ignored ||= paths.some(path => minimatch(path, pattern, { dot: true }));
+			ignored ||= paths.some(path => posix.matchesGlob(path, pattern));
 		}
 	}
 	return ignored;
