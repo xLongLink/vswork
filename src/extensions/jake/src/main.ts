@@ -5,7 +5,8 @@
 
 import * as path from "path";
 import * as fs from "fs";
-import * as cp from "child_process";
+import { exec as execCommand } from "child_process";
+import { promisify } from "node:util";
 import * as vscode from "vscode";
 
 type AutoDetect = "on" | "off";
@@ -18,20 +19,7 @@ function exists(file: string): Promise<boolean> {
   });
 }
 
-function exec(
-  command: string,
-  options: cp.ExecOptions,
-): Promise<{ stdout: string; stderr: string }> {
-  return new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
-    cp.exec(command, options, (error, stdout, stderr) => {
-      if (error) {
-        reject({ error, stdout, stderr });
-        return;
-      }
-      resolve({ stdout: stdout.toString(), stderr: stderr.toString() });
-    });
-  });
-}
+const exec = promisify(execCommand);
 
 const buildNames: string[] = ["build", "compile", "watch"];
 function isBuildTask(name: string): boolean {
@@ -142,8 +130,8 @@ class FolderDetector {
   }
 
   public async getTask(_task: vscode.Task): Promise<vscode.Task | undefined> {
-    const jakeTask = _task.definition.task;
-    if (jakeTask) {
+    const jakeTask: unknown = _task.definition.task;
+    if (typeof jakeTask === "string" && jakeTask) {
       const kind = _task.definition as JakeTaskDefinition;
       const options: vscode.ShellExecutionOptions = {
         cwd: this.workspaceFolder.uri.fsPath,
@@ -222,19 +210,29 @@ class FolderDetector {
         }
       }
       return result;
-    } catch (err) {
+    } catch (err: unknown) {
       const channel = getOutputChannel();
-      if (err.stderr) {
+      if (
+        err instanceof Error &&
+        "stderr" in err &&
+        typeof err.stderr === "string" &&
+        err.stderr
+      ) {
         channel.appendLine(err.stderr);
       }
-      if (err.stdout) {
+      if (
+        err instanceof Error &&
+        "stdout" in err &&
+        typeof err.stdout === "string" &&
+        err.stdout
+      ) {
         channel.appendLine(err.stdout);
       }
       channel.appendLine(
         vscode.l10n.t(
           "Auto detecting Jake for folder {0} failed with error: {1}",
           this.workspaceFolder.name,
-          err.error ? err.error.toString() : "unknown",
+          err instanceof Error ? err.toString() : "unknown",
         ),
       );
       showError();
@@ -264,7 +262,7 @@ class TaskDetector {
     vscode.workspace.onDidChangeWorkspaceFolders((event) =>
       this.updateWorkspaceFolders(event.added, event.removed),
     );
-    vscode.workspace.onDidChangeConfiguration(this.updateConfiguration, this);
+    vscode.workspace.onDidChangeConfiguration(() => this.updateConfiguration());
   }
 
   public dispose(): void {
@@ -321,14 +319,9 @@ class TaskDetector {
 
   private updateProvider(): void {
     if (!this.taskProvider && this.detectors.size > 0) {
-      const thisCapture = this;
       this.taskProvider = vscode.tasks.registerTaskProvider("jake", {
-        provideTasks(): Promise<vscode.Task[]> {
-          return thisCapture.getTasks();
-        },
-        resolveTask(_task: vscode.Task): Promise<vscode.Task | undefined> {
-          return thisCapture.getTask(_task);
-        },
+        provideTasks: () => this.getTasks(),
+        resolveTask: (task) => this.getTask(task),
       });
     } else if (this.taskProvider && this.detectors.size === 0) {
       this.taskProvider.dispose();
