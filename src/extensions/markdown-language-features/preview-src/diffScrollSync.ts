@@ -20,7 +20,9 @@ export class DiffScrollSyncManager {
     this.#onIncomingScroll = onIncomingScroll;
     this.#syncData = sync;
     this.#channel = new BroadcastChannel(sync.channelName);
-    this.#channel.onmessage = (event) => {
+    this.#channel.onmessage = (
+      event: MessageEvent<{ line: number; sender: string }>,
+    ) => {
       const { line, sender } = event.data;
       if (sender === this.#previewId) {
         return;

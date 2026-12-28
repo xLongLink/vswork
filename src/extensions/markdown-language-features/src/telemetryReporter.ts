@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { default as VSCodeTelemetryReporter } from "@vscode/extension-telemetry";
+import { getExtensionManifest } from "./markdownExtensions";
 import * as vscode from "vscode";
 
 export interface TelemetryReporter {
@@ -57,7 +58,7 @@ class ExtensionReporter implements TelemetryReporter {
 export function loadDefaultTelemetryReporter(
   extension: vscode.Extension<unknown>,
 ): TelemetryReporter {
-  const aiKey: unknown = extension.packageJSON?.aiKey;
+  const { aiKey } = getExtensionManifest(extension);
   return typeof aiKey === "string"
     ? new ExtensionReporter(aiKey)
     : nullReporter;

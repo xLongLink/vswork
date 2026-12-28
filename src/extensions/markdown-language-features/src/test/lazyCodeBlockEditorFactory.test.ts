@@ -14,7 +14,7 @@ suite("Markdown editor lazy embedded editors", () => {
   const provider: IframeEmbeddedEditorProvider = {
     id: "test",
     selector: { language: "test" },
-    resolve: async () => undefined,
+    resolve: () => Promise.resolve(undefined),
   };
 
   function setup(

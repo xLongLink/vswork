@@ -371,7 +371,7 @@ function escapeBrackets(value: string): string {
 
 function needsBracketLink(mdPath: string): boolean {
   // Links with whitespace or control characters must be enclosed in brackets
-  if (mdPath.startsWith("<") || /\s|[\u007F\u0000-\u001f]/.test(mdPath)) {
+  if (mdPath.startsWith("<") || /\s|\u007F|[^ -\uFFFF]/.test(mdPath)) {
     return true;
   }
 

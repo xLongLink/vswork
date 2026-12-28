@@ -95,7 +95,7 @@ export class MdDocumentRenderer {
     previewConfigurations: MarkdownPreviewConfigurationManager,
     initialLine: number | undefined,
     selectedLine: number | undefined,
-    state: any | undefined,
+    state: { fragment?: string } | undefined,
     imageInfo: readonly ImageInfo[],
     lineChanges: MarkdownPreviewLineChanges | undefined,
     diffScrollSync: DiffScrollSyncData | undefined,
@@ -121,7 +121,7 @@ export class MdDocumentRenderer {
 
     this.#logger.trace(
       "DocumentRenderer",
-      `provideTextDocumentContent - ${markdownDocument.uri}`,
+      `provideTextDocumentContent - ${sourceUri.toString()}`,
       initialData,
     );
 
@@ -150,7 +150,7 @@ export class MdDocumentRenderer {
 					data-initial-md-content="${escapeAttribute(body.html)}">
 				<script src="${this.#extensionResourcePath(resourceProvider, "pre.js")}" nonce="${nonce}"></script>
 				${this.#getStyles(resourceProvider, sourceUri, config, imageInfo)}
-				<base href="${resourceProvider.asWebviewUri(markdownDocument.uri)}">
+				<base href="${resourceProvider.asWebviewUri(markdownDocument.uri).toString()}">
 			</head>
 			<body class="vscode-body ${config.scrollBeyondLastLine ? "scrollBeyondLastLine" : ""} ${config.wordWrap ? "wordWrap" : ""} ${config.markEditorSelection ? "showEditorSelection" : ""}">
 				${this.#getScripts(resourceProvider, nonce)}
@@ -253,6 +253,9 @@ export class MdDocumentRenderer {
     }
     const out: string[] = [];
     for (const style of config.styles) {
+      if (typeof style !== "string") {
+        continue;
+      }
       out.push(
         `<link rel="stylesheet" class="code-user-style" data-source="${escapeAttribute(style)}" href="${escapeAttribute(this.#fixHref(resourceProvider, resource, style))}" type="text/css" media="screen">`,
       );

@@ -81,13 +81,27 @@ function getCustomDataPathsInAllWorkspaces(): string[] {
   return dataPaths;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function getCustomDataPathsFromAllExtensions(): string[] {
   const dataPaths: string[] = [];
   for (const extension of extensions.all) {
-    const customData = extension.packageJSON?.contributes?.css?.customData;
+    const manifest: unknown = extension.packageJSON;
+    if (
+      !isRecord(manifest) ||
+      !isRecord(manifest.contributes) ||
+      !isRecord(manifest.contributes.css)
+    ) {
+      continue;
+    }
+    const { customData } = manifest.contributes.css;
     if (Array.isArray(customData)) {
       for (const rp of customData) {
-        dataPaths.push(Utils.joinPath(extension.extensionUri, rp).toString());
+        if (typeof rp === "string") {
+          dataPaths.push(Utils.joinPath(extension.extensionUri, rp).toString());
+        }
       }
     }
   }

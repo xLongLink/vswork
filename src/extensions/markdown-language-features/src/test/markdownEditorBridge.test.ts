@@ -558,7 +558,14 @@ suite("Markdown editor bridge", () => {
           panel.webview.html,
         );
       assert.ok(initialStateMatch);
-      const initialState = JSON.parse(decodeURIComponent(initialStateMatch[1]));
+      const initialState: unknown = JSON.parse(
+        decodeURIComponent(initialStateMatch[1]),
+      );
+      assert.ok(
+        initialState &&
+          typeof initialState === "object" &&
+          "documentReadonly" in initialState,
+      );
       assert.strictEqual(initialState.documentReadonly, true);
 
       const secretMatch =
@@ -631,7 +638,7 @@ function createProvider(state: vscode.Memento): MarkdownEditorProvider {
   return new MarkdownEditorProvider(
     extensionUri,
     state,
-    new MdLinkOpener({ resolveLinkTarget: async () => undefined }),
+    new MdLinkOpener({ resolveLinkTarget: () => Promise.resolve(undefined) }),
     {
       extensionUri,
       contributions: MarkdownContributions.Empty,
@@ -639,7 +646,7 @@ function createProvider(state: vscode.Memento): MarkdownEditorProvider {
       dispose: () => {},
     },
     { trace: () => {} },
-    async () => false,
+    () => Promise.resolve(false),
     { sendTelemetryEvent: () => {}, dispose: () => {} },
   );
 }
@@ -695,7 +702,7 @@ function connectRenderer(
   };
   return {
     host: new Proxy(host, {
-      get: (target, key) =>
+      get: (target, key): unknown =>
         key === "ready" ? ready : Reflect.get(target, key),
     }),
     client,
@@ -894,10 +901,10 @@ class TestWebview implements vscode.Webview {
   readonly outgoing = new vscode.EventEmitter<unknown>();
   readonly onDidReceiveMessage = this.incoming.event;
   readonly sent: unknown[] = [];
-  async postMessage(message: unknown): Promise<boolean> {
+  postMessage(message: unknown): Promise<boolean> {
     this.sent.push(message);
     this.outgoing.fire(JSON.parse(JSON.stringify(message)));
-    return true;
+    return Promise.resolve(true);
   }
   asWebviewUri(uri: vscode.Uri): vscode.Uri {
     return uri;
@@ -914,7 +921,8 @@ class TestMemento implements vscode.Memento {
   get<T>(_key: string, defaultValue?: T): T | undefined {
     return defaultValue;
   }
-  async update(key: string, value: unknown): Promise<void> {
+  update(key: string, value: unknown): Promise<void> {
     this.values.set(key, value);
+    return Promise.resolve();
   }
 }

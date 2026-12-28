@@ -33,11 +33,9 @@ import {
 import { getCustomDataSource } from "./customData";
 import { RequestService, serveFileSystemRequests } from "./requests";
 
-namespace CustomDataChangedNotification {
-  export const type: NotificationType<string[]> = new NotificationType(
-    "css/customDataChanged",
-  );
-}
+const CustomDataChangedNotification = new NotificationType<string[]>(
+  "css/customDataChanged",
+);
 
 export type LanguageClientConstructor = (
   name: string,
@@ -170,14 +168,11 @@ export async function startClient(
   await client.start();
 
   client
-    .sendNotification(CustomDataChangedNotification.type, customDataSource.uris)
+    .sendNotification(CustomDataChangedNotification, customDataSource.uris)
     .catch(console.error);
   customDataSource.onDidChange(() => {
     client
-      .sendNotification(
-        CustomDataChangedNotification.type,
-        customDataSource.uris,
-      )
+      .sendNotification(CustomDataChangedNotification, customDataSource.uris)
       .catch(console.error);
   });
 
@@ -291,15 +286,18 @@ export async function startClient(
               }
               return client
                 .sendRequest(DocumentRangeFormattingRequest.type, params, token)
-                .then(client.protocol2CodeConverter.asTextEdits, (error) => {
-                  client.handleFailedRequest(
-                    DocumentRangeFormattingRequest.type,
-                    undefined,
-                    error,
-                    [],
-                  );
-                  return Promise.resolve([]);
-                });
+                .then(
+                  (edits) => client.protocol2CodeConverter.asTextEdits(edits),
+                  (error) => {
+                    client.handleFailedRequest(
+                      DocumentRangeFormattingRequest.type,
+                      undefined,
+                      error,
+                      [],
+                    );
+                    return Promise.resolve([]);
+                  },
+                );
             },
           },
         );

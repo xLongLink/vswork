@@ -305,11 +305,10 @@ export const completionApi: MarkdownCompletionApi = {
       resolveCount,
     ),
   apply: (edit) => vscode.workspace.applyEdit(edit),
-  execute: (command) =>
-    vscode.commands.executeCommand(
-      command.command,
-      ...(command.arguments ?? []),
-    ),
+  execute: (command) => {
+    const args: readonly unknown[] = command.arguments ?? [];
+    return vscode.commands.executeCommand(command.command, ...args);
+  },
 };
 
 function completionRange(

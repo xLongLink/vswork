@@ -208,8 +208,14 @@ function resolveCopyDestinationSetting(
 
   return outDest.replaceAll(
     /(?<escape>\\\$)|(?<!\\)\$\{(?<name>\w+)(?:\/(?<pattern>(?:\\\/|[^}/])+)\/(?<replacement>(?:\\\/|[^}/])*)\/)?\}/g,
-    (match, _escape, name, pattern, replacement, _offset, _str, groups) => {
-      if (groups?.escape) {
+    (
+      match,
+      escape: string | undefined,
+      name: string,
+      pattern?: string,
+      replacement?: string,
+    ) => {
+      if (escape) {
         return "$";
       }
 

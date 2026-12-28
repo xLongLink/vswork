@@ -62,9 +62,12 @@ class AddToIgnoreLinksQuickFixProvider implements vscode.CodeActionProvider {
         case DiagnosticCode.link_noSuchHeaderInOwnFile:
         case DiagnosticCode.link_noSuchFile:
         case DiagnosticCode.link_noSuchHeaderInFile: {
-          const hrefText = (diagnostic as unknown as Record<string, any>).data
-            ?.hrefText;
-          if (hrefText) {
+          const data = "data" in diagnostic ? diagnostic.data : undefined;
+          const hrefText =
+            data && typeof data === "object" && "hrefText" in data
+              ? data.hrefText
+              : undefined;
+          if (typeof hrefText === "string" && hrefText) {
             const fix = new vscode.CodeAction(
               vscode.l10n.t("Exclude '{0}' from link validation.", hrefText),
               vscode.CodeActionKind.QuickFix,

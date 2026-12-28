@@ -54,7 +54,7 @@ suite("Completions", () => {
     testUri: string,
     workspaceFolders?: WorkspaceFolder[],
     lang: string = "css",
-  ): Promise<any> {
+  ): Promise<void> {
     const offset = value.indexOf("|");
     value = value.substr(0, offset) + value.substr(offset + 1);
 

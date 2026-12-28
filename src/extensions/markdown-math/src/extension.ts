@@ -4,7 +4,22 @@
  *--------------------------------------------------------------------------------------------*/
 import * as vscode from "vscode";
 
-declare function require(path: string): any;
+interface MarkdownIt {
+  core: { ruler: { push(name: string, rule: () => void): void } };
+  use(plugin: KatexPlugin, options: MathOptions): MarkdownIt;
+}
+
+interface MathOptions {
+  enableFencedBlocks: boolean;
+  globalGroup: boolean;
+  macros: Record<string, string>;
+}
+
+type KatexPlugin = (md: MarkdownIt, options: MathOptions) => void;
+
+declare function require(path: "@vscode/markdown-it-katex"): {
+  default: KatexPlugin;
+};
 
 const markdownMathSetting = "markdown.math";
 
@@ -30,7 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   return {
-    extendMarkdownIt(md: any) {
+    extendMarkdownIt(md: MarkdownIt) {
       if (isEnabled()) {
         const katex = require("@vscode/markdown-it-katex").default;
         const settingsMacros = getMacros();

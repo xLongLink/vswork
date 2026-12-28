@@ -317,10 +317,10 @@ suite("createEditAddingLinksForUriList", () => {
     });
 
     test("Smart should be disabled in math blocks", async () => {
-      let katex: any = (await import("@vscode/markdown-it-katex")).default;
-      if (typeof katex === "object") {
-        katex = katex.default;
-      }
+      type Plugin = typeof import("@vscode/markdown-it-katex").default;
+      const unwrap = (plugin: Plugin | { default: Plugin }) =>
+        typeof plugin === "object" ? plugin.default : plugin;
+      const katex = unwrap((await import("@vscode/markdown-it-katex")).default);
 
       const engine = createNewMarkdownEngine();
       (await engine.getEngine(undefined)).use(katex);

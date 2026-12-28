@@ -367,17 +367,17 @@ class Editor extends Disposable {
             false,
           );
         },
-        captureNavigationState: async (_message, _context, { signal }) => {
+        captureNavigationState: (_message, _context, { signal }) => {
           signal.throwIfAborted();
           const selection = this.model.selection.get();
-          return {
+          return Promise.resolve({
             version: this.#versions.current,
             revision: this.#navigationRevision,
             selection: selection
               ? { anchor: selection.anchor, active: selection.active }
               : undefined,
             scrollTop: this.#scrollHost.scrollTop,
-          };
+          });
         },
         revealRange: (message, _context, { signal }) => {
           signal.throwIfAborted();
@@ -1290,10 +1290,12 @@ class Editor extends Disposable {
           this.#createCodeBlockEditorHostTransport(definition.id, runtimeKey),
         resolve:
           definition.source.kind === "static"
-            ? async () =>
-                definition.source.kind === "static"
-                  ? definition.source.descriptor
-                  : undefined
+            ? () =>
+                Promise.resolve(
+                  definition.source.kind === "static"
+                    ? definition.source.descriptor
+                    : undefined,
+                )
             : (language) =>
                 this.#resolveCodeBlockEditor(definition.id, language),
       })),

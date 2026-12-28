@@ -15,7 +15,7 @@ const testFileA = workspaceFile("a.md");
 
 const debug = false;
 
-function debugLog(...args: any[]) {
+function debugLog(...args: unknown[]) {
   if (debug) {
     console.log(...args);
   }
@@ -281,7 +281,7 @@ async function withFileContents(
   });
   debugLog(
     "opened done",
-    vscode.window.activeTextEditor?.document.toString(),
+    vscode.window.activeTextEditor?.document.uri.toString(),
     Date.now(),
   );
 }
@@ -292,7 +292,7 @@ async function executeLink(link: vscode.DocumentLink) {
   await vscode.commands.executeCommand("vscode.open", link.target!);
   debugLog(
     "executedLink",
-    vscode.window.activeTextEditor?.document.toString(),
+    vscode.window.activeTextEditor?.document.uri.toString(),
     Date.now(),
   );
 }

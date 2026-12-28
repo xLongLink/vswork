@@ -59,7 +59,15 @@ class ResponseError extends Error {
   }
 }
 
-async function getUri(): Promise<typeof Uri> {
+function isUriClass(value: unknown): value is typeof Uri {
+  return (
+    typeof value === "function" &&
+    "parse" in value &&
+    typeof value.parse === "function"
+  );
+}
+
+function getUri(): Promise<typeof Uri> {
   const outDir = process.argv.includes("--build") ? "out-build" : "out";
   const uriModule = path.join(
     __dirname,
@@ -75,7 +83,11 @@ async function getUri(): Promise<typeof Uri> {
     "common",
     "uri.js",
   );
-  return createRequire(__filename)(uriModule).URI;
+  const uri: unknown = createRequire(__filename)(uriModule);
+  assert.ok(
+    uri && typeof uri === "object" && "URI" in uri && isUriClass(uri.URI),
+  );
+  return Promise.resolve(uri.URI);
 }
 
 function createLoader(
@@ -104,7 +116,7 @@ function createLoader(
       ["require", "module", "exports"],
       { filename, parsingContext: context },
     );
-    run(requireMock, module, module.exports);
+    Reflect.apply(run, undefined, [requireMock, module, module.exports]);
     return module.exports as T;
   };
 }
@@ -149,12 +161,13 @@ export async function createSchemaClient(
     }
     async start() {}
     async stop() {}
-    async sendNotification(type: MessageType, value: string | string[]) {
+    sendNotification(type: MessageType, value: string | string[]) {
       if (type.method === "json/schemaContent") {
         schemaNotifications.push(
           typeof value === "string" ? [value] : [...value],
         );
       }
+      return Promise.resolve();
     }
   }
 
@@ -196,7 +209,7 @@ export async function createSchemaClient(
       window: {
         createStatusBarItem: statusItem,
         createOutputChannel: () => log,
-        showInformationMessage: async () => undefined,
+        showInformationMessage: () => Promise.resolve(),
       },
       workspace: {
         isTrusted: options.workspaceTrusted ?? true,
@@ -226,14 +239,14 @@ export async function createSchemaClient(
         onDidCloseTextDocument: disposable,
         onDidChangeConfiguration: disposable,
         onDidGrantWorkspaceTrust: disposable,
-        openTextDocument: async (uri: Uri) => {
+        openTextDocument: (uri: Uri) => {
           documents.push(uri.toString());
-          return { getText: () => schema };
+          return Promise.resolve({ getText: () => schema });
         },
         fs: {
-          readFile: async (uri: Uri) => {
+          readFile: (uri: Uri) => {
             files.push(uri.toString());
-            return new TextEncoder().encode(schema);
+            return Promise.resolve(new TextEncoder().encode(schema));
           },
         },
       },
@@ -273,7 +286,7 @@ export async function createSchemaClient(
     path,
     crypto: { createHash },
     "request-light": {
-      xhr: async ({ url }: { url: string }) => {
+      xhr: ({ url }: { url: string }) => {
         const destination = parse(url);
         requests.push({
           url,
@@ -281,11 +294,11 @@ export async function createSchemaClient(
           path: destination.pathname,
         });
         const response = options.schemaResponse?.() ?? { content: schema };
-        return {
+        return Promise.resolve({
           status: 200,
           headers: { etag: response.etag },
           responseText: response.content,
-        };
+        });
       },
     },
   };
@@ -298,14 +311,14 @@ export async function createSchemaClient(
     Worker: class {
       postMessage() {}
     },
-    fetch: async (url: string) => {
+    fetch: (url: string) => {
       const destination = new URL(url);
       requests.push({
         url,
         host: destination.host,
         path: destination.pathname,
       });
-      return { text: async () => schema };
+      return Promise.resolve({ text: () => Promise.resolve(schema) });
     },
   };
   const load = createLoader(mocks, globals);

@@ -14,7 +14,11 @@ import { registerFindFileReferenceSupport } from "./languageFeatures/fileReferen
 import { registerUpdateLinksOnRename } from "./languageFeatures/linkUpdater";
 import { ILogger } from "./logging";
 import { IMdParser, MarkdownItEngine } from "./markdownEngine";
-import { MarkdownContributionProvider } from "./markdownExtensions";
+import {
+  getExtensionManifest,
+  isRecord,
+  MarkdownContributionProvider,
+} from "./markdownExtensions";
 import { MarkdownEditorProvider } from "./preview/markdownEditorProvider";
 import {
   createSharedLinkPresentationService,
@@ -138,15 +142,15 @@ function registerMarkdownEditorCommands(
   context: vscode.ExtensionContext,
   provider: MarkdownEditorProvider,
 ): vscode.Disposable {
-  const contributions = context.extension.packageJSON.contributes as
-    | {
-        readonly commands?: readonly {
-          readonly command?: unknown;
-          readonly $generated?: unknown;
-        }[];
-      }
-    | undefined;
-  const registrations = (contributions?.commands ?? [])
+  const { contributes: contributions } = getExtensionManifest(
+    context.extension,
+  );
+  const commands: unknown[] =
+    isRecord(contributions) && Array.isArray(contributions.commands)
+      ? contributions.commands
+      : [];
+  const registrations = commands
+    .filter(isRecord)
     .filter((command) => command.$generated === true)
     .map((command) => {
       const commandId = command.command;

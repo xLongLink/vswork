@@ -76,11 +76,11 @@ suite("Open Markdown document link", () => {
   test("resolves absolute external links without the language server", async () => {
     let resolveCalls = 0;
     const opener = new MdLinkOpener({
-      resolveLinkTarget: async (): Promise<
+      resolveLinkTarget: (): Promise<
         ResolvedDocumentLinkTarget | undefined
       > => {
         resolveCalls++;
-        return undefined;
+        return Promise.resolve(undefined);
       },
     });
 

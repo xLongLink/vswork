@@ -197,7 +197,7 @@ interface IParseResult {
 
 function parseEntries(meta: IFrontMatterMeta): IParseResult {
   try {
-    const parsed = yaml.parse(meta.content);
+    const parsed: unknown = yaml.parse(meta.content);
     if (parsed === null || parsed === undefined) {
       return { entries: [] };
     }

@@ -239,9 +239,14 @@ export class MarkdownPreviewManager
     return this.#opener.openDocumentLink(linkText, fromResource, viewColumn);
   }
 
-  public async deserializeWebviewPanel(
+  public deserializeWebviewPanel(
     webview: vscode.WebviewPanel,
-    state: any,
+    state: {
+      resource: string;
+      locked: boolean;
+      line?: number;
+      resourceColumn: vscode.ViewColumn;
+    },
   ): Promise<void> {
     try {
       const resource = vscode.Uri.parse(state.resource);
@@ -296,16 +301,18 @@ export class MarkdownPreviewManager
 			</body>
 			</html>`;
     }
+    return Promise.resolve();
   }
 
-  public async resolveCustomTextEditor(
+  public resolveCustomTextEditor(
     document: vscode.TextDocument,
     webview: vscode.WebviewPanel,
   ): Promise<void> {
     this.#resolveCustomTextEditor(document, webview);
+    return Promise.resolve();
   }
 
-  public async resolveCustomTextEditorInlineDiff(
+  public resolveCustomTextEditorInlineDiff(
     documents: vscode.CustomEditorDiffDocuments<vscode.TextDocument>,
     webview: vscode.WebviewPanel,
   ): Promise<void> {
@@ -319,9 +326,10 @@ export class MarkdownPreviewManager
       () => lineDiffProvider.getModifiedLineChanges(),
     );
     this.#refreshPreviewWhenDocumentChanges(preview, documents.original);
+    return Promise.resolve();
   }
 
-  public async resolveCustomTextEditorSideBySideDiff(
+  public resolveCustomTextEditorSideBySideDiff(
     documents: vscode.CustomEditorDiffDocuments<vscode.TextDocument>,
     webviewPanels: vscode.CustomEditorSideBySideDiffWebviewPanels,
   ): Promise<void> {
@@ -362,6 +370,7 @@ export class MarkdownPreviewManager
       modifiedPreview,
       documents.original,
     );
+    return Promise.resolve();
   }
 
   #resolveCustomTextEditor(
@@ -404,7 +413,9 @@ export class MarkdownPreviewManager
         preview.refresh();
       }
     });
-    preview.onDispose(() => listener.dispose());
+    preview.onDispose(() => {
+      listener.dispose();
+    });
   }
 
   #createNewDynamicPreview(

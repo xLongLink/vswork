@@ -6,23 +6,20 @@
 import { RequestType, Connection } from "vscode-languageserver";
 import { RuntimeEnvironment } from "./cssServer.js";
 
-export namespace FsContentRequest {
-  export const type: RequestType<
-    { uri: string; encoding?: string },
-    string,
-    any
-  > = new RequestType("fs/content");
-}
-export namespace FsStatRequest {
-  export const type: RequestType<string, FileStat, any> = new RequestType(
-    "fs/stat",
-  );
-}
+export const FsContentRequest = new RequestType<
+  { uri: string; encoding?: string },
+  string,
+  unknown
+>("fs/content");
+export const FsStatRequest = new RequestType<string, FileStat, unknown>(
+  "fs/stat",
+);
 
-export namespace FsReadDirRequest {
-  export const type: RequestType<string, [string, FileType][], any> =
-    new RequestType("fs/readDir");
-}
+export const FsReadDirRequest = new RequestType<
+  string,
+  [string, FileType][],
+  unknown
+>("fs/readDir");
 
 export enum FileType {
   /**
@@ -89,10 +86,7 @@ export function getRequestService(
       if (handler) {
         return handler.stat(uri);
       }
-      const res = await connection.sendRequest(
-        FsStatRequest.type,
-        uri.toString(),
-      );
+      const res = await connection.sendRequest(FsStatRequest, uri.toString());
       return res;
     },
     readDirectory(uri: string): Promise<[string, FileType][]> {
@@ -100,14 +94,14 @@ export function getRequestService(
       if (handler) {
         return handler.readDirectory(uri);
       }
-      return connection.sendRequest(FsReadDirRequest.type, uri.toString());
+      return connection.sendRequest(FsReadDirRequest, uri.toString());
     },
     getContent(uri: string, encoding?: string): Promise<string> {
       const handler = builtInHandlers[getScheme(uri)];
       if (handler) {
         return handler.getContent(uri, encoding);
       }
-      return connection.sendRequest(FsContentRequest.type, {
+      return connection.sendRequest(FsContentRequest, {
         uri: uri.toString(),
         encoding,
       });

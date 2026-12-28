@@ -26,17 +26,15 @@ suite("Markdown editor image paste", () => {
   };
   let files: Map<string, Uint8Array>;
   let chunks: Parameters<MarkdownEditorRenderer["readClipboardMedia"]>[0][];
-  const read: MarkdownEditorRenderer["readClipboardMedia"] = async (
-    request,
-  ) => {
+  const read: MarkdownEditorRenderer["readClipboardMedia"] = (request) => {
     chunks.push(request);
     const contents = files.get(request.id);
     assert.ok(contents, `Missing test clipboard file ${request.id}`);
-    return {
+    return Promise.resolve({
       base64: Buffer.from(
         contents.subarray(request.offset, request.offset + request.length),
       ).toString("base64"),
-    };
+    });
   };
   let root: vscode.Uri;
   let document: vscode.TextDocument;
@@ -113,7 +111,8 @@ suite("Markdown editor image paste", () => {
     item.asFile = () => ({
       name: "image.png",
       uri: undefined,
-      data: async () => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)),
+      data: () =>
+        Promise.resolve(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))),
     });
     data.set("image/png", item);
     const token = new vscode.CancellationTokenSource();
@@ -220,7 +219,7 @@ suite("Markdown editor image paste", () => {
         document,
         text,
         () => true,
-        async (request) => {
+        (request) => {
           chunks.push(request);
           if (reason === "stale") {
             text.change();
@@ -229,9 +228,11 @@ suite("Markdown editor image paste", () => {
             paste.dispose();
           }
           if (reason === "read error") {
-            throw new Error("read failed");
+            return Promise.reject(new Error("read failed"));
           }
-          return { base64: Buffer.alloc(request.length).toString("base64") };
+          return Promise.resolve({
+            base64: Buffer.alloc(request.length).toString("base64"),
+          });
         },
         apply,
       );
@@ -364,7 +365,8 @@ suite("Markdown editor image paste", () => {
     item.asFile = () => ({
       name: "image.png",
       uri: undefined,
-      data: async () => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)),
+      data: () =>
+        Promise.resolve(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))),
     });
     data.set("image/png", item);
     const token = new vscode.CancellationTokenSource();
@@ -472,10 +474,11 @@ suite("Markdown editor image paste", () => {
   test("rejects a changed document or disposal while preparing image edits", async () => {
     let drains = 0;
     paste.dispose();
-    text.drain = async () => {
+    text.drain = () => {
       if (++drains === 2) {
         text.change();
       }
+      return Promise.resolve();
     };
     paste = new MarkdownEditorImagePaste(
       document,
@@ -555,7 +558,7 @@ suite("Markdown editor image paste", () => {
       text,
       () => true,
       read,
-      async () => false,
+      () => Promise.resolve(false),
     );
     await assert.rejects(paste.paste(request()), /workspace rejected/);
     assert.deepStrictEqual(

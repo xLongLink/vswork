@@ -10,26 +10,23 @@ import {
 } from "vscode-languageserver";
 import { RuntimeEnvironment } from "../cssServer.js";
 
-export function formatError(message: string, err: any): string {
+export function formatError(message: string, err: unknown): string {
   if (err instanceof Error) {
     const error = err;
     return `${message}: ${error.message}\n${error.stack}`;
-  } else if (typeof err === "string") {
-    return `${message}: ${err}`;
-  } else if (err) {
-    return `${message}: ${err.toString()}`;
   }
-  return message;
+  const detail = String(err);
+  return typeof err === "string" || err ? `${message}: ${detail}` : message;
 }
 
 export function runSafeAsync<T>(
   runtime: RuntimeEnvironment,
-  func: () => Thenable<T>,
+  func: () => T | Thenable<T>,
   errorVal: T,
   errorMessage: string,
   token: CancellationToken,
-): Thenable<T | ResponseError<any>> {
-  return new Promise<T | ResponseError<any>>((resolve, reject) => {
+): Thenable<T | ResponseError<never>> {
+  return new Promise<T | ResponseError<never>>((resolve, reject) => {
     runtime.timer.setImmediate(() => {
       if (token.isCancellationRequested) {
         resolve(cancelValue());
@@ -55,8 +52,8 @@ export function runSafeAsync<T>(
   });
 }
 
-function cancelValue<E>() {
-  return new ResponseError<E>(
+function cancelValue() {
+  return new ResponseError<never>(
     LSPErrorCodes.RequestCancelled,
     "Request cancelled",
   );

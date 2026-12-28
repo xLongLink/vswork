@@ -25,20 +25,28 @@ export function fetchDataProviders(
   return Promise.all(providers);
 }
 
-function parseCSSData(source: string): ICSSDataProvider {
-  let rawData: any;
+function entries(value: unknown): { name: string }[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (item: unknown): item is { name: string } =>
+          typeof item === "object" &&
+          item !== null &&
+          "name" in item &&
+          typeof item.name === "string",
+      )
+    : [];
+}
 
-  try {
-    rawData = JSON.parse(source);
-  } catch {
+function parseCSSData(source: string): ICSSDataProvider {
+  const data: unknown = JSON.parse(source);
+  if (!data || typeof data !== "object") {
     return newCSSDataProvider({ version: 1 });
   }
-
   return newCSSDataProvider({
-    version: rawData.version || 1,
-    properties: rawData.properties || [],
-    atDirectives: rawData.atDirectives || [],
-    pseudoClasses: rawData.pseudoClasses || [],
-    pseudoElements: rawData.pseudoElements || [],
+    version: "version" in data && data.version === 1.1 ? 1.1 : 1,
+    properties: entries("properties" in data && data.properties),
+    atDirectives: entries("atDirectives" in data && data.atDirectives),
+    pseudoClasses: entries("pseudoClasses" in data && data.pseudoClasses),
+    pseudoElements: entries("pseudoElements" in data && data.pseudoElements),
   });
 }

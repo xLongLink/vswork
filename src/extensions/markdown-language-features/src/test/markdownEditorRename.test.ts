@@ -43,13 +43,13 @@ suite("Markdown editor rename", () => {
     edit.replace(document.uri, prepared.range, "Renamed");
     let applications = 0;
     const api: MarkdownRenameApi = {
-      prepare: async (uri, position) => {
+      prepare: (uri, position) => {
         calls.push({ uri, position });
-        return prepared;
+        return Promise.resolve(prepared);
       },
-      rename: async (uri, position, name) => {
+      rename: (uri, position, name) => {
         calls.push({ uri, position, name });
-        return edit;
+        return Promise.resolve(edit);
       },
       apply: async (changes) => {
         applications++;
@@ -138,14 +138,16 @@ suite("Markdown editor rename", () => {
   });
 
   test("rejects unsupported symbols and prepare provider errors", async () => {
-    const unsupported = await setup({ prepare: async () => undefined });
+    const unsupported = await setup({
+      prepare: () => Promise.resolve(undefined),
+    });
     await assert.rejects(
       unsupported.rename.prepare(request),
       /cannot be renamed/,
     );
     const failed = await setup({
-      prepare: async () => {
-        throw new Error("Provider rejected preparation");
+      prepare: () => {
+        return Promise.reject(new Error("Provider rejected preparation"));
       },
     });
     await assert.rejects(
@@ -178,14 +180,17 @@ suite("Markdown editor rename", () => {
       async (test: Awaited<ReturnType<typeof setup>>) => {
         await vscode.workspace.applyEdit(test.edit);
       },
-      async (test: Awaited<ReturnType<typeof setup>>) => {
+      (test: Awaited<ReturnType<typeof setup>>) => {
         test.text.change();
+        return Promise.resolve();
       },
-      async (test: Awaited<ReturnType<typeof setup>>) => {
+      (test: Awaited<ReturnType<typeof setup>>) => {
         test.state.active = false;
+        return Promise.resolve();
       },
-      async (test: Awaited<ReturnType<typeof setup>>) => {
+      (test: Awaited<ReturnType<typeof setup>>) => {
         test.rename.cancel();
+        return Promise.resolve();
       },
     ]) {
       const test = await setup();
@@ -282,13 +287,13 @@ suite("Markdown editor rename", () => {
   test("surfaces provider errors and workspace rejection, allowing retry", async () => {
     let attempt = 0;
     const test = await setup({
-      rename: async () => {
+      rename: () => {
         if (++attempt === 1) {
-          throw new Error("Provider rejected name");
+          return Promise.reject(new Error("Provider rejected name"));
         }
-        return test.edit;
+        return Promise.resolve(test.edit);
       },
-      apply: async () => false,
+      apply: () => Promise.resolve(false),
     });
     await test.rename.prepare(request);
     await assert.rejects(
@@ -317,7 +322,7 @@ suite("Markdown editor rename", () => {
       const edit = new vscode.WorkspaceEdit();
       edit.renameFile(before, after);
       assert.strictEqual(edit.size, 0);
-      const test = await setup({ rename: async () => edit });
+      const test = await setup({ rename: () => Promise.resolve(edit) });
       await test.rename.prepare(request);
       await test.rename.rename({ requestId: 1, newName: "after" });
       assert.deepStrictEqual(await vscode.workspace.fs.readDirectory(root), [
@@ -334,7 +339,7 @@ suite("Markdown editor rename", () => {
   });
 
   test("rejects missing edits, missing preparation, and invalid names", async () => {
-    const test = await setup({ rename: async () => undefined });
+    const test = await setup({ rename: () => Promise.resolve(undefined) });
     await assert.rejects(
       test.rename.rename({ requestId: 1, newName: "Name" }),
       /Start rename again/,

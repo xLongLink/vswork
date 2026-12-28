@@ -103,7 +103,7 @@ export class MarkdownPreviewConfiguration {
 
   public isEqualTo(otherConfig: MarkdownPreviewConfiguration) {
     for (const key in this) {
-      if (this.hasOwnProperty(key) && key !== "styles") {
+      if (Object.hasOwn(this, key) && key !== "styles") {
         if (this[key] !== otherConfig[key]) {
           return false;
         }
@@ -113,7 +113,7 @@ export class MarkdownPreviewConfiguration {
     return equals(this.styles, otherConfig.styles);
   }
 
-  readonly [key: string]: any;
+  readonly [key: string]: unknown;
 }
 
 export class MarkdownPreviewConfigurationManager {

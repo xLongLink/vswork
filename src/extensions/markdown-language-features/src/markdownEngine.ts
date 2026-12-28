@@ -191,7 +191,7 @@ export class MarkdownItEngine implements IMdParser {
 
     this.#logger.trace(
       "MarkdownItEngine",
-      `tokenizeDocument - ${document.uri}`,
+      `tokenizeDocument - ${document.uri.toString()}`,
     );
     const tokens = this.#tokenizeString(document.getText(), engine);
     this.#tokenCache.update(document, config, tokens);
@@ -319,7 +319,7 @@ export class MarkdownItEngine implements IMdParser {
   }
 
   #addLinkNormalizer(md: MarkdownIt): void {
-    const normalizeLink = md.normalizeLink;
+    const normalizeLink = md.normalizeLink.bind(md);
     md.normalizeLink = (link: string) => {
       try {
         // Normalize VS Code schemes to target the current version
@@ -341,7 +341,7 @@ export class MarkdownItEngine implements IMdParser {
   }
 
   #addLinkValidator(md: MarkdownIt): void {
-    const validateLink = md.validateLink;
+    const validateLink = md.validateLink.bind(md);
     md.validateLink = (link: string) => {
       return (
         validateLink(link) ||
@@ -477,7 +477,9 @@ async function getMarkdownOptions(
             language: lang,
             ignoreIllegals: true,
           }).value;
-        } catch {}
+        } catch {
+          // Fall back to escaped text.
+        }
       }
       return md().utils.escapeHtml(str);
     },

@@ -18,7 +18,9 @@ suite("Markdown editor outline navigation", () => {
     disposables
       .splice(0)
       .reverse()
-      .forEach((item) => item.dispose()),
+      .forEach((item) => {
+        item.dispose();
+      }),
   );
 
   function token(): vscode.CancellationToken {
@@ -43,14 +45,16 @@ suite("Markdown editor outline navigation", () => {
     const revealed: Parameters<MarkdownEditorRenderer["revealRange"]>[0][] = [];
     const restored: MarkdownNavigationState[] = [];
     const renderer = {
-      captureNavigationState: async () => state,
-      revealRange: async (
+      captureNavigationState: () => Promise.resolve(state),
+      revealRange: (
         request: Parameters<MarkdownEditorRenderer["revealRange"]>[0],
       ) => {
         revealed.push(request);
+        return Promise.resolve();
       },
-      restoreNavigationState: async (request: MarkdownNavigationState) => {
+      restoreNavigationState: (request: MarkdownNavigationState) => {
         restored.push(request);
+        return Promise.resolve();
       },
     };
     const navigation = new MarkdownEditorNavigation(
@@ -107,8 +111,9 @@ suite("Markdown editor outline navigation", () => {
       test.text,
       () => ({
         ...test.renderer,
-        revealRange: async (request) => {
+        revealRange: (request) => {
           otherRevealed.push(request);
+          return Promise.resolve();
         },
       }),
       async () => {},

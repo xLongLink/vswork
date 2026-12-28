@@ -6,13 +6,28 @@ import { ParseError, renderToString, type KatexOptions } from "katex";
 import type * as markdownIt from "markdown-it";
 import type { RendererContext } from "vscode-notebook-renderer";
 
+declare function require(
+  path: "@vscode/markdown-it-katex",
+): typeof import("@vscode/markdown-it-katex");
+
+function isMarkdownRenderer(renderer: unknown): renderer is {
+  extendMarkdownIt(plugin: (md: markdownIt.MarkdownIt) => void): void;
+} {
+  return (
+    !!renderer &&
+    typeof renderer === "object" &&
+    "extendMarkdownIt" in renderer &&
+    typeof renderer.extendMarkdownIt === "function"
+  );
+}
+
 const styleHref = import.meta.url.replace(/katex.js$/, "katex.min.css");
 
 export async function activate(ctx: RendererContext<void>) {
-  const markdownItRenderer = (await ctx.getRenderer(
+  const markdownItRenderer = await ctx.getRenderer(
     "vscode.markdown-it-renderer",
-  )) as undefined | any;
-  if (!markdownItRenderer) {
+  );
+  if (!isMarkdownRenderer(markdownItRenderer)) {
     throw new Error(`Could not load 'vscode.markdown-it-renderer'`);
   }
 
@@ -58,15 +73,15 @@ export async function activate(ctx: RendererContext<void>) {
   markdownItRenderer.extendMarkdownIt((md: markdownIt.MarkdownIt) => {
     md.use(katex, katexOptions);
 
-    const renderMarkdown = md.render;
-    md.render = function (source, env) {
+    const renderMarkdown = md.render.bind(md);
+    md.render = function (source, env?: { outputItem?: { mime?: string } }) {
       if (env?.outputItem?.mime === "text/latex") {
         const math = renderBareLatex(source.trim(), katexOptions);
         if (math !== undefined) {
           return math;
         }
       }
-      return renderMarkdown.call(this, source, env);
+      return renderMarkdown(source, env);
     };
   });
 }

@@ -11,6 +11,11 @@ import {
   RequestOptions,
 } from "./schemaRequestTestUtils";
 
+function errorCode(error: unknown) {
+  assert.ok(error && typeof error === "object" && "code" in error);
+  return error.code;
+}
+
 const disguisedHost =
   "https://attacker.example%5Cfake.trusted.example/schema.json";
 const encodedSeparators = ["%252F", "%252f"];
@@ -158,10 +163,9 @@ for (const transport of ["browser", "node"] as const) {
       await withClient(
         { trustedDomains: { "https://*.trusted.example": true } },
         async (client) => {
-          const result = await client.request(disguisedHost).then(
-            () => undefined,
-            (error) => error.code,
-          );
+          const result = await client
+            .request(disguisedHost)
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             { error: result, requests: client.requests },
             { error: 2, requests: [] },
@@ -174,10 +178,9 @@ for (const transport of ["browser", "node"] as const) {
       await withClient(
         { trustedDomains: { "https://attacker.example": false, "*": true } },
         async (client) => {
-          const result = await client.request(disguisedHost).then(
-            () => undefined,
-            (error) => error.code,
-          );
+          const result = await client
+            .request(disguisedHost)
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             { error: result, requests: client.requests },
             { error: 2, requests: [] },
@@ -192,10 +195,9 @@ for (const transport of ["browser", "node"] as const) {
           { trustedDomains: { "https://api.trusted.example/schemas/": true } },
           async (client) => {
             const url = `https://api.trusted.example/schemas${separator}..${separator}private/schema.json`;
-            const error = await client.request(url).then(
-              () => undefined,
-              (error) => error.code,
-            );
+            const error = await client
+              .request(url)
+              .then(() => undefined, errorCode);
             assert.deepStrictEqual(
               { error, requests: client.requests },
               { error: 2, requests: [] },
@@ -328,10 +330,7 @@ for (const transport of ["browser", "node"] as const) {
         async (client) => {
           const result = await client
             .request("https://api.trusted.example/private/schema.json")
-            .then(
-              () => undefined,
-              (error) => error.code,
-            );
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             { error: result, requests: client.requests },
             { error: 2, requests: [] },
@@ -344,10 +343,9 @@ for (const transport of ["browser", "node"] as const) {
       await withClient(
         { trustedDomains: { "*": true }, downloadEnabled: false },
         async (client) => {
-          const result = await client.request(disguisedHost).then(
-            () => undefined,
-            (error) => error.code,
-          );
+          const result = await client
+            .request(disguisedHost)
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             {
               error: result,
@@ -364,10 +362,9 @@ for (const transport of ["browser", "node"] as const) {
       await withClient(
         { trustedDomains: { "*": true }, workspaceTrusted: false },
         async (client) => {
-          const result = await client.request(disguisedHost).then(
-            () => undefined,
-            (error) => error.code,
-          );
+          const result = await client
+            .request(disguisedHost)
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             {
               error: result,
@@ -392,10 +389,7 @@ for (const transport of ["browser", "node"] as const) {
           ];
           const untitledError = await client
             .request("untitled:Untitled-1")
-            .then(
-              () => undefined,
-              (error) => error.code,
-            );
+            .then(() => undefined, errorCode);
           assert.deepStrictEqual(
             {
               contents,
@@ -448,7 +442,13 @@ suite("JSON schema cache invalidation", () => {
       assert.deepStrictEqual(
         {
           contents: [initial, cachedAlias, cachedCanonical, refreshed].map(
-            (content) => JSON.parse(content).title,
+            (content) => {
+              const schema: unknown = JSON.parse(content);
+              assert.ok(
+                schema && typeof schema === "object" && "title" in schema,
+              );
+              return schema.title;
+            },
           ),
           requestsBeforeClear,
           requestUrls: client.requests.map((request) => request.url),

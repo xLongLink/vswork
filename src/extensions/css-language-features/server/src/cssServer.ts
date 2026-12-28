@@ -43,11 +43,9 @@ import { getDocumentContext } from "./utils/documentContext.js";
 import { fetchDataProviders } from "./customData.js";
 import { RequestService, getRequestService } from "./requests.js";
 
-namespace CustomDataChangedNotification {
-  export const type: NotificationType<string[]> = new NotificationType(
-    "css/customDataChanged",
-  );
-}
+const CustomDataChangedNotification = new NotificationType<string[]>(
+  "css/customDataChanged",
+);
 
 export interface Settings {
   css: LanguageSettings;
@@ -59,16 +57,20 @@ export interface RuntimeEnvironment {
   readonly file?: RequestService;
   readonly http?: RequestService;
   readonly timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
+    setImmediate<Args extends unknown[]>(
+      callback: (...args: Args) => void,
+      ...args: Args
     ): Disposable;
-    setTimeout(
-      callback: (...args: any[]) => void,
+    setTimeout<Args extends unknown[]>(
+      callback: (...args: Args) => void,
       ms: number,
-      ...args: any[]
+      ...args: Args
     ): Disposable;
   };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 export function startServer(
@@ -96,13 +98,13 @@ export function startServer(
   let workspaceFolders: WorkspaceFolder[];
   let formatterMaxNumberOfEdits = Number.MAX_VALUE;
 
-  let dataProvidersReady: Promise<any> = Promise.resolve();
+  let dataProvidersReady: Promise<void> = Promise.resolve();
 
   let diagnosticsSupport: DiagnosticsSupport | undefined;
 
   const languageServices: { [id: string]: LanguageService } = {};
 
-  const notReady = () => Promise.reject("Not Ready");
+  const notReady = () => Promise.reject(new Error("Not Ready"));
   let requestService: RequestService = {
     getContent: notReady,
     stat: notReady,
@@ -112,7 +114,17 @@ export function startServer(
   // After the server has started the client sends an initialize request. The server receives
   // in the passed params the rootPath of the workspace plus the client capabilities.
   connection.onInitialize((params: InitializeParams): InitializeResult => {
-    const initializationOptions = params.initializationOptions || {};
+    const options: unknown = params.initializationOptions;
+    const initializationOptions = isRecord(options) ? options : {};
+    const protocols = initializationOptions.handledSchemas;
+    const handledProtocols =
+      Array.isArray(protocols) &&
+      protocols.every((protocol: unknown) => typeof protocol === "string")
+        ? protocols
+        : undefined;
+    const custom = initializationOptions.customCapabilities;
+    const formatting = isRecord(custom) ? custom.rangeFormatting : undefined;
+    const editLimit = isRecord(formatting) ? formatting.editLimit : undefined;
 
     if (!Array.isArray(params.workspaceFolders)) {
       workspaceFolders = [];
@@ -127,38 +139,21 @@ export function startServer(
     }
 
     requestService = getRequestService(
-      initializationOptions?.handledSchemas || ["file"],
+      handledProtocols ?? ["file"],
       connection,
       runtime,
     );
 
-    function getClientCapability<T>(name: string, def: T) {
-      const keys = name.split(".");
-      let c: any = params.capabilities;
-      for (let i = 0; c && i < keys.length; i++) {
-        if (!c.hasOwnProperty(keys[i])) {
-          return def;
-        }
-        c = c[keys[i]];
-      }
-      return c;
-    }
-    const snippetSupport = !!getClientCapability(
-      "textDocument.completion.completionItem.snippetSupport",
-      false,
-    );
-    scopedSettingsSupport = !!getClientCapability(
-      "workspace.configuration",
-      false,
-    );
-    foldingRangeLimit = getClientCapability(
-      "textDocument.foldingRange.rangeLimit",
-      Number.MAX_VALUE,
-    );
+    const { textDocument } = params.capabilities;
+    const snippetSupport =
+      textDocument?.completion?.completionItem?.snippetSupport ?? false;
+    scopedSettingsSupport =
+      params.capabilities.workspace?.configuration ?? false;
+    foldingRangeLimit =
+      textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
 
     formatterMaxNumberOfEdits =
-      initializationOptions?.customCapabilities?.rangeFormatting?.editLimit ||
-      Number.MAX_VALUE;
+      (typeof editLimit === "number" && editLimit) || Number.MAX_VALUE;
 
     languageServices.css = getCSSLanguageService({
       fileSystemProvider: requestService,
@@ -173,10 +168,7 @@ export function startServer(
       clientCapabilities: params.capabilities,
     });
 
-    const supportsDiagnosticPull = getClientCapability(
-      "textDocument.diagnostic",
-      undefined,
-    );
+    const supportsDiagnosticPull = textDocument?.diagnostic;
     if (supportsDiagnosticPull === undefined) {
       diagnosticsSupport = registerDiagnosticsPushSupport(
         documents,
@@ -219,9 +211,9 @@ export function startServer(
         workspaceDiagnostics: false,
       },
       documentRangeFormattingProvider:
-        initializationOptions?.provideFormatter === true,
+        initializationOptions.provideFormatter === true,
       documentFormattingProvider:
-        initializationOptions?.provideFormatter === true,
+        initializationOptions.provideFormatter === true,
     };
     return { capabilities };
   });
@@ -614,11 +606,11 @@ export function startServer(
     );
   });
 
-  async function onFormat(
+  function onFormat(
     textDocument: TextDocumentIdentifier,
     range: Range | undefined,
     options: FormattingOptions,
-  ): Promise<TextEdit[]> {
+  ): TextEdit[] {
     const document = documents.get(textDocument.uri);
     if (document) {
       const edits = getLanguageService(document).format(
@@ -661,10 +653,7 @@ export function startServer(
     );
   });
 
-  connection.onNotification(
-    CustomDataChangedNotification.type,
-    updateDataProviders,
-  );
+  connection.onNotification(CustomDataChangedNotification, updateDataProviders);
 
   // Listen on the connection
   connection.listen();

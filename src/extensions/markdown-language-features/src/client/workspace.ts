@@ -30,7 +30,7 @@ export class VsCodeMdWorkspace extends Disposable {
     );
 
     this._register(
-      this.#watcher.onDidChange(async (resource) => {
+      this.#watcher.onDidChange((resource) => {
         this.#documentCache.delete(resource);
       }),
     );

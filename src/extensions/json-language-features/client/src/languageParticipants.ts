@@ -3,22 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getContributions } from "./utils/contributions";
 import { Event, EventEmitter, extensions } from "vscode";
-
-/**
- * JSON language participant contribution.
- */
-interface LanguageParticipantContribution {
-  /**
-   * The id of the language which participates with the JSON language server.
-   */
-  languageId: string;
-  /**
-   * true if the language allows comments and false otherwise.
-   * TODO: implement server side setting
-   */
-  comments?: boolean;
-}
 
 export interface LanguageParticipants {
   readonly onDidChange: Event<void>;
@@ -46,16 +32,15 @@ export function getLanguageParticipants(): LanguageParticipants {
     comments.add("snippets");
 
     for (const extension of extensions.allAcrossExtensionHosts) {
-      const jsonLanguageParticipants = extension.packageJSON?.contributes
-        ?.jsonLanguageParticipants as LanguageParticipantContribution[];
-      if (Array.isArray(jsonLanguageParticipants)) {
-        for (const jsonLanguageParticipant of jsonLanguageParticipants) {
-          const languageId = jsonLanguageParticipant.languageId;
-          if (typeof languageId === "string") {
-            languages.add(languageId);
-            if (jsonLanguageParticipant.comments === true) {
-              comments.add(languageId);
-            }
+      for (const jsonLanguageParticipant of getContributions(
+        extension.packageJSON,
+        "jsonLanguageParticipants",
+      )) {
+        const languageId = jsonLanguageParticipant.languageId;
+        if (typeof languageId === "string") {
+          languages.add(languageId);
+          if (jsonLanguageParticipant.comments === true) {
+            comments.add(languageId);
           }
         }
       }
@@ -83,7 +68,9 @@ export function getLanguageParticipants(): LanguageParticipants {
     useComments(languageId: string) {
       return comments.has(languageId);
     },
-    dispose: () => changeListener.dispose(),
+    dispose: () => {
+      changeListener.dispose();
+    },
   };
 }
 

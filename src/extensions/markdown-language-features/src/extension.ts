@@ -14,7 +14,10 @@ import { activateShared } from "./extension.shared";
 export { deactivate } from "./extension.shared";
 import { VsCodeOutputLogger } from "./logging";
 import { IMdParser, MarkdownItEngine } from "./markdownEngine";
-import { getMarkdownExtensionContributions } from "./markdownExtensions";
+import {
+  getExtensionManifest,
+  getMarkdownExtensionContributions,
+} from "./markdownExtensions";
 import { githubSlugifier } from "./slugify";
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -35,7 +38,11 @@ function startServer(
   context: vscode.ExtensionContext,
   parser: IMdParser,
 ): Promise<MdLanguageClient> {
-  const isDebugBuild = context.extension.packageJSON.main.includes("/out/");
+  const { main } = getExtensionManifest(context.extension);
+  if (typeof main !== "string") {
+    throw new TypeError("Missing Markdown extension entry point");
+  }
+  const isDebugBuild = main.includes("/out/");
 
   // The unbundled server is resolved like an import: the bun workspace usually installs it in a
   // parent node_modules folder rather than in this extension's.
