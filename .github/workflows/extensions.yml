@@ -47,7 +47,7 @@ jobs:
           echo "EXTENSIONS=$(printf '%s\n' "${extensions[@]}" | sort -u | paste -sd,)" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup
       - run: bun run transpile-client
-      - run: bun run build-fast-extensions ${EXTENSIONS:+--check-extensions "$EXTENSIONS"}
+      - run: bun run --cwd src/extensions build ${EXTENSIONS:+--check-extensions "$EXTENSIONS"}
       - run: bun run electron
       - name: Run extension host suites
         env:

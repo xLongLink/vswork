@@ -72,6 +72,11 @@ jobs:
       component: ${{ needs.changes.outputs.electron }}
       mode: electron
 
+  distributions:
+    needs: changes
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/distributions.yml
+
   core:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'core')
@@ -145,7 +150,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [changes, quality, electron, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    needs: [changes, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

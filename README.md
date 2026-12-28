@@ -107,6 +107,11 @@ The [workspace resolver](build/shared/layout.ts) follows production dependencies
 The [CI selector](build/shared/affected.ts) follows dependencies in reverse to test affected consumers.
 Shared changes trigger all component workflows.
 
+For Node and Electron workspaces, `ci` checks types and runs isolated Node tests.
+Run `bun run transpile-client` once before `bun run --cwd src/editor ci:electron`.
+The [component workflow](.github/workflows/component.yml) shares that assembly across selected Electron suites.
+Scheduled builds also verify native installers, Chromium tests, both server packages, and Docker.
+
 Run `bun run format:check` and `bun run lint` to check the full repository.
 CI publishes legacy warnings in `lint-report` and rejects warnings on added lines.
 The distribution scripts, web client
