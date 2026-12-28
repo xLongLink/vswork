@@ -4,13 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok, strictEqual } from "assert";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { OperatingSystem } from "@vswork/core/common/platform.js";
 import { arch } from "@vswork/core/common/process.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IFileService } from "../../../src/files/common/files.js";
+import {
+  IFileService,
+  type IFileStatWithMetadata,
+} from "../../../src/files/common/files.js";
 import { TestInstantiationService } from "../../instantiation/common/instantiationServiceMock.js";
 import { ILogService, NullLogService } from "../../../src/log/common/log.js";
 import { AgentNetworkDomainSettingId } from "../../../src/networkFilter/common/settings.js";
@@ -30,6 +34,24 @@ import {
   TerminalSandboxPrerequisiteCheck,
   TerminalSandboxPreCheckRemediation,
 } from "../../../src/sandbox/common/terminalSandboxService.js";
+
+import type { ITerminalSandboxRuntimeConfig } from "../../../src/sandbox/common/terminalSandbox.js";
+
+interface SandboxConfig {
+  filesystem: Required<
+    NonNullable<ITerminalSandboxRuntimeConfig["filesystem"]>
+  >;
+  network: ITerminalSandboxResolvedNetworkDomains & {
+    allowAllUnixSockets?: boolean;
+    enabled?: boolean;
+  };
+  allowPty?: boolean;
+  enableWeakerNestedSandbox?: boolean;
+}
+
+function parseConfig(content: string): SandboxConfig {
+  return JSON.parse(content) as SandboxConfig;
+}
 
 suite("TerminalSandboxEngine", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -54,12 +76,14 @@ suite("TerminalSandboxEngine", () => {
       this._realpaths.set(path, realpath);
     }
 
-    async realpath(uri: URI): Promise<URI | undefined> {
+    realpath(uri: URI): Promise<URI | undefined> {
       const realpath = this._realpaths.get(uri.path);
-      return realpath ? uri.with({ path: realpath }) : undefined;
+      return Promise.resolve(
+        realpath ? uri.with({ path: realpath }) : undefined,
+      );
     }
 
-    async createFile(uri: URI, content: VSBuffer): Promise<any> {
+    createFile(uri: URI, content: VSBuffer): Promise<IFileStatWithMetadata> {
       createFileCount++;
       const contentString = content.toString();
       createdFiles.set(uri.path, contentString);
@@ -67,13 +91,15 @@ suite("TerminalSandboxEngine", () => {
       if (/^\/[a-zA-Z]:/.test(uri.path)) {
         createdFiles.set(uri.path.slice(1).replace(/\//g, "\\"), contentString);
       }
-      return {};
+      return Promise.resolve(new (mock<IFileStatWithMetadata>())());
     }
-    async createFolder(uri: URI): Promise<any> {
+    createFolder(uri: URI): Promise<IFileStatWithMetadata> {
       createdFolders.push(uri.path);
-      return {};
+      return Promise.resolve(new (mock<IFileStatWithMetadata>())());
     }
-    async del(_uri: URI): Promise<void> {}
+    del(_uri: URI): Promise<void> {
+      return Promise.resolve();
+    }
   }
 
   function createHost(
@@ -168,7 +194,7 @@ suite("TerminalSandboxEngine", () => {
       setSandboxSetting(AgentSandboxSettingId.AgentSandboxEnabled, enabled);
       setSandboxSetting(AgentSandboxSettingId.AgentSandboxAllowNetwork, true);
       const host = createHost({
-        getOS: async () => OperatingSystem.Windows,
+        getOS: () => Promise.resolve(OperatingSystem.Windows),
         getRuntimeInfo: () => {
           return Promise.reject(
             new Error("Windows must not resolve a sandbox runtime"),
@@ -279,7 +305,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(config.allowPty, true);
   });
@@ -291,7 +317,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(
       Object.prototype.hasOwnProperty.call(config, "allowPty"),
@@ -311,7 +337,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     deepStrictEqual(
       {
@@ -348,7 +374,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath);
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     deepStrictEqual(
       {
@@ -386,7 +412,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(config.allowPty, false);
   });
@@ -405,7 +431,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     deepStrictEqual(config.network, {
       allowedDomains: [],
@@ -451,8 +477,7 @@ suite("TerminalSandboxEngine", () => {
       const wrapped = await engine.wrapCommand("node ./script.js");
       const configPath = await engine.getSandboxConfigPath();
       ok(configPath);
-      const config: { network: ITerminalSandboxResolvedNetworkDomains } =
-        JSON.parse(createdFiles.get(configPath)!);
+      const config = parseConfig(createdFiles.get(configPath)!);
 
       deepStrictEqual(
         {
@@ -534,8 +559,7 @@ suite("TerminalSandboxEngine", () => {
       const wrapped = await engine.wrapCommand("echo offline");
       const configPath = await engine.getSandboxConfigPath();
       ok(configPath);
-      const config: { network: ITerminalSandboxResolvedNetworkDomains } =
-        JSON.parse(createdFiles.get(configPath)!);
+      const config = parseConfig(createdFiles.get(configPath)!);
 
       deepStrictEqual(
         {
@@ -571,15 +595,13 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath);
-    const invalidConfig: { network: ITerminalSandboxResolvedNetworkDomains } =
-      JSON.parse(createdFiles.get(configPath)!);
+    const invalidConfig = parseConfig(createdFiles.get(configPath)!);
 
     setSandboxSetting(AgentNetworkDomainSettingId.DeniedNetworkDomains, [
       "*.b\u00fccher.example.test",
     ]);
     const wrapped = await engine.wrapCommand("echo offline");
-    const correctedConfig: { network: ITerminalSandboxResolvedNetworkDomains } =
-      JSON.parse(createdFiles.get(configPath)!);
+    const correctedConfig = parseConfig(createdFiles.get(configPath)!);
 
     deepStrictEqual(
       {
@@ -622,7 +644,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const unrestrictedConfig = JSON.parse(createdFiles.get(configPath)!);
+    const unrestrictedConfig = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(wrapped.isSandboxWrapped, true);
     strictEqual(wrapped.requiresAllowNetworkConfirmation, true);
@@ -633,7 +655,7 @@ suite("TerminalSandboxEngine", () => {
     });
 
     await engine.wrapCommand("echo restricted again");
-    const restrictedConfig = JSON.parse(createdFiles.get(configPath)!);
+    const restrictedConfig = parseConfig(createdFiles.get(configPath)!);
     deepStrictEqual(restrictedConfig.network, {
       allowedDomains: [],
       deniedDomains: [],
@@ -659,7 +681,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(wrapped.isSandboxWrapped, true);
     strictEqual(wrapped.requiresAllowNetworkConfirmation, undefined);
@@ -713,7 +735,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
 
     strictEqual(wrapped.isSandboxWrapped, true);
     strictEqual(wrapped.requiresAllowNetworkConfirmation, true);
@@ -797,7 +819,7 @@ suite("TerminalSandboxEngine", () => {
     );
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
     ok(
       config.filesystem.allowWrite.includes("/workspace-b"),
       "Refreshed config should include the new write root",
@@ -823,7 +845,7 @@ suite("TerminalSandboxEngine", () => {
       ok(configPath, "Config path should be defined");
       const tempDirPath = engine.getTempDir()?.path;
       ok(tempDirPath, "Temp dir path should be defined");
-      const config = JSON.parse(createdFiles.get(configPath)!);
+      const config = parseConfig(createdFiles.get(configPath)!);
 
       deepStrictEqual(
         {
@@ -866,7 +888,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
     ok(
       config.filesystem.allowWrite.includes("/workspace-link"),
       "Workspace write root symlink should be preserved",
@@ -941,7 +963,7 @@ suite("TerminalSandboxEngine", () => {
 
     const configPath = await engine.getSandboxConfigPath();
     ok(configPath, "Config path should be defined");
-    const config = JSON.parse(createdFiles.get(configPath)!);
+    const config = parseConfig(createdFiles.get(configPath)!);
     ok(
       config.filesystem.allowWrite.includes("/workspace-plain"),
       "Workspace write root without symlink should be preserved",
@@ -1258,7 +1280,7 @@ suite("TerminalSandboxEngine", () => {
 
     const result = await engine.checkForSandboxingPrereqs();
     const configPath = await engine.getSandboxConfigPath();
-    const config = JSON.parse(createdFiles.get(configPath!)!);
+    const config = parseConfig(createdFiles.get(configPath!)!);
 
     strictEqual(result.failedCheck, undefined);
     strictEqual(config.enableWeakerNestedSandbox, true);
@@ -1281,7 +1303,7 @@ suite("TerminalSandboxEngine", () => {
 
     const beforeRemediation = await engine.checkForSandboxingPrereqs();
     const afterRemediation = await engine.checkForSandboxingPrereqs(true);
-    const config = JSON.parse(
+    const config = parseConfig(
       createdFiles.get(afterRemediation.sandboxConfigPath!)!,
     );
 

@@ -12,7 +12,10 @@ import {
   TestLifecycleService,
   workbenchInstantiationService,
 } from "../../../../browser/workbenchTestServices.js";
-import { TestProductService } from "../../../../common/workbenchTestServices.js";
+import {
+  createFileStat,
+  TestProductService,
+} from "../../../../common/workbenchTestServices.js";
 import {
   TerminalSandboxPrerequisiteCheck,
   TerminalSandboxPreCheckRemediation,
@@ -23,7 +26,10 @@ import {
   ConfigurationTarget,
   IConfigurationService,
 } from "@vswork/platform/configuration/common/configuration.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
+import {
+  IFileService,
+  type IFileStatWithMetadata,
+} from "@vswork/platform/files/common/files.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import {
   ILogService,
@@ -70,6 +76,27 @@ import {
 import { getTerminalSandboxReadAllowListForCommands } from "@vswork/platform/sandbox/common/terminalSandboxReadAllowList.js";
 import { getTerminalSandboxRuntimeConfigurationForCommands } from "@vswork/platform/sandbox/common/terminalSandboxRuntimeConfigurationPerOperation.js";
 
+import type { ITerminalSandboxRuntimeConfig } from "@vswork/platform/sandbox/common/terminalSandbox.js";
+
+interface SandboxConfig {
+  filesystem: Required<
+    NonNullable<ITerminalSandboxRuntimeConfig["filesystem"]>
+  > & {
+    unixSockets?: { enabled: boolean };
+  };
+  network: NonNullable<ITerminalSandboxRuntimeConfig["network"]> & {
+    allowAllUnixSockets?: boolean;
+    allowUnixSockets?: boolean;
+  };
+  allowPty?: boolean;
+  allowUnixSockets?: boolean;
+  networkProxy?: { enabled: boolean; mode?: string };
+}
+
+function parseConfig(content: string): SandboxConfig {
+  return JSON.parse(content) as SandboxConfig;
+}
+
 suite("TerminalSandboxService - network domains", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -88,7 +115,7 @@ suite("TerminalSandboxService - network domains", () => {
   const windowId = 7;
 
   class MockFileService {
-    async createFile(uri: URI, content: VSBuffer): Promise<any> {
+    createFile(uri: URI, content: VSBuffer): Promise<IFileStatWithMetadata> {
       createFileCount++;
       const contentString = content.toString();
       createdFiles.set(uri.path, contentString);
@@ -96,16 +123,17 @@ suite("TerminalSandboxService - network domains", () => {
       if (/^\/[a-zA-Z]:/.test(uri.path)) {
         createdFiles.set(uri.path.slice(1).replace(/\//g, "\\"), contentString);
       }
-      return {};
+      return Promise.resolve(createFileStat(uri));
     }
 
-    async createFolder(uri: URI): Promise<any> {
+    createFolder(uri: URI): Promise<IFileStatWithMetadata> {
       createdFolders.push(uri.path);
-      return {};
+      return Promise.resolve(createFileStat(uri, false, false, true));
     }
 
-    async del(uri: URI): Promise<void> {
+    del(uri: URI): Promise<void> {
       deletedFolders.push(uri.path);
+      return Promise.resolve();
     }
   }
 
@@ -140,10 +168,10 @@ suite("TerminalSandboxService - network domains", () => {
       return this.connection;
     }
 
-    async getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
+    getEnvironment(): Promise<IRemoteAgentEnvironment | null> {
       // Return a Linux environment so the default test expectations are
       // independent of the local OS.
-      return this.remoteEnvironment;
+      return Promise.resolve(this.remoteEnvironment);
     }
   }
 
@@ -437,9 +465,10 @@ suite("TerminalSandboxService - network domains", () => {
       new Emitter<{ exitCode: number | undefined }>(),
     );
     const terminal: ISandboxDependencyInstallTerminal = {
-      sendText: async (command) => {
+      sendText: (command) => {
         sentCommand = command;
         commandFinishedEmitter.fire({ exitCode: 0 });
+        return Promise.resolve();
       },
       focus: () => {},
       capabilities: {
@@ -481,9 +510,9 @@ suite("TerminalSandboxService - network domains", () => {
       dependencyInstallCommand: "sudo pacman -S --needed --noconfirm",
     };
     const channel: IChannel = {
-      call: async <T>(command: string): Promise<T> => {
+      call: <T>(command: string): Promise<T> => {
         strictEqual(command, "checkSandboxDependencies");
-        return remoteStatus as T;
+        return Promise.resolve(remoteStatus as T);
       },
       listen: () => Event.None,
     };
@@ -501,9 +530,10 @@ suite("TerminalSandboxService - network domains", () => {
       new Emitter<{ exitCode: number | undefined }>(),
     );
     const terminal: ISandboxDependencyInstallTerminal = {
-      sendText: async (command) => {
+      sendText: (command) => {
         sentCommand = command;
         commandFinishedEmitter.fire({ exitCode: 0 });
+        return Promise.resolve();
       },
       focus: () => {},
       capabilities: {
@@ -547,9 +577,9 @@ suite("TerminalSandboxService - network domains", () => {
       undefined,
       CancellationToken.None,
       {
-        createTerminal: async () => {
+        createTerminal: () => {
           terminalCreated = true;
-          throw new Error("Unexpected terminal creation");
+          return Promise.reject(new Error("Unexpected terminal creation"));
         },
         focusTerminal: async () => {},
       },
@@ -565,7 +595,7 @@ suite("TerminalSandboxService - network domains", () => {
     );
     const hostCommandFinished = store.add(new Emitter<number | undefined>());
     const terminal: ISandboxDependencyInstallTerminal = {
-      sendText: async () => hostCommandFinished.fire(100),
+      sendText: () => Promise.resolve(hostCommandFinished.fire(100)),
       focus: () => {},
       capabilities: { get: () => undefined, onDidAddCapability: Event.None },
       onDidInputData: Event.None,
@@ -596,9 +626,10 @@ suite("TerminalSandboxService - network domains", () => {
         new Emitter<{ exitCode: number | undefined }>(),
       );
       const terminal: ISandboxDependencyInstallTerminal = {
-        sendText: async (command) => {
+        sendText: (command) => {
           sentCommand = command;
           commandFinishedEmitter.fire({ exitCode: 0 });
+          return Promise.resolve();
         },
         focus: () => {},
         capabilities: {
@@ -680,7 +711,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     deepStrictEqual(config.network, {
       allowedDomains: ["example.com", "*.github.com"],
       deniedDomains: ["blocked.example.com"],
@@ -721,7 +752,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     deepStrictEqual(config.network, {
       allowedDomains: [],
       deniedDomains: [],
@@ -756,7 +787,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     strictEqual(config.allowUnixSockets, true);
     deepStrictEqual(config.networkProxy, {
       enabled: true,
@@ -785,7 +816,7 @@ suite("TerminalSandboxService - network domains", () => {
       );
       const configContent = createdFiles.get(configPath!);
       ok(configContent, "Config file should be rewritten for the command");
-      return JSON.parse(configContent);
+      return parseConfig(configContent);
     }
 
     for (const [command, args] of [
@@ -926,7 +957,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be rewritten for the command");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     strictEqual(
       config.network.allowAllUnixSockets,
       false,
@@ -968,7 +999,7 @@ suite("TerminalSandboxService - network domains", () => {
 
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be rewritten for the Git command");
-    strictEqual(JSON.parse(configContent).network.allowAllUnixSockets, true);
+    strictEqual(parseConfig(configContent).network.allowAllUnixSockets, true);
   });
 
   test("should omit runtime root-level entries when runtime setting is empty", async () => {
@@ -986,7 +1017,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     strictEqual(
       Object.prototype.hasOwnProperty.call(config, "allowUnixSockets"),
       false,
@@ -1018,7 +1049,7 @@ suite("TerminalSandboxService - network domains", () => {
       initialConfigContent,
       "Config file should be created for the initial runtime values",
     );
-    strictEqual(JSON.parse(initialConfigContent).allowUnixSockets, true);
+    strictEqual(parseConfig(initialConfigContent).allowUnixSockets, true);
 
     void configurationService.setUserConfiguration(
       TerminalChatAgentToolsSettingId.AgentSandboxAdvancedRuntime,
@@ -1052,7 +1083,7 @@ suite("TerminalSandboxService - network domains", () => {
       "Config file should be rewritten after runtime setting changes",
     );
 
-    const refreshedConfig = JSON.parse(refreshedConfigContent);
+    const refreshedConfig = parseConfig(refreshedConfigContent);
     strictEqual(refreshedConfig.allowUnixSockets, false);
     deepStrictEqual(refreshedConfig.networkProxy, {
       enabled: true,
@@ -1100,7 +1131,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     deepStrictEqual(config.network, {
       allowedDomains: ["example.com"],
       deniedDomains: [],
@@ -1164,7 +1195,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     ok(
       config.filesystem.denyRead.includes("/home/user"),
       "Sandbox config should deny arbitrary reads from the user home",
@@ -1242,7 +1273,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     const expectedWorkspaceStoragePath = URI.joinPath(
       remoteAgentService.remoteEnvironment.workspaceStorageHome,
       workspaceContextService.getWorkspace().id,
@@ -1279,7 +1310,7 @@ suite("TerminalSandboxService - network domains", () => {
     const nodeConfigContent = createdFiles.get(configPath);
     ok(nodeConfigContent, "Config file should be rewritten for node commands");
 
-    const nodeConfig = JSON.parse(nodeConfigContent);
+    const nodeConfig = parseConfig(nodeConfigContent);
     ok(
       nodeConfig.filesystem.allowRead.includes("/home/user/.nvm/versions"),
       "Node commands should include node-specific read allow-list paths",
@@ -1305,7 +1336,7 @@ suite("TerminalSandboxService - network domains", () => {
     const gitConfigContent = createdFiles.get(configPath);
     ok(gitConfigContent, "Config file should be rewritten for git commands");
 
-    const gitConfig = JSON.parse(gitConfigContent);
+    const gitConfig = parseConfig(gitConfigContent);
     ok(
       gitConfig.filesystem.allowRead.includes("/home/user/.gitconfig"),
       "Git commands should include git-specific read allow-list paths",
@@ -1347,7 +1378,7 @@ suite("TerminalSandboxService - network domains", () => {
       );
       const configContent = createdFiles.get(configPath!);
       ok(configContent, "Config file should be rewritten for the command");
-      return JSON.parse(configContent);
+      return parseConfig(configContent);
     }
 
     for (const [command, args] of [
@@ -1595,7 +1626,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     ok(
       config.filesystem.allowWrite.includes("/home/user/.custom-write"),
       "allowWrite should expand home paths on Linux",
@@ -1670,7 +1701,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     ok(
       config.filesystem.denyRead.includes("/home/user"),
       "Sandbox config should deny arbitrary reads from the user home on macOS",
@@ -1711,7 +1742,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be rewritten for the Git command");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     ok(
       config.filesystem.allowRead.includes("~/.config/gh/config.yml"),
       "Git commands should include the GitHub CLI config on macOS",
@@ -1746,7 +1777,7 @@ suite("TerminalSandboxService - network domains", () => {
     const configContent = createdFiles.get(configPath);
     ok(configContent, "Config file should be created");
 
-    const config = JSON.parse(configContent);
+    const config = parseConfig(configContent);
     ok(
       config.filesystem.allowWrite.includes("~/.custom-write"),
       "allowWrite should preserve unexpanded home paths on macOS",
@@ -1821,7 +1852,7 @@ suite("TerminalSandboxService - network domains", () => {
       "Config file should be created for the initial workspace folders",
     );
 
-    const initialConfig = JSON.parse(initialConfigContent);
+    const initialConfig = parseConfig(initialConfigContent);
     ok(
       initialConfig.filesystem.allowWrite.includes("/workspace-one"),
       "Initial config should include the original workspace folder",
@@ -1858,7 +1889,7 @@ suite("TerminalSandboxService - network domains", () => {
       "Config file should be rewritten after workspace folders change",
     );
 
-    const refreshedConfig = JSON.parse(refreshedConfigContent);
+    const refreshedConfig = parseConfig(refreshedConfigContent);
     ok(
       refreshedConfig.filesystem.allowWrite.includes("/workspace-two"),
       "Refreshed config should include the updated workspace folder",
