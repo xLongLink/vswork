@@ -1002,7 +1002,9 @@ suite("git smoke test", function () {
         },
       );
     } finally {
-      listeners.forEach((l) => l.dispose());
+      listeners.forEach((l) => {
+        l.dispose();
+      });
       const repository = model.getRepository(repositoryPath);
       if (repository) {
         model.close(repository);
@@ -1145,7 +1147,9 @@ suite("git smoke test", function () {
 
     try {
       await repository.merge("test");
-    } catch {}
+    } catch {
+      /* Expected merge conflict. */
+    }
 
     assert.strictEqual(repository.state.mergeChanges.length, 1);
     assert.strictEqual(

@@ -9,17 +9,17 @@ import { ApiRepository, ApiImpl } from "./api1";
 import { Event, EventEmitter } from "vscode";
 import { CloneManager } from "../cloneManager";
 
-function deprecated(
+function deprecated<T extends unknown[], R>(
   _target: unknown,
   key: string | symbol,
-  descriptor: PropertyDescriptor,
+  descriptor: TypedPropertyDescriptor<(...args: T) => R>,
 ): void {
   if (typeof descriptor.value !== "function") {
     throw new Error("not supported");
   }
 
   const original = descriptor.value;
-  descriptor.value = function (this: unknown, ...args: unknown[]) {
+  descriptor.value = function (this: unknown, ...args: T) {
     console.warn(`Git extension API method '${String(key)}' is deprecated.`);
     return original.apply(this, args);
   };
@@ -65,22 +65,24 @@ export class GitExtensionImpl implements GitExtension {
   }
 
   @deprecated
-  async getGitPath(): Promise<string> {
+  getGitPath(): Promise<string> {
     if (!this._model) {
-      throw new Error("Git model not found");
+      return Promise.reject(new Error("Git model not found"));
     }
 
-    return this._model.git.path;
+    return Promise.resolve(this._model.git.path);
   }
 
   @deprecated
-  async getRepositories(): Promise<Repository[]> {
+  getRepositories(): Promise<Repository[]> {
     if (!this._model) {
-      throw new Error("Git model not found");
+      return Promise.reject(new Error("Git model not found"));
     }
 
-    return this._model.repositories.map(
-      (repository) => new ApiRepository(repository),
+    return Promise.resolve(
+      this._model.repositories.map(
+        (repository) => new ApiRepository(repository),
+      ),
     );
   }
 

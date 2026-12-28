@@ -24,9 +24,9 @@ suite("git ignore decorations", () => {
     checkedPaths = [];
     repository = {
       root,
-      checkIgnore: async (paths: string[]) => {
+      checkIgnore: (paths: string[]) => {
         checkedPaths.push(paths);
-        return new Set(paths);
+        return Promise.resolve(new Set(paths));
       },
     } satisfies Pick<Repository, "root" | "checkIgnore"> as Repository;
     const onDidOpenRepository = new EventEmitter<Repository>();

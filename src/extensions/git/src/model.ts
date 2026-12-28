@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { GitError } from "./git";
 import {
   workspace,
   WorkspaceFoldersChangeEvent,
@@ -12,8 +13,6 @@ import {
   EventEmitter,
   QuickPickItem,
   Disposable,
-  SourceControl,
-  SourceControlResourceGroup,
   TextEditor,
   Memento,
   commands,
@@ -439,33 +438,33 @@ export class Model
     this._unsafeRepositoriesManager = new UnsafeRepositoriesManager();
 
     workspace.onDidChangeWorkspaceFolders(
-      this.onDidChangeWorkspaceFolders,
-      this,
+      this.onDidChangeWorkspaceFolders.bind(this),
+      undefined,
       this.disposables,
     );
     workspace.onDidChangeWorkspaceFolderLocations(
-      this.onDidChangeWorkspaceFolderLocations,
-      this,
+      this.onDidChangeWorkspaceFolderLocations.bind(this),
+      undefined,
       this.disposables,
     );
     workspace.onDidChangeWorkspaceTrustedFolders(
-      this.onDidChangeWorkspaceTrustedFolders,
-      this,
+      this.onDidChangeWorkspaceTrustedFolders.bind(this),
+      undefined,
       this.disposables,
     );
     window.onDidChangeVisibleTextEditors(
-      this.onDidChangeVisibleTextEditors,
-      this,
+      this.onDidChangeVisibleTextEditors.bind(this),
+      undefined,
       this.disposables,
     );
     window.onDidChangeActiveTextEditor(
-      this.onDidChangeActiveTextEditor,
-      this,
+      this.onDidChangeActiveTextEditor.bind(this),
+      undefined,
       this.disposables,
     );
     workspace.onDidChangeConfiguration(
-      this.onDidChangeConfiguration,
-      this,
+      this.onDidChangeConfiguration.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -485,8 +484,8 @@ export class Model
       (uri) => !this.getRepository(uri),
     );
     onPossibleGitRepositoryChange(
-      this.onPossibleGitRepositoryChange,
-      this,
+      this.onPossibleGitRepositoryChange.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -793,7 +792,9 @@ export class Model
             ),
         );
 
-      openRepositoriesToDispose.forEach((r) => r.dispose());
+      openRepositoriesToDispose.forEach((r) => {
+        r.dispose();
+      });
       this.logger.trace(
         `[Model][onDidChangeWorkspaceFolders] Workspace folders: [${possibleRepositoryFolders.map((p) => p.uri.fsPath).join(", ")}]`,
       );
@@ -1254,7 +1255,7 @@ export class Model
       // Handle unsafe repository
       const unsafeRepositoryMatch =
         /^fatal: detected dubious ownership in repository at '([^']+)'[\s\S]*git config --global --add safe\.directory '?([^'\n]+)'?$/m.exec(
-          err.stderr,
+          err instanceof GitError ? (err.stderr ?? "") : "",
         );
       if (unsafeRepositoryMatch && unsafeRepositoryMatch.length === 3) {
         return {
@@ -1320,13 +1321,13 @@ export class Model
       repository.onDidChangeState,
       (state) => state === RepositoryState.Disposed,
     );
-    const disappearListener = onDidDisappearRepository(() =>
-      openRepository.dispose(),
-    );
+    const disappearListener = onDidDisappearRepository(() => {
+      openRepository.dispose();
+    });
     const disposeParentListener =
-      repository.sourceControl.sourceControl.onDidDisposeParent(() =>
-        openRepository.dispose(),
-      );
+      repository.sourceControl.sourceControl.onDidDisposeParent(() => {
+        openRepository.dispose();
+      });
     const changeListener = repository.onDidChangeRepository((uri) =>
       this._onDidChangeRepository.fire({ repository, uri }),
     );
@@ -1572,9 +1573,7 @@ export class Model
     return pick && pick.repository;
   }
 
-  getRepository(
-    hint: SourceControl | SourceControlResourceGroup | Uri | string,
-  ): Repository | undefined {
+  getRepository(hint: unknown): Repository | undefined {
     const liveRepository = this.getOpenRepository(hint);
     return liveRepository && liveRepository.repository;
   }
@@ -1606,7 +1605,7 @@ export class Model
       return openRepositoryRealPath?.repository;
     } catch (err) {
       // A path that does not exist (ex: a folder that was renamed or deleted) is not the path of any repository
-      if (err.code === "ENOENT") {
+      if (err instanceof Error && "code" in err && err.code === "ENOENT") {
         this.logger.trace(
           `[Model][getRepositoryExact] Path does not exist: "${repoPath}"`,
         );
@@ -1619,10 +1618,7 @@ export class Model
     }
   }
 
-  private getOpenRepository(
-    hint:
-      SourceControl | SourceControlResourceGroup | Repository | Uri | string,
-  ): OpenRepository | undefined {
+  private getOpenRepository(hint: unknown): OpenRepository | undefined {
     if (!hint) {
       return undefined;
     }
@@ -1964,7 +1960,9 @@ export class Model
 
   dispose(): void {
     const openRepositories = [...this.openRepositories];
-    openRepositories.forEach((r) => r.dispose());
+    openRepositories.forEach((r) => {
+      r.dispose();
+    });
     this.openRepositories = [];
 
     this.workspaceFolderRepositories.dispose();

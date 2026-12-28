@@ -63,9 +63,9 @@ suite("git stack operations", () => {
       logger,
     );
     const calls: string[][] = [];
-    repository.exec = async (args) => {
+    repository.exec = (args) => {
       calls.push(args);
-      return { stdout: "", stderr: "", exitCode: 0 };
+      return Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
     };
     return { repository, calls };
   }
@@ -143,16 +143,18 @@ suite("git stack operations", () => {
     );
     assert.strictEqual(calls.length, 0);
 
-    repository.exec = async (args) => {
+    repository.exec = (args) => {
       calls.push(args);
       if (args[0] === "push") {
-        throw new GitError({
-          stderr:
-            "error: failed to push some refs to origin\n ! [rejected] main -> main (stale info)",
-          exitCode: 1,
-        });
+        return Promise.reject(
+          new GitError({
+            stderr:
+              "error: failed to push some refs to origin\n ! [rejected] main -> main (stale info)",
+            exitCode: 1,
+          }),
+        );
       }
-      return { stdout: "", stderr: "", exitCode: 0 };
+      return Promise.resolve({ stdout: "", stderr: "", exitCode: 0 });
     };
 
     await assert.rejects(
@@ -193,9 +195,13 @@ suite("git stack operations", () => {
   test("returns remote head names and hashes in the correct fields", async () => {
     const { repository, calls } = recordingRepository();
     const sha = "a".repeat(40);
-    repository.exec = async (args) => {
+    repository.exec = (args) => {
       calls.push(args);
-      return { stdout: `${sha}\trefs/heads/main\n`, stderr: "", exitCode: 0 };
+      return Promise.resolve({
+        stdout: `${sha}\trefs/heads/main\n`,
+        stderr: "",
+        exitCode: 0,
+      });
     };
 
     assert.deepStrictEqual(
@@ -344,7 +350,9 @@ suite("git stack operations", () => {
           (error: { stderr?: string }) =>
             /gpg failed to sign/.test(error.stderr ?? "")
               ? "signing requested"
-              : String(error),
+              : error instanceof Error
+                ? error.toString()
+                : JSON.stringify(error),
         );
         if (enabled !== "merged") {
           await repository.mergeAbort();

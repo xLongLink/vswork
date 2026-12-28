@@ -730,7 +730,7 @@ suite("WorkspaceFolderRepositories", () => {
             const shown = ws.shown;
             if (allSwitchesKnown && shown.some((r) => r !== current)) {
               violations.push(
-                `${describe()}: after ${event.kind[0]}${event.index} shown=[${shown.map((r) => path.basename(r))}]`,
+                `${describe()}: after ${event.kind[0]}${event.index} shown=[${shown.map((r) => path.basename(r)).join(",")}]`,
               );
             }
           }
@@ -751,12 +751,12 @@ suite("WorkspaceFolderRepositories", () => {
             ws.opening.length !== 0
           ) {
             violations.push(
-              `${describe()}: settled shown=[${ws.shown.map((r) => path.basename(r))}] warm=[${ws.warm.map((r) => path.basename(r))}] opening=[${ws.opening.map((l) => path.basename(l))}]`,
+              `${describe()}: settled shown=[${ws.shown.map((r) => path.basename(r)).join(",")}] warm=[${ws.warm.map((r) => path.basename(r)).join(",")}] opening=[${ws.opening.map((l) => path.basename(l)).join(",")}]`,
             );
           }
           if (ws.closedWhileCurrent.length) {
             violations.push(
-              `${describe()}: closed current [${ws.closedWhileCurrent.map((r) => path.basename(r))}]`,
+              `${describe()}: closed current [${ws.closedWhileCurrent.map((r) => path.basename(r)).join(",")}]`,
             );
           }
         }

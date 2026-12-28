@@ -82,9 +82,9 @@ suite("CloneManager", () => {
         {
           model: {
             git: {
-              clone: async (originalUrl) => {
+              clone: (originalUrl) => {
                 cloned.push(originalUrl);
-                return "/repos/result";
+                return Promise.resolve("/repos/result");
               },
             },
           },
@@ -115,9 +115,9 @@ suite("CloneManager", () => {
     try {
       const result = await tryOpenExistingRepository.call(
         {
-          cloneRepository: async (url, parentPath) => {
+          cloneRepository: (url, parentPath) => {
             calls.push({ url, parentPath });
-            return "/repos/recloned";
+            return Promise.resolve("/repos/recloned");
           },
         },
         [{ workspacePath, repositoryPath }],
@@ -166,16 +166,16 @@ suite("CloneManager", () => {
         },
       );
     const harness: ICloneManagerHarness = {
-      cloneRepository: async (_url, parentPath) => {
+      cloneRepository: (_url, parentPath) => {
         cloned.push(parentPath);
-        return "/repos/recloned";
+        return Promise.resolve("/repos/recloned");
       },
-      chooseExistingRepository: Reflect.get(
-        CloneManager.prototype,
-        "chooseExistingRepository",
-      ),
-      doPostCloneAction: async (target) => {
+      chooseExistingRepository: CloneManager.prototype[
+        "chooseExistingRepository"
+      ].bind(CloneManager.prototype),
+      doPostCloneAction: (target) => {
         opened.push(target);
+        return Promise.resolve();
       },
     };
     try {
@@ -231,7 +231,7 @@ suite("CloneManager", () => {
       repositoryCache: {
         get: () => [{ workspacePath, repositoryPath: workspacePath }],
       },
-      cloneRepository: async (
+      cloneRepository: (
         _url: string,
         parentPath?: string,
         options?: CloneOptions,
@@ -243,12 +243,11 @@ suite("CloneManager", () => {
             ref: options.ref,
           },
         });
-        return "/repos/recloned";
+        return Promise.resolve("/repos/recloned");
       },
-      chooseExistingRepository: Reflect.get(
-        CloneManager.prototype,
-        "chooseExistingRepository",
-      ),
+      chooseExistingRepository: CloneManager.prototype[
+        "chooseExistingRepository"
+      ].bind(CloneManager.prototype),
       tryOpenExistingRepository,
     };
     try {
@@ -285,14 +284,15 @@ suite("CloneManager", () => {
     try {
       const result = await tryOpenExistingRepository.call(
         {
-          cloneRepository: async (url, parentPath, options) => {
+          cloneRepository: (url, parentPath, options) => {
             calls.push(
               `clone ${url} into ${parentPath} (recursive: ${options?.recursive})`,
             );
-            return "/repos/recloned";
+            return Promise.resolve("/repos/recloned");
           },
-          doPostCloneAction: async (target) => {
+          doPostCloneAction: (target) => {
             calls.push(`open ${target}`);
+            return Promise.resolve();
           },
         },
         [{ workspacePath, repositoryPath }],
@@ -324,12 +324,13 @@ suite("CloneManager", () => {
       await fs.promises.mkdir(repositoryPath);
       const result = await tryOpenExistingRepository.call(
         {
-          cloneRepository: async (url) => {
+          cloneRepository: (url) => {
             calls.push(`clone ${url}`);
-            return "/repos/recloned";
+            return Promise.resolve("/repos/recloned");
           },
-          doPostCloneAction: async (target) => {
+          doPostCloneAction: (target) => {
             calls.push(`open ${target}`);
+            return Promise.resolve();
           },
         },
         [{ workspacePath, repositoryPath }],

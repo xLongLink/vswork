@@ -132,7 +132,9 @@ export class GitHistoryProvider
     private readonly logger: LogOutputChannel,
   ) {
     this.disposables.push(
-      workspace.onDidChangeConfiguration(this.onDidChangeConfiguration),
+      workspace.onDidChangeConfiguration(
+        this.onDidChangeConfiguration.bind(this),
+      ),
     );
     this.onDidChangeConfiguration();
 
@@ -141,7 +143,7 @@ export class GitHistoryProvider
       (e) => !e.operation.readOnly,
     );
     this.disposables.push(
-      onDidRunWriteOperation(this.onDidRunWriteOperation, this),
+      onDidRunWriteOperation(this.onDidRunWriteOperation.bind(this)),
     );
 
     this.disposables.push(window.registerFileDecorationProvider(this));
@@ -220,6 +222,9 @@ export class GitHistoryProvider
           if (this._HEAD?.name !== this.repository.HEAD.name) {
             // Compute base if the branch has changed
             const mergeBase = await this.resolveHEADMergeBase();
+            if (!this.repository.HEAD) {
+              return;
+            }
 
             this._currentHistoryItemBaseRef =
               mergeBase &&

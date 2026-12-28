@@ -359,7 +359,7 @@ export function processHoverRemoteCommands(
     (command) =>
       ({
         ...command,
-        arguments: [...(command.arguments ?? []), hash],
+        arguments: [...Array.from<unknown>(command.arguments ?? []), hash],
       }) satisfies Command,
   );
 }

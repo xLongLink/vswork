@@ -151,7 +151,6 @@ class LinkedMap<K, V> implements Map<K, V> {
   }
 
   keys(): MapIterator<K> {
-    const map = this;
     const state = this._state;
     let current = this._head;
     const iterator: MapIterator<K> = {
@@ -161,8 +160,8 @@ class LinkedMap<K, V> implements Map<K, V> {
       [Symbol.dispose]() {
         /* no-op */
       },
-      next(): IteratorResult<K> {
-        if (map._state !== state) {
+      next: (): IteratorResult<K> => {
+        if (this._state !== state) {
           throw new Error(`LinkedMap got modified during iteration.`);
         }
         if (current) {
@@ -178,7 +177,6 @@ class LinkedMap<K, V> implements Map<K, V> {
   }
 
   values(): MapIterator<V> {
-    const map = this;
     const state = this._state;
     let current = this._head;
     const iterator: MapIterator<V> = {
@@ -188,8 +186,8 @@ class LinkedMap<K, V> implements Map<K, V> {
       [Symbol.dispose]() {
         /* no-op */
       },
-      next(): IteratorResult<V> {
-        if (map._state !== state) {
+      next: (): IteratorResult<V> => {
+        if (this._state !== state) {
           throw new Error(`LinkedMap got modified during iteration.`);
         }
         if (current) {
@@ -205,7 +203,6 @@ class LinkedMap<K, V> implements Map<K, V> {
   }
 
   entries(): MapIterator<[K, V]> {
-    const map = this;
     const state = this._state;
     let current = this._head;
     const iterator: MapIterator<[K, V]> = {
@@ -215,8 +212,8 @@ class LinkedMap<K, V> implements Map<K, V> {
       [Symbol.dispose]() {
         /* no-op */
       },
-      next(): IteratorResult<[K, V]> {
-        if (map._state !== state) {
+      next: (): IteratorResult<[K, V]> => {
+        if (this._state !== state) {
           throw new Error(`LinkedMap got modified during iteration.`);
         }
         if (current) {

@@ -56,7 +56,7 @@ export class GitEditor implements IIPCHandler, ITerminalEnvironmentProvider {
         tab.input.uri.toString() === uri.toString();
 
       return new Promise((c) => {
-        const onDidClose = window.tabGroups.onDidChangeTabs(async (tabs) => {
+        const onDidClose = window.tabGroups.onDidChangeTabs((tabs) => {
           if (!tabs.closed.some(isCommitMessageTab)) {
             return;
           }

@@ -32,8 +32,8 @@ export type Mutable<T> = {
   -readonly [P in keyof T]: T[P];
 };
 
-export function log(...args: any[]): void {
-  console.log.apply(console, ["git:", ...args]);
+export function log(...args: unknown[]): void {
+  console.log("git:", ...args);
 }
 
 export interface IDisposable {
@@ -57,8 +57,8 @@ export const EmptyDisposable = toDisposable(() => null);
 
 export function mapEvent<I, O>(event: Event<I>, map: (i: I) => O): Event<O> {
   return (
-    listener: (e: O) => any,
-    thisArgs?: any,
+    listener: (e: O) => unknown,
+    thisArgs?: unknown,
     disposables?: Disposable[],
   ) => event((i) => listener.call(thisArgs, map(i)), null, disposables);
 }
@@ -68,24 +68,24 @@ export function filterEvent<T>(
   filter: (e: T) => boolean,
 ): Event<T> {
   return (
-    listener: (e: T) => any,
-    thisArgs?: any,
+    listener: (e: T) => unknown,
+    thisArgs?: unknown,
     disposables?: Disposable[],
   ) => event((e) => filter(e) && listener.call(thisArgs, e), null, disposables);
 }
 
 export function runAndSubscribeEvent<T>(
   event: Event<T>,
-  handler: (e: T) => any,
+  handler: (e: T) => unknown,
   initial: T,
 ): IDisposable;
 export function runAndSubscribeEvent<T>(
   event: Event<T>,
-  handler: (e: T | undefined) => any,
+  handler: (e: T | undefined) => unknown,
 ): IDisposable;
 export function runAndSubscribeEvent<T>(
   event: Event<T>,
-  handler: (e: T | undefined) => any,
+  handler: (e: T | undefined) => unknown,
   initial?: T,
 ): IDisposable {
   handler(initial);
@@ -94,8 +94,8 @@ export function runAndSubscribeEvent<T>(
 
 export function anyEvent<T>(...events: Event<T>[]): Event<T> {
   return (
-    listener: (e: T) => any,
-    thisArgs?: any,
+    listener: (e: T) => unknown,
+    thisArgs?: unknown,
     disposables?: Disposable[],
   ) => {
     const result = combinedDisposable(
@@ -114,8 +114,8 @@ export function done<T>(promise: Promise<T>): Promise<void> {
 
 export function onceEvent<T>(event: Event<T>): Event<T> {
   return (
-    listener: (e: T) => any,
-    thisArgs?: any,
+    listener: (e: T) => unknown,
+    thisArgs?: unknown,
     disposables?: Disposable[],
   ) => {
     const result = event(
@@ -133,8 +133,8 @@ export function onceEvent<T>(event: Event<T>): Event<T> {
 
 export function debounceEvent<T>(event: Event<T>, delay: number): Event<T> {
   return (
-    listener: (e: T) => any,
-    thisArgs?: any,
+    listener: (e: T) => unknown,
+    thisArgs?: unknown,
     disposables?: Disposable[],
   ) => {
     let timer: NodeJS.Timeout;
@@ -155,52 +155,8 @@ export function eventToPromise<T>(event: Event<T>): Promise<T> {
   });
 }
 
-export function once(fn: (...args: any[]) => any): (...args: any[]) => any {
-  const didRun = false;
-
-  return (...args) => {
-    if (didRun) {
-      return;
-    }
-
-    return fn(...args);
-  };
-}
-
-export function assign<T>(destination: T, ...sources: any[]): T {
-  for (const source of sources) {
-    Object.keys(source).forEach(
-      (key) => ((destination as Record<string, unknown>)[key] = source[key]),
-    );
-  }
-
-  return destination;
-}
-
 export function uniqBy<T>(arr: T[], fn: (el: T) => string): T[] {
-  const seen = Object.create(null);
-
-  return arr.filter((el) => {
-    const key = fn(el);
-
-    if (seen[key]) {
-      return false;
-    }
-
-    seen[key] = true;
-    return true;
-  });
-}
-
-export function groupBy<T>(
-  arr: T[],
-  fn: (el: T) => string,
-): { [key: string]: T[] } {
-  return arr.reduce((result, el) => {
-    const key = fn(el);
-    result[key] = [...(result[key] || []), el];
-    return result;
-  }, Object.create(null));
+  return arr.filter(uniqueFilter(fn));
 }
 
 export function coalesce<T>(array: ReadonlyArray<T | undefined>): T[] {
@@ -212,14 +168,16 @@ export async function mkdirp(path: string, mode?: number): Promise<boolean> {
     try {
       await fs.mkdir(path, mode);
     } catch (err) {
-      if (err.code === "EEXIST") {
+      if (err instanceof Error && "code" in err && err.code === "EEXIST") {
         const stat = await fs.stat(path);
 
         if (stat.isDirectory()) {
           return;
         }
 
-        throw new Error(`'${path}' exists and is not a directory.`);
+        throw new Error(`'${path}' exists and is not a directory.`, {
+          cause: err,
+        });
       }
 
       throw err;
@@ -234,7 +192,7 @@ export async function mkdirp(path: string, mode?: number): Promise<boolean> {
   try {
     await mkdir();
   } catch (err) {
-    if (err.code !== "ENOENT") {
+    if (!(err instanceof Error) || !("code" in err) || err.code !== "ENOENT") {
       throw err;
     }
 
@@ -246,16 +204,16 @@ export async function mkdirp(path: string, mode?: number): Promise<boolean> {
 }
 
 export function uniqueFilter<T>(keyFn: (t: T) => string): (t: T) => boolean {
-  const seen: { [key: string]: boolean } = Object.create(null);
+  const seen = new Set<string>();
 
   return (element) => {
     const key = keyFn(element);
 
-    if (seen[key]) {
+    if (seen.has(key)) {
       return false;
     }
 
-    seen[key] = true;
+    seen.add(key);
     return true;
   };
 }
@@ -494,7 +452,7 @@ export function isUndefined(obj: unknown): obj is undefined {
 interface ILimitedTaskFactory<T> {
   factory: () => Promise<T>;
   c: (value: T | Promise<T>) => void;
-  e: (error?: any) => void;
+  e: (error?: unknown) => void;
 }
 
 export class Limiter<T> {
@@ -562,7 +520,8 @@ export class PendingOperations {
   }
 }
 
-type Completion<T> = { success: true; value: T } | { success: false; err: any };
+type Completion<T> =
+  { success: true; value: T } | { success: false; err: Error };
 
 export class PromiseSource<T> {
   private _onDidComplete = new EventEmitter<Completion<T>>();
@@ -589,7 +548,7 @@ export class PromiseSource<T> {
     }
   }
 
-  reject(err: any): void {
+  reject(err: Error): void {
     if (!this._promise) {
       this._promise = Promise.reject(err);
       this._onDidComplete.fire({ success: false, err });
@@ -597,86 +556,24 @@ export class PromiseSource<T> {
   }
 }
 
-export namespace Versions {
-  declare type VersionComparisonResult = -1 | 0 | 1;
-
-  export interface Version {
-    major: number;
-    minor: number;
-    patch: number;
-    pre?: string;
+export function compareVersions(left: string, right: string): -1 | 0 | 1 {
+  const [leftVersion, leftPre] = left.split("-");
+  const [rightVersion, rightPre] = right.split("-");
+  const a = leftVersion.split(".");
+  const b = rightVersion.split(".");
+  a[2] ??= "0";
+  b[2] ??= "0";
+  for (let i = 0; i < 3; i++) {
+    const x = parseInt(a[i], 10);
+    const y = parseInt(b[i], 10);
+    if (x > y) return 1;
+    if (x < y) return -1;
   }
-
-  export function compare(
-    v1: string | Version,
-    v2: string | Version,
-  ): VersionComparisonResult {
-    if (typeof v1 === "string") {
-      v1 = fromString(v1);
-    }
-    if (typeof v2 === "string") {
-      v2 = fromString(v2);
-    }
-
-    if (v1.major > v2.major) {
-      return 1;
-    }
-    if (v1.major < v2.major) {
-      return -1;
-    }
-
-    if (v1.minor > v2.minor) {
-      return 1;
-    }
-    if (v1.minor < v2.minor) {
-      return -1;
-    }
-
-    if (v1.patch > v2.patch) {
-      return 1;
-    }
-    if (v1.patch < v2.patch) {
-      return -1;
-    }
-
-    if (v1.pre === undefined && v2.pre !== undefined) {
-      return 1;
-    }
-    if (v1.pre !== undefined && v2.pre === undefined) {
-      return -1;
-    }
-
-    if (v1.pre !== undefined && v2.pre !== undefined) {
-      return v1.pre.localeCompare(v2.pre) as VersionComparisonResult;
-    }
-
-    return 0;
-  }
-
-  export function from(
-    major: string | number,
-    minor: string | number,
-    patch?: string | number,
-    pre?: string,
-  ): Version {
-    return {
-      major: typeof major === "string" ? parseInt(major, 10) : major,
-      minor: typeof minor === "string" ? parseInt(minor, 10) : minor,
-      patch:
-        patch === undefined || patch === null
-          ? 0
-          : typeof patch === "string"
-            ? parseInt(patch, 10)
-            : patch,
-      pre: pre,
-    };
-  }
-
-  export function fromString(version: string): Version {
-    const [ver, pre] = version.split("-");
-    const [major, minor, patch] = ver.split(".");
-    return from(major, minor, patch, pre);
-  }
+  if (leftPre === rightPre) return 0;
+  if (leftPre === undefined) return 1;
+  if (rightPre === undefined) return -1;
+  const order = leftPre.localeCompare(rightPre);
+  return order < 0 ? -1 : order > 0 ? 1 : 0;
 }
 
 export function deltaHistoryItemRefs(

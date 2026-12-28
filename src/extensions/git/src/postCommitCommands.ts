@@ -214,15 +214,14 @@ export class CommitCommandsCenter {
         // Commit WAS NOT initiated using the action button (ex: keybinding, toolbar action,
         // command palette) so we have to honour the default post commit command (memento/setting).
         const primaryCommand = this.getPrimaryCommand();
+        const args: unknown[] = primaryCommand.arguments ?? [];
         command =
-          primaryCommand.arguments?.length === 2
-            ? primaryCommand.arguments[1]
-            : null;
+          args.length === 2 && typeof args[1] === "string" ? args[1] : null;
       }
 
       if (command !== null) {
         await commands.executeCommand(
-          command!.toString(),
+          command,
           new ApiRepository(this.repository),
         );
       }

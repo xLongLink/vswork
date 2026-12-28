@@ -152,8 +152,11 @@ export class GitEditSessionIdentityProvider
 }
 
 function normalizeEditSessionIdentity(identity: string) {
-  const { remote: initialRemote, ref, sha } = JSON.parse(identity);
-  let remote = initialRemote;
+  const data: unknown = JSON.parse(identity);
+  if (!data || typeof data !== "object" || !("ref" in data) || !("sha" in data))
+    throw new Error("Invalid edit session identity");
+  const { ref, sha } = data;
+  let remote = "remote" in data ? data.remote : undefined;
 
   if (typeof remote === "string" && remote.endsWith(".git")) {
     remote = remote.slice(0, remote.length - 4);

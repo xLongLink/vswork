@@ -201,7 +201,7 @@ export class Resource implements SourceControlResourceState {
       case Status.BOTH_MODIFIED:
         return "!"; // Using ! instead of ⚠, because the latter looks really bad on windows
       default:
-        throw new Error("Unknown git status: " + type);
+        throw new Error("Unknown git status: " + String(type));
     }
   }
 
@@ -281,7 +281,7 @@ export class Resource implements SourceControlResourceState {
       case Status.BOTH_MODIFIED:
         return new ThemeColor("gitDecoration.conflictingResourceForeground");
       default:
-        throw new Error("Unknown git status: " + type);
+        throw new Error("Unknown git status: " + String(type));
     }
   }
 
@@ -414,7 +414,7 @@ export class Resource implements SourceControlResourceState {
       case Status.BOTH_MODIFIED:
         return Resource.Icons[theme].Conflict;
       default:
-        throw new Error("Unknown git status: " + this.type);
+        throw new Error("Unknown git status: " + String(this.type));
     }
   }
 
@@ -505,35 +505,27 @@ export class Resource implements SourceControlResourceState {
 
   async open(): Promise<void> {
     const command = this.command;
-    await commands.executeCommand<void>(
-      command.command,
-      ...(command.arguments || []),
-    );
+    const args: unknown[] = command.arguments ?? [];
+    await commands.executeCommand<void>(command.command, ...args);
   }
 
   async openFile(): Promise<void> {
     const command = this._commandResolver.resolveFileCommand(this);
-    await commands.executeCommand<void>(
-      command.command,
-      ...(command.arguments || []),
-    );
+    const args: unknown[] = command.arguments ?? [];
+    await commands.executeCommand<void>(command.command, ...args);
   }
 
   async openChange(): Promise<void> {
     const command = this._commandResolver.resolveChangeCommand(this);
-    await commands.executeCommand<void>(
-      command.command,
-      ...(command.arguments || []),
-    );
+    const args: unknown[] = command.arguments ?? [];
+    await commands.executeCommand<void>(command.command, ...args);
   }
 
   async compareWithWorkspace(): Promise<void> {
     const command =
       this._commandResolver.resolveCompareWithWorkspaceCommand(this);
-    await commands.executeCommand<void>(
-      command.command,
-      ...(command.arguments || []),
-    );
+    const args: unknown[] = command.arguments ?? [];
+    await commands.executeCommand<void>(command.command, ...args);
   }
 
   clone(resourceGroupType?: ResourceGroupType) {
@@ -570,8 +562,7 @@ class FileEventLogger {
     private logger: LogOutputChannel,
   ) {
     this.logLevelDisposable = logger.onDidChangeLogLevel(
-      this.onDidChangeLogLevel,
-      this,
+      this.onDidChangeLogLevel.bind(this),
     );
     this.onDidChangeLogLevel(logger.logLevel);
   }
@@ -649,8 +640,8 @@ class DotGitWatcher implements IFileWatcher {
     );
 
     repository.onDidRunGitStatus(
-      this.updateTransientWatchers,
-      this,
+      this.updateTransientWatchers.bind(this),
+      undefined,
       this.disposables,
     );
     this.updateTransientWatchers();
@@ -678,8 +669,8 @@ class DotGitWatcher implements IFileWatcher {
       const upstreamWatcher = watch(upstreamPath);
       this.transientDisposables.push(upstreamWatcher);
       upstreamWatcher.event(
-        this.emitter.fire,
-        this.emitter,
+        this.emitter.fire.bind(this.emitter),
+        undefined,
         this.transientDisposables,
       );
     } catch {
@@ -1365,7 +1356,7 @@ export class Repository implements Disposable {
       sourceControlDisposables.push(dotGitFileWatcher);
     } catch (err) {
       this.logger.error(
-        `Failed to watch path:'${this.dotGit.path}' or commonPath:'${this.dotGit.commonPath}', reverting to legacy API file watched. Some events might be lost.\n${err.stack || err}`,
+        `Failed to watch path:'${this.dotGit.path}' or commonPath:'${this.dotGit.commonPath}', reverting to legacy API file watched. Some events might be lost.\n${err instanceof Error ? err.stack || err.message : String(err)}`,
       );
 
       onRepositoryDotGitFileChange = filterEvent(
@@ -1381,12 +1372,16 @@ export class Repository implements Disposable {
       onRepositoryWorkingTreeFileChange,
       onRepositoryDotGitFileChange,
     );
-    onFileChange(this.onFileChange, this, sourceControlDisposables);
+    onFileChange(
+      this.onFileChange.bind(this),
+      undefined,
+      sourceControlDisposables,
+    );
 
     // Relevate repository changes should trigger virtual document change events
     onRepositoryDotGitFileChange(
-      this._onDidChangeRepository.fire,
-      this._onDidChangeRepository,
+      this._onDidChangeRepository.fire.bind(this._onDidChangeRepository),
+      undefined,
       sourceControlDisposables,
     );
 
@@ -1942,7 +1937,7 @@ export class Repository implements Disposable {
 
   async commit(
     message: string | undefined,
-    opts: CommitOptions = Object.create(null),
+    opts: CommitOptions = {},
   ): Promise<void> {
     const indexResources = [
       ...this.indexChanges.map((r) => r.resourceUri.fsPath),
@@ -2173,7 +2168,10 @@ export class Repository implements Disposable {
           try {
             await this.repository.checkout("", toCheckout);
           } catch (err) {
-            if (err.gitErrorCode !== GitErrorCodes.BranchNotYetBorn) {
+            if (
+              !(err instanceof GitError) ||
+              err.gitErrorCode !== GitErrorCodes.BranchNotYetBorn
+            ) {
               throw err;
             }
           }
@@ -2357,7 +2355,10 @@ export class Repository implements Disposable {
         this.repository.fetch(options),
       );
     } catch (err) {
-      if (err.gitErrorCode === GitErrorCodes.BranchFastForwardRejected) {
+      if (
+        err instanceof GitError &&
+        err.gitErrorCode === GitErrorCodes.BranchFastForwardRejected
+      ) {
         return;
       }
 
@@ -2419,7 +2420,9 @@ export class Repository implements Disposable {
       if (branchFromConfig && branchFromConfig.remote) {
         return branchFromConfig;
       }
-    } catch {}
+    } catch {
+      /* Fall back to the reflog. */
+    }
 
     // Reflog
     const branchFromReflog = await this.getBranchBaseFromReflog(ref);
@@ -2486,7 +2489,9 @@ export class Repository implements Disposable {
       if (match2 && match2.length === 2) {
         return await this.getBranch(match2[1]);
       }
-    } catch {}
+    } catch {
+      /* No base branch found. */
+    }
 
     return undefined;
   }
@@ -2504,7 +2509,7 @@ export class Repository implements Disposable {
       return defaultBranch;
     } catch (err) {
       this.logger.warn(
-        `[Repository][getDefaultBranch] Failed to get default branch details: ${err.message}.`,
+        `[Repository][getDefaultBranch] Failed to get default branch details: ${err instanceof Error ? err.message : String(err)}.`,
       );
       return undefined;
     }
@@ -2522,7 +2527,7 @@ export class Repository implements Disposable {
       return upstreamBranch;
     } catch (err) {
       this.logger.warn(
-        `[Repository][getUpstreamBranch] Failed to get branch details for 'refs/remotes/${branch.upstream.remote}/${branch.upstream.name}': ${err.message}.`,
+        `[Repository][getUpstreamBranch] Failed to get branch details for 'refs/remotes/${branch.upstream.remote}/${branch.upstream.name}': ${err instanceof Error ? err.message : String(err)}.`,
       );
       return undefined;
     }
@@ -3183,7 +3188,10 @@ export class Repository implements Disposable {
       try {
         await deleteWorktree(options);
       } catch (err) {
-        if (err.gitErrorCode === GitErrorCodes.WorktreeContainsChanges) {
+        if (
+          err instanceof GitError &&
+          err.gitErrorCode === GitErrorCodes.WorktreeContainsChanges
+        ) {
           const forceDelete = l10n.t("Force Delete");
           const message = options?.label
             ? l10n.t(
@@ -3464,12 +3472,15 @@ export class Repository implements Disposable {
     try {
       await this.repository.pull(rebase, remote, branch, options);
     } catch (err) {
-      if (err.gitErrorCode !== GitErrorCodes.TagConflict) {
+      if (
+        !(err instanceof GitError) ||
+        err.gitErrorCode !== GitErrorCodes.TagConflict
+      ) {
         throw err;
       }
 
       // Handle tag(s) conflict
-      if (await this.handleTagConflict(remote, err.stderr)) {
+      if (await this.handleTagConflict(remote, err.stderr ?? "")) {
         await this.repository.pull(rebase, remote, branch, options);
       }
     }
@@ -3689,7 +3700,10 @@ export class Repository implements Disposable {
         const content = await this.repository.buffer(ref, filePath);
         return await workspace.decode(content, { uri: Uri.file(filePath) });
       } catch (err) {
-        if (err.gitErrorCode === GitErrorCodes.WrongCase) {
+        if (
+          err instanceof GitError &&
+          err.gitErrorCode === GitErrorCodes.WrongCase
+        ) {
           const gitFilePath = await this.repository.getGitFilePath(
             ref,
             filePath,
@@ -3961,7 +3975,7 @@ export class Repository implements Disposable {
         tags,
       );
     } catch (err) {
-      if (!remote || !refspec) {
+      if (!isPushError(err) || !remote || !refspec) {
         throw err;
       }
 
@@ -4134,7 +4148,10 @@ export class Repository implements Disposable {
         });
       }
     } catch (err) {
-      if (err.gitErrorCode === GitErrorCodes.StashConflict) {
+      if (
+        err instanceof GitError &&
+        err.gitErrorCode === GitErrorCodes.StashConflict
+      ) {
         this.isWorktreeMigrating = true;
 
         const message = l10n.t(
@@ -4170,13 +4187,13 @@ export class Repository implements Disposable {
         attempt++;
         return await runOperation();
       } catch (err) {
+        const code = err instanceof GitError ? err.gitErrorCode : undefined;
         const shouldRetry =
           attempt <= 10 &&
-          (err.gitErrorCode === GitErrorCodes.RepositoryIsLocked ||
+          (code === GitErrorCodes.RepositoryIsLocked ||
             (operation.retry &&
-              (err.gitErrorCode === GitErrorCodes.CantLockRef ||
-                err.gitErrorCode ===
-                  GitErrorCodes.CantRebaseMultipleBranches)));
+              (code === GitErrorCodes.CantLockRef ||
+                code === GitErrorCodes.CantRebaseMultipleBranches)));
 
         if (shouldRetry) {
           // quatratic backoff
@@ -5341,4 +5358,14 @@ function retargetTaskExecution(
   }
 
   return execution;
+}
+
+function isPushError(
+  err: unknown,
+): err is Error & { gitErrorCode: GitErrorCodes } {
+  return (
+    err instanceof Error &&
+    "gitErrorCode" in err &&
+    Object.values(GitErrorCodes).some((code) => code === err.gitErrorCode)
+  );
 }

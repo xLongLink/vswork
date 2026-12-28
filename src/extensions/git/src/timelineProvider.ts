@@ -267,14 +267,16 @@ export class GitTimelineProvider
     private commands: CommandCenter,
   ) {
     this.disposable = Disposable.from(
-      model.onDidOpenRepository(this.onRepositoriesChanged, this),
-      model.onDidCloseRepository(this.onRepositoryClosed, this),
+      model.onDidOpenRepository(this.onRepositoriesChanged.bind(this)),
+      model.onDidCloseRepository(this.onRepositoryClosed.bind(this)),
       model.onDidChangeRepository((e) => {
         if (isTimelineRelevantRepositoryChange(e.uri)) {
           this.fireWorkspaceChanged();
         }
       }),
-      workspace.onDidChangeConfiguration(this.onConfigurationChanged, this),
+      workspace.onDidChangeConfiguration(
+        this.onConfigurationChanged.bind(this),
+      ),
     );
 
     for (const repository of model.repositories) {
@@ -513,9 +515,18 @@ export class GitTimelineProvider
     token: CancellationToken,
   ): Promise<Timeline> {
     // The cursor holds the number of commits already returned from each repository that has more
-    const skipByRoot: Record<string, number> | undefined = options.cursor
-      ? JSON.parse(options.cursor)
-      : undefined;
+    let skipByRoot: Record<string, number> | undefined;
+    if (options.cursor) {
+      const data: unknown = JSON.parse(options.cursor);
+      if (!data || typeof data !== "object")
+        throw new Error("Invalid timeline cursor");
+      skipByRoot = {};
+      for (const [root, skip] of Object.entries(data)) {
+        if (typeof skip !== "number")
+          throw new Error("Invalid timeline offset");
+        skipByRoot[root] = skip;
+      }
+    }
     const repositories = this.model.repositories.filter(
       (repo) => skipByRoot === undefined || skipByRoot[repo.root] !== undefined,
     );

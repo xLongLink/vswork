@@ -16,9 +16,9 @@ import {
 } from "vscode";
 
 class InMemoryMemento implements Memento {
-  private store = new Map<string, any>();
+  private store = new Map<string, unknown>();
 
-  constructor(initial?: Record<string, any>) {
+  constructor(initial?: Record<string, unknown>) {
     if (initial) {
       for (const k of Object.keys(initial)) {
         this.store.set(k, initial[k]);
@@ -28,14 +28,14 @@ class InMemoryMemento implements Memento {
 
   get<T>(key: string): T | undefined;
   get<T>(key: string, defaultValue: T): T;
-  get<T>(key: string, defaultValue?: T): T | undefined {
+  get(key: string, defaultValue?: unknown): unknown {
     if (this.store.has(key)) {
       return this.store.get(key);
     }
     return defaultValue;
   }
 
-  update(key: string, value: any): Thenable<void> {
+  update(key: string, value: unknown): Thenable<void> {
     this.store.set(key, value);
     return Promise.resolve();
   }
@@ -48,11 +48,11 @@ class InMemoryMemento implements Memento {
 class MockLogOutputChannel implements LogOutputChannel {
   logLevel: LogLevel = LogLevel.Info;
   onDidChangeLogLevel: Event<LogLevel> = new EventEmitter<LogLevel>().event;
-  trace(_message: string, ..._args: any[]): void {}
-  debug(_message: string, ..._args: any[]): void {}
-  info(_message: string, ..._args: any[]): void {}
-  warn(_message: string, ..._args: any[]): void {}
-  error(_error: string | Error, ..._args: any[]): void {}
+  trace(_message: string, ..._args: unknown[]): void {}
+  debug(_message: string, ..._args: unknown[]): void {}
+  info(_message: string, ..._args: unknown[]): void {}
+  warn(_message: string, ..._args: unknown[]): void {}
+  error(_error: string | Error, ..._args: unknown[]): void {}
   name: string = "MockLogOutputChannel";
   append(_value: string): void {}
   appendLine(_value: string): void {}

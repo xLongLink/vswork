@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { GitError } from "../git";
 import { Model } from "../model";
 import { Repository as BaseRepository, Resource } from "../repository";
 import type {
@@ -650,8 +651,9 @@ export class ApiImpl implements API {
       return Uri.file(root);
     } catch (err) {
       if (
-        err.gitErrorCode === GitErrorCodes.NotAGitRepository ||
-        err.gitErrorCode === GitErrorCodes.NotASafeGitRepository
+        err instanceof GitError &&
+        (err.gitErrorCode === GitErrorCodes.NotAGitRepository ||
+          err.gitErrorCode === GitErrorCodes.NotASafeGitRepository)
       ) {
         return null;
       }
@@ -660,9 +662,11 @@ export class ApiImpl implements API {
     }
   }
 
-  async getRepositoryWorkspace(uri: Uri): Promise<Uri[] | null> {
+  getRepositoryWorkspace(uri: Uri): Promise<Uri[] | null> {
     const workspaces = this.#model.repositoryCache.get(uri.toString());
-    return workspaces ? workspaces.map((r) => Uri.file(r.workspacePath)) : null;
+    return Promise.resolve(
+      workspaces ? workspaces.map((r) => Uri.file(r.workspacePath)) : null,
+    );
   }
 
   async init(root: Uri, options?: InitOptions): Promise<Repository | null> {

@@ -32,7 +32,7 @@ export class IPCClient {
         }
 
         const chunks: Buffer[] = [];
-        res.on("data", (d) => chunks.push(d));
+        res.on("data", (d: Buffer) => chunks.push(d));
         res.on("end", () =>
           c(JSON.parse(Buffer.concat(chunks).toString("utf8"))),
         );

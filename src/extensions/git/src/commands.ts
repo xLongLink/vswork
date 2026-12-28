@@ -552,7 +552,7 @@ interface ScmCommandOptions {
 interface ScmCommand {
   commandId: string;
   key: string;
-  method: Function;
+  method: (...args: unknown[]) => unknown;
   options: ScmCommandOptions;
 }
 
@@ -563,17 +563,18 @@ function command(
   options: ScmCommandOptions = {},
 ): MethodDecorator {
   return (
-    _target: any,
+    _target: object,
     key: string | symbol,
     descriptor: PropertyDescriptor,
   ): void => {
-    if (typeof descriptor.value !== "function") {
-      throw new Error("not supported");
-    }
+    const original: unknown = descriptor.value;
+    if (typeof original !== "function") throw new Error("not supported");
     Commands.push({
       commandId,
       key: String(key),
-      method: descriptor.value,
+      method: function (this: unknown, ...args: unknown[]): unknown {
+        return Reflect.apply(original, this, args);
+      },
       options,
     });
   };
@@ -1147,7 +1148,7 @@ export class CommandCenter {
   }
 
   @command("git.openAllChanges", { repository: true })
-  async openChanges(repository: Repository): Promise<void> {
+  openChanges(repository: Repository): void {
     for (const resource of [
       ...repository.workingTreeChanges,
       ...repository.untrackedChanges,
@@ -1317,7 +1318,6 @@ export class CommandCenter {
             incomingChangeLabel = lineStr
               .substring(conflictMarkerStart.length)
               .trim();
-            inConflict = false;
             break;
           }
         }
@@ -1811,7 +1811,7 @@ export class CommandCenter {
   }
 
   @command("git.close", { repository: true })
-  async close(repository: Repository, ...args: SourceControl[]): Promise<void> {
+  close(repository: Repository, ...args: SourceControl[]): void {
     const otherRepositories = args
       .map((sourceControl) => this.model.getRepository(sourceControl))
       .filter(isDefined);
@@ -1822,10 +1822,10 @@ export class CommandCenter {
   }
 
   @command("git.closeOtherRepositories", { repository: true })
-  async closeOtherRepositories(
+  closeOtherRepositories(
     repository: Repository,
     ...args: SourceControl[]
-  ): Promise<void> {
+  ): void {
     const otherRepositories = args
       .map((sourceControl) => this.model.getRepository(sourceControl))
       .filter(isDefined);
@@ -1943,7 +1943,7 @@ export class CommandCenter {
 
   @command("git.openHEADFile")
   async openHEADFile(arg?: Resource | Uri): Promise<void> {
-    let resource: Resource | undefined = undefined;
+    let resource: Resource | undefined;
     const preview = !(arg instanceof Resource);
 
     if (arg instanceof Resource) {
@@ -1997,7 +1997,7 @@ export class CommandCenter {
         resources = [resource];
       }
     } else {
-      let resource: Resource | undefined = undefined;
+      let resource: Resource | undefined;
 
       if (arg instanceof Resource) {
         resource = arg;
@@ -2175,7 +2175,7 @@ export class CommandCenter {
         },
       );
     } catch (err) {
-      if (/Cancelled/.test(err.message)) {
+      if (/Cancelled/.test(err instanceof Error ? err.message : String(err))) {
         return;
       }
 
@@ -2324,7 +2324,7 @@ export class CommandCenter {
         );
       }
     } catch (err) {
-      if (/Cancelled/.test(err.message)) {
+      if (/Cancelled/.test(err instanceof Error ? err.message : String(err))) {
         return;
       }
 
@@ -2435,8 +2435,8 @@ export class CommandCenter {
 
     const result = changes.originalWithModifiedChanges;
     await this.runByRepository(
-      modifiedUri,
-      async (repository, resource) =>
+      [modifiedUri],
+      async (repository, [resource]) =>
         await repository.stage(resource, result, modifiedDocument.encoding),
     );
   }
@@ -2555,7 +2555,7 @@ export class CommandCenter {
   }
 
   @command("git.acceptMerge")
-  async acceptMerge(_uri: Uri | unknown): Promise<void> {
+  async acceptMerge(_uri: unknown): Promise<void> {
     const { activeTab } = window.tabGroups.activeTabGroup;
     if (!activeTab) {
       return;
@@ -2680,8 +2680,8 @@ export class CommandCenter {
     );
 
     await this.runByRepository(
-      modifiedUri,
-      async (repository, resource) =>
+      [modifiedUri],
+      async (repository, [resource]) =>
         await repository.stage(resource, result, modifiedDocument.encoding),
     );
   }
@@ -3014,8 +3014,8 @@ export class CommandCenter {
     );
 
     await this.runByRepository(
-      modifiedUri,
-      async (repository, resource) =>
+      [modifiedUri],
+      async (repository, [resource]) =>
         await repository.stage(resource, result, modifiedDocument.encoding),
     );
   }
@@ -3662,7 +3662,7 @@ export class CommandCenter {
   }
 
   @command("git.commitMessageAccept")
-  async commitMessageAccept(arg?: Uri): Promise<void> {
+  commitMessageAccept(arg?: Uri): void {
     if (!arg && !window.activeTextEditor) {
       return;
     }
@@ -4038,6 +4038,9 @@ export class CommandCenter {
       try {
         await item.run(repository, opts);
       } catch (err) {
+        if (!(err instanceof GitError)) {
+          throw err;
+        }
         if (
           err.gitErrorCode !== GitErrorCodes.DirtyWorkTree &&
           err.gitErrorCode !== GitErrorCodes.WorktreeBranchAlreadyUsed
@@ -4507,7 +4510,7 @@ export class CommandCenter {
           'Failed to open changes between "{0}" and "{1}": {2}',
           ref1.displayId ?? ref1.id,
           ref2.displayId ?? ref2.id,
-          err.message,
+          err instanceof Error ? err.message : String(err),
         ),
       );
     }
@@ -4576,7 +4579,10 @@ export class CommandCenter {
     try {
       await run(options.force);
     } catch (err) {
-      if (err.gitErrorCode !== GitErrorCodes.BranchNotFullyMerged) {
+      if (
+        !(err instanceof GitError) ||
+        err.gitErrorCode !== GitErrorCodes.BranchNotFullyMerged
+      ) {
         throw err;
       }
 
@@ -4613,7 +4619,7 @@ export class CommandCenter {
     try {
       await repository.renameBranch(branchName);
     } catch (err) {
-      switch (err.gitErrorCode) {
+      switch (err instanceof GitError ? err.gitErrorCode : undefined) {
         case GitErrorCodes.InvalidBranchName:
           window.showErrorMessage(l10n.t("Invalid branch name"));
           return;
@@ -4768,17 +4774,14 @@ export class CommandCenter {
     if (worktrees.length === 1) {
       worktreeRepository = this.model.getRepository(worktrees[0].path);
     } else {
-      const worktreePicks = async (): Promise<
-        WorktreeItem[] | QuickPickItem[]
-      > => {
-        return worktrees.length === 0
+      const worktreePicks =
+        worktrees.length === 0
           ? [{ label: l10n.t("$(info) This repository has no worktrees.") }]
           : worktrees.map((worktree) => new WorktreeItem(worktree));
-      };
 
       const placeHolder = l10n.t("Select a worktree to migrate changes from");
       const choice = await this.pickRef<WorktreeItem | QuickPickItem>(
-        worktreePicks(),
+        Promise.resolve(worktreePicks),
         placeHolder,
       );
 
@@ -5583,7 +5586,10 @@ export class CommandCenter {
       try {
         await repository.push(repository.HEAD, forcePushMode);
       } catch (err) {
-        if (err.gitErrorCode !== GitErrorCodes.NoUpstreamBranch) {
+        if (
+          !(err instanceof GitError) ||
+          err.gitErrorCode !== GitErrorCodes.NoUpstreamBranch
+        ) {
           throw err;
         }
 
@@ -5873,7 +5879,13 @@ export class CommandCenter {
     try {
       await this._sync(repository, rebase);
     } catch (err) {
-      if (/Cancelled/i.test(err && (err.message || err.stderr || ""))) {
+      if (
+        /Cancelled/i.test(
+          err instanceof Error
+            ? err.message || (err instanceof GitError ? (err.stderr ?? "") : "")
+            : String(err),
+        )
+      ) {
         return;
       }
 
@@ -5907,7 +5919,13 @@ export class CommandCenter {
     try {
       await this._sync(repository, true);
     } catch (err) {
-      if (/Cancelled/i.test(err && (err.message || err.stderr || ""))) {
+      if (
+        /Cancelled/i.test(
+          err instanceof Error
+            ? err.message || (err instanceof GitError ? (err.stderr ?? "") : "")
+            : String(err),
+        )
+      ) {
         return;
       }
 
@@ -6166,7 +6184,10 @@ export class CommandCenter {
       await repository.createStash(message, includeUntracked, staged);
       return true;
     } catch (err) {
-      if (/You do not have the initial commit yet/.test(err.stderr || "")) {
+      if (
+        err instanceof GitError &&
+        /You do not have the initial commit yet/.test(err.stderr || "")
+      ) {
         window.showInformationMessage(
           l10n.t(
             "The repository does not have any commits. Please make an initial commit before creating a stash.",
@@ -6488,7 +6509,8 @@ export class CommandCenter {
       return undefined;
     }
 
-    return commands.executeCommand(cmd.command, ...(cmd.arguments ?? []));
+    const args: unknown[] = cmd.arguments ?? [];
+    return commands.executeCommand(cmd.command, ...args);
   }
 
   resolveTimelineOpenDiffCommand(
@@ -6550,7 +6572,8 @@ export class CommandCenter {
       return undefined;
     }
 
-    return commands.executeCommand(cmd.command, ...(cmd.arguments ?? []));
+    const args: unknown[] = cmd.arguments ?? [];
+    return commands.executeCommand(cmd.command, ...args);
   }
 
   private async _resolveTimelineOpenCommitCommand(
@@ -6604,12 +6627,12 @@ export class CommandCenter {
     item: TimelineItem,
     _uri: Uri | undefined,
     _source: string,
-  ) {
+  ): Promise<void> {
     if (!GitTimelineItem.is(item)) {
       return;
     }
 
-    env.clipboard.writeText(item.ref);
+    await env.clipboard.writeText(item.ref);
   }
 
   @command("git.timeline.copyCommitMessage", { repository: false })
@@ -6617,12 +6640,12 @@ export class CommandCenter {
     item: TimelineItem,
     _uri: Uri | undefined,
     _source: string,
-  ) {
+  ): Promise<void> {
     if (!GitTimelineItem.is(item)) {
       return;
     }
 
-    env.clipboard.writeText(item.message);
+    await env.clipboard.writeText(item.message);
   }
 
   private _selectedForCompare: { uri: Uri; item: GitTimelineItem } | undefined;
@@ -6924,7 +6947,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(historyItem.id);
+    await env.clipboard.writeText(historyItem.id);
   }
 
   @command("git.copyCommitMessage", { repository: true })
@@ -6936,7 +6959,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(historyItem.message);
+    await env.clipboard.writeText(historyItem.message);
   }
 
   @command("git.viewCommit", { repository: true })
@@ -6993,7 +7016,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(content);
+    await env.clipboard.writeText(content);
   }
 
   @command("git.blame.toggleEditorDecoration")
@@ -7412,7 +7435,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(artifact.id);
+    await env.clipboard.writeText(artifact.id);
   }
 
   @command("git.repositories.copyCommitHash", { repository: true })
@@ -7437,7 +7460,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(artifact.name);
+    await env.clipboard.writeText(artifact.name);
   }
 
   @command("git.repositories.copyTagName", { repository: true })
@@ -7449,7 +7472,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(artifact.name);
+    await env.clipboard.writeText(artifact.name);
   }
 
   @command("git.repositories.copyStashName", { repository: true })
@@ -7461,7 +7484,7 @@ export class CommandCenter {
       return;
     }
 
-    env.clipboard.writeText(artifact.name);
+    await env.clipboard.writeText(artifact.name);
   }
 
   @command("git.repositories.stashCopyBranchName", { repository: true })
@@ -7485,14 +7508,22 @@ export class CommandCenter {
   private createCommand(
     id: string,
     key: string,
-    method: Function,
+    method: ScmCommand["method"],
     options: ScmCommandOptions,
-  ): (...args: any[]) => any {
-    const result = (...args: any[]) => {
-      let result: Promise<any>;
+  ): (...args: unknown[]) => Promise<unknown> {
+    const result = (...args: unknown[]) => {
+      let result: Promise<unknown>;
 
       if (!options.repository) {
-        result = Promise.resolve(method.apply(this, args));
+        try {
+          result = Promise.resolve(method.apply(this, args));
+        } catch (error) {
+          result = Promise.reject(
+            error instanceof Error
+              ? error
+              : new Error(String(error), { cause: error }),
+          );
+        }
       } else {
         // try to guess the repository based on the first argument
         const repository = this.model.getRepository(args[0]);
@@ -7525,7 +7556,13 @@ export class CommandCenter {
 			*/
       this.telemetryReporter.sendTelemetryEvent("git.command", { command: id });
 
-      return result.catch((err) => {
+      return result.catch((error: unknown) => {
+        const err =
+          error instanceof GitError
+            ? error
+            : new GitError(
+                error instanceof Error ? { error } : { message: String(error) },
+              );
         const options: MessageOptions = {
           modal: true,
         };
@@ -7688,7 +7725,7 @@ export class CommandCenter {
     };
 
     // patch this object, so people can call methods directly
-    (this as Record<string, unknown>)[key] = result;
+    Reflect.set(this, key, result);
 
     return result;
   }
@@ -7857,21 +7894,10 @@ export class CommandCenter {
     return undefined;
   }
 
-  private runByRepository<T>(
-    resource: Uri,
-    fn: (repository: Repository, resource: Uri) => Promise<T>,
-  ): Promise<T[]>;
-  private runByRepository<T>(
+  private async runByRepository<T>(
     resources: Uri[],
     fn: (repository: Repository, resources: Uri[]) => Promise<T>,
-  ): Promise<T[]>;
-  private async runByRepository<T>(
-    arg: Uri | Uri[],
-    fn: (repository: Repository, resources: any) => Promise<T>,
   ): Promise<T[]> {
-    const resources = arg instanceof Uri ? [arg] : arg;
-    const isSingleResource = arg instanceof Uri;
-
     const groups = resources.reduce(
       (result, resource) => {
         let repository = this.model.getRepository(resource);
@@ -7901,13 +7927,15 @@ export class CommandCenter {
     );
 
     const promises = groups.map(({ repository, resources }) =>
-      fn(repository, isSingleResource ? resources[0] : resources),
+      fn(repository, resources),
     );
 
     return Promise.all(promises);
   }
 
   dispose(): void {
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }

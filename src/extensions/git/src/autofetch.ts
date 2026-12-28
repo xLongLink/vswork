@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { GitError } from "./git";
 import {
   workspace,
   Disposable,
@@ -43,8 +44,8 @@ export class AutoFetcher {
     private globalState: Memento,
   ) {
     workspace.onDidChangeConfiguration(
-      this.onConfiguration,
-      this,
+      this.onConfiguration.bind(this),
+      undefined,
       this.disposables,
     );
     this.onConfiguration();
@@ -55,8 +56,8 @@ export class AutoFetcher {
     );
     const onFirstGoodRemoteOperation = onceEvent(onGoodRemoteOperation);
     onFirstGoodRemoteOperation(
-      this.onFirstGoodRemoteOperation,
-      this,
+      this.onFirstGoodRemoteOperation.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -171,7 +172,10 @@ export class AutoFetcher {
           await this.repository.fetchDefault({ silent: true });
         }
       } catch (err) {
-        if (err.gitErrorCode === GitErrorCodes.AuthenticationFailed) {
+        if (
+          err instanceof GitError &&
+          err.gitErrorCode === GitErrorCodes.AuthenticationFailed
+        ) {
           this.disable();
         }
       }
@@ -197,6 +201,8 @@ export class AutoFetcher {
 
   dispose(): void {
     this.disable();
-    this.disposables.forEach((d) => d.dispose());
+    this.disposables.forEach((d) => {
+      d.dispose();
+    });
   }
 }
