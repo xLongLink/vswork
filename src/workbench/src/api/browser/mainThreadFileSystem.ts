@@ -331,11 +331,7 @@ class RemoteFileSystemProvider
   // --- forwarding calls
 
   async stat(resource: URI): Promise<IStat> {
-    try {
-      return await this._proxy.$stat(this._handle, resource);
-    } catch (err) {
-      throw err;
-    }
+    return this._proxy.$stat(this._handle, resource);
   }
 
   async readFile(resource: URI): Promise<Uint8Array> {

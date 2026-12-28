@@ -220,8 +220,6 @@ export class CommitCommandsCenter {
           new ApiRepository(this.repository),
         );
       }
-    } catch (err) {
-      throw err;
     } finally {
       if (!this.isRememberPostCommitCommandEnabled()) {
         await this.globalState.update(this.getGlobalStateKey(), undefined);

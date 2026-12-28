@@ -344,20 +344,16 @@ class NotebookWorkerClient extends Disposable {
 
   private _getOrCreateWorker(): IWebWorkerClient<NotebookWorker> {
     if (!this._worker) {
-      try {
-        this._worker = this._register(
-          this._webWorkerService.createWorkerClient<NotebookWorker>(
-            new WebWorkerDescriptor({
-              esmModuleLocation: FileAccess.asBrowserUri(
-                "vs/workbench/contrib/notebook/common/services/notebookWebWorkerMain.js",
-              ),
-              label: "NotebookEditorWorker",
-            }),
-          ),
-        );
-      } catch (err) {
-        throw err;
-      }
+      this._worker = this._register(
+        this._webWorkerService.createWorkerClient<NotebookWorker>(
+          new WebWorkerDescriptor({
+            esmModuleLocation: FileAccess.asBrowserUri(
+              "vs/workbench/contrib/notebook/common/services/notebookWebWorkerMain.js",
+            ),
+            label: "NotebookEditorWorker",
+          }),
+        ),
+      );
     }
     return this._worker;
   }
