@@ -13,7 +13,8 @@
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/platform",
-		"ci": "bun build/index.ts ci",
+		"ci": "bun run check && bun run test",
+		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean"
 	},
 	"dependencies": {

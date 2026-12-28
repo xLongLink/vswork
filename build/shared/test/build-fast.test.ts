@@ -61,6 +61,9 @@ test("workspace builds isolate dependencies and keep assembled modules in sync",
     `export { value } from '@vswork/core/tests/common/helper.js';`,
   );
   await write(root, "src/web/dist/keep", "");
+  const rustOutput = "src/artcraft/target/debug/editor";
+  await write(root, rustOutput, "native binary");
+  await applyIncrementalClientChanges(root, "out", [rustOutput]);
   await buildComponents(["editor"], { repoRoot: root });
   assert.ok(!fs.existsSync(path.join(root, "out")));
   assert.ok(fs.existsSync(path.join(root, "src/web/dist/keep")));

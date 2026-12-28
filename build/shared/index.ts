@@ -9,7 +9,6 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { getGitCommitDate } from '../lib/date.ts';
-import { watchBuild } from '../lib/watchBuild.ts';
 import { moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
 import {
     applyIncrementalClientChanges,
@@ -19,6 +18,7 @@ import {
     mapWithConcurrency,
     MAX_CONCURRENT_FILE_OPERATIONS,
     transpileFiles,
+    watchClientSources,
     workspaceOutput
 } from './transpile.ts';
 
@@ -141,7 +141,7 @@ async function watch() {
     console.log('Starting transpilation...');
     await rm('out', { recursive: true, force: true });
     await mkdir('out', { recursive: true });
-    await watchBuild(path.join(root, 'src'), async (changes) => {
+    await watchClientSources(async (changes) => {
         const start = Date.now();
         try {
             if (changes.length) {

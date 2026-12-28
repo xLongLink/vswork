@@ -10,6 +10,7 @@ import { MonacoGenerator } from "../../src/editor/build/monacoGenerator.ts";
 import { copyCodicons } from "../lib/prepareClient.ts";
 import { runTypeScript } from "../lib/typescript.ts";
 import { watchBuild } from "../lib/watchBuild.ts";
+import { watchClientSources } from "./transpile.ts";
 
 const watchProposals = () =>
   watchBuild("src/vscode-dts", () => writeApiProposalNames());
@@ -24,7 +25,7 @@ const watchCodicons = () =>
 
 async function watchClient() {
   new MonacoGenerator(true).execute();
-  await watchBuild("src", async () => {
+  await watchClientSources(async () => {
     const start = Date.now();
     console.log("Starting compilation...");
     let errors = 0;

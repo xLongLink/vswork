@@ -16,15 +16,17 @@ import { moduleRoots } from './layout.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
-async function test(component: string, args: string[], ci = false) {
+async function test(component: string, args: string[], electron = false) {
     const files = globSync(`src/${component}/tests/**/*.{test,integrationTest}.ts`, { cwd: root });
     if (!files.some((file) => file.endsWith('.test.ts'))) {
         throw new Error(`No tests found for ${component}`);
     }
     const list = path.join(root, '.build/test-plan', `${component}.txt`);
     await Bun.write(list, files.join('\n'));
-    await $`bun test/unit/node/index.ts --runList ${list} ${args}`.cwd(root);
-    if (!ci) return;
+    if (!electron) {
+        await $`bun test/unit/node/index.ts --runList ${list} ${args}`.cwd(root);
+        return;
+    }
     await $`bun run test:electron --runList ${list} ${args}`.cwd(root);
     if (files.some((file) => file.endsWith('.integrationTest.ts'))) {
         await $`bun run test:integration --only-node-tests --runList ${list}`.cwd(root);
@@ -46,10 +48,7 @@ export async function runProject(
         await commands[command](args);
         return;
     }
-    if (command === 'ci') {
-        await $`bun run check`.cwd(path.dirname(directory));
-        // Electron loads the application bootstrap as well as the selected tests.
-        await $`bun run transpile-client`.cwd(root);
+    if (command === 'ci:electron') {
         return test(component, args, true);
     }
     if (command === 'clean') {

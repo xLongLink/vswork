@@ -9,6 +9,7 @@ import * as path from 'path';
 
 import { build, write } from 'bun';
 
+import { watchBuild } from '../lib/watchBuild.ts';
 import { linkModules, moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
@@ -106,9 +107,15 @@ export function isClientSource(file: string): boolean {
     const [root, name, dir] = file.split('/');
     return (
         root === 'src' &&
-        !['cli', 'extensions', 'resources'].includes(name) &&
+        !['artcraft', 'cli', 'extensions', 'resources'].includes(name) &&
         (!moduleRoots.has(name) || dir === 'src' || dir === 'tests') &&
         !file.includes('/node_modules/')
+    );
+}
+
+export function watchClientSources(buildClient: (changes: string[]) => Promise<void>) {
+    return watchBuild('src', buildClient, (file) =>
+        isClientSource(path.relative(process.cwd(), file).replaceAll('\\', '/'))
     );
 }
 

@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 import path from "node:path";
 import open from "open";
 
-const APP_ROOT = path.join(import.meta.dirname, "..", "..");
+const APP_ROOT = path.resolve(import.meta.dirname, "../../..");
 
 async function main() {
   const { values: args } = parseArgs({

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build/cargo.ts",
+    "dev": "bun build/cargo.ts --watch",
     "check": "bun build/cargo.ts check",
     "test": "bun build/cargo.ts test",
     "lint": "bun build/cargo.ts clippy -- -D warnings",

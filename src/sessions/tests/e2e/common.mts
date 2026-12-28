@@ -167,7 +167,7 @@ async function startServer() {
   const server = Bun.spawn(
     [
       process.execPath,
-      "build/scripts/code-sessions-web.mts",
+      "src/sessions/build/dev.mts",
       "--no-open",
       "--mock",
       "--port",
