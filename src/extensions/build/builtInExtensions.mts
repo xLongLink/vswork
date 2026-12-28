@@ -8,12 +8,12 @@ import path from "path";
 import os from "os";
 import { createHash } from "node:crypto";
 import { fromBuffer } from "yauzl";
-import { fetchGithub, fetchUrl } from "./fetch.ts";
+import { fetchGithub, fetchUrl } from "../../../build/lib/fetch.ts";
 import {
   getCurrentExtensionTarget,
   getPlatformSpecificAssetName,
-} from "./extensionTarget.ts";
-import buildLog, { style } from "./log.ts";
+} from "./extensionTarget.mts";
+import buildLog, { style } from "../../../build/lib/log.ts";
 
 export interface IExtensionDefinition {
   name: string;
@@ -40,9 +40,9 @@ export interface IExtensionDefinition {
   };
 }
 
-const root = path.dirname(path.dirname(import.meta.dirname));
+const root = path.resolve(import.meta.dirname, "../../..");
 const productjson = JSON.parse(
-  fs.readFileSync(path.join(import.meta.dirname, "../../product.json"), "utf8"),
+  fs.readFileSync(path.join(root, "product.json"), "utf8"),
 );
 const builtInExtensions =
   (productjson.builtInExtensions as IExtensionDefinition[]) || [];

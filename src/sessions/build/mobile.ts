@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "../shared/transpile.ts";
+import { stageSources } from "@vswork/build/transpile";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
-import { createRequire } from "node:module";
+import { listExtensionFiles } from "../../../build/lib/vsce.ts";
 import * as path from "node:path";
 import { gzipSync } from "node:zlib";
 import { parse as parseJsonc, type ParseError } from "jsonc-parser";
-import { compileWorkbench } from "./standalone.ts";
+import { compileWorkbench } from "../../../build/bundle/standalone.ts";
 import policy from "./mobilePolicy.json" with { type: "json" };
 
 export const mobileDirectory = "out-mobile";
@@ -62,6 +62,28 @@ export interface MobileManifest {
     readonly metadata: string;
     readonly messages: string;
   };
+}
+
+export async function bundleMobile(
+  root: string,
+  build: { commit?: string; version: string; quality?: string },
+  bundle: (outDir: string) => Promise<{ date: string; inputs: Set<string> }>,
+) {
+  const { commit, version } = build;
+  if (!commit) {
+    throw new Error("Mobile requires a Git revision to identify the build.");
+  }
+  const quality = mobileQuality(build.quality, process.env["VSCODE_QUALITY"]);
+  const outDir = `${mobileDirectory}/out`;
+  const release = await prepareMobile(root, outDir);
+  try {
+    await packageMobileExtensions(root);
+    const { date, inputs } = await bundle(outDir);
+    await copyMobileLibraries(root);
+    await writeMobileManifest(root, { commit, version, date, quality }, inputs);
+  } finally {
+    await release();
+  }
 }
 
 /** Refuse to clean any path except this target's owned output. */
@@ -190,7 +212,7 @@ export function checkMobileDependencies(inputs: Iterable<string>): string[] {
 
 const mobilePolicyHelp =
   "The mobile web package only takes reviewed workbench contributions and no native, Node.js or test code. " +
-  'Keep the module out of the import graph of the mobile entry point, or add a reviewed contribution to "contributions" in build/bundle/mobilePolicy.json. ' +
+  'Keep the module out of the import graph of the mobile entry point, or add a reviewed contribution to "contributions" in src/sessions/build/mobilePolicy.json. ' +
   "The mobile policy owner (osortega) reviews changes to that file.";
 
 /**
@@ -205,7 +227,7 @@ export async function checkMobileBoundary(
   const inputs = new Set<string>();
   await compileWorkbench(
     entryPoint,
-    root === path.resolve(import.meta.dirname, "../..")
+    root === path.resolve(import.meta.dirname, "../../..")
       ? stageSources("mobile-check")
       : path.join(root, "src"),
     path.join(root, mobileDirectory, "out"),
@@ -440,7 +462,8 @@ async function packageExtensionNotices(
   source: string,
   output: string,
 ): Promise<void> {
-  const { getProductionDependencies } = await import("../lib/dependencies.ts");
+  const { getProductionDependencies } =
+    await import("../../../build/lib/dependencies.ts");
   const dependencies = new Set(
     getProductionDependencies(source).map((dependency) => dependency.source),
   );
@@ -573,7 +596,8 @@ export async function packageMobileExtensions(
   );
   checkExtensionDependencies(manifests);
 
-  const { bundleExtensions } = await import("../lib/extensionMedia.ts");
+  const { bundleExtensions } =
+    await import("../../extensions/build/extensionMedia.mts");
   const mobileRoot = path.join(root, mobileDirectory);
   await fs.mkdir(path.join(mobileRoot, "extensions"), { recursive: true });
   await bundleExtensions(
@@ -596,19 +620,13 @@ export async function packageMobileExtensions(
     ),
   );
 
-  const vsce = createRequire(import.meta.url)(
-    "@vscode/vsce",
-  ) as typeof import("@vscode/vsce");
   const [license] = (await readMobileFile(root, "LICENSE"))
     .toString()
     .split(/^Third-party licenses and notices\r?$/m, 1);
   for (const [index, name] of names.entries()) {
     const source = path.join(root, "src/extensions", name);
     const output = path.join(mobileRoot, "extensions", name);
-    const files = await vsce.listFiles({
-      cwd: source,
-      packageManager: vsce.PackageManager.None,
-    });
+    const files = await listExtensionFiles(source);
     for (const file of files) {
       if (/^(?:dist|out|node_modules)\//.test(file)) {
         continue;

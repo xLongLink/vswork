@@ -6,7 +6,7 @@
 import { $, SHA256 } from "bun";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { extensionNames } from "../lib/extensionProjects.ts";
+import { extensionNames } from "../../src/extensions/build/extensionProjects.mts";
 import {
   isClientSource,
   mapWithConcurrency,
@@ -341,6 +341,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isGlobalBuildInput(filePath: string): boolean {
   return (
     filePath.startsWith("build/") ||
+    /^src\/[^/]+\/build\//.test(filePath) ||
     /^src\/[^/]+\/(?:package|tsconfig)\.json$/.test(filePath) ||
     filePath === "package.json" ||
     filePath === "bun.lock" ||

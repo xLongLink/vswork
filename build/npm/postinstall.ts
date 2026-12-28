@@ -8,7 +8,6 @@ import path from "path";
 import * as os from "os";
 import { $ } from "bun";
 import { createHash } from "node:crypto";
-import { separateRoots } from "./dirs.ts";
 import { finishCloudSandbox } from "./cloudSandbox.ts";
 import {
   getNativeBuildEnv,
@@ -285,20 +284,14 @@ async function main() {
   if (!process.env.VSWORK_SKIP_DESKTOP_NATIVE) {
     nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
   }
-  for (const dir of separateRoots) {
-    if (dir === "build") {
-      // Build tools such as vsce-sign need host binaries even when cross-compiling.
-      const env = applyEnv(
-        { ...process.env, npm_config_arch: process.arch },
-        getNativeBuildEnv(),
-      );
-      nativeTasks.push(() => bunInstallAsync(dir, env));
-    } else if (
-      dir === "build/runtimes" &&
-      process.env.VSCODE_SKIP_REMOTE_INSTALL !== "1"
-    ) {
-      nativeTasks.push(() => bunInstallAsync(dir, getRemoteEnv()));
-    }
+  // Build tools such as vsce-sign need host binaries even when cross-compiling.
+  const hostEnv = applyEnv(
+    { ...process.env, npm_config_arch: process.arch },
+    getNativeBuildEnv(),
+  );
+  nativeTasks.push(() => bunInstallAsync("build", hostEnv));
+  if (process.env.VSCODE_SKIP_REMOTE_INSTALL !== "1") {
+    nativeTasks.push(() => bunInstallAsync("build/runtimes", getRemoteEnv()));
   }
   await runInstalls(nativeTasks);
 

@@ -6,12 +6,12 @@
 import { spawn } from "bun";
 import { globSync } from "node:fs";
 import path from "path";
-import log, { style } from "./log.ts";
-import { runTypeScript } from "./typescript.ts";
-import { watchBuild } from "./watchBuild.ts";
+import log, { style } from "../../../build/lib/log.ts";
+import { runTypeScript } from "../../../build/lib/typescript.ts";
+import { watchBuild } from "../../../build/lib/watchBuild.ts";
 
-const root = path.resolve(import.meta.dirname, "../..");
-const extensionsPath = path.join(root, "src/extensions");
+const root = path.resolve(import.meta.dirname, "../../..");
+const extensionsPath = path.resolve(import.meta.dirname, "..");
 
 export function getBuildRootsForExtension(extensionPath: string): string[] {
   if (

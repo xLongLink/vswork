@@ -5,10 +5,10 @@
 
 import fs from "fs";
 import path from "path";
-import log, { style } from "./log.ts";
+import log, { style } from "../../../build/lib/log.ts";
 import * as monacodts from "./monaco-api.ts";
 
-const REPO_SRC_FOLDER = path.join(import.meta.dirname, "../../src");
+const REPO_SRC_FOLDER = path.resolve(import.meta.dirname, "../..");
 
 export class MonacoGenerator {
   private readonly _isWatch: boolean;

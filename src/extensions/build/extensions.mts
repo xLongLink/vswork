@@ -6,25 +6,25 @@
 import fs from "fs";
 import path from "path";
 import * as jsoncParser from "jsonc-parser";
-import { licenseSections } from "./licenses.ts";
-import { getProductionDependencies } from "./dependencies.ts";
-import { nodeModuleGlobs } from "../config/nodeModules.ts";
+import { licenseSections } from "../../../build/lib/licenses.ts";
+import { getProductionDependencies } from "../../../build/lib/dependencies.ts";
+import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
+import { listExtensionFiles } from "../../../build/lib/vsce.ts";
 import {
   type IExtensionDefinition,
   ensureBuiltInExtension,
-} from "./builtInExtensions.ts";
-import { createGlobFilter } from "./changedFiles.ts";
-import { runTypeScript } from "./typescript.ts";
+} from "./builtInExtensions.mts";
+import { createGlobFilter } from "../../../build/lib/changedFiles.ts";
+import { runTypeScript } from "../../../build/lib/typescript.ts";
 import {
   bundleExtensions,
   getBuildRootsForExtension,
-} from "./extensionMedia.ts";
-export { buildExtensionMedia } from "./extensionMedia.ts";
+} from "./extensionMedia.mts";
 
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 
-const root = path.dirname(path.dirname(import.meta.dirname));
+const root = path.resolve(import.meta.dirname, "../../..");
 
 const minifyResource = createGlobFilter(
   ["**/*.json", "**/*.code-snippets"],
@@ -182,11 +182,7 @@ async function packageLocalExtension(
       );
     }
   }
-  const vsce = require("@vscode/vsce") as typeof import("@vscode/vsce");
-  const files = await vsce.listFiles({
-    cwd: folder,
-    packageManager: vsce.PackageManager.None,
-  });
+  const files = await listExtensionFiles(folder);
   const entries = new Map(
     files.map((file) => [
       file.split(path.sep).join("/"),
@@ -246,7 +242,7 @@ const marketplaceWebExtensionsExclude = new Set([
 ]);
 
 const productJson = JSON.parse(
-  fs.readFileSync(path.join(import.meta.dirname, "../../product.json"), "utf8"),
+  fs.readFileSync(path.join(root, "product.json"), "utf8"),
 );
 const builtInExtensions: IExtensionDefinition[] =
   productJson.builtInExtensions || [];
@@ -486,115 +482,4 @@ export async function packageMarketplaceExtensions(forWeb: boolean) {
       }
     }),
   );
-}
-
-export interface IScannedBuiltinExtension {
-  readonly extensionPath: string;
-  readonly packageJSON: unknown;
-  readonly packageNLS: unknown | undefined;
-  readonly readmePath: string | undefined;
-  readonly changelogPath: string | undefined;
-}
-
-export function scanBuiltinExtensions(
-  extensionsRoot: string,
-  exclude: string[] = [],
-): IScannedBuiltinExtension[] {
-  const scannedExtensions: IScannedBuiltinExtension[] = [];
-
-  try {
-    const extensionsFolders = fs.readdirSync(extensionsRoot);
-    for (const extensionFolder of extensionsFolders) {
-      if (exclude.indexOf(extensionFolder) >= 0) {
-        continue;
-      }
-      const packageJSONPath = path.join(
-        extensionsRoot,
-        extensionFolder,
-        "package.json",
-      );
-      if (!fs.existsSync(packageJSONPath)) {
-        continue;
-      }
-      const packageJSON = JSON.parse(
-        fs.readFileSync(packageJSONPath).toString("utf8"),
-      );
-      if (!isWebExtension(packageJSON)) {
-        continue;
-      }
-      const children = fs.readdirSync(
-        path.join(extensionsRoot, extensionFolder),
-      );
-      const packageNLSPath = children.filter(
-        (child) => child === "package.nls.json",
-      )[0];
-      const packageNLS = packageNLSPath
-        ? JSON.parse(
-            fs
-              .readFileSync(
-                path.join(extensionsRoot, extensionFolder, packageNLSPath),
-              )
-              .toString(),
-          )
-        : undefined;
-      const readme = children.filter((child) =>
-        /^readme(\.txt|\.md|)$/i.test(child),
-      )[0];
-      const changelog = children.filter((child) =>
-        /^changelog(\.txt|\.md|)$/i.test(child),
-      )[0];
-
-      scannedExtensions.push({
-        extensionPath: extensionFolder,
-        packageJSON,
-        packageNLS,
-        readmePath: readme ? path.join(extensionFolder, readme) : undefined,
-        changelogPath: changelog
-          ? path.join(extensionFolder, changelog)
-          : undefined,
-      });
-    }
-    return scannedExtensions;
-  } catch (ex) {
-    return scannedExtensions;
-  }
-}
-
-export function translatePackageJSON(
-  packageJSON: string,
-  packageNLSPath: string,
-) {
-  interface NLSFormat {
-    [key: string]: string | { message: string; comment: string[] };
-  }
-  const CharCode_PC = "%".charCodeAt(0);
-  const packageNls: NLSFormat = JSON.parse(
-    fs.readFileSync(packageNLSPath).toString(),
-  );
-  const translate = (obj: any) => {
-    for (const key in obj) {
-      const val = obj[key];
-      if (Array.isArray(val)) {
-        val.forEach(translate);
-      } else if (val && typeof val === "object") {
-        translate(val);
-      } else if (
-        typeof val === "string" &&
-        val.charCodeAt(0) === CharCode_PC &&
-        val.charCodeAt(val.length - 1) === CharCode_PC
-      ) {
-        const translated = packageNls[val.substr(1, val.length - 2)];
-        if (translated) {
-          obj[key] =
-            typeof translated === "string"
-              ? translated
-              : typeof translated.message === "string"
-                ? translated.message
-                : val;
-        }
-      }
-    }
-  };
-  translate(packageJSON);
-  return packageJSON;
 }
