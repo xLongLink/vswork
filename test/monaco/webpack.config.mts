@@ -4,10 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import path from "node:path";
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const WarningsToErrorsPlugin = require("warnings-to-errors-webpack-plugin");
+import WarningsToErrorsPlugin from "warnings-to-errors-webpack-plugin";
 
 export default {
   mode: "production",

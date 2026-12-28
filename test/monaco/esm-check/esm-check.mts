@@ -10,8 +10,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import playwright from "@playwright/test";
+import { chromium } from "playwright";
 import { serve } from "../server.mts";
+
+declare global {
+  interface Window {
+    esmCheck?: { done: boolean; lineChanges: number[][] };
+  }
+}
 
 const DEBUG_TESTS = false;
 const MONACO_ESM_DIR = path.join(
@@ -26,8 +32,8 @@ const EXPECTED_LINE_CHANGES = [
   [3, 0, 4, 4],
 ];
 
-run().catch((e) => {
-  console.error(`[esm-check] ${e?.stack ?? e}`);
+run().catch((e: unknown) => {
+  console.error("[esm-check]", e);
   process.exit(1);
 });
 
@@ -35,14 +41,16 @@ async function run() {
   await bundle();
   const server = serve(OUT_DIR);
 
-  const browser = await playwright.chromium.launch({
+  const browser = await chromium.launch({
     headless: !DEBUG_TESTS,
     args: DEBUG_TESTS ? ["--auto-open-devtools-for-tabs"] : [],
   });
   const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
 
   const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`page error: ${e.stack ?? e}`));
+  page.on("pageerror", (e) =>
+    errors.push(`page error: ${e.stack ?? e.message}`),
+  );
   page.on("console", (message) => {
     if (message.type() === "error") {
       errors.push(`console error: ${message.text()}`);
@@ -55,27 +63,15 @@ async function run() {
   console.log(`[esm-check] Navigating to ${url}`);
   const response = await page.goto(url);
   if (response?.status() !== 200) {
-    throw new Error(`Response status ${response?.status()} is not 200.`);
+    throw new Error(
+      `Response status ${response?.status() ?? "unavailable"} is not 200.`,
+    );
   }
 
-  await page.waitForFunction(
-    () =>
-      (
-        globalThis as typeof globalThis & {
-          esmCheck: { done: boolean; lineChanges: number[][] };
-        }
-      ).esmCheck?.done,
-    undefined,
-    { timeout: 30_000 },
-  );
-  const lineChanges = await page.evaluate(
-    () =>
-      (
-        globalThis as typeof globalThis & {
-          esmCheck: { done: boolean; lineChanges: number[][] };
-        }
-      ).esmCheck.lineChanges,
-  );
+  await page.waitForFunction(() => window.esmCheck?.done, undefined, {
+    timeout: 30_000,
+  });
+  const lineChanges = await page.evaluate(() => window.esmCheck?.lineChanges);
 
   await page.close();
   await browser.close();
