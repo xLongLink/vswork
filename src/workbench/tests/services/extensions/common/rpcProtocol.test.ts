@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { DeferredPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -41,11 +42,28 @@ suite("RPCProtocol", () => {
     }
   }
 
-  let delegate: (a1: any, a2: any) => any;
+  function isBufferPayload(
+    value: unknown,
+  ): value is SerializableObjectWithBuffers<{
+    string: string;
+    buff: VSBuffer;
+  }> {
+    if (!(value instanceof SerializableObjectWithBuffers)) return false;
+    const data: unknown = value.value;
+    return (
+      !!data &&
+      typeof data === "object" &&
+      "string" in data &&
+      typeof data.string === "string" &&
+      "buff" in data &&
+      data.buff instanceof VSBuffer
+    );
+  }
+  let delegate: (a1: unknown, a2: unknown) => unknown;
   let bProxy: BClass;
   let bProtocol: RPCProtocol;
   class BClass {
-    $m(a1: any, a2: any): Promise<any> {
+    $m(a1: unknown, a2: unknown): Promise<unknown> {
       return Promise.resolve(delegate.call(null, a1, a2));
     }
   }
@@ -66,23 +84,27 @@ suite("RPCProtocol", () => {
   });
 
   test("simple call", function (done) {
-    delegate = (a1: number, a2: number) => a1 + a2;
-    bProxy.$m(4, 1).then((res: number) => {
+    delegate = (a1, a2) => {
+      assert.ok(typeof a1 === "number" && typeof a2 === "number");
+      return a1 + a2;
+    };
+    bProxy.$m(4, 1).then((res) => {
       assert.strictEqual(res, 5);
       done(null);
     }, done);
   });
 
   test("simple call without result", function (done) {
-    delegate = (_a1: number, _a2: number) => {};
-    bProxy.$m(4, 1).then((res: number) => {
+    delegate = () => {};
+    bProxy.$m(4, 1).then((res) => {
       assert.strictEqual(res, undefined);
       done(null);
     }, done);
   });
 
   test("passing buffer as argument", function (done) {
-    delegate = (a1: VSBuffer, a2: number) => {
+    delegate = (a1, a2) => {
+      assert.ok(typeof a2 === "number");
       assert.ok(a1 instanceof VSBuffer);
       return a1.buffer[a2];
     };
@@ -91,14 +113,14 @@ suite("RPCProtocol", () => {
     b.buffer[1] = 2;
     b.buffer[2] = 3;
     b.buffer[3] = 4;
-    bProxy.$m(b, 2).then((res: number) => {
+    bProxy.$m(b, 2).then((res) => {
       assert.strictEqual(res, 3);
       done(null);
     }, done);
   });
 
   test("returning a buffer", function (done) {
-    delegate = (_a1: number, _a2: number) => {
+    delegate = () => {
       const b = VSBuffer.alloc(4);
       b.buffer[0] = 1;
       b.buffer[1] = 2;
@@ -106,7 +128,7 @@ suite("RPCProtocol", () => {
       b.buffer[3] = 4;
       return b;
     };
-    bProxy.$m(4, 1).then((res: VSBuffer) => {
+    bProxy.$m(4, 1).then((res) => {
       assert.ok(res instanceof VSBuffer);
       assert.strictEqual(res.buffer[0], 1);
       assert.strictEqual(res.buffer[1], 2);
@@ -117,10 +139,13 @@ suite("RPCProtocol", () => {
   });
 
   test("cancelling a call via CancellationToken before", function (done) {
-    delegate = (a1: number, a2: number) => a1 + a2;
+    delegate = (a1, a2) => {
+      assert.ok(typeof a1 === "number" && typeof a2 === "number");
+      return a1 + a2;
+    };
     const p = bProxy.$m(4, CancellationToken.Cancelled);
     p.then(
-      (_res: number) => {
+      (_res) => {
         assert.fail("should not receive result");
       },
       (_err) => {
@@ -131,11 +156,12 @@ suite("RPCProtocol", () => {
   });
 
   test("passing CancellationToken.None", function (done) {
-    delegate = (a1: number, token: CancellationToken) => {
-      assert.ok(!!token);
+    delegate = (a1, token) => {
+      assert.ok(CancellationToken.isCancellationToken(token));
+      assert.ok(typeof a1 === "number");
       return a1 + 1;
     };
-    bProxy.$m(4, CancellationToken.None).then((res: number) => {
+    bProxy.$m(4, CancellationToken.None).then((res) => {
       assert.strictEqual(res, 5);
       done(null);
     }, done);
@@ -143,7 +169,8 @@ suite("RPCProtocol", () => {
 
   test("cancelling a call via CancellationToken quickly", function (done) {
     // this is an implementation which, when cancellation is triggered, will return 7
-    delegate = (a1: number, token: CancellationToken) => {
+    delegate = (a1, token) => {
+      assert.ok(CancellationToken.isCancellationToken(token));
       return new Promise((resolve, _reject) => {
         const disposable = token.onCancellationRequested((_e) => {
           disposable.dispose();
@@ -154,7 +181,7 @@ suite("RPCProtocol", () => {
     const tokenSource = new CancellationTokenSource();
     const p = bProxy.$m(4, tokenSource.token);
     p.then(
-      (res: number) => {
+      (res) => {
         assert.strictEqual(res, 7);
       },
       (_err) => {
@@ -169,7 +196,8 @@ suite("RPCProtocol", () => {
     const remoteToken = new Promise<CancellationToken>((resolve) => {
       resolveRemoteToken = resolve;
     });
-    delegate = (_a1: number, token: CancellationToken) => {
+    delegate = (_a1, token) => {
+      assert.ok(CancellationToken.isCancellationToken(token));
       resolveRemoteToken(token);
       return new Promise(() => {});
     };
@@ -183,11 +211,9 @@ suite("RPCProtocol", () => {
     tokenSource.cancel();
     await cancellationRequested;
 
-    const cancelInvokedHandlers = Reflect.get(
-      bProtocol,
-      "_cancelInvokedHandlers",
-    ) as Record<string, () => void>;
-    assert.deepStrictEqual(Object.keys(cancelInvokedHandlers), []);
+    const handlers: unknown = Reflect.get(bProtocol, "_cancelInvokedHandlers");
+    assert.ok(handlers instanceof Map);
+    assert.strictEqual(handlers.size, 0);
   });
 
   test("does not track uncancellable calls that do not settle", async function () {
@@ -203,86 +229,43 @@ suite("RPCProtocol", () => {
     void bProxy.$m(4, 1);
     await invoked;
 
-    const cancelInvokedHandlers = Reflect.get(
-      bProtocol,
-      "_cancelInvokedHandlers",
-    ) as Record<string, () => void>;
-    assert.deepStrictEqual(Object.keys(cancelInvokedHandlers), []);
+    const handlers: unknown = Reflect.get(bProtocol, "_cancelInvokedHandlers");
+    assert.ok(handlers instanceof Map);
+    assert.strictEqual(handlers.size, 0);
   });
 
-  test("throwing an error", function (done) {
-    delegate = (_a1: number, _a2: number) => {
-      throw new Error(`nope`);
+  test("throwing an error", async () => {
+    delegate = () => {
+      throw new Error("nope");
     };
-    bProxy
-      .$m(4, 1)
-      .then(
-        (_res) => {
-          assert.fail("unexpected");
-        },
-        (err) => {
-          assert.strictEqual(err.message, "nope");
-        },
-      )
-      .finally(done);
+    await assert.rejects(bProxy.$m(4, 1), { message: "nope" });
   });
 
-  test("error promise", function (done) {
-    delegate = (_a1: number, _a2: number) => {
-      return Promise.reject(undefined);
-    };
-    bProxy
-      .$m(4, 1)
-      .then(
-        (_res) => {
-          assert.fail("unexpected");
-        },
-        (err) => {
-          assert.strictEqual(err, undefined);
-        },
-      )
-      .finally(done);
-  });
+  for (const reason of [undefined, { what: "what" }]) {
+    test(`non-Error RPC rejection preserves ${JSON.stringify(reason)} (#72798)`, async () => {
+      delegate = () => {
+        const response = new DeferredPromise<void>();
+        void response.error(reason);
+        return response.p;
+      };
+      await bProxy.$m(4, 1).then(
+        () => assert.fail("unexpected success"),
+        (error: unknown) => assert.deepStrictEqual(error, reason),
+      );
+    });
+  }
 
-  test("issue #60450: Converting circular structure to JSON", function (done) {
-    delegate = (_a1: number, _a2: number) => {
-      const circular = <any>{};
+  test("issue #60450: Converting circular structure to JSON", async () => {
+    delegate = () => {
+      const circular: { self?: object } = {};
       circular.self = circular;
       return circular;
     };
-    bProxy
-      .$m(4, 1)
-      .then(
-        (res) => {
-          assert.strictEqual(res, null);
-        },
-        (_err) => {
-          assert.fail("unexpected");
-        },
-      )
-      .finally(done);
-  });
-
-  test("issue #72798: null errors are hard to digest", function (done) {
-    delegate = (_a1: number, _a2: number) => {
-      // eslint-disable-next-line no-throw-literal
-      throw { what: "what" };
-    };
-    bProxy
-      .$m(4, 1)
-      .then(
-        (_res) => {
-          assert.fail("unexpected");
-        },
-        (err) => {
-          assert.strictEqual(err.what, "what");
-        },
-      )
-      .finally(done);
+    assert.strictEqual(await bProxy.$m(4, 1), null);
   });
 
   test("undefined arguments arrive as null", function () {
-    delegate = (a1: any, a2: any) => {
+    delegate = (a1: unknown, a2: unknown) => {
       assert.strictEqual(typeof a1, "undefined");
       assert.strictEqual(a2, null);
       return 7;
@@ -293,8 +276,8 @@ suite("RPCProtocol", () => {
   });
 
   test("issue #81424: SerializeRequest should throw if an argument can not be serialized", () => {
-    const badObject = {};
-    (<any>badObject).loop = badObject;
+    const badObject: { loop?: object } = {};
+    badObject.loop = badObject;
 
     assert.throws(() => {
       Promise.resolve(bProxy.$m(badObject, "2")).catch(onUnexpectedError);
@@ -302,10 +285,8 @@ suite("RPCProtocol", () => {
   });
 
   test("SerializableObjectWithBuffers is correctly transferred", function (done) {
-    delegate = (
-      a1: SerializableObjectWithBuffers<{ string: string; buff: VSBuffer }>,
-      _a2: number,
-    ) => {
+    delegate = (a1) => {
+      assert.ok(isBufferPayload(a1));
       return new SerializableObjectWithBuffers({
         string: a1.value.string + " world",
         buff: a1.value.buff,
@@ -323,8 +304,8 @@ suite("RPCProtocol", () => {
         new SerializableObjectWithBuffers({ string: "hello", buff: b }),
         undefined,
       )
-      .then((res: SerializableObjectWithBuffers<any>) => {
-        assert.ok(res instanceof SerializableObjectWithBuffers);
+      .then((res) => {
+        assert.ok(isBufferPayload(res));
         assert.strictEqual(res.value.string, "hello world");
 
         assert.ok(res.value.buff instanceof VSBuffer);

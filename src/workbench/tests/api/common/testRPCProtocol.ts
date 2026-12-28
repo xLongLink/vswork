@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isThenable } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IExtHostRpcService } from "../../../src/api/common/extHostRpcService.js";
 import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
@@ -19,14 +18,16 @@ import {
 } from "../../../src/services/extensions/common/rpcProtocol.js";
 
 export function SingleProxyRPCProtocol(
-  thing: any,
+  thing: unknown,
 ): IExtHostContext & IExtHostRpcService {
+  function getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T>;
+  function getProxy(): unknown {
+    return thing;
+  }
   return {
     _serviceBrand: undefined,
     remoteAuthority: null!,
-    getProxy<T>(): T {
-      return thing;
-    },
+    getProxy,
     set<T, R extends T>(identifier: ProxyIdentifier<T>, value: R): R {
       return value;
     },
@@ -38,14 +39,17 @@ export function SingleProxyRPCProtocol(
 }
 
 /** Makes a fake {@link SingleProxyRPCProtocol} on which any method can be called */
-export function AnyCallRPCProtocol<T>(useCalls?: { [K in keyof T]: T[K] }) {
+export function AnyCallRPCProtocol<T extends object>(useCalls?: {
+  [K in keyof T]: T[K];
+}) {
   return SingleProxyRPCProtocol(
     new Proxy(
       {},
       {
         get(_target, prop: string) {
           if (useCalls && prop in useCalls) {
-            return (useCalls as any)[prop];
+            const member: unknown = Reflect.get(useCalls, prop);
+            return member;
           }
           return () => Promise.resolve(undefined);
         },
@@ -60,16 +64,10 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
   public extensionHostKind = ExtensionHostKind.LocalProcess;
 
   private _callCountValue: number = 0;
-  private _idle?: Promise<any>;
-  private _completeIdle?: Function;
-
-  private readonly _locals: { [id: string]: any };
-  private readonly _proxies: { [id: string]: any };
-
-  constructor() {
-    this._locals = Object.create(null);
-    this._proxies = Object.create(null);
-  }
+  private _idle?: Promise<void>;
+  private _completeIdle?: () => void;
+  private readonly _locals = new Map<string, unknown>();
+  private readonly _proxies = new Map<string, object>();
 
   drain(): Promise<void> {
     return Promise.resolve();
@@ -87,34 +85,29 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
     }
   }
 
-  sync(): Promise<any> {
-    return new Promise<any>((c) => {
-      setTimeout(c, 0);
-    }).then(() => {
-      if (this._callCount === 0) {
-        return undefined;
-      }
-      if (!this._idle) {
-        this._idle = new Promise<any>((c, _e) => {
-          this._completeIdle = c;
-        });
-      }
-      return this._idle;
-    });
+  async sync(): Promise<void> {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (this._callCount === 0) return;
+    return (this._idle ??= new Promise<void>((resolve) => {
+      this._completeIdle = resolve;
+    }));
   }
 
-  public getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T> {
-    if (!this._proxies[identifier.sid]) {
-      this._proxies[identifier.sid] = this._createProxy(identifier.sid);
+  public getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T>;
+  public getProxy(identifier: ProxyIdentifier<unknown>): unknown {
+    let proxy = this._proxies.get(identifier.sid);
+    if (!proxy) {
+      proxy = this._createProxy(identifier.sid);
+      this._proxies.set(identifier.sid, proxy);
     }
-    return this._proxies[identifier.sid];
+    return proxy;
   }
 
-  private _createProxy<T>(proxyId: string): T {
+  private _createProxy(proxyId: string) {
     const handler = {
-      get: (target: any, name: PropertyKey) => {
+      get: (target: Record<PropertyKey, unknown>, name: PropertyKey) => {
         if (typeof name === "string" && !target[name] && name[0] === "$") {
-          target[name] = (...myArgs: any[]) => {
+          target[name] = (...myArgs: unknown[]) => {
             return this._remoteCall(proxyId, name, myArgs);
           };
         }
@@ -122,58 +115,54 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
         return target[name];
       },
     };
-    return new Proxy(Object.create(null), handler);
+    return new Proxy<Record<PropertyKey, unknown>>(
+      { __proto__: null },
+      handler,
+    );
   }
 
   public set<T, R extends T>(identifier: ProxyIdentifier<T>, value: R): R {
-    this._locals[identifier.sid] = value;
+    this._locals.set(identifier.sid, value);
     return value;
   }
 
-  protected _remoteCall(
+  protected async _remoteCall(
     proxyId: string,
     path: string,
-    args: any[],
-  ): Promise<any> {
+    args: unknown[],
+  ): Promise<unknown> {
     this._callCount++;
-
-    return new Promise<any>((c) => {
-      setTimeout(c, 0);
-    }).then(() => {
-      const instance = this._locals[proxyId];
-      // pretend the args went over the wire... (invoke .toJSON on objects...)
-      const wireArgs = simulateWireTransfer(args);
-      let p: Promise<any>;
-      try {
-        const result = (<Function>instance[path]).apply(instance, wireArgs);
-        p = isThenable(result) ? result : Promise.resolve(result);
-      } catch (err) {
-        p = Promise.reject(err);
-      }
-
-      return p.then(
-        (result) => {
-          this._callCount--;
-          // pretend the result went over the wire... (invoke .toJSON on objects...)
-          const wireResult = simulateWireTransfer(result);
-          return wireResult;
-        },
-        (err) => {
-          this._callCount--;
-          return Promise.reject(err);
-        },
+    try {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      const instance = this._locals.get(proxyId);
+      if (
+        !instance ||
+        (typeof instance !== "object" && typeof instance !== "function")
+      )
+        throw new Error("Unknown actor " + proxyId);
+      const method: unknown = Reflect.get(instance, path);
+      if (!isMethod(method)) throw new Error("Unknown method " + path);
+      const result = await method.apply(
+        instance,
+        args.map(simulateWireTransfer),
       );
-    });
+      return simulateWireTransfer(result);
+    } finally {
+      this._callCount--;
+    }
   }
 
   public dispose() {}
 
-  public assertRegistered(_identifiers: ProxyIdentifier<any>[]): void {
+  public assertRegistered(_identifiers: ProxyIdentifier<unknown>[]): void {
     throw new Error("Not implemented!");
   }
 }
 
-function simulateWireTransfer<T>(obj: T): T {
+function isMethod(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === "function";
+}
+function simulateWireTransfer(obj: unknown): unknown {
   if (!obj) {
     return obj;
   }
@@ -183,7 +172,7 @@ function simulateWireTransfer<T>(obj: T): T {
   }
 
   if (Array.isArray(obj)) {
-    return obj.map(simulateWireTransfer) as any;
+    return obj.map(simulateWireTransfer);
   }
 
   if (obj instanceof SerializableObjectWithBuffers) {

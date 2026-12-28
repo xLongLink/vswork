@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -16,7 +16,7 @@ import {
   DisposableStore,
   IDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { MarshalledObject } from "@vswork/core/common/marshalling.js";
+import { isUriComponents } from "@vswork/core/common/uri.js";
 import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import {
   IURITransformer,
@@ -32,16 +32,20 @@ import {
   SerializableObjectWithBuffers,
 } from "./proxyIdentifier.js";
 
+function isRpcMethod(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === "function";
+}
+
 export interface JSONStringifyReplacer {
-  (key: string, value: any): any;
+  (key: string, value: unknown): unknown;
 }
 
 function safeStringify(
-  obj: any,
+  obj: unknown,
   replacer: JSONStringifyReplacer | null,
 ): string {
   try {
-    return JSON.stringify(obj, <(key: string, value: any) => any>replacer);
+    return JSON.stringify(obj, replacer ?? undefined);
   } catch {
     return "null";
   }
@@ -65,7 +69,7 @@ export function stringifyJsonWithBufferRefs<T>(
   const foundBuffers: VSBuffer[] = [];
   const serialized = (useSafeStringify ? safeStringify : JSON.stringify)(
     obj,
-    (key, value) => {
+    (key, value: unknown) => {
       if (typeof value === "undefined") {
         return undefinedRef; // JSON.stringify normally converts 'undefined' to 'null'
       } else if (typeof value === "object") {
@@ -90,17 +94,19 @@ export function parseJsonAndRestoreBufferRefs(
   jsonString: string,
   buffers: readonly VSBuffer[],
   uriTransformer: IURITransformer | null,
-): any {
-  return JSON.parse(jsonString, (_key, value) => {
-    if (value) {
-      const ref = value[refSymbolName];
+): unknown {
+  return JSON.parse(jsonString, (_key, value: unknown) => {
+    if (value && typeof value === "object") {
+      const ref = refSymbolName in value ? value[refSymbolName] : undefined;
       if (typeof ref === "number") {
         return buffers[ref];
       }
 
       if (
         uriTransformer &&
-        (<MarshalledObject>value).$mid === MarshalledId.Uri
+        "$mid" in value &&
+        value.$mid === MarshalledId.Uri &&
+        isUriComponents(value)
       ) {
         return uriTransformer.transformIncoming(value);
       }
@@ -109,8 +115,11 @@ export function parseJsonAndRestoreBufferRefs(
   });
 }
 
-function stringify(obj: any, replacer: JSONStringifyReplacer | null): string {
-  return JSON.stringify(obj, <(key: string, value: any) => any>replacer);
+function stringify(
+  obj: unknown,
+  replacer: JSONStringifyReplacer | null,
+): string {
+  return JSON.stringify(obj, replacer ?? undefined);
 }
 
 function createURIReplacer(
@@ -119,8 +128,14 @@ function createURIReplacer(
   if (!transformer) {
     return null;
   }
-  return (key: string, value: any): any => {
-    if (value && value.$mid === MarshalledId.Uri) {
+  return (key: string, value: unknown): unknown => {
+    if (
+      value &&
+      typeof value === "object" &&
+      "$mid" in value &&
+      value.$mid === MarshalledId.Uri &&
+      isUriComponents(value)
+    ) {
       return transformer.transformOutgoing(value);
     }
     return value;
@@ -143,14 +158,14 @@ export interface IRPCProtocolLogger {
     req: number,
     initiator: RequestInitiator,
     str: string,
-    data?: any,
+    data?: unknown,
   ): void;
   logOutgoing(
     msgLength: number,
     req: number,
     initiator: RequestInitiator,
     str: string,
-    data?: any,
+    data?: unknown,
   ): void;
 }
 
@@ -172,10 +187,10 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
   private readonly _uriTransformer: IURITransformer | null;
   private readonly _uriReplacer: JSONStringifyReplacer | null;
   private _isDisposed: boolean;
-  private readonly _locals: any[];
-  private readonly _proxies: any[];
+  private readonly _locals: unknown[];
+  private readonly _proxies: unknown[];
   private _lastMessageId: number;
-  private readonly _cancelInvokedHandlers: { [req: string]: () => void };
+  private readonly _cancelInvokedHandlers = new Map<string, () => void>();
   private readonly _pendingRPCReplies: { [msgId: string]: PendingRPCReply };
   private _responsiveState: ResponsiveState;
   private _unacknowledgedCount: number;
@@ -200,7 +215,6 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
       this._proxies[i] = null;
     }
     this._lastMessageId = 0;
-    this._cancelInvokedHandlers = Object.create(null);
     this._pendingRPCReplies = {};
     this._responsiveState = ResponsiveState.Responsive;
     this._unacknowledgedCount = 0;
@@ -292,7 +306,8 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     return transformIncomingURIs(obj, this._uriTransformer);
   }
 
-  public getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T> {
+  public getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T>;
+  public getProxy(identifier: ProxyIdentifier<unknown>): unknown {
     const { nid: rpcId, sid } = identifier;
     if (!this._proxies[rpcId]) {
       this._proxies[rpcId] = this._createProxy(rpcId, sid);
@@ -300,11 +315,11 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     return this._proxies[rpcId];
   }
 
-  private _createProxy<T>(rpcId: number, debugName: string): T {
+  private _createProxy(rpcId: number, debugName: string) {
     const handler = {
-      get: (target: any, name: PropertyKey) => {
+      get: (target: Record<PropertyKey, unknown>, name: PropertyKey) => {
         if (typeof name === "string" && !target[name] && name[0] === "$") {
-          target[name] = (...myArgs: any[]) => {
+          target[name] = (...myArgs: unknown[]) => {
             return this._remoteCall(rpcId, name, myArgs);
           };
         }
@@ -314,7 +329,10 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
         return target[name];
       },
     };
-    return new Proxy(Object.create(null), handler);
+    return new Proxy<Record<PropertyKey, unknown>>(
+      { __proto__: null },
+      handler,
+    );
   }
 
   public set<T, R extends T>(identifier: ProxyIdentifier<T>, value: R): R {
@@ -322,7 +340,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     return value;
   }
 
-  public assertRegistered(identifiers: ProxyIdentifier<any>[]): void {
+  public assertRegistered(identifiers: ProxyIdentifier<unknown>[]): void {
     for (let i = 0, len = identifiers.length; i < len; i++) {
       const identifier = identifiers[i];
       if (!this._locals[identifier.nid]) {
@@ -446,7 +464,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     req: number,
     rpcId: number,
     method: string,
-    args: any[],
+    args: unknown[],
     usesCancellationToken: boolean,
   ): void {
     this._logger?.logIncoming(
@@ -458,7 +476,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     );
     const callId = String(req);
 
-    let promise: Promise<any>;
+    let promise: Promise<unknown>;
     let cancel: (() => void) | undefined;
     if (usesCancellationToken) {
       const cancellationTokenSource = new CancellationTokenSource();
@@ -470,7 +488,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     }
 
     if (cancel) {
-      this._cancelInvokedHandlers[callId] = cancel;
+      this._cancelInvokedHandlers.set(callId, cancel);
     }
 
     // Acknowledge the request
@@ -485,7 +503,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
 
     promise.then(
       (r) => {
-        delete this._cancelInvokedHandlers[callId];
+        this._cancelInvokedHandlers.delete(callId);
         const msg = MessageIO.serializeReplyOK(req, r, this._uriReplacer);
         this._logger?.logOutgoing(
           msg.byteLength,
@@ -497,7 +515,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
         this._protocol.send(msg);
       },
       (err) => {
-        delete this._cancelInvokedHandlers[callId];
+        this._cancelInvokedHandlers.delete(callId);
         const msg = MessageIO.serializeReplyErr(req, err);
         this._logger?.logOutgoing(
           msg.byteLength,
@@ -519,12 +537,12 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
       `receiveCancel`,
     );
     const callId = String(req);
-    const cancel = this._cancelInvokedHandlers[callId];
-    delete this._cancelInvokedHandlers[callId];
+    const cancel = this._cancelInvokedHandlers.get(callId);
+    this._cancelInvokedHandlers.delete(callId);
     cancel?.();
   }
 
-  private _receiveReply(msgLength: number, req: number, value: any): void {
+  private _receiveReply(msgLength: number, req: number, value: unknown): void {
     this._logger?.logIncoming(
       msgLength,
       req,
@@ -533,7 +551,7 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
       value,
     );
     const callId = String(req);
-    if (!this._pendingRPCReplies.hasOwnProperty(callId)) {
+    if (!Object.hasOwn(this._pendingRPCReplies, callId)) {
       return;
     }
 
@@ -543,7 +561,11 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     pendingReply.resolveOk(value);
   }
 
-  private _receiveReplyErr(msgLength: number, req: number, value: any): void {
+  private _receiveReplyErr(
+    msgLength: number,
+    req: number,
+    value: unknown,
+  ): void {
     this._logger?.logIncoming(
       msgLength,
       req,
@@ -553,20 +575,26 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
     );
 
     const callId = String(req);
-    if (!this._pendingRPCReplies.hasOwnProperty(callId)) {
+    if (!Object.hasOwn(this._pendingRPCReplies, callId)) {
       return;
     }
 
     const pendingReply = this._pendingRPCReplies[callId];
     delete this._pendingRPCReplies[callId];
 
-    let err: any = undefined;
+    let err: unknown;
     if (value) {
-      if (value.$isError) {
-        err = new Error();
-        err.name = value.name;
-        err.message = value.message;
-        err.stack = value.stack;
+      if (typeof value === "object" && "$isError" in value && value.$isError) {
+        const error = new Error();
+        if ("name" in value && typeof value.name === "string")
+          error.name = value.name;
+        if ("message" in value && typeof value.message === "string")
+          error.message = value.message;
+        error.stack =
+          "stack" in value && typeof value.stack === "string"
+            ? value.stack
+            : undefined;
+        err = error;
       } else {
         err = value;
       }
@@ -577,55 +605,47 @@ export class RPCProtocol extends Disposable implements IRPCProtocol {
   private _invokeHandler(
     rpcId: number,
     methodName: string,
-    args: any[],
-  ): Promise<any> {
-    try {
-      return Promise.resolve(this._doInvokeHandler(rpcId, methodName, args));
-    } catch (err) {
-      return Promise.reject(err);
-    }
-  }
-
-  private _doInvokeHandler(
-    rpcId: number,
-    methodName: string,
-    args: any[],
-  ): any {
-    const actor = this._locals[rpcId];
-    if (!actor) {
-      throw new Error("Unknown actor " + getStringIdentifierForProxy(rpcId));
-    }
-    const method = actor[methodName];
-    if (typeof method !== "function") {
-      throw new Error(
-        "Unknown method " +
-          methodName +
-          " on actor " +
-          getStringIdentifierForProxy(rpcId),
-      );
-    }
-    return method.apply(actor, args);
+    args: unknown[],
+  ): Promise<unknown> {
+    return asPromise(() => {
+      const actor = this._locals[rpcId];
+      if (
+        !actor ||
+        (typeof actor !== "object" && typeof actor !== "function")
+      ) {
+        throw new Error("Unknown actor " + getStringIdentifierForProxy(rpcId));
+      }
+      const method: unknown = Reflect.get(actor, methodName);
+      if (!isRpcMethod(method)) {
+        throw new Error(
+          "Unknown method " +
+            methodName +
+            " on actor " +
+            getStringIdentifierForProxy(rpcId),
+        );
+      }
+      return method.apply(actor, args);
+    });
   }
 
   private _remoteCall(
     rpcId: number,
     methodName: string,
-    args: any[],
-  ): Promise<any> {
+    args: unknown[],
+  ): Promise<unknown> {
     if (this._isDisposed) {
       return new CanceledLazyPromise();
     }
     let cancellationToken: CancellationToken | null = null;
-    if (
-      args.length > 0 &&
-      CancellationToken.isCancellationToken(args[args.length - 1])
-    ) {
-      cancellationToken = args.pop();
+    const last = args.at(-1);
+    if (CancellationToken.isCancellationToken(last)) {
+      cancellationToken = last;
+      args.pop();
     }
 
     if (cancellationToken && cancellationToken.isCancellationRequested) {
       // No need to do anything...
-      return Promise.reject<any>(errors.canceled());
+      return Promise.reject<unknown>(errors.canceled());
     }
 
     const serializedRequestArguments = MessageIO.serializeRequestArguments(
@@ -680,12 +700,12 @@ class PendingRPCReply {
     private readonly _disposable: IDisposable,
   ) {}
 
-  public resolveOk(value: any): void {
+  public resolveOk(value: unknown): void {
     this._promise.resolveOk(value);
     this._disposable.dispose();
   }
 
-  public resolveErr(err: any): void {
+  public resolveErr(err: unknown): void {
     this._promise.resolveErr(err);
     this._disposable.dispose();
   }
@@ -927,7 +947,7 @@ type SerializedRequestArguments =
   | { readonly type: SerializedRequestArgumentType.Mixed; args: MixedArg[] };
 
 class MessageIO {
-  private static _useMixedArgSerialization(arr: any[]): boolean {
+  private static _useMixedArgSerialization(arr: unknown[]): boolean {
     for (let i = 0, len = arr.length; i < len; i++) {
       if (arr[i] instanceof VSBuffer) {
         return true;
@@ -943,7 +963,7 @@ class MessageIO {
   }
 
   public static serializeRequestArguments(
-    args: any[],
+    args: unknown[],
     replacer: JSONStringifyReplacer | null,
   ): SerializedRequestArguments {
     if (this._useMixedArgSerialization(args)) {
@@ -1040,15 +1060,16 @@ class MessageIO {
   public static deserializeRequestJSONArgs(buff: MessageBuffer): {
     rpcId: number;
     method: string;
-    args: any[];
+    args: unknown[];
   } {
     const rpcId = buff.readUInt8();
     const method = buff.readShortString();
-    const args = buff.readLongString();
+    const args: unknown = JSON.parse(buff.readLongString());
+    if (!Array.isArray(args)) throw new Error("Invalid RPC argument list");
     return {
       rpcId: rpcId,
       method: method,
-      args: JSON.parse(args),
+      args,
     };
   }
 
@@ -1082,7 +1103,7 @@ class MessageIO {
   public static deserializeRequestMixedArgs(buff: MessageBuffer): {
     rpcId: number;
     method: string;
-    args: any[];
+    args: unknown[];
   } {
     const rpcId = buff.readUInt8();
     const method = buff.readShortString();
@@ -1113,7 +1134,7 @@ class MessageIO {
 
   public static serializeReplyOK(
     req: number,
-    res: any,
+    res: unknown,
     replacer: JSONStringifyReplacer | null,
   ): VSBuffer {
     if (typeof res === "undefined") {
@@ -1195,7 +1216,7 @@ class MessageIO {
     return result.buffer;
   }
 
-  public static deserializeReplyOKJSON(buff: MessageBuffer): any {
+  public static deserializeReplyOKJSON(buff: MessageBuffer): unknown {
     const res = buff.readLongString();
     return JSON.parse(res);
   }
@@ -1203,7 +1224,7 @@ class MessageIO {
   public static deserializeReplyOKJSONWithBuffers(
     buff: MessageBuffer,
     uriTransformer: IURITransformer | null,
-  ): SerializableObjectWithBuffers<any> {
+  ): SerializableObjectWithBuffers<unknown> {
     const bufferCount = buff.readUInt32();
     const res = buff.readLongString();
 
@@ -1217,7 +1238,7 @@ class MessageIO {
     );
   }
 
-  public static serializeReplyErr(req: number, err: any): VSBuffer {
+  public static serializeReplyErr(req: number, err: unknown): VSBuffer {
     const errStr: string | undefined = err
       ? safeStringify(errors.transformErrorForSerialization(err), null)
       : undefined;
@@ -1234,7 +1255,7 @@ class MessageIO {
     return result.buffer;
   }
 
-  public static deserializeReplyErrError(buff: MessageBuffer): Error {
+  public static deserializeReplyErrError(buff: MessageBuffer): unknown {
     const err = buff.readLongString();
     return JSON.parse(err);
   }
