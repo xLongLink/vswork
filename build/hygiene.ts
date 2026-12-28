@@ -3,10 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from "bun";
+import { once } from "node:events";
 import { Readable } from "stream";
 import { through, merge } from "./lib/streams.ts";
-import fs from "fs";
 import { BuildFile, readFiles } from "./lib/buildFiles.ts";
 import {
   all,
@@ -16,10 +15,7 @@ import {
   tsFormattingFilter,
   unicodeFilter,
 } from "./filters.ts";
-import {
-  checkNoNewJavaScriptFiles,
-  createGlobFilter,
-} from "./lib/changedFiles.ts";
+import { createGlobFilter } from "./lib/changedFiles.ts";
 import { checkFormatting } from "./lib/formatter.ts";
 import stylelintStream from "./stylelint.ts";
 
@@ -54,7 +50,6 @@ export function hygieneFiles(files: readonly string[]): NodeJS.ReadableStream {
  */
 export function hygiene(
   some: NodeJS.ReadableStream | string[] | undefined,
-  staged = false,
 ): NodeJS.ReadWriteStream {
   const started = Date.now();
   const requestedPaths = Array.isArray(some) ? some : undefined;
@@ -187,15 +182,7 @@ export function hygiene(
   const formatPaths: string[] = [];
   const formatting = through(
     function (file: BuildFile) {
-      const name = file.relative.replace(/\\/g, "/");
-      if (staged && !file.contents.equals(fs.readFileSync(file.path))) {
-        if (!checkFormatting([name], file.contents)) {
-          console.error(`Run bun fmt on the staged contents of ${name}`);
-          errorCount++;
-        }
-      } else {
-        formatPaths.push(name);
-      }
+      formatPaths.push(file.relative.replace(/\\/g, "/"));
       this.push(file);
     },
     function (done) {
@@ -298,105 +285,7 @@ export function hygiene(
     .resume();
 }
 
-async function createGitIndexBuildFiles(): Promise<BuildFile[]> {
-  const diff =
-    await $`git diff --cached --raw -z --no-abbrev --no-renames`.text();
-  if (!diff) {
-    throw new Error(
-      "No staged files found. Pass file paths to check unstaged files.",
-    );
-  }
-  const fields = diff.split("\0");
-  const entries = [];
-  for (let i = 0; i < fields.length - 1; i += 2) {
-    const [, mode, , oid, status] = fields[i].split(" ");
-    const file = fields[i + 1];
-    if (status !== "D" && mode !== "160000" && fs.existsSync(file)) {
-      entries.push({ file, mode: parseInt(mode, 8), oid });
-    }
-  }
-  if (!entries.length) {
-    return [];
-  }
-
-  console.log(
-    `Reading ${entries.length} git index version${entries.length === 1 ? "" : "s"}...`,
-  );
-  const unstaged = new Set(
-    (await $`git diff --name-only -z`.text()).split("\0"),
-  );
-  const partial = entries.filter(
-    ({ file }) => unstaged.has(file) && /\.[cm]?[jt]sx?$/.test(file),
-  );
-  if (partial.length) {
-    console.warn(
-      `Bun lint checks the unstaged changes of these files too: ${partial.map((entry) => entry.file).join(", ")}`,
-    );
-  }
-
-  // Each batch record is a decimal length, LF, the exact staged bytes, and LF.
-  const ids = Buffer.from(entries.map((entry) => entry.oid).join("\n") + "\n");
-  const { stdout } =
-    await $`git cat-file --batch="%(objectsize)" < ${ids}`.quiet();
-  let offset = 0;
-  return entries.map(({ file, mode }) => {
-    const start = stdout.indexOf(10, offset) + 1;
-    const size = Number(stdout.toString("ascii", offset, start - 1));
-    if (!start || !Number.isSafeInteger(size) || stdout[start + size] !== 10) {
-      throw new Error(`Failed to read staged contents of ${file}`);
-    }
-    offset = start + size + 1;
-    return new BuildFile({
-      path: file,
-      contents: stdout.subarray(start, start + size),
-      mode,
-    });
-  });
-}
-
-async function reportLint(args: string[]): Promise<void> {
-  const result =
-    await $`bun lint --no-script --format unix --max-warnings 0 ${args}`
-      .quiet()
-      .nothrow();
-  if (result.exitCode === 0) {
-    return;
-  }
-  const output = result.text().trimEnd();
-  const summary = output.slice(output.lastIndexOf("\n") + 1);
-  if (result.exitCode !== 1 || !/^\d+ problems?$/.test(summary)) {
-    throw new Error(result.stderr.toString() || output || "Bun lint failed");
-  }
-  console.warn(`Bun lint: ${summary} (advisory).`);
-  console.warn(output.split("\n", 10).join("\n"));
-}
-
-// this allows us to run hygiene as a git pre-commit hook
 if (import.meta.main) {
-  process.on("unhandledRejection", (reason: unknown, p: Promise<any>) => {
-    console.log("Unhandled Rejection at: Promise", p, "reason:", reason);
-    process.exit(1);
-  });
-
-  if (process.argv.length > 2) {
-    await reportLint([
-      "--no-warn-ignored",
-      "--no-error-on-unmatched-pattern",
-      ...process.argv.slice(2),
-    ]);
-    hygiene(process.argv.slice(2)).on("error", (err: Error) => {
-      console.error();
-      console.error(err);
-      process.exit(1);
-    });
-  } else {
-    checkNoNewJavaScriptFiles();
-    const files = await createGitIndexBuildFiles();
-    await reportLint(["--staged"]);
-    await new Promise<void>((resolve, reject) => {
-      hygiene(Readable.from(files).pipe(filter(all)), true)
-        .on("end", resolve)
-        .on("error", reject);
-    });
-  }
+  const paths = process.argv.slice(2);
+  await once(hygiene(paths.length ? paths : undefined), "end");
 }

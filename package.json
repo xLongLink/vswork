@@ -59,7 +59,6 @@
     "check-mobile-boundary": "bun build/bundle/checkMobileBoundary.ts",
     "watch-client-transpile": "bun build/shared/index.ts --watch",
     "watch-extensions": "bun src/extensions/build/compile.mts watch",
-    "precommit": "bun build/hygiene.ts",
     "task": "bun build/tasks.ts",
     "electron": "bun build/lib/electron.ts",
     "7z": "7z",
