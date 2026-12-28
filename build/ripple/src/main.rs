@@ -58,7 +58,7 @@ fn main() -> Result<ExitCode> {
 		Operation::Why(test, base, head) => why(engine, &test, &base, &head),
 		Operation::Analyze(path) => {
 			let source = std::fs::read_to_string(repo.join(&path))?;
-			let facts = analyze::analyze(&path, &source, &config)?;
+			let facts = analyze::analyze_file(&path, &source, &config)?;
 			println!(
 				"role={:?} global_effects={} decls={} loads={}",
 				config.classify(&[&path])?[0].role,

@@ -1764,10 +1764,19 @@ pub fn parse_modules(
 	config: &Config,
 	modules: &[(&str, &str)],
 ) -> anyhow::Result<Vec<Option<ParsedModule>>> {
-	extract(
+	let results: Vec<Option<ParsedModule>> = extract(
 		serde_json::json!({ "modules": modules, "policy": config.settings.module_policy }),
 		&[],
-	)
+	)?;
+	anyhow::ensure!(results.len() == modules.len(), "incomplete module analysis");
+	Ok(results)
+}
+
+pub fn analyze_file(path: &str, source: &str, config: &Config) -> anyhow::Result<FileFacts> {
+	match parse_modules(config, &[(source, path)])?.pop().flatten() {
+		Some(module) => module.facts(path, source),
+		None => analyze(path, source, config),
+	}
 }
 
 fn extract<T: serde::de::DeserializeOwned>(
@@ -1870,6 +1879,31 @@ mod tests {
 			"export abstract class Shape { abstract size: number; abstract draw(): void; constructor(x: string); constructor(x: unknown) {} }",
 			"export const make = create<string>; export const value = (make() ?? fallback) as Item; export const other = <Item>(get() || value);",
 			"export namespace Api { export interface Options { id: number; } export const create = (o: Options) => o.id; }",
+			"export class Box { #x = 0; #read(){ return this.#x; } set(x: number){ this.#x = x; this.#x++; return this.#read(); } has(o: object){ return #x in o; } }",
+			"const f = get(); export const x = f!(); export const y = (enabled ? f : fallback)(); (test)('x', f); require!('./lib');",
+			"export class A { read(){ return 1; } run(){ return this.read!() + (this.read)(); } }",
+			"import * as api from './api'; export interface Service<T> extends api.Base<T> {} export class Impl implements api.Base<string> {} export type Alias = api.Base<number>;",
+			"export interface Service { name: string; } export const Service = create<Service>(); export function read() { return Service.name; }",
+			"export class Token {} export namespace Token { export const missing = new Token(); } export const x = Token.missing;",
+			"export namespace Token { export const x = 2; export namespace Format { export function read(){return x;} } } export const y = Token.Format.read();",
+			"export type Tagged<T> = T & { tag: string }; export type Identity<T> = T;",
+			"import type { T } from './types'; export type Override<T, S> = Omit<T, keyof S> & (T & S); export type Imported = T;",
+			"import * as api from './api'; export interface Service<api> extends api.Base {} export class Impl<T> implements T {}",
+			"export namespace Config { export type X = string[]; export namespace X { export function valid() { return true; } } export function check(){ return X.valid(); } }",
+			"export namespace Config { export enum Kind { A, B } export function read() { return Kind.A; } }",
+			"let a, b, rest; export function set(v: any) { [a, b = 1, ...rest] = v; ({ a = 2, key: b, ...rest } = v); }",
+			"export function dispose(item: any) { (item.value as unknown) = null; (item.count)++; }",
+			"declare namespace Lib { function read(): number; } export default function read(this: unknown) { return Lib.read(); }",
+			"import lib = require('./lib'); export = lib;",
+			"import * as lib from './lib'; export import run = lib.run;",
+			"export const load = (path: string) => import(path); export const json = import('./data.json', { with: { type: 'json' } });",
+			"export type Name = `key-${string}` | `fixed` | 'a\\nb'; export function first(...[a, b]: [number, number]) { return a; }",
+			"declare const api: External; export const { [key]: name, 'file-name': file } = api.read();",
+			"'use strict'; export const obj = { 1: 'a', 2: 'b' }; export function run() { 'use strict'; return obj; }",
+			"import data from './data.json' with { type: 'json' }; export const first = data[0];",
+			"export const bits = (((value << 2))) >>> 0; if (((bits))) run(((bits)));",
+			"declare class Service { read(): number; } export const x = new Service().read();",
+			"import type Reader = require('./reader'); module Format { export function read(r: Reader) { return r.value; } }",
 			"export function run(xs: string[]) { outer: for (const x of xs) { switch (x) { case 'skip': continue; case 'end': break outer; default: log(x); } } }",
 			"const error = 1; export function run() { try { work(); } catch (error: unknown) { log(error); } finally { cleanup(error); } }",
 			"for (const key in values) { try { read(key); } catch { debugger; } }",
