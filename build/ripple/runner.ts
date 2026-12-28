@@ -16,6 +16,9 @@ type Source = { file: string; source: string };
 // missing const initializers can still have a complete declaration graph.
 const fatalMessages = new Set([
 	'Unexpected token',
+	'Property destructuring pattern expected.',
+	'Array element destructuring pattern expected.',
+	'Property assignment expected.',
 	'Unterminated regular expression',
 	'Empty parenthesized expression',
 	'Expected a semicolon or an implicit semicolon after a statement, but found none'
@@ -42,21 +45,15 @@ function diagnostics(output: Buffer) {
 }
 
 function recover(source: string, errors: Diagnostic[]) {
-	// The parsers disagree on recovery after malformed rest elements.
-	const expected = !source.includes('...');
 	const bytes = Buffer.from(source);
 	for (const { message, labels } of errors) {
 		// A dangling string after a complete statement can be recovered.
 		const offset = labels?.[0]?.span.offset;
 		const initializer =
 			message === 'Unterminated string' && offset !== undefined && /^\s*(?:export\s+)?const\s+[\w$]+\s*=\s*$/.test(bytes.toString('utf8', 0, offset));
-		const truncatedConditional = message === 'Expected `:` but found `EOF`' && labels?.[1]?.label === 'Conditional starts here';
-		if (
-			initializer ||
-			truncatedConditional ||
-			fatalMessages.has(message) ||
-			(expected && /^Expected `[^`]+`(?: or `[^`]+`)? but found `[^`]+`$/.test(message))
-		) {
+		// OXC can recover a type, optional marker or initializer after a rest binding.
+		const expected = /^Expected `[^`]+`(?: or `[^`]+`)? but found `([^`]+)`$/.exec(message);
+		if (initializer || fatalMessages.has(message) || (expected && (!/^[?:=]$/.test(expected[1]) || !source.includes('...')))) {
 			return `{"Fatal":${Bun.hash.xxHash3(bytes)}}`;
 		}
 	}
