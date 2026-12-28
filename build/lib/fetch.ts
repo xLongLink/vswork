@@ -3,16 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mapStream } from "./streams.ts";
-import { BuildFile } from "./buildFiles.ts";
 import log, { style } from "./log.ts";
 import crypto from "crypto";
-import { Readable, type Duplex } from "stream";
 
-export interface IFetchOptions {
-  base?: string;
-  nodeFetchOptions?: RequestInit;
-  verbose?: boolean;
+interface IFetchOptions {
+  headers?: HeadersInit;
   checksumSha256?: string;
   /**
    * Milliseconds after which a download whose response body stops arriving is aborted and retried. Defaults to 30
@@ -23,56 +18,13 @@ export interface IFetchOptions {
 
 const defaultIdleTimeout = 30 * 1000;
 
-export function fetchUrls(
-  urls: string[] | string,
-  options: IFetchOptions,
-): Duplex {
-  if (options === undefined) {
-    options = {};
-  }
-
-  if (typeof options.base !== "string" && options.base !== null) {
-    options.base = "/";
-  }
-
-  if (!Array.isArray(urls)) {
-    urls = [urls];
-  }
-
-  return Readable.from(urls).pipe(
-    mapStream<string, BuildFile | void>((data: string, cb) => {
-      const url = [options.base, data].join("");
-      fetchUrl(url, options).then(
-        (contents) => {
-          cb(
-            undefined,
-            new BuildFile({
-              cwd: "/",
-              base: options.base,
-              path: url,
-              contents,
-            }),
-          );
-        },
-        (error) => {
-          cb(error);
-        },
-      );
-    }),
-  );
-}
-
 export async function fetchUrl(
   url: string,
-  options: IFetchOptions,
+  options: IFetchOptions = {},
   retries = 10,
   retryDelay = 1000,
 ): Promise<Buffer> {
-  const verbose =
-    !!options.verbose ||
-    !!process.env["CI"] ||
-    !!process.env["BUILD_ARTIFACTSTAGINGDIRECTORY"] ||
-    !!process.env["GITHUB_WORKSPACE"];
+  const verbose = !!process.env.CI;
   try {
     let startTime = 0;
     if (verbose) {
@@ -85,7 +37,7 @@ export async function fetchUrl(
     let timeout = setTimeout(() => controller.abort(), 30 * 1000);
     try {
       const response = await fetch(url, {
-        ...options.nodeFetchOptions,
+        headers: options.headers,
         signal: controller.signal,
       });
       if (verbose) {
@@ -93,7 +45,7 @@ export async function fetchUrl(
           `Fetch completed: Status ${response.status}. Took ${style("magenta", `${new Date().getTime() - startTime} ms`)}`,
         );
       }
-      if (response.ok && response.status >= 200 && response.status < 300) {
+      if (response.ok) {
         // Reset timeout for body download - large files need more time
         clearTimeout(timeout);
         timeout = setTimeout(() => controller.abort(), 5 * 60 * 1000);
@@ -109,20 +61,11 @@ export async function fetchUrl(
             .digest("hex");
           if (actualSHA256Checksum !== options.checksumSha256) {
             throw new Error(
-              `Checksum mismatch for ${style("cyan", url)} (expected ${options.checksumSha256}, actual ${actualSHA256Checksum}))`,
+              `Checksum mismatch for ${style("cyan", url)} (expected ${options.checksumSha256}, actual ${actualSHA256Checksum})`,
             );
           } else if (verbose) {
             log(`Verified SHA256 checksums match for ${style("cyan", url)}`);
           }
-        } else if (verbose) {
-          log(
-            `Skipping checksum verification for ${style("cyan", url)} because no expected checksum was provided`,
-          );
-        }
-        if (verbose) {
-          log(
-            `Fetched response body buffer: ${style("magenta", `${(contents as Buffer).byteLength} bytes`)}`,
-          );
         }
         return contents;
       }
@@ -196,7 +139,6 @@ export interface IGitHubAssetOptions {
   version: string;
   name: string | ((name: string) => boolean);
   checksumSha256: string;
-  verbose?: boolean;
 }
 
 interface IGitHubRelease {
@@ -216,8 +158,7 @@ export async function fetchGithub(
   const data = await fetchUrl(
     `https://api.github.com/repos/${cleanRepo}/releases/tags/v${options.version}`,
     {
-      verbose: options.verbose,
-      nodeFetchOptions: { headers: ghApiHeaders },
+      headers: ghApiHeaders,
     },
   );
   const release = JSON.parse(data.toString()) as IGitHubRelease;
@@ -232,8 +173,7 @@ export async function fetchGithub(
     );
   }
   return fetchUrl(asset.url, {
-    nodeFetchOptions: { headers: ghDownloadHeaders },
-    verbose: options.verbose,
+    headers: ghDownloadHeaders,
     checksumSha256: options.checksumSha256,
   });
 }

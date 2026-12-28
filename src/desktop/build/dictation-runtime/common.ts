@@ -3,28 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/**
- * Shared helpers for the per-platform dictation-runtime build pipeline. Called
- * from `package.ts`, `upload.ts`, and `produce.ts`, plus the build scripts'
- * `packageTask` (via `readDictationRuntimeResults`) so each VS Code build can
- * stamp its own `product.dictationRuntime` into the per-platform `product.json`
- * at packaging time.
- *
- * The Foundry Local native runtime is used
- * by on-device dictation: two prebuilt N-API addons plus the Foundry Local /
- * onnxruntime / onnxruntime-genai shared libraries. Rather than downloading
- * those from npm + NuGet at runtime, each
- * platform build job produces its own tarball and uploads it to
- * `main.vscode-cdn.net`; the runtime downloads the single content-addressed
- * tarball for its target (see `foundryLocalRuntime.ts`).
- *
- * There is one runtime, so
- * `product.dictationRuntime` is one object with a version, URL template and
- * per-target archive hashes. The version is the pinned `foundry-local-sdk`
- * dependency in the repo-root `package.json` — the same package the runtime
- * loads — so the shipped types and the CDN payload stay in lockstep.
- */
-
 import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
@@ -35,7 +13,6 @@ const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 /** Repo-root `package.json`, the source of truth for the pinned SDK version. */
 const ROOT_PACKAGE_JSON = path.join(THIS_DIR, "../../../../package.json");
 
-/** The npm package whose native payload we republish to the CDN. */
 export const SDK_PACKAGE_NAME = "foundry-local-sdk";
 
 /** Resolve the SDK root through its ESM-only exported entry point. */
@@ -46,12 +23,7 @@ export function resolveSdkPackageRoot(): string {
   );
 }
 
-/**
- * Path segment under the CDN URL and the conceptual id of the runtime. Kept as a
- * named constant (rather than inlined) so the blob layout, the url builders, and
- * `upload.ts`'s filename parsing agree on one string.
- */
-export const RUNTIME_ID = "foundry-local";
+const RUNTIME_ID = "foundry-local";
 
 interface IRootPackageJson {
   readonly dependencies?: Readonly<Record<string, string>>;
@@ -63,7 +35,7 @@ let _versionCache: string | undefined;
  * The exact pinned `foundry-local-sdk` version from the repo-root
  * `package.json`. Rejects `^`/`~` ranges — a range would let the build resolve
  * a different version than the runtime types were compiled against, and the
- * content-addressed CDN upload would then diverge across runs.
+ * pinned CDN payload would then diverge across runs.
  */
 export function getRuntimeVersion(): string {
   if (_versionCache) {
@@ -135,79 +107,14 @@ export function getPinnedRuntimeIntegrityByTarget(): Readonly<
   return entries;
 }
 
-/**
- * Resolves the runtime target for a particular VS Code build, or `undefined`
- * when that `(platform, arch)` has no Foundry Local runtime (e.g. `darwin-x64`,
- * Alpine/musl, armhf, web). The macOS build is Universal but Foundry Local only
- * ships `darwin-arm64`, so `darwin-x64` returns `undefined` — the runtime gate
- * reports on-device dictation unsupported there and never downloads.
- *
- * The legacy Alpine x64 encoding (`{platform: 'linux', arch: 'alpine'}`) and any
- * real `alpine` platform return `undefined`: the native libraries are glibc-linked.
- */
-export function getRuntimeTargetForBuild(
-  vscodePlatform: string,
-  arch: string,
-): string | undefined {
-  if (vscodePlatform === "alpine" || arch === "alpine" || arch === "musl") {
-    return undefined;
-  }
-  const target = `${vscodePlatform}-${arch}`;
-  return SUPPORTED_TARGETS.has(target) ? target : undefined;
+// Both macOS slices must have identical metadata in a Universal build.
+export function shouldStampRuntime(platform: string, arch: string): boolean {
+  return (
+    SUPPORTED_TARGETS.has(`${platform}-${arch}`) ||
+    (platform === "darwin" && arch === "x64")
+  );
 }
 
-/**
- * Whether a given VS Code build should stamp `product.dictationRuntime`, EVEN IF
- * this build's own `(platform, arch)` has no CDN payload of its own.
- *
- * The stamp — `{version, urlTemplate, integrityByTarget}` — is target-agnostic (the `{target}`
- * placeholder is resolved by the runtime per launch), so it must be present on
- * every product whose app can host on-device dictation, whether or not this
- * particular job produced/uploaded the payload:
- *
- *   - `darwin-x64`: the macOS app is Universal. Its x64 and arm64 slices are
- *     merged into one bundle whose single `product.json` must carry the runtime
- *     config so dictation works when the Universal app runs natively on Apple
- *     Silicon — even though only the `darwin-arm64` job builds/uploads the
- *     payload. So `darwin-x64` stamps but does not produce.
- *   - non-publish product builds: packaging strips the SDK's native payload
- *     (`getFoundryLocalExcludeFilter` in `src/desktop/build/desktop.ts`), so a packaged
- *     build with no stamp would have no loadable runtime. Stamping regardless
- *     of `VSCODE_PUBLISH` gives the packaged app a usable CDN source; the payload
- *     for that version is uploaded (idempotently) by publish runs. Local
- *     dev-from-source (which never runs `produce.ts`) uses the complete
- *     `node_modules` payload.
- *
- * Returns `false` for platforms/arches that can never host dictation (armhf,
- * Alpine/musl, web) so their `product.json` stays clean.
- */
-export function shouldStampRuntime(
-  vscodePlatform: string,
-  arch: string,
-): boolean {
-  if (getRuntimeTargetForBuild(vscodePlatform, arch)) {
-    return true;
-  }
-  // The Universal macOS x64 slice must match its arm64 sibling's stamp.
-  return vscodePlatform === "darwin" && arch === "x64";
-}
-
-/**
- * The CDN URL `product.dictationRuntime.urlTemplate` resolves to for a concrete
- * target. Content-addressed under
- * `dictation-runtime/<RUNTIME_ID>/<version>/<target>.tgz`. Matches the upload
- * path written by `upload.ts`.
- */
-export function buildCdnUrl(version: string, target: string): string {
-  return `https://main.vscode-cdn.net/dictation-runtime/${RUNTIME_ID}/${version}/${target}.tgz`;
-}
-
-/**
- * The `format2`-style URL template stamped into
- * `product.dictationRuntime.urlTemplate`. The runtime substitutes `{target}`
- * per launch via `foundryLocalPlatformKey()`; every platform job emits the same
- * template so a macOS Universal bundle can share one `product.json`.
- */
 export function buildCdnUrlTemplate(version: string): string {
   return `https://main.vscode-cdn.net/dictation-runtime/${RUNTIME_ID}/${version}/{target}.tgz`;
 }
@@ -246,15 +153,6 @@ export interface IDictationRuntimeResult {
   readonly integrityByTarget: Readonly<Record<string, string>>;
 }
 
-/**
- * Reads the per-platform dictation-runtime results file written by `produce.ts`.
- * Returns `undefined` when `DICTATION_RUNTIME_RESULTS_FILE` is unset, the file
- * doesn't exist, or the build can't host dictation. In a pipeline build that CAN
- * host dictation this is always present (publish or not); it is absent for local
- * dev-from-source (which never runs `produce.ts`) — that path ships product.json
- * without `dictationRuntime` and the runtime falls back to the SDK's own
- * `node_modules` payload.
- */
 export function readDictationRuntimeResults():
   IDictationRuntimeResult | undefined {
   const filePath = process.env.DICTATION_RUNTIME_RESULTS_FILE;

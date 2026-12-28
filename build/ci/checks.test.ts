@@ -133,7 +133,11 @@ test("each lockfile invalidates only its own install while shared native build c
   );
   mkdirSync(join(cwd, ".github/actions/prepare-linux"), { recursive: true });
   assert.deepEqual(changed(".github/actions/prepare-linux/action.yml"), []);
-  assert.deepEqual(changed("build/npm/update-localization-extension.ts"), []);
+  mkdirSync(join(cwd, "src/extensions/build"), { recursive: true });
+  assert.deepEqual(
+    changed("src/extensions/build/update-localization-extension.mts"),
+    [],
+  );
   assert.deepEqual(changed("build/npm/postinstall.ts"), [
     "build",
     "root",

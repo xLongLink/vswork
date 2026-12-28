@@ -16,7 +16,11 @@ export interface IProductionDependency {
   readonly source: string;
 }
 
-function installedDependencies(project: string): IProductionDependency[] {
+/** Resolve installed sources and their production paths in the packaged layout. */
+export function getProductionDependencies(
+  folderPath: string,
+): IProductionDependency[] {
+  const project = fs.realpathSync(folderPath);
   const result = new Map<string, IProductionDependency>();
   const queue = [{ source: project, folder: project }];
   for (const { source, folder } of queue) {
@@ -69,61 +73,6 @@ function installedDependencies(project: string): IProductionDependency[] {
     }
   }
   return [...result.values()].sort((a, b) => a.folder.localeCompare(b.folder));
-}
-
-/**
- * Returns the folders of the distro's npm dependencies copied into `folder`: each dependency of the distro folder's `package.json`, at
- * `folder/node_modules/<name>`, where the product loads it from. Only the copies that exist are
- * returned. The distro folder's own `node_modules` is not needed: CI's node_modules caches don't
- * contain `.build`, so after a cache hit only the copies are there.
- */
-export function getMixedInDistroDependencies(
-  folder: string,
-  distroFolder: string,
-): string[] {
-  const packageJsonPath = path.join(distroFolder, "package.json");
-  if (!fs.existsSync(packageJsonPath)) {
-    return [];
-  }
-  const dependencies: Record<string, string> =
-    JSON.parse(fs.readFileSync(packageJsonPath, "utf8")).dependencies ?? {};
-  return Object.keys(dependencies)
-    .map((name) => path.join(folder, "node_modules", name))
-    .filter((dependency) => fs.existsSync(dependency));
-}
-
-/**
- * Returns the production dependencies of the project in `folderPath`: each package with the folder
- * where the product ships it and the folder that holds its files (see {@link IProductionDependency}).
- * Read the files from `source` and move them to `folder` with {@link toPackagedLayout}.
- */
-export function getProductionDependencies(
-  folderPath: string,
-): IProductionDependency[] {
-  const realFolderPath = fs.realpathSync(folderPath);
-  const result = installedDependencies(realFolderPath);
-  // Account for distro npm dependencies. The lockfile doesn't know them, so they are taken from
-  // where the mixin put them (npm listed them there as extraneous packages).
-  const relativeFolderPath = path
-    .relative(root, realFolderPath)
-    .split(path.sep)
-    .join("/");
-  const distroPath =
-    relativeFolderPath === "build/runtimes/server"
-      ? "remote"
-      : relativeFolderPath === "build/runtimes/web"
-        ? "remote/web"
-        : relativeFolderPath;
-  const distroFolderPath = `${root}/.build/distro/npm/${distroPath}`;
-  for (const folder of getMixedInDistroDependencies(
-    realFolderPath,
-    distroFolderPath,
-  )) {
-    if (!result.some((dependency) => dependency.folder === folder)) {
-      result.push({ folder, source: folder });
-    }
-  }
-  return result;
 }
 
 /**

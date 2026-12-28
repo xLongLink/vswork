@@ -712,7 +712,7 @@ suite("Cloud Sandbox install setup", () => {
     fs.writeFileSync(
       path.join(npmDirectory, "dirs.ts"),
       `
-			export const separateRoots = [], distroRoots = [];
+			export const separateRoots = [];
 		`,
     );
     fs.writeFileSync(

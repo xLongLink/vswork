@@ -26,6 +26,24 @@ async function withServer<T>(
 }
 
 suite("fetchUrl", () => {
+  test("rejects a corrupt download and verifies the retry", async () => {
+    const checksumSha256 =
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+    let attempts = 0;
+    await withServer(
+      (_request, response) =>
+        response.end(++attempts === 1 ? "corrupt" : "abc"),
+      async (url) => {
+        const contents = await fetchUrl(url, { checksumSha256 }, 1, 0);
+        assert.equal(contents.toString(), "abc");
+        await assert.rejects(
+          fetchUrl(url, { checksumSha256: "0".repeat(64) }, 0),
+          /Checksum mismatch/,
+        );
+      },
+    );
+  });
+
   test(
     "aborts a download whose body stops arriving and keeps one that arrives slowly",
     { timeout: 30_000 },

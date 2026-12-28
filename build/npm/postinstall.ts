@@ -8,7 +8,7 @@ import path from "path";
 import * as os from "os";
 import { $ } from "bun";
 import { createHash } from "node:crypto";
-import { separateRoots, distroRoots } from "./dirs.ts";
+import { separateRoots } from "./dirs.ts";
 import { finishCloudSandbox } from "./cloudSandbox.ts";
 import {
   getNativeBuildEnv,
@@ -53,18 +53,11 @@ async function bunInstallAsync(
   env: NodeJS.ProcessEnv,
 ): Promise<void> {
   const container = process.env["VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME"];
-  if (
-    container &&
-    (dir === "build/runtimes" || dir === ".build/distro/npm/remote")
-  ) {
+  if (container && dir === "build/runtimes") {
     const { bunImage } = await import("../docker/bunImage.ts");
     const sudo = (args: string[]) => $`sudo ${args}`.cwd(root).env(env);
     const userinfo = os.userInfo();
     const storeDir = "/root/vscode/.build/bun-store-container";
-    const buildServer =
-      dir === "build/runtimes"
-        ? " && bun /root/vscode/build/npm/postinstall.ts --server-native"
-        : "";
     const containerPlatform =
       process.env["VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM"];
     const platform = containerPlatform ? ["--platform", containerPlatform] : [];
@@ -76,20 +69,14 @@ async function bunInstallAsync(
       "run",
       "--rm",
       ...platform,
-      "-e",
-      "GITHUB_TOKEN",
       "-v",
       `${process.env["VSCODE_HOST_MOUNT"]}:/root/vscode`,
-      "-v",
-      `${process.env["VSCODE_HOST_MOUNT"]}/.build/.gitconfig-distro:/root/.gitconfig`,
-      "-v",
-      `${process.env["VSCODE_NPMRC_PATH"]}:/root/.npmrc`,
       "-w",
       path.resolve("/root/vscode", dir),
       image,
       "sh",
       "-c",
-      `chown -R root:root ${path.resolve("/root/vscode", dir)} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}`,
+      `chown -R root:root ${path.resolve("/root/vscode", dir)} && bun install --frozen-lockfile --cache-dir ${storeDir} && bun /root/vscode/build/npm/postinstall.ts --server-native`,
     ]);
     await sudo([
       "chown",
@@ -153,33 +140,24 @@ function getRemoteEnv(): NodeJS.ProcessEnv {
   );
 }
 
-async function runWithConcurrency(
-  tasks: (() => Promise<void>)[],
-  concurrency: number,
-): Promise<void> {
-  const errors: unknown[] = [];
-  let index = 0;
-
-  async function worker() {
-    while (index < tasks.length) {
-      const i = index++;
-      try {
-        await tasks[i]();
-      } catch (err) {
-        errors.push(err);
-      }
+async function runInstalls(tasks: (() => Promise<void>)[]) {
+  const failures: unknown[] = [];
+  const run = async (task: () => Promise<void>) => {
+    try {
+      await task();
+    } catch (error) {
+      failures.push(error);
     }
+  };
+  if (process.env.VSCODE_SEQUENTIAL_NATIVE_INSTALLS) {
+    for (const task of tasks) {
+      await run(task);
+    }
+  } else {
+    await Promise.all(tasks.map(run));
   }
-
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker()),
-  );
-
-  if (errors.length > 0) {
-    for (const err of errors.slice(1)) {
-      console.error(err);
-    }
-    throw errors[0];
+  if (failures.length) {
+    throw new AggregateError(failures, "Dependency installation failed");
   }
 }
 
@@ -302,71 +280,31 @@ async function main() {
   }
   await import("./preinstall.ts");
 
-  // Older branches, such as release branches, skip their install scripts when
-  // node_modules/.postinstall-state matches their inputs. Remove it on every install here, so
-  // that switching back to such a branch doesn't skip an install that it needs.
-  for (const file of [".postinstall-state", ".postinstall-state-contents"]) {
-    fs.rmSync(path.join(root, "node_modules", file), { force: true });
-  }
-
   const nativeTasks: (() => Promise<void>)[] = [];
-  const parallelTasks: (() => Promise<void>)[] = [];
   const cached = new Set(process.env.VSWORK_CACHED_ROOTS?.split(","));
 
   if (!cached.has("root") && !process.env.VSWORK_SKIP_DESKTOP_NATIVE) {
     nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
   }
-  for (const dir of [...separateRoots, ...distroRoots]) {
+  for (const dir of separateRoots) {
     if (cached.has(dir === "build/runtimes" ? "runtimes" : dir)) {
       continue;
     }
-    const install = (env: NodeJS.ProcessEnv) => () => bunInstallAsync(dir, env);
-
     if (dir === "build") {
       // Build tools such as vsce-sign need host binaries even when cross-compiling.
-      nativeTasks.push(
-        install(
-          applyEnv(
-            { ...process.env, npm_config_arch: process.arch },
-            getNativeBuildEnv(),
-          ),
-        ),
+      const env = applyEnv(
+        { ...process.env, npm_config_arch: process.arch },
+        getNativeBuildEnv(),
       );
-    } else if (dir === "build/runtimes") {
-      if (process.env["VSCODE_SKIP_REMOTE_INSTALL"] !== "1") {
-        nativeTasks.push(install(getRemoteEnv()));
-      }
-    } else if (dir === ".build/distro/npm/remote") {
-      nativeTasks.push(
-        install(
-          applyEnv(
-            getRemoteEnv(),
-            getNativeBuildEnv(
-              readNativeBuildConfig(path.join(root, "build/runtimes")),
-            ),
-          ),
-        ),
-      );
-    } else {
-      parallelTasks.push(
-        install(applyEnv({ ...process.env }, getNativeBuildEnv())),
-      );
+      nativeTasks.push(() => bunInstallAsync(dir, env));
+    } else if (
+      dir === "build/runtimes" &&
+      process.env.VSCODE_SKIP_REMOTE_INSTALL !== "1"
+    ) {
+      nativeTasks.push(() => bunInstallAsync(dir, getRemoteEnv()));
     }
   }
-
-  // The native roots install in parallel: each has its own node_modules, and their native modules
-  // build with the headers that the preinstall installed before any of them, so their builds don't
-  // download headers into node-gyp's shared cache at the same time. Set
-  // VSCODE_SEQUENTIAL_NATIVE_INSTALLS to install them one at a time instead. Every install
-  // finishes before a failure is reported.
-  await runWithConcurrency(
-    nativeTasks,
-    process.env.VSCODE_SEQUENTIAL_NATIVE_INSTALLS ? 1 : nativeTasks.length,
-  );
-  await runWithConcurrency(
-    parallelTasks,
-    Math.min(os.availableParallelism(), 8),
-  );
+  await runInstalls(nativeTasks);
 
   // CI generates these after unpacking all three installations on the test runner.
   if (!process.env.VSWORK_CACHED_ROOTS) {

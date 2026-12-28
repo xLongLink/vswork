@@ -103,7 +103,7 @@ async function downloadExtension(extension: IExtensionDefinition) {
     return fetchUrl(
       `${serviceUrl}/publishers/${publisher}/vsextensions/${id}/${version}/vspackage`,
       {
-        nodeFetchOptions: { headers: baseHeaders },
+        headers: baseHeaders,
         checksumSha256: sha256,
       },
     );

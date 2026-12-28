@@ -3,58 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { spawnSync, execSync } from "child_process";
+import { execFileSync } from "child_process";
 import { tmpdir } from "os";
 import fs from "fs";
-import https from "https";
 import path from "path";
-import { createHash } from "crypto";
-import { download } from "../../../../../build/lib/download.ts";
+import { fetchGithub, fetchUrl } from "../../../../../build/lib/fetch.ts";
 import { getElectronVersion } from "../../../../../build/lib/electronVersion.ts";
 import type { DebianArchString } from "./types.ts";
 
 // Based on https://source.chromium.org/chromium/chromium/src/+/main:build/linux/sysroot_scripts/install-sysroot.py.
 const URL_PREFIX = "https://msftelectronbuild.z5.web.core.windows.net";
 const URL_PATH = "sysroots/toolchain";
-
-const ghApiHeaders: Record<string, string> = {
-  Accept: "application/vnd.github.v3+json",
-  "User-Agent": "VSCode Build",
-};
-
-if (process.env.GITHUB_TOKEN) {
-  ghApiHeaders.Authorization =
-    "Basic " + Buffer.from(process.env.GITHUB_TOKEN).toString("base64");
-}
-
-const ghDownloadHeaders = {
-  ...ghApiHeaders,
-  Accept: "application/octet-stream",
-};
-
-interface IFetchOptions {
-  assetName: string;
-  checksumSha256?: string;
-  dest: string;
-}
-
-function getSha(filename: fs.PathLike): string {
-  const hash = createHash("sha256");
-  // Read file 1 MB at a time
-  const fd = fs.openSync(filename, "r");
-  const buffer = Buffer.alloc(1024 * 1024);
-  let position = 0;
-  let bytesRead = 0;
-  while (
-    (bytesRead = fs.readSync(fd, buffer, 0, buffer.length, position)) ===
-    buffer.length
-  ) {
-    hash.update(buffer);
-    position += bytesRead;
-  }
-  hash.update(buffer.slice(0, bytesRead));
-  return hash.digest("hex");
-}
 
 const sysrootChecksums: Readonly<Record<string, string>> = {
   "aarch64-linux-gnu-glibc-2.28-gcc-10.5.0.tar.gz":
@@ -73,47 +32,9 @@ const sysrootChecksums: Readonly<Record<string, string>> = {
     "1ebb6ef1fe2983269fd0855a88f9c9a37f9b515d16524a9146198e4cabdf34f7",
 };
 
-// Use native tar to preserve symlinks in the compiler toolchain sysroot.
-async function fetchUrl(options: IFetchOptions): Promise<void> {
-  const version = "20260212-405735";
-  const releaseUrl = `https://api.github.com/repos/Microsoft/vscode-linux-build-agent/releases/tags/v${version}`;
-  const downloadOptions = {
-    attempts: 11,
-    onRetry: (error: Error) => console.log(`Fetching failed: ${error}`),
-  };
-  const releaseContents = await download(releaseUrl, {
-    ...downloadOptions,
-    headers: ghApiHeaders,
-  });
-  const asset = JSON.parse(Buffer.from(releaseContents).toString()).assets.find(
-    (a: { name: string }) => a.name === options.assetName,
-  );
-  if (!asset) {
-    throw new Error(
-      `Could not find asset in release of Microsoft/vscode-linux-build-agent @ ${version}`,
-    );
-  }
-
-  console.log(`Found asset ${options.assetName} @ ${asset.url}.`);
-  const assetContents = Buffer.from(
-    await download(asset.url, {
-      ...downloadOptions,
-      headers: ghDownloadHeaders,
-      checksumSha256: options.checksumSha256,
-    }),
-  );
-  console.log(
-    `Fetched response body buffer: ${assetContents.byteLength} bytes`,
-  );
-  console.log(`Verified SHA256 checksums match for ${asset.url}`);
-  execSync(`tar -xz -C ${options.dest}`, { input: assetContents });
-  console.log("Fetch complete!");
-}
-
 type SysrootDictEntry = {
   Sha256Sum: string;
   SysrootDir: string;
-  Tarball: string;
 };
 
 export async function getVSCodeSysroot(
@@ -165,11 +86,12 @@ export async function getVSCodeSysroot(
   console.log(`Installing ${arch} root image: ${sysroot}`);
   fs.rmSync(sysroot, { recursive: true, force: true });
   fs.mkdirSync(sysroot, { recursive: true });
-  await fetchUrl({
+  const input = await fetchGithub("Microsoft/vscode-linux-build-agent", {
+    version: "20260212-405735",
+    name: expectedName,
     checksumSha256,
-    assetName: expectedName,
-    dest: sysroot,
   });
+  execFileSync("tar", ["-xz", "-C", sysroot], { input });
   fs.writeFileSync(stamp, expectedName);
   return result;
 }
@@ -178,16 +100,15 @@ export async function getChromiumSysroot(
   arch: DebianArchString,
 ): Promise<string> {
   const sysrootJSONUrl = `https://raw.githubusercontent.com/electron/electron/v${getElectronVersion()}/script/sysroots.json`;
-  const sysrootDictLocation = `${tmpdir()}/sysroots.json`;
-  const result = spawnSync("curl", [sysrootJSONUrl, "-o", sysrootDictLocation]);
-  if (result.status !== 0) {
-    throw new Error("Cannot retrieve sysroots.json. Stderr:\n" + result.stderr);
-  }
-  const sysrootInfo = JSON.parse(fs.readFileSync(sysrootDictLocation, "utf8"));
+  const sysrootInfo = JSON.parse((await fetchUrl(sysrootJSONUrl)).toString());
   const sysrootArch = `bullseye_${arch}`;
   const sysrootDict: SysrootDictEntry = sysrootInfo[sysrootArch];
-  const tarballFilename = sysrootDict.Tarball;
   const tarballSha = sysrootDict.Sha256Sum;
+  if (
+    !/^[a-f0-9]{64}$/.test(tarballSha) ||
+    !/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(sysrootDict.SysrootDir)
+  )
+    throw new Error(`Invalid sysroot metadata for ${sysrootArch}`);
   const sysroot = path.join(tmpdir(), sysrootDict.SysrootDir);
   const url = [URL_PREFIX, URL_PATH, tarballSha].join("/");
   const stamp = path.join(sysroot, ".stamp");
@@ -198,46 +119,14 @@ export async function getChromiumSysroot(
   console.log(`Installing Debian ${arch} root image: ${sysroot}`);
   fs.rmSync(sysroot, { recursive: true, force: true });
   fs.mkdirSync(sysroot);
-  const tarball = path.join(sysroot, tarballFilename);
-  console.log(`Downloading ${url}`);
-  let downloadSuccess = false;
-  for (let i = 0; i < 3 && !downloadSuccess; i++) {
-    fs.writeFileSync(tarball, "");
-    await new Promise<void>((c) => {
-      https
-        .get(url, (res) => {
-          res.on("data", (chunk) => {
-            fs.appendFileSync(tarball, chunk);
-          });
-          res.on("end", () => {
-            downloadSuccess = true;
-            c();
-          });
-        })
-        .on("error", (err) => {
-          console.error(
-            "Encountered an error during the download attempt: " + err.message,
-          );
-          c();
-        });
-    });
+  const tarball = path.join(sysroot, "sysroot.tar");
+  const contents = await fetchUrl(url, { checksumSha256: tarballSha }, 2);
+  fs.writeFileSync(tarball, contents);
+  try {
+    execFileSync("tar", ["xf", tarball, "-C", sysroot]);
+  } finally {
+    fs.rmSync(tarball, { force: true });
   }
-  if (!downloadSuccess) {
-    fs.rmSync(tarball);
-    throw new Error("Failed to download " + url);
-  }
-  const sha = getSha(tarball);
-  if (sha !== tarballSha) {
-    throw new Error(
-      `Tarball checksum is wrong. Expected ${tarballSha}, actual ${sha}`,
-    );
-  }
-
-  const proc = spawnSync("tar", ["xf", tarball, "-C", sysroot]);
-  if (proc.status) {
-    throw new Error("Tarball extraction failed with code " + proc.status);
-  }
-  fs.rmSync(tarball);
   fs.writeFileSync(stamp, url);
   return sysroot;
 }

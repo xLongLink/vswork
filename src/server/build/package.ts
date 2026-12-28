@@ -9,10 +9,9 @@ import {
   filter,
   readManifest,
 } from "../../../build/lib/fileTransforms.ts";
-import { gunzipSync } from "node:zlib";
 import * as path from "path";
 import { Readable } from "stream";
-import { merge, mapStreamSync } from "../../../build/lib/streams.ts";
+import { merge } from "../../../build/lib/streams.ts";
 import * as util from "../../../build/lib/util.ts";
 import { getVersion } from "../../../build/lib/getVersion.ts";
 import { nodeModuleGlobs } from "../../../build/config/nodeModules.ts";
@@ -25,13 +24,8 @@ import {
   toPackagedLayout,
 } from "../../../build/lib/dependencies.ts";
 import { readISODate, writeISODate } from "../../../build/lib/date.ts";
-import {
-  BuildFile as File,
-  readFiles,
-  writeFiles,
-} from "../../../build/lib/buildFiles.ts";
+import { readFiles, writeFiles } from "../../../build/lib/buildFiles.ts";
 import packageJson from "../../../package.json" with { type: "json" };
-import { untar } from "../../../build/lib/util.ts";
 import * as fs from "fs";
 import { patchWin32Dependencies } from "../../../build/lib/win32Resources.ts";
 import {
@@ -49,7 +43,7 @@ import {
   bundleDirectory,
   getBootstrapEntryPointsForTarget,
 } from "../../../build/bundle/targets.ts";
-import { fetchUrls } from "../../../build/lib/fetch.ts";
+import { fetchUrl } from "../../../build/lib/fetch.ts";
 import { getRipgrepExcludeFilter } from "../../../build/lib/ripgrep.ts";
 import { getServerNodeVersion } from "../../../build/lib/node.ts";
 
@@ -110,59 +104,52 @@ function extractAlpineNode(arch: string) {
   if (!success) {
     throw new Error(`Failed to extract Node from Docker: ${stderr}`);
   }
-  return Readable.from([new File({ path: "node", contents, mode: 0o755 })]);
+  return contents;
 }
 
 // WSL1 binfmt_elf rejects PT_LOAD segments with p_align > PAGE_SIZE (0x1000).
 // Node 24 linux-x64 ships an `lpstub` LOAD segment aligned to 2 MiB for hugepage
 // remapping; clamp it so the binary still loads under WSL1.
-function patchElfLoadAlign(): NodeJS.ReadWriteStream {
-  return mapStreamSync<File, File>((file) => {
-    if (!file.contents || !Buffer.isBuffer(file.contents)) {
-      return file;
+function patchElfLoadAlign(buf: Buffer): void {
+  if (buf.length < 64) {
+    return;
+  }
+  if (
+    buf[0] !== 0x7f ||
+    buf[1] !== 0x45 ||
+    buf[2] !== 0x4c ||
+    buf[3] !== 0x46
+  ) {
+    return;
+  }
+  if (buf[4] !== 2 /* ELFCLASS64 */ || buf[5] !== 1 /* ELFDATA2LSB */) {
+    return;
+  }
+  const e_phoff = Number(buf.readBigUInt64LE(0x20));
+  const e_phentsize = buf.readUInt16LE(0x36);
+  const e_phnum = buf.readUInt16LE(0x38);
+  if (e_phentsize !== 56) {
+    return;
+  }
+  const PT_LOAD = 1;
+  const MAX_ALIGN = 0x1000n;
+  for (let i = 0; i < e_phnum; i++) {
+    const off = e_phoff + i * e_phentsize;
+    if (off + e_phentsize > buf.length) {
+      break;
     }
-    const buf = file.contents;
-    if (buf.length < 64) {
-      return file;
+    if (buf.readUInt32LE(off) !== PT_LOAD) {
+      continue;
     }
-    if (
-      buf[0] !== 0x7f ||
-      buf[1] !== 0x45 ||
-      buf[2] !== 0x4c ||
-      buf[3] !== 0x46
-    ) {
-      return file;
+    if (buf.readBigUInt64LE(off + 48) > MAX_ALIGN) {
+      buf.writeBigUInt64LE(MAX_ALIGN, off + 48);
     }
-    if (buf[4] !== 2 /* ELFCLASS64 */ || buf[5] !== 1 /* ELFDATA2LSB */) {
-      return file;
-    }
-    const e_phoff = Number(buf.readBigUInt64LE(0x20));
-    const e_phentsize = buf.readUInt16LE(0x36);
-    const e_phnum = buf.readUInt16LE(0x38);
-    if (e_phentsize !== 56) {
-      return file;
-    }
-    const PT_LOAD = 1;
-    const MAX_ALIGN = 0x1000n;
-    for (let i = 0; i < e_phnum; i++) {
-      const off = e_phoff + i * e_phentsize;
-      if (off + e_phentsize > buf.length) {
-        break;
-      }
-      if (buf.readUInt32LE(off) !== PT_LOAD) {
-        continue;
-      }
-      if (buf.readBigUInt64LE(off + 48) > MAX_ALIGN) {
-        buf.writeBigUInt64LE(MAX_ALIGN, off + 48);
-      }
-    }
-    return file;
-  });
+  }
 }
 
 BUILD_TARGETS.forEach(({ platform, arch }) => {
   task.task(
-    task.define(`node-${platform}-${arch}`, () => {
+    task.define(`node-${platform}-${arch}`, async () => {
       const nodePath = path.join(
         ".build",
         "node",
@@ -171,11 +158,17 @@ BUILD_TARGETS.forEach(({ platform, arch }) => {
       );
 
       const executable = platform === "win32" ? "node.exe" : "node";
-      if (!fs.existsSync(path.join(nodePath, executable))) {
-        return nodejs(platform, arch).pipe(writeFiles(nodePath));
+      const target = path.join(nodePath, executable);
+      if (fs.existsSync(target)) return;
+      const contents = await nodejs(platform, arch);
+      fs.mkdirSync(nodePath, { recursive: true });
+      const temp = target + "." + process.pid + ".tmp";
+      try {
+        fs.writeFileSync(temp, contents, { mode: 0o755 });
+        fs.renameSync(temp, target);
+      } finally {
+        fs.rmSync(temp, { force: true });
       }
-
-      return Promise.resolve(null);
     }),
   );
 });
@@ -189,14 +182,7 @@ if (
   task.task("node", task.get(`node-${process.platform}-${process.arch}`));
 }
 
-function decompressNode() {
-  return mapStreamSync<File, File>((file) => {
-    file.contents = gunzipSync(file.contents);
-    return file;
-  });
-}
-
-function nodejs(platform: string, arch: string): NodeJS.ReadableStream {
+async function nodejs(platform: string, arch: string): Promise<Buffer> {
   if (nodeVersion !== "24.22.3") {
     throw new Error(
       `Update server runtime checksums for Node.js ${nodeVersion}`,
@@ -213,22 +199,17 @@ function nodejs(platform: string, arch: string): NodeJS.ReadableStream {
   if (!checksumSha256) {
     throw new Error(`No pinned SHA-256 for Node.js ${nodeVersion}/${name}`);
   }
-  const archive = fetchUrls(`/dist/v${nodeVersion}/${name}`, {
-    base: "https://nodejs.org",
-    checksumSha256,
-  });
-  if (platform === "win32") {
-    return archive.pipe(rename("node.exe"));
-  }
-  const downloaded = archive
-    .pipe(decompressNode())
-    .pipe(untar())
-    .pipe(filter("**/node"))
-    .pipe(util.setExecutableBit("**"))
-    .pipe(rename("node"));
-  return platform === "linux" && arch === "x64"
-    ? downloaded.pipe(patchElfLoadAlign())
-    : downloaded;
+  const archive = await fetchUrl(
+    `https://nodejs.org/dist/v${nodeVersion}/${name}`,
+    { checksumSha256 },
+  );
+  if (platform === "win32") return archive;
+  const entry = name.slice(0, -".tar.gz".length) + "/bin/node";
+  const binary = (await new Bun.Archive(archive).files(entry)).get(entry);
+  if (!binary) throw new Error(`Missing ${entry} in ${name}`);
+  const contents = Buffer.from(await binary.arrayBuffer());
+  if (platform === "linux" && arch === "x64") patchElfLoadAlign(contents);
+  return contents;
 }
 
 function packageTask(

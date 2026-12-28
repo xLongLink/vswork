@@ -200,7 +200,6 @@ export const copyrightFilter = Object.freeze<string[]>([
   "!**/Cargo.lock",
   "!build/**/*.init",
   "!src/desktop/packaging/darwin/patch-dmg.py",
-  "!src/desktop/packaging/linux/libcxx-fetcher.*",
   "!build/npm/headers/**",
   "!src/desktop/packaging/linux/snap/snapcraft.yaml",
   "!src/resources/win32/bin/code.js",
