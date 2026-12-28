@@ -3,70 +3,98 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable } from '@vswork/core/common/observable.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-import { IStorageService, InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
-import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
-import { ChatEntitlement } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
-import { renderPicker } from '@vswork/workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { SessionComparisonModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
+import { constObservable } from "@vswork/core/common/observable.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { TestConfigurationService } from "@vswork/platform/configuration/test/common/testConfigurationService.js";
+import {
+  IStorageService,
+  InMemoryStorageService,
+} from "@vswork/platform/storage/common/storage.js";
+import { TestInstantiationService } from "@vswork/platform/instantiation/test/common/instantiationServiceMock.js";
+import { ChatEntitlement } from "@vswork/workbench/services/chat/common/chatEntitlementService.js";
+import { renderPicker } from "@vswork/workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.js";
+import {
+  ComponentFixtureContext,
+  defineComponentFixture,
+  defineThemedFixtureGroup,
+} from "@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js";
+import { SessionComparisonModelSelection } from "@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js";
 
-type ComparisonPickerState = 'single' | 'empty' | 'attempts' | 'judge' | 'synthesizer' | 'folderless';
+type ComparisonPickerState =
+  "single" | "empty" | "attempts" | "judge" | "synthesizer" | "folderless";
 
-function renderComparisonPicker(context: ComponentFixtureContext, state: ComparisonPickerState): Promise<void> {
-	const instantiationService = context.disposableStore.add(new TestInstantiationService());
-	const configurationService = new TestConfigurationService();
-	context.disposableStore.add(configurationService.onDidChangeConfigurationEmitter);
-	instantiationService.stub(IConfigurationService, configurationService);
-	instantiationService.stub(IStorageService, context.disposableStore.add(new InMemoryStorageService()));
-	const selection = context.disposableStore.add(
-		instantiationService.createInstance(
-			SessionComparisonModelSelection,
-			constObservable(true),
-			undefined,
-			constObservable(true),
-			constObservable(true),
-			undefined
-		)
-	);
-	if (state !== 'single') {
-		selection.start();
-	}
-	if (state !== 'empty' && state !== 'single') {
-		selection.select('copilot/gpt-5-5');
-		selection.select('copilot/claude-sonnet-5');
-		selection.select('copilot/gemini-3-5-flash');
-	}
-	if (state === 'judge' || state === 'synthesizer') {
-		selection.next();
-		selection.select('copilot/gpt-5-5');
-	}
-	if (state === 'synthesizer') {
-		selection.next();
-		selection.select('copilot/claude-sonnet-5');
-	}
-	return renderPicker(context, { comparison: selection, entitlement: ChatEntitlement.Pro, motionReduced: true });
+function renderComparisonPicker(
+  context: ComponentFixtureContext,
+  state: ComparisonPickerState,
+): Promise<void> {
+  const instantiationService = context.disposableStore.add(
+    new TestInstantiationService(),
+  );
+  const configurationService = new TestConfigurationService();
+  context.disposableStore.add(
+    configurationService.onDidChangeConfigurationEmitter,
+  );
+  instantiationService.stub(IConfigurationService, configurationService);
+  instantiationService.stub(
+    IStorageService,
+    context.disposableStore.add(new InMemoryStorageService()),
+  );
+  const selection = context.disposableStore.add(
+    instantiationService.createInstance(
+      SessionComparisonModelSelection,
+      constObservable(true),
+      undefined,
+      constObservable(true),
+      constObservable(true),
+      undefined,
+    ),
+  );
+  if (state !== "single") {
+    selection.start();
+  }
+  if (state !== "empty" && state !== "single") {
+    selection.select("copilot/gpt-5-5");
+    selection.select("copilot/claude-sonnet-5");
+    selection.select("copilot/gemini-3-5-flash");
+  }
+  if (state === "judge" || state === "synthesizer") {
+    selection.next();
+    selection.select("copilot/gpt-5-5");
+  }
+  if (state === "synthesizer") {
+    selection.next();
+    selection.select("copilot/claude-sonnet-5");
+  }
+  return renderPicker(context, {
+    comparison: selection,
+    entitlement: ChatEntitlement.Pro,
+    motionReduced: true,
+  });
 }
 
 export default defineThemedFixtureGroup(
-	{ path: 'sessions/compareModels/' },
-	{
-		SingleModelPicker: defineComponentFixture({
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			render: context => renderComparisonPicker(context, 'single')
-		}),
-		FolderlessAttempts: defineComponentFixture({ render: context => renderComparisonPicker(context, 'folderless') }),
-		NoAttemptsSelected: defineComponentFixture({
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			render: context => renderComparisonPicker(context, 'empty')
-		}),
-		AttemptsSelected: defineComponentFixture({
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			render: context => renderComparisonPicker(context, 'attempts')
-		}),
-		JudgeSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'judge') }),
-		SynthesizerSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'synthesizer') })
-	}
+  { path: "sessions/compareModels/" },
+  {
+    SingleModelPicker: defineComponentFixture({
+      additionalThemes: ["darkHighContrast", "lightHighContrast"],
+      render: (context) => renderComparisonPicker(context, "single"),
+    }),
+    FolderlessAttempts: defineComponentFixture({
+      render: (context) => renderComparisonPicker(context, "folderless"),
+    }),
+    NoAttemptsSelected: defineComponentFixture({
+      additionalThemes: ["darkHighContrast", "lightHighContrast"],
+      render: (context) => renderComparisonPicker(context, "empty"),
+    }),
+    AttemptsSelected: defineComponentFixture({
+      additionalThemes: ["darkHighContrast", "lightHighContrast"],
+      render: (context) => renderComparisonPicker(context, "attempts"),
+    }),
+    JudgeSelected: defineComponentFixture({
+      render: (context) => renderComparisonPicker(context, "judge"),
+    }),
+    SynthesizerSelected: defineComponentFixture({
+      render: (context) => renderComparisonPicker(context, "synthesizer"),
+    }),
+  },
 );

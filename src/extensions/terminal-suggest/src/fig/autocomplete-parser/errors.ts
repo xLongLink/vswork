@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createErrorInstance } from '../shared/errors';
+import { createErrorInstance } from "../shared/errors";
 
 // ParsingErrors
-export const ParsingHistoryError = createErrorInstance('ParsingHistoryError');
+export const ParsingHistoryError = createErrorInstance("ParsingHistoryError");
 
-export const ParseArgumentsError = createErrorInstance('ParseArgumentsError');
-export const UpdateStateError = createErrorInstance('UpdateStateError');
+export const ParseArgumentsError = createErrorInstance("ParseArgumentsError");
+export const UpdateStateError = createErrorInstance("UpdateStateError");

@@ -3,21 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { TaskHandleDTO } from '../../common/extHostTask.js';
-import * as types from '../../common/extHostTypes.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { TaskHandleDTO } from "../../common/extHostTask.js";
+import * as types from "../../common/extHostTypes.js";
 
-suite('ExtHostTask', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("ExtHostTask", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('TaskHandleDTO preserves task type', () => {
-		const task = new types.Task({ type: 'custom-type' }, { uri: URI.file('/workspace'), name: 'workspace', index: 0 }, 'my-task', 'custom-source');
-		task._id = '12345';
+  test("TaskHandleDTO preserves task type", () => {
+    const task = new types.Task(
+      { type: "custom-type" },
+      { uri: URI.file("/workspace"), name: "workspace", index: 0 },
+      "my-task",
+      "custom-source",
+    );
+    task._id = "12345";
 
-		const dto = TaskHandleDTO.from(task);
-		assert.strictEqual(dto.id, '12345');
-		assert.strictEqual(dto.type, 'custom-type');
-	});
+    const dto = TaskHandleDTO.from(task);
+    assert.strictEqual(dto.id, "12345");
+    assert.strictEqual(dto.type, "custom-type");
+  });
 });

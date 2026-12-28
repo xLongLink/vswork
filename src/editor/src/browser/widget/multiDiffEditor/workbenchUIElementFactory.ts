@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
-import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
-import { IAction } from '@vswork/core/common/actions.js';
-import { IDisposable } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { IActionViewItem } from "@vswork/core/browser/ui/actionbar/actionbar.js";
+import { IActionViewItemOptions } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
+import { IAction } from "@vswork/core/common/actions.js";
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
+import { URI } from "@vswork/core/common/uri.js";
 
 /**
  * Which of a multi-diff entry's two file-path labels is being created: the
@@ -15,8 +15,8 @@ import { URI } from '@vswork/core/common/uri.js';
  * renames.
  */
 export const enum MultiDiffEditorItemLabelKind {
-	Primary = 'primary',
-	Secondary = 'secondary'
+  Primary = "primary",
+  Secondary = "secondary",
 }
 
 /**
@@ -26,26 +26,33 @@ export const enum MultiDiffEditorItemLabelKind {
  * This would make monaco-editor consumption much more difficult though.
  */
 export interface IWorkbenchUIElementFactory {
-	createResourceLabel?(element: HTMLElement, kind: MultiDiffEditorItemLabelKind, accessoryContainer: HTMLElement): IResourceLabel;
+  createResourceLabel?(
+    element: HTMLElement,
+    kind: MultiDiffEditorItemLabelKind,
+    accessoryContainer: HTMLElement,
+  ): IResourceLabel;
 
-	/** Handles a middle-click on an entry header. Returns whether the event was handled. */
-	handleHeaderMiddleClick?(resource: URI): boolean;
+  /** Handles a middle-click on an entry header. Returns whether the event was handled. */
+  handleHeaderMiddleClick?(resource: URI): boolean;
 
-	/** Opens an entry in a standalone diff editor. */
-	openDiffEditor?(original: URI, modified: URI): void;
+  /** Opens an entry in a standalone diff editor. */
+  openDiffEditor?(original: URI, modified: URI): void;
 
-	/**
-	 * Optional override for how individual actions render in the per-file header
-	 * toolbar (`MenuId.MultiDiffEditorFileToolbar`). Return `undefined` to fall
-	 * back to the default icon/label rendering.
-	 */
-	createToolbarActionViewItem?(action: IAction, options: IActionViewItemOptions): IActionViewItem | undefined;
+  /**
+   * Optional override for how individual actions render in the per-file header
+   * toolbar (`MenuId.MultiDiffEditorFileToolbar`). Return `undefined` to fall
+   * back to the default icon/label rendering.
+   */
+  createToolbarActionViewItem?(
+    action: IAction,
+    options: IActionViewItemOptions,
+  ): IActionViewItem | undefined;
 }
 
 export interface IResourceLabel extends IDisposable {
-	setUri(uri: URI | undefined, options?: IResourceLabelOptions): void;
+  setUri(uri: URI | undefined, options?: IResourceLabelOptions): void;
 }
 
 export interface IResourceLabelOptions {
-	strikethrough?: boolean;
+  strikethrough?: boolean;
 }

@@ -3,4 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { readRuntimePluginEnablement, withRuntimePluginEnablement, type IRuntimePluginEnablement } from './vscode/pluginEnablementMeta.js';
+export {
+  readRuntimePluginEnablement,
+  withRuntimePluginEnablement,
+  type IRuntimePluginEnablement,
+} from "./vscode/pluginEnablementMeta.js";

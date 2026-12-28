@@ -3,24 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from 'bun';
-import { globSync, mkdirSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
-import { copyCodicons } from '../lib/prepareClient.ts';
-import { buildComponents } from './index.ts';
+import { $ } from "bun";
+import { globSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { copyCodicons } from "../lib/prepareClient.ts";
+import { buildComponents } from "./index.ts";
 
 const component = path.basename(process.cwd());
-const testing = process.argv[2] === 'test';
-process.chdir(path.resolve(import.meta.dirname, '../..'));
+const testing = process.argv[2] === "test";
+process.chdir(path.resolve(import.meta.dirname, "../.."));
 copyCodicons();
-await buildComponents([component], process.argv[2] === 'build' ? undefined : 'out', testing);
+await buildComponents(
+  [component],
+  process.argv[2] === "build" ? undefined : "out",
+  testing,
+);
 if (testing) {
-	const files = globSync(`src/${component}/src/**/test/**/*.test.ts`);
-	if (!files.length) {
-		throw new Error(`No tests found for ${component}`);
-	}
-	const list = `.build/test-plan/${component}.txt`;
-	mkdirSync(path.dirname(list), { recursive: true });
-	writeFileSync(list, files.join('\n'));
-	await $`bun run test-node --runList ${list} ${process.argv.slice(3)}`;
+  const files = globSync(`src/${component}/src/**/test/**/*.test.ts`);
+  if (!files.length) {
+    throw new Error(`No tests found for ${component}`);
+  }
+  const list = `.build/test-plan/${component}.txt`;
+  mkdirSync(path.dirname(list), { recursive: true });
+  writeFileSync(list, files.join("\n"));
+  await $`bun run test-node --runList ${list} ${process.argv.slice(3)}`;
 }

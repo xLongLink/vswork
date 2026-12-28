@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, getWindowId } from '@vswork/core/browser/dom.js';
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
-import { SessionChatDropTarget } from '@vswork/workbench/contrib/sessions/browser/parts/sessionChatDropTarget.js';
+import { getWindow, getWindowId } from "@vswork/core/browser/dom.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import { IChatWindowService } from "@vswork/workbench/contrib/chatWindow/browser/chatWindow.js";
+import { SessionChatDropTarget } from "@vswork/workbench/contrib/sessions/browser/parts/sessionChatDropTarget.js";
 
 /**
  * Makes the chat of a chat window take the chats and sessions dragged onto it, such as a session of the sessions list or
@@ -17,35 +17,41 @@ import { SessionChatDropTarget } from '@vswork/workbench/contrib/sessions/browse
  * {@link SessionChatDropTarget}).
  */
 export class ChatWindowSessionDropTarget extends Disposable {
-	/**
-	 * @param element The chat's element, which positions the overlay.
-	 * @param getChat The chat the element shows, which the dropped chats open beside.
-	 */
-	constructor(
-		element: HTMLElement,
-		getChat: () => URI | undefined,
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatWindowService chatWindowService: IChatWindowService
-	) {
-		super();
+  /**
+   * @param element The chat's element, which positions the overlay.
+   * @param getChat The chat the element shows, which the dropped chats open beside.
+   */
+  constructor(
+    element: HTMLElement,
+    getChat: () => URI | undefined,
+    @IInstantiationService instantiationService: IInstantiationService,
+    @IChatWindowService chatWindowService: IChatWindowService,
+  ) {
+    super();
 
-		this._register(
-			instantiationService.createInstance(SessionChatDropTarget, element, {
-				chat: getChat,
-				open: chats => {
-					const window = chatWindowService.getWindow(getWindowId(getWindow(element)));
-					if (!window) {
-						return;
-					}
-					void (async () => {
-						let tabOf = getChat();
-						for (const resource of chats) {
-							await chatWindowService.open(resource, { window, exactChat: true, tabOf });
-							tabOf = resource;
-						}
-					})().catch(onUnexpectedError);
-				}
-			})
-		);
-	}
+    this._register(
+      instantiationService.createInstance(SessionChatDropTarget, element, {
+        chat: getChat,
+        open: (chats) => {
+          const window = chatWindowService.getWindow(
+            getWindowId(getWindow(element)),
+          );
+          if (!window) {
+            return;
+          }
+          void (async () => {
+            let tabOf = getChat();
+            for (const resource of chats) {
+              await chatWindowService.open(resource, {
+                window,
+                exactChat: true,
+                tabOf,
+              });
+              tabOf = resource;
+            }
+          })().catch(onUnexpectedError);
+        },
+      }),
+    );
+  }
 }

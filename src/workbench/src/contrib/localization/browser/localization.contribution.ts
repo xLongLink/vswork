@@ -3,11 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BaseLocalizationWorkbenchContribution } from '../common/localization.contribution.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { BaseLocalizationWorkbenchContribution } from "../common/localization.contribution.js";
+import {
+  registerWorkbenchContribution2,
+  WorkbenchPhase,
+} from "../../../common/contributions.js";
 
 export class WebLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.webLocalization';
+  static readonly ID = "workbench.contrib.webLocalization";
 }
 
-registerWorkbenchContribution2(WebLocalizationWorkbenchContribution.ID, WebLocalizationWorkbenchContribution, WorkbenchPhase.Eventually);
+registerWorkbenchContribution2(
+  WebLocalizationWorkbenchContribution.ID,
+  WebLocalizationWorkbenchContribution,
+  WorkbenchPhase.Eventually,
+);

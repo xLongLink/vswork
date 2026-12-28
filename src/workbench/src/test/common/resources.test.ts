@@ -3,131 +3,150 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { URI } from '@vswork/core/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
-import { ExcludeResourceGlobMatcher, ResourceGlobMatcher } from '../../common/resources.js';
-import { TestContextService } from './workbenchTestServices.js';
+import assert from "assert";
+import { URI } from "@vswork/core/common/uri.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { TestConfigurationService } from "@vswork/platform/configuration/test/common/testConfigurationService.js";
+import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
+import {
+  ExcludeResourceGlobMatcher,
+  ResourceGlobMatcher,
+} from "../../common/resources.js";
+import { TestContextService } from "./workbenchTestServices.js";
 
-suite('ResourceGlobMatcher', () => {
-	const SETTING = 'test.matcher';
+suite("ResourceGlobMatcher", () => {
+  const SETTING = "test.matcher";
 
-	let contextService: IWorkspaceContextService;
-	let configurationService: TestConfigurationService;
+  let contextService: IWorkspaceContextService;
+  let configurationService: TestConfigurationService;
 
-	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	setup(() => {
-		contextService = new TestContextService();
-		configurationService = new TestConfigurationService({
-			[SETTING]: {
-				'**/*.md': true,
-				'**/*.txt': false
-			}
-		});
-	});
+  setup(() => {
+    contextService = new TestContextService();
+    configurationService = new TestConfigurationService({
+      [SETTING]: {
+        "**/*.md": true,
+        "**/*.txt": false,
+      },
+    });
+  });
 
-	test('Basics', async () => {
-		const matcher = disposables.add(
-			new ResourceGlobMatcher(
-				() => configurationService.getValue(SETTING),
-				e => e.affectsConfiguration(SETTING),
-				contextService,
-				configurationService
-			)
-		);
+  test("Basics", async () => {
+    const matcher = disposables.add(
+      new ResourceGlobMatcher(
+        () => configurationService.getValue(SETTING),
+        (e) => e.affectsConfiguration(SETTING),
+        contextService,
+        configurationService,
+      ),
+    );
 
-		// Matching
-		assert.equal(matcher.matches(URI.file('/foo/bar')), false);
-		assert.equal(matcher.matches(URI.file('/foo/bar.md')), true);
-		assert.equal(matcher.matches(URI.file('/foo/bar.txt')), false);
+    // Matching
+    assert.equal(matcher.matches(URI.file("/foo/bar")), false);
+    assert.equal(matcher.matches(URI.file("/foo/bar.md")), true);
+    assert.equal(matcher.matches(URI.file("/foo/bar.txt")), false);
 
-		// Events
-		let eventCounter = 0;
-		disposables.add(matcher.onExpressionChange(() => eventCounter++));
+    // Events
+    let eventCounter = 0;
+    disposables.add(matcher.onExpressionChange(() => eventCounter++));
 
-		await configurationService.setUserConfiguration(SETTING, { '**/*.foo': true });
-		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: (key: string) => key === SETTING } as any);
-		assert.equal(eventCounter, 1);
+    await configurationService.setUserConfiguration(SETTING, {
+      "**/*.foo": true,
+    });
+    configurationService.onDidChangeConfigurationEmitter.fire({
+      affectsConfiguration: (key: string) => key === SETTING,
+    } as any);
+    assert.equal(eventCounter, 1);
 
-		assert.equal(matcher.matches(URI.file('/foo/bar.md')), false);
-		assert.equal(matcher.matches(URI.file('/foo/bar.foo')), true);
+    assert.equal(matcher.matches(URI.file("/foo/bar.md")), false);
+    assert.equal(matcher.matches(URI.file("/foo/bar.foo")), true);
 
-		await configurationService.setUserConfiguration(SETTING, undefined);
-		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: (key: string) => key === SETTING } as any);
-		assert.equal(eventCounter, 2);
+    await configurationService.setUserConfiguration(SETTING, undefined);
+    configurationService.onDidChangeConfigurationEmitter.fire({
+      affectsConfiguration: (key: string) => key === SETTING,
+    } as any);
+    assert.equal(eventCounter, 2);
 
-		assert.equal(matcher.matches(URI.file('/foo/bar.md')), false);
-		assert.equal(matcher.matches(URI.file('/foo/bar.foo')), false);
+    assert.equal(matcher.matches(URI.file("/foo/bar.md")), false);
+    assert.equal(matcher.matches(URI.file("/foo/bar.foo")), false);
 
-		await configurationService.setUserConfiguration(SETTING, {
-			'**/*.md': true,
-			'**/*.txt': false,
-			'C:/bar/**': true,
-			'/bar/**': true
-		});
-		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: (key: string) => key === SETTING } as any);
+    await configurationService.setUserConfiguration(SETTING, {
+      "**/*.md": true,
+      "**/*.txt": false,
+      "C:/bar/**": true,
+      "/bar/**": true,
+    });
+    configurationService.onDidChangeConfigurationEmitter.fire({
+      affectsConfiguration: (key: string) => key === SETTING,
+    } as any);
 
-		assert.equal(matcher.matches(URI.file('/bar/foo.1')), true);
-		assert.equal(matcher.matches(URI.file('C:/bar/foo.1')), true);
-	});
+    assert.equal(matcher.matches(URI.file("/bar/foo.1")), true);
+    assert.equal(matcher.matches(URI.file("C:/bar/foo.1")), true);
+  });
 
-	test('Exclude exceptions', async () => {
-		await configurationService.setUserConfiguration(SETTING, {
-			'**/node_modules/**': true,
-			'!**/node_modules/@types/**': true
-		});
-		const matcher = disposables.add(
-			new ResourceGlobMatcher(
-				() => configurationService.getValue(SETTING),
-				e => e.affectsConfiguration(SETTING),
-				contextService,
-				configurationService
-			)
-		);
-		const excludeMatcher = disposables.add(
-			new ExcludeResourceGlobMatcher(
-				() => configurationService.getValue(SETTING),
-				e => e.affectsConfiguration(SETTING),
-				contextService,
-				configurationService
-			)
-		);
-		const resources = [URI.file('/foo/node_modules/a.js'), URI.file('/foo/node_modules/@types/a.d.ts')];
+  test("Exclude exceptions", async () => {
+    await configurationService.setUserConfiguration(SETTING, {
+      "**/node_modules/**": true,
+      "!**/node_modules/@types/**": true,
+    });
+    const matcher = disposables.add(
+      new ResourceGlobMatcher(
+        () => configurationService.getValue(SETTING),
+        (e) => e.affectsConfiguration(SETTING),
+        contextService,
+        configurationService,
+      ),
+    );
+    const excludeMatcher = disposables.add(
+      new ExcludeResourceGlobMatcher(
+        () => configurationService.getValue(SETTING),
+        (e) => e.affectsConfiguration(SETTING),
+        contextService,
+        configurationService,
+      ),
+    );
+    const resources = [
+      URI.file("/foo/node_modules/a.js"),
+      URI.file("/foo/node_modules/@types/a.d.ts"),
+    ];
 
-		assert.deepStrictEqual(
-			{
-				literal: resources.map(resource => matcher.matches(resource)),
-				exceptions: resources.map(resource => excludeMatcher.matches(resource))
-			},
-			{
-				literal: [true, true],
-				exceptions: [true, false]
-			}
-		);
-	});
+    assert.deepStrictEqual(
+      {
+        literal: resources.map((resource) => matcher.matches(resource)),
+        exceptions: resources.map((resource) =>
+          excludeMatcher.matches(resource),
+        ),
+      },
+      {
+        literal: [true, true],
+        exceptions: [true, false],
+      },
+    );
+  });
 
-	test('Exclude exceptions also apply when an absolute pattern matches', async () => {
-		await configurationService.setUserConfiguration(SETTING, {
-			'C:/testWorkspace/src/**': true,
-			'/testWorkspace/src/**': true,
-			'!src/keep.txt': true
-		});
-		const excludeMatcher = disposables.add(
-			new ExcludeResourceGlobMatcher(
-				() => configurationService.getValue(SETTING),
-				e => e.affectsConfiguration(SETTING),
-				contextService,
-				configurationService
-			)
-		);
-		const folder = contextService.getWorkspace().folders[0].uri;
+  test("Exclude exceptions also apply when an absolute pattern matches", async () => {
+    await configurationService.setUserConfiguration(SETTING, {
+      "C:/testWorkspace/src/**": true,
+      "/testWorkspace/src/**": true,
+      "!src/keep.txt": true,
+    });
+    const excludeMatcher = disposables.add(
+      new ExcludeResourceGlobMatcher(
+        () => configurationService.getValue(SETTING),
+        (e) => e.affectsConfiguration(SETTING),
+        contextService,
+        configurationService,
+      ),
+    );
+    const folder = contextService.getWorkspace().folders[0].uri;
 
-		assert.deepStrictEqual(
-			[excludeMatcher.matches(URI.joinPath(folder, 'src', 'keep.txt')), excludeMatcher.matches(URI.joinPath(folder, 'src', 'drop.txt'))],
-			[false, true]
-		);
-	});
+    assert.deepStrictEqual(
+      [
+        excludeMatcher.matches(URI.joinPath(folder, "src", "keep.txt")),
+        excludeMatcher.matches(URI.joinPath(folder, "src", "drop.txt")),
+      ],
+      [false, true],
+    );
+  });
 });

@@ -3,35 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { TelemetryReporter } from '../telemetryReporter';
-import { generateUuid } from '../util/uuid';
-import type { MarkdownDocumentFeatures } from './markdownDocumentFeatures';
+import type { TelemetryReporter } from "../telemetryReporter";
+import { generateUuid } from "../util/uuid";
+import type { MarkdownDocumentFeatures } from "./markdownDocumentFeatures";
 
-export type MarkdownEditorMode = 'read' | 'edit';
+export type MarkdownEditorMode = "read" | "edit";
 
-export type MarkdownEditorInsertActionTrigger = 'button' | 'shortcut';
+export type MarkdownEditorInsertActionTrigger = "button" | "shortcut";
 
 export type MarkdownEditorInsertActionTelemetryEvent =
-	| { readonly kind: 'opened'; readonly trigger: MarkdownEditorInsertActionTrigger }
-	| { readonly kind: 'executed'; readonly trigger: MarkdownEditorInsertActionTrigger; readonly actionId: string };
+  | {
+      readonly kind: "opened";
+      readonly trigger: MarkdownEditorInsertActionTrigger;
+    }
+  | {
+      readonly kind: "executed";
+      readonly trigger: MarkdownEditorInsertActionTrigger;
+      readonly actionId: string;
+    };
 
 /**
  * Why a session ended. Closing the editor and switching it to another editor type both
  * dispose the webview panel and cannot be told apart, so both are `closed`.
  */
-export type MarkdownEditorSessionEnd = 'closed' | 'shutdown';
+export type MarkdownEditorSessionEnd = "closed" | "shutdown";
 
 export interface MarkdownEditorViewState {
-	readonly visible: boolean;
-	/** The panel is the active editor and the window has focus. */
-	readonly focused: boolean;
+  readonly visible: boolean;
+  /** The panel is the active editor and the window has focus. */
+  readonly focused: boolean;
 }
 
 export interface MarkdownEditorSessionStart {
-	readonly scheme: string;
-	readonly textLength: number;
-	readonly mode: MarkdownEditorMode;
-	readonly viewState: MarkdownEditorViewState;
+  readonly scheme: string;
+  readonly textLength: number;
+  readonly mode: MarkdownEditorMode;
+  readonly viewState: MarkdownEditorViewState;
 }
 
 /**
@@ -40,49 +47,56 @@ export interface MarkdownEditorSessionStart {
  * event per mode switch. Reports no content, file names or paths.
  */
 export class MarkdownEditorSessionTelemetry {
-	readonly #sessionId = generateUuid();
-	readonly #openedAt: number;
-	readonly #scheme: string;
-	readonly #sizeBucket: string;
-	readonly #initialMode: MarkdownEditorMode;
-	#mode: MarkdownEditorMode;
-	#modeSwitches = 0;
-	#editCount = 0;
-	#firstEditMs = -1;
-	readonly #visible = new DurationAccumulator();
-	readonly #focused = new DurationAccumulator();
-	readonly #reporter: TelemetryReporter;
-	readonly #now: () => number;
-	#untitledDocumentId: string | undefined;
-	#documentFeatures: MarkdownDocumentFeatures | undefined;
-	#ended = false;
+  readonly #sessionId = generateUuid();
+  readonly #openedAt: number;
+  readonly #scheme: string;
+  readonly #sizeBucket: string;
+  readonly #initialMode: MarkdownEditorMode;
+  #mode: MarkdownEditorMode;
+  #modeSwitches = 0;
+  #editCount = 0;
+  #firstEditMs = -1;
+  readonly #visible = new DurationAccumulator();
+  readonly #focused = new DurationAccumulator();
+  readonly #reporter: TelemetryReporter;
+  readonly #now: () => number;
+  #untitledDocumentId: string | undefined;
+  #documentFeatures: MarkdownDocumentFeatures | undefined;
+  #ended = false;
 
-	constructor(reporter: TelemetryReporter, start: MarkdownEditorSessionStart, now: () => number = Date.now) {
-		this.#reporter = reporter;
-		this.#now = now;
-		this.#openedAt = now();
-		this.#scheme = start.scheme === 'file' || start.scheme === 'untitled' ? start.scheme : 'other';
-		this.#sizeBucket = getSizeBucket(start.textLength);
-		this.#initialMode = this.#mode = start.mode;
-		this.setViewState(start.viewState);
-	}
+  constructor(
+    reporter: TelemetryReporter,
+    start: MarkdownEditorSessionStart,
+    now: () => number = Date.now,
+  ) {
+    this.#reporter = reporter;
+    this.#now = now;
+    this.#openedAt = now();
+    this.#scheme =
+      start.scheme === "file" || start.scheme === "untitled"
+        ? start.scheme
+        : "other";
+    this.#sizeBucket = getSizeBucket(start.textLength);
+    this.#initialMode = this.#mode = start.mode;
+    this.setViewState(start.viewState);
+  }
 
-	setUntitledDocumentId(untitledDocumentId: string | undefined): void {
-		this.#untitledDocumentId = untitledDocumentId;
-	}
+  setUntitledDocumentId(untitledDocumentId: string | undefined): void {
+    this.#untitledDocumentId = untitledDocumentId;
+  }
 
-	/** The constructs the document used when it was opened. Not reported for documents too large to scan. */
-	setDocumentFeatures(features: MarkdownDocumentFeatures): void {
-		this.#documentFeatures = features;
-	}
+  /** The constructs the document used when it was opened. Not reported for documents too large to scan. */
+  setDocumentFeatures(features: MarkdownDocumentFeatures): void {
+    this.#documentFeatures = features;
+  }
 
-	setMode(mode: MarkdownEditorMode): void {
-		if (this.#ended || mode === this.#mode) {
-			return;
-		}
-		this.#mode = mode;
-		this.#modeSwitches++;
-		/* __GDPR__
+  setMode(mode: MarkdownEditorMode): void {
+    if (this.#ended || mode === this.#mode) {
+      return;
+    }
+    this.#mode = mode;
+    this.#modeSwitches++;
+    /* __GDPR__
 			"markdownEditor.modeChanged" : {
 				"owner": "hediet",
 				"comment": "Sent when the user switches a Markdown editor between reading and editing.",
@@ -91,24 +105,24 @@ export class MarkdownEditorSessionTelemetry {
 				"msSinceOpen": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds since the editor was opened." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent(
-			'markdownEditor.modeChanged',
-			{
-				sessionId: this.#sessionId,
-				to: mode
-			},
-			{
-				msSinceOpen: this.#now() - this.#openedAt
-			}
-		);
-	}
+    this.#reporter.sendTelemetryEvent(
+      "markdownEditor.modeChanged",
+      {
+        sessionId: this.#sessionId,
+        to: mode,
+      },
+      {
+        msSinceOpen: this.#now() - this.#openedAt,
+      },
+    );
+  }
 
-	/** Records opening or executing an action in the rich Markdown editor insert menu. */
-	recordInsertAction(event: MarkdownEditorInsertActionTelemetryEvent): void {
-		if (this.#ended) {
-			return;
-		}
-		/* __GDPR__
+  /** Records opening or executing an action in the rich Markdown editor insert menu. */
+  recordInsertAction(event: MarkdownEditorInsertActionTelemetryEvent): void {
+    if (this.#ended) {
+      return;
+    }
+    /* __GDPR__
 			"markdownEditor.insertAction" : {
 				"owner": "hediet",
 				"comment": "Sent when the user opens the rich Markdown editor insert menu or executes an insert action.",
@@ -119,47 +133,47 @@ export class MarkdownEditorSessionTelemetry {
 				"msSinceOpen": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds since the editor was opened." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent(
-			'markdownEditor.insertAction',
-			{
-				sessionId: this.#sessionId,
-				kind: event.kind,
-				trigger: event.trigger,
-				...(event.kind === 'executed' ? { actionId: event.actionId } : {})
-			},
-			{
-				msSinceOpen: this.#now() - this.#openedAt
-			}
-		);
-	}
+    this.#reporter.sendTelemetryEvent(
+      "markdownEditor.insertAction",
+      {
+        sessionId: this.#sessionId,
+        kind: event.kind,
+        trigger: event.trigger,
+        ...(event.kind === "executed" ? { actionId: event.actionId } : {}),
+      },
+      {
+        msSinceOpen: this.#now() - this.#openedAt,
+      },
+    );
+  }
 
-	/** Records a document change made through this editor's webview. */
-	recordEdit(): void {
-		if (this.#ended) {
-			return;
-		}
-		if (this.#editCount === 0) {
-			this.#firstEditMs = this.#now() - this.#openedAt;
-		}
-		this.#editCount++;
-	}
+  /** Records a document change made through this editor's webview. */
+  recordEdit(): void {
+    if (this.#ended) {
+      return;
+    }
+    if (this.#editCount === 0) {
+      this.#firstEditMs = this.#now() - this.#openedAt;
+    }
+    this.#editCount++;
+  }
 
-	setViewState(viewState: MarkdownEditorViewState): void {
-		if (this.#ended) {
-			return;
-		}
-		const now = this.#now();
-		this.#visible.set(viewState.visible, now);
-		this.#focused.set(viewState.visible && viewState.focused, now);
-	}
+  setViewState(viewState: MarkdownEditorViewState): void {
+    if (this.#ended) {
+      return;
+    }
+    const now = this.#now();
+    this.#visible.set(viewState.visible, now);
+    this.#focused.set(viewState.visible && viewState.focused, now);
+  }
 
-	end(ended: MarkdownEditorSessionEnd): void {
-		if (this.#ended) {
-			return;
-		}
-		const now = this.#now();
-		this.#ended = true;
-		/* __GDPR__
+  end(ended: MarkdownEditorSessionEnd): void {
+    if (this.#ended) {
+      return;
+    }
+    const now = this.#now();
+    this.#ended = true;
+    /* __GDPR__
 			"markdownEditor.session" : {
 				"owner": "hediet",
 				"comment": "Summary of one Markdown editor session (from opening the editor until it is closed or the window shuts down), to understand whether and how the Markdown editor is used.",
@@ -186,70 +200,76 @@ export class MarkdownEditorSessionTelemetry {
 				"lifetimeMs": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Milliseconds from opening to the end of the session." }
 			}
 		*/
-		this.#reporter.sendTelemetryEvent(
-			'markdownEditor.session',
-			{
-				sessionId: this.#sessionId,
-				scheme: this.#scheme,
-				sizeBucket: this.#sizeBucket,
-				initialMode: this.#initialMode,
-				finalMode: this.#mode,
-				ended,
-				...(this.#untitledDocumentId ? { untitledDocumentId: this.#untitledDocumentId } : {}),
-				...(this.#documentFeatures ? featureProperties(this.#documentFeatures) : {})
-			},
-			{
-				modeSwitches: this.#modeSwitches,
-				editCount: this.#editCount,
-				firstEditMs: this.#firstEditMs,
-				visibleMs: this.#visible.total(now),
-				focusedMs: this.#focused.total(now),
-				lifetimeMs: now - this.#openedAt
-			}
-		);
-	}
+    this.#reporter.sendTelemetryEvent(
+      "markdownEditor.session",
+      {
+        sessionId: this.#sessionId,
+        scheme: this.#scheme,
+        sizeBucket: this.#sizeBucket,
+        initialMode: this.#initialMode,
+        finalMode: this.#mode,
+        ended,
+        ...(this.#untitledDocumentId
+          ? { untitledDocumentId: this.#untitledDocumentId }
+          : {}),
+        ...(this.#documentFeatures
+          ? featureProperties(this.#documentFeatures)
+          : {}),
+      },
+      {
+        modeSwitches: this.#modeSwitches,
+        editCount: this.#editCount,
+        firstEditMs: this.#firstEditMs,
+        visibleMs: this.#visible.total(now),
+        focusedMs: this.#focused.total(now),
+        lifetimeMs: now - this.#openedAt,
+      },
+    );
+  }
 }
 
 class DurationAccumulator {
-	#total = 0;
-	#since: number | undefined;
+  #total = 0;
+  #since: number | undefined;
 
-	set(on: boolean, now: number): void {
-		if (on && this.#since === undefined) {
-			this.#since = now;
-		} else if (!on && this.#since !== undefined) {
-			this.#total += now - this.#since;
-			this.#since = undefined;
-		}
-	}
+  set(on: boolean, now: number): void {
+    if (on && this.#since === undefined) {
+      this.#since = now;
+    } else if (!on && this.#since !== undefined) {
+      this.#total += now - this.#since;
+      this.#since = undefined;
+    }
+  }
 
-	total(now: number): number {
-		return this.#total + (this.#since === undefined ? 0 : now - this.#since);
-	}
+  total(now: number): number {
+    return this.#total + (this.#since === undefined ? 0 : now - this.#since);
+  }
 }
 
-function featureProperties(features: MarkdownDocumentFeatures): Record<string, string> {
-	return {
-		hasMermaid: String(features.hasMermaid),
-		hasMath: String(features.hasMath),
-		hasHtmlBlock: String(features.hasHtmlBlock),
-		hasFrontMatter: String(features.hasFrontMatter),
-		hasTable: String(features.hasTable),
-		hasFootnote: String(features.hasFootnote),
-		hasTaskList: String(features.hasTaskList),
-		headingCountBucket: features.headingCountBucket
-	};
+function featureProperties(
+  features: MarkdownDocumentFeatures,
+): Record<string, string> {
+  return {
+    hasMermaid: String(features.hasMermaid),
+    hasMath: String(features.hasMath),
+    hasHtmlBlock: String(features.hasHtmlBlock),
+    hasFrontMatter: String(features.hasFrontMatter),
+    hasTable: String(features.hasTable),
+    hasFootnote: String(features.hasFootnote),
+    hasTaskList: String(features.hasTaskList),
+    headingCountBucket: features.headingCountBucket,
+  };
 }
 
 function getSizeBucket(textLength: number): string {
-	if (textLength === 0) {
-		return '0';
-	} else if (textLength < 1_000) {
-		return '<1k';
-	} else if (textLength < 10_000) {
-		return '<10k';
-	} else if (textLength < 100_000) {
-		return '<100k';
-	}
-	return '>=100k';
+  if (textLength === 0) {
+    return "0";
+  } else if (textLength < 1_000) {
+    return "<1k";
+  } else if (textLength < 10_000) {
+    return "<10k";
+  } else if (textLength < 100_000) {
+    return "<100k";
+  }
+  return ">=100k";
 }

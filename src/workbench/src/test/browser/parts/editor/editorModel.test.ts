@@ -3,117 +3,166 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
-import { BaseTextEditorModel } from '../../../../common/editor/textEditorModel.js';
-import { IModelService } from '@vswork/editor/common/services/model.js';
-import { ILanguageService } from '@vswork/editor/common/languages/language.js';
-import { LanguageService } from '@vswork/editor/common/services/languageService.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-import { ModelService } from '@vswork/editor/common/services/modelService.js';
-import { ITextBufferFactory } from '@vswork/editor/common/model.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { createTextBufferFactory } from '@vswork/editor/common/model/textModel.js';
-import { ITextResourcePropertiesService } from '@vswork/editor/common/services/textResourceConfiguration.js';
-import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
-import { UndoRedoService } from '@vswork/platform/undoRedo/common/undoRedoService.js';
-import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDialogService.js';
-import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
-import { INotificationService } from '@vswork/platform/notification/common/notification.js';
-import { TestStorageService, TestTextResourcePropertiesService } from '../../../common/workbenchTestServices.js';
-import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
-import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
-import { EditorModel } from '../../../../common/editor/editorModel.js';
-import { Mimes } from '@vswork/core/common/mime.js';
-import { LanguageDetectionService } from '../../../../services/languageDetection/browser/languageDetectionWorkerServiceImpl.js';
-import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { TestEditorService, TestEnvironmentService } from '../../workbenchTestServices.js';
-import { TestLanguageConfigurationService } from '@vswork/editor/test/common/modes/testLanguageConfigurationService.js';
-import { ILanguageConfigurationService } from '@vswork/editor/common/languages/languageConfigurationRegistry.js';
-import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
-import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IStorageService } from '@vswork/platform/storage/common/storage.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { ITreeSitterLibraryService } from '@vswork/editor/common/services/treeSitter/treeSitterLibraryService.js';
-import { TestTreeSitterLibraryService } from '@vswork/editor/test/common/services/testTreeSitterLibraryService.js';
+import assert from "assert";
+import { TestInstantiationService } from "@vswork/platform/instantiation/test/common/instantiationServiceMock.js";
+import { BaseTextEditorModel } from "../../../../common/editor/textEditorModel.js";
+import { IModelService } from "@vswork/editor/common/services/model.js";
+import { ILanguageService } from "@vswork/editor/common/languages/language.js";
+import { LanguageService } from "@vswork/editor/common/services/languageService.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { TestConfigurationService } from "@vswork/platform/configuration/test/common/testConfigurationService.js";
+import { ModelService } from "@vswork/editor/common/services/modelService.js";
+import { ITextBufferFactory } from "@vswork/editor/common/model.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { createTextBufferFactory } from "@vswork/editor/common/model/textModel.js";
+import { ITextResourcePropertiesService } from "@vswork/editor/common/services/textResourceConfiguration.js";
+import { IUndoRedoService } from "@vswork/platform/undoRedo/common/undoRedo.js";
+import { UndoRedoService } from "@vswork/platform/undoRedo/common/undoRedoService.js";
+import { TestDialogService } from "@vswork/platform/dialogs/test/common/testDialogService.js";
+import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
+import { TestNotificationService } from "@vswork/platform/notification/test/common/testNotificationService.js";
+import { INotificationService } from "@vswork/platform/notification/common/notification.js";
+import {
+  TestStorageService,
+  TestTextResourcePropertiesService,
+} from "../../../common/workbenchTestServices.js";
+import { IThemeService } from "@vswork/platform/theme/common/themeService.js";
+import { TestThemeService } from "@vswork/platform/theme/test/common/testThemeService.js";
+import { EditorModel } from "../../../../common/editor/editorModel.js";
+import { Mimes } from "@vswork/core/common/mime.js";
+import { LanguageDetectionService } from "../../../../services/languageDetection/browser/languageDetectionWorkerServiceImpl.js";
+import { IWorkbenchEnvironmentService } from "../../../../services/environment/common/environmentService.js";
+import {
+  TestEditorService,
+  TestEnvironmentService,
+} from "../../workbenchTestServices.js";
+import { TestLanguageConfigurationService } from "@vswork/editor/test/common/modes/testLanguageConfigurationService.js";
+import { ILanguageConfigurationService } from "@vswork/editor/common/languages/languageConfigurationRegistry.js";
+import { TestAccessibilityService } from "@vswork/platform/accessibility/test/common/testAccessibilityService.js";
+import { IEditorService } from "../../../../services/editor/common/editorService.js";
+import { IStorageService } from "@vswork/platform/storage/common/storage.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { ITreeSitterLibraryService } from "@vswork/editor/common/services/treeSitter/treeSitterLibraryService.js";
+import { TestTreeSitterLibraryService } from "@vswork/editor/test/common/services/testTreeSitterLibraryService.js";
 
-suite('EditorModel', () => {
-	class MyEditorModel extends EditorModel {}
-	class MyTextEditorModel extends BaseTextEditorModel {
-		testCreateTextEditorModel(value: ITextBufferFactory, resource?: URI, preferredLanguageId?: string) {
-			return super.createTextEditorModel(value, resource, preferredLanguageId);
-		}
+suite("EditorModel", () => {
+  class MyEditorModel extends EditorModel {}
+  class MyTextEditorModel extends BaseTextEditorModel {
+    testCreateTextEditorModel(
+      value: ITextBufferFactory,
+      resource?: URI,
+      preferredLanguageId?: string,
+    ) {
+      return super.createTextEditorModel(value, resource, preferredLanguageId);
+    }
 
-		override isReadonly(): boolean {
-			return false;
-		}
-	}
+    override isReadonly(): boolean {
+      return false;
+    }
+  }
 
-	function stubModelService(instantiationService: TestInstantiationService): IModelService {
-		const dialogService = new TestDialogService();
-		const notificationService = new TestNotificationService();
-		const undoRedoService = new UndoRedoService(dialogService, notificationService);
-		instantiationService.stub(IWorkbenchEnvironmentService, TestEnvironmentService);
-		instantiationService.stub(IConfigurationService, new TestConfigurationService());
-		instantiationService.stub(ITextResourcePropertiesService, new TestTextResourcePropertiesService(instantiationService.get(IConfigurationService)));
-		instantiationService.stub(IDialogService, dialogService);
-		instantiationService.stub(INotificationService, notificationService);
-		instantiationService.stub(IUndoRedoService, undoRedoService);
-		instantiationService.stub(IEditorService, disposables.add(new TestEditorService()));
-		instantiationService.stub(IThemeService, new TestThemeService());
-		instantiationService.stub(ILanguageConfigurationService, disposables.add(new TestLanguageConfigurationService()));
-		instantiationService.stub(IStorageService, disposables.add(new TestStorageService()));
-		instantiationService.stub(ITreeSitterLibraryService, new TestTreeSitterLibraryService());
+  function stubModelService(
+    instantiationService: TestInstantiationService,
+  ): IModelService {
+    const dialogService = new TestDialogService();
+    const notificationService = new TestNotificationService();
+    const undoRedoService = new UndoRedoService(
+      dialogService,
+      notificationService,
+    );
+    instantiationService.stub(
+      IWorkbenchEnvironmentService,
+      TestEnvironmentService,
+    );
+    instantiationService.stub(
+      IConfigurationService,
+      new TestConfigurationService(),
+    );
+    instantiationService.stub(
+      ITextResourcePropertiesService,
+      new TestTextResourcePropertiesService(
+        instantiationService.get(IConfigurationService),
+      ),
+    );
+    instantiationService.stub(IDialogService, dialogService);
+    instantiationService.stub(INotificationService, notificationService);
+    instantiationService.stub(IUndoRedoService, undoRedoService);
+    instantiationService.stub(
+      IEditorService,
+      disposables.add(new TestEditorService()),
+    );
+    instantiationService.stub(IThemeService, new TestThemeService());
+    instantiationService.stub(
+      ILanguageConfigurationService,
+      disposables.add(new TestLanguageConfigurationService()),
+    );
+    instantiationService.stub(
+      IStorageService,
+      disposables.add(new TestStorageService()),
+    );
+    instantiationService.stub(
+      ITreeSitterLibraryService,
+      new TestTreeSitterLibraryService(),
+    );
 
-		return disposables.add(instantiationService.createInstance(ModelService));
-	}
+    return disposables.add(instantiationService.createInstance(ModelService));
+  }
 
-	let instantiationService: TestInstantiationService;
-	let languageService: ILanguageService;
+  let instantiationService: TestInstantiationService;
+  let languageService: ILanguageService;
 
-	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	setup(() => {
-		instantiationService = disposables.add(new TestInstantiationService());
-		languageService = instantiationService.stub(ILanguageService, LanguageService);
-	});
+  setup(() => {
+    instantiationService = disposables.add(new TestInstantiationService());
+    languageService = instantiationService.stub(
+      ILanguageService,
+      LanguageService,
+    );
+  });
 
-	test('basics', async () => {
-		let counter = 0;
+  test("basics", async () => {
+    let counter = 0;
 
-		const model = disposables.add(new MyEditorModel());
+    const model = disposables.add(new MyEditorModel());
 
-		disposables.add(
-			model.onWillDispose(() => {
-				assert(true);
-				counter++;
-			})
-		);
+    disposables.add(
+      model.onWillDispose(() => {
+        assert(true);
+        counter++;
+      }),
+    );
 
-		await model.resolve();
-		assert.strictEqual(model.isDisposed(), false);
-		assert.strictEqual(model.isResolved(), true);
-		model.dispose();
-		assert.strictEqual(counter, 1);
-		assert.strictEqual(model.isDisposed(), true);
-	});
+    await model.resolve();
+    assert.strictEqual(model.isDisposed(), false);
+    assert.strictEqual(model.isResolved(), true);
+    model.dispose();
+    assert.strictEqual(counter, 1);
+    assert.strictEqual(model.isDisposed(), true);
+  });
 
-	test('BaseTextEditorModel', async () => {
-		const modelService = stubModelService(instantiationService);
+  test("BaseTextEditorModel", async () => {
+    const modelService = stubModelService(instantiationService);
 
-		const model = disposables.add(
-			new MyTextEditorModel(
-				modelService,
-				languageService,
-				disposables.add(instantiationService.createInstance(LanguageDetectionService)),
-				instantiationService.createInstance(TestAccessibilityService)
-			)
-		);
-		await model.resolve();
+    const model = disposables.add(
+      new MyTextEditorModel(
+        modelService,
+        languageService,
+        disposables.add(
+          instantiationService.createInstance(LanguageDetectionService),
+        ),
+        instantiationService.createInstance(TestAccessibilityService),
+      ),
+    );
+    await model.resolve();
 
-		disposables.add(model.testCreateTextEditorModel(createTextBufferFactory('foo'), null!, Mimes.text));
-		assert.strictEqual(model.isResolved(), true);
-	});
+    disposables.add(
+      model.testCreateTextEditorModel(
+        createTextBufferFactory("foo"),
+        null!,
+        Mimes.text,
+      ),
+    );
+    assert.strictEqual(model.isResolved(), true);
+  });
 });

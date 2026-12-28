@@ -3,38 +3,58 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
-import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
+import { ConfigurationTarget } from "@vswork/platform/configuration/common/configuration.js";
+import {
+  InstantiationType,
+  registerSingleton,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  IWorkspaceContextService,
+  IWorkspaceFolder,
+  WorkbenchState,
+} from "@vswork/platform/workspace/common/workspace.js";
 
-export type McpWorkspaceInstallTarget = ConfigurationTarget.WORKSPACE | IWorkspaceFolder;
+export type McpWorkspaceInstallTarget =
+  ConfigurationTarget.WORKSPACE | IWorkspaceFolder;
 
-export const IMcpWorkspaceInstallTargetService = createDecorator<IMcpWorkspaceInstallTargetService>('mcpWorkspaceInstallTargetService');
+export const IMcpWorkspaceInstallTargetService =
+  createDecorator<IMcpWorkspaceInstallTargetService>(
+    "mcpWorkspaceInstallTargetService",
+  );
 
 export interface IMcpWorkspaceInstallTargetService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	/** Returns supported workspace destinations for MCP installation, independent of configuration format. */
-	getTargets(): readonly McpWorkspaceInstallTarget[];
+  /** Returns supported workspace destinations for MCP installation, independent of configuration format. */
+  getTargets(): readonly McpWorkspaceInstallTarget[];
 }
 
 export class McpWorkspaceInstallTargetService implements IMcpWorkspaceInstallTargetService {
-	declare readonly _serviceBrand: undefined;
+  declare readonly _serviceBrand: undefined;
 
-	constructor(@IWorkspaceContextService protected readonly workspaceService: IWorkspaceContextService) {}
+  constructor(
+    @IWorkspaceContextService
+    protected readonly workspaceService: IWorkspaceContextService,
+  ) {}
 
-	getTargets(): readonly McpWorkspaceInstallTarget[] {
-		const state = this.workspaceService.getWorkbenchState();
-		if (state === WorkbenchState.EMPTY) {
-			return [];
-		}
-		const workspace = this.workspaceService.getWorkspace();
-		// A temporary workspace, such as the one an editor window in Agents mode shows several folders in, keeps no settings
-		return state === WorkbenchState.WORKSPACE && workspace.configuration && !workspace.transient
-			? [...workspace.folders, ConfigurationTarget.WORKSPACE]
-			: workspace.folders;
-	}
+  getTargets(): readonly McpWorkspaceInstallTarget[] {
+    const state = this.workspaceService.getWorkbenchState();
+    if (state === WorkbenchState.EMPTY) {
+      return [];
+    }
+    const workspace = this.workspaceService.getWorkspace();
+    // A temporary workspace, such as the one an editor window in Agents mode shows several folders in, keeps no settings
+    return state === WorkbenchState.WORKSPACE &&
+      workspace.configuration &&
+      !workspace.transient
+      ? [...workspace.folders, ConfigurationTarget.WORKSPACE]
+      : workspace.folders;
+  }
 }
 
-registerSingleton(IMcpWorkspaceInstallTargetService, McpWorkspaceInstallTargetService, InstantiationType.Delayed);
+registerSingleton(
+  IMcpWorkspaceInstallTargetService,
+  McpWorkspaceInstallTargetService,
+  InstantiationType.Delayed,
+);

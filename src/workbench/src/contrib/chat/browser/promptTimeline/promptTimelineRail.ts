@@ -3,25 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '@vswork/core/common/event.js';
-import { IDisposable } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { PromptTick } from './promptTimelineModel.js';
+import { Event } from "@vswork/core/common/event.js";
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { PromptTick } from "./promptTimelineModel.js";
 
 export interface IPromptReviewFileEvent {
-	readonly tick: PromptTick;
-	readonly file: URI;
+  readonly tick: PromptTick;
+  readonly file: URI;
 }
 
 /** Navigation shared by the prompt gutter and overview ruler. */
 export interface IPromptTimelineRail extends IDisposable {
-	readonly domNode: HTMLElement;
+  readonly domNode: HTMLElement;
 
-	/** Fired when a mark is chosen (click / keyboard), with its request id. */
-	readonly onDidSelect: Event<string>;
-	setTicks(ticks: readonly PromptTick[]): void;
+  /** Fired when a mark is chosen (click / keyboard), with its request id. */
+  readonly onDidSelect: Event<string>;
+  setTicks(ticks: readonly PromptTick[]): void;
 
-	setActive(requestId: string | undefined): void;
-	focusTick(requestId: string): void;
-	setHostWidth(width: number): void;
+  setActive(requestId: string | undefined): void;
+  focusTick(requestId: string): void;
+  setHostWidth(width: number): void;
 }

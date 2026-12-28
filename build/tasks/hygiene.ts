@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { checkPackages, runHygiene } from '../ci/hygiene.ts';
-import * as task from '../lib/task.ts';
+import { checkPackages, runHygiene } from "../ci/hygiene.ts";
+import * as task from "../lib/task.ts";
 
-task.task('check-package-json', async () => {
-	checkPackages();
+task.task("check-package-json", async () => {
+  checkPackages();
 });
-task.task('hygiene', runHygiene);
+task.task("hygiene", runHygiene);

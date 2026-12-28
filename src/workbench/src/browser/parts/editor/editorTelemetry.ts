@@ -11,40 +11,40 @@
  * can contain sensitive data and must not be sent.
  */
 const knownEditorIds: ReadonlySet<string> = new Set([
-	// Core
-	'default', // text, diff, merge and multi diff editors
-	'workbench.editor.browser',
-	'workbench.editor.chatSession',
-	'workbench.editor.chatDebug',
-	'workbench.editor.processExplorer',
-	'workbench.editor.agentSessions.emptyFile',
-	'workbench.editor.agentSessions.sessionChanges',
-	'workbench.editors.gettingStartedInput',
-	'workbench.editorinputs.searchEditorInput',
-	'workbench.editorinputs.sidebysideEditorInput', // split JSON settings editor
-	'workbench.input.issueReporter',
-	'workbench.input.survey',
-	'sessions.editor.canvas',
-	'sessions.editor.windowCanvas',
-	'imagePreview.previewEditor',
-	'vscode.videoPreview',
-	'vscode.audioPreview',
-	'terminalEditor',
-	'interactive',
-	'repl',
-	'notebookOutputEditor',
+  // Core
+  "default", // text, diff, merge and multi diff editors
+  "workbench.editor.browser",
+  "workbench.editor.chatSession",
+  "workbench.editor.chatDebug",
+  "workbench.editor.processExplorer",
+  "workbench.editor.agentSessions.emptyFile",
+  "workbench.editor.agentSessions.sessionChanges",
+  "workbench.editors.gettingStartedInput",
+  "workbench.editorinputs.searchEditorInput",
+  "workbench.editorinputs.sidebysideEditorInput", // split JSON settings editor
+  "workbench.input.issueReporter",
+  "workbench.input.survey",
+  "sessions.editor.canvas",
+  "sessions.editor.windowCanvas",
+  "imagePreview.previewEditor",
+  "vscode.videoPreview",
+  "vscode.audioPreview",
+  "terminalEditor",
+  "interactive",
+  "repl",
+  "notebookOutputEditor",
 
-	// Built-in extensions
-	'vscode.markdown.editor',
-	'vscode.markdown.preview.editor',
-	'jupyter-notebook',
-	// Webview panels report their view type with this prefix
-	'mainThreadWebview-markdown.preview',
-	'mainThreadWebview-vscode.mermaid-markdown-features.preview',
-	'mainThreadWebview-simpleBrowser.view',
+  // Built-in extensions
+  "vscode.markdown.editor",
+  "vscode.markdown.preview.editor",
+  "jupyter-notebook",
+  // Webview panels report their view type with this prefix
+  "mainThreadWebview-markdown.preview",
+  "mainThreadWebview-vscode.mermaid-markdown-features.preview",
+  "mainThreadWebview-simpleBrowser.view",
 
-	// Well-known first-party extensions
-	'hexEditor.hexedit'
+  // Well-known first-party extensions
+  "hexEditor.hexedit",
 ]);
 
 /**
@@ -53,9 +53,9 @@ const knownEditorIds: ReadonlySet<string> = new Set([
  * `'none'` if there is no editor ID.
  */
 export function getEditorTelemetryId(editorId: string | undefined): string {
-	if (editorId === undefined) {
-		return 'none';
-	}
+  if (editorId === undefined) {
+    return "none";
+  }
 
-	return knownEditorIds.has(editorId) ? editorId : 'other';
+  return knownEditorIds.has(editorId) ? editorId : "other";
 }

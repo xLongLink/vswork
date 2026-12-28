@@ -3,43 +3,65 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
-import { IWorkbenchContribution } from '@vswork/workbench/common/contributions.js';
-import { IAgentSession } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.js';
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
+import { IWorkbenchContribution } from "@vswork/workbench/common/contributions.js";
+import { IAgentSession } from "@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.js";
 import {
-	ISessionOpenerParticipant,
-	ISessionOpenOptions,
-	sessionOpenerRegistry
-} from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsOpener.js';
-import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+  ISessionOpenerParticipant,
+  ISessionOpenOptions,
+  sessionOpenerRegistry,
+} from "@vswork/workbench/contrib/chat/browser/agentSessions/agentSessionsOpener.js";
+import { ISessionsManagementService } from "@vswork/workbench/contrib/sessions/common/sessionsManagement.js";
+import { ISessionsService } from "@vswork/workbench/contrib/sessions/browser/sessionsService.js";
 
 /** Routes session open requests through the Agents window session services. */
 class SessionsOpenerParticipant implements ISessionOpenerParticipant {
-	async handleOpenSession(accessor: ServicesAccessor, session: IAgentSession, openOptions?: ISessionOpenOptions): Promise<boolean> {
-		return this.handleOpenSessionResource(accessor, session.resource, openOptions);
-	}
+  async handleOpenSession(
+    accessor: ServicesAccessor,
+    session: IAgentSession,
+    openOptions?: ISessionOpenOptions,
+  ): Promise<boolean> {
+    return this.handleOpenSessionResource(
+      accessor,
+      session.resource,
+      openOptions,
+    );
+  }
 
-	async handleOpenSessionResource(accessor: ServicesAccessor, resource: URI, openOptions?: ISessionOpenOptions): Promise<boolean> {
-		const sessionsManagementService = accessor.get(ISessionsManagementService);
-		const sessionsService = accessor.get(ISessionsService);
-		const target = sessionsManagementService.getSession(resource);
-		if (!target) {
-			return false;
-		}
+  async handleOpenSessionResource(
+    accessor: ServicesAccessor,
+    resource: URI,
+    openOptions?: ISessionOpenOptions,
+  ): Promise<boolean> {
+    const sessionsManagementService = accessor.get(ISessionsManagementService);
+    const sessionsService = accessor.get(ISessionsService);
+    const target = sessionsManagementService.getSession(resource);
+    if (!target) {
+      return false;
+    }
 
-		await sessionsService.openSession(resource, { preserveFocus: openOptions?.editorOptions?.preserveFocus, source: 'link' });
-		return true;
-	}
+    await sessionsService.openSession(resource, {
+      preserveFocus: openOptions?.editorOptions?.preserveFocus,
+      source: "link",
+    });
+    return true;
+  }
 }
 
-export class SessionsOpenerParticipantContribution extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'sessions.sessionOpenerParticipant';
+export class SessionsOpenerParticipantContribution
+  extends Disposable
+  implements IWorkbenchContribution
+{
+  static readonly ID = "sessions.sessionOpenerParticipant";
 
-	constructor() {
-		super();
-		this._register(sessionOpenerRegistry.registerParticipant(new SessionsOpenerParticipant()));
-	}
+  constructor() {
+    super();
+    this._register(
+      sessionOpenerRegistry.registerParticipant(
+        new SessionsOpenerParticipant(),
+      ),
+    );
+  }
 }

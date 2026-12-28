@@ -3,4 +3,4 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { McpApps } from '@vswork/platform/mcp/common/modelContextProtocolApps.js';
+export { McpApps } from "@vswork/platform/mcp/common/modelContextProtocolApps.js";

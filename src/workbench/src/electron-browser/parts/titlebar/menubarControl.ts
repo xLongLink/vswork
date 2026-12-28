@@ -3,227 +3,273 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IAction, Separator } from '@vswork/core/common/actions.js';
-import { IMenuService, SubmenuItemAction, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
-import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
-import { isMacintosh } from '@vswork/core/common/platform.js';
-import { INotificationService } from '@vswork/platform/notification/common/notification.js';
-import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
-import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
-import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { ILabelService } from '@vswork/platform/label/common/label.js';
-import { IUpdateService } from '@vswork/platform/update/common/update.js';
-import { IOpenRecentAction, MenubarControl } from '../../../browser/parts/titlebar/menubarControl.js';
-import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IAction, Separator } from "@vswork/core/common/actions.js";
 import {
-	IMenubarData,
-	IMenubarMenu,
-	IMenubarKeybinding,
-	IMenubarMenuItemSubmenu,
-	IMenubarMenuItemAction,
-	MenubarMenuItem
-} from '@vswork/platform/menubar/common/menubar.js';
-import { IMenubarService } from '@vswork/platform/menubar/electron-browser/menubar.js';
-import { INativeHostService } from '@vswork/platform/native/common/native.js';
-import { IHostService } from '../../../services/host/browser/host.js';
-import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
-import { OpenRecentAction } from '../../../browser/actions/windowActions.js';
-import { isICommandActionToggleInfo } from '@vswork/platform/action/common/action.js';
-import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+  IMenuService,
+  SubmenuItemAction,
+  MenuItemAction,
+} from "@vswork/platform/actions/common/actions.js";
+import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
+import { IWorkspacesService } from "@vswork/platform/workspaces/common/workspaces.js";
+import { isMacintosh } from "@vswork/core/common/platform.js";
+import { INotificationService } from "@vswork/platform/notification/common/notification.js";
+import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
+import { INativeWorkbenchEnvironmentService } from "../../../services/environment/electron-browser/environmentService.js";
+import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { ILabelService } from "@vswork/platform/label/common/label.js";
+import { IUpdateService } from "@vswork/platform/update/common/update.js";
+import {
+  IOpenRecentAction,
+  MenubarControl,
+} from "../../../browser/parts/titlebar/menubarControl.js";
+import { IStorageService } from "@vswork/platform/storage/common/storage.js";
+import {
+  IMenubarData,
+  IMenubarMenu,
+  IMenubarKeybinding,
+  IMenubarMenuItemSubmenu,
+  IMenubarMenuItemAction,
+  MenubarMenuItem,
+} from "@vswork/platform/menubar/common/menubar.js";
+import { IMenubarService } from "@vswork/platform/menubar/electron-browser/menubar.js";
+import { INativeHostService } from "@vswork/platform/native/common/native.js";
+import { IHostService } from "../../../services/host/browser/host.js";
+import { IPreferencesService } from "../../../services/preferences/common/preferences.js";
+import { ICommandService } from "@vswork/platform/commands/common/commands.js";
+import { OpenRecentAction } from "../../../browser/actions/windowActions.js";
+import { isICommandActionToggleInfo } from "@vswork/platform/action/common/action.js";
+import { getFlatContextMenuActions } from "@vswork/platform/actions/browser/menuEntryActionViewItem.js";
 
 export class NativeMenubarControl extends MenubarControl {
-	constructor(
-		@IMenuService menuService: IMenuService,
-		@IWorkspacesService workspacesService: IWorkspacesService,
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IKeybindingService keybindingService: IKeybindingService,
-		@IConfigurationService configurationService: IConfigurationService,
-		@ILabelService labelService: ILabelService,
-		@IUpdateService updateService: IUpdateService,
-		@IStorageService storageService: IStorageService,
-		@INotificationService notificationService: INotificationService,
-		@IPreferencesService preferencesService: IPreferencesService,
-		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
-		@IMenubarService private readonly menubarService: IMenubarService,
-		@IHostService hostService: IHostService,
-		@INativeHostService private readonly nativeHostService: INativeHostService,
-		@ICommandService commandService: ICommandService
-	) {
-		super(
-			menuService,
-			workspacesService,
-			contextKeyService,
-			keybindingService,
-			configurationService,
-			labelService,
-			updateService,
-			storageService,
-			notificationService,
-			preferencesService,
-			environmentService,
-			accessibilityService,
-			hostService,
-			commandService
-		);
+  constructor(
+    @IMenuService menuService: IMenuService,
+    @IWorkspacesService workspacesService: IWorkspacesService,
+    @IContextKeyService contextKeyService: IContextKeyService,
+    @IKeybindingService keybindingService: IKeybindingService,
+    @IConfigurationService configurationService: IConfigurationService,
+    @ILabelService labelService: ILabelService,
+    @IUpdateService updateService: IUpdateService,
+    @IStorageService storageService: IStorageService,
+    @INotificationService notificationService: INotificationService,
+    @IPreferencesService preferencesService: IPreferencesService,
+    @INativeWorkbenchEnvironmentService
+    environmentService: INativeWorkbenchEnvironmentService,
+    @IAccessibilityService accessibilityService: IAccessibilityService,
+    @IMenubarService private readonly menubarService: IMenubarService,
+    @IHostService hostService: IHostService,
+    @INativeHostService private readonly nativeHostService: INativeHostService,
+    @ICommandService commandService: ICommandService,
+  ) {
+    super(
+      menuService,
+      workspacesService,
+      contextKeyService,
+      keybindingService,
+      configurationService,
+      labelService,
+      updateService,
+      storageService,
+      notificationService,
+      preferencesService,
+      environmentService,
+      accessibilityService,
+      hostService,
+      commandService,
+    );
 
-		(async () => {
-			this.recentlyOpened = await this.workspacesService.getRecentlyOpened();
+    (async () => {
+      this.recentlyOpened = await this.workspacesService.getRecentlyOpened();
 
-			this.doUpdateMenubar();
-		})();
+      this.doUpdateMenubar();
+    })();
 
-		this.registerListeners();
-	}
+    this.registerListeners();
+  }
 
-	protected override setupMainMenu(): void {
-		super.setupMainMenu();
+  protected override setupMainMenu(): void {
+    super.setupMainMenu();
 
-		for (const topLevelMenuName of Object.keys(this.topLevelTitles)) {
-			const menu = this.menus[topLevelMenuName];
-			if (menu) {
-				this.mainMenuDisposables.add(menu.onDidChange(() => this.updateMenubar()));
-			}
-		}
-	}
+    for (const topLevelMenuName of Object.keys(this.topLevelTitles)) {
+      const menu = this.menus[topLevelMenuName];
+      if (menu) {
+        this.mainMenuDisposables.add(
+          menu.onDidChange(() => this.updateMenubar()),
+        );
+      }
+    }
+  }
 
-	protected doUpdateMenubar(): void {
-		// Since the native menubar is shared between windows (main process)
-		// only allow the focused window to update the menubar
-		if (!this.hostService.hasFocus) {
-			return;
-		}
+  protected doUpdateMenubar(): void {
+    // Since the native menubar is shared between windows (main process)
+    // only allow the focused window to update the menubar
+    if (!this.hostService.hasFocus) {
+      return;
+    }
 
-		// Send menus to main process to be rendered by Electron
-		const menubarData = { menus: {}, keybindings: {} };
-		if (this.getMenubarMenus(menubarData)) {
-			this.menubarService.updateMenubar(this.nativeHostService.windowId, menubarData);
-		}
-	}
+    // Send menus to main process to be rendered by Electron
+    const menubarData = { menus: {}, keybindings: {} };
+    if (this.getMenubarMenus(menubarData)) {
+      this.menubarService.updateMenubar(
+        this.nativeHostService.windowId,
+        menubarData,
+      );
+    }
+  }
 
-	private getMenubarMenus(menubarData: IMenubarData): boolean {
-		if (!menubarData) {
-			return false;
-		}
+  private getMenubarMenus(menubarData: IMenubarData): boolean {
+    if (!menubarData) {
+      return false;
+    }
 
-		menubarData.keybindings = this.getAdditionalKeybindings();
-		for (const topLevelMenuName of Object.keys(this.topLevelTitles)) {
-			const menu = this.menus[topLevelMenuName];
-			if (menu) {
-				const menubarMenu: IMenubarMenu = { items: [] };
-				const menuActions = getFlatContextMenuActions(menu.getActions({ shouldForwardArgs: true }));
-				this.populateMenuItems(menuActions, menubarMenu, menubarData.keybindings);
-				if (menubarMenu.items.length === 0) {
-					return false; // Menus are incomplete
-				}
-				menubarData.menus[topLevelMenuName] = menubarMenu;
-			}
-		}
+    menubarData.keybindings = this.getAdditionalKeybindings();
+    for (const topLevelMenuName of Object.keys(this.topLevelTitles)) {
+      const menu = this.menus[topLevelMenuName];
+      if (menu) {
+        const menubarMenu: IMenubarMenu = { items: [] };
+        const menuActions = getFlatContextMenuActions(
+          menu.getActions({ shouldForwardArgs: true }),
+        );
+        this.populateMenuItems(
+          menuActions,
+          menubarMenu,
+          menubarData.keybindings,
+        );
+        if (menubarMenu.items.length === 0) {
+          return false; // Menus are incomplete
+        }
+        menubarData.menus[topLevelMenuName] = menubarMenu;
+      }
+    }
 
-		return true;
-	}
+    return true;
+  }
 
-	private populateMenuItems(menuActions: readonly IAction[], menuToPopulate: IMenubarMenu, keybindings: { [id: string]: IMenubarKeybinding | undefined }) {
-		for (const menuItem of menuActions) {
-			if (menuItem instanceof Separator) {
-				menuToPopulate.items.push({ id: 'vscode.menubar.separator' });
-			} else if (menuItem instanceof MenuItemAction || menuItem instanceof SubmenuItemAction) {
-				// use mnemonicTitle whenever possible
-				const title = typeof menuItem.item.title === 'string' ? menuItem.item.title : (menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value);
+  private populateMenuItems(
+    menuActions: readonly IAction[],
+    menuToPopulate: IMenubarMenu,
+    keybindings: { [id: string]: IMenubarKeybinding | undefined },
+  ) {
+    for (const menuItem of menuActions) {
+      if (menuItem instanceof Separator) {
+        menuToPopulate.items.push({ id: "vscode.menubar.separator" });
+      } else if (
+        menuItem instanceof MenuItemAction ||
+        menuItem instanceof SubmenuItemAction
+      ) {
+        // use mnemonicTitle whenever possible
+        const title =
+          typeof menuItem.item.title === "string"
+            ? menuItem.item.title
+            : (menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value);
 
-				if (menuItem instanceof SubmenuItemAction) {
-					const submenu = { items: [] };
+        if (menuItem instanceof SubmenuItemAction) {
+          const submenu = { items: [] };
 
-					this.populateMenuItems(menuItem.actions, submenu, keybindings);
+          this.populateMenuItems(menuItem.actions, submenu, keybindings);
 
-					if (submenu.items.length > 0) {
-						const menubarSubmenuItem: IMenubarMenuItemSubmenu = {
-							id: menuItem.id,
-							label: title,
-							submenu
-						};
+          if (submenu.items.length > 0) {
+            const menubarSubmenuItem: IMenubarMenuItemSubmenu = {
+              id: menuItem.id,
+              label: title,
+              submenu,
+            };
 
-						menuToPopulate.items.push(menubarSubmenuItem);
-					}
-				} else {
-					if (menuItem.id === OpenRecentAction.ID) {
-						const actions = this.getOpenRecentActions().map(this.transformOpenRecentAction);
-						menuToPopulate.items.push(...actions);
-					}
+            menuToPopulate.items.push(menubarSubmenuItem);
+          }
+        } else {
+          if (menuItem.id === OpenRecentAction.ID) {
+            const actions = this.getOpenRecentActions().map(
+              this.transformOpenRecentAction,
+            );
+            menuToPopulate.items.push(...actions);
+          }
 
-					const menubarMenuItem: IMenubarMenuItemAction = {
-						id: menuItem.id,
-						label: title
-					};
+          const menubarMenuItem: IMenubarMenuItemAction = {
+            id: menuItem.id,
+            label: title,
+          };
 
-					if (isICommandActionToggleInfo(menuItem.item.toggled)) {
-						menubarMenuItem.label = menuItem.item.toggled.mnemonicTitle ?? menuItem.item.toggled.title ?? title;
-					}
+          if (isICommandActionToggleInfo(menuItem.item.toggled)) {
+            menubarMenuItem.label =
+              menuItem.item.toggled.mnemonicTitle ??
+              menuItem.item.toggled.title ??
+              title;
+          }
 
-					if (menuItem.checked) {
-						menubarMenuItem.checked = true;
-					}
+          if (menuItem.checked) {
+            menubarMenuItem.checked = true;
+          }
 
-					if (!menuItem.enabled) {
-						menubarMenuItem.enabled = false;
-					}
+          if (!menuItem.enabled) {
+            menubarMenuItem.enabled = false;
+          }
 
-					keybindings[menuItem.id] = this.getMenubarKeybinding(menuItem.id);
-					menuToPopulate.items.push(menubarMenuItem);
-				}
-			}
-		}
-	}
+          keybindings[menuItem.id] = this.getMenubarKeybinding(menuItem.id);
+          menuToPopulate.items.push(menubarMenuItem);
+        }
+      }
+    }
+  }
 
-	private transformOpenRecentAction(action: Separator | IOpenRecentAction): MenubarMenuItem {
-		if (action instanceof Separator) {
-			return { id: 'vscode.menubar.separator' };
-		}
+  private transformOpenRecentAction(
+    action: Separator | IOpenRecentAction,
+  ): MenubarMenuItem {
+    if (action instanceof Separator) {
+      return { id: "vscode.menubar.separator" };
+    }
 
-		return {
-			id: action.id,
-			uri: action.uri,
-			remoteAuthority: action.remoteAuthority,
-			enabled: action.enabled,
-			label: action.label
-		};
-	}
+    return {
+      id: action.id,
+      uri: action.uri,
+      remoteAuthority: action.remoteAuthority,
+      enabled: action.enabled,
+      label: action.label,
+    };
+  }
 
-	private getAdditionalKeybindings(): { [id: string]: IMenubarKeybinding } {
-		const keybindings: { [id: string]: IMenubarKeybinding } = {};
-		if (isMacintosh) {
-			for (const commandId of ['workbench.action.quit', 'workbench.action.toggleWindowAlwaysOnTop']) {
-				const keybinding = this.getMenubarKeybinding(commandId);
-				if (keybinding) {
-					keybindings[commandId] = keybinding;
-				}
-			}
-		}
+  private getAdditionalKeybindings(): { [id: string]: IMenubarKeybinding } {
+    const keybindings: { [id: string]: IMenubarKeybinding } = {};
+    if (isMacintosh) {
+      for (const commandId of [
+        "workbench.action.quit",
+        "workbench.action.toggleWindowAlwaysOnTop",
+      ]) {
+        const keybinding = this.getMenubarKeybinding(commandId);
+        if (keybinding) {
+          keybindings[commandId] = keybinding;
+        }
+      }
+    }
 
-		return keybindings;
-	}
+    return keybindings;
+  }
 
-	private getMenubarKeybinding(id: string): IMenubarKeybinding | undefined {
-		const binding = this.keybindingService.lookupKeybinding(id);
-		if (!binding) {
-			return undefined;
-		}
+  private getMenubarKeybinding(id: string): IMenubarKeybinding | undefined {
+    const binding = this.keybindingService.lookupKeybinding(id);
+    if (!binding) {
+      return undefined;
+    }
 
-		// first try to resolve a native accelerator
-		const electronAccelerator = binding.getElectronMenuAccelerator();
-		if (electronAccelerator) {
-			return { label: electronAccelerator, userSettingsLabel: binding.getUserSettingsLabel() ?? undefined };
-		}
+    // first try to resolve a native accelerator
+    const electronAccelerator = binding.getElectronMenuAccelerator();
+    if (electronAccelerator) {
+      return {
+        label: electronAccelerator,
+        userSettingsLabel: binding.getUserSettingsLabel() ?? undefined,
+      };
+    }
 
-		// we need this fallback to support keybindings that cannot show in electron menus (e.g. chords)
-		const acceleratorLabel = binding.getLabel();
-		if (acceleratorLabel) {
-			return { label: acceleratorLabel, isNative: false, userSettingsLabel: binding.getUserSettingsLabel() ?? undefined };
-		}
+    // we need this fallback to support keybindings that cannot show in electron menus (e.g. chords)
+    const acceleratorLabel = binding.getLabel();
+    if (acceleratorLabel) {
+      return {
+        label: acceleratorLabel,
+        isNative: false,
+        userSettingsLabel: binding.getUserSettingsLabel() ?? undefined,
+      };
+    }
 
-		return undefined;
-	}
+    return undefined;
+  }
 }

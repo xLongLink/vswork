@@ -13,29 +13,32 @@
  *   bun test.mts 01-chat-response   # run matching scenario(s)
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 import {
-	withBrowser,
-	SCENARIOS_DIR,
-	runPlaywrightCli,
-	normalizeLabel,
-	resolveSemanticCommand,
-	getSnapshot,
-} from './common.mts';
+  withBrowser,
+  SCENARIOS_DIR,
+  runPlaywrightCli,
+  normalizeLabel,
+  resolveSemanticCommand,
+  getSnapshot,
+} from "./common.mts";
 
 // ---------------------------------------------------------------------------
 // Discover compiled command files
 // ---------------------------------------------------------------------------
 
 function discoverCommandFiles(filter: string) {
-	const compiledDir = path.join(SCENARIOS_DIR, 'generated');
-	if (!fs.existsSync(compiledDir)) { return []; }
-	return fs.readdirSync(compiledDir)
-		.filter(f => f.endsWith('.commands.json'))
-		.filter(f => !filter || f.includes(filter))
-		.sort()
-		.map(f => path.join(compiledDir, f));
+  const compiledDir = path.join(SCENARIOS_DIR, "generated");
+  if (!fs.existsSync(compiledDir)) {
+    return [];
+  }
+  return fs
+    .readdirSync(compiledDir)
+    .filter((f) => f.endsWith(".commands.json"))
+    .filter((f) => !filter || f.includes(filter))
+    .sort()
+    .map((f) => path.join(compiledDir, f));
 }
 
 // ---------------------------------------------------------------------------
@@ -46,13 +49,13 @@ const ASSERT_TIMEOUT_MS = 10_000;
 const ASSERT_POLL_MS = 500;
 
 function pollAssertion(checkFn: () => { ok: boolean; message?: string }) {
-	const deadline = Date.now() + ASSERT_TIMEOUT_MS;
-	let lastResult = checkFn();
-	while (!lastResult.ok && Date.now() < deadline) {
-		Bun.sleepSync(ASSERT_POLL_MS);
-		lastResult = checkFn();
-	}
-	return lastResult;
+  const deadline = Date.now() + ASSERT_TIMEOUT_MS;
+  let lastResult = checkFn();
+  while (!lastResult.ok && Date.now() < deadline) {
+    Bun.sleepSync(ASSERT_POLL_MS);
+    lastResult = checkFn();
+  }
+  return lastResult;
 }
 
 // ---------------------------------------------------------------------------
@@ -60,66 +63,100 @@ function pollAssertion(checkFn: () => { ok: boolean; message?: string }) {
 // ---------------------------------------------------------------------------
 
 function executeCommand(cmd: string) {
-	// Assertion comments — poll with retries to handle async rendering
-	if (cmd.startsWith('# ASSERT_VISIBLE:')) {
-		const text = cmd.slice('# ASSERT_VISIBLE:'.length).trim();
-		return pollAssertion(() => {
-			const snap = getSnapshot();
-			if (!snap.stdout) { return { ok: false, message: 'Failed to get snapshot for assertion' }; }
-			if (!snap.stdout.toLowerCase().includes(text.toLowerCase())) {
-				return { ok: false, message: `Expected "${text}" to be visible in snapshot` };
-			}
-			return { ok: true };
-		});
-	}
+  // Assertion comments — poll with retries to handle async rendering
+  if (cmd.startsWith("# ASSERT_VISIBLE:")) {
+    const text = cmd.slice("# ASSERT_VISIBLE:".length).trim();
+    return pollAssertion(() => {
+      const snap = getSnapshot();
+      if (!snap.stdout) {
+        return { ok: false, message: "Failed to get snapshot for assertion" };
+      }
+      if (!snap.stdout.toLowerCase().includes(text.toLowerCase())) {
+        return {
+          ok: false,
+          message: `Expected "${text}" to be visible in snapshot`,
+        };
+      }
+      return { ok: true };
+    });
+  }
 
-	const buttonState = /^# ASSERT_(DISABLED|ENABLED):/.exec(cmd);
-	if (buttonState) {
-		const disabled = buttonState[1] === 'DISABLED';
-		const label = cmd.slice(buttonState[0].length).trim();
-		return pollAssertion(() => {
-			const snap = getSnapshot();
-			if (!snap.stdout) { return { ok: false, message: 'Failed to get snapshot for assertion' }; }
-			const needle = normalizeLabel(label);
-			const buttonLine = snap.stdout.split('\n').find(line => {
-				const match = line.match(/"([^"]+)"/);
-				return match && line.includes('button') && normalizeLabel(match[1]) === needle;
-			});
-			if (!buttonLine) { return { ok: false, message: `Button "${label}" not found in snapshot` }; }
-			if (buttonLine.includes('[disabled]') !== disabled) {
-				return { ok: false, message: `Expected button "${label}" to be ${buttonState[1].toLowerCase()}` };
-			}
-			return { ok: true };
-		});
-	}
+  const buttonState = /^# ASSERT_(DISABLED|ENABLED):/.exec(cmd);
+  if (buttonState) {
+    const disabled = buttonState[1] === "DISABLED";
+    const label = cmd.slice(buttonState[0].length).trim();
+    return pollAssertion(() => {
+      const snap = getSnapshot();
+      if (!snap.stdout) {
+        return { ok: false, message: "Failed to get snapshot for assertion" };
+      }
+      const needle = normalizeLabel(label);
+      const buttonLine = snap.stdout.split("\n").find((line) => {
+        const match = line.match(/"([^"]+)"/);
+        return (
+          match &&
+          line.includes("button") &&
+          normalizeLabel(match[1]) === needle
+        );
+      });
+      if (!buttonLine) {
+        return {
+          ok: false,
+          message: `Button "${label}" not found in snapshot`,
+        };
+      }
+      if (buttonLine.includes("[disabled]") !== disabled) {
+        return {
+          ok: false,
+          message: `Expected button "${label}" to be ${buttonState[1].toLowerCase()}`,
+        };
+      }
+      return { ok: true };
+    });
+  }
 
-	// Skip other comments
-	if (cmd.startsWith('#')) { return { ok: true }; }
+  // Skip other comments
+  if (cmd.startsWith("#")) {
+    return { ok: true };
+  }
 
-	// Semantic commands (e.g. `click button "Send"`) — resolve to ref from live snapshot
-	const semanticMatch = cmd.match(/^(click|focus)\s+\w+\s+"[^"]+"$/);
-	if (semanticMatch) {
-		// Poll: the element might not be rendered yet
-		return pollAssertion(() => {
-			const snap = getSnapshot();
-			if (!snap.stdout) { return { ok: false, message: 'Failed to get snapshot for command resolution' }; }
-			const resolved = resolveSemanticCommand(cmd, snap.stdout);
-			if (!resolved) { return { ok: false, message: `Could not resolve: ${cmd}` }; }
-			console.log(`    [resolve] ${cmd} → ${resolved}`);
-			const result = runPlaywrightCli(resolved);
-			if (!result.ok) {
-				return { ok: false, message: `playwright-cli ${resolved} failed:\n${result.stderr || result.stdout}` };
-			}
-			return { ok: true };
-		});
-	}
+  // Semantic commands (e.g. `click button "Send"`) — resolve to ref from live snapshot
+  const semanticMatch = cmd.match(/^(click|focus)\s+\w+\s+"[^"]+"$/);
+  if (semanticMatch) {
+    // Poll: the element might not be rendered yet
+    return pollAssertion(() => {
+      const snap = getSnapshot();
+      if (!snap.stdout) {
+        return {
+          ok: false,
+          message: "Failed to get snapshot for command resolution",
+        };
+      }
+      const resolved = resolveSemanticCommand(cmd, snap.stdout);
+      if (!resolved) {
+        return { ok: false, message: `Could not resolve: ${cmd}` };
+      }
+      console.log(`    [resolve] ${cmd} → ${resolved}`);
+      const result = runPlaywrightCli(resolved);
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: `playwright-cli ${resolved} failed:\n${result.stderr || result.stdout}`,
+        };
+      }
+      return { ok: true };
+    });
+  }
 
-	// Regular playwright-cli command (type, press, snapshot, etc.)
-	const result = runPlaywrightCli(cmd);
-	if (!result.ok) {
-		return { ok: false, message: `playwright-cli ${cmd} failed:\n${result.stderr || result.stdout}` };
-	}
-	return { ok: true };
+  // Regular playwright-cli command (type, press, snapshot, etc.)
+  const result = runPlaywrightCli(cmd);
+  if (!result.ok) {
+    return {
+      ok: false,
+      message: `playwright-cli ${cmd} failed:\n${result.stderr || result.stdout}`,
+    };
+  }
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -127,60 +164,64 @@ function executeCommand(cmd: string) {
 // ---------------------------------------------------------------------------
 
 async function main() {
-	const filter = process.argv[2] || '';
-	const commandFiles = discoverCommandFiles(filter);
+  const filter = process.argv[2] || "";
+  const commandFiles = discoverCommandFiles(filter);
 
-	if (commandFiles.length === 0) {
-		console.error('No .commands.json files found' + (filter ? ` matching "${filter}"` : ''));
-		console.error('Run "bun run generate" first to compile scenarios.');
-		process.exit(1);
-	}
+  if (commandFiles.length === 0) {
+    console.error(
+      "No .commands.json files found" + (filter ? ` matching "${filter}"` : ""),
+    );
+    console.error('Run "bun run generate" first to compile scenarios.');
+    process.exit(1);
+  }
 
-	console.log(`Found ${commandFiles.length} compiled scenario(s)\n`);
+  console.log(`Found ${commandFiles.length} compiled scenario(s)\n`);
 
-	let totalPassed = 0;
-	let totalFailed = 0;
+  let totalPassed = 0;
+  let totalFailed = 0;
 
-	for await (const filePath of withBrowser(commandFiles)) {
-		const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-		console.log(`▶ ${data.scenario}`);
+  for await (const filePath of withBrowser(commandFiles)) {
+    const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    console.log(`▶ ${data.scenario}`);
 
-		for (const [i, step] of data.steps.entries()) {
-			const label = `  step ${i + 1}: ${step.description}`;
+    for (const [i, step] of data.steps.entries()) {
+      const label = `  step ${i + 1}: ${step.description}`;
 
-			if (step.error) {
-				console.error(`  ❌ ${label}`);
-				console.error(`     Compilation error: ${step.error}`);
-				totalFailed++;
-				continue;
-			}
+      if (step.error) {
+        console.error(`  ❌ ${label}`);
+        console.error(`     Compilation error: ${step.error}`);
+        totalFailed++;
+        continue;
+      }
 
-			let stepPassed = true;
-			for (const cmd of step.commands) {
-				const result = executeCommand(cmd);
-				if (!result.ok) {
-					console.error(`  ❌ ${label}`);
-					console.error(`     ${result.message}`);
-					// Screenshot on failure
-					const basename = path.basename(filePath, '.commands.json');
-					runPlaywrightCli(`screenshot --filename=out/failure-${basename}-step${i + 1}.png`);
-					totalFailed++;
-					stepPassed = false;
-					break;
-				}
-			}
+      let stepPassed = true;
+      for (const cmd of step.commands) {
+        const result = executeCommand(cmd);
+        if (!result.ok) {
+          console.error(`  ❌ ${label}`);
+          console.error(`     ${result.message}`);
+          // Screenshot on failure
+          const basename = path.basename(filePath, ".commands.json");
+          runPlaywrightCli(
+            `screenshot --filename=out/failure-${basename}-step${i + 1}.png`,
+          );
+          totalFailed++;
+          stepPassed = false;
+          break;
+        }
+      }
 
-			if (stepPassed) {
-				console.log(`  ✅ ${label}`);
-				totalPassed++;
-			}
-		}
+      if (stepPassed) {
+        console.log(`  ✅ ${label}`);
+        totalPassed++;
+      }
+    }
 
-		console.log();
-	}
+    console.log();
+  }
 
-	console.log(`Results: ${totalPassed} passed, ${totalFailed} failed`);
-	process.exitCode = totalFailed > 0 ? 1 : 0;
+  console.log(`Results: ${totalPassed} passed, ${totalFailed} failed`);
+  process.exitCode = totalFailed > 0 ? 1 : 0;
 }
 
 await main();

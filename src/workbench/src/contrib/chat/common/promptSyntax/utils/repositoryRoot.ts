@@ -3,9 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { dirname, isEqual, joinPath } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '@vswork/platform/files/common/files.js';
+import { dirname, isEqual, joinPath } from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
+import {
+  FileOperationResult,
+  IFileService,
+  toFileOperationResult,
+} from "@vswork/platform/files/common/files.js";
 
 /**
  * Walks up from `folder` to the root of the git repository that contains it: the nearest folder
@@ -17,27 +21,32 @@ import { FileOperationResult, IFileService, toFileOperationResult } from '@vswor
  * starts there, so a dotfiles repository in it doesn't contain every folder in the home folder.
  */
 export async function findRepositoryRoot(
-	fileService: Pick<IFileService, 'stat'>,
-	folder: URI,
-	userHome: URI,
-	stopAt?: (folder: URI) => boolean
+  fileService: Pick<IFileService, "stat">,
+  folder: URI,
+  userHome: URI,
+  stopAt?: (folder: URI) => boolean,
 ): Promise<URI | undefined> {
-	let current = folder;
-	while (true) {
-		try {
-			const stat = await fileService.stat(joinPath(current, '.git'));
-			if (stat.isDirectory || stat.isFile) {
-				return current;
-			}
-		} catch (error) {
-			if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-				return undefined;
-			}
-		}
-		const parent = dirname(current);
-		if (isEqual(current, parent) || current.path === '/' || isEqual(userHome, parent) || stopAt?.(parent)) {
-			return undefined;
-		}
-		current = parent;
-	}
+  let current = folder;
+  while (true) {
+    try {
+      const stat = await fileService.stat(joinPath(current, ".git"));
+      if (stat.isDirectory || stat.isFile) {
+        return current;
+      }
+    } catch (error) {
+      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+        return undefined;
+      }
+    }
+    const parent = dirname(current);
+    if (
+      isEqual(current, parent) ||
+      current.path === "/" ||
+      isEqual(userHome, parent) ||
+      stopAt?.(parent)
+    ) {
+      return undefined;
+    }
+    current = parent;
+  }
 }

@@ -3,52 +3,64 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import { LinkedList } from '@vswork/core/common/linkedList.js';
-import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
-import { IEditorPane } from '../../../common/editor.js';
-import { IOutline, IOutlineCreator, IOutlineService, OutlineTarget } from './outline.js';
-import { Event, Emitter } from '@vswork/core/common/event.js';
+import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
+import { LinkedList } from "@vswork/core/common/linkedList.js";
+import {
+  InstantiationType,
+  registerSingleton,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import { IEditorPane } from "../../../common/editor.js";
+import {
+  IOutline,
+  IOutlineCreator,
+  IOutlineService,
+  OutlineTarget,
+} from "./outline.js";
+import { Event, Emitter } from "@vswork/core/common/event.js";
 
 class OutlineService implements IOutlineService {
-	declare _serviceBrand: undefined;
+  declare _serviceBrand: undefined;
 
-	private readonly _factories = new LinkedList<IOutlineCreator<any, any>>();
+  private readonly _factories = new LinkedList<IOutlineCreator<any, any>>();
 
-	private readonly _onDidChange = new Emitter<void>();
-	readonly onDidChange: Event<void> = this._onDidChange.event;
+  private readonly _onDidChange = new Emitter<void>();
+  readonly onDidChange: Event<void> = this._onDidChange.event;
 
-	notifyOutlineChanged(): void {
-		this._onDidChange.fire();
-	}
+  notifyOutlineChanged(): void {
+    this._onDidChange.fire();
+  }
 
-	canCreateOutline(pane: IEditorPane): boolean {
-		for (const factory of this._factories) {
-			if (factory.matches(pane)) {
-				return true;
-			}
-		}
-		return false;
-	}
+  canCreateOutline(pane: IEditorPane): boolean {
+    for (const factory of this._factories) {
+      if (factory.matches(pane)) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-	async createOutline(pane: IEditorPane, target: OutlineTarget, token: CancellationToken): Promise<IOutline<any> | undefined> {
-		for (const factory of this._factories) {
-			if (factory.matches(pane)) {
-				return await factory.createOutline(pane, target, token);
-			}
-		}
-		return undefined;
-	}
+  async createOutline(
+    pane: IEditorPane,
+    target: OutlineTarget,
+    token: CancellationToken,
+  ): Promise<IOutline<any> | undefined> {
+    for (const factory of this._factories) {
+      if (factory.matches(pane)) {
+        return await factory.createOutline(pane, target, token);
+      }
+    }
+    return undefined;
+  }
 
-	registerOutlineCreator(creator: IOutlineCreator<any, any>): IDisposable {
-		const rm = this._factories.push(creator);
-		this._onDidChange.fire();
-		return toDisposable(() => {
-			rm();
-			this._onDidChange.fire();
-		});
-	}
+  registerOutlineCreator(creator: IOutlineCreator<any, any>): IDisposable {
+    const rm = this._factories.push(creator);
+    this._onDidChange.fire();
+    return toDisposable(() => {
+      rm();
+      this._onDidChange.fire();
+    });
+  }
 }
 
 registerSingleton(IOutlineService, OutlineService, InstantiationType.Delayed);

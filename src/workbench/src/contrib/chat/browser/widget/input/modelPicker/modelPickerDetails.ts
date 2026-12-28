@@ -3,66 +3,103 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLAnchorElement } from '@vswork/core/browser/dom.js';
-import { renderMarkdown } from '@vswork/core/browser/markdownRenderer.js';
-import { MarkdownString } from '@vswork/core/common/htmlContent.js';
-import { DisposableStore } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { localize } from '@vswork/core/nls.js';
-import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
-import { ILanguageModelChatMetadata } from '../../../../common/languageModels.js';
+import { isHTMLAnchorElement } from "@vswork/core/browser/dom.js";
+import { renderMarkdown } from "@vswork/core/browser/markdownRenderer.js";
+import { MarkdownString } from "@vswork/core/common/htmlContent.js";
+import { DisposableStore } from "@vswork/core/common/lifecycle.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { localize } from "@vswork/core/nls.js";
+import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
+import { ILanguageModelChatMetadata } from "../../../../common/languageModels.js";
 
 /** One cost metric, with the value for each context tier. */
 export interface IModelCostMetric {
-	readonly label: string;
-	readonly standard: number | null | undefined;
-	readonly extended: number | null | undefined;
+  readonly label: string;
+  readonly standard: number | null | undefined;
+  readonly extended: number | null | undefined;
 }
 
 /** The cost metrics a model reports, in the order they are shown. */
-export function getModelCostMetrics(metadata: ILanguageModelChatMetadata): IModelCostMetric[] {
-	return [
-		{ label: localize('models.inputCostLabel', 'Input'), standard: metadata.inputCost, extended: metadata.longContextInputCost },
-		{ label: localize('models.outputCostLabel', 'Output'), standard: metadata.outputCost, extended: metadata.longContextOutputCost },
-		{ label: localize('models.cacheCostLabel', 'Cache Read'), standard: metadata.cacheCost, extended: metadata.longContextCacheCost },
-		{ label: localize('models.cacheWriteCostLabel', 'Cache Write'), standard: metadata.cacheWriteCost, extended: metadata.longContextCacheWriteCost }
-	].filter(metric => metric.standard !== undefined || metric.extended !== undefined);
+export function getModelCostMetrics(
+  metadata: ILanguageModelChatMetadata,
+): IModelCostMetric[] {
+  return [
+    {
+      label: localize("models.inputCostLabel", "Input"),
+      standard: metadata.inputCost,
+      extended: metadata.longContextInputCost,
+    },
+    {
+      label: localize("models.outputCostLabel", "Output"),
+      standard: metadata.outputCost,
+      extended: metadata.longContextOutputCost,
+    },
+    {
+      label: localize("models.cacheCostLabel", "Cache Read"),
+      standard: metadata.cacheCost,
+      extended: metadata.longContextCacheCost,
+    },
+    {
+      label: localize("models.cacheWriteCostLabel", "Cache Write"),
+      standard: metadata.cacheWriteCost,
+      extended: metadata.longContextCacheWriteCost,
+    },
+  ].filter(
+    (metric) => metric.standard !== undefined || metric.extended !== undefined,
+  );
 }
 
 export function formatModelCost(cost: number | null | undefined): string {
-	return typeof cost === 'number' ? String(cost) : localize('models.cost.unknown', 'Unknown');
+  return typeof cost === "number"
+    ? String(cost)
+    : localize("models.cost.unknown", "Unknown");
 }
 
 /** The unit the cost numbers are given in, stated once above them. */
 export function getCreditsPerMillionTokensLabel(): string {
-	return localize('models.creditsPerMillionTokens', 'Credits per 1M tokens');
+  return localize("models.creditsPerMillionTokens", "Credits per 1M tokens");
 }
 
 export function getMaxContextLabel(): string {
-	return localize('models.contextSize', 'Max context');
+  return localize("models.contextSize", "Max context");
 }
 
 /** Renders a model's description markdown. The caller places and classes the element. */
 export function renderModelDescription(
-	tooltip: string,
-	openerService: IOpenerService,
-	store: DisposableStore,
-	learnMoreUrl?: URI
-): { readonly element: HTMLElement; readonly learnMoreLink: HTMLAnchorElement | undefined } {
-	const content = new MarkdownString(tooltip, { supportThemeIcons: true });
-	if (learnMoreUrl) {
-		content.appendMarkdown(tooltip ? ' ' : '').appendLink(learnMoreUrl, localize('chat.modelPicker.learnMore', 'Learn more'));
-	}
-	const rendered = store.add(
-		renderMarkdown(content, {
-			actionHandler: link => {
-				void openerService.open(link, { allowCommands: false, fromUserGesture: true });
-			}
-		})
-	);
-	const possibleLearnMoreLink = learnMoreUrl ? rendered.element.lastElementChild?.lastElementChild : undefined;
-	return {
-		element: rendered.element,
-		learnMoreLink: isHTMLAnchorElement(possibleLearnMoreLink) ? possibleLearnMoreLink : undefined
-	};
+  tooltip: string,
+  openerService: IOpenerService,
+  store: DisposableStore,
+  learnMoreUrl?: URI,
+): {
+  readonly element: HTMLElement;
+  readonly learnMoreLink: HTMLAnchorElement | undefined;
+} {
+  const content = new MarkdownString(tooltip, { supportThemeIcons: true });
+  if (learnMoreUrl) {
+    content
+      .appendMarkdown(tooltip ? " " : "")
+      .appendLink(
+        learnMoreUrl,
+        localize("chat.modelPicker.learnMore", "Learn more"),
+      );
+  }
+  const rendered = store.add(
+    renderMarkdown(content, {
+      actionHandler: (link) => {
+        void openerService.open(link, {
+          allowCommands: false,
+          fromUserGesture: true,
+        });
+      },
+    }),
+  );
+  const possibleLearnMoreLink = learnMoreUrl
+    ? rendered.element.lastElementChild?.lastElementChild
+    : undefined;
+  return {
+    element: rendered.element,
+    learnMoreLink: isHTMLAnchorElement(possibleLearnMoreLink)
+      ? possibleLearnMoreLink
+      : undefined,
+  };
 }

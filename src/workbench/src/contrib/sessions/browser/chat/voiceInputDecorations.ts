@@ -3,5 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { setupVoiceInputDecorations } from '../../../chat/browser/voiceClient/voiceInputDecorations.js';
-export type { IVoiceInputDecorationsOptions, IVoiceInputDecorationsServices } from '../../../chat/browser/voiceClient/voiceInputDecorations.js';
+export { setupVoiceInputDecorations } from "../../../chat/browser/voiceClient/voiceInputDecorations.js";
+export type {
+  IVoiceInputDecorationsOptions,
+  IVoiceInputDecorationsServices,
+} from "../../../chat/browser/voiceClient/voiceInputDecorations.js";

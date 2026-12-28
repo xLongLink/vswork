@@ -9,5 +9,7 @@
  * revalidates. The runtime remains authoritative.
  */
 export const maxConfiguredValueBytes = 8192;
-export const configuredNumberPattern = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-export const configuredVariableReferencePattern = /\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/;
+export const configuredNumberPattern =
+  /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+export const configuredVariableReferencePattern =
+  /\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/;

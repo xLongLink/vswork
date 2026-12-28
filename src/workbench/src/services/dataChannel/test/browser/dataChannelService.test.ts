@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { linkPresentationProviderKinds } from '../../browser/dataChannelService.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { linkPresentationProviderKinds } from "../../browser/dataChannelService.js";
 
-suite('DataChannelService', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("DataChannelService", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('link presentation contribution supports chat kind', () => {
-		assert.ok(linkPresentationProviderKinds.includes('chat'));
-	});
+  test("link presentation contribution supports chat kind", () => {
+    assert.ok(linkPresentationProviderKinds.includes("chat"));
+  });
 });

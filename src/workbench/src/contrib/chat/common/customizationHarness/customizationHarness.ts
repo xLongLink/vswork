@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReference } from '@vswork/core/common/lifecycle.js';
-import { IObservable } from '@vswork/core/common/observable.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { ICustomizationCatalogOperations } from './customizationCatalogOperations.js';
-import { ICustomizationMarketplaceOperations } from './customizationMarketplaceOperations.js';
-import { ICustomizationMcpServerOperations } from './customizationMcpServerOperations.js';
-import { ICustomizationPluginOperations } from './customizationPluginOperations.js';
+import { IReference } from "@vswork/core/common/lifecycle.js";
+import { IObservable } from "@vswork/core/common/observable.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { ICustomizationCatalogOperations } from "./customizationCatalogOperations.js";
+import { ICustomizationMarketplaceOperations } from "./customizationMarketplaceOperations.js";
+import { ICustomizationMcpServerOperations } from "./customizationMcpServerOperations.js";
+import { ICustomizationPluginOperations } from "./customizationPluginOperations.js";
 
 /**
  * Customization operations owned by a harness.
@@ -26,14 +26,14 @@ import { ICustomizationPluginOperations } from './customizationPluginOperations.
  * Presentation, such as labels and visible sections, stays on the descriptor.
  */
 export interface ICustomizationHarness {
-	/** Matches the harness descriptor ID and the chat session type. */
-	readonly id: string;
-	/**
-	 * Binds the harness's operations to a chat session, whose working
-	 * directories decide the `workspace` level and install target. Release the
-	 * reference when done.
-	 */
-	acquire(sessionResource: URI): IReference<ICustomizationHarnessOperations>;
+  /** Matches the harness descriptor ID and the chat session type. */
+  readonly id: string;
+  /**
+   * Binds the harness's operations to a chat session, whose working
+   * directories decide the `workspace` level and install target. Release the
+   * reference when done.
+   */
+  acquire(sessionResource: URI): IReference<ICustomizationHarnessOperations>;
 }
 
 /**
@@ -43,9 +43,13 @@ export interface ICustomizationHarness {
  * example once an Agent Host has connected and advertised the capability.
  */
 export interface ICustomizationHarnessOperations {
-	readonly sessionResource: URI;
-	readonly marketplaces: IObservable<ICustomizationMarketplaceOperations | undefined>;
-	readonly plugins: IObservable<ICustomizationPluginOperations | undefined>;
-	readonly mcpServers: IObservable<ICustomizationMcpServerOperations | undefined>;
-	readonly catalog: IObservable<ICustomizationCatalogOperations | undefined>;
+  readonly sessionResource: URI;
+  readonly marketplaces: IObservable<
+    ICustomizationMarketplaceOperations | undefined
+  >;
+  readonly plugins: IObservable<ICustomizationPluginOperations | undefined>;
+  readonly mcpServers: IObservable<
+    ICustomizationMcpServerOperations | undefined
+  >;
+  readonly catalog: IObservable<ICustomizationCatalogOperations | undefined>;
 }

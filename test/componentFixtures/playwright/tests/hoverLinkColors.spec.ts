@@ -3,11 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { expect, test } from '@playwright/test';
-import { fileURLToPath } from 'url';
+import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "url";
 
-test('hover link colors preserve interaction fallbacks and apply overrides', async ({ page }) => {
-	await page.setContent(`
+test("hover link colors preserve interaction fallbacks and apply overrides", async ({
+  page,
+}) => {
+  await page.setContent(`
 		<div class="monaco-workbench" style="--vscode-foreground: #345678; --vscode-descriptionForeground: #789abc; --vscode-textLink-foreground: #123456; --vscode-textLink-activeForeground: #654321">
 			<div class="monaco-editor">
 				<div class="monaco-hover" style="position: relative">
@@ -26,43 +28,82 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
 			</div>
 		</div>
 	`);
-	for (const css of [
-		'src/core/src/browser/ui/hover/hoverWidget.css',
-		'src/editor/src/contrib/hover/browser/hover.css',
-		'src/editor/src/contrib/parameterHints/browser/parameterHints.css',
-		'src/editor/src/contrib/message/browser/messageController.css',
-		'src/platform/src/hover/browser/hover.css',
-		'src/workbench/src/contrib/chat/browser/aiCustomization/media/chatCustomizations.css'
-	]) {
-		await page.addStyleTag({ path: fileURLToPath(new URL(`../../../../${css}`, import.meta.url)) });
-	}
+  for (const css of [
+    "src/core/src/browser/ui/hover/hoverWidget.css",
+    "src/editor/src/contrib/hover/browser/hover.css",
+    "src/editor/src/contrib/parameterHints/browser/parameterHints.css",
+    "src/editor/src/contrib/message/browser/messageController.css",
+    "src/platform/src/hover/browser/hover.css",
+    "src/workbench/src/contrib/chat/browser/aiCustomization/media/chatCustomizations.css",
+  ]) {
+    await page.addStyleTag({
+      path: fileURLToPath(new URL(`../../../../${css}`, import.meta.url)),
+    });
+  }
 
-	const container = page.locator('.monaco-workbench');
-	for (const custom of [false, true, false]) {
-		await container.evaluate((element, enabled) => {
-			element.style.setProperty('--vscode-editorHoverWidget-linkForeground', enabled ? '#abcdef' : 'var(--vscode-editorHoverWidget-linkForeground)');
-		}, custom);
+  const container = page.locator(".monaco-workbench");
+  for (const custom of [false, true, false]) {
+    await container.evaluate((element, enabled) => {
+      element.style.setProperty(
+        "--vscode-editorHoverWidget-linkForeground",
+        enabled ? "#abcdef" : "var(--vscode-editorHoverWidget-linkForeground)",
+      );
+    }, custom);
 
-		for (const name of ['editor', 'code', 'parameter', 'message', 'workbench', 'customizations', 'settings']) {
-			const link = page.getByTestId(name);
-			await page.mouse.move(0, 0);
-			const fallback = name === 'customizations' ? 'rgb(52, 86, 120)' : name === 'settings' ? 'rgb(120, 154, 188)' : 'rgb(18, 52, 86)';
-			await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : fallback);
-			await link.hover();
-			await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
-			await page.mouse.down();
-			expect(await link.evaluate(element => element.closest('a')?.matches(':active'))).toBe(true);
-			await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
-			if (name === 'workbench' || name === 'customizations') {
-				await page.mouse.move(0, 0);
-				expect(await link.evaluate(element => ({ active: element.matches(':active'), hover: element.matches(':hover') }))).toEqual({
-					active: true,
-					hover: false
-				});
-				await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
-			}
-			await page.mouse.move(0, 0);
-			await page.mouse.up();
-		}
-	}
+    for (const name of [
+      "editor",
+      "code",
+      "parameter",
+      "message",
+      "workbench",
+      "customizations",
+      "settings",
+    ]) {
+      const link = page.getByTestId(name);
+      await page.mouse.move(0, 0);
+      const fallback =
+        name === "customizations"
+          ? "rgb(52, 86, 120)"
+          : name === "settings"
+            ? "rgb(120, 154, 188)"
+            : "rgb(18, 52, 86)";
+      await expect(link).toHaveCSS(
+        "color",
+        custom ? "rgb(171, 205, 239)" : fallback,
+      );
+      await link.hover();
+      await expect(link).toHaveCSS(
+        "color",
+        custom ? "rgb(171, 205, 239)" : "rgb(101, 67, 33)",
+      );
+      await page.mouse.down();
+      expect(
+        await link.evaluate((element) =>
+          element.closest("a")?.matches(":active"),
+        ),
+      ).toBe(true);
+      await expect(link).toHaveCSS(
+        "color",
+        custom ? "rgb(171, 205, 239)" : "rgb(101, 67, 33)",
+      );
+      if (name === "workbench" || name === "customizations") {
+        await page.mouse.move(0, 0);
+        expect(
+          await link.evaluate((element) => ({
+            active: element.matches(":active"),
+            hover: element.matches(":hover"),
+          })),
+        ).toEqual({
+          active: true,
+          hover: false,
+        });
+        await expect(link).toHaveCSS(
+          "color",
+          custom ? "rgb(171, 205, 239)" : "rgb(101, 67, 33)",
+        );
+      }
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+  }
 });

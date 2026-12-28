@@ -3,59 +3,75 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
-import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
-import { ICodeEditor } from '../../../browser/editorBrowser.js';
+import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
+import { KeybindingWeight } from "@vswork/platform/keybinding/common/keybindingsRegistry.js";
+import { ICodeEditor } from "../../../browser/editorBrowser.js";
 import {
-	EditorCommand,
-	EditorContributionInstantiation,
-	ServicesAccessor,
-	registerEditorCommand,
-	registerEditorContribution
-} from '../../../browser/editorExtensions.js';
-import { registerEditorFeature } from '../../../common/editorFeatures.js';
-import { DefaultDropProvidersFeature } from './defaultProviders.js';
-import { DropIntoEditorController, changeDropTypeCommandId, dropWidgetVisibleCtx } from './dropIntoEditorController.js';
+  EditorCommand,
+  EditorContributionInstantiation,
+  ServicesAccessor,
+  registerEditorCommand,
+  registerEditorContribution,
+} from "../../../browser/editorExtensions.js";
+import { registerEditorFeature } from "../../../common/editorFeatures.js";
+import { DefaultDropProvidersFeature } from "./defaultProviders.js";
+import {
+  DropIntoEditorController,
+  changeDropTypeCommandId,
+  dropWidgetVisibleCtx,
+} from "./dropIntoEditorController.js";
 
-registerEditorContribution(DropIntoEditorController.ID, DropIntoEditorController, EditorContributionInstantiation.BeforeFirstInteraction);
+registerEditorContribution(
+  DropIntoEditorController.ID,
+  DropIntoEditorController,
+  EditorContributionInstantiation.BeforeFirstInteraction,
+);
 registerEditorFeature(DefaultDropProvidersFeature);
 
 registerEditorCommand(
-	new (class extends EditorCommand {
-		constructor() {
-			super({
-				id: changeDropTypeCommandId,
-				precondition: dropWidgetVisibleCtx,
-				kbOpts: {
-					weight: KeybindingWeight.EditorContrib,
-					primary: KeyMod.CtrlCmd | KeyCode.Period
-				}
-			});
-		}
+  new (class extends EditorCommand {
+    constructor() {
+      super({
+        id: changeDropTypeCommandId,
+        precondition: dropWidgetVisibleCtx,
+        kbOpts: {
+          weight: KeybindingWeight.EditorContrib,
+          primary: KeyMod.CtrlCmd | KeyCode.Period,
+        },
+      });
+    }
 
-		public override runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor, _args: unknown) {
-			DropIntoEditorController.get(editor)?.changeDropType();
-		}
-	})()
+    public override runEditorCommand(
+      _accessor: ServicesAccessor,
+      editor: ICodeEditor,
+      _args: unknown,
+    ) {
+      DropIntoEditorController.get(editor)?.changeDropType();
+    }
+  })(),
 );
 
 registerEditorCommand(
-	new (class extends EditorCommand {
-		constructor() {
-			super({
-				id: 'editor.hideDropWidget',
-				precondition: dropWidgetVisibleCtx,
-				kbOpts: {
-					weight: KeybindingWeight.EditorContrib,
-					primary: KeyCode.Escape
-				}
-			});
-		}
+  new (class extends EditorCommand {
+    constructor() {
+      super({
+        id: "editor.hideDropWidget",
+        precondition: dropWidgetVisibleCtx,
+        kbOpts: {
+          weight: KeybindingWeight.EditorContrib,
+          primary: KeyCode.Escape,
+        },
+      });
+    }
 
-		public override runEditorCommand(_accessor: ServicesAccessor, editor: ICodeEditor, _args: unknown) {
-			DropIntoEditorController.get(editor)?.clearWidgets();
-		}
-	})()
+    public override runEditorCommand(
+      _accessor: ServicesAccessor,
+      editor: ICodeEditor,
+      _args: unknown,
+    ) {
+      DropIntoEditorController.get(editor)?.clearWidgets();
+    }
+  })(),
 );
 
 export type PreferredDropConfiguration = string;

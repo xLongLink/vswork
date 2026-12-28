@@ -3,18 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { resolve } from '@vswork/core/common/path.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { getCopilotHomePath, ICopilotHomeService } from '../common/copilotHome.js';
-import { INativeEnvironmentService } from '../common/environment.js';
+import { resolve } from "@vswork/core/common/path.js";
+import { URI } from "@vswork/core/common/uri.js";
+import {
+  getCopilotHomePath,
+  ICopilotHomeService,
+} from "../common/copilotHome.js";
+import { INativeEnvironmentService } from "../common/environment.js";
 
 export class CopilotHomeService implements ICopilotHomeService {
-	declare readonly _serviceBrand: undefined;
-	readonly home: URI;
-	readonly source: ICopilotHomeService['source'];
+  declare readonly _serviceBrand: undefined;
+  readonly home: URI;
+  readonly source: ICopilotHomeService["source"];
 
-	constructor(@INativeEnvironmentService environmentService: INativeEnvironmentService) {
-		this.home = URI.file(resolve(getCopilotHomePath(environmentService.userHome.fsPath, process.env)));
-		this.source = process.env.COPILOT_HOME ? 'environment' : 'userHome';
-	}
+  constructor(
+    @INativeEnvironmentService environmentService: INativeEnvironmentService,
+  ) {
+    this.home = URI.file(
+      resolve(
+        getCopilotHomePath(environmentService.userHome.fsPath, process.env),
+      ),
+    );
+    this.source = process.env.COPILOT_HOME ? "environment" : "userHome";
+  }
 }

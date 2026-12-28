@@ -3,84 +3,105 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { Event } from '@vswork/core/common/event.js';
-import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
-import { IPromptsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
-import { SessionsCustomizationHarnessService } from '../../browser/customizationHarnessService.js';
-import { constObservable, observableValue } from '@vswork/core/common/observable.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { IChatSessionContext, IActiveChatSessionService } from '@vswork/workbench/contrib/chat/common/activeChatSessionService.js';
+import assert from "assert";
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { Event } from "@vswork/core/common/event.js";
+import { mock, upcastPartial } from "@vswork/core/test/common/mock.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/test/common/utils.js";
+import { SessionType } from "@vswork/workbench/contrib/chat/common/chatSessionsService.js";
+import { IPromptsService } from "@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js";
+import { SessionsCustomizationHarnessService } from "../../browser/customizationHarnessService.js";
+import {
+  constObservable,
+  observableValue,
+} from "@vswork/core/common/observable.js";
+import { URI } from "@vswork/core/common/uri.js";
+import {
+  IChatSessionContext,
+  IActiveChatSessionService,
+} from "@vswork/workbench/contrib/chat/common/activeChatSessionService.js";
 
-suite('SessionsCustomizationHarnessService', () => {
-	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite("SessionsCustomizationHarnessService", () => {
+  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createPromptsService(): IPromptsService {
-		return new (class extends mock<IPromptsService>() {
-			override readonly onDidChangeSlashCommands = Event.None;
-			override readonly onDidChangeCustomAgents = Event.None;
-		})();
-	}
+  function createPromptsService(): IPromptsService {
+    return new (class extends mock<IPromptsService>() {
+      override readonly onDidChangeSlashCommands = Event.None;
+      override readonly onDidChangeCustomAgents = Event.None;
+    })();
+  }
 
-	test('does not register the Local harness', () => {
-		const service = disposables.add(
-			new SessionsCustomizationHarnessService(
-				createPromptsService(),
-				upcastPartial<IActiveChatSessionService>({ activeContext: constObservable(undefined) })
-			)
-		);
+  test("does not register the Local harness", () => {
+    const service = disposables.add(
+      new SessionsCustomizationHarnessService(
+        createPromptsService(),
+        upcastPartial<IActiveChatSessionService>({
+          activeContext: constObservable(undefined),
+        }),
+      ),
+    );
 
-		assert.deepStrictEqual(
-			{
-				availableHarnesses: service.availableHarnesses.get().map(harness => harness.id),
-				localHarness: service.findHarnessById(SessionType.Local)
-			},
-			{
-				availableHarnesses: [],
-				localHarness: undefined
-			}
-		);
-	});
+    assert.deepStrictEqual(
+      {
+        availableHarnesses: service.availableHarnesses
+          .get()
+          .map((harness) => harness.id),
+        localHarness: service.findHarnessById(SessionType.Local),
+      },
+      {
+        availableHarnesses: [],
+        localHarness: undefined,
+      },
+    );
+  });
 
-	test('follows the current context instead of selecting the first registered provider or retaining a stale session', () => {
-		const context = observableValue<IChatSessionContext | undefined>(disposables, undefined);
-		const service = disposables.add(
-			new SessionsCustomizationHarnessService(createPromptsService(), upcastPartial<IActiveChatSessionService>({ activeContext: context }))
-		);
-		disposables.add(
-			service.registerExternalHarness({
-				id: 'copilotcli',
-				label: 'Copilot CLI',
-				icon: Codicon.copilot
-			})
-		);
+  test("follows the current context instead of selecting the first registered provider or retaining a stale session", () => {
+    const context = observableValue<IChatSessionContext | undefined>(
+      disposables,
+      undefined,
+    );
+    const service = disposables.add(
+      new SessionsCustomizationHarnessService(
+        createPromptsService(),
+        upcastPartial<IActiveChatSessionService>({ activeContext: context }),
+      ),
+    );
+    disposables.add(
+      service.registerExternalHarness({
+        id: "copilotcli",
+        label: "Copilot CLI",
+        icon: Codicon.copilot,
+      }),
+    );
 
-		const unbound = service.activeHarness.get();
-		const resource = URI.parse('copilotcli:/draft');
-		context.set({ sessionResource: resource }, undefined);
-		const bound = service.activeSessionResource.get();
-		const binding = disposables.add(service.bindSession(resource));
-		context.set({ sessionResource: undefined, labels: { environment: 'Another Host' } }, undefined);
-		const pinned = service.activeSessionResource.get();
-		binding.dispose();
-		assert.deepStrictEqual(
-			{
-				unbound,
-				bound,
-				pinned,
-				activeHarness: service.activeHarness.get(),
-				availableHarnesses: service.availableHarnesses.get().map(harness => harness.id)
-			},
-			{
-				unbound: '',
-				bound: resource,
-				pinned: resource,
-				activeHarness: '',
-				availableHarnesses: ['copilotcli']
-			}
-		);
-	});
+    const unbound = service.activeHarness.get();
+    const resource = URI.parse("copilotcli:/draft");
+    context.set({ sessionResource: resource }, undefined);
+    const bound = service.activeSessionResource.get();
+    const binding = disposables.add(service.bindSession(resource));
+    context.set(
+      { sessionResource: undefined, labels: { environment: "Another Host" } },
+      undefined,
+    );
+    const pinned = service.activeSessionResource.get();
+    binding.dispose();
+    assert.deepStrictEqual(
+      {
+        unbound,
+        bound,
+        pinned,
+        activeHarness: service.activeHarness.get(),
+        availableHarnesses: service.availableHarnesses
+          .get()
+          .map((harness) => harness.id),
+      },
+      {
+        unbound: "",
+        bound: resource,
+        pinned: resource,
+        activeHarness: "",
+        availableHarnesses: ["copilotcli"],
+      },
+    );
+  });
 });
