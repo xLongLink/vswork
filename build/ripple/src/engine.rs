@@ -5,7 +5,7 @@
 
 //! Snapshots at arbitrary commits, change detection between two snapshots, and test selection.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -164,8 +164,7 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 pub struct Engine<'c> {
 	pub snapshots: Snapshots,
 	pub config: &'c Config,
-	cache: HashMap<Arc<str>, Arc<FileFacts>>,
-	pub analyzed: usize,
+	facts: Vec<Arc<FileFacts>>,
 }
 
 impl<'c> Engine<'c> {
@@ -173,8 +172,7 @@ impl<'c> Engine<'c> {
 		Self {
 			snapshots,
 			config,
-			cache: HashMap::new(),
-			analyzed: 0,
+			facts: Vec::new(),
 		}
 	}
 
@@ -220,50 +218,52 @@ impl<'c> Engine<'c> {
 		)
 	}
 
-	/// Analyze uncached modules in parallel as Bun streams their contents in request order.
+	pub fn analyzed(&self) -> usize {
+		self.facts.len()
+	}
+
 	fn fill(&mut self, snap: &mut Snapshot) -> Result<()> {
-		let mut seen = HashSet::new();
-		let missing: Vec<(Arc<str>, Arc<str>)> = snap
+		let modules: Vec<_> = snap
 			.entries
-			.iter()
-			.filter(|e| {
-				e.class.role.is_module()
-					&& !self.cache.contains_key(&e.oid)
-					&& seen.insert(e.oid.clone())
-			})
-			.map(|e| (e.path.clone(), e.oid.clone()))
+			.iter_mut()
+			.filter(|e| e.class.role.is_module())
 			.collect();
-		if !missing.is_empty() {
-			let ids: Vec<_> = missing.iter().map(|(_, oid)| oid.as_ref()).collect();
-			self.snapshots.request_blobs(&ids)?;
-			let config = self.config;
-			let results: Vec<_> = missing
+		if modules.is_empty() {
+			return Ok(());
+		}
+		let ids: Vec<_> = modules.iter().map(|e| e.oid.as_ref()).collect();
+		let batch = self.snapshots.analysis(&ids)?;
+		let config = self.config;
+		// Blob order is fixed, but parallel analysis can finish in any order.
+		if !batch.missing.is_empty() {
+			let mut results: Vec<_> = batch
+				.missing
 				.into_iter()
-				.scan(false, |failed, (path, oid)| {
+				.scan(false, |failed, i| {
 					if *failed {
 						return None;
 					}
 					let data = self.snapshots.next_blob();
 					*failed = data.is_err();
-					Some((path, oid, data))
+					Some((i, data))
 				})
 				.par_bridge()
-				.map(|(path, oid, data)| -> Result<_> {
-					Ok((
-						oid,
-						Arc::new(analyze(&path, &String::from_utf8_lossy(&data?), config)?),
-					))
+				.map(|(i, data)| -> Result<_> {
+					let facts =
+						analyze(&modules[i].path, &String::from_utf8_lossy(&data?), config)?;
+					Ok((i, Arc::new(facts)))
 				})
 				.collect::<Result<_>>()?;
-			for (oid, facts) in results {
-				self.analyzed += 1;
-				self.cache.insert(oid, facts);
-			}
+			results.sort_unstable_by_key(|(i, _)| *i);
+			self.facts
+				.extend(results.into_iter().map(|(_, facts)| facts));
 		}
-		for e in &mut snap.entries {
-			if e.class.role.is_module() {
-				e.facts = self.cache.get(&e.oid).cloned();
-			}
+		anyhow::ensure!(
+			modules.len() == batch.indices.len(),
+			"incomplete analysis batch"
+		);
+		for (entry, slot) in modules.into_iter().zip(batch.indices) {
+			entry.facts = Some(self.facts[slot].clone());
 		}
 		Ok(())
 	}
@@ -305,6 +305,7 @@ fn select(
 ) -> Result<Selection> {
 	#[derive(Deserialize)]
 	enum Request {
+		Readers(Vec<(String, bool)>),
 		Dependencies(Vec<String>),
 		Harness(bool, Vec<u32>),
 		Base(Vec<u32>, Vec<u32>),
@@ -319,12 +320,11 @@ fn select(
 		let after = hi.map(|i| &head.entries[i]);
 		let class = after.or(before).map(|e| &e.class);
 		let module = |entry: Option<&Entry>| entry.is_some_and(|e| e.class.role.is_module());
-		let data = !module(before) && !module(after);
 		let side = |graph: &Graph, file: Option<usize>, entry: Option<&Entry>| {
 			let range = file.map(|i| graph.file_nodes(i)).unwrap_or_default();
 			json!({
 				"file": file, "start": range.start, "end": range.end,
-				"module": module(entry), "readers": graph.readers(path, data)
+				"module": module(entry)
 			})
 		};
 		let delta = match (
@@ -358,6 +358,7 @@ fn select(
 	});
 	loop {
 		let result = match hg.query::<Request>(request)? {
+			Request::Readers(paths) => bg.query(json!({"kind": "readers", "paths": paths}))?,
 			Request::Dependencies(scripts) => {
 				let scripts: Vec<_> = scripts.iter().map(String::as_str).collect();
 				json!(dependency_impact(config, read, head, changes, &scripts)?)

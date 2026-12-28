@@ -103,52 +103,7 @@ pub const BUILTINS: &[&str] = &[
 	"zlib",
 ];
 
-/// Whether a path inside the directory of a computed path has the path's static start and end.
-fn matches_data_pattern(start: &str, end: &str, path: &str) -> bool {
-	path.len() >= start.len() + end.len() && path.starts_with(start) && path.ends_with(end)
-}
-
-type TestFolders<'a> = Vec<(&'a str, Vec<u32>)>;
-type Readers = (Vec<u32>, Vec<u32>);
-type ComputedRead = (Box<str>, Box<str>, u32, u32);
 type TraceStep = (u32, Option<u32>);
-
-/// The test data folders of a snapshot, by folder name: the folders next to test files that
-/// contain no module, each with the test files next to it.
-fn test_data_folders(snap: &Snapshot) -> Vec<(&str, TestFolders<'_>)> {
-	fn dir_of(p: &str) -> &str {
-		p.rsplit_once('/').map_or("", |(d, _)| d)
-	}
-	let mut tests: HashMap<&str, Vec<u32>> = HashMap::new();
-	for (f, e) in snap.entries.iter().enumerate() {
-		if e.class.role.is_test() {
-			tests.entry(dir_of(&e.path)).or_default().push(f as u32);
-		}
-	}
-	// The folders next to test files, and whether they contain a module.
-	let mut folders: HashMap<&str, bool> = HashMap::new();
-	for e in &snap.entries {
-		for (i, _) in e.path.match_indices('/') {
-			let folder = &e.path[..i];
-			if tests.contains_key(dir_of(folder)) {
-				*folders.entry(folder).or_default() |= e.class.role.is_module();
-			}
-		}
-	}
-	let mut by_name: HashMap<&str, TestFolders<'_>> = HashMap::new();
-	for (folder, has_module) in folders {
-		if !has_module {
-			let (dir, name) = folder.rsplit_once('/').unwrap_or(("", folder));
-			by_name
-				.entry(name)
-				.or_default()
-				.push((folder, tests[dir].clone()));
-		}
-	}
-	let mut list: Vec<_> = by_name.into_iter().collect();
-	list.sort_unstable_by(|a, b| a.0.cmp(b.0));
-	list
-}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -157,8 +112,6 @@ pub struct Summary {
 	pub node_file: Vec<u32>,
 	pub packages: HashMap<String, u32>,
 	file_end: u32,
-	reads: HashMap<Box<str>, Readers>,
-	data_dirs: HashMap<Box<str>, Vec<ComputedRead>>,
 	pub globals: HashMap<String, u32>,
 }
 
@@ -185,30 +138,7 @@ impl Graph {
 			entries: Vec<(&'a str, Option<&'a FileFacts>)>,
 			implicit: Vec<String>,
 			tests: Vec<(usize, Role)>,
-			folders: Vec<(Vec<usize>, TestFolders<'a>)>,
 		}
-		let folders = test_data_folders(snap);
-		let ids = name_ids(folders.iter().map(|(name, _)| *name))?;
-		let folders = folders
-			.into_iter()
-			.zip(ids)
-			.map(|((_, folders), id)| {
-				let roots = snap
-					.entries
-					.iter()
-					.enumerate()
-					.filter_map(|(i, e)| {
-						e.facts
-							.as_ref()?
-							.path_segments
-							.binary_search(&id)
-							.ok()
-							.map(|_| i)
-					})
-					.collect();
-				(roots, folders)
-			})
-			.collect();
 		let input = Input {
 			aliases: config.aliases(),
 			builtins: BUILTINS,
@@ -232,13 +162,31 @@ impl Graph {
 				.enumerate()
 				.filter_map(|(i, e)| e.class.role.is_test().then_some((i, e.class.role)))
 				.collect(),
-			folders,
 		};
 		let mut worker = Worker::start(
 			include_str!("../graph.ts"),
 			&[("RIPPLE_RESOLVER", include_str!("../packageImpact.ts"))],
 		)?;
-		let summary: Summary = worker.request(input)?;
+		let names: Vec<String> = worker.request(input)?;
+		let roots: Vec<Vec<usize>> = name_ids(names.iter().map(String::as_str))?
+			.into_iter()
+			.map(|id| {
+				snap.entries
+					.iter()
+					.enumerate()
+					.filter_map(|(i, entry)| {
+						entry
+							.facts
+							.as_ref()?
+							.path_segments
+							.binary_search(&id)
+							.ok()
+							.map(|_| i)
+					})
+					.collect()
+			})
+			.collect();
+		let summary: Summary = worker.request(roots)?;
 		Ok(Self {
 			summary,
 			worker: RefCell::new(worker),
@@ -358,7 +306,7 @@ impl Graph {
 		run_all: Option<&str>,
 		selected: bool,
 		path: &[TraceStep],
-		reads: &[&str],
+		reads: &[(&str, bool)],
 	) -> Result<String> {
 		let mut keys = HashMap::new();
 		for node in path
@@ -378,35 +326,5 @@ impl Graph {
 			"path": path, "keys": keys, "reads": reads
 		}))?;
 		report.map_err(anyhow::Error::msg)
-	}
-
-	/// Nodes and files that read `path` or a directory containing it, including, for a data file
-	/// (not a module), the directories that computed paths read.
-	pub fn readers(&self, path: &str, data: bool) -> (Vec<u32>, Vec<u32>) {
-		let (mut nodes, mut files) = match self.summary.reads.get(path) {
-			Some((n, f)) => (n.clone(), f.clone()),
-			None => (Vec::new(), Vec::new()),
-		};
-		for (i, _) in path.match_indices('/') {
-			let dir = &path[..i];
-			if let Some((n, f)) = self.summary.reads.get(dir) {
-				nodes.extend_from_slice(n);
-				files.extend_from_slice(f);
-			}
-			let computed = self
-				.summary
-				.data_dirs
-				.get(dir)
-				.filter(|_| data)
-				.into_iter()
-				.flatten();
-			for (start, end, n, f) in computed {
-				if matches_data_pattern(start, end, &path[i + 1..]) {
-					nodes.push(*n);
-					files.push(*f);
-				}
-			}
-		}
-		(nodes, files)
 	}
 }

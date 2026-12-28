@@ -37,7 +37,6 @@ interface SnapshotInput {
 	aliases: [string, string][];
 	builtins: string[];
 	implicit: string[];
-	folders: [number[], [string, number[]][]][];
 	entries: [string, Facts | null][];
 	tests: [number, 'UnitTest' | 'IntegrationTest'][];
 }
@@ -61,7 +60,37 @@ function reach(edges: Adjacency, seeds: number[]) {
 	return seen;
 }
 
-function link(input: SnapshotInput, resolve: typeof resolveGraph) {
+function testDataFolders({ entries, tests }: SnapshotInput) {
+	const parent = (path: string) => path.substring(0, path.lastIndexOf('/'));
+	const siblings = new Map<string, number[]>();
+	for (const [file] of tests) {
+		const dir = parent(entries[file][0]);
+		const files = siblings.get(dir) ?? [];
+		files.push(file);
+		siblings.set(dir, files);
+	}
+	const folders = new Map<string, boolean>();
+	for (const [path, module] of entries) {
+		for (let dir = parent(path); dir; dir = parent(dir)) {
+			if (siblings.has(parent(dir))) {
+				folders.set(dir, module !== null || folders.get(dir) === true);
+			}
+		}
+	}
+	const groups = new Map<string, [string, number[]][]>();
+	for (const [dir, hasModule] of folders) {
+		if (hasModule) {
+			continue;
+		}
+		const name = dir.slice(dir.lastIndexOf('/') + 1);
+		const group = groups.get(name) ?? [];
+		group.push([dir, siblings.get(parent(dir))!]);
+		groups.set(name, group);
+	}
+	return [...groups].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+}
+
+function link(input: SnapshotInput, resolve: typeof resolveGraph, groups: ReturnType<typeof testDataFolders>, folderRoots: number[][]) {
 	const { entries, implicit } = input;
 	const facts = entries.map(([, module]) => module);
 	const { resolutions, packages: packageNames, reads: paths, dataDirs } = resolve(input);
@@ -275,7 +304,11 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 			}
 		}
 	}
-	for (const [roots, folders] of input.folders) {
+	for (const [i, [, folders]] of groups.entries()) {
+		const roots = folderRoots[i];
+		if (!roots.length) {
+			continue;
+		}
 		const seen = reach(loaders, roots);
 		for (const [folder, files] of folders) {
 			for (const f of files) {
@@ -383,9 +416,7 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 		nodeFile,
 		fileEnd,
 		packages: Object.fromEntries(packages),
-		globals: Object.fromEntries(globals),
-		reads: Object.fromEntries(reads),
-		dataDirs: Object.fromEntries(computed)
+		globals: Object.fromEntries(globals)
 	};
 	if (process.env.RIPPLE_DEBUG !== undefined) {
 		const directories = [...reads].sort(([a], [b]) => a.split('/').length - b.split('/').length || Buffer.byteLength(a) - Buffer.byteLength(b));
@@ -401,6 +432,8 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 	const units = input.tests.filter(([, role]) => role === 'UnitTest').length;
 	return {
 		summary,
+		reads,
+		computed,
 		forward,
 		reverse,
 		all,
@@ -465,6 +498,40 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 	return { baseSeeds, headSeeds, names };
 }
 
+type ReadPath = [path: string, data: boolean];
+type Readers = [nodes: number[], files: number[]];
+
+function readers(graph: Graph, [path, data]: ReadPath): Readers {
+	const nodes: number[] = [];
+	const files: number[] = [];
+	function include(key: string) {
+		const pair = graph.reads.get(key);
+		if (pair) {
+			for (const node of pair[0]) {
+				nodes.push(node);
+			}
+			for (const file of pair[1]) {
+				files.push(file);
+			}
+		}
+	}
+	include(path);
+	for (let i = path.indexOf('/'); i >= 0; i = path.indexOf('/', i + 1)) {
+		const dir = path.slice(0, i);
+		include(dir);
+		if (data) {
+			const suffix = path.slice(i + 1);
+			for (const [start, end, node, file] of graph.computed.get(dir) ?? []) {
+				if (suffix.length >= start.length + end.length && suffix.startsWith(start) && suffix.endsWith(end)) {
+					nodes.push(node);
+					files.push(file);
+				}
+			}
+		}
+	}
+	return [nodes, files];
+}
+
 interface ChangedFile {
 	path: string;
 	all: string | null;
@@ -479,7 +546,6 @@ interface FileSide {
 	start: number;
 	end: number;
 	module: boolean;
-	readers: [number[], number[]];
 }
 
 interface SelectionInput {
@@ -511,14 +577,14 @@ interface Harness {
 	exports: [id: string, local: number | null][];
 }
 
-function addFile(side: FileSide, local: number[] | undefined, seeds: number[], files: number[]) {
-	for (const node of side.readers[0]) {
+function addFile(side: FileSide, readers: Readers, local: number[] | undefined, seeds: number[], files: number[]) {
+	for (const node of readers[0]) {
 		seeds.push(node);
 	}
 	if (side.file !== null) {
 		files.push(side.file);
 	}
-	for (const file of side.readers[1]) {
+	for (const file of readers[1]) {
 		files.push(file);
 	}
 	if (local) {
@@ -546,10 +612,12 @@ function* selectTests(
 	let runAllIntegration: string | null = null;
 	const paths = new Set<string>();
 	const scripts: string[] = [];
-	for (const { path, base, head, changes, all, integration } of input.files) {
+	const lookups: ReadPath[] = input.files.map(({ path, base, head }) => [path, !base.module && !head.module]);
+	const previous = (yield { Readers: lookups }) as Readers[];
+	for (const [i, { path, base, head, changes, all, integration }] of input.files.entries()) {
 		paths.add(path);
-		addFile(head, changes?.headSeeds, headSeeds, headFiles);
-		addFile(base, changes?.baseSeeds, baseSeeds, baseFiles);
+		addFile(head, readers(graph, lookups[i]), changes?.headSeeds, headSeeds, headFiles);
+		addFile(base, previous[i], changes?.baseSeeds, baseSeeds, baseFiles);
 		if (all !== null) {
 			runAll ??= `${all} (${path})`;
 		}
@@ -632,7 +700,8 @@ type Query =
 	| { kind: 'resume'; result: unknown }
 	| { kind: 'selected'; seeds: number[]; files: number[] }
 	| { kind: 'replay'; tests: [file: number, count: number | null, all: boolean, runtime: boolean, selected: boolean][]; seeds: [number, string][] }
-	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; keys: Record<number, string>; reads: string[] }
+	| { kind: 'readers'; paths: ReadPath[] }
+	| { kind: 'why'; test: string; runAll: string | null; selected: boolean; path: Step[]; keys: Record<number, string>; reads: ReadPath[] }
 	| { kind: 'stats'; analyzeMs: number; linkMs: number; threads: number }
 	| { kind: 'changes'; explain: boolean; file: number; base: Revision; head: Revision; effects: [boolean, string][] }
 	| { kind: 'effects'; file: number }
@@ -716,7 +785,9 @@ function explain(graph: Graph, { test, runAll, selected, path, keys, reads }: Ex
 		return global === undefined ? `node ${node}` : `global ${global}`;
 	}
 	const lines = path.map(([node, opener]) => label(node) + (opener === null ? '' : `  (method opened by its name in ${label(opener)})`));
-	const change = reads.length ? `reads ${reads.join(', ')} by path` : 'changed';
+	const seed = path[path.length - 1][0];
+	const matches = reads.filter(item => readers(graph, item)[0].includes(seed)).map(([path]) => path);
+	const change = matches.length ? `reads ${matches.join(', ')} by path` : 'changed';
 	return { Ok: `${lines.join('\n  -> ')}  (${change})` };
 }
 
@@ -961,6 +1032,8 @@ function queryGraph(graph: Graph) {
 				return replayWork(graph, query);
 			case 'why':
 				return explain(graph, query);
+			case 'readers':
+				return query.paths.map(item => readers(graph, item));
 			case 'stats':
 				return stats(graph, query);
 			case 'select':
@@ -1009,19 +1082,25 @@ async function* requests() {
 	}
 }
 
+async function readGraph(input: ReturnType<typeof requests>, resolve: typeof resolveGraph) {
+	const snapshot: SnapshotInput = (await input.next()).value;
+	const groups = testDataFolders(snapshot);
+	// Ask for matching module indices instead of transferring every cached path segment.
+	console.log(JSON.stringify(groups.map(([name]) => name)));
+	const roots: number[][] = (await input.next()).value;
+	return link(snapshot, resolve, groups, roots);
+}
+
 if (import.meta.main) {
 	// The executable supplies the resolver so historical checkouts supply only data.
 	const { resolveGraph }: typeof import('./packageImpact.ts') = await import(
 		'data:application/typescript;base64,' + Buffer.from(process.env.RIPPLE_RESOLVER!).toString('base64')
 	);
-	let query: ReturnType<typeof queryGraph> | undefined;
-	for await (const request of requests()) {
-		if (!query) {
-			const graph = link(request, resolveGraph);
-			query = queryGraph(graph);
-			console.log(JSON.stringify(graph.summary));
-		} else {
-			console.log(JSON.stringify(query(request)));
-		}
+	const input = requests();
+	const graph = await readGraph(input, resolveGraph);
+	const query = queryGraph(graph);
+	console.log(JSON.stringify(graph.summary));
+	for await (const request of input) {
+		console.log(JSON.stringify(query(request)));
 	}
 }
