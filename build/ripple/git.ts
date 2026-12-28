@@ -233,7 +233,7 @@ export async function runHistory(repo: string, options: HistoryOptions, replay: 
 	return 0;
 }
 
-// Slots refer to native FileFacts for the lifetime of one snapshot worker.
+// Slots index the graph worker's facts for the lifetime of one engine.
 export function analysisCache() {
 	const slots = new Map<string, number>();
 	return (ids: string[]) => {

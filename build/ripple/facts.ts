@@ -10,10 +10,9 @@ interface Syntax {
 	types: [string, Origin[]][];
 	classes: [number, Origin[], [Origin, Reference | null] | null][];
 	segments: string[];
-	keys: string[];
 	gates: [number, string][];
 	uses: [number, string][];
-	decls: { refs?: Reference[]; members?: [string, number][]; children?: number[]; pinned: boolean }[];
+	decls: { key: string; refs?: Reference[]; members?: [string, number][]; children?: number[]; pinned: boolean }[];
 	specs: string[];
 	bindings: { spec: number; imported: 'Namespace' | 'Default' | { Named: string } }[];
 	references: [number, { Locals?: number[]; Binding?: number }, string | null][];
@@ -178,7 +177,7 @@ function heritage(s: Syntax) {
 }
 
 function extract(s: Syntax, data: Buffer) {
-	const { decls, bindings, specs, keys } = s;
+	const { decls, bindings, specs } = s;
 	const refs = decls.map(d => d.refs ?? []);
 	const used = new Set(s.exported_bindings);
 	for (const [src, target, member] of s.references) {
@@ -244,7 +243,7 @@ function extract(s: Syntax, data: Buffer) {
 			const nodes = [d, ...(decls[d].children ?? [])].filter(n => s.order_pos[n] !== 0xffffffff);
 			nodes.sort((a, b) => s.order_pos[a] - s.order_pos[b] || a - b);
 			for (const n of nodes) {
-				order.push([hash(bytes(keys[n])), n]);
+				order.push([hash(bytes(decls[n].key)), n]);
 			}
 		}
 	}
@@ -256,7 +255,7 @@ function extract(s: Syntax, data: Buffer) {
 	for (const [name, target] of s.exports) {
 		let value: string;
 		if (target.Local !== undefined) {
-			value = 'local:' + keys[target.Local];
+			value = 'local:' + decls[target.Local].key;
 		} else if (target.Binding !== undefined) {
 			value = 'import:' + imported(target.Binding).join('\0');
 		} else if (target.ReExport !== undefined) {
