@@ -49,6 +49,7 @@ export const unicodeFilter = Object.freeze<string[]>([
 
 	'!**/*.{dll,exe,png,bmp,jpg,gif,webp,scpt,cur,ttf,woff,eot,template,ico,icns,opus,wasm}',
 	'!**/test/**',
+	'!src/*/tests/**',
 	'!**/*.test.ts',
 	'!**/*.{d.ts,json,md}',
 	'!**/*.mp3',
@@ -265,7 +266,7 @@ export const lintExcludedSources = [
 	'src/core/src/common/yaml-parser.{js,d.ts}',
 	'src/core/src/common/{lit-html,signals-core}/**',
 	'src/workbench/src/contrib/debug/common/debugProtocol.d.ts',
-	'src/core/src/test/common/filters.perf.data.js',
+	'src/core/tests/common/filters.perf.data.js',
 	'test/unit/assert.js',
 ];
 
@@ -276,6 +277,7 @@ export const lintFilter = Object.freeze<string[]>([
 
 export const stylelintFilter = Object.freeze<string[]>([
 	'src/*/src/**/*.css',
+	'src/*/tests/**/*.css',
 	'src/extensions/**/*.css',
 	'!src/extensions/**/node_modules/**',
 	'!src/extensions/**/test/**',

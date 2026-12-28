@@ -31,7 +31,7 @@ export default new class AgentHostUriMapping implements CreateRule {
 	create(context: Context): Visitor {
 		const filename = posix.normalize(context.filename.replace(/\\/g, '/'));
 		const relativeFilename = posix.relative(repositoryRoot, filename);
-		if (/(?:^|\/)test\//.test(relativeFilename)) {
+		if (/(?:^|\/)tests?\//.test(relativeFilename)) {
 			return {};
 		}
 		const isAgentHostFile = /agentHost|AgentHost/.test(relativeFilename);

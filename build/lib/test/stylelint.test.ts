@@ -44,7 +44,7 @@ suite('stylelint', () => {
 	test('excludes test CSS from production selector checks', async () => {
 		const [source, sourceTest, sourceTestData, windowsSourceTest, extension, extensionTest] = await Promise.all([
 			hasClassAttributeSubstringError('src/workbench/src/browser/example.css'),
-			hasClassAttributeSubstringError('src/workbench/src/test/browser/componentFixtures/example.css'),
+			hasClassAttributeSubstringError('src/workbench/tests/browser/componentFixtures/example.css'),
 			hasClassAttributeSubstringError('src/workbench/src/test-data/example.css'),
 			hasClassAttributeSubstringError('src\\vs\\workbench\\test\\browser\\componentFixtures\\example.css'),
 			hasClassAttributeSubstringError('src/extensions/example/browser/example.css'),

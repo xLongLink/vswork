@@ -37,7 +37,7 @@ const localCustomizationServicePaths = [
 }));
 
 const chatMustNotImportSessions = {
-	'pattern': 'src/workbench/src/contrib/sessions/**',
+	'pattern': 'src/workbench/{src,tests}/contrib/sessions/**',
 	'message': 'contrib/chat must not import from contrib/sessions: Sessions depends on chat, never the reverse. See https://github.com/microsoft/vscode/issues/346756'
 };
 
@@ -74,7 +74,7 @@ const overrides: LintOverride[] = [
 			'local/code-policy-localization-key-match': 'warn',
 			'local/code-no-localization-template-literals': 'error',
 			'local/code-no-icons-in-localized-strings': 'warn',
-			'local/code-no-http-import': ['warn', { target: 'src/*/src/**' }],
+			'local/code-no-http-import': ['warn', { target: 'src/*/{src,tests}/**' }],
 			'local/code-no-deep-import-of-internal': ['error', { '.*Internal': true, 'searchExtTypesInternal': false }],
 			'local/code-no-private-agent-host-meta-import': 'error',
 			'local/code-layering': ['warn', codeLayers],
@@ -96,8 +96,8 @@ const overrides: LintOverride[] = [
 	},
 	{
 		files: [
-			'src/workbench/src/**/*.ts',
-			'src/sessions/src/**/*.ts',
+			'src/workbench/{src,tests}/**/*.ts',
+			'src/sessions/{src,tests}/**/*.ts',
 		],
 		rules: {
 			'local/code-agent-host-uri-mapping': 'error',
@@ -106,7 +106,7 @@ const overrides: LintOverride[] = [
 	// Production filesystem operations must not block the event loop.
 	{
 		files: [
-			'src/*/src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
+			'src/*/{src,tests}/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
 			'src/extensions/**/src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
 		],
 		excludeFiles: [
@@ -125,7 +125,7 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/api/node/extHostCLIServer.ts',
 			'src/workbench/src/api/node/extHostExtensionService.ts',
 			'src/workbench/src/api/node/extHostStoragePaths.ts',
-			'**/test/**',
+			'**/{test,tests}/**',
 			'**/*.{test,spec,stest,integrationTest}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}',
 			'src/extensions/vscode-test-resolver/**',
 			'src/extensions/vscode-api-tests/**',
@@ -188,12 +188,12 @@ const overrides: LintOverride[] = [
 			'src/core/src/browser/dom.ts',
 			'src/core/src/common/desktopEnvironmentInfo.ts',
 			'src/core/src/common/observableInternal/logging/consoleObservableLogger.ts',
-			'src/core/src/test/common/snapshot.ts',
+			'src/core/tests/common/snapshot.ts',
 			'src/editor/src/contrib/dropOrPasteInto/browser/copyPasteContribution.ts',
 			'src/editor/src/contrib/dropOrPasteInto/browser/copyPasteController.ts',
 			'src/platform/src/accessibilitySignal/browser/accessibilitySignalService.ts',
 			'src/platform/src/contextkey/browser/contextKeyService.ts',
-			'src/platform/src/contextkey/test/common/scanner.test.ts',
+			'src/platform/tests/contextkey/common/scanner.test.ts',
 			'src/platform/src/hover/browser/hoverService.ts',
 			'src/platform/src/mcp/common/mcpManagementCli.ts',
 			'src/workbench/src/api/browser/mainThreadDebugService.ts',
@@ -205,8 +205,8 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/api/common/extHostNotebookKernels.ts',
 			'src/workbench/src/api/common/extHostTypeConverters.ts',
 			'src/workbench/src/api/node/proxyResolver.ts',
-			'src/workbench/src/api/test/common/extHostTypeConverters.test.ts',
-			'src/workbench/src/api/test/common/testRPCProtocol.ts',
+			'src/workbench/tests/api/common/extHostTypeConverters.test.ts',
+			'src/workbench/tests/api/common/testRPCProtocol.ts',
 			'src/workbench/src/contrib/accessibility/browser/accessibleView.ts',
 			'src/workbench/src/contrib/chat/browser/widget/chatContentParts/chatAttachmentsContentPart.ts',
 			'src/workbench/src/contrib/chat/browser/widget/chatContentParts/chatConfirmationWidget.ts',
@@ -215,9 +215,9 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/contrib/chat/browser/widget/chatContentParts/chatInlineAnchorWidget.ts',
 			'src/workbench/src/contrib/chat/browser/accessibility/chatResponseAccessibleView.ts',
 			'src/workbench/src/contrib/chat/common/model/chatModel.ts',
-			'src/workbench/src/contrib/chat/test/common/promptSyntax/testUtils/mockFilesystem.test.ts',
-			'src/workbench/src/contrib/chat/test/common/promptSyntax/testUtils/mockFilesystem.ts',
-			'src/workbench/src/contrib/chat/test/common/tools/builtinTools/manageTodoListTool.test.ts',
+			'src/workbench/tests/contrib/chat/common/promptSyntax/testUtils/mockFilesystem.test.ts',
+			'src/workbench/tests/contrib/chat/common/promptSyntax/testUtils/mockFilesystem.ts',
+			'src/workbench/tests/contrib/chat/common/tools/builtinTools/manageTodoListTool.test.ts',
 			'src/workbench/src/contrib/debug/browser/watchExpressionsView.ts',
 			'src/workbench/src/contrib/editSessions/browser/editSessionsStorageService.ts',
 			'src/workbench/src/contrib/editTelemetry/browser/helpers/documentWithAnnotatedEdits.ts',
@@ -226,8 +226,8 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/contrib/mcp/common/mcpLanguageModelToolContribution.ts',
 			'src/workbench/src/contrib/mcp/common/mcpResourceFilesystem.ts',
 			'src/workbench/src/contrib/mcp/common/mcpSamplingLog.ts',
-			'src/workbench/src/contrib/mcp/test/common/mcpRegistryTypes.ts',
-			'src/workbench/src/contrib/mcp/test/common/mcpServerRequestHandler.test.ts',
+			'src/workbench/tests/contrib/mcp/common/mcpRegistryTypes.ts',
+			'src/workbench/tests/contrib/mcp/common/mcpServerRequestHandler.test.ts',
 			'src/workbench/src/contrib/notebook/browser/controller/cellOutputActions.ts',
 			'src/workbench/src/contrib/notebook/browser/controller/chat/notebook.chat.contribution.ts',
 			'src/workbench/src/contrib/notebook/browser/viewParts/notebookKernelView.ts',
@@ -237,11 +237,11 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/contrib/testing/browser/testingOutputPeek.ts',
 			'src/workbench/src/contrib/testing/browser/testResultsView/testResultsTree.ts',
 			'src/workbench/src/contrib/testing/common/testCoverageService.ts',
-			'src/workbench/src/contrib/testing/test/browser/testObjectTree.ts',
+			'src/workbench/tests/contrib/testing/browser/testObjectTree.ts',
 			'src/workbench/src/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts',
 			'src/workbench/src/services/keybinding/common/keybindingIO.ts',
 			'src/workbench/src/services/remote/common/tunnelModel.ts',
-			'src/workbench/src/test/browser/workbenchTestServices.ts',
+			'src/workbench/tests/browser/workbenchTestServices.ts',
 			'src/platform/src/agentHost/common/state/protocol/**',
 			'test/automation/src/playwrightDriver.ts',
 			'build/lint/**/*',
@@ -260,12 +260,12 @@ const overrides: LintOverride[] = [
 			'src/workbench/src/contrib/sessionChanges/**/*.ts',
 			'src/workbench/src/services/sessions/**/*.ts',
 			'src/workbench/src/browser/parts/sessions/**/*.ts',
-			'src/sessions/src/**/*.ts',
+			'src/sessions/{src,tests}/**/*.ts',
 		],
 		excludeFiles: [
 			// Tests assert on the raw `_meta` wire shape on purpose (verifying
 			// producers); routing them through readers would weaken them.
-			'**/test/**',
+			'**/{test,tests}/**',
 			'**/*.test.ts',
 			'**/*.integrationTest.ts',
 			// This directory is the validation boundary for typed metadata
@@ -284,7 +284,7 @@ const overrides: LintOverride[] = [
 			'src/extensions/git-base/src/**/*.ts',
 			'src/extensions/github/src/**/*.ts',
 			// vscode
-			'src/*/src/**/*.ts',
+			'src/*/{src,tests}/**/*.ts',
 		],
 		excludeFiles: explicitAnyExclusions,
 		rules: { '@typescript-eslint/no-explicit-any': 'warn' },
@@ -317,7 +317,7 @@ const overrides: LintOverride[] = [
 	// vscode tests specific rules
 	{
 		files: [
-			'src/*/src/**/*.test.ts'
+			'src/*/tests/**/*.test.ts'
 		],
 		rules: {
 			'local/code-ensure-no-disposables-leak-in-test': 'warn',
@@ -327,8 +327,8 @@ const overrides: LintOverride[] = [
 				{
 					// Files should (only) be removed from the list once they no longer poll
 					'exclude': [
-						'src/sessions/src/contrib/layout/test/browser/chatLayoutOwnership.test.ts',
-						'src/sessions/src/contrib/layout/test/browser/desktopLayoutController.test.ts',
+						'src/sessions/tests/contrib/layout/browser/chatLayoutOwnership.test.ts',
+						'src/sessions/tests/contrib/layout/browser/desktopLayoutController.test.ts',
 					]
 				}
 			]
@@ -490,7 +490,7 @@ const overrides: LintOverride[] = [
 	{
 		files: [
 			'src/web/src/**/*.ts',
-			'src/*/src/**/{common,browser}/**/*.ts'
+			'src/*/{src,tests}/**/{common,browser}/**/*.ts'
 		],
 		rules: {
 			'local/code-amd-node-module': 'warn'
@@ -502,7 +502,7 @@ const overrides: LintOverride[] = [
 			'src/core/src/bootstrap-*.ts',
 			'src/desktop/src/*.ts',
 			'src/server/src/*.ts',
-			'src/*/src/**/{node,electron-main,electron-utility}/**/*.ts'
+			'src/*/{src,tests}/**/{node,electron-main,electron-utility}/**/*.ts'
 		],
 		rules: {
 			'no-restricted-globals': [
@@ -539,7 +539,7 @@ const overrides: LintOverride[] = [
 	{
 		files: [
 			'src/web/src/**/*.ts',
-			'src/*/src/**/{browser,electron-browser}/**/*.ts'
+			'src/*/{src,tests}/**/{browser,electron-browser}/**/*.ts'
 		],
 		rules: {
 			'local/code-no-global-document-listener': 'warn',
@@ -614,7 +614,7 @@ const overrides: LintOverride[] = [
 	// electron-utility layer
 	{
 		files: [
-			'src/*/src/**/electron-utility/**/*.ts'
+			'src/*/{src,tests}/**/electron-utility/**/*.ts'
 		],
 		rules: {
 			'no-restricted-imports': [
@@ -636,7 +636,7 @@ const overrides: LintOverride[] = [
 	},
 	...importPatterns,
 	{
-		files: ['src/*/src/**/*.ts'],
+		files: ['src/*/{src,tests}/**/*.ts'],
 		rules: {
 			'local/code-no-telemetry-common-property': 'warn',
 			// Keep class fields compatible with build/config/tsconfig.defineClassFields.json.
@@ -645,10 +645,10 @@ const overrides: LintOverride[] = [
 				allowedFiles: [
 					'src/workbench/src/api/browser/mainThreadMessageService.ts',
 					'src/workbench/src/api/browser/mainThreadProgress.ts',
-					'src/platform/src/notification/test/common/notificationMessage.test.ts',
-					'src/workbench/src/test/common/notifications.test.ts',
-					'src/workbench/src/test/browser/notificationsList.test.ts',
-					'src/workbench/src/services/progress/test/browser/progressService.test.ts',
+					'src/platform/tests/notification/common/notificationMessage.test.ts',
+					'src/workbench/tests/common/notifications.test.ts',
+					'src/workbench/tests/browser/notificationsList.test.ts',
+					'src/workbench/tests/services/progress/browser/progressService.test.ts',
 				],
 			}],
 		},
@@ -657,7 +657,7 @@ const overrides: LintOverride[] = [
 		// Keep the Agents window independent of Copilot's internal session model.
 		// See src/sessions/src/SESSIONS.md.
 		files: [
-			'src/sessions/src/**/*.ts',
+			'src/sessions/{src,tests}/**/*.ts',
 			'src/workbench/src/contrib/sessions/**/*.ts',
 			'src/workbench/src/contrib/sessionChanges/**/*.ts',
 			'src/workbench/src/services/sessions/**/*.ts',
@@ -684,14 +684,14 @@ const overrides: LintOverride[] = [
 	{
 		// Sessions depends on chat, never the reverse: contrib/chat must not import contrib/sessions.
 		files: [
-			'src/workbench/src/contrib/chat/**/*.ts'
+			'src/workbench/{src,tests}/contrib/chat/**/*.ts'
 		],
 		excludeFiles: [
 			// Existing violations; remove entries as they are fixed (https://github.com/microsoft/vscode/issues/346756)
 			'src/workbench/src/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.ts',
 			'src/workbench/src/contrib/chat/browser/chatTipCatalog.ts',
-			'src/workbench/src/contrib/chat/test/browser/chatTipService.test.ts',
-			'src/workbench/src/contrib/chat/test/browser/widget/chatContentParts/chatToolAuthenticationSubPart.test.ts'
+			'src/workbench/tests/contrib/chat/browser/chatTipService.test.ts',
+			'src/workbench/tests/contrib/chat/browser/widget/chatContentParts/chatToolAuthenticationSubPart.test.ts'
 		],
 		rules: {
 			'local/code-no-restricted-path-imports': [
@@ -775,8 +775,8 @@ const overrides: LintOverride[] = [
 	// Terminal
 	{
 		files: [
-			'src/workbench/src/contrib/terminal/**/*.ts',
-			'src/workbench/src/contrib/terminalContrib/**/*.ts',
+			'src/workbench/{src,tests}/contrib/terminal/**/*.ts',
+			'src/workbench/{src,tests}/contrib/terminalContrib/**/*.ts',
 		],
 		rules: {
 			'ts-eslint-js/naming-convention': [
@@ -857,7 +857,7 @@ const overrides: LintOverride[] = [
 	// Allow querySelector/querySelectorAll in test files - it's acceptable for test assertions
 	{
 		files: [
-			'src/*/src/**/test/**/*.ts',
+			'src/*/tests/**/*.ts',
 			'src/extensions/**/test/**/*.ts',
 		],
 		rules: {

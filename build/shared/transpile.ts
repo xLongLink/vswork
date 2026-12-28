@@ -90,12 +90,12 @@ export async function mapWithConcurrency<T, R>(items: readonly T[], concurrency:
 
 export function isClientSource(file: string): boolean {
 	const [root, name, dir] = file.split('/');
-	return root === 'src' && !['cli', 'extensions', 'resources'].includes(name) && (!moduleRoots.has(name) || dir === 'src') && !file.includes('/node_modules/');
+	return root === 'src' && !['cli', 'extensions', 'resources'].includes(name) && (!moduleRoots.has(name) || dir === 'src' || dir === 'tests') && !file.includes('/node_modules/');
 }
 
 export function workspaceOutput(source: string): string | undefined {
 	const [name, dir] = source.split('/');
-	if (dir === 'src' && moduleRoots.has(name) && !source.includes('/test/')) {
+	if (dir === 'src' && moduleRoots.has(name)) {
 		return path.join('src', name, 'dist', runtimePath(source));
 	}
 	return undefined;
@@ -104,7 +104,7 @@ export function workspaceOutput(source: string): string | undefined {
 export function clientFiles(exclude: string[] = [], cwd = path.resolve('src'), components = [...moduleRoots.keys()], includeShared = true) {
 	const sources: string[] = [];
 	const resources: string[] = [];
-	const patterns = components.map(name => `${name}/src/**/*`);
+	const patterns = components.map(name => `${name}/{src,tests}/**/*`);
 	if (includeShared) {
 		patterns.push('typings/**/*', 'vscode-dts/**/*');
 	}
@@ -220,7 +220,7 @@ function adjustEsmUrl(code: string): string {
 }
 
 export function needsBomAdded(filePath: string): boolean {
-	return /([\/\\])test\1.*utf8/.test(filePath);
+	return /([\/\\])tests?\1.*utf8/.test(filePath);
 }
 
 async function isFile(filePath: string): Promise<boolean> {

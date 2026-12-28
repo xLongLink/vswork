@@ -92,7 +92,7 @@ suite('code-no-sync-fs production configuration', () => {
 	});
 
 	test('allows tests and development scripts', async () => {
-		const files = ['src/core/src/test/node/example.test.ts', 'src/extensions/git/src/test/example.ts', 'src/extensions/copilot/src/platform/example.spec.ts', 'src/extensions/copilot/src/platform/example.spec.tsx', 'src/extensions/copilot/script/example.ts', 'build/scripts/example.ts', 'build/example.ts', 'src/desktop/src/node/cli.ts', 'src/server/src/node/server.cli.ts'];
+		const files = ['src/core/tests/node/example.test.ts', 'src/extensions/git/src/test/example.ts', 'src/extensions/copilot/src/platform/example.spec.ts', 'src/extensions/copilot/src/platform/example.spec.tsx', 'src/extensions/copilot/script/example.ts', 'build/scripts/example.ts', 'build/example.ts', 'src/desktop/src/node/cli.ts', 'src/server/src/node/server.cli.ts'];
 		assert.deepStrictEqual(await severities(files), files.map(() => undefined));
 	});
 

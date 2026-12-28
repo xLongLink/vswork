@@ -16,7 +16,7 @@ const REPO_PATH = toUpperDriveLetter(path.join(__dirname, '../../'));
 exports.initialize = function (loaderConfig: { nodeInstrumenter?: (contents: string, source: string) => string }) {
 	const instrumenter = iLibInstrument.createInstrumenter();
 	loaderConfig.nodeInstrumenter = function (contents, source) {
-		if (path.matchesGlob(source, '**/test/**')) {
+		if (path.matchesGlob(source, '**/{test,tests}/**')) {
 			// tests don't get instrumented
 			return contents;
 		}

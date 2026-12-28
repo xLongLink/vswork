@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dirname, '../../..');
 const allowedFiles = [
 	'src/workbench/src/api/browser/mainThreadMessageService.ts',
 	'src/workbench/src/api/browser/mainThreadProgress.ts',
-	'src/workbench/src/test/common/notifications.test.ts',
+	'src/workbench/tests/common/notifications.test.ts',
 ];
 const coreFile = path.join(root, 'src/workbench/src/contrib/example/browser/example.ts');
 const source = '@vswork/platform/notification/common/notificationLegacy.js';
@@ -59,7 +59,7 @@ testRule('code-no-legacy-notification-parsing', {
 		].map(code => ({ filename: coreFile, options, code, errors: [{ messageId: 'restrictedCapability' }] })),
 		{
 			name: 'does not exempt arbitrary core tests',
-			filename: path.join(root, 'src/workbench/src/test/common/another.test.ts'),
+			filename: path.join(root, 'src/workbench/tests/common/another.test.ts'),
 			options,
 			code: `import { legacyExtensionLinkParsing } from '${bridgeSource}';`,
 			errors: [{ messageId: 'restrictedCapability' }],
@@ -111,7 +111,7 @@ const repositoryFiles = [
 	allowedFiles[0],
 	allowedFiles[1],
 	'src/workbench/src/api/browser/mainThreadSomethingElse.ts',
-	'src/workbench/src/test/common/another.test.ts',
+	'src/workbench/tests/common/another.test.ts',
 ];
 const repositoryConfigurations = await Promise.all(repositoryFiles.map(file => getRepositoryFileRules(file)));
 // The options come from the configuration, so they are JSON values.

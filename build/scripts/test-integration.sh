@@ -139,7 +139,7 @@ if $HELP; then
 	echo ""
 	echo "Examples:"
 	echo "  $0                                         # run all integration tests"
-	echo "  $0 --run src/editor/src/test/browser/controller.integrationTest.ts"
+	echo "  $0 --run src/editor/tests/browser/controller.integrationTest.ts"
 	echo "  $0 --grep 'some test name'"
 	echo "  $0 --runGlob '**/editor/**/*.integrationTest.js'"
 	echo "  $0 --suite git                             # run only Git tests"

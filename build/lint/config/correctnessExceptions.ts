@@ -66,10 +66,10 @@ export const correctnessExceptions: LintOverride[] = [
 	},
 	{
 		files: [
-			'src/platform/src/contextkey/test/common/contextkey.test.ts',
+			'src/platform/tests/contextkey/common/contextkey.test.ts',
 			'src/workbench/src/browser/actions/developerActions.ts',
 			'src/workbench/src/contrib/files/browser/fileActions.ts',
-			'src/workbench/src/test/browser/componentFixtures/fixtureUtils.ts',
+			'src/workbench/tests/browser/componentFixtures/fixtureUtils.ts',
 		],
 		rules: { 'no-constant-binary-expression': 'off' },
 	},
@@ -88,7 +88,7 @@ export const correctnessExceptions: LintOverride[] = [
 		files: [
 			'src/extensions/tunnel-forwarding/src/extension.ts',
 			'src/core/src/common/event.ts',
-			'src/core/src/test/common/types.test.ts',
+			'src/core/tests/common/types.test.ts',
 			'src/editor/src/contrib/inlayHints/browser/inlayHintsController.ts',
 			'src/workbench/src/contrib/chat/browser/promptSyntax/pickers/promptFilePickers.ts',
 			'src/workbench/src/contrib/extensions/browser/extensionsViews.ts',
@@ -120,16 +120,16 @@ export const correctnessExceptions: LintOverride[] = [
 	},
 	{
 		files: [
-			'src/workbench/src/contrib/chat/test/browser/widget/chatWorkingLogoAtlas.test.ts',
+			'src/workbench/tests/contrib/chat/browser/widget/chatWorkingLogoAtlas.test.ts',
 			'src/workbench/src/contrib/notebook/browser/diff/notebookDiffOverviewRuler.ts',
 		],
 		rules: { 'oxc/erasing-op': 'off' },
 	},
-	{ files: ['src/workbench/src/services/textfile/test/browser/textFileEditorModel.test.ts'], rules: { 'oxc/missing-throw': 'off' } },
+	{ files: ['src/workbench/tests/services/textfile/browser/textFileEditorModel.test.ts'], rules: { 'oxc/missing-throw': 'off' } },
 	{
 		files: [
 			'src/extensions/ipynb/src/test/serializers.test.ts',
-			'src/editor/src/test/common/model/intervalTree.test.ts',
+			'src/editor/tests/common/model/intervalTree.test.ts',
 			'src/workbench/src/browser/parts/editor/editorCommandsContext.ts',
 			'src/workbench/src/contrib/preferences/browser/settingsTree.ts',
 			'src/workbench/src/contrib/preferences/browser/tocTree.ts',
@@ -160,8 +160,8 @@ export const correctnessExceptions: LintOverride[] = [
 	},
 	{
 		files: [
-			'src/platform/src/files/test/node/diskFileService.integrationTest.ts',
-			'src/platform/src/files/test/node/nodejsWatcher.test.ts',
+			'src/platform/tests/files/node/diskFileService.integrationTest.ts',
+			'src/platform/tests/files/node/nodejsWatcher.test.ts',
 			'src/workbench/src/common/configuration.ts',
 			'src/workbench/src/contrib/chat/browser/actions/chatToolPicker.ts',
 		],

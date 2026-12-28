@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { runtimePath } from '../shared/layout.ts';
+import { runtimePath, workspacePath } from '../shared/layout.ts';
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
 import * as path from 'path';
 import { createImportRuleListener, matchesPath } from './utils.ts';
@@ -262,7 +262,7 @@ export default new class implements CreateRule {
 		}
 
 		if (importPath.startsWith('@vswork/')) {
-			importPath = runtimePath(importPath.replace(/^@vswork\/([^/]+)\//, '$1/src/'));
+			importPath = runtimePath(workspacePath(importPath));
 		}
 
 		if (!isAllowedImport(config, importPath)) {

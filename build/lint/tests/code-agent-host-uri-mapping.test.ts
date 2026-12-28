@@ -45,8 +45,8 @@ testRule('code-agent-host-uri-mapping', {
 			code: `uri.scheme === Schemas.file; uri.scheme !== other.vscodeRemote; uri.scheme == Schemas.vscodeRemote; uri.scheme != 'vscode-remote';`,
 		},
 		...[
-			'src/workbench/src/contrib/chat/test/browser/agentHost/consumer.test.ts',
-			'src/sessions/src/contrib/providers/agentHost/test/browser/consumer.test.ts',
+			'src/workbench/tests/contrib/chat/browser/agentHost/consumer.test.ts',
+			'src/sessions/tests/contrib/providers/agentHost/browser/consumer.test.ts',
 			'test/agentHost/consumer.ts',
 		].map(filename => ({
 			name: `test directory exemption in ${filename}`,

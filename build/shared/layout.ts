@@ -18,15 +18,25 @@ export const moduleRoots = new Map([
 	['server', 'vs/server']
 ]);
 
+export function workspacePath(id: string): string {
+	return id.replace(/^@vswork\/([^/]+)\/(tests\/)?/, (_, name, tests) => `${name}/${tests ?? 'src/'}`);
+}
+
 export function runtimePath(source: string): string {
-	const match = /^([^/]+)\/src\/(.+)$/.exec(source);
+	const match = /^([^/]+)\/(src|tests)\/(.+)$/.exec(source);
 	if (!match) {
 		return source;
 	}
-	const [, name, file] = match;
+	const [, name, tree, file] = match;
 	const root = moduleRoots.get(name);
 	if (!root) {
 		return source;
+	}
+	if (tree === 'tests') {
+		// Runners and fixture URLs use test/ immediately before the environment.
+		const layer = /(?:^|\/)(?:browser|common|node|electron-[^/]+|worker)\//.exec(file);
+		const offset = layer && layer.index > 0 ? layer.index + 1 : 0;
+		return `${root}/${file.slice(0, offset)}test/${file.slice(offset)}`;
 	}
 	if (/^(?:bootstrap-[^/]+|main|mainImpl|cli|server-main|server-cli)\.[jt]s$/.test(file)) {
 		return file;
@@ -43,8 +53,8 @@ export function linkModules(source: string, code: string): string {
 	return code.replace(/(\bfrom\s*|\bimport\s*(?:\(\s*)?|\bmodule\s+)(['"])(@vswork\/[^'"\n]+|\.[^'"\n]+)\2/g, (whole, prefix, quote, id: string) => {
 		const target = id.startsWith('.')
 			? posix.join(posix.dirname(source), id)
-			: id.replace(/^@vswork\/([^/]+)\//, '$1/src/');
-		const linked = runtimePath(target);
+			: workspacePath(id);
+		const linked = target.startsWith('extensions/') ? `../src/${target}` : runtimePath(target);
 		if (target === linked || posix.join(base, id) === linked) {
 			return whole;
 		}

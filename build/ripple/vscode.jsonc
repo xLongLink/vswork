@@ -16,6 +16,19 @@
 	// tsconfig.json). String literals with such a prefix are also read as module paths, for example
 	// worker entry points.
 	"pathAliases": {
+		"@vswork/core/tests/": "src/core/tests/",
+		"@vswork/platform/tests/": "src/platform/tests/",
+		"@vswork/agents/tests/": "src/agents/tests/",
+		"@vswork/editor/tests/": "src/editor/tests/",
+		"@vswork/workbench/tests/": "src/workbench/tests/",
+		"@vswork/sessions/tests/": "src/sessions/tests/",
+		"@vswork/desktop/tests/": "src/desktop/tests/",
+		"@vswork/server/tests/": "src/server/tests/",
+		"vs/base/test/": "src/core/tests/",
+		"vs/platform/actions/test/": "src/platform/tests/actions/",
+		"vs/workbench/test/": "src/workbench/tests/",
+		"vs/editor/test/": "src/editor/tests/",
+		"vs/sessions/test/": "src/sessions/tests/",
 		"@vswork/core/": "src/core/src/",
 		"vs/base/": "src/core/src/",
 		"@vswork/platform/": "src/platform/src/",
@@ -41,7 +54,7 @@
 	// files it would run by default (see `--runList` in test/unit/README.md).
 	"tests": {
 		"unit": [
-			"src/**/test/**/*.test.ts"
+			"src/*/tests/**/*.test.ts"
 		],
 		"integration": [
 			"src/**/*.integrationTest.ts"

@@ -192,7 +192,7 @@ export class ImportGraph implements vscode.TestRelatedCodeProvider {
 			for (const [, specifier] of text.matchAll(IMPORT_RE)) {
 				const importPath = specifier.startsWith('.')
 					? posix.join(posix.dirname(node.path), specifier)
-					: specifier.replace(/^@vswork\/([^/]+)\//, '$1/src/');
+					: specifier.replace(/^@vswork\/([^/]+)\/(tests\/)?/, (_, name, tests) => `${name}/${tests ?? 'src/'}`);
 				let imp = this.graph.get(importPath);
 				if (!imp) {
 					imp = new FileNode(this.importPathToUri(importPath), importPath);
@@ -215,7 +215,7 @@ export class ImportGraph implements vscode.TestRelatedCodeProvider {
 		}
 
 		const relativePath = vscode.workspace.asRelativePath(uri).replaceAll('\\', '/');
-		if (!/^src\/[^/]+\/src\/.*\.ts$/.test(relativePath)) {
+		if (!/^src\/[^/]+\/(?:src|tests)\/.*\.ts$/.test(relativePath)) {
 			return undefined;
 		}
 
