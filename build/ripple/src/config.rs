@@ -110,9 +110,11 @@ impl Config {
 				include_str!("../classify.ts"),
 				"\n",
 				include_str!("../planOutput.ts"),
-				"\nawait serve(dispatch, { preparePlan, affectedReport });"
+				"\n",
+				include_str!("../runner.ts"),
+				"\nawait serve(dispatch, { preparePlan, affectedReport }, runnerParser);"
 			),
-			&[],
+			&[("RIPPLE_PARSER", include_str!("../runnerPlugin.ts"))],
 		)
 	}
 

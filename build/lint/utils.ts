@@ -6,6 +6,8 @@
 import type { ESTree, Visitor } from '@oxlint/plugins';
 import { posix, sep } from 'node:path';
 
+export type { Context, ESTree, Reference, Visitor } from '@oxlint/plugins';
+
 export function matchesPath(file: string, pattern: string): boolean {
 	const normalized = sep === '\\' ? file.replaceAll('\\', '/') : file;
 	if (/(^|\/)\./.test(normalized)) {
@@ -16,7 +18,6 @@ export function matchesPath(file: string, pattern: string): boolean {
 }
 
 export function createImportRuleListener(validateImport: (node: ESTree.StringLiteral, value: string) => void): Visitor {
-
 	function _checkImport(node: ESTree.Node | null) {
 		if (node && node.type === 'Literal' && typeof node.value === 'string') {
 			validateImport(node, node.value);
@@ -43,7 +44,6 @@ export function createImportRuleListener(validateImport: (node: ESTree.StringLit
 		// export {foo} from 'module'
 		ExportNamedDeclaration: (node: ESTree.ExportNamedDeclaration) => {
 			_checkImport(node.source);
-		},
-
+		}
 	};
 }

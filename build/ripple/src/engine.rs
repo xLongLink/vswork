@@ -21,6 +21,48 @@ use crate::graph::{Entry, Graph, Snapshot, Store};
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
 
+#[derive(Deserialize)]
+struct RunnerFacts {
+	specs: Vec<String>,
+	names: Vec<String>,
+}
+
+fn scan_runners(
+	config: &Config,
+	runners: &[(&str, String)],
+	kind: &str,
+) -> Result<Vec<RunnerFacts>> {
+	let parsed: Vec<Option<RunnerFacts>> =
+		config.session()?.request(json!({"runners": runners}))?;
+	anyhow::ensure!(parsed.len() == runners.len(), "incomplete runner analysis");
+	runners
+		.iter()
+		.zip(parsed)
+		.map(|((path, source), result)| {
+			if let Some(facts) = result {
+				return Ok(facts);
+			}
+			let facts = analyze(path, source, config)?;
+			if facts.error {
+				anyhow::bail!("{path}: cannot find the {kind} it loads");
+			}
+			Ok(RunnerFacts {
+				specs: facts
+					.specs
+					.into_iter()
+					.filter(|s| !s.type_only && !s.root && s.data.is_none())
+					.map(|s| s.specifier)
+					.collect(),
+				names: facts
+					.decls
+					.iter()
+					.flat_map(|d| d.uses.iter().map(u64::to_string))
+					.collect(),
+			})
+		})
+		.collect()
+}
+
 /// Supply Bun with the manifest changes and runtime imports from the selected Git snapshot.
 fn dependency_impact(
 	config: &Config,
@@ -71,19 +113,17 @@ fn dependency_impact(
 			});
 		}
 	}
-	DepImpact::analyze(config, files, snapshot, script_changes, |path| {
-		let i = head
-			.find(path)
-			.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
-		let facts = analyze(path, &read(&head.entries[i as usize].oid)?, config)?;
-		if facts.error {
-			anyhow::bail!("{path}: cannot find the files it loads");
+	DepImpact::analyze(config, files, snapshot, script_changes, |paths| {
+		let mut runners = Vec::new();
+		for path in paths {
+			let i = head
+				.find(path)
+				.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
+			runners.push((path.as_str(), read(&head.entries[i as usize].oid)?));
 		}
-		Ok(facts
-			.specs
+		Ok(scan_runners(config, &runners, "files")?
 			.into_iter()
-			.filter(|spec| !spec.type_only && !spec.root && spec.data.is_none())
-			.map(|spec| spec.specifier)
+			.map(|r| r.specs)
 			.collect())
 	})
 }
@@ -108,35 +148,28 @@ struct Harness {
 /// or `` `${out}/vs/base/common/uri.js` ``. No test imports them.
 fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Result<Vec<Harness>> {
 	let mut runners = Vec::new();
-	let mut sources = Vec::new();
 	for e in snap.entries.iter().filter(|e| e.class.runner) {
-		let source = read(&e.oid)?;
-		let facts = analyze(&e.path, &source, config)?;
-		if facts.error {
-			anyhow::bail!("{}: cannot find the modules it loads", e.path);
-		}
-		let names: Vec<u64> = facts
-			.decls
-			.iter()
-			.flat_map(|d| d.uses.iter().copied())
-			.collect();
-		runners.push((&e.path, names));
-		sources.push(source);
+		runners.push((e.path.as_ref(), read(&e.oid)?));
 	}
-	if runners.is_empty() || config.aliases().is_empty() {
+	if runners.is_empty() {
 		return Ok(Vec::new());
 	}
+	let facts = scan_runners(config, &runners, "modules")?;
+	if config.aliases().is_empty() {
+		return Ok(Vec::new());
+	}
+	let (scripts, sources): (Vec<_>, Vec<_>) = runners.into_iter().unzip();
 	let paths = snap.entries.iter().map(|e| e.path.as_ref()).collect();
 	let modules = crate::deps::harness_modules(config, paths, sources)?;
 	modules
 		.into_iter()
 		.map(|module| {
 			let file = module.file;
-			let runner = runners[module.runners[0]].0.to_string();
+			let runner = scripts[module.runners[0]].to_owned();
 			let names = module
 				.runners
 				.iter()
-				.flat_map(|&i| runners[i].1.iter().map(u64::to_string))
+				.flat_map(|&i| facts[i].names.iter().cloned())
 				.collect();
 			Ok(Harness {
 				file,
