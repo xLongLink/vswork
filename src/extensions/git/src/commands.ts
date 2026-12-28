@@ -1223,20 +1223,13 @@ export class CommandCenter {
     }
 
     try {
+      const otherHead = isRebasing ? "REBASE_HEAD" : "MERGE_HEAD";
       const [head, rebaseOrMergeHead, oursDiff, theirsDiff] = await Promise.all(
         [
           repo.getCommit("HEAD"),
-          isRebasing
-            ? repo.getCommit("REBASE_HEAD")
-            : repo.getCommit("MERGE_HEAD"),
-          await repo.diffBetween(
-            isRebasing ? "REBASE_HEAD" : "MERGE_HEAD",
-            "HEAD",
-          ),
-          await repo.diffBetween(
-            "HEAD",
-            isRebasing ? "REBASE_HEAD" : "MERGE_HEAD",
-          ),
+          repo.getCommit(otherHead),
+          repo.diffBetween(otherHead, "HEAD"),
+          repo.diffBetween("HEAD", otherHead),
         ],
       );
 

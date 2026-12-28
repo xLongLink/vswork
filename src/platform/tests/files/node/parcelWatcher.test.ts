@@ -820,14 +820,12 @@ suite.skip("File Watcher (parcel)", function () {
       FileChangeType.ADDED,
     );
 
-    await Promise.all([
-      await Promises.writeFile(newFilePath1, "Hello World 1"),
-      await Promises.writeFile(newFilePath2, "Hello World 2"),
-      await Promises.writeFile(newFilePath3, "Hello World 3"),
-      await Promises.writeFile(newFilePath4, "Hello World 4"),
-      await Promises.writeFile(newFilePath5, "Hello World 5"),
-      await Promises.writeFile(newFilePath6, "Hello World 6"),
-    ]);
+    await Promises.writeFile(newFilePath1, "Hello World 1");
+    await Promises.writeFile(newFilePath2, "Hello World 2");
+    await Promises.writeFile(newFilePath3, "Hello World 3");
+    await Promises.writeFile(newFilePath4, "Hello World 4");
+    await Promises.writeFile(newFilePath5, "Hello World 5");
+    await Promises.writeFile(newFilePath6, "Hello World 6");
 
     await Promise.all([
       addedFuture1,
@@ -871,14 +869,12 @@ suite.skip("File Watcher (parcel)", function () {
       FileChangeType.UPDATED,
     );
 
-    await Promise.all([
-      await Promises.writeFile(newFilePath1, "Hello Update 1"),
-      await Promises.writeFile(newFilePath2, "Hello Update 2"),
-      await Promises.writeFile(newFilePath3, "Hello Update 3"),
-      await Promises.writeFile(newFilePath4, "Hello Update 4"),
-      await Promises.writeFile(newFilePath5, "Hello Update 5"),
-      await Promises.writeFile(newFilePath6, "Hello Update 6"),
-    ]);
+    await Promises.writeFile(newFilePath1, "Hello Update 1");
+    await Promises.writeFile(newFilePath2, "Hello Update 2");
+    await Promises.writeFile(newFilePath3, "Hello Update 3");
+    await Promises.writeFile(newFilePath4, "Hello Update 4");
+    await Promises.writeFile(newFilePath5, "Hello Update 5");
+    await Promises.writeFile(newFilePath6, "Hello Update 6");
 
     await Promise.all([
       changeFuture1,
@@ -953,14 +949,12 @@ suite.skip("File Watcher (parcel)", function () {
       FileChangeType.DELETED,
     );
 
-    await Promise.all([
-      await promises.unlink(newFilePath1),
-      await promises.unlink(newFilePath2),
-      await promises.unlink(newFilePath3),
-      await promises.unlink(newFilePath4),
-      await promises.unlink(newFilePath5),
-      await promises.unlink(newFilePath6),
-    ]);
+    await promises.unlink(newFilePath1);
+    await promises.unlink(newFilePath2);
+    await promises.unlink(newFilePath3);
+    await promises.unlink(newFilePath4);
+    await promises.unlink(newFilePath5);
+    await promises.unlink(newFilePath6);
 
     await Promise.all([
       deleteFuture1,

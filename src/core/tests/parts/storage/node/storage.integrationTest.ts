@@ -696,11 +696,9 @@ flakySuite("SQLite Storage Library", function () {
     let storedItems = await storage.getItems();
     strictEqual(storedItems.size, 0);
 
-    await Promise.all([
-      await storage.updateItems({ insert: items1 }),
-      await storage.updateItems({ insert: items2 }),
-      await storage.updateItems({ insert: items3 }),
-    ]);
+    await storage.updateItems({ insert: items1 });
+    await storage.updateItems({ insert: items2 });
+    await storage.updateItems({ insert: items3 });
 
     strictEqual(await storage.checkIntegrity(true), "ok");
     strictEqual(await storage.checkIntegrity(false), "ok");
@@ -726,23 +724,19 @@ flakySuite("SQLite Storage Library", function () {
       strictEqual(storedItems.get(key), value);
     });
 
-    await Promise.all([
-      await storage.updateItems({ delete: toSet(items1Keys) }),
-      await storage.updateItems({ delete: toSet(items2Keys) }),
-      await storage.updateItems({ delete: toSet(items3Keys) }),
-    ]);
+    await storage.updateItems({ delete: toSet(items1Keys) });
+    await storage.updateItems({ delete: toSet(items2Keys) });
+    await storage.updateItems({ delete: toSet(items3Keys) });
 
     storedItems = await storage.getItems();
     strictEqual(storedItems.size, 0);
 
-    await Promise.all([
-      await storage.updateItems({ insert: items1 }),
-      await storage.getItems(),
-      await storage.updateItems({ insert: items2 }),
-      await storage.getItems(),
-      await storage.updateItems({ insert: items3 }),
-      await storage.getItems(),
-    ]);
+    await storage.updateItems({ insert: items1 });
+    await storage.getItems();
+    await storage.updateItems({ insert: items2 });
+    await storage.getItems();
+    await storage.updateItems({ insert: items3 });
+    await storage.getItems();
 
     storedItems = await storage.getItems();
     strictEqual(storedItems.size, items1.size + items2.size + items3.size);
