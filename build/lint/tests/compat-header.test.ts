@@ -3,12 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import plugin from '../compat/header.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { testRule } from './testRule.ts';
 
 const headerLines = [
 	'---------------------------------------------------------------------------------------------',
@@ -19,7 +14,7 @@ const headerLines = [
 const header = `/*${headerLines.join('\n')}*/`;
 const options = ['block', headerLines, 1, { lineEndings: 'unix' }];
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('header', plugin.rules.header, {
+testRule('header', {
 	valid: [
 		{ name: 'header', code: `${header}\nconst a = 1;`, options },
 		{ name: 'header and blank line', code: `${header}\n\nconst a = 1;`, options },

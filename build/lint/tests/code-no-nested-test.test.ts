@@ -3,16 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import rule from '../code-no-nested-test.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { testRule } from './testRule.ts';
 
 const nested = (name: string) => [{ messageId: 'nested', data: { name } }];
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-nested-test', rule, {
+testRule('code-no-nested-test', {
 	valid: [
 		`suite('a', () => { test('b', () => {}); test('c', () => {}); });`,
 		`suite('a', () => { suite('b', () => { test('c', () => {}); }); });`,

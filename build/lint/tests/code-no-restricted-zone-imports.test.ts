@@ -3,19 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
+import type { Options } from '@oxlint/plugins';
+import { testRule } from './testRule.ts';
 import { resolve } from 'path';
-import rule from '../code-no-restricted-zone-imports.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const file = (path: string) => resolve(import.meta.dirname, '../../..', path);
 const commonFile = file('src/extensions/copilot/src/platform/git/common/gitService.ts');
 const platformFile = file('src/extensions/copilot/src/platform/git/vscode/gitService.ts');
 const message = 'Platform code must not depend on extension code.';
-const options: RuleTester.ValidTestCase['options'] = [{
+const options: Options = [{
 	zones: [
 		{ target: '**/common/**', from: ['**/vscode/**', '**/node/**'] },
 		{ target: './src/extensions/copilot/src/platform', from: './src/extensions/copilot/src/extension', except: ['./allowed'], message },
@@ -24,7 +20,7 @@ const options: RuleTester.ValidTestCase['options'] = [{
 }];
 const error = (specifier: string, suffix = '') => ({ message: `Unexpected path "${specifier}" imported in restricted zone.${suffix}` });
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-restricted-zone-imports', rule, {
+testRule('code-no-restricted-zone-imports', {
 	valid: [
 		{ name: 'allowed relative import', filename: commonFile, options, code: `import { IGitService } from './git';` },
 		{ name: 'bare specifier', filename: commonFile, options, code: `import { Worker } from 'some-package/node/worker';` },

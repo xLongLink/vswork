@@ -3,17 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import plugin from '../compat/typescriptEslintJs.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
-
-const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
+import type { Options } from '@oxlint/plugins';
+import { testRule } from './testRule.ts';
 
 // The options of the terminal folders in oxlint.config.ts.
-const namingOptions: RuleTester.ValidTestCase['options'] = [
+const namingOptions: Options = [
 	{ selector: 'variable', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
 	{ selector: 'variable', filter: '^I.+Service$', format: ['PascalCase'], prefix: ['I'] },
 	{ selector: 'memberLike', modifiers: ['private'], format: ['camelCase'], leadingUnderscore: 'require' },
@@ -28,7 +22,7 @@ const formatError = (type: string, name: string, formats: string) => ({ message:
 const trimmedError = (type: string, name: string, trimmed: string, formats: string) => ({ message: `${type} name \`${name}\` trimmed as \`${trimmed}\` must match one of the following formats: ${formats}` });
 const underscoreError = (type: string, name: string) => ({ message: `${type} name \`${name}\` must have one leading underscore(s).` });
 
-ruleTester.run('naming-convention', plugin.rules['naming-convention'], {
+testRule('naming-convention', {
 	valid: [
 		{
 			name: 'conforming names',
@@ -110,7 +104,7 @@ const gitMessage = 'Use \'import type\' for types from git.d.ts and import runti
 const importOptions = [{ patterns: [{ group: ['*/api/git'], allowTypeImports: true, message: gitMessage }] }];
 const importError = (importSource: string, column = 0) => ({ message: `'${importSource}' import is restricted from being used by a pattern. ${gitMessage}`, column });
 
-ruleTester.run('no-restricted-imports', plugin.rules['no-restricted-imports'], {
+testRule('no-restricted-imports', {
 	valid: [
 		{
 			name: 'type-only imports and exports, dynamic imports and other modules',

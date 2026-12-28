@@ -4,14 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule, type ExpectedError } from './testRule.ts';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
-import { suite, test } from 'node:test';
+import { test } from 'node:test';
 import { posix } from 'path';
-import rule from '../code-no-private-agent-host-meta-import.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const repositoryRoot = posix.normalize(`${import.meta.dirname.replace(/\\/g, '/')}/../../..`);
 const metadataDirectory = 'src/vs/platform/agentHost/common/meta';
@@ -42,11 +38,11 @@ const importForms = [
 	{ name: 'import type expression', code: (source: string) => `type Metadata = import('${source}').Metadata;` },
 ];
 
-function errors(directory: string): RuleTester.Error[] {
+function errors(directory: string): ExpectedError[] {
 	return [{ messageId: 'privateMetadata', data: { directory: `${metadataDirectory}/${directory}` } }];
 }
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-private-agent-host-meta-import', rule, {
+testRule('code-no-private-agent-host-meta-import', {
 	valid: [
 		...featureFiles.flatMap(filename => importForms.map(form => ({
 			name: `${form.name} through a domain helper from ${filename}`,

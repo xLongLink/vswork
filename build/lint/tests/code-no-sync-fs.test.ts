@@ -6,19 +6,15 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
 import { resolve } from 'path';
-import rule from '../code-no-sync-fs.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const modules = ['fs', 'node:fs', 'original-fs', '../../base/node/pfs.js', 'vs/base/node/pfs'];
 const productionFile = resolve(import.meta.dirname, '../../../src/vs/workbench/node/example.ts');
 const errors = (name: string) => [{ messageId: 'syncFs', data: { name } }];
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-sync-fs', rule, {
+testRule('code-no-sync-fs', {
 	valid: [
 		`import { readFile } from 'fs/promises'; await readFile('file');`,
 		`import fs from 'fs'; await fs.promises.stat('file');`,

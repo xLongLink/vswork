@@ -4,15 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { test } from 'node:test';
+import type { Options } from '@oxlint/plugins';
+import { testRule } from './testRule.ts';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
 import * as path from 'path';
-import rule from '../code-no-legacy-notification-parsing.ts';
-
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const allowedFiles = [
@@ -25,7 +21,7 @@ const source = '../../../../platform/notification/common/notificationLegacy.js';
 const bridgeSource = '../../../platform/notification/common/notificationLegacy.js';
 const options = [{ allowedFiles }];
 
-new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-legacy-notification-parsing', rule, {
+testRule('code-no-legacy-notification-parsing', {
 	valid: [
 		...allowedFiles.map(filename => ({
 			filename: path.join(root, filename),
@@ -109,7 +105,7 @@ new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-legac
 			errors: [{ messageId: 'restrictedExport' }],
 		})),
 	],
-});
+}, 'js');
 
 const repositoryFiles = [
 	allowedFiles[0],
@@ -119,13 +115,14 @@ const repositoryFiles = [
 ];
 const repositoryConfigurations = await Promise.all(repositoryFiles.map(file => getRepositoryFileRules(file)));
 // The options come from the configuration, so they are JSON values.
-const repositoryOptions = repositoryConfigurations[0]!['local/code-no-legacy-notification-parsing'].slice(1) as NonNullable<RuleTester.ValidTestCase['options']>;
+const repositoryOptions = repositoryConfigurations[0]!['local/code-no-legacy-notification-parsing'].slice(1) as Options;
 
 test('notification capability restriction is enabled for core in the repository config', () => {
 	assert.deepStrictEqual(repositoryConfigurations.map(configuration => configuration?.['local/code-no-legacy-notification-parsing']), repositoryFiles.map(() => ['error', ...repositoryOptions]));
 });
 
-new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-legacy-notification-parsing with the repository options', rule, {
+testRule('code-no-legacy-notification-parsing', {
+	description: 'code-no-legacy-notification-parsing with the repository options',
 	valid: repositoryFiles.slice(0, 2).map(file => ({
 		filename: path.join(root, file),
 		options: repositoryOptions,
@@ -137,4 +134,4 @@ new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-legac
 		code: `import { legacyExtensionLinkParsing } from '${bridgeSource}';`,
 		errors: [{ messageId: 'restrictedCapability' }],
 	})),
-});
+}, 'js');

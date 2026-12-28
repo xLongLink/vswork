@@ -3,20 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { resolve } from 'path';
-import rule from '../code-run-with-faked-timers-whole-test.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const filename = resolve(import.meta.dirname, '../../../src/vs/workbench/test/browser/example.test.ts');
 const imports = `import { runWithFakedTimers } from '../../../base/test/common/timeTravelScheduler.js';\n`;
 const code = (body: string) => imports + body;
 const errors = (...messageIds: string[]) => messageIds.map(messageId => ({ messageId }));
 
-new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-run-with-faked-timers-whole-test', rule, {
+testRule('code-run-with-faked-timers-whole-test', {
 	valid: [
 		// whole test body
 		{ filename, code: code(`test('x', () => runWithFakedTimers({}, async () => { setup(); await run(); assert.ok(1); }));`) },
@@ -73,4 +68,4 @@ new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-run-with
 		{ filename, code: `import { runWithFakedTimers as rwft } from '../../../base/test/common/timeTravelScheduler.js';\ntest('x', async () => { setup(); await rwft({}, async () => { }); });`, errors: errors('partial') },
 		{ filename: resolve(import.meta.dirname, '../../../src/vs/base/test/common/virtualScheduling/example.test.ts'), code: `import { runWithFakedTimers } from './index.js';\ntest('x', async () => { setup(); await runWithFakedTimers({}, async () => { }); });`, errors: errors('partial') },
 	],
-});
+}, 'js');

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { OxlintOverride } from 'oxlint';
+import type { LintOverride } from './types.ts';
 
-export const importPatterns: OxlintOverride[] = [
+export const importPatterns: LintOverride[] = [
 	{
 		files: [
 			'src/vs/**/*.ts'
