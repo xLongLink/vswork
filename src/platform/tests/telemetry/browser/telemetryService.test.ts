@@ -6,7 +6,7 @@ import assert from "assert";
 import * as sinon from "sinon";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import * as Errors from "@vswork/core/common/errors.js";
-import { Emitter } from "@vswork/core/common/event.js";
+import { ConfigurationTarget } from "../../../src/configuration/common/configuration.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { TestConfigurationService } from "../../configuration/common/testConfigurationService.js";
 import product from "../../../src/product/common/product.js";
@@ -17,6 +17,8 @@ import {
   toAssignmentContextTelemetry,
 } from "../../../src/telemetry/common/assignmentContext.js";
 import {
+  type ITelemetryData,
+  TELEMETRY_SETTING_ID,
   TelemetryConfiguration,
   TelemetryLevel,
 } from "../../../src/telemetry/common/telemetry.js";
@@ -41,7 +43,7 @@ function sinonTestFn(run: (this: { clock: sinon.SinonFakeTimers }) => void) {
 }
 
 class TestTelemetryAppender implements ITelemetryAppender {
-  public events: any[];
+  public events: { eventName: string; data: ITelemetryData }[];
   public isDisposed: boolean;
 
   constructor() {
@@ -49,17 +51,23 @@ class TestTelemetryAppender implements ITelemetryAppender {
     this.isDisposed = false;
   }
 
-  public log(eventName: string, data?: any): void {
+  public log(eventName: string, data: ITelemetryData): void {
     this.events.push({ eventName, data });
+  }
+
+  public text(key: string) {
+    const value = this.events[0].data[key];
+    assert(typeof value === "string");
+    return value;
   }
 
   public getEventsCount() {
     return this.events.length;
   }
 
-  public flush(): Promise<any> {
+  public flush(): Promise<void> {
     this.isDisposed = true;
-    return Promise.resolve(null);
+    return Promise.resolve();
   }
 }
 
@@ -253,7 +261,13 @@ suite("TelemetryService", () => {
       assert.strictEqual(testAppender.events[0].data.stringProp, "property");
       assert.strictEqual(testAppender.events[0].data.numberProp, 1);
       assert.strictEqual(testAppender.events[0].data.booleanProp, true);
-      assert.strictEqual(testAppender.events[0].data.complexProp.value, 0);
+      const { complexProp } = testAppender.events[0].data;
+      assert(
+        complexProp &&
+          typeof complexProp === "object" &&
+          "value" in complexProp,
+      );
+      assert.strictEqual(complexProp.value, 0);
 
       service.dispose();
     }),
@@ -510,7 +524,7 @@ suite("TelemetryService", () => {
 
   test(
     "Error events",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -521,7 +535,7 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const e: any = new Error("This is a test.");
+        const e = new Error("This is a test.");
         // for Phantom
         if (!e.stack) {
           e.stack = "blah";
@@ -573,7 +587,7 @@ suite("TelemetryService", () => {
 
   test(
     "Handle global errors",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
 
@@ -618,7 +632,7 @@ suite("TelemetryService", () => {
 
   test(
     "Error Telemetry removes PII from filename with spaces",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
       const settings = new ErrorTestingSettings();
@@ -632,8 +646,8 @@ suite("TelemetryService", () => {
         settings.personalInfo.slice(0, 2) +
         " " +
         settings.personalInfo.slice(2);
-      const dangerousFilenameError: any = new Error("dangerousFilename");
-      dangerousFilenameError.stack = settings.stack;
+      const dangerousFilenameError = new Error("dangerousFilename");
+      Reflect.set(dangerousFilenameError, "stack", settings.stack);
       mainWindow.onerror(
         "dangerousFilename",
         settings.dangerousPathWithImportantInfo.replace(
@@ -648,12 +662,14 @@ suite("TelemetryService", () => {
 
       assert.strictEqual(errorStub.callCount, 1);
       assert.strictEqual(
-        testAppender.events[0].data.file.indexOf(
-          settings.dangerousPathWithImportantInfo.replace(
-            settings.personalInfo,
-            personInfoWithSpaces,
+        testAppender
+          .text("file")
+          .indexOf(
+            settings.dangerousPathWithImportantInfo.replace(
+              settings.personalInfo,
+              personInfoWithSpaces,
+            ),
           ),
-        ),
         -1,
       );
       assert.strictEqual(
@@ -669,7 +685,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII from filename",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const clock = this.clock;
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
@@ -680,8 +696,8 @@ suite("TelemetryService", () => {
       });
       const errorTelemetry = new ErrorTelemetry(service);
 
-      let dangerousFilenameError: any = new Error("dangerousFilename");
-      dangerousFilenameError.stack = settings.stack;
+      let dangerousFilenameError = new Error("dangerousFilename");
+      Reflect.set(dangerousFilenameError, "stack", settings.stack);
       mainWindow.onerror(
         "dangerousFilename",
         settings.dangerousPathWithImportantInfo + "/test.js",
@@ -692,14 +708,14 @@ suite("TelemetryService", () => {
       clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
       assert.strictEqual(errorStub.callCount, 1);
       assert.strictEqual(
-        testAppender.events[0].data.file.indexOf(
-          settings.dangerousPathWithImportantInfo,
-        ),
+        testAppender
+          .text("file")
+          .indexOf(settings.dangerousPathWithImportantInfo),
         -1,
       );
 
       dangerousFilenameError = new Error("dangerousFilename");
-      dangerousFilenameError.stack = settings.stack;
+      Reflect.set(dangerousFilenameError, "stack", settings.stack);
       mainWindow.onerror(
         "dangerousFilename",
         settings.dangerousPathWithImportantInfo + "/test.js",
@@ -710,9 +726,9 @@ suite("TelemetryService", () => {
       clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
       assert.strictEqual(errorStub.callCount, 2);
       assert.strictEqual(
-        testAppender.events[0].data.file.indexOf(
-          settings.dangerousPathWithImportantInfo,
-        ),
+        testAppender
+          .text("file")
+          .indexOf(settings.dangerousPathWithImportantInfo),
         -1,
       );
       assert.strictEqual(
@@ -728,7 +744,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
       try {
@@ -739,41 +755,47 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const dangerousPathWithoutImportantInfoError: any = new Error(
+        const dangerousPathWithoutImportantInfoError = new Error(
           settings.dangerousPathWithoutImportantInfo,
         );
-        dangerousPathWithoutImportantInfoError.stack = settings.stack;
+        Reflect.set(
+          dangerousPathWithoutImportantInfoError,
+          "stack",
+          settings.stack,
+        );
         Errors.onUnexpectedError(dangerousPathWithoutImportantInfoError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
 
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -787,7 +809,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry redacts only offending frames and preserves the rest of the callstack",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
       try {
@@ -807,13 +829,13 @@ suite("TelemetryService", () => {
           "    at Bar.baz (out/vs/workbench/bar.js:5:60)",
         ];
 
-        const error: any = new Error("Something failed");
+        const error = new Error("Something failed");
         error.stack = stack.join("\n");
         Errors.onUnexpectedError(error);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.strictEqual(testAppender.getEventsCount(), 1);
-        const cs: string = testAppender.events[0].data.callstack;
+        const cs: string = testAppender.text("callstack");
         // The whole stack must not collapse into a single redaction marker.
         assert.notStrictEqual(
           cs,
@@ -852,7 +874,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry still redacts a frame whose trailing token relies on the newline delimiter",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
       try {
@@ -872,13 +894,13 @@ suite("TelemetryService", () => {
           "    at Foo.run (out/vs/workbench/foo.js:3:40)",
         ];
 
-        const error: any = new Error("boom");
+        const error = new Error("boom");
         error.stack = stack.join("\n");
         Errors.onUnexpectedError(error);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.strictEqual(testAppender.getEventsCount(), 1);
-        const cs: string = testAppender.events[0].data.callstack;
+        const cs: string = testAppender.text("callstack");
         assert.strictEqual(
           cs.indexOf("getApiKey"),
           -1,
@@ -905,7 +927,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
       const settings = new ErrorTestingSettings();
@@ -915,10 +937,14 @@ suite("TelemetryService", () => {
       });
       const errorTelemetry = new ErrorTelemetry(service);
 
-      const dangerousPathWithoutImportantInfoError: any = new Error(
+      const dangerousPathWithoutImportantInfoError = new Error(
         "dangerousPathWithoutImportantInfo",
       );
-      dangerousPathWithoutImportantInfoError.stack = settings.stack;
+      Reflect.set(
+        dangerousPathWithoutImportantInfoError,
+        "stack",
+        settings.stack,
+      );
       mainWindow.onerror(
         settings.dangerousPathWithoutImportantInfo,
         "test.js",
@@ -931,32 +957,34 @@ suite("TelemetryService", () => {
       assert.strictEqual(errorStub.callCount, 1);
       // Test that no file information remains, esp. personal info
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+        testAppender.text("msg").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+        testAppender.text("msg").indexOf(settings.filePrefix),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+        testAppender.text("callstack").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+        testAppender.text("callstack").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.stack[4].replace(
-            settings.randomUserFile,
-            settings.anonymizedRandomUserFile,
+        testAppender
+          .text("callstack")
+          .indexOf(
+            settings.stack[4].replace(
+              settings.randomUserFile,
+              settings.anonymizedRandomUserFile,
+            ),
           ),
-        ),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.split("\n").length,
+        testAppender.text("callstack").split("\n").length,
         settings.stack.length,
       );
 
@@ -968,7 +996,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves Code file path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -980,50 +1008,56 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const dangerousPathWithImportantInfoError: any = new Error(
+        const dangerousPathWithImportantInfoError = new Error(
           settings.dangerousPathWithImportantInfo,
         );
-        dangerousPathWithImportantInfoError.stack = settings.stack;
+        Reflect.set(
+          dangerousPathWithImportantInfoError,
+          "stack",
+          settings.stack,
+        );
 
         // Test that important information remains but personal info does not
         Errors.onUnexpectedError(dangerousPathWithImportantInfoError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.notStrictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.importantInfo),
+          testAppender.text("msg").indexOf(settings.importantInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.importantInfo),
+          testAppender.text("callstack").indexOf(settings.importantInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -1037,7 +1071,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII but preserves Code file path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
       const settings = new ErrorTestingSettings();
@@ -1047,10 +1081,10 @@ suite("TelemetryService", () => {
       });
       const errorTelemetry = new ErrorTelemetry(service);
 
-      const dangerousPathWithImportantInfoError: any = new Error(
+      const dangerousPathWithImportantInfoError = new Error(
         "dangerousPathWithImportantInfo",
       );
-      dangerousPathWithImportantInfoError.stack = settings.stack;
+      Reflect.set(dangerousPathWithImportantInfoError, "stack", settings.stack);
       mainWindow.onerror(
         settings.dangerousPathWithImportantInfo,
         "test.js",
@@ -1063,54 +1097,56 @@ suite("TelemetryService", () => {
       assert.strictEqual(errorStub.callCount, 1);
       // Test that important information remains but personal info does not
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.anonymizedNodeModuleAsarPath,
-        ),
+        testAppender
+          .text("callstack")
+          .indexOf(settings.anonymizedNodeModuleAsarPath),
         -1,
         "bare node_modules.asar path",
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.anonymizedNodeModulePath,
-        ),
+        testAppender
+          .text("callstack")
+          .indexOf(settings.anonymizedNodeModulePath),
         -1,
         "bare node_modules path",
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.importantInfo),
+        testAppender.text("msg").indexOf(settings.importantInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+        testAppender.text("msg").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+        testAppender.text("msg").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.importantInfo),
+        testAppender.text("callstack").indexOf(settings.importantInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+        testAppender.text("callstack").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+        testAppender.text("callstack").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.stack[4].replace(
-            settings.randomUserFile,
-            settings.anonymizedRandomUserFile,
+        testAppender
+          .text("callstack")
+          .indexOf(
+            settings.stack[4].replace(
+              settings.randomUserFile,
+              settings.anonymizedRandomUserFile,
+            ),
           ),
-        ),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.split("\n").length,
+        testAppender.text("callstack").split("\n").length,
         settings.stack.length,
       );
 
@@ -1122,7 +1158,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves Code file path with node modules",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1134,16 +1170,20 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const dangerousPathWithImportantInfoError: any = new Error(
+        const dangerousPathWithImportantInfoError = new Error(
           settings.dangerousPathWithImportantInfo,
         );
-        dangerousPathWithImportantInfoError.stack = settings.stack;
+        Reflect.set(
+          dangerousPathWithImportantInfoError,
+          "stack",
+          settings.stack,
+        );
 
         Errors.onUnexpectedError(dangerousPathWithImportantInfoError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         // All node_modules paths (bare and full) should preserve the node_modules/... suffix after redaction
-        const cs = testAppender.events[0].data.callstack;
+        const cs = testAppender.text("callstack");
         assert.notStrictEqual(
           cs.indexOf(settings.anonymizedNodeModuleAsarPath),
           -1,
@@ -1175,7 +1215,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves extension path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1187,78 +1227,82 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const dangerousPathWithImportantInfoError: any = new Error(
+        const dangerousPathWithImportantInfoError = new Error(
           settings.dangerousPathWithImportantInfo,
         );
-        dangerousPathWithImportantInfoError.stack = settings.stack;
+        Reflect.set(
+          dangerousPathWithImportantInfoError,
+          "stack",
+          settings.stack,
+        );
 
         Errors.onUnexpectedError(dangerousPathWithImportantInfoError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         // Verify user extension path is preserved but parent folder is redacted
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.extensionPathToRetain,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.extensionPathToRetain),
           -1,
           "User extension path should be retained",
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.anonymizedExtensionPath,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.anonymizedExtensionPath),
           -1,
           "User extension path should be anonymized with preserved extension name",
         );
         // Verify the username is removed
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("/Users/username/"),
+          testAppender.text("callstack").indexOf("/Users/username/"),
           -1,
           "Username should be redacted from extension path",
         );
 
         // Verify server-insiders extension path is preserved (multi-segment suffix like .vscode-server-insiders)
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.serverInsidersExtensionPathToRetain,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.serverInsidersExtensionPathToRetain),
           -1,
           "Server-insiders extension path should be retained",
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.anonymizedServerInsidersExtensionPath,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.anonymizedServerInsidersExtensionPath),
           -1,
           "Server-insiders extension path should be anonymized with preserved extension name",
         );
         // Verify the home directory is removed
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("/home/user/"),
+          testAppender.text("callstack").indexOf("/home/user/"),
           -1,
           "Home directory should be redacted from server-insiders extension path",
         );
 
         // Verify built-in extension path is preserved but app folder is redacted
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.builtinExtensionPathToRetain,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.builtinExtensionPathToRetain),
           -1,
           "Built-in extension path should be retained",
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.anonymizedBuiltinExtensionPath,
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf(settings.anonymizedBuiltinExtensionPath),
           -1,
           "Built-in extension path should be anonymized with preserved extension name",
         );
         // Verify the app path is removed
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            "/Applications/Visual Studio Code.app",
-          ),
+          testAppender
+            .text("callstack")
+            .indexOf("/Applications/Visual Studio Code.app"),
           -1,
           "App path should be redacted from built-in extension path",
         );
@@ -1273,7 +1317,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves Code file path when PIIPath is configured",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1286,50 +1330,56 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const dangerousPathWithImportantInfoError: any = new Error(
+        const dangerousPathWithImportantInfoError = new Error(
           settings.dangerousPathWithImportantInfo,
         );
-        dangerousPathWithImportantInfoError.stack = settings.stack;
+        Reflect.set(
+          dangerousPathWithImportantInfoError,
+          "stack",
+          settings.stack,
+        );
 
         // Test that important information remains but personal info does not
         Errors.onUnexpectedError(dangerousPathWithImportantInfoError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.notStrictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.importantInfo),
+          testAppender.text("msg").indexOf(settings.importantInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.importantInfo),
+          testAppender.text("callstack").indexOf(settings.importantInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -1343,7 +1393,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII but preserves Code file path when PIIPath is configured",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
       const settings = new ErrorTestingSettings();
@@ -1354,10 +1404,10 @@ suite("TelemetryService", () => {
       });
       const errorTelemetry = new ErrorTelemetry(service);
 
-      const dangerousPathWithImportantInfoError: any = new Error(
+      const dangerousPathWithImportantInfoError = new Error(
         "dangerousPathWithImportantInfo",
       );
-      dangerousPathWithImportantInfoError.stack = settings.stack;
+      Reflect.set(dangerousPathWithImportantInfoError, "stack", settings.stack);
       mainWindow.onerror(
         settings.dangerousPathWithImportantInfo,
         "test.js",
@@ -1370,40 +1420,42 @@ suite("TelemetryService", () => {
       assert.strictEqual(errorStub.callCount, 1);
       // Test that important information remains but personal info does not
       assert.notStrictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.importantInfo),
+        testAppender.text("msg").indexOf(settings.importantInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+        testAppender.text("msg").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+        testAppender.text("msg").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.importantInfo),
+        testAppender.text("callstack").indexOf(settings.importantInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+        testAppender.text("callstack").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+        testAppender.text("callstack").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.stack[4].replace(
-            settings.randomUserFile,
-            settings.anonymizedRandomUserFile,
+        testAppender
+          .text("callstack")
+          .indexOf(
+            settings.stack[4].replace(
+              settings.randomUserFile,
+              settings.anonymizedRandomUserFile,
+            ),
           ),
-        ),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.split("\n").length,
+        testAppender.text("callstack").split("\n").length,
         settings.stack.length,
       );
 
@@ -1415,7 +1467,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves Missing Model error message",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1427,8 +1479,8 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const missingModelError: any = new Error(settings.missingModelMessage);
-        missingModelError.stack = settings.stack;
+        const missingModelError = new Error(settings.missingModelMessage);
+        Reflect.set(missingModelError, "stack", settings.stack);
 
         // Test that no file information remains, but this particular
         // error message does (Received model events for missing model)
@@ -1436,42 +1488,42 @@ suite("TelemetryService", () => {
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.notStrictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.missingModelPrefix),
+          testAppender.text("msg").indexOf(settings.missingModelPrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.missingModelPrefix,
-          ),
+          testAppender.text("callstack").indexOf(settings.missingModelPrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -1485,7 +1537,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII but preserves Missing Model error message",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
       const settings = new ErrorTestingSettings();
@@ -1495,8 +1547,8 @@ suite("TelemetryService", () => {
       });
       const errorTelemetry = new ErrorTelemetry(service);
 
-      const missingModelError: any = new Error("missingModelMessage");
-      missingModelError.stack = settings.stack;
+      const missingModelError = new Error("missingModelMessage");
+      Reflect.set(missingModelError, "stack", settings.stack);
       mainWindow.onerror(
         settings.missingModelMessage,
         "test.js",
@@ -1510,42 +1562,42 @@ suite("TelemetryService", () => {
       // Test that no file information remains, but this particular
       // error message does (Received model events for missing model)
       assert.notStrictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.missingModelPrefix),
+        testAppender.text("msg").indexOf(settings.missingModelPrefix),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+        testAppender.text("msg").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+        testAppender.text("msg").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.missingModelPrefix,
-        ),
+        testAppender.text("callstack").indexOf(settings.missingModelPrefix),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+        testAppender.text("callstack").indexOf(settings.personalInfo),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+        testAppender.text("callstack").indexOf(settings.filePrefix),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(
-          settings.stack[4].replace(
-            settings.randomUserFile,
-            settings.anonymizedRandomUserFile,
+        testAppender
+          .text("callstack")
+          .indexOf(
+            settings.stack[4].replace(
+              settings.randomUserFile,
+              settings.anonymizedRandomUserFile,
+            ),
           ),
-        ),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.split("\n").length,
+        testAppender.text("callstack").split("\n").length,
         settings.stack.length,
       );
 
@@ -1557,7 +1609,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes PII but preserves No Such File error message",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1569,8 +1621,8 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const noSuchFileError: any = new Error(settings.noSuchFileMessage);
-        noSuchFileError.stack = settings.stack;
+        const noSuchFileError = new Error(settings.noSuchFileMessage);
+        Reflect.set(noSuchFileError, "stack", settings.stack);
 
         // Test that no file information remains, but this particular
         // error message does (ENOENT: no such file or directory)
@@ -1578,42 +1630,42 @@ suite("TelemetryService", () => {
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.notStrictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.noSuchFilePrefix),
+          testAppender.text("msg").indexOf(settings.noSuchFilePrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.noSuchFilePrefix,
-          ),
+          testAppender.text("callstack").indexOf(settings.noSuchFilePrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -1627,7 +1679,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes PII but preserves No Such File error message",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1641,8 +1693,8 @@ suite("TelemetryService", () => {
         });
         const errorTelemetry = new ErrorTelemetry(service);
 
-        const noSuchFileError: any = new Error("noSuchFileMessage");
-        noSuchFileError.stack = settings.stack;
+        const noSuchFileError = new Error("noSuchFileMessage");
+        Reflect.set(noSuchFileError, "stack", settings.stack);
         mainWindow.onerror(
           settings.noSuchFileMessage,
           "test.js",
@@ -1657,42 +1709,42 @@ suite("TelemetryService", () => {
         // error message does (ENOENT: no such file or directory)
         Errors.onUnexpectedError(noSuchFileError);
         assert.notStrictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.noSuchFilePrefix),
+          testAppender.text("msg").indexOf(settings.noSuchFilePrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.personalInfo),
+          testAppender.text("msg").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf(settings.filePrefix),
+          testAppender.text("msg").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.noSuchFilePrefix,
-          ),
+          testAppender.text("callstack").indexOf(settings.noSuchFilePrefix),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.personalInfo),
+          testAppender.text("callstack").indexOf(settings.personalInfo),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(settings.filePrefix),
+          testAppender.text("callstack").indexOf(settings.filePrefix),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            settings.stack[4].replace(
-              settings.randomUserFile,
-              settings.anonymizedRandomUserFile,
+          testAppender
+            .text("callstack")
+            .indexOf(
+              settings.stack[4].replace(
+                settings.randomUserFile,
+                settings.anonymizedRandomUserFile,
+              ),
             ),
-          ),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.split("\n").length,
+          testAppender.text("callstack").split("\n").length,
           settings.stack.length,
         );
 
@@ -1722,7 +1774,20 @@ suite("TelemetryService", () => {
 
   test("Telemetry Service checks with config service", function () {
     let telemetryLevel: string = TelemetryConfiguration.OFF;
-    const emitter = new Emitter<any>();
+    const configuration = new (class extends TestConfigurationService {
+      override getValue<T>(): T {
+        return telemetryLevel as T;
+      }
+    })();
+    function changeLevel(level: string) {
+      telemetryLevel = level;
+      configuration.onDidChangeConfigurationEmitter.fire({
+        source: ConfigurationTarget.USER,
+        affectedKeys: new Set([TELEMETRY_SETTING_ID]),
+        change: { keys: [TELEMETRY_SETTING_ID], overrides: [] },
+        affectsConfiguration: () => true,
+      });
+    }
 
     const testAppender = new TestTelemetryAppender();
     const service = new TelemetryService(
@@ -1730,27 +1795,19 @@ suite("TelemetryService", () => {
         appenders: [testAppender],
         sendErrorTelemetry: true,
       },
-      new (class extends TestConfigurationService {
-        override onDidChangeConfiguration = emitter.event;
-        override getValue<T>(): T {
-          return telemetryLevel as T;
-        }
-      })(),
+      configuration,
       TestProductService,
     );
 
     assert.strictEqual(service.telemetryLevel, TelemetryLevel.NONE);
 
-    telemetryLevel = TelemetryConfiguration.ON;
-    emitter.fire({ affectsConfiguration: () => true });
+    changeLevel(TelemetryConfiguration.ON);
     assert.strictEqual(service.telemetryLevel, TelemetryLevel.USAGE);
 
-    telemetryLevel = TelemetryConfiguration.ERROR;
-    emitter.fire({ affectsConfiguration: () => true });
+    changeLevel(TelemetryConfiguration.ERROR);
     assert.strictEqual(service.telemetryLevel, TelemetryLevel.ERROR);
 
-    telemetryLevel = "invalid";
-    emitter.fire({ affectsConfiguration: () => true });
+    changeLevel("invalid");
     service.publicLog("invalidTelemetryLevel");
     service.publicLogError("invalidTelemetryLevelError");
     assert.deepStrictEqual(
@@ -1769,7 +1826,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes Windows PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1791,7 +1848,7 @@ suite("TelemetryService", () => {
           `    at async qJe.openEditor (vscode-file://vscode-app/${windowsUserPath}${codePath}:698:56162)`,
         ];
 
-        const windowsError: any = new Error(
+        const windowsError = new Error(
           "The editor could not be opened because the file was not found.",
         );
         windowsError.stack = stack.join("\n");
@@ -1802,24 +1859,21 @@ suite("TelemetryService", () => {
         assert.strictEqual(testAppender.getEventsCount(), 1);
         // Verify PII (username and path) is removed
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("bpasero"),
+          testAppender.text("callstack").indexOf("bpasero"),
           -1,
         );
+        assert.strictEqual(testAppender.text("callstack").indexOf("Users"), -1);
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("Users"),
-          -1,
-        );
-        assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("c:/Users"),
+          testAppender.text("callstack").indexOf("c:/Users"),
           -1,
         );
         // Verify important code path is preserved
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(codePath),
+          testAppender.text("callstack").indexOf(codePath),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+          testAppender.text("callstack").indexOf("out/vs/workbench"),
           -1,
         );
 
@@ -1833,7 +1887,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes Windows PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
 
@@ -1852,7 +1906,7 @@ suite("TelemetryService", () => {
         `    at async qJe.S (vscode-file://vscode-app/${windowsUserPath}${codePath}:698:58520)`,
       ];
 
-      const windowsError: any = new Error(
+      const windowsError = new Error(
         "The editor could not be opened because the file was not found.",
       );
       windowsError.stack = stack.join("\n");
@@ -1868,25 +1922,19 @@ suite("TelemetryService", () => {
 
       assert.strictEqual(errorStub.callCount, 1);
       // Verify PII (username and path) is removed
+      assert.strictEqual(testAppender.text("callstack").indexOf("bpasero"), -1);
+      assert.strictEqual(testAppender.text("callstack").indexOf("Users"), -1);
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("bpasero"),
-        -1,
-      );
-      assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("Users"),
-        -1,
-      );
-      assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("c:/Users"),
+        testAppender.text("callstack").indexOf("c:/Users"),
         -1,
       );
       // Verify important code path is preserved
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(codePath),
+        testAppender.text("callstack").indexOf(codePath),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+        testAppender.text("callstack").indexOf("out/vs/workbench"),
         -1,
       );
 
@@ -1898,7 +1946,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes macOS PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -1920,7 +1968,7 @@ suite("TelemetryService", () => {
           `    at async JJe.openEditor (vscode-file://vscode-app/${macUserPath}${codePath}:698:56162)`,
         ];
 
-        const macError: any = new Error(
+        const macError = new Error(
           "The editor could not be opened because the file was not found.",
         );
         macError.stack = stack.join("\n");
@@ -1931,22 +1979,20 @@ suite("TelemetryService", () => {
         assert.strictEqual(testAppender.getEventsCount(), 1);
         // Verify PII (application path) is removed
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("Applications/Visual"),
+          testAppender.text("callstack").indexOf("Applications/Visual"),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf(
-            "Visual%20Studio%20Code",
-          ),
+          testAppender.text("callstack").indexOf("Visual%20Studio%20Code"),
           -1,
         );
         // Verify important code path is preserved
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(codePath),
+          testAppender.text("callstack").indexOf(codePath),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+          testAppender.text("callstack").indexOf("out/vs/workbench"),
           -1,
         );
 
@@ -1960,7 +2006,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes macOS PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
 
@@ -1979,7 +2025,7 @@ suite("TelemetryService", () => {
         `    at async JJe.S (vscode-file://vscode-app/${macUserPath}${codePath}:698:58520)`,
       ];
 
-      const macError: any = new Error(
+      const macError = new Error(
         "The editor could not be opened because the file was not found.",
       );
       macError.stack = stack.join("\n");
@@ -1996,20 +2042,20 @@ suite("TelemetryService", () => {
       assert.strictEqual(errorStub.callCount, 1);
       // Verify PII (application path) is removed
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("Applications/Visual"),
+        testAppender.text("callstack").indexOf("Applications/Visual"),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("Visual%20Studio%20Code"),
+        testAppender.text("callstack").indexOf("Visual%20Studio%20Code"),
         -1,
       );
       // Verify important code path is preserved
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(codePath),
+        testAppender.text("callstack").indexOf(codePath),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+        testAppender.text("callstack").indexOf("out/vs/workbench"),
         -1,
       );
 
@@ -2021,7 +2067,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry removes Linux PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -2044,7 +2090,7 @@ suite("TelemetryService", () => {
           `    at async mye.Eb (vscode-file://vscode-app/${linuxSystemPath}${codePath}:1313:12359)`,
         ];
 
-        const linuxError: any = new Error(
+        const linuxError = new Error(
           `Invalid fake file 'git:${linuxUserPath}index.js.git?{"path":"${linuxUserPath}index.js","ref":""}' (Canceled: Canceled)`,
         );
         linuxError.stack = stack.join("\n");
@@ -2054,33 +2100,30 @@ suite("TelemetryService", () => {
 
         assert.strictEqual(testAppender.getEventsCount(), 1);
         // Verify PII (username and home directory) is removed
+        assert.strictEqual(testAppender.text("msg").indexOf("parallels"), -1);
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf("parallels"),
+          testAppender.text("msg").indexOf("/home/parallels"),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf("/home/parallels"),
+          testAppender.text("msg").indexOf("GitDevelopment"),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.msg.indexOf("GitDevelopment"),
+          testAppender.text("callstack").indexOf("parallels"),
           -1,
         );
         assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("parallels"),
-          -1,
-        );
-        assert.strictEqual(
-          testAppender.events[0].data.callstack.indexOf("/home/parallels"),
+          testAppender.text("callstack").indexOf("/home/parallels"),
           -1,
         );
         // Verify important code path is preserved
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf(codePath),
+          testAppender.text("callstack").indexOf(codePath),
           -1,
         );
         assert.notStrictEqual(
-          testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+          testAppender.text("callstack").indexOf("out/vs/workbench"),
           -1,
         );
 
@@ -2094,7 +2137,7 @@ suite("TelemetryService", () => {
 
   test(
     "Uncaught Error Telemetry removes Linux PII but preserves code path",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const errorStub = sinon.stub();
       mainWindow.onerror = errorStub;
 
@@ -2114,7 +2157,7 @@ suite("TelemetryService", () => {
         `    at async axt.L (vscode-file://vscode-app/${linuxSystemPath}${codePath}:3830:9998)`,
       ];
 
-      const linuxError: any = new Error(
+      const linuxError = new Error(
         `Unable to read file 'git:${linuxUserPath}index.js.git'`,
       );
       linuxError.stack = stack.join("\n");
@@ -2130,33 +2173,30 @@ suite("TelemetryService", () => {
 
       assert.strictEqual(errorStub.callCount, 1);
       // Verify PII (username and home directory) is removed
+      assert.strictEqual(testAppender.text("msg").indexOf("parallels"), -1);
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf("parallels"),
+        testAppender.text("msg").indexOf("/home/parallels"),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf("/home/parallels"),
+        testAppender.text("msg").indexOf("GitDevelopment"),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.msg.indexOf("GitDevelopment"),
+        testAppender.text("callstack").indexOf("parallels"),
         -1,
       );
       assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("parallels"),
-        -1,
-      );
-      assert.strictEqual(
-        testAppender.events[0].data.callstack.indexOf("/home/parallels"),
+        testAppender.text("callstack").indexOf("/home/parallels"),
         -1,
       );
       // Verify important code path is preserved
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf(codePath),
+        testAppender.text("callstack").indexOf(codePath),
         -1,
       );
       assert.notStrictEqual(
-        testAppender.events[0].data.callstack.indexOf("out/vs/workbench"),
+        testAppender.text("callstack").indexOf("out/vs/workbench"),
         -1,
       );
 
@@ -2168,7 +2208,7 @@ suite("TelemetryService", () => {
 
   test(
     "Unexpected Error Telemetry strips web origin but preserves path in web stack traces when piiPaths includes origin",
-    sinonTestFn(function (this: any) {
+    sinonTestFn(function () {
       const origErrorHandler = Errors.errorHandler.getUnexpectedErrorHandler();
       Errors.setUnexpectedErrorHandler(() => {});
 
@@ -2189,14 +2229,14 @@ suite("TelemetryService", () => {
           `    at DedicatedWorkerGlobalScope.self.onmessage`,
         ];
 
-        const webError: any = new Error("Something failed");
+        const webError = new Error("Something failed");
         webError.stack = stack.join("\n");
 
         Errors.onUnexpectedError(webError);
         this.clock.tick(ErrorTelemetry.ERROR_FLUSH_TIMEOUT);
 
         assert.strictEqual(testAppender.getEventsCount(), 1);
-        const cs = testAppender.events[0].data.callstack;
+        const cs = testAppender.text("callstack");
         // Verify the web origin is stripped (not leaked as PII)
         assert.strictEqual(
           cs.indexOf(webOrigin),
