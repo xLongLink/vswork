@@ -13,7 +13,7 @@ import {
   IProductIconTheme,
 } from "@vswork/platform/theme/common/themeService.js";
 import { ConfigurationTarget } from "@vswork/platform/configuration/common/configuration.js";
-import { isBoolean, isString } from "@vswork/core/common/types.js";
+import { isBoolean, isObject, isString } from "@vswork/core/common/types.js";
 import {
   IconContribution,
   IconDefinition,
@@ -53,15 +53,15 @@ export enum ThemeSettings {
   SYSTEM_COLOR_THEME = "window.systemColorTheme",
 }
 
-export namespace ThemeSettingDefaults {
-  export const COLOR_THEME_DARK = "Dark 2026";
-  export const COLOR_THEME_LIGHT = "Light 2026";
-  export const COLOR_THEME_HC_DARK = "Default High Contrast";
-  export const COLOR_THEME_HC_LIGHT = "Default High Contrast Light";
+export const ThemeSettingDefaults = {
+  COLOR_THEME_DARK: "Dark 2026",
+  COLOR_THEME_LIGHT: "Light 2026",
+  COLOR_THEME_HC_DARK: "Default High Contrast",
+  COLOR_THEME_HC_LIGHT: "Default High Contrast Light",
 
-  export const FILE_ICON_THEME = "vs-seti";
-  export const PRODUCT_ICON_THEME = "Default";
-}
+  FILE_ICON_THEME: "vs-seti",
+  PRODUCT_ICON_THEME: "Default",
+};
 
 /**
  * Migrates legacy theme settings IDs to their current equivalents.
@@ -582,8 +582,14 @@ export interface ExtensionData {
   extensionIsBuiltin: boolean;
 }
 
-export namespace ExtensionData {
-  export function toJSONObject(d: ExtensionData | undefined): any {
+export function isThemeObject(
+  value: unknown,
+): value is Record<string, unknown> {
+  return isObject(value);
+}
+
+export const ExtensionData = {
+  toJSONObject(d: ExtensionData | undefined) {
     return (
       d && {
         _extensionId: d.extensionId,
@@ -592,10 +598,10 @@ export namespace ExtensionData {
         _extensionPublisher: d.extensionPublisher,
       }
     );
-  }
-  export function fromJSONObject(o: any): ExtensionData | undefined {
+  },
+  fromJSONObject(o: unknown): ExtensionData | undefined {
     if (
-      o &&
+      isThemeObject(o) &&
       isString(o._extensionId) &&
       isBoolean(o._extensionIsBuiltin) &&
       isString(o._extensionName) &&
@@ -609,20 +615,16 @@ export namespace ExtensionData {
       };
     }
     return undefined;
-  }
-  export function fromName(
-    publisher: string,
-    name: string,
-    isBuiltin = false,
-  ): ExtensionData {
+  },
+  fromName(publisher: string, name: string, isBuiltin = false): ExtensionData {
     return {
       extensionPublisher: publisher,
       extensionId: `${publisher}.${name}`,
       extensionName: name,
       extensionIsBuiltin: isBuiltin,
     };
-  }
-}
+  },
+};
 
 export interface IThemeExtensionPoint {
   id: string;

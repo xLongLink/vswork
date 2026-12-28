@@ -92,8 +92,9 @@ suite("WorkbenchSizeService", () => {
     const property = Registry.as<IConfigurationRegistry>(
       ConfigurationExtensions.Configuration,
     ).getConfigurationProperties()[SIZE_CUSTOMIZATIONS_SETTING];
+    const defaultValue: unknown = property.default;
     assert.deepStrictEqual(
-      { type: property.type, default: property.default, allOf: property.allOf },
+      { type: property.type, default: defaultValue, allOf: property.allOf },
       {
         type: "object",
         default: {},

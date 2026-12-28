@@ -441,41 +441,38 @@ suite("Themes - TokenStyleResolving", () => {
   });
 
   test("language", () => {
-    try {
-      const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
-      themeData.setCustomColors({ "editor.foreground": "#000000" });
-      themeData.setCustomSemanticTokenColors({
-        enabled: true,
-        rules: {
-          interface: "#fff000",
-          "interface:java": "#ff0000",
-          "interface.static": { bold: true },
-          "interface.static:typescript": { italic: true },
-        },
-      });
+    const themeData = ColorThemeData.createLoadedEmptyTheme("test", "test");
+    themeData.setCustomColors({ "editor.foreground": "#000000" });
+    themeData.setCustomSemanticTokenColors({
+      enabled: true,
+      rules: {
+        interface: "#fff000",
+        "interface:java": "#ff0000",
+        "interface.static": { bold: true },
+        "interface.static:typescript": { italic: true },
+      },
+    });
 
-      assertTokenStyles(
-        themeData,
-        { interface: ts("#ff0000", undefined) },
-        "java",
-      );
-      assertTokenStyles(
-        themeData,
-        { interface: ts("#fff000", undefined) },
-        "typescript",
-      );
-      assertTokenStyles(
-        themeData,
-        { "interface.static": ts("#ff0000", { bold: true }) },
-        "java",
-      );
-      assertTokenStyles(
-        themeData,
-        { "interface.static": ts("#fff000", { bold: true, italic: true }) },
-        "typescript",
-      );
-    } finally {
-    }
+    assertTokenStyles(
+      themeData,
+      { interface: ts("#ff0000", undefined) },
+      "java",
+    );
+    assertTokenStyles(
+      themeData,
+      { interface: ts("#fff000", undefined) },
+      "typescript",
+    );
+    assertTokenStyles(
+      themeData,
+      { "interface.static": ts("#ff0000", { bold: true }) },
+      "java",
+    );
+    assertTokenStyles(
+      themeData,
+      { "interface.static": ts("#fff000", { bold: true, italic: true }) },
+      "typescript",
+    );
   });
 
   test("language - scope resolving", () => {

@@ -10,6 +10,7 @@ import * as resources from "@vswork/core/common/resources.js";
 import * as Json from "@vswork/core/common/json.js";
 import {
   ExtensionData,
+  isThemeObject,
   IThemeExtensionPoint,
   IWorkbenchFileIconTheme,
 } from "../common/workbenchThemeService.js";
@@ -72,6 +73,7 @@ export class FileIconThemeData implements IWorkbenchFileIconTheme {
   }
 
   static fromExtensionTheme(
+    this: void,
     iconTheme: IThemeExtensionPoint,
     iconThemeLocation: URI,
     extensionData: ExtensionData,
@@ -132,20 +134,23 @@ export class FileIconThemeData implements IWorkbenchFileIconTheme {
       return undefined;
     }
     try {
-      const data = JSON.parse(input);
+      const data: unknown = JSON.parse(input);
+      if (!isThemeObject(data)) return undefined;
       const theme = new FileIconThemeData("", "", null);
       for (const key in data) {
         switch (key) {
           case "id":
           case "label":
-          case "description":
           case "settingsId":
           case "styleSheetContent":
+          case "description":
+            if (typeof data[key] === "string") theme[key] = data[key];
+            break;
+          case "watch":
           case "hasFileIcons":
           case "hidesExplorerArrows":
           case "hasFolderIcons":
-          case "watch":
-            (theme as any)[key] = data[key];
+            if (typeof data[key] === "boolean") theme[key] = data[key];
             break;
           case "location":
             // ignore, no longer restore
@@ -188,17 +193,17 @@ export class FileIconThemeData implements IWorkbenchFileIconTheme {
 interface IconDefinition {
   iconPath?: string;
   iconMaskPath?: string;
-  fontColor: string;
-  fontCharacter: string;
-  fontSize: string;
-  fontId: string;
+  fontColor?: string;
+  fontCharacter?: string;
+  fontSize?: string;
+  fontId?: string;
 }
 
 interface FontDefinition {
   id: string;
   weight: string;
   style: string;
-  size: string;
+  size?: string;
   src: { path: string; format: string }[];
 }
 
@@ -218,13 +223,42 @@ interface IconsAssociation {
 }
 
 interface IconThemeDocument extends IconsAssociation {
-  iconDefinitions: { [key: string]: IconDefinition };
-  fonts: FontDefinition[];
+  iconDefinitions?: { [key: string]: IconDefinition };
+  fonts?: FontDefinition[];
   light?: IconsAssociation;
   highContrast?: IconsAssociation;
   usesCurrentColor?: boolean;
   hidesExplorerArrows?: boolean;
   showLanguageModeIcons?: boolean;
+}
+
+function isIconThemeDocument(value: unknown): value is IconThemeDocument {
+  if (!isThemeObject(value)) return false;
+  const { iconDefinitions, fonts } = value;
+  if (
+    iconDefinitions !== undefined &&
+    (!isThemeObject(iconDefinitions) ||
+      !Object.values(iconDefinitions).every(isThemeObject))
+  )
+    return false;
+  return (
+    fonts === undefined ||
+    (Array.isArray(fonts) &&
+      fonts.every(
+        (font) =>
+          isThemeObject(font) &&
+          typeof font.id === "string" &&
+          typeof font.weight === "string" &&
+          typeof font.style === "string" &&
+          Array.isArray(font.src) &&
+          font.src.every(
+            (source) =>
+              isThemeObject(source) &&
+              typeof source.path === "string" &&
+              typeof source.format === "string",
+          ),
+      ))
+  );
 }
 
 export class FileIconThemeLoader {
@@ -257,7 +291,7 @@ export class FileIconThemeLoader {
   private loadIconThemeDocument(location: URI): Promise<IconThemeDocument> {
     return this.fileService.readExtensionResource(location).then((content) => {
       const errors: Json.ParseError[] = [];
-      const contentValue = Json.parse(content, errors);
+      const contentValue: unknown = Json.parse(content, errors);
       if (errors.length > 0) {
         return Promise.reject(
           new Error(
@@ -268,7 +302,7 @@ export class FileIconThemeLoader {
             ),
           ),
         );
-      } else if (Json.getNodeType(contentValue) !== "object") {
+      } else if (!isIconThemeDocument(contentValue)) {
         return Promise.reject(
           new Error(
             nls.localize(

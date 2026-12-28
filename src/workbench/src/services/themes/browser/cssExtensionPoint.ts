@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isStringArray } from "@vswork/core/common/types.js";
+import { isThemeObject } from "../common/workbenchThemeService.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   ExtensionsRegistry,
@@ -411,7 +413,17 @@ export class CSSExtensionPoint {
       return undefined;
     }
     try {
-      return JSON.parse(raw);
+      const entry: unknown = JSON.parse(raw);
+      if (
+        isThemeObject(entry) &&
+        typeof entry.extensionId === "string" &&
+        isStringArray(entry.cssLocations)
+      )
+        return {
+          extensionId: entry.extensionId,
+          cssLocations: entry.cssLocations,
+        };
+      return undefined;
     } catch {
       return undefined;
     }

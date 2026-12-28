@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { asPromise } from "@vswork/core/common/async.js";
+import { isThemeObject } from "../../../../src/services/themes/common/workbenchThemeService.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { IconLabel } from "@vswork/core/browser/ui/iconLabel/iconLabel.js";
@@ -29,6 +30,56 @@ declare const __readFileInTests: (path: string) => Promise<string>;
 
 suite("FileIconThemeData", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+  function isMapping(value: unknown): value is Record<string, string> {
+    return (
+      isThemeObject(value) &&
+      Object.values(value).every((id) => typeof id === "string")
+    );
+  }
+
+  function isIconMap(
+    value: unknown,
+  ): value is Record<string, { iconPath: string; iconMaskPath?: string }> {
+    return (
+      isThemeObject(value) &&
+      Object.values(value).every(
+        (icon) =>
+          isThemeObject(icon) &&
+          typeof icon.iconPath === "string" &&
+          (icon.iconMaskPath === undefined ||
+            typeof icon.iconMaskPath === "string"),
+      )
+    );
+  }
+
+  async function readModernTheme(location: URI) {
+    const document: unknown = JSON.parse(
+      await __readFileInTests(location.fsPath),
+    );
+    assert.ok(isThemeObject(document));
+    const {
+      iconDefinitions,
+      fileExtensions,
+      fileNames,
+      languageIds,
+      usesCurrentColor,
+    } = document;
+    assert.ok(isIconMap(iconDefinitions));
+    assert.ok(
+      isMapping(fileExtensions) &&
+        isMapping(fileNames) &&
+        isMapping(languageIds),
+    );
+    return {
+      ...document,
+      iconDefinitions,
+      fileExtensions,
+      fileNames,
+      languageIds,
+      usesCurrentColor,
+    };
+  }
 
   async function loadTheme(
     usesCurrentColor?: boolean,
@@ -117,20 +168,13 @@ suite("FileIconThemeData", () => {
       FileAccess.asFileUri(""),
       "../src/extensions/theme-modern-icons/fileicons",
     );
-    interface ModernIconTheme {
-      readonly fileExtensions: Record<string, string>;
-      readonly iconDefinitions: Record<
-        string,
-        { iconPath: string; iconMaskPath?: string }
-      >;
-      readonly languageIds: Record<string, string>;
-      readonly usesCurrentColor?: boolean;
-    }
-    const readTheme = async (name: string): Promise<ModernIconTheme> =>
-      JSON.parse(await __readFileInTests(URI.joinPath(directory, name).fsPath));
     const [monochrome, color] = await Promise.all([
-      readTheme("vscode-modern-icons-icon-theme.json"),
-      readTheme("vscode-modern-color-icons-icon-theme.json"),
+      readModernTheme(
+        URI.joinPath(directory, "vscode-modern-icons-icon-theme.json"),
+      ),
+      readModernTheme(
+        URI.joinPath(directory, "vscode-modern-color-icons-icon-theme.json"),
+      ),
     ]);
     const {
       iconDefinitions: monochromeIcons,
@@ -280,14 +324,8 @@ suite("FileIconThemeData", () => {
       FileAccess.asFileUri(""),
       "../src/extensions/theme-modern-icons/fileicons",
     );
-    interface ModernIconTheme {
-      readonly iconDefinitions: Record<string, { iconPath: string }>;
-    }
-    const colorTheme: ModernIconTheme = JSON.parse(
-      await __readFileInTests(
-        URI.joinPath(directory, "vscode-modern-color-icons-icon-theme.json")
-          .fsPath,
-      ),
+    const colorTheme = await readModernTheme(
+      URI.joinPath(directory, "vscode-modern-color-icons-icon-theme.json"),
     );
     const iconPaths = new Set(
       Object.values(colorTheme.iconDefinitions).map(({ iconPath }) => iconPath),
@@ -751,13 +789,7 @@ suite("FileIconThemeData", () => {
       directory,
       "vscode-modern-color-icons-icon-theme.json",
     );
-    const document: {
-      fileNames: Record<string, string>;
-      iconDefinitions: Record<
-        string,
-        { iconPath: string; iconMaskPath?: string }
-      >;
-    } = JSON.parse(await __readFileInTests(location.fsPath));
+    const document = await readModernTheme(location);
     const { container, label } = await renderTheme(
       document,
       undefined,
@@ -898,11 +930,7 @@ suite("FileIconThemeData", () => {
       directory,
       "vscode-modern-color-icons-icon-theme.json",
     );
-    const document: {
-      fileExtensions: Record<string, string>;
-      languageIds: Record<string, string>;
-      iconDefinitions: Record<string, { iconPath: string }>;
-    } = JSON.parse(await __readFileInTests(location.fsPath));
+    const document = await readModernTheme(location);
     const { container, label } = await renderTheme(
       document,
       undefined,

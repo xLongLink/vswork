@@ -10,6 +10,7 @@ import * as resources from "@vswork/core/common/resources.js";
 import * as Json from "@vswork/core/common/json.js";
 import {
   ExtensionData,
+  isThemeObject,
   IThemeExtensionPoint,
   IWorkbenchProductIconTheme,
   ThemeSettingDefaults,
@@ -20,7 +21,7 @@ import {
   StorageScope,
   StorageTarget,
 } from "@vswork/platform/storage/common/storage.js";
-import { isObject, isString } from "@vswork/core/common/types.js";
+import { isString } from "@vswork/core/common/types.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
   IconDefinition,
@@ -111,6 +112,7 @@ export class ProductIconThemeData implements IWorkbenchProductIconTheme {
   }
 
   static fromExtensionTheme(
+    this: void,
     iconTheme: IThemeExtensionPoint,
     iconThemeLocation: URI,
     extensionData: ExtensionData,
@@ -166,17 +168,20 @@ export class ProductIconThemeData implements IWorkbenchProductIconTheme {
       return undefined;
     }
     try {
-      const data = JSON.parse(input);
+      const data: unknown = JSON.parse(input);
+      if (!isThemeObject(data)) return undefined;
       const theme = new ProductIconThemeData("", "", "");
       for (const key in data) {
         switch (key) {
           case "id":
           case "label":
-          case "description":
           case "settingsId":
           case "styleSheetContent":
+          case "description":
+            if (typeof data[key] === "string") theme[key] = data[key];
+            break;
           case "watch":
-            (theme as any)[key] = data[key];
+            if (typeof data[key] === "boolean") theme[key] = data[key];
             break;
           case "location":
             // ignore, no longer restore
@@ -189,9 +194,13 @@ export class ProductIconThemeData implements IWorkbenchProductIconTheme {
         }
       }
       const { iconDefinitions, iconFontDefinitions } = data;
-      if (Array.isArray(iconDefinitions) && isObject(iconFontDefinitions)) {
+      if (
+        Array.isArray(iconDefinitions) &&
+        isThemeObject(iconFontDefinitions)
+      ) {
         const restoredIconDefinitions = new Map<string, IconDefinition>();
         for (const entry of iconDefinitions) {
+          if (!isThemeObject(entry)) continue;
           const { id, fontCharacter, fontId } = entry;
           if (isString(id) && isString(fontCharacter)) {
             if (isString(fontId)) {
@@ -219,7 +228,7 @@ export class ProductIconThemeData implements IWorkbenchProductIconTheme {
 
   toStorage(storageService: IStorageService) {
     const iconDefinitions = [];
-    const iconFontDefinitions: { [id: string]: IconFontDefinition } = {};
+    const iconFontDefinitions: Record<string, unknown> = {};
     for (const entry of this.iconThemeDocument.iconDefinitions.entries()) {
       const font = entry[1].font;
       iconDefinitions.push({
@@ -264,7 +273,7 @@ function _loadProductIconThemeDocument(
 ): Promise<ProductIconThemeDocument> {
   return fileService.readExtensionResource(location).then((content) => {
     const parseErrors: Json.ParseError[] = [];
-    const contentValue = Json.parse(content, parseErrors);
+    const contentValue: unknown = Json.parse(content, parseErrors);
     if (parseErrors.length > 0) {
       return Promise.reject(
         new Error(
@@ -275,7 +284,7 @@ function _loadProductIconThemeDocument(
           ),
         ),
       );
-    } else if (Json.getNodeType(contentValue) !== "object") {
+    } else if (!isThemeObject(contentValue)) {
       return Promise.reject(
         new Error(
           nls.localize(
@@ -285,7 +294,7 @@ function _loadProductIconThemeDocument(
         ),
       );
     } else if (
-      !contentValue.iconDefinitions ||
+      !isThemeObject(contentValue.iconDefinitions) ||
       !Array.isArray(contentValue.fonts) ||
       !contentValue.fonts.length
     ) {
@@ -302,7 +311,9 @@ function _loadProductIconThemeDocument(
     const iconThemeDocumentLocationDirname = resources.dirname(location);
 
     const sanitizedFonts: Map<string, IconFontDefinition> = new Map();
-    for (const font of contentValue.fonts) {
+    const fonts: unknown[] = contentValue.fonts;
+    for (const entry of fonts) {
+      const font = isThemeObject(entry) ? entry : {};
       const fontId = font.id;
       if (isString(fontId) && fontId.match(fontIdRegex)) {
         let fontWeight = undefined;
@@ -313,7 +324,7 @@ function _loadProductIconThemeDocument(
             nls.localize(
               "error.fontWeight",
               "Invalid font weight in font '{0}'. Ignoring setting.",
-              font.id,
+              fontId,
             ),
           );
         }
@@ -326,7 +337,7 @@ function _loadProductIconThemeDocument(
             nls.localize(
               "error.fontStyle",
               "Invalid font style in font '{0}'. Ignoring setting.",
-              font.id,
+              fontId,
             ),
           );
         }
@@ -335,6 +346,7 @@ function _loadProductIconThemeDocument(
         if (Array.isArray(font.src)) {
           for (const s of font.src) {
             if (
+              isThemeObject(s) &&
               isString(s.path) &&
               isString(s.format) &&
               s.format.match(fontFormatRegex)
@@ -352,7 +364,7 @@ function _loadProductIconThemeDocument(
                 nls.localize(
                   "error.fontSrc",
                   "Invalid font source in font '{0}'. Ignoring source.",
-                  font.id,
+                  fontId,
                 ),
               );
             }
@@ -369,7 +381,7 @@ function _loadProductIconThemeDocument(
             nls.localize(
               "error.noFontSrc",
               "No valid font source in font '{0}'. Ignoring font definition.",
-              font.id,
+              fontId,
             ),
           );
         }
@@ -378,7 +390,7 @@ function _loadProductIconThemeDocument(
           nls.localize(
             "error.fontId",
             "Missing or invalid font id '{0}'. Skipping font definition.",
-            font.id,
+            String(fontId),
           ),
         );
       }
@@ -386,15 +398,20 @@ function _loadProductIconThemeDocument(
 
     const iconDefinitions = new Map<string, IconDefinition>();
 
-    const primaryFontId = contentValue.fonts[0].id as string;
+    const primaryFontId = isThemeObject(fonts[0]) ? fonts[0].id : undefined;
 
     for (const iconId in contentValue.iconDefinitions) {
       const definition = contentValue.iconDefinitions[iconId];
-      if (isString(definition.fontCharacter)) {
+      if (isThemeObject(definition) && isString(definition.fontCharacter)) {
         const fontId = definition.fontId ?? primaryFontId;
-        const fontDefinition = sanitizedFonts.get(fontId);
+        const fontDefinition = isString(fontId)
+          ? sanitizedFonts.get(fontId)
+          : undefined;
         if (fontDefinition) {
-          const font = { id: `pi-${fontId}`, definition: fontDefinition };
+          const font = {
+            id: `pi-${String(fontId)}`,
+            definition: fontDefinition,
+          };
           iconDefinitions.set(iconId, {
             fontCharacter: definition.fontCharacter,
             font,
