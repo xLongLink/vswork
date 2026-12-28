@@ -160,8 +160,8 @@ export class GitHubPullRequestPollingContribution
     );
 
     this._sessionsManagementService.onDidChangeSessions(
-      this._onDidChangeSessions,
-      this,
+      (event) => this._onDidChangeSessions(event),
+      undefined,
       this._store,
     );
     this._onDidChangeSessions({

@@ -45,7 +45,7 @@ suite("Mobile configuration defaults", () => {
   test("entry-owned composer defaults reject experiment reassignment but still allow explicit user choices", async () => {
     const logService = new NullLogService();
     const before = keys.map(
-      (key) => registry.getConfigurationProperties()[key].default,
+      (key): unknown => registry.getConfigurationProperties()[key].default,
     );
     registry.registerDefaultConfigurations([mobileConfigurationDefaults]);
     let contribution: ConfigurationDefaultOverridesContribution | undefined;
@@ -130,7 +130,9 @@ suite("Mobile configuration defaults", () => {
       registry.deregisterDefaultConfigurations([mobileConfigurationDefaults]);
     }
     assert.deepStrictEqual(
-      keys.map((key) => registry.getConfigurationProperties()[key].default),
+      keys.map(
+        (key): unknown => registry.getConfigurationProperties()[key].default,
+      ),
       before,
     );
   });

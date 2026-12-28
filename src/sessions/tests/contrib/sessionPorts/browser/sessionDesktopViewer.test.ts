@@ -82,7 +82,7 @@ suite("SessionDesktopViewer", () => {
     rfb: () => TestRfb | undefined;
   } {
     const states: SessionDesktopViewerState[] = [];
-    let rfb: TestRfb | undefined;
+    const connection: { rfb?: TestRfb } = {};
     const viewer = store.add(
       new SessionDesktopViewer(
         document.createElement("div"),
@@ -101,14 +101,14 @@ suite("SessionDesktopViewer", () => {
                     options: RfbOptions,
                   ) {
                     super(container, url, options);
-                    rfb = this;
+                    connection.rfb = this;
                   }
                 },
             ),
         },
       ),
     );
-    return { viewer, states, rfb: () => rfb };
+    return { viewer, states, rfb: () => connection.rfb };
   }
 
   test("opens a binary WebSocket to the forwarded HTTPS address in read-only mode", async () => {

@@ -251,7 +251,7 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
     );
 
     this._register(
-      addDisposableGenericMouseDownListener(this.overlay, (e) => {
+      addDisposableGenericMouseDownListener(this.overlay, (e: Event) => {
         if (e.target === this.overlay) {
           e.preventDefault();
           e.stopPropagation();

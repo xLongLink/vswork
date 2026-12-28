@@ -1023,7 +1023,14 @@ suite("SessionChangesEditorInput", () => {
           return this.activeSessionUncommittedChangesCountObs;
         }
         override getSessionResource(resource: URI): URI | undefined {
-          return URI.parse(JSON.parse(resource.query).sessionResource);
+          const query: unknown = JSON.parse(resource.query);
+          assert.ok(
+            query &&
+              typeof query === "object" &&
+              "sessionResource" in query &&
+              typeof query.sessionResource === "string",
+          );
+          return URI.parse(query.sessionResource);
         }
         override getChatResource(): URI | undefined {
           return undefined;
@@ -1058,6 +1065,11 @@ suite("SessionChangesEditorInput", () => {
       dispose() {},
     });
 
+    const names = new Map<MultiDiffEditorViewModel, string>();
+    const shownName = () => {
+      const model = shownViewModel.get();
+      return model ? names.get(model) : "undefined";
+    };
     const disposedViewModels: string[] = [];
     const viewModelRequests = new Map<
       string,
@@ -1083,10 +1095,8 @@ suite("SessionChangesEditorInput", () => {
       const viewModel = new (class extends mock<MultiDiffEditorViewModel>() {
         override readonly isLoading = observableValue("isLoading", false);
         override readonly items = items;
-        override toString() {
-          return name;
-        }
       })();
+      names.set(viewModel, name);
       const input = disposables.add(
         instantiationService.createInstance(
           SessionChangesEditorInput,
@@ -1196,7 +1206,7 @@ suite("SessionChangesEditorInput", () => {
         ".changes-picker-summary",
       );
       return {
-        shown: String(shownViewModel.get()),
+        shown: shownName(),
         placeholderHidden: !!parent.querySelector(
           ".session-changes-editor-body.changes-loading",
         ),
@@ -1244,7 +1254,7 @@ suite("SessionChangesEditorInput", () => {
       sessionLoading,
       summary,
       changes,
-      shownViewModel,
+      shownName,
       disposedViewModels,
       createInput,
       whenRequested,
@@ -1263,7 +1273,7 @@ suite("SessionChangesEditorInput", () => {
           activeSession,
           changesLoading,
           summary,
-          shownViewModel,
+          shownName,
           disposedViewModels,
           createInput,
           settleViewModel,
@@ -1350,7 +1360,7 @@ suite("SessionChangesEditorInput", () => {
             loaded,
             whileReloading,
             afterClear: {
-              shown: String(shownViewModel.get()),
+              shown: shownName(),
               disposed: disposedViewModels,
             },
           },

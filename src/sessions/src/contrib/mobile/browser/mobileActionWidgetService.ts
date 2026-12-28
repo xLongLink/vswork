@@ -190,7 +190,7 @@ export class MobileActionWidgetService
         ? ariaLabel
         : (ariaLabel?.get() ??
           localize("mobileActionWidget.title", "Options")));
-    const onFilter = delegate.onFilter;
+    const onFilter = delegate.onFilter?.bind(delegate);
     const search =
       onFilter && listOptions?.showFilter
         ? {

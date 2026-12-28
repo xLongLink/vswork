@@ -95,10 +95,10 @@ suite("MobileMultiDiffView", () => {
     assert.ok(virtualContent, "virtual content should exist");
 
     let appendChildCount = 0;
-    const originalAppendChild = virtualContent.appendChild;
+    const originalAppendChild = virtualContent.appendChild.bind(virtualContent);
     virtualContent.appendChild = function <T extends Node>(node: T): T {
       appendChildCount++;
-      return originalAppendChild.call(this, node) as T;
+      return originalAppendChild(node);
     };
     store.add(
       toDisposable(() => {
@@ -148,7 +148,7 @@ suite("MobileMultiDiffView", () => {
     view.dispose();
   });
 
-  test("uses a larger tappable file header to expand and collapse sections", async () => {
+  test("uses a larger tappable file header to expand and collapse sections", () => {
     const originalURI = URI.parse("inmemory://original/src/toggle.ts");
     const modifiedURI = URI.parse("inmemory://modified/src/toggle.ts");
     const files = new Map<string, string>([

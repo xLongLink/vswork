@@ -145,12 +145,14 @@ export class MobileQuickInputService extends QuickInputService {
           items.length > 8
             ? {
                 placeholder: localize("mobileQuickInput.search", "Search"),
-                loadItems: async (query) => {
+                loadItems: (query) => {
                   const q = query.toLowerCase();
-                  return items.filter(
-                    (item) =>
-                      item.label.toLowerCase().includes(q) ||
-                      item.description?.toLowerCase().includes(q),
+                  return Promise.resolve(
+                    items.filter(
+                      (item) =>
+                        item.label.toLowerCase().includes(q) ||
+                        item.description?.toLowerCase().includes(q),
+                    ),
                   );
                 },
               }

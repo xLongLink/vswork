@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import {
   CancellationToken,
@@ -124,15 +125,19 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
           )[0])
         : extension;
     if (!resolved) {
-      throw new Error(`Extension not found. ${extension}`);
+      throw new Error(
+        `Extension not found. ${typeof extension === "string" ? extension : extension.identifier.id}`,
+      );
     }
     this.host.openExtensionPage(resolved, options);
   }
 
-  async openSearch(searchValue: string): Promise<void> {
+  openSearch(searchValue: string): Promise<void> {
     // The page searches the categories of extensions like the Extensions view does, which the Marketplace filters without
     // the `@`, while it filters their publishers in the same way.
-    this.host.search(searchValue.replace(/@category:/g, "category:"));
+    return asPromise(() =>
+      this.host.search(searchValue.replace(/@category:/g, "category:")),
+    );
   }
 
   install(

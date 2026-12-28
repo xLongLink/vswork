@@ -422,40 +422,33 @@ export class GitHubFileSystemProvider
     return Disposable.None;
   }
 
-  async writeFile(
+  private rejectWrite(): Promise<never> {
+    return Promise.reject(
+      createFileSystemProviderError(
+        "Operation not supported",
+        FileSystemProviderErrorCode.NoPermissions,
+      ),
+    );
+  }
+
+  writeFile(
     _resource: URI,
     _content: Uint8Array,
     _opts: IFileWriteOptions,
   ): Promise<void> {
-    throw createFileSystemProviderError(
-      "Operation not supported",
-      FileSystemProviderErrorCode.NoPermissions,
-    );
+    return this.rejectWrite();
   }
 
-  async mkdir(_resource: URI): Promise<void> {
-    throw createFileSystemProviderError(
-      "Operation not supported",
-      FileSystemProviderErrorCode.NoPermissions,
-    );
+  mkdir(_resource: URI): Promise<void> {
+    return this.rejectWrite();
   }
 
-  async delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
-    throw createFileSystemProviderError(
-      "Operation not supported",
-      FileSystemProviderErrorCode.NoPermissions,
-    );
+  delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
+    return this.rejectWrite();
   }
 
-  async rename(
-    _from: URI,
-    _to: URI,
-    _opts: IFileOverwriteOptions,
-  ): Promise<void> {
-    throw createFileSystemProviderError(
-      "Operation not supported",
-      FileSystemProviderErrorCode.NoPermissions,
-    );
+  rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+    return this.rejectWrite();
   }
 
   // --- Cache management

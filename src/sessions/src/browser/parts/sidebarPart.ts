@@ -5,6 +5,7 @@
 
 import "@vswork/workbench/browser/parts/sidebar/media/sidebarpart.css";
 import "./media/sidebarPart.css";
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   IWorkbenchLayoutService,
   Parts,
@@ -397,10 +398,12 @@ export class SidebarPart extends AbstractPaneCompositePart {
     return CompositeBarPosition.TITLE;
   }
 
-  async focusActivityBar(): Promise<void> {
-    if (this.shouldShowCompositeBar()) {
-      this.focusCompositeBar();
-    }
+  focusActivityBar(): Promise<void> {
+    return asPromise(() => {
+      if (this.shouldShowCompositeBar()) {
+        this.focusCompositeBar();
+      }
+    });
   }
 
   toJSON(): object {

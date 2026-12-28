@@ -79,6 +79,15 @@ import { IChatViewFactory } from "@vswork/workbench/contrib/sessions/browser/cha
 import { stubSessionsHostLayout } from "./sessionsHostLayoutTestUtils.js";
 import { ISessionPaneContent } from "@vswork/workbench/services/sessions/common/sessionPane.js";
 
+function createViewStub<T extends object>(
+  type: { new (...args: never[]): T; readonly prototype: T },
+  fields: object,
+): T {
+  const view: unknown = Object.create(type.prototype);
+  assert.ok(view instanceof type);
+  return Object.assign(view, fields);
+}
+
 suite("Sessions - Session View", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -384,15 +393,16 @@ suite("Sessions - Session View", () => {
       createSessionViewTestServices(disposables);
     const events: string[] = [];
     // The services of the view's own scope, which what it shows is created with
-    const createChild = instantiationService.createChild;
+    const createChild =
+      instantiationService.createChild.bind(instantiationService);
     instantiationService.createChild = (
       ...args: Parameters<typeof createChild>
     ) => {
-      const child = createChild.apply(instantiationService, args);
-      const disposeChild = child.dispose;
+      const child = createChild(...args);
+      const disposeChild = child.dispose.bind(child);
       child.dispose = () => {
         events.push("dispose services");
-        disposeChild.apply(child);
+        disposeChild();
       };
       return child;
     };
@@ -402,10 +412,10 @@ suite("Sessions - Session View", () => {
     view.openPane(testPaneOf(createTestActiveSession("a")), {});
     // What the chat group of the session shows
     const composer = chatViews.find((chatView) => !chatView.disposed)!;
-    const disposeComposer = composer.dispose;
+    const disposeComposer = composer.dispose.bind(composer);
     composer.dispose = () => {
       events.push("dispose composer");
-      disposeComposer.apply(composer);
+      disposeComposer();
     };
 
     view.dispose();
@@ -433,27 +443,20 @@ suite("Sessions - Session View", () => {
     );
     const missingPicker = disposables.add(new TestNewSessionView());
     const currentView = { value: undefined as AbstractChatView | undefined };
-    const group: ChatGroupView = Object.assign(
-      Object.create(ChatGroupView.prototype),
-      { _currentView: currentView },
-    );
-    const groups: ChatGroupsView = Object.assign(
-      Object.create(ChatGroupsView.prototype),
-      { _activeGroup: { view: group } },
-    );
+    const group = createViewStub(ChatGroupView, { _currentView: currentView });
+    const groups = createViewStub(ChatGroupsView, {
+      _activeGroup: { view: group },
+    });
     const standalone = observableValue<AbstractChatView | undefined>(
       "standalone",
       undefined,
     );
-    const sessionView: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _standaloneView: standalone,
-        _preparationView: constObservable(undefined),
-        _groupsView: groups,
-      },
-    );
+    const sessionView = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _standaloneView: standalone,
+      _preparationView: constObservable(undefined),
+      _groupsView: groups,
+    });
     const results = [sessionView.selectWorkspace(folder, options)];
     currentView.value = missingPicker;
     results.push(sessionView.selectWorkspace(folder, options));
@@ -476,22 +479,19 @@ suite("Sessions - Session View", () => {
 
   test("a selection for the new chat the user saw is neither read nor made while the view is hidden, such as behind a custom view", () => {
     const selected: string[] = [];
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _isPartVisible: true,
-        _isLeafVisible: true,
-        _standaloneView: { get: () => undefined },
-        _preparationView: constObservable(undefined),
-        _groupsView: {
-          getWorkspaceSelectionId: () => 7,
-          selectWorkspace: (folder: URI) => {
-            selected.push(folder.path);
-            return "applied";
-          },
+    const view = createViewStub(SessionView, {
+      _isPartVisible: true,
+      _isLeafVisible: true,
+      _standaloneView: { get: () => undefined },
+      _preparationView: constObservable(undefined),
+      _groupsView: {
+        getWorkspaceSelectionId: () => 7,
+        selectWorkspace: (folder: URI) => {
+          selected.push(folder.path);
+          return "applied";
         },
       },
-    );
+    });
     const folder = URI.file("/work/new");
     const read = () => ({
       id: view.getWorkspaceSelectionId(),
@@ -514,21 +514,18 @@ suite("Sessions - Session View", () => {
   test("forwards effective visibility (part and grid leaf) to the hosted chat view", () => {
     const forwarded: boolean[] = [];
     // Created from the prototype so the internal visibility helpers are present.
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _isPartVisible: true,
-        _isLeafVisible: true,
-        _isVisibleObs: observableValue("visible", true),
-        _lastLayout: undefined,
-        _groupsView: {
-          setSessionVisible: (visible: boolean) => forwarded.push(visible),
-        },
-        _standaloneView: { get: () => undefined },
-        _preparationView: constObservable(undefined),
+    const view = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _isPartVisible: true,
+      _isLeafVisible: true,
+      _isVisibleObs: observableValue("visible", true),
+      _lastLayout: undefined,
+      _groupsView: {
+        setSessionVisible: (visible: boolean) => forwarded.push(visible),
       },
-    );
+      _standaloneView: { get: () => undefined },
+      _preparationView: constObservable(undefined),
+    });
 
     // A sibling session is maximized, hiding this leaf.
     view.setVisible(false);
@@ -1022,23 +1019,20 @@ suite("Sessions - Session View", () => {
   test("exposes active state to shared editor tab presentation", () => {
     const element = document.createElement("div");
     element.classList.add("modern-ui-editor-tab-group");
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _isActive: true,
-        element,
-        themeService: {
-          getColorTheme: () => ({
-            getColor: () => undefined,
-            defines: () => false,
-          }),
-        },
-        _groupsView: { setSessionActive: () => {} },
-        _standaloneView: { get: () => undefined },
-        _preparationView: constObservable(undefined),
+    const view = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _isActive: true,
+      element,
+      themeService: {
+        getColorTheme: () => ({
+          getColor: () => undefined,
+          defines: () => false,
+        }),
       },
-    );
+      _groupsView: { setSessionActive: () => {} },
+      _standaloneView: { get: () => undefined },
+      _preparationView: constObservable(undefined),
+    });
 
     view.setActive(false);
     const inactiveClassName = element.className;
@@ -1061,23 +1055,20 @@ suite("Sessions - Session View", () => {
     const element = document.createElement("div");
     const centeredContentContainer = document.createElement("div");
     const groupsLayout: number[] = [];
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _onDidChange: disposables.add(new Emitter<IViewSize | undefined>()),
-        element,
-        _isPartVisible: true,
-        _isLeafVisible: true,
-        _centeredContentContainer: centeredContentContainer,
-        _header: { visible: true, height: 35 },
-        _groupsView: {
-          layout: (...dimensions: number[]) => groupsLayout.push(...dimensions),
-        },
-        _standaloneView: { get: () => undefined },
-        _preparationView: constObservable(undefined),
+    const view = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _onDidChange: disposables.add(new Emitter<IViewSize | undefined>()),
+      element,
+      _isPartVisible: true,
+      _isLeafVisible: true,
+      _centeredContentContainer: centeredContentContainer,
+      _header: { visible: true, height: 35 },
+      _groupsView: {
+        layout: (...dimensions: number[]) => groupsLayout.push(...dimensions),
       },
-    );
+      _standaloneView: { get: () => undefined },
+      _preparationView: constObservable(undefined),
+    });
 
     view.layout(1200, 800, 10, 20);
 
@@ -1104,26 +1095,23 @@ suite("Sessions - Session View", () => {
     const element = document.createElement("div");
     const centeredContentContainer = document.createElement("div");
     const onDidChange = disposables.add(new Emitter<IViewSize | undefined>());
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _onDidChange: onDidChange,
-        onDidChange: onDidChange.event,
-        element,
-        _isPartVisible: true,
-        _isLeafVisible: true,
-        _isVisibleObs: observableValue("visible", true),
-        _centeredContentContainer: centeredContentContainer,
-        _header: header,
-        _groupsView: {
-          layout: (...dimensions: number[]) => layouts.push(dimensions),
-          setSessionVisible: () => {},
-        },
-        _standaloneView: { get: () => undefined },
-        _preparationView: constObservable(undefined),
+    const view = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _onDidChange: onDidChange,
+      onDidChange: onDidChange.event,
+      element,
+      _isPartVisible: true,
+      _isLeafVisible: true,
+      _isVisibleObs: observableValue("visible", true),
+      _centeredContentContainer: centeredContentContainer,
+      _header: header,
+      _groupsView: {
+        layout: (...dimensions: number[]) => layouts.push(dimensions),
+        setSessionVisible: () => {},
       },
-    );
+      _standaloneView: { get: () => undefined },
+      _preparationView: constObservable(undefined),
+    });
     // The session grid re-reads the minimum height, which includes the header, when the view reports a constraint change.
     const minimumHeights = [view.minimumHeight];
     disposables.add(
@@ -1205,63 +1193,57 @@ suite("Sessions - Session View", () => {
     const openSessionDisposables = disposables.add(new DisposableStore());
     const scopedInstantiationService =
       new (class extends mock<IInstantiationService>() {})();
-    const view: SessionView = Object.assign(
-      Object.create(SessionView.prototype),
-      {
-        _headerHeight: observableValue("headerHeight", 0),
-        _bound: undefined,
-        _sessionObs: observableValue<ISession | undefined>(
-          "session",
-          undefined,
-        ),
-        _chatObs: observableValue("chat", undefined),
-        _paneObs: observableValue("pane", undefined),
-        _contentObs: observableValue<ISessionPaneContent | undefined>(
-          "content",
-          undefined,
-        ),
-        _isVisibleObs: hostVisible,
-        _openSessionDisposables: openSessionDisposables,
-        _header: { setSession: () => {} },
-        _groupsView: {
-          element: groupsElement,
-          setSession: (content: ISessionPaneContent | undefined) =>
-            shownSessions.push(content?.session),
-          focus: () => groupsInput.focus(),
-        },
-        _standaloneView: standaloneView,
-        _preparationView: observableValue<AbstractChatView | undefined>(
-          "preparation",
-          undefined,
-        ),
-        _scopedInstantiationService: scopedInstantiationService,
-        _floatingToolbar: { setSession: () => {} },
-        _contentContainer: contentContainer,
-        _chatViewFactory: {
-          createChatView: () => {
-            const created = new TestNewSessionView("chat");
-            preparationViews.push(created);
-            return created;
-          },
-          createNewChatView: (
-            _isNewChatInSession: boolean,
-            options: IChatViewOptions,
-            instantiationService?: IInstantiationService,
-          ) => {
-            forwardedOptions.push(options);
-            forwardedInstantiationServices.push(instantiationService);
-            const created = new TestNewSessionView();
-            createdViews.push(created);
-            return created;
-          },
-        },
-        _isActive: true,
-        _isPartVisible: true,
-        _isLeafVisible: true,
-        _lastLayout: undefined,
-        _handleContextKeys: () => ({ dispose: () => {} }),
+    const view = createViewStub(SessionView, {
+      _headerHeight: observableValue("headerHeight", 0),
+      _bound: undefined,
+      _sessionObs: observableValue<ISession | undefined>("session", undefined),
+      _chatObs: observableValue("chat", undefined),
+      _paneObs: observableValue("pane", undefined),
+      _contentObs: observableValue<ISessionPaneContent | undefined>(
+        "content",
+        undefined,
+      ),
+      _isVisibleObs: hostVisible,
+      _openSessionDisposables: openSessionDisposables,
+      _header: { setSession: () => {} },
+      _groupsView: {
+        element: groupsElement,
+        setSession: (content: ISessionPaneContent | undefined) =>
+          shownSessions.push(content?.session),
+        focus: () => groupsInput.focus(),
       },
-    );
+      _standaloneView: standaloneView,
+      _preparationView: observableValue<AbstractChatView | undefined>(
+        "preparation",
+        undefined,
+      ),
+      _scopedInstantiationService: scopedInstantiationService,
+      _floatingToolbar: { setSession: () => {} },
+      _contentContainer: contentContainer,
+      _chatViewFactory: {
+        createChatView: () => {
+          const created = new TestNewSessionView("chat");
+          preparationViews.push(created);
+          return created;
+        },
+        createNewChatView: (
+          _isNewChatInSession: boolean,
+          options: IChatViewOptions,
+          instantiationService?: IInstantiationService,
+        ) => {
+          forwardedOptions.push(options);
+          forwardedInstantiationServices.push(instantiationService);
+          const created = new TestNewSessionView();
+          createdViews.push(created);
+          return created;
+        },
+      },
+      _isActive: true,
+      _isPartVisible: true,
+      _isLeafVisible: true,
+      _lastLayout: undefined,
+      _handleContextKeys: () => ({ dispose: () => {} }),
+    });
 
     view.openPane(testPaneOf(undefined), {});
     const initialElement = contentContainer.firstElementChild;

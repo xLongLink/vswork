@@ -674,7 +674,7 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
   private syncInProgress = false;
   private syncPromise = Promise.resolve();
   private disposed = false;
-  private synchronizationError: unknown | undefined;
+  private synchronizationError: unknown;
 
   constructor(
     private readonly sessionsManagementService: AutomationSessionDraftService,
@@ -3495,7 +3495,9 @@ export function renderForm(
           revalidate();
         }
       } catch (error) {
-        notifyError(error);
+        notifyError(
+          error instanceof Error ? error : new Error(getErrorMessage(error)),
+        );
       } finally {
         if (!disposables.isDisposed) {
           endDateButton.element.setAttribute("aria-expanded", "false");
@@ -4886,7 +4888,7 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
     return this.selectingRepository;
   }
   onSelectionError: (error: Error) => void = onUnexpectedError;
-  onWillSelectWorkspace: () => Promise<boolean> = async () => true;
+  onWillSelectWorkspace: () => Promise<boolean> = () => Promise.resolve(true);
 
   setCloudMode(mode: IObservable<boolean>): void {
     this.cloudMode = mode;

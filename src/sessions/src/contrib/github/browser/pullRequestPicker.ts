@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import "./media/pullRequestPicker.css";
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { fromNow } from "@vswork/core/common/date.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -38,33 +39,35 @@ export interface IPullRequestSessionRepository {
   readonly repo: string;
 }
 
-export async function resolvePullRequestSessionRepository(
+export function resolvePullRequestSessionRepository(
   sectionSessions: readonly ISession[],
 ): Promise<IPullRequestSessionRepository | undefined> {
-  let folderUri: URI | undefined;
-  for (const session of sectionSessions) {
-    const workspace = session.workspace.get();
-    for (const folder of workspace?.folders ?? []) {
-      if (folder.root.scheme !== GITHUB_REMOTE_FILE_SCHEME) {
-        folderUri ??= folder.root;
-        const gitHubInfo = folder.gitRepository?.gitHubInfo.get();
-        if (gitHubInfo) {
-          return {
-            folderUri: folder.root,
-            owner: gitHubInfo.owner,
-            repo: gitHubInfo.repo,
-          };
+  return asPromise(() => {
+    let folderUri: URI | undefined;
+    for (const session of sectionSessions) {
+      const workspace = session.workspace.get();
+      for (const folder of workspace?.folders ?? []) {
+        if (folder.root.scheme !== GITHUB_REMOTE_FILE_SCHEME) {
+          folderUri ??= folder.root;
+          const gitHubInfo = folder.gitRepository?.gitHubInfo.get();
+          if (gitHubInfo) {
+            return {
+              folderUri: folder.root,
+              owner: gitHubInfo.owner,
+              repo: gitHubInfo.repo,
+            };
+          }
         }
       }
     }
-  }
-  if (!folderUri) {
-    return undefined;
-  }
-  const identity = getFirstGitHubRepository(sectionSessions);
-  return identity
-    ? { folderUri, owner: identity.owner, repo: identity.repo }
-    : undefined;
+    if (!folderUri) {
+      return undefined;
+    }
+    const identity = getFirstGitHubRepository(sectionSessions);
+    return identity
+      ? { folderUri, owner: identity.owner, repo: identity.repo }
+      : undefined;
+  });
 }
 
 export function getExistingPullRequests(

@@ -76,7 +76,7 @@ class MockTerminalBackendContribution
       requestDetachInstance: () => Promise.resolve(undefined),
       acceptDetachInstanceReply: async () => {},
       persistTerminalState: async () => {},
-      createProcess: async (
+      createProcess: (
         _shellLaunchConfig: IShellLaunchConfig,
         _cwd: string | URI,
         _cols: number,
@@ -102,7 +102,7 @@ class MockTerminalBackendContribution
             ? rawCwd
             : rawCwd.path;
         console.log(
-          `[Sessions Web Test] Mock terminal createProcess cwd: '${cwd}' (raw _cwd: '${_cwd}', slc.cwd: '${_shellLaunchConfig.cwd}')`,
+          `[Sessions Web Test] Mock terminal createProcess cwd: '${cwd}' (raw _cwd: '${String(_cwd)}', slc.cwd: '${String(_shellLaunchConfig.cwd)}')`,
         );
 
         // Fire ready after a microtask so the terminal service can wire up listeners
@@ -110,7 +110,7 @@ class MockTerminalBackendContribution
           onProcessReady.fire({ pid: 1, cwd, windowsPty: undefined });
         }, 0);
 
-        return {
+        return Promise.resolve({
           id: 0,
           shouldPersist: false,
           onProcessData: onProcessData.event,
@@ -136,7 +136,7 @@ class MockTerminalBackendContribution
             }),
           updateProperty: async () => {},
           clearUnrespondedRequest: () => {},
-        };
+        });
       },
       getWslPath: (
         original: string,

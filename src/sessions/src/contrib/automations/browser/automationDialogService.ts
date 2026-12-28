@@ -392,10 +392,11 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
     let getPrompt: () => string = () => initial?.prompt ?? "";
     let getSessionConfiguration: (
       token: CancellationToken,
-    ) => Promise<AutomationSessionConfigurationCapture> = async () => ({
-      kind: "preserved",
-      configuration: initialSessionConfiguration,
-    });
+    ) => Promise<AutomationSessionConfigurationCapture> = () =>
+      Promise.resolve({
+        kind: "preserved",
+        configuration: initialSessionConfiguration,
+      });
     let getBranch: () => string | undefined = () =>
       initialWorkspaceTarget?.isolation.kind === "worktree"
         ? initialWorkspaceTarget.isolation.branch
@@ -1014,7 +1015,7 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
             inline ? (target) => surface.element.contains(target) : undefined,
           ),
         );
-        focusFirst = keyboardNavigation.focusFirst;
+        focusFirst = () => keyboardNavigation.focusFirst();
         for (const type of [DOM.EventType.KEY_DOWN, DOM.EventType.KEY_UP]) {
           disposables.add(
             DOM.addDisposableListener(

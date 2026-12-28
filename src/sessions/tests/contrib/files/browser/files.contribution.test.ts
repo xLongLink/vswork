@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import type { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -78,7 +79,7 @@ suite("Sessions Files view availability", () => {
     store.add(
       toDisposable(() => viewsRegistry.deregisterViews(views, container)),
     );
-    const context = store.add(new MockContextKeyService());
+    const context: IContextKeyService = store.add(new MockContextKeyService());
     const desktop = DesktopLayoutContext.bindTo(context);
     const quickChat = IsQuickChatSessionContext.bindTo(context);
     const hasWorkspace = SessionHasWorkspaceContext.bindTo(context);
@@ -140,7 +141,7 @@ suite("Sessions Files view availability", () => {
           (view) =>
             !view.when ||
             view.when.evaluate({
-              getValue: (key) => context.getContextKeyValue(key),
+              getValue: <T>(key: string) => context.getContextKeyValue<T>(key),
             }),
         )
         .map((view) => view.id);
@@ -161,7 +162,7 @@ suite("Sessions Download Remote File action", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   test("shows Download in the editor title menu only for remote filesystem resources", () => {
-    const context = store.add(new MockContextKeyService());
+    const context: IContextKeyService = store.add(new MockContextKeyService());
     const sessions = IsSessionsWindowContext.bindTo(context);
     const activeEditor = ActiveEditorContext.bindTo(context);
     const scheme = ResourceContextKey.Scheme.bindTo(context);
@@ -245,7 +246,7 @@ suite("Sessions Download Remote File action", () => {
         return menuItems
           .filter(({ item }) =>
             item.when?.evaluate({
-              getValue: (key) => context.getContextKeyValue(key),
+              getValue: <T>(key: string) => context.getContextKeyValue<T>(key),
             }),
           )
           .map(({ item, menu }) => ({ menu, group: item.group }));

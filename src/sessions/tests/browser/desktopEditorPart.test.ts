@@ -602,14 +602,10 @@ suite("Sessions - Desktop editor part empty group", () => {
     };
 
     const withoutPanel = center();
-    const setContentRightInset: (this: object, inset: number) => void =
-      Reflect.get(DesktopMainEditorPart.prototype, "setContentRightInset");
-    setContentRightInset.call(
-      Object.assign(Object.create(DesktopMainEditorPart.prototype), {
-        element: part,
-      }),
-      200.4,
-    );
+    const editor: unknown = Object.create(DesktopMainEditorPart.prototype);
+    assert.ok(editor instanceof DesktopMainEditorPart);
+    Object.assign(editor, { element: part });
+    editor.setContentRightInset(200.4);
 
     assert.deepStrictEqual(
       {
@@ -663,7 +659,7 @@ suite("Sessions - Desktop editor part empty group", () => {
     }));
 
   test("keeps rows across unrelated menu refreshes and re-renders on real changes and keybinding updates", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
+    runWithFakedTimers({ useFakeTimers: true }, () => {
       const disposables = store.add(new DisposableStore());
       const {
         control,
@@ -732,6 +728,7 @@ suite("Sessions - Desktop editor part empty group", () => {
           afterKeybindingUpdate: { labelChanged: true, hasKeybinding: true },
         },
       );
+      return Promise.resolve();
     }));
 
   test("opens a submenu entry beside its row on hover and from the keyboard", () =>

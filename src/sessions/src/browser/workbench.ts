@@ -152,7 +152,11 @@ import {
 } from "@vswork/workbench/common/editor.js";
 import { alert, setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
 import { localize } from "@vswork/core/nls.js";
-import { FontMeasurements } from "@vswork/editor/browser/config/fontMeasurements.js";
+import { isObject } from "@vswork/core/common/types.js";
+import {
+  FontMeasurements,
+  type ISerializedFontInfo,
+} from "@vswork/editor/browser/config/fontMeasurements.js";
 import { createBareFontInfoFromRawSettings } from "@vswork/editor/common/config/fontInfoFromSettings.js";
 import { WorkbenchContextKeysHandler } from "@vswork/workbench/browser/contextkeys.js";
 import { PixelRatio } from "@vswork/core/browser/pixelRatio.js";
@@ -331,7 +335,7 @@ interface IPartSizesState {
 }
 
 /** Opaque per-transition capture returned by `Workbench._prepareSideBarResize`. */
-export interface ISideBarResizeContext {}
+export type ISideBarResizeContext = object;
 
 /** Current visibility state of the side pane and its constituent parts. */
 export interface ISidePaneState {
@@ -1200,19 +1204,16 @@ export abstract class Workbench
     storageService: IStorageService,
     configurationService: IConfigurationService,
   ): void {
-    const storedFontInfoRaw = storageService.get(
-      "editorFontInfo",
-      StorageScope.APPLICATION,
-    );
-    if (storedFontInfoRaw) {
-      try {
-        const storedFontInfo = JSON.parse(storedFontInfoRaw);
-        if (Array.isArray(storedFontInfo)) {
-          FontMeasurements.restoreFontInfo(mainWindow, storedFontInfo);
-        }
-      } catch {
-        /* ignore */
+    try {
+      const storedFontInfo = storageService.getObject<ISerializedFontInfo[]>(
+        "editorFontInfo",
+        StorageScope.APPLICATION,
+      );
+      if (Array.isArray(storedFontInfo)) {
+        FontMeasurements.restoreFontInfo(mainWindow, storedFontInfo);
       }
+    } catch {
+      /* ignore */
     }
 
     FontMeasurements.readFontInfo(
@@ -1252,7 +1253,13 @@ export abstract class Workbench
     );
     if (raw) {
       try {
-        return JSON.parse(raw);
+        const state: unknown = JSON.parse(raw);
+        if (
+          isObject(state) &&
+          Object.values(state).every((value) => typeof value === "boolean")
+        ) {
+          return state;
+        }
       } catch {
         // Corrupted data — remove the bad key so we don't keep warning on every startup
         storageService.remove(
@@ -1333,7 +1340,13 @@ export abstract class Workbench
     );
     if (raw) {
       try {
-        return JSON.parse(raw);
+        const sizes: unknown = JSON.parse(raw);
+        if (
+          isObject(sizes) &&
+          Object.values(sizes).every((value) => typeof value === "number")
+        ) {
+          return sizes;
+        }
       } catch {
         // Corrupted data — remove the bad key so we don't keep warning on every startup
         storageService.remove(

@@ -164,8 +164,11 @@ suite("Main window session host", () => {
     );
     instantiationService.stub(
       IAgentWorkbenchLayoutService,
-      Object.assign(Object.create(layoutService), {
-        agentWorkbenchLayout: AgentWorkbenchLayout.Mobile,
+      new Proxy(layoutService, {
+        get: (target, key): unknown =>
+          key === "agentWorkbenchLayout"
+            ? AgentWorkbenchLayout.Mobile
+            : Reflect.get(target, key),
       }),
     );
     stubSessionsHostLayout(instantiationService);

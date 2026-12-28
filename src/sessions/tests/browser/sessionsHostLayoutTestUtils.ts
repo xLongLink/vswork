@@ -19,7 +19,7 @@ export function stubSessionsHostLayout(
     new Proxy(
       {},
       {
-        get: (_target, property) => {
+        get: (_target, property): unknown => {
           const layout = instantiationService.get(IAgentWorkbenchLayoutService);
           return property === "sidePane"
             ? layout

@@ -515,7 +515,7 @@ suite("WorktreeSuggestionService", () => {
     const initially = closed();
     service.closeHint(suggestion);
     const afterClosing = closed();
-    const stored = JSON.parse(
+    const stored: unknown = JSON.parse(
       storage.get("sessions.worktreeSuggestion.state", StorageScope.PROFILE) ??
         "null",
     );
@@ -742,7 +742,9 @@ suite("WorktreeSuggestionService", () => {
     const describe = (row: IActionListItem<IUncommittedChangesListItem>) =>
       [
         row.label,
-        row.description,
+        typeof row.description === "string"
+          ? row.description
+          : row.description?.value,
         ...(row.additionalBadges?.map((badge) => badge.label) ?? []),
         row.ariaDescription,
         row.tooltip && `(${row.tooltip})`,

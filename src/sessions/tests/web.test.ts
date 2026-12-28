@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
+import { asPromise, AsyncIterableObject } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
@@ -92,7 +92,6 @@ import { InMemoryFileSystemProvider } from "@vswork/platform/files/common/inMemo
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { getSingletonServiceDescriptors } from "@vswork/platform/instantiation/common/extensions.js";
-import { ServiceIdentifier } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
   IWorkbench,
   IWorkbenchConstructionOptions,
@@ -506,7 +505,6 @@ class MockChatAgentContribution
   private registerMockAgents(): void {
     const agentIds = ["copilotcli", "copilot-cloud-agent"];
     const extensionId = new ExtensionIdentifier("vscode.sessions-e2e-mock");
-    const self = this;
 
     for (const agentId of agentIds) {
       const agentData: IChatAgentData = {
@@ -527,12 +525,12 @@ class MockChatAgentContribution
       };
 
       const agentImpl: IChatAgentImplementation = {
-        invoke(
+        invoke: (
           request,
           progress: (parts: IChatProgress[]) => void,
           _history,
           _token,
-        ) {
+        ) => {
           return asPromise(() => {
             console.log(
               `[Sessions Web Test] Mock agent "${agentId}" invoked: "${request.message}"`,
@@ -561,7 +559,7 @@ class MockChatAgentContribution
               );
             }
 
-            self.addSessionItem(
+            this.addSessionItem(
               request.sessionResource,
               request.message,
               response.text,
@@ -588,19 +586,18 @@ class MockChatAgentContribution
 
   private registerMockSessionProvider(): void {
     const schemes = ["copilotcli", "copilot-cloud-agent"];
-    const self = this;
     for (const scheme of schemes) {
       try {
         this._register(
           this.chatSessionsService.registerChatSessionContentProvider(scheme, {
-            async provideChatSessionContent(sessionResource, _token) {
+            provideChatSessionContent: (sessionResource, _token) => {
               const key = sessionResource.toString();
               // Ensure the history array is stored in _sessionHistory so
               // addSessionItem pushes into the SAME reference returned here.
-              if (!self._sessionHistory.has(key)) {
-                self._sessionHistory.set(key, []);
+              if (!this._sessionHistory.has(key)) {
+                this._sessionHistory.set(key, []);
               }
-              const history = self._sessionHistory.get(key)!;
+              const history = this._sessionHistory.get(key)!;
               console.log(
                 `[Sessions Web Test] Opening session ${key} (${history.length} history items)`,
               );
@@ -609,7 +606,7 @@ class MockChatAgentContribution
                 "isComplete",
                 history.length > 0,
               );
-              return {
+              return Promise.resolve({
                 sessionResource,
                 history,
                 isCompleteObs: isComplete,
@@ -641,7 +638,7 @@ class MockChatAgentContribution
                   disposeEmitter.fire();
                   disposeEmitter.dispose();
                 },
-              };
+              });
             },
           }),
         );
@@ -1029,12 +1026,12 @@ class MockLanguageModelContribution
           ]),
         sendChatRequest: () =>
           asPromise(() => ({
-            stream: (async function* () {
-              yield {
+            stream: AsyncIterableObject.fromArray([
+              {
                 type: "text",
                 value: "This is a mock model response.",
-              } as const;
-            })(),
+              } as const,
+            ]),
             result: Promise.resolve(undefined),
           })),
         provideTokenCount: (_modelId, message) =>
@@ -1087,7 +1084,7 @@ class MockGitService implements IGitService {
  * Original descriptors are restored when the workbench shuts down.
  */
 export class TestSessionsBrowserMain extends SessionsBrowserMain {
-  private _savedDescriptors: [ServiceIdentifier<any>, SyncDescriptor<any>][] =
+  private _savedDescriptors: ReturnType<typeof getSingletonServiceDescriptors> =
     [];
 
   constructor(
@@ -1103,7 +1100,7 @@ export class TestSessionsBrowserMain extends SessionsBrowserMain {
     // getSingletonServiceDescriptors() returns the mutable internal array, so
     // replacing entries here ensures both BrowserMain and Workbench pick up mocks.
     const registry = getSingletonServiceDescriptors();
-    const overrides: [ServiceIdentifier<any>, SyncDescriptor<any>][] = [
+    const overrides: ReturnType<typeof getSingletonServiceDescriptors> = [
       [IChatEntitlementService, new SyncDescriptor(MockChatEntitlementService)],
       [IDefaultAccountService, new SyncDescriptor(MockDefaultAccountService)],
       [IGitService, new SyncDescriptor(MockGitService)],

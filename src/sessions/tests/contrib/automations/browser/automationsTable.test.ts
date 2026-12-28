@@ -929,7 +929,7 @@ suite("Automations modal table", () => {
           ): Promise<void> {
             return asPromise(() => {
               calls.push(
-                `write ${key} ${value} ${target === ConfigurationTarget.USER ? "user" : target}`,
+                `write ${key} ${String(value)} ${target === ConfigurationTarget.USER ? "user" : String(target)}`,
               );
               if (writeFails) {
                 throw new Error("Unable to write into user settings");

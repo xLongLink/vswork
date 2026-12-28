@@ -181,13 +181,34 @@ async function main() {
   let totalFailed = 0;
 
   for await (const filePath of withBrowser(commandFiles)) {
-    const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    const data: unknown = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !("scenario" in data) ||
+      typeof data.scenario !== "string" ||
+      !("steps" in data) ||
+      !Array.isArray(data.steps)
+    ) {
+      throw new Error(`Invalid scenario: ${filePath}`);
+    }
     console.log(`▶ ${data.scenario}`);
 
-    for (const [i, step] of data.steps.entries()) {
+    const steps: unknown[] = data.steps;
+    for (const [i, step] of steps.entries()) {
+      if (
+        !step ||
+        typeof step !== "object" ||
+        !("description" in step) ||
+        typeof step.description !== "string" ||
+        !("commands" in step) ||
+        !Array.isArray(step.commands)
+      ) {
+        throw new Error(`Invalid step ${i + 1}: ${filePath}`);
+      }
       const label = `  step ${i + 1}: ${step.description}`;
 
-      if (step.error) {
+      if ("error" in step && typeof step.error === "string" && step.error) {
         console.error(`  ❌ ${label}`);
         console.error(`     Compilation error: ${step.error}`);
         totalFailed++;
@@ -195,7 +216,11 @@ async function main() {
       }
 
       let stepPassed = true;
-      for (const cmd of step.commands) {
+      const commands: unknown[] = step.commands;
+      for (const cmd of commands) {
+        if (typeof cmd !== "string") {
+          throw new Error(`Invalid command: ${label}`);
+        }
         const result = executeCommand(cmd);
         if (!result.ok) {
           console.error(`  ❌ ${label}`);

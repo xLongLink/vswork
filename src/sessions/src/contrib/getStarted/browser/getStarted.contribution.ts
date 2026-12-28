@@ -161,7 +161,7 @@ class GetStartedChecklistNotice extends Disposable {
           instantiationService.createInstance(
             GetStartedChecklistWidget,
             service,
-            { focusSessionsList: host.focusSessionsList },
+            host,
           ),
         );
         card.domNode.classList.add(
@@ -276,7 +276,7 @@ registerAction2(
 
     run(accessor: ServicesAccessor, item: unknown): void {
       if (!isGetStartedItemId(item)) {
-        throw new Error(`Unknown Get Started item: ${item}`);
+        throw new Error(`Unknown Get Started item: ${String(item)}`);
       }
       accessor
         .get(IGetStartedChecklistService)

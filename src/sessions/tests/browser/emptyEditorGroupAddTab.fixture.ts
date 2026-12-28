@@ -176,9 +176,10 @@ export default defineThemedFixtureGroup(
 );
 
 async function renderEmptyGroup(
-  { container, disposableStore, theme, focus }: ComponentFixtureContext,
+  context: ComponentFixtureContext,
   options: IFixtureOptions,
 ): Promise<void> {
+  const { container, disposableStore, theme } = context;
   container.style.width = `${options.width ?? 480}px`;
   container.style.height = "360px";
   container.style.position = "relative";
@@ -244,7 +245,7 @@ async function renderEmptyGroup(
     if (!firstEntry) {
       throw new Error("Expected an Add Tab entry to focus");
     }
-    focus(firstEntry);
+    context.focus(firstEntry);
   }
 
   if (options.openSubmenu) {

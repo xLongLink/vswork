@@ -5,7 +5,10 @@
 
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { FileAccess } from "@vswork/core/common/network.js";
 import {
@@ -454,7 +457,9 @@ export class CustomizationsPanelDataSource
     try {
       await action();
     } catch (error) {
-      this._notificationService.error(error);
+      this._notificationService.error(
+        error instanceof Error ? error : getErrorMessage(error),
+      );
     }
   }
 }

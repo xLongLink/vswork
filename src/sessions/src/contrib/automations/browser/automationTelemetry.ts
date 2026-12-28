@@ -37,7 +37,7 @@ export function logAutomationSwitchedToPreviousView(
   };
 
   telemetryService.publicLog2<
-    {},
+    Record<never, never>,
     AutomationSwitchedToPreviousViewClassification
   >("automation.switchedToPreviousView");
 }

@@ -362,7 +362,7 @@ suite("PullRequestChangesMultiDiffSourceResolver", () => {
           createPullRequestChangesEditorInput(pullRequest).multiDiffSource!,
         );
         results.push("resolved");
-      } catch (error) {
+      } catch (error: unknown) {
         results.push({
           message: error instanceof Error ? error.message : error,
           forceMessage: isEditorOpenError(error) && error.forceMessage,

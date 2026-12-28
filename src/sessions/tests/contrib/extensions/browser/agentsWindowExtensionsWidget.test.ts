@@ -1772,7 +1772,7 @@ suite("AgentsWindowExtensionsWidget", () => {
       IConfigurationService,
       new (class extends TestConfigurationService {
         override async updateValue(key: string, value: unknown) {
-          calls.push(`set ${key} to ${value}`);
+          calls.push(`set ${key} to ${String(value)}`);
           await this.setUserConfiguration(key, value);
         }
       })(),
@@ -1783,7 +1783,7 @@ suite("AgentsWindowExtensionsWidget", () => {
         override confirm(confirmation: IConfirmation) {
           return asPromise(() => {
             dialogs.push(
-              `${confirmation.message} ${confirmation.detail} [${confirmation.checkbox?.label}]`,
+              `${confirmation.message} ${typeof confirmation.detail === "string" ? confirmation.detail : confirmation.detail?.value} [${confirmation.checkbox?.label}]`,
             );
             return answers.shift() ?? { confirmed: false };
           });
@@ -2166,7 +2166,7 @@ suite("AgentsWindowExtensionsWidget", () => {
     );
   });
 
-  test(`shows the page of an installed extension that another section links to, or searches for an extension that isn't installed`, async () => {
+  test(`shows the page of an installed extension that another section links to, or searches for an extension that isn't installed`, () => {
     const container = createContainer();
     const tools = anExtension("pub.tools", { displayName: "Tools" });
     const instantiationService = workbenchInstantiationService(

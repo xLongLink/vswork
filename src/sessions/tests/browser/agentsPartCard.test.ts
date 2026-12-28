@@ -611,7 +611,6 @@ suite("Sessions - Agents Part Card", () => {
           partId === Parts.PANEL_PART,
       },
     };
-    const layout = MainEditorPart.prototype.layout;
     const states = [
       { name: "pill multiple", connected: false, multiple: true },
       { name: "connected single", connected: true, multiple: false },
@@ -628,7 +627,7 @@ suite("Sessions - Agents Part Card", () => {
         state.multiple,
       );
       editor.classList.toggle("editor-tabs-multiple", state.multiple);
-      layout.call(part, 300, 400, 0, 0);
+      MainEditorPart.prototype.layout.call(part, 300, 400, 0, 0);
       const sidePaneFrameInset = getSidePaneFrameInset(container);
 
       return {
@@ -740,10 +739,8 @@ suite("Sessions - Agents Part Card", () => {
         auxiliaryContent.style.width = `${width}px`;
         auxiliaryContent.style.height = `${height}px`;
       });
-    const layoutEditor = MainEditorPart.prototype.layout;
-    const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout;
-    layoutEditor.call({ layoutService }, 200, 400, 0, 500);
-    layoutAuxiliaryBar.call({ layoutService }, 100, 400, 0, 700);
+    MainEditorPart.prototype.layout.call({ layoutService }, 200, 400, 0, 500);
+    AuxiliaryBarPart.prototype.layout.call({ layoutService }, 100, 400, 0, 700);
 
     assert.deepStrictEqual(
       {
@@ -801,12 +798,11 @@ suite("Sessions - Agents Part Card", () => {
         getPanelAlignment: () => "justify" as const,
       },
     };
-    const layoutPanel = PanelPart.prototype.layout;
 
     const actual = [true, false, true].map((visible) => {
       sessionsVisible = visible;
       container.classList.toggle("nosessionspart", !visible);
-      layoutPanel.call(part, 800, 200, 400, 0);
+      PanelPart.prototype.layout.call(part, 800, 200, 400, 0);
       return {
         sessionsVisible: visible,
         sessionFrameInset: getSessionsPartFrameInset(container),
@@ -939,8 +935,7 @@ suite("Sessions - Agents Part Card", () => {
               (partId === Parts.SESSIONS_PART && state.sessions),
           },
         };
-        const layout = MainEditorPart.prototype.layout;
-        layout.call(part, 796, 600, 36, 0);
+        MainEditorPart.prototype.layout.call(part, 796, 600, 36, 0);
 
         return {
           name: state.name,
@@ -999,8 +994,13 @@ suite("Sessions - Agents Part Card", () => {
             isVisible: (partId: Parts) => partId === Parts.EDITOR_PART,
           },
         };
-        const layout = MainEditorPart.prototype.layout;
-        layout.call(part, grid.clientWidth, 600, 36, 0);
+        MainEditorPart.prototype.layout.call(
+          part,
+          grid.clientWidth,
+          600,
+          36,
+          0,
+        );
         return {
           gridWidth: grid.clientWidth,
           leftGap:
@@ -1103,11 +1103,9 @@ suite("Sessions - Agents Part Card", () => {
           getPanelAlignment: () => "justify" as const,
         },
       };
-      const panelLayout = PanelPart.prototype.layout;
-      const auxiliaryBarLayout = AuxiliaryBarPart.prototype.layout;
-      panelLayout.call(part, 800, 600, 36, 0);
+      PanelPart.prototype.layout.call(part, 800, 600, 36, 0);
       const panelSize = baseLayout.lastCall.args;
-      auxiliaryBarLayout.call(part, 800, 600, 36, 0);
+      AuxiliaryBarPart.prototype.layout.call(part, 800, 600, 36, 0);
 
       return {
         panelSize,
@@ -1166,7 +1164,6 @@ suite("Sessions - Agents Part Card", () => {
         getPanelAlignment: () => alignment,
       },
     };
-    const layoutPanel = PanelPart.prototype.layout;
     const states = [
       {
         name: "full span",
@@ -1219,7 +1216,7 @@ suite("Sessions - Agents Part Card", () => {
         "panel-alignment-justify",
         state.alignment === "justify",
       );
-      layoutPanel.call(part, 800, 200, 400, 0);
+      PanelPart.prototype.layout.call(part, 800, 200, 400, 0);
 
       return {
         name: state.name,
@@ -1431,11 +1428,9 @@ suite("Sessions - Agents Part Card", () => {
           contentToLayout.style.width = `${width}px`;
           contentToLayout.style.height = `${height}px`;
         });
-      const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout;
-      const layoutPanel = PanelPart.prototype.layout;
-      layoutAuxiliaryBar.call(auxiliaryPart, 300, 400, 0, 500);
+      AuxiliaryBarPart.prototype.layout.call(auxiliaryPart, 300, 400, 0, 500);
       contentToLayout = panelContent;
-      layoutPanel.call(panelPart, 800, 200, 400, 0);
+      PanelPart.prototype.layout.call(panelPart, 800, 200, 400, 0);
       const sessionBounds = session.getBoundingClientRect();
       const auxiliaryBounds = auxiliaryContent.getBoundingClientRect();
       const panelBounds = panelContent.getBoundingClientRect();
