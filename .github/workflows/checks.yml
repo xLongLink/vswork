@@ -62,7 +62,7 @@ jobs:
       client: ${{ steps.scope.outputs.client }}
       artcraft: ${{ steps.scope.outputs.artcraft }}
       suites: ${{ steps.matrix.outputs.suites }}
-      selected: ${{ steps.select.outcome == 'success' }}
+      selected: ${{ steps.matrix.outputs.selected }}
       plan: ${{ steps.upload.outcome == 'success' }}
       extensions: ${{ steps.matrix.outputs.extensions }}
       extensionSuites: ${{ steps.scope.outputs.extensionSuites }}
@@ -86,37 +86,32 @@ jobs:
           echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -shellcheck=''
+      - name: Check full-suite dependencies
+        id: plan
+        if: steps.scope.outputs.lightweight != 'true' && env.BASE_SHA != ''
+        continue-on-error: true
+        run: bun build/ripple/plan.ts "$BASE_SHA"
       - name: Cache Ripple
-        if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
+        if: steps.plan.outcome == 'success' && steps.plan.outputs.semantic == 'true'
         uses: actions/cache@v4
         with:
           path: build/ripple/target/release/ripple
           key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs') }}
-      - name: Build Ripple
-        if: env.CACHE_ONLY == 'true'
-        run: test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
       - name: Plan affected tests (full suite on failure)
         id: ripple
-        if: steps.scope.outputs.lightweight != 'true' && env.BASE_SHA != ''
+        if: steps.plan.outcome == 'success' && steps.plan.outputs.semantic == 'true'
         continue-on-error: true
         run: |
           test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
-          build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc --base "$BASE_SHA" --head HEAD --out-dir .build/test-plan > /dev/null
-      - name: Select tests and mandatory regressions
-        id: select
-        if: steps.ripple.outcome == 'success' && steps.ripple.outputs.select == 'true'
-        run: |
-          plan=.build/test-plan
-          printf '%s\n' src/vs/base/test/common/arrays.test.ts src/vs/editor/test/common/core/range.test.ts >> "$plan/unit.txt"
-          printf '%s\n' src/vs/platform/files/test/browser/fileService.test.ts src/vs/workbench/test/browser/parts/editor/editorInput.test.ts src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts >> "$plan/unit.txt"
-          sort -u -o "$plan/unit.txt" "$plan/unit.txt"
-          if jq -e '.integration.select' "$plan/plan.json"; then
-            if jq -e '.integration.files | length > 0' "$plan/plan.json"; then
-              test -s "$plan/integration.txt"
-            else
-              touch "$plan/integration.txt"
-            fi
-          fi
+          mkdir -p .build/test-plan
+          build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc --base "$BASE_SHA" --head HEAD > .build/test-plan/plan.json
+      - name: Select suites and mandatory regressions
+        id: matrix
+        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
+        env:
+          SCOPE: ${{ toJSON(steps.scope.outputs) }}
+          SELECTED: ${{ steps.ripple.outcome == 'success' && steps.ripple.outputs.select == 'true' }}
+        run: bun build/ci/suites.ts
       - name: Restore Electron file timings
         if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
         uses: actions/cache/restore@v4
@@ -131,7 +126,7 @@ jobs:
           cp build/ci/electron-timings.json .build/test-plan/timings.json
       - uses: actions/upload-artifact@v4
         id: upload
-        if: steps.select.outcome == 'success' || hashFiles('.build/test-plan/timings.json') != ''
+        if: steps.matrix.outputs.selected == 'true' || hashFiles('.build/test-plan/timings.json') != ''
         with:
           name: test-plan
           path: |
@@ -140,32 +135,6 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
-      - name: Select suites
-        id: matrix
-        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
-        run: |
-          suites=(quality node)
-          shards=6
-          if [[ '${{ steps.select.outcome }}' == success ]]; then
-            files=$(wc -l < .build/test-plan/unit.txt)
-            if (( files < 300 )); then shards=1; elif (( files < 900 )); then shards=2; else shards=4; fi
-          fi
-          for ((i=1; i<=shards; i++)); do suites+=("electron-$i-$shards"); done
-          if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.build }}' == true ]]; then
-            suites+=(build)
-          fi
-          list=.build/test-plan/integration.txt
-          if [[ '${{ steps.select.outcome }}' != success || ! -f "$list" || -s "$list" ]]; then
-            suites+=(integration)
-          fi
-          if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.extensions }}' == true ]]; then
-            if [[ '${{ steps.select.outcome }}' == success && -n '${{ steps.scope.outputs.extensionSuites }}' ]]; then
-              suites+=(extensions)
-            else
-              echo "extensions=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-          echo "suites=$(jq -cn '$ARGS.positional' --args "${suites[@]}")" >> "$GITHUB_OUTPUT"
 
   dependencies:
     runs-on: ubuntu-24.04

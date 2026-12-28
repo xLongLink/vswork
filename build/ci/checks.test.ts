@@ -7,15 +7,60 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fullSuiteReason } from '../ripple/plan.ts';
+import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('full-suite checks follow runner dependencies without treating type-only or excluded scripts as runtime inputs', () => {
+	const config = {
+		modules: ['src/**/*.ts'],
+		runEverything: { runner: ['test/**', '!test/fixtures/**'] },
+		runEveryIntegrationTest: { integration: ['integration.ts'] }
+	};
+	const files = new Map([
+		['test/main.ts', `import '../tools/entry.js'; import type { T } from '../tools/types.js';`],
+		['tools/entry.ts', `export * from './lib.mjs'; import '../test/fixtures/mock.ts';`],
+		['tools/lib.mts', `import './entry.js';`],
+		['tools/types.ts', 'export interface T {}'],
+		['test/fixtures/mock.ts', ''],
+		['integration.ts', ''],
+		['src/main.ts', 'export const value = 1;']
+	]);
+	const full = (file: string) => fullSuiteReason(config, new Set([file]), new Set(files.keys()), name => files.get(name)!);
+	assert.ok(full('test/deleted.ts'));
+	assert.ok(full('tools/lib.mts'));
+	assert.equal(full('tools/types.ts'), undefined);
+	assert.equal(full('test/fixtures/mock.ts'), undefined);
+	assert.equal(full('integration.ts'), undefined);
+	files.set('src/main.ts', 'export const value = ');
+	assert.ok(full('tools/types.ts'));
+});
+
+test('suite selection distinguishes empty integration lists from full runs and shards after mandatory tests are added', () => {
+	const scope = { build: 'false', extensions: 'true', extensionSuites: 'git' };
+	const unit = Array.from({ length: 295 }, (_, i) => `src/test/${i}.test.ts`);
+	const plan = { select: true, unit, integration: { select: true, files: [] } };
+	const selected = selectSuites(scope, plan);
+	assert.equal(selected.unit?.length, 300);
+	assert.ok(selected.suites.includes('electron-2-2'));
+	assert.ok(!selected.suites.includes('integration'));
+	assert.ok(selected.suites.includes('extensions'));
+	assert.equal(selected.extensions, false);
+	plan.integration.select = false;
+	assert.ok(selectSuites(scope, plan).suites.includes('integration'));
+	const full = selectSuites(scope);
+	assert.ok(full.suites.includes('electron-6-6'));
+	assert.ok(full.suites.includes('integration'));
+	assert.ok(full.extensions);
+	assert.equal(full.unit, undefined);
+});
 
 test('Electron shards cover each file once regardless of discovery order and separate slow files', () => {
 	const files = ['slow', 'new', 'fast', 'slowest', 'empty', 'another'];
 	const timings = { slow: 900, slowest: 1000, fast: 50, empty: 0 };
 	for (const count of [1, 2, 4, 6]) {
-		const shards = Array.from({ length: count }, (_, i) =>
-			[...selectShard(i % 2 ? files.toReversed() : files, `${i + 1}/${count}`, timings)]);
+		const shards = Array.from({ length: count }, (_, i) => [...selectShard(i % 2 ? files.toReversed() : files, `${i + 1}/${count}`, timings)]);
 		assert.deepEqual(shards.flat().sort(), files.toSorted());
 		if (count > 1) {
 			assert.ok(shards.every(shard => shard.length && !(shard.includes('slow') && shard.includes('slowest'))));
@@ -37,14 +82,21 @@ test('each lockfile invalidates only its own install while shared native build c
 	mkdirSync(join(cwd, 'build/runtimes'));
 	writeFileSync(join(cwd, 'package.json'), '{"packageManager":"bun@1.5.0"}');
 	git('add', 'package.json');
-	const keys = () => Object.fromEntries(execFileSync(process.execPath, [join(import.meta.dirname, 'installKey.ts')], { cwd, encoding: 'utf8' })
-		.trim().split('\n').map(line => line.split('=')));
+	const keys = () =>
+		Object.fromEntries(
+			execFileSync(process.execPath, [join(import.meta.dirname, 'installKey.ts')], { cwd, encoding: 'utf8' })
+				.trim()
+				.split('\n')
+				.map(line => line.split('='))
+		);
 	const changed = (file: string, contents = 'changed') => {
 		const before = keys();
 		writeFileSync(join(cwd, file), contents);
 		git('add', file);
 		const after = keys();
-		return Object.keys(before).filter(name => before[name] !== after[name]).sort();
+		return Object.keys(before)
+			.filter(name => before[name] !== after[name])
+			.sort();
 	};
 	assert.deepEqual(changed('bun.lock'), ['root']);
 	assert.deepEqual(changed('build/bun.lock'), ['build']);
