@@ -99,7 +99,7 @@ jobs:
       - name: Check Bun lint errors and summarize warnings
         run: |
           report="$RUNNER_TEMP/lint.txt"
-          if ! bun lint --no-script --format unix --report-unused-disable-directives-severity=error ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
+          if ! bun run lint --format unix ${BASE_SHA:+--changed="$BASE_SHA"} > "$report"; then
             grep -m 10 -F '[Error' "$report" || tail -n 10 "$report"
             exit 1
           fi
@@ -164,6 +164,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'extensions')
     uses: ./.github/workflows/extensions.yml
+    with:
+      changed-only: ${{ needs.changes.outputs.full != 'true' }}
 
   cli:
     needs: changes

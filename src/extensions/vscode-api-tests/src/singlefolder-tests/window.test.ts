@@ -522,7 +522,7 @@ suite("vscode API - window", () => {
     });
     assert.strictEqual(getActiveTab()?.group.viewColumn, ViewColumn.Four);
 
-    const tabs = window.tabGroups.all.map((g) => g.tabs).flat(1);
+    const tabs = window.tabGroups.all.map((g) => g.tabs).flat();
     assert.strictEqual(tabs.length, 5);
     assert.ok(tabs[0].input instanceof TabInputText);
     assert.strictEqual(tabs[0].input.uri.toString(), docA.uri.toString());
@@ -576,7 +576,7 @@ suite("vscode API - window", () => {
         { viewColumn: ViewColumn.Three, preview: false },
       );
 
-      const tabs = window.tabGroups.all.map((g) => g.tabs).flat(1);
+      const tabs = window.tabGroups.all.map((g) => g.tabs).flat();
       assert.strictEqual(tabs.length, 5);
 
       // All resources should match the text documents as they're the only tabs currently open

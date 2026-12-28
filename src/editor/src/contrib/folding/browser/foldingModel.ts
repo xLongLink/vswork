@@ -153,7 +153,7 @@ export class FoldingModel implements IDisposable {
         }
       }
     }
-    const newFoldingRanges: FoldRange[] = new Array();
+    const newFoldingRanges: FoldRange[] = [];
     const intersectsSelection = (foldRange: FoldRange) => {
       for (const range of ranges) {
         if (

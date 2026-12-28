@@ -552,9 +552,9 @@ export class NotebookCellList
         const cell = this.element(i);
         if (cell.cellKind === CellKind.Code) {
           if (this._viewModel!.hasCell(cell)) {
-            hiddenOutputs.push(...cell?.outputsViewModels);
+            hiddenOutputs.push(...cell.outputsViewModels);
           } else {
-            deletedOutputs.push(...cell?.outputsViewModels);
+            deletedOutputs.push(...cell.outputsViewModels);
           }
         } else {
           removedMarkdownCells.push(cell);

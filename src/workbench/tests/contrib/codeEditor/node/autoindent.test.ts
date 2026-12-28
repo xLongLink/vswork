@@ -372,7 +372,7 @@ suite("Auto-Reindentation - TypeScript/JavaScript", () => {
 
   // Test which can be ran to find cases of incorrect indentation...
   test.skip("Find Cases of Incorrect Indentation with the Reindent Lines Command", () => {
-    // ./build/scripts/test.sh --inspect --grep='Find Cases of Incorrect Indentation with the Reindent Lines Command' --timeout=15000
+    // bun run test:electron --inspect --grep='Find Cases of Incorrect Indentation with the Reindent Lines Command' --timeout=15000
 
     function walkDirectoryAndReindent(directory: string, languageId: string) {
       const files = fs.readdirSync(directory, { withFileTypes: true });

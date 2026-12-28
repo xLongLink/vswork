@@ -3510,7 +3510,7 @@ function createMockTerminal({
               getCell: (x: number) => mockCell(s[x - 1] || ""),
               translateToString: (trim: boolean, start = 0, end = s.length) => {
                 const out = s.slice(start, end);
-                return trim ? out.trimRight() : out;
+                return trim ? out.trimEnd() : out;
               },
             };
           },

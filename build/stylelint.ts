@@ -249,7 +249,7 @@ export default function stylelintStream(
     function (done) {
       if (errorCount > 0) {
         reporter(
-          "All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `./build/scripts/test-documentation.sh|bat.`",
+          "All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `bun run test:documentation`.",
           false,
         );
       }
