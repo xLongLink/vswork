@@ -787,9 +787,7 @@ function passthrough(
   // headers that only described the connection to this server. The client's
   // Authorization header is forwarded untouched so the response is real.
   headers.host = target.host;
-  const connectionHeaders = Array.isArray(headers.connection)
-    ? headers.connection
-    : [headers.connection ?? ""];
+  const connectionHeaders = [headers.connection ?? ""].flat();
   const hopByHopHeaders = [
     "connection",
     "keep-alive",
@@ -959,7 +957,7 @@ function clearManagedSettingsCache(): {
     try {
       entries = fs.readdirSync(dir);
     } catch (error) {
-      if (Reflect.get(error, "code") === "ENOENT") {
+      if (isRecord(error) && error.code === "ENOENT") {
         missing.push(dir);
         continue;
       }
@@ -1046,7 +1044,7 @@ async function loadSchema(): Promise<{
         error: `Schema file not found at ${filePath}`,
       };
     }
-    const schema = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const schema: unknown = JSON.parse(fs.readFileSync(filePath, "utf8"));
     return { source, resolved: filePath, ok: true, schema };
   } catch (e) {
     return {

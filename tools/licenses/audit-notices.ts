@@ -20,7 +20,12 @@
 import fs from "fs";
 import path from "path";
 import { parseNoticeFile, type NoticeEntry } from "./parse-notices.ts";
-import { parseArgs } from "./utils.ts";
+import {
+  isRecord,
+  parseArgs,
+  readJsonObject,
+  readRegistrations,
+} from "./utils.ts";
 import { readBunLockfileImporters } from "../../build/lib/bunLock.ts";
 
 // ---------------------------------------------------------------------------
@@ -134,18 +139,24 @@ interface ManifestPackage {
   source: string; // e.g. "package.json", "Cargo.lock", "cgmanifest.json"
 }
 
+function versionText(value: unknown): string {
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : "";
+}
+
 /** Read runtime deps (dependencies + optionalDependencies) from a package.json. */
 function collectPackageJsonDeps(filePath: string): ManifestPackage[] {
   const results: ManifestPackage[] = [];
   try {
-    const pkg = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const pkg = readJsonObject(filePath);
     for (const section of ["dependencies", "optionalDependencies"] as const) {
       const deps = pkg[section];
-      if (deps && typeof deps === "object") {
+      if (isRecord(deps)) {
         for (const [name, ver] of Object.entries(deps)) {
           results.push({
             name,
-            version: String(ver).replace(/^[\^~>=<]+/, ""),
+            version: versionText(ver).replace(/^[\^~>=<]+/, ""),
             source: "package.json",
           });
         }
@@ -186,14 +197,13 @@ function collectCargoLockDeps(filePath: string): ManifestPackage[] {
 function collectPackageLockDeps(filePath: string): ManifestPackage[] {
   const results: ManifestPackage[] = [];
   try {
-    const lockfile = JSON.parse(fs.readFileSync(filePath, "utf8"));
-    const packages: Record<string, any> = lockfile.packages;
-    if (!packages || typeof packages !== "object") {
+    const { packages } = readJsonObject(filePath);
+    if (!isRecord(packages)) {
       return results;
     }
     for (const [key, entry] of Object.entries(packages)) {
       // Skip root entry
-      if (key === "") {
+      if (key === "" || !isRecord(entry)) {
         continue;
       }
       // Skip dev-only and devOptional dependencies
@@ -206,10 +216,11 @@ function collectPackageLockDeps(filePath: string): ManifestPackage[] {
       const lastSegment = segments[segments.length - 1];
       // Remove trailing slash if present
       const name = lastSegment.replace(/\/$/, "");
-      if (name && entry.version) {
+      const version = versionText(entry.version);
+      if (name && version) {
         results.push({
           name,
-          version: String(entry.version),
+          version,
           source: "package-lock.json",
         });
       }
@@ -256,39 +267,30 @@ function collectBunLockDeps(
 function collectCgManifestDeps(filePath: string): ManifestPackage[] {
   const results: ManifestPackage[] = [];
   try {
-    const manifest = JSON.parse(fs.readFileSync(filePath, "utf8"));
-    const registrations: any[] =
-      manifest.registrations ?? manifest.Registrations ?? [];
-    for (const reg of registrations) {
+    for (const reg of readRegistrations(filePath)) {
       const comp = reg.component ?? reg.Component;
-      if (!comp) {
+      if (!isRecord(comp)) {
         continue;
       }
-      const compType: string = comp.type ?? comp.Type ?? "";
-      let name = "";
-      let version = reg.version ?? "";
-
-      if (compType === "git") {
-        const git = comp.git ?? comp.Git;
-        name = git?.name ?? git?.Name ?? "";
-      } else if (compType === "npm") {
-        const npm = comp.npm ?? comp.Npm;
-        name = npm?.name ?? npm?.Name ?? "";
-        version = version || (npm?.version ?? "");
-      } else if (compType === "nuget") {
-        const nuget = comp.nuget ?? comp.Nuget;
-        name = nuget?.name ?? nuget?.Name ?? "";
-        version = version || (nuget?.version ?? "");
-      } else if (compType === "other") {
-        const other = comp.other ?? comp.Other;
-        name = other?.name ?? other?.Name ?? "";
-        version = version || (other?.version ?? "");
+      const type = comp.type ?? comp.Type;
+      if (
+        type !== "git" &&
+        type !== "npm" &&
+        type !== "nuget" &&
+        type !== "other"
+      ) {
+        continue;
       }
-
-      if (name) {
+      const details = comp[type] ?? comp[type[0].toUpperCase() + type.slice(1)];
+      if (!isRecord(details)) {
+        continue;
+      }
+      const name = details.name ?? details.Name;
+      if (typeof name === "string" && name) {
+        const version = reg.version || (type === "git" ? "" : details.version);
         results.push({
           name,
-          version: String(version),
+          version: versionText(version),
           source: "cgmanifest.json",
         });
       }
