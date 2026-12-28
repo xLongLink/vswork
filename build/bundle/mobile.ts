@@ -361,7 +361,7 @@ export async function packageMobileExtensions(root: string, names: readonly stri
 	}] : []));
 
 	const vsce = createRequire(import.meta.url)('@vscode/vsce') as typeof import('@vscode/vsce');
-	const [license] = (await readMobileFile(root, 'LICENSE.txt')).toString().split(/^Third-party licenses and notices\r?$/m, 1);
+	const [license] = (await readMobileFile(root, 'LICENSE')).toString().split(/^Third-party licenses and notices\r?$/m, 1);
 	for (const [index, name] of names.entries()) {
 		const source = path.join(root, 'src/extensions', name);
 		const output = path.join(mobileRoot, 'extensions', name);
@@ -482,7 +482,7 @@ export async function readMobileExtensions(
 /** Runtime libraries loaded by FileAccess/AMD live beside out/, not in a shared web package. */
 export async function copyMobileLibraries(root: string): Promise<void> {
 	const mobileRoot = path.join(root, mobileDirectory);
-	await fs.writeFile(path.join(mobileRoot, 'out', 'LICENSE.txt'), await readMobileFile(root, 'LICENSE.txt'));
+	await fs.writeFile(path.join(mobileRoot, 'out', 'LICENSE.txt'), await readMobileFile(root, 'LICENSE'));
 	for (const [packageName, patterns] of Object.entries(policy.libraries)) {
 		const source = path.join(root, 'node_modules', packageName);
 		const notices = (await fs.readdir(source)).filter(file => /^(?:licen[sc]e|notice|thirdpartynotices)(?:[.-]|$)/i.test(file));
