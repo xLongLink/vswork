@@ -11,35 +11,45 @@
 //
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-import './workbench.web.main.js';
-import { create, commands, env, window, workspace, logger } from './browser/web.factory.js';
-import { Menu } from './browser/web.api.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { Event, Emitter } from '@vswork/core/common/event.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { GroupOrientation } from './services/editor/common/editorGroupsService.js';
-import { RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
-import { LogLevel } from '@vswork/platform/log/common/log.js';
+import "./workbench.web.main.js";
+import {
+  create,
+  commands,
+  env,
+  window,
+  workspace,
+  logger,
+} from "./browser/web.factory.js";
+import { Menu } from "./browser/web.api.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { Event, Emitter } from "@vswork/core/common/event.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { GroupOrientation } from "./services/editor/common/editorGroupsService.js";
+import {
+  RemoteAuthorityResolverError,
+  RemoteAuthorityResolverErrorCode,
+} from "@vswork/platform/remote/common/remoteAuthorityResolver.js";
+import { LogLevel } from "@vswork/platform/log/common/log.js";
 
 export {
-	// Factory
-	create,
+  // Factory
+  create,
 
-	// Basic Types
-	URI,
-	Event,
-	Emitter,
-	Disposable,
-	GroupOrientation,
-	LogLevel,
-	RemoteAuthorityResolverError,
-	RemoteAuthorityResolverErrorCode,
+  // Basic Types
+  URI,
+  Event,
+  Emitter,
+  Disposable,
+  GroupOrientation,
+  LogLevel,
+  RemoteAuthorityResolverError,
+  RemoteAuthorityResolverErrorCode,
 
-	// Facade API
-	env,
-	window,
-	workspace,
-	commands,
-	logger,
-	Menu
+  // Facade API
+  env,
+  window,
+  workspace,
+  commands,
+  logger,
+  Menu,
 };

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { isMacintosh } from '@vswork/core/common/platform.js';
-import { localize } from '@vswork/core/nls.js';
-import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';
-import { IWindowsMainService } from '../../windows/electron-main/windows.js';
-import { IUpdateService, StateType } from '../common/update.js';
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { isMacintosh } from "@vswork/core/common/platform.js";
+import { localize } from "@vswork/core/nls.js";
+import { IDialogMainService } from "../../dialogs/electron-main/dialogMainService.js";
+import { IWindowsMainService } from "../../windows/electron-main/windows.js";
+import { IUpdateService, StateType } from "../common/update.js";
 
 /**
  * Shows a native "no updates available" dialog after an explicit update check, but only on macOS with no open windows
@@ -16,24 +16,35 @@ import { IUpdateService, StateType } from '../common/update.js';
  * themed dialog from the last focused window (see `UpdateContribution`).
  */
 export class NotAvailableUpdateDialog extends Disposable {
-	constructor(updateService: IUpdateService, dialogMainService: IDialogMainService, windowsMainService: IWindowsMainService) {
-		super();
+  constructor(
+    updateService: IUpdateService,
+    dialogMainService: IDialogMainService,
+    windowsMainService: IWindowsMainService,
+  ) {
+    super();
 
-		this._register(
-			updateService.onStateChange(state => {
-				if (state.type !== StateType.Idle || !state.notAvailable || state.error) {
-					return;
-				}
+    this._register(
+      updateService.onStateChange((state) => {
+        if (
+          state.type !== StateType.Idle ||
+          !state.notAvailable ||
+          state.error
+        ) {
+          return;
+        }
 
-				if (!isMacintosh || windowsMainService.getWindowCount() > 0) {
-					return;
-				}
+        if (!isMacintosh || windowsMainService.getWindowCount() > 0) {
+          return;
+        }
 
-				dialogMainService.showMessageBox({
-					type: 'info',
-					message: localize('noUpdatesAvailable', 'There are currently no updates available.')
-				});
-			})
-		);
-	}
+        dialogMainService.showMessageBox({
+          type: "info",
+          message: localize(
+            "noUpdatesAvailable",
+            "There are currently no updates available.",
+          ),
+        });
+      }),
+    );
+  }
 }

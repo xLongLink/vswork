@@ -3,61 +3,82 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
-import { NullLogService } from '@vswork/platform/log/common/log.js';
-import { IProductService } from '@vswork/platform/product/common/productService.js';
-import { TestProductService } from '../../../common/workbenchTestServices.js';
-import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
-import { nullExtensionDescription } from '../../../../src/services/extensions/common/extensions.js';
-import { ExtensionsProposedApi } from '../../../../src/services/extensions/common/extensionsProposedApi.js';
-import { extensionsAllowedAnyApiProposal } from '../../../../src/services/extensions/common/extensionsProposedApiExceptions.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import {
+  ExtensionIdentifier,
+  IExtensionDescription,
+} from "@vswork/platform/extensions/common/extensions.js";
+import { NullLogService } from "@vswork/platform/log/common/log.js";
+import { IProductService } from "@vswork/platform/product/common/productService.js";
+import { TestProductService } from "../../../common/workbenchTestServices.js";
+import { IWorkbenchEnvironmentService } from "../../../../src/services/environment/common/environmentService.js";
+import { nullExtensionDescription } from "../../../../src/services/extensions/common/extensions.js";
+import { ExtensionsProposedApi } from "../../../../src/services/extensions/common/extensionsProposedApi.js";
+import { extensionsAllowedAnyApiProposal } from "../../../../src/services/extensions/common/extensionsProposedApiExceptions.js";
 
-suite('ExtensionsProposedApi', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("ExtensionsProposedApi", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	const builtEnvironment = { isBuilt: true, isExtensionDevelopment: false, extensionEnabledProposedApi: undefined } as IWorkbenchEnvironmentService;
+  const builtEnvironment = {
+    isBuilt: true,
+    isExtensionDevelopment: false,
+    extensionEnabledProposedApi: undefined,
+  } as IWorkbenchEnvironmentService;
 
-	function getEnabledApiProposals(
-		extensionId: string,
-		extensionEnabledApiProposals: IProductService['extensionEnabledApiProposals'],
-		declared: string[]
-	): readonly string[] | undefined {
-		const productService: IProductService = { ...TestProductService, extensionEnabledApiProposals };
-		const extension: IExtensionDescription = {
-			...nullExtensionDescription,
-			identifier: new ExtensionIdentifier(extensionId),
-			enabledApiProposals: declared
-		};
-		new ExtensionsProposedApi(new NullLogService(), builtEnvironment, productService).updateEnabledApiProposals([extension]);
-		return extension.enabledApiProposals;
-	}
+  function getEnabledApiProposals(
+    extensionId: string,
+    extensionEnabledApiProposals: IProductService["extensionEnabledApiProposals"],
+    declared: string[],
+  ): readonly string[] | undefined {
+    const productService: IProductService = {
+      ...TestProductService,
+      extensionEnabledApiProposals,
+    };
+    const extension: IExtensionDescription = {
+      ...nullExtensionDescription,
+      identifier: new ExtensionIdentifier(extensionId),
+      enabledApiProposals: declared,
+    };
+    new ExtensionsProposedApi(
+      new NullLogService(),
+      builtEnvironment,
+      productService,
+    ).updateEnabledApiProposals([extension]);
+    return extension.enabledApiProposals;
+  }
 
-	test('product.json allowlist overrides the extension declaration', () => {
-		assert.deepStrictEqual(getEnabledApiProposals('pub.ext', { 'pub.ext': ['externalUriOpener'] }, ['externalUriOpener', 'terminalShellEnv']), [
-			'externalUriOpener'
-		]);
-	});
+  test("product.json allowlist overrides the extension declaration", () => {
+    assert.deepStrictEqual(
+      getEnabledApiProposals("pub.ext", { "pub.ext": ["externalUriOpener"] }, [
+        "externalUriOpener",
+        "terminalShellEnv",
+      ]),
+      ["externalUriOpener"],
+    );
+  });
 
-	test('extensions not listed in product.json cannot use proposals', () => {
-		assert.deepStrictEqual(getEnabledApiProposals('pub.ext', {}, ['externalUriOpener']), []);
-	});
+  test("extensions not listed in product.json cannot use proposals", () => {
+    assert.deepStrictEqual(
+      getEnabledApiProposals("pub.ext", {}, ["externalUriOpener"]),
+      [],
+    );
+  });
 
-	test('hard-coded exceptions use every declared proposal, even when product.json lists fewer', () => {
-		assert.deepStrictEqual(
-			getEnabledApiProposals('MS-VSCODE.vscode-team-tools', { 'ms-vscode.vscode-team-tools': ['externalUriOpener'] }, [
-				'externalUriOpener',
-				'terminalShellEnv',
-				'doesNotExist'
-			]),
-			['externalUriOpener', 'terminalShellEnv']
-		);
-	});
+  test("hard-coded exceptions use every declared proposal, even when product.json lists fewer", () => {
+    assert.deepStrictEqual(
+      getEnabledApiProposals(
+        "MS-VSCODE.vscode-team-tools",
+        { "ms-vscode.vscode-team-tools": ["externalUriOpener"] },
+        ["externalUriOpener", "terminalShellEnv", "doesNotExist"],
+      ),
+      ["externalUriOpener", "terminalShellEnv"],
+    );
+  });
 
-	test('hard-coded exceptions are stored in lower case', () => {
-		for (const id of extensionsAllowedAnyApiProposal) {
-			assert.strictEqual(id, ExtensionIdentifier.toKey(id));
-		}
-	});
+  test("hard-coded exceptions are stored in lower case", () => {
+    for (const id of extensionsAllowedAnyApiProposal) {
+      assert.strictEqual(id, ExtensionIdentifier.toKey(id));
+    }
+  });
 });

@@ -3,282 +3,324 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { VSBufferReadableStream, VSBuffer, streamToBuffer, bufferToStream, readableToBuffer, VSBufferReadable } from '@vswork/core/common/buffer.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { DisposableStore } from '@vswork/core/common/lifecycle.js';
-import { Schemas } from '@vswork/core/common/network.js';
-import { basename } from '@vswork/core/common/resources.js';
-import { consumeReadable, consumeStream, isReadable, isReadableStream } from '@vswork/core/common/stream.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { UntitledFileWorkingCopy } from '../../../../src/services/workingCopy/common/untitledFileWorkingCopy.js';
-import { TestUntitledFileWorkingCopyModel, TestUntitledFileWorkingCopyModelFactory } from './untitledFileWorkingCopy.test.js';
-import { TestServiceAccessor, workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
-
-suite('UntitledScratchpadWorkingCopy', () => {
-	const factory = new TestUntitledFileWorkingCopyModelFactory();
-
-	const disposables = new DisposableStore();
-	const resource = URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' });
-	let instantiationService: IInstantiationService;
-	let accessor: TestServiceAccessor;
-	let workingCopy: UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>;
-
-	function createWorkingCopy(uri: URI = resource, hasAssociatedFilePath = false, initialValue = '') {
-		return disposables.add(
-			new UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>(
-				'testUntitledWorkingCopyType',
-				uri,
-				basename(uri),
-				hasAssociatedFilePath,
-				true,
-				initialValue.length > 0 ? { value: bufferToStream(VSBuffer.fromString(initialValue)) } : undefined,
-				factory,
-				async workingCopy => {
-					await workingCopy.revert();
-					return true;
-				},
-				accessor.workingCopyService,
-				accessor.workingCopyBackupService,
-				accessor.logService
-			)
-		);
-	}
-
-	setup(() => {
-		instantiationService = workbenchInstantiationService(undefined, disposables);
-		accessor = instantiationService.createInstance(TestServiceAccessor);
-
-		workingCopy = disposables.add(createWorkingCopy());
-	});
-
-	teardown(() => {
-		disposables.clear();
-	});
-
-	test('registers with working copy service', async () => {
-		assert.strictEqual(accessor.workingCopyService.workingCopies.length, 1);
-
-		workingCopy.dispose();
-
-		assert.strictEqual(accessor.workingCopyService.workingCopies.length, 0);
-	});
-
-	test('modified - not dirty', async () => {
-		assert.strictEqual(workingCopy.isDirty(), false);
-
-		let changeDirtyCounter = 0;
-		disposables.add(
-			workingCopy.onDidChangeDirty(() => {
-				changeDirtyCounter++;
-			})
-		);
-
-		let contentChangeCounter = 0;
-		disposables.add(
-			workingCopy.onDidChangeContent(() => {
-				contentChangeCounter++;
-			})
-		);
-
-		await workingCopy.resolve();
-		assert.strictEqual(workingCopy.isResolved(), true);
-
-		// Modified from: Model content change
-		workingCopy.model?.updateContents('hello modified');
-		assert.strictEqual(contentChangeCounter, 1);
-
-		assert.strictEqual(workingCopy.isDirty(), false);
-		assert.strictEqual(workingCopy.isModified(), true);
-		assert.strictEqual(changeDirtyCounter, 0);
-
-		await workingCopy.save();
-
-		assert.strictEqual(workingCopy.isDirty(), false);
-		assert.strictEqual(changeDirtyCounter, 0);
-	});
-
-	test('modified - cleared when content event signals isEmpty', async () => {
-		assert.strictEqual(workingCopy.isModified(), false);
-
-		await workingCopy.resolve();
+import assert from "assert";
+import {
+  VSBufferReadableStream,
+  VSBuffer,
+  streamToBuffer,
+  bufferToStream,
+  readableToBuffer,
+  VSBufferReadable,
+} from "@vswork/core/common/buffer.js";
+import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { DisposableStore } from "@vswork/core/common/lifecycle.js";
+import { Schemas } from "@vswork/core/common/network.js";
+import { basename } from "@vswork/core/common/resources.js";
+import {
+  consumeReadable,
+  consumeStream,
+  isReadable,
+  isReadableStream,
+} from "@vswork/core/common/stream.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import { UntitledFileWorkingCopy } from "../../../../src/services/workingCopy/common/untitledFileWorkingCopy.js";
+import {
+  TestUntitledFileWorkingCopyModel,
+  TestUntitledFileWorkingCopyModelFactory,
+} from "./untitledFileWorkingCopy.test.js";
+import {
+  TestServiceAccessor,
+  workbenchInstantiationService,
+} from "../../../browser/workbenchTestServices.js";
+
+suite("UntitledScratchpadWorkingCopy", () => {
+  const factory = new TestUntitledFileWorkingCopyModelFactory();
+
+  const disposables = new DisposableStore();
+  const resource = URI.from({ scheme: Schemas.untitled, path: "Untitled-1" });
+  let instantiationService: IInstantiationService;
+  let accessor: TestServiceAccessor;
+  let workingCopy: UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>;
+
+  function createWorkingCopy(
+    uri: URI = resource,
+    hasAssociatedFilePath = false,
+    initialValue = "",
+  ) {
+    return disposables.add(
+      new UntitledFileWorkingCopy<TestUntitledFileWorkingCopyModel>(
+        "testUntitledWorkingCopyType",
+        uri,
+        basename(uri),
+        hasAssociatedFilePath,
+        true,
+        initialValue.length > 0
+          ? { value: bufferToStream(VSBuffer.fromString(initialValue)) }
+          : undefined,
+        factory,
+        async (workingCopy) => {
+          await workingCopy.revert();
+          return true;
+        },
+        accessor.workingCopyService,
+        accessor.workingCopyBackupService,
+        accessor.logService,
+      ),
+    );
+  }
+
+  setup(() => {
+    instantiationService = workbenchInstantiationService(
+      undefined,
+      disposables,
+    );
+    accessor = instantiationService.createInstance(TestServiceAccessor);
+
+    workingCopy = disposables.add(createWorkingCopy());
+  });
+
+  teardown(() => {
+    disposables.clear();
+  });
+
+  test("registers with working copy service", async () => {
+    assert.strictEqual(accessor.workingCopyService.workingCopies.length, 1);
+
+    workingCopy.dispose();
+
+    assert.strictEqual(accessor.workingCopyService.workingCopies.length, 0);
+  });
+
+  test("modified - not dirty", async () => {
+    assert.strictEqual(workingCopy.isDirty(), false);
+
+    let changeDirtyCounter = 0;
+    disposables.add(
+      workingCopy.onDidChangeDirty(() => {
+        changeDirtyCounter++;
+      }),
+    );
+
+    let contentChangeCounter = 0;
+    disposables.add(
+      workingCopy.onDidChangeContent(() => {
+        contentChangeCounter++;
+      }),
+    );
 
-		workingCopy.model?.updateContents('hello modified');
+    await workingCopy.resolve();
+    assert.strictEqual(workingCopy.isResolved(), true);
 
-		assert.strictEqual(workingCopy.isModified(), true);
+    // Modified from: Model content change
+    workingCopy.model?.updateContents("hello modified");
+    assert.strictEqual(contentChangeCounter, 1);
 
-		workingCopy.model?.fireContentChangeEvent({ isInitial: true });
+    assert.strictEqual(workingCopy.isDirty(), false);
+    assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(changeDirtyCounter, 0);
 
-		assert.strictEqual(workingCopy.isModified(), false);
-	});
+    await workingCopy.save();
 
-	test('modified - not cleared when content event signals isEmpty when associated resource', async () => {
-		workingCopy.dispose();
-		workingCopy = createWorkingCopy(resource, true);
+    assert.strictEqual(workingCopy.isDirty(), false);
+    assert.strictEqual(changeDirtyCounter, 0);
+  });
 
-		await workingCopy.resolve();
+  test("modified - cleared when content event signals isEmpty", async () => {
+    assert.strictEqual(workingCopy.isModified(), false);
 
-		workingCopy.model?.updateContents('hello modified');
-		assert.strictEqual(workingCopy.isModified(), true);
+    await workingCopy.resolve();
 
-		workingCopy.model?.fireContentChangeEvent({ isInitial: true });
+    workingCopy.model?.updateContents("hello modified");
 
-		assert.strictEqual(workingCopy.isModified(), true);
-	});
+    assert.strictEqual(workingCopy.isModified(), true);
 
-	test('revert', async () => {
-		let revertCounter = 0;
-		disposables.add(
-			workingCopy.onDidRevert(() => {
-				revertCounter++;
-			})
-		);
+    workingCopy.model?.fireContentChangeEvent({ isInitial: true });
 
-		let disposeCounter = 0;
-		disposables.add(
-			workingCopy.onWillDispose(() => {
-				disposeCounter++;
-			})
-		);
+    assert.strictEqual(workingCopy.isModified(), false);
+  });
 
-		await workingCopy.resolve();
+  test("modified - not cleared when content event signals isEmpty when associated resource", async () => {
+    workingCopy.dispose();
+    workingCopy = createWorkingCopy(resource, true);
 
-		workingCopy.model?.updateContents('hello modified');
-		assert.strictEqual(workingCopy.isModified(), true);
+    await workingCopy.resolve();
 
-		await workingCopy.revert();
+    workingCopy.model?.updateContents("hello modified");
+    assert.strictEqual(workingCopy.isModified(), true);
 
-		assert.strictEqual(revertCounter, 1);
-		assert.strictEqual(disposeCounter, 1);
-		assert.strictEqual(workingCopy.isModified(), false);
-	});
+    workingCopy.model?.fireContentChangeEvent({ isInitial: true });
 
-	test('dispose', async () => {
-		let disposeCounter = 0;
-		disposables.add(
-			workingCopy.onWillDispose(() => {
-				disposeCounter++;
-			})
-		);
+    assert.strictEqual(workingCopy.isModified(), true);
+  });
 
-		await workingCopy.resolve();
-		workingCopy.dispose();
+  test("revert", async () => {
+    let revertCounter = 0;
+    disposables.add(
+      workingCopy.onDidRevert(() => {
+        revertCounter++;
+      }),
+    );
 
-		assert.strictEqual(disposeCounter, 1);
-	});
+    let disposeCounter = 0;
+    disposables.add(
+      workingCopy.onWillDispose(() => {
+        disposeCounter++;
+      }),
+    );
 
-	test('backup', async () => {
-		assert.strictEqual((await workingCopy.backup(CancellationToken.None)).content, undefined);
+    await workingCopy.resolve();
 
-		await workingCopy.resolve();
+    workingCopy.model?.updateContents("hello modified");
+    assert.strictEqual(workingCopy.isModified(), true);
 
-		workingCopy.model?.updateContents('Hello Backup');
-		const backup = await workingCopy.backup(CancellationToken.None);
+    await workingCopy.revert();
 
-		let backupContents: string | undefined = undefined;
-		if (isReadableStream(backup.content)) {
-			backupContents = (await consumeStream(backup.content, chunks => VSBuffer.concat(chunks))).toString();
-		} else if (backup.content) {
-			backupContents = consumeReadable(backup.content, chunks => VSBuffer.concat(chunks)).toString();
-		}
+    assert.strictEqual(revertCounter, 1);
+    assert.strictEqual(disposeCounter, 1);
+    assert.strictEqual(workingCopy.isModified(), false);
+  });
 
-		assert.strictEqual(backupContents, 'Hello Backup');
-	});
+  test("dispose", async () => {
+    let disposeCounter = 0;
+    disposables.add(
+      workingCopy.onWillDispose(() => {
+        disposeCounter++;
+      }),
+    );
 
-	test('resolve - without contents', async () => {
-		assert.strictEqual(workingCopy.isResolved(), false);
-		assert.strictEqual(workingCopy.hasAssociatedFilePath, false);
-		assert.strictEqual(workingCopy.model, undefined);
+    await workingCopy.resolve();
+    workingCopy.dispose();
 
-		await workingCopy.resolve();
+    assert.strictEqual(disposeCounter, 1);
+  });
 
-		assert.strictEqual(workingCopy.isResolved(), true);
-		assert.ok(workingCopy.model);
-	});
+  test("backup", async () => {
+    assert.strictEqual(
+      (await workingCopy.backup(CancellationToken.None)).content,
+      undefined,
+    );
 
-	test('resolve - with initial contents', async () => {
-		workingCopy.dispose();
+    await workingCopy.resolve();
 
-		workingCopy = createWorkingCopy(resource, false, 'Hello Initial');
+    workingCopy.model?.updateContents("Hello Backup");
+    const backup = await workingCopy.backup(CancellationToken.None);
 
-		let contentChangeCounter = 0;
-		disposables.add(
-			workingCopy.onDidChangeContent(() => {
-				contentChangeCounter++;
-			})
-		);
+    let backupContents: string | undefined = undefined;
+    if (isReadableStream(backup.content)) {
+      backupContents = (
+        await consumeStream(backup.content, (chunks) => VSBuffer.concat(chunks))
+      ).toString();
+    } else if (backup.content) {
+      backupContents = consumeReadable(backup.content, (chunks) =>
+        VSBuffer.concat(chunks),
+      ).toString();
+    }
 
-		assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(backupContents, "Hello Backup");
+  });
 
-		await workingCopy.resolve();
+  test("resolve - without contents", async () => {
+    assert.strictEqual(workingCopy.isResolved(), false);
+    assert.strictEqual(workingCopy.hasAssociatedFilePath, false);
+    assert.strictEqual(workingCopy.model, undefined);
 
-		assert.strictEqual(workingCopy.isModified(), true);
-		assert.strictEqual(workingCopy.model?.contents, 'Hello Initial');
-		assert.strictEqual(contentChangeCounter, 1);
+    await workingCopy.resolve();
 
-		workingCopy.model.updateContents('Changed contents');
+    assert.strictEqual(workingCopy.isResolved(), true);
+    assert.ok(workingCopy.model);
+  });
 
-		await workingCopy.resolve(); // second resolve should be ignored
-		assert.strictEqual(workingCopy.model?.contents, 'Changed contents');
-	});
+  test("resolve - with initial contents", async () => {
+    workingCopy.dispose();
 
-	test('backup - with initial contents uses those even if unresolved', async () => {
-		workingCopy.dispose();
+    workingCopy = createWorkingCopy(resource, false, "Hello Initial");
 
-		workingCopy = createWorkingCopy(resource, false, 'Hello Initial');
+    let contentChangeCounter = 0;
+    disposables.add(
+      workingCopy.onDidChangeContent(() => {
+        contentChangeCounter++;
+      }),
+    );
 
-		assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(workingCopy.isModified(), true);
 
-		const backup = (await workingCopy.backup(CancellationToken.None)).content;
-		if (isReadableStream(backup)) {
-			const value = await streamToBuffer(backup as VSBufferReadableStream);
-			assert.strictEqual(value.toString(), 'Hello Initial');
-		} else if (isReadable(backup)) {
-			const value = readableToBuffer(backup as VSBufferReadable);
-			assert.strictEqual(value.toString(), 'Hello Initial');
-		} else {
-			assert.fail('Missing untitled backup');
-		}
-	});
+    await workingCopy.resolve();
 
-	test('resolve - with associated resource', async () => {
-		workingCopy.dispose();
-		workingCopy = createWorkingCopy(resource, true);
+    assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(workingCopy.model?.contents, "Hello Initial");
+    assert.strictEqual(contentChangeCounter, 1);
 
-		await workingCopy.resolve();
+    workingCopy.model.updateContents("Changed contents");
 
-		assert.strictEqual(workingCopy.isModified(), true);
-		assert.strictEqual(workingCopy.hasAssociatedFilePath, true);
-	});
+    await workingCopy.resolve(); // second resolve should be ignored
+    assert.strictEqual(workingCopy.model?.contents, "Changed contents");
+  });
 
-	test('resolve - with backup', async () => {
-		await workingCopy.resolve();
-		workingCopy.model?.updateContents('Hello Backup');
+  test("backup - with initial contents uses those even if unresolved", async () => {
+    workingCopy.dispose();
 
-		const backup = await workingCopy.backup(CancellationToken.None);
-		await accessor.workingCopyBackupService.backup(workingCopy, backup.content, undefined, backup.meta);
+    workingCopy = createWorkingCopy(resource, false, "Hello Initial");
 
-		assert.strictEqual(accessor.workingCopyBackupService.hasBackupSync(workingCopy), true);
+    assert.strictEqual(workingCopy.isModified(), true);
 
-		workingCopy.dispose();
+    const backup = (await workingCopy.backup(CancellationToken.None)).content;
+    if (isReadableStream(backup)) {
+      const value = await streamToBuffer(backup as VSBufferReadableStream);
+      assert.strictEqual(value.toString(), "Hello Initial");
+    } else if (isReadable(backup)) {
+      const value = readableToBuffer(backup as VSBufferReadable);
+      assert.strictEqual(value.toString(), "Hello Initial");
+    } else {
+      assert.fail("Missing untitled backup");
+    }
+  });
 
-		workingCopy = createWorkingCopy();
+  test("resolve - with associated resource", async () => {
+    workingCopy.dispose();
+    workingCopy = createWorkingCopy(resource, true);
 
-		let contentChangeCounter = 0;
-		disposables.add(
-			workingCopy.onDidChangeContent(() => {
-				contentChangeCounter++;
-			})
-		);
+    await workingCopy.resolve();
 
-		await workingCopy.resolve();
+    assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(workingCopy.hasAssociatedFilePath, true);
+  });
 
-		assert.strictEqual(workingCopy.isModified(), true);
-		assert.strictEqual(workingCopy.model?.contents, 'Hello Backup');
-		assert.strictEqual(contentChangeCounter, 1);
-	});
+  test("resolve - with backup", async () => {
+    await workingCopy.resolve();
+    workingCopy.model?.updateContents("Hello Backup");
 
-	ensureNoDisposablesAreLeakedInTestSuite();
+    const backup = await workingCopy.backup(CancellationToken.None);
+    await accessor.workingCopyBackupService.backup(
+      workingCopy,
+      backup.content,
+      undefined,
+      backup.meta,
+    );
+
+    assert.strictEqual(
+      accessor.workingCopyBackupService.hasBackupSync(workingCopy),
+      true,
+    );
+
+    workingCopy.dispose();
+
+    workingCopy = createWorkingCopy();
+
+    let contentChangeCounter = 0;
+    disposables.add(
+      workingCopy.onDidChangeContent(() => {
+        contentChangeCounter++;
+      }),
+    );
+
+    await workingCopy.resolve();
+
+    assert.strictEqual(workingCopy.isModified(), true);
+    assert.strictEqual(workingCopy.model?.contents, "Hello Backup");
+    assert.strictEqual(contentChangeCounter, 1);
+  });
+
+  ensureNoDisposablesAreLeakedInTestSuite();
 });

@@ -3,10 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '@vswork/core/common/uri.js';
-import { toHookType, IHookCommand, extractHookCommandsFromItem } from './hookSchema.js';
-import { HOOKS_BY_TARGET, HookType } from './hookTypes.js';
-import { Target } from './promptTypes.js';
+import { URI } from "@vswork/core/common/uri.js";
+import {
+  toHookType,
+  IHookCommand,
+  extractHookCommandsFromItem,
+} from "./hookSchema.js";
+import { HOOKS_BY_TARGET, HookType } from "./hookTypes.js";
+import { Target } from "./promptTypes.js";
 
 export { extractHookCommandsFromItem };
 
@@ -14,21 +18,21 @@ export { extractHookCommandsFromItem };
  * Resolves a Claude hook type name to our abstract HookType.
  */
 export function resolveClaudeHookType(name: string): HookType | undefined {
-	return HOOKS_BY_TARGET[Target.Claude][name];
+  return HOOKS_BY_TARGET[Target.Claude][name];
 }
 
 /**
  * Result of parsing Claude hooks file.
  */
 export interface IParseClaudeHooksResult {
-	/**
-	 * The parsed hooks by type.
-	 */
-	readonly hooks: Map<HookType, { hooks: IHookCommand[]; originalId: string }>;
-	/**
-	 * Whether all hooks from this file were disabled via `disableAllHooks: true`.
-	 */
-	readonly disabledAllHooks: boolean;
+  /**
+   * The parsed hooks by type.
+   */
+  readonly hooks: Map<HookType, { hooks: IHookCommand[]; originalId: string }>;
+  /**
+   * Whether all hooks from this file were disabled via `disableAllHooks: true`.
+   */
+  readonly disabledAllHooks: boolean;
 }
 
 /**
@@ -51,57 +55,69 @@ export interface IParseClaudeHooksResult {
  *
  * If the file has `disableAllHooks: true` at the top level, all hooks are filtered out.
  */
-export function parseClaudeHooks(json: unknown, workspaceRootUri: URI | undefined, userHome: string): IParseClaudeHooksResult {
-	const result = new Map<HookType, { hooks: IHookCommand[]; originalId: string }>();
+export function parseClaudeHooks(
+  json: unknown,
+  workspaceRootUri: URI | undefined,
+  userHome: string,
+): IParseClaudeHooksResult {
+  const result = new Map<
+    HookType,
+    { hooks: IHookCommand[]; originalId: string }
+  >();
 
-	if (!json || typeof json !== 'object') {
-		return { hooks: result, disabledAllHooks: false };
-	}
+  if (!json || typeof json !== "object") {
+    return { hooks: result, disabledAllHooks: false };
+  }
 
-	const root = json as Record<string, unknown>;
+  const root = json as Record<string, unknown>;
 
-	// Check for disableAllHooks property at the top level
-	if (root.disableAllHooks === true) {
-		return { hooks: result, disabledAllHooks: true };
-	}
+  // Check for disableAllHooks property at the top level
+  if (root.disableAllHooks === true) {
+    return { hooks: result, disabledAllHooks: true };
+  }
 
-	const hooks = root.hooks;
+  const hooks = root.hooks;
 
-	if (!hooks || typeof hooks !== 'object') {
-		return { hooks: result, disabledAllHooks: false };
-	}
+  if (!hooks || typeof hooks !== "object") {
+    return { hooks: result, disabledAllHooks: false };
+  }
 
-	const hooksObj = hooks as Record<string, unknown>;
+  const hooksObj = hooks as Record<string, unknown>;
 
-	for (const originalId of Object.keys(hooksObj)) {
-		// Resolve Claude hook type name to our canonical HookType
-		const hookType = resolveClaudeHookType(originalId) ?? toHookType(originalId);
-		if (!hookType) {
-			continue;
-		}
+  for (const originalId of Object.keys(hooksObj)) {
+    // Resolve Claude hook type name to our canonical HookType
+    const hookType =
+      resolveClaudeHookType(originalId) ?? toHookType(originalId);
+    if (!hookType) {
+      continue;
+    }
 
-		const hookArray = hooksObj[originalId];
-		if (!Array.isArray(hookArray)) {
-			continue;
-		}
+    const hookArray = hooksObj[originalId];
+    if (!Array.isArray(hookArray)) {
+      continue;
+    }
 
-		const commands: IHookCommand[] = [];
+    const commands: IHookCommand[] = [];
 
-		for (const item of hookArray) {
-			// Use shared helper that handles both direct commands and nested matcher structures
-			const extracted = extractHookCommandsFromItem(item, workspaceRootUri, userHome);
-			commands.push(...extracted);
-		}
+    for (const item of hookArray) {
+      // Use shared helper that handles both direct commands and nested matcher structures
+      const extracted = extractHookCommandsFromItem(
+        item,
+        workspaceRootUri,
+        userHome,
+      );
+      commands.push(...extracted);
+    }
 
-		if (commands.length > 0) {
-			const existing = result.get(hookType);
-			if (existing) {
-				existing.hooks.push(...commands);
-			} else {
-				result.set(hookType, { hooks: commands, originalId });
-			}
-		}
-	}
+    if (commands.length > 0) {
+      const existing = result.get(hookType);
+      if (existing) {
+        existing.hooks.push(...commands);
+      } else {
+        result.set(hookType, { hooks: commands, originalId });
+      }
+    }
+  }
 
-	return { hooks: result, disabledAllHooks: false };
+  return { hooks: result, disabledAllHooks: false };
 }

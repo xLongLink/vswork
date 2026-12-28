@@ -3,11 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
-import { ITreeViewsDnDService as ITreeViewsDnDServiceCommon, TreeViewsDnDService } from './treeViewsDnd.js';
+import {
+  InstantiationType,
+  registerSingleton,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { VSDataTransfer } from "@vswork/core/common/dataTransfer.js";
+import {
+  ITreeViewsDnDService as ITreeViewsDnDServiceCommon,
+  TreeViewsDnDService,
+} from "./treeViewsDnd.js";
 
 export interface ITreeViewsDnDService extends ITreeViewsDnDServiceCommon<VSDataTransfer> {}
-export const ITreeViewsDnDService = createDecorator<ITreeViewsDnDService>('treeViewsDndService');
-registerSingleton(ITreeViewsDnDService, TreeViewsDnDService, InstantiationType.Delayed);
+export const ITreeViewsDnDService = createDecorator<ITreeViewsDnDService>(
+  "treeViewsDndService",
+);
+registerSingleton(
+  ITreeViewsDnDService,
+  TreeViewsDnDService,
+  InstantiationType.Delayed,
+);

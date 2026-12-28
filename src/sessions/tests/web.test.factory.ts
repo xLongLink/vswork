@@ -3,32 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IWorkbench, IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
-import { TestSessionsBrowserMain } from './web.test.js';
-import type { SessionsWorkbenchFactory } from '../src/browser/workbenchFactory.js';
-import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import { mark } from '@vswork/core/common/performance.js';
-import { DeferredPromise } from '@vswork/core/common/async.js';
+import {
+  IWorkbench,
+  IWorkbenchConstructionOptions,
+} from "@vswork/workbench/browser/web.api.js";
+import { TestSessionsBrowserMain } from "./web.test.js";
+import type { SessionsWorkbenchFactory } from "../src/browser/workbenchFactory.js";
+import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
+import { mark } from "@vswork/core/common/performance.js";
+import { DeferredPromise } from "@vswork/core/common/async.js";
 
 const workbenchPromise = new DeferredPromise<IWorkbench>();
 
 /**
  * Creates the Sessions workbench with mock services for E2E testing.
  */
-export function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions, workbenchFactory: SessionsWorkbenchFactory): IDisposable {
-	mark('code/didLoadWorkbenchMain');
+export function create(
+  domElement: HTMLElement,
+  options: IWorkbenchConstructionOptions,
+  workbenchFactory: SessionsWorkbenchFactory,
+): IDisposable {
+  mark("code/didLoadWorkbenchMain");
 
-	let instantiatedWorkbench: IWorkbench | undefined = undefined;
-	new TestSessionsBrowserMain(domElement, options, workbenchFactory).open().then(workbench => {
-		instantiatedWorkbench = workbench;
-		workbenchPromise.complete(workbench);
-	});
+  let instantiatedWorkbench: IWorkbench | undefined = undefined;
+  new TestSessionsBrowserMain(domElement, options, workbenchFactory)
+    .open()
+    .then((workbench) => {
+      instantiatedWorkbench = workbench;
+      workbenchPromise.complete(workbench);
+    });
 
-	return toDisposable(() => {
-		if (instantiatedWorkbench) {
-			instantiatedWorkbench.shutdown();
-		} else {
-			workbenchPromise.p.then(w => w.shutdown());
-		}
-	});
+  return toDisposable(() => {
+    if (instantiatedWorkbench) {
+      instantiatedWorkbench.shutdown();
+    } else {
+      workbenchPromise.p.then((w) => w.shutdown());
+    }
+  });
 }

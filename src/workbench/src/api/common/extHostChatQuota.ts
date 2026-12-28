@@ -3,18 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { ExtHostChatQuotaShape, IMainContext, IQuotaSnapshotsDto, MainContext, MainThreadChatQuotaShape } from './extHost.protocol.js';
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import {
+  ExtHostChatQuotaShape,
+  IMainContext,
+  IQuotaSnapshotsDto,
+  MainContext,
+  MainThreadChatQuotaShape,
+} from "./extHost.protocol.js";
 
-export class ExtHostChatQuota extends Disposable implements ExtHostChatQuotaShape {
-	private readonly _proxy: MainThreadChatQuotaShape;
+export class ExtHostChatQuota
+  extends Disposable
+  implements ExtHostChatQuotaShape
+{
+  private readonly _proxy: MainThreadChatQuotaShape;
 
-	constructor(mainContext: IMainContext) {
-		super();
-		this._proxy = mainContext.getProxy(MainContext.MainThreadChatQuota);
-	}
+  constructor(mainContext: IMainContext) {
+    super();
+    this._proxy = mainContext.getProxy(MainContext.MainThreadChatQuota);
+  }
 
-	updateQuotas(quotas: IQuotaSnapshotsDto): void {
-		this._proxy.$updateQuotas(quotas);
-	}
+  updateQuotas(quotas: IQuotaSnapshotsDto): void {
+    this._proxy.$updateQuotas(quotas);
+  }
 }

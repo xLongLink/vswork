@@ -5,18 +5,19 @@
 
 // Runs the renderer for Mermaid blocks that the Markdown preview, notebooks and the Markdown editor share.
 
-import assert from 'node:assert/strict';
-import { it } from 'node:test';
-import { chromium } from 'playwright';
-import { bundleScript } from './bundleScript.mts';
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { chromium } from "playwright";
+import { bundleScript } from "./bundleScript.mts";
 
 interface WrittenBlock {
-	readonly content: string;
-	readonly isError: boolean;
+  readonly content: string;
+  readonly isError: boolean;
 }
 
-it('shows the failure of a diagram that fails with something other than an Error, unless the render was aborted', async () => {
-	const script = await bundleScript(`
+it("shows the failure of a diagram that fails with something other than an Error, unless the render was aborted", async () => {
+  const script = await bundleScript(
+    `
 		import mermaid from 'mermaid';
 		import { renderMermaidBlocksInElement } from './preview-src/shared';
 
@@ -43,28 +44,41 @@ it('shows the failure of a diagram that fails with something other than an Error
 			await renderMermaidBlocksInElement(root, (_container, content, _contentHash, isError) => written.push({ content, isError }), abort.signal).catch(() => { });
 			return written;
 		};
-	`, 'iife');
+	`,
+    "iife",
+  );
 
-	const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined, headless: true });
-	try {
-		const page = await browser.newPage();
-		await page.setContent('<!DOCTYPE html><html><body></body></html>');
-		await page.addScriptTag({ content: script });
+  const browser = await chromium.launch({
+    channel: process.platform === "win32" ? "msedge" : undefined,
+    headless: true,
+  });
+  try {
+    const page = await browser.newPage();
+    await page.setContent("<!DOCTYPE html><html><body></body></html>");
+    await page.addScriptTag({ content: script });
 
-		assert.deepStrictEqual({
-			failed: await page.evaluate(() => window.renderBrokenDiagram(false)),
-			aborted: await page.evaluate(() => window.renderBrokenDiagram(true)),
-		}, {
-			failed: [{ content: '<pre class="mermaid-error">Broken diagram</pre>', isError: true }],
-			aborted: [],
-		});
-	} finally {
-		await browser.close();
-	}
+    assert.deepStrictEqual(
+      {
+        failed: await page.evaluate(() => window.renderBrokenDiagram(false)),
+        aborted: await page.evaluate(() => window.renderBrokenDiagram(true)),
+      },
+      {
+        failed: [
+          {
+            content: '<pre class="mermaid-error">Broken diagram</pre>',
+            isError: true,
+          },
+        ],
+        aborted: [],
+      },
+    );
+  } finally {
+    await browser.close();
+  }
 });
 
 declare global {
-	interface Window {
-		renderBrokenDiagram(aborted: boolean): Promise<WrittenBlock[]>;
-	}
+  interface Window {
+    renderBrokenDiagram(aborted: boolean): Promise<WrittenBlock[]>;
+  }
 }

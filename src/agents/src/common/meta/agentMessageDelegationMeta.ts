@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type {
-	IAgentMessageThreadDelegationMeta,
-	IAgentMessageSessionDelegationMeta,
-	IAgentMessageDelegationMeta
-} from './vscode/agentMessageDelegationMeta.js';
+  IAgentMessageThreadDelegationMeta,
+  IAgentMessageSessionDelegationMeta,
+  IAgentMessageDelegationMeta,
+} from "./vscode/agentMessageDelegationMeta.js";
 export {
-	parseAgentMessageDelegationMeta,
-	readAgentMessageDelegationMeta,
-	toAgentMessageDelegationMeta,
-	withoutAgentMessageDelegationMeta
-} from './vscode/agentMessageDelegationMeta.js';
+  parseAgentMessageDelegationMeta,
+  readAgentMessageDelegationMeta,
+  toAgentMessageDelegationMeta,
+  withoutAgentMessageDelegationMeta,
+} from "./vscode/agentMessageDelegationMeta.js";

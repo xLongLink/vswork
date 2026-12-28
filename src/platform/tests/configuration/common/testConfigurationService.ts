@@ -3,98 +3,128 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '@vswork/core/common/event.js';
-import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { Emitter } from "@vswork/core/common/event.js";
+import { TernarySearchTree } from "@vswork/core/common/ternarySearchTree.js";
+import { URI } from "@vswork/core/common/uri.js";
 import {
-	getConfigurationValue,
-	IConfigurationChangeEvent,
-	IConfigurationOverrides,
-	IConfigurationService,
-	IConfigurationValue,
-	isConfigurationOverrides
-} from '../../../src/configuration/common/configuration.js';
-import { Extensions, IConfigurationRegistry } from '../../../src/configuration/common/configurationRegistry.js';
-import { Registry } from '../../../src/registry/common/platform.js';
+  getConfigurationValue,
+  IConfigurationChangeEvent,
+  IConfigurationOverrides,
+  IConfigurationService,
+  IConfigurationValue,
+  isConfigurationOverrides,
+} from "../../../src/configuration/common/configuration.js";
+import {
+  Extensions,
+  IConfigurationRegistry,
+} from "../../../src/configuration/common/configurationRegistry.js";
+import { Registry } from "../../../src/registry/common/platform.js";
 
 export class TestConfigurationService implements IConfigurationService {
-	public _serviceBrand: undefined;
+  public _serviceBrand: undefined;
 
-	private configuration: Record<string, unknown>;
-	readonly onDidChangeConfigurationEmitter = new Emitter<IConfigurationChangeEvent>();
-	readonly onDidChangeConfiguration = this.onDidChangeConfigurationEmitter.event;
+  private configuration: Record<string, unknown>;
+  readonly onDidChangeConfigurationEmitter =
+    new Emitter<IConfigurationChangeEvent>();
+  readonly onDidChangeConfiguration =
+    this.onDidChangeConfigurationEmitter.event;
 
-	constructor(configuration?: Record<string, unknown>) {
-		this.configuration = configuration || Object.create(null);
-	}
+  constructor(configuration?: Record<string, unknown>) {
+    this.configuration = configuration || Object.create(null);
+  }
 
-	private configurationByRoot: TernarySearchTree<string, Record<string, unknown>> = TernarySearchTree.forPaths<Record<string, unknown>>();
+  private configurationByRoot: TernarySearchTree<
+    string,
+    Record<string, unknown>
+  > = TernarySearchTree.forPaths<Record<string, unknown>>();
 
-	public reloadConfiguration<T>(): Promise<T> {
-		return Promise.resolve(this.getValue() as T);
-	}
+  public reloadConfiguration<T>(): Promise<T> {
+    return Promise.resolve(this.getValue() as T);
+  }
 
-	public getValue<T>(arg1?: string | IConfigurationOverrides, arg2?: IConfigurationOverrides): T | undefined {
-		let configuration;
-		const overrides = isConfigurationOverrides(arg1) ? arg1 : isConfigurationOverrides(arg2) ? arg2 : undefined;
-		if (overrides) {
-			if (overrides.resource) {
-				configuration = this.configurationByRoot.findSubstr(overrides.resource.fsPath);
-			}
-		}
-		configuration = configuration ? configuration : this.configuration;
-		if (arg1 && typeof arg1 === 'string') {
-			return (configuration[arg1] ?? getConfigurationValue(configuration, arg1)) as T;
-		}
-		return configuration as T;
-	}
+  public getValue<T>(
+    arg1?: string | IConfigurationOverrides,
+    arg2?: IConfigurationOverrides,
+  ): T | undefined {
+    let configuration;
+    const overrides = isConfigurationOverrides(arg1)
+      ? arg1
+      : isConfigurationOverrides(arg2)
+        ? arg2
+        : undefined;
+    if (overrides) {
+      if (overrides.resource) {
+        configuration = this.configurationByRoot.findSubstr(
+          overrides.resource.fsPath,
+        );
+      }
+    }
+    configuration = configuration ? configuration : this.configuration;
+    if (arg1 && typeof arg1 === "string") {
+      return (configuration[arg1] ??
+        getConfigurationValue(configuration, arg1)) as T;
+    }
+    return configuration as T;
+  }
 
-	public updateValue(key: string, value: unknown): Promise<void> {
-		return Promise.resolve(undefined);
-	}
+  public updateValue(key: string, value: unknown): Promise<void> {
+    return Promise.resolve(undefined);
+  }
 
-	public setUserConfiguration(key: string, value: unknown, root?: URI): Promise<void> {
-		if (root) {
-			const configForRoot = this.configurationByRoot.get(root.fsPath) || Object.create(null);
-			configForRoot[key] = value;
-			this.configurationByRoot.set(root.fsPath, configForRoot);
-		} else {
-			this.configuration[key] = value;
-		}
+  public setUserConfiguration(
+    key: string,
+    value: unknown,
+    root?: URI,
+  ): Promise<void> {
+    if (root) {
+      const configForRoot =
+        this.configurationByRoot.get(root.fsPath) || Object.create(null);
+      configForRoot[key] = value;
+      this.configurationByRoot.set(root.fsPath, configForRoot);
+    } else {
+      this.configuration[key] = value;
+    }
 
-		return Promise.resolve(undefined);
-	}
+    return Promise.resolve(undefined);
+  }
 
-	private overrideIdentifiers: Map<string, string[]> = new Map();
-	public setOverrideIdentifiers(key: string, identifiers: string[]): void {
-		this.overrideIdentifiers.set(key, identifiers);
-	}
+  private overrideIdentifiers: Map<string, string[]> = new Map();
+  public setOverrideIdentifiers(key: string, identifiers: string[]): void {
+    this.overrideIdentifiers.set(key, identifiers);
+  }
 
-	public inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
-		const value = this.getValue(key, overrides) as T;
+  public inspect<T>(
+    key: string,
+    overrides?: IConfigurationOverrides,
+  ): IConfigurationValue<T> {
+    const value = this.getValue(key, overrides) as T;
 
-		return {
-			value,
-			defaultValue: undefined,
-			userValue: value,
-			userLocalValue: value,
-			overrideIdentifiers: this.overrideIdentifiers.get(key)
-		};
-	}
+    return {
+      value,
+      defaultValue: undefined,
+      userValue: value,
+      userLocalValue: value,
+      overrideIdentifiers: this.overrideIdentifiers.get(key),
+    };
+  }
 
-	public keys() {
-		return {
-			default: Object.keys(Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties()),
-			policy: [],
-			user: Object.keys(this.configuration),
-			workspace: [],
-			workspaceFolder: []
-		};
-	}
+  public keys() {
+    return {
+      default: Object.keys(
+        Registry.as<IConfigurationRegistry>(
+          Extensions.Configuration,
+        ).getConfigurationProperties(),
+      ),
+      policy: [],
+      user: Object.keys(this.configuration),
+      workspace: [],
+      workspaceFolder: [],
+    };
+  }
 
-	public getConfigurationData() {
-		return null;
-	}
+  public getConfigurationData() {
+    return null;
+  }
 }
 
 /**
@@ -103,17 +133,25 @@ export class TestConfigurationService implements IConfigurationService {
  * {@link TestConfigurationService.setUserConfiguration} for an assigned setting stand in for a newly assigned default.
  */
 export class TestExperimentConfigurationService extends TestConfigurationService {
-	constructor(
-		assigned: Record<string, unknown>,
-		private readonly userSettings: Record<string, unknown> = {}
-	) {
-		super({ ...assigned, ...userSettings });
-	}
+  constructor(
+    assigned: Record<string, unknown>,
+    private readonly userSettings: Record<string, unknown> = {},
+  ) {
+    super({ ...assigned, ...userSettings });
+  }
 
-	override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
-		const inspected = super.inspect<T>(key, overrides);
-		return Object.hasOwn(this.userSettings, key)
-			? inspected
-			: { ...inspected, defaultValue: inspected.value, userValue: undefined, userLocalValue: undefined };
-	}
+  override inspect<T>(
+    key: string,
+    overrides?: IConfigurationOverrides,
+  ): IConfigurationValue<T> {
+    const inspected = super.inspect<T>(key, overrides);
+    return Object.hasOwn(this.userSettings, key)
+      ? inspected
+      : {
+          ...inspected,
+          defaultValue: inspected.value,
+          userValue: undefined,
+          userLocalValue: undefined,
+        };
+  }
 }
