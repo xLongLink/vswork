@@ -267,10 +267,12 @@ type Reports = typeof import('./planOutput.ts');
 export async function serve(
 	dispatch: (args: string[]) => unknown,
 	{ preparePlan, affectedReport }: Reports,
-	parser: typeof import('./runner.ts').runnerParser
+	parser: typeof import('./runner.ts').runnerParser,
+	modules: typeof import('./runner.ts').scanModules
 ) {
 	let classify: ReturnType<typeof classifier>['classify'] | undefined;
 	let scan: ReturnType<typeof parser> | undefined;
+	let prefixes: string[] = [];
 	// The caller waits for a reply before sending the next batch.
 	let chunks: Uint8Array[] = [];
 	for await (const chunk of Bun.stdin.stream()) {
@@ -278,9 +280,12 @@ export async function serve(
 		if (chunk.at(-1) !== 10) {
 			continue;
 		}
-		const input: string | string[] | (import('./planOutput.ts').ReportInput & { runners?: never }) | import('./runner.ts').RunnerInput = JSON.parse(
-			Buffer.concat(chunks).toString()
-		);
+		const input:
+			| string
+			| string[]
+			| (import('./planOutput.ts').ReportInput & { runners?: never; modules?: never })
+			| (import('./runner.ts').RunnerInput & { modules?: never })
+			| { modules: string[] } = JSON.parse(Buffer.concat(chunks).toString());
 		chunks = [];
 		if (Array.isArray(input)) {
 			if (classify) {
@@ -293,6 +298,10 @@ export async function serve(
 				}
 			}
 		} else if (typeof input === 'object') {
+			if (input.modules) {
+				console.log(modules(input.modules, prefixes));
+				continue;
+			}
 			if (input.runners) {
 				console.log(JSON.stringify(scan!(input)));
 				continue;
@@ -315,7 +324,8 @@ export async function serve(
 		} else {
 			try {
 				const config = parseConfig(input);
-				scan = parser(Object.keys(config.pathAliases), config.moduleLoaders, process.env.RIPPLE_PARSER!);
+				prefixes = Object.keys(config.pathAliases);
+				scan = parser(prefixes, config.moduleLoaders, process.env.RIPPLE_PARSER!);
 				classify = classifier(config).classify;
 				const aliases = Object.entries(config.pathAliases).sort(([a], [b]) => Buffer.byteLength(b) - Buffer.byteLength(a) || compare(a, b));
 				const injectedGlobals = Object.entries(config.injectedGlobals).sort(([a], [b]) => compare(a, b));

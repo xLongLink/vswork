@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::analyze::analyze;
+use crate::analyze::{FileFacts, ParsedModule, analyze};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
@@ -20,6 +20,99 @@ use crate::graph::{Entry, Graph, Snapshot, Store};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
+
+// Avoid staging large or executable modules for the declaration-only frontend.
+// The plugin makes the final decision from the syntax tree.
+fn declaration_source<'a>(path: &str, bytes: &'a [u8]) -> Option<&'a str> {
+	if !path.ends_with(".ts") || path.ends_with(".d.ts") || bytes.len() > 65536 {
+		return None;
+	}
+	let text = std::str::from_utf8(bytes).ok()?;
+	let body = text
+		.trim_start()
+		.strip_prefix("/*")
+		.and_then(|s| s.split_once("*/"))
+		.map_or(text, |(_, s)| s);
+	if !body.contains('(')
+		|| ((body.contains("interface ") || body.contains("type "))
+			&& !["class ", "function ", "const ", "let ", "var "]
+				.iter()
+				.any(|word| body.contains(word)))
+	{
+		Some(text)
+	} else {
+		None
+	}
+}
+
+enum AnalysisJob {
+	Source(usize, Vec<u8>),
+	Modules(Vec<(usize, String)>),
+}
+
+fn analyze_modules(
+	config: &Config,
+	modules: &[&mut Entry],
+	missing: Vec<usize>,
+	snapshots: &mut Snapshots,
+) -> Result<Vec<FileFacts>> {
+	let mut missing = missing.into_iter();
+	let mut pending = Vec::new();
+	// Feed bounded Bun batches through the same queue as individual native parses.
+	let jobs = std::iter::from_fn(|| {
+		for i in missing.by_ref() {
+			let bytes = match snapshots.next_blob() {
+				Ok(bytes) => bytes,
+				Err(error) => {
+					missing = Vec::new().into_iter();
+					pending.clear();
+					return Some(Err(error));
+				}
+			};
+			match declaration_source(&modules[i].path, &bytes) {
+				Some(text) => pending.push((i, text.to_owned())),
+				None => return Some(Ok(AnalysisJob::Source(i, bytes))),
+			}
+			if pending.len() == 256 {
+				break;
+			}
+		}
+		(!pending.is_empty()).then(|| Ok(AnalysisJob::Modules(std::mem::take(&mut pending))))
+	});
+	let mut results = jobs
+		.par_bridge()
+		.try_fold(Vec::new, |mut results, job| -> Result<_> {
+			match job? {
+				AnalysisJob::Source(i, bytes) => {
+					results.push((
+						i,
+						analyze(&modules[i].path, &String::from_utf8_lossy(&bytes), config)?,
+					));
+				}
+				AnalysisJob::Modules(group) => {
+					let inputs: Vec<_> = group.iter().map(|(_, text)| text).collect();
+					let parsed: Vec<Option<ParsedModule>> =
+						config.session()?.request(json!({"modules": inputs}))?;
+					anyhow::ensure!(parsed.len() == group.len(), "incomplete module analysis");
+					for ((i, text), module) in group.into_iter().zip(parsed) {
+						let path = &modules[i].path;
+						let facts = match module {
+							Some(module) => module.facts(path, &text)?,
+							None => analyze(path, &text, config)?,
+						};
+						results.push((i, facts));
+					}
+				}
+			}
+			Ok(results)
+		})
+		.try_reduce(Vec::new, |mut left, right| {
+			left.extend(right);
+			Ok(left)
+		})?;
+	results.sort_unstable_by_key(|(i, _)| *i);
+	Ok(results.into_iter().map(|(_, facts)| facts).collect())
+}
 
 #[derive(Deserialize)]
 struct RunnerFacts {
@@ -252,29 +345,8 @@ impl<'c> Engine<'c> {
 		}
 		let ids: Vec<_> = modules.iter().map(|e| e.oid.as_ref()).collect();
 		let batch = self.snapshots.analysis(&ids)?;
-		let config = self.config;
-		// Blob order is fixed, but parallel analysis can finish in any order.
 		if !batch.missing.is_empty() {
-			let mut results: Vec<_> = batch
-				.missing
-				.into_iter()
-				.scan(false, |failed, i| {
-					if *failed {
-						return None;
-					}
-					let data = self.snapshots.next_blob();
-					*failed = data.is_err();
-					Some((i, data))
-				})
-				.par_bridge()
-				.map(|(i, data)| -> Result<_> {
-					let facts =
-						analyze(&modules[i].path, &String::from_utf8_lossy(&data?), config)?;
-					Ok((i, facts))
-				})
-				.collect::<Result<_>>()?;
-			results.sort_unstable_by_key(|(i, _)| *i);
-			let facts: Vec<_> = results.into_iter().map(|(_, facts)| facts).collect();
+			let facts = analyze_modules(self.config, &modules, batch.missing, &mut self.snapshots)?;
 			self.store.append(&facts)?;
 		}
 		anyhow::ensure!(
