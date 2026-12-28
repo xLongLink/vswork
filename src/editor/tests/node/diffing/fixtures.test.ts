@@ -191,8 +191,7 @@ suite("diffing fixtures", () => {
           `Delete the invalid ${invalidFilePath} file to make the test pass.`,
         );
       } else {
-        const expectedFileDiffResult: DiffingResult =
-          JSON.parse(invalidJsonStr);
+        const expectedFileDiffResult: unknown = JSON.parse(invalidJsonStr);
         try {
           assert.deepStrictEqual(actualDiffingResult, expectedFileDiffResult);
         } catch (e) {
@@ -205,7 +204,7 @@ suite("diffing fixtures", () => {
       }
     } else {
       const expectedJsonStr = readFileSync(expectedFilePath, "utf8");
-      const expectedFileDiffResult: DiffingResult = JSON.parse(expectedJsonStr);
+      const expectedFileDiffResult: unknown = JSON.parse(expectedJsonStr);
       try {
         assert.deepStrictEqual(actualDiffingResult, expectedFileDiffResult);
       } catch (e) {
@@ -230,14 +229,24 @@ suite("diffing fixtures", () => {
     }
   }
 
+  function hasDiffFactory(
+    value: unknown,
+  ): value is Pick<typeof import("@vscode/diff"), "createDiffComputer"> {
+    return (
+      !!value &&
+      typeof value === "object" &&
+      "createDiffComputer" in value &&
+      typeof value.createDiffComputer === "function"
+    );
+  }
+
   async function loadExternalComputer(useWasm: boolean) {
     // Import by file URL: the electron test runner cannot resolve this ESM-only package by name.
     const externalModuleUrl = FileAccess.asFileUri(
       `${nodeModulesPath}/@vscode/diff/dist/index.js`,
     ).toString(true);
-    const externalModule: typeof import("@vscode/diff") = await import(
-      externalModuleUrl
-    );
+    const externalModule: unknown = await import(externalModuleUrl);
+    assert.ok(hasDiffFactory(externalModule));
     return createExternalLinesDiffComputer(externalModule, useWasm);
   }
 
@@ -298,7 +307,7 @@ suite("diffing fixtures", () => {
       ...formatChanges(diff),
       ...diff.moves.map(
         (m) =>
-          `move ${m.lineRangeMapping.original}->${m.lineRangeMapping.modified} ${formatChanges({ changes: m.changes })}`,
+          `move ${m.lineRangeMapping.original.toString()}->${m.lineRangeMapping.modified.toString()} ${formatChanges({ changes: m.changes }).join(",")}`,
       ),
     ];
     const differences: string[] = [];
@@ -327,8 +336,8 @@ suite("diffing fixtures", () => {
             differences.push(`${folder}: differs`);
           }
         } else if (
-          JSON.stringify(expected.changes.map((c) => `${c}`)) !==
-          JSON.stringify(actual.changes.map((c) => `${c}`))
+          JSON.stringify(expected.changes.map((c) => c.toString())) !==
+          JSON.stringify(actual.changes.map((c) => c.toString()))
         ) {
           // With trim whitespace ignored, the built-in algorithm ignores it while aligning lines; the package hides it afterwards.
           differences.push(
@@ -378,7 +387,7 @@ suite("diffing fixtures", () => {
 function formatChanges(diff: Pick<LinesDiff, "changes">): string[] {
   return diff.changes.map(
     (c) =>
-      `${c.original}->${c.modified} ${c.innerChanges?.map((i) => i.toString()).join(" ")}`,
+      `${c.original.toString()}->${c.modified.toString()} ${c.innerChanges?.map((i) => i.toString()).join(" ")}`,
   );
 }
 

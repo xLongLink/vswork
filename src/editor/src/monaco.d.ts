@@ -2969,12 +2969,6 @@ declare namespace monaco.editor {
 	}
 
 	/**
-	 * An event describing that the language configuration associated with a model has changed.
-	 */
-	export interface IModelLanguageConfigurationChangedEvent {
-	}
-
-	/**
 	 * An event describing a change in the text of a model.
 	 */
 	export interface IModelContentChangedEvent {
@@ -3061,6 +3055,11 @@ declare namespace monaco.editor {
 		readonly indentSize: boolean;
 		readonly insertSpaces: boolean;
 		readonly trimAutoWhitespace: boolean;
+	}
+	/**
+	 * An event describing that the language configuration associated with a model has changed.
+	 */
+	export interface IModelLanguageConfigurationChangedEvent {
 	}
 
 	export interface IModelContentChange {
@@ -4824,34 +4823,6 @@ declare namespace monaco.editor {
 		allowedLocales?: Record<string | '_os' | '_vscode', true>;
 	}
 
-	export interface IInlineSuggestOptions {
-		/**
-		 * Enable or disable the rendering of automatic inline completions.
-		 */
-		enabled?: boolean;
-		/**
-		 * Configures the mode.
-		 * Use `prefix` to only show ghost text if the text to replace is a prefix of the suggestion text.
-		 * Use `subword` to only show ghost text if the replace text is a subword of the suggestion text.
-		 * Use `subwordSmart` to only show ghost text if the replace text is a subword of the suggestion text, but the subword must start after the cursor position.
-		 * Defaults to `prefix`.
-		 */
-		mode?: 'prefix' | 'subword' | 'subwordSmart';
-		showToolbar?: 'always' | 'onHover' | 'never';
-		syntaxHighlightingEnabled?: boolean;
-		suppressSuggestions?: boolean;
-		minShowDelay?: number;
-		suppressInSnippetMode?: boolean;
-		/**
-		 * Does not clear active inline suggestions when the editor loses focus.
-		 */
-		keepOnBlur?: boolean;
-		/**
-		 * Font family for inline suggestions.
-		 */
-		fontFamily?: string | 'default';
-	}
-
 	type RequiredRecursive<T> = {
 		[P in keyof T]-?: T[P] extends object | undefined ? RequiredRecursive<T[P]> : T[P];
 	};
@@ -5504,11 +5475,38 @@ declare namespace monaco.editor {
 		[K in keyof EditorOptionsType]: EditorOptionsType[K]['id'] extends T ? K : never;
 	}[keyof EditorOptionsType];
 
-	type ComputedEditorOptionValue<T extends IEditorOption<any, any>> = T extends IEditorOption<any, infer R> ? R : never;
-
 	export type FindComputedEditorOptionValueById<T extends EditorOption> = NonNullable<ComputedEditorOptionValue<EditorOptionsType[FindEditorOptionsKeyById<T>]>>;
 
 	export type MouseMiddleClickAction = 'default' | 'openLink' | 'ctrlLeftClick';
+
+	export interface IInlineSuggestOptions {
+		/**
+		 * Enable or disable the rendering of automatic inline completions.
+		 */
+		enabled?: boolean;
+		/**
+		 * Configures the mode.
+		 * Use `prefix` to only show ghost text if the text to replace is a prefix of the suggestion text.
+		 * Use `subword` to only show ghost text if the replace text is a subword of the suggestion text.
+		 * Use `subwordSmart` to only show ghost text if the replace text is a subword of the suggestion text, but the subword must start after the cursor position.
+		 * Defaults to `prefix`.
+		 */
+		mode?: 'prefix' | 'subword' | 'subwordSmart';
+		showToolbar?: 'always' | 'onHover' | 'never';
+		syntaxHighlightingEnabled?: boolean;
+		suppressSuggestions?: boolean;
+		minShowDelay?: number;
+		suppressInSnippetMode?: boolean;
+		/**
+		 * Does not clear active inline suggestions when the editor loses focus.
+		 */
+		keepOnBlur?: boolean;
+		/**
+		 * Font family for inline suggestions.
+		 */
+		fontFamily?: string | 'default';
+	}
+	type ComputedEditorOptionValue<T extends IEditorOption<any, any>> = T extends IEditorOption<any, infer R> ? R : never;
 
 	export interface IEditorConstructionOptions extends IEditorOptions {
 		/**
@@ -8422,9 +8420,6 @@ declare namespace monaco.languages {
 		provideSelectionRanges(model: editor.ITextModel, positions: Position[], token: CancellationToken): ProviderResult<SelectionRange[][]>;
 	}
 
-	export interface FoldingContext {
-	}
-
 	/**
 	 * A provider of folding ranges for editor models.
 	 */
@@ -8677,6 +8672,8 @@ declare namespace monaco.languages {
 		readonly onDidChange?: IEvent<void>;
 		getLegend(): SemanticTokensLegend;
 		provideDocumentRangeSemanticTokens(model: editor.ITextModel, range: Range, token: CancellationToken): ProviderResult<SemanticTokens>;
+	}
+	export interface FoldingContext {
 	}
 
 	export interface ILanguageExtensionPoint {

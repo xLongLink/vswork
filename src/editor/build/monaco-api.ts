@@ -380,7 +380,7 @@ function createReplacer(data: string): (str: string) => string {
     const replaceStr = pieces[1];
 
     findStr = findStr.replace(/[-\\{}*+?|^$.,[\]()#\s]/g, "\\$&");
-    findStr = "\\b" + findStr + "\\b";
+    findStr = "\\b" + findStr + (findStr.endsWith(">") ? "" : "\\b");
     directives.push([new RegExp(findStr, "g"), replaceStr]);
   });
 
@@ -494,30 +494,22 @@ function generateDeclarationFile(
       const replacer = createReplacer(m2[2]);
 
       const typeNames = m2[3].split(/,/);
-      const typesToExcludeMap: { [typeName: string]: boolean } = {};
-      const typesToExcludeArr: string[] = [];
-      typeNames.forEach((typeName) => {
-        typeName = typeName.trim();
-        if (typeName.length === 0) {
-          return;
-        }
-        typesToExcludeMap[typeName] = true;
-        typesToExcludeArr.push(typeName);
-      });
+      const excluded = new Set(
+        typeNames.map((name) => name.trim()).filter(Boolean),
+      );
 
       getAllTopLevelDeclarations(ts, sourceFile).forEach((declaration) => {
         if (isDeclaration(ts, declaration) && declaration.name) {
-          if (typesToExcludeMap[declaration.name.text]) {
+          if (excluded.has(declaration.name.text)) {
             return;
           }
-        } else {
-          // node is ts.VariableStatement
-          const nodeText = getNodeText(sourceFile, declaration);
-          for (let i = 0; i < typesToExcludeArr.length; i++) {
-            if (nodeText.indexOf(typesToExcludeArr[i]) >= 0) {
-              return;
-            }
-          }
+        } else if (
+          ts.isVariableStatement(declaration) &&
+          declaration.declarationList.declarations.some(
+            ({ name }) => ts.isIdentifier(name) && excluded.has(name.text),
+          )
+        ) {
+          return;
         }
         result.push(
           replacer(
