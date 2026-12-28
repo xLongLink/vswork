@@ -1556,16 +1556,16 @@ class StandaloneDefaultAccountService implements IDefaultAccountService {
   readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
   readonly onDidChangeManagedSettingsFreshness = Event.None;
 
-  async getDefaultAccount(): Promise<IDefaultAccount | null> {
-    return null;
+  getDefaultAccount(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(null);
   }
 
   setDefaultAccountProvider(): void {
     // no-op
   }
 
-  async refresh(): Promise<IDefaultAccount | null> {
-    return null;
+  refresh(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(null);
   }
 
   getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
@@ -1576,8 +1576,8 @@ class StandaloneDefaultAccountService implements IDefaultAccountService {
     return `https://github.com/${path}`;
   }
 
-  async signIn(): Promise<IDefaultAccount | null> {
-    return null;
+  signIn(): Promise<IDefaultAccount | null> {
+    return Promise.resolve(null);
   }
 
   async signOut(): Promise<void> {

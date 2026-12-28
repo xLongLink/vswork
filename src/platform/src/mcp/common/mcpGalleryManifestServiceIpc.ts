@@ -67,8 +67,8 @@ export class McpGalleryManifestIPCService
     return this._mcpGalleryManifest ?? null;
   }
 
-  async getDefaultMcpGalleryManifest(): Promise<IMcpGalleryManifest | null> {
-    return null;
+  getDefaultMcpGalleryManifest(): Promise<IMcpGalleryManifest | null> {
+    return Promise.resolve(null);
   }
 
   private setMcpGalleryManifest(manifest: IMcpGalleryManifest | null): void {

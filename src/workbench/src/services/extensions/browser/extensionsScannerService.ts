@@ -65,8 +65,8 @@ export class ExtensionsScannerService
     );
   }
 
-  protected async getTranslations(): Promise<Translations> {
-    return {};
+  protected getTranslations(): Promise<Translations> {
+    return Promise.resolve({});
   }
 }
 

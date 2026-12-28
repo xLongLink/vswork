@@ -139,18 +139,18 @@ const nullConfigurationManager: IConfigurationManager = {
   hasDebugConfigurationProvider(): boolean {
     return false;
   },
-  async getDynamicProviders() {
-    return [];
+  getDynamicProviders() {
+    return Promise.resolve([]);
   },
-  async getDynamicConfigurationsByType() {
-    return [];
+  getDynamicConfigurationsByType() {
+    return Promise.resolve([]);
   },
   registerDebugConfigurationProvider() {
     return Disposable.None;
   },
   unregisterDebugConfigurationProvider(): void {},
-  async resolveConfigurationByProviders() {
-    return undefined;
+  resolveConfigurationByProviders() {
+    return Promise.resolve(undefined);
   },
 };
 
@@ -159,8 +159,8 @@ const nullAdapterManager: IAdapterManager = {
   hasEnabledDebuggers(): boolean {
     return false;
   },
-  async getDebugAdapterDescriptor() {
-    return undefined;
+  getDebugAdapterDescriptor() {
+    return Promise.resolve(undefined);
   },
   getDebuggerLabel() {
     return undefined;
@@ -189,14 +189,14 @@ const nullAdapterManager: IAdapterManager = {
   ) {
     return config;
   },
-  async runInTerminal() {
-    return undefined;
+  runInTerminal() {
+    return Promise.resolve(undefined);
   },
   getEnabledDebugger() {
     return undefined;
   },
-  async guessDebugger() {
-    return undefined;
+  guessDebugger() {
+    return Promise.resolve(undefined);
   },
   get onDidDebuggersExtPointRead() {
     return Event.None;
@@ -241,8 +241,8 @@ export class NullDebugService implements IDebugService {
   canSetBreakpointsIn(): boolean {
     return false;
   }
-  async addBreakpoints(): Promise<IBreakpoint[]> {
-    return [];
+  addBreakpoints(): Promise<IBreakpoint[]> {
+    return Promise.resolve([]);
   }
   async updateBreakpoints(): Promise<void> {}
   async enableOrDisableBreakpoints(
@@ -292,13 +292,13 @@ export class NullDebugService implements IDebugService {
   renameWatchExpression(_id: string, _newName: string): void {}
   moveWatchExpression(_id: string, _position: number): void {}
   removeWatchExpressions(_id?: string): void {}
-  async startDebugging(
+  startDebugging(
     _launch: ILaunch | undefined,
     _configOrName?: IConfig | string,
     _options?: IDebugSessionOptions,
     _saveBeforeStart?: boolean,
   ): Promise<boolean> {
-    return false;
+    return Promise.resolve(false);
   }
   async restartSession(
     _session: IDebugSession,
@@ -325,11 +325,11 @@ export class NullDebugVisualizerService implements IDebugVisualizerService {
   registerTree(): IDisposable {
     return Disposable.None;
   }
-  async getVisualizedNodeFor(): Promise<undefined> {
-    return undefined;
+  getVisualizedNodeFor(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
-  async getVisualizedChildren(): Promise<IExpression[]> {
-    return [];
+  getVisualizedChildren(): Promise<IExpression[]> {
+    return Promise.resolve([]);
   }
   async editTreeItem(): Promise<void> {}
 }

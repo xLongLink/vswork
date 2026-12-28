@@ -1254,16 +1254,16 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
     return result;
   }
 
-  public async $jsonTasksSupported(): Promise<boolean> {
-    return false;
+  public $jsonTasksSupported(): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
-  public async $findExecutable(
+  public $findExecutable(
     _command: string,
     _cwd?: string,
     _paths?: string[],
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 }
 

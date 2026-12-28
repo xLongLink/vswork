@@ -145,8 +145,8 @@ export class BrowserHostService extends Disposable implements IHostService {
       this.workspaceProvider = new (class implements IWorkspaceProvider {
         readonly workspace = undefined;
         readonly trusted = undefined;
-        async open() {
-          return true;
+        open() {
+          return Promise.resolve(true);
         }
       })();
     }
@@ -260,8 +260,8 @@ export class BrowserHostService extends Disposable implements IHostService {
     return getActiveDocument().hasFocus();
   }
 
-  async hadLastFocus(): Promise<boolean> {
-    return true;
+  hadLastFocus(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   async focus(targetWindow: Window): Promise<void> {
@@ -893,8 +893,8 @@ export class BrowserHostService extends Disposable implements IHostService {
     // not supported in browser
   }
 
-  async getCursorScreenPoint(): Promise<undefined> {
-    return undefined;
+  getCursorScreenPoint(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
   getWindows(options: {
@@ -1053,16 +1053,16 @@ export class BrowserHostService extends Disposable implements IHostService {
     }
   }
 
-  async getBrowserId(): Promise<string | undefined> {
-    return undefined;
+  getBrowserId(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 
   //#endregion
 
   //#region Native Handle
 
-  async getNativeWindowHandle(_windowId: number) {
-    return undefined;
+  getNativeWindowHandle(_windowId: number) {
+    return Promise.resolve(undefined);
   }
 
   //#endregion

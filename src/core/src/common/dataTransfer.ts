@@ -43,7 +43,7 @@ export function createFileDataTransferItem(
   const file = { id: generateUuid(), name: fileName, uri, data };
   return {
     id,
-    asString: async () => "",
+    asString: () => Promise.resolve(""),
     asFile: () => file,
     value: undefined,
   };

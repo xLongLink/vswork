@@ -1305,7 +1305,7 @@ export class MainThreadSCM implements MainThreadSCMShape {
         return result && { message: result[0], type: result[1] };
       };
     } else {
-      repository.input.validateInput = async () => undefined;
+      repository.input.validateInput = () => Promise.resolve(undefined);
     }
   }
 

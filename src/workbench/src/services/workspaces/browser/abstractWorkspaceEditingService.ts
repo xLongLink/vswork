@@ -890,8 +890,8 @@ export abstract class AbstractWorkspaceEditingService
     return this.enterWorkspace(workspaceUri);
   }
 
-  async isValidTargetWorkspacePath(_workspaceUri: URI): Promise<boolean> {
-    return true; // OK
+  isValidTargetWorkspacePath(_workspaceUri: URI): Promise<boolean> {
+    return Promise.resolve(true); // OK
   }
 
   protected async saveWorkspaceAs(

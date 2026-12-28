@@ -173,8 +173,8 @@ export class LayoutSettingsFileSystemProvider
     // Folders exist implicitly
   }
 
-  async readdir(): Promise<[string, FileType][]> {
-    return [];
+  readdir(): Promise<[string, FileType][]> {
+    return Promise.resolve([]);
   }
 
   async delete(): Promise<void> {

@@ -61,8 +61,8 @@ export class StandaloneCommandsQuickAccessProvider extends AbstractEditorCommand
     return false;
   }
 
-  protected async getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
-    return [];
+  protected getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
+    return Promise.resolve([]);
   }
 }
 

@@ -23,34 +23,34 @@ export class NullExtensionRecommendationsService implements IExtensionRecommenda
     return {};
   }
 
-  async getImportantRecommendations(): Promise<string[]> {
-    return [];
+  getImportantRecommendations(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 
-  async getOtherRecommendations(): Promise<string[]> {
-    return [];
+  getOtherRecommendations(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 
   getFileBasedRecommendations(): string[] {
     return [];
   }
 
-  async getExeBasedRecommendations(): Promise<{
+  getExeBasedRecommendations(): Promise<{
     important: string[];
     others: string[];
   }> {
-    return { important: [], others: [] };
+    return Promise.resolve({ important: [], others: [] });
   }
 
-  async getConfigBasedRecommendations(): Promise<{
+  getConfigBasedRecommendations(): Promise<{
     important: string[];
     others: string[];
   }> {
-    return { important: [], others: [] };
+    return Promise.resolve({ important: [], others: [] });
   }
 
-  async getWorkspaceRecommendations(): Promise<Array<string | URI>> {
-    return [];
+  getWorkspaceRecommendations(): Promise<Array<string | URI>> {
+    return Promise.resolve([]);
   }
 
   getKeymapRecommendations(): string[] {

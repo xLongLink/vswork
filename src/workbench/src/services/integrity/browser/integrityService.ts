@@ -12,8 +12,8 @@ import {
 export class IntegrityService implements IIntegrityService {
   declare readonly _serviceBrand: undefined;
 
-  async isPure(): Promise<IntegrityTestResult> {
-    return { isPure: true, proof: [] };
+  isPure(): Promise<IntegrityTestResult> {
+    return Promise.resolve({ isPure: true, proof: [] });
   }
 }
 

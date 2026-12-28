@@ -85,8 +85,8 @@ export class EditSessionsFileSystemProvider implements IFileSystemProviderWithFi
   }
 
   async mkdir(_resource: URI): Promise<void> {}
-  async readdir(_resource: URI): Promise<[string, FileType][]> {
-    return [];
+  readdir(_resource: URI): Promise<[string, FileType][]> {
+    return Promise.resolve([]);
   }
 
   async rename(

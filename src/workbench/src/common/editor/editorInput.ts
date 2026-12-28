@@ -246,8 +246,8 @@ export abstract class EditorInput extends AbstractEditorInput {
    * The `options` parameter are passed down from the editor when the
    * input is resolved as part of it.
    */
-  async resolve(): Promise<IDisposable | null> {
-    return null;
+  resolve(): Promise<IDisposable | null> {
+    return Promise.resolve(null);
   }
 
   /**
@@ -298,11 +298,11 @@ export abstract class EditorInput extends AbstractEditorInput {
    * to participate. If an editor is returned though, it will replace the
    * current one with that editor and optional options.
    */
-  async rename(
+  rename(
     _group: GroupIdentifier,
     _target: URI,
   ): Promise<IMoveResult | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   /**

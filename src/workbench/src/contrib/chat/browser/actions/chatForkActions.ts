@@ -542,14 +542,14 @@ export class ForkConversationAction extends Action2 {
    * implementation does nothing and returns `false`, so the standard
    * session-creating fork path runs.
    */
-  protected async _tryForkAsChat(
+  protected _tryForkAsChat(
     _instantiationService: IInstantiationService,
     _sourceSessionResource: URI,
     _request: IChatSessionRequestHistoryItem | undefined,
     _options?: IForkConversationOptions,
     _canOpenFork?: () => boolean,
   ): Promise<boolean> {
-    return false;
+    return Promise.resolve(false);
   }
 
   private readonly pendingForks = new Set<{

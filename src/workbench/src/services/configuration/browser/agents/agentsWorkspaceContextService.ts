@@ -359,8 +359,8 @@ export class AgentsWorkspaceContextService
     _toWorkspace: IWorkspaceIdentifier,
   ): Promise<void> {}
 
-  async pickNewWorkspacePath(): Promise<URI | undefined> {
-    return undefined;
+  pickNewWorkspacePath(): Promise<URI | undefined> {
+    return Promise.resolve(undefined);
   }
 
   private async _moveFolder(

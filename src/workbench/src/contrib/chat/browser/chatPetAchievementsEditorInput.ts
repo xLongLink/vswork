@@ -74,7 +74,7 @@ export class ChatPetAchievementsEditorInput
     return { compactHeader: true };
   }
 
-  override async resolve(): Promise<null> {
-    return null;
+  override resolve(): Promise<null> {
+    return Promise.resolve(null);
   }
 }

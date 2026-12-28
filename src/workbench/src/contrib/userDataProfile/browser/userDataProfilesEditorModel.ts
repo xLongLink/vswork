@@ -432,10 +432,10 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
     return this.getChildrenForResourceType(resourceType);
   }
 
-  protected async getChildrenForResourceType(
+  protected getChildrenForResourceType(
     _resourceType: ProfileResourceType,
   ): Promise<IProfileChildElement[]> {
-    return [];
+    return Promise.resolve([]);
   }
 
   protected async getChildrenFromProfile(

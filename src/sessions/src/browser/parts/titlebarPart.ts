@@ -183,10 +183,10 @@ export class TitlebarPart extends Part implements ITitlebarPart {
    * told of. Its size cannot tell: a window in full screen may not cover its screen, such as below the camera notch of a
    * display or on an external display.
    */
-  protected async queryWindowFullscreen(
+  protected queryWindowFullscreen(
     _targetWindow: CodeWindow,
   ): Promise<boolean | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   private readonly titleBarStyle: TitlebarStyle;

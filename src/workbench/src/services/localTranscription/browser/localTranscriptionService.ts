@@ -48,8 +48,8 @@ export class NullLocalTranscriptionService implements ILocalTranscriptionService
 
   async pushAudio(_chunk: VSBuffer): Promise<void> {}
 
-  async stop(): Promise<string> {
-    return "";
+  stop(): Promise<string> {
+    return Promise.resolve("");
   }
 
   async cancel(): Promise<void> {}

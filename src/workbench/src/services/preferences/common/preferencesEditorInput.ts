@@ -108,8 +108,8 @@ export class PreferencesEditorInput extends EditorInput {
     return PreferencesEditorIcon;
   }
 
-  override async resolve(): Promise<null> {
-    return null;
+  override resolve(): Promise<null> {
+    return Promise.resolve(null);
   }
 }
 

@@ -113,8 +113,8 @@ export class LocalFileSearchWorkerClient
     this._worker = null;
   }
 
-  async getAIName(): Promise<string | undefined> {
-    return undefined;
+  getAIName(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 
   sendTextSearchMatch(match: IFileMatch<UriComponents>, queryId: number): void {

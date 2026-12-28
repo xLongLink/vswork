@@ -50,11 +50,11 @@ import { IWorkspaceIdentityService } from "../../../services/workspaces/common/w
 class NullBackupStoreService implements IUserDataSyncLocalStoreService {
   _serviceBrand: undefined;
   async writeResource(): Promise<void> {}
-  async getAllResourceRefs(): Promise<IResourceRefHandle[]> {
-    return [];
+  getAllResourceRefs(): Promise<IResourceRefHandle[]> {
+    return Promise.resolve([]);
   }
-  async resolveResourceContent(): Promise<string | null> {
-    return null;
+  resolveResourceContent(): Promise<string | null> {
+    return Promise.resolve(null);
   }
 }
 
@@ -256,14 +256,14 @@ export class WorkspaceStateSynchroniser
   ): Promise<void> {
     throw new Error("Method not implemented.");
   }
-  protected override async generateSyncPreview(
+  protected override generateSyncPreview(
     _remoteUserData: IRemoteUserData,
     _lastSyncUserData: IRemoteUserData | null,
     _isRemoteDataFromCurrentMachine: boolean,
     _userDataSyncConfiguration: IUserDataSyncConfiguration,
     _token: CancellationToken,
   ): Promise<IResourcePreview[]> {
-    return [];
+    return Promise.resolve([]);
   }
   protected override getMergeResult(
     _resourcePreview: IResourcePreview,
@@ -279,15 +279,15 @@ export class WorkspaceStateSynchroniser
   ): Promise<IAcceptResult> {
     throw new Error("Method not implemented.");
   }
-  protected override async hasRemoteChanged(
+  protected override hasRemoteChanged(
     _lastSyncUserData: IRemoteUserData,
   ): Promise<boolean> {
-    return true;
+    return Promise.resolve(true);
   }
-  override async hasLocalData(): Promise<boolean> {
-    return false;
+  override hasLocalData(): Promise<boolean> {
+    return Promise.resolve(false);
   }
-  override async resolveContent(_uri: URI): Promise<string | null> {
-    return null;
+  override resolveContent(_uri: URI): Promise<string | null> {
+    return Promise.resolve(null);
   }
 }

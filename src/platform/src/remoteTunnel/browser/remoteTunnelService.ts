@@ -59,8 +59,8 @@ export class BrowserRemoteTunnelService implements IRemoteTunnelService {
 
   async stopSecondaryTunnel(): Promise<void> {}
 
-  async getTunnelName(): Promise<string | undefined> {
-    return undefined;
+  getTunnelName(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 }
 

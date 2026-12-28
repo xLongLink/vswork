@@ -991,7 +991,7 @@ export class McpWorkbenchService
     if (!this.mcpGalleryService.isEnabled()) {
       return {
         firstPage: { items: [], hasMore: false },
-        getNextPage: async () => ({ items: [], hasMore: false }),
+        getNextPage: () => Promise.resolve({ items: [], hasMore: false }),
       };
     }
     const registryGeneration = this.registryGeneration;

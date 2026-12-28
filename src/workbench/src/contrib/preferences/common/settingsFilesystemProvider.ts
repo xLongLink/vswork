@@ -141,8 +141,8 @@ export class SettingsFileSystemProvider
   }
 
   async mkdir(_resource: URI): Promise<void> {}
-  async readdir(_resource: URI): Promise<[string, FileType][]> {
-    return [];
+  readdir(_resource: URI): Promise<[string, FileType][]> {
+    return Promise.resolve([]);
   }
 
   async rename(

@@ -116,7 +116,7 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
       async () => initialSession,
     ];
     if (initialSession) {
-      attempts.push(async () => undefined);
+      attempts.push(() => Promise.resolve(undefined));
     }
     attempts.push(() => this._requestGitHubSession(repo));
 
@@ -343,14 +343,14 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
     // No-op for the same reason as `fetch()`.
   }
 
-  async revListCount(
+  revListCount(
     _repoDir: URI,
     _fromRef: string,
     _toRef: string,
   ): Promise<number> {
     // No commit history available in the cache; 0 means "up to date" to
     // the silent-fetch caller in `AgentPluginRepositoryService.fetchRepository`.
-    return 0;
+    return Promise.resolve(0);
   }
 
   // -- helpers --------------------------------------------------------------

@@ -801,7 +801,7 @@ export class AgentHostLanguageModelProvider
     throw new Error("Agent-host models do not support direct chat requests");
   }
 
-  async provideTokenCount(): Promise<number> {
-    return 0;
+  provideTokenCount(): Promise<number> {
+    return Promise.resolve(0);
   }
 }

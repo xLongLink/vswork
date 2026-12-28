@@ -119,20 +119,20 @@ export class BrowserRecordingService implements IRecordingService {
     throw new Error("Recording is not supported in web browsers.");
   }
 
-  async stopRecording(): Promise<IRecordingData | undefined> {
-    return undefined;
+  stopRecording(): Promise<IRecordingData | undefined> {
+    return Promise.resolve(undefined);
   }
 
   discardRecording(): void {
     // No-op
   }
 
-  async getScreenCapturePermissionStatus(): Promise<"granted"> {
-    return "granted";
+  getScreenCapturePermissionStatus(): Promise<"granted"> {
+    return Promise.resolve("granted");
   }
 
-  async requestScreenCapturePermission(): Promise<boolean> {
-    return true;
+  requestScreenCapturePermission(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   async openScreenCapturePermissionSettings(): Promise<void> {

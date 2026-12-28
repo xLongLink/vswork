@@ -123,14 +123,14 @@ export class AICustomizationWorkspaceService implements IAICustomizationWorkspac
   setOverrideProjectRoot(_root: URI): void {}
   clearOverrideProjectRoot(): void {}
 
-  async commitFiles(_projectRoot: URI, _fileUris: URI[]): Promise<boolean> {
+  commitFiles(_projectRoot: URI, _fileUris: URI[]): Promise<boolean> {
     // No-op in core VS Code.
-    return true;
+    return Promise.resolve(true);
   }
 
-  async deleteFiles(_projectRoot: URI, _fileUris: URI[]): Promise<boolean> {
+  deleteFiles(_projectRoot: URI, _fileUris: URI[]): Promise<boolean> {
     // No-op in core VS Code.
-    return true;
+    return Promise.resolve(true);
   }
 
   async generateCustomization(

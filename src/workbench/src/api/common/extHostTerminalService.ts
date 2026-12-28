@@ -488,8 +488,8 @@ class ExtHostPseudoterminal
     );
   }
 
-  async start(): Promise<undefined> {
-    return undefined;
+  start(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
   shutdown(): void {

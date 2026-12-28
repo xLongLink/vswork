@@ -234,7 +234,7 @@ export class ChatViewPaneHost implements IChatViewHost {
         transition.dispose();
         return true;
       },
-      createComposer: async () => undefined,
+      createComposer: () => Promise.resolve(undefined),
       dispose: () => transition.dispose(),
     };
   }

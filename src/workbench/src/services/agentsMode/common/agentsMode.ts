@@ -136,8 +136,8 @@ export class NullAgentsModeService implements IAgentsModeService {
 
   async setActive(): Promise<void> {}
   async reenter(): Promise<void> {}
-  async showWorkspace(): Promise<boolean> {
-    return false;
+  showWorkspace(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   getShownWorkspace(): IAgentsModeWorkspace | undefined {
     return undefined;

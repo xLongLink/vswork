@@ -270,8 +270,8 @@ export class ExtHostTask extends ExtHostTaskBase {
     return result;
   }
 
-  public async $jsonTasksSupported(): Promise<boolean> {
-    return true;
+  public $jsonTasksSupported(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 
   public async $findExecutable(

@@ -167,11 +167,11 @@ class EmbedderTerminalProcess
   async setUnicodeVersion(): Promise<void> {
     // no-op
   }
-  async getInitialCwd(): Promise<string> {
-    return "";
+  getInitialCwd(): Promise<string> {
+    return Promise.resolve("");
   }
-  async getCwd(): Promise<string> {
-    return "";
+  getCwd(): Promise<string> {
+    return Promise.resolve("");
   }
   refreshProperty<T extends ProcessPropertyType>(
     property: ProcessPropertyType,

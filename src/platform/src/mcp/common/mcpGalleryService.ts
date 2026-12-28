@@ -1164,7 +1164,7 @@ export class McpGalleryService
     if (!mcpGalleryManifest) {
       return {
         firstPage: { items: [], hasMore: false },
-        getNextPage: async () => ({ items: [], hasMore: false }),
+        getNextPage: () => Promise.resolve({ items: [], hasMore: false }),
       };
     }
 

@@ -33,20 +33,20 @@ export class BrowserPowerService extends Disposable implements IPowerService {
   readonly onDidLockScreen = Event.None;
   readonly onDidUnlockScreen = Event.None;
 
-  async getSystemIdleState(_idleThreshold: number): Promise<SystemIdleState> {
-    return "unknown";
+  getSystemIdleState(_idleThreshold: number): Promise<SystemIdleState> {
+    return Promise.resolve("unknown");
   }
 
-  async getSystemIdleTime(): Promise<number> {
-    return 0;
+  getSystemIdleTime(): Promise<number> {
+    return Promise.resolve(0);
   }
 
-  async getCurrentThermalState(): Promise<ThermalState> {
-    return "unknown";
+  getCurrentThermalState(): Promise<ThermalState> {
+    return Promise.resolve("unknown");
   }
 
-  async isOnBatteryPower(): Promise<boolean> {
-    return false;
+  isOnBatteryPower(): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
   async startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
@@ -54,12 +54,12 @@ export class BrowserPowerService extends Disposable implements IPowerService {
     return -1;
   }
 
-  async stopPowerSaveBlocker(_id: number): Promise<boolean> {
-    return false;
+  stopPowerSaveBlocker(_id: number): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
-  async isPowerSaveBlockerStarted(_id: number): Promise<boolean> {
-    return false;
+  isPowerSaveBlockerStarted(_id: number): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }
 

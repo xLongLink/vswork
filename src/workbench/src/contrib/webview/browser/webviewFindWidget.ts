@@ -27,10 +27,10 @@ export interface WebviewFindDelegate {
 }
 
 export class WebviewFindWidget extends SimpleFindWidget {
-  protected async _getResultCount(
+  protected _getResultCount(
     _dataChanged?: boolean,
   ): Promise<{ resultIndex: number; resultCount: number } | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   protected readonly _findWidgetFocused: IContextKey<boolean>;

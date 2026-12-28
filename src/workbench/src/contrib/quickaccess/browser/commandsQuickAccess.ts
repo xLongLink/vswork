@@ -173,8 +173,8 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
     return false;
   }
 
-  protected async getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
-    return [];
+  protected getAdditionalCommandPicks(): Promise<ICommandQuickPick[]> {
+    return Promise.resolve([]);
   }
 
   private getGlobalCommandPicks(): ICommandQuickPick[] {

@@ -79,22 +79,20 @@ export class BrowserRequestService
     }
   }
 
-  async resolveProxy(_url: string): Promise<string | undefined> {
-    return undefined; // not implemented in the web
+  resolveProxy(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined); // not implemented in the web
   }
 
-  async lookupAuthorization(
-    _authInfo: AuthInfo,
-  ): Promise<Credentials | undefined> {
-    return undefined; // not implemented in the web
+  lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+    return Promise.resolve(undefined); // not implemented in the web
   }
 
-  async lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
-    return undefined; // not implemented in the web
+  lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+    return Promise.resolve(undefined); // not implemented in the web
   }
 
-  async loadCertificates(): Promise<string[]> {
-    return []; // not implemented in the web
+  loadCertificates(): Promise<string[]> {
+    return Promise.resolve([]); // not implemented in the web
   }
 
   private _makeRemoteRequest(

@@ -285,7 +285,7 @@ export class AgentsConfigurationService
       new WorkspaceConfiguration(
         {
           needsCaching: () => false,
-          read: async () => "",
+          read: () => Promise.resolve(""),
           write: async () => {},
           remove: async () => {},
         },
@@ -1083,7 +1083,7 @@ export class AgentsConfigurationService
       this.logService,
       {
         needsCaching: () => false,
-        read: async () => "",
+        read: () => Promise.resolve(""),
         write: async () => {},
         remove: async () => {},
       },

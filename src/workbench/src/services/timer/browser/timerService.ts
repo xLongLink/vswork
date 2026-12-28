@@ -943,8 +943,8 @@ export class TimerService extends AbstractTimerService {
   protected _didUseCachedData(): boolean {
     return false;
   }
-  protected async _getWindowCount(): Promise<number> {
-    return 1;
+  protected _getWindowCount(): Promise<number> {
+    return Promise.resolve(1);
   }
   protected async _extendStartupInfo(
     info: Writeable<IStartupMetrics>,

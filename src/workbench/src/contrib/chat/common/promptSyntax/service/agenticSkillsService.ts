@@ -53,10 +53,8 @@ export interface IAgenticSkillsService {
 export class NullAgenticSkillsService implements IAgenticSkillsService {
   declare readonly _serviceBrand: undefined;
   readonly onDidChange = Event.None;
-  async getSkills(
-    _token: CancellationToken,
-  ): Promise<readonly IBuiltinPromptPath[]> {
-    return [];
+  getSkills(_token: CancellationToken): Promise<readonly IBuiltinPromptPath[]> {
+    return Promise.resolve([]);
   }
   isBuiltinSkill(_uri: URI): boolean {
     return false;

@@ -89,8 +89,8 @@ export class CellComments extends CellContentPart {
       undefined,
       {
         actionRunner: () => {},
-        collapse: async () => {
-          return true;
+        collapse: () => {
+          return Promise.resolve(true);
         },
       },
       undefined,

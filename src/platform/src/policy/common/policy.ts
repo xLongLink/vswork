@@ -200,8 +200,8 @@ export abstract class AbstractPolicyService
 export class NullPolicyService implements IPolicyService {
   readonly _serviceBrand: undefined;
   readonly onDidChange = Event.None;
-  async updatePolicyDefinitions() {
-    return {};
+  updatePolicyDefinitions() {
+    return Promise.resolve({});
   }
   getPolicyValue() {
     return undefined;

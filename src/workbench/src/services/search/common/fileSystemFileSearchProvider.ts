@@ -277,8 +277,8 @@ export class FileSystemFileSearchProvider
     this.caches.deleteAndDispose(cacheKey);
   }
 
-  async getAIName(): Promise<undefined> {
-    return undefined;
+  getAIName(): Promise<undefined> {
+    return Promise.resolve(undefined);
   }
 
   async textSearch(_query: ITextQuery): Promise<ISearchComplete> {

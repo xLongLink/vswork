@@ -70,14 +70,12 @@ export class ExtensionTipsService
     return this.getValidConfigBasedTips(folder);
   }
 
-  async getImportantExecutableBasedTips(): Promise<
-    IExecutableBasedExtensionTip[]
-  > {
-    return [];
+  getImportantExecutableBasedTips(): Promise<IExecutableBasedExtensionTip[]> {
+    return Promise.resolve([]);
   }
 
-  async getOtherExecutableBasedTips(): Promise<IExecutableBasedExtensionTip[]> {
-    return [];
+  getOtherExecutableBasedTips(): Promise<IExecutableBasedExtensionTip[]> {
+    return Promise.resolve([]);
   }
 
   private async getValidConfigBasedTips(

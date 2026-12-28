@@ -156,8 +156,8 @@ export class AICustomizationManagementEditorInput
     };
   }
 
-  override async resolve(): Promise<null> {
-    return null;
+  override resolve(): Promise<null> {
+    return Promise.resolve(null);
   }
 
   override isDirty(): boolean {

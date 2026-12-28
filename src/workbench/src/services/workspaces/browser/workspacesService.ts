@@ -331,10 +331,10 @@ export class BrowserWorkspacesService
 
   //#region Dirty Workspaces
 
-  async getDirtyWorkspaces(): Promise<
+  getDirtyWorkspaces(): Promise<
     Array<IWorkspaceBackupInfo | IFolderBackupInfo>
   > {
-    return []; // Currently not supported in web
+    return Promise.resolve([]); // Currently not supported in web
   }
 
   //#endregion

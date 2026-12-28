@@ -115,19 +115,19 @@ export function isRemoteDiagnosticError(
 export class NullDiagnosticsService implements IDiagnosticsService {
   _serviceBrand: undefined;
 
-  async getPerformanceInfo(
+  getPerformanceInfo(
     _mainProcessInfo: IMainProcessDiagnostics,
     _remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
     _options?: { skipCache?: boolean; unbounded?: boolean },
   ): Promise<PerformanceInfo> {
-    return {};
+    return Promise.resolve({});
   }
 
-  async getSystemInfo(
+  getSystemInfo(
     _mainProcessInfo: IMainProcessDiagnostics,
     _remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
   ): Promise<SystemInfo> {
-    return {
+    return Promise.resolve({
       processArgs: "nullProcessArgs",
       gpuStatus: "nullGpuStatus",
       screenReader: "nullScreenReader",
@@ -135,20 +135,20 @@ export class NullDiagnosticsService implements IDiagnosticsService {
       os: "nullOs",
       memory: "nullMemory",
       vmHint: "nullVmHint",
-    };
+    });
   }
 
-  async getDiagnostics(
+  getDiagnostics(
     _mainProcessInfo: IMainProcessDiagnostics,
     _remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
   ): Promise<string> {
-    return "";
+    return Promise.resolve("");
   }
 
-  async getWorkspaceFileExtensions(
+  getWorkspaceFileExtensions(
     _workspace: IWorkspace,
   ): Promise<{ extensions: string[] }> {
-    return { extensions: [] };
+    return Promise.resolve({ extensions: [] });
   }
 
   async reportWorkspaceStats(

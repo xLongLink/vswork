@@ -745,8 +745,8 @@ export class NullExtensionService implements IExtensionService {
   ): Promise<IExtensionInspectInfo[]> {
     return Promise.resolve([]);
   }
-  async stopExtensionHosts(): Promise<boolean> {
-    return true;
+  stopExtensionHosts(): Promise<boolean> {
+    return Promise.resolve(true);
   }
   async startExtensionHosts(): Promise<void> {}
   async setRemoteEnvironment(_env: {

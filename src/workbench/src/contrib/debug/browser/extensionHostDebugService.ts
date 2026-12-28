@@ -90,7 +90,7 @@ class BrowserExtensionHostDebugService
       this.workspaceProvider = environmentService.options.workspaceProvider;
     } else {
       this.workspaceProvider = {
-        open: async () => true,
+        open: () => Promise.resolve(true),
         workspace: undefined,
         trusted: undefined,
       };

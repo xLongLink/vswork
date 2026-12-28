@@ -95,14 +95,14 @@ export class NullTestService extends Disposable implements ITestService {
   async syncTests(): Promise<void> {}
   cancelTestRun(): void {}
   publishDiff(): void {}
-  async getTestsRelatedToCode(
+  getTestsRelatedToCode(
     _uri: URI,
     _position: Position,
   ): Promise<InternalTestItem[]> {
-    return [];
+    return Promise.resolve([]);
   }
-  async getCodeRelatedToTest(): Promise<Location[]> {
-    return [];
+  getCodeRelatedToTest(): Promise<Location[]> {
+    return Promise.resolve([]);
   }
 }
 

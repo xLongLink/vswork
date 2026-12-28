@@ -323,12 +323,12 @@ export class ChatEditingDeletedFileEntry
     };
   }
 
-  async computeEditsFromSnapshots(
+  computeEditsFromSnapshots(
     _beforeSnapshot: string,
     _afterSnapshot: string,
   ): Promise<(TextEdit | ICellEditOperation)[]> {
     // For deleted files, we don't compute incremental edits
-    return [];
+    return Promise.resolve([]);
   }
 
   async save(): Promise<void> {

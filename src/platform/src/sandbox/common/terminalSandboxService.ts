@@ -198,36 +198,36 @@ export interface ITerminalSandboxService {
 export class NullTerminalSandboxService implements ITerminalSandboxService {
   readonly _serviceBrand: undefined;
 
-  async isEnabled(): Promise<boolean> {
-    return false;
+  isEnabled(): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
-  async isSandboxAllowNetworkEnabled(): Promise<boolean> {
-    return false;
+  isSandboxAllowNetworkEnabled(): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
   async getOS(): Promise<OperatingSystem> {
     return OS;
   }
 
-  async checkForSandboxingPrereqs(): Promise<ITerminalSandboxPrerequisiteCheckResult> {
-    return {
+  checkForSandboxingPrereqs(): Promise<ITerminalSandboxPrerequisiteCheckResult> {
+    return Promise.resolve({
       enabled: false,
       sandboxConfigPath: undefined,
       failedCheck: undefined,
-    };
+    });
   }
 
   async wrapCommand(command: string): Promise<ITerminalSandboxWrapResult> {
     return { command, isSandboxWrapped: false };
   }
 
-  async checkFileAccess(): Promise<ITerminalSandboxFileAccessCheckResult> {
-    return { allowed: true, denied: [] };
+  checkFileAccess(): Promise<ITerminalSandboxFileAccessCheckResult> {
+    return Promise.resolve({ allowed: true, denied: [] });
   }
 
-  async getSandboxConfigPath(): Promise<string | undefined> {
-    return undefined;
+  getSandboxConfigPath(): Promise<string | undefined> {
+    return Promise.resolve(undefined);
   }
 
   getTempDir(): URI | undefined {
@@ -242,19 +242,19 @@ export class NullTerminalSandboxService implements ITerminalSandboxService {
     return { allowedDomains: [], deniedDomains: [] };
   }
 
-  async getMissingSandboxDependencies(): Promise<string[]> {
-    return [];
+  getMissingSandboxDependencies(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 
-  async installMissingSandboxDependencies(): Promise<ISandboxDependencyInstallResult> {
-    return { exitCode: undefined };
+  installMissingSandboxDependencies(): Promise<ISandboxDependencyInstallResult> {
+    return Promise.resolve({ exitCode: undefined });
   }
 
-  async runSandboxRemediation(): Promise<ISandboxDependencyInstallResult> {
-    return { exitCode: undefined };
+  runSandboxRemediation(): Promise<ISandboxDependencyInstallResult> {
+    return Promise.resolve({ exitCode: undefined });
   }
 
-  async runSandboxCommand(): Promise<ISandboxDependencyInstallResult> {
-    return { exitCode: undefined };
+  runSandboxCommand(): Promise<ISandboxDependencyInstallResult> {
+    return Promise.resolve({ exitCode: undefined });
   }
 }

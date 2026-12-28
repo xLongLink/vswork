@@ -21,11 +21,11 @@ export class NoOpWorkspaceTagsService implements IWorkspaceTagsService {
     return Promise.resolve({});
   }
 
-  async getTelemetryWorkspaceId(
+  getTelemetryWorkspaceId(
     _workspace: IWorkspace,
     _state: WorkbenchState,
   ): Promise<string | undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
   getHashedRemotesFromUri(

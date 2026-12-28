@@ -303,7 +303,7 @@ export class PromptsDebugContribution
     // in the Agent Debug Logs shows the full file list.
     this._register(
       chatDebugService.registerProvider({
-        provideChatDebugLog: async () => undefined,
+        provideChatDebugLog: () => Promise.resolve(undefined),
         resolveChatDebugLogEvent: async (eventId) => {
           return (
             this._resolveDiscoveryEvent(eventId) ??

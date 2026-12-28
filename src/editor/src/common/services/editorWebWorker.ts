@@ -144,8 +144,8 @@ export class EditorWorker
 
   dispose(): void {}
 
-  public async $ping() {
-    return "pong";
+  public $ping() {
+    return Promise.resolve("pong");
   }
 
   protected _getModel(uri: string): ICommonModel | undefined {

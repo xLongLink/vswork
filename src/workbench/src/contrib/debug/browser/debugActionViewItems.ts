@@ -457,7 +457,7 @@ export class StartDebugActionViewItem extends BaseActionViewItem {
       pushOption(
         {
           label: nls.localize("noConfigurations", "No Configurations"),
-          handler: async () => false,
+          handler: () => Promise.resolve(false),
         },
         undefined,
       );

@@ -172,8 +172,8 @@ class NullAgentFeedbackService
   }
   clearFeedback(): void {}
   markFeedbackSubmitted(): void {}
-  async submitFeedback(): Promise<boolean> {
-    return false;
+  submitFeedback(): Promise<boolean> {
+    return Promise.resolve(false);
   }
   async addFeedbackAndSubmit(): Promise<void> {}
 }

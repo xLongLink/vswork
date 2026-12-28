@@ -1105,7 +1105,7 @@ export class SessionWorkspaceEditorWidget extends Disposable {
 
   /** Waits for Create or Save, or Recreate File, in progress: nothing is saved before the user chooses Create or Save. */
   async flush(): Promise<void> {
-    await this.applies.queue(async () => undefined);
+    await this.applies.queue(() => Promise.resolve(undefined));
   }
 
   /** Lets a Create or Save in progress finish as the editor closes; anything else the user changed is discarded. */

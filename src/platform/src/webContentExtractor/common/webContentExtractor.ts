@@ -81,10 +81,10 @@ export class NullSharedWebContentExtractorService implements ISharedWebContentEx
   ): Promise<VSBuffer | undefined> {
     throw new Error("Not implemented");
   }
-  async readImageWithMetadata(
+  readImageWithMetadata(
     _uri: URI,
     _token: CancellationToken,
   ): Promise<undefined> {
-    return undefined;
+    return Promise.resolve(undefined);
   }
 }

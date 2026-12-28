@@ -255,12 +255,12 @@ export class ExtHostSearch implements IExtHostSearch {
     }
   }
 
-  async doInternalFileSearchWithCustomCallback(
+  doInternalFileSearchWithCustomCallback(
     _query: IFileQuery,
     _token: CancellationToken,
     _handleFileMatch: (data: URI[]) => void,
   ): Promise<ISearchCompleteStats> {
-    return { messages: [] };
+    return Promise.resolve({ messages: [] });
   }
 
   $clearCache(cacheKey: string): Promise<void> {

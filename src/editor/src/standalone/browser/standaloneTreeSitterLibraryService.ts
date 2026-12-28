@@ -26,8 +26,8 @@ export class StandaloneTreeSitterLibraryService implements ITreeSitterLibrarySer
     return undefined;
   }
 
-  async getLanguagePromise(_languageId: string): Promise<Language | undefined> {
-    return undefined;
+  getLanguagePromise(_languageId: string): Promise<Language | undefined> {
+    return Promise.resolve(undefined);
   }
 
   getInjectionQueries(
