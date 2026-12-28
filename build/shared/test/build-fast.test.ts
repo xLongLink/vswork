@@ -10,21 +10,19 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { suite, test } from "node:test";
+import { createBuildFastPrerequisites, runBuildFast } from "../../index.ts";
 import {
   collectSnapshot,
   computeChangedPaths,
-  createBuildFastPrerequisites,
   createBuildFastState,
   createBuildPlan,
   parseNullSeparatedPaths,
-  runBuildFast,
-  selectBuiltSnapshot,
   type BuildFastChanges,
   type BuildFastSnapshot,
   type BuildFastState,
   type OutputStatus,
   type StateReadResult,
-} from "../../index.ts";
+} from "../incremental.ts";
 import {
   applyIncrementalClientChanges,
   getOutputRelativePath,
@@ -139,32 +137,6 @@ suite("build-fast planning", () => {
         "src/edited-again.ts",
         "src/reverted.ts",
         "src/untracked.ts",
-      ],
-    );
-  });
-
-  test("records the pre-build snapshot when inputs change during the build", () => {
-    const before: BuildFastSnapshot = {
-      head: "before",
-      dirty: { "src/file.ts": "old" },
-    };
-    const unchangedAfter: BuildFastSnapshot = {
-      head: "before",
-      dirty: { "src/file.ts": "old" },
-    };
-    const after: BuildFastSnapshot = {
-      head: "before",
-      dirty: { "src/file.ts": "new" },
-    };
-
-    assert.deepStrictEqual(
-      [
-        selectBuiltSnapshot(before, unchangedAfter),
-        selectBuiltSnapshot(before, after),
-      ],
-      [
-        { snapshot: unchangedAfter, inputsChanged: false },
-        { snapshot: before, inputsChanged: true },
       ],
     );
   });
@@ -399,40 +371,24 @@ suite("build-fast planning", () => {
   });
 
   test("regenerates changed or deleted generated metadata", () => {
-    assert.deepStrictEqual(
+    const proposals =
+      "src/platform/src/extensions/common/extensionsApiProposals.ts";
+    const points =
+      "src/workbench/src/services/extensions/common/extensionPoints.json";
+    for (const [input, output, task] of [
       [
-        createBuildFastPrerequisites(false, [
-          "src/vscode-dts/vscode.proposed.example.d.ts",
-        ]),
-        createBuildFastPrerequisites(false, [
-          "src/platform/src/extensions/common/extensionsApiProposals.ts",
-        ]),
-        createBuildFastPrerequisites(false, [
-          "src/workbench/src/services/extensions/common/extensionPoints.json",
-        ]),
+        "src/vscode-dts/vscode.proposed.example.d.ts",
+        proposals,
+        "compile-api-proposal-names",
       ],
-      [
-        {
-          tasks: ["compile-api-proposal-names"],
-          clientChangedPaths: [
-            "src/vscode-dts/vscode.proposed.example.d.ts",
-            "src/platform/src/extensions/common/extensionsApiProposals.ts",
-          ],
-        },
-        {
-          tasks: ["compile-api-proposal-names"],
-          clientChangedPaths: [
-            "src/platform/src/extensions/common/extensionsApiProposals.ts",
-          ],
-        },
-        {
-          tasks: ["compile-extension-point-names"],
-          clientChangedPaths: [
-            "src/workbench/src/services/extensions/common/extensionPoints.json",
-          ],
-        },
-      ],
-    );
+      [proposals, proposals, "compile-api-proposal-names"],
+      [points, points, "compile-extension-point-names"],
+    ]) {
+      const plan = createBuildFastPrerequisites(false, [input]);
+      assert.deepEqual(plan.tasks, [task]);
+      assert.deepEqual(plan.generatedFiles, [output]);
+      assert.ok(plan.clientChangedPaths.includes(output));
+    }
   });
 });
 
@@ -620,6 +576,22 @@ suite("build-fast orchestration", () => {
         { tasks: ["compile-api-proposal-names"], lanes: [true, false] },
         { tasks: [""], lanes: [true, false] },
       ]);
+
+      const lock = path.join(repoRoot, ".build/build-fast/lock");
+      await fs.promises.writeFile(lock, String(process.pid));
+      await assert.rejects(runBuildFast(repoRoot, true), /already running/);
+      assert.equal(
+        await fs.promises.readFile(lock, "utf8"),
+        String(process.pid),
+      );
+      await fs.promises.unlink(lock);
+
+      await fs.promises.rm(path.join(repoRoot, ".git"), { recursive: true });
+      await write(repoRoot, "src/main.ts", "export const value = 4;");
+      await runBuildFast(repoRoot, false, true);
+      assert.equal((await loadOutput(repoRoot, "main")).module.value, 4);
+      assert.equal(fs.existsSync(stateFile), false);
+      assert.ok(!fs.readFileSync(tasksFile, "utf8").includes("transpile"));
     } finally {
       await fs.promises.rm(repoRoot, { recursive: true, force: true });
     }

@@ -3,29 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, SHA256, spawn } from "bun";
-import * as fs from "fs";
-import * as path from "path";
+import { spawn } from "bun";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  renameSync,
+  statSync,
+} from "node:fs";
+import path from "node:path";
 import { parseArgs } from "node:util";
 import { getGitCommitDate } from "./lib/date.ts";
 import { moduleRoots } from "./shared/layout.ts";
+import { applyIncrementalClientChanges } from "./shared/transpile.ts";
 import {
-  isClientSource,
-  applyIncrementalClientChanges,
-  mapWithConcurrency,
-  MAX_CONCURRENT_FILE_OPERATIONS,
-} from "./shared/transpile.ts";
+  collectSnapshot,
+  createBuildFastState,
+  createBuildPlan,
+  readState,
+  discoverChanges,
+} from "./shared/incremental.ts";
 
-const STATE_SCHEMA = 2;
-const BUILD_RECIPE = 6;
-const LOCK_STALE_AFTER_MS = 30_000;
-const BUILD_SCOPES = [
-  "src",
-  "build",
-  "package.json",
-  "bun.lock",
-  "bunfig.toml",
-];
 const API_PROPOSALS_OUTPUT =
   "src/platform/src/extensions/common/extensionsApiProposals.ts";
 const EXTENSION_POINTS_OUTPUT =
@@ -33,621 +33,177 @@ const EXTENSION_POINTS_OUTPUT =
 const EXTENSION_BUILD_ARGS = ["src/extensions/build/compile.mts", "transpile"];
 const CLIENT_BUILD_ARGS = ["build/shared/index.ts"];
 
-type Fingerprint = string | null;
-type LaneMode = "skip" | "incremental" | "full";
-type BuildLane = "client" | "extensions";
-const buildLanes: readonly BuildLane[] = ["client", "extensions"];
-
-export interface BuildFastState {
-  readonly schema: number;
-  readonly recipe: number;
-  readonly environment: string;
-  readonly client?: BuildFastSnapshot;
-  readonly extensions?: BuildFastSnapshot;
-}
-
-export interface BuildFastSnapshot {
-  readonly head: string;
-  readonly dirty: Readonly<Record<string, Fingerprint>>;
-}
-
-export interface BuildFastPlan {
-  readonly reason: string;
-  readonly changedPaths: readonly string[];
-  readonly client: LaneMode;
-  readonly extensions: LaneMode;
-}
-
-export type BuildFastChanges = Readonly<Record<BuildLane, readonly string[]>>;
-
-export interface BuildFastPrerequisites {
-  readonly tasks: readonly string[];
-  readonly clientChangedPaths: readonly string[];
-}
-
-export interface StateReadResult {
-  readonly state: BuildFastState | undefined;
-  readonly reason: string | undefined;
-}
-
-export interface OutputStatus {
-  readonly client: boolean;
-  readonly extensions: boolean;
-}
-
-interface Lock {
-  dispose(): Promise<void>;
-}
-
 export async function runBuildFast(
-  repoRoot: string,
+  root: string,
   force: boolean,
   clientOnly = false,
-): Promise<void> {
-  const stateDir = path.join(repoRoot, ".build", "build-fast");
-  await fs.promises.mkdir(stateDir, { recursive: true });
-  const lock = await acquireLock(path.join(stateDir, "lock"));
-
+) {
+  const dir = path.join(root, ".build/build-fast");
+  mkdirSync(dir, { recursive: true });
+  const lock = path.join(dir, "lock");
+  acquireLock(lock);
   try {
-    const start = Date.now();
-    const environment = readEnvironment();
-    const statePath = path.join(stateDir, "state.json");
-    const saved = await readState(statePath);
-    const selectedLanes: readonly BuildLane[] = clientOnly
-      ? ["client"]
-      : buildLanes;
-
-    let before: BuildFastSnapshot;
-    const changes: Record<BuildLane, readonly string[]> = {
-      client: [],
-      extensions: [],
-    };
-    try {
-      before = await collectSnapshot(repoRoot);
-      const committedChanges = new Map<string, readonly string[]>();
-      for (const lane of selectedLanes) {
-        const previous = saved.state?.[lane];
-        if (previous && !committedChanges.has(previous.head)) {
-          committedChanges.set(
-            previous.head,
-            await getCommittedPaths(repoRoot, previous.head, before.head),
-          );
-        }
-        changes[lane] = computeChangedPaths(
-          previous,
-          before,
-          previous ? committedChanges.get(previous.head)! : [],
-        );
-      }
-    } catch (error) {
-      console.warn(
-        `[build] Git discovery failed; running a full build without updating incremental state: ${getErrorMessage(error)}`,
-      );
-      await fs.promises.rm(statePath, { force: true });
-      await runAllFull(repoRoot, clientOnly);
-      return;
-    }
-
-    const outputs = await getOutputStatus(repoRoot);
-    const plan = createBuildPlan(
-      saved,
-      environment,
-      changes,
-      outputs,
-      force,
-      clientOnly,
-    );
-    console.log(`[build] discovery: ${Date.now() - start}ms (${plan.reason})`);
-    console.log(`[build] client=${plan.client}, extensions=${plan.extensions}`);
-
-    const hasBuildWork = plan.client !== "skip" || plan.extensions !== "skip";
-    if (
-      !hasBuildWork &&
-      selectedLanes.every((lane) => saved.state?.[lane]?.head === before.head)
-    ) {
-      return;
-    }
-    if (hasBuildWork) {
-      await fs.promises.rm(statePath, { force: true });
-    }
-
-    const prerequisites = createBuildFastPrerequisites(
-      plan.client === "full",
-      plan.changedPaths,
-    );
-    if (prerequisites.tasks.length > 0) {
-      await prepareClient(repoRoot, prerequisites.tasks);
-      const generated = await collectSnapshot(repoRoot);
-      const dirty = { ...before.dirty };
-      for (const [task, filePath] of [
-        ["compile-api-proposal-names", API_PROPOSALS_OUTPUT],
-        ["compile-extension-point-names", EXTENSION_POINTS_OUTPUT],
-      ]) {
-        if (prerequisites.tasks.includes(task)) {
-          if (Object.hasOwn(generated.dirty, filePath)) {
-            dirty[filePath] = generated.dirty[filePath];
-          } else {
-            delete dirty[filePath];
-          }
-        }
-      }
-      before = { head: before.head, dirty };
-    }
-
-    const tasks: Promise<void>[] = [];
-    if (plan.client === "full") {
-      tasks.push(runCommand(repoRoot, CLIENT_BUILD_ARGS, "client"));
-    } else if (plan.client === "incremental") {
-      tasks.push(
-        runTimed("client", () =>
-          applyIncrementalClientChanges(
-            repoRoot,
-            "out",
-            prerequisites.clientChangedPaths,
-          ),
-        ),
-      );
-    }
-    if (plan.extensions === "full") {
-      tasks.push(runCommand(repoRoot, EXTENSION_BUILD_ARGS, "extensions"));
-    }
-
-    await waitForTasks(tasks);
-
-    const after = await collectSnapshot(repoRoot);
-    const { snapshot: builtSnapshot, inputsChanged } = selectBuiltSnapshot(
-      before,
-      after,
-    );
-    if (inputsChanged) {
-      console.warn(
-        "[build] Inputs changed during the build; late changes will be rebuilt on the next run.",
-      );
-    }
-
-    const outputStatus = await getOutputStatus(repoRoot);
-    validateSelectedOutputs(plan, outputStatus);
-
-    if (saved.state?.client?.head !== builtSnapshot.head && !inputsChanged) {
-      await fs.promises.writeFile(
-        path.join(repoRoot, "out", "date"),
-        getGitCommitDate(),
-        "utf8",
-      );
-    }
-
-    await writeState(
-      statePath,
-      createBuildFastState(saved.state, environment, builtSnapshot, clientOnly),
-    );
+    await build(root, path.join(dir, "state.json"), force, clientOnly);
   } finally {
-    await lock.dispose();
+    rmSync(lock, { force: true });
   }
 }
+
+async function build(
+  root: string,
+  statePath: string,
+  force: boolean,
+  clientOnly: boolean,
+) {
+  const start = Date.now();
+  const environment = `platform=${process.platform};arch=${process.arch};bun=${Bun.version}`;
+  const saved = await readState(statePath);
+  const { snapshot, changes } = await discoverChanges(
+    root,
+    saved.state,
+    clientOnly,
+  );
+  const plan = createBuildPlan(
+    snapshot ? saved : { state: undefined, reason: "Git discovery failed" },
+    environment,
+    changes,
+    outputStatus(root),
+    force,
+    clientOnly,
+  );
+  console.log(`[build] discovery: ${Date.now() - start}ms (${plan.reason})`);
+  console.log(`[build] client=${plan.client}, extensions=${plan.extensions}`);
+
+  const work = plan.client !== "skip" || plan.extensions !== "skip";
+  if (
+    !work &&
+    snapshot &&
+    saved.state?.client?.head === snapshot.head &&
+    (clientOnly || saved.state.extensions?.head === snapshot.head)
+  )
+    return;
+
+  if (work) rmSync(statePath, { force: true });
+  const { tasks, clientChangedPaths, generatedFiles } =
+    createBuildFastPrerequisites(plan.client === "full", plan.changedPaths);
+  if (tasks.length) {
+    await runCommand(
+      root,
+      ["build/lib/prepareClient.ts", ...tasks],
+      "prerequisites",
+    );
+    if (snapshot && generatedFiles.length) {
+      const generated = await collectSnapshot(root, generatedFiles);
+      for (const file of generatedFiles) delete snapshot.dirty[file];
+      Object.assign(snapshot.dirty, generated.dirty);
+    }
+  }
+
+  const builds: Promise<void>[] = [];
+  if (plan.client === "full") {
+    builds.push(runCommand(root, CLIENT_BUILD_ARGS, "client"));
+  } else if (plan.client === "incremental") {
+    builds.push(
+      runTimed("client", () =>
+        applyIncrementalClientChanges(root, "out", clientChangedPaths),
+      ),
+    );
+  }
+  if (plan.extensions === "full") {
+    builds.push(runCommand(root, EXTENSION_BUILD_ARGS, "extensions"));
+  }
+  await waitForTasks(builds);
+
+  const outputs = outputStatus(root);
+  if (!outputs.client)
+    throw new Error(
+      "Client build completed without producing out/main.js or workspace outputs.",
+    );
+  if (!clientOnly && !outputs.extensions)
+    throw new Error(
+      "Extension build completed without producing the expected configuration-editing output.",
+    );
+  if (!snapshot) return;
+  if (saved.state?.client?.head !== snapshot.head) {
+    writeFileSync(path.join(root, "out/date"), getGitCommitDate());
+  }
+  // Save the inputs seen before compilation so concurrent edits remain pending.
+  const state = createBuildFastState(
+    saved.state,
+    environment,
+    snapshot,
+    clientOnly,
+  );
+  const temp = `${statePath}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify(state));
+  renameSync(temp, statePath);
+}
+
+function outputStatus(root: string) {
+  const exists = (file: string) => existsSync(path.join(root, file));
+  return {
+    client:
+      exists("out/main.js") &&
+      [...moduleRoots.keys()].every(
+        (name) =>
+          exists(`src/${name}/dist`) || !exists(`src/${name}/package.json`),
+      ),
+    extensions: exists(
+      "src/extensions/configuration-editing/out/configurationEditingMain.js",
+    ),
+  };
+}
+
+function acquireLock(lock: string) {
+  try {
+    writeFileSync(lock, String(process.pid), { flag: "wx" });
+    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+  }
+  const owner = Number(readFileSync(lock, "utf8"));
+  const stale = new Error(
+    `A stale build lock exists at ${lock}. Remove it after confirming no build is running.`,
+  );
+  if (Number.isSafeInteger(owner) && owner > 0) {
+    try {
+      process.kill(owner, 0);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+      throw stale;
+    }
+    throw new Error(
+      `Another build-fast process is already running (PID ${owner}).`,
+    );
+  }
+  if (Date.now() - statSync(lock).mtimeMs < 30_000) {
+    throw new Error("Another build-fast process is acquiring the build lock.");
+  }
+  throw stale;
+}
+
+const generators = {
+  "compile-api-proposal-names": API_PROPOSALS_OUTPUT,
+  "compile-extension-point-names": EXTENSION_POINTS_OUTPUT,
+};
 
 export function createBuildFastPrerequisites(
   fullBuild: boolean,
   changedPaths: readonly string[],
-): BuildFastPrerequisites {
-  const apiProposalsChanged = changedPaths.some(
-    (filePath) =>
-      filePath.startsWith("src/vscode-dts/") ||
-      filePath === API_PROPOSALS_OUTPUT,
-  );
-  const extensionPointsOutputChanged = changedPaths.includes(
-    EXTENSION_POINTS_OUTPUT,
-  );
-  const tasks = fullBuild
-    ? [
-        "copy-codicons",
-        "compile-api-proposal-names",
-        "compile-extension-point-names",
-      ]
-    : [
-        ...(apiProposalsChanged ? ["compile-api-proposal-names"] : []),
-        ...(extensionPointsOutputChanged
-          ? ["compile-extension-point-names"]
-          : []),
-      ];
-  const clientChangedPaths = [
-    ...new Set([
-      ...changedPaths,
-      ...(apiProposalsChanged ? [API_PROPOSALS_OUTPUT] : []),
-      ...(extensionPointsOutputChanged ? [EXTENSION_POINTS_OUTPUT] : []),
-    ]),
-  ];
-  return { tasks, clientChangedPaths };
-}
-
-export function computeChangedPaths(
-  saved: BuildFastSnapshot | undefined,
-  current: BuildFastSnapshot,
-  committedPaths: readonly string[],
-): string[] {
-  if (!saved) {
-    return [];
+) {
+  const paths = new Set(changedPaths);
+  if (changedPaths.some((file) => file.startsWith("src/vscode-dts/"))) {
+    paths.add(API_PROPOSALS_OUTPUT);
   }
-
-  const changed = new Set(committedPaths);
-  for (const [filePath, fingerprint] of Object.entries(current.dirty)) {
-    if (
-      !Object.hasOwn(saved.dirty, filePath) ||
-      saved.dirty[filePath] !== fingerprint
-    ) {
-      changed.add(filePath);
+  const tasks = fullBuild ? ["copy-codicons"] : [];
+  const generatedFiles = [];
+  for (const [task, output] of Object.entries(generators)) {
+    if (fullBuild || paths.has(output)) {
+      tasks.push(task);
+      generatedFiles.push(output);
     }
   }
-  for (const filePath of Object.keys(saved.dirty)) {
-    if (!Object.hasOwn(current.dirty, filePath)) {
-      changed.add(filePath);
-    }
-  }
-  return [...changed].sort();
-}
-
-export function selectBuiltSnapshot(
-  before: BuildFastSnapshot,
-  after: BuildFastSnapshot,
-): { snapshot: BuildFastSnapshot; inputsChanged: boolean } {
-  const inputsChanged = !snapshotsEqual(before, after);
-  return { snapshot: inputsChanged ? before : after, inputsChanged };
-}
-
-export function createBuildFastState(
-  saved: BuildFastState | undefined,
-  environment: string,
-  snapshot: BuildFastSnapshot,
-  clientOnly: boolean,
-): BuildFastState {
-  const compatible =
-    saved?.schema === STATE_SCHEMA &&
-    saved.recipe === BUILD_RECIPE &&
-    saved.environment === environment;
-  return {
-    schema: STATE_SCHEMA,
-    recipe: BUILD_RECIPE,
-    environment,
-    client: snapshot,
-    extensions: clientOnly
-      ? compatible
-        ? saved.extensions
-        : undefined
-      : snapshot,
-  };
-}
-
-export function createBuildPlan(
-  saved: StateReadResult,
-  environment: string,
-  changes: BuildFastChanges,
-  outputs: OutputStatus,
-  force: boolean,
-  clientOnly = false,
-): BuildFastPlan {
-  const selectedLanes: readonly BuildLane[] = clientOnly
-    ? ["client"]
-    : buildLanes;
-  const changedPaths = [
-    ...new Set(
-      selectedLanes.flatMap((lane) =>
-        changes[lane].filter((filePath) => affectsLane(filePath, lane)),
-      ),
-    ),
-  ].sort();
-  if (force) {
-    return fullPlan("forced by --force", changedPaths, clientOnly);
-  }
-  if (!saved.state) {
-    return fullPlan(
-      saved.reason ?? "incremental state is unavailable",
-      changedPaths,
-      clientOnly,
-    );
-  }
-  if (
-    saved.state.schema !== STATE_SCHEMA ||
-    saved.state.recipe !== BUILD_RECIPE
-  ) {
-    return fullPlan(
-      "incremental state schema or recipe changed",
-      changedPaths,
-      clientOnly,
-    );
-  }
-  if (saved.state.environment !== environment) {
-    return fullPlan("build environment changed", changedPaths, clientOnly);
-  }
-
-  const modes: Record<BuildLane, LaneMode> = {
-    client: "skip",
-    extensions: "skip",
-  };
-  const reasons: string[] = [];
-  for (const lane of selectedLanes) {
-    if (!saved.state[lane] || !outputs[lane]) {
-      modes[lane] = "full";
-      reasons.push(
-        !saved.state[lane]
-          ? `${lane} incremental state is missing`
-          : `${lane} output is missing`,
-      );
-    }
-    if (changes[lane].some(isGlobalBuildInput)) {
-      modes[lane] = "full";
-      if (!reasons.includes("build configuration or dependencies changed")) {
-        reasons.push("build configuration or dependencies changed");
-      }
-    } else if (
-      changes[lane].some((filePath) => affectsLane(filePath, lane)) &&
-      modes[lane] !== "full"
-    ) {
-      modes[lane] = lane === "client" ? "incremental" : "full";
-    }
-  }
-
-  if (
-    changedPaths.length > 0 &&
-    !reasons.includes("build configuration or dependencies changed")
-  ) {
-    reasons.push(`${changedPaths.length} input path(s) changed`);
-  }
-
-  return {
-    reason: reasons.join("; ") || "inputs and outputs are up to date",
-    changedPaths,
-    ...modes,
-  };
-}
-
-export function parseNullSeparatedPaths(output: Buffer): string[] {
-  return output.toString("utf8").split("\0").filter(Boolean).map(normalizePath);
-}
-
-export async function collectSnapshot(
-  repoRoot: string,
-): Promise<BuildFastSnapshot> {
-  const [headOutput, trackedOutput, untrackedOutput] = await Promise.all([
-    runGit(repoRoot, ["rev-parse", "HEAD"]),
-    runGit(repoRoot, [
-      "diff",
-      "--name-only",
-      "-z",
-      "--no-renames",
-      "HEAD",
-      "--",
-      ...BUILD_SCOPES,
-    ]),
-    runGit(repoRoot, [
-      "ls-files",
-      "--others",
-      "--exclude-standard",
-      "-z",
-      "--",
-      ...BUILD_SCOPES,
-    ]),
-  ]);
-  const head = headOutput.toString("utf8").trim();
-  const dirtyPaths = new Set([
-    ...parseNullSeparatedPaths(trackedOutput),
-    ...parseNullSeparatedPaths(untrackedOutput),
-  ]);
-  const dirtyEntries = await mapWithConcurrency(
-    [...dirtyPaths].sort(),
-    MAX_CONCURRENT_FILE_OPERATIONS,
-    async (filePath) => {
-      return [
-        filePath,
-        await fingerprintFile(path.join(repoRoot, filePath)),
-      ] as const;
-    },
-  );
-  return { head, dirty: Object.fromEntries(dirtyEntries) };
-}
-
-async function getCommittedPaths(
-  repoRoot: string,
-  savedHead: string,
-  currentHead: string,
-): Promise<string[]> {
-  if (savedHead === currentHead) {
-    return [];
-  }
-  const output = await runGit(repoRoot, [
-    "diff",
-    "--name-only",
-    "-z",
-    "--no-renames",
-    savedHead,
-    currentHead,
-    "--",
-    ...BUILD_SCOPES,
-  ]);
-  return parseNullSeparatedPaths(output);
-}
-
-async function runGit(
-  repoRoot: string,
-  args: readonly string[],
-): Promise<Buffer> {
-  const { stdout, stderr, exitCode } = await $`git ${args}`
-    .cwd(repoRoot)
-    .quiet()
-    .nothrow();
-  if (exitCode !== 0) {
-    throw new Error(
-      `git ${args[0]} failed with exit code ${exitCode}: ${stderr.toString().trim()}`,
-    );
-  }
-  return stdout;
-}
-
-async function fingerprintFile(filePath: string): Promise<Fingerprint> {
-  try {
-    const content = await fs.promises.readFile(filePath);
-    return SHA256.hash(content, "hex");
-  } catch (error) {
-    if (isPathMissing(error) || isDirectoryRead(error)) {
-      return null;
-    }
-    throw error;
-  }
-}
-
-async function readState(statePath: string): Promise<StateReadResult> {
-  let value: unknown;
-  try {
-    value = JSON.parse(await fs.promises.readFile(statePath, "utf8"));
-  } catch (error) {
-    return {
-      state: undefined,
-      reason: isPathMissing(error)
-        ? "incremental state is missing"
-        : "incremental state is unreadable",
-    };
-  }
-
-  if (!isBuildFastState(value)) {
-    return { state: undefined, reason: "incremental state is malformed" };
-  }
-  return { state: value, reason: undefined };
-}
-
-async function writeState(
-  statePath: string,
-  state: BuildFastState,
-): Promise<void> {
-  const temporaryPath = `${statePath}.${process.pid}.tmp`;
-  await fs.promises.writeFile(
-    temporaryPath,
-    `${JSON.stringify(state, null, "\t")}\n`,
-    "utf8",
-  );
-  await fs.promises.rename(temporaryPath, statePath);
-}
-
-function isBuildFastState(value: unknown): value is BuildFastState {
-  if (
-    !isRecord(value) ||
-    typeof value.schema !== "number" ||
-    typeof value.recipe !== "number" ||
-    typeof value.environment !== "string"
-  ) {
-    return false;
-  }
-  return buildLanes.every(
-    (lane) => value[lane] === undefined || isBuildFastSnapshot(value[lane]),
-  );
-}
-
-function isBuildFastSnapshot(value: unknown): value is BuildFastSnapshot {
-  return (
-    isRecord(value) &&
-    typeof value.head === "string" &&
-    isRecord(value.dirty) &&
-    Object.values(value.dirty).every(
-      (fingerprint) => fingerprint === null || typeof fingerprint === "string",
-    )
-  );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isGlobalBuildInput(filePath: string): boolean {
-  return (
-    filePath.startsWith("build/") ||
-    /^src\/[^/]+\/(?:package|tsconfig)\.json$/.test(filePath) ||
-    filePath === "package.json" ||
-    filePath === "bun.lock" ||
-    filePath === "bunfig.toml"
-  );
-}
-
-function affectsLane(filePath: string, lane: BuildLane): boolean {
-  if (isGlobalBuildInput(filePath)) {
-    return true;
-  }
-  switch (lane) {
-    case "client":
-      return isClientSource(filePath);
-    case "extensions":
-      return filePath.startsWith("src/extensions/");
-  }
-}
-
-function fullPlan(
-  reason: string,
-  changedPaths: readonly string[],
-  clientOnly: boolean,
-): BuildFastPlan {
-  return {
-    reason,
-    changedPaths,
-    client: "full",
-    extensions: clientOnly ? "skip" : "full",
-  };
-}
-
-async function getOutputStatus(repoRoot: string): Promise<OutputStatus> {
-  const [client, extensions, ...components] = await Promise.all([
-    pathExists(path.join(repoRoot, "out", "main.js")),
-    pathExists(
-      path.join(
-        repoRoot,
-        "src/extensions",
-        "configuration-editing",
-        "out",
-        "configurationEditingMain.js",
-      ),
-    ),
-    ...[...moduleRoots.keys()].map(async (name) => {
-      const workspace = path.join(repoRoot, "src", name);
-      return (
-        (await pathExists(path.join(workspace, "dist"))) ||
-        !(await pathExists(path.join(workspace, "package.json")))
-      );
-    }),
-  ]);
-  return { client: client && components.every(Boolean), extensions };
-}
-
-function validateSelectedOutputs(
-  plan: BuildFastPlan,
-  outputs: OutputStatus,
-): void {
-  if (plan.client !== "skip" && !outputs.client) {
-    throw new Error("Client build completed without producing out/main.js.");
-  }
-  if (plan.extensions !== "skip" && !outputs.extensions) {
-    throw new Error(
-      "Extension build completed without producing the expected configuration-editing output.",
-    );
-  }
-}
-
-function prepareClient(
-  repoRoot: string,
-  tasks: readonly string[],
-): Promise<void> {
-  return runCommand(
-    repoRoot,
-    ["build/lib/prepareClient.ts", ...tasks],
-    "prerequisites",
-  );
-}
-
-async function runAllFull(
-  repoRoot: string,
-  clientOnly: boolean,
-): Promise<void> {
-  await prepareClient(repoRoot, createBuildFastPrerequisites(true, []).tasks);
-  await waitForTasks([
-    runCommand(repoRoot, CLIENT_BUILD_ARGS, "client"),
-    ...(!clientOnly
-      ? [runCommand(repoRoot, EXTENSION_BUILD_ARGS, "extensions")]
-      : []),
-  ]);
+  return { tasks, clientChangedPaths: [...paths], generatedFiles };
 }
 
 async function runCommand(
@@ -683,130 +239,6 @@ async function runTimed(
   const start = Date.now();
   await task();
   console.log(`[build] ${label}: ${Date.now() - start}ms`);
-}
-
-function readEnvironment(): string {
-  return [
-    `platform=${process.platform}`,
-    `arch=${process.arch}`,
-    `bun=${Bun.version}`,
-  ].join(";");
-}
-
-async function acquireLock(lockPath: string): Promise<Lock> {
-  try {
-    const handle = await fs.promises.open(lockPath, "wx");
-    await handle.writeFile(String(process.pid), "utf8");
-    await handle.close();
-    return {
-      dispose: async () => {
-        await fs.promises.rm(lockPath, { force: true });
-      },
-    };
-  } catch (error) {
-    if (!isAlreadyExists(error)) {
-      throw error;
-    }
-  }
-
-  const owner = await readLockOwner(lockPath);
-  if (owner !== undefined && isProcessRunning(owner)) {
-    throw new Error(
-      `Another build-fast process is already running (PID ${owner}).`,
-    );
-  }
-  if (owner === undefined && (await isFreshLock(lockPath))) {
-    throw new Error("Another build-fast process is acquiring the build lock.");
-  }
-  throw new Error(
-    `A stale build-fast lock exists at ${lockPath}. Remove it after confirming that no build-fast process is running.`,
-  );
-}
-
-async function isFreshLock(lockPath: string): Promise<boolean> {
-  try {
-    const stat = await fs.promises.stat(lockPath);
-    return Date.now() - stat.mtimeMs < LOCK_STALE_AFTER_MS;
-  } catch (error) {
-    if (isPathMissing(error)) {
-      return false;
-    }
-    throw error;
-  }
-}
-
-async function readLockOwner(lockPath: string): Promise<number | undefined> {
-  try {
-    const owner = Number.parseInt(
-      await fs.promises.readFile(lockPath, "utf8"),
-      10,
-    );
-    return Number.isSafeInteger(owner) && owner > 0 ? owner : undefined;
-  } catch (error) {
-    if (isPathMissing(error)) {
-      return undefined;
-    }
-    throw error;
-  }
-}
-
-function isProcessRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return !isNoSuchProcess(error);
-  }
-}
-
-function snapshotsEqual(
-  first: BuildFastSnapshot,
-  second: BuildFastSnapshot,
-): boolean {
-  return (
-    first.head === second.head &&
-    JSON.stringify(first.dirty) === JSON.stringify(second.dirty)
-  );
-}
-
-async function pathExists(filePath: string): Promise<boolean> {
-  try {
-    await fs.promises.access(filePath);
-    return true;
-  } catch (error) {
-    if (isPathMissing(error)) {
-      return false;
-    }
-    throw error;
-  }
-}
-
-function normalizePath(filePath: string): string {
-  return filePath.replaceAll("\\", "/");
-}
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function isPathMissing(error: unknown): error is NodeJS.ErrnoException {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    (error.code === "ENOENT" || error.code === "ENOTDIR")
-  );
-}
-
-function isDirectoryRead(error: unknown): error is NodeJS.ErrnoException {
-  return error instanceof Error && "code" in error && error.code === "EISDIR";
-}
-
-function isAlreadyExists(error: unknown): error is NodeJS.ErrnoException {
-  return error instanceof Error && "code" in error && error.code === "EEXIST";
-}
-
-function isNoSuchProcess(error: unknown): error is NodeJS.ErrnoException {
-  return error instanceof Error && "code" in error && error.code === "ESRCH";
 }
 
 if (import.meta.main) {
