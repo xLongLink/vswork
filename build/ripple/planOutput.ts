@@ -16,6 +16,23 @@ export interface PlanInput {
 	tests: [path: string, role: 'UnitTest' | 'IntegrationTest', count: number, selected: boolean][];
 }
 
+export interface ReportInput extends PlanInput {
+	affected?: { fileAll: number; fileRuntime: number; elapsedMs: number };
+}
+
+export function affectedReport(
+	{ tests, changedFiles, changedDeclarations, runAll, runAllIntegration }: PlanInput,
+	affected: NonNullable<ReportInput['affected']>
+) {
+	const files = tests.filter(([, role, , selected]) => selected || runAll !== null || (role === 'IntegrationTest' && runAllIntegration !== null));
+	const reason = runAll !== null ? `; run everything: ${runAll}` : runAllIntegration !== null ? `; run every integration test: ${runAllIntegration}` : '';
+	const { fileAll, fileRuntime, elapsedMs } = affected;
+	return [
+		files.map(([path]) => path + '\n').join(''),
+		`${changedFiles} changed files, ${changedDeclarations} changed declarations -> ${files.length} test files (file-level: ${fileAll}, runtime file-level: ${fileRuntime})${reason} in ${elapsedMs} ms`
+	];
+}
+
 function append(path: string | undefined, text: string) {
 	if (path === undefined) {
 		return;

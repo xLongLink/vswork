@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use rayon::prelude::*;
+use serde_json::json;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_ids};
 use crate::config::Config;
@@ -353,6 +354,7 @@ fn changed_nodes(
 ) -> Result<(Vec<u32>, Vec<u32>)> {
 	let mut head_seeds = Vec::new();
 	let mut base_seeds = Vec::new();
+	let mut diagnostics = Vec::new();
 	for path in paths {
 		let data = !base.role(path).is_module() && !head.role(path).is_module();
 		head_seeds.extend(hg.readers(path, data).0);
@@ -366,17 +368,13 @@ fn changed_nodes(
 				let (bi, hi) = (bi.unwrap() as usize, hi.unwrap() as usize);
 				let changes = hg.changes(hi, hf, bg, bi, bf, explain)?;
 				if explain {
-					let names = changes.names;
-					eprintln!(
-						"{path}: {} of {} declarations changed{}{}",
-						names.len(),
-						bf.decls.len().max(hf.decls.len()),
-						if names.is_empty() { "" } else { ": " },
-						names.join(", ")
-					);
+					diagnostics.push(json!([path, {
+						"names": changes.names,
+						"total": bf.decls.len().max(hf.decls.len())
+					}]));
 				}
 				if changes.loads_changed && std::env::var_os("RIPPLE_DEBUG").is_some() {
-					eprintln!("{path}: loads modules or packages with effects differently");
+					diagnostics.push(json!([path, "loads"]));
 				}
 				base_seeds.extend(
 					changes
@@ -392,12 +390,11 @@ fn changed_nodes(
 				);
 			}
 			_ => {
-				if explain {
-					if hf.is_some() {
-						eprintln!("{path}: added");
-					} else if bf.is_some() {
-						eprintln!("{path}: removed");
-					}
+				if explain && (hf.is_some() || bf.is_some()) {
+					diagnostics.push(json!([
+						path,
+						if hf.is_some() { "added" } else { "removed" }
+					]));
 				}
 				if let Some(hi) = hi {
 					head_seeds.extend(hg.file_nodes(hi as usize));
@@ -407,6 +404,9 @@ fn changed_nodes(
 				}
 			}
 		}
+	}
+	if !diagnostics.is_empty() {
+		eprintln!("{}", hg.diagnostics(diagnostics)?);
 	}
 	Ok((head_seeds, base_seeds))
 }

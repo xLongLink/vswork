@@ -104,7 +104,7 @@ impl Config {
 				include_str!("../classify.ts"),
 				"\n",
 				include_str!("../planOutput.ts"),
-				"\nawait serve(dispatch, preparePlan);"
+				"\nawait serve(dispatch, { preparePlan, affectedReport });"
 			),
 			&[],
 		)

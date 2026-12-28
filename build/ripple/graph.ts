@@ -21,6 +21,7 @@ interface Declaration {
 	uses?: string[];
 }
 interface Facts {
+	error?: boolean;
 	decls: Declaration[];
 	specs: GraphSpec[];
 	bindings: { spec: number; imported: 'Namespace' | 'Default' | { Named: string } }[];
@@ -38,7 +39,7 @@ interface SnapshotInput {
 	implicit: string[];
 	folders: [number[], [string, number[]][]][];
 	entries: [string, Facts | null][];
-	tests: number[];
+	tests: [number, 'UnitTest' | 'IntegrationTest'][];
 }
 
 type Adjacency = number[][];
@@ -61,7 +62,7 @@ function reach(edges: Adjacency, seeds: number[]) {
 }
 
 function link(input: SnapshotInput, resolve: typeof resolveGraph) {
-	const { entries, implicit, tests } = input;
+	const { entries, implicit } = input;
 	const facts = entries.map(([, module]) => module);
 	const { resolutions, packages: packageNames, reads: paths, dataDirs } = resolve(input);
 	const base: number[] = [];
@@ -80,7 +81,6 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 	const all: Adjacency = entries.map(() => []);
 	const runtime: Adjacency = entries.map(() => []);
 	const loaders: Adjacency = entries.map(() => []);
-	const loads: Adjacency = entries.map(() => []);
 	const order: (string | number)[][] = entries.map(() => []);
 	const packages = new Map<string, number>();
 	const globals = new Map<string, number>();
@@ -267,7 +267,6 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 			const { File, Pkg } = spec(f, index);
 			if (File !== undefined) {
 				edge(b, base[File]);
-				loads[f].push(File);
 				loaders[File].push(f);
 				order[f].push(File);
 			} else if (Pkg !== undefined) {
@@ -286,15 +285,6 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 			}
 		}
 	}
-	const effects = entries.map(([path, module]) => module?.global_effects ?? path.endsWith('.css'));
-	const effectful = Array.from(
-		reach(
-			loaders,
-			order.flatMap((items, f) => (effects[f] || items.some(t => typeof t === 'string') ? [f] : []))
-		),
-		Boolean
-	);
-
 	function external(f: number, type: Named, seen: Set<string>): boolean {
 		const { File } = spec(f, type.spec);
 		return File === undefined || externalType(File, type.name, seen);
@@ -392,17 +382,42 @@ function link(input: SnapshotInput, resolve: typeof resolveGraph) {
 		base,
 		nodeFile,
 		fileEnd,
-		edges,
-		unresolved,
-		effectful,
-		loads,
 		packages: Object.fromEntries(packages),
 		globals: Object.fromEntries(globals),
 		surfaces: Object.fromEntries(Array.from(surfaces, ([f, v]) => [v, f])),
 		reads: Object.fromEntries(reads),
 		dataDirs: Object.fromEntries(computed)
 	};
-	return { summary, forward, reverse, all, runtime, order, effects, declarations, implicit, tests, paths: entries.map(([path]) => path) };
+	if (process.env.RIPPLE_DEBUG !== undefined) {
+		const directories = [...reads].sort(([a], [b]) => a.split('/').length - b.split('/').length || Buffer.byteLength(a) - Buffer.byteLength(b));
+		for (const [path, [, files]] of directories.slice(0, 40)) {
+			const examples = files.slice(0, 3).map(f => entries[f][0]);
+			console.error(`read by path: ${path} <- ${files.length} refs, e.g. ${examples.join(', ')}`);
+		}
+	}
+	const tests = input.tests.map(([index]) => index);
+	const pathsByIndex = entries.map(([path]) => path);
+	const modules = facts.map(module => module?.global_effects);
+	const errors = facts.filter(module => module?.error).length;
+	const units = input.tests.filter(([, role]) => role === 'UnitTest').length;
+	return {
+		summary,
+		forward,
+		reverse,
+		all,
+		runtime,
+		order,
+		declarations,
+		implicit,
+		tests,
+		paths: pathsByIndex,
+		loaders,
+		modules,
+		errors,
+		units,
+		edges,
+		unresolved
+	};
 }
 
 type Graph = ReturnType<typeof link>;
@@ -451,6 +466,8 @@ function compareRevisions(base: Revision, head: Revision, explain: boolean) {
 }
 
 type Query =
+	| { kind: 'stats'; analyzeMs: number; linkMs: number; threads: number }
+	| { kind: 'diagnostics'; changes: [string, 'added' | 'removed' | 'loads' | { names: string[]; total: number }][] }
 	| { kind: 'changes'; explain: boolean; file: number; base: Revision; head: Revision; effects: [boolean, string][] }
 	| { kind: 'effects'; file: number }
 	| { kind: 'imports'; seeds: number[]; runtime: boolean }
@@ -458,7 +475,61 @@ type Query =
 	| { kind: 'harness'; seeds: number[]; roots: number[]; names: string[] }
 	| { kind: 'path'; seeds: number[]; roots: number[] };
 
-function effectSequence({ order, effects, paths }: Graph, file: number) {
+function hasEffects({ modules, paths }: Graph, file: number) {
+	return modules[file] ?? paths[file].endsWith('.css');
+}
+
+function stats(graph: Graph, { analyzeMs, linkMs, threads }: Extract<Query, { kind: 'stats' }>) {
+	const { paths, modules, declarations, summary, units, tests, order } = graph;
+	const code = modules.filter(value => value !== undefined).length;
+	const roots = modules.filter(Boolean).length;
+	const effectful = reach(
+		graph.loaders,
+		order.flatMap((items, f) => (hasEffects(graph, f) || items.some(t => typeof t === 'string') ? [f] : []))
+	);
+	let decls = 0;
+	let pinned = 0;
+	for (const declaration of declarations) {
+		if (declaration) {
+			decls++;
+			if (declaration.pinned) {
+				pinned++;
+			}
+		}
+	}
+	const lines = [
+		`files: ${paths.length} (${code} modules, ${graph.errors} parse errors), unit test files: ${units}, integration test files: ${tests.length - units}`,
+		`nodes: ${summary.nodeFile.length} (${decls} declarations, ${pinned} pinned to module load, ${Object.keys(summary.packages).length} packages), edges: ${graph.edges}, unresolved imports: ${graph.unresolved}`,
+		`read + analyze: ${analyzeMs} ms, link: ${linkMs} ms (${threads} threads)`,
+		`modules with global load-time effects: ${roots}, modules that load one (transitively): ${effectful.filter(Boolean).length} of ${code}`
+	];
+	if (process.env.RIPPLE_EFFECTS) {
+		const ids = new Map(paths.map((path, index) => [path, index]));
+		for (const path of process.env.RIPPLE_EFFECTS.split(',')) {
+			let file = ids.get(path);
+			if (file === undefined) {
+				continue;
+			}
+			lines.push(`  ${path}: global_effects=${!!modules[file]} effectful=${!!effectful[file]}`);
+			const chain = [];
+			while (modules[file] === false && chain.length < 20) {
+				const next: number | string | undefined = order[file].find(target => typeof target === 'number' && effectful[target]);
+				if (typeof next !== 'number') {
+					break;
+				}
+				chain.push(paths[next]);
+				file = next;
+			}
+			if (chain.length) {
+				lines.push(`    via ${chain.join(' -> ')}`);
+			}
+		}
+	}
+	return lines.join('\n');
+}
+
+function effectSequence(graph: Graph, file: number) {
+	const { order, paths } = graph;
 	const result: [boolean, string][] = [];
 	const seen = new Set<number | string>([file]);
 	const stack: [number, number][] = [[file, 0]];
@@ -468,7 +539,7 @@ function effectSequence({ order, effects, paths }: Graph, file: number) {
 		const target = order[f][top[1]++];
 		if (target === undefined) {
 			stack.pop();
-			if (effects[f]) {
+			if (hasEffects(graph, f)) {
 				result.push([false, paths[f]]);
 			}
 		} else if (!seen.has(target)) {
@@ -578,6 +649,18 @@ function queryGraph(graph: Graph) {
 	}
 	return (query: Query) => {
 		switch (query.kind) {
+			case 'stats':
+				return stats(graph, query);
+			case 'diagnostics':
+				return query.changes
+					.map(([path, change]) => {
+						if (typeof change === 'string') {
+							return `${path}: ${change === 'loads' ? 'loads modules or packages with effects differently' : change}`;
+						}
+						const { names, total } = change;
+						return `${path}: ${names.length} of ${total} declarations changed${names.length ? ': ' + names.join(', ') : ''}`;
+					})
+					.join('\n');
 			case 'changes': {
 				const changes = compareRevisions(query.base, query.head, query.explain);
 				const effects = effectSequence(graph, query.file);
