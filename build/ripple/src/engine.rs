@@ -11,7 +11,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use rayon::prelude::*;
 
-use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
+use crate::analyze::{ExportTarget, FileFacts, analyze, name_ids};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
@@ -77,7 +77,7 @@ fn dependency_impact(
 		let i = head
 			.find(path)
 			.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
-		let facts = analyze(path, &read(&head.entries[i as usize].oid)?, config);
+		let facts = analyze(path, &read(&head.entries[i as usize].oid)?, config)?;
 		if facts.error {
 			anyhow::bail!("{path}: cannot find the files it loads");
 		}
@@ -112,24 +112,25 @@ struct Harness {
 impl Harness {
 	/// What the runners use of the module: the exports whose names their code uses, or, when it
 	/// uses none, the module's initializer, which runs its load-time effects.
-	fn roots(&self, snap: &Snapshot, graph: &Graph) -> Vec<u32> {
+	fn roots(&self, snap: &Snapshot, graph: &Graph) -> Result<Vec<u32>> {
 		let b = graph.summary.base[self.file];
 		let Some(facts) = snap.entries[self.file].facts.as_deref() else {
-			return graph.file_nodes(self.file).collect();
+			return Ok(graph.file_nodes(self.file).collect());
 		};
 		let mut roots = Vec::new();
-		for (name, target) in &facts.exports {
-			if self.names.contains(&name_id(name)) {
+		let ids = name_ids(facts.exports.iter().map(|(name, _)| name.as_str()))?;
+		for ((_, target), id) in facts.exports.iter().zip(ids) {
+			if self.names.contains(&id) {
 				match target {
 					ExportTarget::Local(d) => roots.push(b + d),
-					_ => return graph.file_nodes(self.file).collect(),
+					_ => return Ok(graph.file_nodes(self.file).collect()),
 				}
 			}
 		}
 		if roots.is_empty() {
 			roots.push(b);
 		}
-		roots
+		Ok(roots)
 	}
 }
 
@@ -145,7 +146,7 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 		.filter(|e| config.is_test_runner(&e.path))
 	{
 		let source = read(&e.oid)?;
-		let facts = analyze(&e.path, &source, config);
+		let facts = analyze(&e.path, &source, config)?;
 		if facts.error {
 			anyhow::bail!("{}: cannot find the modules it loads", e.path);
 		}
@@ -200,7 +201,7 @@ fn harness_reached(
 	let harness = harness_modules(config, snap, read)?;
 	let candidates = graph.dependent_files(seeds)?;
 	for h in harness {
-		if candidates[h.file] && graph.reaches_from(&h.roots(snap, graph), &h.names, seeds)? {
+		if candidates[h.file] && graph.reaches_from(&h.roots(snap, graph)?, &h.names, seeds)? {
 			return Ok(Some(h.reason));
 		}
 	}
@@ -322,7 +323,7 @@ impl<'c> Engine<'c> {
 				.map(|(path, oid, data)| -> Result<_> {
 					Ok((
 						oid,
-						Arc::new(analyze(&path, &String::from_utf8_lossy(&data?), config)),
+						Arc::new(analyze(&path, &String::from_utf8_lossy(&data?), config)?),
 					))
 				})
 				.collect::<Result<_>>()?;
@@ -590,8 +591,8 @@ fn select(
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use crate::analyze::name_id;
 	use crate::config::for_tests;
-	use xxhash_rust::xxh3::xxh3_64;
 
 	fn snapshot(files: &[(&str, &str)]) -> Snapshot {
 		let config = for_tests();
@@ -601,11 +602,11 @@ mod tests {
 				let role = config.role(path);
 				Entry {
 					path: (*path).into(),
-					oid: format!("{:016x}", xxh3_64(content.as_bytes())).into(),
+					oid: (*content).into(),
 					role,
 					facts: role
 						.is_module()
-						.then(|| Arc::new(analyze(path, content, config))),
+						.then(|| Arc::new(analyze(path, content, config).unwrap())),
 				}
 			})
 			.collect();
@@ -641,12 +642,7 @@ mod tests {
 				})
 			})
 			.collect();
-		let contents: HashMap<String, String> = base
-			.iter()
-			.chain(head)
-			.map(|(_, c)| (format!("{:016x}", xxh3_64(c.as_bytes())), (*c).to_owned()))
-			.collect();
-		let mut read = |oid: &str| -> Result<String> { Ok(contents[oid].clone()) };
+		let mut read = |content: &str| Ok(content.to_owned());
 		select(config, &mut read, &bs, &bg, &hs, &hg, &changes).unwrap()
 	}
 

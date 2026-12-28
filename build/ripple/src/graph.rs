@@ -9,17 +9,16 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
 use std::ops::Range;
-use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::Arc;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::analyze::{FileFacts, IMPLICIT_METHODS, name_id};
+use crate::analyze::{FileFacts, IMPLICIT_METHODS, name_ids};
 use crate::config::{Config, Role};
+use crate::worker::Worker;
 
 #[derive(Clone)]
 pub struct Entry {
@@ -155,34 +154,6 @@ pub struct Summary {
 	pub unresolved: u32,
 }
 
-struct Worker {
-	child: Child,
-	stdout: BufReader<ChildStdout>,
-}
-
-impl Worker {
-	fn request<T: serde::de::DeserializeOwned>(&mut self, input: impl Serialize) -> Result<T> {
-		let stdin = self.child.stdin.as_mut().context("missing graph stdin")?;
-		let mut bytes = serde_json::to_vec(&input)?;
-		bytes.push(b'\n');
-		stdin.write_all(&bytes)?;
-		drop(bytes);
-		let mut line = String::new();
-		ensure!(
-			self.stdout.read_line(&mut line)? > 0,
-			"Bun graph worker closed unexpectedly"
-		);
-		Ok(serde_json::from_str(&line)?)
-	}
-}
-
-impl Drop for Worker {
-	fn drop(&mut self) {
-		let _ = self.child.kill();
-		let _ = self.child.wait();
-	}
-}
-
 pub struct Graph {
 	pub summary: Summary,
 	worker: RefCell<Worker>,
@@ -199,10 +170,12 @@ impl Graph {
 			tests: Vec<usize>,
 			folders: Vec<(Vec<usize>, TestFolders<'a>)>,
 		}
-		let folders = test_data_folders(snap)
+		let folders = test_data_folders(snap);
+		let ids = name_ids(folders.iter().map(|(name, _)| *name))?;
+		let folders = folders
 			.into_iter()
-			.map(|(name, folders)| {
-				let id = name_id(name);
+			.zip(ids)
+			.map(|((_, folders), id)| {
 				let roots = snap
 					.entries
 					.iter()
@@ -227,12 +200,15 @@ impl Graph {
 				.iter()
 				.map(|e| (e.path.as_ref(), e.facts.as_deref()))
 				.collect(),
-			implicit: IMPLICIT_METHODS
-				.iter()
-				.copied()
-				.chain(config.implicit_methods.iter().map(String::as_str))
-				.map(|m| name_id(m).to_string())
-				.collect(),
+			implicit: name_ids(
+				IMPLICIT_METHODS
+					.iter()
+					.copied()
+					.chain(config.implicit_methods.iter().map(String::as_str)),
+			)?
+			.into_iter()
+			.map(|id| id.to_string())
+			.collect(),
 			tests: snap
 				.entries
 				.iter()
@@ -241,21 +217,10 @@ impl Graph {
 				.collect(),
 			folders,
 		};
-		let mut child = Command::new("bun")
-			.arg("--no-env-file")
-			.arg(if cfg!(windows) {
-				"--config=NUL"
-			} else {
-				"--config=/dev/null"
-			})
-			.args(["-e", include_str!("../graph.ts")])
-			.env("RIPPLE_RESOLVER", include_str!("../packageImpact.ts"))
-			.stdin(Stdio::piped())
-			.stdout(Stdio::piped())
-			.spawn()
-			.context("cannot start Bun graph worker")?;
-		let stdout = BufReader::new(child.stdout.take().context("missing graph stdout")?);
-		let mut worker = Worker { child, stdout };
+		let mut worker = Worker::start(
+			include_str!("../graph.ts"),
+			&[("RIPPLE_RESOLVER", include_str!("../packageImpact.ts"))],
+		)?;
 		let summary: Summary = worker.request(input)?;
 		if std::env::var_os("RIPPLE_DEBUG").is_some() {
 			let mut list: Vec<_> = summary.reads.iter().collect();

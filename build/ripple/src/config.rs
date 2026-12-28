@@ -256,15 +256,6 @@ impl Config {
 		&self.aliases
 	}
 
-	/// The repository path a non-relative module specifier names through a path alias.
-	pub fn resolve_alias(&self, specifier: &str) -> Option<String> {
-		self.aliases.iter().find_map(|(prefix, replacement)| {
-			specifier
-				.strip_prefix(prefix.as_str())
-				.map(|rest| format!("{replacement}{rest}"))
-		})
-	}
-
 	pub fn has_alias(&self, s: &str) -> bool {
 		self.aliases
 			.iter()
@@ -418,10 +409,8 @@ mod tests {
 		);
 		assert_eq!(config.run_everything("test/README.md"), None);
 		assert_eq!(config.run_everything("src/test/a.ts"), None);
-		assert_eq!(
-			config.resolve_alias("lib/a.js").as_deref(),
-			Some("src/lib/a.js")
-		);
+		assert!(config.has_alias("lib/a.js"));
+		assert!(!config.has_alias("library/a.js"));
 	}
 
 	#[test]

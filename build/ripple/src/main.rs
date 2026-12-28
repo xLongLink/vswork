@@ -11,6 +11,7 @@ mod deps;
 mod engine;
 mod git;
 mod graph;
+mod worker;
 
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
@@ -112,7 +113,7 @@ fn main() -> Result<()> {
 		"analyze" => {
 			let path = args.get("file").context("--file is required")?;
 			let source = std::fs::read_to_string(repo.join(path))?;
-			let facts = analyze::analyze(path, &source, &config);
+			let facts = analyze::analyze(path, &source, &config)?;
 			println!(
 				"role={:?} global_effects={} decls={} loads={}",
 				config.role(path),

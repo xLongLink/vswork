@@ -8,7 +8,8 @@
 //! ignores comments, formatting and TypeScript-only syntax, the value-level references between
 //! them, the property names they use, and the module's imports, exports and load-time edges.
 
-use std::collections::{HashMap, HashSet};
+use std::cell::RefCell;
+use std::collections::HashMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
@@ -20,10 +21,10 @@ use oxc_syntax::{
 	scope::ScopeId,
 	symbol::{SymbolFlags, SymbolId},
 };
-use serde::{Serialize, Serializer};
-use xxhash_rust::xxh3::{Xxh3, xxh3_64};
+use serde::{Deserialize, Serialize, Serializer};
 
 use crate::config::Config;
+use crate::worker::Worker;
 
 /// A module specifier: from an import or export, a dynamic import, `require`, or a string literal
 /// that looks like a module or file path (a relative path or one starting with a path alias, such
@@ -54,11 +55,9 @@ pub enum Imported {
 pub struct ImportBinding {
 	pub spec: u32,
 	pub imported: Imported,
-	#[serde(skip)]
-	pub value_used: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Ref {
 	/// Another declaration (or member) of the same module.
 	Local(u32),
@@ -74,7 +73,7 @@ pub enum Ref {
 }
 
 /// What a class extends or implements, when code outside the analysis may call its methods.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Heritage {
 	/// A class or interface that is not analyzed, such as Node.js's `Transform`, the DOM's
 	/// `HTMLElement` or an interface of an npm package. Its code calls the class's methods by
@@ -89,7 +88,7 @@ pub enum Heritage {
 }
 
 /// Where a type comes from, for the types that classes implement (see `FileFacts::type_decls`).
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum TypeOrigin {
 	/// A global type, or a type of an npm package or a Node.js module.
 	External,
@@ -190,9 +189,16 @@ fn serialize_names<S: Serializer>(ids: &[u64], serializer: S) -> Result<S::Ok, S
 	serializer.collect_seq(ids.iter().map(u64::to_string))
 }
 
-/// Stable id of a property name.
+pub fn name_ids<'a>(names: impl Iterator<Item = &'a str>) -> anyhow::Result<Vec<u64>> {
+	let names: Vec<_> = names.collect();
+	let ids: Vec<u64> = extract(&names, &[])?;
+	anyhow::ensure!(ids.len() == names.len(), "incomplete name identities");
+	Ok(ids)
+}
+
+#[cfg(test)]
 pub fn name_id(name: &str) -> u64 {
-	xxh3_64(name.as_bytes()) | 1
+	name_ids(std::iter::once(name)).unwrap()[0]
 }
 
 /// Methods the runtime calls without the name appearing in source. The configuration can add
@@ -227,7 +233,7 @@ enum Escape {
 	Call(SymbolId),
 }
 
-#[derive(Clone)]
+#[derive(Clone, Serialize)]
 enum SymbolTarget {
 	Binding(u32),
 	Locals(Vec<u32>),
@@ -662,6 +668,7 @@ fn memberize(
 	facts: &mut FileFacts,
 	parent: u32,
 	members: Vec<Member>,
+	gates: &mut HashMap<u32, String>,
 	spans: &mut Vec<MemberSpan>,
 ) {
 	let parent_key = facts.decls[parent as usize].key.clone();
@@ -671,11 +678,9 @@ fn memberize(
 	let mut key_counts: HashMap<String, u32> = HashMap::new();
 	for m in members {
 		let child = facts.decls.len() as u32;
-		let gate = if m.kind == MemberKind::Instance {
-			name_id(&m.name)
-		} else {
-			0
-		};
+		if m.kind == MemberKind::Instance {
+			gates.insert(child, m.name.clone());
+		}
 		let key = if m.kind == MemberKind::Instance {
 			format!("{parent_key}.prototype.{}", m.name)
 		} else {
@@ -690,7 +695,6 @@ fn memberize(
 		*count += 1;
 		facts.decls.push(Decl {
 			key,
-			gate,
 			..Decl::default()
 		});
 		spans.push(MemberSpan {
@@ -751,8 +755,8 @@ fn may_name_repository_path(s: &str) -> bool {
 		})
 }
 
-/// Adds the name ids of the path segments of a string, such as `__snapshots__`.
-fn add_path_segments(s: &str, out: &mut Vec<u64>) {
+/// Adds the path segments of a string, such as `__snapshots__`.
+fn add_path_segments(s: &str, out: &mut Vec<String>) {
 	for segment in s.split(['/', '\\']) {
 		if !segment.is_empty()
 			&& segment.len() <= 100
@@ -760,7 +764,7 @@ fn add_path_segments(s: &str, out: &mut Vec<u64>) {
 				.bytes()
 				.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b'@'))
 		{
-			out.push(name_id(segment));
+			out.push(segment.to_owned());
 		}
 	}
 }
@@ -776,7 +780,7 @@ fn is_identifier_like(s: &str) -> bool {
 
 /// Analyzes one module. Never fails: on a fatal parse error the whole file becomes a single
 /// initializer node whose hash covers the full source.
-pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
+pub fn analyze(path: &str, source: &str, config: &Config) -> anyhow::Result<FileFacts> {
 	let allocator = Allocator::default();
 	let source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
 	let ret = Parser::new(&allocator, source, source_type)
@@ -788,10 +792,10 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		facts.global_effects = true;
 		facts.decls.push(Decl {
 			key: "<init>".into(),
-			hash: xxh3_64(source.as_bytes()),
+			hash: extract((), &[source.as_bytes().to_vec()])?,
 			..Decl::default()
 		});
-		return facts;
+		return Ok(facts);
 	}
 	let program = &ret.program;
 	let semantic = SemanticBuilder::new()
@@ -833,6 +837,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		});
 		(facts.decls.len() - 1) as u32
 	};
+	let mut gates = HashMap::new();
 	let mut member_spans: Vec<MemberSpan> = Vec::new();
 	let push_spec = |facts: &mut FileFacts, specifier: String, type_only: bool| -> u32 {
 		facts.specs.push(ImportSpec {
@@ -888,11 +893,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 								continue;
 							}
 							let b = facts.bindings.len() as u32;
-							facts.bindings.push(ImportBinding {
-								spec,
-								imported,
-								value_used: false,
-							});
+							facts.bindings.push(ImportBinding { spec, imported });
 							if let Some(sym) = local.symbol_id.get() {
 								binding_by_symbol.insert(sym, b);
 							}
@@ -972,7 +973,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 					if let ExportDefaultDeclarationKind::ClassDeclaration(c) = &d.declaration {
 						let mut members = Vec::new();
 						class_members(c, &mut members);
-						memberize(&mut facts, idx, members, &mut member_spans);
+						memberize(&mut facts, idx, members, &mut gates, &mut member_spans);
 					}
 				}
 			}
@@ -1000,6 +1001,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 								&mut facts,
 								idx,
 								member_list(decl, config),
+								&mut gates,
 								&mut member_spans,
 							);
 						}
@@ -1072,7 +1074,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		}
 	}
 
-	// Value-level references between declarations.
+	let mut references = Vec::new();
+	let mut exported_bindings = Vec::new();
 	for (sym, target) in &targets {
 		for &rid in scoping.get_resolved_reference_ids(*sym) {
 			let reference = scoping.get_reference(rid);
@@ -1086,7 +1089,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 			};
 			if owners[si] == Owner::ExportList {
 				if let SymbolTarget::Binding(b) = target {
-					facts.bindings[*b as usize].value_used = true;
+					exported_bindings.push(*b);
 				}
 				continue;
 			}
@@ -1105,29 +1108,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 				}
 				_ => None,
 			};
-			match target {
-				SymbolTarget::Binding(b) => {
-					facts.bindings[*b as usize].value_used = true;
-					facts.decls[src as usize].refs.push(Ref::Import {
-						binding: *b,
-						member,
-					});
-				}
-				SymbolTarget::Locals(locals) => {
-					for &t in locals {
-						let members = &facts.decls[t as usize].members;
-						let t = match &member {
-							Some(m) => members
-								.binary_search_by(|(n, _)| (**n).cmp(&**m))
-								.map_or(t, |i| members[i].1),
-							None => t,
-						};
-						if t != src {
-							facts.decls[src as usize].refs.push(Ref::Local(t));
-						}
-					}
-				}
-			}
+			references.push((src, target, member));
 		}
 	}
 
@@ -1177,19 +1158,6 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 			facts.decls[member as usize].refs.push(Ref::Local(target));
 		}
 	}
-
-	// Imports whose bindings are only used as types are elided by the compiler and never load.
-	for (spec, bindings) in &pending_imports {
-		if bindings
-			.iter()
-			.any(|&b| facts.bindings[b as usize].value_used)
-		{
-			facts.loads.push(*spec);
-		} else {
-			facts.specs[*spec as usize].type_only = true;
-		}
-	}
-	facts.loads.sort_unstable();
 
 	for (exported, local) in local_exports {
 		match local_by_name.get(&local) {
@@ -1331,6 +1299,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 	// Node ids are assigned in traversal order, so a parent is always visited before its children.
 	let mut excluded: Vec<Span> = Vec::new();
 	let mut deferred = vec![false; nodes.len()];
+	let mut segments = Vec::new();
 	let mut path_strings: Vec<(u32, String)> = Vec::new();
 	let mut root_paths: Vec<(u32, String)> = Vec::new();
 	// Computed paths, as (position, folder, from the repository root, static start and end of the
@@ -1338,7 +1307,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 	let mut data_folders: Vec<(u32, String, bool, String, String)> = Vec::new();
 	let mut dynamic: Vec<(u32, String)> = Vec::new();
 	let mut globals: Vec<(u32, String)> = Vec::new();
-	let mut uses: Vec<(u32, u64)> = Vec::new();
+	let mut uses: Vec<(u32, String)> = Vec::new();
 	// What the code of each declaration or member does when it runs later (function bodies,
 	// constructors, methods): effects outside the module, and the local functions and members it
 	// calls. A class's own code is its constructor, instance fields and superclass, which is what
@@ -1450,12 +1419,12 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 				let Some(Owner::Decl(p)) = stmt_index(pos).map(|si| owners[si]) else {
 					return Vec::new();
 				};
-				let gate = name_id(name);
+
 				facts.decls[p as usize]
 					.children
 					.iter()
 					.copied()
-					.filter(|&c| facts.decls[c as usize].gate == gate)
+					.filter(|&c| gates.get(&c).is_some_and(|n| n == name))
 					.chain(named(p))
 					.collect()
 			}
@@ -1575,7 +1544,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 			}
 			AstKind::StaticMemberExpression(m) => {
 				let name = m.property.name.as_str();
-				uses.push((m.span.start, name_id(name)));
+				uses.push((m.span.start, name.to_owned()));
 				if config.is_injected_global(name) {
 					if let Expression::Identifier(o) = m.object.get_inner_expression() {
 						if matches!(o.name.as_str(), "globalThis" | "self" | "window") {
@@ -1590,11 +1559,11 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 					.static_name()
 					.and_then(|n| n.as_str().map(str::to_owned))
 				{
-					uses.push((p.span.start, name_id(&n)));
+					uses.push((p.span.start, n));
 				}
 			}
 			AstKind::AssignmentTargetPropertyIdentifier(p) => {
-				uses.push((p.span.start, name_id(p.binding.name.as_str())))
+				uses.push((p.span.start, p.binding.name.as_str().to_owned()))
 			}
 			AstKind::AssignmentTargetPropertyProperty(p) if !p.computed => {
 				if let Some(n) = p
@@ -1602,13 +1571,13 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 					.static_name()
 					.and_then(|n| n.as_str().map(str::to_owned))
 				{
-					uses.push((p.span.start, name_id(&n)));
+					uses.push((p.span.start, n));
 				}
 			}
 			AstKind::StringLiteral(_) | AstKind::TemplateLiteral(_) => {
 				match kind {
 					AstKind::StringLiteral(s) => {
-						add_path_segments(&js_str(&s.value), &mut facts.path_segments)
+						add_path_segments(&js_str(&s.value), &mut segments)
 					}
 					AstKind::TemplateLiteral(t) => {
 						let cooked = |i: usize| t.quasis[i].value.cooked.as_ref().map(js_str);
@@ -1636,13 +1605,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 						}
 						for q in &t.quasis {
 							match &q.value.cooked {
-								Some(cooked) => {
-									add_path_segments(&js_str(cooked), &mut facts.path_segments)
-								}
-								None => add_path_segments(
-									q.value.raw.as_str(),
-									&mut facts.path_segments,
-								),
+								Some(cooked) => add_path_segments(&js_str(cooked), &mut segments),
+								None => add_path_segments(q.value.raw.as_str(), &mut segments),
 							}
 						}
 					}
@@ -1662,7 +1626,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 					_ => (0, String::new()),
 				};
 				if matches!(kind, AstKind::StringLiteral(_)) && is_identifier_like(&value) {
-					uses.push((pos, name_id(&value)));
+					uses.push((pos, value.clone()));
 				}
 				let module_specifier = matches!(
 					nodes.parent_kind(id),
@@ -1949,125 +1913,28 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		}
 	}
 
-	// A local function, constructor or method is impure if its code has escaping effects or calls
-	// an impure (or unknown) function or member. Load-time calls of impure ones are global effects.
-	let mut decls_of: HashMap<SymbolId, Vec<u32>> = HashMap::new();
-	for (sym, target) in &targets {
-		if let SymbolTarget::Locals(locals) = target {
-			decls_of.insert(
-				*sym,
-				locals
-					.iter()
-					.map(|&d| facts.decls[d as usize].children.first().map_or(d, |_| d))
-					.collect(),
-			);
-		}
-	}
-	let mut impure = escaping;
-	loop {
-		let mut changed = false;
-		for d in 0..impure.len() {
-			if !impure[d]
-				&& (local_calls[d].iter().any(|s| {
-					decls_of
-						.get(s)
-						.is_none_or(|ts| ts.iter().any(|&t| impure[t as usize]))
-				}) || member_calls[d].iter().any(|&t| impure[t as usize]))
-			{
-				impure[d] = true;
-				changed = true;
+	// Resolve lexical symbols before sending the local call graph to Bun.
+	for (d, syms) in local_calls.into_iter().enumerate() {
+		for sym in syms {
+			match locals_of.get(&sym) {
+				Some(targets) => member_calls[d].extend(targets),
+				None => escaping[d] = true,
 			}
 		}
-		if !changed {
-			break;
-		}
 	}
-	// Load-time calls, with the declarations they run (`None` for unknown functions).
-	let load_time_calls: Vec<(usize, Option<Vec<u32>>)> = load_calls
-		.iter()
-		.map(|(owner, sym)| (*owner, decls_of.get(sym).cloned()))
+	let load_calls = load_calls
+		.into_iter()
+		.map(|(owner, sym)| (owner, locals_of.get(&sym).cloned()))
 		.chain(
 			load_member_calls
 				.into_iter()
 				.map(|(owner, targets)| (owner, Some(targets))),
 		)
 		.collect();
-	for (owner, callees) in &load_time_calls {
-		if callees
-			.as_ref()
-			.is_none_or(|ts| ts.iter().any(|&t| impure[t as usize]))
-		{
-			facts.global_effects = true;
-			if *owner != 0 {
-				facts.decls[*owner].pinned = true;
-			}
-		}
-	}
-	// State mutated by the functions, constructors and methods that load-time code calls,
-	// directly or through others, depends on that code.
-	for (owner, callees) in &load_time_calls {
-		let mut seen: Vec<bool> = vec![false; facts.decls.len()];
-		let mut stack: Vec<u32> = callees.clone().unwrap_or_default();
-		while let Some(d) = stack.pop() {
-			if std::mem::replace(&mut seen[d as usize], true) {
-				continue;
-			}
-			writes.extend(
-				mutated_by[d as usize]
-					.iter()
-					.filter(|&&s| s as usize != *owner)
-					.map(|&s| (s, *owner as u32)),
-			);
-			for s in &local_calls[d as usize] {
-				stack.extend(decls_of.get(s).into_iter().flatten());
-			}
-			stack.extend(&member_calls[d as usize]);
-		}
-	}
-	// Moving a load-time read of module state across the load-time code that changes the state
-	// changes what it reads: both are order-relevant.
-	let written: HashSet<u32> = writes.iter().map(|&(state, _)| state).collect();
-	let decl_start = |d: u32| {
-		member_spans
-			.iter()
-			.find(|m| m.decl == d)
-			.map(|m| m.span.start)
-			.or_else(|| {
-				owners
-					.iter()
-					.position(|o| *o == Owner::Decl(d))
-					.map(|si| stmt_spans[si].start)
-			})
-			.unwrap_or(0)
-	};
-	for &(_, writer) in &writes {
-		if writer != 0 {
-			order_pos[writer as usize] = order_pos[writer as usize].min(decl_start(writer));
-		}
-	}
-	for &(pos, sym) in &state_reads {
-		let changed = locals_of[&sym].iter().any(|&d| {
-			written.contains(&d)
-				|| facts.decls[d as usize]
-					.children
-					.iter()
-					.any(|c| written.contains(c))
-		});
-		if let Some(n) = node_at(pos).filter(|&n| n != 0 && changed) {
-			order_pos[n as usize] = order_pos[n as usize].min(pos);
-		}
-	}
-	// Code reaches the members of an object directly (`config.mode`), so a write of the whole
-	// object, such as `Object.assign(config, ...)` or passing it to a call, is a write of each
-	// member.
-	for (state, writer) in writes {
-		let children = facts.decls[state as usize].children.clone();
-		for target in std::iter::once(state).chain(children) {
-			if target != writer {
-				facts.decls[target as usize].refs.push(Ref::Local(writer));
-			}
-		}
-	}
+	let state_reads = state_reads
+		.into_iter()
+		.filter_map(|(pos, sym)| Some((node_at(pos)?, pos, locals_of[&sym].as_slice())))
+		.collect();
 
 	excluded.sort_unstable_by_key(|s| (s.start, s.end));
 	let mut merged: Vec<Span> = Vec::with_capacity(excluded.len());
@@ -2110,24 +1977,13 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 				.push(Ref::Global(name.into_boxed_str()));
 		}
 	}
-	for (pos, name) in uses {
-		if !is_excluded(pos) {
-			if let Some(src) = node_at(pos) {
-				facts.decls[src as usize].uses.push(name);
-			}
-		}
-	}
-	facts.path_segments.sort_unstable();
-	facts.path_segments.dedup();
+	let uses = uses
+		.into_iter()
+		.filter(|(pos, _)| !is_excluded(*pos))
+		.filter_map(|(pos, name)| Some((node_at(pos)?, name)))
+		.collect();
 
-	// Where the types that classes implement come from: a global type or one of a package is
-	// external, a type of an analyzed module is resolved through that module's `type_decls`.
-	let is_package = |spec: u32| {
-		let specifier = &facts.specs[spec as usize].specifier;
-		!specifier.starts_with('.') && config.resolve_alias(specifier).is_none()
-	};
 	let imported_origin = |spec: u32, imported: &Imported, member: Option<&str>| match imported {
-		_ if is_package(spec) => TypeOrigin::External,
 		Imported::Named(n) => TypeOrigin::Import {
 			spec,
 			name: n.clone(),
@@ -2224,43 +2080,7 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		let origin = imported_origin(spec, &Imported::Named(name), None);
 		type_decls.push((exported, vec![origin]));
 	}
-	// Declaration merging: a name can be declared several times.
-	type_decls.sort_by(|a, b| a.0.cmp(&b.0));
-	type_decls.dedup_by(|later, first| {
-		let same = later.0 == first.0;
-		if same {
-			first.1.append(&mut later.1);
-		}
-		same
-	});
-	// The heritage of a type of this module.
-	fn local_heritage(
-		type_decls: &[(String, Vec<TypeOrigin>)],
-		name: &str,
-		seen: &mut HashSet<String>,
-		out: &mut Vec<Heritage>,
-	) {
-		if !seen.insert(name.to_owned()) {
-			return;
-		}
-		let Ok(i) = type_decls.binary_search_by(|(n, _)| n.as_str().cmp(name)) else {
-			return;
-		};
-		for origin in &type_decls[i].1 {
-			match origin {
-				TypeOrigin::External => out.push(Heritage::External),
-				TypeOrigin::Import { spec, name } => out.push(Heritage::Interface {
-					spec: *spec,
-					name: name.clone(),
-				}),
-				TypeOrigin::Local(n) => local_heritage(type_decls, n, seen, out),
-			}
-		}
-	}
-
-	// The heritage of each class that code outside the analysis may call (see `Heritage`): what
-	// it implements, and its superclass: a global, a class of an npm package or a Node.js module,
-	// or an analyzed class.
+	let mut classes = Vec::new();
 	let analyzed_class = |id: &IdentifierReference, member: Option<&str>| -> Option<Ref> {
 		let sym = symbol_of(id)?;
 		match binding_by_symbol.get(&sym) {
@@ -2287,57 +2107,50 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 		let Owner::Decl(idx) = owners[i] else {
 			continue;
 		};
-		let mut heritage = Vec::new();
-		let mut seen = HashSet::new();
-		for i in &class.implements {
-			match type_origin(&i.expression) {
-				Some(TypeOrigin::External) => heritage.push(Heritage::External),
-				Some(TypeOrigin::Import { spec, name }) => {
-					heritage.push(Heritage::Interface { spec, name })
-				}
-				Some(TypeOrigin::Local(n)) => {
-					local_heritage(&type_decls, &n, &mut seen, &mut heritage)
-				}
-				None => {}
-			}
-		}
-		if let Some(h) = &class.heritage {
-			heritage.push(match h.expression.get_inner_expression() {
-				Expression::Identifier(id) => match (origin_of(id, None), analyzed_class(id, None))
-				{
-					(TypeOrigin::External, _) | (_, None) => Heritage::External,
-					(_, Some(r)) => Heritage::Super(r),
-				},
+		let interfaces = class
+			.implements
+			.iter()
+			.filter_map(|i| type_origin(&i.expression))
+			.collect::<Vec<_>>();
+		let parent = class
+			.heritage
+			.as_ref()
+			.map(|h| match h.expression.get_inner_expression() {
+				Expression::Identifier(id) => (origin_of(id, None), analyzed_class(id, None)),
 				Expression::StaticMemberExpression(m) => match m.object.get_inner_expression() {
 					Expression::Identifier(id) => {
 						let member = Some(m.property.name.as_str());
-						match (origin_of(id, member), analyzed_class(id, member)) {
-							(TypeOrigin::External, _) | (_, None) => Heritage::External,
-							(_, Some(r)) => Heritage::Super(r),
-						}
+						(origin_of(id, member), analyzed_class(id, member))
 					}
-					_ => Heritage::External,
+					_ => (TypeOrigin::External, None),
 				},
-				// A mixin, or another computed superclass.
-				_ => Heritage::External,
+				_ => (TypeOrigin::External, None),
 			});
+		if !interfaces.is_empty() || parent.is_some() {
+			classes.push((idx, interfaces, parent));
 		}
-		facts.decls[idx as usize].heritage = heritage;
 	}
-	facts.type_decls = type_decls;
 
 	// Content hashes over the tokens of each declaration, skipping TypeScript-only spans. Comments
 	// and whitespace are not tokens, so they never affect a hash.
 	let tokens = &ret.tokens;
 	let bytes = source.as_bytes();
-	let mut hashers: Vec<Xxh3> = (0..facts.decls.len()).map(|_| Xxh3::new()).collect();
+	let mut data = vec![Vec::new(); facts.decls.len()];
+	let mut statements = Vec::new();
+	let mut starts = vec![0; facts.decls.len()];
+	for m in &member_spans {
+		starts[m.decl as usize] = m.span.start;
+	}
 	for (si, span) in stmt_spans.iter().enumerate() {
 		let d = match owners[si] {
 			Owner::Decl(d) => d as usize,
 			Owner::Init => 0,
 			_ => continue,
 		};
-		let mut statement = Xxh3::new();
+		let mut statement = Vec::new();
+		if d != 0 {
+			starts[d] = span.start;
+		}
 		let start = tokens.partition_point(|t| t.start() < span.start);
 		let mut ex = merged.partition_point(|e| e.end <= span.start);
 		let mut m = member_spans.partition_point(|m| m.span.end <= span.start);
@@ -2363,8 +2176,8 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 			let target = if m < member_spans.len() && member_spans[m].span.start <= t.start() {
 				if entered != Some(m) && member_spans[m].ordered {
 					let key = &facts.decls[member_spans[m].decl as usize].key;
-					hashers[d].update(&[0xfa]);
-					hashers[d].update(key.as_bytes());
+					data[d].extend_from_slice(&[0xfa]);
+					data[d].extend_from_slice(key.as_bytes());
 				}
 				entered = Some(m);
 				member_spans[m].decl as usize
@@ -2372,32 +2185,17 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 				entered = None;
 				d
 			};
-			let h = &mut hashers[target];
-			h.update(&bytes[t.start() as usize..t.end() as usize]);
-			h.update(&[0xff]);
-			statement.update(&bytes[t.start() as usize..t.end() as usize]);
-			statement.update(&[0xff]);
-		}
-		// The evaluation order of the module body, identified by declaration keys (and by content
-		// for initializer statements). Function declarations are hoisted, so their order is free.
-		// Members whose load-time code is order-relevant are entries of their own, so reordering
-		// them, or moving their declaration, selects the code that uses them.
-		match owners[si] {
-			Owner::Init => facts.order.push((statement.digest() ^ 0x1, 0)),
-			Owner::Decl(d) => {
-				let mut entries: Vec<(u32, u32)> = std::iter::once(d)
-					.chain(facts.decls[d as usize].children.iter().copied())
-					.filter(|&n| order_pos[n as usize] != u32::MAX)
-					.map(|n| (order_pos[n as usize], n))
-					.collect();
-				entries.sort_unstable();
-				for (_, n) in entries {
-					facts
-						.order
-						.push((xxh3_64(facts.decls[n as usize].key.as_bytes()), n));
-				}
+			let h = &mut data[target];
+			h.extend_from_slice(&bytes[t.start() as usize..t.end() as usize]);
+			h.push(0xff);
+			if d == 0 {
+				statement.extend_from_slice(&bytes[t.start() as usize..t.end() as usize]);
+				statement.push(0xff);
 			}
-			_ => {}
+		}
+		statements.push((d, statement.len()));
+		if d == 0 {
+			data.push(statement);
 		}
 	}
 	// The syntax tree as node kinds, in source order: the same tokens can parse differently
@@ -2417,134 +2215,160 @@ pub fn analyze(path: &str, source: &str, config: &Config) -> FileFacts {
 			continue;
 		}
 		if let Some(d) = node_at(kind.span().start) {
-			hashers[d as usize].update(&[0xfb, kind.ty() as u8]);
+			data[d as usize].extend_from_slice(&[0xfb, kind.ty() as u8]);
 		}
 	}
 
-	// Retargeting an import changes the behavior of every declaration that uses it.
-	for (d, decl) in facts.decls.iter_mut().enumerate() {
-		decl.refs.sort_unstable();
-		decl.refs.dedup();
-		decl.uses.sort_unstable();
-		decl.uses.dedup();
-		let h = &mut hashers[d];
-		for r in &decl.refs {
-			match r {
-				Ref::Local(_) => {}
-				Ref::Import { binding, .. } => {
-					let b = &facts.bindings[*binding as usize];
-					h.update(facts.specs[b.spec as usize].specifier.as_bytes());
-					h.update(&[0xfe]);
-					match &b.imported {
-						Imported::Named(n) => h.update(n.as_bytes()),
-						Imported::Default => h.update(b"<default>"),
-						Imported::Namespace => h.update(b"<namespace>"),
-					}
-					h.update(&[0xfe]);
-				}
-				Ref::All(spec) => {
-					h.update(facts.specs[*spec as usize].specifier.as_bytes());
-					h.update(&[0xfd]);
-				}
-				Ref::Global(name) => {
-					h.update(name.as_bytes());
-					h.update(&[0xfc]);
-				}
-			}
+	let mut previous = None;
+	let mut enums = Vec::new();
+	for m in member_spans {
+		if m.kind == MemberKind::Enum && !m.has_init {
+			enums.push((m.decl, previous));
 		}
-		decl.hash = h.digest();
+		previous = (m.kind == MemberKind::Enum).then_some(m.decl);
 	}
-	// An enum member without an initializer is the previous member's value plus one.
-	let mut previous: Option<u64> = None;
-	for &MemberSpan {
-		decl: child,
-		has_init,
-		kind,
-		..
-	} in &member_spans
-	{
-		let decl = &mut facts.decls[child as usize];
-		if kind == MemberKind::Enum && !has_init {
-			decl.hash =
-				xxh3_64(&[decl.hash.to_le_bytes(), previous.unwrap_or(0).to_le_bytes()].concat());
-		}
-		previous = (kind == MemberKind::Enum).then_some(decl.hash);
-	}
-
 	exports.sort_by(|a, b| a.0.cmp(&b.0));
 	facts.exports = exports;
-	add_export_decls(&mut facts);
-	facts
-}
-
-/// Adds a node per exported name, whose content is what the name is bound to, and one for the
-/// `export * from` list. Consumers depend on the export nodes along their import's resolution
-/// chain, so retargeting an export or a re-export selects them although no declaration changed.
-fn add_export_decls(facts: &mut FileFacts) {
-	let spec = |s: u32| facts.specs[s as usize].specifier.as_str();
-	let mut names: Vec<(String, u64)> = Vec::new();
-	for (name, target) in &facts.exports {
-		let mut h = Xxh3::new();
-		if let Some((last, hash)) = names.last_mut() {
-			if last == name {
-				h.update(&hash.to_le_bytes());
-			}
-		}
-		match target {
-			ExportTarget::Local(d) => {
-				h.update(b"local:");
-				h.update(facts.decls[*d as usize].key.as_bytes());
-			}
-			ExportTarget::Binding(b) => {
-				let b = &facts.bindings[*b as usize];
-				h.update(b"import:");
-				h.update(spec(b.spec).as_bytes());
-				h.update(&[0]);
-				match &b.imported {
-					Imported::Named(n) => h.update(n.as_bytes()),
-					Imported::Default => h.update(b"<default>"),
-					Imported::Namespace => h.update(b"<namespace>"),
-				}
-			}
-			ExportTarget::ReExport { spec: s, name } => {
-				h.update(b"reexport:");
-				h.update(spec(*s).as_bytes());
-				h.update(&[0]);
-				h.update(name.as_bytes());
-			}
-			ExportTarget::Namespace(s) => {
-				h.update(b"namespace:");
-				h.update(spec(*s).as_bytes());
-			}
-		}
-		match names.last_mut() {
-			Some((last, hash)) if last == name => *hash = h.digest(),
-			_ => names.push((name.clone(), h.digest())),
+	let syntax = Syntax {
+		aliases: config
+			.aliases()
+			.iter()
+			.map(|(name, _)| name.as_str())
+			.collect(),
+		types: type_decls,
+		classes,
+		segments,
+		keys: facts.decls.iter().map(|d| d.key.as_str()).collect(),
+		gates: gates.into_iter().collect(),
+		uses,
+		decls: &facts.decls,
+		specs: facts.specs.iter().map(|s| s.specifier.as_str()).collect(),
+		bindings: &facts.bindings,
+		references,
+		exported_bindings,
+		pending_imports,
+		exports: &facts.exports,
+		stars: &facts.stars,
+		escaping,
+		calls: member_calls,
+		load_calls,
+		mutated_by,
+		writes,
+		state_reads,
+		starts,
+		order_pos,
+		statements,
+		enums,
+		sizes: data.iter().take(facts.decls.len()).map(Vec::len).collect(),
+	};
+	let result: Extracted = extract(syntax, &data)?;
+	facts.path_segments = result.segments;
+	facts.type_decls = result.types;
+	for (d, heritage) in result.classes {
+		facts.decls[d as usize].heritage = heritage;
+	}
+	anyhow::ensure!(
+		result.decls.len() == facts.decls.len(),
+		"incomplete declaration analysis for {path}"
+	);
+	for (decl, (hash, refs, gate, uses, pinned)) in facts.decls.iter_mut().zip(result.decls) {
+		decl.hash = hash;
+		decl.refs = refs;
+		decl.gate = gate;
+		decl.uses = uses;
+		decl.pinned = pinned;
+	}
+	for (spec, loaded) in result.imports {
+		if loaded {
+			facts.loads.push(spec);
+		} else {
+			facts.specs[spec as usize].type_only = true;
 		}
 	}
-	for (name, hash) in names {
+	facts.loads.sort_unstable();
+	facts.global_effects |= result.global;
+	facts.order = result.order;
+	for (name, hash) in result.exports {
+		facts
+			.export_decls
+			.push((name.clone(), facts.decls.len() as u32));
 		facts.decls.push(Decl {
 			key: format!("<export>{name}"),
 			hash,
 			..Decl::default()
 		});
-		facts
-			.export_decls
-			.push((name, (facts.decls.len() - 1) as u32));
 	}
-	if !facts.stars.is_empty() {
-		let mut h = Xxh3::new();
-		for &s in &facts.stars {
-			h.update(facts.specs[s as usize].specifier.as_bytes());
-			h.update(&[0]);
-		}
+	if let Some(hash) = result.star {
+		facts.star_decl = Some(facts.decls.len() as u32);
 		facts.decls.push(Decl {
 			key: "<export*>".to_owned(),
-			hash: h.digest(),
+			hash,
 			..Decl::default()
 		});
-		facts.star_decl = Some((facts.decls.len() - 1) as u32);
 	}
+	Ok(facts)
+}
+
+type ClassHeritage = (u32, Vec<TypeOrigin>, Option<(TypeOrigin, Option<Ref>)>);
+
+#[derive(Serialize)]
+struct Syntax<'a> {
+	aliases: Vec<&'a str>,
+	types: Vec<(String, Vec<TypeOrigin>)>,
+	classes: Vec<ClassHeritage>,
+	segments: Vec<String>,
+	keys: Vec<&'a str>,
+	gates: Vec<(u32, String)>,
+	uses: Vec<(u32, String)>,
+	decls: &'a [Decl],
+	specs: Vec<&'a str>,
+	bindings: &'a [ImportBinding],
+	references: Vec<(u32, &'a SymbolTarget, Option<Box<str>>)>,
+	exported_bindings: Vec<u32>,
+	pending_imports: Vec<(u32, Vec<u32>)>,
+	exports: &'a [(String, ExportTarget)],
+	stars: &'a [u32],
+	escaping: Vec<bool>,
+	calls: Vec<Vec<u32>>,
+	load_calls: Vec<(usize, Option<Vec<u32>>)>,
+	mutated_by: Vec<Vec<u32>>,
+	writes: Vec<(u32, u32)>,
+	state_reads: Vec<(u32, u32, &'a [u32])>,
+	starts: Vec<u32>,
+	order_pos: Vec<u32>,
+	statements: Vec<(usize, usize)>,
+	enums: Vec<(u32, Option<u32>)>,
+	sizes: Vec<usize>,
+}
+
+type DeclarationFacts = (u64, Vec<Ref>, u64, Vec<u64>, bool);
+#[derive(Deserialize)]
+struct Extracted {
+	types: Vec<(String, Vec<TypeOrigin>)>,
+	classes: Vec<(u32, Vec<Heritage>)>,
+	segments: Vec<u64>,
+	decls: Vec<DeclarationFacts>,
+	order: Vec<(u64, u32)>,
+	imports: Vec<(u32, bool)>,
+	global: bool,
+	exports: Vec<(String, u64)>,
+	star: Option<u64>,
+}
+
+fn extract<T: serde::de::DeserializeOwned>(
+	syntax: impl Serialize,
+	data: &[Vec<u8>],
+) -> anyhow::Result<T> {
+	thread_local! {
+		static WORKER: RefCell<Option<Worker>> = const { RefCell::new(None) };
+	}
+	WORKER.with_borrow_mut(|worker| {
+		let worker = match worker {
+			Some(w) => w,
+			None => worker.insert(Worker::start(include_str!("../facts.ts"), &[])?),
+		};
+		worker.frame(syntax, data)
+	})
 }
 
 #[cfg(test)]
@@ -2552,7 +2376,7 @@ mod tests {
 	use super::*;
 
 	fn analyze(path: &str, source: &str) -> FileFacts {
-		super::analyze(path, source, crate::config::for_tests())
+		super::analyze(path, source, crate::config::for_tests()).unwrap()
 	}
 
 	fn key_hashes(f: &FileFacts) -> Vec<(String, u64)> {
