@@ -10,10 +10,7 @@ import { raceCancellationError } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import {
-  handleAsync,
-  isCancellationError,
-} from "@vswork/core/common/errors.js";
+import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -95,7 +92,7 @@ class PostEditWidget<T extends DocumentPasteEdit | DocumentDropEdit>
     private readonly onSelectNewEdit: (
       editIndex: number,
       editSession: PasteEditSession | undefined,
-    ) => void,
+    ) => void | Promise<void>,
     private readonly additionalActions: readonly IAction[],
     editSessionOwner: PasteEditSession | undefined,
     @IContextKeyService contextKeyService: IContextKeyService,
@@ -295,12 +292,7 @@ export class PostEditWidgetManager<
 
       this._notificationService.error(message);
       if (canShowWidget) {
-        this.show(
-          ranges[0],
-          edits,
-          handleAsync(onDidSelectEdit),
-          editSessionOwner,
-        );
+        this.show(ranges[0], edits, onDidSelectEdit, editSessionOwner);
       }
       return false;
     };
@@ -387,7 +379,7 @@ export class PostEditWidgetManager<
       this.show(
         editRange ?? primaryRange,
         edits,
-        handleAsync(onDidSelectEdit),
+        onDidSelectEdit,
         editSessionOwner,
       );
     }
@@ -400,7 +392,7 @@ export class PostEditWidgetManager<
     onDidSelectEdit: (
       newIndex: number,
       editSession: PasteEditSession | undefined,
-    ) => void,
+    ) => void | Promise<void>,
     editSessionOwner?: PasteEditSession,
   ) {
     this.clear();
