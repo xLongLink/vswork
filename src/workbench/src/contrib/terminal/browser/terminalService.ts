@@ -521,9 +521,10 @@ export class TerminalService extends Disposable implements ITerminalService {
           {
             icon: result.config.options?.icon,
             color: result.config.options?.color,
-            location: !!(keyMods?.alt && activeInstance)
-              ? { splitActiveTerminal: true }
-              : defaultLocation,
+            location:
+              keyMods?.alt && activeInstance
+                ? { splitActiveTerminal: true }
+                : defaultLocation,
             titleTemplate: result.config.titleTemplate,
           },
         );

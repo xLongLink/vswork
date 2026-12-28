@@ -513,7 +513,7 @@ export async function main(
 }
 
 function runningInWSL2(): boolean {
-  if (!!process.env["WSL_DISTRO_NAME"]) {
+  if (process.env["WSL_DISTRO_NAME"]) {
     try {
       return cp
         .execSync("uname -r", { encoding: "utf8" })

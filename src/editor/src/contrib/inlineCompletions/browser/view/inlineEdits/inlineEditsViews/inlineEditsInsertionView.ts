@@ -273,7 +273,7 @@ export class InlineEditsInsertionView
   }
 
   private readonly _display = derived(this, (reader) =>
-    !!this._state.read(reader) ? "block" : "none",
+    this._state.read(reader) ? "block" : "none",
   );
 
   private readonly _editorMaxContentWidthInRange = derived(this, (reader) => {

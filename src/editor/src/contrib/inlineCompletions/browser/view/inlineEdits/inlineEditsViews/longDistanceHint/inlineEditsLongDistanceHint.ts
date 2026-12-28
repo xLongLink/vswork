@@ -526,7 +526,7 @@ export class InlineEditsLongDistanceHint
         top: "0px",
         left: "0px",
         display: derived(this, (reader) =>
-          !!this._previewEditorLayoutInfo.read(reader) ? "block" : "none",
+          this._previewEditorLayoutInfo.read(reader) ? "block" : "none",
         ),
       },
     },

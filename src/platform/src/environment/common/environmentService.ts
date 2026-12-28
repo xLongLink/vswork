@@ -466,7 +466,7 @@ export function parseDebugParams(
 ): IExtensionHostDebugParams {
   const portStr = debugBrkArg || debugArg;
   const port = Number(portStr) || (!isBuilt ? defaultBuildPort : null);
-  const brk = port ? Boolean(!!debugBrkArg) : false;
+  const brk = port ? Boolean(debugBrkArg) : false;
   let env: Record<string, string> | undefined;
   if (environmentString) {
     try {

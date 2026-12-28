@@ -29,7 +29,7 @@ export class McpGalleryManifestService
   private readonly versionByUrl = new Map<string, Promise<string>>();
 
   get mcpGalleryManifestStatus(): McpGalleryManifestStatus {
-    return !!this.productService.mcpGallery?.serviceUrl
+    return this.productService.mcpGallery?.serviceUrl
       ? McpGalleryManifestStatus.Available
       : McpGalleryManifestStatus.Unavailable;
   }

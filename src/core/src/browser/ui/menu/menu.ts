@@ -992,7 +992,7 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
         const matches = MENU_MNEMONIC_REGEX.exec(label);
         if (matches) {
           this.mnemonic = (
-            !!matches[1] ? matches[1] : matches[3]
+            matches[1] ? matches[1] : matches[3]
           ).toLocaleLowerCase();
         }
       }
@@ -1205,7 +1205,7 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
           }
 
           this.mnemonic = (
-            !!matches[1] ? matches[1] : matches[3]
+            matches[1] ? matches[1] : matches[3]
           ).toLocaleLowerCase();
           this.item?.setAttribute("aria-keyshortcuts", this.mnemonic);
         } else {

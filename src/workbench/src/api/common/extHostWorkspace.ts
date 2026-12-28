@@ -565,7 +565,7 @@ export class ExtHostWorkspace
       });
     }
 
-    if (!!this._unconfirmedWorkspace) {
+    if (this._unconfirmedWorkspace) {
       return false; // prevent accumulated calls without a confirmed workspace
     }
 

@@ -77,7 +77,7 @@ class TerminalMouseWheelZoomContribution
             e.affectsConfiguration(TerminalZoomSettingId.MouseWheelZoom)
           ) {
             if (
-              !!this._configurationService.getValue(
+              this._configurationService.getValue(
                 TerminalZoomSettingId.MouseWheelZoom,
               )
             ) {

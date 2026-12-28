@@ -364,7 +364,7 @@ async function runTestsInBrowser(
   const claims = worker ? createTestFileClaims(worker) : undefined;
   const server = createServer(claims);
   const browser = await playwright[browserType].launch({
-    headless: !Boolean(args.debug),
+    headless: !args.debug,
     args:
       args.debug && browserType === "chromium"
         ? ["--auto-open-devtools-for-tabs"]

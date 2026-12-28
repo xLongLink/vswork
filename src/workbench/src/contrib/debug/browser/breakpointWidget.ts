@@ -630,7 +630,7 @@ export class BreakpointWidget
     this.store.add(model);
     const setDecorations = () => {
       const value = this.input.getModel().getValue();
-      const decorations = !!value
+      const decorations = value
         ? []
         : createDecorations(
             this.themeService.getColorTheme(),

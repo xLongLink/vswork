@@ -331,7 +331,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
       };
     }
 
-    const viewType = !!options?.asRepl ? "repl" : notebook.notebookType;
+    const viewType = options?.asRepl ? "repl" : notebook.notebookType;
     const editorId = await this._notebookEditorsProxy.$tryShowNotebookDocument(
       notebook.uri,
       viewType,

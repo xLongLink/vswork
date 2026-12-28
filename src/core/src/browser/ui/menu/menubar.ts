@@ -165,7 +165,7 @@ export class MenuBar extends Disposable {
       DOM.addDisposableListener(this.container, DOM.EventType.KEY_DOWN, (e) => {
         const event = new StandardKeyboardEvent(e);
         let eventHandled = true;
-        const key = !!e.key ? e.key.toLocaleLowerCase() : "";
+        const key = e.key ? e.key.toLocaleLowerCase() : "";
 
         const tabNav = isMacintosh && !this.isCompact;
 
@@ -301,7 +301,7 @@ export class MenuBar extends Disposable {
 
       // Register mnemonics
       if (mnemonicMatches) {
-        const mnemonic = !!mnemonicMatches[1]
+        const mnemonic = mnemonicMatches[1]
           ? mnemonicMatches[1]
           : mnemonicMatches[3];
 
@@ -877,7 +877,7 @@ export class MenuBar extends Disposable {
 
     // Register mnemonics
     if (mnemonicMatches) {
-      const mnemonic = !!mnemonicMatches[1]
+      const mnemonic = mnemonicMatches[1]
         ? mnemonicMatches[1]
         : mnemonicMatches[3];
 

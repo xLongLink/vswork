@@ -37,7 +37,7 @@ export class ExtensionGalleryManifestService
   protected extensionGalleryServiceIndexUrl: string | undefined;
 
   get extensionGalleryManifestStatus(): ExtensionGalleryManifestStatus {
-    return !!this.productService.extensionsGallery?.serviceUrl
+    return this.productService.extensionsGallery?.serviceUrl
       ? ExtensionGalleryManifestStatus.Available
       : ExtensionGalleryManifestStatus.Unavailable;
   }

@@ -121,7 +121,7 @@ export class InlineEditsDeletionView
   }
 
   private readonly _display = derived(this, (reader) =>
-    !!this._uiState.read(reader) ? "block" : "none",
+    this._uiState.read(reader) ? "block" : "none",
   );
 
   private readonly _editorMaxContentWidthInRange = derived(this, (reader) => {

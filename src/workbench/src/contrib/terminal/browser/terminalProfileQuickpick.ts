@@ -191,7 +191,7 @@ export class TerminalProfileQuickpick {
         } = this._configurationService.getValue(
           TerminalSettingPrefix.Profiles + platformKey,
         );
-        const existingProfiles = !!configProfiles
+        const existingProfiles = configProfiles
           ? Object.keys(configProfiles)
           : [];
         const name = await this._quickInputService.input({

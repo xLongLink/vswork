@@ -425,7 +425,7 @@ export class UpdateTitleBarEntry extends BaseActionViewItem {
         target: {
           targetElements: [this.element],
           dispose: () => {
-            if (!!this.element?.isConnected) {
+            if (this.element?.isConnected) {
               this.onUserDismissedTooltip();
             }
           },
