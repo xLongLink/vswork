@@ -18,12 +18,13 @@ import { Readable } from "node:stream";
 import path from "path";
 import * as util from "../../../build/lib/util.ts";
 import { getVersion } from "../../../build/lib/getVersion.ts";
-import * as task from "../../../build/lib/task.ts";
+import { pipeline } from "node:stream/promises";
 import { through, merge } from "../../../build/lib/streams.ts";
 import * as i18n from "../../../build/lib/i18n.ts";
 import * as standalone from "../../../build/lib/standalone.ts";
 import { applyMonacoConditionals } from "../../../build/lib/monacoConditionals.ts";
-import * as compilation from "../../../build/lib/compilation.ts";
+import { compileEditor } from "../../../build/lib/compilation.ts";
+import { nls } from "../../../build/lib/nls.ts";
 import * as monacoapi from "../../../build/lib/monaco-api.ts";
 import * as fs from "fs";
 import monacoPackage from "../packaging/package.json" with { type: "json" };
@@ -48,7 +49,7 @@ const BUNDLED_FILE_HEADER = [
   "",
 ].join("\n");
 
-const extractEditorSrcTask = task.define("extract-editor-src", () => {
+function extractEditorSrc() {
   copyCodicons();
   const sourcesRoot = stageSources("monaco");
   const stagedPath = (file: string) =>
@@ -94,26 +95,44 @@ const extractEditorSrcTask = task.define("extract-editor-src", () => {
     destRoot: path.join(root, "out-editor-src"),
     tsOutDir: "../out-monaco-editor-core/esm/vs",
   });
-});
+}
 
-const compileEditorESMTask = task.define("compile-editor-esm", () => {
+async function compileEditorESM() {
   const src = "out-editor-src";
   const out = "out-monaco-editor-core/esm";
 
-  const compile = compilation.createEditorCompile(src);
-  const srcPipe = readFiles(`${src}/**`, { base: `${src}` });
-
-  return compile(srcPipe)
-    .pipe(
-      i18n.processNlsFiles({
-        languageDirectory: path.join(root, "..", "vscode-loc", "i18n"),
-        fileHeader: BUNDLED_FILE_HEADER,
-        languages: [...i18n.defaultLanguages, ...i18n.extraLanguages],
-      }),
-    )
-    .pipe(filter(["**", "!**/inlineEntryPoint*", "!**/tsconfig.json"]))
-    .pipe(writeFiles(out, 0o666 & ~process.umask()));
-});
+  await pipeline(
+    Readable.from(compileEditor(src)),
+    nls({ preserveEnglish: true }),
+    through(function (file: File) {
+      if (file.sourceMap) {
+        file.sourceMap.file = path.basename(file.path);
+        this.push(
+          new File({
+            base: file.base,
+            path: `${file.path}.map`,
+            contents: Buffer.from(JSON.stringify(file.sourceMap)),
+          }),
+        );
+      }
+      this.push(file);
+    }),
+    i18n.processNlsFiles({
+      languageDirectory: path.join(root, "..", "vscode-loc", "i18n"),
+      fileHeader: BUNDLED_FILE_HEADER,
+      languages: [...i18n.defaultLanguages, ...i18n.extraLanguages],
+    }),
+    filter(["**", "!**/inlineEntryPoint*"]),
+    writeFiles(out, 0o666 & ~process.umask()),
+  );
+  await pipeline(
+    readFiles(
+      [`${src}/**`, "!**/*.ts", "!**/tsconfig.json", "!**/inlineEntryPoint*"],
+      { base: src },
+    ),
+    writeFiles(out, 0o666 & ~process.umask()),
+  );
+}
 
 function toExternalDTS(contents: string) {
   const lines = contents.split(/\r\n|\r|\n/);
@@ -155,7 +174,7 @@ function toExternalDTS(contents: string) {
   return lines.join("\n").replace(/\n\n\n+/g, "\n\n");
 }
 
-const finalEditorResourcesTask = task.define("final-editor-resources", () => {
+function finalEditorResources() {
   return merge(
     // other assets
     merge(
@@ -219,54 +238,42 @@ const finalEditorResourcesTask = task.define("final-editor-resources", () => {
       )
       .pipe(writeFiles("out-monaco-editor-core")),
   );
-});
+}
 
-task.task(
-  "extract-editor-src",
-  task.series(util.rimraf("out-editor-src"), extractEditorSrcTask),
-);
-
-task.task(
-  "editor-distro",
-  task.series(
-    task.parallel(
-      util.rimraf("out-editor-src"),
-      util.rimraf("out-monaco-editor-core"),
-    ),
-    extractEditorSrcTask,
-    compileEditorESMTask,
-    finalEditorResourcesTask,
-  ),
-);
-
-task.task(
-  "monacodts",
-  task.define("monacodts", () => {
-    const result = monacoapi.execute();
+export async function packageEditor(name: string) {
+  if (name === "--list")
+    return console.log(
+      "editor-distro\nextract-editor-src\nmonacodts\nmonacodts-check",
+    );
+  if (name === "extract-editor-src" || name === "editor-distro") {
+    await util.rimraf("out-editor-src");
+    extractEditorSrc();
+    if (name === "extract-editor-src") return;
+    await util.rimraf("out-monaco-editor-core");
+    await compileEditorESM();
+    await util.streamToPromise(finalEditorResources());
+    return;
+  }
+  if (name !== "monacodts" && name !== "monacodts-check")
+    throw new Error(`Unknown editor target: ${name}`);
+  const result = monacoapi.execute();
+  if (name === "monacodts") {
     fs.writeFileSync(result.filePath, result.content);
     fs.writeFileSync(standaloneEnumsPath, result.enums);
-    return Promise.resolve(true);
-  }),
-);
-
-task.task(
-  "monacodts-check",
-  task.define("monacodts-check", () => {
-    const result = monacoapi.execute();
-    const currentEnums = fs.readFileSync(standaloneEnumsPath).toString();
-    const normalizedCurrentEnums = currentEnums.replace(/\r\n/g, "\n");
-    const normalizedGeneratedEnums = result.enums.replace(/\r\n/g, "\n");
-    if (
-      !result.isTheSame ||
-      normalizedCurrentEnums !== normalizedGeneratedEnums
-    ) {
-      throw new Error(
-        "Monaco declarations are no longer up to date. Run `bun run --cwd src/editor package monacodts` and commit the generated files.",
-      );
-    }
-    return Promise.resolve(true);
-  }),
-);
+    return;
+  }
+  const currentEnums = fs.readFileSync(standaloneEnumsPath).toString();
+  const normalizedCurrentEnums = currentEnums.replace(/\r\n/g, "\n");
+  const normalizedGeneratedEnums = result.enums.replace(/\r\n/g, "\n");
+  if (
+    !result.isTheSame ||
+    normalizedCurrentEnums !== normalizedGeneratedEnums
+  ) {
+    throw new Error(
+      "Monaco declarations are no longer up to date. Run `bun run --cwd src/editor package monacodts` and commit the generated files.",
+    );
+  }
+}
 
 /**
  * Sets a field on an object only if it's not already set, otherwise throws an error

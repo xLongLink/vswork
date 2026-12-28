@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  Duplex,
   PassThrough,
   Readable,
   Transform,
@@ -58,33 +57,17 @@ export function merge(
 }
 
 export function mapStream<I, O>(
-  map: (item: I, done: (err?: Error | null, result?: O) => void) => void,
-): Duplex {
-  return Duplex.from(async function* (source: AsyncIterable<I>) {
-    const results = Readable.from(source).map(
-      (item) =>
-        new Promise<O | undefined>((resolve, reject) => {
-          map(item, (err, result) => (err ? reject(err) : resolve(result)));
-        }),
-      { concurrency: 8 },
-    );
-    for await (const result of results) {
-      if (result !== undefined) {
-        yield result;
-      }
-    }
-  });
+  source: Readable,
+  map: (item: I) => Promise<O | undefined>,
+) {
+  return source
+    .map(map, { concurrency: 8 })
+    .filter((value) => value !== undefined);
 }
 
 export function mapStreamSync<I, O>(map: (item: I) => O): Transform {
-  return new Transform({
-    objectMode: true,
-    transform(item: I, _encoding, done) {
-      try {
-        done(undefined, map(item));
-      } catch (err) {
-        done(err);
-      }
-    },
+  return through<I>(function (item) {
+    const value = map(item);
+    if (value !== undefined) this.push(value);
   });
 }

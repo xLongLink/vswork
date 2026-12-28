@@ -34,11 +34,7 @@ export function getGitCommitDate(): string {
  * all use the same date.
  */
 export function writeISODate(outDir: string) {
-  const result = async () => {
-    await write(path.join(root, outDir, "date"), getGitCommitDate());
-  };
-  result.taskName = "build-date-file";
-  return result;
+  return write(path.join(root, outDir, "date"), getGitCommitDate());
 }
 
 export function readISODate(outDir: string): string {

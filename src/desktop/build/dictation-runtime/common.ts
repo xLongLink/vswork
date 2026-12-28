@@ -144,7 +144,7 @@ export function parseFlags(argv: readonly string[]): Map<string, string> {
 
 /**
  * The `product.dictationRuntime` entry, written by `produce.ts` and read by the
- * build scripts' `packageTask`. Shape matches `IDictationRuntimeProductConfig` in
+ * desktop packager. Shape matches `IDictationRuntimeProductConfig` in
  * `src/core/src/common/product.ts`.
  */
 export interface IDictationRuntimeResult {

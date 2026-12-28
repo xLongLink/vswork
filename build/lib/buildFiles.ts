@@ -11,7 +11,6 @@ import {
   utimes,
   writeFile,
 } from "node:fs/promises";
-import { existsSync, globSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { createGlobFilter } from "./changedFiles.ts";
@@ -67,33 +66,17 @@ function* matches(
   dot: boolean,
   exclude: string[],
 ) {
-  if (typeof Bun !== "undefined" && !exclude.length) {
-    yield* new Bun.Glob(pattern).scanSync({ cwd, dot, followSymlinks: true });
-    return;
-  }
-  // Native glob skips hidden files. Packaging requests entire directory trees.
-  const directory =
-    dot && pattern.endsWith("/**")
-      ? path.resolve(cwd, pattern.slice(0, -3))
-      : undefined;
-  if (directory && !existsSync(directory)) {
-    return;
-  }
-  const entries = directory
-    ? readdirSync(directory, { recursive: true, withFileTypes: true })
-    : globSync(pattern, { cwd, exclude, withFileTypes: true });
+  const entries = new Bun.Glob(pattern).scanSync({
+    cwd,
+    dot,
+    followSymlinks: true,
+  });
   // A trailing /** also excludes the matching path itself.
   const excluded = createGlobFilter(
     exclude.flatMap((p) => (p.endsWith("/**") ? [p, p.slice(0, -3)] : [p])),
   );
   for (const entry of entries) {
-    const file = path.join(entry.parentPath, entry.name);
-    if (entry.isFile() || (entry.isSymbolicLink() && statSync(file).isFile())) {
-      const relative = path.relative(cwd, file).replaceAll("\\", "/");
-      if (!excluded(relative)) {
-        yield relative;
-      }
-    }
+    if (!excluded(entry.replaceAll("\\", "/"))) yield entry;
   }
 }
 

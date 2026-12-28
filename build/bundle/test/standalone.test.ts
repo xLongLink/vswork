@@ -309,7 +309,7 @@ suite("standalone preloads", () => {
       }),
     );
 
-    // Match packageTask's CI filter, without assembling an Electron distribution.
+    // Match the desktop CI filter without assembling an Electron distribution.
     await pipeline(
       readFiles("**", { cwd: outDir, base: outDir }),
       filter(["**", "!**/*.{js,css}.map"], { dot: true }),

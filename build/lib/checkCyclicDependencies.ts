@@ -8,8 +8,6 @@ import path from "path";
 
 const scanner = new Bun.Transpiler({ loader: "js" });
 
-// --- Graph (extracted from build/lib/tsb/utils.ts) ---
-
 export class Node {
   readonly incoming = new Map<string, Node>();
   readonly outgoing = new Map<string, Node>();

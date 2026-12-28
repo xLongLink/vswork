@@ -65,7 +65,7 @@ jobs:
           VSCODE_NO_SOURCEMAP=1 bun run package
           mkdir dist
           bash src/artcraft/build/install.sh ../VSCode-linux-x64/resources/app
-          VSWORK_VERSION="${GITHUB_REF_NAME#v}" bash build/scripts/vswork-deb.sh
+          VSWORK_VERSION="${GITHUB_REF_NAME#v}" bash src/desktop/build/deb.sh
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
@@ -94,7 +94,7 @@ jobs:
           target="vscode-reh-web-linux-$(bun -p process.arch)"
           VSCODE_NO_SOURCEMAP=1 bun run --cwd src/server package:web
           bash src/artcraft/build/install.sh "../$target"
-          bash build/scripts/vswork-server.sh
+          bash src/server/build/linux.sh
           sudo dpkg -i dist/*.deb
           work-server --version
           (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')

@@ -6,55 +6,16 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { writeApiProposalNames } from "../lib/apiProposalNames.ts";
 import { writeExtensionPointNames } from "../lib/extractExtensionPoints.ts";
 import { MonacoGenerator } from "../lib/monacoGenerator.ts";
 import { copyCodicons } from "../lib/prepareClient.ts";
 import { runTypeScript } from "../lib/typescript.ts";
 import { buildExtensions } from "../../src/extensions/build/compile.mts";
-import { runtimePath } from "./layout.ts";
-import {
-  clientFiles,
-  mapWithConcurrency,
-  MAX_CONCURRENT_FILE_OPERATIONS,
-  needsBomAdded,
-  transpileFiles,
-  UTF8_BOM,
-} from "./transpile.ts";
+import { moduleRoots } from "./layout.ts";
+import { buildComponents } from "./index.ts";
 
 const project = path.resolve("build/config/tsconfig.json");
-
-async function emitClient() {
-  const { sources, resources } = clientFiles(["**/*.d.ts", "**/*.tsbuildinfo"]);
-  await transpileFiles("src", "out", sources, true);
-  await mapWithConcurrency(
-    resources,
-    MAX_CONCURRENT_FILE_OPERATIONS,
-    async (source) => {
-      const destination = path.join(
-        "out",
-        runtimePath(path.relative("src", source).replaceAll("\\", "/")),
-      );
-      await fs.mkdir(path.dirname(destination), { recursive: true });
-      let contents = await fs.readFile(source);
-      // Preserve UTF-8 markers only on encoding test fixtures.
-      if (contents.subarray(0, 3).equals(UTF8_BOM)) {
-        contents = contents.subarray(3);
-      }
-      if (needsBomAdded(source)) {
-        contents = Buffer.concat([UTF8_BOM, contents]);
-      }
-      if (source.endsWith(".js") && !source.includes("fixtures")) {
-        contents = Buffer.concat([
-          contents,
-          Buffer.from(`\n//# sourceURL=${pathToFileURL(source)}`),
-        ]);
-      }
-      await fs.writeFile(destination, contents);
-    },
-  );
-}
 
 async function compileClient() {
   if (os.totalmem() < 4_000_000_000) {
@@ -65,7 +26,14 @@ async function compileClient() {
   writeApiProposalNames();
   writeExtensionPointNames();
   new MonacoGenerator(false).execute();
-  await Promise.all([emitClient(), runTypeScript(project, "compile-src")]);
+  await Promise.all([
+    buildComponents([...moduleRoots.keys()], {
+      outDir: "out",
+      tests: true,
+      compile: true,
+    }),
+    runTypeScript(project, "compile-src"),
+  ]);
 }
 
 if (import.meta.main) {

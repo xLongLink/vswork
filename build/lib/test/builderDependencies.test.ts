@@ -8,11 +8,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import ts from "typescript";
-import { BuildFile } from "../buildFiles.ts";
-import { createTypeScriptBuilder } from "../tsb/builder.ts";
+import { compileEditor } from "../compilation.ts";
 
-test("incremental builds recheck consumers of imports and triple-slash references after signature changes", async (t) => {
+test("editor builds recheck imports and triple-slash references after signature changes", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "builder-dependencies-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const sources = {
@@ -27,60 +25,44 @@ test("incremental builds recheck consumers of imports and triple-slash reference
     "main.ts":
       'import { value } from "./value.js"; export const result: number = value;',
   };
-  const builder = createTypeScriptBuilder(
-    { logFn() {} },
+  fs.writeFileSync(
     path.join(root, "tsconfig.json"),
-    {
-      fileNames: Object.keys(sources).map((file) => path.join(root, file)),
-      options: {
-        target: ts.ScriptTarget.ES2024,
-        module: ts.ModuleKind.ESNext,
+    JSON.stringify({
+      compilerOptions: {
+        target: "ES2024",
+        module: "ESNext",
+        outDir: "out",
         types: [],
         skipLibCheck: true,
       },
-      errors: [],
-    },
+    }),
   );
-  t.after(() => builder.languageService.dispose());
-  let version = 0;
-  async function build(changes: Record<string, string>) {
-    const mtime = new Date(++version * 1000);
+  function build(changes: Record<string, string>) {
     for (const [file, source] of Object.entries(changes)) {
       fs.writeFileSync(path.join(root, file), source);
-      builder.file(
-        new BuildFile({
-          cwd: root,
-          path: file,
-          contents: Buffer.from(source),
-          mtime,
-        }),
-      );
     }
-    const errors: string[] = [];
-    await builder.build(
-      () => {},
-      (diagnostic) =>
-        errors.push(
-          `${path.basename(diagnostic.file?.fileName ?? "")}:${diagnostic.code}`,
-        ),
-    );
-    return errors.sort();
+    return compileEditor(root).find((file) => file.relative === "main.js")!;
   }
-  assert.deepEqual(await build(sources), []);
-  assert.deepEqual(
-    await build({
-      "global.ts": sources["global.ts"].replace("number", "string"),
-      "model.ts": sources["model.ts"].replace("number", "string"),
-      "value.ts": 'export const value = "one";',
-    }),
-    ["main.ts:2322", "reference.ts:2322", "types.ts:2322"],
+  const main = build(sources);
+  assert.equal(main.sourceMap?.sourcesContent?.[0], sources["main.ts"]);
+  assert.throws(
+    () =>
+      build({
+        "global.ts": sources["global.ts"].replace("number", "string"),
+        "model.ts": sources["model.ts"].replace("number", "string"),
+        "value.ts": 'export const value = "one";',
+      }),
+    (error: Error) =>
+      ["main.ts", "reference.ts", "types.ts"].every((file) =>
+        error.message.includes(file),
+      ) && error.message.includes("TS2322"),
   );
   assert.deepEqual(
-    await build({
+    build({
       "global.ts": sources["global.ts"],
       "model.ts": sources["model.ts"],
       "value.ts": sources["value.ts"],
-    }),
-    [],
+    }).contents,
+    main.contents,
   );
 });

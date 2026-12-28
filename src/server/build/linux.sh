@@ -1,4 +1,5 @@
 set -euo pipefail
+cd "$(dirname "$0")/../../.."
 arch=$(dpkg --print-architecture)
 version=${GITHUB_REF_NAME:-}
 [[ $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || version=v0

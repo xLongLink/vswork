@@ -3,12 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  through,
-  type ThroughStream,
-  mapStreamSync,
-  mapStream,
-} from "./streams.ts";
+import { mapStreamSync } from "./streams.ts";
+import { finished } from "node:stream/promises";
 import { matchesFile } from "./fileTransforms.ts";
 import path from "path";
 import fs from "fs";
@@ -16,8 +12,8 @@ import { BuildFile } from "./buildFiles.ts";
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
-export interface ICancellationToken {
-  isCancellationRequested(): boolean;
+export function packageVariants(name: string) {
+  return [name, `${name}-ci`, `${name}-min`, `${name}-min-ci`];
 }
 
 export function setExecutableBit(
@@ -30,43 +26,6 @@ export function setExecutableBit(
     }
     f.mode = 0o755;
     return f;
-  });
-}
-
-export function toFileUri(filePath: string): string {
-  const match = filePath.match(/^([a-z])\:(.*)$/i);
-
-  if (match) {
-    filePath = "/" + match[1].toUpperCase() + ":" + match[2];
-  }
-
-  return "file://" + filePath.replace(/\\/g, "/");
-}
-
-export function loadSourcemaps(): NodeJS.ReadWriteStream {
-  return mapStream<BuildFile, BuildFile>((file, done) => {
-    if (file.sourceMap) {
-      return done(undefined, file);
-    }
-    const contents = file.contents.toString();
-    const match = /\/\/# sourceMappingURL=(.*)$/.exec(contents);
-    if (!match) {
-      file.sourceMap = {
-        version: "3",
-        names: [],
-        mappings: "",
-        sources: [file.relative.replaceAll("\\", "/")],
-        sourcesContent: [contents],
-      };
-      return done(undefined, file);
-    }
-    file.contents = Buffer.from(contents.slice(0, match.index));
-    fs.promises
-      .readFile(path.join(path.dirname(file.path), match[1]), "utf8")
-      .then((text) => {
-        file.sourceMap = JSON.parse(text);
-      })
-      .then(() => done(undefined, file), done);
   });
 }
 
@@ -88,36 +47,12 @@ export function updateDependencySourceMaps(
   });
 }
 
-export function rimraf(dir: string): () => Promise<void> {
-  const result = () =>
-    fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 5 });
-
-  result.taskName = `clean-${path.basename(dir).toLowerCase()}`;
-  return result;
+export function rimraf(dir: string) {
+  return fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 5 });
 }
 
-export interface FilterStream extends NodeJS.ReadWriteStream {
-  restore: ThroughStream;
-}
-
-export function filter(fn: (data: any) => boolean): FilterStream {
-  const result = through(function (data) {
-    if (fn(data)) {
-      this.push(data);
-    } else {
-      result.restore.push(data);
-    }
-  }) as unknown as FilterStream;
-
-  result.restore = through();
-  return result;
-}
-
-export function streamToPromise(stream: NodeJS.ReadWriteStream): Promise<void> {
-  return new Promise((c, e) => {
-    stream.on("error", (err) => e(err));
-    stream.on("end", () => c());
-  });
+export function streamToPromise(stream: NodeJS.ReadableStream) {
+  return finished(stream.resume(), { cleanup: true });
 }
 
 export function getVersionedResourcesFolder(

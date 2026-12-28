@@ -61,9 +61,10 @@ export function rename(update: string | ((name: FileName) => void)) {
 
 export function replace(token: string, value: string) {
   return mapStreamSync<File, File>((file) => {
-    file.contents = Buffer.from(
-      file.contents.toString().replaceAll(token, () => value),
-    );
+    if (file.contents.includes(token))
+      file.contents = Buffer.from(
+        file.contents.toString().replaceAll(token, () => value),
+      );
     return file;
   });
 }

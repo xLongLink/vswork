@@ -65,14 +65,25 @@ async function dependencies(
 
 export async function buildComponents(
   components: string[],
-  outDir?: string,
-  tests = false,
-  repoRoot = process.cwd(),
+  {
+    outDir,
+    tests = false,
+    repoRoot = process.cwd(),
+    compile = false,
+  }: {
+    outDir?: string;
+    tests?: boolean;
+    repoRoot?: string;
+    compile?: boolean;
+  } = {},
 ) {
   const root = path.join(repoRoot, "src");
   const names = await dependencies(root, components, tests);
   const { sources, resources } = clientFiles(
-    tests ? [] : ["*/tests/**"],
+    [
+      ...(tests ? [] : ["*/tests/**"]),
+      ...(compile ? ["**/*.d.ts", "**/*.tsbuildinfo"] : []),
+    ],
     root,
     names,
     !!outDir,
@@ -97,13 +108,17 @@ export async function buildComponents(
     }
     return file;
   }
-  await transpileFiles(root, destination, sources);
+  await transpileFiles(root, destination, sources, compile);
   await mapWithConcurrency(
     resources,
     MAX_CONCURRENT_FILE_OPERATIONS,
     (file) => {
       const source = path.relative(root, file).replaceAll("\\", "/");
-      return copyFile(file, destination(getOutputRelativePath(source)));
+      return copyFile(
+        file,
+        destination(getOutputRelativePath(source)),
+        compile,
+      );
     },
   );
   await mapWithConcurrency(
@@ -118,7 +133,10 @@ export async function transpileClient(outDir: string, excludeTests = false) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   await writeFile(path.join(outDir, "date"), getGitCommitDate());
-  await buildComponents([...moduleRoots.keys()], outDir, !excludeTests);
+  await buildComponents([...moduleRoots.keys()], {
+    outDir,
+    tests: !excludeTests,
+  });
   console.log(`[client] src → ${outDir} in ${Date.now() - start}ms`);
 }
 
@@ -140,7 +158,10 @@ async function watch() {
           ),
         );
       } else {
-        await buildComponents([...moduleRoots.keys()], "out", true);
+        await buildComponents([...moduleRoots.keys()], {
+          outDir: "out",
+          tests: true,
+        });
       }
       console.log(
         `Finished transpilation with 0 errors after ${Date.now() - start} ms`,
