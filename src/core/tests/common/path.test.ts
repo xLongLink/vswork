@@ -40,7 +40,7 @@ suite("Paths (Node Implementation)", () => {
     const failures = [] as string[];
     const backslashRE = /\\/g;
 
-    const joinTests: any = [
+    const joinTests: [Array<typeof path.join>, [string[], string][]][] = [
       [
         [path.posix.join, path.win32.join],
         // arguments                     result
@@ -98,8 +98,8 @@ suite("Paths (Node Implementation)", () => {
 
     // Windows-specific join tests
     joinTests.push([
-      path.win32.join,
-      joinTests[0][1].slice(0).concat([
+      [path.win32.join],
+      joinTests[0][1].concat([
         // arguments                     result
         // UNC path expected
         [["//foo/bar"], "\\\\foo\\bar\\"],
@@ -148,14 +148,10 @@ suite("Paths (Node Implementation)", () => {
         [["c:", "file"], "c:\\file"],
       ]),
     ]);
-    joinTests.forEach((test: any[]) => {
-      if (!Array.isArray(test[0])) {
-        test[0] = [test[0]];
-      }
-      test[0].forEach((join: any) => {
-        test[1].forEach((test: any) => {
-          const actual = join.apply(null, test[0]);
-          const expected = test[1];
+    joinTests.forEach(([functions, cases]) => {
+      functions.forEach((join) => {
+        cases.forEach(([args, expected]) => {
+          const actual = join(...args);
           // For non-Windows specific tests with the Windows join(), we need to try
           // replacing the slashes since the non-Windows specific tests' `expected`
           // use forward slashes
@@ -167,7 +163,7 @@ suite("Paths (Node Implementation)", () => {
           } else {
             os = "posix";
           }
-          const message = `path.${os}.join(${test[0].map(JSON.stringify).join(",")})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
+          const message = `path.${os}.join(${args.map((arg) => JSON.stringify(arg)).join(",")})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
           if (actual !== expected && actualAlt !== expected) {
             failures.push(`\n${message}`);
           }
@@ -380,7 +376,7 @@ suite("Paths (Node Implementation)", () => {
     const slashRE = /\//g;
     const backslashRE = /\\/g;
 
-    const resolveTests = [
+    const resolveTests: [typeof path.resolve, [string[], string][]][] = [
       [
         path.win32.resolve,
         // arguments                               result
@@ -426,12 +422,9 @@ suite("Paths (Node Implementation)", () => {
         ],
       ],
     ];
-    resolveTests.forEach((test) => {
-      const resolve = test[0];
-      //@ts-expect-error
-      test[1].forEach((test) => {
-        //@ts-expect-error
-        const actual = resolve.apply(null, test[0]);
+    resolveTests.forEach(([resolve, cases]) => {
+      cases.forEach(([args, expected]) => {
+        const actual = resolve(...args);
         let actualAlt;
         const os = resolve === path.win32.resolve ? "win32" : "posix";
         if (resolve === path.win32.resolve && !isWindows) {
@@ -440,8 +433,7 @@ suite("Paths (Node Implementation)", () => {
           actualAlt = actual.replace(slashRE, "\\");
         }
 
-        const expected = test[1];
-        const message = `path.${os}.resolve(${test[0].map(JSON.stringify).join(",")})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
+        const message = `path.${os}.resolve(${args.map((arg) => JSON.stringify(arg)).join(",")})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
         if (actual !== expected && actualAlt !== expected) {
           failures.push(`\n${message}`);
         }
@@ -568,69 +560,66 @@ suite("Paths (Node Implementation)", () => {
   test("relative", () => {
     const failures = [] as string[];
 
-    const relativeTests = [
+    const relativeTests: [typeof path.relative, [string, string, string][]][] =
       [
-        path.win32.relative,
-        // arguments                     result
         [
-          ["c:/blah\\blah", "d:/games", "d:\\games"],
-          ["c:/aaaa/bbbb", "c:/aaaa", ".."],
-          ["c:/aaaa/bbbb", "c:/cccc", "..\\..\\cccc"],
-          ["c:/aaaa/bbbb", "c:/aaaa/bbbb", ""],
-          ["c:/aaaa/bbbb", "c:/aaaa/cccc", "..\\cccc"],
-          ["c:/aaaa/", "c:/aaaa/cccc", "cccc"],
-          ["c:/", "c:\\aaaa\\bbbb", "aaaa\\bbbb"],
-          ["c:/aaaa/bbbb", "d:\\", "d:\\"],
-          ["c:/AaAa/bbbb", "c:/aaaa/bbbb", ""],
-          ["c:/aaaaa/", "c:/aaaa/cccc", "..\\aaaa\\cccc"],
-          ["C:\\foo\\bar\\baz\\quux", "C:\\", "..\\..\\..\\.."],
+          path.win32.relative,
+          // arguments                     result
           [
-            "C:\\foo\\test",
-            "C:\\foo\\test\\bar\\package.json",
-            "bar\\package.json",
+            ["c:/blah\\blah", "d:/games", "d:\\games"],
+            ["c:/aaaa/bbbb", "c:/aaaa", ".."],
+            ["c:/aaaa/bbbb", "c:/cccc", "..\\..\\cccc"],
+            ["c:/aaaa/bbbb", "c:/aaaa/bbbb", ""],
+            ["c:/aaaa/bbbb", "c:/aaaa/cccc", "..\\cccc"],
+            ["c:/aaaa/", "c:/aaaa/cccc", "cccc"],
+            ["c:/", "c:\\aaaa\\bbbb", "aaaa\\bbbb"],
+            ["c:/aaaa/bbbb", "d:\\", "d:\\"],
+            ["c:/AaAa/bbbb", "c:/aaaa/bbbb", ""],
+            ["c:/aaaaa/", "c:/aaaa/cccc", "..\\aaaa\\cccc"],
+            ["C:\\foo\\bar\\baz\\quux", "C:\\", "..\\..\\..\\.."],
+            [
+              "C:\\foo\\test",
+              "C:\\foo\\test\\bar\\package.json",
+              "bar\\package.json",
+            ],
+            ["C:\\foo\\bar\\baz-quux", "C:\\foo\\bar\\baz", "..\\baz"],
+            ["C:\\foo\\bar\\baz", "C:\\foo\\bar\\baz-quux", "..\\baz-quux"],
+            ["\\\\foo\\bar", "\\\\foo\\bar\\baz", "baz"],
+            ["\\\\foo\\bar\\baz", "\\\\foo\\bar", ".."],
+            ["\\\\foo\\bar\\baz-quux", "\\\\foo\\bar\\baz", "..\\baz"],
+            ["\\\\foo\\bar\\baz", "\\\\foo\\bar\\baz-quux", "..\\baz-quux"],
+            ["C:\\baz-quux", "C:\\baz", "..\\baz"],
+            ["C:\\baz", "C:\\baz-quux", "..\\baz-quux"],
+            ["\\\\foo\\baz-quux", "\\\\foo\\baz", "..\\baz"],
+            ["\\\\foo\\baz", "\\\\foo\\baz-quux", "..\\baz-quux"],
+            ["C:\\baz", "\\\\foo\\bar\\baz", "\\\\foo\\bar\\baz"],
+            ["\\\\foo\\bar\\baz", "C:\\baz", "C:\\baz"],
           ],
-          ["C:\\foo\\bar\\baz-quux", "C:\\foo\\bar\\baz", "..\\baz"],
-          ["C:\\foo\\bar\\baz", "C:\\foo\\bar\\baz-quux", "..\\baz-quux"],
-          ["\\\\foo\\bar", "\\\\foo\\bar\\baz", "baz"],
-          ["\\\\foo\\bar\\baz", "\\\\foo\\bar", ".."],
-          ["\\\\foo\\bar\\baz-quux", "\\\\foo\\bar\\baz", "..\\baz"],
-          ["\\\\foo\\bar\\baz", "\\\\foo\\bar\\baz-quux", "..\\baz-quux"],
-          ["C:\\baz-quux", "C:\\baz", "..\\baz"],
-          ["C:\\baz", "C:\\baz-quux", "..\\baz-quux"],
-          ["\\\\foo\\baz-quux", "\\\\foo\\baz", "..\\baz"],
-          ["\\\\foo\\baz", "\\\\foo\\baz-quux", "..\\baz-quux"],
-          ["C:\\baz", "\\\\foo\\bar\\baz", "\\\\foo\\bar\\baz"],
-          ["\\\\foo\\bar\\baz", "C:\\baz", "C:\\baz"],
         ],
-      ],
-      [
-        path.posix.relative,
-        // arguments          result
         [
-          ["/var/lib", "/var", ".."],
-          ["/var/lib", "/bin", "../../bin"],
-          ["/var/lib", "/var/lib", ""],
-          ["/var/lib", "/var/apache", "../apache"],
-          ["/var/", "/var/lib", "lib"],
-          ["/", "/var/lib", "var/lib"],
-          ["/foo/test", "/foo/test/bar/package.json", "bar/package.json"],
-          ["/Users/a/web/b/test/mails", "/Users/a/web/b", "../.."],
-          ["/foo/bar/baz-quux", "/foo/bar/baz", "../baz"],
-          ["/foo/bar/baz", "/foo/bar/baz-quux", "../baz-quux"],
-          ["/baz-quux", "/baz", "../baz"],
-          ["/baz", "/baz-quux", "../baz-quux"],
+          path.posix.relative,
+          // arguments          result
+          [
+            ["/var/lib", "/var", ".."],
+            ["/var/lib", "/bin", "../../bin"],
+            ["/var/lib", "/var/lib", ""],
+            ["/var/lib", "/var/apache", "../apache"],
+            ["/var/", "/var/lib", "lib"],
+            ["/", "/var/lib", "var/lib"],
+            ["/foo/test", "/foo/test/bar/package.json", "bar/package.json"],
+            ["/Users/a/web/b/test/mails", "/Users/a/web/b", "../.."],
+            ["/foo/bar/baz-quux", "/foo/bar/baz", "../baz"],
+            ["/foo/bar/baz", "/foo/bar/baz-quux", "../baz-quux"],
+            ["/baz-quux", "/baz", "../baz"],
+            ["/baz", "/baz-quux", "../baz-quux"],
+          ],
         ],
-      ],
-    ];
-    relativeTests.forEach((test) => {
-      const relative = test[0];
-      //@ts-expect-error
-      test[1].forEach((test) => {
-        //@ts-expect-error
-        const actual = relative(test[0], test[1]);
-        const expected = test[2];
+      ];
+    relativeTests.forEach(([relative, cases]) => {
+      cases.forEach(([from, to, expected]) => {
+        const actual = relative(from, to);
         const os = relative === path.win32.relative ? "win32" : "posix";
-        const message = `path.${os}.relative(${test.slice(0, 2).map(JSON.stringify).join(",")})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
+        const message = `path.${os}.relative(${JSON.stringify(from)},${JSON.stringify(to)})\n  expect=${JSON.stringify(expected)}\n  actual=${JSON.stringify(actual)}`;
         if (actual !== expected) {
           failures.push(`\n${message}`);
         }
