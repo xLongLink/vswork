@@ -297,7 +297,9 @@ suite("Workbench - Test Results Service", () => {
     let results: TestResultService;
 
     class TestTestResultService extends TestResultService {
-      protected override persistScheduler = upcastPartial<RunOnceScheduler>({
+      protected override persistScheduler = upcastPartial<
+        RunOnceScheduler<() => Promise<void>>
+      >({
         schedule: handleAsync(() => this.persistImmediately()),
       });
     }
