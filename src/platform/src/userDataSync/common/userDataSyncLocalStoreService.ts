@@ -25,6 +25,7 @@ import {
   IUserDataSyncLocalStoreService,
   IUserDataSyncLogService,
   SyncResource,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 export class UserDataSyncLocalStoreService
@@ -59,7 +60,7 @@ export class UserDataSyncLocalStoreService
             ),
           );
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(getSyncErrorForLog(error));
         }
       }
     }
@@ -70,8 +71,11 @@ export class UserDataSyncLocalStoreService
         this.environmentService.userDataSyncHome,
       );
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+      if (
+        !(error instanceof Error) ||
+        toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+      ) {
+        this.logService.error(getSyncErrorForLog(error));
       }
       return;
     }
@@ -92,7 +96,7 @@ export class UserDataSyncLocalStoreService
             );
             await this.fileService.del(child.resource, { recursive: true });
           } catch (error) {
-            this.logService.error(error);
+            this.logService.error(getSyncErrorForLog(error));
           }
         }
       }
@@ -118,7 +122,10 @@ export class UserDataSyncLocalStoreService
         }));
       }
     } catch (error) {
-      if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+      if (
+        !(error instanceof Error) ||
+        toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND
+      ) {
         throw error;
       }
     }
@@ -137,7 +144,7 @@ export class UserDataSyncLocalStoreService
       const content = await this.fileService.readFile(file);
       return content.value.toString();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
       return null;
     }
   }
@@ -157,7 +164,7 @@ export class UserDataSyncLocalStoreService
     try {
       await this.fileService.writeFile(resource, VSBuffer.fromString(content));
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
   }
 
@@ -211,7 +218,7 @@ export class UserDataSyncLocalStoreService
         );
       }
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
   }
 

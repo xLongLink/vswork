@@ -537,10 +537,7 @@ suite("UserDataSyncStoreService", () => {
       );
 
       await testObject.manifest(null);
-      try {
-        await testObject.manifest(null);
-        assert.fail("should fail");
-      } catch {}
+      await assert.rejects(testObject.manifest(null));
 
       const promise = Event.toPromise(
         testObject.onDidChangeDonotMakeRequestsUntil,
@@ -561,9 +558,7 @@ suite("UserDataSyncStoreService", () => {
     );
 
     await testObject.manifest(null);
-    try {
-      await testObject.manifest(null);
-    } catch {}
+    await assert.rejects(testObject.manifest(null));
 
     const target = disposableStore.add(
       client.instantiationService.createInstance(UserDataSyncStoreService),
@@ -585,10 +580,7 @@ suite("UserDataSyncStoreService", () => {
       );
 
       await testObject.manifest(null);
-      try {
-        await testObject.manifest(null);
-        assert.fail("should fail");
-      } catch {}
+      await assert.rejects(testObject.manifest(null));
 
       await timeout(300);
       const target = disposableStore.add(

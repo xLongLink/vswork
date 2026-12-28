@@ -1083,6 +1083,6 @@ async function mergeKeybindings(
   );
 }
 
-function stringify(value: any): string {
+function stringify(value: unknown): string {
   return JSON.stringify(value, null, "\t");
 }

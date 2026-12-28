@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -59,6 +60,7 @@ import {
   USER_DATA_SYNC_SCHEME,
   getIgnoredSettingsForExtension,
   IUserData,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 interface ISettingsResourcePreview extends IFileResourcePreview {
@@ -69,10 +71,10 @@ export interface ISettingsSyncContent {
   settings: string;
 }
 
-function isSettingsSyncContent(thing: any): thing is ISettingsSyncContent {
+function isSettingsSyncContent(thing: unknown): thing is ISettingsSyncContent {
   return (
-    thing &&
-    thing.settings &&
+    isSyncObject(thing) &&
+    !!thing.settings &&
     typeof thing.settings === "string" &&
     Object.keys(thing).length === 1
   );
@@ -81,7 +83,7 @@ function isSettingsSyncContent(thing: any): thing is ISettingsSyncContent {
 export function parseSettingsSyncContent(
   syncContent: string,
 ): ISettingsSyncContent {
-  const parsed = <ISettingsSyncContent>JSON.parse(syncContent);
+  const parsed: unknown = JSON.parse(syncContent);
   return isSettingsSyncContent(parsed)
     ? parsed
     : /* migrate */ { settings: syncContent };
@@ -537,7 +539,7 @@ export class SettingsSynchroniser
     try {
       return parseSettingsSyncContent(syncContent);
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
     return null;
   }
@@ -564,7 +566,7 @@ export class SettingsSynchroniser
       this.userExtensionsIgnoredSettings =
         this.getIgnoredSettingForUserExtensions();
       const disposable = this._register(
-        Event.any<any>(
+        Event.any<unknown>(
           Event.filter(
             this.extensionManagementService.onDidInstallExtensions,
             (e) => e.some(({ local }) => !!local),
@@ -697,7 +699,7 @@ export class SettingsInitializer extends AbstractInitializer {
     try {
       return parseSettingsSyncContent(syncContent);
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(getSyncErrorForLog(e));
     }
     return null;
   }

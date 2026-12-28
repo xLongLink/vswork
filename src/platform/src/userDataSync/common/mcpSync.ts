@@ -19,6 +19,7 @@ import {
   IUserDataSyncEnablementService,
   IUserDataSyncStoreService,
   SyncResource,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 interface IMcpSyncContent {
@@ -33,7 +34,7 @@ export function getMcpContentFromSyncContent(
     const parsed = <IMcpSyncContent>JSON.parse(syncContent);
     return parsed.mcp ?? null;
   } catch (e) {
-    logService.error(e);
+    logService.error(getSyncErrorForLog(e));
     return null;
   }
 }

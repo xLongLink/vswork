@@ -26,6 +26,7 @@ import {
   ISyncUserDataProfile,
   CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM,
   IUserDataSyncResource,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 import {
   IUserDataProfile,
@@ -46,6 +47,7 @@ import {
 import {
   LocalGlobalStateProvider,
   stringify as stringifyGlobalState,
+  parseGlobalState,
 } from "./globalStateSync.js";
 import { IInstantiationService } from "../../instantiation/common/instantiation.js";
 import {
@@ -54,7 +56,10 @@ import {
 } from "./userDataProfilesManifestSync.js";
 import { toFormattedString } from "@vswork/core/common/jsonFormatter.js";
 import { trim } from "@vswork/core/common/strings.js";
-import { IMachinesData, IUserDataSyncMachine } from "./userDataSyncMachines.js";
+import {
+  parseMachinesData,
+  IUserDataSyncMachine,
+} from "./userDataSyncMachines.js";
 import { parsePrompts } from "./promptsSync/promptsSync.js";
 
 interface ISyncResourceUriInfo {
@@ -155,7 +160,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
           location,
         );
       if (content) {
-        const machinesData: IMachinesData = JSON.parse(content);
+        const machinesData = parseMachinesData(content);
         return machinesData.machines.map((m) => ({ ...m, isCurrent: false }));
       }
     }
@@ -408,7 +413,12 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
       case SyncResource.Extensions:
         return this.resolveLatestExtensionsContent(profile);
       case SyncResource.Profiles:
-        return this.resolveLatestProfilesContent(profile);
+        return stringifyLocalProfiles(
+          this.userDataProfilesService.profiles.filter(
+            (p) => !p.isDefault && !p.isTransient,
+          ),
+          true,
+        );
       case SyncResource.Settings:
         return null;
       case SyncResource.Keybindings:
@@ -646,7 +656,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
   ): string | null {
     switch (node) {
       case "globalState.json":
-        return stringifyGlobalState(JSON.parse(syncData.content), true);
+        return stringifyGlobalState(parseGlobalState(syncData.content), true);
     }
     return null;
   }
@@ -686,17 +696,6 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
         return toFormattedString(JSON.parse(syncData.content), {});
     }
     return null;
-  }
-
-  private async resolveLatestProfilesContent(
-    _profile: IUserDataProfile,
-  ): Promise<string | null> {
-    return stringifyLocalProfiles(
-      this.userDataProfilesService.profiles.filter(
-        (p) => !p.isDefault && !p.isTransient,
-      ),
-      true,
-    );
   }
 
   private toUri(syncResourceUriInfo: ISyncResourceUriInfo): URI {
@@ -803,12 +802,12 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
     syncResource: SyncResource,
   ): ISyncData {
     try {
-      const syncData: ISyncData = JSON.parse(content);
+      const syncData: unknown = JSON.parse(content);
       if (isSyncData(syncData)) {
         return syncData;
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
     }
     throw new UserDataSyncError(
       localize(

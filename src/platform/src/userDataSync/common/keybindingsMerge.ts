@@ -3,20 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
+import { isArrayOf } from "@vswork/core/common/types.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { parse } from "@vswork/core/common/json.js";
 import { FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
 import * as objects from "@vswork/core/common/objects.js";
 import { ContextKeyExpr } from "../../contextkey/common/contextkey.js";
-import { IUserFriendlyKeybinding } from "../../keybinding/common/keybinding.js";
 import * as contentUtil from "./content.js";
 import { IUserDataSyncUtilService } from "./userDataSync.js";
 
-interface ICompareResult {
-  added: Set<string>;
-  removed: Set<string>;
-  updated: Set<string>;
+type Command = string | undefined;
+interface SyncKeybinding {
+  key: string;
+  command?: string;
+  args?: unknown;
+  when?: string;
+}
+
+interface ICompareResult<T = string> {
+  added: Set<T>;
+  removed: Set<T>;
+  updated: Set<T>;
 }
 
 interface IMergeResult {
@@ -28,8 +37,23 @@ interface IMergeResult {
   conflicts: Set<string>;
 }
 
-function parseKeybindings(content: string): IUserFriendlyKeybinding[] {
-  return parse(content) || [];
+function parseKeybindings(content: string): SyncKeybinding[] {
+  const bindings: unknown = parse(content);
+  if (!bindings) return [];
+  if (
+    !isArrayOf(
+      bindings,
+      (binding): binding is SyncKeybinding =>
+        isSyncObject(binding) &&
+        typeof binding.key === "string" &&
+        (binding.command === undefined ||
+          typeof binding.command === "string") &&
+        (binding.when === undefined || typeof binding.when === "string"),
+    )
+  ) {
+    throw new Error("Invalid keybindings");
+  }
+  return bindings;
 }
 
 export async function merge(
@@ -106,22 +130,16 @@ export async function merge(
   const baseToLocalByCommand = baseByCommand
     ? compareByCommand(baseByCommand, localByCommand, normalizedKeys)
     : {
-        added: [...localByCommand.keys()].reduce((r, k) => {
-          r.add(k);
-          return r;
-        }, new Set<string>()),
-        removed: new Set<string>(),
-        updated: new Set<string>(),
+        added: new Set(localByCommand.keys()),
+        removed: new Set<Command>(),
+        updated: new Set<Command>(),
       };
   const baseToRemoteByCommand = baseByCommand
     ? compareByCommand(baseByCommand, remoteByCommand, normalizedKeys)
     : {
-        added: [...remoteByCommand.keys()].reduce((r, k) => {
-          r.add(k);
-          return r;
-        }, new Set<string>()),
-        removed: new Set<string>(),
-        updated: new Set<string>(),
+        added: new Set(remoteByCommand.keys()),
+        removed: new Set<Command>(),
+        updated: new Set<Command>(),
       };
 
   const commandsMergeResult = computeMergeResult(
@@ -149,7 +167,7 @@ export async function merge(
     if (
       keybindings.some(
         (keybinding) =>
-          keybinding.command !== `-${command}` &&
+          (command === undefined || keybinding.command !== `-${command}`) &&
           keybindingsMergeResult.conflicts.has(normalizedKeys[keybinding.key]),
       )
     ) {
@@ -169,7 +187,7 @@ export async function merge(
     if (
       keybindings.some(
         (keybinding) =>
-          keybinding.command !== `-${command}` &&
+          (command === undefined || keybinding.command !== `-${command}`) &&
           keybindingsMergeResult.conflicts.has(normalizedKeys[keybinding.key]),
       )
     ) {
@@ -191,20 +209,15 @@ export async function merge(
   };
 }
 
-function computeMergeResult(
-  localToRemote: ICompareResult,
-  baseToLocal: ICompareResult,
-  baseToRemote: ICompareResult,
-): {
-  added: Set<string>;
-  removed: Set<string>;
-  updated: Set<string>;
-  conflicts: Set<string>;
-} {
-  const added: Set<string> = new Set<string>();
-  const removed: Set<string> = new Set<string>();
-  const updated: Set<string> = new Set<string>();
-  const conflicts: Set<string> = new Set<string>();
+function computeMergeResult<T>(
+  localToRemote: ICompareResult<T>,
+  baseToLocal: ICompareResult<T>,
+  baseToRemote: ICompareResult<T>,
+) {
+  const added = new Set<T>();
+  const removed = new Set<T>();
+  const updated = new Set<T>();
+  const conflicts = new Set<T>();
 
   // Removed keys in Local
   for (const key of baseToLocal.removed.values()) {
@@ -292,9 +305,9 @@ function computeMergeResult(
 }
 
 function computeMergeResultByKeybinding(
-  local: IUserFriendlyKeybinding[],
-  remote: IUserFriendlyKeybinding[],
-  base: IUserFriendlyKeybinding[] | null,
+  local: SyncKeybinding[],
+  remote: SyncKeybinding[],
+  base: SyncKeybinding[] | null,
   normalizedKeys: IStringDictionary<string>,
 ): IMergeResult {
   const empty = new Set<string>();
@@ -388,12 +401,12 @@ function computeMergeResultByKeybinding(
 }
 
 function byKeybinding(
-  keybindings: IUserFriendlyKeybinding[],
+  keybindings: SyncKeybinding[],
   keys: IStringDictionary<string>,
 ) {
-  const map: Map<string, IUserFriendlyKeybinding[]> = new Map<
+  const map: Map<string, SyncKeybinding[]> = new Map<
     string,
-    IUserFriendlyKeybinding[]
+    SyncKeybinding[]
   >();
   for (const keybinding of keybindings) {
     const key = keys[keybinding.key];
@@ -407,13 +420,8 @@ function byKeybinding(
   return map;
 }
 
-function byCommand(
-  keybindings: IUserFriendlyKeybinding[],
-): Map<string, IUserFriendlyKeybinding[]> {
-  const map: Map<string, IUserFriendlyKeybinding[]> = new Map<
-    string,
-    IUserFriendlyKeybinding[]
-  >();
+function byCommand(keybindings: SyncKeybinding[]) {
+  const map = new Map<Command, SyncKeybinding[]>();
   for (const keybinding of keybindings) {
     // `command` is optional in keybindings.json, e.g. `{ "key": "ctrl+w" }` binds the key to nothing
     const command =
@@ -431,8 +439,8 @@ function byCommand(
 }
 
 function compareByKeybinding(
-  from: Map<string, IUserFriendlyKeybinding[]>,
-  to: Map<string, IUserFriendlyKeybinding[]>,
+  from: Map<string, SyncKeybinding[]>,
+  to: Map<string, SyncKeybinding[]>,
 ): ICompareResult {
   const fromKeys = [...from.keys()];
   const toKeys = [...to.keys()];
@@ -454,10 +462,10 @@ function compareByKeybinding(
     if (removed.has(key)) {
       continue;
     }
-    const value1: IUserFriendlyKeybinding[] = from
+    const value1: SyncKeybinding[] = from
       .get(key)!
       .map((keybinding) => ({ ...keybinding, ...{ key } }));
-    const value2: IUserFriendlyKeybinding[] = to
+    const value2: SyncKeybinding[] = to
       .get(key)!
       .map((keybinding) => ({ ...keybinding, ...{ key } }));
     if (!equals(value1, value2, (a, b) => isSameKeybinding(a, b))) {
@@ -469,42 +477,26 @@ function compareByKeybinding(
 }
 
 function compareByCommand(
-  from: Map<string, IUserFriendlyKeybinding[]>,
-  to: Map<string, IUserFriendlyKeybinding[]>,
+  from: Map<Command, SyncKeybinding[]>,
+  to: Map<Command, SyncKeybinding[]>,
   normalizedKeys: IStringDictionary<string>,
-): ICompareResult {
+): ICompareResult<Command> {
   const fromKeys = [...from.keys()];
-  const toKeys = [...to.keys()];
-  const added = toKeys
-    .filter((key) => !fromKeys.includes(key))
-    .reduce((r, key) => {
-      r.add(key);
-      return r;
-    }, new Set<string>());
-  const removed = fromKeys
-    .filter((key) => !toKeys.includes(key))
-    .reduce((r, key) => {
-      r.add(key);
-      return r;
-    }, new Set<string>());
-  const updated: Set<string> = new Set<string>();
-
+  const added = new Set([...to.keys()].filter((key) => !from.has(key)));
+  const removed = new Set(fromKeys.filter((key) => !to.has(key)));
+  const updated = new Set<Command>();
   for (const key of fromKeys) {
     if (removed.has(key)) {
       continue;
     }
-    const value1: IUserFriendlyKeybinding[] = from
-      .get(key)!
-      .map((keybinding) => ({
-        ...keybinding,
-        ...{ key: normalizedKeys[keybinding.key] },
-      }));
-    const value2: IUserFriendlyKeybinding[] = to
-      .get(key)!
-      .map((keybinding) => ({
-        ...keybinding,
-        ...{ key: normalizedKeys[keybinding.key] },
-      }));
+    const value1: SyncKeybinding[] = from.get(key)!.map((keybinding) => ({
+      ...keybinding,
+      ...{ key: normalizedKeys[keybinding.key] },
+    }));
+    const value2: SyncKeybinding[] = to.get(key)!.map((keybinding) => ({
+      ...keybinding,
+      ...{ key: normalizedKeys[keybinding.key] },
+    }));
     if (!areSameKeybindingsWithSameCommand(value1, value2)) {
       updated.add(key);
     }
@@ -514,8 +506,8 @@ function compareByCommand(
 }
 
 function areSameKeybindingsWithSameCommand(
-  value1: IUserFriendlyKeybinding[],
-  value2: IUserFriendlyKeybinding[],
+  value1: SyncKeybinding[],
+  value2: SyncKeybinding[],
 ): boolean {
   // Compare entries adding keybindings
   if (
@@ -540,10 +532,7 @@ function areSameKeybindingsWithSameCommand(
   return true;
 }
 
-function isSameKeybinding(
-  a: IUserFriendlyKeybinding,
-  b: IUserFriendlyKeybinding,
-): boolean {
+function isSameKeybinding(a: SyncKeybinding, b: SyncKeybinding): boolean {
   if (a.command !== b.command) {
     return false;
   }
@@ -566,7 +555,7 @@ function isSameKeybinding(
 
 function addKeybindings(
   content: string,
-  keybindings: IUserFriendlyKeybinding[],
+  keybindings: SyncKeybinding[],
   formattingOptions: FormattingOptions,
 ): string {
   for (const keybinding of keybindings) {
@@ -576,7 +565,7 @@ function addKeybindings(
 }
 
 function isKeybindingOfCommand(
-  keybinding: IUserFriendlyKeybinding,
+  keybinding: SyncKeybinding,
   command: string | undefined,
 ): boolean {
   // Entries without a command are grouped under `undefined`, which has no negated form
@@ -588,7 +577,7 @@ function isKeybindingOfCommand(
 
 function removeKeybindings(
   content: string,
-  command: string,
+  command: Command,
   formattingOptions: FormattingOptions,
 ): string {
   const keybindings = parseKeybindings(content);
@@ -607,8 +596,8 @@ function removeKeybindings(
 
 function updateKeybindings(
   content: string,
-  command: string,
-  keybindings: IUserFriendlyKeybinding[],
+  command: Command,
+  keybindings: SyncKeybinding[],
   formattingOptions: FormattingOptions,
 ): string {
   const allKeybindings = parseKeybindings(content);

@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStringDictionary } from "../syncData.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Event } from "@vswork/core/common/event.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -56,7 +58,7 @@ interface IPromptsAcceptedResourcePreview extends IFileResourcePreview {
 }
 
 export function parsePrompts(syncData: ISyncData): IStringDictionary<string> {
-  return JSON.parse(syncData.content);
+  return parseStringDictionary(syncData.content);
 }
 
 /**
@@ -176,92 +178,94 @@ export class PromptsSynchronizer
     );
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IPromptsResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return resourcePreview.previewResult;
+    return Promise.resolve(resourcePreview.previewResult);
   }
 
-  protected async getAcceptResult(
+  protected getAcceptResult(
     resourcePreview: IPromptsResourcePreview,
     resource: URI,
     content: string | null | undefined,
     _token: CancellationToken,
   ): Promise<IAcceptResult> {
-    /* Accept local resource */
-    if (
-      this.extUri.isEqualOrParent(
-        resource,
-        this.syncPreviewFolder.with({
-          scheme: USER_DATA_SYNC_SCHEME,
-          authority: "local",
-        }),
-      )
-    ) {
-      return {
-        content: resourcePreview.fileContent
-          ? resourcePreview.fileContent.value.toString()
-          : null,
-        localChange: Change.None,
-        remoteChange: resourcePreview.fileContent
-          ? resourcePreview.remoteContent !== null
-            ? Change.Modified
-            : Change.Added
-          : Change.Deleted,
-      };
-    }
-
-    /* Accept remote resource */
-    if (
-      this.extUri.isEqualOrParent(
-        resource,
-        this.syncPreviewFolder.with({
-          scheme: USER_DATA_SYNC_SCHEME,
-          authority: "remote",
-        }),
-      )
-    ) {
-      return {
-        content: resourcePreview.remoteContent,
-        localChange:
-          resourcePreview.remoteContent !== null
-            ? resourcePreview.fileContent
+    return asPromise(() => {
+      /* Accept local resource */
+      if (
+        this.extUri.isEqualOrParent(
+          resource,
+          this.syncPreviewFolder.with({
+            scheme: USER_DATA_SYNC_SCHEME,
+            authority: "local",
+          }),
+        )
+      ) {
+        return {
+          content: resourcePreview.fileContent
+            ? resourcePreview.fileContent.value.toString()
+            : null,
+          localChange: Change.None,
+          remoteChange: resourcePreview.fileContent
+            ? resourcePreview.remoteContent !== null
               ? Change.Modified
               : Change.Added
             : Change.Deleted,
-        remoteChange: Change.None,
-      };
-    }
-
-    /* Accept preview resource */
-    if (this.extUri.isEqualOrParent(resource, this.syncPreviewFolder)) {
-      if (content === undefined) {
-        return {
-          content: resourcePreview.previewResult.content,
-          localChange: resourcePreview.previewResult.localChange,
-          remoteChange: resourcePreview.previewResult.remoteChange,
-        };
-      } else {
-        return {
-          content,
-          localChange:
-            content === null
-              ? resourcePreview.fileContent !== null
-                ? Change.Deleted
-                : Change.None
-              : Change.Modified,
-          remoteChange:
-            content === null
-              ? resourcePreview.remoteContent !== null
-                ? Change.Deleted
-                : Change.None
-              : Change.Modified,
         };
       }
-    }
 
-    throw new Error(`Invalid Resource: ${resource.toString()}`);
+      /* Accept remote resource */
+      if (
+        this.extUri.isEqualOrParent(
+          resource,
+          this.syncPreviewFolder.with({
+            scheme: USER_DATA_SYNC_SCHEME,
+            authority: "remote",
+          }),
+        )
+      ) {
+        return {
+          content: resourcePreview.remoteContent,
+          localChange:
+            resourcePreview.remoteContent !== null
+              ? resourcePreview.fileContent
+                ? Change.Modified
+                : Change.Added
+              : Change.Deleted,
+          remoteChange: Change.None,
+        };
+      }
+
+      /* Accept preview resource */
+      if (this.extUri.isEqualOrParent(resource, this.syncPreviewFolder)) {
+        if (content === undefined) {
+          return {
+            content: resourcePreview.previewResult.content,
+            localChange: resourcePreview.previewResult.localChange,
+            remoteChange: resourcePreview.previewResult.remoteChange,
+          };
+        } else {
+          return {
+            content,
+            localChange:
+              content === null
+                ? resourcePreview.fileContent !== null
+                  ? Change.Deleted
+                  : Change.None
+                : Change.Modified,
+            remoteChange:
+              content === null
+                ? resourcePreview.remoteContent !== null
+                  ? Change.Deleted
+                  : Change.None
+                : Change.Modified,
+          };
+        }
+      }
+
+      throw new Error(`Invalid Resource: ${resource.toString()}`);
+    });
   }
 
   protected async applyResult(

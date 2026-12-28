@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
+import { isSyncObject } from "./syncData.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import { VSBufferReadableStream } from "@vswork/core/common/buffer.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
@@ -70,13 +72,16 @@ export function getIgnoredSettingsForExtension(
   if (!manifest.contributes?.configuration) {
     return [];
   }
-  const configurations = Array.isArray(manifest.contributes.configuration)
-    ? manifest.contributes.configuration
-    : [manifest.contributes.configuration];
+  const configuration: unknown = manifest.contributes.configuration;
+  const configurations: unknown[] = Array.isArray(configuration)
+    ? configuration
+    : [configuration];
   if (!configurations.length) {
     return [];
   }
-  const properties = getAllConfigurationProperties(configurations);
+  const properties = getAllConfigurationProperties(
+    configurations.filter(isSyncObject),
+  );
   return getIgnoredSettings(properties, false);
 }
 
@@ -220,17 +225,14 @@ export interface IUserDataSyncStore {
 }
 
 export function isAuthenticationProvider(
-  thing: any,
+  thing: unknown,
 ): thing is IAuthenticationProvider {
   return (
-    thing &&
-    isObject(thing) &&
-    isString(thing.id) &&
-    Array.isArray(thing.scopes)
+    isSyncObject(thing) && isString(thing.id) && Array.isArray(thing.scopes)
   );
 }
 
-export const enum SyncResource {
+export enum SyncResource {
   Settings = "settings",
   Keybindings = "keybindings",
   Snippets = "snippets",
@@ -292,9 +294,9 @@ export interface IUserDataManifest {
   readonly collections?: IUserDataCollectionManifest;
 }
 
-export function isUserDataManifest(thing: any): thing is IUserDataManifest {
+export function isUserDataManifest(thing: unknown): thing is IUserDataManifest {
   return (
-    thing &&
+    isSyncObject(thing) &&
     isString(thing.session) &&
     isString(thing.ref) &&
     (isObject(thing.latest) || thing.latest === undefined) &&
@@ -444,7 +446,7 @@ export function createSyncHeaders(executionId: string): IHeaders {
 
 // #region User Data Sync Error
 
-export const enum UserDataSyncErrorCode {
+export enum UserDataSyncErrorCode {
   // Client Errors (>= 400 )
   Unauthorized = "Unauthorized" /* 401 */,
   Forbidden = "Forbidden" /* 403 */,
@@ -484,7 +486,54 @@ export const enum UserDataSyncErrorCode {
   Unknown = "Unknown",
 }
 
+export function getSyncErrorForLog(error: unknown): Error | string {
+  return error instanceof Error || typeof error === "string"
+    ? error
+    : getErrorMessage(error);
+}
+
+function isSerializedError(
+  value: unknown,
+): value is { name: string; message: string } {
+  return (
+    isSyncObject(value) &&
+    typeof value.name === "string" &&
+    typeof value.message === "string"
+  );
+}
+
 export class UserDataSyncError extends Error {
+  static toUserDataSyncError(error: unknown): UserDataSyncError {
+    if (!(error instanceof Error) && !isSerializedError(error)) {
+      return new UserDataSyncError(
+        getErrorMessage(error),
+        UserDataSyncErrorCode.Unknown,
+      );
+    }
+    if (error instanceof UserDataSyncError) {
+      return error;
+    }
+    const match =
+      /^(.+) \(UserDataSyncError\) syncResource:(.+) operationId:(.+)$/.exec(
+        error.name,
+      );
+    if (match && match[1]) {
+      const syncResource = Object.values(SyncResource).find(
+        (resource) => String(resource) === match[2],
+      );
+      const operationId = match[3] === "unknown" ? undefined : match[3];
+      return new UserDataSyncError(
+        error.message,
+        Object.values(UserDataSyncErrorCode).find(
+          (code) => String(code) === match[1],
+        ) ?? UserDataSyncErrorCode.Unknown,
+        syncResource,
+        operationId,
+      );
+    }
+    return new UserDataSyncError(error.message, UserDataSyncErrorCode.Unknown);
+  }
+
   constructor(
     message: string,
     readonly code: UserDataSyncErrorCode,
@@ -514,30 +563,6 @@ export class UserDataAutoSyncError extends UserDataSyncError {
   }
 }
 
-export namespace UserDataSyncError {
-  export function toUserDataSyncError(error: Error): UserDataSyncError {
-    if (error instanceof UserDataSyncError) {
-      return error;
-    }
-    const match =
-      /^(.+) \(UserDataSyncError\) syncResource:(.+) operationId:(.+)$/.exec(
-        error.name,
-      );
-    if (match && match[1]) {
-      const syncResource =
-        match[2] === "unknown" ? undefined : (match[2] as SyncResource);
-      const operationId = match[3] === "unknown" ? undefined : match[3];
-      return new UserDataSyncError(
-        error.message,
-        <UserDataSyncErrorCode>match[1],
-        syncResource,
-        operationId,
-      );
-    }
-    return new UserDataSyncError(error.message, UserDataSyncErrorCode.Unknown);
-  }
-}
-
 //#endregion
 
 // #region User Data Synchroniser
@@ -560,7 +585,7 @@ export interface ILocalSyncExtension {
   disabled?: boolean;
   installed?: boolean;
   isApplicationScoped?: boolean;
-  state?: IStringDictionary<any>;
+  state?: IStringDictionary<unknown>;
 }
 
 export interface IRemoteSyncExtension {
@@ -571,7 +596,7 @@ export interface IRemoteSyncExtension {
   disabled?: boolean;
   installed?: boolean;
   isApplicationScoped?: boolean;
-  state?: IStringDictionary<any>;
+  state?: IStringDictionary<unknown>;
 }
 
 export interface IStorageValue {
@@ -855,12 +880,12 @@ export interface IUserDataSyncUtilService {
 export const IUserDataSyncLogService = createDecorator<IUserDataSyncLogService>(
   "IUserDataSyncLogService",
 );
-export interface IUserDataSyncLogService extends ILogService {}
+export type IUserDataSyncLogService = ILogService;
 
 export interface IConflictSetting {
   key: string;
-  localValue: any | undefined;
-  remoteValue: any | undefined;
+  localValue: unknown;
+  remoteValue: unknown;
 }
 
 //#endregion

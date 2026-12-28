@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
+import { isArrayOf } from "@vswork/core/common/types.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -33,6 +35,7 @@ import {
   IUserDataManifest,
   IUserDataSyncLogService,
   IUserDataSyncStoreService,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 
 export interface IMachineData {
@@ -47,6 +50,25 @@ export interface IMachinesData {
   machines: IMachineData[];
 }
 
+export function parseMachinesData(content: string): IMachinesData {
+  const data: unknown = JSON.parse(content);
+  if (
+    !isSyncObject(data) ||
+    typeof data.version !== "number" ||
+    !isArrayOf(
+      data.machines,
+      (m): m is IMachineData =>
+        isSyncObject(m) &&
+        typeof m.id === "string" &&
+        typeof m.name === "string" &&
+        (m.platform === undefined || typeof m.platform === "string") &&
+        (m.disabled === undefined || typeof m.disabled === "boolean"),
+    )
+  ) {
+    throw new Error("Invalid machines data");
+  }
+  return { version: data.version, machines: data.machines };
+}
 export type IUserDataSyncMachine = Readonly<IMachineData> & {
   readonly isCurrent: boolean;
 };
@@ -293,9 +315,9 @@ export class UserDataSyncMachinesService
   private parse(userData: IUserData): IMachinesData {
     if (userData.content !== null) {
       try {
-        return JSON.parse(userData.content);
+        return parseMachinesData(userData.content);
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(getSyncErrorForLog(e));
       }
     }
     return {

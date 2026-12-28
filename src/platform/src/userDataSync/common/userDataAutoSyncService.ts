@@ -3,12 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import {
   CancelablePromise,
   createCancelablePromise,
   disposableTimeout,
   ThrottledDelayer,
   timeout,
+  asPromise,
 } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toLocalISOString } from "@vswork/core/common/date.js";
@@ -49,6 +51,7 @@ import {
   UserDataSyncError,
   UserDataSyncErrorCode,
   SyncOptions,
+  getSyncErrorForLog,
 } from "./userDataSync.js";
 import { IUserDataSyncAccountService } from "./userDataSyncAccount.js";
 import { IUserDataSyncMachinesService } from "./userDataSyncMachines.js";
@@ -292,10 +295,12 @@ export class UserDataAutoSyncService
     return { enabled: true };
   }
 
-  async turnOn(): Promise<void> {
-    this.stopDisableMachineEventually();
-    this.lastSyncUrl = this.syncUrl;
-    this.updateEnablement(true);
+  turnOn(): Promise<void> {
+    return asPromise(() => {
+      this.stopDisableMachineEventually();
+      this.lastSyncUrl = this.syncUrl;
+      this.updateEnablement(true);
+    });
   }
 
   async turnOff(
@@ -322,7 +327,7 @@ export class UserDataAutoSyncService
         await this.userDataSyncService.resetLocal();
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(getSyncErrorForLog(error));
       if (softTurnOffOnError) {
         this.updateEnablement(false);
       } else {
@@ -691,8 +696,9 @@ class AutoSync extends Disposable {
     try {
       await this.createAndRunSyncTask(disableCache, token);
     } catch (e) {
-      this.logService.error(e);
-      error = e;
+      error =
+        e instanceof Error ? e : new Error(getErrorMessage(e), { cause: e });
+      this.logService.error(error);
       if (
         UserDataSyncError.toUserDataSyncError(e).code ===
         UserDataSyncErrorCode.MethodNotFound
@@ -706,8 +712,11 @@ class AutoSync extends Disposable {
           await this.createAndRunSyncTask(disableCache, token);
           error = undefined;
         } catch (e1) {
-          this.logService.error(e1);
-          error = e1;
+          error =
+            e1 instanceof Error
+              ? e1
+              : new Error(getErrorMessage(e1), { cause: e1 });
+          this.logService.error(error);
         }
       }
     }

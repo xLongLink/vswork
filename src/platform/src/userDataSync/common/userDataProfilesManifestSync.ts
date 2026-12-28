@@ -3,6 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "./syncData.js";
+import { isArrayOf } from "@vswork/core/common/types.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toFormattedString } from "@vswork/core/common/jsonFormatter.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -144,91 +147,98 @@ export class UserDataProfilesManifestSynchroniser
       : null;
   }
 
-  protected async generateSyncPreview(
+  protected generateSyncPreview(
     remoteUserData: IRemoteUserData,
     lastSyncUserData: IRemoteUserData | null,
     _isRemoteDataFromCurrentMachine: boolean,
   ): Promise<IUserDataProfilesManifestResourcePreview[]> {
-    const remoteProfiles: ISyncUserDataProfile[] | null =
-      remoteUserData.syncData
-        ? parseUserDataProfilesManifest(remoteUserData.syncData)
-        : null;
-    const lastSyncProfiles: ISyncUserDataProfile[] | null =
-      lastSyncUserData?.syncData
-        ? parseUserDataProfilesManifest(lastSyncUserData.syncData)
-        : null;
-    const localProfiles = this.getLocalUserDataProfiles();
+    return asPromise(() => {
+      const remoteProfiles: ISyncUserDataProfile[] | null =
+        remoteUserData.syncData
+          ? parseUserDataProfilesManifest(remoteUserData.syncData)
+          : null;
+      const lastSyncProfiles: ISyncUserDataProfile[] | null =
+        lastSyncUserData?.syncData
+          ? parseUserDataProfilesManifest(lastSyncUserData.syncData)
+          : null;
+      const localProfiles = this.getLocalUserDataProfiles();
 
-    const { local, remote } = merge(
-      localProfiles,
-      remoteProfiles,
-      lastSyncProfiles,
-      [],
-    );
-    const previewResult: IUserDataProfileManifestResourceMergeResult = {
-      local,
-      remote,
-      content: lastSyncProfiles
-        ? this.stringifyRemoteProfiles(lastSyncProfiles)
-        : null,
-      localChange:
-        local.added.length > 0 ||
-        local.removed.length > 0 ||
-        local.updated.length > 0
-          ? Change.Modified
-          : Change.None,
-      remoteChange: remote !== null ? Change.Modified : Change.None,
-    };
-
-    const localContent = stringifyLocalProfiles(localProfiles, false);
-    return [
-      {
-        baseResource: this.baseResource,
-        baseContent: lastSyncProfiles
+      const { local, remote } = merge(
+        localProfiles,
+        remoteProfiles,
+        lastSyncProfiles,
+        [],
+      );
+      const previewResult: IUserDataProfileManifestResourceMergeResult = {
+        local,
+        remote,
+        content: lastSyncProfiles
           ? this.stringifyRemoteProfiles(lastSyncProfiles)
           : null,
-        localResource: this.localResource,
-        localContent,
-        remoteResource: this.remoteResource,
-        remoteContent: remoteProfiles
-          ? this.stringifyRemoteProfiles(remoteProfiles)
-          : null,
-        remoteProfiles,
-        previewResource: this.previewResource,
-        previewResult,
-        localChange: previewResult.localChange,
-        remoteChange: previewResult.remoteChange,
-        acceptedResource: this.acceptedResource,
-      },
-    ];
+        localChange:
+          local.added.length > 0 ||
+          local.removed.length > 0 ||
+          local.updated.length > 0
+            ? Change.Modified
+            : Change.None,
+        remoteChange: remote !== null ? Change.Modified : Change.None,
+      };
+
+      const localContent = stringifyLocalProfiles(localProfiles, false);
+      return [
+        {
+          baseResource: this.baseResource,
+          baseContent: lastSyncProfiles
+            ? this.stringifyRemoteProfiles(lastSyncProfiles)
+            : null,
+          localResource: this.localResource,
+          localContent,
+          remoteResource: this.remoteResource,
+          remoteContent: remoteProfiles
+            ? this.stringifyRemoteProfiles(remoteProfiles)
+            : null,
+          remoteProfiles,
+          previewResource: this.previewResource,
+          previewResult,
+          localChange: previewResult.localChange,
+          remoteChange: previewResult.remoteChange,
+          acceptedResource: this.acceptedResource,
+        },
+      ];
+    });
   }
 
-  protected async hasRemoteChanged(
+  protected hasRemoteChanged(
     lastSyncUserData: IRemoteUserData,
   ): Promise<boolean> {
-    const lastSyncProfiles: ISyncUserDataProfile[] | null =
-      lastSyncUserData?.syncData
-        ? parseUserDataProfilesManifest(lastSyncUserData.syncData)
-        : null;
-    const localProfiles = this.getLocalUserDataProfiles();
-    const { remote } = merge(
-      localProfiles,
-      lastSyncProfiles,
-      lastSyncProfiles,
-      [],
-    );
-    return (
-      !!remote?.added.length ||
-      !!remote?.removed.length ||
-      !!remote?.updated.length
-    );
+    return asPromise(() => {
+      const lastSyncProfiles: ISyncUserDataProfile[] | null =
+        lastSyncUserData?.syncData
+          ? parseUserDataProfilesManifest(lastSyncUserData.syncData)
+          : null;
+      const localProfiles = this.getLocalUserDataProfiles();
+      const { remote } = merge(
+        localProfiles,
+        lastSyncProfiles,
+        lastSyncProfiles,
+        [],
+      );
+      return (
+        !!remote?.added.length ||
+        !!remote?.removed.length ||
+        !!remote?.updated.length
+      );
+    });
   }
 
-  protected async getMergeResult(
+  protected getMergeResult(
     resourcePreview: IUserDataProfilesManifestResourcePreview,
     _token: CancellationToken,
   ): Promise<IMergeResult> {
-    return { ...resourcePreview.previewResult, hasConflicts: false };
+    return Promise.resolve({
+      ...resourcePreview.previewResult,
+      hasConflicts: false,
+    });
   }
 
   protected async getAcceptResult(
@@ -255,57 +265,15 @@ export class UserDataProfilesManifestSynchroniser
     throw new Error(`Invalid Resource: ${resource.toString()}`);
   }
 
-  private async acceptLocal(
+  private acceptLocal(
     resourcePreview: IUserDataProfilesManifestResourcePreview,
   ): Promise<IUserDataProfileManifestResourceMergeResult> {
-    const localProfiles = this.getLocalUserDataProfiles();
-    const mergeResult = merge(localProfiles, null, null, []);
-    const { local, remote } = mergeResult;
-    return {
-      content: resourcePreview.localContent,
-      local,
-      remote,
-      localChange:
-        local.added.length > 0 ||
-        local.removed.length > 0 ||
-        local.updated.length > 0
-          ? Change.Modified
-          : Change.None,
-      remoteChange: remote !== null ? Change.Modified : Change.None,
-    };
-  }
-
-  private async acceptRemote(
-    resourcePreview: IUserDataProfilesManifestResourcePreview,
-  ): Promise<IUserDataProfileManifestResourceMergeResult> {
-    const remoteProfiles: ISyncUserDataProfile[] = resourcePreview.remoteContent
-      ? JSON.parse(resourcePreview.remoteContent)
-      : null;
-    const lastSyncProfiles: ISyncUserDataProfile[] = [];
-    const localProfiles: IUserDataProfile[] = [];
-    for (const profile of this.getLocalUserDataProfiles()) {
-      const remoteProfile = remoteProfiles?.find(
-        (remoteProfile) => remoteProfile.id === profile.id,
-      );
-      if (remoteProfile) {
-        lastSyncProfiles.push({
-          id: profile.id,
-          name: profile.name,
-          collection: remoteProfile.collection,
-        });
-        localProfiles.push(profile);
-      }
-    }
-    if (remoteProfiles !== null) {
-      const mergeResult = merge(
-        localProfiles,
-        remoteProfiles,
-        lastSyncProfiles,
-        [],
-      );
+    return asPromise(() => {
+      const localProfiles = this.getLocalUserDataProfiles();
+      const mergeResult = merge(localProfiles, null, null, []);
       const { local, remote } = mergeResult;
       return {
-        content: resourcePreview.remoteContent,
+        content: resourcePreview.localContent,
         local,
         remote,
         localChange:
@@ -316,15 +284,61 @@ export class UserDataProfilesManifestSynchroniser
             : Change.None,
         remoteChange: remote !== null ? Change.Modified : Change.None,
       };
-    } else {
-      return {
-        content: resourcePreview.remoteContent,
-        local: { added: [], removed: [], updated: [] },
-        remote: null,
-        localChange: Change.None,
-        remoteChange: Change.None,
-      };
-    }
+    });
+  }
+
+  private acceptRemote(
+    resourcePreview: IUserDataProfilesManifestResourcePreview,
+  ): Promise<IUserDataProfileManifestResourceMergeResult> {
+    return asPromise(() => {
+      const remoteProfiles = resourcePreview.remoteContent
+        ? readProfiles(resourcePreview.remoteContent)
+        : null;
+      const lastSyncProfiles: ISyncUserDataProfile[] = [];
+      const localProfiles: IUserDataProfile[] = [];
+      for (const profile of this.getLocalUserDataProfiles()) {
+        const remoteProfile = remoteProfiles?.find(
+          (remoteProfile) => remoteProfile.id === profile.id,
+        );
+        if (remoteProfile) {
+          lastSyncProfiles.push({
+            id: profile.id,
+            name: profile.name,
+            collection: remoteProfile.collection,
+          });
+          localProfiles.push(profile);
+        }
+      }
+      if (remoteProfiles !== null) {
+        const mergeResult = merge(
+          localProfiles,
+          remoteProfiles,
+          lastSyncProfiles,
+          [],
+        );
+        const { local, remote } = mergeResult;
+        return {
+          content: resourcePreview.remoteContent,
+          local,
+          remote,
+          localChange:
+            local.added.length > 0 ||
+            local.removed.length > 0 ||
+            local.updated.length > 0
+              ? Change.Modified
+              : Change.None,
+          remoteChange: remote !== null ? Change.Modified : Change.None,
+        };
+      } else {
+        return {
+          content: resourcePreview.remoteContent,
+          local: { added: [], removed: [], updated: [] },
+          remote: null,
+          localChange: Change.None,
+          remoteChange: Change.None,
+        };
+      }
+    });
   }
 
   protected async applyResult(
@@ -519,8 +533,8 @@ export class UserDataProfilesManifestSynchroniser
     );
   }
 
-  async hasLocalData(): Promise<boolean> {
-    return this.getLocalUserDataProfiles().length > 0;
+  hasLocalData(): Promise<boolean> {
+    return asPromise(() => this.getLocalUserDataProfiles().length > 0);
   }
 
   async resolveContent(uri: URI): Promise<string | null> {
@@ -562,5 +576,24 @@ export function stringifyLocalProfiles(
 export function parseUserDataProfilesManifest(
   syncData: ISyncData,
 ): ISyncUserDataProfile[] {
-  return JSON.parse(syncData.content);
+  return readProfiles(syncData.content);
+}
+
+function readProfiles(content: string): ISyncUserDataProfile[] {
+  const data: unknown = JSON.parse(content);
+  if (
+    !isArrayOf(
+      data,
+      (p): p is ISyncUserDataProfile =>
+        isSyncObject(p) &&
+        typeof p.id === "string" &&
+        typeof p.name === "string" &&
+        typeof p.collection === "string" &&
+        (p.icon === undefined || typeof p.icon === "string") &&
+        (p.useDefaultFlags === undefined || isSyncObject(p.useDefaultFlags)),
+    )
+  ) {
+    throw new Error("Invalid profiles manifest");
+  }
+  return data;
 }

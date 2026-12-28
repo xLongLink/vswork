@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isSyncObject } from "../../../src/userDataSync/common/syncData.js";
+import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
 import assert from "assert";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -21,12 +23,10 @@ import {
   IUserDataProfilesService,
 } from "../../../src/userDataProfile/common/userDataProfile.js";
 import {
-  ISettingsSyncContent,
   parseSettingsSyncContent,
   SettingsSynchroniser,
 } from "../../../src/userDataSync/common/settingsSync.js";
 import {
-  ISyncData,
   IUserDataSyncStoreService,
   SyncResource,
   SyncStatus,
@@ -696,15 +696,13 @@ suite("SettingsSync - Manual", () => {
 }`;
       await updateSettings(settingsContent, client);
 
-      let preview = await testObject.sync(
+      const preview = await testObject.sync(
         await client.getLatestRef(SyncResource.Settings),
         true,
       );
       assert.strictEqual(testObject.status, SyncStatus.Syncing);
-      preview = await testObject.accept(
-        preview!.resourcePreviews[0].previewResource,
-      );
-      preview = await testObject.apply(false);
+      await testObject.accept(preview!.resourcePreviews[0].previewResource);
+      await testObject.apply(false);
 
       const { content } = await client.read(testObject.resource);
       assert.ok(content !== null);
@@ -730,11 +728,11 @@ suite("SettingsSync - Manual", () => {
 });
 
 function parseSettings(content: string): string {
-  const syncData: ISyncData = JSON.parse(content);
-  const settingsSyncContent: ISettingsSyncContent = JSON.parse(
-    syncData.content,
-  );
-  return settingsSyncContent.settings;
+  const syncData: unknown = JSON.parse(content);
+  assert.ok(isSyncData(syncData));
+  const data: unknown = JSON.parse(syncData.content);
+  assert.ok(isSyncObject(data) && typeof data.settings === "string");
+  return data.settings;
 }
 
 async function updateSettings(

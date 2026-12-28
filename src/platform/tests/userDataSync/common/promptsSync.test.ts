@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStringDictionary } from "../../../src/userDataSync/common/syncData.js";
+import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -23,7 +25,6 @@ import {
 } from "../../../src/userDataProfile/common/userDataProfile.js";
 import {
   IResourcePreview,
-  ISyncData,
   IUserDataSyncStoreService,
   PREVIEW_DIR_NAME,
   SyncResource,
@@ -283,10 +284,9 @@ suite("PromptsSync", () => {
     await updatePrompt("prompt1.prompt.md", PROMPT2_TEXT, testClient);
     await testObject.sync(await testClient.getLatestRef(SyncResource.Prompts));
 
-    let conflicts = testObject.conflicts.conflicts;
+    const conflicts = testObject.conflicts.conflicts;
     await testObject.accept(conflicts[0].previewResource, PROMPT4_TEXT);
 
-    conflicts = testObject.conflicts.conflicts;
     assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
     const environmentService =
       testClient.instantiationService.get(IEnvironmentService);
@@ -709,11 +709,11 @@ suite("PromptsSync", () => {
   test("merge when there are multiple prompts and all prompts are merged and applied", async () => {
     await updatePrompt("short.prompt.md", PROMPT4_TEXT, testClient);
     await updatePrompt("long.prompt.md", PROMPT2_TEXT, testClient);
-    let preview = await testObject.sync(
+    await testObject.sync(
       await testClient.getLatestRef(SyncResource.Prompts),
       true,
     );
-    preview = await testObject.apply(false);
+    const preview = await testObject.apply(false);
 
     assert.strictEqual(testObject.status, SyncStatus.Idle);
     assert.strictEqual(preview, null);
@@ -758,12 +758,12 @@ suite("PromptsSync", () => {
 
     await updatePrompt("quick.prompt.md", PROMPT3_TEXT, testClient);
     await updatePrompt("databases.prompt.md", PROMPT2_TEXT, testClient);
-    let preview = await testObject.sync(
+    await testObject.sync(
       await testClient.getLatestRef(SyncResource.Prompts),
       true,
     );
 
-    preview = await testObject.apply(false);
+    const preview = await testObject.apply(false);
 
     assert.strictEqual(testObject.status, SyncStatus.Idle);
     assert.strictEqual(preview, null);
@@ -1016,7 +1016,7 @@ suite("PromptsSync", () => {
 
     assertDefined(preview, "Preview must be defined after accept.");
 
-    preview = await testObject.accept(
+    await testObject.accept(
       preview.resourcePreviews[1].previewResource,
       PROMPT2_TEXT,
     );
@@ -1052,8 +1052,9 @@ suite("PromptsSync", () => {
   });
 
   function parsePrompts(content: string): IStringDictionary<string> {
-    const syncData: ISyncData = JSON.parse(content);
-    return JSON.parse(syncData.content);
+    const syncData: unknown = JSON.parse(content);
+    assert.ok(isSyncData(syncData));
+    return parseStringDictionary(syncData.content);
   }
 
   async function updatePrompt(
