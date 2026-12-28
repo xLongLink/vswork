@@ -18,7 +18,7 @@ check:
 	bun run lint
 
 test: build
-	./build/scripts/test.sh $(ARGS)
+	bun run test:electron $(ARGS)
 
 build:
 	bun run build

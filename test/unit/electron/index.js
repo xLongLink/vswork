@@ -368,7 +368,7 @@ async function runEachTestFileAlone() {
   }
 
   console.error(
-    `\n${failed.length} test file(s) failed when they ran alone in a fresh window. If they pass with other test files, they depend on what those load: make each test file import or register what it uses. Reproduce with ./build/scripts/test.sh --run <file>:`,
+    `\n${failed.length} test file(s) failed when they ran alone in a fresh window. If they pass with other test files, they depend on what those load: make each test file import or register what it uses. Reproduce with bun run test:electron --run <file>:`,
   );
   for (const file of failed) {
     console.error(`  ${file}`);
