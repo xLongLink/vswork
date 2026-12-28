@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::analyze::{FileFacts, analyze, parse_modules};
+use crate::analyze::{FileFacts, analyze, analyze_file, parse_modules};
 use crate::config::Config;
 use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{Change, Snapshots};
@@ -73,7 +73,6 @@ fn analyze_modules(
 						.map(|(i, text)| (text.as_str(), modules[*i].path.as_ref()))
 						.collect();
 					let parsed = parse_modules(config, &inputs)?;
-					anyhow::ensure!(parsed.len() == group.len(), "incomplete module analysis");
 					for ((i, text), module) in group.into_iter().zip(parsed) {
 						let path = &modules[i].path;
 						let facts = match module {
@@ -115,7 +114,7 @@ fn scan_runners(
 			if let Some(facts) = result {
 				return Ok(facts);
 			}
-			let facts = analyze(path, source, config)?;
+			let facts = analyze_file(path, source, config)?;
 			if facts.error {
 				anyhow::bail!("{path}: cannot find the {kind} it loads");
 			}
