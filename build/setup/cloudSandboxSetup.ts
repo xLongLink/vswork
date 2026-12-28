@@ -87,9 +87,9 @@ function setupFingerprint(): string {
   );
   for (const file of [
     "build/lib/toolchain.ts",
-    "build/npm/cloudSandbox.ts",
-    "build/npm/cloudSandboxSetup.ts",
-    "build/npm/preinstall.ts",
+    "build/setup/cloudSandbox.ts",
+    "build/setup/cloudSandboxSetup.ts",
+    "build/setup/preinstall.ts",
   ]) {
     hash.update(file).update(fs.readFileSync(path.join(root, file)));
   }
@@ -101,7 +101,7 @@ function setupFingerprint(): string {
         JSON.stringify(readNativeBuildConfig(path.join(root, dir)) ?? null),
       );
   }
-  const customHeaders = path.join(root, "build/npm/headers");
+  const customHeaders = path.join(root, "build/setup/headers");
   if (fs.existsSync(customHeaders)) {
     for (const file of fs.readdirSync(customHeaders).sort()) {
       hash.update(file).update(fs.readFileSync(path.join(customHeaders, file)));
@@ -148,7 +148,7 @@ if (isCloudSandbox()) {
     raiseCloudSandboxFileLimit(agentPid);
     raiseCloudSandboxFileLimit(process.pid);
     if (!completed) {
-      execFileSync(runtime, ["build/npm/preinstall.ts"], {
+      execFileSync(runtime, ["build/setup/preinstall.ts"], {
         cwd: root,
         stdio: "inherit",
       });

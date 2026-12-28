@@ -35,9 +35,11 @@ async function runBun(args: string[], cwd: string, env: NodeJS.ProcessEnv): Prom
     return result.text();
 }
 
-async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
+async function installRuntimes(): Promise<void> {
+    const dir = 'build/runtimes';
+    const env = getRemoteEnv();
     const container = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'];
-    if (container && dir === 'build/runtimes') {
+    if (container) {
         const { bunImage } = await import('../docker/bunImage.ts');
         const sudo = (args: string[]) => $`sudo ${args}`.cwd(root).env(env);
         const userinfo = os.userInfo();
@@ -59,7 +61,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
             image,
             'sh',
             '-c',
-            `chown -R root:root ${path.resolve('/root/vscode', dir)} && bun install --frozen-lockfile --cache-dir ${storeDir} && bun /root/vscode/build/npm/postinstall.ts --server-native`
+            `chown -R root:root ${path.resolve('/root/vscode', dir)} && bun install --frozen-lockfile --cache-dir ${storeDir} && bun /root/vscode/build/setup/postinstall.ts --server-native`
         ]);
         await sudo(['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.resolve(root, dir)]);
         if (fs.existsSync(path.join(root, '.build', 'bun-store-container'))) {
@@ -78,9 +80,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
                 log(dir, line);
             }
         }
-        if (dir === 'build/runtimes') {
-            await buildNativeModules(path.join(root, dir), env);
-        }
+        await buildNativeModules(path.join(root, dir), env);
     }
 }
 
@@ -231,11 +231,8 @@ async function main() {
     if (desktop) {
         nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
     }
-    // Build tools such as vsce-sign need host binaries even when cross-compiling.
-    const hostEnv = applyEnv({ ...process.env, npm_config_arch: process.arch }, getNativeBuildEnv());
-    nativeTasks.push(() => bunInstallAsync('build', hostEnv));
     if (remote) {
-        nativeTasks.push(() => bunInstallAsync('build/runtimes', getRemoteEnv()));
+        nativeTasks.push(installRuntimes);
     }
     await runInstalls(nativeTasks);
 

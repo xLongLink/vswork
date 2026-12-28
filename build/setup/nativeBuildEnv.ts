@@ -47,7 +47,7 @@ export function readNativeBuildConfig(
   }
   const fail = (message: string) =>
     new Error(
-      `Invalid nativeBuild field in ${file}: ${message}. See NativeBuildConfig in build/npm/nativeBuildEnv.ts.`,
+      `Invalid nativeBuild field in ${file}: ${message}. See NativeBuildConfig in build/setup/nativeBuildEnv.ts.`,
     );
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw fail("expected an object");
@@ -109,7 +109,7 @@ export function getNativeBuildEnv(
 
 /**
  * Headers that the root `preinstall` copies over the downloaded Electron headers, to work around
- * upstream issues (see `installHeaders` in `build/npm/preinstall.ts`).
+ * upstream issues (see `installHeaders` in `build/setup/preinstall.ts`).
  */
 export const headerOverlayDir = path.join(import.meta.dirname, "headers");
 

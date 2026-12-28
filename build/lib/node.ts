@@ -5,7 +5,7 @@
 
 import path from 'path';
 
-import { readNativeBuildConfig } from '../npm/nativeBuildEnv.ts';
+import { readNativeBuildConfig } from '../setup/nativeBuildEnv.ts';
 
 export function getServerNodeVersion(rootDir: string): string {
     const remote = path.join(rootDir, 'build/runtimes');
