@@ -9,6 +9,7 @@ import path from 'path';
 import { suite, test } from 'node:test';
 import ts from 'typescript';
 import { getResourcePaths } from '../../bundle/resources.ts';
+import { scanDependencies } from '../scanDependencies.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const dependenciesByFile = new Map<string, readonly string[]>();
@@ -370,8 +371,7 @@ suite('Sessions presentation entry isolation', () => {
 	});
 
 	test('full chat imports retain the original script-widget CSS precedence', () => {
-		const source = fs.readFileSync(path.join(repositoryRoot, 'src/vs/sessions/sessions.common.main.ts'), 'utf8');
-		const imports = ts.preProcessFile(source, true).importedFiles.map(reference => reference.fileName);
+		const imports = readImports('src/vs/sessions/sessions.common.main.ts');
 		const desktop = imports.indexOf('./contrib/chat/browser/chat.desktop.contribution.js');
 		const shared = imports.indexOf('./contrib/chat/browser/chat.contribution.js');
 		assert.ok(desktop >= 0 && shared > desktop);
@@ -476,6 +476,10 @@ function isMobileEntryFile(file: string): boolean {
 		/^src\/vs\/sessions\/sessions\.core(?:\.web)?\.main\.ts$/.test(file);
 }
 
+function readImports(file: string): string[] {
+	return scanDependencies(file, fs.readFileSync(path.join(repositoryRoot, file), 'utf8')).imports;
+}
+
 /** Includes type imports conservatively: neither source graph may depend on the other presentation. */
 function collectSourceDependencies(entry: string): Set<string> {
 	const visited = new Set<string>();
@@ -491,9 +495,7 @@ function collectSourceDependencies(entry: string): Set<string> {
 		}
 		let dependencies = dependenciesByFile.get(file);
 		if (!dependencies) {
-			const source = fs.readFileSync(path.join(repositoryRoot, file), 'utf8');
-			dependencies = ts.preProcessFile(source, true).importedFiles
-				.map(reference => reference.fileName)
+			dependencies = readImports(file)
 				.filter(specifier => specifier.startsWith('.'))
 				.map(specifier => {
 					const resolved = path.resolve(repositoryRoot, path.dirname(file), specifier);
