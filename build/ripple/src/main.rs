@@ -166,16 +166,13 @@ fn why(mut engine: Engine<'_>, test: &str, base: &str, head: &str) -> Result<()>
 		}
 	}
 	let (snap, graph, path) = trace;
-	let mut reads = Vec::new();
-	if let Some(&(seed, _)) = path.last() {
-		for change in &changes {
+	let reads: Vec<_> = changes
+		.iter()
+		.map(|change| {
 			let p = change.path.as_str();
-			let data = !bs.role(p).is_module() && !hs.role(p).is_module();
-			if graph.readers(p, data).0.contains(&seed) {
-				reads.push(p);
-			}
-		}
-	}
+			(p, !bs.role(p).is_module() && !hs.role(p).is_module())
+		})
+		.collect();
 	let report = graph.explain(snap, test, sel.run_all.as_deref(), selected, &path, &reads)?;
 	println!("{report}");
 	Ok(())
@@ -187,7 +184,7 @@ fn analyze_history(mut engine: Engine<'_>, options: serde_json::Value) -> Result
 	let tree = engine.snapshots.start_history(options)?;
 	let mut base = engine.analyze_tree(tree)?;
 	let mut bg = Graph::build(&base, engine.config)?;
-	let mut result = json!(engine.analyzed);
+	let mut result = json!(engine.analyzed());
 	loop {
 		let action = engine.snapshots.resume(result)?;
 		let (update, test, hubs) = match action {

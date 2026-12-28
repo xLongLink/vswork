@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseConfig } from '../ripple/classify.ts';
 import { dispatch } from '../ripple/cli.ts';
-import { applyChanges, blobs, changes, firstParentCommits, repoRoot, runHistory, tree } from '../ripple/git.ts';
+import { analysisCache, applyChanges, blobs, changes, firstParentCommits, repoRoot, runHistory, tree } from '../ripple/git.ts';
 import { dependencyImpact, runnerImpact, type RunnerScript } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { affectedReport, preparePlan, type PlanInput } from '../ripple/planOutput.ts';
@@ -131,6 +131,25 @@ test('Ripple reads historical binary blobs in order and reports a rename as dele
 	assert.deepEqual(contents, [bytes, Buffer.alloc(0), bytes]);
 	await assert.rejects(blobs(cwd, [base]).next(), /not a blob/);
 	await assert.rejects(tree(cwd, 'missing-revision'), /ls-tree/);
+});
+
+test('Ripple reuses analysis across repeated blobs, reordered paths and reversions', () => {
+	const plan = analysisCache();
+	const analyzed: string[] = [];
+	function resolve(ids: string[]) {
+		const { indices, missing } = plan(ids);
+		for (const i of missing) {
+			analyzed.push(ids[i]);
+		}
+		assert.deepEqual(
+			indices.map(i => analyzed[i]),
+			ids
+		);
+	}
+	resolve(['a', 'b', 'a']);
+	resolve(['b', 'c', 'c']);
+	resolve(['b', 'a']);
+	assert.equal(analyzed.length, 3);
 });
 
 test('package changes distinguish runtime readers, direct dependency changes and install permissions', () => {

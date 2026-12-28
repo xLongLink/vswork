@@ -233,7 +233,27 @@ export async function runHistory(repo: string, options: HistoryOptions, replay: 
 	return 0;
 }
 
+// Slots refer to native FileFacts for the lifetime of one snapshot worker.
+export function analysisCache() {
+	const slots = new Map<string, number>();
+	return (ids: string[]) => {
+		const missing: number[] = [];
+		const indices = ids.map((oid, i) => {
+			const cached = slots.get(oid);
+			if (cached !== undefined) {
+				return cached;
+			}
+			const slot = slots.size;
+			slots.set(oid, slot);
+			missing.push(i);
+			return slot;
+		});
+		return { indices, missing };
+	};
+}
+
 export async function serve(path: string, replay: Replay) {
+	const plan = analysisCache();
 	const out = Bun.stdout.writer();
 	async function reply(value: unknown) {
 		out.write(JSON.stringify(value) + '\n');
@@ -254,8 +274,17 @@ export async function serve(path: string, replay: Replay) {
 				if (request.history || request.result !== undefined) {
 					return request;
 				}
-				if (request.blobs) {
-					for await (const group of blobs(repo, request.blobs)) {
+				if (request.analyze || request.blobs) {
+					let ids: string[] = request.blobs;
+					if (request.analyze) {
+						const batch = plan(request.analyze);
+						await reply(batch);
+						ids = batch.missing.map(i => request.analyze[i]);
+					}
+					if (!ids.length) {
+						continue;
+					}
+					for await (const group of blobs(repo, ids)) {
 						for (const data of group) {
 							out.write(`${data.length}\n`);
 							out.write(data);

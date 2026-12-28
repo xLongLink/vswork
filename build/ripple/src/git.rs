@@ -37,6 +37,12 @@ pub enum Action {
 	Exit(u8),
 }
 
+#[derive(Deserialize)]
+pub struct Analysis {
+	pub indices: Vec<usize>,
+	pub missing: Vec<usize>,
+}
+
 pub struct Snapshots {
 	child: Child,
 	stdout: BufReader<ChildStdout>,
@@ -124,8 +130,9 @@ impl Snapshots {
 		self.reply()
 	}
 
-	pub fn request_blobs(&mut self, ids: &[&str]) -> Result<()> {
-		self.send(json!({"blobs": ids}))
+	pub fn analysis(&mut self, ids: &[&str]) -> Result<Analysis> {
+		self.send(json!({"analyze": ids}))?;
+		self.reply()
 	}
 
 	pub fn next_blob(&mut self) -> Result<Vec<u8>> {
@@ -135,7 +142,7 @@ impl Snapshots {
 	}
 
 	pub fn text(&mut self, oid: &str) -> Result<String> {
-		self.request_blobs(&[oid])?;
+		self.send(json!({"blobs": [oid]}))?;
 		Ok(String::from_utf8(self.next_blob()?)?)
 	}
 }
