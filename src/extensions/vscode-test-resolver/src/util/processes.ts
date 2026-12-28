@@ -7,7 +7,7 @@ import * as path from "path";
 
 export interface TerminateResponse {
   success: boolean;
-  error?: any;
+  error?: unknown;
 }
 
 export function terminateProcess(
@@ -16,7 +16,7 @@ export function terminateProcess(
 ): TerminateResponse {
   if (process.platform === "win32") {
     try {
-      const options: any = {
+      const options: cp.ExecFileSyncOptions = {
         stdio: ["pipe", "pipe", "ignore"],
       };
       cp.execFileSync(
@@ -24,7 +24,7 @@ export function terminateProcess(
         ["/T", "/F", "/PID", p.pid!.toString()],
         options,
       );
-    } catch (err) {
+    } catch (err: unknown) {
       return { success: false, error: err };
     }
   } else if (process.platform === "darwin" || process.platform === "linux") {
@@ -34,7 +34,7 @@ export function terminateProcess(
       if (result.error) {
         return { success: false, error: result.error };
       }
-    } catch (err) {
+    } catch (err: unknown) {
       return { success: false, error: err };
     }
   } else {

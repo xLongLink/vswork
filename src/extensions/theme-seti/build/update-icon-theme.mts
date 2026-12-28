@@ -72,20 +72,44 @@ async function download(url: string) {
   return response;
 }
 
+function dictionary<T = string>() {
+  const result: Record<string, T> = {};
+  Object.setPrototypeOf(result, null);
+  return result;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function getLanguages(manifest: unknown): unknown[] {
+  if (!isRecord(manifest) || !isRecord(manifest.contributes)) {
+    return [];
+  }
+  const { languages } = manifest.contributes;
+  return Array.isArray(languages) ? languages : [];
+}
+
 async function getLanguageMappings() {
-  const mappings: Record<string, Mapping> = Object.create(null);
+  const mappings = dictionary<Mapping>();
   for (const dir of await fs.readdir(path.dirname(root))) {
     const file = path.resolve(root, "..", dir, "package.json");
-    const content = await fs.readFile(file, "utf8").catch((error) => {
-      if (error.code !== "ENOENT" && error.code !== "ENOTDIR") {
-        throw error;
-      }
-    });
+    const content = await fs
+      .readFile(file, "utf8")
+      .catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT" && error.code !== "ENOTDIR") {
+          throw error;
+        }
+      });
     if (!content) {
       continue;
     }
-    for (const language of JSON.parse(content).contributes?.languages ?? []) {
-      if (!language.id) {
+    for (const language of getLanguages(JSON.parse(content))) {
+      if (
+        !isRecord(language) ||
+        typeof language.id !== "string" ||
+        !language.id
+      ) {
         continue;
       }
       const mapping = (mappings[language.id] ??= {});
@@ -94,9 +118,14 @@ async function getLanguageMappings() {
         "fileNames",
         "filenamePatterns",
       ] as const) {
-        const entries: string[] | undefined =
-          language[key === "fileNames" ? "filenames" : key];
+        const entries = language[key === "fileNames" ? "filenames" : key];
         if (entries) {
+          if (
+            !Array.isArray(entries) ||
+            !entries.every((entry: unknown) => typeof entry === "string")
+          ) {
+            throw new Error(`Invalid ${key} in ${file}`);
+          }
           const values = entries.map((value) =>
             (key === "extensions" ? value.slice(1) : value).toLowerCase(),
           );
@@ -121,20 +150,26 @@ function darkenColor(color: string) {
   );
 }
 
-const sha: string = remote
-  ? (
-      await (
-        await download(
-          "https://api.github.com/repos/jesseweed/seti-ui/commits/master",
-        )
-      ).json()
-    ).sha
-  : execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], {
+async function getRevision() {
+  let revision: unknown;
+  if (remote) {
+    const response = await download(
+      "https://api.github.com/repos/jesseweed/seti-ui/commits/master",
+    );
+    const commit: unknown = await response.json();
+    revision = isRecord(commit) ? commit.sha : undefined;
+  } else {
+    revision = execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], {
       encoding: "utf8",
     }).trim();
-if (!/^[a-f0-9]{40}$/.test(sha)) {
-  throw new Error("Invalid Seti revision");
+  }
+  if (typeof revision !== "string" || !/^[a-f0-9]{40}$/.test(revision)) {
+    throw new Error("Invalid Seti revision");
+  }
+  return revision;
 }
+
+const sha = await getRevision();
 
 async function readStyle(file: string) {
   if (!remote) {
@@ -164,13 +199,13 @@ if (!section.test(license)) {
   throw new Error("Missing Seti commit in LICENSE.txt");
 }
 
-const def2Content: Associations = Object.create(null);
-const ext2Def: Associations = Object.create(null);
-const fileName2Def: Associations = Object.create(null);
-const def2ColorId: Associations = Object.create(null);
-const colorId2Value: Associations = Object.create(null);
-const lang2Def: Associations = Object.create(null);
-const contents: Associations = Object.create(null);
+const def2Content = dictionary();
+const ext2Def = dictionary();
+const fileName2Def = dictionary();
+const def2ColorId = dictionary();
+const colorId2Value = dictionary();
+const lang2Def = dictionary();
+const contents = dictionary();
 for (const [, name, code] of glyphs
   .toString()
   .matchAll(/@([\w-]+):\s*'(\\E[0-9A-F]+)';/g)) {
@@ -331,6 +366,6 @@ await fs.writeFile(
 );
 await fs.writeFile(
   licensePath,
-  license.replace(section, (_, prefix) => prefix + sha),
+  license.replace(section, (_, prefix: string) => prefix + sha),
 );
 console.log("Updated to jesseweed/seti-ui@" + sha.slice(0, 7));

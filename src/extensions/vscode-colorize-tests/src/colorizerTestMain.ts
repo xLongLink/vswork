@@ -6,7 +6,7 @@
 import * as jsoncParser from "jsonc-parser";
 import * as vscode from "vscode";
 
-export function activate(context: vscode.ExtensionContext): any {
+export function activate(context: vscode.ExtensionContext): void {
   const tokenTypes = [
     "type",
     "struct",
@@ -82,7 +82,7 @@ export function activate(context: vscode.ExtensionContext): any {
           );
 
           outputChannel.appendLine(
-            `line: ${startLine}, character: ${startCharacter}, length ${length}, ${type} (${tokenType}), ${selectedModifiers} ${tokenModifiers.toString(2)}`,
+            `line: ${startLine}, character: ${startCharacter}, length ${length}, ${type} (${tokenType}), ${selectedModifiers.join(",")} ${tokenModifiers.toString(2)}`,
           );
         }
 
@@ -99,7 +99,7 @@ export function activate(context: vscode.ExtensionContext): any {
             addToken(property, startLine, startCharacter, property.length + 2);
           },
           onLiteralValue: (
-            value: any,
+            value: unknown,
             _offset: number,
             length: number,
             startLine: number,

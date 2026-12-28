@@ -13,9 +13,9 @@ export function activate(_context: vscode.ExtensionContext) {
       await vscode.extensions
         .getExtension("vscode.github-authentication")
         ?.activate();
-      return new vscode.ManagedResolvedAuthority(async () => {
-        return new InitialManagedMessagePassing();
-      });
+      return new vscode.ManagedResolvedAuthority(() =>
+        Promise.resolve(new InitialManagedMessagePassing()),
+      );
     },
   });
 }
@@ -101,13 +101,20 @@ class OpeningManagedMessagePassing {
     );
     this.socket.addEventListener("close", () => closeEmitter.fire(undefined));
     this.socket.addEventListener("error", (e) =>
-      closeEmitter.fire(new Error(String(e))),
+      closeEmitter.fire(new Error(Object.prototype.toString.call(e))),
     );
-    this.socket.addEventListener("message", (e) => {
+    this.socket.addEventListener("message", (e: MessageEvent<unknown>) => {
       (async () => {
+        if (!(e.data instanceof Blob)) {
+          throw new TypeError("e.data.arrayBuffer is not a function");
+        }
         const arrayBuffer = await e.data.arrayBuffer();
         dataEmitter.fire(new Uint8Array(arrayBuffer));
-      })().catch((error) => closeEmitter.fire(error));
+      })().catch((error: unknown) =>
+        closeEmitter.fire(
+          error instanceof Error ? error : new Error(String(error)),
+        ),
+      );
     });
     this.socket.addEventListener("open", () => {
       while (this.bufferedData.length > 0) {

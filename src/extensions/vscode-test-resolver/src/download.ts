@@ -50,14 +50,9 @@ async function downloadVSCodeServerArchive(
     const requestOptions: https.RequestOptions = parseUrl(downloadUrl);
 
     https.get(requestOptions, (res) => {
-      if (res.statusCode !== 302) {
-        reject("Failed to get VS Code server archive location");
-        res.resume(); // read the rest of the response data and discard it
-        return;
-      }
       const archiveUrl = res.headers.location;
-      if (!archiveUrl) {
-        reject("Failed to get VS Code server archive location");
+      if (res.statusCode !== 302 || !archiveUrl) {
+        reject(new Error("Failed to get VS Code server archive location"));
         res.resume(); // read the rest of the response data and discard it
         return;
       }

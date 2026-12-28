@@ -157,16 +157,18 @@ export function activate(context: vscode.ExtensionContext) {
     }),
 
     vscode.languages.registerDocumentLinkProvider(SEARCH_RESULT_SELECTOR, {
-      async provideDocumentLinks(
+      provideDocumentLinks(
         document: vscode.TextDocument,
         token: vscode.CancellationToken,
       ): Promise<vscode.DocumentLink[]> {
-        return parseSearchResults(document, token)
-          .filter(isFileLine)
-          .map(({ location }) => ({
-            range: location.originSelectionRange!,
-            target: location.targetUri,
-          }));
+        return Promise.resolve(
+          parseSearchResults(document, token)
+            .filter(isFileLine)
+            .map(({ location }) => ({
+              range: location.originSelectionRange!,
+              target: location.targetUri,
+            })),
+        );
       },
     }),
 
