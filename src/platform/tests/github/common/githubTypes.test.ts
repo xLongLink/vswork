@@ -27,14 +27,10 @@ suite("GitHub request error predicates", () => {
       { kind: "responseTooLarge" },
       undefined,
     ];
-    assert.deepStrictEqual(errors.map(RequestError.isResponseTooLarge), [
-      true,
-      true,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    assert.deepStrictEqual(
+      errors.map((error) => RequestError.isResponseTooLarge(error)),
+      [true, true, false, false, false, false],
+    );
   });
 
   test("recognizes classified rate limits without treating all forbidden errors as rate limits", () => {
@@ -48,16 +44,10 @@ suite("GitHub request error predicates", () => {
       { kind: "rateLimit", statusCode: 429 },
       undefined,
     ];
-    assert.deepStrictEqual(errors.map(RequestError.isRateLimited), [
-      true,
-      true,
-      true,
-      true,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    assert.deepStrictEqual(
+      errors.map((error) => RequestError.isRateLimited(error)),
+      [true, true, true, true, false, false, false, false],
+    );
   });
 });
 

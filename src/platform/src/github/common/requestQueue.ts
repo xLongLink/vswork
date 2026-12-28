@@ -163,7 +163,11 @@ export class RequestQueue extends Disposable {
       const timing = this._telemetry?.startQueue(context);
       let settled = false;
       let dispatched = false;
-      const finish = (complete: () => void, outcome: RequestOutcome) => {
+      const finish = <V>(
+        complete: (value: V) => void,
+        value: V,
+        outcome: RequestOutcome,
+      ) => {
         if (settled) {
           return;
         }
@@ -182,7 +186,7 @@ export class RequestQueue extends Disposable {
         ) {
           this._lastServed.delete(context.caller);
         }
-        complete();
+        complete(value);
         this._drain();
       };
       const checkDeadline = () => {
@@ -211,12 +215,13 @@ export class RequestQueue extends Disposable {
             .then(
               (value) => {
                 checkDeadline();
-                finish(() => resolve(value), "success");
+                finish(resolve, value, "success");
               },
-              (error) => {
+              (error: unknown) => {
                 checkDeadline();
                 finish(
-                  () => reject(error),
+                  reject,
+                  error,
                   requestOutcome(
                     error,
                     controller.token.isCancellationRequested,
@@ -227,7 +232,7 @@ export class RequestQueue extends Disposable {
         },
         cancel: (reason) => {
           controller.cancel();
-          finish(() => reject(reason), requestOutcome(reason, true));
+          finish(reject, reason, requestOutcome(reason, true));
         },
         expire: () => request.cancel(new RequestTimeoutError(dispatched)),
       };

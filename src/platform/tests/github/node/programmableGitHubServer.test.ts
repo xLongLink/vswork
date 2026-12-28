@@ -20,6 +20,10 @@ import {
 } from "./programmableGitHubServer.js";
 import { nodeFetch } from "./nodeFetch.js";
 
+function readJson(response: Response): Promise<unknown> {
+  return response.json();
+}
+
 suite("ProgrammableGitHubServer", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -75,7 +79,7 @@ suite("ProgrammableGitHubServer", () => {
           status: restResponse.status,
           etag: restResponse.headers.get("etag"),
           link: restResponse.headers.get("link"),
-          body: await restResponse.json(),
+          body: await readJson(restResponse),
         },
         {
           status: 200,
@@ -249,7 +253,7 @@ suite("ProgrammableGitHubServer", () => {
         `${server.apiBaseUrl}/repos/octo/repo/delayed`,
       ).then(async (response) => {
         delayedSettled = true;
-        return response.json();
+        return readJson(response);
       });
 
       await requestSeen.p;
@@ -272,7 +276,7 @@ suite("ProgrammableGitHubServer", () => {
           status: limited.status,
           retryAfter: limited.headers.get("retry-after"),
           resource: limited.headers.get("x-ratelimit-resource"),
-          body: await limited.json(),
+          body: await readJson(limited),
         },
         {
           status: 429,

@@ -10,6 +10,10 @@ import {
   SchemaError,
 } from "../../../src/github/common/client/schema.js";
 
+function ownValue(object: object, key: PropertyKey): unknown {
+  return Object.getOwnPropertyDescriptor(object, key)?.value;
+}
+
 suite("GitHub client schema", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -312,7 +316,7 @@ suite("GitHub client schema", () => {
       {
         keys: Object.keys(withProto),
         prototype: Object.getPrototypeOf(withProto) === Object.prototype,
-        value: Object.getOwnPropertyDescriptor(withProto, "__proto__")?.value,
+        value: ownValue(withProto, "__proto__"),
       },
       { keys: ["__proto__"], prototype: true, value: 1 },
     );
@@ -372,7 +376,7 @@ suite("GitHub client schema", () => {
       {
         result,
         inputCount: input.count,
-        name: Object.getOwnPropertyDescriptor(result, "name")?.value,
+        name: ownValue(result, "name"),
       },
       {
         result: { count: 2, extra: true, name: "one" },
@@ -521,7 +525,7 @@ suite("GitHub client schema", () => {
       readonly value = 1;
     }
     class PayloadArray extends Array {}
-    const plain = JSON.parse('{"nested":{"items":[1,{"ok":true}]}}');
+    const plain: unknown = JSON.parse('{"nested":{"items":[1,{"ok":true}]}}');
     assert.deepStrictEqual(
       [parse.jsonValue(plain) === plain, parse.jsonObject(plain) === plain],
       [true, true],
@@ -544,8 +548,8 @@ suite("GitHub client schema", () => {
   });
 
   test("reads only own properties and preserves __proto__ as a data key", () => {
-    const inherited = Object.create({ name: "inherited" });
-    const withProto = JSON.parse('{"__proto__":1,"other":2}');
+    const inherited: unknown = Object.create({ name: "inherited" });
+    const withProto: unknown = JSON.parse('{"__proto__":1,"other":2}');
     const dictionary = parse.dictionary(parse.integer)(withProto);
     const object = parse.object({ name: parse.optional(parse.string) })(
       inherited,
@@ -556,10 +560,7 @@ suite("GitHub client schema", () => {
         dictionaryKeys: Object.keys(dictionary),
         dictionaryPrototype:
           Object.getPrototypeOf(dictionary) === Object.prototype,
-        dictionaryValue: Object.getOwnPropertyDescriptor(
-          dictionary,
-          "__proto__",
-        )?.value,
+        dictionaryValue: ownValue(dictionary, "__proto__"),
       },
       {
         object: {},
@@ -571,7 +572,8 @@ suite("GitHub client schema", () => {
   });
 
   test("transforms __proto__ data fields without changing prototypes or inputs", () => {
-    const input = JSON.parse('{"__proto__":1,"other":2}');
+    const input: unknown = JSON.parse('{"__proto__":1,"other":2}');
+    assert(input && typeof input === "object" && "__proto__" in input);
     const increment = (value: unknown) => parse.integer(value) + 1;
     const dictionary = parse.dictionary(increment)(input);
     const object = parse.object({ ["__proto__"]: increment })(input);
@@ -609,10 +611,8 @@ suite("GitHub client schema", () => {
         count: result.count,
         inputCount: input.count,
         plainPrototype: Object.getPrototypeOf(result) === Object.prototype,
-        prototypeField:
-          Object.getOwnPropertyDescriptor(result, "__proto__")?.value ===
-          prototypeValue,
-        symbolValue: Object.getOwnPropertyDescriptor(result, marker)?.value,
+        prototypeField: ownValue(result, "__proto__") === prototypeValue,
+        symbolValue: ownValue(result, marker),
       },
       {
         count: 2,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "../common/fetchRequest.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
@@ -376,7 +377,10 @@ suite("GitHubService", () => {
         )
         .then(
           () => "success",
-          (error) => error.kind,
+          (error: unknown) => {
+            assert(error && typeof error === "object" && "kind" in error);
+            return error.kind;
+          },
         );
     });
     await timeout(0);
@@ -495,7 +499,7 @@ suite("GitHubService", () => {
             },
             fetch: (input) =>
               asPromise(() => {
-                const path = new URL(String(input)).pathname;
+                const path = new URL(requestUrl(input)).pathname;
                 requests.push({ path, at: Date.now() - start });
                 return path === "/user"
                   ? new Response('{"id":101}')
@@ -570,7 +574,7 @@ suite("GitHubService", () => {
           },
           fetch: (input) =>
             asPromise(() => {
-              const path = new URL(String(input)).pathname;
+              const path = new URL(requestUrl(input)).pathname;
               requests.push({ path, at: Date.now() });
               if (path === "/user") {
                 return Response.json({ id: 101 });
@@ -708,7 +712,7 @@ suite("GitHubService", () => {
         credentialProvider: { onDidChange: Event.None, getToken: () => token },
         fetch: (input) =>
           asPromise(() => {
-            const path = new URL(String(input)).pathname;
+            const path = new URL(requestUrl(input)).pathname;
             requests.push({ path, at: Date.now() });
             if (path === "/user") {
               return Response.json(

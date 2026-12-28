@@ -2377,7 +2377,7 @@ function readGraphQLRateLimit(
   if (!data || typeof data !== "object" || !hasKey(data, { rateLimit: true })) {
     return undefined;
   }
-  const rateLimit = Reflect.get(data, "rateLimit");
+  const rateLimit: unknown = Reflect.get(data, "rateLimit");
   if (!rateLimit || typeof rateLimit !== "object") {
     return undefined;
   }
@@ -2390,7 +2390,7 @@ function readGraphQLRateLimit(
 }
 
 function readNumber(value: object, key: string): number | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "number" &&
     Number.isSafeInteger(property) &&
     property >= 0
@@ -2399,7 +2399,7 @@ function readNumber(value: object, key: string): number | undefined {
 }
 
 function readString(value: object, key: string): string | undefined {
-  const property = Reflect.get(value, key);
+  const property: unknown = Reflect.get(value, key);
   return typeof property === "string" ? property : undefined;
 }
 
@@ -2448,13 +2448,14 @@ function formatNetworkErrorCodes(error: unknown): string {
     if (code && /^[A-Z][A-Z0-9_]{0,63}$/.test(code)) {
       codes.add(code);
     }
-    const cause = Reflect.get(current, "cause");
+    const cause: unknown = Reflect.get(current, "cause");
     if (cause !== undefined) {
       pending.push(cause);
     }
-    const errors = Reflect.get(current, "errors");
+    const errors: unknown = Reflect.get(current, "errors");
     if (Array.isArray(errors)) {
-      pending.push(...errors.slice(0, 16));
+      const nested: readonly unknown[] = errors;
+      pending.push(...nested.slice(0, 16));
     }
   }
   return codes.size > 0 ? [...codes].join(", ") : "unknown";

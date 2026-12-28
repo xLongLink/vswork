@@ -354,13 +354,12 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
             retryAfterSeconds: response.retryAfterSeconds,
           },
         };
-      } catch (error) {
-        if (
+      } catch (cause: unknown) {
+        const error =
           !cancellationToken.isCancellationRequested &&
-          isCancellationError(error)
-        ) {
-          error = credential.cancellationError ?? error;
-        }
+          isCancellationError(cause)
+            ? (credential.cancellationError ?? cause)
+            : cause;
         this.credentials.handleRequestError(credential, error);
         if (
           metadata.method === "GET" &&
@@ -374,10 +373,10 @@ export class LocalMissionControlRequestProvider extends BufferedApiRequestProvid
               this.credentials.getCredential(cancellationToken),
             undefined,
             metadata.options?.deadline,
-          ).catch((refreshError) => {
-            if (isCancellationError(refreshError)) {
-              refreshError = this.clientError?.() ?? refreshError;
-            }
+          ).catch((refreshCause: unknown) => {
+            const refreshError = isCancellationError(refreshCause)
+              ? (this.clientError?.() ?? refreshCause)
+              : refreshCause;
             if (
               !(refreshError instanceof RequestError) ||
               refreshError.kind !== "authentication"

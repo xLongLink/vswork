@@ -127,7 +127,9 @@ export class BackoffGate extends Disposable {
           this._lifetime.token.isCancellationRequested &&
           !cancellationToken.isCancellationRequested
         ) {
-          throw new Error(`${this._label} backoff was disposed`);
+          throw new Error(`${this._label} backoff was disposed`, {
+            cause: error,
+          });
         }
         if (
           !changed.isCancellationRequested ||

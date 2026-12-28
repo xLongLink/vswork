@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "./fetchRequest.js";
 import assert from "assert";
 import {
   asPromise,
@@ -126,7 +127,7 @@ suite("GitHub anonymous clients", () => {
       fetch: (input, init) =>
         asPromise(() => {
           const etag = new Headers(init?.headers).get("If-None-Match");
-          requests.push({ url: String(input), etag });
+          requests.push({ url: requestUrl(input), etag });
           return etag
             ? new Response(null, { status: 304 })
             : new Response(commitSha, { headers: { etag: '"commit"' } });
@@ -181,7 +182,7 @@ suite("GitHub anonymous clients", () => {
       fetch: (input, init) =>
         asPromise(() => {
           seen.push({
-            url: String(input),
+            url: requestUrl(input),
             authorization: new Headers(init?.headers).get("Authorization"),
             credentials: init?.credentials,
             referrerPolicy: init?.referrerPolicy,
@@ -375,7 +376,7 @@ suite("GitHub anonymous clients", () => {
           fetch: (input, init) =>
             asPromise(() => {
               requests.push({
-                url: String(input),
+                url: requestUrl(input),
                 at: Date.now() - started,
                 authenticated: new Headers(init?.headers).has("Authorization"),
               });
@@ -539,7 +540,7 @@ suite("GitHub anonymous clients", () => {
     const requests: string[] = [];
     const service = create({
       fetch: async (input) => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         await gate.p;
         return Response.json({});
       },
@@ -625,7 +626,7 @@ suite("GitHub public raw content", () => {
       asPromise(() => {
         requests.push(new Request(input, init));
         return new Response(
-          String(input).includes("/commits/") ? commitSha : content,
+          requestUrl(input).includes("/commits/") ? commitSha : content,
         );
       }),
     );
@@ -686,7 +687,7 @@ suite("GitHub public raw content", () => {
     const requests: string[] = [];
     const service = create((input) =>
       asPromise(() => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         return new Response(content);
       }),
     );
@@ -707,9 +708,9 @@ suite("GitHub public raw content", () => {
     const requests: string[] = [];
     const service = create((input) =>
       asPromise(() => {
-        requests.push(String(input));
+        requests.push(requestUrl(input));
         return new Response(
-          String(input).includes("/commits/") ? expectedSha : content,
+          requestUrl(input).includes("/commits/") ? expectedSha : content,
         );
       }),
     );
@@ -917,7 +918,7 @@ suite("GitHub public raw content", () => {
       const requests: string[] = [];
       const service = create((input) =>
         asPromise(() => {
-          requests.push(String(input));
+          requests.push(requestUrl(input));
           return new Response(null, { status: 302, headers: { location } });
         }),
       );
@@ -978,7 +979,7 @@ suite("GitHub public raw content", () => {
   test("API quota exhaustion does not delay reads on the raw origin", async () => {
     const service = create((input) =>
       asPromise(() =>
-        String(input).includes("/commits/")
+        requestUrl(input).includes("/commits/")
           ? new Response(commitSha, {
               headers: {
                 "X-RateLimit-Remaining": "0",
@@ -1013,8 +1014,8 @@ suite("GitHub public raw content", () => {
       const requests: string[] = [];
       const service = create((input) =>
         asPromise(() => {
-          requests.push(String(input));
-          return String(input).startsWith(rawBaseUri)
+          requests.push(requestUrl(input));
+          return requestUrl(input).startsWith(rawBaseUri)
             ? new Response(null, {
                 status: 429,
                 headers: { "Retry-After": "60" },
@@ -1155,7 +1156,7 @@ suite("GitHub public raw content", () => {
       const startedAt = Date.now();
       const response = new DeferredPromise<Response>();
       const service = create(async (input) => {
-        if (String(input).includes("/commits/")) {
+        if (requestUrl(input).includes("/commits/")) {
           await timeout(40);
           return new Response(commitSha);
         }

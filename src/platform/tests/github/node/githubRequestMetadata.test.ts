@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl } from "../common/fetchRequest.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -413,7 +414,7 @@ suite("GitHub request metadata", () => {
         (url, init) =>
           asPromise(() => {
             assert.ok(init);
-            paths.push(String(url).slice(apiBaseUri.length));
+            paths.push(requestUrl(url).slice(apiBaseUri.length));
             attempts.push(init);
             if (attempts.length === 1) {
               return new Response(null, {

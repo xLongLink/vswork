@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { requestUrl, jsonBody } from "../common/fetchRequest.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import {
@@ -207,7 +208,7 @@ suite("Mission Control client", () => {
         {
           fetch: async (input, init = {}, cancellationToken) => {
             const request = {
-              url: new URL(String(input)),
+              url: new URL(requestUrl(input)),
               init,
               cancellationToken,
               at: Date.now(),
@@ -3034,7 +3035,9 @@ suite("Mission Control client", () => {
   test("creation and reservation claims preserve receipts and serialize repository names on the wire", async () => {
     const requestId = "ABCD:1234:5678:90AB:CDEF";
     const { client, requests } = setup(({ init }) => {
-      const reserve = JSON.parse(String(init.body)).reserve === true;
+      const body = jsonBody(init.body);
+      assert(body && typeof body === "object");
+      const reserve = "reserve" in body && body.reserve === true;
       return Response.json(
         {
           ...task,
@@ -3069,9 +3072,7 @@ suite("Mission Control client", () => {
           data: result.data,
           requestId: result.metadata?.requestId,
         })),
-        bodies: requests.map((request) =>
-          JSON.parse(String(request.init.body)),
-        ),
+        bodies: requests.map((request) => jsonBody(request.init.body)),
       },
       {
         receipts: [

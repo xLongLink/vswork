@@ -160,11 +160,11 @@ export class LocalConnectorsRequestProvider extends BufferedApiRequestProvider {
       }
 
       return { data: response.data, status };
-    } catch (error) {
+    } catch (cause: unknown) {
       CancellationToken.throwIfCanceled(cancellationToken);
-      if (isCancellationError(error)) {
-        error = credential.cancellationError ?? error;
-      }
+      const error = isCancellationError(cause)
+        ? (credential.cancellationError ?? cause)
+        : cause;
       this.credentials.handleRequestError(credential, error);
       if (error instanceof RequestError) {
         throw new GitHubRequestError(
