@@ -18,7 +18,7 @@ export function getOrSet<K, V>(map: Map<K, V>, key: K, value: V): V {
 export function mapToString<K, V>(map: Map<K, V>): string {
   const entries: string[] = [];
   map.forEach((value, key) => {
-    entries.push(`${key} => ${value}`);
+    entries.push(`${String(key)} => ${String(value)}`);
   });
 
   return `Map(${map.size}) {${entries.join(", ")}}`;
@@ -189,7 +189,7 @@ export class ResourceSet implements Set<URI> {
       this._map = new ResourceMap(entriesOrKey);
     } else {
       this._map = new ResourceMap(toKey);
-      entriesOrKey.forEach(this.add, this);
+      for (const entry of entriesOrKey) this.add(entry);
     }
   }
 
@@ -388,87 +388,34 @@ export class LinkedMap<K, V> implements Map<K, V> {
   }
 
   keys(): MapIterator<K> {
-    const map = this;
-    const state = this._state;
-    let current = this._head;
-    const iterator: MapIterator<K> = {
-      [Symbol.iterator]() {
-        return iterator;
-      },
-      [Symbol.dispose]() {
-        /* no-op */
-      },
-      next(): IteratorResult<K> {
-        if (map._state !== state) {
-          throw new Error(`LinkedMap got modified during iteration.`);
-        }
-        if (current) {
-          const result = { value: current.key, done: false };
-          current = current.next;
-          return result;
-        } else {
-          return { value: undefined, done: true };
-        }
-      },
-    };
-    return iterator;
+    return this.iterate((item) => item.key);
   }
 
   values(): MapIterator<V> {
-    const map = this;
-    const state = this._state;
-    let current = this._head;
-    const iterator: MapIterator<V> = {
-      [Symbol.iterator]() {
-        return iterator;
-      },
-      [Symbol.dispose]() {
-        /* no-op */
-      },
-      next(): IteratorResult<V> {
-        if (map._state !== state) {
-          throw new Error(`LinkedMap got modified during iteration.`);
-        }
-        if (current) {
-          const result = { value: current.value, done: false };
-          current = current.next;
-          return result;
-        } else {
-          return { value: undefined, done: true };
-        }
-      },
-    };
-    return iterator;
+    return this.iterate((item) => item.value);
   }
 
   entries(): MapIterator<[K, V]> {
-    const map = this;
+    return this.iterate<[K, V]>((item) => [item.key, item.value]);
+  }
+
+  private iterate<T>(select: (item: Item<K, V>) => T): MapIterator<T> {
     const state = this._state;
     let current = this._head;
-    const iterator: MapIterator<[K, V]> = {
+    return {
       [Symbol.iterator]() {
-        return iterator;
+        return this;
       },
-      [Symbol.dispose]() {
-        /* no-op */
-      },
-      next(): IteratorResult<[K, V]> {
-        if (map._state !== state) {
-          throw new Error(`LinkedMap got modified during iteration.`);
-        }
-        if (current) {
-          const result: IteratorResult<[K, V]> = {
-            value: [current.key, current.value],
-            done: false,
-          };
-          current = current.next;
-          return result;
-        } else {
-          return { value: undefined, done: true };
-        }
+      [Symbol.dispose]() {},
+      next: (): IteratorResult<T> => {
+        if (this._state !== state)
+          throw new Error("LinkedMap got modified during iteration.");
+        if (!current) return { value: undefined, done: true };
+        const value = select(current);
+        current = current.next;
+        return { value, done: false };
       },
     };
-    return iterator;
   }
 
   [Symbol.iterator](): MapIterator<[K, V]> {
@@ -919,6 +866,11 @@ export function mapsStrictEqualIgnoreOrder(
   return true;
 }
 
+class KeyBranch<T> extends Map<
+  string | number | boolean | undefined,
+  T | KeyBranch<T>
+> {}
+
 /**
  * A map that is addressable with an arbitrary number of keys. This is useful in high performance
  * scenarios where creating a composite key whenever the data is accessed is too expensive. For
@@ -926,7 +878,7 @@ export function mapsStrictEqualIgnoreOrder(
  * will cause a significant hit to performance.
  */
 export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
-  private _data: Map<any, any> = new Map();
+  private readonly _data = new KeyBranch<TValue>();
 
   /**
    * Sets a value on the map. Note that unlike a standard `Map`, the first argument is the value.
@@ -938,8 +890,8 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
     let currentMap = this._data;
     for (let i = 0; i < keys.length - 1; i++) {
       let nextMap = currentMap.get(keys[i]);
-      if (nextMap === undefined) {
-        nextMap = new Map();
+      if (!(nextMap instanceof KeyBranch)) {
+        nextMap = new KeyBranch<TValue>();
         currentMap.set(keys[i], nextMap);
       }
       currentMap = nextMap;
@@ -951,32 +903,17 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
     let currentMap = this._data;
     for (let i = 0; i < keys.length - 1; i++) {
       const nextMap = currentMap.get(keys[i]);
-      if (nextMap === undefined) {
+      if (!(nextMap instanceof KeyBranch)) {
         return undefined;
       }
       currentMap = nextMap;
     }
-    return currentMap.get(keys[keys.length - 1]);
+    const result = currentMap.get(keys[keys.length - 1]);
+    return result instanceof KeyBranch ? undefined : result;
   }
 
   public delete(...keys: [...TKeys]): boolean {
-    const maps: Map<any, any>[] = [this._data];
-    let currentMap = this._data;
-    for (let i = 0; i < keys.length - 1; i++) {
-      const nextMap = currentMap.get(keys[i]);
-      if (nextMap === undefined) {
-        return false;
-      }
-      currentMap = nextMap;
-      maps.push(currentMap);
-    }
-    if (!currentMap.delete(keys[keys.length - 1])) {
-      return false;
-    }
-    for (let i = keys.length - 2; i >= 0 && maps[i + 1].size === 0; i--) {
-      maps[i].delete(keys[i]);
-    }
-    return true;
+    return keys.length ? this.deleteAll(...keys) : this._data.delete(undefined);
   }
 
   public deleteAll(...keys: Partial<TKeys>): boolean {
@@ -985,11 +922,11 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
       this._data.clear();
       return hadData;
     }
-    const maps: Map<any, any>[] = [this._data];
+    const maps: KeyBranch<TValue>[] = [this._data];
     let currentMap = this._data;
     for (let i = 0; i < keys.length - 1; i++) {
       const nextMap = currentMap.get(keys[i]);
-      if (nextMap === undefined) {
+      if (!(nextMap instanceof KeyBranch)) {
         return false;
       }
       currentMap = nextMap;
@@ -1012,7 +949,7 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
     let currentMap = this._data;
     for (const key of keys) {
       const nextMap = currentMap.get(key);
-      if (nextMap === undefined) {
+      if (!(nextMap instanceof KeyBranch)) {
         return;
       }
       currentMap = nextMap;
@@ -1024,9 +961,9 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
     yield* this._values(this._data);
   }
 
-  private *_values(map: Map<any, any>): IterableIterator<TValue> {
+  private *_values(map: KeyBranch<TValue>): IterableIterator<TValue> {
     for (const value of map.values()) {
-      if (value instanceof Map) {
+      if (value instanceof KeyBranch) {
         yield* this._values(value);
       } else {
         yield value;
@@ -1038,14 +975,14 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
    * Get a textual representation of the map for debugging purposes.
    */
   public toString(): string {
-    const printMap = (map: Map<any, any>, depth: number): string => {
+    const printMap = (map: KeyBranch<TValue>, depth: number): string => {
       let result = "";
       for (const [key, value] of map) {
         result += `${"  ".repeat(depth)}${key}: `;
-        if (value instanceof Map) {
+        if (value instanceof KeyBranch) {
           result += "\n" + printMap(value, depth + 1);
         } else {
-          result += `${value}\n`;
+          result += `${String(value)}\n`;
         }
       }
       return result;

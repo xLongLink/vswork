@@ -87,7 +87,7 @@ suite("Map", () => {
   });
 
   test("LinkedMap - basics", function () {
-    const map = new LinkedMap<string, any>();
+    const map = new LinkedMap<string, unknown>();
 
     assert.strictEqual(map.size, 0);
 
@@ -95,7 +95,7 @@ suite("Map", () => {
     map.set("2", "2");
     map.set("3", true);
 
-    const obj = Object.create(null);
+    const obj: unknown = Object.create(null);
     map.set("4", obj);
 
     const date = Date.now();
@@ -143,7 +143,7 @@ suite("Map", () => {
   });
 
   test("LinkedMap - Iterators", () => {
-    const map = new LinkedMap<number, any>();
+    const map = new LinkedMap<number, number>();
     map.set(1, 1);
     map.set(2, 2);
     map.set(3, 3);
@@ -385,7 +385,7 @@ suite("Map", () => {
   });
 
   test("ResourceMap - basics", function () {
-    const map = new ResourceMap<any>();
+    const map = new ResourceMap<unknown>();
 
     const resource1 = URI.parse("some://1");
     const resource2 = URI.parse("some://2");
@@ -413,7 +413,7 @@ suite("Map", () => {
       assert.ok(map === mapObj);
     });
 
-    const obj = Object.create(null);
+    const obj: unknown = Object.create(null);
     map.set(resource4, obj);
 
     const date = Date.now();
@@ -467,7 +467,7 @@ suite("Map", () => {
   });
 
   test("ResourceMap - files (do NOT ignorecase)", function () {
-    const map = new ResourceMap<any>();
+    const map = new ResourceMap<unknown>();
 
     const fileA = URI.parse("file://some/filea");
     const fileB = URI.parse("some://some/other/fileb");
@@ -496,7 +496,7 @@ suite("Map", () => {
   });
 
   test("ResourceMap - files (ignorecase)", function () {
-    const map = new ResourceMap<any>((uri) =>
+    const map = new ResourceMap<unknown>((uri) =>
       extUriIgnorePathCase.getComparisonKey(uri),
     );
 
@@ -785,6 +785,16 @@ suite("SetMap", () => {
 
 suite("NKeyMap", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
+
+  test("map values remain intact when iterating and deleting by prefix", () => {
+    const index = new NKeyMap<Map<string, number>, [string, number]>();
+    const value = new Map([["count", 1]]);
+    index.set(value, "group", 1);
+    assert.deepStrictEqual([...index.values()], [value]);
+    assert.deepStrictEqual([...index.getAll("group")], [value]);
+    assert.ok(index.deleteAll("group"));
+    assert.deepStrictEqual([...index.values()], []);
+  });
 
   test("set and get", () => {
     const map = new NKeyMap<number, [string, string, string, string]>();
