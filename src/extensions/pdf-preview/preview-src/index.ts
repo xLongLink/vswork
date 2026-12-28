@@ -18,6 +18,7 @@ import {
   FindState,
   PDFFindController,
   PDFLinkService,
+  PDFPageView,
   PDFViewer,
   RenderingStates,
 } from "pdfjs-dist/web/pdf_viewer.mjs";
@@ -82,6 +83,21 @@ const viewer = new PDFViewer({
 });
 linkService.setViewer(viewer);
 
+interface PreviewPage extends Pick<
+  PDFPageView,
+  "div" | "viewport" | "cancelRendering" | "renderingState"
+> {
+  pageColors: { background: string; foreground: string } | null;
+  detailView?: { reset(options: { keepCanvas: boolean }): void } | null;
+  drawLayer: { cancel(): void } | null;
+  textLayer?: { div: HTMLElement } | null;
+}
+
+function getPageView(index: number): PreviewPage | undefined {
+  const page: unknown = viewer.getPageView(index);
+  return page instanceof PDFPageView ? page : undefined;
+}
+
 /** Sets the colors of the pages for the theme, and draws the pages again when they change. Unlike setting the document again, this keeps the search, position, zoom and focus. */
 function updatePageColors(): void {
   // Show documents in the colors of high contrast themes, like other editors
@@ -100,14 +116,14 @@ function updatePageColors(): void {
   // Pages get the colors that the viewer had when their document was set, and would be drawn blank once a newer document destroyed theirs
   if (
     !viewer.pagesCount ||
-    JSON.stringify(viewer.getPageView(0).pageColors) ===
-      JSON.stringify(pageColors) ||
+    JSON.stringify(getPageView(0)?.pageColors) === JSON.stringify(pageColors) ||
     viewer.pdfDocument?.loadingTask.destroyed
   ) {
     return;
   }
   for (let index = 0; index < viewer.pagesCount; index++) {
-    const pageView = viewer.getPageView(index);
+    const pageView = getPageView(index);
+    if (!pageView) continue;
     pageView.pageColors = pageColors;
     // Draw new canvases, which replace the current ones once drawn, without hiding the text and the links like `reset` and `refresh` do, which loses their focus
     pageView.cancelRendering({
@@ -351,13 +367,15 @@ async function load(data: Uint8Array, id: number): Promise<void> {
         restore();
         // Until all pages are known, pages have the size of the first one, so like the viewer of
         // pdf.js, restore the position again when some pages have another size
-        void viewer.pagesPromise?.then(
-          () =>
-            location &&
-            !viewer.hasEqualPageSizes &&
-            id === latestLoad &&
-            restore(),
-        );
+        const pages: unknown = viewer.pagesPromise;
+        if (pages instanceof Promise)
+          void pages.then(
+            () =>
+              location &&
+              !viewer.hasEqualPageSizes &&
+              id === latestLoad &&
+              restore(),
+          );
       },
       { once: true },
     );
@@ -445,7 +463,7 @@ async function resolveDestination(
   pdfDocument: PDFDocumentProxy,
   destination: Destination,
 ): Promise<{ page: number; destination: unknown[] }> {
-  const explicit =
+  const explicit: unknown[] =
     (typeof destination === "string"
       ? await pdfDocument.getDestination(destination)
       : destination) ?? [];
@@ -501,7 +519,9 @@ function getTopInPage(
     ? Math.max(
         0,
         Math.min(
-          ...corners.map(([x, y]) => viewport.convertToViewportPoint(x, y)[1]),
+          ...corners.map(([x, y]) =>
+            Number(viewport.convertToViewportPoint(x, y)[1]),
+          ),
         ),
       )
     : 0;
@@ -517,7 +537,7 @@ function getCurrentSection(): number {
     container.scrollTop > 0 &&
     container.scrollTop + container.clientHeight >= container.scrollHeight - 1;
   // The top of the view, or at the start of the document, of the first page, below its margin
-  const firstPage: HTMLDivElement | undefined = viewer.getPageView(0)?.div;
+  const firstPage = getPageView(0)?.div;
   const viewTop = Math.max(
     container.getBoundingClientRect().top,
     firstPage?.isConnected
@@ -529,9 +549,7 @@ function getCurrentSection(): number {
   let current = -1;
   let currentTop = -Infinity;
   for (const [index, { target }] of sections.entries()) {
-    const pageView:
-      | { readonly div: HTMLDivElement; readonly viewport: PageViewport }
-      | undefined = target && viewer.getPageView(target.page - 1);
+    const pageView = target && getPageView(target.page - 1);
     const top =
       target && pageView?.div.isConnected
         ? pageView.div.getBoundingClientRect().top +
@@ -760,9 +778,7 @@ window.addEventListener(
             // For screen readers, move the focus to the text of the page like links do, but without scrolling, once it is shown
             const focus = (sectionFocus = new AbortController());
             const focusText = () => {
-              const text: HTMLElement | undefined = viewer.getPageView(
-                target.page - 1,
-              )?.textLayer?.div;
+              const text = getPageView(target.page - 1)?.textLayer?.div;
               // Only while the preview has the focus, which can arrive after this message, and until the text takes it, which it can't while it is hidden to be drawn again
               if (document.hasFocus()) {
                 text?.focus({ preventScroll: true });
