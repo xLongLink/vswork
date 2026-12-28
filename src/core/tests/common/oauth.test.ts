@@ -22,12 +22,54 @@ import {
   fetchResourceMetadata,
   fetchAuthorizationServerMetadata,
   scopesMatch,
+  type IFetchResourceMetadataOptions,
   IAuthorizationJWTClaims,
   IAuthorizationServerMetadata,
   DEFAULT_AUTH_FLOW_PORT,
 } from "../../src/common/oauth.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
 import { encodeBase64, VSBuffer } from "../../src/common/buffer.js";
+
+type MetadataFetch = NonNullable<IFetchResourceMetadataOptions["fetch"]>;
+
+function metadataResponse(data: unknown): Awaited<ReturnType<MetadataFetch>> {
+  return {
+    status: 200,
+    statusText: "OK",
+    json: () => Promise.resolve(data),
+    text: () => Promise.resolve(JSON.stringify(data)),
+  };
+}
+
+function errorResponse(
+  status: number,
+  statusText: string,
+): Awaited<ReturnType<MetadataFetch>> {
+  return {
+    status,
+    statusText,
+    json: () => Promise.reject(new Error("Not JSON")),
+    text: () => Promise.resolve(statusText),
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function registrationBody(options: RequestInit | undefined) {
+  assert.ok(typeof options?.body === "string");
+  const body: unknown = JSON.parse(options.body);
+  assert.ok(isRecord(body));
+  return body;
+}
+
+function aggregateErrors(error: unknown) {
+  assert.ok(error instanceof AggregateError, "Should be an AggregateError");
+  const errors: unknown[] = error.errors;
+  assert.ok(errors.every((entry) => entry instanceof Error));
+  return errors;
+}
 
 suite("OAuth", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
@@ -641,7 +683,7 @@ suite("OAuth", () => {
 
   suite("Network Functions", () => {
     let sandbox: sinon.SinonSandbox;
-    let fetchStub: sinon.SinonStub;
+    let fetchStub: sinon.SinonStubbedMember<typeof fetch>;
 
     setup(() => {
       sandbox = sinon.createSandbox();
@@ -660,10 +702,7 @@ suite("OAuth", () => {
         client_uri: "https://code.visualstudio.com",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -680,11 +719,13 @@ suite("OAuth", () => {
       assert.strictEqual(fetchStub.callCount, 1);
       const [url, options] = fetchStub.firstCall.args;
       assert.strictEqual(url, "https://auth.example.com/register");
+      assert.ok(options);
       assert.strictEqual(options.method, "POST");
+      assert.ok(isRecord(options.headers));
       assert.strictEqual(options.headers["Content-Type"], "application/json");
 
       // Verify request body
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.strictEqual(requestBody.client_name, "Test Client");
       assert.strictEqual(
         requestBody.client_uri,
@@ -708,11 +749,9 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should throw error on non-OK response", async () => {
-      fetchStub.resolves({
-        ok: false,
-        statusText: "Bad Request",
-        text: () => Promise.resolve("Bad Request"),
-      });
+      fetchStub.resolves(
+        new Response("Bad Request", { status: 400, statusText: "Bad Request" }),
+      );
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -728,10 +767,7 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should throw error on invalid response format", async () => {
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve({ invalid: "response" }), // Missing required fields
-      });
+      fetchStub.resolves(Response.json({ invalid: "response" }));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -753,10 +789,7 @@ suite("OAuth", () => {
         client_name: "Test Client",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -776,7 +809,7 @@ suite("OAuth", () => {
       const [, options] = fetchStub.firstCall.args;
 
       // Verify request body contains only the intersection of supported grant types
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.deepStrictEqual(requestBody.grant_types, [
         "authorization_code",
         "refresh_token",
@@ -790,10 +823,7 @@ suite("OAuth", () => {
         client_name: "Test Client",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -809,7 +839,7 @@ suite("OAuth", () => {
       const [, options] = fetchStub.firstCall.args;
 
       // Verify request body contains default grant types
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.deepStrictEqual(requestBody.grant_types, [
         "authorization_code",
         "refresh_token",
@@ -837,10 +867,9 @@ suite("OAuth", () => {
         error_description: "The client metadata is invalid",
       };
 
-      fetchStub.resolves({
-        ok: false,
-        text: async () => JSON.stringify(errorResponse),
-      });
+      fetchStub.resolves(
+        new Response(JSON.stringify(errorResponse), { status: 400 }),
+      );
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -860,10 +889,9 @@ suite("OAuth", () => {
         error: "invalid_redirect_uri",
       };
 
-      fetchStub.resolves({
-        ok: false,
-        text: async () => JSON.stringify(errorResponse),
-      });
+      fetchStub.resolves(
+        new Response(JSON.stringify(errorResponse), { status: 400 }),
+      );
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -879,10 +907,7 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should handle malformed JSON error response", async () => {
-      fetchStub.resolves({
-        ok: false,
-        text: () => Promise.resolve("Invalid JSON {"),
-      });
+      fetchStub.resolves(new Response("Invalid JSON {", { status: 400 }));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -903,10 +928,7 @@ suite("OAuth", () => {
         client_name: "Test Client",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -921,7 +943,7 @@ suite("OAuth", () => {
 
       // Verify request includes scopes
       const [, options] = fetchStub.firstCall.args;
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.strictEqual(requestBody.scope, "read write");
     });
 
@@ -931,10 +953,7 @@ suite("OAuth", () => {
         client_name: "Test Client",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -946,7 +965,7 @@ suite("OAuth", () => {
 
       // Verify request does not include scope when not provided
       const [, options] = fetchStub.firstCall.args;
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.strictEqual(requestBody.scope, undefined);
     });
 
@@ -956,10 +975,7 @@ suite("OAuth", () => {
         client_name: "Test Client",
       };
 
-      fetchStub.resolves({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
+      fetchStub.resolves(Response.json(mockResponse));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -971,7 +987,7 @@ suite("OAuth", () => {
 
       // Verify request includes empty scope
       const [, options] = fetchStub.firstCall.args;
-      const requestBody = JSON.parse(options.body as string);
+      const requestBody = registrationBody(options);
       assert.strictEqual(requestBody.scope, "");
     });
 
@@ -992,12 +1008,9 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should handle response.json() failure", async () => {
-      fetchStub.resolves({
-        ok: true,
-        json: () => {
-          return Promise.reject(new Error("JSON parsing failed"));
-        },
-      });
+      const response = new Response();
+      sandbox.stub(response, "json").rejects(new Error("JSON parsing failed"));
+      fetchStub.resolves(response);
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -1013,12 +1026,9 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should handle response.text() failure for error cases", async () => {
-      fetchStub.resolves({
-        ok: false,
-        text: () => {
-          return Promise.reject(new Error("Text parsing failed"));
-        },
-      });
+      const response = new Response(null, { status: 400 });
+      sandbox.stub(response, "text").rejects(new Error("Text parsing failed"));
+      fetchStub.resolves(response);
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -1036,7 +1046,7 @@ suite("OAuth", () => {
 
   suite("Client ID Fallback Scenarios", () => {
     let sandbox: sinon.SinonSandbox;
-    let fetchStub: sinon.SinonStub;
+    let fetchStub: sinon.SinonStubbedMember<typeof fetch>;
 
     setup(() => {
       sandbox = sinon.createSandbox();
@@ -1064,10 +1074,7 @@ suite("OAuth", () => {
     });
 
     test("fetchDynamicRegistration should throw specific error for DCR failure", async () => {
-      fetchStub.resolves({
-        ok: false,
-        text: () => Promise.resolve("DCR not supported"),
-      });
+      fetchStub.resolves(new Response("DCR not supported", { status: 400 }));
 
       const serverMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com",
@@ -1085,7 +1092,7 @@ suite("OAuth", () => {
 
   suite("fetchResourceMetadata", () => {
     let sandbox: sinon.SinonSandbox;
-    let fetchStub: sinon.SinonStub;
+    let fetchStub: sinon.SinonStubbedMember<MetadataFetch>;
 
     setup(() => {
       sandbox = sinon.createSandbox();
@@ -1105,11 +1112,7 @@ suite("OAuth", () => {
         scopes_supported: ["read", "write"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1141,11 +1144,7 @@ suite("OAuth", () => {
         resource: "https://example.com/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1171,11 +1170,7 @@ suite("OAuth", () => {
         resource: "https://example.com/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1195,17 +1190,15 @@ suite("OAuth", () => {
         "https://example.com/.well-known/oauth-protected-resource";
 
       // Stub all possible URLs to return 404 for robust fallback testing
-      fetchStub.resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-      });
+      fetchStub.resolves(errorResponse(404, "Not Found"));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
           // Should be AggregateError since all URLs fail
           assert.ok(
             error instanceof AggregateError ||
@@ -1225,8 +1218,7 @@ suite("OAuth", () => {
 
       // Stub all possible URLs to return 500 for robust fallback testing
       fetchStub.resolves({
-        status: 500,
-        statusText: "Internal Server Error",
+        ...errorResponse(500, "Internal Server Error"),
         text: () => {
           return Promise.reject(new Error("Cannot read response"));
         },
@@ -1237,7 +1229,8 @@ suite("OAuth", () => {
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
           // Should be AggregateError since all URLs fail
           assert.ok(
             error instanceof AggregateError ||
@@ -1259,24 +1252,18 @@ suite("OAuth", () => {
       };
 
       // Stub all possible URLs to return invalid metadata for robust fallback testing
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
           // Should be AggregateError since all URLs fail validation
-          assert.ok(error instanceof AggregateError);
+          const errors = aggregateErrors(error);
           assert.ok(
-            error.errors.some((e: Error) =>
-              /does not match expected value/.test(e.message),
-            ),
+            errors.some((e) => /does not match expected value/.test(e.message)),
           );
           return true;
         },
@@ -1291,11 +1278,7 @@ suite("OAuth", () => {
         resource: "https://example.com/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       // URL normalization should handle hostname case differences
       const result = await fetchResourceMetadata(
@@ -1317,18 +1300,15 @@ suite("OAuth", () => {
       };
 
       // Stub all possible URLs to return invalid metadata for robust fallback testing
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-      });
+      fetchStub.resolves(metadataResponse(invalidMetadata));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
           // Should be AggregateError since all URLs return invalid metadata
           assert.ok(
             error instanceof AggregateError ||
@@ -1349,18 +1329,15 @@ suite("OAuth", () => {
       };
 
       // Stub all possible URLs to return invalid metadata for robust fallback testing
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-      });
+      fetchStub.resolves(metadataResponse(invalidMetadata));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
           // Should be AggregateError since all URLs return invalid metadata
           assert.ok(
             error instanceof AggregateError ||
@@ -1385,11 +1362,7 @@ suite("OAuth", () => {
         resource_documentation: "https://example.com/docs",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1407,11 +1380,9 @@ suite("OAuth", () => {
         resource: "https://example.com/api",
       };
 
-      const globalFetchStub = sandbox.stub(globalThis, "fetch").resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      } as any);
+      const globalFetchStub = sandbox
+        .stub(globalThis, "fetch")
+        .resolves(Response.json(metadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1434,11 +1405,7 @@ suite("OAuth", () => {
         resource: "https://example.com:8080/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1463,11 +1430,7 @@ suite("OAuth", () => {
         resource: "http://example.com/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1490,22 +1453,21 @@ suite("OAuth", () => {
       };
 
       // Stub all possible URLs to return invalid metadata for robust fallback testing
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(metadata),
-        text: async () => JSON.stringify(metadata),
-      });
+      fetchStub.resolves(metadataResponse(metadata));
 
       try {
         await fetchResourceMetadata(targetResource, resourceMetadataUrl, {
           fetch: fetchStub,
         });
         assert.fail("Should have thrown an error");
-      } catch (error: any) {
+      } catch (error) {
+        assert.ok(error instanceof Error);
         // Should be AggregateError with validation errors
         const errorMessage =
           error instanceof AggregateError
-            ? error.errors.map((e: Error) => e.message).join(" ")
+            ? aggregateErrors(error)
+                .map((e) => e.message)
+                .join(" ")
             : error.message;
         assert.ok(
           /does not match expected value/.test(errorMessage),
@@ -1529,11 +1491,7 @@ suite("OAuth", () => {
         scopes_supported: ["read", "write"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1560,17 +1518,9 @@ suite("OAuth", () => {
       };
 
       // First call fails, second succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1598,32 +1548,25 @@ suite("OAuth", () => {
     test("should throw error when all well-known URIs fail", async () => {
       const targetResource = "https://example.com/api/v1";
 
-      fetchStub.resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.resolves(errorResponse(404, "Not Found"));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, undefined, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 2, "Should contain 2 errors");
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 2, "Should contain 2 errors");
           assert.ok(
             /Failed to fetch resource metadata from.*\/api\/v1.*404/.test(
-              error.errors[0].message,
+              errors[0].message,
             ),
             "First error should mention /api/v1 and 404",
           );
           assert.ok(
             /Failed to fetch resource metadata from.*\.well-known.*404/.test(
-              error.errors[1].message,
+              errors[1].message,
             ),
             "Second error should mention .well-known and 404",
           );
@@ -1640,11 +1583,7 @@ suite("OAuth", () => {
         scopes_supported: ["read"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1673,11 +1612,7 @@ suite("OAuth", () => {
         resource: "https://example.com/api",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1704,11 +1639,7 @@ suite("OAuth", () => {
       // First call throws network error, second succeeds
       fetchStub.onFirstCall().rejects(new Error("Network connection failed"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1745,18 +1676,15 @@ suite("OAuth", () => {
           fetchResourceMetadata(targetResource, undefined, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 2, "Should contain 2 errors");
           assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 2, "Should contain 2 errors");
-          assert.ok(
-            /Network connection failed/.test(error.errors[0].message),
+            /Network connection failed/.test(errors[0].message),
             "First error should mention network failure",
           );
           assert.ok(
-            /Network connection failed/.test(error.errors[1].message),
+            /Network connection failed/.test(errors[1].message),
             "Second error should mention network failure",
           );
           return true;
@@ -1773,31 +1701,22 @@ suite("OAuth", () => {
       fetchStub.onFirstCall().rejects(new Error("Connection timeout"));
 
       // Second call returns 404
-      fetchStub.onSecondCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.onSecondCall().resolves(errorResponse(404, "Not Found"));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, undefined, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 2, "Should contain 2 errors");
           assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 2, "Should contain 2 errors");
-          assert.ok(
-            /Connection timeout/.test(error.errors[0].message),
+            /Connection timeout/.test(errors[0].message),
             "First error should be network error",
           );
           assert.ok(
-            /Failed to fetch resource metadata.*404/.test(
-              error.errors[1].message,
-            ),
+            /Failed to fetch resource metadata.*404/.test(errors[1].message),
             "Second error should be 404",
           );
           return true;
@@ -1817,17 +1736,9 @@ suite("OAuth", () => {
       };
 
       // First call (path-appended) fails, second (root) succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1846,17 +1757,9 @@ suite("OAuth", () => {
       };
 
       // First call (path-appended) fails, second (root) succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchResourceMetadata(targetResource, undefined, {
         fetch: fetchStub,
@@ -1875,39 +1778,26 @@ suite("OAuth", () => {
       };
 
       // First call (path-appended) fails, second (root) returns invalid metadata
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(invalidMetadata));
 
       await assert.rejects(
         async () =>
           fetchResourceMetadata(targetResource, undefined, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 2);
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 2);
           // First error is 404 from path-appended attempt
-          assert.ok(/404/.test(error.errors[0].message));
+          assert.ok(/404/.test(errors[0].message));
           // Second error is validation failure from root attempt
-          assert.ok(
-            /does not match expected value/.test(error.errors[1].message),
-          );
+          assert.ok(/does not match expected value/.test(errors[1].message));
           // Check that validation was against root URL (origin) not full path
           assert.ok(
             /https:\/\/example\.com\/api\/v1.*https:\/\/example\.com/.test(
-              error.errors[1].message,
+              errors[1].message,
             ),
           );
           return true;
@@ -1928,11 +1818,7 @@ suite("OAuth", () => {
       // First attempt (path-appended) gets the wrong resource value
       // It will fail validation and continue to second URL (root)
       // Second attempt (root) will succeed because root expects root resource
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-      });
+      fetchStub.resolves(metadataResponse(invalidMetadata));
 
       // This should actually succeed on the second (root) attempt
       const result = await fetchResourceMetadata(targetResource, undefined, {
@@ -1967,11 +1853,7 @@ suite("OAuth", () => {
         scopes_supported: ["read"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(validMetadata),
-        text: async () => JSON.stringify(validMetadata),
-      });
+      fetchStub.resolves(metadataResponse(validMetadata));
 
       const result = await fetchResourceMetadata(
         targetResource,
@@ -1996,11 +1878,7 @@ suite("OAuth", () => {
 
       // Stub all URLs to return root resource metadata
       // Explicit URL returns root (validation fails), path-appended fails, root succeeds
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-      });
+      fetchStub.resolves(metadataResponse(invalidMetadata));
 
       // Should succeed on root discovery fallback
       const result = await fetchResourceMetadata(
@@ -2031,7 +1909,8 @@ suite("OAuth", () => {
           fetchResourceMetadata(targetResource, resourceMetadataUrl, {
             fetch: fetchStub,
           }),
-        (error: any) => {
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
           // Should be AggregateError since all URLs fail
           assert.ok(
             error instanceof AggregateError ||
@@ -2048,7 +1927,7 @@ suite("OAuth", () => {
 
   suite("fetchAuthorizationServerMetadata", () => {
     let sandbox: sinon.SinonSandbox;
-    let fetchStub: sinon.SinonStub;
+    let fetchStub: sinon.SinonStubbedMember<MetadataFetch>;
 
     setup(() => {
       sandbox = sinon.createSandbox();
@@ -2068,12 +1947,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2105,21 +1979,9 @@ suite("OAuth", () => {
       };
 
       // First call fails, second succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2155,30 +2017,11 @@ suite("OAuth", () => {
       };
 
       // First two calls fail, third succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onSecondCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onThirdCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onThirdCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2218,12 +2061,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2253,12 +2091,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2285,12 +2118,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2309,27 +2137,18 @@ suite("OAuth", () => {
     test("should throw AggregateError when all discovery endpoints fail", async () => {
       const authorizationServer = "https://auth.example.com/tenant";
 
-      fetchStub.resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.resolves(errorResponse(404, "Not Found"));
 
       await assert.rejects(
         async () =>
           fetchAuthorizationServerMetadata(authorizationServer, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
+          const errors = aggregateErrors(error);
           assert.strictEqual(
-            error.errors.length,
+            errors.length,
             3,
             "Should contain 3 errors (one for each URL)",
           );
@@ -2339,15 +2158,15 @@ suite("OAuth", () => {
           );
           // Verify each error includes the URL it attempted
           assert.ok(
-            /oauth-authorization-server.*404/.test(error.errors[0].message),
+            /oauth-authorization-server.*404/.test(errors[0].message),
             "First error should mention OAuth discovery and 404",
           );
           assert.ok(
-            /openid-configuration.*404/.test(error.errors[1].message),
+            /openid-configuration.*404/.test(errors[1].message),
             "Second error should mention OpenID path insertion and 404",
           );
           assert.ok(
-            /openid-configuration.*404/.test(error.errors[2].message),
+            /openid-configuration.*404/.test(errors[2].message),
             "Third error should mention OpenID path addition and 404",
           );
           return true;
@@ -2362,26 +2181,16 @@ suite("OAuth", () => {
       const authorizationServer = "https://auth.example.com";
 
       // First attempt succeeds on second try, so only one error is collected for first URL
-      fetchStub.onFirstCall().resolves({
-        status: 500,
-        text: () => Promise.resolve("Internal Server Error"),
-        statusText: "Internal Server Error",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub
+        .onFirstCall()
+        .resolves(errorResponse(500, "Internal Server Error"));
 
       const expectedMetadata: IAuthorizationServerMetadata = {
         issuer: "https://auth.example.com/",
         response_types_supported: ["code"],
       };
 
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       // Should succeed on second attempt
       const result = await fetchAuthorizationServerMetadata(
@@ -2400,49 +2209,34 @@ suite("OAuth", () => {
       fetchStub.onFirstCall().rejects(new Error("Connection timeout"));
 
       // Second call: 404
-      fetchStub.onSecondCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onSecondCall().resolves(errorResponse(404, "Not Found"));
 
       // Third call: 500
-      fetchStub.onThirdCall().resolves({
-        status: 500,
-        text: () => Promise.resolve("Internal Server Error"),
-        statusText: "Internal Server Error",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub
+        .onThirdCall()
+        .resolves(errorResponse(500, "Internal Server Error"));
 
       await assert.rejects(
         async () =>
           fetchAuthorizationServerMetadata(authorizationServer, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 3, "Should contain 3 errors");
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 3, "Should contain 3 errors");
           // First error is network error
           assert.ok(
-            /Connection timeout/.test(error.errors[0].message),
+            /Connection timeout/.test(errors[0].message),
             "First error should be network error",
           );
           // Second error is 404
           assert.ok(
-            /404.*Not Found/.test(error.errors[1].message),
+            /404.*Not Found/.test(errors[1].message),
             "Second error should be 404",
           );
           // Third error is 500
           assert.ok(
-            /500.*Internal Server Error/.test(error.errors[2].message),
+            /500.*Internal Server Error/.test(errors[2].message),
             "Third error should be 500",
           );
           return true;
@@ -2480,12 +2274,7 @@ suite("OAuth", () => {
         authorization_endpoint: "https://auth.example.com/authorize",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidMetadata),
-        text: async () => JSON.stringify(invalidMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(invalidMetadata));
 
       await assert.rejects(
         async () =>
@@ -2503,12 +2292,9 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      const globalFetchStub = sandbox.stub(globalThis, "fetch").resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      } as any);
+      const globalFetchStub = sandbox
+        .stub(globalThis, "fetch")
+        .resolves(Response.json(expectedMetadata));
 
       const result =
         await fetchAuthorizationServerMetadata(authorizationServer);
@@ -2531,12 +2317,7 @@ suite("OAuth", () => {
 
       // First call throws network error, second succeeds
       fetchStub.onFirstCall().rejects(new Error("Network error"));
-      fetchStub.onSecondCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onSecondCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2560,27 +2341,25 @@ suite("OAuth", () => {
           fetchAuthorizationServerMetadata(authorizationServer, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 3, "Should contain 3 errors");
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 3, "Should contain 3 errors");
           assert.strictEqual(
             error.message,
             "Failed to fetch authorization server metadata from all attempted URLs",
           );
           // All errors should be network errors
           assert.ok(
-            /Network error/.test(error.errors[0].message),
+            /Network error/.test(errors[0].message),
             "First error should be network error",
           );
           assert.ok(
-            /Network error/.test(error.errors[1].message),
+            /Network error/.test(errors[1].message),
             "Second error should be network error",
           );
           assert.ok(
-            /Network error/.test(error.errors[2].message),
+            /Network error/.test(errors[2].message),
             "Third error should be network error",
           );
           return true;
@@ -2602,22 +2381,10 @@ suite("OAuth", () => {
       fetchStub.onFirstCall().rejects(new Error("Connection timeout"));
 
       // Second call returns 404
-      fetchStub.onSecondCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onSecondCall().resolves(errorResponse(404, "Not Found"));
 
       // Third call succeeds
-      fetchStub.onThirdCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onThirdCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2649,14 +2416,11 @@ suite("OAuth", () => {
           fetchAuthorizationServerMetadata(authorizationServer, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 3, "Should contain 3 errors");
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 3, "Should contain 3 errors");
           // All errors should include status code and statusText (fallback when text() fails)
-          for (const err of error.errors) {
+          for (const err of errors) {
             assert.ok(
               /500 Internal Server Error/.test(err.message),
               `Error should mention 500 and statusText: ${err.message}`,
@@ -2675,30 +2439,11 @@ suite("OAuth", () => {
       };
 
       // First two calls fail, third succeeds
-      fetchStub.onFirstCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onFirstCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onSecondCall().resolves({
-        status: 404,
-        text: () => Promise.resolve("Not Found"),
-        statusText: "Not Found",
-        json: () => {
-          return Promise.reject(new Error("Not JSON"));
-        },
-      });
+      fetchStub.onSecondCall().resolves(errorResponse(404, "Not Found"));
 
-      fetchStub.onThirdCall().resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.onThirdCall().resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2726,12 +2471,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2759,26 +2499,18 @@ suite("OAuth", () => {
         message: "Metadata not available",
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(invalidResponse),
-        text: async () => JSON.stringify(invalidResponse),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(invalidResponse));
 
       await assert.rejects(
         async () =>
           fetchAuthorizationServerMetadata(authorizationServer, {
             fetch: fetchStub,
           }),
-        (error: any) => {
-          assert.ok(
-            error instanceof AggregateError,
-            "Should be an AggregateError",
-          );
-          assert.strictEqual(error.errors.length, 3, "Should contain 3 errors");
+        (error: unknown) => {
+          const errors = aggregateErrors(error);
+          assert.strictEqual(errors.length, 3, "Should contain 3 errors");
           // All errors should indicate failed to fetch with status code
-          for (const err of error.errors) {
+          for (const err of errors) {
             assert.ok(
               /Failed to fetch authorization server metadata from/.test(
                 err.message,
@@ -2806,12 +2538,7 @@ suite("OAuth", () => {
         response_types_supported: ["code", "token"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(validMetadata),
-        text: async () => JSON.stringify(validMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(validMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2834,12 +2561,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
@@ -2863,12 +2585,7 @@ suite("OAuth", () => {
         response_types_supported: ["code"],
       };
 
-      fetchStub.resolves({
-        status: 200,
-        json: () => Promise.resolve(expectedMetadata),
-        text: async () => JSON.stringify(expectedMetadata),
-        statusText: "OK",
-      });
+      fetchStub.resolves(metadataResponse(expectedMetadata));
 
       const result = await fetchAuthorizationServerMetadata(
         authorizationServer,
