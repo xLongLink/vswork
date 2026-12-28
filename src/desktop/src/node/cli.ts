@@ -77,13 +77,24 @@ function shouldSpawnCliProcess(argv: NativeParsedArgs): boolean {
   );
 }
 
+function hasCliMain(
+  module: unknown,
+): module is { main(args: NativeParsedArgs): unknown } {
+  return (
+    typeof module === "object" &&
+    module !== null &&
+    "main" in module &&
+    typeof module.main === "function"
+  );
+}
+
 export async function main(argv: string[]): Promise<void> {
   let args: NativeParsedArgs;
 
   try {
     args = parseCLIProcessArgv(argv);
   } catch (err) {
-    console.error(err.message);
+    console.error(err instanceof Error ? err.message : err);
     return;
   }
 
@@ -207,7 +218,10 @@ export async function main(argv: string[]): Promise<void> {
       cliProcessMain = "./vs/code/node/cliProcessMain.js";
     }
 
-    const cli = await import(cliProcessMain);
+    const cli: unknown = await import(cliProcessMain);
+    if (!hasCliMain(cli)) {
+      throw new TypeError("cli.main is not a function");
+    }
     await cli.main(args);
 
     return undefined;
@@ -225,17 +239,17 @@ export async function main(argv: string[]): Promise<void> {
       throw new Error("Using --file-write with invalid arguments.");
     }
 
-    let source: string | undefined;
-    let target: string | undefined;
+    let argsContents: unknown;
     try {
-      const argsContents: { source: string; target: string } = JSON.parse(
-        readFileSync(argsFile, "utf8"),
-      );
-      source = argsContents.source;
-      target = argsContents.target;
+      argsContents = JSON.parse(readFileSync(argsFile, "utf8"));
     } catch {
       throw new Error("Using --file-write with invalid arguments.");
     }
+    if (!argsContents || typeof argsContents !== "object") {
+      throw new Error("Using --file-write with invalid arguments.");
+    }
+    const source = "source" in argsContents ? argsContents.source : undefined;
+    const target = "target" in argsContents ? argsContents.target : undefined;
 
     // Windows: set the paths as allowed UNC paths given
     // they are explicitly provided by the user as arguments
@@ -249,8 +263,8 @@ export async function main(argv: string[]): Promise<void> {
 
     // Validate
     if (
-      !source ||
-      !target ||
+      typeof source !== "string" ||
+      typeof target !== "string" ||
       source === target || // make sure source and target are provided and are not the same
       !isAbsolute(source) ||
       !isAbsolute(target) || // make sure both source and target are absolute paths
@@ -296,7 +310,9 @@ export async function main(argv: string[]): Promise<void> {
         chmodSync(target, targetMode);
       }
     } catch (error) {
-      error.message = `Error using --file-write: ${error.message}`;
+      if (error instanceof Error) {
+        error.message = `Error using --file-write: ${error.message}`;
+      }
       throw error;
     }
   }
@@ -397,9 +413,7 @@ export async function main(argv: string[]): Promise<void> {
 
           console.log(`Reading from stdin via: ${stdinFilePath}`);
         } catch (e) {
-          console.log(
-            `Failed to create file to read via stdin: ${e.toString()}`,
-          );
+          console.log(`Failed to create file to read via stdin: ${String(e)}`);
           stdinFilePath = undefined;
         }
       } else {
@@ -720,7 +734,7 @@ function eventuallyExit(code: number): void {
 
 main(process.argv)
   .then(() => eventuallyExit(0))
-  .then(null, (err) => {
-    console.error(err.message || err.stack || err);
+  .then(null, (err: unknown) => {
+    console.error(err instanceof Error ? err.message || err.stack || err : err);
     eventuallyExit(1);
   });

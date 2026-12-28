@@ -7,13 +7,14 @@ import assert from "assert";
 import * as fs from "fs";
 import { tmpdir } from "os";
 import { Event } from "@vswork/core/common/event.js";
+import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { join } from "@vswork/core/common/path.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Promises } from "@vswork/core/node/pfs.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { getRandomTestPath } from "@vswork/core/tests/node/testUtils.js";
-import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
+import { IChannel, ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { INativeEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import { IMainProcessService } from "@vswork/platform/ipc/common/mainProcessService.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
@@ -67,8 +68,12 @@ suite("UnusedWorkspaceStorageDataCleaner", () => {
       getWindows: () => Promise.resolve([]),
     } as Partial<INativeHostService> as INativeHostService;
 
+    const storage = ProxyChannel.fromService(
+      { isUsed: () => false },
+      disposables.add(new DisposableStore()),
+    );
     const stubChannel: IChannel = {
-      call: async <T>(): Promise<T> => false as unknown as T,
+      call: (command, arg) => storage.call(undefined, command, arg),
       listen: () => Event.None,
     };
     const mainProcessService: IMainProcessService = {

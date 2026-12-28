@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { getErrorCode, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as path from "node:path";
 import * as fs from "original-fs";
 import * as os from "node:os";
@@ -464,7 +464,7 @@ function readArgvConfigSync(): IArgvConfig {
   try {
     argvConfig = parse(fs.readFileSync(argvConfigPath).toString());
   } catch (error) {
-    if (error && error.code === "ENOENT") {
+    if (getErrorCode(error) === "ENOENT") {
       createDefaultArgvConfigSync(argvConfigPath);
     } else {
       console.warn(

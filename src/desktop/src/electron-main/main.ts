@@ -12,6 +12,7 @@ import { coalesce, distinct } from "@vswork/core/common/arrays.js";
 import { Promises, retry } from "@vswork/core/common/async.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  getErrorCode,
   onUnexpectedError,
   ExpectedError,
   setUnexpectedErrorHandler,
@@ -154,7 +155,7 @@ class CodeMain {
     try {
       this.startup()?.catch(onUnexpectedError);
     } catch (error) {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : error);
       app.exit(1);
     }
   }
@@ -225,9 +226,9 @@ class CodeMain {
         FSPromises.writeFile(
           environmentMainService.mainLockfile,
           String(process.pid),
-        ).catch((err) => {
+        ).catch((err: unknown) => {
           logService.warn(
-            `app#startup(): Error writing main lockfile: ${err.stack}`,
+            `app#startup(): Error writing main lockfile: ${err instanceof Error ? err.stack : String(err)}`,
           );
         });
 
@@ -599,7 +600,7 @@ class CodeMain {
     } catch (error) {
       // Handle unexpected errors (the only expected error is EADDRINUSE that
       // indicates another instance of VS Code is running)
-      if (error.code !== "EADDRINUSE") {
+      if (getErrorCode(error) !== "EADDRINUSE") {
         // Show a dialog for errors that can be resolved by the user
         this.handleStartupDataDirError(
           environmentMainService,
@@ -620,8 +621,9 @@ class CodeMain {
         );
       } catch (error) {
         // Handle unexpected connection errors by showing a dialog to the user
-        if (!retry || isWindows || error.code !== "ECONNREFUSED") {
-          if (error.code === "EPERM") {
+        const code = getErrorCode(error);
+        if (!retry || isWindows || code !== "ECONNREFUSED") {
+          if (code === "EPERM") {
             this.showStartupWarningDialog(
               localize(
                 "secondInstanceAdmin",
@@ -669,7 +671,7 @@ class CodeMain {
         logService.error(msg);
         client.dispose();
 
-        throw new Error(msg);
+        throw new Error(msg, { cause: error });
       }
 
       // Show a warning dialog after some timeout if it takes long to talk to the other instance
@@ -782,9 +784,10 @@ class CodeMain {
   private handleStartupDataDirError(
     environmentMainService: IEnvironmentMainService,
     productService: IProductService,
-    error: NodeJS.ErrnoException,
+    error: unknown,
   ): void {
-    if (error.code === "EACCES" || error.code === "EPERM") {
+    const code = getErrorCode(error);
+    if (code === "EACCES" || code === "EPERM") {
       const directories = coalesce([
         environmentMainService.userDataPath,
         environmentMainService.extensionsPath,
@@ -853,7 +856,7 @@ class CodeMain {
           processId,
         );
       } catch (error) {
-        logService.error(error);
+        logService.error(error instanceof Error ? error : String(error));
       }
     }
   }
@@ -920,11 +923,10 @@ class CodeMain {
       const start = Date.now();
       try {
         await retry(
-          async () => {
-            if (mutex.isActive(updatingMutexName)) {
-              throw new Error("mutex still held");
-            }
-          },
+          () =>
+            mutex.isActive(updatingMutexName)
+              ? Promise.reject(new Error("mutex still held"))
+              : Promise.resolve(),
           pollIntervalMs,
           retries,
         );
