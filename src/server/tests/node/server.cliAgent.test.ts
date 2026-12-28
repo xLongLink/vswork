@@ -3,41 +3,66 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { hasAgentCommand } from '../../src/node/server.cliAgent.js';
+import assert from "assert";
+import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import { hasAgentCommand } from "../../src/node/server.cliAgent.js";
 
-suite('Server CLI agent command guard', () => {
-	ensureNoDisposablesAreLeakedInTestSuite();
+suite("Server CLI agent command guard", () => {
+  ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('detects agent endpoints', () => {
-		assert.strictEqual(hasAgentCommand(['agent', 'endpoints', '--user-data-dir', '/home/tester/.vscode-remote']), true);
-	});
+  test("detects agent endpoints", () => {
+    assert.strictEqual(
+      hasAgentCommand([
+        "agent",
+        "endpoints",
+        "--user-data-dir",
+        "/home/tester/.vscode-remote",
+      ]),
+      true,
+    );
+  });
 
-	test('detects agent after global native CLI options', () => {
-		assert.strictEqual(hasAgentCommand(['--cli-data-dir', '/x', 'agent', 'endpoints', '--user-data-dir', '/y']), true);
-	});
+  test("detects agent after global native CLI options", () => {
+    assert.strictEqual(
+      hasAgentCommand([
+        "--cli-data-dir",
+        "/x",
+        "agent",
+        "endpoints",
+        "--user-data-dir",
+        "/y",
+      ]),
+      true,
+    );
+  });
 
-	test('ignores non-agent commands', () => {
-		assert.strictEqual(hasAgentCommand(['--version']), false);
-	});
+  test("ignores non-agent commands", () => {
+    assert.strictEqual(hasAgentCommand(["--version"]), false);
+  });
 
-	test('does not treat a global option value as an agent command', () => {
-		assert.strictEqual(hasAgentCommand(['--profile', 'agent']), false);
-	});
+  test("does not treat a global option value as an agent command", () => {
+    assert.strictEqual(hasAgentCommand(["--profile", "agent"]), false);
+  });
 
-	test('does not treat a deprecated global option value as an agent command', () => {
-		assert.strictEqual(hasAgentCommand(['--extensionHomePath', 'agent']), false);
-	});
+  test("does not treat a deprecated global option value as an agent command", () => {
+    assert.strictEqual(
+      hasAgentCommand(["--extensionHomePath", "agent"]),
+      false,
+    );
+  });
 
-	test('stops at the first recognized subcommand', () => {
-		assert.deepStrictEqual(
-			[hasAgentCommand(['chat', 'agent']), hasAgentCommand(['serve-web', 'agent']), hasAgentCommand(['tunnel', 'agent'])],
-			[false, false, false]
-		);
-	});
+  test("stops at the first recognized subcommand", () => {
+    assert.deepStrictEqual(
+      [
+        hasAgentCommand(["chat", "agent"]),
+        hasAgentCommand(["serve-web", "agent"]),
+        hasAgentCommand(["tunnel", "agent"]),
+      ],
+      [false, false, false],
+    );
+  });
 
-	test('does not detect agent after the option terminator', () => {
-		assert.strictEqual(hasAgentCommand(['--', 'agent', 'endpoints']), false);
-	});
+  test("does not detect agent after the option terminator", () => {
+    assert.strictEqual(hasAgentCommand(["--", "agent", "endpoints"]), false);
+  });
 });

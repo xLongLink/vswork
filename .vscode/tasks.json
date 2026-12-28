@@ -437,13 +437,10 @@
 			}
 		},
 		{
-			"label": "oxlint",
+			"label": "Bun lint",
 			"type": "shell",
-			"command": "bun run lint",
-			"problemMatcher": {
-				"source": "oxlint",
-				"base": "$eslint-compact"
-			}
+			"command": "bun run lint --format stylish",
+			"problemMatcher": "$eslint-stylish"
 		},
 		{
 			"type": "shell",

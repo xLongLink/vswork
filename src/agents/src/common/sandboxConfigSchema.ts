@@ -3,21 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { equals } from '@vswork/core/common/objects.js';
-import { localize } from '@vswork/core/nls.js';
-import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
+import { equals } from "@vswork/core/common/objects.js";
+import { localize } from "@vswork/core/nls.js";
+import { AgentNetworkDomainSettingId } from "@vswork/platform/networkFilter/common/settings.js";
 import {
-	AgentSandboxEnabledValue,
-	AgentSandboxSettingId,
-	type IAgentSandboxMaskedCredentials,
-	type IAgentSandboxFileSystemSetting,
-	type IAgentSandboxUserConfiguredPaths
-} from '@vswork/platform/sandbox/common/settings.js';
-import { createSchema, schemaProperty } from './agentHostSchema.js';
-import { SessionConfigKey } from './sessionConfigKeys.js';
-import type { IRootConfigChangedAction } from '@vswork/platform/agentHost/common/state/sessionActions.js';
-import type { SessionConfigPropertySchema, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
-import { JsonRpcErrorCodes, ProtocolError } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
+  AgentSandboxEnabledValue,
+  AgentSandboxSettingId,
+  type IAgentSandboxMaskedCredentials,
+  type IAgentSandboxFileSystemSetting,
+  type IAgentSandboxUserConfiguredPaths,
+} from "@vswork/platform/sandbox/common/settings.js";
+import { createSchema, schemaProperty } from "./agentHostSchema.js";
+import { SessionConfigKey } from "./sessionConfigKeys.js";
+import type { IRootConfigChangedAction } from "@vswork/platform/agentHost/common/state/sessionActions.js";
+import type {
+  SessionConfigPropertySchema,
+  SessionConfigSchema,
+} from "@vswork/platform/agentHost/common/state/protocol/commands.js";
+import {
+  JsonRpcErrorCodes,
+  ProtocolError,
+} from "@vswork/platform/agentHost/common/state/sessionProtocol.js";
 
 /**
  * Top-level keys the agent host's root config bag exposes for sandboxing.
@@ -32,9 +38,9 @@ import { JsonRpcErrorCodes, ProtocolError } from '@vswork/platform/agentHost/com
  *   profile assigned to the host.
  */
 export const enum AgentHostSandboxConfigKey {
-	Sandbox = 'sandbox',
-	SandboxBySource = 'sandboxBySource',
-	SandboxProfile = 'sandboxProfile'
+  Sandbox = "sandbox",
+  SandboxBySource = "sandboxBySource",
+  SandboxProfile = "sandboxProfile",
 }
 
 /**
@@ -45,54 +51,54 @@ export const enum AgentHostSandboxConfigKey {
  * keys when forwarding values via a `RootConfigChanged` action.
  */
 export const enum AgentHostSandboxKey {
-	Enabled = 'enabled',
-	AllowNetwork = 'allowNetwork',
-	AllowLocalNetwork = 'allowLocalNetwork',
-	AllowUnsandboxedCommands = 'allowUnsandboxedCommands',
-	SandboxMcpServers = 'sandboxMcpServers',
-	SandboxLspServers = 'sandboxLspServers',
-	AuthenticateGit = 'authenticateGit',
-	AuthenticateGh = 'authenticateGh',
-	MaskedCredentials = 'credentials',
-	AllowDevToolAccess = 'allowDevToolAccess',
-	AddCurrentWorkingDirectory = 'addCurrentWorkingDirectory',
-	UserConfiguredPaths = 'fileSystem.userConfiguredPaths',
-	LinuxFileSystem = 'fileSystem.linux',
-	MacFileSystem = 'fileSystem.mac',
-	WindowsFileSystem = 'fileSystem.windows',
-	AdvancedRuntime = 'advanced.runtime',
-	AllowedNetworkDomains = 'allowedNetworkDomains',
-	DeniedNetworkDomains = 'deniedNetworkDomains'
+  Enabled = "enabled",
+  AllowNetwork = "allowNetwork",
+  AllowLocalNetwork = "allowLocalNetwork",
+  AllowUnsandboxedCommands = "allowUnsandboxedCommands",
+  SandboxMcpServers = "sandboxMcpServers",
+  SandboxLspServers = "sandboxLspServers",
+  AuthenticateGit = "authenticateGit",
+  AuthenticateGh = "authenticateGh",
+  MaskedCredentials = "credentials",
+  AllowDevToolAccess = "allowDevToolAccess",
+  AddCurrentWorkingDirectory = "addCurrentWorkingDirectory",
+  UserConfiguredPaths = "fileSystem.userConfiguredPaths",
+  LinuxFileSystem = "fileSystem.linux",
+  MacFileSystem = "fileSystem.mac",
+  WindowsFileSystem = "fileSystem.windows",
+  AdvancedRuntime = "advanced.runtime",
+  AllowedNetworkDomains = "allowedNetworkDomains",
+  DeniedNetworkDomains = "deniedNetworkDomains",
 }
 
 /** Shape of the persisted/forwarded `sandbox` object. */
 export type ISandboxConfigValue = Partial<{
-	[AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue;
-	[AgentHostSandboxKey.AllowNetwork]: boolean;
-	[AgentHostSandboxKey.AllowLocalNetwork]: boolean;
-	[AgentHostSandboxKey.AllowUnsandboxedCommands]: boolean;
-	[AgentHostSandboxKey.SandboxMcpServers]: boolean;
-	[AgentHostSandboxKey.SandboxLspServers]: boolean;
-	[AgentHostSandboxKey.AuthenticateGit]: boolean;
-	[AgentHostSandboxKey.AuthenticateGh]: boolean;
-	[AgentHostSandboxKey.MaskedCredentials]: IAgentSandboxMaskedCredentials;
-	[AgentHostSandboxKey.AllowDevToolAccess]: boolean;
-	[AgentHostSandboxKey.AddCurrentWorkingDirectory]: boolean;
-	[AgentHostSandboxKey.UserConfiguredPaths]: IAgentSandboxUserConfiguredPaths;
-	[AgentHostSandboxKey.LinuxFileSystem]: IAgentSandboxFileSystemSetting;
-	[AgentHostSandboxKey.MacFileSystem]: IAgentSandboxFileSystemSetting;
-	[AgentHostSandboxKey.WindowsFileSystem]: IAgentSandboxFileSystemSetting;
-	[AgentHostSandboxKey.AdvancedRuntime]: Record<string, unknown>;
-	[AgentHostSandboxKey.AllowedNetworkDomains]: string[];
-	[AgentHostSandboxKey.DeniedNetworkDomains]: string[];
+  [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue;
+  [AgentHostSandboxKey.AllowNetwork]: boolean;
+  [AgentHostSandboxKey.AllowLocalNetwork]: boolean;
+  [AgentHostSandboxKey.AllowUnsandboxedCommands]: boolean;
+  [AgentHostSandboxKey.SandboxMcpServers]: boolean;
+  [AgentHostSandboxKey.SandboxLspServers]: boolean;
+  [AgentHostSandboxKey.AuthenticateGit]: boolean;
+  [AgentHostSandboxKey.AuthenticateGh]: boolean;
+  [AgentHostSandboxKey.MaskedCredentials]: IAgentSandboxMaskedCredentials;
+  [AgentHostSandboxKey.AllowDevToolAccess]: boolean;
+  [AgentHostSandboxKey.AddCurrentWorkingDirectory]: boolean;
+  [AgentHostSandboxKey.UserConfiguredPaths]: IAgentSandboxUserConfiguredPaths;
+  [AgentHostSandboxKey.LinuxFileSystem]: IAgentSandboxFileSystemSetting;
+  [AgentHostSandboxKey.MacFileSystem]: IAgentSandboxFileSystemSetting;
+  [AgentHostSandboxKey.WindowsFileSystem]: IAgentSandboxFileSystemSetting;
+  [AgentHostSandboxKey.AdvancedRuntime]: Record<string, unknown>;
+  [AgentHostSandboxKey.AllowedNetworkDomains]: string[];
+  [AgentHostSandboxKey.DeniedNetworkDomains]: string[];
 }>;
 
 /** A copy of a client's sandbox profile, assigned to an agent host. */
 export interface ISandboxProfileAssignment {
-	readonly id: string;
-	readonly name: string;
-	readonly sandbox: ISandboxConfigValue;
-	readonly updatedAt?: number;
+  readonly id: string;
+  readonly name: string;
+  readonly sandbox: ISandboxConfigValue;
+  readonly updatedAt?: number;
 }
 
 /**
@@ -100,144 +106,252 @@ export interface ISandboxProfileAssignment {
  * {@link AgentHostSandboxConfigKey.SandboxBySource}.
  */
 export interface ISandboxSourceEntry {
-	/** Effective non-policy settings (user + registered/experiment defaults). Ignored while a host sandbox profile is assigned. */
-	readonly rules?: ISandboxConfigValue;
-	/** Values set by VS Code configuration policy. Applied above personal rules and an assigned host sandbox profile. */
-	readonly policy?: ISandboxConfigValue;
-	/** Host-recorded timestamp (ms since epoch) of the latest change to this entry. */
-	readonly updatedAt?: number;
+  /** Effective non-policy settings (user + registered/experiment defaults). Ignored while a host sandbox profile is assigned. */
+  readonly rules?: ISandboxConfigValue;
+  /** Values set by VS Code configuration policy. Applied above personal rules and an assigned host sandbox profile. */
+  readonly policy?: ISandboxConfigValue;
+  /** Host-recorded timestamp (ms since epoch) of the latest change to this entry. */
+  readonly updatedAt?: number;
 }
 
 /** Protocol schema of one set of sandbox values, shared by the root values and each profile. */
 const sandboxValueSchema: SessionConfigPropertySchema = {
-	type: 'object',
-	title: localize('agentHost.config.sandbox.title', 'Agent Sandbox'),
-	properties: {
-		[AgentHostSandboxKey.Enabled]: {
-			type: 'string',
-			title: localize('agentHost.config.sandbox.enabled.title', 'Sandbox Enabled'),
-			enum: [AgentSandboxEnabledValue.Off, AgentSandboxEnabledValue.On]
-		},
-		[AgentHostSandboxKey.AllowNetwork]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.allowNetwork.title', 'Allow Network')
-		},
-		[AgentHostSandboxKey.AllowLocalNetwork]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.allowLocalNetwork.title', 'Allow Local Network')
-		},
-		[AgentHostSandboxKey.AllowUnsandboxedCommands]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.allowUnsandboxedCommands.title', 'Allow Unsandboxed Commands')
-		},
-		[AgentHostSandboxKey.SandboxMcpServers]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.sandboxMcpServers.title', 'Sandbox MCP Servers')
-		},
-		[AgentHostSandboxKey.SandboxLspServers]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.sandboxLspServers.title', 'Sandbox LSP Servers')
-		},
-		[AgentHostSandboxKey.AuthenticateGit]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.authenticateGit.title', 'Authenticate git')
-		},
-		[AgentHostSandboxKey.AuthenticateGh]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.authenticateGh.title', 'Authenticate gh')
-		},
-		[AgentHostSandboxKey.MaskedCredentials]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.maskedEnvironmentVariables.title', 'Masked environment variables'),
-			properties: {
-				envVars: {
-					type: 'object',
-					title: localize('agentHost.config.sandbox.credentials.envVars.title', 'Environment Variables'),
-					description: localize(
-						'agentHost.config.sandbox.credentials.envVars.description',
-						'Maps environment variable names to objects with an injectHosts array of HTTPS destinations. Destination patterns are validated by the runtime.'
-					),
-					additionalProperties: {
-						type: 'object',
-						title: localize('agentHost.config.sandbox.credentials.envVars.entry.title', 'Environment Variable'),
-						properties: {
-							injectHosts: {
-								type: 'array',
-								title: localize('agentHost.config.sandbox.credentials.injectHosts.title', 'Injection Hosts'),
-								items: { type: 'string', title: localize('agentHost.config.sandbox.credentials.injectHosts.item.title', 'Host') }
-							}
-						},
-						required: ['injectHosts']
-					}
-				}
-			}
-		},
-		[AgentHostSandboxKey.AllowDevToolAccess]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.allowDevToolAccess.title', 'Allow Dev Tool Access')
-		},
-		[AgentHostSandboxKey.AddCurrentWorkingDirectory]: {
-			type: 'boolean',
-			title: localize('agentHost.config.sandbox.addCurrentWorkingDirectory.title', 'Add Current Working Directory')
-		},
-		[AgentHostSandboxKey.LinuxFileSystem]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.linuxFileSystem.title', 'Linux Sandbox Filesystem')
-		},
-		[AgentHostSandboxKey.UserConfiguredPaths]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.userConfiguredPaths.title', 'User-Configured Paths'),
-			properties: {
-				readwritePaths: {
-					type: 'array',
-					title: localize('agentHost.config.sandbox.readwritePaths.title', 'Read/Write'),
-					items: { type: 'string', title: localize('agentHost.config.sandbox.path.title', 'Path') }
-				},
-				readonlyPaths: {
-					type: 'array',
-					title: localize('agentHost.config.sandbox.readonlyPaths.title', 'Read-Only'),
-					items: { type: 'string', title: localize('agentHost.config.sandbox.path.title', 'Path') }
-				},
-				deniedPaths: {
-					type: 'array',
-					title: localize('agentHost.config.sandbox.deniedPaths.title', 'Denied'),
-					items: { type: 'string', title: localize('agentHost.config.sandbox.path.title', 'Path') }
-				}
-			}
-		},
-		[AgentHostSandboxKey.MacFileSystem]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.macFileSystem.title', 'macOS Sandbox Filesystem')
-		},
-		[AgentHostSandboxKey.WindowsFileSystem]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.windowsFileSystem.title', 'Windows Sandbox Filesystem')
-		},
-		[AgentHostSandboxKey.AdvancedRuntime]: {
-			type: 'object',
-			title: localize('agentHost.config.sandbox.advancedRuntime.title', 'Advanced Sandbox Runtime')
-		},
-		[AgentHostSandboxKey.AllowedNetworkDomains]: {
-			type: 'array',
-			title: localize('agentHost.config.sandbox.allowedDomains.title', 'Allowed Network Domains'),
-			items: { type: 'string', title: localize('agentHost.config.sandbox.allowedDomains.item.title', 'Domain') }
-		},
-		[AgentHostSandboxKey.DeniedNetworkDomains]: {
-			type: 'array',
-			title: localize('agentHost.config.sandbox.deniedDomains.title', 'Denied Network Domains'),
-			items: { type: 'string', title: localize('agentHost.config.sandbox.deniedDomains.item.title', 'Domain') }
-		}
-	}
+  type: "object",
+  title: localize("agentHost.config.sandbox.title", "Agent Sandbox"),
+  properties: {
+    [AgentHostSandboxKey.Enabled]: {
+      type: "string",
+      title: localize(
+        "agentHost.config.sandbox.enabled.title",
+        "Sandbox Enabled",
+      ),
+      enum: [AgentSandboxEnabledValue.Off, AgentSandboxEnabledValue.On],
+    },
+    [AgentHostSandboxKey.AllowNetwork]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.allowNetwork.title",
+        "Allow Network",
+      ),
+    },
+    [AgentHostSandboxKey.AllowLocalNetwork]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.allowLocalNetwork.title",
+        "Allow Local Network",
+      ),
+    },
+    [AgentHostSandboxKey.AllowUnsandboxedCommands]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.allowUnsandboxedCommands.title",
+        "Allow Unsandboxed Commands",
+      ),
+    },
+    [AgentHostSandboxKey.SandboxMcpServers]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.sandboxMcpServers.title",
+        "Sandbox MCP Servers",
+      ),
+    },
+    [AgentHostSandboxKey.SandboxLspServers]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.sandboxLspServers.title",
+        "Sandbox LSP Servers",
+      ),
+    },
+    [AgentHostSandboxKey.AuthenticateGit]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.authenticateGit.title",
+        "Authenticate git",
+      ),
+    },
+    [AgentHostSandboxKey.AuthenticateGh]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.authenticateGh.title",
+        "Authenticate gh",
+      ),
+    },
+    [AgentHostSandboxKey.MaskedCredentials]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.maskedEnvironmentVariables.title",
+        "Masked environment variables",
+      ),
+      properties: {
+        envVars: {
+          type: "object",
+          title: localize(
+            "agentHost.config.sandbox.credentials.envVars.title",
+            "Environment Variables",
+          ),
+          description: localize(
+            "agentHost.config.sandbox.credentials.envVars.description",
+            "Maps environment variable names to objects with an injectHosts array of HTTPS destinations. Destination patterns are validated by the runtime.",
+          ),
+          additionalProperties: {
+            type: "object",
+            title: localize(
+              "agentHost.config.sandbox.credentials.envVars.entry.title",
+              "Environment Variable",
+            ),
+            properties: {
+              injectHosts: {
+                type: "array",
+                title: localize(
+                  "agentHost.config.sandbox.credentials.injectHosts.title",
+                  "Injection Hosts",
+                ),
+                items: {
+                  type: "string",
+                  title: localize(
+                    "agentHost.config.sandbox.credentials.injectHosts.item.title",
+                    "Host",
+                  ),
+                },
+              },
+            },
+            required: ["injectHosts"],
+          },
+        },
+      },
+    },
+    [AgentHostSandboxKey.AllowDevToolAccess]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.allowDevToolAccess.title",
+        "Allow Dev Tool Access",
+      ),
+    },
+    [AgentHostSandboxKey.AddCurrentWorkingDirectory]: {
+      type: "boolean",
+      title: localize(
+        "agentHost.config.sandbox.addCurrentWorkingDirectory.title",
+        "Add Current Working Directory",
+      ),
+    },
+    [AgentHostSandboxKey.LinuxFileSystem]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.linuxFileSystem.title",
+        "Linux Sandbox Filesystem",
+      ),
+    },
+    [AgentHostSandboxKey.UserConfiguredPaths]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.userConfiguredPaths.title",
+        "User-Configured Paths",
+      ),
+      properties: {
+        readwritePaths: {
+          type: "array",
+          title: localize(
+            "agentHost.config.sandbox.readwritePaths.title",
+            "Read/Write",
+          ),
+          items: {
+            type: "string",
+            title: localize("agentHost.config.sandbox.path.title", "Path"),
+          },
+        },
+        readonlyPaths: {
+          type: "array",
+          title: localize(
+            "agentHost.config.sandbox.readonlyPaths.title",
+            "Read-Only",
+          ),
+          items: {
+            type: "string",
+            title: localize("agentHost.config.sandbox.path.title", "Path"),
+          },
+        },
+        deniedPaths: {
+          type: "array",
+          title: localize(
+            "agentHost.config.sandbox.deniedPaths.title",
+            "Denied",
+          ),
+          items: {
+            type: "string",
+            title: localize("agentHost.config.sandbox.path.title", "Path"),
+          },
+        },
+      },
+    },
+    [AgentHostSandboxKey.MacFileSystem]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.macFileSystem.title",
+        "macOS Sandbox Filesystem",
+      ),
+    },
+    [AgentHostSandboxKey.WindowsFileSystem]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.windowsFileSystem.title",
+        "Windows Sandbox Filesystem",
+      ),
+    },
+    [AgentHostSandboxKey.AdvancedRuntime]: {
+      type: "object",
+      title: localize(
+        "agentHost.config.sandbox.advancedRuntime.title",
+        "Advanced Sandbox Runtime",
+      ),
+    },
+    [AgentHostSandboxKey.AllowedNetworkDomains]: {
+      type: "array",
+      title: localize(
+        "agentHost.config.sandbox.allowedDomains.title",
+        "Allowed Network Domains",
+      ),
+      items: {
+        type: "string",
+        title: localize(
+          "agentHost.config.sandbox.allowedDomains.item.title",
+          "Domain",
+        ),
+      },
+    },
+    [AgentHostSandboxKey.DeniedNetworkDomains]: {
+      type: "array",
+      title: localize(
+        "agentHost.config.sandbox.deniedDomains.title",
+        "Denied Network Domains",
+      ),
+      items: {
+        type: "string",
+        title: localize(
+          "agentHost.config.sandbox.deniedDomains.item.title",
+          "Domain",
+        ),
+      },
+    },
+  },
 };
 
 const sandboxSourceEntrySchema: SessionConfigPropertySchema = {
-	type: 'object',
-	title: localize('agentHost.config.sandboxSourceEntry.title', 'Profile Sandbox Settings'),
-	properties: {
-		rules: sandboxValueSchema,
-		policy: sandboxValueSchema,
-		updatedAt: { type: 'number', title: localize('agentHost.config.sandboxSourceEntry.updatedAt.title', 'Updated At') }
-	}
+  type: "object",
+  title: localize(
+    "agentHost.config.sandboxSourceEntry.title",
+    "Profile Sandbox Settings",
+  ),
+  properties: {
+    rules: sandboxValueSchema,
+    policy: sandboxValueSchema,
+    updatedAt: {
+      type: "number",
+      title: localize(
+        "agentHost.config.sandboxSourceEntry.updatedAt.title",
+        "Updated At",
+      ),
+    },
+  },
 };
 
 /**
@@ -252,64 +366,103 @@ const sandboxSourceEntrySchema: SessionConfigPropertySchema = {
  * See {@link resolveRootSandboxConfig} and {@link resolveChatBaseSandboxConfig}.
  */
 export const sandboxConfigSchema = createSchema({
-	[AgentHostSandboxConfigKey.Sandbox]: schemaProperty<ISandboxConfigValue>(sandboxValueSchema),
-	// Keyed by opaque client profile source ID. Host merges incoming keys atomically so windows never overwrite each other.
-	[AgentHostSandboxConfigKey.SandboxBySource]: schemaProperty<Readonly<Record<string, ISandboxSourceEntry>>>({
-		type: 'object',
-		title: localize('agentHost.config.sandboxBySource.title', 'Agent Sandbox by Profile'),
-		additionalProperties: sandboxSourceEntrySchema
-	}),
-	// No property is required: `{}` is how a client clears the assignment, because root config changes cannot remove keys.
-	[AgentHostSandboxConfigKey.SandboxProfile]: schemaProperty<Partial<ISandboxProfileAssignment>>({
-		type: 'object',
-		title: localize('agentHost.config.sandboxProfile.title', 'Sandbox Profile'),
-		properties: {
-			id: { type: 'string', title: localize('agentHost.config.sandboxProfile.id.title', 'ID') },
-			name: { type: 'string', title: localize('agentHost.config.sandboxProfile.name.title', 'Name') },
-			sandbox: sandboxValueSchema,
-			updatedAt: { type: 'number', title: localize('agentHost.config.sandboxProfile.updatedAt.title', 'Updated At') }
-		}
-	})
+  [AgentHostSandboxConfigKey.Sandbox]:
+    schemaProperty<ISandboxConfigValue>(sandboxValueSchema),
+  // Keyed by opaque client profile source ID. Host merges incoming keys atomically so windows never overwrite each other.
+  [AgentHostSandboxConfigKey.SandboxBySource]: schemaProperty<
+    Readonly<Record<string, ISandboxSourceEntry>>
+  >({
+    type: "object",
+    title: localize(
+      "agentHost.config.sandboxBySource.title",
+      "Agent Sandbox by Profile",
+    ),
+    additionalProperties: sandboxSourceEntrySchema,
+  }),
+  // No property is required: `{}` is how a client clears the assignment, because root config changes cannot remove keys.
+  [AgentHostSandboxConfigKey.SandboxProfile]: schemaProperty<
+    Partial<ISandboxProfileAssignment>
+  >({
+    type: "object",
+    title: localize("agentHost.config.sandboxProfile.title", "Sandbox Profile"),
+    properties: {
+      id: {
+        type: "string",
+        title: localize("agentHost.config.sandboxProfile.id.title", "ID"),
+      },
+      name: {
+        type: "string",
+        title: localize("agentHost.config.sandboxProfile.name.title", "Name"),
+      },
+      sandbox: sandboxValueSchema,
+      updatedAt: {
+        type: "number",
+        title: localize(
+          "agentHost.config.sandboxProfile.updatedAt.title",
+          "Updated At",
+        ),
+      },
+    },
+  }),
 });
 
 /** Matches product defaults when a chat's sandbox source is missing or omits a key. */
 export const defaultAgentHostSandbox: ISandboxConfigValue = {
-	enabled: AgentSandboxEnabledValue.Off,
-	allowNetwork: true,
-	allowLocalNetwork: true,
-	allowUnsandboxedCommands: true,
-	sandboxMcpServers: true,
-	sandboxLspServers: true,
-	authenticateGit: true,
-	authenticateGh: true,
-	allowDevToolAccess: true
+  enabled: AgentSandboxEnabledValue.Off,
+  allowNetwork: true,
+  allowLocalNetwork: true,
+  allowUnsandboxedCommands: true,
+  sandboxMcpServers: true,
+  sandboxLspServers: true,
+  authenticateGit: true,
+  authenticateGh: true,
+  allowDevToolAccess: true,
 };
 
 /** Returns the assignment when it is complete; `{}` and partial values mean no profile. */
-export function getSandboxProfileAssignment(value: Partial<ISandboxProfileAssignment> | undefined): ISandboxProfileAssignment | undefined {
-	return value?.id && typeof value.name === 'string' && value.sandbox
-		? { id: value.id, name: value.name, sandbox: value.sandbox, ...(typeof value.updatedAt === 'number' ? { updatedAt: value.updatedAt } : undefined) }
-		: undefined;
+export function getSandboxProfileAssignment(
+  value: Partial<ISandboxProfileAssignment> | undefined,
+): ISandboxProfileAssignment | undefined {
+  return value?.id && typeof value.name === "string" && value.sandbox
+    ? {
+        id: value.id,
+        name: value.name,
+        sandbox: value.sandbox,
+        ...(typeof value.updatedAt === "number"
+          ? { updatedAt: value.updatedAt }
+          : undefined),
+      }
+    : undefined;
 }
 
 /** Overlay only the rules supplied; nested filesystem and credential objects merge field by field. */
-export function mergeSandboxConfig(base: ISandboxConfigValue | undefined, overlay: ISandboxConfigValue): ISandboxConfigValue {
-	const result = { ...base, ...overlay };
-	for (const key of [AgentHostSandboxKey.LinuxFileSystem, AgentHostSandboxKey.MacFileSystem, AgentHostSandboxKey.WindowsFileSystem] as const) {
-		if (base?.[key] && overlay[key]) {
-			result[key] = { ...base[key], ...overlay[key] };
-		}
-	}
-	if (base?.[AgentHostSandboxKey.UserConfiguredPaths] && overlay[AgentHostSandboxKey.UserConfiguredPaths]) {
-		result[AgentHostSandboxKey.UserConfiguredPaths] = {
-			...base[AgentHostSandboxKey.UserConfiguredPaths],
-			...overlay[AgentHostSandboxKey.UserConfiguredPaths]
-		};
-	}
-	if (base?.credentials && overlay.credentials) {
-		result.credentials = { ...base.credentials, ...overlay.credentials };
-	}
-	return result;
+export function mergeSandboxConfig(
+  base: ISandboxConfigValue | undefined,
+  overlay: ISandboxConfigValue,
+): ISandboxConfigValue {
+  const result = { ...base, ...overlay };
+  for (const key of [
+    AgentHostSandboxKey.LinuxFileSystem,
+    AgentHostSandboxKey.MacFileSystem,
+    AgentHostSandboxKey.WindowsFileSystem,
+  ] as const) {
+    if (base?.[key] && overlay[key]) {
+      result[key] = { ...base[key], ...overlay[key] };
+    }
+  }
+  if (
+    base?.[AgentHostSandboxKey.UserConfiguredPaths] &&
+    overlay[AgentHostSandboxKey.UserConfiguredPaths]
+  ) {
+    result[AgentHostSandboxKey.UserConfiguredPaths] = {
+      ...base[AgentHostSandboxKey.UserConfiguredPaths],
+      ...overlay[AgentHostSandboxKey.UserConfiguredPaths],
+    };
+  }
+  if (base?.credentials && overlay.credentials) {
+    result.credentials = { ...base.credentials, ...overlay.credentials };
+  }
+  return result;
 }
 
 /**
@@ -318,34 +471,44 @@ export function mergeSandboxConfig(base: ISandboxConfigValue | undefined, overla
  * with the assigned profile's values on top.
  */
 export function resolveRootSandboxConfig(
-	sandbox: ISandboxConfigValue | undefined,
-	assignment: Partial<ISandboxProfileAssignment> | undefined
+  sandbox: ISandboxConfigValue | undefined,
+  assignment: Partial<ISandboxProfileAssignment> | undefined,
 ): ISandboxConfigValue | undefined {
-	const profile = getSandboxProfileAssignment(assignment);
-	return profile ? mergeSandboxConfig(sandbox, profile.sandbox) : sandbox;
+  const profile = getSandboxProfileAssignment(assignment);
+  return profile ? mergeSandboxConfig(sandbox, profile.sandbox) : sandbox;
 }
 
 function isValidSandboxValueKeys(value: ISandboxConfigValue): boolean {
-	const knownProps = sandboxValueSchema.properties!;
-	return (
-		Object.keys(value).every(key => Object.hasOwn(knownProps, key)) &&
-		(!value.credentials ||
-			(Object.keys(value.credentials).every(key => key === 'envVars') &&
-				Object.values(value.credentials.envVars ?? {}).every(entry => Object.keys(entry).every(key => key === 'injectHosts'))))
-	);
+  const knownProps = sandboxValueSchema.properties!;
+  return (
+    Object.keys(value).every((key) => Object.hasOwn(knownProps, key)) &&
+    (!value.credentials ||
+      (Object.keys(value.credentials).every((key) => key === "envVars") &&
+        Object.values(value.credentials.envVars ?? {}).every((entry) =>
+          Object.keys(entry).every((key) => key === "injectHosts"),
+        )))
+  );
 }
 
 function isValidSandboxSourceEntry(entry: ISandboxSourceEntry): boolean {
-	return (
-		Object.keys(entry).every(key => key === 'rules' || key === 'policy' || key === 'updatedAt') &&
-		(!entry.rules || isValidSandboxValueKeys(entry.rules)) &&
-		(!entry.policy || isValidSandboxValueKeys(entry.policy))
-	);
+  return (
+    Object.keys(entry).every(
+      (key) => key === "rules" || key === "policy" || key === "updatedAt",
+    ) &&
+    (!entry.rules || isValidSandboxValueKeys(entry.rules)) &&
+    (!entry.policy || isValidSandboxValueKeys(entry.policy))
+  );
 }
 
 /** Compares two source entries by their semantic content (`rules` and `policy`), ignoring `updatedAt`. */
-export function equalsSandboxSourceEntry(a: ISandboxSourceEntry | undefined, b: ISandboxSourceEntry | undefined): boolean {
-	return equals(a?.rules ?? {}, b?.rules ?? {}) && equals(a?.policy ?? {}, b?.policy ?? {});
+export function equalsSandboxSourceEntry(
+  a: ISandboxSourceEntry | undefined,
+  b: ISandboxSourceEntry | undefined,
+): boolean {
+  return (
+    equals(a?.rules ?? {}, b?.rules ?? {}) &&
+    equals(a?.policy ?? {}, b?.policy ?? {})
+  );
 }
 
 /**
@@ -355,51 +518,72 @@ export function equalsSandboxSourceEntry(a: ISandboxSourceEntry | undefined, b: 
  * `updatedAt` so the state manager treats redundant pushes as no-ops.
  */
 export function mergeSandboxBySourceUpdate(
-	currentValues: Readonly<Record<string, unknown>> | undefined,
-	action: IRootConfigChangedAction,
-	now: () => number = () => Date.now()
+  currentValues: Readonly<Record<string, unknown>> | undefined,
+  action: IRootConfigChangedAction,
+  now: () => number = () => Date.now(),
 ): IRootConfigChangedAction {
-	if (action.replace || !Object.hasOwn(action.config, AgentHostSandboxConfigKey.SandboxBySource)) {
-		return action;
-	}
-	const incoming = action.config[AgentHostSandboxConfigKey.SandboxBySource];
-	sandboxConfigSchema.values({ [AgentHostSandboxConfigKey.SandboxBySource]: incoming as Readonly<Record<string, ISandboxSourceEntry>> });
-	const incomingMap = incoming as Readonly<Record<string, ISandboxSourceEntry>>;
-	for (const [sourceId, entry] of Object.entries(incomingMap)) {
-		if (!sourceId.trim() || !isValidSandboxSourceEntry(entry)) {
-			throw new ProtocolError(JsonRpcErrorCodes.InvalidParams, `Invalid sandboxBySource entry '${sourceId}'.`);
-		}
-	}
-	const existingRaw = currentValues?.[AgentHostSandboxConfigKey.SandboxBySource];
-	const existingMap: Readonly<Record<string, ISandboxSourceEntry>> = sandboxConfigSchema.validate(AgentHostSandboxConfigKey.SandboxBySource, existingRaw)
-		? existingRaw
-		: {};
-	const merged: Record<string, ISandboxSourceEntry> = { ...existingMap };
-	for (const [sourceId, entry] of Object.entries(incomingMap)) {
-		const previous = existingMap[sourceId];
-		if (previous && equalsSandboxSourceEntry(previous, entry)) {
-			merged[sourceId] = previous;
-		} else {
-			merged[sourceId] = {
-				...(entry.rules && Object.keys(entry.rules).length ? { rules: entry.rules } : {}),
-				...(entry.policy && Object.keys(entry.policy).length ? { policy: entry.policy } : {}),
-				updatedAt: now()
-			};
-		}
-	}
-	return {
-		...action,
-		config: {
-			...action.config,
-			[AgentHostSandboxConfigKey.SandboxBySource]: merged
-		}
-	};
+  if (
+    action.replace ||
+    !Object.hasOwn(action.config, AgentHostSandboxConfigKey.SandboxBySource)
+  ) {
+    return action;
+  }
+  const incoming = action.config[AgentHostSandboxConfigKey.SandboxBySource];
+  sandboxConfigSchema.values({
+    [AgentHostSandboxConfigKey.SandboxBySource]: incoming as Readonly<
+      Record<string, ISandboxSourceEntry>
+    >,
+  });
+  const incomingMap = incoming as Readonly<Record<string, ISandboxSourceEntry>>;
+  for (const [sourceId, entry] of Object.entries(incomingMap)) {
+    if (!sourceId.trim() || !isValidSandboxSourceEntry(entry)) {
+      throw new ProtocolError(
+        JsonRpcErrorCodes.InvalidParams,
+        `Invalid sandboxBySource entry '${sourceId}'.`,
+      );
+    }
+  }
+  const existingRaw =
+    currentValues?.[AgentHostSandboxConfigKey.SandboxBySource];
+  const existingMap: Readonly<Record<string, ISandboxSourceEntry>> =
+    sandboxConfigSchema.validate(
+      AgentHostSandboxConfigKey.SandboxBySource,
+      existingRaw,
+    )
+      ? existingRaw
+      : {};
+  const merged: Record<string, ISandboxSourceEntry> = { ...existingMap };
+  for (const [sourceId, entry] of Object.entries(incomingMap)) {
+    const previous = existingMap[sourceId];
+    if (previous && equalsSandboxSourceEntry(previous, entry)) {
+      merged[sourceId] = previous;
+    } else {
+      merged[sourceId] = {
+        ...(entry.rules && Object.keys(entry.rules).length
+          ? { rules: entry.rules }
+          : {}),
+        ...(entry.policy && Object.keys(entry.policy).length
+          ? { policy: entry.policy }
+          : {}),
+        updatedAt: now(),
+      };
+    }
+  }
+  return {
+    ...action,
+    config: {
+      ...action.config,
+      [AgentHostSandboxConfigKey.SandboxBySource]: merged,
+    },
+  };
 }
 
 /** Reads the opaque {@link SessionConfigKey.SandboxSource} identifier from a chat's config values, if present. */
-export function readChatSandboxSource(chatValues: Readonly<Record<string, unknown>> | undefined): string | undefined {
-	const value = chatValues?.[SessionConfigKey.SandboxSource];
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+export function readChatSandboxSource(
+  chatValues: Readonly<Record<string, unknown>> | undefined,
+): string | undefined {
+  const value = chatValues?.[SessionConfigKey.SandboxSource];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 /**
@@ -416,31 +600,46 @@ export function readChatSandboxSource(chatValues: Readonly<Record<string, unknow
  * older client) uses legacy `root.sandbox` with `sandboxProfile` on top.
  */
 export function resolveChatBaseSandboxConfig(
-	rootValues: Readonly<Record<string, unknown>> | undefined,
-	chatValues: Readonly<Record<string, unknown>> | undefined
+  rootValues: Readonly<Record<string, unknown>> | undefined,
+  chatValues: Readonly<Record<string, unknown>> | undefined,
 ): ISandboxConfigValue | undefined {
-	const rawProfile = rootValues?.[AgentHostSandboxConfigKey.SandboxProfile];
-	const assignment = sandboxConfigSchema.validate(AgentHostSandboxConfigKey.SandboxProfile, rawProfile) ? rawProfile : undefined;
-	const source = readChatSandboxSource(chatValues);
-	if (!source) {
-		const rawLegacy = rootValues?.[AgentHostSandboxConfigKey.Sandbox];
-		const legacy = sandboxConfigSchema.validate(AgentHostSandboxConfigKey.Sandbox, rawLegacy) ? rawLegacy : undefined;
-		return resolveRootSandboxConfig(legacy, assignment);
-	}
-	const rawBySource = rootValues?.[AgentHostSandboxConfigKey.SandboxBySource];
-	const bySource = sandboxConfigSchema.validate(AgentHostSandboxConfigKey.SandboxBySource, rawBySource) ? rawBySource : undefined;
-	const entry = bySource?.[source];
-	const profile = getSandboxProfileAssignment(assignment);
-	let resolved: ISandboxConfigValue = defaultAgentHostSandbox;
-	if (profile) {
-		resolved = mergeSandboxConfig(resolved, profile.sandbox);
-	} else if (entry?.rules) {
-		resolved = mergeSandboxConfig(resolved, entry.rules);
-	}
-	if (entry?.policy) {
-		resolved = mergeSandboxConfig(resolved, entry.policy);
-	}
-	return resolved;
+  const rawProfile = rootValues?.[AgentHostSandboxConfigKey.SandboxProfile];
+  const assignment = sandboxConfigSchema.validate(
+    AgentHostSandboxConfigKey.SandboxProfile,
+    rawProfile,
+  )
+    ? rawProfile
+    : undefined;
+  const source = readChatSandboxSource(chatValues);
+  if (!source) {
+    const rawLegacy = rootValues?.[AgentHostSandboxConfigKey.Sandbox];
+    const legacy = sandboxConfigSchema.validate(
+      AgentHostSandboxConfigKey.Sandbox,
+      rawLegacy,
+    )
+      ? rawLegacy
+      : undefined;
+    return resolveRootSandboxConfig(legacy, assignment);
+  }
+  const rawBySource = rootValues?.[AgentHostSandboxConfigKey.SandboxBySource];
+  const bySource = sandboxConfigSchema.validate(
+    AgentHostSandboxConfigKey.SandboxBySource,
+    rawBySource,
+  )
+    ? rawBySource
+    : undefined;
+  const entry = bySource?.[source];
+  const profile = getSandboxProfileAssignment(assignment);
+  let resolved: ISandboxConfigValue = defaultAgentHostSandbox;
+  if (profile) {
+    resolved = mergeSandboxConfig(resolved, profile.sandbox);
+  } else if (entry?.rules) {
+    resolved = mergeSandboxConfig(resolved, entry.rules);
+  }
+  if (entry?.policy) {
+    resolved = mergeSandboxConfig(resolved, entry.policy);
+  }
+  return resolved;
 }
 
 /**
@@ -449,14 +648,24 @@ export function resolveChatBaseSandboxConfig(
  * root configuration is not yet available.
  */
 export function isChatDefaultSandboxEnabled(
-	rootConfig: { readonly schema: SessionConfigSchema; readonly values: Readonly<Record<string, unknown>> } | undefined,
-	chatValues: Readonly<Record<string, unknown>> | undefined
+  rootConfig:
+    | {
+        readonly schema: SessionConfigSchema;
+        readonly values: Readonly<Record<string, unknown>>;
+      }
+    | undefined,
+  chatValues: Readonly<Record<string, unknown>> | undefined,
 ): boolean | undefined {
-	if (!rootConfig) {
-		return undefined;
-	}
-	const enabled = resolveChatBaseSandboxConfig(rootConfig.values, chatValues)?.enabled;
-	return enabled !== undefined ? enabled === AgentSandboxEnabledValue.On : undefined;
+  if (!rootConfig) {
+    return undefined;
+  }
+  const enabled = resolveChatBaseSandboxConfig(
+    rootConfig.values,
+    chatValues,
+  )?.enabled;
+  return enabled !== undefined
+    ? enabled === AgentSandboxEnabledValue.On
+    : undefined;
 }
 
 /**
@@ -466,20 +675,36 @@ export function isChatDefaultSandboxEnabled(
  * Legacy per-OS filesystem settings remain mapped for the terminal engine,
  * but are not a fallback for Copilot's user-configured paths.
  */
-export const sandboxSettingIdToAgentHostKey: Readonly<Record<string, AgentHostSandboxKey>> = {
-	[AgentSandboxSettingId.AgentSandboxEnabled]: AgentHostSandboxKey.Enabled,
-	[AgentSandboxSettingId.AgentSandboxAllowNetwork]: AgentHostSandboxKey.AllowNetwork,
-	[AgentSandboxSettingId.AgentSandboxAllowLocalNetwork]: AgentHostSandboxKey.AllowLocalNetwork,
-	[AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands]: AgentHostSandboxKey.AllowUnsandboxedCommands,
-	[AgentSandboxSettingId.AgentSandboxMcpServers]: AgentHostSandboxKey.SandboxMcpServers,
-	[AgentSandboxSettingId.AgentSandboxLspServers]: AgentHostSandboxKey.SandboxLspServers,
-	[AgentSandboxSettingId.AgentSandboxAuthenticateGit]: AgentHostSandboxKey.AuthenticateGit,
-	[AgentSandboxSettingId.AgentSandboxAuthenticateGh]: AgentHostSandboxKey.AuthenticateGh,
-	[AgentSandboxSettingId.AgentSandboxAllowDevToolAccess]: AgentHostSandboxKey.AllowDevToolAccess,
-	[AgentSandboxSettingId.AgentSandboxUserConfiguredPaths]: AgentHostSandboxKey.UserConfiguredPaths,
-	[AgentSandboxSettingId.AgentSandboxLinuxFileSystem]: AgentHostSandboxKey.LinuxFileSystem,
-	[AgentSandboxSettingId.AgentSandboxMacFileSystem]: AgentHostSandboxKey.MacFileSystem,
-	[AgentSandboxSettingId.AgentSandboxAdvancedRuntime]: AgentHostSandboxKey.AdvancedRuntime,
-	[AgentNetworkDomainSettingId.AllowedNetworkDomains]: AgentHostSandboxKey.AllowedNetworkDomains,
-	[AgentNetworkDomainSettingId.DeniedNetworkDomains]: AgentHostSandboxKey.DeniedNetworkDomains
+export const sandboxSettingIdToAgentHostKey: Readonly<
+  Record<string, AgentHostSandboxKey>
+> = {
+  [AgentSandboxSettingId.AgentSandboxEnabled]: AgentHostSandboxKey.Enabled,
+  [AgentSandboxSettingId.AgentSandboxAllowNetwork]:
+    AgentHostSandboxKey.AllowNetwork,
+  [AgentSandboxSettingId.AgentSandboxAllowLocalNetwork]:
+    AgentHostSandboxKey.AllowLocalNetwork,
+  [AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands]:
+    AgentHostSandboxKey.AllowUnsandboxedCommands,
+  [AgentSandboxSettingId.AgentSandboxMcpServers]:
+    AgentHostSandboxKey.SandboxMcpServers,
+  [AgentSandboxSettingId.AgentSandboxLspServers]:
+    AgentHostSandboxKey.SandboxLspServers,
+  [AgentSandboxSettingId.AgentSandboxAuthenticateGit]:
+    AgentHostSandboxKey.AuthenticateGit,
+  [AgentSandboxSettingId.AgentSandboxAuthenticateGh]:
+    AgentHostSandboxKey.AuthenticateGh,
+  [AgentSandboxSettingId.AgentSandboxAllowDevToolAccess]:
+    AgentHostSandboxKey.AllowDevToolAccess,
+  [AgentSandboxSettingId.AgentSandboxUserConfiguredPaths]:
+    AgentHostSandboxKey.UserConfiguredPaths,
+  [AgentSandboxSettingId.AgentSandboxLinuxFileSystem]:
+    AgentHostSandboxKey.LinuxFileSystem,
+  [AgentSandboxSettingId.AgentSandboxMacFileSystem]:
+    AgentHostSandboxKey.MacFileSystem,
+  [AgentSandboxSettingId.AgentSandboxAdvancedRuntime]:
+    AgentHostSandboxKey.AdvancedRuntime,
+  [AgentNetworkDomainSettingId.AllowedNetworkDomains]:
+    AgentHostSandboxKey.AllowedNetworkDomains,
+  [AgentNetworkDomainSettingId.DeniedNetworkDomains]:
+    AgentHostSandboxKey.DeniedNetworkDomains,
 };

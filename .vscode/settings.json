@@ -16,7 +16,6 @@
 	"azureMcp.readOnly": true,
 
 	// Editor
-	"editor.insertSpaces": false,
 	"editor.occurrencesHighlightDelay": 0,
 	"files.trimTrailingWhitespace": true,
 	"files.insertFinalNewline": true,

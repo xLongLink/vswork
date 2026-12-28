@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Iterable } from '@vswork/core/common/iterator.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
-import { IWebviewService } from './webview.js';
-import { WebviewElement } from './webviewElement.js';
+import { Iterable } from "@vswork/core/common/iterator.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { IWorkbenchContribution } from "../../../common/contributions.js";
+import { IUnattendedRestartService } from "../../../services/lifecycle/common/unattendedRestart.js";
+import { IWebviewService } from "./webview.js";
+import { WebviewElement } from "./webviewElement.js";
 
 /**
  * Blocks an unattended restart while a webview that retains its context is loaded, for example
@@ -16,22 +16,32 @@ import { WebviewElement } from './webviewElement.js';
  * state can't be saved and restored. Custom text editors instead restore their document through
  * the text file service, including backups of unsaved changes. Elements are only created once shown.
  */
-export class WebviewUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-	static readonly ID = 'workbench.contrib.webviewUnattendedRestartParticipant';
+export class WebviewUnattendedRestartParticipant
+  extends Disposable
+  implements IWorkbenchContribution
+{
+  static readonly ID = "workbench.contrib.webviewUnattendedRestartParticipant";
 
-	constructor(@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService, @IWebviewService webviewService: IWebviewService) {
-		super();
+  constructor(
+    @IUnattendedRestartService
+    unattendedRestartService: IUnattendedRestartService,
+    @IWebviewService webviewService: IWebviewService,
+  ) {
+    super();
 
-		this._register(
-			unattendedRestartService.registerParticipant({
-				check: () =>
-					Iterable.some(
-						webviewService.webviews,
-						webview => webview instanceof WebviewElement && !!webview.options.retainContextWhenHidden && !webview.options.canRestoreOnRestart
-					)
-						? 'webview.retainedContext'
-						: undefined
-			})
-		);
-	}
+    this._register(
+      unattendedRestartService.registerParticipant({
+        check: () =>
+          Iterable.some(
+            webviewService.webviews,
+            (webview) =>
+              webview instanceof WebviewElement &&
+              !!webview.options.retainContextWhenHidden &&
+              !webview.options.canRestoreOnRestart,
+          )
+            ? "webview.retainedContext"
+            : undefined,
+      }),
+    );
+  }
 }

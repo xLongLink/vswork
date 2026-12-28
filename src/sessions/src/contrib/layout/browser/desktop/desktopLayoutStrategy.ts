@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '@vswork/core/common/event.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { IObservable, IReader } from '@vswork/core/common/observable.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
-import { DesktopOwnerCompositionStore } from './desktopOwnerCompositionStore.js';
-import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPane.js';
+import { Event } from "@vswork/core/common/event.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { IObservable, IReader } from "@vswork/core/common/observable.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { ISession } from "@vswork/workbench/services/sessions/common/session.js";
+import { DesktopOwnerCompositionStore } from "./desktopOwnerCompositionStore.js";
+import { IShownChat } from "@vswork/workbench/services/sessions/common/sessionPane.js";
 
 /**
  * Shared controller state that desktop layout strategies read/coordinate
@@ -17,33 +17,33 @@ import { IShownChat } from '@vswork/workbench/services/sessions/common/sessionPa
  * services each strategy needs are injected into the strategy directly via DI.
  */
 export interface IDesktopLayoutContext {
-	/** `> 0` while a session-switch layout restore is in progress. */
-	readonly isRestoringSessionLayout: boolean;
-	/** Runs `work` while a session-switch layout restore is held. */
-	withSessionLayoutRestore(work: () => void | Promise<unknown>): void;
-	/** Fires when a session-switch layout restore fully settles, so strategies reconcile off the settled state rather than the transient changes during the restore. */
-	readonly onDidEndSessionLayoutRestore: Event<void>;
-	/** `true` while the whole side pane (editor + aux bar) is being toggled together. */
-	readonly togglingSidePane: boolean;
-	readonly multipleSessionsVisibleObs: IObservable<boolean>;
-	readonly multipleChatsVisibleObs: IObservable<boolean>;
-	/** Like {@link multipleChatsVisibleObs}, but not counting the panes a maximized pane hides. */
-	readonly multipleChatsShownObs: IObservable<boolean>;
-	/** Whether the grid has several panes, counting detached panes and those a maximized pane hides. */
-	readonly multiplePanesVisibleObs: IObservable<boolean>;
-	readonly activeSessionResourceObs: IObservable<URI | undefined>;
-	hasSavedWorkingSet(sessionResource: URI): boolean;
-	completeChangesEditorTransition(): void;
-	chatLayoutActive(reader?: IReader): boolean;
-	chatLayoutSuspended(reader?: IReader): boolean;
-	readonly sharedChatLayout: boolean;
-	/** The session and chat the main window shows, from its host. */
-	shownByMainWindow(reader?: IReader): IShownChat | undefined;
-	/** The session the main window shows, from its host. */
-	readonly mainWindowSession: IObservable<ISession | undefined>;
-	ownerKeyFor(shown: IShownChat, reader?: IReader): URI | undefined;
-	compositionKeyFor(shown: IShownChat, reader?: IReader): URI | undefined;
-	readonly compositionStore: DesktopOwnerCompositionStore;
+  /** `> 0` while a session-switch layout restore is in progress. */
+  readonly isRestoringSessionLayout: boolean;
+  /** Runs `work` while a session-switch layout restore is held. */
+  withSessionLayoutRestore(work: () => void | Promise<unknown>): void;
+  /** Fires when a session-switch layout restore fully settles, so strategies reconcile off the settled state rather than the transient changes during the restore. */
+  readonly onDidEndSessionLayoutRestore: Event<void>;
+  /** `true` while the whole side pane (editor + aux bar) is being toggled together. */
+  readonly togglingSidePane: boolean;
+  readonly multipleSessionsVisibleObs: IObservable<boolean>;
+  readonly multipleChatsVisibleObs: IObservable<boolean>;
+  /** Like {@link multipleChatsVisibleObs}, but not counting the panes a maximized pane hides. */
+  readonly multipleChatsShownObs: IObservable<boolean>;
+  /** Whether the grid has several panes, counting detached panes and those a maximized pane hides. */
+  readonly multiplePanesVisibleObs: IObservable<boolean>;
+  readonly activeSessionResourceObs: IObservable<URI | undefined>;
+  hasSavedWorkingSet(sessionResource: URI): boolean;
+  completeChangesEditorTransition(): void;
+  chatLayoutActive(reader?: IReader): boolean;
+  chatLayoutSuspended(reader?: IReader): boolean;
+  readonly sharedChatLayout: boolean;
+  /** The session and chat the main window shows, from its host. */
+  shownByMainWindow(reader?: IReader): IShownChat | undefined;
+  /** The session the main window shows, from its host. */
+  readonly mainWindowSession: IObservable<ISession | undefined>;
+  ownerKeyFor(shown: IShownChat, reader?: IReader): URI | undefined;
+  compositionKeyFor(shown: IShownChat, reader?: IReader): URI | undefined;
+  readonly compositionStore: DesktopOwnerCompositionStore;
 }
 
 /**
@@ -67,22 +67,33 @@ export interface IDesktopLayoutContext {
  * combined storage blob for both workspace stages).
  */
 export abstract class DesktopLayoutStrategy extends Disposable {
-	constructor(protected readonly _ctx: IDesktopLayoutContext) {
-		super();
-	}
+  constructor(protected readonly _ctx: IDesktopLayoutContext) {
+    super();
+  }
 
-	protected _multipleLayoutOwnersVisible(reader?: IReader, shownOnly = false): boolean {
-		const chats = shownOnly ? this._ctx.multipleChatsShownObs : this._ctx.multipleChatsVisibleObs;
-		const observable = this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout ? chats : this._ctx.multipleSessionsVisibleObs;
-		return reader ? observable.read(reader) : observable.get();
-	}
+  protected _multipleLayoutOwnersVisible(
+    reader?: IReader,
+    shownOnly = false,
+  ): boolean {
+    const chats = shownOnly
+      ? this._ctx.multipleChatsShownObs
+      : this._ctx.multipleChatsVisibleObs;
+    const observable =
+      this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout
+        ? chats
+        : this._ctx.multipleSessionsVisibleObs;
+    return reader ? observable.read(reader) : observable.get();
+  }
 
-	/**
-	 * Whether a chat of another session is shown alongside the active one. Chats of the same
-	 * session share its main editor part, and mounted sessions whose chats are not shown (e.g.
-	 * while a chat is maximized) do not count.
-	 */
-	protected _otherSessionShown(): boolean {
-		return this._ctx.multipleSessionsVisibleObs.get() && this._multipleLayoutOwnersVisible(undefined, true);
-	}
+  /**
+   * Whether a chat of another session is shown alongside the active one. Chats of the same
+   * session share its main editor part, and mounted sessions whose chats are not shown (e.g.
+   * while a chat is maximized) do not count.
+   */
+  protected _otherSessionShown(): boolean {
+    return (
+      this._ctx.multipleSessionsVisibleObs.get() &&
+      this._multipleLayoutOwnersVisible(undefined, true)
+    );
+  }
 }

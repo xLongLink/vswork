@@ -7,6 +7,7 @@
     "@azure/identity": "^4.13.1",
     "@azure/storage-blob": "^12.25.0",
     "@electron/get": "^2.0.0",
+    "@oxc-project/types": "0.155.0",
     "@types/bun": "1.5.0",
     "@types/node": "24.x",
     "@types/plist": "^3.0.5",
@@ -27,10 +28,9 @@
     "pretypecheck": "bun run copy-policy-dto",
     "typecheck": "bun check --no-script -p tsconfig.json --incremental",
     "watch": "bun run copy-policy-dto && bun watch.ts",
-    "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./shared/ ./bundle/ ./npm/ ./tools/oss/ ./lint/tests/"
+    "test": "bun test --parallel=4 --timeout 30000 ./ci/ ./lib/ ./shared/ ./bundle/ ./npm/ ./tools/oss/"
   },
   "workspaces": [
-    "lint",
     "rspack",
     "vite"
   ],

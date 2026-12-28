@@ -29,7 +29,6 @@
 		"node_modules/**",
 		"monaco-editor-playground/**",
 		"builtin/**",
-		"lint/**",
 		"vite/**",
 		"scripts/**",
 		"runtimes/**"

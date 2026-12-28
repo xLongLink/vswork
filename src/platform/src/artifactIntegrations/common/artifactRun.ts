@@ -3,24 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ArtifactJsonValue, ArtifactPrompt, ArtifactPromptReceipt, ArtifactRequestPresentation, ArtifactRun, ArtifactRunState } from './artifactIntegration.js';
+import {
+  ArtifactJsonValue,
+  ArtifactPrompt,
+  ArtifactPromptReceipt,
+  ArtifactRequestPresentation,
+  ArtifactRun,
+  ArtifactRunState,
+} from "./artifactIntegration.js";
 
 type ArtifactRunStateTransition = {
-	readonly state: ArtifactRunState;
-	readonly reason?: string;
-	readonly receipt?: ArtifactPromptReceipt;
-	readonly dispatched?: boolean;
-	readonly indeterminate?: boolean;
-	readonly result?: ArtifactJsonValue;
+  readonly state: ArtifactRunState;
+  readonly reason?: string;
+  readonly receipt?: ArtifactPromptReceipt;
+  readonly dispatched?: boolean;
+  readonly indeterminate?: boolean;
+  readonly result?: ArtifactJsonValue;
 };
 
 type ArtifactRunPreparationTransition = {
-	readonly prompt: ArtifactPrompt;
-	readonly presentation: ArtifactRequestPresentation;
+  readonly prompt: ArtifactPrompt;
+  readonly presentation: ArtifactRequestPresentation;
 };
 
-export type ArtifactRunTransition = ArtifactRunStateTransition | ArtifactRunPreparationTransition;
+export type ArtifactRunTransition =
+  ArtifactRunStateTransition | ArtifactRunPreparationTransition;
 
-export function applyArtifactRunTransition(run: ArtifactRun, transition: ArtifactRunTransition, updatedAt: number): ArtifactRun {
-	return { ...run, ...transition, updatedAt };
+export function applyArtifactRunTransition(
+  run: ArtifactRun,
+  transition: ArtifactRunTransition,
+  updatedAt: number,
+): ArtifactRun {
+  return { ...run, ...transition, updatedAt };
 }

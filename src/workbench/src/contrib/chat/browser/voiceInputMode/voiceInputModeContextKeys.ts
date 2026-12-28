@@ -3,16 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ContextKeyExpr, ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
-import { AGENTS_VOICE_CONNECTED, AGENTS_VOICE_ENABLED } from '../../../agentsVoice/common/agentsVoice.js';
-import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
+import {
+  ContextKeyExpr,
+  ContextKeyExpression,
+} from "@vswork/platform/contextkey/common/contextkey.js";
+import {
+  AGENTS_VOICE_CONNECTED,
+  AGENTS_VOICE_ENABLED,
+} from "../../../agentsVoice/common/agentsVoice.js";
+import { ChatContextKeys } from "../../common/actions/chatContextKeys.js";
 
-const VoiceModeButtonShown = ContextKeyExpr.notEquals('config.agents.voice.showButton', false);
+const VoiceModeButtonShown = ContextKeyExpr.notEquals(
+  "config.agents.voice.showButton",
+  false,
+);
 /** Mirrors `ChatSpeechToTextConfigured` (built-in on-device dictation available). */
-const DictationConfigured = ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(ChatContextKeys.speechToTextConfigured.key))!;
-const DictationButtonShown = ContextKeyExpr.notEquals('config.dictation.showButton', false);
-const VisibleVoiceMode = ContextKeyExpr.and(AGENTS_VOICE_ENABLED, VoiceModeButtonShown)!;
-const VisibleDictation = ContextKeyExpr.and(DictationConfigured, DictationButtonShown)!;
+const DictationConfigured = ContextKeyExpr.and(
+  ChatContextKeys.enabled,
+  ContextKeyExpr.has(ChatContextKeys.speechToTextConfigured.key),
+)!;
+const DictationButtonShown = ContextKeyExpr.notEquals(
+  "config.dictation.showButton",
+  false,
+);
+const VisibleVoiceMode = ContextKeyExpr.and(
+  AGENTS_VOICE_ENABLED,
+  VoiceModeButtonShown,
+)!;
+const VisibleDictation = ContextKeyExpr.and(
+  DictationConfigured,
+  DictationButtonShown,
+)!;
 
 /**
  * When the segmented voice/dictation pill should render. The pill only earns its
@@ -23,13 +44,18 @@ const VisibleDictation = ContextKeyExpr.and(DictationConfigured, DictationButton
  * In every other single-mode case the standalone controls (gated on the negation
  * below) take over.
  */
-export const SegmentedVoiceInputModePillActive: ContextKeyExpression = ContextKeyExpr.and(
-	VisibleVoiceMode,
-	ContextKeyExpr.or(VisibleDictation, AGENTS_VOICE_CONNECTED)
-)!;
+export const SegmentedVoiceInputModePillActive: ContextKeyExpression =
+  ContextKeyExpr.and(
+    VisibleVoiceMode,
+    ContextKeyExpr.or(VisibleDictation, AGENTS_VOICE_CONNECTED),
+  )!;
 
 /** Standalone controls use the negated factors to avoid expanding the already normalized active expression. */
-export const SegmentedVoiceInputModePillInactive: ContextKeyExpression = ContextKeyExpr.or(
-	VisibleVoiceMode.negate(),
-	ContextKeyExpr.and(VisibleDictation.negate(), AGENTS_VOICE_CONNECTED.negate())
-)!;
+export const SegmentedVoiceInputModePillInactive: ContextKeyExpression =
+  ContextKeyExpr.or(
+    VisibleVoiceMode.negate(),
+    ContextKeyExpr.and(
+      VisibleDictation.negate(),
+      AGENTS_VOICE_CONNECTED.negate(),
+    ),
+  )!;

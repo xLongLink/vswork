@@ -3,25 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, reset } from '@vswork/core/browser/dom.js';
-import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
-import { Button } from '@vswork/core/browser/ui/button/button.js';
-import { IAction } from '@vswork/core/common/actions.js';
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { autorun, IObservable } from '@vswork/core/common/observable.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
-import { localize } from '@vswork/core/nls.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { ChangesStatsWidget, getChangesStatsFilesLabel, IChangesStats } from './changesStatsWidget.js';
-import { ChatPillActionViewItemBase } from './chatPills.js';
+import { $, reset } from "@vswork/core/browser/dom.js";
+import { IActionViewItemOptions } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
+import { Button } from "@vswork/core/browser/ui/button/button.js";
+import { IAction } from "@vswork/core/common/actions.js";
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { autorun, IObservable } from "@vswork/core/common/observable.js";
+import { ThemeIcon } from "@vswork/core/common/themables.js";
+import { localize } from "@vswork/core/nls.js";
+import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  ChangesStatsWidget,
+  getChangesStatsFilesLabel,
+  IChangesStats,
+} from "./changesStatsWidget.js";
+import { ChatPillActionViewItemBase } from "./chatPills.js";
 
 /** The file and line counts a changes pill reports. */
 export type IChatChangesStats = IChangesStats;
 
-export const EMPTY_CHAT_CHANGES_STATS: IChatChangesStats = { files: 0, insertions: 0, deletions: 0 };
+export const EMPTY_CHAT_CHANGES_STATS: IChatChangesStats = {
+  files: 0,
+  insertions: 0,
+  deletions: 0,
+};
 
-export function chatChangesStatsEqual(a: IChatChangesStats, b: IChatChangesStats): boolean {
-	return a.files === b.files && a.insertions === b.insertions && a.deletions === b.deletions;
+export function chatChangesStatsEqual(
+  a: IChatChangesStats,
+  b: IChatChangesStats,
+): boolean {
+  return (
+    a.files === b.files &&
+    a.insertions === b.insertions &&
+    a.deletions === b.deletions
+  );
 }
 
 /**
@@ -30,39 +45,58 @@ export function chatChangesStatsEqual(a: IChatChangesStats, b: IChatChangesStats
  * place rather than being torn down on every stats change.
  */
 export class ChatChangesPillActionViewItem extends ChatPillActionViewItemBase {
-	protected override get itemModifierClass(): string {
-		return 'chat-changes-pill';
-	}
-	protected override get buttonModifierClass(): string {
-		return 'chat-changes-pill-button';
-	}
+  protected override get itemModifierClass(): string {
+    return "chat-changes-pill";
+  }
+  protected override get buttonModifierClass(): string {
+    return "chat-changes-pill-button";
+  }
 
-	constructor(
-		action: IAction,
-		options: IActionViewItemOptions,
-		private readonly _statsObs: IObservable<IChatChangesStats>,
-		private readonly _instantiationService: IInstantiationService
-	) {
-		super(undefined, action, options);
-	}
+  constructor(
+    action: IAction,
+    options: IActionViewItemOptions,
+    private readonly _statsObs: IObservable<IChatChangesStats>,
+    private readonly _instantiationService: IInstantiationService,
+  ) {
+    super(undefined, action, options);
+  }
 
-	protected override renderContent(button: Button): void {
-		reset(button.element, $(`span.chat-pill-icon${ThemeIcon.asCSSSelector(Codicon.diffMultiple)}`, { 'aria-hidden': 'true' }));
+  protected override renderContent(button: Button): void {
+    reset(
+      button.element,
+      $(`span.chat-pill-icon${ThemeIcon.asCSSSelector(Codicon.diffMultiple)}`, {
+        "aria-hidden": "true",
+      }),
+    );
 
-		this._register(this._instantiationService.createInstance(ChangesStatsWidget, button.element, this._statsObs, true));
-		button.setTitle(this._action.tooltip || this._action.label);
+    this._register(
+      this._instantiationService.createInstance(
+        ChangesStatsWidget,
+        button.element,
+        this._statsObs,
+        true,
+      ),
+    );
+    button.setTitle(this._action.tooltip || this._action.label);
 
-		this._register(
-			autorun(reader => {
-				this._statsObs.read(reader);
-				this.updateAriaLabel();
-			})
-		);
-	}
+    this._register(
+      autorun((reader) => {
+        this._statsObs.read(reader);
+        this.updateAriaLabel();
+      }),
+    );
+  }
 
-	protected override getAriaLabel(): string {
-		const stats = this._statsObs.get();
-		const { files, insertions, deletions } = stats;
-		return localize('chatChangesPill.ariaLabel', '{0}: {1}, +{2}, -{3}', this._action.label, getChangesStatsFilesLabel(files), insertions, deletions);
-	}
+  protected override getAriaLabel(): string {
+    const stats = this._statsObs.get();
+    const { files, insertions, deletions } = stats;
+    return localize(
+      "chatChangesPill.ariaLabel",
+      "{0}: {1}, +{2}, -{3}",
+      this._action.label,
+      getChangesStatsFilesLabel(files),
+      insertions,
+      deletions,
+    );
+  }
 }

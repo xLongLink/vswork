@@ -3,35 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
-import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import type { IAgentModelInfo } from "@vswork/platform/agentHost/common/agent.js";
+import type { SessionModelInfo } from "@vswork/platform/agentHost/common/state/protocol/state.js";
 
 /** Well-known source id for models provided by a user's ChatGPT subscription. */
-export const CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID = 'chatgptSubscription';
+export const CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID = "chatgptSubscription";
 
 /** Well-known key carrying a model's source id under its open `_meta` bag. */
-export const AGENT_MODEL_SOURCE_ID_META_KEY = 'modelSourceId';
+export const AGENT_MODEL_SOURCE_ID_META_KEY = "modelSourceId";
 
 /**
  * Builds a `_meta` payload carrying a model source id, or `undefined` when the
  * producer cannot confidently identify the source.
  */
-export function createAgentModelSourceMeta(sourceId: string | undefined): Record<string, unknown> | undefined {
-	return sourceId !== undefined ? { [AGENT_MODEL_SOURCE_ID_META_KEY]: sourceId } : undefined;
+export function createAgentModelSourceMeta(
+  sourceId: string | undefined,
+): Record<string, unknown> | undefined {
+  return sourceId !== undefined
+    ? { [AGENT_MODEL_SOURCE_ID_META_KEY]: sourceId }
+    : undefined;
 }
 
 /** Reads a model source id from the open `_meta` bag, ignoring invalid values. */
-export function readAgentModelSourceId(model: IAgentModelInfo | SessionModelInfo): string | undefined {
-	const meta = model._meta;
-	if (!meta) {
-		return undefined;
-	}
-	const value = meta[AGENT_MODEL_SOURCE_ID_META_KEY];
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+export function readAgentModelSourceId(
+  model: IAgentModelInfo | SessionModelInfo,
+): string | undefined {
+  const meta = model._meta;
+  if (!meta) {
+    return undefined;
+  }
+  const value = meta[AGENT_MODEL_SOURCE_ID_META_KEY];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
 /** Well-known key carrying a model's picker-group vendor id under its open `_meta` bag. */
-export const AGENT_MODEL_GROUP_ID_META_KEY = 'modelGroupId';
+export const AGENT_MODEL_GROUP_ID_META_KEY = "modelGroupId";
 
 /**
  * Builds a `_meta` payload carrying a model's picker-group vendor id.
@@ -42,16 +48,20 @@ export const AGENT_MODEL_GROUP_ID_META_KEY = 'modelGroupId';
  * `anthropic` by its transport. Keeping the group id in `_meta` leaves
  * {@link IAgentModelInfo.provider} free to stay the routing owner.
  */
-export function createAgentModelGroupMeta(groupId: string): Record<string, unknown> {
-	return { [AGENT_MODEL_GROUP_ID_META_KEY]: groupId };
+export function createAgentModelGroupMeta(
+  groupId: string,
+): Record<string, unknown> {
+  return { [AGENT_MODEL_GROUP_ID_META_KEY]: groupId };
 }
 
 /** Reads a model's picker-group vendor id from the open `_meta` bag, ignoring invalid values. */
-export function readAgentModelGroupId(model: IAgentModelInfo | SessionModelInfo): string | undefined {
-	const meta = model._meta;
-	if (!meta) {
-		return undefined;
-	}
-	const value = meta[AGENT_MODEL_GROUP_ID_META_KEY];
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+export function readAgentModelGroupId(
+  model: IAgentModelInfo | SessionModelInfo,
+): string | undefined {
+  const meta = model._meta;
+  if (!meta) {
+    return undefined;
+  }
+  const value = meta[AGENT_MODEL_GROUP_ID_META_KEY];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
 }

@@ -9,9 +9,15 @@
  * focused yet runs before it is.
  */
 export interface IWindowCommandContext {
-	readonly windowId: number;
+  readonly windowId: number;
 }
 
-export function isWindowCommandContext(context: unknown): context is IWindowCommandContext {
-	return !!context && typeof context === 'object' && typeof (context as IWindowCommandContext).windowId === 'number';
+export function isWindowCommandContext(
+  context: unknown,
+): context is IWindowCommandContext {
+  return (
+    !!context &&
+    typeof context === "object" &&
+    typeof (context as IWindowCommandContext).windowId === "number"
+  );
 }

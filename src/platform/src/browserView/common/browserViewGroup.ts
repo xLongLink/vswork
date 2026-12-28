@@ -3,13 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '@vswork/core/common/event.js';
-import { IDisposable } from '@vswork/core/common/lifecycle.js';
-import { IBrowserViewAudience, IBrowserViewCreationContext, IBrowserViewOwner, matchesBrowserViewAudience } from './browserView.js';
-import { CDPEvent, CDPRequest, CDPResponse } from './cdp/types.js';
-import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSettingsResolutionHelper.js';
+import { Event } from "@vswork/core/common/event.js";
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
+import {
+  IBrowserViewAudience,
+  IBrowserViewCreationContext,
+  IBrowserViewOwner,
+  matchesBrowserViewAudience,
+} from "./browserView.js";
+import { CDPEvent, CDPRequest, CDPResponse } from "./cdp/types.js";
+import { ISandboxNetworkRestrictions } from "../../sandbox/common/sandboxSettingsResolutionHelper.js";
 
-export const ipcBrowserViewGroupChannelName = 'browserViewGroup';
+export const ipcBrowserViewGroupChannelName = "browserViewGroup";
 
 /**
  * A browser view group - an isolated collection of browser views.
@@ -17,38 +22,50 @@ export const ipcBrowserViewGroupChannelName = 'browserViewGroup';
  * This interface is shared between the main-process entity and remote proxies.
  */
 export interface IBrowserViewGroup extends IDisposable {
-	readonly id: string;
+  readonly id: string;
 
-	readonly onDidDestroy: Event<void>;
-	readonly onCDPMessage: Event<CDPResponse | CDPEvent>;
+  readonly onDidDestroy: Event<void>;
+  readonly onCDPMessage: Event<CDPResponse | CDPEvent>;
 
-	sendCDPMessage(msg: CDPRequest): Promise<void>;
+  sendCDPMessage(msg: CDPRequest): Promise<void>;
 }
 
 export interface IBrowserViewGroupFilter {
-	/** Require agent ownership and isolated storage for this session, even for explicitly added views. */
-	readonly sandboxSessionId?: string;
-	/** Include views granted to this audience. */
-	readonly audience?: IBrowserViewAudience;
-	/** Include these views regardless of their audiences. */
-	readonly browserIds?: readonly string[];
+  /** Require agent ownership and isolated storage for this session, even for explicitly added views. */
+  readonly sandboxSessionId?: string;
+  /** Include views granted to this audience. */
+  readonly audience?: IBrowserViewAudience;
+  /** Include these views regardless of their audiences. */
+  readonly browserIds?: readonly string[];
 }
 
-export function matchesBrowserViewGroupFilter(browserId: string, audiences: readonly IBrowserViewAudience[], filter: IBrowserViewGroupFilter): boolean {
-	const audienceFilter = filter.audience;
-	return (
-		filter.browserIds?.includes(browserId) === true ||
-		(audienceFilter !== undefined && audiences.some(audience => matchesBrowserViewAudience(audienceFilter, audience)))
-	);
+export function matchesBrowserViewGroupFilter(
+  browserId: string,
+  audiences: readonly IBrowserViewAudience[],
+  filter: IBrowserViewGroupFilter,
+): boolean {
+  const audienceFilter = filter.audience;
+  return (
+    filter.browserIds?.includes(browserId) === true ||
+    (audienceFilter !== undefined &&
+      audiences.some((audience) =>
+        matchesBrowserViewAudience(audienceFilter, audience),
+      ))
+  );
 }
 
 /** Shared visibility gate for sandboxed automation and its workbench page list. */
 export function matchesBrowserViewSandboxSession(
-	owner: IBrowserViewOwner | undefined,
-	sandboxSessionId: string | undefined,
-	expectedSessionId: string | undefined
+  owner: IBrowserViewOwner | undefined,
+  sandboxSessionId: string | undefined,
+  expectedSessionId: string | undefined,
 ): boolean {
-	return expectedSessionId === undefined || (owner?.type === 'agent' && owner.sessionId === expectedSessionId && sandboxSessionId === expectedSessionId);
+  return (
+    expectedSessionId === undefined ||
+    (owner?.type === "agent" &&
+      owner.sessionId === expectedSessionId &&
+      sandboxSessionId === expectedSessionId)
+  );
 }
 
 /**
@@ -61,31 +78,37 @@ export function matchesBrowserViewSandboxSession(
  * The main-process implementation is {@link BrowserViewGroupMainService}.
  */
 export interface IBrowserViewGroupService {
-	setSessionNetworkRestrictions(sessionId: string, restrictions: ISandboxNetworkRestrictions): Promise<void>;
+  setSessionNetworkRestrictions(
+    sessionId: string,
+    restrictions: ISandboxNetworkRestrictions,
+  ): Promise<void>;
 
-	// Dynamic events - one per group instance, keyed by group ID.
-	onDynamicDidDestroy(groupId: string): Event<void>;
-	onDynamicCDPMessage(groupId: string): Event<CDPResponse | CDPEvent>;
+  // Dynamic events - one per group instance, keyed by group ID.
+  onDynamicDidDestroy(groupId: string): Event<void>;
+  onDynamicCDPMessage(groupId: string): Event<CDPResponse | CDPEvent>;
 
-	/**
-	 * Create a new browser view group.
-	 * @param filter The browser views to include in the group.
-	 * @param targetContext Context inherited by targets created through the group's CDP endpoint.
-	 * @returns The id of the newly created group.
-	 */
-	createGroup(filter: IBrowserViewGroupFilter, targetContext: IBrowserViewCreationContext): Promise<string>;
+  /**
+   * Create a new browser view group.
+   * @param filter The browser views to include in the group.
+   * @param targetContext Context inherited by targets created through the group's CDP endpoint.
+   * @returns The id of the newly created group.
+   */
+  createGroup(
+    filter: IBrowserViewGroupFilter,
+    targetContext: IBrowserViewCreationContext,
+  ): Promise<string>;
 
-	/**
-	 * Destroy a browser view group.
-	 * Views in the group are **not** destroyed - they are simply detached.
-	 * @param groupId The group identifier.
-	 */
-	destroyGroup(groupId: string): Promise<void>;
+  /**
+   * Destroy a browser view group.
+   * Views in the group are **not** destroyed - they are simply detached.
+   * @param groupId The group identifier.
+   */
+  destroyGroup(groupId: string): Promise<void>;
 
-	/**
-	 * Send a CDP message to a group's browser proxy.
-	 * @param groupId The group identifier.
-	 * @param message The CDP request.
-	 */
-	sendCDPMessage(groupId: string, message: CDPRequest): Promise<void>;
+  /**
+   * Send a CDP message to a group's browser proxy.
+   * @param groupId The group identifier.
+   * @param message The CDP request.
+   */
+  sendCDPMessage(groupId: string, message: CDPRequest): Promise<void>;
 }

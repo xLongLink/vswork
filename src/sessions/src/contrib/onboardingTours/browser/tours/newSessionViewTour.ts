@@ -3,23 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '@vswork/core/common/observable.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
-import { EditorPartModalVisibleContext } from '@vswork/workbench/common/contextkeys.js';
-import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
-import { ISpotlightPayload, SPOTLIGHT_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { localize } from '@vswork/core/nls.js';
-import { NEW_SESSION_ONBOARDING_SEEN_KEY } from './newSessionTour.js';
+import { IObservable } from "@vswork/core/common/observable.js";
+import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
+import { EditorPartModalVisibleContext } from "@vswork/workbench/common/contextkeys.js";
+import { ChatContextKeys } from "@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js";
+import { onboardingScenarioRegistry } from "@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js";
+import { IOnboardingScenario } from "@vswork/workbench/contrib/onboarding/common/onboardingScenario.js";
 import {
-	IsNewChatSessionContext,
-	SessionHarnessPickerVisibleContext,
-	SessionIsolationPickerVisibleContext,
-	SessionsWelcomeVisibleContext,
-	SessionWorkspacePickerVisibleContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
-import { NewSessionOnboardingHandoffContext } from '../../../../common/agentsWindowContextKeys.js';
+  ISpotlightPayload,
+  SPOTLIGHT_PRESENTATION_KIND,
+} from "@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js";
+import { localize } from "@vswork/core/nls.js";
+import { NEW_SESSION_ONBOARDING_SEEN_KEY } from "./newSessionTour.js";
+import {
+  IsNewChatSessionContext,
+  SessionHarnessPickerVisibleContext,
+  SessionIsolationPickerVisibleContext,
+  SessionsWelcomeVisibleContext,
+  SessionWorkspacePickerVisibleContext,
+} from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
+import { NewSessionOnboardingHandoffContext } from "../../../../common/agentsWindowContextKeys.js";
 
 /**
  * Spotlight steps that walk a brand-new user through the new-session view the
@@ -44,7 +47,7 @@ import { NewSessionOnboardingHandoffContext } from '../../../../common/agentsWin
  * because the workspace has no git repository. A step whose target element is
  * missing entirely is also skipped automatically.
  */
-export const NEW_SESSION_VIEW_TOUR_ID = 'sessions.onboarding.newSessionView';
+export const NEW_SESSION_VIEW_TOUR_ID = "sessions.onboarding.newSessionView";
 onboardingScenarioRegistry.registerDescriptor({ id: NEW_SESSION_VIEW_TOUR_ID });
 
 /**
@@ -57,49 +60,58 @@ onboardingScenarioRegistry.registerDescriptor({ id: NEW_SESSION_VIEW_TOUR_ID });
  *   two tours report into separate scorecards.
  */
 const NEW_SESSION_VIEW_EXPERIMENT = {
-	behaviorFlag: 'onb.newSessionView.show',
-	assignmentContextIdFlag: 'onb.newSessionView.id'
+  behaviorFlag: "onb.newSessionView.show",
+  assignmentContextIdFlag: "onb.newSessionView.id",
 } as const;
 
 const newSessionViewPayload: ISpotlightPayload = {
-	steps: [
-		{
-			id: 'workspacePicker',
-			targetId: 'sessions.newSession.workspacePicker',
-			title: localize('sessions.onboarding.newSessionView.workspace.title', 'Work Across Workspaces'),
-			description: localize(
-				'sessions.onboarding.newSessionView.workspace.description',
-				'Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many.'
-			),
-			placement: 'above',
-			when: SessionWorkspacePickerVisibleContext,
-			allowTargetInteraction: true
-		},
-		{
-			id: 'harnessPicker',
-			targetId: 'sessions.newSession.harnessPicker',
-			title: localize('sessions.onboarding.newSessionView.harness.title', 'Choose a Harness'),
-			description: localize(
-				'sessions.onboarding.newSessionView.harness.description',
-				'Each has different strengths; choose what works best for your task and switch anytime.'
-			),
-			placement: 'above',
-			when: SessionHarnessPickerVisibleContext,
-			allowTargetInteraction: true
-		},
-		{
-			id: 'isolation',
-			targetId: 'sessions.newSession.isolation',
-			title: localize('sessions.onboarding.newSessionView.isolation.title', 'Isolate Your Work'),
-			description: localize(
-				'sessions.onboarding.newSessionView.isolation.description',
-				'Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely.'
-			),
-			placement: 'below',
-			when: SessionIsolationPickerVisibleContext,
-			allowTargetInteraction: true
-		}
-	]
+  steps: [
+    {
+      id: "workspacePicker",
+      targetId: "sessions.newSession.workspacePicker",
+      title: localize(
+        "sessions.onboarding.newSessionView.workspace.title",
+        "Work Across Workspaces",
+      ),
+      description: localize(
+        "sessions.onboarding.newSessionView.workspace.description",
+        "Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many.",
+      ),
+      placement: "above",
+      when: SessionWorkspacePickerVisibleContext,
+      allowTargetInteraction: true,
+    },
+    {
+      id: "harnessPicker",
+      targetId: "sessions.newSession.harnessPicker",
+      title: localize(
+        "sessions.onboarding.newSessionView.harness.title",
+        "Choose a Harness",
+      ),
+      description: localize(
+        "sessions.onboarding.newSessionView.harness.description",
+        "Each has different strengths; choose what works best for your task and switch anytime.",
+      ),
+      placement: "above",
+      when: SessionHarnessPickerVisibleContext,
+      allowTargetInteraction: true,
+    },
+    {
+      id: "isolation",
+      targetId: "sessions.newSession.isolation",
+      title: localize(
+        "sessions.onboarding.newSessionView.isolation.title",
+        "Isolate Your Work",
+      ),
+      description: localize(
+        "sessions.onboarding.newSessionView.isolation.description",
+        "Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely.",
+      ),
+      placement: "below",
+      when: SessionIsolationPickerVisibleContext,
+      allowTargetInteraction: true,
+    },
+  ],
 };
 
 /**
@@ -114,23 +126,25 @@ const newSessionViewPayload: ISpotlightPayload = {
  * {@link createNewSessionTour} variant, so a user who has seen either tour is
  * never shown the other.
  */
-export function createNewSessionViewTour(signal: IObservable<boolean>): IOnboardingScenario<ISpotlightPayload> {
-	return {
-		id: NEW_SESSION_VIEW_TOUR_ID,
-		seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
-		when: ContextKeyExpr.and(
-			ChatContextKeys.enabled,
-			IsNewChatSessionContext,
-			EditorPartModalVisibleContext.toNegated(),
-			NewSessionOnboardingHandoffContext.toNegated(),
-			SessionsWelcomeVisibleContext.toNegated()
-		),
-		trigger: { kind: 'observable', signal },
-		priority: 100,
-		experiment: NEW_SESSION_VIEW_EXPERIMENT,
-		presentation: {
-			kind: SPOTLIGHT_PRESENTATION_KIND,
-			payload: newSessionViewPayload
-		}
-	};
+export function createNewSessionViewTour(
+  signal: IObservable<boolean>,
+): IOnboardingScenario<ISpotlightPayload> {
+  return {
+    id: NEW_SESSION_VIEW_TOUR_ID,
+    seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
+    when: ContextKeyExpr.and(
+      ChatContextKeys.enabled,
+      IsNewChatSessionContext,
+      EditorPartModalVisibleContext.toNegated(),
+      NewSessionOnboardingHandoffContext.toNegated(),
+      SessionsWelcomeVisibleContext.toNegated(),
+    ),
+    trigger: { kind: "observable", signal },
+    priority: 100,
+    experiment: NEW_SESSION_VIEW_EXPERIMENT,
+    presentation: {
+      kind: SPOTLIGHT_PRESENTATION_KIND,
+      payload: newSessionViewPayload,
+    },
+  };
 }

@@ -4,9 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-	createShellAuthenticationRequest,
-	getShellAuthenticationTitle,
-	readShellAuthentication,
-	type IShellAuthenticationPrompt,
-	type ShellAuthenticationInputKind
-} from './vscode/agentShellAuthenticationMeta.js';
+  createShellAuthenticationRequest,
+  getShellAuthenticationTitle,
+  readShellAuthentication,
+  type IShellAuthenticationPrompt,
+  type ShellAuthenticationInputKind,
+} from "./vscode/agentShellAuthenticationMeta.js";

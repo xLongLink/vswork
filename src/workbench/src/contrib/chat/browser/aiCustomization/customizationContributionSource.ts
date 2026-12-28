@@ -3,17 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '@vswork/core/nls.js';
+import { localize } from "@vswork/core/nls.js";
 
-export type CustomizationContributionSourceKind = 'plugin' | 'extension' | 'organization';
+export type CustomizationContributionSourceKind =
+  "plugin" | "extension" | "organization";
 
-export function getCustomizationContributionSourceLabel(kind: CustomizationContributionSourceKind, name: string): string {
-	switch (kind) {
-		case 'plugin':
-			return localize('customizationPluginSource', 'Plugin: {0}', name);
-		case 'extension':
-			return localize('customizationExtensionSource', 'Extension: {0}', name);
-		case 'organization':
-			return localize('customizationOrganizationSource', 'Organization: {0}', name);
-	}
+export function getCustomizationContributionSourceLabel(
+  kind: CustomizationContributionSourceKind,
+  name: string,
+): string {
+  switch (kind) {
+    case "plugin":
+      return localize("customizationPluginSource", "Plugin: {0}", name);
+    case "extension":
+      return localize("customizationExtensionSource", "Extension: {0}", name);
+    case "organization":
+      return localize(
+        "customizationOrganizationSource",
+        "Organization: {0}",
+        name,
+      );
+  }
 }

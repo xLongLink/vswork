@@ -4,19 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 /// <reference path="../../src/editor/src/monaco.d.ts" />
-/* eslint-disable local/code-no-standalone-editor */
 
-export * from '../../src/editor/src/editor.main';
-import './style.css';
-import * as monaco from '../../src/editor/src/editor.main';
+export * from "../../src/editor/src/editor.main";
+import "./style.css";
+import * as monaco from "../../src/editor/src/editor.main";
 
 globalThis.monaco = monaco;
-const root = document.getElementById('sampleContent');
+const root = document.getElementById("sampleContent");
 if (root) {
-	const d = monaco.editor.createDiffEditor(root);
+  const d = monaco.editor.createDiffEditor(root);
 
-	d.setModel({
-		modified: monaco.editor.createModel(`hello world`),
-		original: monaco.editor.createModel(`hello monaco`),
-	});
+  d.setModel({
+    modified: monaco.editor.createModel(`hello world`),
+    original: monaco.editor.createModel(`hello monaco`),
+  });
 }

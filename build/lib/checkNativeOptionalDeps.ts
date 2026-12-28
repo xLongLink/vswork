@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 
 // Some dependencies ship their native binary in a per-platform package that is
 // declared as an *optional* dependency of a small base package — e.g.
@@ -34,19 +34,28 @@ import path from 'path';
  * Only enforced when the base package itself is installed; if it is not, the
  * dependency simply was not requested here and there is nothing to verify.
  */
-export function findMissingNativeOptionalDep(nodeModulesDir: string, basePackage: string, target: string): string | undefined {
-	if (!fs.existsSync(path.join(nodeModulesDir, basePackage))) {
-		return undefined;
-	}
-	const platformPackage = `${basePackage}-${target}`;
-	// With a flat (hoisted) node_modules the platform package is either next to the base package or
-	// in the base package's own node_modules (when another version of it is hoisted). With bun's
-	// symlinked (isolated) layout it is next to the real folder of the base package.
-	const realNodeModulesDir = path.resolve(fs.realpathSync(path.join(nodeModulesDir, basePackage)), ...basePackage.split('/').map(() => '..'));
-	const candidates = [
-		path.join(nodeModulesDir, platformPackage),
-		path.join(nodeModulesDir, basePackage, 'node_modules', platformPackage),
-		path.join(realNodeModulesDir, platformPackage),
-	];
-	return candidates.some(candidate => fs.existsSync(candidate)) ? undefined : platformPackage;
+export function findMissingNativeOptionalDep(
+  nodeModulesDir: string,
+  basePackage: string,
+  target: string,
+): string | undefined {
+  if (!fs.existsSync(path.join(nodeModulesDir, basePackage))) {
+    return undefined;
+  }
+  const platformPackage = `${basePackage}-${target}`;
+  // With a flat (hoisted) node_modules the platform package is either next to the base package or
+  // in the base package's own node_modules (when another version of it is hoisted). With bun's
+  // symlinked (isolated) layout it is next to the real folder of the base package.
+  const realNodeModulesDir = path.resolve(
+    fs.realpathSync(path.join(nodeModulesDir, basePackage)),
+    ...basePackage.split("/").map(() => ".."),
+  );
+  const candidates = [
+    path.join(nodeModulesDir, platformPackage),
+    path.join(nodeModulesDir, basePackage, "node_modules", platformPackage),
+    path.join(realNodeModulesDir, platformPackage),
+  ];
+  return candidates.some((candidate) => fs.existsSync(candidate))
+    ? undefined
+    : platformPackage;
 }

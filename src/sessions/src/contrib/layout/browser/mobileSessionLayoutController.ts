@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BaseLayoutController } from './baseSessionLayoutController.js';
+import { BaseLayoutController } from "./baseSessionLayoutController.js";
 
 /**
  * Reduced layout controller used on the web phone layout. It keeps the shared
@@ -15,8 +15,8 @@ import { BaseLayoutController } from './baseSessionLayoutController.js';
  * [mobileSessionLayoutController.md](./mobileSessionLayoutController.md).
  */
 export class MobileLayoutController extends BaseLayoutController {
-	static readonly ID = 'workbench.contrib.sessionsMobileLayoutController';
+  static readonly ID = "workbench.contrib.sessionsMobileLayoutController";
 
-	// [M2] Intentionally does not override `_registerViewStateManagement`, so the
-	// auxiliary bar is never auto-shown / hidden / captured on phone viewports.
+  // [M2] Intentionally does not override `_registerViewStateManagement`, so the
+  // auxiliary bar is never auto-shown / hidden / captured on phone viewports.
 }

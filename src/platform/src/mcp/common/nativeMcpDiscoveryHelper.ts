@@ -3,25 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Platform } from '@vswork/core/common/platform.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { Platform } from "@vswork/core/common/platform.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { createDecorator } from "../../instantiation/common/instantiation.js";
 
-export const INativeMcpDiscoveryHelperService = createDecorator<INativeMcpDiscoveryHelperService>('INativeMcpDiscoveryHelperService');
+export const INativeMcpDiscoveryHelperService =
+  createDecorator<INativeMcpDiscoveryHelperService>(
+    "INativeMcpDiscoveryHelperService",
+  );
 
-export const NativeMcpDiscoveryHelperChannelName = 'NativeMcpDiscoveryHelper';
+export const NativeMcpDiscoveryHelperChannelName = "NativeMcpDiscoveryHelper";
 
 export interface INativeMcpDiscoveryData {
-	// platform and homedir are duplicated by the remote/native environment, but here for convenience
-	platform: Platform;
-	homedir: URI;
-	copilotHome?: URI;
-	winAppData?: URI;
-	xdgHome?: URI;
+  // platform and homedir are duplicated by the remote/native environment, but here for convenience
+  platform: Platform;
+  homedir: URI;
+  copilotHome?: URI;
+  winAppData?: URI;
+  xdgHome?: URI;
 }
 
 export interface INativeMcpDiscoveryHelperService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	load(): Promise<INativeMcpDiscoveryData>;
+  load(): Promise<INativeMcpDiscoveryData>;
 }

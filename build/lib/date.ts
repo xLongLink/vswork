@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import path from 'path';
-import fs from 'fs';
-import { spawnSync, write } from 'bun';
+import path from "path";
+import fs from "fs";
+import { spawnSync, write } from "bun";
 
-const root = path.join(import.meta.dirname, '..', '..');
+const root = path.join(import.meta.dirname, "..", "..");
 
 /**
  * Get the ISO date for the build. Uses the git commit date of HEAD
@@ -15,15 +15,17 @@ const root = path.join(import.meta.dirname, '..', '..');
  * timestamp (required for deterministic builds, e.g. macOS Universal).
  */
 export function getGitCommitDate(): string {
-	try {
-		const result = spawnSync(['git', 'log', '-1', '--format=%cI', 'HEAD'], { cwd: root });
-		if (result.success) {
-			return result.stdout.toString().trim();
-		}
-	} catch {
-		// Git is optional in source archives.
-	}
-	return new Date().toISOString();
+  try {
+    const result = spawnSync(["git", "log", "-1", "--format=%cI", "HEAD"], {
+      cwd: root,
+    });
+    if (result.success) {
+      return result.stdout.toString().trim();
+    }
+  } catch {
+    // Git is optional in source archives.
+  }
+  return new Date().toISOString();
 }
 
 /**
@@ -32,22 +34,22 @@ export function getGitCommitDate(): string {
  * all use the same date.
  */
 export function writeISODate(outDir: string) {
-	const result = async () => {
-		await write(path.join(root, outDir, 'date'), getGitCommitDate());
-	};
-	result.taskName = 'build-date-file';
-	return result;
+  const result = async () => {
+    await write(path.join(root, outDir, "date"), getGitCommitDate());
+  };
+  result.taskName = "build-date-file";
+  return result;
 }
 
 export function readISODate(outDir: string): string {
-	const outDirectory = path.join(root, outDir);
-	try {
-		return fs.readFileSync(path.join(outDirectory, 'date'), 'utf8');
-	} catch {
-		// Packaging can also use the shared date recorded by the build orchestration.
-		if (outDir !== 'out-build') {
-			return fs.readFileSync(path.join(root, 'out-build', 'date'), 'utf8');
-		}
-		throw new Error(`Could not find date file in ${outDir}`);
-	}
+  const outDirectory = path.join(root, outDir);
+  try {
+    return fs.readFileSync(path.join(outDirectory, "date"), "utf8");
+  } catch {
+    // Packaging can also use the shared date recorded by the build orchestration.
+    if (outDir !== "out-build") {
+      return fs.readFileSync(path.join(root, "out-build", "date"), "utf8");
+    }
+    throw new Error(`Could not find date file in ${outDir}`);
+  }
 }
