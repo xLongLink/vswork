@@ -1634,7 +1634,7 @@ suite("GitHubIssueModel", () => {
   const logService = new NullLogService();
 
   class MockGitHubApiClient extends mock<GitHubApiClient>() {
-    constructor(override readonly onDidChange = Event.None) {
+    constructor(override readonly onDidChange: Event<void> = Event.None) {
       super();
     }
     override get generation() {

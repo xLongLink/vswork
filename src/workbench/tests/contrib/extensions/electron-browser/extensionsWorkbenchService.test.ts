@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as sinon from "sinon";
 import assert from "assert";
@@ -5199,7 +5200,7 @@ suite("ExtensionsWorkbenchServiceTest", () => {
   function createExtensionManagementService(
     installed: ILocalExtension[] = [],
   ): IProfileAwareExtensionManagementService {
-    return <IProfileAwareExtensionManagementService>{
+    return upcastPartial<IProfileAwareExtensionManagementService>({
       onInstallExtension: Event.None,
       onDidInstallExtensions: Event.None,
       onUninstallExtension: Event.None,
@@ -5230,6 +5231,6 @@ suite("ExtensionsWorkbenchServiceTest", () => {
         };
       },
       async resetPinnedStateForAllUserExtensions(_pinned: boolean) {},
-    };
+    });
   }
 });

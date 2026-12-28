@@ -310,10 +310,11 @@ function createProvidersService(
   providers: readonly ITestProvider[],
 ): ISessionsProvidersService {
   const byId = new Map(providers.map((provider) => [provider.id, provider]));
-  return {
+  return upcastPartial<ISessionsProvidersService>({
     onDidChangeProviders: Event.None,
-    getProvider: (id) => byId.get(id),
-  } as ISessionsProvidersService;
+    getProvider: <T extends ISessionsProvider>(id: string) =>
+      byId.get(id) as T | undefined,
+  });
 }
 
 function createConfigurationService(

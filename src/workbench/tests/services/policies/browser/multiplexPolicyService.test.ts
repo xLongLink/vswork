@@ -51,8 +51,10 @@ const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
 };
 
 class DefaultAccountProvider implements IDefaultAccountProvider {
-  readonly onDidChangeDefaultAccount = Event.None;
-  readonly onDidChangePolicyData = Event.None;
+  readonly onDidChangeDefaultAccount: IDefaultAccountProvider["onDidChangeDefaultAccount"] =
+    Event.None;
+  readonly onDidChangePolicyData: IDefaultAccountProvider["onDidChangePolicyData"] =
+    Event.None;
   readonly copilotTokenInfo = null;
   readonly onDidChangeCopilotTokenInfo = Event.None;
   readonly managedSettingsFetchStatus: null = null;
@@ -61,7 +63,8 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
   readonly managedSettingsCompatibilityError = null;
   readonly onDidChangeManagedSettingsCompatibilityError = Event.None;
   readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
-  readonly onDidChangeManagedSettingsFreshness = Event.None;
+  readonly onDidChangeManagedSettingsFreshness: IDefaultAccountProvider["onDidChangeManagedSettingsFreshness"] =
+    Event.None;
 
   constructor(
     readonly defaultAccount: IDefaultAccount,

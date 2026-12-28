@@ -706,7 +706,8 @@ export class NullExtensionService implements IExtensionService {
   readonly onDidRegisterExtensions: Event<void> = Event.None;
   readonly onDidChangeExtensionsStatus: Event<ExtensionIdentifier[]> =
     Event.None;
-  onDidChangeExtensions = Event.None;
+  onDidChangeExtensions: IExtensionService["onDidChangeExtensions"] =
+    Event.None;
   readonly onWillActivateByEvent: Event<IWillActivateEvent> = Event.None;
   readonly onDidChangeResponsiveChange: Event<IResponsiveStateChangeEvent> =
     Event.None;

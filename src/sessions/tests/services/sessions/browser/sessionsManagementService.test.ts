@@ -386,7 +386,8 @@ class TestWorkspaceTrustManagementService extends mock<IWorkspaceTrustManagement
 }
 
 class TestSessionsProvidersService extends mock<ISessionsProvidersService>() {
-  override readonly onDidChangeProviders = Event.None;
+  override readonly onDidChangeProviders: ISessionsProvidersService["onDidChangeProviders"] =
+    Event.None;
 
   constructor(private readonly _providers: readonly ISessionsProvider[]) {
     super();
@@ -422,8 +423,10 @@ class TestSessionsProvider extends mock<ISessionsProvider>() {
       supportsWorktreeConfiguration: true,
     },
   ];
-  override readonly onDidChangeSessionTypes = Event.None;
-  override readonly onDidChangeSessions = Event.None;
+  override readonly onDidChangeSessionTypes: ISessionsProvider["onDidChangeSessionTypes"] =
+    Event.None;
+  override readonly onDidChangeSessions: ISessionsProvider["onDidChangeSessions"] =
+    Event.None;
   override readonly onDidMoveChat: Event<IChatMovedEvent> = Event.None;
   override readonly browseActions = [];
 
@@ -466,7 +469,8 @@ class TestSessionsProvider extends mock<ISessionsProvider>() {
   override getModelPickerOptions(): ISessionModelPickerOptions {
     return { showUnavailableFeatured: false, showManageModelsAction: false };
   }
-  override readonly onDidChangeModels = Event.None;
+  override readonly onDidChangeModels: ISessionsProvider["onDidChangeModels"] =
+    Event.None;
   override setModel(
     _sessionId: string,
     _chatResource: URI,

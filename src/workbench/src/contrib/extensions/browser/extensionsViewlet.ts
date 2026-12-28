@@ -397,7 +397,8 @@ export class ExtensionsViewletViewsContribution
     ): string => {
       return servers.length > 1 ? `${server.label} - ${viewTitle}` : viewTitle;
     };
-    let installedWebExtensionsContextChangeEvent = Event.None;
+    let installedWebExtensionsContextChangeEvent: IContextKeyService["onDidChangeContext"] =
+      Event.None;
     if (
       this.extensionManagementServerService.webExtensionManagementServer &&
       this.extensionManagementServerService.remoteExtensionManagementServer

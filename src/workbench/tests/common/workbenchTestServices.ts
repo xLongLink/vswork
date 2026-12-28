@@ -1295,7 +1295,8 @@ export class TestChatEntitlementService implements IChatEntitlementService {
   readonly sentimentObs = observableValue({}, {});
   readonly sentiment = {};
 
-  readonly onDidChangeEntitlement = Event.None;
+  readonly onDidChangeEntitlement: IChatEntitlementService["onDidChangeEntitlement"] =
+    Event.None;
   entitlement: ChatEntitlement = ChatEntitlement.Unknown;
   readonly entitlementObs = observableValue({}, ChatEntitlement.Unknown);
 

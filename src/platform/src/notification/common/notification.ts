@@ -473,7 +473,7 @@ export interface INotificationService {
 export class NoOpNotification implements INotificationHandle {
   readonly progress = new NoOpProgress();
 
-  readonly onDidClose = Event.None;
+  readonly onDidClose: INotificationHandle["onDidClose"] = Event.None;
   readonly onDidChangeVisibility = Event.None;
 
   updateSeverity(_severity: Severity): void {}

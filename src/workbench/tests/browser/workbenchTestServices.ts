@@ -1510,11 +1510,12 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   readonly onDidChangePartVisibility: Event<IPartVisibilityChangeEvent> =
     Event.None;
   readonly onDidChangeChatPartVisibility: Event<boolean> = Event.None;
-  onDidLayoutMainContainer = Event.None;
+  onDidLayoutMainContainer: IWorkbenchLayoutService["onDidLayoutMainContainer"] =
+    Event.None;
   onDidLayoutActiveContainer = Event.None;
   onDidLayoutContainer = Event.None;
   onDidChangeNotificationsVisibility = Event.None;
-  onDidAddContainer = Event.None;
+  onDidAddContainer: IWorkbenchLayoutService["onDidAddContainer"] = Event.None;
   onDidChangeActiveContainer = Event.None;
   onDidChangeAuxiliaryBarMaximized = Event.None;
   onDidChangeAuxiliaryBarMaximizeHidden = Event.None;
@@ -3567,7 +3568,8 @@ export function getLastResolvedFileStat(
 export class TestWorkspacesService implements IWorkspacesService {
   _serviceBrand: undefined;
 
-  onDidChangeRecentlyOpened = Event.None;
+  onDidChangeRecentlyOpened: IWorkspacesService["onDidChangeRecentlyOpened"] =
+    Event.None;
 
   async createUntitledWorkspace(
     _folders?: IWorkspaceFolderCreationData[],
@@ -4364,7 +4366,7 @@ export class TestChatWidgetService implements IChatWidgetService {
 
   lastFocusedWidget: IChatWidget | undefined;
 
-  onDidAddWidget = Event.None;
+  onDidAddWidget: IChatWidgetService["onDidAddWidget"] = Event.None;
   onDidRemoveWidget = Event.None;
   onDidChangeWidgetVisibility = Event.None;
   onDidBackgroundSession = Event.None;

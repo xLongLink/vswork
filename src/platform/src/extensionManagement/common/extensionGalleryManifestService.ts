@@ -31,8 +31,10 @@ export class ExtensionGalleryManifestService
   implements IExtensionGalleryManifestService
 {
   readonly _serviceBrand: undefined;
-  readonly onDidChangeExtensionGalleryManifest = Event.None;
-  readonly onDidChangeExtensionGalleryManifestStatus = Event.None;
+  readonly onDidChangeExtensionGalleryManifest: IExtensionGalleryManifestService["onDidChangeExtensionGalleryManifest"] =
+    Event.None;
+  readonly onDidChangeExtensionGalleryManifestStatus: IExtensionGalleryManifestService["onDidChangeExtensionGalleryManifestStatus"] =
+    Event.None;
   protected extensionGalleryAccessToken: string | undefined;
   protected extensionGalleryServiceIndexUrl: string | undefined;
 

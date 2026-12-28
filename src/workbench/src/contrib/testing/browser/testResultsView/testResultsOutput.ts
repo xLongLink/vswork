@@ -206,7 +206,9 @@ export class DiffContentProvider
   private helper?: ScrollHelper;
 
   public get onDidContentSizeChange() {
-    return this.widget.value?.onDidContentSizeChange || Event.None;
+    return Event.signal(
+      this.widget.value?.onDidContentSizeChange ?? Event.None,
+    );
   }
 
   constructor(
@@ -428,7 +430,9 @@ export class PlainTextMessagePeek
   private helper?: ScrollHelper;
 
   public get onDidContentSizeChange() {
-    return this.widget.value?.onDidContentSizeChange || Event.None;
+    return Event.signal(
+      this.widget.value?.onDidContentSizeChange ?? Event.None,
+    );
   }
 
   constructor(

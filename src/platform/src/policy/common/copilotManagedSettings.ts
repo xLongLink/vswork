@@ -519,7 +519,8 @@ export interface IManagedSettingsService {
 
 export class NullManagedSettingsService implements IManagedSettingsService {
   readonly _serviceBrand: undefined;
-  readonly onDidChangeManagedSettings = Event.None;
+  readonly onDidChangeManagedSettings: IManagedSettingsService["onDidChangeManagedSettings"] =
+    Event.None;
 
   getManagedSettings(): ManagedSettingsData {
     return {};

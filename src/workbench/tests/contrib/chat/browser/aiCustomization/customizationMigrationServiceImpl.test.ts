@@ -114,7 +114,8 @@ import {
 } from "../../../../../src/contrib/chat/common/tools/languageModelToolsService.js";
 
 class TestMigrationChatAgentService extends mock<IChatAgentService>() {
-  override readonly onDidChangeAgents = Event.None;
+  override readonly onDidChangeAgents: IChatAgentService["onDidChangeAgents"] =
+    Event.None;
   agents: IChatAgentData[] = [];
   override getAgents() {
     return this.agents;

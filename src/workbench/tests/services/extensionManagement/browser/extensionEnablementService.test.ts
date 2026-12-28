@@ -197,29 +197,28 @@ export class TestExtensionEnablementService extends ExtensionEnablementService {
           {
             id: "local",
             label: "local",
-            extensionManagementService: <
-              IProfileAwareExtensionManagementService
-            >{
-              onInstallExtension: disposables.add(
-                new Emitter<InstallExtensionEvent>(),
-              ).event,
-              onDidInstallExtensions: disposables.add(
-                new Emitter<readonly InstallExtensionResult[]>(),
-              ).event,
-              onUninstallExtension: disposables.add(
-                new Emitter<UninstallExtensionEvent>(),
-              ).event,
-              onDidUninstallExtension: disposables.add(
-                new Emitter<DidUninstallExtensionEvent>(),
-              ).event,
-              onDidChangeProfile: disposables.add(
-                new Emitter<DidChangeProfileEvent>(),
-              ).event,
-              onDidUpdateExtensionMetadata: disposables.add(
-                new Emitter<DidUpdateExtensionMetadata>(),
-              ).event,
-              onProfileAwareDidInstallExtensions: Event.None,
-            },
+            extensionManagementService:
+              upcastPartial<IProfileAwareExtensionManagementService>({
+                onInstallExtension: disposables.add(
+                  new Emitter<InstallExtensionEvent>(),
+                ).event,
+                onDidInstallExtensions: disposables.add(
+                  new Emitter<readonly InstallExtensionResult[]>(),
+                ).event,
+                onUninstallExtension: disposables.add(
+                  new Emitter<UninstallExtensionEvent>(),
+                ).event,
+                onDidUninstallExtension: disposables.add(
+                  new Emitter<DidUninstallExtensionEvent>(),
+                ).event,
+                onDidChangeProfile: disposables.add(
+                  new Emitter<DidChangeProfileEvent>(),
+                ).event,
+                onDidUpdateExtensionMetadata: disposables.add(
+                  new Emitter<DidUpdateExtensionMetadata>(),
+                ).event,
+                onProfileAwareDidInstallExtensions: Event.None,
+              }),
           },
           null,
           null,
@@ -403,20 +402,23 @@ suite("ExtensionEnablementService Test", () => {
         {
           id: "local",
           label: "local",
-          extensionManagementService: <IProfileAwareExtensionManagementService>{
-            onDidInstallExtensions: didInstallEvent.event,
-            onDidUninstallExtension: didUninstallEvent.event,
-            onDidChangeProfile: didChangeProfileExtensionsEvent.event,
-            onProfileAwareDidInstallExtensions: Event.None,
-            getInstalled: () => Promise.resolve(installed),
-            async getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
-              return {
-                malicious: malicious.map((e) => ({ extensionOrPublisher: e })),
-                deprecated: {},
-                search: [],
-              };
-            },
-          },
+          extensionManagementService:
+            upcastPartial<IProfileAwareExtensionManagementService>({
+              onDidInstallExtensions: didInstallEvent.event,
+              onDidUninstallExtension: didUninstallEvent.event,
+              onDidChangeProfile: didChangeProfileExtensionsEvent.event,
+              onProfileAwareDidInstallExtensions: Event.None,
+              getInstalled: () => Promise.resolve(installed),
+              async getExtensionsControlManifest(): Promise<IExtensionsControlManifest> {
+                return {
+                  malicious: malicious.map((e) => ({
+                    extensionOrPublisher: e,
+                  })),
+                  deprecated: {},
+                  search: [],
+                };
+              },
+            }),
         },
         null,
         null,

@@ -203,7 +203,7 @@ export class TestMcpRegistry implements IMcpRegistry {
   ) {}
 
   _serviceBrand: undefined;
-  onDidChangeInputs = Event.None;
+  onDidChangeInputs: Event<void> = Event.None;
   collections = observableValue<readonly McpCollectionDefinition[]>(this, [
     {
       id: "test-collection",

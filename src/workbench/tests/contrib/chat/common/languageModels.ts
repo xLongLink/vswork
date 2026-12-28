@@ -41,7 +41,8 @@ export class NullLanguageModelsService implements ILanguageModelsService {
     _removed: IUserFriendlyLanguageModel[],
   ): void {}
 
-  onDidChangeLanguageModels = Event.None;
+  onDidChangeLanguageModels: ILanguageModelsService["onDidChangeLanguageModels"] =
+    Event.None;
   onDidChangeLanguageModelVendors = Event.None;
   onDidChangeModelsControlManifest = Event.None;
   onDidChangePinnedModels = Event.None;

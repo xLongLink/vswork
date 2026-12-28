@@ -12,9 +12,12 @@ import {
 export class TestAccessibilityService implements IAccessibilityService {
   declare readonly _serviceBrand: undefined;
 
-  onDidChangeScreenReaderOptimized = Event.None;
-  onDidChangeReducedMotion = Event.None;
-  onDidChangeReducedTransparency = Event.None;
+  onDidChangeScreenReaderOptimized: IAccessibilityService["onDidChangeScreenReaderOptimized"] =
+    Event.None;
+  onDidChangeReducedMotion: IAccessibilityService["onDidChangeReducedMotion"] =
+    Event.None;
+  onDidChangeReducedTransparency: IAccessibilityService["onDidChangeReducedTransparency"] =
+    Event.None;
 
   isScreenReaderOptimized(): boolean {
     return false;

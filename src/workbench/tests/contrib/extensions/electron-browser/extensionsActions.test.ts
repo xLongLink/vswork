@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -7001,7 +7002,7 @@ function aMultiExtensionManagementServerService(
 function createExtensionManagementService(
   installed: ILocalExtension[] = [],
 ): IProfileAwareExtensionManagementService {
-  return <IProfileAwareExtensionManagementService>{
+  return upcastPartial<IProfileAwareExtensionManagementService>({
     onInstallExtension: Event.None,
     onDidInstallExtensions: Event.None,
     onUninstallExtension: Event.None,
@@ -7036,5 +7037,5 @@ function createExtensionManagementService(
         publisherMapping: {},
       };
     },
-  };
+  });
 }

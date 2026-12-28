@@ -33,7 +33,7 @@ suite("OverlayWebview", () => {
 
   function createOverlay(
     root: HTMLElement,
-    onDidChangeSizes = Event.None,
+    onDidChangeSizes: Event<void> = Event.None,
   ): OverlayWebview {
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(IWorkbenchLayoutService, {

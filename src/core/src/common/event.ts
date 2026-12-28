@@ -54,7 +54,7 @@ export interface Event<T> {
 }
 
 export namespace Event {
-  export const None: Event<any> = () => Disposable.None;
+  export const None: Event<never> = () => Disposable.None;
 
   function _addLeakageTraceLogic(options: EmitterOptions) {
     if (_enableSnapshotPotentialLeakWarning) {

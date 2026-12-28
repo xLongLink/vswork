@@ -72,7 +72,8 @@ export abstract class EditorPane<MementoType extends object = object>
 {
   //#region Events
 
-  readonly onDidChangeSizeConstraints = Event.None;
+  readonly onDidChangeSizeConstraints: IEditorPane["onDidChangeSizeConstraints"] =
+    Event.None;
 
   protected readonly _onDidChangeControl = this._register(new Emitter<void>());
   readonly onDidChangeControl = this._onDidChangeControl.event;

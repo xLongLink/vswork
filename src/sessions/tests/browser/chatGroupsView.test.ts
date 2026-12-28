@@ -459,7 +459,8 @@ class TestCommandService extends mock<ICommandService>() {
 }
 
 class TestSessionsProvidersService extends mock<ISessionsProvidersService>() {
-  override readonly onDidChangeProviders = Event.None;
+  override readonly onDidChangeProviders: ISessionsProvidersService["onDidChangeProviders"] =
+    Event.None;
   provider: ISessionsProvider | undefined;
 
   override getProvider<T extends ISessionsProvider>(

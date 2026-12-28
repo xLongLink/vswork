@@ -646,7 +646,8 @@ class DeferredFirstTtsPlaybackService extends TestTtsPlaybackService {
 class TestMicCaptureService extends mock<IMicCaptureService>() {
   private readonly pttStartEmitter = new Emitter<boolean>();
   override readonly onPttStart = this.pttStartEmitter.event;
-  override readonly onPttAudioChunk = Event.None;
+  override readonly onPttAudioChunk: IMicCaptureService["onPttAudioChunk"] =
+    Event.None;
   override readonly onPttEnd = Event.None;
   override readonly onPttDiagnostic = Event.None;
   override readonly analyserNode = undefined;
@@ -1067,7 +1068,7 @@ class TestChatWidgetService extends mock<IChatWidgetService>() {
   override lastFocusedWidget: IChatWidgetService["lastFocusedWidget"];
   constructor(
     private readonly widgets: IChatWidget[] = [],
-    onDidRemoveWidget = Event.None,
+    onDidRemoveWidget: Event<IChatWidget> = Event.None,
   ) {
     super();
     this.onDidRemoveWidget = onDidRemoveWidget;

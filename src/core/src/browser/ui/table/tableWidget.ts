@@ -195,7 +195,8 @@ class ColumnHeader<TRow, TCell> extends Disposable implements IView {
     return this.column.maximumWidth ?? Number.POSITIVE_INFINITY;
   }
   get onDidChange() {
-    return this.column.onDidChangeWidthConstraints ?? Event.None;
+    const change = this.column.onDidChangeWidthConstraints;
+    return change ? Event.map(change, () => undefined) : Event.None;
   }
 
   private _onDidLayout = this._register(new Emitter<[number, number]>());

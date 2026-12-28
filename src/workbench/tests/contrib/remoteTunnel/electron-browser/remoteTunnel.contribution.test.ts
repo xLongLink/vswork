@@ -179,7 +179,8 @@ class DismissingQuickInputService extends mock<IQuickInputService>() {
 }
 
 class TestRemoteTunnelService extends mock<IRemoteTunnelService>() {
-  override readonly onDidChangeTunnelStatus = Event.None;
+  override readonly onDidChangeTunnelStatus: IRemoteTunnelService["onDidChangeTunnelStatus"] =
+    Event.None;
   override readonly onDidChangeMode = Event.None;
   override readonly onDidTokenFailed = Event.None;
   readonly startedModes: ActiveTunnelMode[] = [];

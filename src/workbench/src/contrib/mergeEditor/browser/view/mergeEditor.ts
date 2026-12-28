@@ -248,7 +248,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
         this._layoutModeObs,
       ),
     );
-    this._onDidChangeSizeConstraints = this._register(new Emitter<void>());
+    this._onDidChangeSizeConstraints = this._register(new Emitter<undefined>());
     this.onDidChangeSizeConstraints = this._onDidChangeSizeConstraints.event;
     this.baseViewDisposables = this._register(new DisposableStore());
     this.showNonConflictingChangesStore =
@@ -273,7 +273,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
   // #region layout constraints
 
   private readonly _onDidChangeSizeConstraints;
-  override readonly onDidChangeSizeConstraints: Event<void>;
+  override readonly onDidChangeSizeConstraints: Event<undefined>;
 
   override get minimumWidth() {
     return this._layoutMode.value.kind === "mixed"
@@ -885,7 +885,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
       this._ctxUsesColumnLayout.set(layout.kind);
       this._ctxShowBase.set(layout.showBase);
       this._ctxShowBaseAtTop.set(layout.showBaseAtTop);
-      this._onDidChangeSizeConstraints.fire();
+      this._onDidChangeSizeConstraints.fire(undefined);
       this._layoutModeObs.set(layout, tx);
     });
   }

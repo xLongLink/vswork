@@ -437,7 +437,8 @@ export class Storage extends Disposable implements IStorage {
 }
 
 export class InMemoryStorageDatabase implements IStorageDatabase {
-  readonly onDidChangeItemsExternal = Event.None;
+  readonly onDidChangeItemsExternal: IStorageDatabase["onDidChangeItemsExternal"] =
+    Event.None;
 
   private readonly items = new Map<string, string>();
 

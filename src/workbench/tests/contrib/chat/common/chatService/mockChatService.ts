@@ -48,7 +48,7 @@ export class MockChatService implements IChatService {
   editingSessions = [];
   transferredSessionResource = undefined;
   readonly onDidSubmitRequest = Event.None;
-  readonly onDidAcceptRequest = Event.None;
+  readonly onDidAcceptRequest: IChatService["onDidAcceptRequest"] = Event.None;
 
   private readonly _onDidCreateModel = new Emitter<IChatModel>();
   readonly onDidCreateModel = this._onDidCreateModel.event;
@@ -235,7 +235,8 @@ export class MockChatService implements IChatService {
 
   async removeHistoryEntry(_resource: URI): Promise<void> {}
 
-  readonly onDidPerformUserAction = Event.None;
+  readonly onDidPerformUserAction: IChatService["onDidPerformUserAction"] =
+    Event.None;
 
   notifyUserAction(_event: IChatUserActionEvent): void {}
 

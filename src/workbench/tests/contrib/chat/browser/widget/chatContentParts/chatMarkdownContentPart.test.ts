@@ -392,11 +392,11 @@ suite("ChatMarkdownContentPart", () => {
           text: new TextDecoder().decode(data),
         });
         return {
-          webview: {
+          webview: upcastPartial<RenderedOutputPart["webview"]>({
             focus: () => {},
             onDidWheel: Event.None,
             onDidUpdateState: Event.None,
-          } as RenderedOutputPart["webview"],
+          }),
           onDidChangeHeight: Event.None,
           reinitialize: () => {},
           dispose: () => {},

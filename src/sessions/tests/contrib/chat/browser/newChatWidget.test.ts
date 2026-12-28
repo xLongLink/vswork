@@ -1883,7 +1883,7 @@ suite("NewChatWidget", () => {
           openQuickChat: () => session,
         },
         sessionsManagementService: {
-          onDidChangeSessionTypes: Event.None,
+          onDidChangeSessionTypes: Event.signal(Event.None),
           configureNewSessionDraft: async (value: ISession) => {
             configured.push(value);
           },

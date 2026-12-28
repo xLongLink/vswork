@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -138,17 +139,18 @@ suite("ExtensionManagementService - publisher trust dialog", () => {
     const localServer: IExtensionManagementServer = {
       id: "local",
       label: "local",
-      extensionManagementService: <IProfileAwareExtensionManagementService>{
-        onInstallExtension: Event.None,
-        onDidInstallExtensions: Event.None,
-        onUninstallExtension: Event.None,
-        onDidUninstallExtension: Event.None,
-        onDidChangeProfile: Event.None,
-        onDidUpdateExtensionMetadata: Event.None,
-        onProfileAwareDidInstallExtensions: Event.None,
-        onProfileAwareDidUninstallExtension: Event.None,
-        onProfileAwareDidUpdateExtensionMetadata: Event.None,
-      },
+      extensionManagementService:
+        upcastPartial<IProfileAwareExtensionManagementService>({
+          onInstallExtension: Event.None,
+          onDidInstallExtensions: Event.None,
+          onUninstallExtension: Event.None,
+          onDidUninstallExtension: Event.None,
+          onDidChangeProfile: Event.None,
+          onDidUpdateExtensionMetadata: Event.None,
+          onProfileAwareDidInstallExtensions: Event.None,
+          onProfileAwareDidUninstallExtension: Event.None,
+          onProfileAwareDidUpdateExtensionMetadata: Event.None,
+        }),
     };
     instantiationService.stub(IExtensionManagementServerService, <
       Partial<IExtensionManagementServerService>

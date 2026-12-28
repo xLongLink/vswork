@@ -23,8 +23,10 @@ export class McpGalleryManifestService
   implements IMcpGalleryManifestService
 {
   readonly _serviceBrand: undefined;
-  readonly onDidChangeMcpGalleryManifest = Event.None;
-  readonly onDidChangeMcpGalleryManifestStatus = Event.None;
+  readonly onDidChangeMcpGalleryManifest: IMcpGalleryManifestService["onDidChangeMcpGalleryManifest"] =
+    Event.None;
+  readonly onDidChangeMcpGalleryManifestStatus: IMcpGalleryManifestService["onDidChangeMcpGalleryManifestStatus"] =
+    Event.None;
 
   private readonly versionByUrl = new Map<string, Promise<string>>();
 
