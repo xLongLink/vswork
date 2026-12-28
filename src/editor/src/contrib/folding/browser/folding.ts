@@ -766,7 +766,7 @@ abstract class FoldingAction<T> extends EditorAction {
     editor: ICodeEditor,
     args: T,
     languageConfigurationService: ILanguageConfigurationService,
-  ): void;
+  ): void | Promise<void>;
 
   public override runEditorCommand(
     accessor: ServicesAccessor,
@@ -785,13 +785,15 @@ abstract class FoldingAction<T> extends EditorAction {
       this.reportTelemetry(accessor, editor);
       return foldingModelPromise.then((foldingModel) => {
         if (foldingModel) {
-          this.invoke(
-            foldingController,
-            foldingModel,
-            editor,
-            args,
-            languageConfigurationService,
-          );
+          Promise.resolve(
+            this.invoke(
+              foldingController,
+              foldingModel,
+              editor,
+              args,
+              languageConfigurationService,
+            ),
+          ).catch(onUnexpectedError);
           const selection = editor.getSelection();
           if (selection) {
             foldingController.reveal(selection.getStartPosition());

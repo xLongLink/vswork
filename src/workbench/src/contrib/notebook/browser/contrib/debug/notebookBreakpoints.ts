@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -58,8 +58,10 @@ class NotebookBreakpoints extends Disposable implements IWorkbenchContribution {
                   const cellBps = debugModel.getBreakpoints({
                     uri: deletedCell.uri,
                   });
-                  cellBps.forEach((cellBp) =>
-                    this._debugService.removeBreakpoints(cellBp.getId()),
+                  cellBps.forEach(
+                    handleAsync((cellBp) =>
+                      this._debugService.removeBreakpoints(cellBp.getId()),
+                    ),
                   );
                 }
               }

@@ -10,6 +10,7 @@ import {
 } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   illegalArgument,
   isCancellationError,
@@ -450,10 +451,11 @@ export async function applyCodeAction(
   }
   // ensure the start sound and end sound do not overlap
   setTimeout(
-    () =>
+    handleAsync(() =>
       accessibilitySignalService.playSignal(
         AccessibilitySignal.codeActionApplied,
       ),
+    ),
     CODE_ACTION_SOUND_APPLIED_DURATION,
   );
 }

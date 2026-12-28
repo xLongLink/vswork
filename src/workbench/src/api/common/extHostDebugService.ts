@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import { asPromise } from "@vswork/core/common/async.js";
@@ -942,69 +942,71 @@ export abstract class ExtHostDebugServiceBase
           this._debugAdaptersTrackers.set(debugAdapterHandle, tracker);
         }
 
-        debugAdapter.onMessage(async (message) => {
-          if (
-            message.type === "request" &&
-            (<DebugProtocol.Request>message).command === "handshake"
-          ) {
-            const request = <DebugProtocol.Request>message;
+        debugAdapter.onMessage(
+          handleAsync(async (message) => {
+            if (
+              message.type === "request" &&
+              (<DebugProtocol.Request>message).command === "handshake"
+            ) {
+              const request = <DebugProtocol.Request>message;
 
-            const response: DebugProtocol.Response = {
-              type: "response",
-              seq: 0,
-              command: request.command,
-              request_seq: request.seq,
-              success: true,
-            };
+              const response: DebugProtocol.Response = {
+                type: "response",
+                seq: 0,
+                command: request.command,
+                request_seq: request.seq,
+                success: true,
+              };
 
-            if (!this._signService) {
-              this._signService = this.createSignService();
-            }
-
-            try {
-              if (this._signService) {
-                const signature = await this._signService.sign(
-                  request.arguments.value,
-                );
-                response.body = {
-                  signature: signature,
-                };
-                debugAdapter.sendResponse(response);
-              } else {
-                throw new Error("no signer");
+              if (!this._signService) {
+                this._signService = this.createSignService();
               }
-            } catch (e) {
-              response.success = false;
-              response.message = e.message;
-              debugAdapter.sendResponse(response);
-            }
-          } else {
-            if (tracker && tracker.onDidSendMessage) {
-              tracker.onDidSendMessage(message);
-            }
 
-            // DA -> VS Code
-            try {
-              // Try to catch details for #233167
-              message = convertToVSCPaths(message, true);
-            } catch (e) {
-              const type =
-                message.type +
-                "_" +
-                ((message as any).command ?? (message as any).event ?? "");
-              this._telemetryProxy.$publicLog2<
-                DebugProtocolMessageErrorEvent,
-                DebugProtocolMessageErrorClassification
-              >("debugProtocolMessageError", { type, from: session.type });
-              throw e;
-            }
+              try {
+                if (this._signService) {
+                  const signature = await this._signService.sign(
+                    request.arguments.value,
+                  );
+                  response.body = {
+                    signature: signature,
+                  };
+                  debugAdapter.sendResponse(response);
+                } else {
+                  throw new Error("no signer");
+                }
+              } catch (e) {
+                response.success = false;
+                response.message = e.message;
+                debugAdapter.sendResponse(response);
+              }
+            } else {
+              if (tracker && tracker.onDidSendMessage) {
+                tracker.onDidSendMessage(message);
+              }
 
-            mythis._debugServiceProxy.$acceptDAMessage(
-              debugAdapterHandle,
-              message,
-            );
-          }
-        });
+              // DA -> VS Code
+              try {
+                // Try to catch details for #233167
+                message = convertToVSCPaths(message, true);
+              } catch (e) {
+                const type =
+                  message.type +
+                  "_" +
+                  ((message as any).command ?? (message as any).event ?? "");
+                this._telemetryProxy.$publicLog2<
+                  DebugProtocolMessageErrorEvent,
+                  DebugProtocolMessageErrorClassification
+                >("debugProtocolMessageError", { type, from: session.type });
+                throw e;
+              }
+
+              mythis._debugServiceProxy.$acceptDAMessage(
+                debugAdapterHandle,
+                message,
+              );
+            }
+          }),
+        );
         debugAdapter.onError((err) => {
           if (tracker && tracker.onError) {
             tracker.onError(err);

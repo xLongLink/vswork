@@ -689,23 +689,29 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
               return;
             }
           }
-          this._proxy.$onDidStartTask(
-            execution,
-            event.terminalId,
-            resolvedDefinition,
-            starting?.id,
-          );
-        } else if (event.kind === TaskEventKind.ProcessStarted) {
-          this._proxy.$onDidStartTaskProcess(
-            TaskProcessStartedDTO.from(
-              task.getTaskExecution(),
-              event.processId,
+          Promise.resolve(
+            this._proxy.$onDidStartTask(
+              execution,
+              event.terminalId,
+              resolvedDefinition,
+              starting?.id,
             ),
-          );
+          ).catch(onUnexpectedError);
+        } else if (event.kind === TaskEventKind.ProcessStarted) {
+          Promise.resolve(
+            this._proxy.$onDidStartTaskProcess(
+              TaskProcessStartedDTO.from(
+                task.getTaskExecution(),
+                event.processId,
+              ),
+            ),
+          ).catch(onUnexpectedError);
         } else if (event.kind === TaskEventKind.ProcessEnded) {
-          this._proxy.$onDidEndTaskProcess(
-            TaskProcessEndedDTO.from(task.getTaskExecution(), event.exitCode),
-          );
+          Promise.resolve(
+            this._proxy.$onDidEndTaskProcess(
+              TaskProcessEndedDTO.from(task.getTaskExecution(), event.exitCode),
+            ),
+          ).catch(onUnexpectedError);
         } else if (event.kind === TaskEventKind.End) {
           if (
             (ContributedTask.is(task) || CustomTask.is(task)) &&
@@ -713,30 +719,38 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
           ) {
             this.endCustomExecution(task);
           } else {
-            this._proxy.$OnDidEndTask(
-              TaskExecutionDTO.from(task.getTaskExecution()),
-            );
+            Promise.resolve(
+              this._proxy.$OnDidEndTask(
+                TaskExecutionDTO.from(task.getTaskExecution()),
+              ),
+            ).catch(onUnexpectedError);
           }
         } else if (event.kind === TaskEventKind.ProblemMatcherStarted) {
-          this._proxy.$onDidStartTaskProblemMatchers(
-            TaskProblemMatcherStartedDto.from({
-              execution: task.getTaskExecution(),
-            }),
-          );
+          Promise.resolve(
+            this._proxy.$onDidStartTaskProblemMatchers(
+              TaskProblemMatcherStartedDto.from({
+                execution: task.getTaskExecution(),
+              }),
+            ),
+          ).catch(onUnexpectedError);
         } else if (event.kind === TaskEventKind.ProblemMatcherEnded) {
-          this._proxy.$onDidEndTaskProblemMatchers(
-            TaskProblemMatcherEndedDto.from({
-              execution: task.getTaskExecution(),
-              hasErrors: false,
-            }),
-          );
+          Promise.resolve(
+            this._proxy.$onDidEndTaskProblemMatchers(
+              TaskProblemMatcherEndedDto.from({
+                execution: task.getTaskExecution(),
+                hasErrors: false,
+              }),
+            ),
+          ).catch(onUnexpectedError);
         } else if (event.kind === TaskEventKind.ProblemMatcherFoundErrors) {
-          this._proxy.$onDidEndTaskProblemMatchers(
-            TaskProblemMatcherEndedDto.from({
-              execution: task.getTaskExecution(),
-              hasErrors: true,
-            }),
-          );
+          Promise.resolve(
+            this._proxy.$onDidEndTaskProblemMatchers(
+              TaskProblemMatcherEndedDto.from({
+                execution: task.getTaskExecution(),
+                hasErrors: true,
+              }),
+            ),
+          ).catch(onUnexpectedError);
         }
       }),
     );
@@ -759,7 +773,9 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
     const starting = this._taskStarts.get(task);
     if (starting) {
       this._taskStarts.delete(task);
-      this._proxy.$OnDidEndTask(starting.execution, starting.id);
+      Promise.resolve(
+        this._proxy.$OnDidEndTask(starting.execution, starting.id),
+      ).catch(onUnexpectedError);
     }
   }
 
@@ -945,7 +961,9 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
                         summary?.exitCode === undefined ||
                         summary.exitCode !== 0
                       ) {
-                        this._proxy.$OnDidEndTask(result);
+                        Promise.resolve(
+                          this._proxy.$OnDidEndTask(result),
+                        ).catch(onUnexpectedError);
                       }
                     },
                     (reason) => {

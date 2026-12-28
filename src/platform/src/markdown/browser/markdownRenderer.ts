@@ -10,7 +10,7 @@ import {
   renderMarkdown,
 } from "@vswork/core/browser/markdownRenderer.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IMarkdownString,
   MarkdownStringTrustedOptions,
@@ -98,7 +98,7 @@ export class MarkdownRendererService implements IMarkdownRendererService {
     const resolvedOptions = { ...options };
 
     if (!resolvedOptions.actionHandler) {
-      resolvedOptions.actionHandler = (link, mdStr, event) => {
+      resolvedOptions.actionHandler = handleAsync((link, mdStr, event) => {
         const { openToSide, openInModal } = getMarkdownLinkOpenOptions(
           event,
           this._configurationService,
@@ -111,7 +111,7 @@ export class MarkdownRendererService implements IMarkdownRendererService {
           openToSide,
           openInModal,
         );
-      };
+      });
     }
 
     if (!resolvedOptions.codeBlockRenderer) {

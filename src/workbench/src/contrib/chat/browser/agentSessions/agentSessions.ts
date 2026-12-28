@@ -239,7 +239,7 @@ export enum AgentSessionsViewerPosition {
 export interface IAgentSessionsControl {
   readonly element: HTMLElement | undefined;
 
-  refresh(reason?: AgentSessionRefreshReason): void;
+  refresh(reason?: AgentSessionRefreshReason): void | Promise<void>;
   openFind(): void;
 
   reveal(sessionResource: URI): boolean;

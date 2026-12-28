@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableMap,
@@ -111,42 +112,44 @@ export class SCMWorkingSetController
     });
 
     disposables.add(
-      autorun(async (reader) => {
-        const historyItemRefIdValue = historyItemRefId.read(reader);
+      autorun(
+        handleAsync(async (reader) => {
+          const historyItemRefIdValue = historyItemRefId.read(reader);
 
-        if (!historyItemRefIdValue) {
-          return;
-        }
+          if (!historyItemRefIdValue) {
+            return;
+          }
 
-        const providerKey = getProviderKey(repository.provider);
-        const repositoryWorkingSets = this._workingSets.get(providerKey);
+          const providerKey = getProviderKey(repository.provider);
+          const repositoryWorkingSets = this._workingSets.get(providerKey);
 
-        if (!repositoryWorkingSets) {
-          this._workingSets.set(providerKey, {
-            currentHistoryItemGroupId: historyItemRefIdValue,
-            editorWorkingSets: new Map(),
-          });
-          return;
-        }
+          if (!repositoryWorkingSets) {
+            this._workingSets.set(providerKey, {
+              currentHistoryItemGroupId: historyItemRefIdValue,
+              editorWorkingSets: new Map(),
+            });
+            return;
+          }
 
-        // Editors for the current working set are automatically restored
-        if (
-          repositoryWorkingSets.currentHistoryItemGroupId ===
-          historyItemRefIdValue
-        ) {
-          return;
-        }
+          // Editors for the current working set are automatically restored
+          if (
+            repositoryWorkingSets.currentHistoryItemGroupId ===
+            historyItemRefIdValue
+          ) {
+            return;
+          }
 
-        // Save the working set
-        this._saveWorkingSet(
-          providerKey,
-          historyItemRefIdValue,
-          repositoryWorkingSets,
-        );
+          // Save the working set
+          this._saveWorkingSet(
+            providerKey,
+            historyItemRefIdValue,
+            repositoryWorkingSets,
+          );
 
-        // Restore the working set
-        await this._restoreWorkingSet(providerKey, historyItemRefIdValue);
-      }),
+          // Restore the working set
+          await this._restoreWorkingSet(providerKey, historyItemRefIdValue);
+        }),
+      ),
     );
 
     this._repositoryDisposables.set(repository, disposables);

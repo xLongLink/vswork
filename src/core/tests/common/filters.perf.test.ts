@@ -27,23 +27,28 @@ function perfSuite(name: string, callback: (this: Mocha.Suite) => void) {
   }
 }
 
-perfSuite("Performance - fuzzyMatch", async function () {
-  const uri = FileAccess.asBrowserUri(
-    "vs/base/test/common/filters.perf.data",
-  ).toString(true);
-  const { data } = await importAMDNodeModule<
-    typeof import("./filters.perf.data.js")
-  >(uri, "");
+function setupData() {
+  let data: string[];
+  suiteSetup(async () => {
+    const uri = FileAccess.asBrowserUri(
+      "vs/base/test/common/filters.perf.data",
+    ).toString(true);
+    ({ data } = await importAMDNodeModule<
+      typeof import("./filters.perf.data.js")
+    >(uri, ""));
 
-  // suiteSetup(() => console.profile());
-  // suiteTeardown(() => console.profileEnd());
+    console.log(
+      `Matching ${data.length} items against ${patterns.length} patterns (${data.length * patterns.length} operations) `,
+    );
+  });
+  return () => data;
+}
 
-  console.log(
-    `Matching ${data.length} items against ${patterns.length} patterns (${data.length * patterns.length} operations) `,
-  );
-
+perfSuite("Performance - fuzzyMatch", function () {
+  const getData = setupData();
   function perfTest(name: string, match: filters.FuzzyScorer) {
     test(name, () => {
+      const data = getData();
       const t1 = Date.now();
       let count = 0;
       for (let i = 0; i < 2; i++) {
@@ -71,16 +76,12 @@ perfSuite("Performance - fuzzyMatch", async function () {
   );
 });
 
-perfSuite("Performance - IFilter", async function () {
-  const uri = FileAccess.asBrowserUri(
-    "vs/base/test/common/filters.perf.data",
-  ).toString(true);
-  const { data } = await importAMDNodeModule<
-    typeof import("./filters.perf.data.js")
-  >(uri, "");
+perfSuite("Performance - IFilter", function () {
+  const getData = setupData();
 
   function perfTest(name: string, match: filters.IFilter) {
     test(name, () => {
+      const data = getData();
       const t1 = Date.now();
       let count = 0;
       for (let i = 0; i < 2; i++) {

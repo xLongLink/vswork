@@ -374,9 +374,9 @@ export interface MainThreadClipboardShape extends IDisposable {
 }
 
 export interface MainThreadCommandsShape extends IDisposable {
-  $registerCommand(id: string): void;
+  $registerCommand(id: string): void | Promise<void>;
   $unregisterCommand(id: string): void;
-  $fireCommandActivationEvent(id: string): void;
+  $fireCommandActivationEvent(id: string): void | Promise<void>;
   $executeCommand(
     id: string,
     args: unknown[] | SerializableObjectWithBuffers<unknown[]>,
@@ -457,7 +457,10 @@ export interface MainThreadCommentsShape extends IDisposable {
     commentUniqueIdInThread: number,
     options: languages.CommentThreadRevealOptions,
   ): Promise<void>;
-  $hideCommentThread(handle: number, commentThreadHandle: number): void;
+  $hideCommentThread(
+    handle: number,
+    commentThreadHandle: number,
+  ): void | Promise<void>;
 }
 
 export interface AuthenticationForceNewSessionOptions {
@@ -1295,15 +1298,18 @@ export interface MainThreadTerminalServiceShape extends IDisposable {
     extHostTerminalId: string,
     config: TerminalLaunchConfig,
   ): Promise<void>;
-  $dispose(id: ExtHostTerminalIdentifier): void;
-  $hide(id: ExtHostTerminalIdentifier): void;
+  $dispose(id: ExtHostTerminalIdentifier): void | Promise<void>;
+  $hide(id: ExtHostTerminalIdentifier): void | Promise<void>;
   $sendText(
     id: ExtHostTerminalIdentifier,
     text: string,
     shouldExecute: boolean,
-  ): void;
-  $show(id: ExtHostTerminalIdentifier, preserveFocus: boolean): void;
-  $registerProcessSupport(isSupported: boolean): void;
+  ): void | Promise<void>;
+  $show(
+    id: ExtHostTerminalIdentifier,
+    preserveFocus: boolean,
+  ): void | Promise<void>;
+  $registerProcessSupport(isSupported: boolean): void | Promise<void>;
   $registerProfileProvider(id: string, extensionIdentifier: string): void;
   $unregisterProfileProvider(id: string): void;
   $registerCompletionProvider(
@@ -1312,7 +1318,10 @@ export interface MainThreadTerminalServiceShape extends IDisposable {
     ...triggerCharacters: string[]
   ): void;
   $unregisterCompletionProvider(id: string): void;
-  $registerQuickFixProvider(id: string, extensionIdentifier: string): void;
+  $registerQuickFixProvider(
+    id: string,
+    extensionIdentifier: string,
+  ): void | Promise<void>;
   $unregisterQuickFixProvider(id: string): void;
   $setEnvironmentVariableCollection(
     extensionIdentifier: string,
@@ -1336,12 +1345,15 @@ export interface MainThreadTerminalServiceShape extends IDisposable {
     pid: number,
     cwd: string,
     windowsPty: IProcessReadyWindowsPty | undefined,
-  ): void;
+  ): void | Promise<void>;
   $sendProcessProperty(
     terminalId: number,
     property: IProcessProperty<any>,
   ): void;
-  $sendProcessExit(terminalId: number, exitCode: number | undefined): void;
+  $sendProcessExit(
+    terminalId: number,
+    exitCode: number | undefined,
+  ): void | Promise<void>;
 }
 
 export interface MainThreadTerminalShellIntegrationShape extends IDisposable {
@@ -1888,8 +1900,11 @@ export interface MainThreadCustomEditorsShape extends IDisposable {
     viewType: string,
     editId: number,
     label: string | undefined,
-  ): void;
-  $onContentChange(resource: UriComponents, viewType: string): void;
+  ): void | Promise<void>;
+  $onContentChange(
+    resource: UriComponents,
+    viewType: string,
+  ): void | Promise<void>;
 }
 
 export interface MainThreadWebviewViewsShape extends IDisposable {
@@ -2093,9 +2108,9 @@ export interface ExtHostWebviewViewsShape {
   $onDidChangeWebviewViewVisibility(
     webviewHandle: WebviewHandle,
     visible: boolean,
-  ): void;
+  ): void | Promise<void>;
 
-  $disposeWebviewView(webviewHandle: WebviewHandle): void;
+  $disposeWebviewView(webviewHandle: WebviewHandle): void | Promise<void>;
 }
 
 export interface MainThreadManagedSocketsShape extends IDisposable {
@@ -2157,8 +2172,8 @@ export interface MainThreadNotebookShape extends IDisposable {
     viewType: string,
     options: notebookCommon.TransientOptions,
     registration: notebookCommon.INotebookContributionData | undefined,
-  ): void;
-  $unregisterNotebookSerializer(handle: number): void;
+  ): void | Promise<void>;
+  $unregisterNotebookSerializer(handle: number): void | Promise<void>;
 
   $registerNotebookCellStatusBarItemProvider(
     handle: number,
@@ -2744,14 +2759,14 @@ export interface MainThreadChatAgentsShape2
     id: string,
     metadata: IExtensionChatAgentMetadata,
     dynamicProps: IDynamicChatAgentProps | undefined,
-  ): void;
+  ): void | Promise<void>;
   $registerChatParticipantDetectionProvider(handle: number): void;
   $unregisterChatParticipantDetectionProvider(handle: number): void;
   $registerPromptFileProvider(
     handle: number,
     type: string,
     extension: ExtensionIdentifier,
-  ): void;
+  ): void | Promise<void>;
   $unregisterPromptFileProvider(handle: number): void;
   $onDidChangePromptFiles(handle: number): void;
   $registerChatSessionCustomizationProvider(
@@ -2759,7 +2774,7 @@ export interface MainThreadChatAgentsShape2
     chatSessionType: string,
     metadata: IChatSessionCustomizationProviderMetadataDto,
     extension: ExtensionIdentifier,
-  ): void;
+  ): void | Promise<void>;
   $unregisterChatSessionCustomizationProvider(handle: number): void;
   $onDidChangeCustomizations(handle: number): void;
   $registerAgentCompletionsProvider(
@@ -2771,7 +2786,7 @@ export interface MainThreadChatAgentsShape2
   $updateAgent(
     handle: number,
     metadataUpdate: IExtensionChatAgentMetadata,
-  ): void;
+  ): void | Promise<void>;
   $unregisterAgent(handle: number): void;
 
   $transferActiveChatSession(toWorkspace: UriComponents): Promise<void>;
@@ -2798,7 +2813,7 @@ export type ICodeMapperProgressDto =
 
 export interface MainThreadCodeMapperShape extends IDisposable {
   $registerCodeMapperProvider(handle: number, displayName: string): void;
-  $unregisterCodeMapperProvider(handle: number): void;
+  $unregisterCodeMapperProvider(handle: number): void | Promise<void>;
   $handleProgress(
     requestId: string,
     data: ICodeMapperProgressDto,
@@ -2924,7 +2939,10 @@ export interface ExtHostChatAgentsShape2 {
     type: string,
     token: CancellationToken,
   ): Promise<IChatSessionCustomizationSourceFolderDto[] | undefined>;
-  $setRequestTools(requestId: string, tools: UserSelectedTools): void;
+  $setRequestTools(
+    requestId: string,
+    tools: UserSelectedTools,
+  ): void | Promise<void>;
   $setYieldRequested(requestId: string, value: boolean): void;
   $acceptActiveChatSession(sessionResource: UriComponents | undefined): void;
   $onDidChangeCustomAgents(): void;
@@ -3342,7 +3360,7 @@ export interface MainThreadFileSystemEventServiceShape extends IDisposable {
     resource: UriComponents,
     opts: files.IWatchOptions,
     correlate: boolean,
-  ): void;
+  ): void | Promise<void>;
   $unwatch(session: number): void;
 }
 
@@ -5504,24 +5522,31 @@ export interface ExtHostTerminalServiceShape {
     id: number,
     exitCode: number | undefined,
     exitReason: TerminalExitReason,
-  ): void;
+  ): void | Promise<void>;
   $acceptTerminalOpened(
     id: number,
     extHostTerminalId: string | undefined,
     name: string,
     shellLaunchConfig: IShellLaunchConfigDto,
   ): void;
-  $acceptActiveTerminalChanged(id: number | null): void;
-  $acceptTerminalProcessId(id: number, processId: number): void;
-  $acceptTerminalProcessData(id: number, data: string): void;
-  $acceptDidExecuteCommand(id: number, command: ITerminalCommandDto): void;
-  $acceptTerminalTitleChange(id: number, name: string): void;
-  $acceptTerminalDimensions(id: number, cols: number, rows: number): void;
+  $acceptActiveTerminalChanged(id: number | null): void | Promise<void>;
+  $acceptTerminalProcessId(id: number, processId: number): void | Promise<void>;
+  $acceptTerminalProcessData(id: number, data: string): void | Promise<void>;
+  $acceptDidExecuteCommand(
+    id: number,
+    command: ITerminalCommandDto,
+  ): void | Promise<void>;
+  $acceptTerminalTitleChange(id: number, name: string): void | Promise<void>;
+  $acceptTerminalDimensions(
+    id: number,
+    cols: number,
+    rows: number,
+  ): void | Promise<void>;
   $acceptTerminalMaximumDimensions(
     id: number,
     cols: number,
     rows: number,
-  ): void;
+  ): void | Promise<void>;
   $acceptTerminalInteraction(id: number): void;
   $acceptTerminalSelection(id: number, selection: string | undefined): void;
   $acceptTerminalShellType(
@@ -5606,7 +5631,10 @@ export interface ExtHostSCMShape {
     uri: UriComponents,
     token: CancellationToken,
   ): Promise<UriComponents | null>;
-  $onInputBoxValueChange(sourceControlHandle: number, value: string): void;
+  $onInputBoxValueChange(
+    sourceControlHandle: number,
+    value: string,
+  ): void | Promise<void>;
   $executeResourceCommand(
     sourceControlHandle: number,
     groupHandle: number,
@@ -5706,14 +5734,21 @@ export interface ExtHostTaskShape {
     terminalId: number,
     resolvedDefinition: tasks.ITaskDefinitionDTO,
     startId?: string,
-  ): void;
-  $onDidStartTaskProcess(value: tasks.ITaskProcessStartedDTO): void;
-  $onDidEndTaskProcess(value: tasks.ITaskProcessEndedDTO): void;
-  $OnDidEndTask(execution: tasks.ITaskExecutionDTO, startId?: string): void;
+  ): void | Promise<void>;
+  $onDidStartTaskProcess(
+    value: tasks.ITaskProcessStartedDTO,
+  ): void | Promise<void>;
+  $onDidEndTaskProcess(value: tasks.ITaskProcessEndedDTO): void | Promise<void>;
+  $OnDidEndTask(
+    execution: tasks.ITaskExecutionDTO,
+    startId?: string,
+  ): void | Promise<void>;
   $onDidStartTaskProblemMatchers(
     status: tasks.ITaskProblemMatcherStartedDto,
-  ): void;
-  $onDidEndTaskProblemMatchers(status: tasks.ITaskProblemMatcherEndedDto): void;
+  ): void | Promise<void>;
+  $onDidEndTaskProblemMatchers(
+    status: tasks.ITaskProblemMatcherEndedDto,
+  ): void | Promise<void>;
   $resolveVariables(
     workspaceFolder: UriComponents,
     toResolve: {
@@ -5844,15 +5879,25 @@ export interface ExtHostDebugServiceShape {
     handle: number,
     session: IDebugSessionDto,
   ): Promise<Dto<IAdapterDescriptor>>;
-  $acceptDebugSessionStarted(session: IDebugSessionDto): void;
-  $acceptDebugSessionTerminated(session: IDebugSessionDto): void;
-  $acceptDebugSessionActiveChanged(session: IDebugSessionDto | undefined): void;
-  $acceptDebugSessionCustomEvent(session: IDebugSessionDto, event: any): void;
+  $acceptDebugSessionStarted(session: IDebugSessionDto): void | Promise<void>;
+  $acceptDebugSessionTerminated(
+    session: IDebugSessionDto,
+  ): void | Promise<void>;
+  $acceptDebugSessionActiveChanged(
+    session: IDebugSessionDto | undefined,
+  ): void | Promise<void>;
+  $acceptDebugSessionCustomEvent(
+    session: IDebugSessionDto,
+    event: any,
+  ): void | Promise<void>;
   $acceptBreakpointsDelta(delta: IBreakpointsDeltaDto): void;
-  $acceptDebugSessionNameChanged(session: IDebugSessionDto, name: string): void;
+  $acceptDebugSessionNameChanged(
+    session: IDebugSessionDto,
+    name: string,
+  ): void | Promise<void>;
   $acceptStackFrameFocus(
     focus: IThreadFocusDto | IStackFrameFocusDto | undefined,
-  ): void;
+  ): void | Promise<void>;
   $provideDebugVisualizers(
     extensionId: string,
     id: string,
@@ -6476,7 +6521,7 @@ export interface ExtHostTestingShape {
     token: CancellationToken,
   ): Promise<CoverageDetails.Serialized[]>;
   /** Disposes resources associated with a test run. */
-  $disposeRun(runId: string): void;
+  $disposeRun(runId: string): void | Promise<void>;
   /** Configures a test run config. */
   $configureRunProfile(controllerId: string, configId: number): void;
   /** Asks the controller to refresh its tests */
@@ -6920,7 +6965,7 @@ export interface MainThreadChatSessionsShape extends IDisposable {
     controllerHandle: number,
     original: UriComponents,
     modified: UriComponents,
-  ): void;
+  ): void | Promise<void>;
   $registerChatSessionContentProvider(
     handle: number,
     chatSessionScheme: string,

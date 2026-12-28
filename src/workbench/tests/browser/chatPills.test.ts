@@ -764,7 +764,9 @@ suite("ChatPills", () => {
         "/repo/again.png",
         data,
         "test-preview-again",
-        () => loaded.complete(),
+        () => {
+          void loaded.complete();
+        },
       );
       store.add(content.disposable);
       const image = content.element.querySelector<HTMLImageElement>(

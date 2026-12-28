@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { matchesFuzzy } from "@vswork/core/common/filters.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -133,7 +133,7 @@ function _getPicksAndActiveItem(
   debugConsolePicks.push({
     label: `$(plus) ${createDebugSessionLabel}`,
     ariaLabel: createDebugSessionLabel,
-    accept: () => commandService.executeCommand(selectAndStartID),
+    accept: handleAsync(() => commandService.executeCommand(selectAndStartID)),
   });
 
   return { picks: debugConsolePicks, activeItems };

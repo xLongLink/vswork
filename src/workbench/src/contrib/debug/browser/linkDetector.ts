@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   addDisposableListener,
   getWindow,
@@ -335,7 +335,7 @@ export class LinkDetector implements ILinkDetector {
       undefined,
       text,
       hoverBehavior,
-      async (preserveFocus: boolean) => {
+      handleAsync(async (preserveFocus: boolean) => {
         const location =
           await session.resolveLocationReference(locationReference);
         await location.source.openInEditor(
@@ -348,7 +348,7 @@ export class LinkDetector implements ILinkDetector {
           },
           preserveFocus,
         );
-      },
+      }),
     );
 
     return link;
@@ -403,38 +403,44 @@ export class LinkDetector implements ILinkDetector {
       });
     }
 
-    this.decorateLink(link, uri, fulltext, hoverBehavior, async () => {
-      if (uri.scheme === Schemas.file) {
-        const path = await this.pathService.path;
-        const fileUri = fileLinkToUri(uri, path.sep);
-        const exists = await this.fileService.exists(fileUri);
-        if (!exists) {
+    this.decorateLink(
+      link,
+      uri,
+      fulltext,
+      hoverBehavior,
+      handleAsync(async () => {
+        if (uri.scheme === Schemas.file) {
+          const path = await this.pathService.path;
+          const fileUri = fileLinkToUri(uri, path.sep);
+          const exists = await this.fileService.exists(fileUri);
+          if (!exists) {
+            return;
+          }
+
+          await this.editorService.openEditor({
+            resource: fileUri,
+            options: {
+              pinned: true,
+              selection: lineCol
+                ? {
+                    startLineNumber: +lineCol[1],
+                    startColumn: lineCol[2] ? +lineCol[2] : 1,
+                  }
+                : undefined,
+            },
+          });
           return;
         }
 
-        await this.editorService.openEditor({
-          resource: fileUri,
-          options: {
-            pinned: true,
-            selection: lineCol
-              ? {
-                  startLineNumber: +lineCol[1],
-                  startColumn: lineCol[2] ? +lineCol[2] : 1,
-                }
-              : undefined,
-          },
-        });
-        return;
-      }
-
-      this.openerService
-        .open(url, {
-          allowTunneling:
-            !!this.environmentService.remoteAuthority &&
-            this.configurationService.getValue("remote.forwardOnOpen"),
-        })
-        ?.catch(onUnexpectedError);
-    });
+        this.openerService
+          .open(url, {
+            allowTunneling:
+              !!this.environmentService.remoteAuthority &&
+              this.configurationService.getValue("remote.forwardOnOpen"),
+          })
+          ?.catch(onUnexpectedError);
+      }),
+    );
 
     return link;
   }
@@ -475,11 +481,12 @@ export class LinkDetector implements ILinkDetector {
         uri,
         fulltext,
         hoverBehavior,
-        (preserveFocus: boolean) =>
+        handleAsync((preserveFocus: boolean) =>
           this.editorService.openEditor({
             resource: uri,
             options: { ...options, preserveFocus },
           }),
+        ),
       );
       return link;
     }
@@ -505,11 +512,12 @@ export class LinkDetector implements ILinkDetector {
           uri,
           fulltext,
           hoverBehavior,
-          (preserveFocus: boolean) =>
+          handleAsync((preserveFocus: boolean) =>
             this.editorService.openEditor({
               resource: uri,
               options: { ...options, preserveFocus },
             }),
+          ),
         );
       })
       .catch(() => {

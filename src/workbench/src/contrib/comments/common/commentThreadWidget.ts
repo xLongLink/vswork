@@ -5,5 +5,5 @@
 
 export interface ICommentThreadWidget {
   submitComment: () => Promise<void>;
-  collapse: () => void;
+  collapse: () => void | Promise<void>;
 }

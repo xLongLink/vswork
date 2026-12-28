@@ -180,7 +180,11 @@ suite("Release notes highlights video telemetry", () => {
       store.add(toDisposable(() => mainWindow.URL.revokeObjectURL(url)));
       const iframe = $<HTMLIFrameElement>("iframe", { src: url });
       const loaded = new DeferredPromise<void>();
-      store.add(addDisposableListener(iframe, "load", () => loaded.complete()));
+      store.add(
+        addDisposableListener(iframe, "load", () => {
+          void loaded.complete();
+        }),
+      );
       iframe.style.cssText =
         "position:fixed;top:0;left:0;width:600px;height:300px";
       mainWindow.document.body.appendChild(iframe);

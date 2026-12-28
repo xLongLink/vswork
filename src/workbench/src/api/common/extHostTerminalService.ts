@@ -232,20 +232,26 @@ export class ExtHostTerminal extends Disposable {
       },
       sendText(text: string, shouldExecute: boolean = true): void {
         that._checkDisposed();
-        that._proxy.$sendText(that._id, text, shouldExecute);
+        Promise.resolve(
+          that._proxy.$sendText(that._id, text, shouldExecute),
+        ).catch(onUnexpectedError);
       },
       show(preserveFocus: boolean): void {
         that._checkDisposed();
-        that._proxy.$show(that._id, preserveFocus);
+        Promise.resolve(that._proxy.$show(that._id, preserveFocus)).catch(
+          onUnexpectedError,
+        );
       },
       hide(): void {
         that._checkDisposed();
-        that._proxy.$hide(that._id);
+        Promise.resolve(that._proxy.$hide(that._id)).catch(onUnexpectedError);
       },
       dispose(): void {
         if (!that._disposed) {
           that._disposed = true;
-          that._proxy.$dispose(that._id);
+          Promise.resolve(that._proxy.$dispose(that._id)).catch(
+            onUnexpectedError,
+          );
         }
       },
       get dimensions(): vscode.TerminalDimensions | undefined {
@@ -672,7 +678,9 @@ export abstract class BaseExtHostTerminalService
     super();
     this._proxy = extHostRpc.getProxy(MainContext.MainThreadTerminalService);
     this._bufferer = new TerminalDataBufferer(this._proxy.$sendProcessData);
-    this._proxy.$registerProcessSupport(supportsProcesses);
+    Promise.resolve(
+      this._proxy.$registerProcessSupport(supportsProcesses),
+    ).catch(onUnexpectedError);
     this._extHostCommands.registerArgumentProcessor({
       processArgument: (arg) => {
         const deserialize = (arg: ISerializedTerminalInstanceContext) => {
@@ -1188,7 +1196,9 @@ export abstract class BaseExtHostTerminalService
       );
     }
     this._quickFixProviders.set(id, provider);
-    this._proxy.$registerQuickFixProvider(id, extensionId);
+    Promise.resolve(
+      this._proxy.$registerQuickFixProvider(id, extensionId),
+    ).catch(onUnexpectedError);
     return new VSCodeDisposable(() => {
       this._quickFixProviders.delete(id);
       this._proxy.$unregisterQuickFixProvider(id);
@@ -1424,7 +1434,9 @@ export abstract class BaseExtHostTerminalService
     this._cleanUpTerminalProcess(id);
 
     // Send exit event to main side
-    this._proxy.$sendProcessExit(id, exitCode);
+    Promise.resolve(this._proxy.$sendProcessExit(id, exitCode)).catch(
+      onUnexpectedError,
+    );
   }
 
   private _cleanUpTerminalProcess(id: number): void {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Color } from "@vswork/core/common/color.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -344,14 +344,14 @@ export class ReviewZoneWidget
       { context: this.editor },
       this._commentOptions,
       {
-        actionRunner: async () => {
+        actionRunner: handleAsync(async () => {
           await updateCommentThreadTemplateRange(
             this.commentService,
             this.uniqueOwner,
             this._commentThread,
             this.getPosition(),
           );
-        },
+        }),
         collapse: () => {
           return this.collapse(true);
         },

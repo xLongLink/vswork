@@ -581,48 +581,52 @@ import { assertNoRpc, poll } from "../utils";
             pty: {
               onDidWrite: term1Write.event,
               onDidClose: term1Close.event,
-              open: async () => {
-                term1Write.fire("write1");
+              open: () => {
+                (async () => {
+                  term1Write.fire("write1");
 
-                // Wait until the data is written
-                await new Promise<void>((resolve) => {
-                  resolveOnceDataWritten = resolve;
-                });
+                  // Wait until the data is written
+                  await new Promise<void>((resolve) => {
+                    resolveOnceDataWritten = resolve;
+                  });
 
-                term1Close.fire();
+                  term1Close.fire();
 
-                // Wait until the terminal is closed
-                await new Promise<void>((resolve) => {
-                  resolveOnceClosed = resolve;
-                });
+                  // Wait until the terminal is closed
+                  await new Promise<void>((resolve) => {
+                    resolveOnceClosed = resolve;
+                  });
 
-                const term2Write = new EventEmitter<string>();
-                const term2Close = new EventEmitter<void>();
-                window.createTerminal({
-                  name: "test2",
-                  pty: {
-                    onDidWrite: term2Write.event,
-                    onDidClose: term2Close.event,
-                    open: async () => {
-                      term2Write.fire("write2");
+                  const term2Write = new EventEmitter<string>();
+                  const term2Close = new EventEmitter<void>();
+                  window.createTerminal({
+                    name: "test2",
+                    pty: {
+                      onDidWrite: term2Write.event,
+                      onDidClose: term2Close.event,
+                      open: () => {
+                        (async () => {
+                          term2Write.fire("write2");
 
-                      // Wait until the data is written
-                      await new Promise<void>((resolve) => {
-                        resolveOnceDataWritten = resolve;
-                      });
+                          // Wait until the data is written
+                          await new Promise<void>((resolve) => {
+                            resolveOnceDataWritten = resolve;
+                          });
 
-                      term2Close.fire();
+                          term2Close.fire();
 
-                      // Wait until the terminal is closed
-                      await new Promise<void>((resolve) => {
-                        resolveOnceClosed = resolve;
-                      });
+                          // Wait until the terminal is closed
+                          await new Promise<void>((resolve) => {
+                            resolveOnceClosed = resolve;
+                          });
 
-                      done();
+                          done();
+                        })().catch(done);
+                      },
+                      close: () => {},
                     },
-                    close: () => {},
-                  },
-                });
+                  });
+                })().catch(done);
               },
               close: () => {},
             },

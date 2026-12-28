@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import {
   Disposable,
@@ -303,7 +303,7 @@ export class SettingsChangeRelauncher
               { key: "restartWeb", comment: ["&& denotes a mnemonic"] },
               "&&Reload",
             ),
-        () => this.hostService.restart(),
+        handleAsync(() => this.hostService.restart()),
       )?.catch(onUnexpectedError);
     }
   }

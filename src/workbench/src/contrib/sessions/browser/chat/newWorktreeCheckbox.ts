@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -43,7 +44,7 @@ export class NewWorktreeCheckbox extends Disposable {
           ariaLabel: label,
           hoverDelegate,
           slotClassName: "new-session-new-worktree",
-          onToggle: (checked) => choice.setSelected(checked),
+          onToggle: handleAsync((checked) => choice.setSelected(checked)),
         },
         hoverService,
       ),

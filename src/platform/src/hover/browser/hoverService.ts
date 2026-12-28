@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -857,20 +857,23 @@ export class HoverService extends Disposable implements IHoverService {
       target?: IHoverDelegateTarget,
       trapFocus?: boolean,
     ) => {
-      return new TimeoutTimer(async () => {
-        if (!hoverWidget || hoverWidget.isDisposed) {
-          hoverWidget = new ManagedHoverWidget(
-            hoverDelegate,
-            target || targetElement,
-            delay > 0,
-          );
-          await hoverWidget.update(
-            typeof content === "function" ? content() : content,
-            focus,
-            { ...options, trapFocus },
-          );
-        }
-      }, delay);
+      return new TimeoutTimer(
+        handleAsync(async () => {
+          if (!hoverWidget || hoverWidget.isDisposed) {
+            hoverWidget = new ManagedHoverWidget(
+              hoverDelegate,
+              target || targetElement,
+              delay > 0,
+            );
+            await hoverWidget.update(
+              typeof content === "function" ? content() : content,
+              focus,
+              { ...options, trapFocus },
+            );
+          }
+        }),
+        delay,
+      );
     };
 
     const store = new DisposableStore();

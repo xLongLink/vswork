@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
@@ -2084,11 +2085,12 @@ suite("ChatListWidget", () => {
         widget,
       } = createWidget(
         { rendererOptions: { renderHtmlPreviews: supportsHtmlPreviews } },
-        (configuration) =>
+        handleAsync((configuration) =>
           configuration.setUserConfiguration(
             ChatConfiguration.HtmlPreviewEnabled,
             false,
           ),
+        ),
         true,
       );
       const webviews = stubHtmlPreviewWebviews(instantiationService);

@@ -58,21 +58,17 @@ export const NullTelemetryService = new NullTelemetryServiceShape();
 export class NullEndpointTelemetryService implements ICustomEndpointTelemetryService {
   _serviceBrand: undefined;
 
-  async publicLog(
+  publicLog(
     _endpoint: ITelemetryEndpoint,
     _eventName: string,
     _data?: ITelemetryData,
-  ): Promise<void> {
-    // noop
-  }
+  ): void {}
 
-  async publicLogError(
+  publicLogError(
     _endpoint: ITelemetryEndpoint,
     _errorEventName: string,
     _data?: ITelemetryData,
-  ): Promise<void> {
-    // noop
-  }
+  ): void {}
 }
 
 export const telemetryLogId = "telemetry";

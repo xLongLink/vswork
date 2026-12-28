@@ -7,6 +7,7 @@ import "./media/extensionsViewlet.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { timeout, Delayer } from "@vswork/core/common/async.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1157,7 +1158,7 @@ export class ExtensionsViewPaneContainer
             e.dataTransfer!.dropEffect = "copy";
           }
         },
-        onDrop: async (e: DragEvent) => {
+        onDrop: handleAsync(async (e: DragEvent) => {
           if (this.isSupportedDragElement(e)) {
             hide(overlay);
 
@@ -1185,7 +1186,7 @@ export class ExtensionsViewPaneContainer
               }
             }
           }
-        },
+        }),
       }),
     );
 
@@ -1361,7 +1362,9 @@ export class ExtensionsViewPaneContainer
       extensions: [],
       action: {
         label: localize("browseMcpServers", "Browse MCP Servers"),
-        run: () => this.commandService.executeCommand(McpCommandIds.Browse),
+        run: handleAsync(() =>
+          this.commandService.executeCommand(McpCommandIds.Browse),
+        ),
       },
       dismiss: () => {
         this.mcpSearchNotificationDismissed = true;

@@ -358,7 +358,11 @@ async function renderReferences(
   };
   const pendingRefresh = new DeferredPromise<void>();
   let refreshedResources = 0;
-  ctx.disposableStore.add(toDisposable(() => pendingRefresh.complete()));
+  ctx.disposableStore.add(
+    toDisposable(() => {
+      void pendingRefresh.complete();
+    }),
+  );
   const workbenchGitHub = createFixtureWorkbenchGitHubService({
     delayMs: 120,
     beforeRefresh: scenario === "cold" ? () => pendingRefresh.p : undefined,

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "../widget/chatContentParts/media/chatInlineAnchorWidget.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
@@ -352,8 +352,9 @@ export function renderCustomizationDiscoveryContent(
         const uri = file.uri;
         rows.push({
           element: row,
-          activate: () =>
+          activate: handleAsync(() =>
             openerService.open(uri, { editorOptions: { preserveFocus: true } }),
+          ),
         });
       }
     }
@@ -458,8 +459,9 @@ export function renderCustomizationDiscoveryContent(
         const uri = file.uri;
         rows.push({
           element: row,
-          activate: () =>
+          activate: handleAsync(() =>
             openerService.open(uri, { editorOptions: { preserveFocus: true } }),
+          ),
         });
       }
     }
@@ -932,10 +934,11 @@ export function renderCustomizationSummaryContent(
             const uri = entry.uri;
             rows.push({
               element: row,
-              activate: () =>
+              activate: handleAsync(() =>
                 openerService.open(uri, {
                   editorOptions: { preserveFocus: true },
                 }),
+              ),
             });
           } else {
             DOM.append(row, $("span", undefined, entry.name));
@@ -978,10 +981,11 @@ export function renderCustomizationSummaryContent(
           const uri = entry.uri;
           rows.push({
             element: row,
-            activate: () =>
+            activate: handleAsync(() =>
               openerService.open(uri, {
                 editorOptions: { preserveFocus: true },
               }),
+            ),
           });
         } else {
           DOM.append(row, $("span", undefined, entry.name));

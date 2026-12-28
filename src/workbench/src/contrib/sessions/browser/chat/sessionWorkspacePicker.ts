@@ -17,6 +17,7 @@ import {
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -427,7 +428,7 @@ export interface IWorkspacePickerNewWorktreeOption {
   /** Whether the session of the selected folder can work in a new worktree. */
   isAvailable(): boolean;
   isSelected(): boolean;
-  setSelected(selected: boolean): void;
+  setSelected(selected: boolean): void | Promise<boolean>;
 }
 
 export interface IWorkspacePickerGroupAction {
@@ -2216,7 +2217,9 @@ export class WorkspacePicker extends Disposable {
       }
       // A folder works in itself, not in a new worktree of it
       if (this.options.newWorktree?.isSelected()) {
-        this.options.newWorktree.setSelected(false);
+        Promise.resolve(this.options.newWorktree.setSelected(false)).catch(
+          onUnexpectedError,
+        );
         this._updateTriggerLabel();
       }
       this._selectedDevContainerFolderUri = item.preferDevContainer
@@ -4461,7 +4464,8 @@ export class WorkspacePicker extends Disposable {
               label: menuAction.label,
               tooltip: menuAction.tooltip,
               enabled: menuAction.enabled,
-              run: () => setRemotePickerRun(() => menuAction.run()),
+              run: () =>
+                setRemotePickerRun(handleAsync(() => menuAction.run())),
             });
             Object.assign(submenuAction, { icon });
             remoteSubmenuActions.push(submenuAction);
@@ -4471,7 +4475,7 @@ export class WorkspacePicker extends Disposable {
               description: submenuAction.tooltip || undefined,
               group: { title: "", icon },
               disabled: !submenuAction.enabled,
-              item: { run: () => menuAction.run() },
+              item: { run: handleAsync(() => menuAction.run()) },
             });
           } else {
             manageActions.push(Object.assign(menuAction, { icon }));
@@ -4654,7 +4658,9 @@ export class WorkspacePicker extends Disposable {
         id: "workspacePicker.newWorktree",
         checked: newWorktreeSelected || undefined,
         run: () => {
-          newWorktree.setSelected(true);
+          Promise.resolve(newWorktree.setSelected(true)).catch(
+            onUnexpectedError,
+          );
           this._updateTriggerLabel();
           this._onDidChangeSelection.fire();
         },

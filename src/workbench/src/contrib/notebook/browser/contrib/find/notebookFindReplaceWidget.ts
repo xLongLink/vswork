@@ -1155,7 +1155,7 @@ export abstract class SimpleFindReplaceWidget extends Widget {
   public show(
     initialInput?: string,
     options?: IShowNotebookFindWidgetOptions,
-  ): void {
+  ): void | Promise<void> {
     if (initialInput) {
       this._findInput.setValue(initialInput);
     }

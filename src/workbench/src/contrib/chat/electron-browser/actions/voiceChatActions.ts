@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import {
   RunOnceScheduler,
@@ -410,7 +410,7 @@ class VoiceChatSessions {
       setTimeoutDisabled: (disabled: boolean) => {
         disableTimeout = disabled;
       },
-      accept: () => this.accept(sessionId),
+      accept: handleAsync(() => this.accept(sessionId)),
       stop: () => this.stop(sessionId, controller.context),
     });
 
@@ -723,18 +723,21 @@ export class HoldToVoiceChatInChatViewAction extends Action2 {
     );
 
     let session: IVoiceChatSession | undefined;
-    const handle = disposableTimeout(async () => {
-      const controller = await VoiceChatSessionControllerFactory.create(
-        accessor,
-        "view",
-      );
-      if (controller) {
-        session = await VoiceChatSessions.getInstance(
-          instantiationService,
-        ).start(controller, context);
-        session.setTimeoutDisabled(true);
-      }
-    }, VOICE_KEY_HOLD_THRESHOLD);
+    const handle = disposableTimeout(
+      handleAsync(async () => {
+        const controller = await VoiceChatSessionControllerFactory.create(
+          accessor,
+          "view",
+        );
+        if (controller) {
+          session = await VoiceChatSessions.getInstance(
+            instantiationService,
+          ).start(controller, context);
+          session.setTimeoutDisabled(true);
+        }
+      }),
+      VOICE_KEY_HOLD_THRESHOLD,
+    );
 
     (await widgetService.revealWidget())?.focusInput();
 

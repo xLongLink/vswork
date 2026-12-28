@@ -86,7 +86,7 @@ import {
 import { ITreeNode, ITreeRenderer } from "@vswork/core/browser/ui/tree/tree.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IntervalTimer } from "@vswork/core/common/async.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { HighlightedLabel } from "@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js";
 import {
@@ -1139,7 +1139,9 @@ export function getCreatorHoverData(
   const target = creationReference.chat ?? creator.resource;
   return {
     title: creator.title.get(),
-    onOpen: () => openerService.open(target).catch(onUnexpectedError),
+    onOpen: handleAsync(() =>
+      openerService.open(target).catch(onUnexpectedError),
+    ),
   };
 }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Barrier,
   DeferredPromise,
@@ -540,11 +540,13 @@ export class AgentHostPty extends BasePty implements ITerminalChildProcess {
       timeoutMs === undefined
         ? undefined
         : disposableTimeout(
-            () => hydration.error(new Error("Reconnect hydration timed out")),
+            handleAsync(() =>
+              hydration.error(new Error("Reconnect hydration timed out")),
+            ),
             timeoutMs,
             store,
           );
-    store.add(toDisposable(() => hydration.complete(false)));
+    store.add(toDisposable(handleAsync(() => hydration.complete(false))));
     store.add(
       Event.once(subscription.onDidChange)(() => {
         // Clear the timer explicitly — on successful hydration the store

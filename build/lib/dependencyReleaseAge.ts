@@ -904,14 +904,15 @@ export function createLimiter(
   };
   return (task) =>
     new Promise((resolve, reject) => {
-      queue.push(() =>
-        task()
-          .then(resolve, reject)
+      queue.push(() => {
+        Promise.resolve()
+          .then(task)
           .finally(() => {
             running--;
             next();
-          }),
-      );
+          })
+          .then(resolve, reject);
+      });
       next();
     });
 }

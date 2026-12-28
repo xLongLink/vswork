@@ -881,7 +881,9 @@ export class Model
     this.logger.trace(
       `[Model][onDidChangeConfiguration] Workspace folders: [${possibleRepositoryFolders.map((p) => p.uri.fsPath).join(", ")}]`,
     );
-    possibleRepositoryFolders.forEach((p) => this.openRepository(p.uri.fsPath));
+    possibleRepositoryFolders.forEach((p) => {
+      this.openRepository(p.uri.fsPath).catch(console.error);
+    });
     repositoriesToDispose.forEach((r) => this.disposeRepository(r));
   }
 

@@ -703,8 +703,12 @@ export const activate = ((ctx) => {
 	`;
   document.body.appendChild(style);
 
-  return {
-    renderOutputItem: async (outputInfo, element, signal?: AbortSignal) => {
+  const renderer = {
+    renderOutputItem: async (
+      outputInfo: OutputItem,
+      element: HTMLElement,
+      signal?: AbortSignal,
+    ) => {
       element.classList.add("remove-padding");
       switch (outputInfo.mime) {
         case "text/html":
@@ -820,4 +824,5 @@ export const activate = ((ctx) => {
       };
     },
   };
+  return renderer;
 }) satisfies ActivationFunction<void>;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -229,9 +230,11 @@ export abstract class AbstractExpressionsRenderer<
     templateDisposable.add(
       dom.addDisposableListener(lazyButton, dom.EventType.CLICK, () => {
         if (template.currentElement) {
-          this.debugService
-            .getViewModel()
-            .evaluateLazyExpression(template.currentElement);
+          Promise.resolve(
+            this.debugService
+              .getViewModel()
+              .evaluateLazyExpression(template.currentElement),
+          ).catch(onUnexpectedError);
         }
       }),
     );

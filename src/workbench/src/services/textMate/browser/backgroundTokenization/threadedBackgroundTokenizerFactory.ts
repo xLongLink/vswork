@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
   IDisposable,
@@ -144,18 +144,20 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
       dispose() {
         store.dispose();
       },
-      requestTokens: async (startLineNumber, endLineNumberExclusive) => {
-        const container = await controllerContainer;
+      requestTokens: handleAsync(
+        async (startLineNumber, endLineNumberExclusive) => {
+          const container = await controllerContainer;
 
-        // If there is no controller, the model has been detached in the meantime.
-        // Only request the proxy object if the worker is the same!
-        if (container?.controller && container.worker === this._worker) {
-          container.controller.requestTokens(
-            startLineNumber,
-            endLineNumberExclusive,
-          );
-        }
-      },
+          // If there is no controller, the model has been detached in the meantime.
+          // Only request the proxy object if the worker is the same!
+          if (container?.controller && container.worker === this._worker) {
+            container.controller.requestTokens(
+              startLineNumber,
+              endLineNumberExclusive,
+            );
+          }
+        },
+      ),
       reportMismatchingTokens: (lineNumber) => {
         if (ThreadedBackgroundTokenizerFactory._reportedMismatchingTokens) {
           return;

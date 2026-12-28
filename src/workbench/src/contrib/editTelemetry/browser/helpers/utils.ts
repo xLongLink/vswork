@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   AsyncIterableProducer,
   DeferredPromise,
@@ -81,7 +82,7 @@ export function iterateObservableChanges<T, TChange>(
         emitChange({ value, prevValue, change });
       }),
     );
-    store.add(toDisposable(() => finished.complete()));
+    store.add(toDisposable(handleAsync(() => finished.complete())));
   } else {
     void finished.complete();
   }

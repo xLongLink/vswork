@@ -511,7 +511,7 @@ export abstract class AbstractChatView
    * a no-op; subclasses that host an input widget (e.g. `NewChatView`)
    * override this.
    */
-  sendQuery(_text: string): void {
+  sendQuery(_text: string): void | Promise<boolean> {
     // no-op by default
   }
 

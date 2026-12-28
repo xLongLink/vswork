@@ -10,6 +10,7 @@ import {
 } from "@vswork/core/parts/sandbox/node/electronTypes.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
+  handleAsync,
   onUnexpectedError,
   setUnexpectedErrorHandler,
 } from "@vswork/core/common/errors.js";
@@ -479,7 +480,7 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
       environmentService,
     );
     services.set(IStorageService, storageService);
-    this._register(toDisposable(() => storageService.flush()));
+    this._register(toDisposable(handleAsync(() => storageService.flush())));
 
     // Initialize config & storage in parallel
     await Promise.all([
@@ -586,7 +587,9 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
           null,
           productService.aiConfig.ariaKey,
         );
-        this._register(toDisposable(() => collectorAppender.flush())); // Ensure the 1DS appender is disposed so that it flushes remaining data
+        this._register(
+          toDisposable(handleAsync(() => collectorAppender.flush())),
+        ); // Ensure the 1DS appender is disposed so that it flushes remaining data
         appenders.push(collectorAppender);
       }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import {
@@ -1032,10 +1032,11 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
         GO_TO_PREVIOUS_MISSED_LINE_TITLE.value,
         Codicon.arrowUp,
         hasUncoveredStmt,
-        () =>
+        handleAsync(() =>
           this.commandService.executeCommand(
             TestCommandId.CoverageGoToPreviousMissedLine,
           ),
+        ),
         true,
       ),
     );
@@ -1046,10 +1047,11 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
         GO_TO_NEXT_MISSED_LINE_TITLE.value,
         Codicon.arrowDown,
         hasUncoveredStmt,
-        () =>
+        handleAsync(() =>
           this.commandService.executeCommand(
             TestCommandId.CoverageGoToNextMissedLine,
           ),
+        ),
         true,
       ),
     );
@@ -1067,12 +1069,13 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
           coverUtils.labels.showingFilterFor(testItem.label),
           testingFilterIcon,
           undefined,
-          () =>
+          handleAsync(() =>
             this.commandService.executeCommand(
               TestCommandId.CoverageFilterToTestInEditor,
               this.current,
               this.editor,
             ),
+          ),
         ),
       );
     } else if (current.coverage.perTestData?.size) {
@@ -1086,12 +1089,13 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
           ),
           testingFilterIcon,
           undefined,
-          () =>
+          handleAsync(() =>
             this.commandService.executeCommand(
               TestCommandId.CoverageFilterToTestInEditor,
               this.current,
               this.editor,
             ),
+          ),
         ),
       );
     }

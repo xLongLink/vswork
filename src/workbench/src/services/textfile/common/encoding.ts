@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   Readable,
   ReadableStream,
@@ -196,7 +197,7 @@ export function toDecodeStream(
     listenStream(
       source,
       {
-        onData: async (chunk) => {
+        onData: handleAsync(async (chunk) => {
           // if the decoder is ready, we just write directly
           if (decoder) {
             void target.write(decoder.write(chunk.buffer));
@@ -219,9 +220,9 @@ export function toDecodeStream(
               setTimeout(() => source.resume());
             }
           }
-        },
+        }),
         onError: (error) => target.error(error), // simply forward to target
-        onEnd: async () => {
+        onEnd: handleAsync(async () => {
           // we were still waiting for data to do the encoding
           // detection. thus, wrap up starting the stream even
           // without all the data to get things going
@@ -231,7 +232,7 @@ export function toDecodeStream(
 
           // end the target with the remainders of the decoder
           target.end(decoder?.end());
-        },
+        }),
       },
       cts.token,
     );

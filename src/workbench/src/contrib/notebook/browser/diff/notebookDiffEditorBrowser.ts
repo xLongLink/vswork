@@ -57,7 +57,10 @@ export interface INotebookTextDiffEditor {
   getLayoutInfo(): NotebookLayoutInfo;
   getScrollTop(): number;
   getScrollHeight(): number;
-  layoutNotebookCell(cell: IDiffElementViewModelBase, height: number): void;
+  layoutNotebookCell(
+    cell: IDiffElementViewModelBase,
+    height: number,
+  ): void | Promise<void>;
   createOutput(
     cellDiffViewModel: DiffElementCellViewModelBase,
     cellViewModel: IDiffNestedCellViewModel,
@@ -112,7 +115,7 @@ export interface INotebookTextDiffEditor {
   lastChange(): void;
   previousChange(): void;
   nextChange(): void;
-  toggleInlineView(): void;
+  toggleInlineView(): void | Promise<void>;
 }
 
 export interface IDiffNestedCellViewModel {}

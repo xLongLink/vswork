@@ -228,7 +228,7 @@ async function runInWorkers({
   const unattributedFailures: string[] = [];
 
   const runWorker = (id: number) =>
-    new Promise<void>((resolve) => {
+    new Promise<void>((resolve, reject) => {
       const output: Buffer[] = [];
       const child = cp.spawn(
         command,
@@ -239,7 +239,7 @@ async function runInWorkers({
       child.stdout.on("data", (chunk: Buffer) => output.push(chunk));
       child.stderr.on("data", (chunk: Buffer) => output.push(chunk));
       child.on("error", (error) => output.push(Buffer.from(`${error}\n`)));
-      child.on("close", async (code, signal) => {
+      child.on("close", (code, signal) => {
         running.delete(id);
         // Electron can exit with 255 on Windows: https://github.com/microsoft/vscode/issues/28582
         const exitedNormally =
@@ -268,7 +268,7 @@ async function runInWorkers({
         const passed =
           report !== undefined && exitedConsistently && failureCount === 0;
         const filesRun = path.join(workerDir, `worker-${id}.files`);
-        await write(
+        write(
           Buffer.concat([
             Buffer.from(
               `\n=== ${name}: worker ${id} of ${count} ${passed ? "passed" : "FAILED"} (exit code ${signal ?? code}) after ${formatDuration(Date.now() - start)} ===\n`,
@@ -280,8 +280,7 @@ async function runInWorkers({
                 : "",
             ),
           ]),
-        );
-        resolve();
+        ).then(resolve, reject);
       });
     });
 

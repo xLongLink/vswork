@@ -335,7 +335,9 @@ export abstract class AbstractInlineChatAction extends EditorAction2 {
       }
       return;
     }
-    this.runInlineChatCommand(accessor, ctrl, editor, ..._args);
+    Promise.resolve(
+      this.runInlineChatCommand(accessor, ctrl, editor, ..._args),
+    ).catch(onUnexpectedError);
   }
 
   abstract runInlineChatCommand(
@@ -343,7 +345,7 @@ export abstract class AbstractInlineChatAction extends EditorAction2 {
     ctrl: InlineChatController,
     editor: ICodeEditor,
     ...args: unknown[]
-  ): void;
+  ): void | Promise<void>;
 }
 
 export class FixDiagnosticsAction extends AbstractInlineChatAction {

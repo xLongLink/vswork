@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IBrowserViewWorkbenchService } from "../../contrib/browserView/common/browserView.js";
 import {
@@ -38,7 +39,9 @@ export class MainThreadBrowserTunnelProxy
       this._register(
         browserViewWorkbenchService.registerNetworkProxyProvider({
           acquire: (authority) => proxy.$acquireNetworkProxy(authority),
-          release: (authority) => proxy.$releaseNetworkProxy(authority),
+          release: handleAsync((authority) =>
+            proxy.$releaseNetworkProxy(authority),
+          ),
         }),
       );
     }

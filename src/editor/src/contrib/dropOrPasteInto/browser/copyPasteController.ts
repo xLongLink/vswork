@@ -23,6 +23,7 @@ import {
   VSDataTransfer,
 } from "@vswork/core/common/dataTransfer.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -560,7 +561,7 @@ export class CopyPasteController
                   resolveToken,
                 ),
                 {
-                  cancel: () => showP.cancel(),
+                  cancel: handleAsync(() => showP.cancel()),
                 },
                 0,
               );
@@ -599,7 +600,7 @@ export class CopyPasteController
         ),
         p,
         {
-          cancel: async () => {
+          cancel: handleAsync(async () => {
             p.cancel();
             if (editorStateCts.token.isCancellationRequested) {
               return;
@@ -611,7 +612,7 @@ export class CopyPasteController
               editorStateCts.token,
               clipboardEvent,
             );
-          },
+          }),
         },
       )
       .finally(() => {

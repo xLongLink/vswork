@@ -12,7 +12,7 @@ import {
   DisposableStore,
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { localize } from "@vswork/core/nls.js";
@@ -325,7 +325,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
       this._layoutService,
       trigger,
       scopeFolders(items),
-      (item) => this._dispatchPickerItem(item),
+      handleAsync((item) => this._dispatchPickerItem(item)),
       actions,
       attachesContext !== true,
       token,

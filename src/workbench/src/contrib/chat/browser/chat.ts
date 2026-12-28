@@ -244,7 +244,7 @@ export interface IQuickChatService {
   focus(): void;
   open(options?: IQuickChatOpenOptions): void;
   close(): void;
-  openInChatView(): void;
+  openInChatView(): void | Promise<void>;
 }
 
 export interface IQuickChatOpenOptions {

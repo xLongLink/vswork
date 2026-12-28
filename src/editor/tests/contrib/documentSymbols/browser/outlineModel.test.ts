@@ -194,7 +194,9 @@ suite("OutlineModel", function () {
     s1.cancel();
     const second = service.getOrCreate(model, CancellationToken.None);
 
-    replies.forEach((reply) => reply.complete([]));
+    replies.forEach((reply) => {
+      void reply.complete([]);
+    });
     await Promise.all([first, second]);
     assert.strictEqual(replies.length, 2);
 

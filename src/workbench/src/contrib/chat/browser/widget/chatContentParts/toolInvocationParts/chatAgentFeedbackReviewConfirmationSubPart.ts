@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -130,7 +131,7 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
     const buttons: IChatConfirmationButton<() => void>[] = [
       {
         label: revealLabel,
-        data: () => this._onReveal(),
+        data: handleAsync(() => this._onReveal()),
         disabled: true,
         onDidChangeDisablement: this._onDidChangeRevealButtonDisablement.event,
       },

@@ -132,7 +132,9 @@ suite("DictationSession", () => {
       blockStop: () => {
         const deferred = new DeferredPromise<void>();
         stopBarrier = deferred.p;
-        return () => deferred.complete();
+        return () => {
+          void deferred.complete();
+        };
       },
     };
   }

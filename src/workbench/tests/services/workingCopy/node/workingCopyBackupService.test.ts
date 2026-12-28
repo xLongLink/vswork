@@ -148,7 +148,9 @@ suite("Streamed working copy backups", () => {
     const previous = await fs.readFile(backup.fsPath);
     const firstWrite = new DeferredPromise<void>();
     provider.bufferedWrites = true;
-    provider.onWrite = () => firstWrite.complete();
+    provider.onWrite = () => {
+      void firstWrite.complete();
+    };
     provider.bytesWritten =
       provider.largestWrite =
       provider.opens =
@@ -200,7 +202,9 @@ suite("Streamed working copy backups", () => {
     const backup = service.toBackupResource(identifier);
     const firstWrite = new DeferredPromise<void>();
     provider.bufferedWrites = true;
-    provider.onWrite = () => firstWrite.complete();
+    provider.onWrite = () => {
+      void firstWrite.complete();
+    };
     const stream = newWriteableBufferStream();
     const pending = service.backup(identifier, stream, 2, { etag: "new" });
     const failure = assert.rejects(pending, /interrupted/);
@@ -378,7 +382,9 @@ suite("Streamed working copy backups", () => {
     };
     provider.bufferedWrites = true;
     const firstWrite = new DeferredPromise<void>();
-    provider.onWrite = () => firstWrite.complete();
+    provider.onWrite = () => {
+      void firstWrite.complete();
+    };
     const stream = newWriteableBufferStream();
     const failed = assert.rejects(
       service.backup(identifier, stream, 1),
@@ -399,7 +405,9 @@ suite("Streamed working copy backups", () => {
       },
     );
     const laterWrite = new DeferredPromise<void>();
-    provider.onWrite = () => laterWrite.complete();
+    provider.onWrite = () => {
+      void laterWrite.complete();
+    };
     const laterStream = newWriteableBufferStream();
     const laterBackup = service.backup(laterIdentifier, laterStream, 1);
     void laterStream.write(VSBuffer.fromString("later"));
@@ -450,7 +458,9 @@ suite("Streamed working copy backups", () => {
     };
     const firstWrite = new DeferredPromise<void>();
     provider.bufferedWrites = true;
-    provider.onWrite = () => firstWrite.complete();
+    provider.onWrite = () => {
+      void firstWrite.complete();
+    };
     const stream = newWriteableBufferStream();
     const writing = service.backup(identifier, stream, 1);
     void stream.write(VSBuffer.fromString("first"));
@@ -516,7 +526,9 @@ suite("Streamed working copy backups", () => {
     const identifier = { resource: joinPath(root, "document.txt"), typeId: "" };
     const firstWrite = new DeferredPromise<void>();
     provider.bufferedWrites = true;
-    provider.onWrite = () => firstWrite.complete();
+    provider.onWrite = () => {
+      void firstWrite.complete();
+    };
     const stream = newWriteableBufferStream();
     const failedWrite = assert.rejects(
       service.backup(identifier, stream, 1),

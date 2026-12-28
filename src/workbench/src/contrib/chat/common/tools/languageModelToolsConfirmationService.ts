@@ -113,7 +113,7 @@ export type ILanguageModelToolConfirmationContribution =
     /**
      * Reset all confirmation settings for this tool.
      */
-    reset?(): void;
+    reset?(): void | Promise<void>;
   };
 
 /** Backs MCP pre-execution approvals with an external store, such as an agent host's permission rules, instead of the stored approvals. */

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   LayoutPriority,
   Orientation,
@@ -178,7 +178,12 @@ export class TerminalTabbedView extends Disposable {
     this._terminalContainer = $(".terminal-groups-container");
     terminalOuterContainer.appendChild(this._terminalContainer);
 
-    this._terminalService.setContainers(parentElement, this._terminalContainer);
+    Promise.resolve(
+      this._terminalService.setContainers(
+        parentElement,
+        this._terminalContainer,
+      ),
+    ).catch(onUnexpectedError);
 
     this._terminalIsTabsNarrowContextKey =
       TerminalContextKeys.tabsNarrow.bindTo(contextKeyService);
@@ -549,21 +554,21 @@ export class TerminalTabbedView extends Disposable {
       dom.addDisposableListener(
         this._tabContainer,
         "mouseleave",
-        async (event: MouseEvent) => {
+        handleAsync(async (event: MouseEvent) => {
           this._terminalTabsMouseContextKey.set(false);
           this._refreshShowTabs();
           event.stopPropagation();
-        },
+        }),
       ),
     );
     this._register(
       dom.addDisposableListener(
         this._tabContainer,
         "mouseenter",
-        async (event: MouseEvent) => {
+        handleAsync(async (event: MouseEvent) => {
           this._terminalTabsMouseContextKey.set(true);
           event.stopPropagation();
-        },
+        }),
       ),
     );
     this._register(
@@ -639,7 +644,7 @@ export class TerminalTabbedView extends Disposable {
       dom.addDisposableListener(
         terminalContainer,
         "mousedown",
-        async (event: MouseEvent) => {
+        handleAsync(async (event: MouseEvent) => {
           const target = event.target;
           let terminal = this._terminalGroupService.activeInstance;
           if (isLinux && event.button === 1 && dom.isHTMLElement(target)) {
@@ -661,7 +666,7 @@ export class TerminalTabbedView extends Disposable {
               this._cancelContextMenu = true;
             }
           }
-        },
+        }),
       ),
     );
     this._register(

@@ -16,7 +16,7 @@ import {
 import { distinct } from "@vswork/core/common/arrays.js";
 import { RunOnceScheduler, timeout } from "@vswork/core/common/async.js";
 import { memoize } from "@vswork/core/common/decorators.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import {
   dispose,
@@ -474,8 +474,10 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
                 breakpoints[0].column,
               );
             } else if (isShiftPressed) {
-              breakpoints.forEach((bp) =>
-                this.debugService.enableOrDisableBreakpoints(!enabled, bp),
+              breakpoints.forEach(
+                handleAsync((bp) =>
+                  this.debugService.enableOrDisableBreakpoints(!enabled, bp),
+                ),
               );
             } else if (
               !env.isLinux &&
@@ -527,8 +529,10 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
                       breakpointType,
                     ),
                     run: () =>
-                      breakpoints.forEach((bp) =>
-                        this.debugService.removeBreakpoints(bp.getId()),
+                      breakpoints.forEach(
+                        handleAsync((bp) =>
+                          this.debugService.removeBreakpoints(bp.getId()),
+                        ),
                       ),
                   },
                   {
@@ -553,10 +557,12 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
                       breakpointType,
                     ),
                     run: () =>
-                      breakpoints.forEach((bp) =>
-                        this.debugService.enableOrDisableBreakpoints(
-                          !enabled,
-                          bp,
+                      breakpoints.forEach(
+                        handleAsync((bp) =>
+                          this.debugService.enableOrDisableBreakpoints(
+                            !enabled,
+                            bp,
+                          ),
                         ),
                       ),
                   },
@@ -565,12 +571,16 @@ export class BreakpointEditorContribution implements IBreakpointEditorContributi
               });
             } else {
               if (!enabled) {
-                breakpoints.forEach((bp) =>
-                  this.debugService.enableOrDisableBreakpoints(!enabled, bp),
+                breakpoints.forEach(
+                  handleAsync((bp) =>
+                    this.debugService.enableOrDisableBreakpoints(!enabled, bp),
+                  ),
                 );
               } else {
-                breakpoints.forEach((bp) =>
-                  this.debugService.removeBreakpoints(bp.getId()),
+                breakpoints.forEach(
+                  handleAsync((bp) =>
+                    this.debugService.removeBreakpoints(bp.getId()),
+                  ),
                 );
               }
             }
@@ -1300,7 +1310,7 @@ class InlineBreakpointWidget implements IContentWidget, IDisposable {
       dom.addDisposableListener(
         this.domNode,
         dom.EventType.CLICK,
-        async (e) => {
+        handleAsync(async (e) => {
           switch (this.breakpoint?.enabled) {
             case undefined:
               await this.debugService.addBreakpoints(
@@ -1324,7 +1334,7 @@ class InlineBreakpointWidget implements IContentWidget, IDisposable {
                 ?.catch(onUnexpectedError);
               break;
           }
-        },
+        }),
       ),
     );
     this.toDispose.push(

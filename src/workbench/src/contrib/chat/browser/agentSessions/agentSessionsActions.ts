@@ -1269,7 +1269,9 @@ export class RenameAgentSessionAction extends BaseAgentSessionAction {
           CancellationToken.None,
         );
       } else {
-        renameTarget.service.setChatSessionTitle(sessionResource, title);
+        Promise.resolve(
+          renameTarget.service.setChatSessionTitle(sessionResource, title),
+        ).catch(onUnexpectedError);
       }
     }
   }
@@ -1661,7 +1663,7 @@ export class RefreshAgentSessionsViewerAction extends Action2 {
       accessor.get(IViewsService).getActiveViewWithId<ChatViewPane>(ChatViewId)
         ?.agentSessionsControl;
     if (control) {
-      control.refresh();
+      Promise.resolve(control.refresh()).catch(onUnexpectedError);
     } else {
       accessor
         .get(ICommandService)

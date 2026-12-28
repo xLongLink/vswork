@@ -218,7 +218,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
    * Handler used for expanding test items.
    */
   public set resolveHandler(
-    handler: undefined | ((item: T | undefined) => void),
+    handler: undefined | ((item: T | undefined) => void | Promise<void>),
   ) {
     const changed = this._resolveHandler !== handler;
     this._resolveHandler = handler;

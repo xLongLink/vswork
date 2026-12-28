@@ -166,14 +166,16 @@ abstract class MergeEditorAction extends Action2 {
       if (!vm) {
         return;
       }
-      this.runWithViewModel(vm, accessor);
+      Promise.resolve(this.runWithViewModel(vm, accessor)).catch(
+        onUnexpectedError,
+      );
     }
   }
 
   abstract runWithViewModel(
     viewModel: MergeEditorViewModel,
     accessor: ServicesAccessor,
-  ): void;
+  ): void | Promise<void>;
 }
 
 export class OpenSelectionInTemporaryMergeEditor extends MergeEditorAction {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   app,
   AuthenticationResponseDetails,
@@ -415,65 +416,67 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
     // Handle reply
     const loginDialogCredentials = await new Promise<Credentials | undefined>(
       (resolve) => {
-        const proxyAuthResponseHandler = async (
-          event: ElectronEvent,
-          channel: string,
-          reply:
-            (Credentials & { remember: boolean }) | undefined /* canceled */,
-        ) => {
-          if (channel === payload.replyChannel) {
-            this.logService.trace(
-              `auth#doResolveProxyCredentials - exit - received credentials from window ${window.id}`,
-            );
-            window.win?.webContents.off(
-              "ipc-message",
-              proxyAuthResponseHandler,
-            );
+        const proxyAuthResponseHandler = handleAsync(
+          async (
+            event: ElectronEvent,
+            channel: string,
+            reply:
+              (Credentials & { remember: boolean }) | undefined /* canceled */,
+          ) => {
+            if (channel === payload.replyChannel) {
+              this.logService.trace(
+                `auth#doResolveProxyCredentials - exit - received credentials from window ${window.id}`,
+              );
+              window.win?.webContents.off(
+                "ipc-message",
+                proxyAuthResponseHandler,
+              );
 
-            // We got credentials from the window
-            if (reply) {
-              const credentials: Credentials = {
-                username: reply.username,
-                password: reply.password,
-              };
+              // We got credentials from the window
+              if (reply) {
+                const credentials: Credentials = {
+                  username: reply.username,
+                  password: reply.password,
+                };
 
-              // Update stored credentials based on `remember` flag
-              try {
-                if (reply.remember) {
-                  const encryptedSerializedCredentials =
-                    await this.encryptionMainService.encrypt(
-                      JSON.stringify(credentials),
+                // Update stored credentials based on `remember` flag
+                try {
+                  if (reply.remember) {
+                    const encryptedSerializedCredentials =
+                      await this.encryptionMainService.encrypt(
+                        JSON.stringify(credentials),
+                      );
+                    this.applicationStorageMainService.store(
+                      this.PROXY_CREDENTIALS_SERVICE_KEY + authInfoHash,
+                      encryptedSerializedCredentials,
+                      StorageScope.APPLICATION,
+                      // Always store in machine scope because we do not want these values to be synced
+                      StorageTarget.MACHINE,
                     );
-                  this.applicationStorageMainService.store(
-                    this.PROXY_CREDENTIALS_SERVICE_KEY + authInfoHash,
-                    encryptedSerializedCredentials,
-                    StorageScope.APPLICATION,
-                    // Always store in machine scope because we do not want these values to be synced
-                    StorageTarget.MACHINE,
-                  );
-                } else {
-                  this.applicationStorageMainService.remove(
-                    this.PROXY_CREDENTIALS_SERVICE_KEY + authInfoHash,
-                    StorageScope.APPLICATION,
-                  );
+                  } else {
+                    this.applicationStorageMainService.remove(
+                      this.PROXY_CREDENTIALS_SERVICE_KEY + authInfoHash,
+                      StorageScope.APPLICATION,
+                    );
+                  }
+                } catch (error) {
+                  this.logService.error(error); // handle gracefully
                 }
-              } catch (error) {
-                this.logService.error(error); // handle gracefully
+
+                resolve({
+                  username: credentials.username,
+                  password: credentials.password,
+                });
               }
 
-              resolve({
-                username: credentials.username,
-                password: credentials.password,
-              });
+              // We did not get any credentials from the window (e.g. cancelled)
+              else {
+                this.cancelledAuthInfoHashes.add(authInfoHash);
+                resolve(undefined);
+              }
             }
-
-            // We did not get any credentials from the window (e.g. cancelled)
-            else {
-              this.cancelledAuthInfoHashes.add(authInfoHash);
-              resolve(undefined);
-            }
-          }
-        };
+          },
+        );
 
         window.win?.webContents.on("ipc-message", proxyAuthResponseHandler);
       },

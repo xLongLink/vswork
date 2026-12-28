@@ -16,6 +16,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   CancellationError,
 } from "@vswork/core/common/errors.js";
@@ -1114,28 +1115,30 @@ export class ChatMcpAppModel
     }
 
     const timeout = this._appDisposables.add(
-      disposableTimeout(async () => {
-        this._appDisposables.delete(timeout);
-        await this._sendNotification({
-          method: "ui/notifications/tool-input",
-          params: { arguments: args },
-        });
+      disposableTimeout(
+        handleAsync(async () => {
+          this._appDisposables.delete(timeout);
+          await this._sendNotification({
+            method: "ui/notifications/tool-input",
+            params: { arguments: args },
+          });
 
-        if (this.toolInvocation.kind === "toolInvocationSerialized") {
-          this._sendToolResult(this.toolInvocation.resultDetails);
-        } else if (this.toolInvocation.kind === "toolInvocation") {
-          const invocation = this.toolInvocation;
-          this._appDisposables.add(
-            autorunSelfDisposable((reader) => {
-              const state = invocation.state.read(reader);
-              if (state.type === IChatToolInvocation.StateKind.Completed) {
-                this._sendToolResult(state.resultDetails);
-                reader.dispose();
-              }
-            }),
-          );
-        }
-      }),
+          if (this.toolInvocation.kind === "toolInvocationSerialized") {
+            this._sendToolResult(this.toolInvocation.resultDetails);
+          } else if (this.toolInvocation.kind === "toolInvocation") {
+            const invocation = this.toolInvocation;
+            this._appDisposables.add(
+              autorunSelfDisposable((reader) => {
+                const state = invocation.state.read(reader);
+                if (state.type === IChatToolInvocation.StateKind.Completed) {
+                  this._sendToolResult(state.resultDetails);
+                  reader.dispose();
+                }
+              }),
+            );
+          }
+        }),
+      ),
     );
 
     return {

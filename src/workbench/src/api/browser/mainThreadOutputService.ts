@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   Extensions,
@@ -114,7 +114,7 @@ export class MainThreadOutputService
       languageId,
       extensionId,
     });
-    this._register(toDisposable(() => this.$dispose(id)));
+    this._register(toDisposable(handleAsync(() => this.$dispose(id))));
     return id;
   }
 

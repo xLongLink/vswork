@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/extensionsWidgets.css";
 import * as semver from "@vswork/core/common/semver/semver.js";
 import {
@@ -447,8 +447,11 @@ export class RatingsWidget extends ExtensionWidget {
       element.setAttribute("role", "link");
       if (this.extension.ratingUrl) {
         this.disposables.add(
-          onClick(element, () =>
-            this.openerService.open(URI.parse(this.extension!.ratingUrl!)),
+          onClick(
+            element,
+            handleAsync(() =>
+              this.openerService.open(URI.parse(this.extension!.ratingUrl!)),
+            ),
           ),
         );
       }
@@ -558,17 +561,21 @@ export class PublisherWidget extends ExtensionWidget {
           ),
         );
         this.disposables.add(
-          onClick(verifiedPublisher, () =>
-            this.openerService.open(publisherDomainLink),
+          onClick(
+            verifiedPublisher,
+            handleAsync(() => this.openerService.open(publisherDomainLink)),
           ),
         );
       }
 
       if (this.extension.url) {
         this.disposables.add(
-          onClick(this.element, () =>
-            this.extensionsWorkbenchService.openSearch(
-              `publisher:"${this.extension?.publisherDisplayName}"`,
+          onClick(
+            this.element,
+            handleAsync(() =>
+              this.extensionsWorkbenchService.openSearch(
+                `publisher:"${this.extension?.publisherDisplayName}"`,
+              ),
             ),
           ),
         );

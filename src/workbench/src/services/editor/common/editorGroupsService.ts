@@ -1024,7 +1024,7 @@ export interface IEditorGroupsService extends IEditorGroupsContainer {
   /**
    * Deletes a working set.
    */
-  deleteWorkingSet(workingSet: IEditorWorkingSet): void;
+  deleteWorkingSet(workingSet: IEditorWorkingSet): void | Promise<boolean>;
 
   /**
    * Registers a context key provider. This provider sets a context key for each scoped editor group context and the global context.

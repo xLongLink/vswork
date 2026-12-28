@@ -7537,7 +7537,7 @@ export class CommandCenter {
         let message: string;
         let type: "error" | "warning" | "information" = "error";
 
-        const choices = new Map<string, () => void>();
+        const choices = new Map<string, () => unknown>();
         const openOutputChannelChoice = l10n.t("Open Git Log");
         const outputChannelLogger = this.logger;
         choices.set(openOutputChannelChoice, () => outputChannelLogger.show());
@@ -7701,7 +7701,7 @@ export class CommandCenter {
     type: "error" | "warning" | "information",
     message: string,
     options: MessageOptions,
-    choices: Map<string, () => void>,
+    choices: Map<string, () => unknown>,
   ): Promise<void> {
     let result: string | undefined;
     const allChoices = Array.from(choices.keys());
@@ -7729,7 +7729,7 @@ export class CommandCenter {
     if (result) {
       const resultFn = choices.get(result);
 
-      resultFn?.();
+      await resultFn?.();
     }
   }
 

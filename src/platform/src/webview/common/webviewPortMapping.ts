@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IAddress } from "../../remote/common/remoteAgentConnection.js";
@@ -21,7 +20,7 @@ export interface IWebviewPortMapping {
 /**
  * Manages port mappings for a single webview.
  */
-export class WebviewPortMappingManager implements IDisposable {
+export class WebviewPortMappingManager {
   private readonly _tunnels = new Map<number, RemoteTunnel>();
 
   constructor(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
 import {
   extHostNamedCustomer,
@@ -39,9 +40,9 @@ export class MainThreadAiSettingsSearch
 
   $registerAiSettingsSearchProvider(handle: number): void {
     const provider: IAiSettingsSearchProvider = {
-      searchSettings: (query, option, token) => {
+      searchSettings: handleAsync((query, option, token) => {
         return this._proxy.$startSearch(handle, query, option, token);
-      },
+      }),
     };
     this._registrations.set(
       handle,

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorstatus.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -1898,50 +1898,53 @@ export class ChangeLanguageAction extends Action2 {
       },
     );
 
-    setTimeout(async () => {
-      const language = await quickInputService.pick(picks, {
-        placeHolder: localize(
-          "pickLanguageToConfigure",
-          "Select Language Mode to Associate with '{0}'",
-          extension || base,
-        ),
-      });
-      if (language) {
-        const fileAssociationsConfig = configurationService.inspect<{}>(
-          FILES_ASSOCIATIONS_CONFIG,
-        );
+    setTimeout(
+      handleAsync(async () => {
+        const language = await quickInputService.pick(picks, {
+          placeHolder: localize(
+            "pickLanguageToConfigure",
+            "Select Language Mode to Associate with '{0}'",
+            extension || base,
+          ),
+        });
+        if (language) {
+          const fileAssociationsConfig = configurationService.inspect<{}>(
+            FILES_ASSOCIATIONS_CONFIG,
+          );
 
-        let associationKey: string;
-        if (extension && base[0] !== ".") {
-          associationKey = `*${extension}`; // only use "*.ext" if the file path is in the form of <name>.<ext>
-        } else {
-          associationKey = base; // otherwise use the basename (e.g. .gitignore, Dockerfile)
+          let associationKey: string;
+          if (extension && base[0] !== ".") {
+            associationKey = `*${extension}`; // only use "*.ext" if the file path is in the form of <name>.<ext>
+          } else {
+            associationKey = base; // otherwise use the basename (e.g. .gitignore, Dockerfile)
+          }
+
+          // If the association is already being made in the workspace, make sure to target workspace settings
+          let target = ConfigurationTarget.USER;
+          if (
+            fileAssociationsConfig.workspaceValue?.[
+              associationKey as keyof typeof fileAssociationsConfig.workspaceValue
+            ]
+          ) {
+            target = ConfigurationTarget.WORKSPACE;
+          }
+
+          // Make sure to write into the value of the target and not the merged value from USER and WORKSPACE config
+          const currentAssociations =
+            deepClone(
+              target === ConfigurationTarget.WORKSPACE
+                ? fileAssociationsConfig.workspaceValue
+                : fileAssociationsConfig.userValue,
+            ) || Object.create(null);
+          currentAssociations[associationKey] = language.id;
+
+          configurationService
+            .updateValue(FILES_ASSOCIATIONS_CONFIG, currentAssociations, target)
+            ?.catch(onUnexpectedError);
         }
-
-        // If the association is already being made in the workspace, make sure to target workspace settings
-        let target = ConfigurationTarget.USER;
-        if (
-          fileAssociationsConfig.workspaceValue?.[
-            associationKey as keyof typeof fileAssociationsConfig.workspaceValue
-          ]
-        ) {
-          target = ConfigurationTarget.WORKSPACE;
-        }
-
-        // Make sure to write into the value of the target and not the merged value from USER and WORKSPACE config
-        const currentAssociations =
-          deepClone(
-            target === ConfigurationTarget.WORKSPACE
-              ? fileAssociationsConfig.workspaceValue
-              : fileAssociationsConfig.userValue,
-          ) || Object.create(null);
-        currentAssociations[associationKey] = language.id;
-
-        configurationService
-          .updateValue(FILES_ASSOCIATIONS_CONFIG, currentAssociations, target)
-          ?.catch(onUnexpectedError);
-      }
-    }, 50 /* quick input is sensitive to being opened so soon after another */);
+      }),
+      50 /* quick input is sensitive to being opened so soon after another */,
+    );
   }
 }
 

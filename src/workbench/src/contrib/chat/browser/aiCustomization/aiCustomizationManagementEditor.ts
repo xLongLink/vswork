@@ -46,6 +46,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
+  handleAsync,
   getErrorMessage,
   isCancellationError,
   onUnexpectedError,
@@ -310,6 +311,7 @@ import {
   type ICustomizationMarketplaceOrigin,
   type ICustomizationMigrationCategorySummary,
   type IInstalledCustomizationTarget,
+  type IWelcomePageCallbacks,
 } from "./aiCustomizationWelcomePage.js";
 import { ICustomizationMarketplaceInstallService } from "../../common/customizationMarketplaceInstallService.js";
 import {
@@ -1849,7 +1851,9 @@ export class AICustomizationManagementEditor extends EditorPane {
             );
             void this.startCustomizationMigration();
           },
-          prefillChat: async (query, options) => {
+          prefillChat: handleAsync<
+            Parameters<IWelcomePageCallbacks["prefillChat"]>
+          >(async (query, options) => {
             try {
               if (this.workspaceService.isSessionsWindow) {
                 const sessionsViewId = "workbench.view.sessions.chat";
@@ -1899,7 +1903,7 @@ export class AICustomizationManagementEditor extends EditorPane {
             } catch (err) {
               onUnexpectedError(err);
             }
-          },
+          }),
         },
         this.getActiveHarnessLabel(),
       ),

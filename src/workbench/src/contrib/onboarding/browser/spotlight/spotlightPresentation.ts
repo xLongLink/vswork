@@ -9,6 +9,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -461,8 +462,10 @@ export class SpotlightPresentation
         }),
       );
       store.add(
-        toDisposable(() =>
-          this.hostService.setWindowDimmed(targetWindow, false),
+        toDisposable(
+          handleAsync(() =>
+            this.hostService.setWindowDimmed(targetWindow, false),
+          ),
         ),
       );
     }

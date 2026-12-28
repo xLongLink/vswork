@@ -147,7 +147,7 @@ export abstract class FilesystemMcpDiscovery
     return store;
   }
 
-  public abstract start(): void;
+  public abstract start(): void | Promise<void>;
 }
 
 /**

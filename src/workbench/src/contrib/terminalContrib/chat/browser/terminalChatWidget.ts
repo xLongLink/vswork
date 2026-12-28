@@ -697,17 +697,19 @@ export class TerminalChatWidget extends Disposable {
       }
     }
 
-    this._chatService.addCompleteRequest(
-      widget!.viewModel!.sessionResource,
-      `@${this._terminalAgentName} ${currentRequest.message.text}`,
-      currentRequest.variableData,
-      currentRequest.attempt,
-      {
-        message,
-        result: currentRequest.response!.result,
-        followups: currentRequest.response!.followups,
-      },
-    );
+    Promise.resolve(
+      this._chatService.addCompleteRequest(
+        widget!.viewModel!.sessionResource,
+        `@${this._terminalAgentName} ${currentRequest.message.text}`,
+        currentRequest.variableData,
+        currentRequest.attempt,
+        {
+          message,
+          result: currentRequest.response!.result,
+          followups: currentRequest.response!.followups,
+        },
+      ),
+    ).catch(onUnexpectedError);
     widget.focusResponseItem();
     this.hide();
   }

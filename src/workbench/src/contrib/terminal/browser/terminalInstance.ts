@@ -20,6 +20,7 @@ import {
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { debounce } from "@vswork/core/common/decorators.js";
 import {
+  handleAsync,
   BugIndicatingError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -1358,27 +1359,27 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
       new TerminalResizeDebouncer(
         () => this._isVisible,
         () => xterm,
-        async (cols, rows) => {
+        handleAsync(async (cols, rows) => {
           if (this.isDisposed) {
             return;
           }
           xterm.resize(cols, rows);
           await this._updatePtyDimensions(xterm.raw);
-        },
-        async (cols) => {
+        }),
+        handleAsync(async (cols) => {
           if (this.isDisposed) {
             return;
           }
           xterm.resize(cols, xterm.raw.rows);
           await this._updatePtyDimensions(xterm.raw);
-        },
-        async (rows) => {
+        }),
+        handleAsync(async (rows) => {
           if (this.isDisposed) {
             return;
           }
           xterm.resize(xterm.raw.cols, rows);
           await this._updatePtyDimensions(xterm.raw);
-        },
+        }),
       ),
     );
     this._register(toDisposable(() => (this._resizeDebouncer = undefined)));

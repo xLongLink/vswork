@@ -7,7 +7,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChildNode, LiveElement, n } from "@vswork/core/browser/dom.js";
 import {
   ActionBar,
@@ -104,7 +104,7 @@ export class GutterIndicatorMenuContent {
         isActive: activeElement.map((v) => v === options.id),
         onHoverChange: (v) =>
           activeElement.set(v ? options.id : undefined, undefined),
-        onAction: () => {
+        onAction: handleAsync(() => {
           const commandId =
             typeof options.commandId === "string"
               ? options.commandId
@@ -114,7 +114,7 @@ export class GutterIndicatorMenuContent {
             commandId,
             ...(options.commandArgs ?? []),
           );
-        },
+        }),
       };
     };
 

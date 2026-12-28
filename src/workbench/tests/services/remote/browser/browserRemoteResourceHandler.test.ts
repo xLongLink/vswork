@@ -83,12 +83,13 @@ suite("BrowserRemoteResourceLoader", () => {
       }>();
       requests.fire({
         uri,
-        respondWith: (status, body, headers) =>
-          response.complete({
+        respondWith: (status, body, headers) => {
+          void response.complete({
             status,
             text: VSBuffer.wrap(body).toString(),
             headers,
-          }),
+          });
+        },
       });
       return response.p;
     }

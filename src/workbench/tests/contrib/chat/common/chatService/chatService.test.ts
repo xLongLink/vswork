@@ -3879,7 +3879,9 @@ suite("ChatService", () => {
         const listener = token.onCancellationRequested(() => {
           listener.dispose();
           // Simulate some cleanup delay before completing
-          setTimeout(() => completeRequest.complete(), 10);
+          setTimeout(() => {
+            void completeRequest.complete();
+          }, 10);
         });
         await completeRequest.p;
         return {};

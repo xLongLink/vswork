@@ -61,7 +61,7 @@ import {
   timeout,
   Barrier,
 } from "@vswork/core/common/async.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
 import { ITextResourceConfigurationService } from "@vswork/editor/common/services/textResourceConfiguration.js";
@@ -300,7 +300,10 @@ export class DocumentSymbolsOutline implements IOutline<DocumentSymbolItem> {
           // the pending request is for an older version, its reply shouldn't land while typing
           this._contentChangeRequest?.cancel();
           const timeout = _outlineModelService.getDebounceValue(model);
-          updateSoon.cancelAndSet(() => this._createOutline(event), timeout);
+          updateSoon.cancelAndSet(
+            handleAsync(() => this._createOutline(event)),
+            timeout,
+          );
         }
       }),
     );

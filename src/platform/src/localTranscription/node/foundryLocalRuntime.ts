@@ -8,7 +8,7 @@ import * as os from "os";
 import { dirname, join } from "@vswork/core/common/path.js";
 import { format2 } from "@vswork/core/common/strings.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import { handleAsync, CancellationError } from "@vswork/core/common/errors.js";
 import { Promises } from "@vswork/core/node/pfs.js";
 import { sha256OfFile } from "@vswork/core/node/fileHash.js";
 import { withFilePublishLock } from "@vswork/core/node/filePublishLock.js";
@@ -571,13 +571,15 @@ async function downloadFile(
         return;
       }
       // Remove the partial file before surfacing the failure.
-      file.close(() =>
-        fs.promises
-          .rm(dest, { force: true })
-          .catch(() => {
-            /* best effort */
-          })
-          .finally(() => reject(err)),
+      file.close(
+        handleAsync(() =>
+          fs.promises
+            .rm(dest, { force: true })
+            .catch(() => {
+              /* best effort */
+            })
+            .finally(() => reject(err)),
+        ),
       );
     };
     // `https.get` has no default timeout, so a stalled connection/response

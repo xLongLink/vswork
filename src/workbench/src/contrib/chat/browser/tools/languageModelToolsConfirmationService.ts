@@ -1719,7 +1719,7 @@ export class LanguageModelToolsConfirmationService
 
     // Reset all contributions
     for (const contribution of this._contributions.values()) {
-      contribution.reset?.();
+      Promise.resolve(contribution.reset?.()).catch(onUnexpectedError);
     }
   }
 }

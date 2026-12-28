@@ -352,7 +352,7 @@ export class McpServerRequestHandler extends Disposable {
       );
     }
 
-    this._launch.send(mcp);
+    Promise.resolve(this._launch.send(mcp)).catch(onUnexpectedError);
   }
 
   /**

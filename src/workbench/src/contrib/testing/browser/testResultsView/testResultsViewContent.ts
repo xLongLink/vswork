@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -795,19 +795,21 @@ class FollowupActionWidget extends Disposable {
   }
 
   private makeMoreLink(followups: ITestFollowup[]) {
-    const link = this.makeLink(() =>
-      this.quickInput
-        .pick(
-          followups.map((f, i) => ({
-            label: f.message,
-            index: i,
-          })),
-        )
-        .then((picked) => {
-          if (picked?.length) {
-            followups[picked[0].index].execute()?.catch(onUnexpectedError);
-          }
-        }),
+    const link = this.makeLink(
+      handleAsync(() =>
+        this.quickInput
+          .pick(
+            followups.map((f, i) => ({
+              label: f.message,
+              index: i,
+            })),
+          )
+          .then((picked) => {
+            if (picked?.length) {
+              followups[picked[0].index].execute()?.catch(onUnexpectedError);
+            }
+          }),
+      ),
     );
 
     link.innerText = localize(

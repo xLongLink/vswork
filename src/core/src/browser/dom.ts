@@ -2760,7 +2760,7 @@ export function getCookieValue(name: string): string | undefined {
 export interface IDragAndDropObserverCallbacks {
   readonly onDragEnter?: (e: DragEvent) => void;
   readonly onDragLeave?: (e: DragEvent) => void;
-  readonly onDrop?: (e: DragEvent) => void;
+  readonly onDrop?: (e: DragEvent) => void | Promise<void>;
   readonly onDragEnd?: (e: DragEvent) => void;
   readonly onDragStart?: (e: DragEvent) => void;
   readonly onDrag?: (e: DragEvent) => void;
@@ -2868,7 +2868,7 @@ export class DragAndDropObserver extends Disposable {
     this._register(
       addDisposableListener(this.element, EventType.DROP, (e: DragEvent) => {
         this.reset();
-        this.callbacks.onDrop?.(e);
+        Promise.resolve(this.callbacks.onDrop?.(e)).catch(onUnexpectedError);
       }),
     );
   }

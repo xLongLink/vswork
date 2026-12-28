@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IntervalTimer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import * as errors from "@vswork/core/common/errors.js";
@@ -240,8 +241,10 @@ export class ExtensionHostManager
     this._proxy
       .then(() => {
         this._hasStarted = true;
-        initialActivationEvents.forEach((activationEvent) =>
-          this.activateByEvent(activationEvent, ActivationKind.Normal),
+        initialActivationEvents.forEach(
+          handleAsync((activationEvent) =>
+            this.activateByEvent(activationEvent, ActivationKind.Normal),
+          ),
         );
         this._register(
           registerLatencyTestProvider({

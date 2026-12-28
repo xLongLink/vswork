@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import {
   RawContextKey,
@@ -240,7 +241,7 @@ registerEditorCommand(
   new TabCompletionCommand({
     id: "insertSnippet",
     precondition: TabCompletionController.ContextKey,
-    handler: (x) => x.performSnippetCompletions(),
+    handler: handleAsync((x) => x.performSnippetCompletions()),
     kbOpts: {
       weight: KeybindingWeight.EditorContrib,
       kbExpr: ContextKeyExpr.and(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { IActionViewItem } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IAction } from "@vswork/core/common/actions.js";
@@ -255,7 +256,7 @@ export class TerminalEditor extends EditorPane {
       dom.addDisposableListener(
         this._editorInstanceElement,
         "mousedown",
-        async (event: MouseEvent) => {
+        handleAsync(async (event: MouseEvent) => {
           const terminal =
             isLinux && event.button === 1
               ? this._editorInput?.terminalInstance
@@ -269,7 +270,7 @@ export class TerminalEditor extends EditorPane {
               this._cancelContextMenu = true;
             }
           }
-        },
+        }),
       ),
     );
     this._register(

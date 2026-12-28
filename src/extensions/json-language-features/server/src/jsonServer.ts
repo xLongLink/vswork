@@ -396,7 +396,11 @@ export function startServer(
           ];
         }
       } else if (formatterRegistrations) {
-        formatterRegistrations.forEach((p) => p.then((r) => r.dispose()));
+        formatterRegistrations.forEach((p) => {
+          Promise.resolve(p)
+            .then((r) => r.dispose())
+            .catch(console.error);
+        });
         formatterRegistrations = null;
       }
     }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "../../../common/errors.js";
+import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
 import * as fs from "fs";
 import { timeout } from "../../../common/async.js";
 import { Event } from "../../../common/event.js";
@@ -210,78 +210,80 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
     recovery?: () => Map<string, string>,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      connection.db.close((closeError) => {
-        if (closeError) {
-          this.handleSQLiteError(
-            connection,
-            `[storage ${this.name}] close(): ${closeError}`,
-          );
-        }
+      connection.db.close(
+        handleAsync((closeError) => {
+          if (closeError) {
+            this.handleSQLiteError(
+              connection,
+              `[storage ${this.name}] close(): ${closeError}`,
+            );
+          }
 
-        // Return early if this storage was created only in-memory
-        // e.g. when running tests we do not need to backup.
-        if (this.path === SQLiteStorageDatabase.IN_MEMORY_PATH) {
-          return resolve();
-        }
+          // Return early if this storage was created only in-memory
+          // e.g. when running tests we do not need to backup.
+          if (this.path === SQLiteStorageDatabase.IN_MEMORY_PATH) {
+            return resolve();
+          }
 
-        // If the DB closed successfully and we are not running in-memory
-        // and the DB did not get errors during runtime, make a backup
-        // of the DB so that we can use it as fallback in case the actual
-        // DB becomes corrupt in the future.
-        if (!connection.isErroneous && !connection.isInMemory) {
-          return this.backup().then(resolve, (error) => {
-            this.logger.error(`[storage ${this.name}] backup(): ${error}`);
+          // If the DB closed successfully and we are not running in-memory
+          // and the DB did not get errors during runtime, make a backup
+          // of the DB so that we can use it as fallback in case the actual
+          // DB becomes corrupt in the future.
+          if (!connection.isErroneous && !connection.isInMemory) {
+            return this.backup().then(resolve, (error) => {
+              this.logger.error(`[storage ${this.name}] backup(): ${error}`);
 
-            return resolve(); // ignore failing backup
-          });
-        }
+              return resolve(); // ignore failing backup
+            });
+          }
 
-        // Recovery: if we detected errors while using the DB or we are using
-        // an inmemory DB (as a fallback to not being able to open the DB initially)
-        // and we have a recovery function provided, we recreate the DB with this
-        // data to recover all known data without loss if possible.
-        if (typeof recovery === "function") {
-          // Delete the existing DB. If the path does not exist or fails to
-          // be deleted, we do not try to recover anymore because we assume
-          // that the path is no longer writeable for us.
-          return fs.promises
-            .unlink(this.path)
-            .then(() => {
-              // Re-open the DB fresh
-              return this.doConnect(this.path).then((recoveryConnection) => {
-                const closeRecoveryConnection = () => {
-                  return this.doClose(
-                    recoveryConnection,
-                    undefined /* do not attempt to recover again */,
+          // Recovery: if we detected errors while using the DB or we are using
+          // an inmemory DB (as a fallback to not being able to open the DB initially)
+          // and we have a recovery function provided, we recreate the DB with this
+          // data to recover all known data without loss if possible.
+          if (typeof recovery === "function") {
+            // Delete the existing DB. If the path does not exist or fails to
+            // be deleted, we do not try to recover anymore because we assume
+            // that the path is no longer writeable for us.
+            return fs.promises
+              .unlink(this.path)
+              .then(() => {
+                // Re-open the DB fresh
+                return this.doConnect(this.path).then((recoveryConnection) => {
+                  const closeRecoveryConnection = () => {
+                    return this.doClose(
+                      recoveryConnection,
+                      undefined /* do not attempt to recover again */,
+                    );
+                  };
+
+                  // Store items
+                  return this.doUpdateItems(recoveryConnection, {
+                    insert: recovery(),
+                  }).then(
+                    () => closeRecoveryConnection(),
+                    (error) => {
+                      // In case of an error updating items, still ensure to close the connection
+                      // to prevent SQLITE_BUSY errors when the connection is reestablished
+                      closeRecoveryConnection()?.catch(onUnexpectedError);
+
+                      return Promise.reject(error);
+                    },
                   );
-                };
+                });
+              })
+              .then(resolve, reject);
+          }
 
-                // Store items
-                return this.doUpdateItems(recoveryConnection, {
-                  insert: recovery(),
-                }).then(
-                  () => closeRecoveryConnection(),
-                  (error) => {
-                    // In case of an error updating items, still ensure to close the connection
-                    // to prevent SQLITE_BUSY errors when the connection is reestablished
-                    closeRecoveryConnection()?.catch(onUnexpectedError);
-
-                    return Promise.reject(error);
-                  },
-                );
-              });
-            })
-            .then(resolve, reject);
-        }
-
-        // Finally without recovery we just reject
-        return reject(
-          closeError ||
-            new Error(
-              "Database has errors or is in-memory without recovery option",
-            ),
-        );
-      });
+          // Finally without recovery we just reject
+          return reject(
+            closeError ||
+              new Error(
+                "Database has errors or is in-memory without recovery option",
+              ),
+          );
+        }),
+      );
     });
   }
 
@@ -397,37 +399,40 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
           ? sqlite3.default.verbose().Database
           : sqlite3.default.Database;
         const connection: IDatabaseConnection = {
-          db: new ctor(path, (error: (Error & { code?: string }) | null) => {
-            if (error) {
-              return connection.db &&
-                error.code !==
-                  "SQLITE_CANTOPEN" /* https://github.com/TryGhost/node-sqlite3/issues/1617 */
-                ? connection.db.close(() => reject(error))
-                : reject(error);
-            }
+          db: new ctor(
+            path,
+            handleAsync((error: (Error & { code?: string }) | null) => {
+              if (error) {
+                return connection.db &&
+                  error.code !==
+                    "SQLITE_CANTOPEN" /* https://github.com/TryGhost/node-sqlite3/issues/1617 */
+                  ? connection.db.close(() => reject(error))
+                  : reject(error);
+              }
 
-            // The following exec() statement serves two purposes:
-            // - create the DB if it does not exist yet
-            // - validate that the DB is not corrupt (the open() call does not throw otherwise)
-            const pragmas: string[] = [
-              "PRAGMA user_version = 1;",
-              "CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);",
-            ];
-            if (this.useWAL) {
-              pragmas.push("PRAGMA journal_mode=WAL;");
-            }
-            if (this.busyTimeout) {
-              pragmas.push(`PRAGMA busy_timeout=${this.busyTimeout};`);
-            }
-            return this.exec(connection, pragmas.join("")).then(
-              () => {
-                return resolve(connection);
-              },
-              (error) => {
-                return connection.db.close(() => reject(error));
-              },
-            );
-          }),
+              // The following exec() statement serves two purposes:
+              // - create the DB if it does not exist yet
+              // - validate that the DB is not corrupt (the open() call does not throw otherwise)
+              const pragmas: string[] = [
+                "PRAGMA user_version = 1;",
+                "CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);",
+              ];
+              if (this.useWAL) {
+                pragmas.push("PRAGMA journal_mode=WAL;");
+              }
+              if (this.busyTimeout) {
+                pragmas.push(`PRAGMA busy_timeout=${this.busyTimeout};`);
+              }
+              return this.exec(connection, pragmas.join("")).then(
+                () => {
+                  return resolve(connection);
+                },
+                (error) => {
+                  return connection.db.close(() => reject(error));
+                },
+              );
+            }),
+          ),
           isInMemory: path === SQLiteStorageDatabase.IN_MEMORY_PATH,
         };
 

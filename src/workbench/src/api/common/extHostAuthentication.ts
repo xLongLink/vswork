@@ -60,6 +60,7 @@ import { IExtHostProgress } from "./extHostProgress.js";
 import { NotificationTelemetryId } from "@vswork/platform/notification/common/notificationTelemetry.js";
 import { IProgressStep } from "@vswork/platform/progress/common/progress.js";
 import {
+  handleAsync,
   CancellationError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -780,12 +781,13 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
       new TokenStore(
         {
           onDidChange: scopedEvent,
-          set: (tokens) =>
+          set: handleAsync((tokens) =>
             _proxy.$setSessionsForDynamicAuthProvider(
               this.id,
               this.clientId,
               tokens,
             ),
+          ),
         },
         initialTokens,
         this._logger,

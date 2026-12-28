@@ -2053,13 +2053,15 @@ export class ListView<T> implements IListView<T> {
 
     event.browserEvent.preventDefault();
     dragData.update(event.browserEvent.dataTransfer);
-    this.dnd.drop(
-      dragData,
-      event.element,
-      event.index,
-      event.sector,
-      event.browserEvent,
-    );
+    Promise.resolve(
+      this.dnd.drop(
+        dragData,
+        event.element,
+        event.index,
+        event.sector,
+        event.browserEvent,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   private onDragEnd(event: DragEvent): void {

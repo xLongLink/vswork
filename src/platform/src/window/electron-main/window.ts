@@ -105,7 +105,7 @@ export interface ICodeWindow extends IBaseWindow {
     config: INativeWindowConfiguration,
     options?: { isReload?: boolean },
   ): void;
-  reload(cli?: NativeParsedArgs): void;
+  reload(cli?: NativeParsedArgs): void | Promise<void>;
 
   close(): void;
 

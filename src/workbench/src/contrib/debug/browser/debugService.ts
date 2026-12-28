@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as aria from "@vswork/core/browser/ui/aria/aria.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { distinct } from "@vswork/core/common/arrays.js";
@@ -1360,7 +1361,9 @@ export class DebugService implements IDebugService {
               debugConsoleContainer &&
               this.viewsService.isViewContainerVisible(debugConsoleContainer.id)
             ) {
-              this.viewsService.closeViewContainer(debugConsoleContainer.id);
+              Promise.resolve(
+                this.viewsService.closeViewContainer(debugConsoleContainer.id),
+              ).catch(onUnexpectedError);
             }
           }
         }
@@ -1532,24 +1535,27 @@ export class DebugService implements IDebugService {
       }
 
       return new Promise<boolean>((c, e) => {
-        setTimeout(async () => {
-          const taskResult = await runTasks();
-          if (taskResult !== TaskRunResult.Success) {
-            return c(false);
-          }
+        setTimeout(
+          handleAsync(async () => {
+            const taskResult = await runTasks();
+            if (taskResult !== TaskRunResult.Success) {
+              return c(false);
+            }
 
-          if (!resolved) {
-            return c(false);
-          }
+            if (!resolved) {
+              return c(false);
+            }
 
-          try {
-            await this.launchOrAttachToSession(session, shouldFocus);
-            this._onDidNewSession.fire(session);
-            c(true);
-          } catch (error) {
-            e(error);
-          }
-        }, 300);
+            try {
+              await this.launchOrAttachToSession(session, shouldFocus);
+              this._onDidNewSession.fire(session);
+              c(true);
+            } catch (error) {
+              e(error);
+            }
+          }),
+          300,
+        );
       });
     });
   }

@@ -22,7 +22,7 @@ import { coalesce, equals } from "@vswork/core/common/arrays.js";
 import { Delayer, Throttler } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
 import { splitRecentLabel } from "@vswork/core/common/labels.js";
 import {
@@ -565,9 +565,7 @@ export class GettingStartedPage extends EditorPane {
     await this.applyInput({ ...options, selectedCategory, selectedStep });
   }
 
-  override async setOptions(
-    options: GettingStartedEditorOptions | undefined,
-  ): Promise<void> {
+  override setOptions(options: GettingStartedEditorOptions | undefined): void {
     super.setOptions(options);
     if (!this.editorInput) {
       return;
@@ -577,7 +575,7 @@ export class GettingStartedPage extends EditorPane {
       this.editorInput.selectedCategory !== options?.selectedCategory ||
       this.editorInput.selectedStep !== options?.selectedStep
     ) {
-      await this.applyInput(options);
+      this.applyInput(options).catch(onUnexpectedError);
     }
   }
 
@@ -1707,16 +1705,19 @@ export class GettingStartedPage extends EditorPane {
         e.stopPropagation();
         await this.workspacesService.removeRecentlyOpened([resourceUri]);
       };
-      deleteButton.addEventListener("click", handleDelete);
-      deleteButton.addEventListener("keydown", async (e) => {
-        const event = new StandardKeyboardEvent(e);
-        if (
-          event.keyCode === KeyCode.Enter ||
-          event.keyCode === KeyCode.Space
-        ) {
-          await handleDelete(e);
-        }
-      });
+      deleteButton.addEventListener("click", handleAsync(handleDelete));
+      deleteButton.addEventListener(
+        "keydown",
+        handleAsync(async (e) => {
+          const event = new StandardKeyboardEvent(e);
+          if (
+            event.keyCode === KeyCode.Enter ||
+            event.keyCode === KeyCode.Space
+          ) {
+            await handleDelete(e);
+          }
+        }),
+      );
       li.appendChild(deleteButton);
 
       return li;

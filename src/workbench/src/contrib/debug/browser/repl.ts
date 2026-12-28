@@ -876,9 +876,14 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
     this.tree?.domFocus();
   }
 
-  override async focus(): Promise<void> {
+  override focus(): void {
+    this.focusInput().catch(onUnexpectedError);
+  }
+
+  async focusInput(): Promise<void> {
     super.focus();
-    await timeout(0); // wait a task for the repl to get attached to the DOM, #83387
+    // Wait a task for the repl to get attached to the DOM, #83387
+    await timeout(0);
     this.replInput.focus();
   }
 
@@ -968,7 +973,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
           if (this.filterWidget.hasFocus()) {
             this.tree?.domFocus();
           } else if (element && dom.isActiveElement(element)) {
-            this.focus()?.catch(onUnexpectedError);
+            this.focus();
           }
         },
         focusPreviousWidget: () => {
@@ -1663,7 +1668,7 @@ registerAction2(
 
     runInView(_accessor: ServicesAccessor, view: Repl): void {
       view.collapseAll();
-      view.focus()?.catch(onUnexpectedError);
+      view.focus();
     }
   },
 );
@@ -1692,7 +1697,7 @@ registerAction2(
       if (clipboardText) {
         const replInput = view.getReplInput();
         replInput.setValue(replInput.getValue().concat(clipboardText));
-        view.focus()?.catch(onUnexpectedError);
+        view.focus();
         const model = replInput.getModel();
         const lineNumber = model ? model.getLineCount() : 0;
         const column = model?.getLineMaxColumn(lineNumber);
@@ -1810,7 +1815,7 @@ registerAction2(
     override async run(accessor: ServicesAccessor) {
       const viewsService = accessor.get(IViewsService);
       const repl = await viewsService.openView<Repl>(REPL_VIEW_ID);
-      await repl?.focus();
+      await repl?.focusInput();
     }
   },
 );

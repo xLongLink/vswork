@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   $,
   addDisposableListener,
@@ -93,7 +94,10 @@ export function createChatImageHoverContent(
         "Open in Images Preview",
       );
       disposables.add(
-        registerOpenEditorListeners(imageContainer, async () => clickHandler()),
+        registerOpenEditorListeners(
+          imageContainer,
+          handleAsync(async () => clickHandler()),
+        ),
       );
     }
   }

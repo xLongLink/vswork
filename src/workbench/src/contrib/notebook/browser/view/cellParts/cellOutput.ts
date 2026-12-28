@@ -148,7 +148,9 @@ class CellOutputElement extends Disposable {
       }
     }
 
-    this.notebookEditor.removeInset(this.output);
+    Promise.resolve(this.notebookEditor.removeInset(this.output)).catch(
+      onUnexpectedError,
+    );
   }
 
   updateDOMTop(top: number) {
@@ -208,7 +210,9 @@ class CellOutputElement extends Disposable {
       const element = this.innerContainer;
       if (element) {
         element.remove();
-        this.notebookEditor.removeInset(this.output);
+        Promise.resolve(this.notebookEditor.removeInset(this.output)).catch(
+          onUnexpectedError,
+        );
       }
 
       this.render(nextElement as HTMLElement);
@@ -646,7 +650,9 @@ class CellOutputElement extends Disposable {
     const element = this.innerContainer;
     if (element) {
       element.remove();
-      this.notebookEditor.removeInset(viewModel);
+      Promise.resolve(this.notebookEditor.removeInset(viewModel)).catch(
+        onUnexpectedError,
+      );
     }
 
     viewModel.pickedMimeType = mimeTypes[pick.index];

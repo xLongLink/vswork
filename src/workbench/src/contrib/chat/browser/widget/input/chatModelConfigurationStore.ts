@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -385,7 +386,9 @@ export class ChatModelConfigurationStore
     return createModelConfigurationActions(
       this.getModelConfigurationSchema(modelId),
       this.getModelConfiguration(modelId) ?? {},
-      (key, value) => this.setModelConfiguration(modelId, { [key]: value }),
+      handleAsync((key, value) =>
+        this.setModelConfiguration(modelId, { [key]: value }),
+      ),
     );
   }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
@@ -210,7 +210,9 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
 
     // Resolve promise when we get disposed too
     disposables.add(
-      toDisposable(() => symbolProviderRegistryPromise.complete(false)),
+      toDisposable(
+        handleAsync(() => symbolProviderRegistryPromise.complete(false)),
+      ),
     );
 
     return symbolProviderRegistryPromise.p;

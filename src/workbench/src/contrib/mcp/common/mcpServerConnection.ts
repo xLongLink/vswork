@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  CancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -226,7 +229,7 @@ export class McpServerConnection
         this.definition.label,
       ),
     );
-    this._launch.value?.object.stop();
+    Promise.resolve(this._launch.value?.object.stop()).catch(onUnexpectedError);
     await this._waitForState(
       McpConnectionState.Kind.Stopped,
       McpConnectionState.Kind.Error,

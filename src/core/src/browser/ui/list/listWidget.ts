@@ -1720,13 +1720,15 @@ class ListViewDragAndDrop<T> implements IListViewDragAndDrop<T> {
     targetSector: ListViewTargetSector | undefined,
     originalEvent: DragEvent,
   ): void {
-    this.dnd.drop(
-      data,
-      targetElement,
-      targetIndex,
-      targetSector,
-      originalEvent,
-    );
+    Promise.resolve(
+      this.dnd.drop(
+        data,
+        targetElement,
+        targetIndex,
+        targetSector,
+        originalEvent,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   dispose(): void {

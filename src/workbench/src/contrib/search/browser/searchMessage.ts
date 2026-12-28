@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -52,7 +52,7 @@ export const renderSearchMessage = (
       dom.append(div, document.createTextNode(node));
     } else {
       const link = instantiationService.createInstance(Link, div, node, {
-        opener: async (href) => {
+        opener: handleAsync(async (href: string) => {
           if (!message.trusted) {
             return;
           }
@@ -83,7 +83,7 @@ export const renderSearchMessage = (
               );
             }
           }
-        },
+        }),
       });
       disposableStore.add(link);
     }

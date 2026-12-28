@@ -177,7 +177,9 @@ suite("CanvasEditor", () => {
       }),
     );
     instantiationService.stub(ILogService, {
-      warn: (message) => warningLogged.complete(String(message)),
+      warn: (message) => {
+        void warningLogged.complete(String(message));
+      },
       error: (message) => errors.push(String(message)),
     });
     if (harnessOptions?.isSessionsWindow !== undefined) {

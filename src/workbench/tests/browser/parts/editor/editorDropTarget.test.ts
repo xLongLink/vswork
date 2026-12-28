@@ -851,7 +851,9 @@ suite("EditorDropTarget", () => {
           }
         },
         onDragLeave: () => feedback.push("hide"),
-        onDrop: () => feedback.push("drop"),
+        onDrop: () => {
+          feedback.push("drop");
+        },
       }),
     );
     const move = (from: Element, to: Element, x: number, y: number) => {

@@ -10,7 +10,10 @@ import {
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { structuralEquals } from "@vswork/core/common/equals.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { revive } from "@vswork/core/common/marshalling.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -287,19 +290,22 @@ export class ForkConversationAction extends Action2 {
 
       // Defer navigation until after the slash command flow completes.
       const newSessionResource = modelRef.object.sessionResource;
-      setTimeout(async () => {
-        try {
-          await this._openForkedSession(
-            instantiationService,
-            chatModel.sessionResource,
-            newSessionResource,
-            undefined,
-            canOpenFork,
-          );
-        } finally {
-          modelRef.dispose();
-        }
-      }, 0);
+      setTimeout(
+        handleAsync(async () => {
+          try {
+            await this._openForkedSession(
+              instantiationService,
+              chatModel.sessionResource,
+              newSessionResource,
+              undefined,
+              canOpenFork,
+            );
+          } finally {
+            modelRef.dispose();
+          }
+        }),
+        0,
+      );
       return;
     }
 
@@ -617,7 +623,7 @@ export class ForkConversationAction extends Action2 {
             throw error;
           }
         } else {
-          setTimeout(open, 0);
+          setTimeout(handleAsync(open), 0);
         }
       } finally {
         cts.dispose();

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -58,7 +59,7 @@ export interface ILogger extends IDisposable {
   /**
    * An operation to flush the contents. Can be synchronous.
    */
-  flush(): void;
+  flush(): void | Promise<void>;
 }
 
 export function canLog(loggerLevel: LogLevel, messageLevel: LogLevel): boolean {
@@ -455,7 +456,7 @@ export abstract class AbstractLogger extends Disposable implements ILogger {
   abstract info(message: string, ...args: unknown[]): void;
   abstract warn(message: string, ...args: unknown[]): void;
   abstract error(message: string | Error, ...args: unknown[]): void;
-  abstract flush(): void;
+  abstract flush(): void | Promise<void>;
 }
 
 export abstract class AbstractMessageLogger
@@ -506,7 +507,7 @@ export abstract class AbstractMessageLogger
     }
   }
 
-  flush(): void {}
+  flush(): void | Promise<void> {}
 
   protected abstract log(level: LogLevel, message: string): void;
 }
@@ -762,7 +763,7 @@ export class MultiplexLogger extends AbstractLogger implements ILogger {
 
   flush(): void {
     for (const logger of this.loggers) {
-      logger.flush();
+      Promise.resolve(logger.flush()).catch(onUnexpectedError);
     }
   }
 

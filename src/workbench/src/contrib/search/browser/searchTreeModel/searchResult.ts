@@ -377,7 +377,7 @@ export class SearchResultImpl extends Disposable implements ISearchResult {
     return this._plainTextSearchResult.replaceAll(progress);
   }
 
-  override async dispose(): Promise<void> {
+  override dispose(): void {
     this._aiTextSearchResult?.dispose();
     this._plainTextSearchResult?.dispose();
     super.dispose();

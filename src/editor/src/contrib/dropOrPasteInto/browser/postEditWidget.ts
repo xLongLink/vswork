@@ -92,7 +92,7 @@ class PostEditWidget<T extends DocumentPasteEdit | DocumentDropEdit>
     private readonly onSelectNewEdit: (
       editIndex: number,
       editSession: PasteEditSession | undefined,
-    ) => void,
+    ) => void | Promise<void>,
     private readonly additionalActions: readonly IAction[],
     editSessionOwner: PasteEditSession | undefined,
     @IContextKeyService contextKeyService: IContextKeyService,
@@ -392,7 +392,7 @@ export class PostEditWidgetManager<
     onDidSelectEdit: (
       newIndex: number,
       editSession: PasteEditSession | undefined,
-    ) => void,
+    ) => void | Promise<void>,
     editSessionOwner?: PasteEditSession,
   ) {
     this.clear();

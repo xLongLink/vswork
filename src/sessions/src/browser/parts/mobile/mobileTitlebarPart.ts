@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./mobileChatShell.css";
 import {
   Disposable,
@@ -803,12 +803,16 @@ export class MobileTitlebarPart extends Disposable {
       append(row, $("span.mobile-account-sheet-action-label")).textContent =
         action.label;
       panelStore.add(
-        addDisposableListener(row, EventType.CLICK, async (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          closeSheet();
-          await Promise.resolve(action.run());
-        }),
+        addDisposableListener(
+          row,
+          EventType.CLICK,
+          handleAsync(async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            closeSheet();
+            await Promise.resolve(action.run());
+          }),
+        ),
       );
     }
   }

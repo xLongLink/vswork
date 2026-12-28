@@ -27,6 +27,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -926,8 +927,9 @@ export class ExtensionEditor extends EditorPane {
 
     if (extension.url) {
       this.transientDisposables.add(
-        onClick(template.name, () =>
-          this.openerService.open(URI.parse(extension.url!)),
+        onClick(
+          template.name,
+          handleAsync(() => this.openerService.open(URI.parse(extension.url!))),
         ),
       );
     }
@@ -1889,9 +1891,12 @@ class AdditionalDetailsWidget extends Disposable {
             if (hasCategoryFilter) {
               categoryElement.classList.add("clickable");
               this.disposables.add(
-                onClick(categoryElement, () =>
-                  this.extensionsWorkbenchService.openSearch(
-                    `@category:"${category}"`,
+                onClick(
+                  categoryElement,
+                  handleAsync(() =>
+                    this.extensionsWorkbenchService.openSearch(
+                      `@category:"${category}"`,
+                    ),
                   ),
                 ),
               );
@@ -1976,7 +1981,10 @@ class AdditionalDetailsWidget extends Disposable {
         append(resourceElement, $(ThemeIcon.asCSSSelector(icon)));
         append(resourceElement, $("a", { tabindex: "0" }, label));
         this.disposables.add(
-          onClick(resourceElement, () => this.openerService.open(uri)),
+          onClick(
+            resourceElement,
+            handleAsync(() => this.openerService.open(uri)),
+          ),
         );
         this.disposables.add(
           this.hoverService.setupManagedHover(
@@ -2082,8 +2090,13 @@ class AdditionalDetailsWidget extends Disposable {
         element.setAttribute("role", "link");
         element.title = extension.location.fsPath;
         this.disposables.add(
-          onClick(element, () =>
-            this.openerService.open(extension.location, { openExternal: true }),
+          onClick(
+            element,
+            handleAsync(() =>
+              this.openerService.open(extension.location, {
+                openExternal: true,
+              }),
+            ),
           ),
         );
       }
@@ -2109,8 +2122,13 @@ class AdditionalDetailsWidget extends Disposable {
         element.setAttribute("role", "link");
         element.title = extension.location.fsPath;
         this.disposables.add(
-          onClick(element, () =>
-            this.openerService.open(extension.location, { openExternal: true }),
+          onClick(
+            element,
+            handleAsync(() =>
+              this.openerService.open(extension.location, {
+                openExternal: true,
+              }),
+            ),
           ),
         );
       }
@@ -2145,10 +2163,13 @@ class AdditionalDetailsWidget extends Disposable {
               element.setAttribute("role", "link");
               element.title = cacheLocation.fsPath;
               this.disposables.add(
-                onClick(element, () =>
-                  this.openerService.open(
-                    cacheLocation.with({ scheme: Schemas.file }),
-                    { openExternal: true },
+                onClick(
+                  element,
+                  handleAsync(() =>
+                    this.openerService.open(
+                      cacheLocation.with({ scheme: Schemas.file }),
+                      { openExternal: true },
+                    ),
                   ),
                 ),
               );

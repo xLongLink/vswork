@@ -571,12 +571,14 @@ export class InlineSuggestData {
       viewData.characterCountModified,
       viewData.characterCountOriginal,
     );
-    this.source.provider.handleItemDidShow?.(
-      this.source.inlineSuggestions,
-      this.sourceInlineCompletion,
-      updatedInsertText,
-      editDeltaInfo,
-    );
+    Promise.resolve(
+      this.source.provider.handleItemDidShow?.(
+        this.source.inlineSuggestions,
+        this.sourceInlineCompletion,
+        updatedInsertText,
+        editDeltaInfo,
+      ),
+    ).catch(onUnexpectedError);
 
     if (this.sourceInlineCompletion.shownCommand) {
       await commandService.executeCommand(
@@ -602,12 +604,14 @@ export class InlineSuggestData {
     );
     this._partiallyAcceptedSinceOriginal.count += partialAcceptance.count;
 
-    this.source.provider.handlePartialAccept?.(
-      this.source.inlineSuggestions,
-      this.sourceInlineCompletion,
-      acceptedCharacters,
-      info,
-    );
+    Promise.resolve(
+      this.source.provider.handlePartialAccept?.(
+        this.source.inlineSuggestions,
+        this.sourceInlineCompletion,
+        acceptedCharacters,
+        info,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   /**
@@ -647,10 +651,12 @@ export class InlineSuggestData {
       reason.kind === InlineCompletionEndOfLifeReasonKind.Rejected &&
       this.source.provider.handleRejection
     ) {
-      this.source.provider.handleRejection(
-        this.source.inlineSuggestions,
-        this.sourceInlineCompletion,
-      );
+      Promise.resolve(
+        this.source.provider.handleRejection(
+          this.source.inlineSuggestions,
+          this.sourceInlineCompletion,
+        ),
+      ).catch(onUnexpectedError);
     }
 
     if (this.source.provider.handleEndOfLifetime) {
@@ -697,12 +703,14 @@ export class InlineSuggestData {
           .join(","),
         ...this._viewData.renderData?.getData(),
       };
-      this.source.provider.handleEndOfLifetime(
-        this.source.inlineSuggestions,
-        this.sourceInlineCompletion,
-        reason,
-        summary,
-      );
+      Promise.resolve(
+        this.source.provider.handleEndOfLifetime(
+          this.source.inlineSuggestions,
+          this.sourceInlineCompletion,
+          reason,
+          summary,
+        ),
+      ).catch(onUnexpectedError);
     }
   }
 

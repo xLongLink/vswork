@@ -154,9 +154,9 @@ export class BaseActionViewItem extends Disposable implements IActionViewItem {
     }
 
     this._register(
-      addDisposableListener(element, TouchEventType.Tap, (e) =>
-        this.onClick(e, true),
-      ),
+      addDisposableListener(element, TouchEventType.Tap, (e) => {
+        Promise.resolve(this.onClick(e, true)).catch(onUnexpectedError);
+      }),
     ); // Preserve focus on tap #125470
 
     this._register(
@@ -179,7 +179,7 @@ export class BaseActionViewItem extends Disposable implements IActionViewItem {
       this._register(
         addDisposableListener(element, EventType.CONTEXT_MENU, (e) => {
           if (e.button === 0 && e.ctrlKey === true) {
-            this.onClick(e);
+            Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
           }
         }),
       );
@@ -191,7 +191,7 @@ export class BaseActionViewItem extends Disposable implements IActionViewItem {
 
         // menus do not use the click event
         if (!(this.options && this.options.isMenu)) {
-          this.onClick(e);
+          Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
         }
       }),
     );
@@ -212,7 +212,7 @@ export class BaseActionViewItem extends Disposable implements IActionViewItem {
     });
   }
 
-  onClick(event: EventLike, preserveFocus = false): void {
+  onClick(event: EventLike, preserveFocus = false): void | Promise<void> {
     EventHelper.stop(event, true);
 
     const context = types.isUndefinedOrNull(this._context)

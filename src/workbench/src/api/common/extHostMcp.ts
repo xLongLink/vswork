@@ -15,6 +15,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   CancellationError,
 } from "@vswork/core/common/errors.js";
@@ -418,11 +419,12 @@ export class ExtHostMcpService
 
     const promise = new Promise<void>((resolve) => {
       setTimeout(
-        () =>
+        handleAsync(() =>
           update().finally(() => {
             this._initialProviderPromises.delete(promise);
             resolve();
           }),
+        ),
         0,
       );
     });
@@ -915,7 +917,7 @@ export class McpHTTPHandle extends Disposable {
       }
     });
 
-    this._register(toDisposable(() => postEndpoint.cancel()));
+    this._register(toDisposable(handleAsync(() => postEndpoint.cancel())));
     this._doSSE(parser, res).catch((err) => {
       this._proxy.$onDidChangeState(this._id, {
         state: McpConnectionState.Kind.Error,

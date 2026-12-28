@@ -37,6 +37,7 @@ import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -3416,22 +3417,24 @@ export class ChangesViewPane extends ViewPane {
               onDidLayout,
               contextKeyService,
               changesByKind,
-              (
-                file,
-                nextChangesByKind,
-                nextSideBySide,
-                nextPreserveFocus,
-                nextPinned,
-                nextIncludeSidebar,
-              ) =>
-                this._openFileItem(
+              handleAsync(
+                (
                   file,
                   nextChangesByKind,
                   nextSideBySide,
                   nextPreserveFocus,
                   nextPinned,
                   nextIncludeSidebar,
-                ),
+                ) =>
+                  this._openFileItem(
+                    file,
+                    nextChangesByKind,
+                    nextSideBySide,
+                    nextPreserveFocus,
+                    nextPinned,
+                    nextIncludeSidebar,
+                  ),
+              ),
             );
           },
         }

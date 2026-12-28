@@ -1004,8 +1004,9 @@ suite("AgentSessionsActions", () => {
     instantiationService.stub(
       IChatService,
       upcastPartial<IChatService>({
-        setChatSessionTitle: (resource, title) =>
-          renamed.push({ resource: resource.toString(), title }),
+        setChatSessionTitle: (resource, title) => {
+          renamed.push({ resource: resource.toString(), title });
+        },
       }),
     );
 

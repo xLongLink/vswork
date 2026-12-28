@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { joinPath } from "@vswork/core/common/resources.js";
 import { localize } from "@vswork/core/nls.js";
 import { IEnvironmentService } from "../../environment/common/environment.js";
@@ -60,6 +61,6 @@ export class UserDataSyncLogService
   }
 
   flush(): void {
-    this.logger.flush();
+    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
   }
 }

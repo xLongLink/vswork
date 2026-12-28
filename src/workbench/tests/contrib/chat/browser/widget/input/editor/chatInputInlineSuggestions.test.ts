@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
@@ -67,8 +68,8 @@ suite("Chat input inline suggestions", () => {
           const whenDisabledAgain = await getRequests(() =>
             context.keyboardType("bug"),
           );
-          const whenTriggeredExplicitly = await getRequests(() =>
-            model.triggerExplicitly(),
+          const whenTriggeredExplicitly = await getRequests(
+            handleAsync(() => model.triggerExplicitly()),
           );
 
           assert.deepStrictEqual(

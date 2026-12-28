@@ -291,26 +291,27 @@ import { assertNoRpc, closeAllEditors } from "../utils";
         });
         const udpAddress = udpServer.address();
         const largeBytes = 8 * 1024 * 1024;
-        const server = http.createServer(async (request, response) => {
-          if (request.url === "/large") {
-            response.writeHead(200, {
-              "Content-Type": "application/octet-stream",
-              "Content-Length": String(largeBytes),
-              "Cache-Control": "no-store",
-            });
-            const chunk = Buffer.alloc(64 * 1024, 0x5a);
-            for (let sent = 0; sent < largeBytes; sent += chunk.byteLength) {
-              if (!response.write(chunk)) {
-                await new Promise<void>((resolve) => {
-                  response.once("drain", resolve);
-                });
+        const server = http.createServer((request, response) => {
+          (async () => {
+            if (request.url === "/large") {
+              response.writeHead(200, {
+                "Content-Type": "application/octet-stream",
+                "Content-Length": String(largeBytes),
+                "Cache-Control": "no-store",
+              });
+              const chunk = Buffer.alloc(64 * 1024, 0x5a);
+              for (let sent = 0; sent < largeBytes; sent += chunk.byteLength) {
+                if (!response.write(chunk)) {
+                  await new Promise<void>((resolve) => {
+                    response.once("drain", resolve);
+                  });
+                }
               }
+              response.end();
+              return;
             }
-            response.end();
-            return;
-          }
-          response.writeHead(200, { "Content-Type": "text/html" });
-          response.end(`<!DOCTYPE html><title>pending</title><script>
+            response.writeHead(200, { "Content-Type": "text/html" });
+            response.end(`<!DOCTYPE html><title>pending</title><script>
 				const results = {};
 				const done = (key, value) => {
 					results[key] = value;
@@ -330,6 +331,7 @@ import { assertNoRpc, closeAllEditors } from "../utils";
 				setTimeout(gathered, 3000);
 				peer.createOffer().then(offer => peer.setLocalDescription(offer));
 			</script>`);
+          })().catch((error) => response.destroy(error));
         });
         // Accepts the WebSocket and sends a single 'ready' text frame.
         const upgraded = new Set<import("stream").Duplex>();

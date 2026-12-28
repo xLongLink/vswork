@@ -65,7 +65,7 @@ export class ServerTelemetryService
 
   override publicLogError(errorEventName: string, data?: ITelemetryData) {
     if (this._injectedTelemetryLevel < TelemetryLevel.ERROR) {
-      return Promise.resolve(undefined);
+      return;
     }
     return super.publicLogError(errorEventName, data);
   }

@@ -8,7 +8,7 @@ import * as dom from "@vswork/core/browser/dom.js";
 import { IKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { Color } from "@vswork/core/common/color.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Emitter,
   EmitterOptions,
@@ -737,7 +737,7 @@ export class CodeEditorWidget
             this.showDropIndicatorAt(target.position);
           }
         },
-        onDrop: async (e) => {
+        onDrop: handleAsync(async (e) => {
           if (!isDropIntoEnabled()) {
             return;
           }
@@ -755,7 +755,7 @@ export class CodeEditorWidget
               event: e,
             });
           }
-        },
+        }),
         onDragLeave: () => {
           this.removeDropIndicator();
         },

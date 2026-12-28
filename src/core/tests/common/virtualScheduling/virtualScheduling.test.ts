@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "../../../src/common/errors.js";
 import assert from "assert";
 import { CancellationTokenSource } from "../../../src/common/cancellation.js";
 import { DisposableStore } from "../../../src/common/lifecycle.js";
@@ -515,15 +516,18 @@ suite("virtualScheduling - runWithFakedTimers", () => {
     // self-test of runWithFakedTimers: asserts the result observed by the caller once the call resolves
     await runWithFakedTimers({}, async () => {
       await new Promise<void>((resolve) => {
-        setTimeout(async () => {
-          log.push("1");
-          await Promise.resolve();
-          log.push("2");
-          setTimeout(() => {
-            log.push("3");
-            resolve();
-          }, 10);
-        }, 5);
+        setTimeout(
+          handleAsync(async () => {
+            log.push("1");
+            await Promise.resolve();
+            log.push("2");
+            setTimeout(() => {
+              log.push("3");
+              resolve();
+            }, 10);
+          }),
+          5,
+        );
       });
     });
     assert.deepStrictEqual(log, ["1", "2", "3"]);

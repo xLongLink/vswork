@@ -429,19 +429,23 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
     }
     const handle = this._handlePool++;
     this._notebookSerializer.set(handle, { viewType, serializer, options });
-    this._notebookProxy.$registerNotebookSerializer(
-      handle,
-      { id: extension.identifier, location: extension.extensionLocation },
-      viewType,
-      typeConverters.NotebookDocumentContentOptions.from(options),
-      ExtHostNotebookController._convertNotebookRegistrationData(
-        extension,
-        registration,
+    Promise.resolve(
+      this._notebookProxy.$registerNotebookSerializer(
+        handle,
+        { id: extension.identifier, location: extension.extensionLocation },
+        viewType,
+        typeConverters.NotebookDocumentContentOptions.from(options),
+        ExtHostNotebookController._convertNotebookRegistrationData(
+          extension,
+          registration,
+        ),
       ),
-    );
+    ).catch(onUnexpectedError);
     return toDisposable(() => {
       this._notebookSerializer.delete(handle);
-      this._notebookProxy.$unregisterNotebookSerializer(handle);
+      Promise.resolve(
+        this._notebookProxy.$unregisterNotebookSerializer(handle),
+      ).catch(onUnexpectedError);
     });
   }
 

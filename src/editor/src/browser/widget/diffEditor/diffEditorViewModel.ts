@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   rejectIfNotCanceled,
   RunOnceScheduler,
@@ -433,109 +434,115 @@ export class DiffEditorViewModel
     );
 
     this._register(
-      autorun(async (reader) => {
-        /** @description compute diff */
-        const store = reader.store;
+      autorun(
+        handleAsync(async (reader) => {
+          /** @description compute diff */
+          const store = reader.store;
 
-        // So that they get recomputed when these settings change
-        this._options.hideUnchangedRegionsMinimumLineCount.read(reader);
-        this._options.hideUnchangedRegionsContextLineCount.read(reader);
+          // So that they get recomputed when these settings change
+          this._options.hideUnchangedRegionsMinimumLineCount.read(reader);
+          this._options.hideUnchangedRegionsContextLineCount.read(reader);
 
-        debouncer.cancel();
-        contentChangedSignal.read(reader);
-        const documentDiffProvider = this._diffProvider.read(reader);
-        documentDiffProvider.onChangeSignal.read(reader);
+          debouncer.cancel();
+          contentChangedSignal.read(reader);
+          const documentDiffProvider = this._diffProvider.read(reader);
+          documentDiffProvider.onChangeSignal.read(reader);
 
-        readHotReloadableExport(DefaultLinesDiffComputer, reader);
-        readHotReloadableExport(optimizeSequenceDiffs, reader);
+          readHotReloadableExport(DefaultLinesDiffComputer, reader);
+          readHotReloadableExport(optimizeSequenceDiffs, reader);
 
-        this._isDiffUpToDate.set(false, undefined);
+          this._isDiffUpToDate.set(false, undefined);
 
-        let originalTextEditInfos: TextEditInfo[] = [];
-        store.add(
-          model.original.onDidChangeContent((e) => {
-            const edits = TextEditInfo.fromModelContentChanges(e.changes);
-            originalTextEditInfos = combineTextEditInfos(
-              originalTextEditInfos,
-              edits,
-            );
-          }),
-        );
-
-        let modifiedTextEditInfos: TextEditInfo[] = [];
-        store.add(
-          model.modified.onDidChangeContent((e) => {
-            const edits = TextEditInfo.fromModelContentChanges(e.changes);
-            modifiedTextEditInfos = combineTextEditInfos(
-              modifiedTextEditInfos,
-              edits,
-            );
-          }),
-        );
-
-        let result = await documentDiffProvider.diffProvider
-          .computeDiff(
-            model.original,
-            model.modified,
-            {
-              ignoreTrimWhitespace:
-                this._options.ignoreTrimWhitespace.read(reader),
-              maxComputationTimeMs:
-                this._options.maxComputationTimeMs.read(reader),
-              computeMoves: this._options.showMoves.read(reader),
-            },
-            this._cancellationTokenSource.token,
-          )
-          .catch(rejectIfNotCanceled);
-
-        if (
-          !result ||
-          this._cancellationTokenSource.token.isCancellationRequested
-        ) {
-          return;
-        }
-        if (model.original.isDisposed() || model.modified.isDisposed()) {
-          // TODO@hediet fishy?
-          return;
-        }
-        result = normalizeDocumentDiff(result, model.original, model.modified);
-        result =
-          applyOriginalEdits(
-            result,
-            originalTextEditInfos,
-            model.original,
-            model.modified,
-          ) ?? result;
-        result =
-          applyModifiedEdits(
-            result,
-            modifiedTextEditInfos,
-            model.original,
-            model.modified,
-          ) ?? result;
-
-        transaction((tx) => {
-          /** @description write diff result */
-          updateUnchangedRegions(result, tx);
-
-          this._lastDiff = result;
-          const state = DiffState.fromDiffResult(result);
-          this._diff.set(state, tx);
-          this._isDiffUpToDate.set(true, tx);
-          const currentSyncedMovedText =
-            this.movedTextToCompare.read(undefined);
-          this.movedTextToCompare.set(
-            currentSyncedMovedText
-              ? this._lastDiff.moves.find((m) =>
-                  m.lineRangeMapping.modified.intersect(
-                    currentSyncedMovedText.lineRangeMapping.modified,
-                  ),
-                )
-              : undefined,
-            tx,
+          let originalTextEditInfos: TextEditInfo[] = [];
+          store.add(
+            model.original.onDidChangeContent((e) => {
+              const edits = TextEditInfo.fromModelContentChanges(e.changes);
+              originalTextEditInfos = combineTextEditInfos(
+                originalTextEditInfos,
+                edits,
+              );
+            }),
           );
-        });
-      }),
+
+          let modifiedTextEditInfos: TextEditInfo[] = [];
+          store.add(
+            model.modified.onDidChangeContent((e) => {
+              const edits = TextEditInfo.fromModelContentChanges(e.changes);
+              modifiedTextEditInfos = combineTextEditInfos(
+                modifiedTextEditInfos,
+                edits,
+              );
+            }),
+          );
+
+          let result = await documentDiffProvider.diffProvider
+            .computeDiff(
+              model.original,
+              model.modified,
+              {
+                ignoreTrimWhitespace:
+                  this._options.ignoreTrimWhitespace.read(reader),
+                maxComputationTimeMs:
+                  this._options.maxComputationTimeMs.read(reader),
+                computeMoves: this._options.showMoves.read(reader),
+              },
+              this._cancellationTokenSource.token,
+            )
+            .catch(rejectIfNotCanceled);
+
+          if (
+            !result ||
+            this._cancellationTokenSource.token.isCancellationRequested
+          ) {
+            return;
+          }
+          if (model.original.isDisposed() || model.modified.isDisposed()) {
+            // TODO@hediet fishy?
+            return;
+          }
+          result = normalizeDocumentDiff(
+            result,
+            model.original,
+            model.modified,
+          );
+          result =
+            applyOriginalEdits(
+              result,
+              originalTextEditInfos,
+              model.original,
+              model.modified,
+            ) ?? result;
+          result =
+            applyModifiedEdits(
+              result,
+              modifiedTextEditInfos,
+              model.original,
+              model.modified,
+            ) ?? result;
+
+          transaction((tx) => {
+            /** @description write diff result */
+            updateUnchangedRegions(result, tx);
+
+            this._lastDiff = result;
+            const state = DiffState.fromDiffResult(result);
+            this._diff.set(state, tx);
+            this._isDiffUpToDate.set(true, tx);
+            const currentSyncedMovedText =
+              this.movedTextToCompare.read(undefined);
+            this.movedTextToCompare.set(
+              currentSyncedMovedText
+                ? this._lastDiff.moves.find((m) =>
+                    m.lineRangeMapping.modified.intersect(
+                      currentSyncedMovedText.lineRangeMapping.modified,
+                    ),
+                  )
+                : undefined,
+              tx,
+            );
+          });
+        }),
+      ),
     );
   }
 

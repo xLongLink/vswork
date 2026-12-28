@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationToken } from "./cancellation.js";
-import { onUnexpectedError } from "./errors.js";
+import { handleAsync, onUnexpectedError } from "./errors.js";
 import { DisposableStore, toDisposable } from "./lifecycle.js";
 
 /**
@@ -762,7 +762,7 @@ export function transform<Original, Transformed>(
   const target = newWriteableStream<Transformed>(reducer);
 
   listenStream(stream, {
-    onData: (data) => target.write(transformer.data(data)),
+    onData: handleAsync((data) => target.write(transformer.data(data))),
     onError: (error) =>
       target.error(transformer.error ? transformer.error(error) : error),
     onEnd: () => target.end(),
@@ -819,7 +819,7 @@ export function prefixedStream<T>(
   const target = newWriteableStream<T>(reducer);
 
   listenStream(stream, {
-    onData: (data) => {
+    onData: handleAsync((data) => {
       // Handle prefix only once
       if (!prefixHandled) {
         prefixHandled = true;
@@ -828,7 +828,7 @@ export function prefixedStream<T>(
       }
 
       return target.write(data);
-    },
+    }),
     onError: (error) => target.error(error),
     onEnd: () => {
       // Handle prefix only once

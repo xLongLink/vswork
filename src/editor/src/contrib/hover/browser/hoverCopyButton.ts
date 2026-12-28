@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
@@ -32,7 +33,7 @@ export class HoverCopyButton extends Disposable {
         {
           label: localize("hover.copy", "Copy"),
           icon: Codicon.copy,
-          onTrigger: () => this._copyContent(),
+          onTrigger: handleAsync(() => this._copyContent()),
           className: "hover-copy-button",
         },
         this._hoverService,

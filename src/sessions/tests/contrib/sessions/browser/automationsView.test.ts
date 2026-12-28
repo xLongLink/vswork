@@ -37,7 +37,7 @@ import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { getErrorMessage } from "@vswork/core/common/errors.js";
+import { handleAsync, getErrorMessage } from "@vswork/core/common/errors.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import {
   constObservable,
@@ -9657,11 +9657,12 @@ suite("AutomationsCardsWidget", () => {
         },
       },
     };
-    automationDialogService.beforeReturn = () =>
+    automationDialogService.beforeReturn = handleAsync(() =>
       configurationService.setUserConfiguration(
         "chat.automations.enabled",
         false,
-      );
+      ),
+    );
     automationService.setCatalogueState("ready");
 
     widget.element
@@ -12429,11 +12430,12 @@ suite("AutomationsCardsWidget", () => {
       id: item.id,
       value: { name: "Edited" },
     };
-    automationDialogService.beforeReturn = () =>
+    automationDialogService.beforeReturn = handleAsync(() =>
       configurationService.setUserConfiguration(
         "chat.automations.enabled",
         false,
-      );
+      ),
+    );
 
     widget.element
       .querySelector<HTMLButtonElement>(".automations-card-main")

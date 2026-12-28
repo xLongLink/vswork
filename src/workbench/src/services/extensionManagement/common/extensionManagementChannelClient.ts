@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ILocalExtension,
   IGalleryExtension,
@@ -96,7 +97,13 @@ export abstract class ProfileAwareExtensionManagementChannelClient
     );
   }
 
-  protected override async onInstallExtensionEvent(
+  protected override onInstallExtensionEvent(
+    data: InstallExtensionEvent,
+  ): void {
+    this.onInstallExtensionEventAsync(data).catch(onUnexpectedError);
+  }
+
+  private async onInstallExtensionEventAsync(
     data: InstallExtensionEvent,
   ): Promise<void> {
     const result = this.filterEvent(
@@ -108,7 +115,13 @@ export abstract class ProfileAwareExtensionManagementChannelClient
     }
   }
 
-  protected override async onDidInstallExtensionsEvent(
+  protected override onDidInstallExtensionsEvent(
+    results: readonly InstallExtensionResult[],
+  ): void {
+    this.onDidInstallExtensionsEventAsync(results).catch(onUnexpectedError);
+  }
+
+  private async onDidInstallExtensionsEventAsync(
     results: readonly InstallExtensionResult[],
   ): Promise<void> {
     const filtered = [];
@@ -127,7 +140,13 @@ export abstract class ProfileAwareExtensionManagementChannelClient
     this._onDidProfileAwareInstallExtensions.fire(results);
   }
 
-  protected override async onUninstallExtensionEvent(
+  protected override onUninstallExtensionEvent(
+    data: UninstallExtensionEvent,
+  ): void {
+    this.onUninstallExtensionEventAsync(data).catch(onUnexpectedError);
+  }
+
+  private async onUninstallExtensionEventAsync(
     data: UninstallExtensionEvent,
   ): Promise<void> {
     const result = this.filterEvent(
@@ -139,7 +158,13 @@ export abstract class ProfileAwareExtensionManagementChannelClient
     }
   }
 
-  protected override async onDidUninstallExtensionEvent(
+  protected override onDidUninstallExtensionEvent(
+    data: DidUninstallExtensionEvent,
+  ): void {
+    this.onDidUninstallExtensionEventAsync(data).catch(onUnexpectedError);
+  }
+
+  private async onDidUninstallExtensionEventAsync(
     data: DidUninstallExtensionEvent,
   ): Promise<void> {
     const result = this.filterEvent(
@@ -152,7 +177,13 @@ export abstract class ProfileAwareExtensionManagementChannelClient
     this._onDidProfileAwareUninstallExtension.fire(data);
   }
 
-  protected override async onDidUpdateExtensionMetadataEvent(
+  protected override onDidUpdateExtensionMetadataEvent(
+    data: DidUpdateExtensionMetadata,
+  ): void {
+    this.onDidUpdateExtensionMetadataEventAsync(data).catch(onUnexpectedError);
+  }
+
+  private async onDidUpdateExtensionMetadataEventAsync(
     data: DidUpdateExtensionMetadata,
   ): Promise<void> {
     const result = this.filterEvent(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
   $,
@@ -2075,19 +2076,22 @@ suite("SpotlightPresentation", () => {
               }
               selection.fire(acceptance.p);
               disposables.add(
-                disposableTimeout(async () => {
-                  shownBeforeAcceptance = [...shown];
-                  createTarget(container, "test.spotlight.acceptedModel");
-                  await acceptance.complete(accepted);
-                  if (!accepted) {
-                    await Promise.resolve();
-                    (
-                      container.getElementsByClassName(
-                        "monaco-button",
-                      )[0] as HTMLElement
-                    ).click();
-                  }
-                }, 6_000),
+                disposableTimeout(
+                  handleAsync(async () => {
+                    shownBeforeAcceptance = [...shown];
+                    createTarget(container, "test.spotlight.acceptedModel");
+                    await acceptance.complete(accepted);
+                    if (!accepted) {
+                      await Promise.resolve();
+                      (
+                        container.getElementsByClassName(
+                          "monaco-button",
+                        )[0] as HTMLElement
+                      ).click();
+                    }
+                  }),
+                  6_000,
+                ),
               );
             },
           },

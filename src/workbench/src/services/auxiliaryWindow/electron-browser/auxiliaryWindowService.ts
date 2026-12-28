@@ -146,7 +146,14 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
     });
   }
 
-  protected override async handleVetoBeforeClose(
+  protected override handleVetoBeforeClose(
+    e: BeforeUnloadEvent,
+    veto: string,
+  ): void {
+    this.handleVetoBeforeCloseAsync(e, veto).catch(onUnexpectedError);
+  }
+
+  private async handleVetoBeforeCloseAsync(
     e: BeforeUnloadEvent,
     veto: string,
   ): Promise<void> {
@@ -161,9 +168,11 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
     );
   }
 
-  protected override async confirmBeforeClose(
-    e: BeforeUnloadEvent,
-  ): Promise<void> {
+  protected override confirmBeforeClose(e: BeforeUnloadEvent): void {
+    this.confirmBeforeCloseAsync(e).catch(onUnexpectedError);
+  }
+
+  private async confirmBeforeCloseAsync(e: BeforeUnloadEvent): Promise<void> {
     if (this.skipUnloadConfirmation) {
       return;
     }

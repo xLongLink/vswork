@@ -3867,7 +3867,9 @@ async function renderEditor(
             ) {
               // Signal after the query consumer's promise continuation has rendered the final source shelf.
               void response.then(() =>
-                queueMicrotask(() => browseHomeReady.complete()),
+                queueMicrotask(() => {
+                  void browseHomeReady.complete();
+                }),
               );
             }
             return response;

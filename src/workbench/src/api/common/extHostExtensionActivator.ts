@@ -23,7 +23,7 @@ import { Barrier } from "@vswork/core/common/async.js";
  */
 export interface IExtensionModule {
   activate?(ctx: vscode.ExtensionContext): Promise<IExtensionAPI>;
-  deactivate?(): void;
+  deactivate?(): void | Promise<void>;
 }
 
 /**

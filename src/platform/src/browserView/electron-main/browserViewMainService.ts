@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -1107,7 +1108,7 @@ export class BrowserViewMainService
             "browser.contextMenu.addElementToChat",
             "Add Element to Chat",
           ),
-          click: () => inspectTarget.addToChat(),
+          click: handleAsync(() => inspectTarget.addToChat()),
         }),
       );
       menu.append(

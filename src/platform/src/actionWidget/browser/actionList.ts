@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -4014,7 +4014,7 @@ export class ActionListWidget<T> extends Disposable {
             {
               label: action.label,
               commandId: action.commandId,
-              run: (target) => action.run(target),
+              run: handleAsync((target) => action.run(target)),
               iconClass: action.iconClass,
             },
             keybinding?.getLabel() ?? null,

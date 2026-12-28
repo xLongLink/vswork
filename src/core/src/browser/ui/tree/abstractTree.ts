@@ -271,13 +271,15 @@ class TreeNodeListDragAndDrop<T, TFilterData, TRef> implements IListDragAndDrop<
     this.autoExpandDisposable.dispose();
     this.autoExpandNode = undefined;
 
-    this.dnd.drop(
-      asTreeDragAndDropData(data),
-      targetNode && targetNode.element,
-      targetIndex,
-      targetSector,
-      originalEvent,
-    );
+    Promise.resolve(
+      this.dnd.drop(
+        asTreeDragAndDropData(data),
+        targetNode && targetNode.element,
+        targetIndex,
+        targetSector,
+        originalEvent,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   onDragEnd(originalEvent: DragEvent): void {
@@ -1389,10 +1391,11 @@ class FindWidget<T, TFilterData> extends Disposable {
     this.findInput.clearMessage();
   }
 
-  override async dispose(): Promise<void> {
+  override dispose(): void {
     this.elements.root.classList.add("disabled");
-    await timeout(300);
-    super.dispose();
+    timeout(300)
+      .then(() => super.dispose())
+      .catch(onUnexpectedError);
   }
 }
 

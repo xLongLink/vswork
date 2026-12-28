@@ -132,13 +132,17 @@ export class MainThreadWebviewsViews
         const subscriptions = new DisposableStore();
         subscriptions.add(
           webviewView.onDidChangeVisibility((visible) => {
-            this._proxy.$onDidChangeWebviewViewVisibility(handle, visible);
+            Promise.resolve(
+              this._proxy.$onDidChangeWebviewViewVisibility(handle, visible),
+            ).catch(onUnexpectedError);
           }),
         );
 
         subscriptions.add(
           webviewView.onDispose(() => {
-            this._proxy.$disposeWebviewView(handle);
+            Promise.resolve(this._proxy.$disposeWebviewView(handle)).catch(
+              onUnexpectedError,
+            );
             this._webviewViews.deleteAndDispose(handle);
             subscriptions.dispose();
           }),

@@ -905,7 +905,9 @@ export class ChatGroupView extends Disposable implements ISerializableView {
   }
 
   sendQuery(text: string): void {
-    this._currentView.value?.sendQuery(text);
+    Promise.resolve(this._currentView.value?.sendQuery(text)).catch(
+      onUnexpectedError,
+    );
   }
 
   attach(uris: URI[]): void {

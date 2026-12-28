@@ -639,7 +639,9 @@ export class SelectionToWatchExpressionsAction extends EditorAction {
     }
 
     await viewsService.openView(WATCH_VIEW_ID);
-    debugService.addWatchExpression(expression);
+    Promise.resolve(debugService.addWatchExpression(expression)).catch(
+      onUnexpectedError,
+    );
   }
 }
 

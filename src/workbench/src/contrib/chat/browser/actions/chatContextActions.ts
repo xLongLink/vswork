@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { DeferredPromise, isThenable } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -831,52 +831,54 @@ export class AttachContextAction extends Action2 {
         return true;
       },
       additionPicks,
-      handleAccept: async (
-        item: IQuickPickServicePickItem | IContextPickItemItem,
-        isBackgroundAccept: boolean,
-      ) => {
-        if (isIContextPickItemItem(item)) {
-          let isDone = true;
-          if (item.item.type === "valuePick") {
-            this._handleContextPick(item.item, widget)?.catch(
-              onUnexpectedError,
-            );
-          } else if (item.item.type === "pickerPick") {
-            isDone = await this._handleContextPickerItem(
-              quickInputService,
-              commandService,
-              item.item,
-              widget,
-              anchor,
-            );
-          }
+      handleAccept: handleAsync(
+        async (
+          item: IQuickPickServicePickItem | IContextPickItemItem,
+          isBackgroundAccept: boolean,
+        ) => {
+          if (isIContextPickItemItem(item)) {
+            let isDone = true;
+            if (item.item.type === "valuePick") {
+              this._handleContextPick(item.item, widget)?.catch(
+                onUnexpectedError,
+              );
+            } else if (item.item.type === "pickerPick") {
+              isDone = await this._handleContextPickerItem(
+                quickInputService,
+                commandService,
+                item.item,
+                widget,
+                anchor,
+              );
+            }
 
-          if (!isDone) {
-            // restart picker when sub-picker didn't return anything
-            instantiationService.invokeFunction(
-              this._show.bind(this),
-              widget,
-              additionPicks,
-              placeholder,
-              anchor,
-              quickInputServiceOverride,
-            );
-            return;
+            if (!isDone) {
+              // restart picker when sub-picker didn't return anything
+              instantiationService.invokeFunction(
+                this._show.bind(this),
+                widget,
+                additionPicks,
+                placeholder,
+                anchor,
+                quickInputServiceOverride,
+              );
+              return;
+            }
+          } else {
+            instantiationService
+              .invokeFunction(
+                this._handleQPPick.bind(this),
+                widget,
+                isBackgroundAccept,
+                item,
+              )
+              ?.catch(onUnexpectedError);
           }
-        } else {
-          instantiationService
-            .invokeFunction(
-              this._handleQPPick.bind(this),
-              widget,
-              isBackgroundAccept,
-              item,
-            )
-            ?.catch(onUnexpectedError);
-        }
-        if (isQuickChat(widget)) {
-          quickChatService.open();
-        }
-      },
+          if (isQuickChat(widget)) {
+            quickChatService.open();
+          }
+        },
+      ),
     };
 
     quickInputService.quickAccess.show("", {

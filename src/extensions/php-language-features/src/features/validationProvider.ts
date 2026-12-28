@@ -202,7 +202,9 @@ export default class PHPValidationProvider {
         );
       }
       // Configuration has changed. Reevaluate all documents.
-      vscode.workspace.textDocuments.forEach(this.triggerValidate, this);
+      for (const document of vscode.workspace.textDocuments) {
+        this.triggerValidate(document).catch(console.error);
+      }
     }
   }
 

@@ -1315,7 +1315,7 @@ export function createEditorServices(
     markFeedbackSubmitted: () => {},
     submitFeedback: async () => false,
     addFeedbackAndSubmit: async () => {},
-    setFeedbackResolved: async () => {},
+    setFeedbackResolved: () => {},
   });
 
   definePartialInstance(IChatEditingService, {

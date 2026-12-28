@@ -15,6 +15,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -264,7 +265,7 @@ export abstract class AbstractUpdateService
     if (this.supportsUpdateOverwrite) {
       if (state.type === StateType.Ready) {
         this.overwriteUpdatesCheckInterval.cancelAndSet(
-          () => this.checkForOverwriteUpdates(),
+          handleAsync(() => this.checkForOverwriteUpdates()),
           5 * 60 * 1000,
         );
       } else {

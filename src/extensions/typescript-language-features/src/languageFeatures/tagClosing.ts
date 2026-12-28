@@ -102,53 +102,55 @@ class TagClosing extends Disposable {
     }
 
     const version = document.version;
-    this._timeout = setTimeout(async () => {
-      this._timeout = undefined;
+    this._timeout = setTimeout(() => {
+      (async () => {
+        this._timeout = undefined;
 
-      if (this._disposed) {
-        return;
-      }
+        if (this._disposed) {
+          return;
+        }
 
-      const addedLines = lastChange.text.split(/\r\n|\n/g);
-      const position =
-        addedLines.length <= 1
-          ? lastChange.range.start.translate({
-              characterDelta: lastChange.text.length,
-            })
-          : new vscode.Position(
-              lastChange.range.start.line + addedLines.length - 1,
-              addedLines[addedLines.length - 1].length,
-            );
+        const addedLines = lastChange.text.split(/\r\n|\n/g);
+        const position =
+          addedLines.length <= 1
+            ? lastChange.range.start.translate({
+                characterDelta: lastChange.text.length,
+              })
+            : new vscode.Position(
+                lastChange.range.start.line + addedLines.length - 1,
+                addedLines[addedLines.length - 1].length,
+              );
 
-      const args: Proto.JsxClosingTagRequestArgs =
-        typeConverters.Position.toFileLocationRequestArgs(filepath, position);
-      this._cancel = new vscode.CancellationTokenSource();
-      const response = await this.client.execute(
-        "jsxClosingTag",
-        args,
-        this._cancel.token,
-      );
-      if (response.type !== "response" || !response.body) {
-        return;
-      }
-
-      if (this._disposed) {
-        return;
-      }
-
-      const activeEditor = vscode.window.activeTextEditor;
-      if (!activeEditor) {
-        return;
-      }
-
-      const insertion = response.body;
-      const activeDocument = activeEditor.document;
-      if (document === activeDocument && activeDocument.version === version) {
-        activeEditor.insertSnippet(
-          this.getTagSnippet(insertion),
-          this.getInsertionPositions(activeEditor, position),
+        const args: Proto.JsxClosingTagRequestArgs =
+          typeConverters.Position.toFileLocationRequestArgs(filepath, position);
+        this._cancel = new vscode.CancellationTokenSource();
+        const response = await this.client.execute(
+          "jsxClosingTag",
+          args,
+          this._cancel.token,
         );
-      }
+        if (response.type !== "response" || !response.body) {
+          return;
+        }
+
+        if (this._disposed) {
+          return;
+        }
+
+        const activeEditor = vscode.window.activeTextEditor;
+        if (!activeEditor) {
+          return;
+        }
+
+        const insertion = response.body;
+        const activeDocument = activeEditor.document;
+        if (document === activeDocument && activeDocument.version === version) {
+          activeEditor.insertSnippet(
+            this.getTagSnippet(insertion),
+            this.getInsertionPositions(activeEditor, position),
+          );
+        }
+      })().catch(console.error);
     }, 100);
   }
 

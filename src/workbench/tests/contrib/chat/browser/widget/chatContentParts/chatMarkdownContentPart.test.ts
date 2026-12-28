@@ -1014,12 +1014,14 @@ suite("ChatMarkdownContentPart", () => {
 
       const loaded = new DeferredPromise<void>();
       disposables.add(
-        addDisposableListener(image, "load", () => loaded.complete()),
+        addDisposableListener(image, "load", () => {
+          void loaded.complete();
+        }),
       );
       disposables.add(
-        addDisposableListener(image, "error", () =>
-          loaded.error(new Error("Image failed to decode")),
-        ),
+        addDisposableListener(image, "error", () => {
+          void loaded.error(new Error("Image failed to decode"));
+        }),
       );
       await loaded.p;
       return image;
@@ -1339,7 +1341,9 @@ suite("ChatMarkdownContentPart", () => {
       const image = part.domNode.querySelector("img")!;
       const failed = new DeferredPromise<void>();
       disposables.add(
-        addDisposableListener(image, "error", () => failed.complete()),
+        addDisposableListener(image, "error", () => {
+          void failed.complete();
+        }),
       );
       await failed.p;
       assert.deepStrictEqual(
@@ -3870,7 +3874,9 @@ suite("ChatMarkdownContentPart", () => {
       for (const presentation of ["inline", "document"] as const) {
         const loaded = new DeferredPromise<void>();
         const listener = disposables.add(
-          addDisposableListener(frame, "load", () => loaded.complete()),
+          addDisposableListener(frame, "load", () => {
+            void loaded.complete();
+          }),
         );
         frame.srcdoc = createHtmlPreviewDocument(
           '<section style="background:#abc">Report</section>',
@@ -3924,7 +3930,9 @@ suite("ChatMarkdownContentPart", () => {
         "position: absolute; top: 0; left: 0; width: 440px; height: 300px; border: 0;";
       const loaded = new DeferredPromise<void>();
       disposables.add(
-        addDisposableListener(frame, "load", () => loaded.complete()),
+        addDisposableListener(frame, "load", () => {
+          void loaded.complete();
+        }),
       );
       disposables.add(toDisposable(() => frame.remove()));
       frame.srcdoc = createHtmlPreviewDocument(
@@ -3975,7 +3983,9 @@ suite("ChatMarkdownContentPart", () => {
         "position: absolute; top: 0; left: 0; width: 440px; height: 300px; border: 0;";
       const loaded = new DeferredPromise<void>();
       disposables.add(
-        addDisposableListener(frame, "load", () => loaded.complete()),
+        addDisposableListener(frame, "load", () => {
+          void loaded.complete();
+        }),
       );
       disposables.add(toDisposable(() => frame.remove()));
       frame.srcdoc = createHtmlPreviewDocument(
@@ -4005,7 +4015,9 @@ suite("ChatMarkdownContentPart", () => {
         "position: absolute; top: 0; left: 0; width: 800px; height: 300px; border: 0;";
       const loaded = new DeferredPromise<void>();
       disposables.add(
-        addDisposableListener(frame, "load", () => loaded.complete()),
+        addDisposableListener(frame, "load", () => {
+          void loaded.complete();
+        }),
       );
       disposables.add(toDisposable(() => frame.remove()));
       frame.srcdoc = createHtmlPreviewDocument(

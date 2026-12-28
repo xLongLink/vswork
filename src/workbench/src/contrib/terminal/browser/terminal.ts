@@ -810,7 +810,7 @@ export interface ITerminalService extends ITerminalInstanceHost {
   setContainers(
     panelContainer: HTMLElement,
     terminalContainer: HTMLElement,
-  ): void;
+  ): void | Promise<void>;
 
   requestStartExtensionTerminal(
     proxy: ITerminalProcessExtHostProxy,
@@ -1050,8 +1050,8 @@ export interface ITerminalGroupService extends ITerminalInstanceHost {
 
   showPanel(focus?: boolean): Promise<void>;
   hidePanel(): void;
-  focusTabs(): void;
-  focusHover(): void;
+  focusTabs(): void | Promise<void>;
+  focusHover(): void | Promise<void>;
   updateVisibility(): void;
 }
 

@@ -54,7 +54,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
   private readonly _firstLoadPendingMessages = new Set<{
     readonly message: unknown;
     readonly transfer?: readonly ArrayBuffer[];
-    readonly resolve: (value: boolean) => void;
+    readonly resolve: (value: boolean | PromiseLike<boolean>) => void;
   }>();
   private readonly _webview = this._register(
     new MutableDisposable<IWebviewElement>(),
@@ -443,9 +443,9 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
       );
 
       if (this._isFirstLoad) {
-        this._firstLoadPendingMessages.forEach(async (msg) => {
-          msg.resolve(await webview.postMessage(msg.message, msg.transfer));
-        });
+        for (const msg of this._firstLoadPendingMessages) {
+          msg.resolve(webview.postMessage(msg.message, msg.transfer));
+        }
       }
       this._isFirstLoad = false;
       this._firstLoadPendingMessages.clear();
@@ -571,16 +571,9 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
     }
 
     if (this._isFirstLoad) {
-      let resolve: (x: boolean) => void;
-      const p = new Promise<boolean>((r) => {
-        resolve = r;
+      return new Promise<boolean>((resolve) => {
+        this._firstLoadPendingMessages.add({ message, transfer, resolve });
       });
-      this._firstLoadPendingMessages.add({
-        message,
-        transfer,
-        resolve: resolve!,
-      });
-      return p;
     }
 
     return false;

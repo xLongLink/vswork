@@ -34,8 +34,8 @@ export interface IMcpMessageTransport extends IDisposable {
   readonly state: IObservable<McpConnectionState>;
   readonly onDidLog: Event<{ level: LogLevel; message: string }>;
   readonly onDidReceiveMessage: Event<MCP.JSONRPCMessage>;
-  send(message: MCP.JSONRPCMessage): void;
-  stop(): void;
+  send(message: MCP.JSONRPCMessage): void | Promise<void>;
+  stop(): void | Promise<void>;
 }
 
 export interface IMcpHostDelegate {

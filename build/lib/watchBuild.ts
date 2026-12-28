@@ -34,7 +34,9 @@ export async function watchBuild(
 
   function schedule() {
     clearTimeout(timer);
-    timer = setTimeout(run, 200);
+    timer = setTimeout(() => {
+      run().catch(reject);
+    }, 200);
   }
 
   const { promise, reject } = Promise.withResolvers<void>();

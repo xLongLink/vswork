@@ -171,13 +171,13 @@ class ClientRemovalWatcher {
     }
 
     this.isCheckScheduled = true;
-    setTimeout(async () => {
-      try {
-        await this.check();
-      } finally {
-        this.isCheckScheduled = false;
-        this.scheduleCheck();
-      }
+    setTimeout(() => {
+      this.check()
+        .finally(() => {
+          this.isCheckScheduled = false;
+          this.scheduleCheck();
+        })
+        .catch(console.error);
     }, this.checkInterval);
   }
 
@@ -447,7 +447,7 @@ const methodNotAllowed = () =>
 
 const requestTimeout = () => new Response("Request Timeout", { status: 408 });
 
-sw.addEventListener("message", async (event) => {
+sw.addEventListener("message", (event) => {
   if (!event.source) {
     return;
   }

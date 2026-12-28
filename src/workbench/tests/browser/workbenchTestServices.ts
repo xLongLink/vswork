@@ -1570,7 +1570,7 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   async setEditorHidden(_hidden: boolean): Promise<void> {}
   async setSideBarHidden(_hidden: boolean): Promise<void> {}
   async setAuxiliaryBarHidden(_hidden: boolean): Promise<void> {}
-  async setPartHidden(_hidden: boolean, part: Parts): Promise<void> {}
+  setPartHidden(_hidden: boolean, part: Parts): void {}
   isSecondarySideBarVisible(): boolean {
     return false;
   }
@@ -1626,8 +1626,8 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   getPanelAlignment(): PanelAlignment {
     return "center";
   }
-  async setPanelPosition(_position: PartPosition): Promise<void> {}
-  async setPanelAlignment(_alignment: PanelAlignment): Promise<void> {}
+  setPanelPosition(_position: PartPosition): void {}
+  setPanelAlignment(_alignment: PanelAlignment): void {}
   addClass(_clazz: string): void {}
   removeClass(_clazz: string): void {}
   getMaximumEditorDimensions(): IDimension {

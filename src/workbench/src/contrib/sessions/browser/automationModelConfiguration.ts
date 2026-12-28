@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -176,7 +177,9 @@ export class AutomationModelConfiguration
       this.languageModelsService.lookupLanguageModel(modelId)
         ?.configurationSchema,
       this.getModelConfiguration(modelId) ?? {},
-      (key, value) => this.setModelConfiguration(modelId, { [key]: value }),
+      handleAsync((key, value) =>
+        this.setModelConfiguration(modelId, { [key]: value }),
+      ),
     );
   }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { RunOnceScheduler } from "@vswork/core/common/async.js";
 import { observableValue } from "@vswork/core/common/observable.js";
 import { setTimeout0 } from "@vswork/core/common/platform.js";
@@ -255,7 +255,7 @@ export class TextMateWorkerTokenizer extends MirrorTextModel {
       const deltaMs = new Date().getTime() - startTime;
       if (deltaMs > 20) {
         // yield to check for changes
-        setTimeout0(() => this._tokenize());
+        setTimeout0(handleAsync(() => this._tokenize()));
         return;
       }
     }

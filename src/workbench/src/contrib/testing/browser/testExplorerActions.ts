@@ -2159,7 +2159,9 @@ export class OpenOutputPeek extends Action2 {
   }
 
   public async run(accessor: ServicesAccessor) {
-    accessor.get(ITestingPeekOpener).open();
+    Promise.resolve(accessor.get(ITestingPeekOpener).open()).catch(
+      onUnexpectedError,
+    );
   }
 }
 

@@ -843,7 +843,7 @@ export class OpenSubagentChatActionViewItem extends BaseActionViewItem {
         return;
       }
     }
-    super.onClick(event, preserveFocus);
+    void super.onClick(event, preserveFocus);
   }
 
   private _openToSide(): boolean {

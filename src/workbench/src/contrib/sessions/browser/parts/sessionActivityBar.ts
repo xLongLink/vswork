@@ -999,7 +999,7 @@ class SessionActivityBarSubmenuViewItem extends ActionViewItem {
       this.submenuFlyout.show(true);
       return;
     }
-    super.onClick(event);
+    void super.onClick(event);
   }
 
   protected override getClass(): string | undefined {

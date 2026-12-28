@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { EventHelper } from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { IDialogOptions } from "@vswork/core/browser/ui/dialog/dialog.js";
@@ -61,8 +62,9 @@ export function createWorkbenchDialogOptions(
     checkboxStyles: defaultCheckboxStyles,
     inputBoxStyles: defaultInputBoxStyles,
     dialogStyles: defaultDialogStyles,
-    onVisibilityChange: (window, visible) =>
+    onVisibilityChange: handleAsync((window, visible) =>
       hostService.setWindowDimmed(window, visible),
+    ),
     ...options,
   };
 }

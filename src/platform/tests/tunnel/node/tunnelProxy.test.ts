@@ -819,12 +819,12 @@ suite("TunnelProxy", () => {
     const server = net.createServer({ allowHalfOpen: true }, (socket) => {
       const chunks: Buffer[] = [];
       socket.on("data", (chunk) => chunks.push(chunk));
-      socket.on("end", () =>
-        received.complete(Buffer.concat(chunks).toString()),
-      );
-      socket.on("close", () =>
-        received.complete(Buffer.concat(chunks).toString()),
-      );
+      socket.on("end", () => {
+        void received.complete(Buffer.concat(chunks).toString());
+      });
+      socket.on("close", () => {
+        void received.complete(Buffer.concat(chunks).toString());
+      });
       socket.on("error", () => {});
     });
     server.listen(0, "127.0.0.1");

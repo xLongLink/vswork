@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ITextModelContentProvider,
   ITextModelService,
@@ -506,11 +506,15 @@ export class BulkEditPreviewProvider implements ITextModelContentProvider {
       // this is a little weird but otherwise editors and other cusomers
       // will dispose my models before they should be disposed...
       // And all of this is off the eventloop to prevent endless recursion
-      queueMicrotask(async () => {
-        this._disposables.add(
-          await this._textModelResolverService.createModelReference(model!.uri),
-        );
-      });
+      queueMicrotask(
+        handleAsync(async () => {
+          this._disposables.add(
+            await this._textModelResolverService.createModelReference(
+              model!.uri,
+            ),
+          );
+        }),
+      );
     }
     return model;
   }

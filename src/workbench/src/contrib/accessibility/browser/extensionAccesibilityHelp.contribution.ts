@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import {
   DisposableMap,
   IDisposable,
@@ -86,7 +87,7 @@ function registerAccessibilityHelpAction(
           viewDescriptor.id,
           { type: AccessibleViewType.Help },
           () => content,
-          () => viewsService.openView(viewDescriptor.id, true),
+          handleAsync(() => viewsService.openView(viewDescriptor.id, true)),
         );
       },
     }),

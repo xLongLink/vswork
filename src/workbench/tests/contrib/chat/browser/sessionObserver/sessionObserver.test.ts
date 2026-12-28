@@ -355,13 +355,13 @@ suite("chatSessionObserver", () => {
 
     model.setValue("");
     const shown = (await provide())!;
-    provider.handleItemDidShow?.(
+    await provider.handleItemDidShow?.(
       { items: [shown] },
       shown,
       "",
       undefined as never,
     );
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [shown] },
       shown,
       {
@@ -626,13 +626,13 @@ suite("chatSessionObserver", () => {
     );
     const box3 = bindBox(dismissed);
     const shown = (await provide(box3))!;
-    provider.handleItemDidShow?.(
+    await provider.handleItemDidShow?.(
       { items: [shown] },
       shown,
       "",
       undefined as never,
     );
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [shown] },
       shown,
       { kind: InlineCompletionEndOfLifeReasonKind.Rejected },
@@ -671,13 +671,13 @@ suite("chatSessionObserver", () => {
     );
     const shown = (await provide(second))!;
     assert.strictEqual(shown.insertText, "Personal");
-    provider.handleItemDidShow?.(
+    await provider.handleItemDidShow?.(
       { items: [shown] },
       shown,
       "",
       undefined as never,
     );
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [shown] },
       shown,
       {
@@ -823,7 +823,7 @@ suite("chatSessionObserver", () => {
       ],
       Array(5).fill(undefined),
     );
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [oldItem] },
       oldItem,
       { kind: InlineCompletionEndOfLifeReasonKind.Rejected },
@@ -835,7 +835,7 @@ suite("chatSessionObserver", () => {
     wrongKind.submit(["Approve"], "");
     const currentItem = (await provide(answerBox(current)))!;
     assert.strictEqual(currentItem.insertText, "new answer");
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [currentItem] },
       currentItem,
       {
@@ -900,13 +900,13 @@ suite("chatSessionObserver", () => {
       text: "Dig deeper on Helmsignal.",
     });
     const shown = (await provide())!;
-    provider.handleItemDidShow?.(
+    await provider.handleItemDidShow?.(
       { items: [shown] },
       shown,
       "",
       undefined as never,
     );
-    provider.handleEndOfLifetime?.(
+    await provider.handleEndOfLifetime?.(
       { items: [shown] },
       shown,
       { kind: InlineCompletionEndOfLifeReasonKind.Rejected },
@@ -1009,7 +1009,7 @@ suite("chatSessionObserver", () => {
         CancellationToken.None,
       ))!.items[0];
       model.setValue(text);
-      provider.handleEndOfLifetime?.(
+      await provider.handleEndOfLifetime?.(
         { items: [shown] },
         shown,
         {

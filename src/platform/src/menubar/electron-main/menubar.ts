@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   app,
   BrowserWindow,
@@ -194,48 +194,42 @@ export class Menubar extends Disposable {
           ?.catch(onUnexpectedError);
       }
     };
-    this.fallbackMenuHandlers["workbench.action.newWindow"] = (
-      menuItem,
-      win,
-      event,
-    ) =>
-      this.windowsMainService.openEmptyWindow({
-        context: OpenContext.MENU,
-        contextWindowId: win?.id,
-      });
-    this.fallbackMenuHandlers["workbench.action.files.openFileFolder"] = (
-      menuItem,
-      win,
-      event,
-    ) =>
-      this.nativeHostMainService.pickFileFolderAndOpen(undefined, {
-        forceNewWindow: this.isOptionClick(event),
-        telemetryExtraData: { from: telemetryFrom },
-      });
-    this.fallbackMenuHandlers["workbench.action.files.openFolder"] = (
-      menuItem,
-      win,
-      event,
-    ) =>
-      this.nativeHostMainService.pickFolderAndOpen(undefined, {
-        forceNewWindow: this.isOptionClick(event),
-        telemetryExtraData: { from: telemetryFrom },
-      });
-    this.fallbackMenuHandlers["workbench.action.openWorkspace"] = (
-      menuItem,
-      win,
-      event,
-    ) =>
-      this.nativeHostMainService.pickWorkspaceAndOpen(undefined, {
-        forceNewWindow: this.isOptionClick(event),
-        telemetryExtraData: { from: telemetryFrom },
-      });
+    this.fallbackMenuHandlers["workbench.action.newWindow"] = handleAsync(
+      (menuItem, win, event) =>
+        this.windowsMainService.openEmptyWindow({
+          context: OpenContext.MENU,
+          contextWindowId: win?.id,
+        }),
+    );
+    this.fallbackMenuHandlers["workbench.action.files.openFileFolder"] =
+      handleAsync((menuItem, win, event) =>
+        this.nativeHostMainService.pickFileFolderAndOpen(undefined, {
+          forceNewWindow: this.isOptionClick(event),
+          telemetryExtraData: { from: telemetryFrom },
+        }),
+      );
+    this.fallbackMenuHandlers["workbench.action.files.openFolder"] =
+      handleAsync((menuItem, win, event) =>
+        this.nativeHostMainService.pickFolderAndOpen(undefined, {
+          forceNewWindow: this.isOptionClick(event),
+          telemetryExtraData: { from: telemetryFrom },
+        }),
+      );
+    this.fallbackMenuHandlers["workbench.action.openWorkspace"] = handleAsync(
+      (menuItem, win, event) =>
+        this.nativeHostMainService.pickWorkspaceAndOpen(undefined, {
+          forceNewWindow: this.isOptionClick(event),
+          telemetryExtraData: { from: telemetryFrom },
+        }),
+    );
 
     // Recent Menu Items
-    this.fallbackMenuHandlers["workbench.action.clearRecentFiles"] = () =>
-      this.workspacesHistoryMainService.clearRecentlyOpened({
-        confirm: true /* ask for confirmation */,
-      });
+    this.fallbackMenuHandlers["workbench.action.clearRecentFiles"] =
+      handleAsync(() =>
+        this.workspacesHistoryMainService.clearRecentlyOpened({
+          confirm: true /* ask for confirmation */,
+        }),
+      );
 
     // Help Menu Items
     const youTubeUrl = this.productService.youTubeUrl;
@@ -442,10 +436,11 @@ export class Menubar extends Disposable {
               "New &&Window",
             ),
           ),
-          click: () =>
+          click: handleAsync(() =>
             this.windowsMainService.openEmptyWindow({
               context: OpenContext.DOCK,
             }),
+          ),
         }),
       );
 
@@ -673,7 +668,7 @@ export class Menubar extends Disposable {
     const quit = new MenuItem(
       this.likeAction("workbench.action.quit", {
         label: nls.localize("miQuit", "Quit {0}", this.productService.nameLong),
-        click: async (item, window, event) => {
+        click: handleAsync(async (item, window, event) => {
           const lastActiveWindow =
             this.windowsMainService.getLastActiveWindow();
           if (
@@ -688,7 +683,7 @@ export class Menubar extends Disposable {
                 ?.catch(onUnexpectedError);
             }
           }
-        },
+        }),
       }),
     );
 
@@ -889,7 +884,7 @@ export class Menubar extends Disposable {
         commandId,
         {
           label: item.label,
-          click: async (menuItem, win, event) => {
+          click: handleAsync(async (menuItem, win, event) => {
             const openInNewWindow = this.isOptionClick(event);
             const success =
               (
@@ -908,7 +903,7 @@ export class Menubar extends Disposable {
                 revivedUri,
               ]);
             }
-          },
+          }),
         },
         false,
       ),
@@ -1014,10 +1009,11 @@ export class Menubar extends Disposable {
         type: "checkbox",
         checked: focusedWindow?.win?.isAlwaysOnTop() ?? false,
         enabled: !!focusedWindow,
-        click: () =>
+        click: handleAsync(() =>
           this.nativeHostMainService.toggleWindowAlwaysOnTop(undefined, {
             targetWindowId: this.getFocusedWindow()?.id,
           }),
+        ),
       }),
     );
     const bringAllToFront = new MenuItem({

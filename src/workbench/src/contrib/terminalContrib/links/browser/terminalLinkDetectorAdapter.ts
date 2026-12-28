@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
@@ -62,22 +63,24 @@ export class TerminalLinkDetectorAdapter
 
   private _activeProvideLinkRequests: Map<number, Promise<TerminalLink[]>> =
     new Map();
-  async provideLinks(
+  provideLinks(
     bufferLineNumber: number,
     callback: (links: ILink[] | undefined) => void,
   ) {
     let activeRequest = this._activeProvideLinkRequests.get(bufferLineNumber);
-    if (activeRequest) {
-      const links = await activeRequest;
-      callback(links);
-      return;
+    if (!activeRequest) {
+      this._activeLinksStore.clear();
+      activeRequest = this._provideLinks(bufferLineNumber).finally(() => {
+        this._activeProvideLinkRequests.delete(bufferLineNumber);
+      });
+      this._activeProvideLinkRequests.set(bufferLineNumber, activeRequest);
     }
-    this._activeLinksStore.clear();
-    activeRequest = this._provideLinks(bufferLineNumber);
-    this._activeProvideLinkRequests.set(bufferLineNumber, activeRequest);
-    const links = await activeRequest;
-    this._activeProvideLinkRequests.delete(bufferLineNumber);
-    callback(links);
+    activeRequest
+      .then(callback, (error) => {
+        onUnexpectedError(error);
+        callback(undefined);
+      })
+      .catch(onUnexpectedError);
   }
 
   private async _provideLinks(

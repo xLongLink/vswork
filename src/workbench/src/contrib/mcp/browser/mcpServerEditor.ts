@@ -22,6 +22,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -541,8 +542,11 @@ export class McpServerEditor extends EditorPane {
     template.description.textContent = mcpServer.description;
     if (mcpServer.gallery?.webUrl) {
       this.transientDisposables.add(
-        onClick(template.name, () =>
-          this.openerService.open(URI.parse(mcpServer.gallery?.webUrl!)),
+        onClick(
+          template.name,
+          handleAsync(() =>
+            this.openerService.open(URI.parse(mcpServer.gallery?.webUrl!)),
+          ),
         ),
       );
     }
@@ -1534,7 +1538,10 @@ class AdditionalDetailsWidget extends Disposable {
         append(resourceElement, $(ThemeIcon.asCSSSelector(icon)));
         append(resourceElement, $("a", { tabindex: "0" }, label));
         this.disposables.add(
-          onClick(resourceElement, () => this.openerService.open(uri)),
+          onClick(
+            resourceElement,
+            handleAsync(() => this.openerService.open(uri)),
+          ),
         );
         this.disposables.add(
           this.hoverService.setupManagedHover(

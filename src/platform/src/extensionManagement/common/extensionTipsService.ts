@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
 import {
   Disposable,
@@ -257,11 +257,11 @@ export abstract class AbstractNativeExtensionTipsService extends ExtensionTipsSe
 			Also fetch important exe based recommendations for reporting telemetry
 		*/
     disposableTimeout(
-      async () => {
+      handleAsync(async () => {
         await this.collectTips();
         this.promptHighImportanceExeBasedTip();
         this.promptMediumImportanceExeBasedTip();
-      },
+      }),
       3000,
       this._store,
     );

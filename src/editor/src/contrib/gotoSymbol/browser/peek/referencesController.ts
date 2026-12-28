@@ -7,7 +7,7 @@ import {
   CancelablePromise,
   createCancelablePromise,
 } from "@vswork/core/common/async.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ICodeEditor } from "../../../../browser/editorBrowser.js";
@@ -516,8 +516,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     const listService = accessor.get(IListService);
     const focus = <unknown[]>listService.lastFocusedList?.getFocus();
     if (Array.isArray(focus) && focus[0] instanceof OneReference) {
-      withController(accessor, (controller) =>
-        controller.revealReference(focus[0] as OneReference),
+      withController(
+        accessor,
+        handleAsync((controller) =>
+          controller.revealReference(focus[0] as OneReference),
+        ),
       );
     }
   },

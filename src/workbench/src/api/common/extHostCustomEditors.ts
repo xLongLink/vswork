@@ -307,9 +307,18 @@ export class ExtHostCustomEditors
             const entry = this.getCustomDocumentEntry(viewType, e.document.uri);
             if (isEditEvent(e)) {
               const editId = entry.addEdit(e);
-              this._proxy.$onDidEdit(e.document.uri, viewType, editId, e.label);
+              Promise.resolve(
+                this._proxy.$onDidEdit(
+                  e.document.uri,
+                  viewType,
+                  editId,
+                  e.label,
+                ),
+              ).catch(onUnexpectedError);
             } else {
-              this._proxy.$onContentChange(e.document.uri, viewType);
+              Promise.resolve(
+                this._proxy.$onContentChange(e.document.uri, viewType),
+              ).catch(onUnexpectedError);
             }
           }),
         );

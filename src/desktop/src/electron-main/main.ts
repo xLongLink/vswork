@@ -531,7 +531,7 @@ class CodeMain {
     ]);
 
     // Initialize user data profiles after initializing the state
-    userDataProfilesMainService.init();
+    await userDataProfilesMainService.init();
   }
 
   private allowWindowsUNCPath(path: string): string {

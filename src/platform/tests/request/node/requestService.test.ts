@@ -782,7 +782,9 @@ suite("Request Service", () => {
       const source = store.add(new CancellationTokenSource());
       const serverClosed = new DeferredPromise<void>();
       const server = http.createServer((_req, res) => {
-        res.on("close", () => serverClosed.complete());
+        res.on("close", () => {
+          void serverClosed.complete();
+        });
         res.writeHead(200, gzip ? { "content-encoding": "gzip" } : {});
         // The rest of the body never arrives.
         if (gzip) {
@@ -809,7 +811,9 @@ suite("Request Service", () => {
         );
         const received: string[] = [];
         const failed = new DeferredPromise<unknown>();
-        context.stream.on("error", (error) => failed.complete(error));
+        context.stream.on("error", (error) => {
+          void failed.complete(error);
+        });
         context.stream.on("data", (chunk) => {
           received.push(chunk.toString());
           source.cancel();
@@ -855,8 +859,12 @@ suite("Request Service", () => {
       );
       // The compressed response has ended before the first decompressed chunk is read.
       const outcome = new DeferredPromise<unknown>();
-      context.stream.on("end", () => outcome.complete("end"));
-      context.stream.on("error", (error) => outcome.complete(error));
+      context.stream.on("end", () => {
+        void outcome.complete("end");
+      });
+      context.stream.on("error", (error) => {
+        void outcome.complete(error);
+      });
       context.stream.on("data", () => source.cancel());
       assert.ok((await outcome.p) instanceof CancellationError);
     } finally {

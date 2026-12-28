@@ -182,6 +182,7 @@ import {
   IExtensionsConfigContent,
 } from "../../../services/extensionRecommendations/common/workspaceExtensionsConfig.js";
 import {
+  handleAsync,
   CancellationError,
   getErrorMessage,
   isCancellationError,
@@ -3692,10 +3693,11 @@ export class SetColorThemeAction extends ExtensionAction {
     );
     const pickedTheme = await this.quickInputService.pick(picks, {
       placeHolder: localize("select color theme", "Select Color Theme"),
-      onDidFocus: (item) =>
+      onDidFocus: handleAsync((item) =>
         delayer.trigger(() =>
           this.workbenchThemeService.setColorTheme(item.id, undefined),
         ),
+      ),
       ignoreFocusLost,
     });
     return this.workbenchThemeService.setColorTheme(
@@ -3789,10 +3791,11 @@ export class SetFileIconThemeAction extends ExtensionAction {
     );
     const pickedTheme = await this.quickInputService.pick(picks, {
       placeHolder: localize("select file icon theme", "Select File Icon Theme"),
-      onDidFocus: (item) =>
+      onDidFocus: handleAsync((item) =>
         delayer.trigger(() =>
           this.workbenchThemeService.setFileIconTheme(item.id, undefined),
         ),
+      ),
       ignoreFocusLost,
     });
     return this.workbenchThemeService.setFileIconTheme(
@@ -3889,10 +3892,11 @@ export class SetProductIconThemeAction extends ExtensionAction {
         "select product icon theme",
         "Select Product Icon Theme",
       ),
-      onDidFocus: (item) =>
+      onDidFocus: handleAsync((item) =>
         delayer.trigger(() =>
           this.workbenchThemeService.setProductIconTheme(item.id, undefined),
         ),
+      ),
       ignoreFocusLost,
     });
     return this.workbenchThemeService.setProductIconTheme(

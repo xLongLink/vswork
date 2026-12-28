@@ -1274,7 +1274,11 @@ suite("ExtHostAuthentication", () => {
       const lookupResult = new DeferredPromise<
         readonly AuthenticationSession[]
       >();
-      disposables.add(toDisposable(() => lookupResult.complete([])));
+      disposables.add(
+        toDisposable(() => {
+          void lookupResult.complete([]);
+        }),
+      );
       let lookups = 0;
       authenticationService.getSessions = async () => {
         lookups++;
@@ -1362,7 +1366,11 @@ suite("ExtHostAuthentication", () => {
         const lookupResult = new DeferredPromise<
           readonly AuthenticationSession[]
         >();
-        disposables.add(toDisposable(() => lookupResult.complete([])));
+        disposables.add(
+          toDisposable(() => {
+            void lookupResult.complete([]);
+          }),
+        );
         let lookups = 0;
         authenticationService.getSessions = async () => {
           lookups++;
@@ -1426,7 +1434,11 @@ suite("ExtHostAuthentication", () => {
       const lookupResult = new DeferredPromise<
         readonly AuthenticationSession[]
       >();
-      disposables.add(toDisposable(() => lookupResult.complete([])));
+      disposables.add(
+        toDisposable(() => {
+          void lookupResult.complete([]);
+        }),
+      );
       mainInstantiationService.get(IAuthenticationService).getSessions =
         async () => {
           void lookupStarted.complete();
@@ -1467,7 +1479,11 @@ suite("ExtHostAuthentication", () => {
     test("completes an Accounts-menu sign-in while another context lookup is pending", async () => {
       const lookupStarted = new DeferredPromise<void>();
       const lookupResult = new DeferredPromise<void>();
-      disposables.add(toDisposable(() => lookupResult.complete()));
+      disposables.add(
+        toDisposable(() => {
+          void lookupResult.complete();
+        }),
+      );
       const otherResource = "https://resource.example/b";
       const provider = disposables.add(
         new (class extends ContextAuthProvider {
@@ -1776,7 +1792,11 @@ suite("ExtHostAuthentication", () => {
       const provider = disposables.add(new ContextAuthProvider());
       registerProvider("context-provider", provider);
       const revalidation = new DeferredPromise<void>();
-      disposables.add(toDisposable(() => revalidation.complete()));
+      disposables.add(
+        toDisposable(() => {
+          void revalidation.complete();
+        }),
+      );
       mainInstantiationService.get(
         IAuthenticationExtensionsService,
       ).updateNewSessionRequests = () => revalidation.p;

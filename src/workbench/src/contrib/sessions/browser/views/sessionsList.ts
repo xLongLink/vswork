@@ -239,7 +239,7 @@ import {
 } from "@vswork/core/browser/ui/tree/tree.js";
 import { IFindFilter } from "@vswork/core/browser/ui/tree/abstractTree.js";
 import { equalSets, groupByMap } from "@vswork/core/common/collections.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { FuzzyScore } from "@vswork/core/common/filters.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -2653,10 +2653,11 @@ export class SessionsList extends Disposable implements ISessionsList {
               getDateSections: () => this.getDateSections(),
               getSessionDropEffect: (sessions, destination) =>
                 this.getSessionDropEffect(sessions, destination),
-              moveSessions: (sessions, destination) =>
+              moveSessions: handleAsync((sessions, destination) =>
                 this.moveSessions(sessions, destination).catch(
                   onUnexpectedError,
                 ),
+              ),
               setDropTargetHeader: (header) => this.setDropTargetHeader(header),
               getHeaderDrop: (header, target, sector) =>
                 this.options.grouping() === SessionsGrouping.Inbox

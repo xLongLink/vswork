@@ -1111,7 +1111,10 @@ export class ChatEditingSession
       responseModel,
       snapshots,
       undoStopId,
-      releaseLocks: () => releaseLockPromises.forEach((p) => p.complete()),
+      releaseLocks: () =>
+        releaseLockPromises.forEach((p) => {
+          void p.complete();
+        }),
     });
 
     return progress;

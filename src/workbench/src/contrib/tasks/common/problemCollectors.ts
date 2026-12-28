@@ -438,7 +438,7 @@ export abstract class AbstractProblemCollector
     this.deliveredMarkers.clear();
   }
 
-  public done(): void {
+  public done(): void | Promise<void> {
     this.reportMarkers();
     this.cleanAllMarkers();
   }
@@ -794,7 +794,7 @@ export class WatchingProblemCollector
       this.recordResourcesToClean(owner);
     });
     await this.linesProcessed();
-    super.done();
+    await super.done();
   }
 
   public isWatching(): boolean {

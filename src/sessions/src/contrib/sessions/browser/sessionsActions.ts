@@ -2942,7 +2942,7 @@ export class NewSessionActionViewItem extends CompactButtonActionViewItem {
   /** Also as the button is activated otherwise, such as by Ctrl+click on macOS or a tap, in the same window. */
   override onClick(event: EventLike, preserveFocus?: boolean): void {
     if (this.action.id !== NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID) {
-      super.onClick(event, preserveFocus);
+      void super.onClick(event, preserveFocus);
       return;
     }
     EventHelper.stop(event, true);

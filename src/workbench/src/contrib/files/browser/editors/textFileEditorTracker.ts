@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../../common/contributions.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -179,10 +179,12 @@ export class TextFileEditorTracker
         }),
       ),
       (model) => model.resource.toString(),
-    ).forEach((model) =>
-      this.textFileService.files.resolve(model.resource, {
-        reload: { async: true },
-      }),
+    ).forEach(
+      handleAsync((model) =>
+        this.textFileService.files.resolve(model.resource, {
+          reload: { async: true },
+        }),
+      ),
     );
   }
 

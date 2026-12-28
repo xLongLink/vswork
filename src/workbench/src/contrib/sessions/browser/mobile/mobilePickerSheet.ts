@@ -22,7 +22,7 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { getBaseLayerHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
 import { createInstantHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -1130,7 +1130,7 @@ function buildMobileSheetShell(
           DOM.addDisposableListener(
             btn,
             DOM.EventType.CLICK,
-            async (event: MouseEvent) => {
+            handleAsync(async (event: MouseEvent) => {
               event.preventDefault();
               if (pending || closed) {
                 return;
@@ -1148,7 +1148,7 @@ function buildMobileSheetShell(
                   btn.setAttribute("aria-disabled", "false");
                 }
               }
-            },
+            }),
           ),
         );
         continue;

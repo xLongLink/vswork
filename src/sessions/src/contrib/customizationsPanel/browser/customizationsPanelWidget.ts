@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "@vswork/workbench/contrib/chat/browser/aiCustomization/media/aiCustomizationManagement.css";
 import "./media/customizationsPanel.css";
 import * as DOM from "@vswork/core/browser/dom.js";
@@ -568,7 +568,9 @@ export class CustomizationsPanelWidget extends Disposable {
     const rowRenderer = new RowRenderer(
       {
         showMenu: (element, anchor) => this.showMenu(element, anchor),
-        toggle: (row, enabled) => this.dataSource.setEnabled(row, enabled),
+        toggle: handleAsync((row, enabled) =>
+          this.dataSource.setEnabled(row, enabled),
+        ),
         runAttentionAction: (row) => this.runAttentionAction(row),
       },
       hoverService,

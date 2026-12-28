@@ -21,7 +21,7 @@ import {
 } from "zlib";
 import { localize } from "../../../nls.js";
 import { VSBuffer } from "../../../common/buffer.js";
-import { onUnexpectedError } from "../../../common/errors.js";
+import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
 import { Emitter, Event } from "../../../common/event.js";
 import { Disposable, IDisposable } from "../../../common/lifecycle.js";
 import { join } from "../../../common/path.js";
@@ -449,16 +449,18 @@ export class WebSocketNodeSocket
     );
     this._register(this.socket.onData((data) => this._acceptChunk(data)));
     this._register(
-      this.socket.onClose(async (e) => {
-        // Delay surfacing the close event until the async inflating is done
-        // and all data has been emitted
-        if (this._flowManager.isProcessingReadQueue()) {
-          await Event.toPromise(
-            this._flowManager.onDidFinishProcessingReadQueue,
-          );
-        }
-        this._onClose.fire(e);
-      }),
+      this.socket.onClose(
+        handleAsync(async (e) => {
+          // Delay surfacing the close event until the async inflating is done
+          // and all data has been emitted
+          if (this._flowManager.isProcessingReadQueue()) {
+            await Event.toPromise(
+              this._flowManager.onDidFinishProcessingReadQueue,
+            );
+          }
+          this._onClose.fire(e);
+        }),
+      ),
     );
   }
 

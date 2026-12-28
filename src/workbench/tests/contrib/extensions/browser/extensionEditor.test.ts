@@ -729,7 +729,9 @@ suite("ExtensionEditor", () => {
             initialScrollProgress: 0,
             claim: () => {},
             setAnchorElement: () => {},
-            setHtml: () => showsReadme.complete(),
+            setHtml: () => {
+              void showsReadme.complete();
+            },
             onDidFocus: Event.None,
             onDidScroll: Event.None,
             onDidClickLink: Event.None,

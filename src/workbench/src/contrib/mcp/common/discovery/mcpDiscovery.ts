@@ -8,7 +8,7 @@ import { SyncDescriptor0 } from "@vswork/platform/instantiation/common/descripto
 
 export interface IMcpDiscovery extends IDisposable {
   readonly fromGallery: boolean;
-  start(): void;
+  start(): void | Promise<void>;
 }
 
 class McpDiscoveryRegistry {

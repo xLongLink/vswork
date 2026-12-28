@@ -5,7 +5,10 @@
 
 import * as assert from "assert";
 import { DeferredPromise } from "@vswork/core/common/async.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { observableValue } from "@vswork/core/common/observable.js";
@@ -281,10 +284,10 @@ suite("MainThreadMcp - launch", () => {
       method: "notifications/initialized",
     };
 
-    first.send(request);
-    second.send(notification);
-    second.stop();
-    first.stop();
+    Promise.resolve(first.send(request)).catch(onUnexpectedError);
+    Promise.resolve(second.send(notification)).catch(onUnexpectedError);
+    Promise.resolve(second.stop()).catch(onUnexpectedError);
+    Promise.resolve(first.stop()).catch(onUnexpectedError);
 
     assert.deepStrictEqual(calls, [
       { method: "start", id: 1 },

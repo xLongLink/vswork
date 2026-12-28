@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -153,11 +154,12 @@ class ManageAccountsActionImpl {
     const items: AccountActionQuickPickItem[] = [
       {
         label: localize("manageTrustedExtensions", "Manage Trusted Extensions"),
-        action: () =>
+        action: handleAsync(() =>
           this.commandService.executeCommand(
             "_manageTrustedExtensionsForAccount",
             { providerId, accountLabel },
           ),
+        ),
       },
     ];
 
@@ -167,22 +169,24 @@ class ManageAccountsActionImpl {
           "manageTrustedMCPServers",
           "Manage Trusted MCP Servers",
         ),
-        action: () =>
+        action: handleAsync(() =>
           this.commandService.executeCommand(
             "_manageTrustedMCPServersForAccount",
             { providerId, accountLabel },
           ),
+        ),
       });
     }
 
     if (await canSignOut()) {
       items.push({
         label: localize("signOut", "Sign Out"),
-        action: () =>
+        action: handleAsync(() =>
           this.commandService.executeCommand("_signOutOfAccount", {
             providerId,
             accountLabel,
           }),
+        ),
       });
     }
 

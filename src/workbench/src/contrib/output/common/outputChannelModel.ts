@@ -1107,7 +1107,7 @@ class OutputChannelBackedByFile
     this._offset += VSBuffer.fromString(content).byteLength;
     this.logger.info(content);
     if (this.isVisible()) {
-      this.logger.flush();
+      Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
     }
   }
 }

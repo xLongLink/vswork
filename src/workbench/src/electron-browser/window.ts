@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/window.css";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -322,7 +322,7 @@ export class NativeWindow extends BaseWindow {
     // Support `runAction` event
     ipcRenderer.on(
       "vscode:runAction",
-      async (event: unknown, ...argsRaw: unknown[]) => {
+      handleAsync(async (event: unknown, ...argsRaw: unknown[]) => {
         const request = argsRaw[0] as INativeRunActionInWindowRequest;
         const args: unknown[] = request.args || [];
 
@@ -361,7 +361,7 @@ export class NativeWindow extends BaseWindow {
         } catch (error) {
           this.notificationService.error(error);
         }
-      },
+      }),
     );
 
     // Support runKeybinding event
@@ -539,7 +539,7 @@ export class NativeWindow extends BaseWindow {
     // Proxy Login Dialog
     ipcRenderer.on(
       "vscode:openProxyAuthenticationDialog",
-      async (event: unknown, ...argsRaw: unknown[]) => {
+      handleAsync(async (event: unknown, ...argsRaw: unknown[]) => {
         const payload = argsRaw[0] as {
           authInfo: AuthInfo;
           username?: string;
@@ -614,7 +614,7 @@ export class NativeWindow extends BaseWindow {
             remember: !!result.checkboxChecked,
           });
         }
-      },
+      }),
     );
 
     // Accessibility support changed event
@@ -633,7 +633,7 @@ export class NativeWindow extends BaseWindow {
     // Allow to update security settings around allowed UNC Host
     ipcRenderer.on(
       "vscode:configureAllowedUNCHost",
-      async (event: unknown, ...argsRaw: unknown[]) => {
+      handleAsync(async (event: unknown, ...argsRaw: unknown[]) => {
         const host = argsRaw[0] as string;
         if (!isWindows) {
           return; // only supported on Windows
@@ -667,7 +667,7 @@ export class NativeWindow extends BaseWindow {
             )
             ?.catch(onUnexpectedError);
         }
-      },
+      }),
     );
 
     // Allow to update security settings around protocol handlers
@@ -1364,10 +1364,11 @@ export class NativeWindow extends BaseWindow {
           buttons: [localize("learnMore", "Learn More")],
         },
         () => shellEnv,
-        () =>
+        handleAsync(() =>
           this.openerService.open(
             "https://go.microsoft.com/fwlink/?linkid=2149667",
           ),
+        ),
       )
       ?.catch(onUnexpectedError);
   }
@@ -1397,7 +1398,7 @@ export class NativeWindow extends BaseWindow {
               const tunnel = queryTunnel;
               return {
                 resolved: uri,
-                dispose: () => tunnel.dispose(),
+                dispose: handleAsync(() => tunnel.dispose()),
               };
             }
           }

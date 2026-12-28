@@ -116,10 +116,10 @@ suite("StorageMainService", function () {
     // Basic store/get/remove
     const size = storage.items.size;
 
-    storage.set("bar", "foo");
+    await storage.set("bar", "foo");
     strictEqual(storageChangeEvent!.key, "bar");
-    storage.set("barNumber", 55);
-    storage.set("barBoolean", true);
+    await storage.set("barNumber", 55);
+    await storage.set("barBoolean", true);
 
     strictEqual(storage.get("bar"), "foo");
     strictEqual(storage.get("barNumber"), "55");
@@ -127,7 +127,7 @@ suite("StorageMainService", function () {
 
     strictEqual(storage.items.size, size + 3);
 
-    storage.delete("bar");
+    await storage.delete("bar");
     strictEqual(storage.get("bar"), undefined);
 
     strictEqual(storage.items.size, size + 2);

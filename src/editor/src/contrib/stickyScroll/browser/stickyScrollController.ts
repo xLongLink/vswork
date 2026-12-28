@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IDisposable,
   Disposable,
@@ -178,9 +178,9 @@ export class StickyScrollController
       dom.addDisposableListener(
         stickyScrollDomNode,
         dom.EventType.CONTEXT_MENU,
-        async (event: MouseEvent) => {
+        handleAsync(async (event: MouseEvent) => {
           this._onContextMenu(dom.getWindow(stickyScrollDomNode), event);
-        },
+        }),
       ),
     );
     this._stickyScrollFocusedContextKey =

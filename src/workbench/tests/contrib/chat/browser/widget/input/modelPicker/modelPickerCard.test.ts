@@ -228,7 +228,12 @@ suite("ModelCard", () => {
     });
     const fixture = createCard(
       {},
-      { model, onDidAccept: () => accepted.complete() },
+      {
+        model,
+        onDidAccept: () => {
+          void accepted.complete();
+        },
+      },
     );
     const before = {
       selected: selectedOptions(fixture.card),
@@ -1344,7 +1349,12 @@ suite("ModelCard", () => {
       const accepted = new DeferredPromise<void>();
       const { card, writes } = createCard(
         {},
-        { model, onDidAccept: () => accepted.complete() },
+        {
+          model,
+          onDidAccept: () => {
+            void accepted.complete();
+          },
+        },
       );
       const read = () => ({
         selected: selectedOptions(card),

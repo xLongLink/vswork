@@ -20,7 +20,10 @@ import { Action, toAction } from "@vswork/core/common/actions.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  isCancellationError,
+} from "@vswork/core/common/errors.js";
 import {
   Disposable,
   IDisposable,
@@ -413,7 +416,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
         (availability.kind === "authenticationRequired"
           ? availability.reason
           : undefined),
-      run: () =>
+      run: handleAsync(() =>
         this.run(async () => {
           if (authorizationUrl) {
             await this.openerService.open(authorizationUrl, {
@@ -423,6 +426,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
             await this.model.requestAuthentication(contribution.integrationId);
           }
         }),
+      ),
     };
   }
 

@@ -118,44 +118,47 @@ async function runChild(): Promise<void> {
     new Promise<void>((resolve) => {
       process.send!(message, () => resolve());
     });
-  process.once(
-    "message",
-    async ({ version, cachePath }: { version: string; cachePath: string }) => {
-      let lastDownloadReportAt = 0;
-      try {
-        const executable = await vscodetest.download({
-          cachePath,
-          version,
-          extractSync: true,
-          reporter: {
-            report: (report) => {
-              if (report.stage === "downloading") {
-                // The parent only needs the byte count every so often, not for every chunk.
-                const now = Date.now();
-                if (
-                  now - lastDownloadReportAt < 250 &&
-                  report.bytesSoFar < report.totalBytes
-                ) {
-                  return;
-                }
-                lastDownloadReportAt = now;
-              }
-              void send({ type: "progress", report });
-            },
-            error: (error) =>
-              void send({ type: "error", message: String(error) }),
-          },
-        });
-        await send({ type: "done", executable });
-        process.exit(0);
-      } catch (error) {
-        await send({ type: "error", message: String(error) });
-        process.exit(1);
-      }
-    },
-  );
+  const { version, cachePath } = await new Promise<{
+    version: string;
+    cachePath: string;
+  }>((resolve) => {
+    process.once("message", resolve);
+  });
+  let lastDownloadReportAt = 0;
+  try {
+    const executable = await vscodetest.download({
+      cachePath,
+      version,
+      extractSync: true,
+      reporter: {
+        report: (report) => {
+          if (report.stage === "downloading") {
+            // The parent only needs the byte count every so often, not for every chunk.
+            const now = Date.now();
+            if (
+              now - lastDownloadReportAt < 250 &&
+              report.bytesSoFar < report.totalBytes
+            ) {
+              return;
+            }
+            lastDownloadReportAt = now;
+          }
+          void send({ type: "progress", report });
+        },
+        error: (error) => void send({ type: "error", message: String(error) }),
+      },
+    });
+    await send({ type: "done", executable });
+    process.exit(0);
+  } catch (error) {
+    await send({ type: "error", message: String(error) });
+    process.exit(1);
+  }
 }
 
 if (require.main === module && process.argv.includes(childFlag)) {
-  void runChild();
+  runChild().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
 }

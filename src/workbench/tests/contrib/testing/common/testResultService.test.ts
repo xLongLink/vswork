@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { RunOnceScheduler, timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -297,7 +298,7 @@ suite("Workbench - Test Results Service", () => {
 
     class TestTestResultService extends TestResultService {
       protected override persistScheduler = upcastPartial<RunOnceScheduler>({
-        schedule: () => this.persistImmediately(),
+        schedule: handleAsync(() => this.persistImmediately()),
       });
     }
 

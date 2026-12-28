@@ -103,9 +103,11 @@ class OpeningManagedMessagePassing {
     this.socket.addEventListener("error", (e) =>
       closeEmitter.fire(new Error(String(e))),
     );
-    this.socket.addEventListener("message", async (e) => {
-      const arrayBuffer = await e.data.arrayBuffer();
-      dataEmitter.fire(new Uint8Array(arrayBuffer));
+    this.socket.addEventListener("message", (e) => {
+      (async () => {
+        const arrayBuffer = await e.data.arrayBuffer();
+        dataEmitter.fire(new Uint8Array(arrayBuffer));
+      })().catch((error) => closeEmitter.fire(error));
     });
     this.socket.addEventListener("open", () => {
       while (this.bufferedData.length > 0) {

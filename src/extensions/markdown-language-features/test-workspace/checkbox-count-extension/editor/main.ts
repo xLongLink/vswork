@@ -39,28 +39,30 @@ requestAnimationFrame(reportSize);
 if (!client.hostTransport) {
   progressLabelElement.textContent = "Host transport unavailable";
 } else {
-  client.hostTransport.onMessage(async (message) => {
-    if (!isTaskProgressMessage(message)) {
-      return;
-    }
-    const messageVersion = ++progressMessageVersion;
-    const { formatTaskProgressLabel } =
-      await import("./formatCheckboxLabel.js");
-    if (messageVersion !== progressMessageVersion) {
-      return;
-    }
-    const progressMaximum = Math.max(message.total, 1);
-    progressElement.setAttribute("aria-valuemax", progressMaximum);
-    progressElement.setAttribute("aria-valuenow", message.checked);
-    progressElement.style.setProperty(
-      "--task-progress-ratio",
-      message.checked / progressMaximum,
-    );
-    progressLabelElement.textContent = formatTaskProgressLabel(
-      message.checked,
-      message.total,
-    );
-    reportSize();
+  client.hostTransport.onMessage((message) => {
+    (async () => {
+      if (!isTaskProgressMessage(message)) {
+        return;
+      }
+      const messageVersion = ++progressMessageVersion;
+      const { formatTaskProgressLabel } =
+        await import("./formatCheckboxLabel.js");
+      if (messageVersion !== progressMessageVersion) {
+        return;
+      }
+      const progressMaximum = Math.max(message.total, 1);
+      progressElement.setAttribute("aria-valuemax", progressMaximum);
+      progressElement.setAttribute("aria-valuenow", message.checked);
+      progressElement.style.setProperty(
+        "--task-progress-ratio",
+        message.checked / progressMaximum,
+      );
+      progressLabelElement.textContent = formatTaskProgressLabel(
+        message.checked,
+        message.total,
+      );
+      reportSize();
+    })().catch(console.error);
   });
   client.hostTransport.sendMessage({ type: "ready" });
 }

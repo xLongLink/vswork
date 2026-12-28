@@ -92,7 +92,7 @@ export class MainThreadLoggerService implements MainThreadLoggerShape {
     if (!logger) {
       throw new Error("Create the logger before flushing");
     }
-    logger.flush();
+    Promise.resolve(logger.flush()).catch(onUnexpectedError);
   }
 
   dispose(): void {

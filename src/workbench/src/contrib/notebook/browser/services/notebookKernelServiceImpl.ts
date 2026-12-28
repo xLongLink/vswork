@@ -442,7 +442,9 @@ export class NotebookKernelService
     const id = NotebookTextModelLikeId.str(notebook);
     const existingInfo = this._kernelSources.get(id);
     if (existingInfo) {
-      return existingInfo.actions.filter((action) => action.execution);
+      return existingInfo.actions.filter(
+        (action) => action.execution !== undefined,
+      );
     }
 
     return [];

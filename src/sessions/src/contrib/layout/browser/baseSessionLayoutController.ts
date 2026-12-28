@@ -2166,7 +2166,9 @@ export abstract class BaseLayoutController extends Disposable {
 
   private _releaseWorkingSetReference(workingSet: IEditorWorkingSet): void {
     if (!this._isWorkingSetStillReferenced(workingSet)) {
-      this._editorGroupsService.deleteWorkingSet(workingSet);
+      Promise.resolve(
+        this._editorGroupsService.deleteWorkingSet(workingSet),
+      ).catch(onUnexpectedError);
     }
   }
 }

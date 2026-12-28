@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type { Event } from "@vswork/core/common/event.js";
 import type { IDisposable } from "@vswork/core/common/lifecycle.js";
 import type * as webviewMessages from "./webviewMessages.js";
@@ -253,9 +252,7 @@ async function webviewPreloads(ctx: PreloadContext) {
             );
           }
 
-          handleBlobUrlClick(node.href, node.download)?.catch(
-            onUnexpectedError,
-          );
+          handleBlobUrlClick(node.href, node.download)?.catch(console.error);
         } else if (node.href.startsWith("data:")) {
           if (outputFocus) {
             postNotebookMessage<webviewMessages.IOutputFocusMessage>(
@@ -263,7 +260,7 @@ async function webviewPreloads(ctx: PreloadContext) {
               outputFocus,
             );
           }
-          handleDataUrl(node.href, node.download)?.catch(onUnexpectedError);
+          handleDataUrl(node.href, node.download)?.catch(console.error);
         } else if (node.getAttribute("href")?.trim().startsWith("#")) {
           // Scrolling to location within current doc
 
@@ -457,7 +454,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       const blob = await response.blob();
       const reader = new FileReader();
       reader.addEventListener("load", () => {
-        handleDataUrl(reader.result, downloadName)?.catch(onUnexpectedError);
+        handleDataUrl(reader.result, downloadName)?.catch(console.error);
       });
       reader.readAsDataURL(blob);
     } catch (e) {
@@ -1939,7 +1936,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           altOutputId,
           textAlternates,
           retries - 1,
-        )?.catch(onUnexpectedError);
+        )?.catch(console.error);
       }, 50);
       return;
     }
@@ -2018,7 +2015,7 @@ async function webviewPreloads(ctx: PreloadContext) {
     }
   };
 
-  window.addEventListener("message", async (rawEvent) => {
+  async function handleMessage(rawEvent: MessageEvent) {
     const event = rawEvent as { data: webviewMessages.ToWebviewMessage };
 
     switch (event.data.type) {
@@ -2036,7 +2033,7 @@ async function webviewPreloads(ctx: PreloadContext) {
         break;
       }
       case "createMarkupCell":
-        viewModel.ensureMarkupCell(event.data.cell)?.catch(onUnexpectedError);
+        viewModel.ensureMarkupCell(event.data.cell)?.catch(console.error);
         break;
 
       case "showMarkupCell":
@@ -2143,7 +2140,7 @@ async function webviewPreloads(ctx: PreloadContext) {
       case "preload": {
         const resources = event.data.resources;
         for (const { uri } of resources) {
-          kernelPreloads.load(uri)?.catch(onUnexpectedError);
+          kernelPreloads.load(uri)?.catch(console.error);
         }
         break;
       }
@@ -2258,6 +2255,10 @@ async function webviewPreloads(ctx: PreloadContext) {
         );
       }
     }
+  }
+
+  window.addEventListener("message", (event) => {
+    handleMessage(event).catch(console.error);
   });
 
   const renderFallbackErrorName = "vscode.fallbackToNextRenderer";
@@ -3299,9 +3300,9 @@ async function webviewPreloads(ctx: PreloadContext) {
         this.updateContentAndRender(
           newContent ?? this._content.value,
           metadata ?? this._content.metadata,
-        )?.catch(onUnexpectedError);
+        )?.catch(console.error);
       } else {
-        this.updateMarkupDimensions()?.catch(onUnexpectedError);
+        this.updateMarkupDimensions()?.catch(console.error);
       }
     }
 
@@ -3311,7 +3312,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
     public unhide() {
       this.element.style.visibility = "";
-      this.updateMarkupDimensions()?.catch(onUnexpectedError);
+      this.updateMarkupDimensions()?.catch(console.error);
     }
 
     public remove() {
@@ -3553,7 +3554,7 @@ async function webviewPreloads(ctx: PreloadContext) {
   });
 
   for (const preload of ctx.staticPreloadsData) {
-    kernelPreloads.load(preload.entrypoint)?.catch(onUnexpectedError);
+    kernelPreloads.load(preload.entrypoint)?.catch(console.error);
   }
 
   function postNotebookMessage<T extends webviewMessages.FromWebviewMessage>(
@@ -3756,7 +3757,7 @@ async function webviewPreloads(ctx: PreloadContext) {
           content,
           this._content.preferredRendererId,
           this._content.preloadErrors,
-        )?.catch(onUnexpectedError);
+        )?.catch(console.error);
       }
     }
   }

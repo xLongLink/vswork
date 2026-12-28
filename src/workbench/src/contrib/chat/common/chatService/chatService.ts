@@ -2691,8 +2691,11 @@ export interface IChatService {
     variableData: IChatRequestVariableData | undefined,
     attempt: number | undefined,
     response: IChatCompleteResponse,
-  ): void;
-  setChatSessionTitle(sessionResource: URI, title: string): void;
+  ): void | Promise<void>;
+  setChatSessionTitle(
+    sessionResource: URI,
+    title: string,
+  ): void | Promise<void>;
   getLocalSessionHistory(): Promise<IChatDetail[]>;
   clearAllHistoryEntries(): Promise<void>;
   removeHistoryEntry(sessionResource: URI): Promise<void>;

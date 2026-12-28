@@ -276,22 +276,24 @@ export async function startClient(
     if (restartTrigger) {
       restartTrigger.dispose();
     }
-    restartTrigger = runtime.timer.setTimeout(async () => {
-      if (client) {
-        runtime.logOutputChannel.info(
-          "Extensions have changed, restarting JSON server...",
-        );
-        runtime.logOutputChannel.info("");
-        const oldClient = client;
-        client = undefined;
-        await oldClient.dispose();
-        client = await startClientWithParticipants(
-          context,
-          languageParticipants,
-          newLanguageClient,
-          runtime,
-        );
-      }
+    restartTrigger = runtime.timer.setTimeout(() => {
+      (async () => {
+        if (client) {
+          runtime.logOutputChannel.info(
+            "Extensions have changed, restarting JSON server...",
+          );
+          runtime.logOutputChannel.info("");
+          const oldClient = client;
+          client = undefined;
+          await oldClient.dispose();
+          client = await startClientWithParticipants(
+            context,
+            languageParticipants,
+            newLanguageClient,
+            runtime,
+          );
+        }
+      })().catch(console.error);
     }, 2000);
   });
 
@@ -890,14 +892,16 @@ async function startClientWithParticipants(
   const refreshSchemaAssociations = () => {
     const generation = ++schemaAssociationRefreshGeneration;
     schemaAssociationRefreshTrigger?.dispose();
-    schemaAssociationRefreshTrigger = runtime.timer.setTimeout(async () => {
-      schemaAssociationRefreshTrigger = undefined;
-      const associations = await getSchemaAssociations(true);
-      if (generation === schemaAssociationRefreshGeneration) {
-        client
-          .sendNotification(SchemaAssociationNotification.type, associations)
-          .catch(console.error);
-      }
+    schemaAssociationRefreshTrigger = runtime.timer.setTimeout(() => {
+      (async () => {
+        schemaAssociationRefreshTrigger = undefined;
+        const associations = await getSchemaAssociations(true);
+        if (generation === schemaAssociationRefreshGeneration) {
+          client
+            .sendNotification(SchemaAssociationNotification.type, associations)
+            .catch(console.error);
+        }
+      })().catch(console.error);
     }, 500);
   };
   toDispose.push(

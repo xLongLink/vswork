@@ -28,6 +28,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -1530,8 +1531,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
     const sessionsFilter = this._register(
       this.instantiationService.createInstance(AgentSessionsFilter, {
         filterMenuId: MenuId.AgentSessionsViewerFilterSubMenu,
-        onDidPickWorktree: (worktree) =>
-          worktreeOpener.open(worktree).catch(onUnexpectedError),
+        onDidPickWorktree: (worktree) => {
+          worktreeOpener.open(worktree).catch(onUnexpectedError);
+        },
         groupResults: () =>
           this.sessionsViewerOrientation ===
           AgentSessionsViewerOrientation.Stacked
@@ -1601,7 +1603,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
               source: "chatViewPane",
               filter: sessionsFilter,
               overrideStyles: this.getLocationBasedColors().listOverrideStyles,
-              createNewChat,
+              createNewChat: handleAsync(createNewChat),
               getHoverPosition: () => this.getSessionHoverPosition(),
               trackActiveEditorSession: () => {
                 return !this._widget || this._widget.isEmpty(); // only track and reveal if chat widget is empty

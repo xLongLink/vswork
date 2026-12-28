@@ -20,7 +20,7 @@ import {
   ITunnelProvider,
   isTunnelProvider,
 } from "@vswork/platform/tunnel/common/tunnel.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import { IAddressProvider } from "@vswork/platform/remote/common/remoteAgentConnection.js";
 import { ISharedProcessTunnelService } from "@vswork/platform/remote/common/sharedProcessTunnelService.js";
 import { ILifecycleService } from "../../lifecycle/common/lifecycle.js";
@@ -30,7 +30,8 @@ import { INativeWorkbenchEnvironmentService } from "../../environment/electron-b
 import { OS } from "@vswork/core/common/platform.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 
-class SharedProcessTunnel extends Disposable implements RemoteTunnel {
+class SharedProcessTunnel implements RemoteTunnel {
+  private readonly connectionListener: IDisposable;
   public readonly privacy = TunnelPrivacyId.Private;
   public readonly protocol: string | undefined = undefined;
 
@@ -47,13 +48,11 @@ class SharedProcessTunnel extends Disposable implements RemoteTunnel {
     @IRemoteAuthorityResolverService
     private readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService,
   ) {
-    super();
     this._updateAddress();
-    this._register(
+    this.connectionListener =
       this._remoteAuthorityResolverService.onDidChangeConnectionData(() =>
         this._updateAddress(),
-      ),
-    );
+      );
   }
 
   private _updateAddress(): void {
@@ -67,9 +66,9 @@ class SharedProcessTunnel extends Disposable implements RemoteTunnel {
       .catch(onUnexpectedError);
   }
 
-  public override async dispose(): Promise<void> {
+  public async dispose(): Promise<void> {
     this._onBeforeDispose();
-    super.dispose();
+    this.connectionListener.dispose();
     await this._sharedProcessTunnelService.destroyTunnel(this._id);
   }
 }
@@ -93,7 +92,7 @@ export class TunnelService extends AbstractTunnelService {
     super(logService, configurationService);
 
     // Destroy any shared process tunnels that might still be active
-    this._register(
+    this.disposables.add(
       lifecycleService.onDidShutdown(() => {
         this._activeSharedProcessTunnels.forEach((id) => {
           this._sharedProcessTunnelService

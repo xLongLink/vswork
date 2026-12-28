@@ -4660,7 +4660,9 @@ suite("SessionWorkspaceEditor", () => {
             }
             input.dispose();
             // The rename finishes after the editor closed
-            setTimeout(() => rename.complete(), 0);
+            setTimeout(() => {
+              void rename.complete();
+            }, 0);
           },
         }),
       );

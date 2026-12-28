@@ -17,6 +17,7 @@ import {
   SequencerByKey,
 } from "@vswork/core/common/async.js";
 import {
+  handleAsync,
   CancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -1690,7 +1691,9 @@ export class ChatWindowService
         didMoveOneChatOut: (movedChat, input) =>
           void this._didMoveOneChatOut(movedChat, input),
         findGroup: (editor) => this._findGroup(editor),
-        showMoveVeto: (message) => this._dialogService.error(message),
+        showMoveVeto: handleAsync((message) =>
+          this._dialogService.error(message),
+        ),
         resetLayout: () => {
           this._chatLayouts.delete(chatWindow.anchor.chat.get());
           this._chatSizes.delete(chatWindow.anchor.chat.get());

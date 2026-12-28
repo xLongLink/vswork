@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
@@ -181,8 +181,9 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
       typeof detail === "object"
         ? dialogDisposables.add(
             this.markdownRendererService.render(detail, {
-              actionHandler: (link, mdStr) =>
+              actionHandler: handleAsync((link, mdStr) =>
                 this.defaultMarkdownActionHandler(link, mdStr),
+              ),
             }),
           ).element
         : undefined;
@@ -195,8 +196,9 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
               this.markdownRendererService.render(markdownDetail.markdown, {
                 actionHandler:
                   markdownDetail.actionHandler ||
-                  ((link, mdStr) =>
-                    this.defaultMarkdownActionHandler(link, mdStr)),
+                  handleAsync((link, mdStr) =>
+                    this.defaultMarkdownActionHandler(link, mdStr),
+                  ),
               }),
             );
             parent.appendChild(result.element);

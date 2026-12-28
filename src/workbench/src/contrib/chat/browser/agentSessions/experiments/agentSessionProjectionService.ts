@@ -467,9 +467,11 @@ export class AgentSessionProjectionService
             await this.editorGroupsService.applyWorkingSet(
               this._preProjectionWorkingSet,
             );
-            this.editorGroupsService.deleteWorkingSet(
-              this._preProjectionWorkingSet,
-            );
+            Promise.resolve(
+              this.editorGroupsService.deleteWorkingSet(
+                this._preProjectionWorkingSet,
+              ),
+            ).catch(onUnexpectedError);
             this._preProjectionWorkingSet = undefined;
           }
           // Fall through to just open the chat panel
@@ -578,7 +580,11 @@ export class AgentSessionProjectionService
           id: this._preProjectionWorkingSet.id,
         },
       );
-      this.editorGroupsService.deleteWorkingSet(this._preProjectionWorkingSet);
+      Promise.resolve(
+        this.editorGroupsService.deleteWorkingSet(
+          this._preProjectionWorkingSet,
+        ),
+      ).catch(onUnexpectedError);
       this._preProjectionWorkingSet = undefined;
     } else {
       await this.editorGroupsService.applyWorkingSet("empty", {

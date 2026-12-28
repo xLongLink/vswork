@@ -7,6 +7,7 @@ import { n } from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  handleAsync,
   onUnexpectedError,
   BugIndicatingError,
 } from "@vswork/core/common/errors.js";
@@ -128,7 +129,7 @@ export class SimpleInlineSuggestModel {
     model: InlineCompletionsModel,
   ): SimpleInlineSuggestModel {
     return new SimpleInlineSuggestModel(
-      () => model.accept(),
+      handleAsync(() => model.accept()),
       () => model.jump(),
     );
   }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   MainContext,
   MainThreadOutputServiceShape,
@@ -61,7 +61,9 @@ class ExtHostOutputChannel
     super();
     this.setLevel(logger.getLevel());
     this._register(logger.onDidChangeLogLevel((level) => this.setLevel(level)));
-    this._register(toDisposable(() => this.proxy.$dispose(this.id)));
+    this._register(
+      toDisposable(handleAsync(() => this.proxy.$dispose(this.id))),
+    );
   }
 
   get logLevel(): LogLevel {
@@ -78,7 +80,7 @@ class ExtHostOutputChannel
 
   clear(): void {
     const till = this.offset;
-    this.logger.flush();
+    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
     this.proxy
       .$update(this.id, OutputChannelUpdateMode.Clear, till)
       ?.catch(onUnexpectedError);
@@ -91,7 +93,7 @@ class ExtHostOutputChannel
       .$update(this.id, OutputChannelUpdateMode.Replace, till)
       ?.catch(onUnexpectedError);
     if (this.visible) {
-      this.logger.flush();
+      Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
     }
   }
 
@@ -99,7 +101,7 @@ class ExtHostOutputChannel
     columnOrPreserveFocus?: vscode.ViewColumn | boolean,
     preserveFocus?: boolean,
   ): void {
-    this.logger.flush();
+    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
     this.proxy
       .$reveal(
         this.id,
@@ -118,7 +120,7 @@ class ExtHostOutputChannel
     this.offset += VSBuffer.fromString(message).byteLength;
     log(this.logger, level, message);
     if (this.visible) {
-      this.logger.flush();
+      Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
       this.proxy
         .$update(this.id, OutputChannelUpdateMode.Append)
         ?.catch(onUnexpectedError);

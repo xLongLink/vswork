@@ -14,6 +14,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import {
+  handleAsync,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -767,7 +768,9 @@ export abstract class PersistentConnection extends Disposable {
   }
 
   public static debugTriggerReconnection() {
-    this._instances.forEach((instance) => instance._beginReconnecting());
+    this._instances.forEach(
+      handleAsync((instance) => instance._beginReconnecting()),
+    );
   }
 
   public static debugPauseSocketWriting() {

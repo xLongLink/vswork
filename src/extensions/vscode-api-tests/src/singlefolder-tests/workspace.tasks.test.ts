@@ -893,7 +893,7 @@ import { asPromise, assertNoRpc, DeferredPromise } from "../utils";
         class CustomTerminal implements Pseudoterminal {
           private readonly writeEmitter = new EventEmitter<string>();
           public readonly onDidWrite: Event<string> = this.writeEmitter.event;
-          public async close(): Promise<void> {}
+          public close(): void {}
           private closeEmitter = new EventEmitter<void>();
           onDidClose: Event<void> = this.closeEmitter.event;
           private readonly _onDidOpen = new EventEmitter<void>();

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { handleAsync } from "@vswork/core/common/errors.js";
 import { nativeImage, screen, WebContentsView, webContents } from "electron";
 import { randomUUID } from "crypto";
 import {
@@ -492,52 +493,55 @@ export class BrowserView extends Disposable {
     });
 
     // Favicon events
-    webContents.on("page-favicon-updated", async (_event, favicons) => {
-      // try each url in order until one works
-      for (const url of favicons) {
-        if (!this._faviconRequestCache.has(url)) {
-          this._faviconRequestCache.set(
-            url,
-            (async () => {
-              if (url.startsWith("data:image/")) {
-                return url;
-              }
-              const response = await webContents.session.fetch(url, {
-                cache: "force-cache",
-              });
-              if (!response.ok) {
-                throw new Error(
-                  `Failed to fetch favicon: ${response.status} ${response.statusText}`,
-                );
-              }
-              const type = response.headers.get("content-type");
-              if (!type?.startsWith("image/")) {
-                throw new Error(`Favicon is not an image: ${type}`);
-              }
-              const buffer = await response.arrayBuffer();
+    webContents.on(
+      "page-favicon-updated",
+      handleAsync(async (_event, favicons) => {
+        // try each url in order until one works
+        for (const url of favicons) {
+          if (!this._faviconRequestCache.has(url)) {
+            this._faviconRequestCache.set(
+              url,
+              (async () => {
+                if (url.startsWith("data:image/")) {
+                  return url;
+                }
+                const response = await webContents.session.fetch(url, {
+                  cache: "force-cache",
+                });
+                if (!response.ok) {
+                  throw new Error(
+                    `Failed to fetch favicon: ${response.status} ${response.statusText}`,
+                  );
+                }
+                const type = response.headers.get("content-type");
+                if (!type?.startsWith("image/")) {
+                  throw new Error(`Favicon is not an image: ${type}`);
+                }
+                const buffer = await response.arrayBuffer();
 
-              return `data:${type};base64,${Buffer.from(buffer).toString("base64")}`;
-            })(),
-          );
-        }
-
-        try {
-          const favicon = await this._faviconRequestCache.get(url)!;
-          if (this._favicon.update(favicon)) {
-            this._currentHistoryHandle?.update({ favicon });
+                return `data:${type};base64,${Buffer.from(buffer).toString("base64")}`;
+              })(),
+            );
           }
-          // On success, stop searching
-          return;
-        } catch (e) {
-          // On failure, just try the next one
-        }
-      }
 
-      // If we searched all favicons and none worked, clear the favicon
-      if (this._favicon.value && this._favicon.update(undefined)) {
-        this._currentHistoryHandle?.update({ favicon: null });
-      }
-    });
+          try {
+            const favicon = await this._faviconRequestCache.get(url)!;
+            if (this._favicon.update(favicon)) {
+              this._currentHistoryHandle?.update({ favicon });
+            }
+            // On success, stop searching
+            return;
+          } catch (e) {
+            // On failure, just try the next one
+          }
+        }
+
+        // If we searched all favicons and none worked, clear the favicon
+        if (this._favicon.value && this._favicon.update(undefined)) {
+          this._currentHistoryHandle?.update({ favicon: null });
+        }
+      }),
+    );
     webContents.on("will-navigate", (event) => {
       if (this._redirectPinnedNavigation(event.url)) {
         event.preventDefault();
