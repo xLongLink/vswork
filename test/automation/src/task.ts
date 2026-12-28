@@ -98,11 +98,9 @@ export class Task {
     for (let [key, value] of Object.entries(properties)) {
       if (typeof value === "object") {
         value = JSON.stringify(value);
-      } else if (typeof value === "boolean") {
-        value = value;
       } else if (typeof value === "string") {
         value = `"${value}"`;
-      } else {
+      } else if (typeof value !== "boolean") {
         throw new Error("Unsupported task property value type");
       }
       taskStringLines.push(`"${key}": ${value},`);

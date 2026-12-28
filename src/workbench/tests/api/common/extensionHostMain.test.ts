@@ -195,6 +195,13 @@ suite(
       assert.strictEqual(findSubstrCount, 1);
     });
 
+    function reassignStackTraceFormatter(times: number) {
+      for (let i = 0; i < times; ++i) {
+        const formatter = Error.prepareStackTrace;
+        Error.prepareStackTrace = formatter;
+      }
+    }
+
     test("prevent rewrapping", function () {
       let do_something_count = 0;
       function do_something(params: any) {
@@ -206,9 +213,7 @@ suite(
         return "fakestack";
       };
 
-      for (let i = 0; i < 2_500; ++i) {
-        Error.prepareStackTrace = Error.prepareStackTrace;
-      }
+      reassignStackTraceFormatter(2_500);
 
       const probeErr = new Error();
       const stack = probeErr.stack;
@@ -232,9 +237,7 @@ suite(
 
           // Operation 1
           original = Error.prepareStackTrace;
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           const err1 = new Error();
           assert.ok(err1.stack);
           assert.strictEqual(findSubstrCount, 1);
@@ -242,27 +245,21 @@ suite(
 
           // Operation 2
           original = Error.prepareStackTrace;
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 2);
           Error.prepareStackTrace = original;
 
           // Operation 3
           original = Error.prepareStackTrace;
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 3);
           Error.prepareStackTrace = original;
 
           // Operation 4
           original = Error.prepareStackTrace;
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 4);
           Error.prepareStackTrace = original;
@@ -274,27 +271,19 @@ suite(
 
         test("Never restored, separate operations", () => {
           // Operation 1
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
 
           // Operation 2
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
 
           // Operation 3
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
 
           // Operation 4
-          for (let i = 0; i < 12_500; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
         });
 
@@ -303,9 +292,7 @@ suite(
           Error.prepareStackTrace = (_, stack) => stack;
 
           // Operation 1 — more uses of `prepareStackTrace`
-          for (let i = 0; i < 10_000; ++i) {
-            Error.prepareStackTrace = Error.prepareStackTrace;
-          }
+          reassignStackTraceFormatter(10_000);
           assert.ok(new Error().stack);
 
           Error.prepareStackTrace = original;
