@@ -135,8 +135,8 @@
   "main": "./out/extension.js",
   "scripts": {
     "vscode:prepublish": "bun run compile",
-    "compile": "bun run --cwd ../../.. task compile-extension:microsoft-authentication",
-    "watch": "bun run --cwd ../../.. task watch-extension:microsoft-authentication"
+    "compile": "bun run --cwd .. build microsoft-authentication",
+    "watch": "bun run --cwd .. dev microsoft-authentication"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

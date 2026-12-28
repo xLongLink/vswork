@@ -21,8 +21,8 @@
   "main": "./out/configurationEditingMain",
   "browser": "./dist/browser/configurationEditingMain",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:configuration-editing",
-    "watch": "bun run --cwd ../../.. task watch-extension:configuration-editing",
+    "compile": "bun run --cwd .. build configuration-editing",
+    "watch": "bun run --cwd .. dev configuration-editing",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",

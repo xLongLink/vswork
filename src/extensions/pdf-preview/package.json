@@ -157,10 +157,10 @@
 		]
 	},
 	"scripts": {
-		"compile": "bun run --cwd ../../.. task compile-extension:pdf-preview && bun run build-webview",
-		"watch": "bun run build-webview && bun run --cwd ../../.. task watch-extension:pdf-preview",
+		"compile": "bun run --cwd .. build pdf-preview && bun run build-webview",
+		"watch": "bun run build-webview && bun run --cwd .. dev pdf-preview",
 		"vscode:prepublish": "bun run build-ext && bun run build-webview",
-		"build-ext": "bun run --cwd ../../.. task compile-extension:pdf-preview",
+		"build-ext": "bun run --cwd .. build pdf-preview",
 		"build-webview": "bun ./esbuild.webview.mts",
 		"compile-web": "bun run --parallel bundle-web typecheck-web",
 		"bundle-web": "bun ./esbuild.browser.mts",

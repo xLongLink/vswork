@@ -23,8 +23,8 @@
   ],
   "main": "./out/extension",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:debug-server-ready",
-    "watch": "bun run --cwd ../../.. task watch-extension:debug-server-ready"
+    "compile": "bun run --cwd .. build debug-server-ready",
+    "watch": "bun run --cwd .. dev debug-server-ready"
   },
   "contributes": {
     "debuggers": [

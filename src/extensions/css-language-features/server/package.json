@@ -20,8 +20,8 @@
     "@types/node": "24.x"
   },
   "scripts": {
-    "compile": "bun run --cwd ../../../.. task compile-extension:css-language-features-server",
-    "watch": "bun run --cwd ../../../.. task watch-extension:css-language-features-server",
+    "compile": "bun run --cwd ../.. build css-language-features-server",
+    "watch": "bun run --cwd ../.. dev css-language-features-server",
     "update-dependencies": "bun install vscode-languageserver@latest && bun install vscode-css-languageservice@next",
     "test": "bun ../../../../test/integration/languageServer.ts css"
   }

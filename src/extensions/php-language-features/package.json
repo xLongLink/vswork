@@ -70,8 +70,8 @@
     ]
   },
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:php-language-features",
-    "watch": "bun run --cwd ../../.. task watch-extension:php-language-features"
+    "compile": "bun run --cwd .. build php-language-features",
+    "watch": "bun run --cwd .. dev php-language-features"
   },
   "dependencies": {
     "which": "^2.0.2"

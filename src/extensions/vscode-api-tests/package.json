@@ -282,8 +282,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../../.. task watch-extension:vscode-api-tests",
-    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:vscode-api-tests"
+    "compile": "bun run --cwd .. dev vscode-api-tests",
+    "vscode:prepublish": "bun run --cwd .. build vscode-api-tests"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

@@ -24,8 +24,8 @@
   },
   "scripts": {
     "prepublishOnly": "bun run clean && bun run compile",
-    "compile": "bun run --cwd ../../../.. task compile-extension:json-language-features-server",
-    "watch": "bun run --cwd ../../../.. task watch-extension:json-language-features-server",
+    "compile": "bun run --cwd ../.. build json-language-features-server",
+    "watch": "bun run --cwd ../.. dev json-language-features-server",
     "clean": "bun -e \"require('node:fs').rmSync('out', { recursive: true, force: true, maxRetries: 3 })\"",
     "update-dependencies": "bun install vscode-languageserver@latest && bun install vscode-json-languageservice@next",
     "version": "git commit -m \"JSON Language Server $npm_package_version\" package.json"

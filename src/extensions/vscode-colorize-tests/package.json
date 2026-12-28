@@ -14,9 +14,9 @@
   },
   "icon": "media/icon.png",
   "scripts": {
-    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:vscode-colorize-tests",
-    "watch": "bun run --cwd ../../.. task watch-extension:vscode-colorize-tests",
-    "compile": "bun run --cwd ../../.. task compile-extension:vscode-colorize-tests"
+    "vscode:prepublish": "bun run --cwd .. build vscode-colorize-tests",
+    "watch": "bun run --cwd .. dev vscode-colorize-tests",
+    "compile": "bun run --cwd .. build vscode-colorize-tests"
   },
   "dependencies": {
     "jsonc-parser": "^3.2.0"

@@ -241,7 +241,8 @@ export async function buildExtensions(mode: BuildMode, names: string[] = []) {
         })
       : extensionProjects;
   await Promise.all([
-    buildExtensionMedia(mode === "watch", undefined, owners, host),
+    (!names.length || owners) &&
+      buildExtensionMedia(mode === "watch", undefined, owners, host),
     ...projects.map((project) => {
       // Built-ins outside the selected suites can activate when the test host starts.
       const emitOnly = host && !owners?.has(project.split("/")[2]);

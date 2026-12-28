@@ -20,8 +20,8 @@
   ],
   "main": "./out/extension",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:debug-auto-launch",
-    "watch": "bun run --cwd ../../.. task watch-extension:debug-auto-launch"
+    "compile": "bun run --cwd .. build debug-auto-launch",
+    "watch": "bun run --cwd .. dev debug-auto-launch"
   },
   "contributes": {
     "commands": [

@@ -60,8 +60,8 @@
   "main": "./out/main",
   "icon": "resources/icons/git.png",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:git",
-    "watch": "bun run --cwd ../../.. task watch-extension:git",
+    "compile": "bun run --cwd .. build git",
+    "watch": "bun run --cwd .. dev git",
     "update-emoji": "bun ./build/update-emoji.mts",
     "test": "bun run --cwd ../../.. test-extension -l git"
   },

@@ -13,8 +13,8 @@
     "Other"
   ],
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:jake",
-    "watch": "bun run --cwd ../../.. task watch-extension:jake"
+    "compile": "bun run --cwd .. build jake",
+    "watch": "bun run --cwd .. dev jake"
   },
   "dependencies": {},
   "devDependencies": {
