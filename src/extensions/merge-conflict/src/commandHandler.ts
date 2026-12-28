@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import * as vscode from "vscode";
 import * as interfaces from "./interfaces";
+import { DocumentMergeConflict } from "./documentMergeConflict";
 import ContentProvider from "./contentProvider";
 
 interface IDocumentMergeConflictNavigationResults {
@@ -28,73 +29,82 @@ export default class CommandHandler implements vscode.Disposable {
     this.disposables.push(
       this.registerTextEditorCommand(
         "merge-conflict.accept.current",
-        this.acceptCurrent,
+        this.acceptCurrent.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.incoming",
-        this.acceptIncoming,
+        this.acceptIncoming.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.selection",
-        this.acceptSelection,
+        this.acceptSelection.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.both",
-        this.acceptBoth,
+        this.acceptBoth.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.all-current",
-        this.acceptAllCurrent,
-        this.acceptAllCurrentResources,
+        this.acceptAllCurrent.bind(this),
+        this.acceptAllCurrentResources.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.all-incoming",
-        this.acceptAllIncoming,
-        this.acceptAllIncomingResources,
+        this.acceptAllIncoming.bind(this),
+        this.acceptAllIncomingResources.bind(this),
       ),
       this.registerTextEditorCommand(
         "merge-conflict.accept.all-both",
-        this.acceptAllBoth,
+        this.acceptAllBoth.bind(this),
       ),
-      this.registerTextEditorCommand("merge-conflict.next", this.navigateNext),
+      this.registerTextEditorCommand(
+        "merge-conflict.next",
+        this.navigateNext.bind(this),
+      ),
       this.registerTextEditorCommand(
         "merge-conflict.previous",
-        this.navigatePrevious,
+        this.navigatePrevious.bind(this),
       ),
-      this.registerTextEditorCommand("merge-conflict.compare", this.compare),
+      this.registerTextEditorCommand(
+        "merge-conflict.compare",
+        this.compare.bind(this),
+      ),
     );
   }
 
   private registerTextEditorCommand(
     command: string,
-    cb: (editor: vscode.TextEditor, ...args: any[]) => Promise<void>,
+    cb: (editor: vscode.TextEditor, ...args: unknown[]) => Promise<void>,
     resourceCB?: (uris: vscode.Uri[]) => Promise<void>,
   ) {
-    return vscode.commands.registerCommand(command, (...args) => {
+    return vscode.commands.registerCommand(command, (...args: unknown[]) => {
       if (
         resourceCB &&
         args.length &&
-        args.every((arg) => arg && arg.resourceUri)
+        args.every(
+          (arg): arg is { resourceUri: vscode.Uri } =>
+            typeof arg === "object" &&
+            arg !== null &&
+            "resourceUri" in arg &&
+            arg.resourceUri instanceof vscode.Uri,
+        )
       ) {
-        return resourceCB.call(
-          this,
-          args.map((arg) => arg.resourceUri),
-        );
+        return resourceCB(args.map((arg) => arg.resourceUri));
       }
       const editor = vscode.window.activeTextEditor;
-      return editor && cb.call(this, editor, ...args);
+      return editor && cb(editor, ...args);
     });
   }
 
-  acceptCurrent(editor: vscode.TextEditor, ...args: any[]): Promise<void> {
+  acceptCurrent(editor: vscode.TextEditor, ...args: unknown[]): Promise<void> {
     return this.accept(interfaces.CommitType.Current, editor, ...args);
   }
 
-  acceptIncoming(editor: vscode.TextEditor, ...args: any[]): Promise<void> {
+  acceptIncoming(editor: vscode.TextEditor, ...args: unknown[]): Promise<void> {
     return this.accept(interfaces.CommitType.Incoming, editor, ...args);
   }
 
-  acceptBoth(editor: vscode.TextEditor, ...args: any[]): Promise<void> {
+  acceptBoth(editor: vscode.TextEditor, ...args: unknown[]): Promise<void> {
     return this.accept(interfaces.CommitType.Both, editor, ...args);
   }
 
@@ -118,10 +128,9 @@ export default class CommandHandler implements vscode.Disposable {
     return this.acceptAll(interfaces.CommitType.Both, editor);
   }
 
-  async compare(
-    editor: vscode.TextEditor,
-    conflict: interfaces.IDocumentMergeConflict | null,
-  ) {
+  async compare(editor: vscode.TextEditor, arg: unknown) {
+    let conflict: interfaces.IDocumentMergeConflict | null =
+      arg instanceof DocumentMergeConflict ? arg : null;
     // No conflict, command executed from command palette
     if (!conflict) {
       conflict = await this.findConflictContainingSelection(editor);
@@ -146,7 +155,7 @@ export default class CommandHandler implements vscode.Disposable {
     }
 
     const scheme = editor.document.uri.scheme;
-    let range = conflict.current.content;
+    const range = conflict.current.content;
     const leftRanges = conflicts.map((conflict) => [
       conflict.current.content,
       conflict.range,
@@ -161,7 +170,6 @@ export default class CommandHandler implements vscode.Disposable {
       query: JSON.stringify({ scheme, range: range, ranges: leftRanges }),
     });
 
-    range = conflict.incoming.content;
     const rightUri = leftUri.with({
       query: JSON.stringify({ scheme, ranges: rightRanges }),
     });
@@ -270,7 +278,9 @@ export default class CommandHandler implements vscode.Disposable {
   }
 
   dispose() {
-    this.disposables.forEach((disposable) => disposable.dispose());
+    for (const disposable of this.disposables) {
+      disposable.dispose();
+    }
     this.disposables = [];
   }
 
@@ -320,13 +330,13 @@ export default class CommandHandler implements vscode.Disposable {
   private async accept(
     type: interfaces.CommitType,
     editor: vscode.TextEditor,
-    ...args: any[]
+    ...args: unknown[]
   ): Promise<void> {
     let conflict: interfaces.IDocumentMergeConflict | null;
 
     // If launched with known context, take the conflict from that
     if (args[0] === "known-conflict") {
-      conflict = args[1];
+      conflict = args[1] instanceof DocumentMergeConflict ? args[1] : null;
     } else {
       // Attempt to find a conflict that matches the current cursor position
       conflict = await this.findConflictContainingSelection(editor);
@@ -452,7 +462,7 @@ export default class CommandHandler implements vscode.Disposable {
       };
     }
 
-    let predicate: (_conflict: any) => boolean;
+    let predicate: (conflict: interfaces.IDocumentMergeConflict) => boolean;
     let fallback: () => interfaces.IDocumentMergeConflict;
     let scanOrder: interfaces.IDocumentMergeConflict[];
 
@@ -465,7 +475,7 @@ export default class CommandHandler implements vscode.Disposable {
       fallback = () => conflicts[conflicts.length - 1];
       scanOrder = conflicts.slice().reverse();
     } else {
-      throw new Error(`Unsupported direction ${direction}`);
+      throw new Error(`Unsupported direction ${String(direction)}`);
     }
 
     for (const conflict of scanOrder) {

@@ -77,11 +77,11 @@ function updateImageSizeHTML(
 
   return locateFile(path.dirname(editor.document.fileName), src)
     .then(getImageSize)
-    .then((size: any) => {
+    .then((size) => {
       // since this action is asynchronous, we have to ensure that editor wasn't
       // changed and user didn't moved caret outside <img> node
       const img = getImageHTMLNode(editor, position);
-      if (img && getImageSrcHTML(img) === src) {
+      if (size && img && getImageSrcHTML(img) === src) {
         return updateHTMLTag(editor, img, size.width, size.height);
       }
       return [];
@@ -230,7 +230,7 @@ function getImageSrcCSS(
     urlValue = urlValue.item(0);
   }
 
-  return urlValue && urlValue.valueOf();
+  return urlValue?.valueOf();
 }
 
 /**

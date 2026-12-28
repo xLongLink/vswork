@@ -154,18 +154,18 @@ export class SymbolsTree {
 // --- tree data
 
 interface ActiveTreeDataProviderWrapper {
-  provider: Promise<vscode.TreeDataProvider<any>>;
+  provider: Promise<vscode.TreeDataProvider<unknown>>;
 }
 
-class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
-  provider?: Promise<vscode.TreeDataProvider<any>>;
+class TreeDataProviderDelegate implements vscode.TreeDataProvider<unknown> {
+  provider?: Promise<vscode.TreeDataProvider<unknown>>;
 
   private _sessionDispoables?: vscode.Disposable;
-  private _onDidChange = new vscode.EventEmitter<any>();
+  private _onDidChange = new vscode.EventEmitter<unknown>();
 
   readonly onDidChangeTreeData = this._onDidChange.event;
 
-  update(provider: Promise<vscode.TreeDataProvider<any>>) {
+  update(provider: Promise<vscode.TreeDataProvider<unknown>>) {
     this._sessionDispoables?.dispose();
     this._sessionDispoables = undefined;
 
@@ -176,9 +176,8 @@ class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
     provider
       .then((value) => {
         if (this.provider === provider && value.onDidChangeTreeData) {
-          this._sessionDispoables = value.onDidChangeTreeData(
-            this._onDidChange.fire,
-            this._onDidChange,
+          this._sessionDispoables = value.onDidChangeTreeData((event) =>
+            this._onDidChange.fire(event),
           );
         }
       })

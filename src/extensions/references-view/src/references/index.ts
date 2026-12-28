@@ -38,8 +38,13 @@ export function register(
       findLocations("Implementations", "vscode.executeImplementationProvider"),
     ),
     // --- legacy name
-    vscode.commands.registerCommand("references-view.find", (...args: any[]) =>
-      vscode.commands.executeCommand("references-view.findReferences", ...args),
+    vscode.commands.registerCommand(
+      "references-view.find",
+      (...args: unknown[]) =>
+        vscode.commands.executeCommand(
+          "references-view.findReferences",
+          ...args,
+        ),
     ),
     vscode.commands.registerCommand(
       "references-view.removeReferenceItem",
@@ -89,12 +94,14 @@ export function register(
     vscode.workspace.onDidChangeConfiguration(updateShowReferences),
   );
   context.subscriptions.push({
-    dispose: () => showReferencesDisposable?.dispose(),
+    dispose: () => {
+      showReferencesDisposable?.dispose();
+    },
   });
   updateShowReferences();
 }
 
-const copyAllCommand = async (item: ReferenceItem | FileItem | unknown) => {
+const copyAllCommand = async (item: unknown) => {
   if (item instanceof ReferenceItem) {
     await copyCommand(item.file.model);
   } else if (item instanceof FileItem) {
@@ -102,7 +109,7 @@ const copyAllCommand = async (item: ReferenceItem | FileItem | unknown) => {
   }
 };
 
-function removeReferenceItem(item: FileItem | ReferenceItem | unknown) {
+function removeReferenceItem(item: unknown) {
   if (item instanceof FileItem) {
     item.remove();
   } else if (item instanceof ReferenceItem) {
@@ -110,9 +117,7 @@ function removeReferenceItem(item: FileItem | ReferenceItem | unknown) {
   }
 }
 
-async function copyCommand(
-  item: ReferencesModel | ReferenceItem | FileItem | unknown,
-) {
+async function copyCommand(item: unknown) {
   let val: string | undefined;
   if (item instanceof ReferencesModel) {
     val = await item.asCopyText();
@@ -126,12 +131,12 @@ async function copyCommand(
   }
 }
 
-async function copyPathCommand(item: FileItem | unknown) {
+async function copyPathCommand(item: unknown) {
   if (item instanceof FileItem) {
     if (item.uri.scheme === "file") {
-      vscode.env.clipboard.writeText(item.uri.fsPath);
+      await vscode.env.clipboard.writeText(item.uri.fsPath);
     } else {
-      vscode.env.clipboard.writeText(item.uri.toString(true));
+      await vscode.env.clipboard.writeText(item.uri.toString(true));
     }
   }
 }

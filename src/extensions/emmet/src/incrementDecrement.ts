@@ -54,7 +54,7 @@ export function update(numString: string, delta: number): string {
     // padded number: preserve padding
     output = output.replace(
       /^(-?)(\d+)/,
-      (_, minus, prefix) =>
+      (_, minus: string, prefix: string) =>
         minus +
         "0".repeat(Math.max(0, padded[1].length - prefix.length)) +
         prefix,

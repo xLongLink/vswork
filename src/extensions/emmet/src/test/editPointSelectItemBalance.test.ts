@@ -57,7 +57,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
 </html>
 `;
 
-  test("Emmet Next/Prev Edit point in html file", function (): any {
+  test("Emmet Next/Prev Edit point in html file", function () {
     return withRandomFileEditor(htmlContents, ".html", (editor, _) => {
       editor.selections = [new Selection(1, 5, 1, 5)];
 
@@ -86,7 +86,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Select Next/Prev Item in html file", function (): any {
+  test("Emmet Select Next/Prev Item in html file", function () {
     return withRandomFileEditor(htmlContents, ".html", (editor, _) => {
       editor.selections = [new Selection(2, 2, 2, 2)];
 
@@ -121,7 +121,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Select Next/Prev item at boundary", function (): any {
+  test("Emmet Select Next/Prev item at boundary", function () {
     return withRandomFileEditor(htmlContents, ".html", (editor, _) => {
       editor.selections = [new Selection(4, 1, 4, 1)];
 
@@ -137,7 +137,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Next/Prev Item in html template", function (): any {
+  test("Emmet Next/Prev Item in html template", function () {
     const templateContents = `
 <script type="text/template">
 	<div class="header">
@@ -174,7 +174,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Select Next/Prev Item in css file", function (): any {
+  test("Emmet Select Next/Prev Item in css file", function () {
     return withRandomFileEditor(cssContents, ".css", (editor, _) => {
       editor.selections = [new Selection(0, 0, 0, 0)];
 
@@ -205,7 +205,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Select Next/Prev Item in scss file with nested rules", function (): any {
+  test("Emmet Select Next/Prev Item in scss file with nested rules", function () {
     return withRandomFileEditor(scssContents, ".scss", (editor, _) => {
       editor.selections = [new Selection(0, 0, 0, 0)];
 
@@ -236,7 +236,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Balance Out in html file", function (): any {
+  test("Emmet Balance Out in html file", function () {
     return withRandomFileEditor(htmlContents, "html", (editor, _) => {
       editor.selections = [new Selection(14, 6, 14, 10)];
       const expectedBalanceOutRanges: [number, number, number, number][] = [
@@ -276,7 +276,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Balance In using the same stack as Balance out in html file", function (): any {
+  test("Emmet Balance In using the same stack as Balance out in html file", function () {
     return withRandomFileEditor(htmlContents, "html", (editor, _) => {
       editor.selections = [new Selection(15, 6, 15, 10)];
       const expectedBalanceOutRanges: [number, number, number, number][] = [
@@ -308,7 +308,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Balance In when selection doesnt span entire node or its inner contents", function (): any {
+  test("Emmet Balance In when selection doesnt span entire node or its inner contents", function () {
     return withRandomFileEditor(htmlContents, "html", (editor, _) => {
       editor.selection = new Selection(13, 7, 13, 10); // Inside the open tag of <ul class="nav main">
       balanceIn();
@@ -326,7 +326,7 @@ suite("Tests for Next/Previous Select/Edit point and Balance actions", () => {
     });
   });
 
-  test("Emmet Balance In/Out in html template", function (): any {
+  test("Emmet Balance In/Out in html template", function () {
     const htmlTemplate = `
 <script type="text/html">
 <div class="header">

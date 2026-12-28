@@ -15,9 +15,11 @@ import {
   Stylesheet as FlatStylesheet,
 } from "EmmetFlatNode";
 import { DocumentStreamReader } from "./bufferStream";
-import * as EmmetHelper from "@vscode/emmet-helper";
+import type * as EmmetHelper from "@vscode/emmet-helper";
 import { TextDocument as LSTextDocument } from "vscode-languageserver-textdocument";
 import { getRootNode } from "./parseDocument";
+
+declare function require(id: "@vscode/emmet-helper"): typeof EmmetHelper;
 
 let _emmetHelper: typeof EmmetHelper;
 let _currentExtensionsPath: string[] | undefined;
@@ -56,9 +58,11 @@ export function updateEmmetExtensionsPath(forceRefresh: boolean = false) {
     const fileSystem = vscode.workspace.fs;
     helper
       .updateExtensionsPath(extensionsPath, fileSystem, rootPaths, _homeDir)
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (Array.isArray(extensionsPath) && extensionsPath.length) {
-          vscode.window.showErrorMessage(err.message);
+          vscode.window.showErrorMessage(
+            err instanceof Error ? err.message : String(err),
+          );
         }
       });
   }
@@ -885,15 +889,21 @@ export function sameNodes(
 
 export function getEmmetConfiguration(syntax: string) {
   const emmetConfig = vscode.workspace.getConfiguration("emmet");
-  const syntaxProfiles = Object.assign({}, emmetConfig.syntaxProfiles || {});
-  const preferences = Object.assign({}, emmetConfig.preferences || {});
+  const syntaxProfiles = {
+    ...emmetConfig.get<Record<string, Record<string, unknown> | string>>(
+      "syntaxProfiles",
+    ),
+  };
+  const preferences = {
+    ...emmetConfig.get<Record<string, unknown>>("preferences"),
+  };
   // jsx, xml and xsl syntaxes need to have self closing tags unless otherwise configured by user
   if (syntax === "jsx" || syntax === "xml" || syntax === "xsl") {
     syntaxProfiles[syntax] = syntaxProfiles[syntax] || {};
     if (
       typeof syntaxProfiles[syntax] === "object" &&
-      !syntaxProfiles[syntax].hasOwnProperty("self_closing_tag") && // Old Emmet format
-      !syntaxProfiles[syntax].hasOwnProperty("selfClosingStyle") // Emmet 2.0 format
+      !Object.hasOwn(syntaxProfiles[syntax], "self_closing_tag") && // Old Emmet format
+      !Object.hasOwn(syntaxProfiles[syntax], "selfClosingStyle") // Emmet 2.0 format
     ) {
       syntaxProfiles[syntax] = {
         ...syntaxProfiles[syntax],
@@ -904,13 +914,13 @@ export function getEmmetConfiguration(syntax: string) {
 
   return {
     preferences,
-    showExpandedAbbreviation: emmetConfig.showExpandedAbbreviation,
-    showAbbreviationSuggestions: emmetConfig.showAbbreviationSuggestions,
+    showExpandedAbbreviation: emmetConfig.get("showExpandedAbbreviation"),
+    showAbbreviationSuggestions: emmetConfig.get("showAbbreviationSuggestions"),
     syntaxProfiles,
-    variables: emmetConfig.variables,
-    excludeLanguages: emmetConfig.excludeLanguages,
-    showSuggestionsAsSnippets: emmetConfig.showSuggestionsAsSnippets,
-  };
+    variables: emmetConfig.get("variables"),
+    excludeLanguages: emmetConfig.get("excludeLanguages"),
+    showSuggestionsAsSnippets: emmetConfig.get("showSuggestionsAsSnippets"),
+  } satisfies EmmetHelper.VSCodeEmmetConfig;
 }
 
 /**
@@ -919,13 +929,11 @@ export function getEmmetConfiguration(syntax: string) {
  */
 export function iterateCSSToken(
   token: FlatCssToken,
-  fn: (x: any) => any,
+  fn: (token: FlatCssToken) => boolean,
 ): boolean {
   for (let i = 0, il = token.size; i < il; i++) {
-    if (
-      fn(token.item(i)) === false ||
-      iterateCSSToken(token.item(i), fn) === false
-    ) {
+    const child = token.item(i);
+    if (child && (!fn(child) || !iterateCSSToken(child, fn))) {
       return false;
     }
   }
@@ -1031,7 +1039,7 @@ export function isStyleAttribute(
   );
 }
 
-export function isNumber(obj: any): obj is number {
+export function isNumber(obj: unknown): obj is number {
   return typeof obj === "number";
 }
 

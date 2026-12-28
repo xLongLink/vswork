@@ -30,7 +30,7 @@ suite("Tests for partial parse of Stylesheets", () => {
     );
   }
 
-  test("Ignore block comment inside rule", function (): any {
+  test("Ignore block comment inside rule", function () {
     const cssContents = `
 p {
 	margin: p ;
@@ -63,7 +63,7 @@ p {
     });
   });
 
-  test("Ignore commented braces", function (): any {
+  test("Ignore commented braces", function () {
     const sassContents = `
 .foo
 // .foo { brs
@@ -89,7 +89,7 @@ dn	{
     });
   });
 
-  test("Block comment between selector and open brace", function (): any {
+  test("Block comment between selector and open brace", function () {
     const cssContents = `
 p
 /* First line
@@ -127,7 +127,7 @@ comment */
     });
   });
 
-  test("Nested and consecutive rulesets with errors", function (): any {
+  test("Nested and consecutive rulesets with errors", function () {
     const sassContents = `
 .foo{
 	a
@@ -162,7 +162,7 @@ comment */
     });
   });
 
-  test("One liner sass", function (): any {
+  test("One liner sass", function () {
     const sassContents = `
 .foo{dn}.bar{.boo{dn}dn}.comd{/*{dn*/p{div{dn}} }.foo{.other{dn}} dn
 `;
@@ -194,7 +194,7 @@ comment */
     });
   });
 
-  test("Variables and interpolation", function (): any {
+  test("Variables and interpolation", function () {
     const sassContents = `
 p.#{dn} {
 	p.3
@@ -229,7 +229,7 @@ p.#{dn} {
     });
   });
 
-  test("Comments in sass", function (): any {
+  test("Comments in sass", function () {
     const sassContents = `
 .foo{
 	/* p // p */ brs6-2p

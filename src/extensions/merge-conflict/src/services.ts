@@ -14,7 +14,12 @@ import TelemetryReporter from "@vscode/extension-telemetry";
 const ConfigurationSectionName = "merge-conflict";
 
 export default class ServiceWrapper implements vscode.Disposable {
-  private services: vscode.Disposable[] = [];
+  private services: (vscode.Disposable & {
+    begin?(configuration: interfaces.IExtensionConfiguration): void;
+    configurationUpdated?(
+      configuration: interfaces.IExtensionConfiguration,
+    ): void;
+  })[] = [];
   private telemetryReporter: TelemetryReporter;
 
   constructor(private context: vscode.ExtensionContext) {
@@ -35,21 +40,15 @@ export default class ServiceWrapper implements vscode.Disposable {
       new Decorator(this.context, documentTracker),
     );
 
-    this.services.forEach((service: any) => {
-      if (service.begin && service.begin instanceof Function) {
-        service.begin(configuration);
-      }
-    });
+    for (const service of this.services) {
+      service.begin?.(configuration);
+    }
 
     vscode.workspace.onDidChangeConfiguration(() => {
-      this.services.forEach((service: any) => {
-        if (
-          service.configurationUpdated &&
-          service.configurationUpdated instanceof Function
-        ) {
-          service.configurationUpdated(this.createExtensionConfiguration());
-        }
-      });
+      const updated = this.createExtensionConfiguration();
+      for (const service of this.services) {
+        service.configurationUpdated?.(updated);
+      }
     });
   }
 
@@ -74,7 +73,9 @@ export default class ServiceWrapper implements vscode.Disposable {
   }
 
   dispose() {
-    this.services.forEach((disposable) => disposable.dispose());
+    for (const service of this.services) {
+      service.dispose();
+    }
     this.services = [];
   }
 }

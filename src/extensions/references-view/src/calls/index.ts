@@ -30,10 +30,7 @@ export function register(
     }
   }
 
-  function setCallsDirection(
-    value: CallsDirection,
-    anchor: CallItem | unknown,
-  ) {
+  function setCallsDirection(value: CallsDirection, anchor: unknown) {
     direction.value = value;
 
     let newInput: CallsTreeInput | undefined;
@@ -58,13 +55,11 @@ export function register(
     ),
     vscode.commands.registerCommand(
       "references-view.showOutgoingCalls",
-      (item: CallItem | unknown) =>
-        setCallsDirection(CallsDirection.Outgoing, item),
+      (item: unknown) => setCallsDirection(CallsDirection.Outgoing, item),
     ),
     vscode.commands.registerCommand(
       "references-view.showIncomingCalls",
-      (item: CallItem | unknown) =>
-        setCallsDirection(CallsDirection.Incoming, item),
+      (item: unknown) => setCallsDirection(CallsDirection.Incoming, item),
     ),
     vscode.commands.registerCommand(
       "references-view.removeCallItem",
@@ -73,7 +68,7 @@ export function register(
   );
 }
 
-function removeCallItem(item: CallItem | unknown): void {
+function removeCallItem(item: unknown): void {
   if (item instanceof CallItem) {
     item.remove();
   }

@@ -104,7 +104,7 @@ function findEditPoint(
         )
       : lineContent.lastIndexOf("><");
 
-  let winner = -1;
+  let winner: number;
 
   if (emptyAttrIndex > -1 && emptyTagIndex > -1) {
     winner =

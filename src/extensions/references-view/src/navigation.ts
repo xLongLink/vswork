@@ -35,7 +35,7 @@ export class Navigation {
     this._ctxCanNavigate.set(Boolean(this._delegate)).catch(console.error);
   }
 
-  private _anchor(): undefined | unknown {
+  private _anchor(): unknown {
     if (!this._delegate) {
       return undefined;
     }

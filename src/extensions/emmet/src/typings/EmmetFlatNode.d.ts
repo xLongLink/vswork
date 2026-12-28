@@ -24,7 +24,8 @@ declare module 'EmmetFlatNode' {
 
 	export interface CssToken extends Token {
 		size: number;
-		item(number: number): any;
+		item(index: number): CssToken | undefined;
+		valueOf(): string;
 		type: string;
 	}
 

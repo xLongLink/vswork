@@ -113,6 +113,7 @@ export class ReferencesModel
   }
 
   private static _compareLocations(
+    this: void,
     a: vscode.Location | vscode.LocationLink,
     b: vscode.Location | vscode.LocationLink,
   ): number {
@@ -200,10 +201,7 @@ export class ReferencesModel
 
     // (3) pick the file with the longest common prefix
     let best = 0;
-    const bestValue = ReferencesModel._prefixLen(
-      this.items[best].toString(),
-      uri.toString(),
-    );
+    const bestValue = 0;
 
     for (let i = 1; i < this.items.length; i++) {
       const value = ReferencesModel._prefixLen(
@@ -371,7 +369,7 @@ class ReferencesTreeDataProvider implements vscode.TreeDataProvider<
     }
   }
 
-  async getChildren(element?: FileItem | ReferenceItem) {
+  getChildren(element?: FileItem | ReferenceItem) {
     if (!element) {
       return this._model.items;
     }
