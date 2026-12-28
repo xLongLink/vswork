@@ -53,7 +53,9 @@ suite("GitHub Enterprise storage migration", () => {
     disposables
       .splice(0)
       .reverse()
-      .forEach((disposable) => disposable.dispose());
+      .forEach((disposable) => {
+        disposable.dispose();
+      });
     sinon.restore();
   });
 
@@ -68,7 +70,7 @@ suite("GitHub Enterprise storage migration", () => {
         await Promise.all(
           (await secrets.keys())
             .sort()
-            .map(async (key) => [key, await secrets.get(key)]),
+            .map(async (key) => [key, await secrets.get(key)] as const),
         ),
       ),
       state: Object.fromEntries(

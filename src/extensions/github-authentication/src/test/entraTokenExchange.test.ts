@@ -51,7 +51,7 @@ function jsonResponse(
     ok: status >= 200 && status < 300,
     status,
     statusText: `HTTP ${status}`,
-    json: async () => body,
+    json: () => Promise.resolve(body),
   };
 }
 
@@ -146,7 +146,7 @@ suite("EntraTokenExchange", () => {
     );
 
     const microsoft: IMicrosoftAuthentication = {
-      getToken: async (request) => {
+      getToken: (request) => {
         acquisitions.push({
           silent: request.silent === true,
           forceNewSession:
@@ -154,69 +154,85 @@ suite("EntraTokenExchange", () => {
           accountId: request.account?.id,
         });
         if (overrides.microsoftError) {
-          throw overrides.microsoftError;
+          return Promise.reject(overrides.microsoftError);
         }
         const token = overrides.microsoftToken
           ? overrides.microsoftToken(acquisitions.length - 1)
           : `entra-${acquisitions.length}`;
-        return token ? { token, account: MICROSOFT_ACCOUNT } : undefined;
+        return Promise.resolve(
+          token ? { token, account: MICROSOFT_ACCOUNT } : undefined,
+        );
       },
-      getAccounts: async () => [MICROSOFT_ACCOUNT],
+      getAccounts: () => Promise.resolve([MICROSOFT_ACCOUNT]),
     };
 
     const http: IHttpClient = {
-      send: async (request) => {
+      send: (request) => {
         if (request.method === "DELETE") {
-          revocations.push(
-            `${request.url} ${request.headers.Authorization} ${JSON.parse(request.body!).access_token}`,
+          assert.ok(request.body);
+          const payload: unknown = JSON.parse(request.body);
+          assert.ok(
+            payload &&
+              typeof payload === "object" &&
+              "access_token" in payload &&
+              typeof payload.access_token === "string",
           );
-          return jsonResponse(null, 204);
+          revocations.push(
+            `${request.url} ${request.headers.Authorization} ${payload.access_token}`,
+          );
+          return Promise.resolve(jsonResponse(null, 204));
         }
         if (request.method === "GET") {
           lookups.push(request.headers.Authorization);
           if (overrides.userInfoError) {
-            throw overrides.userInfoError;
+            return Promise.reject(overrides.userInfoError);
           }
           // Answered exactly as GitHub answers it, so the real parsing runs.
-          return jsonResponse(
-            overrides.userInfo?.(lookups.length - 1) ?? {
-              id: 42,
-              login: "mona_contoso",
-              name: "Mona Lisa",
-            },
+          return Promise.resolve(
+            jsonResponse(
+              overrides.userInfo?.(lookups.length - 1) ?? {
+                id: 42,
+                login: "mona_contoso",
+                name: "Mona Lisa",
+              },
+            ),
           );
         }
         requests.push(request);
         if (overrides.requestError) {
-          throw overrides.requestError;
+          return Promise.reject(overrides.requestError);
         }
         if (overrides.respond) {
-          return overrides.respond(requests.length - 1);
+          return Promise.resolve(overrides.respond(requests.length - 1));
         }
         // The discovery exchange is the one that only asks for `read:user`.
         const requestedScope = formOf(request).scope;
         if (requestedScope === undefined) {
           // Nothing was asked for, so GitHub decides, and answers with its own comma
           // separated list rather than the spaces RFC 6749 asks for.
-          return jsonResponse(
-            success("gho_granted", "read:user,user:email,repo"),
+          return Promise.resolve(
+            jsonResponse(success("gho_granted", "read:user,user:email,repo")),
           );
         }
-        return jsonResponse(
-          requestedScope === "read:user"
-            ? success("gho_discovery", "read:user")
-            : success("gho_granted", requestedScope),
+        return Promise.resolve(
+          jsonResponse(
+            requestedScope === "read:user"
+              ? success("gho_discovery", "read:user")
+              : success("gho_granted", requestedScope),
+          ),
         );
       },
     };
 
     const confirmation: IConfirmationDialog = {
-      show: async (message, ...actions) => {
+      show: (message, ...actions) => {
         confirmations.push(message);
         offered.push(actions);
         const action =
           overrides.choose?.(confirmations.length - 1) ?? Action.SignIn;
-        return action === Action.Cancel ? undefined : actions[action];
+        return Promise.resolve(
+          action === Action.Cancel ? undefined : actions[action],
+        );
       },
     };
 

@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import Logger from "./logger";
+import { parseStringArray } from "./common/storage";
 import {
   Event,
   EventEmitter,
@@ -23,7 +24,7 @@ export class BetterTokenStorage<T> {
   private _operationInProgress = false;
   // the current state. Don't use this directly and call getTokens() so that you ensure you
   // have awaited for all operations.
-  private _tokensPromise: Promise<Map<string, T>> = Promise.resolve(new Map());
+  private _tokensPromise: Promise<Map<string, T>>;
 
   // The vscode SecretStorage instance for this extension.
   private readonly _secretStorage: SecretStorage;
@@ -42,62 +43,43 @@ export class BetterTokenStorage<T> {
   constructor(
     private keylistKey: string,
     context: ExtensionContext,
+    private readonly parseSecret: (secret: string) => T,
   ) {
     this._secretStorage = context.secrets;
     context.subscriptions.push(
       context.secrets.onDidChange((e) => this.handleSecretChange(e)),
     );
-    this.initialize();
+    this._tokensPromise = this.initialize();
   }
 
-  private initialize(): void {
-    this._operationInProgress = true;
-    this._tokensPromise = new Promise((resolve, _) => {
-      this._secretStorage.get(this.keylistKey).then(
-        (keyListStr) => {
-          if (!keyListStr) {
-            resolve(new Map());
-            return;
-          }
-
-          const keyList: Array<string> = JSON.parse(keyListStr);
-          // Gather promises that contain key value pairs our of secret storage
-          const promises = keyList.map(
-            (key) =>
-              new Promise<{ key: string; value: string | undefined }>(
-                (res, rej) => {
-                  this._secretStorage.get(key).then((value) => {
-                    res({ key, value });
-                  }, rej);
-                },
-              ),
-          );
-          Promise.allSettled(promises)
-            .then((results) => {
-              const tokens = new Map<string, T>();
-              results.forEach((p) => {
-                if (p.status === "fulfilled" && p.value.value) {
-                  const secret = this.parseSecret(p.value.value);
-                  tokens.set(p.value.key, secret);
-                } else if (p.status === "rejected") {
-                  Logger.error(p.reason);
-                } else {
-                  Logger.error("Key was not found in SecretStorage.");
-                }
-              });
-              resolve(tokens);
-            })
-            .catch(() =>
-              console.error("microsoft-authentication: initialize failed"),
-            );
-        },
-        (err) => {
-          Logger.error(err);
-          resolve(new Map());
-        },
-      );
-    });
-    this._operationInProgress = false;
+  private async initialize(): Promise<Map<string, T>> {
+    const tokens = new Map<string, T>();
+    let keyList: string | undefined;
+    try {
+      keyList = await this._secretStorage.get(this.keylistKey);
+    } catch (err) {
+      Logger.error(String(err));
+      return tokens;
+    }
+    if (!keyList) {
+      return tokens;
+    }
+    const results = await Promise.allSettled(
+      parseStringArray(keyList).map(async (key) => ({
+        key,
+        value: await this._secretStorage.get(key),
+      })),
+    );
+    for (const result of results) {
+      if (result.status === "rejected") {
+        Logger.error(String(result.reason));
+      } else if (result.value.value) {
+        tokens.set(result.value.key, this.parseSecret(result.value.value));
+      } else {
+        Logger.error("Key was not found in SecretStorage.");
+      }
+    }
+    return tokens;
   }
 
   async get(key: string): Promise<T | undefined> {
@@ -135,7 +117,7 @@ export class BetterTokenStorage<T> {
         .then((results) => {
           results.forEach((r) => {
             if (r.status === "rejected") {
-              Logger.error(r.reason);
+              Logger.error(String(r.reason));
             }
           });
           resolve(tokens);
@@ -161,7 +143,7 @@ export class BetterTokenStorage<T> {
         .then((results) => {
           results.forEach((r) => {
             if (r.status === "rejected") {
-              Logger.error(r.reason);
+              Logger.error(String(r.reason));
             }
           });
           resolve(tokens);
@@ -190,10 +172,6 @@ export class BetterTokenStorage<T> {
 
     const keyListStr = JSON.stringify(keyList);
     await this._secretStorage.store(this.keylistKey, keyListStr);
-  }
-
-  protected parseSecret(secret: string): T {
-    return JSON.parse(secret);
   }
 
   protected serializeSecret(secret: T): string {
@@ -250,7 +228,13 @@ export class BetterTokenStorage<T> {
               return tokens;
             }
 
-            const storageSecret = this.parseSecret(storageSecretStr);
+            let storageSecret: T;
+            try {
+              storageSecret = this.parseSecret(storageSecretStr);
+            } catch {
+              // SecretStorage also reports changes to unrelated keys.
+              return tokens;
+            }
             const cachedSecret = tokens.get(key);
 
             if (!cachedSecret) {
@@ -281,7 +265,7 @@ export class BetterTokenStorage<T> {
             return tokens;
           },
           (err) => {
-            Logger.error(err);
+            Logger.error(String(err));
             return tokens;
           },
         )

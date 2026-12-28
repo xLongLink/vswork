@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { AccountInfo } from "@azure/msal-node";
+import { parseStringArray } from "../common/storage";
 import {
   SecretStorage,
   LogOutputChannel,
   Disposable,
   EventEmitter,
-  Memento,
   Event,
 } from "vscode";
 import {
@@ -392,7 +392,7 @@ class PublicClientApplicationsSecretStorage
     if (!value) {
       return undefined;
     }
-    return JSON.parse(value);
+    return parseStringArray(value);
   }
 
   /**
@@ -407,10 +407,19 @@ class PublicClientApplicationsSecretStorage
       return undefined;
     }
     const result: { clientId: string; authority: string }[] = [];
-    for (const stringifiedObj of JSON.parse(value)) {
-      const obj = JSON.parse(stringifiedObj);
-      if (obj.clientId && obj.authority) {
-        result.push(obj);
+    for (const stringifiedObj of parseStringArray(value)) {
+      const obj: unknown = JSON.parse(stringifiedObj);
+      if (
+        obj &&
+        typeof obj === "object" &&
+        "clientId" in obj &&
+        typeof obj.clientId === "string" &&
+        obj.clientId &&
+        "authority" in obj &&
+        typeof obj.authority === "string" &&
+        obj.authority
+      ) {
+        result.push({ clientId: obj.clientId, authority: obj.authority });
       }
     }
     return result;

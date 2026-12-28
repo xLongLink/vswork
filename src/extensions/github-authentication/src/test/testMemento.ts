@@ -23,14 +23,15 @@ export class TestMemento implements vscode.Memento {
     return (this._values.get(key) as T) ?? (defaultValue as T);
   }
 
-  async update(key: string, value: unknown): Promise<void> {
+  update(key: string, value: unknown): Promise<void> {
     if (this.updateError) {
-      throw this.updateError;
+      return Promise.reject(this.updateError);
     }
     if (value === undefined) {
       this._values.delete(key);
     } else {
       this._values.set(key, value);
     }
+    return Promise.resolve();
   }
 }

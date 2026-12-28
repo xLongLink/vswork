@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AuthError, ClientAuthError } from "@azure/msal-node";
+import { AuthError } from "@azure/msal-node";
 import TelemetryReporter, {
   TelemetryEventProperties,
 } from "@vscode/extension-telemetry";

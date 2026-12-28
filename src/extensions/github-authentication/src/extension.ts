@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { errorMessage } from "./common/errors";
 import * as vscode from "vscode";
 import { GitHubSessionEngine, UriEventHandler } from "./github";
 import { GitHubEnterpriseAuthenticationProvider } from "./githubEnterprise";
@@ -48,7 +49,7 @@ export async function activate(context: vscode.ExtensionContext) {
       uris = getEnterpriseUris(configuration, vscode.workspace.isTrusted);
     } catch (error) {
       const safeMessage = getSafeNotificationMessage(
-        error.message,
+        errorMessage(error),
         vscode.l10n.t("Invalid GitHub Enterprise instance URI."),
       );
       await githubEnterpriseAuthProvider.update([], { error: safeMessage });

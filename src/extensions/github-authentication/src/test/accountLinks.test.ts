@@ -633,7 +633,7 @@ suite("AccountLinks", () => {
       {
         settled: settled.map((result) =>
           result.status === "rejected"
-            ? `rejected: ${result.reason.message}`
+            ? `rejected: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`
             : result.status,
         ),
         linked: await linkedAccounts(links),

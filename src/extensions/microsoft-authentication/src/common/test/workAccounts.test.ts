@@ -96,15 +96,26 @@ suite("acquireTokensSilently", () => {
   test("asks for every account at once and separates the ones that need the user", async () => {
     const requests: SilentFlowRequest[] = [];
     const client = {
-      getAllAccounts: async () => [],
-      acquireTokenSilent: async (request: SilentFlowRequest) => {
+      getAllAccounts: () => Promise.resolve([]),
+      acquireTokenSilent: (request: SilentFlowRequest) => {
         requests.push(request);
         if (request.account.localAccountId === "blocked") {
-          throw new Error("interaction_required");
+          return Promise.reject(new Error("interaction_required"));
         }
-        return {
+        return Promise.resolve<AuthenticationResult>({
+          authority: request.authority ?? "",
+          uniqueId: request.account.localAccountId,
+          tenantId: request.account.tenantId,
+          scopes: request.scopes,
+          account: request.account,
+          idToken: "",
+          idTokenClaims: {},
           accessToken: `token-${request.account.localAccountId}`,
-        } as AuthenticationResult;
+          fromCache: true,
+          expiresOn: null,
+          tokenType: "Bearer",
+          correlationId: "",
+        });
       },
     };
 
@@ -125,7 +136,10 @@ suite("acquireTokensSilently", () => {
           scopes: request.scopes,
         })),
         tokens: results.map((result) => result.accessToken),
-        failures: failures.map((failure) => (failure as Error).message),
+        failures: failures.map((failure) => {
+          assert.ok(failure instanceof Error);
+          return failure.message;
+        }),
       },
       {
         requests: [

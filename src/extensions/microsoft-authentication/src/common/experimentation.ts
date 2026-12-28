@@ -16,7 +16,16 @@ export async function createExperimentationService(
   isPreRelease: boolean,
 ): Promise<IExperimentationService> {
   const id = context.extension.id;
-  const version = context.extension.packageJSON.version;
+  const manifest: unknown = context.extension.packageJSON;
+  if (
+    !manifest ||
+    typeof manifest !== "object" ||
+    !("version" in manifest) ||
+    typeof manifest.version !== "string"
+  ) {
+    throw new Error("Missing extension version");
+  }
+  const version = manifest.version;
 
   const service = getExperimentationService(
     id,

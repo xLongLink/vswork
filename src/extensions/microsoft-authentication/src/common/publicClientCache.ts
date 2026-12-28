@@ -10,7 +10,7 @@ import type {
   SilentFlowRequest,
   DeviceCodeRequest,
 } from "@azure/msal-node";
-import type { Disposable, Event } from "vscode";
+import type { Event } from "vscode";
 
 export interface ICachedPublicClientApplication {
   onDidAccountsChange: Event<{

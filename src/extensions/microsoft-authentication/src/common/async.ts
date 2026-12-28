@@ -29,17 +29,16 @@ export class SequencerByKey<TKey> {
 }
 
 export class IntervalTimer extends Disposable {
-  private _token: any;
+  private _token: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
     super(() => this.cancel());
-    this._token = -1;
   }
 
   cancel(): void {
-    if (this._token !== -1) {
+    if (this._token !== undefined) {
       clearInterval(this._token);
-      this._token = -1;
+      this._token = undefined;
     }
   }
 
@@ -64,7 +63,9 @@ function raceCancellationError<T>(
       ref.dispose();
       reject(new CancellationError());
     });
-    promise.then(resolve, reject).finally(() => ref.dispose());
+    promise.then(resolve, reject).finally(() => {
+      ref.dispose();
+    });
   });
 }
 
@@ -105,7 +106,7 @@ function once<T>(event: Event<T>): Event<T> {
           didFire = true;
         }
 
-        return listener.call(thisArgs, e);
+        listener.call(thisArgs, e);
       },
       null,
       disposables,
@@ -144,7 +145,7 @@ export class DeferredPromise<T> {
   private completeCallback!: ValueCallback<T>;
   private errorCallback!: (err: unknown) => void;
   private outcome?:
-    | { outcome: DeferredOutcome.Rejected; value: any }
+    | { outcome: DeferredOutcome.Rejected; value: unknown }
     | { outcome: DeferredOutcome.Resolved; value: T };
 
   public get isRejected() {

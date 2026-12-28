@@ -4,9 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from "vscode";
-import { NETWORK_ERROR } from "./errors";
+import { errorMessage, NETWORK_ERROR } from "./errors";
 import { IHttpClient, IHttpResponse } from "./http";
 import { Log } from "./logger";
+import { isRecord } from "./utils";
 
 /**
  * The GitHub identity an access token belongs to, as reported by `GET /user`.
@@ -43,41 +44,45 @@ export async function fetchUserInfo(
       },
     });
   } catch (ex) {
-    logger.error(ex.message);
-    throw new Error(NETWORK_ERROR);
+    logger.error(errorMessage(ex));
+    throw new Error(NETWORK_ERROR, { cause: ex });
   }
 
   if (result.ok) {
     try {
-      const json = (await result.json()) as {
-        id: number;
-        login: string;
-        avatar_url?: string;
-      };
+      const json = await result.json();
+      if (
+        !isRecord(json) ||
+        (typeof json.id !== "number" && typeof json.id !== "string") ||
+        typeof json.login !== "string"
+      ) {
+        throw new Error("Invalid GitHub account response");
+      }
       logger.info("Got account info!");
       return {
         id: `${json.id}`,
         accountName: json.login,
-        avatarUrl: json.avatar_url,
+        avatarUrl:
+          typeof json.avatar_url === "string" ? json.avatar_url : undefined,
       };
     } catch (e) {
       logger.error(
-        `Unexpected error parsing response from GitHub: ${e.message ?? e}`,
+        `Unexpected error parsing response from GitHub: ${errorMessage(e)}`,
       );
       throw e;
     }
   }
 
   // either display the response message or the http status text
-  let errorMessage = result.statusText;
+  let message = result.statusText;
   try {
-    const json = (await result.json()) as { message?: string };
-    if (json.message) {
-      errorMessage = json.message;
+    const json = await result.json();
+    if (isRecord(json) && typeof json.message === "string" && json.message) {
+      message = json.message;
     }
   } catch {
     // noop
   }
-  logger.error(`Getting account info failed: ${errorMessage}`);
-  throw new Error(errorMessage);
+  logger.error(`Getting account info failed: ${message}`);
+  throw new Error(message);
 }

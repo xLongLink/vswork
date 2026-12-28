@@ -73,19 +73,32 @@ interface IWorkbenchProbeOptions {
 }
 
 /**
- * Interface for sessions stored from the old authentication flow.
- * Used for migration purposes when upgrading to MSAL.
+ * Read sessions from the old authentication flow when migrating to MSAL.
  * TODO: Remove this after one or two releases.
  */
-export interface IStoredSession {
-  id: string;
-  refreshToken: string;
-  scope: string; // Scopes are alphabetized and joined with a space
-  account: {
-    label: string;
-    id: string;
+function parseStoredSession(text: string) {
+  const value: unknown = JSON.parse(text);
+  const endpoint =
+    value && typeof value === "object" && "endpoint" in value
+      ? value.endpoint
+      : undefined;
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("refreshToken" in value) ||
+    typeof value.refreshToken !== "string" ||
+    !("scope" in value) ||
+    typeof value.scope !== "string" ||
+    (endpoint != null && typeof endpoint !== "string")
+  ) {
+    throw new Error("Invalid stored Microsoft session");
+  }
+  return {
+    ...value,
+    refreshToken: value.refreshToken,
+    scope: value.scope,
+    endpoint: endpoint ?? undefined,
   };
-  endpoint: string | undefined;
 }
 
 export class MsalAuthProvider implements AuthenticationProvider {
@@ -196,9 +209,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
    * TODO: MSAL Migration. Remove this when we remove the old flow.
    */
   private async _migrateSessions() {
-    const betterSecretStorage = new BetterTokenStorage<IStoredSession>(
+    const betterSecretStorage = new BetterTokenStorage(
       "microsoft.login.keylist",
       this._context,
+      parseStoredSession,
     );
     const sessions = await betterSecretStorage.getAll((item) => {
       item.endpoint ||= azureCloud.activeDirectoryEndpointUrl;
@@ -440,12 +454,14 @@ export class MsalAuthProvider implements AuthenticationProvider {
           "returned session",
         );
         return session;
-      } catch (e) {
-        lastError = e;
+      } catch (e: unknown) {
+        lastError = e instanceof Error ? e : new Error(String(e), { cause: e });
         if (
           e instanceof ServerError ||
-          (e as ClientAuthError)?.errorCode ===
-            ClientAuthErrorCodes.userCanceled
+          (e &&
+            typeof e === "object" &&
+            "errorCode" in e &&
+            e.errorCode === ClientAuthErrorCodes.userCanceled)
         ) {
           this._telemetryReporter.sendLoginFailedEvent();
           throw e;
@@ -678,7 +694,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
         );
         return session;
       } catch (e) {
-        lastError = e as Error;
+        lastError = e instanceof Error ? e : new Error(String(e), { cause: e });
         if (
           e instanceof ClientAuthError &&
           e.errorCode === ClientAuthErrorCodes.userCanceled
@@ -852,7 +868,9 @@ export class MsalAuthProvider implements AuthenticationProvider {
           if (e instanceof AuthError) {
             this._telemetryReporter.sendTelemetryClientAuthErrorEvent(e);
           } else {
-            this._telemetryReporter.sendTelemetryErrorEvent(e);
+            this._telemetryReporter.sendTelemetryErrorEvent(
+              e instanceof Error ? e : String(e),
+            );
           }
           this._logger.info(
             `[getAllSessionsForPca] [${scopeData.scopeStr}] [${account.username}] failed to acquire token silently, skipping account`,
@@ -907,7 +925,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
     // Expected whenever an account cannot get this token without the user.
     for (const failure of failures) {
       this._logger.info(
-        `[getSessionsIncludingUnapprovedAccounts] [${scopeData.scopeStr}] no silent token for an account: ${failure instanceof AuthError ? failure.errorCode : failure}`,
+        `[getSessionsIncludingUnapprovedAccounts] [${scopeData.scopeStr}] no silent token for an account: ${failure instanceof AuthError ? failure.errorCode : String(failure)}`,
       );
     }
     this._logger.info(
@@ -929,7 +947,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
       .find((pca) => pca.clientId === clientId);
     return (
       cachedPca && {
-        getAllAccounts: async () => cachedPca.accounts,
+        getAllAccounts: () => Promise.resolve(cachedPca.accounts),
         acquireTokenSilent: (request) => cachedPca.acquireTokenSilent(request),
       }
     );
@@ -959,7 +977,10 @@ export class MsalAuthProvider implements AuthenticationProvider {
     };
   }
 
-  private sessionFromAccountInfo(account: AccountInfo): AuthenticationSession {
+  private sessionFromAccountInfo(
+    this: void,
+    account: AccountInfo,
+  ): AuthenticationSession {
     return {
       accessToken: "1234",
       id: account.homeAccountId,

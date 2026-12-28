@@ -23,6 +23,16 @@ import {
 } from "./common/telemetryReporter";
 import { getSafeNotificationMessage } from "./common/notification";
 
+function telemetryKey(context: ExtensionContext): string {
+  const manifest: unknown = context.extension.packageJSON;
+  return manifest &&
+    typeof manifest === "object" &&
+    "aiKey" in manifest &&
+    typeof manifest.aiKey === "string"
+    ? manifest.aiKey
+    : "";
+}
+
 let implementation: "msal" | "msal-no-broker" = "msal";
 const getImplementation = () =>
   workspace
@@ -67,7 +77,7 @@ export async function initMicrosoftSovereignCloudAuthProvider(
     } catch (e) {
       const message = l10n.t(
         "Error validating custom environment setting: {0}",
-        e.message,
+        e instanceof Error ? e.message : String(e),
       );
       Logger.error(message);
       const res = await window.showErrorMessage(
@@ -108,7 +118,7 @@ export async function initMicrosoftSovereignCloudAuthProvider(
   const authProvider = await MsalAuthProvider.create(
     context,
     new MicrosoftSovereignCloudAuthenticationTelemetryReporter(
-      context.extension.packageJSON.aiKey,
+      telemetryKey(context),
     ),
     window.createOutputChannel(
       l10n.t("Microsoft Sovereign Cloud Authentication"),
@@ -132,7 +142,7 @@ export async function initMicrosoftSovereignCloudAuthProvider(
 
 export async function activate(context: ExtensionContext) {
   const mainTelemetryReporter = new MicrosoftAuthenticationTelemetryReporter(
-    context.extension.packageJSON.aiKey,
+    telemetryKey(context),
   );
   implementation = getImplementation();
   context.subscriptions.push(

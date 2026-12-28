@@ -43,7 +43,16 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
     }
 
     const id = this.context.extension.id;
-    const version = this.context.extension.packageJSON.version;
+    const manifest: unknown = this.context.extension.packageJSON;
+    if (
+      !manifest ||
+      typeof manifest !== "object" ||
+      !("version" in manifest) ||
+      typeof manifest.version !== "string"
+    ) {
+      throw new Error("Missing extension version");
+    }
+    const version = manifest.version;
     const experimentationService = getExperimentationService(
       id,
       version,
@@ -111,7 +120,7 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
     );
   }
 
-  dispose(): Promise<any> {
+  dispose(): Promise<void> {
     return this.baseReporter.dispose();
   }
 }

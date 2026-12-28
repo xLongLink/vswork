@@ -102,7 +102,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
     this._startingRedirect = new URL(startingRedirect);
     let deferred: {
       resolve: (result: IOAuthResult) => void;
-      reject: (reason: any) => void;
+      reject: (reason: unknown) => void;
     };
     this._resultPromise = new Promise<IOAuthResult>((resolve, reject) => {
       deferred = { resolve, reject };
