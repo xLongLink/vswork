@@ -62,10 +62,10 @@ fn dependency_impact(
 		if !is_script(path) {
 			continue;
 		}
-		if !entry.role.is_module() && !config.excluded_from_run_everything(path) {
+		if !entry.class.role.is_module() && !entry.class.excluded {
 			snapshot.targets.push(path);
 		}
-		if let Some((group, scope)) = config.trigger(path) {
+		if let Some((group, scope)) = entry.class.trigger() {
 			snapshot.roots.push(RunnerRoot {
 				path: path.to_owned(),
 				group: group.to_owned(),
@@ -140,11 +140,7 @@ impl Harness {
 fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Result<Vec<Harness>> {
 	let mut runners = Vec::new();
 	let mut sources = Vec::new();
-	for e in snap
-		.entries
-		.iter()
-		.filter(|e| config.is_test_runner(&e.path))
-	{
+	for e in snap.entries.iter().filter(|e| e.class.runner) {
 		let source = read(&e.oid)?;
 		let facts = analyze(&e.path, &source, config)?;
 		if facts.error {
@@ -168,7 +164,7 @@ fn harness_modules(config: &Config, snap: &Snapshot, read: &mut ReadBlob) -> Res
 		.filter_map(|module| {
 			let file = module.file;
 			let entry = &snap.entries[file];
-			if !entry.role.is_module() || entry.role.is_test() {
+			if !entry.class.role.is_module() || entry.class.role.is_test() {
 				return None;
 			}
 			let first = runners[module.runners[0]].0;
@@ -225,22 +221,24 @@ impl<'c> Engine<'c> {
 		}
 	}
 
-	fn entry(&self, path: &str, oid: &str) -> Entry {
-		Entry {
-			path: path.into(),
-			oid: oid.into(),
-			role: self.config.role(path),
-			facts: None,
-		}
+	fn entries(&self, tree: Vec<(String, String)>) -> Result<Vec<Entry>> {
+		let paths: Vec<_> = tree.iter().map(|(p, _)| p.as_str()).collect();
+		let classes = self.config.classify(&paths)?;
+		Ok(tree
+			.into_iter()
+			.zip(classes)
+			.map(|((path, oid), class)| Entry {
+				path: path.into(),
+				oid: oid.into(),
+				class,
+				facts: None,
+			})
+			.collect())
 	}
 
 	pub fn snapshot(&mut self, rev: &str) -> Result<Snapshot> {
-		let mut entries: Vec<Entry> = self
-			.snapshots
-			.tree(rev)?
-			.into_iter()
-			.map(|(p, o)| self.entry(&p, &o))
-			.collect();
+		let tree = self.snapshots.tree(rev)?;
+		let mut entries = self.entries(tree)?;
 		entries.sort_by(|a, b| a.path.cmp(&b.path));
 		let mut snap = Snapshot { entries };
 		self.fill(&mut snap)?;
@@ -273,11 +271,11 @@ impl<'c> Engine<'c> {
 		let mut added = Vec::new();
 		for c in changes {
 			match (snap.find(&c.path), &c.new) {
-				(Some(i), Some(new)) => entries[i as usize] = self.entry(&c.path, new),
+				(Some(i), Some(new)) => entries[i as usize].oid = new.as_str().into(),
 				(Some(i), None) => {
 					removed.insert(i as usize);
 				}
-				(None, Some(new)) => added.push(self.entry(&c.path, new)),
+				(None, Some(new)) => added.push((c.path.clone(), new.clone())),
 				(None, None) => {}
 			}
 		}
@@ -287,7 +285,7 @@ impl<'c> Engine<'c> {
 			.filter(|(i, _)| !removed.contains(i))
 			.map(|(_, e)| e)
 			.collect();
-		entries.extend(added);
+		entries.extend(self.entries(added)?);
 		entries.sort_by(|a, b| a.path.cmp(&b.path));
 		let mut snap = Snapshot { entries };
 		self.fill(&mut snap)?;
@@ -301,7 +299,9 @@ impl<'c> Engine<'c> {
 			.entries
 			.iter()
 			.filter(|e| {
-				e.role.is_module() && !self.cache.contains_key(&e.oid) && seen.insert(e.oid.clone())
+				e.class.role.is_module()
+					&& !self.cache.contains_key(&e.oid)
+					&& seen.insert(e.oid.clone())
 			})
 			.map(|e| (e.path.clone(), e.oid.clone()))
 			.collect();
@@ -333,7 +333,7 @@ impl<'c> Engine<'c> {
 			}
 		}
 		for e in &mut snap.entries {
-			if e.role.is_module() {
+			if e.class.role.is_module() {
 				e.facts = self.cache.get(&e.oid).cloned();
 			}
 		}
@@ -438,7 +438,7 @@ pub struct Selection {
 fn collect(snap: &Snapshot, marks: &[bool], out: &mut HashSet<Arc<str>>) {
 	for (i, m) in marks.iter().enumerate() {
 		let e = &snap.entries[i];
-		if *m && e.role.is_test() {
+		if *m && e.class.role.is_test() {
 			out.insert(e.path.clone());
 		}
 	}
@@ -469,14 +469,21 @@ fn select(
 	let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
 	let (mut head_seeds, mut base_seeds) = changed_nodes(base, bg, head, hg, &paths, explain)?;
 	let head_file_seeds = head_seeds.len();
+	let classification = |p: &str| {
+		head.find(p)
+			.map(|i| &head.entries[i as usize].class)
+			.or_else(|| base.find(p).map(|i| &base.entries[i as usize].class))
+	};
 	let mut run_all = paths.iter().find_map(|p| {
-		config
-			.run_everything(p)
+		classification(p)?
+			.all
+			.as_ref()
 			.map(|reason| format!("{reason} ({p})"))
 	});
 	let mut run_all_integration = paths.iter().find_map(|p| {
-		config
-			.run_every_integration_test(p)
+		classification(p)?
+			.integration
+			.as_ref()
 			.map(|reason| format!("{reason} ({p})"))
 	});
 	// A module that does not parse has no dependencies, so its tests would miss changes.
@@ -572,14 +579,18 @@ mod tests {
 
 	fn snapshot(files: &[(&str, &str)]) -> Snapshot {
 		let config = for_tests();
+		let classes = config
+			.classify(&files.iter().map(|(p, _)| *p).collect::<Vec<_>>())
+			.unwrap();
 		let mut entries: Vec<Entry> = files
 			.iter()
-			.map(|(path, content)| {
-				let role = config.role(path);
+			.zip(classes)
+			.map(|((path, content), class)| {
+				let role = class.role;
 				Entry {
 					path: (*path).into(),
 					oid: (*content).into(),
-					role,
+					class,
 					facts: role
 						.is_module()
 						.then(|| Arc::new(analyze(path, content, config).unwrap())),

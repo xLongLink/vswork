@@ -10,13 +10,15 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
+use std::sync::Mutex;
 
 use anyhow::{Context, Result};
-use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+use crate::worker::Worker;
 
 /// What a repository file is to the engine.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 pub enum Role {
 	/// Not analyzed: a single opaque node.
 	#[default]
@@ -71,7 +73,7 @@ struct File {
 	module_loaders: Vec<String>,
 }
 
-#[derive(Default, Deserialize)]
+#[derive(Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct Tests {
 	#[serde(default)]
@@ -102,56 +104,32 @@ struct Pure {
 	objects: Vec<String>,
 }
 
-/// Glob patterns, where patterns starting with `!` exclude the paths they match.
-struct Patterns {
-	include: GlobSet,
-	exclude: GlobSet,
+#[derive(Clone, Deserialize)]
+pub struct Classification {
+	pub role: Role,
+	pub runner: bool,
+	pub all: Option<String>,
+	pub integration: Option<String>,
+	pub excluded: bool,
 }
 
-impl Patterns {
-	fn new(patterns: &[String]) -> Result<Self> {
-		let (mut include, mut exclude) = (GlobSetBuilder::new(), GlobSetBuilder::new());
-		for pattern in patterns {
-			let (set, glob) = match pattern.strip_prefix('!') {
-				Some(glob) => (&mut exclude, glob),
-				None => (&mut include, pattern.as_str()),
-			};
-			set.add(
-				GlobBuilder::new(glob)
-					.literal_separator(true)
-					.build()
-					.with_context(|| format!("invalid glob pattern '{pattern}'"))?,
-			);
-		}
-		Ok(Self {
-			include: include.build()?,
-			exclude: exclude.build()?,
-		})
+impl Classification {
+	pub fn trigger(&self) -> Option<(&str, Scope)> {
+		self.all
+			.as_deref()
+			.map(|reason| (reason, Scope::All))
+			.or_else(|| {
+				self.integration
+					.as_deref()
+					.map(|reason| (reason, Scope::Integration))
+			})
 	}
-
-	fn matches(&self, path: &str) -> bool {
-		self.include.is_match(path) && !self.exclude.is_match(path)
-	}
-}
-
-/// The reason of the first group whose patterns match `path`.
-fn group_of<'a>(groups: &'a [(String, Patterns)], path: &str) -> Option<&'a str> {
-	groups
-		.iter()
-		.find(|(_, patterns)| patterns.matches(path))
-		.map(|(reason, _)| reason.as_str())
 }
 
 pub struct Config {
-	modules: Patterns,
-	unit_tests: Patterns,
-	integration_tests: Patterns,
-	/// The scripts that run the tests.
-	test_runners: Patterns,
+	classifier: Mutex<Worker>,
 	/// Path aliases as (prefix, replacement), longest prefix first.
 	aliases: Vec<(String, String)>,
-	run_everything: Vec<(String, Patterns)>,
-	run_every_integration_test: Vec<(String, Patterns)>,
 	/// npm packages that build or run every test.
 	pub toolchain: HashSet<String>,
 	/// npm scripts that install, build or run the tests.
@@ -178,20 +156,19 @@ impl Config {
 		let file: File = serde_json::from_str(&strip_jsonc(text))?;
 		let mut aliases: Vec<(String, String)> = file.path_aliases.into_iter().collect();
 		aliases.sort_by_key(|(prefix, _)| std::cmp::Reverse(prefix.len()));
-		let groups = |groups: BTreeMap<String, Vec<String>>| -> Result<Vec<(String, Patterns)>> {
-			groups
-				.into_iter()
-				.map(|(reason, patterns)| Ok((reason, Patterns::new(&patterns)?)))
-				.collect()
-		};
+		let mut classifier = Worker::start(include_str!("../classify.ts"), &[])?;
+		let error: Option<(String, String)> = classifier.request(serde_json::json!({
+			"modules": file.modules,
+			"tests": file.tests,
+			"runEverything": file.run_everything,
+			"runEveryIntegrationTest": file.run_every_integration_test
+		}))?;
+		if let Some((message, cause)) = error {
+			return Err(anyhow::Error::msg(cause).context(message));
+		}
 		Ok(Self {
-			modules: Patterns::new(&file.modules)?,
-			unit_tests: Patterns::new(&file.tests.unit)?,
-			integration_tests: Patterns::new(&file.tests.integration)?,
-			test_runners: Patterns::new(&file.tests.runners)?,
+			classifier: Mutex::new(classifier),
 			aliases,
-			run_everything: groups(file.run_everything)?,
-			run_every_integration_test: groups(file.run_every_integration_test)?,
 			toolchain: file.packages.toolchain.into_iter().collect(),
 			test_scripts: file.packages.test_scripts.into_iter().collect(),
 			ignored_fields: file.packages.ignored_fields.into_iter().collect(),
@@ -203,52 +180,21 @@ impl Config {
 		})
 	}
 
-	pub fn role(&self, path: &str) -> Role {
-		let declarations = [".d.ts", ".d.mts", ".d.cts"];
-		if declarations.iter().any(|d| path.ends_with(d)) || !self.modules.matches(path) {
-			Role::Asset
-		} else if self.unit_tests.matches(path) {
-			Role::UnitTest
-		} else if self.integration_tests.matches(path) {
-			Role::IntegrationTest
-		} else {
-			Role::Module
+	pub fn classify(&self, paths: &[&str]) -> Result<Vec<Classification>> {
+		let mut worker = self
+			.classifier
+			.lock()
+			.map_err(|_| anyhow::anyhow!("classifier lock poisoned"))?;
+		let mut results = Vec::with_capacity(paths.len());
+		for batch in paths.chunks(1024) {
+			let classes: Vec<Classification> = worker.request(batch)?;
+			anyhow::ensure!(
+				classes.len() == batch.len(),
+				"incomplete path classification"
+			);
+			results.extend(classes);
 		}
-	}
-
-	/// Why changing `path` affects every unit and integration test, if it does.
-	pub fn run_everything(&self, path: &str) -> Option<&str> {
-		group_of(&self.run_everything, path)
-	}
-
-	/// Why changing `path` affects every integration test, if it does.
-	pub fn run_every_integration_test(&self, path: &str) -> Option<&str> {
-		group_of(&self.run_every_integration_test, path)
-	}
-
-	/// The group of `runEverything` or else of `runEveryIntegrationTest` that `path` belongs to,
-	/// with the tests that changing it runs.
-	pub fn trigger(&self, path: &str) -> Option<(&str, Scope)> {
-		self.run_everything(path)
-			.map(|reason| (reason, Scope::All))
-			.or_else(|| {
-				self.run_every_integration_test(path)
-					.map(|reason| (reason, Scope::Integration))
-			})
-	}
-
-	/// Whether a `!` pattern of `runEverything` or `runEveryIntegrationTest` excludes the path
-	/// from its group.
-	pub fn excluded_from_run_everything(&self, path: &str) -> bool {
-		self.run_everything
-			.iter()
-			.chain(&self.run_every_integration_test)
-			.any(|(_, patterns)| patterns.exclude.is_match(path))
-	}
-
-	/// Whether a file is a script that runs the tests.
-	pub fn is_test_runner(&self, path: &str) -> bool {
-		self.test_runners.matches(path)
+		Ok(results)
 	}
 
 	/// Path aliases in resolution order, longest prefix first.
@@ -377,19 +323,21 @@ mod tests {
 	#[test]
 	fn globs_match_within_segments_and_exclusions_win() {
 		let config = for_tests();
-		let roles: Vec<Role> = [
-			"src/a.ts",
-			"src/lib/a.d.ts",
-			"src/lib/a.tsx",
-			"src/lib/test/a.test.ts",
-			"src/lib/test/node/a.test.ts",
-			"src/lib/a.test.ts",
-			"src/lib/a.integrationTest.ts",
-			"other/a.ts",
-		]
-		.iter()
-		.map(|p| config.role(p))
-		.collect();
+		let roles: Vec<Role> = config
+			.classify(&[
+				"src/a.ts",
+				"src/lib/a.d.ts",
+				"src/lib/a.tsx",
+				"src/lib/test/a.test.ts",
+				"src/lib/test/node/a.test.ts",
+				"src/lib/a.test.ts",
+				"src/lib/a.integrationTest.ts",
+				"other/a.ts",
+			])
+			.unwrap()
+			.iter()
+			.map(|c| c.role)
+			.collect();
 		assert_eq!(
 			roles,
 			vec![
@@ -403,12 +351,12 @@ mod tests {
 				Role::Asset
 			]
 		);
-		assert_eq!(
-			config.run_everything("test/unit/index.js"),
-			Some("test runner")
-		);
-		assert_eq!(config.run_everything("test/README.md"), None);
-		assert_eq!(config.run_everything("src/test/a.ts"), None);
+		let files = config
+			.classify(&["test/unit/index.js", "test/README.md", "src/test/a.ts"])
+			.unwrap();
+		assert_eq!(files[0].all.as_deref(), Some("test runner"));
+		assert!(files[1].all.is_none() && files[1].excluded);
+		assert!(files[2].all.is_none() && !files[2].excluded);
 		assert!(config.has_alias("lib/a.js"));
 		assert!(!config.has_alias("library/a.js"));
 	}
@@ -416,25 +364,54 @@ mod tests {
 	#[test]
 	fn run_everything_groups_take_precedence_over_integration_groups() {
 		let config = for_tests();
-		assert_eq!(
-			[
+		let files = config
+			.classify(&[
 				"scripts/integration.sh",
 				"test/unit/index.js",
 				"test/a.integration.js",
 				"scripts/unit.sh",
-			]
-			.map(|p| config.trigger(p)),
+			])
+			.unwrap();
+		assert_eq!(
+			files
+				.iter()
+				.map(Classification::trigger)
+				.collect::<Vec<_>>(),
 			[
 				Some(("integration test runner", Scope::Integration)),
 				Some(("test runner", Scope::All)),
 				Some(("test runner", Scope::All)),
-				None,
+				None
 			]
 		);
 		assert_eq!(
-			config.run_every_integration_test("test/a.integration.js"),
+			files[2].integration.as_deref(),
 			Some("integration test runner")
 		);
+	}
+
+	#[test]
+	fn classification_preserves_byte_wildcards_and_unit_priority() {
+		let config = Config::parse(
+			r#"{
+			"modules": ["src/**/*.{ts,mts,cts}", "!src/vendor/**"],
+			"tests": {"unit": ["src/??.ts"], "integration": ["src/**"], "runners": ["src/vendor/**"]}
+		}"#,
+		)
+		.unwrap();
+		let files = config
+			.classify(&[
+				"src/\u{e9}.ts",
+				"src/a.ts",
+				"src/a.d.mts",
+				"src/a.d.cts",
+				"src/vendor/a.ts",
+			])
+			.unwrap();
+		assert_eq!(files[0].role, Role::UnitTest);
+		assert_eq!(files[1].role, Role::IntegrationTest);
+		assert!(files[2..].iter().all(|file| file.role == Role::Asset));
+		assert!(files[4].runner);
 	}
 
 	#[test]

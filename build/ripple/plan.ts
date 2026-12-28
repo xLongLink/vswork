@@ -4,23 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { appendFileSync, readFileSync } from 'node:fs';
+import { classifier, type PathConfig } from './classify.ts';
 import { dependencyImpact, runnerImpact, runnerScripts, type PackageConfig, type RunnerRoot } from './packageImpact.ts';
 
-interface Config {
-	modules: string[];
-	runEverything: Record<string, string[]>;
-	runEveryIntegrationTest: Record<string, string[]>;
+interface Config extends PathConfig {
 	packages?: PackageConfig;
 	pathAliases?: Record<string, string>;
-}
-
-function patterns(globs: string[]) {
-	const include = globs.filter(g => !g.startsWith('!')).map(g => new Bun.Glob(g));
-	const exclude = globs.filter(g => g.startsWith('!')).map(g => new Bun.Glob(g.slice(1)));
-	return {
-		matches: (file: string) => include.some(g => g.match(file)) && !exclude.some(g => g.match(file)),
-		excludes: (file: string) => exclude.some(g => g.match(file))
-	};
 }
 
 // Only short-circuit to the full suite. A narrower selection needs Ripple's base and head declaration graphs.
@@ -31,13 +20,11 @@ export function fullSuiteReason(
 	read: (file: string) => string,
 	base: Record<string, string> = {}
 ): string | undefined {
-	const groups = Object.keys(config.runEverything)
-		.sort()
-		.map(reason => ({ reason, ...patterns(config.runEverything[reason]) }));
+	const { runEverything, isModule, excluded } = classifier(config);
 	for (const file of changed) {
-		const group = groups.find(g => g.matches(file));
-		if (group) {
-			return `${group.reason} (${file})`;
+		const reason = runEverything(file);
+		if (reason !== undefined) {
+			return `${reason} (${file})`;
 		}
 	}
 
@@ -53,21 +40,18 @@ export function fullSuiteReason(
 		return impact.runAll;
 	}
 
-	const modules = patterns(config.modules);
-	const isModule = (file: string) => !/\.d\.[cm]?ts$/.test(file) && modules.matches(file);
 	const isScript = (file: string) => /\.[cm]?[jt]s$/.test(file) && !file.endsWith('.d.ts');
 	const scanner = new Bun.Transpiler({ loader: 'ts', trimUnusedImports: true, deadCodeElimination: false });
 	if (impact.packages.length || [...changed].some(file => isScript(file) && !isModule(file))) {
-		const exclusions = [...groups, ...Object.values(config.runEveryIntegrationTest).map(patterns)];
 		const roots: RunnerRoot[] = [];
 		for (const file of files) {
-			const group = isScript(file) && groups.find(g => g.matches(file));
-			if (group) {
-				roots.push({ path: file, group: group.reason, scope: 'all' });
+			const group = isScript(file) ? runEverything(file) : undefined;
+			if (group !== undefined) {
+				roots.push({ path: file, group, scope: 'all' });
 			}
 		}
 		const scan = (file: string) => scanner.scanImports(read(file)).map(spec => spec.path);
-		const walk = runnerScripts(roots, files, path => isScript(path) && !isModule(path) && !exclusions.some(g => g.excludes(path)));
+		const walk = runnerScripts(roots, files, path => isScript(path) && !isModule(path) && !excluded(path));
 		let batch = walk.next();
 		while (!batch.done) {
 			batch = walk.next(batch.value.map(scan));
