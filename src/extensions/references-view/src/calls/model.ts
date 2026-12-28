@@ -234,12 +234,8 @@ class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
   getTreeItem(element: CallItem): vscode.TreeItem {
     const item = new vscode.TreeItem(element.item.name);
     item.description = element.item.detail;
-    item.tooltip =
-      item.label && element.item.detail
-        ? `${item.label} - ${element.item.detail}`
-        : item.label
-          ? `${item.label}`
-          : element.item.detail;
+    const { name, detail } = element.item;
+    item.tooltip = name && detail ? `${name} - ${detail}` : name || detail;
     item.contextValue = "call-item";
     item.iconPath = getThemeIcon(element.item.kind);
 

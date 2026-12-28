@@ -51,7 +51,8 @@ suite("Tests for completion in CSS embedded in HTML", () => {
       await testCompletionProvider("css", `.foo { wi| }`, [
         { label: "widows: ;", documentation: `widows: |;` },
       ]);
-    } catch (e) {
+    } catch (e: unknown) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(
         e.message,
         `Didn't find completion item with label widows: ;`,
@@ -61,7 +62,8 @@ suite("Tests for completion in CSS embedded in HTML", () => {
       await testCompletionProvider("css", `.foo { wid| }`, [
         { label: "widows: ;", documentation: `widows: |;` },
       ]);
-    } catch (e) {
+    } catch (e: unknown) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(
         e.message,
         `Didn't find completion item with label widows: ;`,

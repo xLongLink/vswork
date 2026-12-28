@@ -118,7 +118,7 @@ export class DocumentStreamReader {
    * the given argument, it is consumed and returned.
    * Otherwise, `false` is returned.
    */
-  eat(match: number | Function): boolean {
+  eat(match: number | ((ch: number) => boolean)): boolean {
     const ch = this.peek();
     const ok = typeof match === "function" ? match(ch) : ch === match;
 
@@ -133,9 +133,13 @@ export class DocumentStreamReader {
    * Repeatedly calls <code>eat</code> with the given argument, until it
    * fails. Returns <code>true</code> if any characters were eaten.
    */
-  eatWhile(match: number | Function): boolean {
+  eatWhile(match: number | ((ch: number) => boolean)): boolean {
     const start = this.pos;
-    while (!this.eof() && this.eat(match)) {}
+    while (!this.eof()) {
+      if (!this.eat(match)) {
+        break;
+      }
+    }
     return this.pos !== start;
   }
 }

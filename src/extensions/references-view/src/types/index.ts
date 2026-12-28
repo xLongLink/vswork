@@ -32,7 +32,7 @@ export function register(
 
   function setTypeHierarchyDirection(
     value: TypeHierarchyDirection,
-    anchor: TypeItem | vscode.Location | unknown,
+    anchor: unknown,
   ) {
     direction.value = value;
 
@@ -60,12 +60,12 @@ export function register(
     ),
     vscode.commands.registerCommand(
       "references-view.showSupertypes",
-      (item: TypeItem | vscode.Location | unknown) =>
+      (item: unknown) =>
         setTypeHierarchyDirection(TypeHierarchyDirection.Supertypes, item),
     ),
     vscode.commands.registerCommand(
       "references-view.showSubtypes",
-      (item: TypeItem | vscode.Location | unknown) =>
+      (item: unknown) =>
         setTypeHierarchyDirection(TypeHierarchyDirection.Subtypes, item),
     ),
     vscode.commands.registerCommand(
@@ -75,7 +75,7 @@ export function register(
   );
 }
 
-function removeTypeItem(item: TypeItem | unknown): void {
+function removeTypeItem(item: unknown): void {
   if (item instanceof TypeItem) {
     item.remove();
   }

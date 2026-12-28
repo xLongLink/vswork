@@ -45,7 +45,7 @@ suite("Tests for Emmet: Reflect CSS Value command", () => {
 	</html>
 	`;
 
-  test("Reflect Css Value in css file", function (): any {
+  test("Reflect Css Value in css file", function () {
     return withRandomFileEditor(cssContents, ".css", (editor, doc) => {
       editor.selections = [new Selection(5, 10, 5, 10)];
       return reflectCssValue().then(() => {
@@ -58,7 +58,7 @@ suite("Tests for Emmet: Reflect CSS Value command", () => {
     });
   });
 
-  test("Reflect Css Value in css file, selecting entire property", function (): any {
+  test("Reflect Css Value in css file, selecting entire property", function () {
     return withRandomFileEditor(cssContents, ".css", (editor, doc) => {
       editor.selections = [new Selection(5, 2, 5, 32)];
       return reflectCssValue().then(() => {
@@ -71,7 +71,7 @@ suite("Tests for Emmet: Reflect CSS Value command", () => {
     });
   });
 
-  test("Reflect Css Value in html file", function (): any {
+  test("Reflect Css Value in html file", function () {
     return withRandomFileEditor(htmlContents, ".html", (editor, doc) => {
       editor.selections = [new Selection(7, 20, 7, 20)];
       return reflectCssValue().then(() => {
@@ -84,7 +84,7 @@ suite("Tests for Emmet: Reflect CSS Value command", () => {
     });
   });
 
-  test("Reflect Css Value in html file, selecting entire property", function (): any {
+  test("Reflect Css Value in html file, selecting entire property", function () {
     return withRandomFileEditor(htmlContents, ".html", (editor, doc) => {
       editor.selections = [new Selection(7, 4, 7, 34)];
       return reflectCssValue().then(() => {

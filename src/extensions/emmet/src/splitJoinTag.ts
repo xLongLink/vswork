@@ -72,12 +72,13 @@ function getRangesToReplace(
     textToReplaceWith = "/>";
 
     const emmetMode = getEmmetMode(document.languageId, {}, []) ?? "";
-    const emmetConfig = getEmmetConfiguration(emmetMode);
+    const profile = getEmmetConfiguration(emmetMode).syntaxProfiles[emmetMode];
     if (
       emmetMode &&
-      emmetConfig.syntaxProfiles[emmetMode] &&
-      (emmetConfig.syntaxProfiles[emmetMode].selfClosingStyle === "xhtml" ||
-        emmetConfig.syntaxProfiles[emmetMode].self_closing_tag === "xhtml")
+      profile &&
+      typeof profile === "object" &&
+      (profile.selfClosingStyle === "xhtml" ||
+        profile.self_closing_tag === "xhtml")
     ) {
       textToReplaceWith = " " + textToReplaceWith;
     }

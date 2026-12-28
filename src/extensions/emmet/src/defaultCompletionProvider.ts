@@ -52,9 +52,10 @@ export class DefaultCompletionItemProvider
         return completionList;
       }
       const item = completionList.items[0];
-      const expandedText = item.documentation
-        ? item.documentation.toString()
-        : "";
+      const expandedText =
+        typeof item.documentation === "string"
+          ? item.documentation
+          : (item.documentation?.value ?? "");
 
       if (expandedText.startsWith("<")) {
         this.lastCompletionType = "html";
@@ -73,9 +74,7 @@ export class DefaultCompletionItemProvider
     context: vscode.CompletionContext,
   ): Thenable<vscode.CompletionList | undefined> | undefined {
     const emmetConfig = vscode.workspace.getConfiguration("emmet");
-    const excludedLanguages = emmetConfig.excludeLanguages
-      ? emmetConfig.excludeLanguages
-      : [];
+    const excludedLanguages = emmetConfig.get<string[]>("excludeLanguages", []);
     if (excludedLanguages.includes(document.languageId)) {
       return;
     }
@@ -319,17 +318,21 @@ export class DefaultCompletionItemProvider
 
       const newItems: vscode.CompletionItem[] = [];
       if (result && result.items) {
-        result.items.forEach((item: any) => {
+        result.items.forEach((item) => {
+          if (!item.textEdit) {
+            return;
+          }
           const newItem = new vscode.CompletionItem(item.label);
-          newItem.documentation = item.documentation;
+          newItem.documentation =
+            typeof item.documentation === "string"
+              ? item.documentation
+              : item.documentation?.value;
           newItem.detail = item.detail;
           newItem.insertText = new vscode.SnippetString(item.textEdit.newText);
-          const oldrange = item.textEdit.range;
-          newItem.range = new vscode.Range(
-            oldrange.start.line,
-            oldrange.start.character,
-            oldrange.end.line,
-            oldrange.end.character,
+          newItem.range = toRange(
+            "range" in item.textEdit
+              ? item.textEdit.range
+              : item.textEdit.replace,
           );
 
           newItem.filterText = item.filterText;

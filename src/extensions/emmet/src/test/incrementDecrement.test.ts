@@ -23,7 +23,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
 	hello 100 there
 	`;
 
-  test("incrementNumberByOne", function (): any {
+  test("incrementNumberByOne", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 10),
@@ -38,7 +38,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
     });
   });
 
-  test("incrementNumberByTen", function (): any {
+  test("incrementNumberByTen", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 10),
@@ -53,7 +53,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
     });
   });
 
-  test("incrementNumberByOneTenth", function (): any {
+  test("incrementNumberByOneTenth", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 13),
@@ -68,7 +68,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
     });
   });
 
-  test("decrementNumberByOne", function (): any {
+  test("decrementNumberByOne", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 10),
@@ -83,7 +83,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
     });
   });
 
-  test("decrementNumberByTen", function (): any {
+  test("decrementNumberByTen", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 10),
@@ -98,7 +98,7 @@ suite("Tests for Increment/Decrement Emmet Commands", () => {
     });
   });
 
-  test("decrementNumberByOneTenth", function (): any {
+  test("decrementNumberByOneTenth", function () {
     return withRandomFileEditor(contents, "txt", async (editor, doc) => {
       editor.selections = [
         new Selection(1, 7, 1, 13),

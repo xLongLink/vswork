@@ -671,7 +671,7 @@ function testWrapWithAbbreviation(
   expectedContents: string,
   input: string,
   fileExtension: string = "html",
-): Thenable<any> {
+): Thenable<boolean> {
   return withRandomFileEditor(input, fileExtension, (editor, _) => {
     editor.selections = selections;
     const promise = wrapWithAbbreviation({ abbreviation });
@@ -688,7 +688,7 @@ function testWrapIndividualLinesWithAbbreviation(
   expectedContents: string,
   input: string,
   fileExtension: string = "html",
-): Thenable<any> {
+): Thenable<boolean> {
   return withRandomFileEditor(input, fileExtension, (editor, _) => {
     editor.selections = selections;
     const promise = wrapWithAbbreviation({ abbreviation });

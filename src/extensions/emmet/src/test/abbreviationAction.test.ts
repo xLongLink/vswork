@@ -642,7 +642,7 @@ suite("Tests for Expand Abbreviations (HTML)", () => {
       assert.strictEqual(
         emmetCompletionItem.label,
         abbreviation,
-        `Label of completion item (${emmetCompletionItem.label}) doesnt match.`,
+        `Label of completion item (${JSON.stringify(emmetCompletionItem.label)}) doesnt match.`,
       );
       assert.strictEqual(
         (<string>emmetCompletionItem.documentation || "").replace(/\|/g, ""),
@@ -805,7 +805,7 @@ function testExpandAbbreviation(
   selection: Selection,
   abbreviation: string,
   expandedText: string,
-): Thenable<any> {
+): Thenable<boolean> {
   return withRandomFileEditor(htmlContents, syntax, async (editor, _doc) => {
     editor.selection = selection;
     await expandEmmetAbbreviation(null);
@@ -822,7 +822,7 @@ function testHtmlCompletionProvider(
   abbreviation: string,
   expandedText: string,
   shouldFail?: boolean,
-): Thenable<any> {
+): Thenable<boolean> {
   return withRandomFileEditor(htmlContents, "html", async (editor, _doc) => {
     editor.selection = selection;
     const cancelSrc = new CancellationTokenSource();
@@ -877,7 +877,7 @@ function testNoCompletion(
   syntax: string,
   fileContents: string,
   selection: Selection,
-): Thenable<any> {
+): Thenable<boolean> {
   return withRandomFileEditor(fileContents, syntax, (editor, _doc) => {
     editor.selection = selection;
     const cancelSrc = new CancellationTokenSource();

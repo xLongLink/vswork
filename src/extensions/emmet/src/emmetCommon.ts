@@ -6,6 +6,7 @@
 import * as vscode from "vscode";
 import { DefaultCompletionItemProvider } from "./defaultCompletionProvider";
 import {
+  type AbbreviationArgs,
   expandEmmetAbbreviation,
   wrapWithAbbreviation,
 } from "./abbreviationActions";
@@ -44,16 +45,19 @@ export function activateEmmetExtension(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand(
       "editor.emmet.action.wrapWithAbbreviation",
-      (args) => {
+      (args?: AbbreviationArgs) => {
         wrapWithAbbreviation(args).catch(console.error);
       },
     ),
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("emmet.expandAbbreviation", (args) => {
-      expandEmmetAbbreviation(args);
-    }),
+    vscode.commands.registerCommand(
+      "emmet.expandAbbreviation",
+      (args?: AbbreviationArgs) => {
+        expandEmmetAbbreviation(args);
+      },
+    ),
   );
 
   context.subscriptions.push(

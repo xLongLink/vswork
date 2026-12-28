@@ -48,8 +48,8 @@ function getImageSizeFromFile(
         const data = Buffer.from(file.slice(isDataUrl[0].length), "base64");
         resolve(sizeForFileName("", imageSize(data)));
         return;
-      } catch (err) {
-        reject(err);
+      } catch (err: unknown) {
+        reject(err instanceof Error ? err : new Error(String(err)));
         return;
       }
     }
@@ -75,7 +75,7 @@ function getImageSizeFromURL(
     const getTransport = url.protocol === "https:" ? https.get : http.get;
 
     if (!url.pathname) {
-      reject("Given url doesnt have pathname property");
+      reject(new Error("Given url doesnt have pathname property"));
       return;
     }
     const urlPath: string = url.pathname;

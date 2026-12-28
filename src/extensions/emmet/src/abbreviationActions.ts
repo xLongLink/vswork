@@ -44,7 +44,15 @@ interface PreviewRangesWithContent {
   baseIndent: string;
 }
 
-export async function wrapWithAbbreviation(args: any): Promise<boolean> {
+export interface AbbreviationArgs {
+  abbreviation?: string;
+  language?: string;
+  parentMode?: string;
+}
+
+export async function wrapWithAbbreviation(
+  args?: AbbreviationArgs | null,
+): Promise<boolean> {
   if (!validate(false)) {
     return false;
   }
@@ -221,7 +229,7 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
           const oldPreviewRange = rangesToReplace[i].previewRange;
           const newText = expandedText
             .replace(/\$\{[\d]*\}/g, "|") // Removing Tabstops
-            .replace(/\$\{[\d]*:([^}]*)\}/g, (_, placeholder) => placeholder) // Replacing Placeholders
+            .replace(/\$\{[\d]*:([^}]*)\}/g, "$1") // Replacing Placeholders
             .replace(/\\\$/g, "$"); // Remove backslashes before $
           builder.replace(oldPreviewRange, newText);
 
@@ -350,13 +358,12 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
   }
 
   const prompt = vscode.l10n.t("Enter Abbreviation");
-  const inputAbbreviation =
-    args && args.abbreviation
-      ? (args.abbreviation as string)
-      : await vscode.window.showInputBox({
-          prompt,
-          validateInput: inputChanged,
-        });
+  const inputAbbreviation = args.abbreviation
+    ? args.abbreviation
+    : await vscode.window.showInputBox({
+        prompt,
+        validateInput: inputChanged,
+      });
 
   const changesWereMade = await makeChanges(inputAbbreviation, false);
   if (!changesWereMade) {
@@ -367,7 +374,7 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 }
 
 export function expandEmmetAbbreviation(
-  args: any,
+  args?: AbbreviationArgs | null,
 ): Thenable<boolean | undefined> {
   if (!validate() || !vscode.window.activeTextEditor) {
     return fallbackTab();
@@ -398,10 +405,9 @@ export function expandEmmetAbbreviation(
   if (!args.language) {
     args.language = vscode.window.activeTextEditor.document.languageId;
   } else {
-    const excludedLanguages = vscode.workspace.getConfiguration("emmet")
-      .excludeLanguages
-      ? vscode.workspace.getConfiguration("emmet").excludeLanguages
-      : [];
+    const excludedLanguages = vscode.workspace
+      .getConfiguration("emmet")
+      .get<string[]>("excludeLanguages", []);
     if (
       excludedLanguages.includes(
         vscode.window.activeTextEditor.document.languageId,
@@ -938,16 +944,11 @@ function expandAbbr(input: ExpandAbbreviationInput): string | undefined {
       // Below fixes https://github.com/microsoft/vscode/issues/29898
       // With this, Emmet formats inline elements as block elements
       // ensuring the wrapped multi line text does not get merged to a single line
-      if (!input.rangeToReplace.isSingleLine) {
-        expandOptions.options["output.inlineBreak"] = 1;
-      }
-
-      if (input.indent) {
-        expandOptions.options["output.indent"] = input.indent;
-      }
-      if (input.baseIndent) {
-        expandOptions.options["output.baseIndent"] = input.baseIndent;
-      }
+      Object.assign(expandOptions.options, {
+        ...(!input.rangeToReplace.isSingleLine && { "output.inlineBreak": 1 }),
+        ...(input.indent && { "output.indent": input.indent }),
+        ...(input.baseIndent && { "output.baseIndent": input.baseIndent }),
+      });
     }
   }
 
@@ -961,16 +962,15 @@ function expandAbbr(input: ExpandAbbreviationInput): string | undefined {
   return expandedText;
 }
 
-export function getSyntaxFromArgs(args: {
-  [x: string]: string;
-}): string | undefined {
+export function getSyntaxFromArgs(args: AbbreviationArgs): string | undefined {
   const mappedModes = getMappingForIncludedLanguages();
-  const language: string = args.language;
-  const parentMode: string = args.parentMode;
-  const excludedLanguages = vscode.workspace.getConfiguration("emmet")
-    .excludeLanguages
-    ? vscode.workspace.getConfiguration("emmet").excludeLanguages
-    : [];
+  const { language, parentMode } = args;
+  if (!language) {
+    return;
+  }
+  const excludedLanguages = vscode.workspace
+    .getConfiguration("emmet")
+    .get<string[]>("excludeLanguages", []);
   if (excludedLanguages.includes(language)) {
     return;
   }
@@ -980,7 +980,7 @@ export function getSyntaxFromArgs(args: {
     mappedModes,
     excludedLanguages,
   );
-  if (!syntax) {
+  if (!syntax && parentMode) {
     syntax = getEmmetMode(
       mappedModes[parentMode] ?? parentMode,
       mappedModes,

@@ -51,7 +51,9 @@ function resolveAbsolute(basePath: string, filePath: string): Promise<string> {
       tryFile(path.resolve(ctx, filePath)).then(resolve, () => {
         const dir = path.dirname(ctx);
         if (!dir || dir === ctx) {
-          return reject(`Unable to locate absolute file ${filePath}`);
+          return reject(
+            new Error(`Unable to locate absolute file ${filePath}`),
+          );
         }
 
         next(dir);

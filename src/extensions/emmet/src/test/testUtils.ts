@@ -55,7 +55,7 @@ export function deleteFile(file: vscode.Uri): Thenable<boolean> {
   });
 }
 
-export function closeAllEditors(): Thenable<any> {
+export function closeAllEditors(): Thenable<void> {
   return vscode.commands.executeCommand("workbench.action.closeAllEditors");
 }
 
