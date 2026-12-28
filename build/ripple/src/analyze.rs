@@ -1767,6 +1767,13 @@ mod tests {
 			"export { x as value }; import { x } from './lib';",
 			"import * as lib from './lib'; export const caf\u{e9} = { label: '\u{1f352}', value: lib.x } as const; export const result = caf\u{e9}.value;",
 			"export enum E { A, B, C = 3 } export type T = { name: 'one' | 'two' };",
+			"export function twice(x: number): number { return x * 2; } export const result = twice(3);",
+			"export class Service { value = 4; get count() { return this.value; } static make() { return new Service(); } } export const instance = Service.make();",
+			"import { log } from './logger'; function run() { log(42); } run();",
+			"export const value = Math.max(1, 2) + Number(false);",
+			"export const categories = Object.freeze({ view: localize('view'), test: localize('test') });",
+			"import { Base, type I } from './lib'; export class Child extends Base implements I { constructor(x: number) { super(); this.x = x; } } new Child(1);",
+			"const state = { x: 0 }; function update() { state.x = 1; } update(); export const result = state.x;",
 			"export const x = ;",
 			"const x = 1; const x = 2; export { x };",
 		];
@@ -1778,9 +1785,9 @@ mod tests {
 		assert_eq!(parsed.len(), sources.len());
 		for (i, (source, module)) in sources.iter().zip(parsed).enumerate() {
 			let expected = analyze("test.ts", source);
-			if i >= 3 {
+			if i >= sources.len() - 2 {
 				assert!(module.is_none());
-				assert_eq!(expected.error, i == 3);
+				assert_eq!(expected.error, i == sources.len() - 2);
 				continue;
 			}
 			let actual = module

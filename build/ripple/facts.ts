@@ -7,7 +7,7 @@ import type { ExportTarget, Heritage, Origin, Reference } from './graph.ts';
 
 type MemberKind =
 	'Enum' | 'ImplicitEnum' | 'DynamicEnum' | 'Object' | 'SpreadOrComputed' | { Wrapper: string | null } | 'Namespace' | 'Static' | 'StaticField' | 'Instance';
-type Member = [start: number, end: number, name: string, kind: MemberKind];
+export type Member = [start: number, end: number, name: string, kind: MemberKind];
 type Statement =
 	| 'Skip'
 	| 'Init'
@@ -30,7 +30,7 @@ interface ScopeInput {
 }
 
 type Base = 'Value' | 'Unknown' | { Symbol: number; Global?: never } | { Global: string; Symbol?: never };
-type Root = [base: Base, property: string | null, direct: boolean, indirect: boolean];
+export type Root = [base: Base, property: string | null, direct: boolean, indirect: boolean];
 type Context = 'Field' | 'Decorator' | { Function: [immediate: boolean, argument: boolean]; Guard?: never } | { Guard: string; Function?: never };
 type Operation =
 	| { kind: 'Read'; symbol: number; value: boolean; argument: boolean }
