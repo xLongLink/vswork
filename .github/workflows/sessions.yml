@@ -2,6 +2,9 @@ name: Sessions
 
 on:
   workflow_call:
+    inputs:
+      shared-electron:
+        type: boolean
   workflow_dispatch:
 
 permissions:
@@ -12,3 +15,4 @@ jobs:
     uses: ./.github/workflows/component.yml
     with:
       component: sessions
+      mode: ${{ inputs.shared-electron && 'node' || 'both' }}

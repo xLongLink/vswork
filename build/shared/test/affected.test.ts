@@ -6,7 +6,7 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 
-import { affected } from '../affected.ts';
+import { affected, electronSuites } from '../affected.ts';
 
 test('editor changes reach desktop through sessions without selecting sibling agents', () => {
     const { paths } = affected(['src/editor/src/common/model.ts']);
@@ -29,6 +29,35 @@ test('ArtCraft build changes also exercise tooling and workbench consumers', () 
     assert.ok(paths.includes('tooling'));
     assert.ok(paths.includes('workbench'));
     assert.ok(paths.includes('desktop'));
+});
+
+test('Cargo inputs run tooling alongside the owning Rust workspace', () => {
+    for (const file of ['Cargo.lock', 'Cargo.toml', '.cargo/config.toml', 'build.rs']) {
+        const { paths } = affected([`src/cli/${file}`]);
+        assert.ok(paths.includes('cli') && paths.includes('tooling'));
+        assert.ok(!paths.includes('artcraft'));
+    }
+    const { paths } = affected(['src/artcraft/editors/wordcraft/editor-only.patch']);
+    assert.ok(paths.includes('tooling') && paths.includes('workbench'));
+});
+
+test('Electron runs selected consumers and test-only suites, excluding web and non-client jobs', () => {
+    const suites = electronSuites(affected(['src/platform/src/common/service.ts']));
+    assert.ok(suites.includes('core') && suites.includes('desktop'));
+    assert.ok(!suites.includes('web') && !suites.includes('artcraft'));
+    assert.deepEqual(electronSuites(affected(['src/cli/build.rs'])), []);
+    assert.deepEqual(electronSuites(affected(['README.md'])), []);
+    assert.ok(electronSuites(affected(['bun.lock'])).includes('editor'));
+});
+
+test('an unavailable Git diff selects the same suites as a scheduled full build', () => {
+    const command = [process.execPath, `${import.meta.dirname}/../affected.ts`];
+    const env = { ...process.env, GIT_DIR: import.meta.filename };
+    const fallback = Bun.spawnSync(command, { env });
+    const scheduled = Bun.spawnSync([...command, '--full'], { env });
+    assert.equal(fallback.exitCode, 0);
+    assert.match(fallback.stdout.toString(), /^full=true$/m);
+    assert.deepEqual(fallback.stdout, scheduled.stdout);
 });
 
 test('documentation skips builds while shared or unknown paths override a targeted selection', () => {
