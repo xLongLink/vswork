@@ -1406,7 +1406,7 @@ class ProcAutomaticPortForwarding extends Disposable {
     }
 
     if (removedPorts.length > 0) {
-      await this.notifier.hide(removedPorts);
+      this.notifier.hide(removedPorts);
     }
 
     const tunnels = await this.forwardCandidates();

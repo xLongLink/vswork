@@ -152,7 +152,7 @@ export interface IChatPillEntry {
    * toggle button. Absent for entries whose pill opens them.
    */
   readonly checked?: boolean;
-  open(): void;
+  open(): unknown;
 }
 
 export interface IChatPillAction extends IAction {

@@ -221,15 +221,19 @@ suite("TerminalLinkManager", () => {
     async () => {
       const range = { start: { x: 1, y: 1 }, end: { x: 4, y: 1 } };
       const handler = xterm.options.linkHandler!;
-      await handler.activate(
-        new MouseEvent("mouseup", { ctrlKey: true, button: 1 }),
-        "https://example.com/middle",
-        range,
+      await Promise.resolve(
+        handler.activate(
+          new MouseEvent("mouseup", { ctrlKey: true, button: 1 }),
+          "https://example.com/middle",
+          range,
+        ),
       );
-      await handler.activate(
-        new MouseEvent("mouseup", { ctrlKey: true, button: 0 }),
-        "https://example.com/left",
-        range,
+      await Promise.resolve(
+        handler.activate(
+          new MouseEvent("mouseup", { ctrlKey: true, button: 0 }),
+          "https://example.com/left",
+          range,
+        ),
       );
       deepStrictEqual(openedUrls, ["https://example.com/left"]);
     },

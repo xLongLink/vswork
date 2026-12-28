@@ -746,7 +746,7 @@ export function activate(context: vscode.ExtensionContext) {
   );
 }
 
-type ActionItem = vscode.MessageItem & { execute: () => void };
+type ActionItem = vscode.MessageItem & { execute: () => Promise<void> };
 
 function getActions(): ActionItem[] {
   const actions: ActionItem[] = [];

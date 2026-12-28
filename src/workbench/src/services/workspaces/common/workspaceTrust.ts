@@ -1580,7 +1580,7 @@ export class WorkspaceTrustRequestService
       // Dialogs for some of them: each answers for what it showed, and one the user refused answers for these too
       const answers = await Promise.all(
         overlapping.map(([pendingUri]) =>
-          this._resourcesTrustRequestPromises.get(pendingUri),
+          Promise.resolve(this._resourcesTrustRequestPromises.get(pendingUri)),
         ),
       );
       if (answers.includes(false)) {

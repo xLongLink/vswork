@@ -555,7 +555,7 @@ export class TaskQuickPick extends Disposable {
       picker.value = name || "";
       picker.items = await this._getEntriesForProvider(type);
     }
-    await picker.show();
+    picker.show();
     picker.busy = false;
     const secondLevelPickerResult = await new Promise<
       ITaskTwoLevelQuickPickEntry | undefined | null

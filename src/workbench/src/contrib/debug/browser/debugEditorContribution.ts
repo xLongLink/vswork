@@ -1457,11 +1457,13 @@ CommandsRegistry.registerCommand(
     const providers = inlineValuesProvider.ordered(model);
     const providerResults = await Promise.all(
       providers.map((provider) =>
-        provider.provideInlineValues(
-          model,
-          range,
-          context,
-          CancellationToken.None,
+        Promise.resolve(
+          provider.provideInlineValues(
+            model,
+            range,
+            context,
+            CancellationToken.None,
+          ),
         ),
       ),
     );

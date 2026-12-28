@@ -826,7 +826,7 @@ suite("Saved session draft lifecycle", () => {
         veto: (value) => vetoes.push(value),
       }),
     );
-    await Promise.all(vetoes);
+    await Promise.all(vetoes.map((value) => Promise.resolve(value)));
     assert.deepStrictEqual(
       {
         dirty: composer.hasScheduledChanges.get(),

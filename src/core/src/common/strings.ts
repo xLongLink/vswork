@@ -453,7 +453,9 @@ export function replaceAsync(
 
   parts.push(str.slice(last));
 
-  return Promise.all(parts).then((p) => p.join(""));
+  return Promise.all(parts.map((value) => Promise.resolve(value))).then((p) =>
+    p.join(""),
+  );
 }
 
 export function compare(a: string, b: string): number {

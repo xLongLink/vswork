@@ -453,7 +453,7 @@ export class DebugSession implements IDebugSession {
   async initialize(dbgr: IDebugger): Promise<void> {
     if (this.raw) {
       // if there was already a connection make sure to remove old listeners
-      await this.shutdown();
+      this.shutdown();
     }
 
     try {
@@ -504,7 +504,7 @@ export class DebugSession implements IDebugSession {
     } catch (err) {
       this.initialized = true;
       this._onDidChangeState.fire();
-      await this.shutdown();
+      this.shutdown();
       throw err;
     }
   }
@@ -2484,7 +2484,7 @@ export class ThreadStatusScheduler extends Disposable {
     }
 
     await Promise.all(
-      threadIds.map((threadId) => {
+      threadIds.map(async (threadId) => {
         if (cancelledWhileLookingUpThreads.has(threadId)) {
           return;
         }

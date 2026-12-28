@@ -1132,7 +1132,7 @@ suite("vscode API - workspace", () => {
 
   test("WorkspaceEdit: edit and rename parent folder duplicates resource #42641", async function () {
     const dir = vscode.Uri.parse(`${testFs.scheme}:/before-${rndName()}`);
-    await testFs.createDirectory(dir);
+    testFs.createDirectory(dir);
 
     const docUri = await createRandomFile("", dir);
     const docParent = docUri.with({ path: posix.dirname(docUri.path) });

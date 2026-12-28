@@ -19319,7 +19319,7 @@ suite("ChatListRenderer", () => {
       model.acceptResponseProgress(request, task);
       await timeout(90_000);
       const whileRunning = progress.workingLabel;
-      await task.complete("Tests passed");
+      await deferred.complete("Tests passed");
       await timeout(89_999);
       const beforeThreshold = progress.workingLabel;
       await timeout(1);
@@ -25301,7 +25301,9 @@ suite("ChatListRenderer", () => {
           (part) => part instanceof ChatThinkingContentPart,
         );
         await Promise.all(
-          thinkingParts.map((part) => part.getPendingCollapseAnimation()),
+          thinkingParts.map((part) =>
+            Promise.resolve(part.getPendingCollapseAnimation()),
+          ),
         );
         for (const part of thinkingParts) {
           part.expandContent();
@@ -25361,7 +25363,7 @@ suite("ChatListRenderer", () => {
       await Promise.all(
         template.renderedParts?.flatMap((part) =>
           part instanceof ChatThinkingContentPart
-            ? [part.getPendingCollapseAnimation()]
+            ? [Promise.resolve(part.getPendingCollapseAnimation())]
             : [],
         ) ?? [],
       );
@@ -25431,7 +25433,7 @@ suite("ChatListRenderer", () => {
     await Promise.all(
       template.renderedParts?.flatMap((part) =>
         part instanceof ChatThinkingContentPart
-          ? [part.getPendingCollapseAnimation()]
+          ? [Promise.resolve(part.getPendingCollapseAnimation())]
           : [],
       ) ?? [],
     );
@@ -25591,7 +25593,9 @@ suite("ChatListRenderer", () => {
             ...new Set(current.template.renderedParts),
           ].filter((part) => part instanceof ChatThinkingContentPart);
           await Promise.all(
-            thinkingParts.map((part) => part.getPendingCollapseAnimation()),
+            thinkingParts.map((part) =>
+              Promise.resolve(part.getPendingCollapseAnimation()),
+            ),
           );
           for (const part of thinkingParts) {
             part.expandContent();

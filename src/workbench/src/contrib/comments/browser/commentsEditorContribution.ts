@@ -460,7 +460,7 @@ registerAction2(
         if (commentAtLine.length === 0) {
           error = true;
         } else {
-          await controller.revealCommentThread(
+          controller.revealCommentThread(
             commentAtLine[0].commentThread.threadId,
             undefined,
             false,

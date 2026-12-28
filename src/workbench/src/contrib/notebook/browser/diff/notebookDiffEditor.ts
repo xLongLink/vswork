@@ -1281,7 +1281,7 @@ export class NotebookTextDiffEditor
 
         if (!activeWebview.insetMapping.has(output.source)) {
           const cellTop = this._list.getCellViewScrollTop(cellDiffViewModel);
-          await activeWebview.createOutput(
+          activeWebview.createOutput(
             {
               diffElement: cellDiffViewModel,
               cellHandle: cellViewModel.handle,

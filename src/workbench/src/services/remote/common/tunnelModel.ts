@@ -642,7 +642,7 @@ export class TunnelModel extends Disposable {
             protocol:
               attributes?.get(tunnel.tunnelRemotePort)?.protocol ??
               TunnelProtocol.Http,
-            localUri: await this.makeLocalUri(
+            localUri: this.makeLocalUri(
               tunnel.localAddress,
               attributes?.get(tunnel.tunnelRemotePort),
             ),
@@ -699,7 +699,7 @@ export class TunnelModel extends Disposable {
             remotePort: tunnel.tunnelRemotePort,
             localAddress: tunnel.localAddress,
             protocol: attributes?.protocol ?? TunnelProtocol.Http,
-            localUri: await this.makeLocalUri(tunnel.localAddress, attributes),
+            localUri: this.makeLocalUri(tunnel.localAddress, attributes),
             localPort: tunnel.tunnelLocalPort,
             name: attributes?.label,
             closeable: true,
@@ -1082,7 +1082,7 @@ export class TunnelModel extends Disposable {
           closeable: true,
           localAddress: tunnel.localAddress,
           protocol,
-          localUri: await this.makeLocalUri(tunnel.localAddress, attributes),
+          localUri: this.makeLocalUri(tunnel.localAddress, attributes),
           runningProcess: matchingCandidate?.detail,
           hasRunningProcess: !!matchingCandidate,
           pid: matchingCandidate?.pid,

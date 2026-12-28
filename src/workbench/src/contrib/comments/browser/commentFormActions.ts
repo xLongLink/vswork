@@ -32,7 +32,7 @@ export class CommentFormActions implements IDisposable {
     private readonly contextKeyService: IContextKeyService,
     private readonly contextMenuService: IContextMenuService,
     private container: HTMLElement,
-    private actionHandler: (action: IAction) => void,
+    private actionHandler: (action: IAction) => void | Promise<void>,
     private readonly maxActions?: number,
     private readonly supportDropdowns?: boolean,
   ) {}

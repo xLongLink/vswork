@@ -1159,7 +1159,7 @@ export class NotebookMultiCursorController
       }
     }
 
-    await Promise.all(models.map((model) => model.undo()));
+    await Promise.all(models.map((model) => Promise.resolve(model.undo())));
     this.updateViewModelSelections();
     this.updateLazyDecorations();
   }
@@ -1173,7 +1173,7 @@ export class NotebookMultiCursorController
       }
     }
 
-    await Promise.all(models.map((model) => model.redo()));
+    await Promise.all(models.map((model) => Promise.resolve(model.redo())));
     this.updateViewModelSelections();
     this.updateLazyDecorations();
   }

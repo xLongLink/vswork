@@ -10,7 +10,10 @@ import {
   IReadonlyVSDataTransfer,
   VSDataTransfer,
 } from "@vswork/core/common/dataTransfer.js";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import {
+  CancellationError,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { HierarchicalKind } from "@vswork/core/common/hierarchicalKind.js";
 import {
@@ -92,6 +95,7 @@ import {
   MainContext,
   MainThreadLanguageFeaturesShape,
 } from "../common/extHost.protocol.js";
+import type { Proxied } from "../../services/extensions/common/proxyIdentifier.js";
 import { InlineCompletionEndOfLifeReasonKind } from "../common/extHostTypes.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
@@ -112,7 +116,7 @@ export class MainThreadLanguageFeatures
   extends Disposable
   implements MainThreadLanguageFeaturesShape
 {
-  private readonly _proxy: ExtHostLanguageFeaturesShape;
+  private readonly _proxy;
   private readonly _registrations = this._register(new DisposableMap<number>());
 
   constructor(
@@ -147,7 +151,9 @@ export class MainThreadLanguageFeatures
             regexFlags: wordDefinition.flags,
           });
         }
-        this._proxy.$setWordDefinitions(wordDefinitionDtos);
+        Promise.resolve(
+          this._proxy.$setWordDefinitions(wordDefinitionDtos),
+        ).catch(onUnexpectedError);
       };
       this._register(
         this._languageConfigurationService.onDidChange((e) => {
@@ -157,13 +163,15 @@ export class MainThreadLanguageFeatures
             const wordDefinition = this._languageConfigurationService
               .getLanguageConfiguration(e.languageId)
               .getWordDefinition();
-            this._proxy.$setWordDefinitions([
-              {
-                languageId: e.languageId,
-                regexSource: wordDefinition.source,
-                regexFlags: wordDefinition.flags,
-              },
-            ]);
+            Promise.resolve(
+              this._proxy.$setWordDefinitions([
+                {
+                  languageId: e.languageId,
+                  regexSource: wordDefinition.source,
+                  regexFlags: wordDefinition.flags,
+                },
+              ]),
+            ).catch(onUnexpectedError);
           }
         }),
       );
@@ -173,14 +181,18 @@ export class MainThreadLanguageFeatures
     if (this._inlineCompletionsUnificationService) {
       this._register(
         this._inlineCompletionsUnificationService.onDidStateChange(() => {
-          this._proxy.$acceptInlineCompletionsUnificationState(
-            this._inlineCompletionsUnificationService.state,
-          );
+          Promise.resolve(
+            this._proxy.$acceptInlineCompletionsUnificationState(
+              this._inlineCompletionsUnificationService.state,
+            ),
+          ).catch(onUnexpectedError);
         }),
       );
-      this._proxy.$acceptInlineCompletionsUnificationState(
-        this._inlineCompletionsUnificationService.state,
-      );
+      Promise.resolve(
+        this._proxy.$acceptInlineCompletionsUnificationState(
+          this._inlineCompletionsUnificationService.state,
+        ),
+      ).catch(onUnexpectedError);
     }
   }
 
@@ -769,7 +781,9 @@ export class MainThreadLanguageFeatures
           ),
           dispose: () => {
             if (typeof listDto.cacheId === "number") {
-              this._proxy.$releaseCodeActions(handle, listDto.cacheId);
+              Promise.resolve(
+                this._proxy.$releaseCodeActions(handle, listDto.cacheId),
+              ).catch(onUnexpectedError);
             }
           },
         };
@@ -983,7 +997,9 @@ export class MainThreadLanguageFeatures
           token,
         );
         if (lastResultId !== undefined) {
-          this._proxy.$releaseWorkspaceSymbols(handle, lastResultId);
+          Promise.resolve(
+            this._proxy.$releaseWorkspaceSymbols(handle, lastResultId),
+          ).catch(onUnexpectedError);
         }
         lastResultId = result.cacheId;
         return MainThreadLanguageFeatures._reviveWorkspaceSymbolDto(
@@ -1236,7 +1252,9 @@ export class MainThreadLanguageFeatures
           duration: result[ISuggestResultDtoField.duration],
           dispose: () => {
             if (typeof result.x === "number") {
-              this._proxy.$releaseCompletionItems(handle, result.x);
+              Promise.resolve(
+                this._proxy.$releaseCompletionItems(handle, result.x),
+              ).catch(onUnexpectedError);
             }
           },
         };
@@ -1381,7 +1399,9 @@ export class MainThreadLanguageFeatures
           return {
             value: result,
             dispose: () => {
-              this._proxy.$releaseSignatureHelp(handle, result.id);
+              Promise.resolve(
+                this._proxy.$releaseSignatureHelp(handle, result.id),
+              ).catch(onUnexpectedError);
             },
           };
         },
@@ -1418,7 +1438,9 @@ export class MainThreadLanguageFeatures
           hints: revive(result.hints),
           dispose: () => {
             if (result.cacheId) {
-              this._proxy.$releaseInlayHints(handle, result.cacheId);
+              Promise.resolve(
+                this._proxy.$releaseInlayHints(handle, result.cacheId),
+              ).catch(onUnexpectedError);
             }
           },
         };
@@ -1490,7 +1512,9 @@ export class MainThreadLanguageFeatures
               links: dto.links.map(MainThreadLanguageFeatures._reviveLinkDTO),
               dispose: () => {
                 if (typeof dto.cacheId === "number") {
-                  this._proxy.$releaseDocumentLinks(handle, dto.cacheId);
+                  Promise.resolve(
+                    this._proxy.$releaseDocumentLinks(handle, dto.cacheId),
+                  ).catch(onUnexpectedError);
                 }
               },
             };
@@ -1652,7 +1676,9 @@ export class MainThreadLanguageFeatures
           return {
             dispose: () => {
               for (const item of items) {
-                this._proxy.$releaseCallHierarchy(handle, item._sessionId);
+                Promise.resolve(
+                  this._proxy.$releaseCallHierarchy(handle, item._sessionId),
+                ).catch(onUnexpectedError);
               }
             },
             roots: items.map(
@@ -1848,7 +1874,9 @@ export class MainThreadLanguageFeatures
           return {
             dispose: () => {
               for (const item of items) {
-                this._proxy.$releaseTypeHierarchy(handle, item._sessionId);
+                Promise.resolve(
+                  this._proxy.$releaseTypeHierarchy(handle, item._sessionId),
+                ).catch(onUnexpectedError);
               }
             },
             roots: items.map(
@@ -2048,7 +2076,9 @@ class MainThreadPasteEditProvider
             dispose: () => {
               const cacheId = edits[0]?._cacheId?.[0];
               if (typeof cacheId === "number") {
-                this._proxy.$releasePasteEdits(this._handle, cacheId);
+                Promise.resolve(
+                  this._proxy.$releasePasteEdits(this._handle, cacheId),
+                ).catch(onUnexpectedError);
               }
             },
           };
@@ -2172,7 +2202,9 @@ class MainThreadDocumentOnDropEditProvider
         dispose: () => {
           const cacheId = edits[0]?._cacheId?.[0];
           if (typeof cacheId === "number") {
-            this._proxy.$releaseDocumentOnDropEdits(this._handle, cacheId);
+            Promise.resolve(
+              this._proxy.$releaseDocumentOnDropEdits(this._handle, cacheId),
+            ).catch(onUnexpectedError);
           }
         },
       };
@@ -2201,10 +2233,12 @@ export class MainThreadDocumentSemanticTokensProvider
 
   public releaseDocumentSemanticTokens(resultId: string | undefined): void {
     if (resultId) {
-      this._proxy.$releaseDocumentSemanticTokens(
-        this._handle,
-        parseInt(resultId, 10),
-      );
+      Promise.resolve(
+        this._proxy.$releaseDocumentSemanticTokens(
+          this._handle,
+          parseInt(resultId, 10),
+        ),
+      ).catch(onUnexpectedError);
     }
   }
 
@@ -2229,7 +2263,9 @@ export class MainThreadDocumentSemanticTokensProvider
     }
     const dto = decodeSemanticTokensDto(encodedDto);
     if (token.isCancellationRequested) {
-      this._proxy.$releaseDocumentSemanticTokens(this._handle, dto.id);
+      Promise.resolve(
+        this._proxy.$releaseDocumentSemanticTokens(this._handle, dto.id),
+      ).catch(onUnexpectedError);
       return null;
     }
     if (dto.type === "full") {
@@ -2328,7 +2364,11 @@ class ExtensionBackedInlineCompletionsProvider
     private readonly _supportsSetProviderOption: boolean,
     private readonly _supportsOnDidChangeProviderOptions: boolean,
     private readonly _selector: IDocumentFilterDto[],
-    private readonly _proxy: ExtHostLanguageFeaturesShape,
+    private readonly _proxy: Omit<
+      Proxied<ExtHostLanguageFeaturesShape>,
+      "$provideInlineCompletions"
+    > &
+      Pick<ExtHostLanguageFeaturesShape, "$provideInlineCompletions">,
     @ILanguageFeaturesService
     private readonly _languageFeaturesService: ILanguageFeaturesService,
     @IAiEditTelemetryService
@@ -2637,11 +2677,13 @@ class ExtensionBackedInlineCompletionsProvider
     completions: IdentifiableInlineCompletions,
     reason: languages.InlineCompletionsDisposeReason,
   ): void {
-    this._proxy.$freeInlineCompletionsList(
-      this.handle,
-      completions.pid,
-      reason,
-    );
+    Promise.resolve(
+      this._proxy.$freeInlineCompletionsList(
+        this.handle,
+        completions.pid,
+        reason,
+      ),
+    ).catch(onUnexpectedError);
   }
 
   public async handleRejection(

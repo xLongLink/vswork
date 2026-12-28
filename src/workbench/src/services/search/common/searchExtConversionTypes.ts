@@ -490,7 +490,9 @@ export class OldFileSearchProviderConverter implements FileSearchProvider2 {
       const newOpts = newToOldFileProviderOptions(options);
       return Promise.all(
         newOpts.map((o) =>
-          this.provider.provideFileSearchResults({ pattern }, o, token),
+          Promise.resolve(
+            this.provider.provideFileSearchResults({ pattern }, o, token),
+          ),
         ),
       );
     };
@@ -577,11 +579,13 @@ export class OldTextSearchProviderConverter implements TextSearchProvider2 {
       return coalesce(
         await Promise.all(
           newToOldTextProviderOptions(options).map((o) =>
-            this.provider.provideTextSearchResults(
-              query,
-              o,
-              { report: (e) => progressShim(e) },
-              token,
+            Promise.resolve(
+              this.provider.provideTextSearchResults(
+                query,
+                o,
+                { report: (e) => progressShim(e) },
+                token,
+              ),
             ),
           ),
         ),

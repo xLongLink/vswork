@@ -1077,7 +1077,7 @@ export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
     };
 
     return Promise.all(
-      this._parsedExcludeExpression.map((e) => {
+      this._parsedExcludeExpression.map(async (e) => {
         const excluded = e(testPath, basename, hasSibling);
         if (isThenable(excluded)) {
           return excluded.then((excluded) => {

@@ -904,13 +904,13 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
             selectedKernelPickItem.command,
           );
           if (selectedKernelId) {
-            const { all } = await this._getMatchingResult(notebook);
+            const { all } = this._getMatchingResult(notebook);
             const kernel = all.find(
               (kernel) =>
                 kernel.id === `ms-toolsai.jupyter/${selectedKernelId}`,
             );
             if (kernel) {
-              await this._selecteKernel(notebook, kernel);
+              this._selecteKernel(notebook, kernel);
               return true;
             }
             return true;
@@ -921,7 +921,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
           return false;
         }
       } else if (isKernelPick(selectedKernelPickItem)) {
-        await this._selecteKernel(notebook, selectedKernelPickItem.kernel);
+        this._selecteKernel(notebook, selectedKernelPickItem.kernel);
         return true;
       } else if (isGroupedKernelsPick(selectedKernelPickItem)) {
         await this._selectOneKernel(
@@ -1086,10 +1086,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
           quickPick.selectedItems.length > 0 &&
           isKernelPick(quickPick.selectedItems[0])
         ) {
-          await this._selecteKernel(
-            notebook,
-            quickPick.selectedItems[0].kernel,
-          );
+          this._selecteKernel(notebook, quickPick.selectedItems[0].kernel);
         }
 
         quickPick.hide();

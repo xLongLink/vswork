@@ -2497,7 +2497,7 @@ export class EditorPart
 
     const groups = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
     for (const group of groups) {
-      await group.closeAllEditors({
+      group.closeAllEditors({
         excludeConfirming: true,
         force: true,
         context: closeContext,

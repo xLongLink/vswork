@@ -261,7 +261,7 @@ suite("merge editor model", () => {
 
 async function testMergeModel(
   options: MergeModelOptions,
-  fn: (model: MergeModelInterface) => void,
+  fn: (model: MergeModelInterface) => void | Promise<void>,
 ): Promise<void> {
   const disposables = new DisposableStore();
   const modelInterface = disposables.add(
@@ -317,7 +317,7 @@ class MergeModelInterface extends Disposable {
         textModel2: ITextModel,
         reader: IReader,
       ): Promise<IMergeDiffComputerResult> {
-        const result = await linesDiffComputers
+        const result = linesDiffComputers
           .getLegacy()
           .computeDiff(
             textModel1.getLinesContent(),

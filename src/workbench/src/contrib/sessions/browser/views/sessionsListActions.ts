@@ -3866,7 +3866,7 @@ function createSessionsListActions(): DisposableStore {
             .get(ISideChatPlacementService)
             .inSidePane.get();
           void Promise.all(
-            sessions.map((session) => {
+            sessions.map(async (session) => {
               if (
                 session.isArchived.get() ||
                 session.capabilities.get().supportsIndependentChatReadState !==

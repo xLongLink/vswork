@@ -118,7 +118,9 @@ export async function awaitStatsForSession(
   }
 
   await Promise.all(
-    model.editingSession.entries.get().map((entry) => entry.getDiffInfo?.()),
+    model.editingSession.entries
+      .get()
+      .map((entry) => Promise.resolve(entry.getDiffInfo?.())),
   );
   if (!model.editingSession) {
     return undefined;

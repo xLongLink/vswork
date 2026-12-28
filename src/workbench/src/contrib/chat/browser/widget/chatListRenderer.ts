@@ -10642,7 +10642,7 @@ export class ChatListItemRenderer
         context,
         {
           shouldAutoFocus: false,
-          onSubmit: async (answers, byUser) =>
+          onSubmit: (answers, byUser): Promise<void> =>
             handleSubmit(answers, part, byUser),
         },
       );
@@ -10665,7 +10665,7 @@ export class ChatListItemRenderer
       : widget?.input.renderQuestionCarousel(carousel, context, {
           shouldAutoFocus,
           isStale,
-          onSubmit: async (answers, byUser) =>
+          onSubmit: (answers, byUser): Promise<void> =>
             handleSubmit(answers, part!, byUser),
         });
 
@@ -10678,7 +10678,7 @@ export class ChatListItemRenderer
         {
           shouldAutoFocus,
           isStale,
-          onSubmit: async (answers, byUser) =>
+          onSubmit: (answers, byUser): Promise<void> =>
             handleSubmit(answers, fallbackPart, byUser),
         },
       );

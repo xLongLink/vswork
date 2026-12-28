@@ -517,7 +517,7 @@ class CodeMain {
           environmentMainService.localHistoryHome.with({ scheme: Schemas.file })
             .fsPath,
           environmentMainService.backupHome,
-        ].map((path) =>
+        ].map(async (path) =>
           path ? promises.mkdir(path, { recursive: true }) : undefined,
         ),
       ),

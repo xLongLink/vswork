@@ -360,7 +360,7 @@ suite("ChatUrlFetchingConfirmationContribution", () => {
         ),
         validation: await Promise.all(
           ["", "   ", "example.com"].map((value) =>
-            inputOptions?.validateInput?.(value),
+            Promise.resolve(inputOptions?.validateInput?.(value)),
           ),
         ),
       },

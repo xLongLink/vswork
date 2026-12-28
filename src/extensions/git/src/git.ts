@@ -2302,7 +2302,7 @@ export class Repository {
   async detectObjectType(
     object: string,
   ): Promise<{ mimetype: string; encoding?: string }> {
-    const child = await this.stream(["show", "--textconv", object]);
+    const child = this.stream(["show", "--textconv", object]);
     const buffer = await readBytes(child.stdout!, 4100);
 
     try {

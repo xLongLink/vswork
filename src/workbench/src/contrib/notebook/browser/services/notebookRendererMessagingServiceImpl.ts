@@ -51,7 +51,9 @@ export class NotebookRendererMessagingService
       const sends = [...this.scopedMessaging.values()].map((e) =>
         e.receiveMessageHandler?.(rendererId, message),
       );
-      return Promise.all(sends).then((s) => s.some((s) => !!s));
+      return Promise.all(sends.filter((value) => value !== undefined)).then(
+        (s) => s.some((s) => !!s),
+      );
     }
 
     return (

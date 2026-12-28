@@ -326,10 +326,11 @@ export class SessionChatDropTarget extends Themable {
       this._delegate.holdSessions?.() ?? toDisposable(() => {}),
     );
     void Promise.all(
-      dropped.map(
-        (resource, index) =>
+      dropped.map((resource, index) =>
+        Promise.resolve(
           known[index] ??
-          waitForSessionChat(this._sessionsManagementService, resource),
+            waitForSessionChat(this._sessionsManagementService, resource),
+        ),
       ),
     )
       .then((resolved) => {

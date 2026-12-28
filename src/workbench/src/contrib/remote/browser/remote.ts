@@ -343,7 +343,7 @@ class HelpItemValue {
         try {
           const walkthroughId = `${this.extensionDescription.id}#${this.urlOrCommandOrId.id}`;
           const walkthrough =
-            await this.walkthroughService.getWalkthrough(walkthroughId);
+            this.walkthroughService.getWalkthrough(walkthroughId);
           this._description = walkthrough.title;
           this._url = walkthroughId;
         } catch {}

@@ -146,7 +146,7 @@ export class ShowSignalSoundHelp extends Action2 {
       "Select a sound to play and configure",
     );
     qp.canSelectMany = true;
-    await qp.show();
+    qp.show();
   }
 }
 
@@ -298,6 +298,6 @@ export class ShowAccessibilityAnnouncementHelp extends Action2 {
           "Screen reader is not active, announcements are disabled by default.",
         );
     qp.canSelectMany = true;
-    await qp.show();
+    qp.show();
   }
 }

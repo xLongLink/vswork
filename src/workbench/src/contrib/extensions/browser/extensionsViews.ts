@@ -1764,7 +1764,9 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
         await Promise.all([
           // Order is important
           this.extensionRecommendationsService.getImportantRecommendations(),
-          this.extensionRecommendationsService.getFileBasedRecommendations(),
+          Promise.resolve(
+            this.extensionRecommendationsService.getFileBasedRecommendations(),
+          ),
           this.extensionRecommendationsService.getOtherRecommendations(),
         ])
       )
@@ -1796,7 +1798,9 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
           // Order is important
           this.getWorkspaceRecommendations(),
           this.extensionRecommendationsService.getImportantRecommendations(),
-          this.extensionRecommendationsService.getFileBasedRecommendations(),
+          Promise.resolve(
+            this.extensionRecommendationsService.getFileBasedRecommendations(),
+          ),
           this.extensionRecommendationsService.getOtherRecommendations(),
         ])
       )

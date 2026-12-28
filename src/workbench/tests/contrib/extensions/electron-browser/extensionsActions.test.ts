@@ -3259,7 +3259,7 @@ suite("ExtensionRuntimeStateAction", () => {
       extensions[0],
       EnablementState.DisabledGlobally,
     );
-    await testObject.update();
+    testObject.update();
 
     assert.ok(testObject.enabled);
     assert.strictEqual(
@@ -3350,7 +3350,7 @@ suite("ExtensionRuntimeStateAction", () => {
       extensions[0],
       EnablementState.EnabledGlobally,
     );
-    await testObject.update();
+    testObject.update();
     assert.ok(testObject.enabled);
     assert.strictEqual(
       `Please restart extensions to enable this extension.`,
@@ -3454,7 +3454,7 @@ suite("ExtensionRuntimeStateAction", () => {
       extensions[0],
       EnablementState.EnabledGlobally,
     );
-    await testObject.update();
+    testObject.update();
     assert.ok(testObject.enabled);
     assert.strictEqual(
       `Please restart extensions to enable this extension.`,

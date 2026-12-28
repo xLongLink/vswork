@@ -1246,7 +1246,9 @@ export default class TypeScriptServiceClient
 
     if (command === "updateOpen") {
       // If update open has completed, consider that the project has loaded
-      const updateOpenTask = Promise.all(executions).then(() => {
+      const updateOpenTask = Promise.all(
+        executions.filter((value) => value !== undefined),
+      ).then(() => {
         this.loadingIndicator.reset();
       });
 

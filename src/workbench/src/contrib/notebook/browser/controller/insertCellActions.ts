@@ -100,7 +100,7 @@ export abstract class InsertCellCommand extends NotebookAction {
     accessor: ServicesAccessor,
     context: INotebookActionContext,
   ): Promise<void> {
-    const newCell = await insertNewCell(
+    const newCell = insertNewCell(
       accessor,
       context,
       this.kind,

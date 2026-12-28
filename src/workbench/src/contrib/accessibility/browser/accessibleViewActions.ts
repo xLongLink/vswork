@@ -364,7 +364,7 @@ class AccessibilityHelpConfigureKeybindingsAction extends Action2 {
     });
   }
   async run(accessor: ServicesAccessor): Promise<void> {
-    await accessor.get(IAccessibleViewService).configureKeybindings(true);
+    accessor.get(IAccessibleViewService).configureKeybindings(true);
   }
 }
 registerAction2(AccessibilityHelpConfigureKeybindingsAction);
@@ -397,7 +397,7 @@ class AccessibilityHelpConfigureAssignedKeybindingsAction extends Action2 {
     });
   }
   async run(accessor: ServicesAccessor): Promise<void> {
-    await accessor.get(IAccessibleViewService).configureKeybindings(false);
+    accessor.get(IAccessibleViewService).configureKeybindings(false);
   }
 }
 registerAction2(AccessibilityHelpConfigureAssignedKeybindingsAction);

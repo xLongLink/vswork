@@ -116,7 +116,7 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
     private _pendingComment: languages.PendingComment | undefined,
     private _parentThread: ICommentThreadWidget,
     focus: boolean,
-    private _actionRunDelegate: (() => void) | null,
+    private _actionRunDelegate: (() => void | Promise<void>) | null,
     @ICommentService private commentService: ICommentService,
     @IConfigurationService configurationService: IConfigurationService,
     @IKeybindingService private keybindingService: IKeybindingService,
@@ -634,7 +634,7 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
       this.contextMenuService,
       container,
       async (action: IAction) => {
-        this._actionRunDelegate?.();
+        Promise.resolve(this._actionRunDelegate?.()).catch(onUnexpectedError);
 
         const result = action.run({
           thread: this._commentThread,

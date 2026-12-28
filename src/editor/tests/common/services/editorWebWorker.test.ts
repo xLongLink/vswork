@@ -859,7 +859,7 @@ suite("EditorWebWorker", () => {
   ): Promise<unknown> {
     const model = worker.addModel(lines);
 
-    const smallerEdits = await worker.$computeHumanReadableDiff(
+    const smallerEdits = worker.$computeHumanReadableDiff(
       model.uri.toString(),
       edits,
       {

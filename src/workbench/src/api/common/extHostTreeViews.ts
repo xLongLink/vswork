@@ -1134,7 +1134,7 @@ class ExtHostTreeView<T> extends Disposable {
       const coalescedElements = coalesce(elements || []);
       const treeItems = await Promise.all(
         coalesce(coalescedElements).map((element) => {
-          return this._dataProvider.getTreeItem(element);
+          return Promise.resolve(this._dataProvider.getTreeItem(element));
         }),
       );
       if (this._childrenFetchTokens.get(fetchKey) !== requestId) {

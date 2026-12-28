@@ -124,7 +124,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor, arg2) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
-      await widget.focusNext(
+      widget.focusNext(
         typeof arg2 === "number" ? arg2 : 1,
         false,
         fakeKeyboardEvent,
@@ -145,7 +145,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor, arg2) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
-      await widget.focusPrevious(
+      widget.focusPrevious(
         typeof arg2 === "number" ? arg2 : 1,
         false,
         fakeKeyboardEvent,
@@ -166,7 +166,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor, arg2) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
-      await widget.focusNext(
+      widget.focusNext(
         typeof arg2 === "number" ? arg2 : 1,
         false,
         fakeKeyboardEvent,
@@ -187,7 +187,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor, arg2) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
-      await widget.focusPrevious(
+      widget.focusPrevious(
         typeof arg2 === "number" ? arg2 : 1,
         false,
         fakeKeyboardEvent,
@@ -230,7 +230,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
-      await widget.focusFirst(fakeKeyboardEvent);
+      widget.focusFirst(fakeKeyboardEvent);
     });
   },
 });
@@ -243,7 +243,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
-      await widget.focusLast(fakeKeyboardEvent);
+      widget.focusLast(fakeKeyboardEvent);
     });
   },
 });
@@ -256,7 +256,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
-      await widget.focusFirst(fakeKeyboardEvent);
+      widget.focusFirst(fakeKeyboardEvent);
     });
   },
 });
@@ -269,7 +269,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   handler: (accessor) => {
     navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
-      await widget.focusLast(fakeKeyboardEvent);
+      widget.focusLast(fakeKeyboardEvent);
     });
   },
 });

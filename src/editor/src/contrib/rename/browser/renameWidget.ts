@@ -764,7 +764,7 @@ export class RenameWidget
 
     trace("start");
     const namesListResults = await raceCancellation(
-      Promise.allSettled(candidates),
+      Promise.allSettled(candidates.map((value) => Promise.resolve(value))),
       token,
     );
 

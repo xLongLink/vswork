@@ -66,7 +66,7 @@ async function startChat(
     const targetCell =
       activeCell?.getTextLength() === 0 && source !== "insertToolbar"
         ? activeCell
-        : await insertNewCell(accessor, context, CellKind.Code, "below", true);
+        : insertNewCell(accessor, context, CellKind.Code, "below", true);
 
     if (targetCell) {
       targetCell.enableAutoLanguageDetection();

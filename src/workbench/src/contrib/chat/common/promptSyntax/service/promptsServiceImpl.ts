@@ -696,7 +696,7 @@ export class PromptsService extends Disposable implements IPromptsService {
             )
         : [],
       this.getExtensionPromptFiles(type, token),
-      this._pluginPromptFilesByType.get(type) ?? [],
+      Promise.resolve(this._pluginPromptFilesByType.get(type) ?? []),
       this.getBuiltinPromptFiles(type, token),
     ]);
 

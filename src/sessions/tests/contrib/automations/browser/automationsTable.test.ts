@@ -458,7 +458,7 @@ suite("Automations modal table", () => {
   test("row context menu deletes the clicked automation through the existing guarded command", async () => {
     const { container, automations, commands, openContextMenu } = setup();
     const menu = openContextMenu(1);
-    const actions = await menu.getActions();
+    const actions = menu.getActions();
     const action = actions.at(-1);
     assert.ok(action);
     await action.run();
@@ -540,7 +540,7 @@ suite("Automations modal table", () => {
     automations.mutable = false;
     automations.runnable = false;
     filter("all");
-    const actions = await openContextMenu(2).getActions();
+    const actions = openContextMenu(2).getActions();
     assert.deepStrictEqual(
       actions
         .filter((action) => action.id !== "vs.actions.separator")

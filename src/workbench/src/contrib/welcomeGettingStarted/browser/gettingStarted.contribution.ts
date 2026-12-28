@@ -340,7 +340,7 @@ registerAction2(
       contextService: IContextKeyService,
       gettingStartedService: IWalkthroughsService,
     ): Promise<IQuickPickItem[]> {
-      const categories = await gettingStartedService.getWalkthroughs();
+      const categories = gettingStartedService.getWalkthroughs();
       return categories
         .filter((c) => contextService.contextMatchesRules(c.when))
         .map((x) => ({

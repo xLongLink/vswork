@@ -26,6 +26,7 @@ restriction = "warn"
 nursery = "off"
 
 [lint.rules]
+"@typescript-eslint/await-thenable" = "error"
 "@typescript-eslint/default-param-last" = "warn"
 "@typescript-eslint/explicit-member-accessibility" = ["warn", { accessibility = "no-public", overrides = { parameterProperties = "off" } }]
 # The test runner owns completion and failure reporting for registered tests.

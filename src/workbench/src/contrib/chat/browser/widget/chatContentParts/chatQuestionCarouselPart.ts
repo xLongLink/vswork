@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -126,7 +127,7 @@ export interface IChatQuestionCarouselOptions {
   onSubmit: (
     answers: Map<string, IChatQuestionAnswerValue> | undefined,
     byUser?: boolean,
-  ) => void;
+  ) => void | Promise<void>;
   onDidDismiss?: (
     answers: ReadonlyMap<string, IChatQuestionAnswerValue>,
   ) => void;
@@ -741,7 +742,9 @@ export class ChatQuestionCarouselPart
 
   private submitAnswers(): void {
     this.reportAnswer(this._answers);
-    this._options.onSubmit(new Map(this._answers), true);
+    Promise.resolve(this._options.onSubmit(new Map(this._answers), true)).catch(
+      onUnexpectedError,
+    );
     for (const question of this.carousel.questions) {
       if (question.password && this._answers.has(question.id)) {
         this._answers.set(question.id, CHAT_QUESTION_PASSWORD_MASK);
@@ -1069,7 +1072,7 @@ export class ChatQuestionCarouselPart
     }
 
     const defaults = this.getDefaultAnswers();
-    this._options.onSubmit(defaults);
+    Promise.resolve(this._options.onSubmit(defaults)).catch(onUnexpectedError);
 
     // Reset answers to match submitted defaults for summary display
     this._answers.clear();
@@ -1097,7 +1100,9 @@ export class ChatQuestionCarouselPart
     this._isSkipped = true;
     this._answerClaim.clear();
 
-    this._options.onSubmit(undefined, byUser);
+    Promise.resolve(this._options.onSubmit(undefined, byUser)).catch(
+      onUnexpectedError,
+    );
 
     // Dispose interactive UI and clear DOM
     this.clearInteractiveResources();

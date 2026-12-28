@@ -150,7 +150,7 @@ suite("MainThreadTask custom execution startup", () => {
     }
     rpc.set(ExtHostContext.ExtHostTask, service);
     const resolution = new DeferredPromise<void>();
-    let dispatch!: (event: ITaskEvent) => void;
+    let dispatch!: (event: ITaskEvent) => unknown;
     const mainThread = store.add(
       new MainThreadTask(
         delayedDelivery ? rpc : SingleProxyRPCProtocol(service),

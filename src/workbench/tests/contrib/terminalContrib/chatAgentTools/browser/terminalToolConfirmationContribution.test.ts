@@ -92,7 +92,7 @@ suite("TerminalToolConfirmationContribution", () => {
         ),
         validation: await Promise.all(
           ["", "   ", "npm test"].map((value) =>
-            inputOptions?.validateInput?.(value),
+            Promise.resolve(inputOptions?.validateInput?.(value)),
           ),
         ),
         settingsQueries,

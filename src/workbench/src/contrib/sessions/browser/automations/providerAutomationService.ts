@@ -216,7 +216,9 @@ export class ProviderAutomationService
 
   async refresh(options?: IAutomationRefreshOptions): Promise<void> {
     await Promise.all(
-      this.getStores().map((store) => store.refresh?.(options)),
+      this.getStores().map((store) =>
+        Promise.resolve(store.refresh?.(options)),
+      ),
     );
   }
 
