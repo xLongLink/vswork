@@ -7,7 +7,7 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 import { bundleOutputs } from "./bundle/targets.ts";
 import { moduleRoots } from "./shared/layout.ts";
-import { extensionProjects } from "../src/extensions/build/extensionProjects.mts";
+import { $ } from "bun";
 
 const root = path.dirname(import.meta.dirname);
 const outputs = [
@@ -17,7 +17,6 @@ const outputs = [
   "out-monaco-editor-core",
   "test/monaco/esm-check/out",
   ".build/build-fast/state.json",
-  ".build/client-files.json",
   ".build/components",
   ".build/test-plan",
   ".build/extensions",
@@ -36,11 +35,7 @@ for (const [target, dir] of Object.entries(bundleOutputs)) {
 for (const name of moduleRoots.keys()) {
   outputs.push(`src/${name}/dist`);
 }
-for (const project of extensionProjects) {
-  const dir = path.dirname(project);
-  outputs.push(`${dir}/out`, `${dir}/dist`);
-}
-
+await $`bun run --cwd src/extensions clean`.cwd(root);
 await Promise.all(
   outputs.map((dir) =>
     rm(path.join(root, dir), {
