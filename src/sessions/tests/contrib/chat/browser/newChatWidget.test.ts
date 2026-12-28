@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createChatHarness } from "./chatTestHarness.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import {
@@ -419,19 +420,6 @@ const getEnvironmentDetail = Reflect.get(
   this: IEnvironmentDetailHarness,
   environment: ISessionCreationEnvironment,
 ) => string | undefined;
-const takesGlobalComposerActions = Reflect.get(
-  NewChatWidget.prototype,
-  "_takesGlobalComposerActions",
-) as (
-  this: {
-    readonly _draftHost?: object;
-    readonly options: {
-      readonly hostVisible?: IObservable<boolean>;
-      readonly inputVisible?: IObservable<boolean>;
-    };
-  },
-  reader: IReader | undefined,
-) => boolean;
 const getCustomizationTargetLabels = Reflect.get(
   NewChatWidget.prototype,
   "_getCustomizationTargetLabels",
@@ -1356,11 +1344,6 @@ const renderSessionTypePicker = Reflect.get(
   this: IRenderSessionTypePickerHarness,
   container: HTMLElement,
   isQuickChat: boolean,
-) => void;
-const selectNoWorkspace = NewChatWidget.prototype.selectNoWorkspace as (
-  this: ISelectNoWorkspaceHarness,
-  options?: ICreateNewSessionOptions,
-  selectionOptions?: ISelectNoWorkspaceOptions,
 ) => void;
 const openQuickChat = Reflect.get(
   NewChatWidget.prototype,
@@ -3084,14 +3067,11 @@ suite("NewChatWidget", () => {
         "picked",
         second,
       );
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _environment: picked,
-          _environments: constObservable([first, second]),
-          _pickedEnvironment: picked,
-        },
-      );
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _environment: picked,
+        _environments: constObservable([first, second]),
+        _pickedEnvironment: picked,
+      });
       const reconcile = Reflect.get(
         NewChatWidget.prototype,
         "_reconcileWorkspaceEnvironment",
@@ -3134,7 +3114,7 @@ suite("NewChatWidget", () => {
             "cloud",
           ),
       );
-      const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+      const widget = createChatHarness(NewChatWidget, {
         _environment: environment,
         _environments: environments,
         _pickedEnvironment: picked,
@@ -3153,7 +3133,7 @@ suite("NewChatWidget", () => {
       });
       const initialEnvironment = environment.get()?.id;
 
-      await handleWorkspaceSelection.call(widget, folder);
+      await widget["_handleWorkspaceSelection"](folder);
       environments.set([cloud, local], undefined);
 
       assert.deepStrictEqual(
@@ -3180,7 +3160,7 @@ suite("NewChatWidget", () => {
         "pickedEnvironment",
         cloud,
       );
-      const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+      const widget = createChatHarness(NewChatWidget, {
         _environment: constObservable(cloud),
         _environments: constObservable([updatedCloud]),
         _pickedEnvironment: picked,
@@ -3198,7 +3178,7 @@ suite("NewChatWidget", () => {
         _store: { isDisposed: false },
       });
 
-      await handleWorkspaceSelection.call(widget, folder);
+      await widget["_handleWorkspaceSelection"](folder);
 
       assert.strictEqual(picked.get(), cloud);
     });
@@ -3234,7 +3214,7 @@ suite("NewChatWidget", () => {
         background: boolean | undefined;
         branch: string | undefined;
       }[] = [];
-      const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+      const widget = createChatHarness(NewChatWidget, {
         _session: constObservable(draft),
         _environment: constObservable(undefined),
         uriIdentityService: { extUri },
@@ -4292,113 +4272,107 @@ suite("NewChatWidget", () => {
         NewChatWidget.prototype,
         "_onWorkspaceSelected",
       ) as (this: NewChatWidget, folderUri: URI | undefined) => Promise<void>;
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _environment: picked,
-          _environments: constObservable([
-            local,
-            cloud,
-            container,
-            remote,
-            tunnel,
-            jobs,
-          ]),
-          _environmentWorkspaces: new Map<string, URI>(),
-          _pickedEnvironment: picked,
-          _session: session,
-          _workspaceOptOutEnabled: constObservable(optOutEnabled),
-          _pendingPreferredUpgrade: disposables.add(new MutableDisposable()),
-          _newSessionCreation: disposables.add(new MutableDisposable()),
-          _noWorkspaceRestore: disposables.add(new MutableDisposable()),
-          _workspaceOptOutTarget: derived((reader) => {
-            targets.read(reader);
-            return getWorkspaceOptOutTarget.call(
-              targetHarness,
-              picked.read(reader),
-              session.read(reader),
-            );
-          }),
-          _comparisonSelection: { reset: () => {} },
-          _newChatInput: {
-            saveState: () => {},
-            preparePromptOptionsRefresh: () => false,
-          },
-          newSessionComposerService: { notifyUserWorkspaceSelection: () => {} },
-          uriIdentityService: { extUri },
-          _workspacePicker: {
-            get selectedFolderUri() {
-              return selectedFolder;
-            },
-            isNoWorkspaceSelected: () => noWorkspaceSelected,
-            whenWorkspaceRestored: () => Promise.resolve(true),
-            getEnvironmentWorkspace: () => undefined,
-            offersWorkspaces: (environment: ISessionCreationEnvironment) =>
-              environment.id !== jobs.id,
-            selectNoWorkspace: (_userSelection?: boolean, persist = true) => {
-              selectedFolder = undefined;
-              noWorkspaceSelected = true;
-              persisted.push(persist);
-            },
-            clearSelection: () => {
-              selectedFolder = undefined;
-              noWorkspaceSelected = false;
-              pendingSelection = handleClear.call(widget, undefined);
-            },
-          },
-          sessionsManagementService: management,
-          sessionsProvidersService: {
-            getProvider: (id: string) =>
-              id === tunnel.id
-                ? {
-                    id,
-                    connectionStatus: constObservable({ kind: "disconnected" }),
-                    connect: () => {
-                      return Promise.reject(
-                        new Error(
-                          "tunnel relay connect timed out after 30000ms",
-                        ),
-                      );
-                    },
-                  }
-                : undefined,
-          },
-          _paneSession: session,
-          sessionsService: {
-            activeSession: session,
-            initialRestoreComplete: constObservable(true),
-            openQuickChat: (options?: ICreateNewSessionOptions) => {
-              opened.push(options);
-              const target = targets
-                .get()
-                .find(
-                  (target) =>
-                    !options?.providerId ||
-                    target.providerId === options.providerId,
-                );
-              if (!target) {
-                return undefined;
-              }
-              const draft = createDraft(
-                target.providerId,
-                options?.sessionTypeId ?? target.sessionType.id,
-              );
-              session.set(draft, undefined);
-              return draft;
-            },
-            unsetNewSession: () => session.set(undefined, undefined),
-          },
-          accessibilityService: {
-            status: (message: string) => announcements.push(message),
-          },
-          logService: {
-            error: (_message: string, error: Error) =>
-              errors.push(error.message),
-            trace: (message: string) => traces.push(message),
-          },
-          notificationService: { error: () => {} },
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _environment: picked,
+        _environments: constObservable([
+          local,
+          cloud,
+          container,
+          remote,
+          tunnel,
+          jobs,
+        ]),
+        _environmentWorkspaces: new Map<string, URI>(),
+        _pickedEnvironment: picked,
+        _session: session,
+        _workspaceOptOutEnabled: constObservable(optOutEnabled),
+        _pendingPreferredUpgrade: disposables.add(new MutableDisposable()),
+        _newSessionCreation: disposables.add(new MutableDisposable()),
+        _noWorkspaceRestore: disposables.add(new MutableDisposable()),
+        _workspaceOptOutTarget: derived((reader) => {
+          targets.read(reader);
+          return getWorkspaceOptOutTarget.call(
+            targetHarness,
+            picked.read(reader),
+            session.read(reader),
+          );
+        }),
+        _comparisonSelection: { reset: () => {} },
+        _newChatInput: {
+          saveState: () => {},
+          preparePromptOptionsRefresh: () => false,
         },
-      );
+        newSessionComposerService: { notifyUserWorkspaceSelection: () => {} },
+        uriIdentityService: { extUri },
+        _workspacePicker: {
+          get selectedFolderUri() {
+            return selectedFolder;
+          },
+          isNoWorkspaceSelected: () => noWorkspaceSelected,
+          whenWorkspaceRestored: () => Promise.resolve(true),
+          getEnvironmentWorkspace: () => undefined,
+          offersWorkspaces: (environment: ISessionCreationEnvironment) =>
+            environment.id !== jobs.id,
+          selectNoWorkspace: (_userSelection?: boolean, persist = true) => {
+            selectedFolder = undefined;
+            noWorkspaceSelected = true;
+            persisted.push(persist);
+          },
+          clearSelection: () => {
+            selectedFolder = undefined;
+            noWorkspaceSelected = false;
+            pendingSelection = handleClear.call(widget, undefined);
+          },
+        },
+        sessionsManagementService: management,
+        sessionsProvidersService: {
+          getProvider: (id: string) =>
+            id === tunnel.id
+              ? {
+                  id,
+                  connectionStatus: constObservable({ kind: "disconnected" }),
+                  connect: () => {
+                    return Promise.reject(
+                      new Error("tunnel relay connect timed out after 30000ms"),
+                    );
+                  },
+                }
+              : undefined,
+        },
+        _paneSession: session,
+        sessionsService: {
+          activeSession: session,
+          initialRestoreComplete: constObservable(true),
+          openQuickChat: (options?: ICreateNewSessionOptions) => {
+            opened.push(options);
+            const target = targets
+              .get()
+              .find(
+                (target) =>
+                  !options?.providerId ||
+                  target.providerId === options.providerId,
+              );
+            if (!target) {
+              return undefined;
+            }
+            const draft = createDraft(
+              target.providerId,
+              options?.sessionTypeId ?? target.sessionType.id,
+            );
+            session.set(draft, undefined);
+            return draft;
+          },
+          unsetNewSession: () => session.set(undefined, undefined),
+        },
+        accessibilityService: {
+          status: (message: string) => announcements.push(message),
+        },
+        logService: {
+          error: (_message: string, error: Error) => errors.push(error.message),
+          trace: (message: string) => traces.push(message),
+        },
+        notificationService: { error: () => {} },
+      });
       const select = Reflect.get(
         NewChatWidget.prototype,
         "_selectEnvironment",
@@ -5012,15 +4986,14 @@ suite("NewChatWidget", () => {
         "environment",
         undefined,
       );
-      const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+      const widget = createChatHarness(NewChatWidget, {
         _environment: constObservable(local),
         _environments: constObservable([local, cloud]),
         _pickedEnvironment: picked,
         sessionsProvidersService: { getProvider: () => undefined },
         _workspacePicker: { setSelectedWorkspace: () => {} },
       });
-      syncWorkspacePickerDevContainerMode.call(
-        widget,
+      widget["_syncWorkspacePickerDevContainerMode"](
         upcastPartial<ITestSessionWithChat>({
           providerId: "cloud",
           workspace: constObservable(
@@ -5080,7 +5053,7 @@ suite("NewChatWidget", () => {
         sessionId: "draft",
         workspace: constObservable(workspace),
       });
-      const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+      const widget = createChatHarness(NewChatWidget, {
         _environment: derived((reader) => picked.read(reader) ?? local),
         _environments: constObservable([local]),
         _pickedEnvironment: picked,
@@ -5102,8 +5075,7 @@ suite("NewChatWidget", () => {
             }),
         },
       });
-      syncWorkspacePickerDevContainerMode.call(
-        widget,
+      widget["_syncWorkspacePickerDevContainerMode"](
         session,
         true,
         WorkspaceSelectionOrigin.RestoredDraft,
@@ -5117,12 +5089,7 @@ suite("NewChatWidget", () => {
             providerIds: environment.providerIds,
           },
           canSend: derived((reader) =>
-            canSendRequestToWorkspace.call(
-              widget,
-              session,
-              environment,
-              reader,
-            ),
+            widget["_canSendRequestToWorkspace"](session, environment, reader),
           ).get(),
           selection: selections.map(({ providerId, preferDevContainer }) => ({
             providerId,
@@ -5225,10 +5192,7 @@ suite("NewChatWidget", () => {
             },
           },
         };
-        const widget: NewChatWidget = Object.assign(
-          Object.create(NewChatWidget.prototype),
-          harness,
-        );
+        const widget: NewChatWidget = createChatHarness(NewChatWidget, harness);
         const result = widget.selectWorkspace(remoteFolder, {
           providerId: remote.providerIds[0],
         });
@@ -5257,39 +5221,36 @@ suite("NewChatWidget", () => {
         cloud,
       );
       const calls: string[] = [];
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _store: disposables.add(new DisposableStore()),
-          _environment: derived((reader) => picked.read(reader)),
-          _environments: constObservable([local, cloud]),
-          _pickedEnvironment: picked,
-          _feedbackItems: constObservable([]),
-          _newChatInput: {
-            isInputReady: true,
-            hasInput: false,
-            onDidChangeInput: Event.None,
-            sessionTypePicker: { getUserPickedSessionType: () => undefined },
-            applyDraft: (draft: IChatDraft) => {
-              calls.push(`input:${draft.inputText}`);
-              return true;
-            },
-          },
-          _createNewSession: () =>
-            asPromise(() => {
-              calls.push(`create:${picked.get()?.id}`);
-              return {
-                session: upcastPartial<ITestSessionWithChat>({
-                  providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
-                }),
-                trustDeclined: false,
-              };
-            }),
-          _workspacePicker: {
-            setSelectedWorkspace: () => calls.push("workspace"),
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _store: disposables.add(new DisposableStore()),
+        _environment: derived((reader) => picked.read(reader)),
+        _environments: constObservable([local, cloud]),
+        _pickedEnvironment: picked,
+        _feedbackItems: constObservable([]),
+        _newChatInput: {
+          isInputReady: true,
+          hasInput: false,
+          onDidChangeInput: Event.None,
+          sessionTypePicker: { getUserPickedSessionType: () => undefined },
+          applyDraft: (draft: IChatDraft) => {
+            calls.push(`input:${draft.inputText}`);
+            return true;
           },
         },
-      );
+        _createNewSession: () =>
+          asPromise(() => {
+            calls.push(`create:${picked.get()?.id}`);
+            return {
+              session: upcastPartial<ITestSessionWithChat>({
+                providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+              }),
+              trustDeclined: false,
+            };
+          }),
+        _workspacePicker: {
+          setSelectedWorkspace: () => calls.push("workspace"),
+        },
+      });
       const result = await widget.applyDraft(
         serializeChatDraft({ inputText: "Keep this prompt", attachments: [] }),
         folder,
@@ -5952,8 +5913,7 @@ suite("NewChatWidget", () => {
         },
       },
     };
-    const focusHarnessPicker = NewChatWidget.prototype.focusHarnessPicker;
-    focusHarnessPicker.call(harness);
+    NewChatWidget.prototype.focusHarnessPicker.call(harness);
     assert.strictEqual(expandedWhenOpened, true);
   });
 
@@ -6060,7 +6020,9 @@ suite("NewChatWidget", () => {
         error: () => assert.fail("Unexpected quick-chat preparation error"),
       },
     };
-    selectNoWorkspace.call(harness, { providerId: "agenthost-remote-test" });
+    NewChatWidget.prototype.selectNoWorkspace.call(harness, {
+      providerId: "agenthost-remote-test",
+    });
 
     assert.deepStrictEqual(
       {
@@ -6107,7 +6069,7 @@ suite("NewChatWidget", () => {
       },
     };
 
-    selectNoWorkspace.call(harness, undefined, {
+    NewChatWidget.prototype.selectNoWorkspace.call(harness, undefined, {
       userSelection: false,
       preserveNavigation: true,
     });
@@ -6166,7 +6128,7 @@ suite("NewChatWidget", () => {
             error: () => assert.fail("Unexpected quick-chat preparation error"),
           },
         };
-        selectNoWorkspace.call(harness);
+        NewChatWidget.prototype.selectNoWorkspace.call(harness);
         assert.deepStrictEqual(
           { prepared, opened, reconciled },
           {
@@ -6628,7 +6590,7 @@ suite("NewChatWidget", () => {
           "scope",
           composer.workbenchScope,
         );
-        const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+        const widget = createChatHarness(NewChatWidget, {
           _inEditorWindowHost: composer.inEditorWindow,
           _composesForAllSessions: derived((reader) =>
             composesForAllSessions({
@@ -6643,7 +6605,7 @@ suite("NewChatWidget", () => {
           sessionsProvidersService: { getProviders: () => [] },
           sessionsManagementService: { isQuickChatTargetAvailable: () => true },
         });
-        const offersChat = () => !!getNoWorkspaceOption.call(widget);
+        const offersChat = () => !!widget["_getNoWorkspaceOption"]();
         const states = [offersChat()];
         scope.set(URI.file("/scoped"), undefined);
         states.push(offersChat());
@@ -6693,7 +6655,7 @@ suite("NewChatWidget", () => {
             offersQuickChat?: boolean;
           },
         ]) => {
-          const widget = Object.assign(Object.create(NewChatWidget.prototype), {
+          const widget = createChatHarness(NewChatWidget, {
             _inEditorWindowHost: true,
             _draftHost: {
               offersQuickChat: constObservable(offersQuickChat ?? false),
@@ -6716,8 +6678,8 @@ suite("NewChatWidget", () => {
           return [
             name,
             {
-              composesForAllSessions: widget._composesForAllSessions.get(),
-              offersChat: !!getNoWorkspaceOption.call(widget),
+              composesForAllSessions: widget["_composesForAllSessions"].get(),
+              offersChat: !!widget["_getNoWorkspaceOption"](),
             },
           ];
         },
@@ -7715,7 +7677,7 @@ suite("NewChatWidget", () => {
         issuer: URI.parse("https://tenant.ghe.com"),
       },
     ]) {
-      test(`uses the exact selected ${providerId} grant with issuer ${issuer ?? "unset"}`, async () => {
+      test(`uses the exact selected ${providerId} grant with issuer ${issuer?.toString() ?? "unset"}`, async () => {
         const session = { ...selectedSession, authorizationServer: issuer };
         let disposalsWhileReading: number | undefined;
         const state = createProfileHarness(session, async () => {
@@ -12883,8 +12845,8 @@ suite("NewChatWidget", () => {
         hostVisible?: boolean,
         inputVisible?: boolean,
       ) =>
-        takesGlobalComposerActions.call(
-          Object.assign(Object.create(NewChatWidget.prototype), {
+        derived((reader) =>
+          createChatHarness(NewChatWidget, {
             _draftHost: draftHost ? {} : undefined,
             options: {
               hostVisible:
@@ -12896,9 +12858,8 @@ suite("NewChatWidget", () => {
                   ? undefined
                   : constObservable(inputVisible),
             },
-          }),
-          undefined,
-        );
+          })["_takesGlobalComposerActions"](reader),
+        ).get();
 
       assert.deepStrictEqual(
         {
@@ -12920,11 +12881,9 @@ suite("NewChatWidget", () => {
 
     test(`only the main window's composers can be the target of Voice Mode; a composer of a host of its own, such as a chat window's, tells its input it cannot`, () => {
       const options = (draftHost: boolean) =>
-        Reflect.get(NewChatWidget.prototype, "_globalTargetOptions").call(
-          Object.assign(Object.create(NewChatWidget.prototype), {
-            _draftHost: draftHost ? {} : undefined,
-          }),
-        );
+        createChatHarness(NewChatWidget, {
+          _draftHost: draftHost ? {} : undefined,
+        })["_globalTargetOptions"]();
 
       assert.deepStrictEqual(
         { main: options(false), hosted: options(true) },
@@ -16819,26 +16778,23 @@ suite("NewChatWidget", () => {
         registeredProviderCount: 1,
       };
       const selected: URI[] = [];
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _newSessionCreation: disposables.add(
-            new MutableDisposable<IDisposable>(),
-          ),
-          _newChatInput: { canApplyWorkspaceDefault: true },
-          _isQuickChatComposer: constObservable(false),
-          uriIdentityService: { extUri },
-          _workspacePicker: {
-            get selectionSnapshot() {
-              return selection;
-            },
-            setSelectedWorkspace: (folder: URI) => {
-              selected.push(folder);
-              selection = { ...selection, folderUri: folder };
-            },
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _newSessionCreation: disposables.add(
+          new MutableDisposable<IDisposable>(),
+        ),
+        _newChatInput: { canApplyWorkspaceDefault: true },
+        _isQuickChatComposer: constObservable(false),
+        uriIdentityService: { extUri },
+        _workspacePicker: {
+          get selectionSnapshot() {
+            return selection;
+          },
+          setSelectedWorkspace: (folder: URI) => {
+            selected.push(folder);
+            selection = { ...selection, folderUri: folder };
           },
         },
-      );
+      });
       const preserved = [
         WorkspaceSelectionOrigin.User,
         WorkspaceSelectionOrigin.WindowOpen,
@@ -16869,34 +16825,31 @@ suite("NewChatWidget", () => {
       };
       const noWorkspaceSelections: (ISelectNoWorkspaceOptions | undefined)[] =
         [];
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _newSessionCreation: disposables.add(
-            new MutableDisposable<IDisposable>(),
-          ),
-          _newChatInput: { canApplyWorkspaceDefault: true },
-          _workspacePicker: {
-            get selectionSnapshot() {
-              return selection;
-            },
-          },
-          selectNoWorkspace: (
-            _options: ICreateNewSessionOptions | undefined,
-            selectionOptions?: ISelectNoWorkspaceOptions,
-          ) => {
-            noWorkspaceSelections.push(selectionOptions);
-            selection = {
-              ...selection,
-              folderUri: undefined,
-              state: "noWorkspace",
-            };
-            return upcastPartial<ITestSessionWithChat>({
-              sessionId: "quick-chat",
-            });
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _newSessionCreation: disposables.add(
+          new MutableDisposable<IDisposable>(),
+        ),
+        _newChatInput: { canApplyWorkspaceDefault: true },
+        _workspacePicker: {
+          get selectionSnapshot() {
+            return selection;
           },
         },
-      );
+        selectNoWorkspace: (
+          _options: ICreateNewSessionOptions | undefined,
+          selectionOptions?: ISelectNoWorkspaceOptions,
+        ) => {
+          noWorkspaceSelections.push(selectionOptions);
+          selection = {
+            ...selection,
+            folderUri: undefined,
+            state: "noWorkspace",
+          };
+          return upcastPartial<ITestSessionWithChat>({
+            sessionId: "quick-chat",
+          });
+        },
+      });
       const preserved = [
         WorkspaceSelectionOrigin.User,
         WorkspaceSelectionOrigin.WindowOpen,
@@ -16917,21 +16870,18 @@ suite("NewChatWidget", () => {
 
   test("the target composer is not ready without a workspace until a quick chat opens", () => {
     // The environment may not have a compatible quick-chat target yet, leaving the previous draft as the session.
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      {
-        _workspacePicker: {
-          selectionSnapshot: {
-            state: "noWorkspace",
-            origin: WorkspaceSelectionOrigin.None,
-            historyState: "loaded",
-            sessionFallbackState: "idle",
-            registeredProviderCount: 1,
-          },
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+      _workspacePicker: {
+        selectionSnapshot: {
+          state: "noWorkspace",
+          origin: WorkspaceSelectionOrigin.None,
+          historyState: "loaded",
+          sessionFallbackState: "idle",
+          registeredProviderCount: 1,
         },
-        selectNoWorkspace: () => undefined,
       },
-    );
+      selectNoWorkspace: () => undefined,
+    });
     assert.strictEqual(
       widget.applyNoWorkspace({ userSelection: false }),
       "notReady",
@@ -16946,8 +16896,8 @@ suite("NewChatWidget", () => {
     "quickChat",
   ] as const) {
     test(`an inferred workspace preserves the target composer's ${protectedState}`, () => {
-      const input: SharedChatInputComposer = Object.assign(
-        Object.create(SharedChatInputComposer.prototype),
+      const input: SharedChatInputComposer = createChatHarness(
+        SharedChatInputComposer,
         {
           _widget: {
             getInput: () => (protectedState === "input" ? "unsent input" : ""),
@@ -16964,31 +16914,27 @@ suite("NewChatWidget", () => {
           },
         },
       );
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _session: constObservable(
-            protectedState === "restoredDraft" || protectedState === "quickChat"
-              ? upcastPartial<ITestSessionWithChat>({
-                  sessionId: protectedState,
-                })
-              : undefined,
-          ),
-          _newSessionCreation: disposables.add(
-            new MutableDisposable<IDisposable>(),
-          ),
-          _newChatInput: input,
-          _isQuickChatComposer: constObservable(protectedState === "quickChat"),
-          _workspacePicker: {
-            selectionSnapshot: {
-              state: protectedState === "noWorkspace" ? "noWorkspace" : "none",
-              origin: WorkspaceSelectionOrigin.None,
-            },
-            setSelectedWorkspace: () =>
-              assert.fail("must preserve the composer"),
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _session: constObservable(
+          protectedState === "restoredDraft" || protectedState === "quickChat"
+            ? upcastPartial<ITestSessionWithChat>({
+                sessionId: protectedState,
+              })
+            : undefined,
+        ),
+        _newSessionCreation: disposables.add(
+          new MutableDisposable<IDisposable>(),
+        ),
+        _newChatInput: input,
+        _isQuickChatComposer: constObservable(protectedState === "quickChat"),
+        _workspacePicker: {
+          selectionSnapshot: {
+            state: protectedState === "noWorkspace" ? "noWorkspace" : "none",
+            origin: WorkspaceSelectionOrigin.None,
           },
+          setSelectedWorkspace: () => assert.fail("must preserve the composer"),
         },
-      );
+      });
       assert.strictEqual(
         widget.selectWorkspace(URI.file("/default"), { isDefault: true }),
         "preserved",
@@ -17018,8 +16964,8 @@ suite("NewChatWidget", () => {
         sessionFallbackState: "idle",
         registeredProviderCount: 1,
       };
-      const input: SharedChatInputComposer = Object.assign(
-        Object.create(SharedChatInputComposer.prototype),
+      const input: SharedChatInputComposer = createChatHarness(
+        SharedChatInputComposer,
         {
           _widget: { getInput: () => "", attachmentModel: { attachments: [] } },
           options: {
@@ -17028,26 +16974,23 @@ suite("NewChatWidget", () => {
           },
         },
       );
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _session: session,
-          _createdSessionId: createdSessionId,
-          _newSessionCreation: creation,
-          _newChatInput: input,
-          _isQuickChatComposer: constObservable(quickChat),
-          uriIdentityService: { extUri },
-          _workspacePicker: {
-            get selectionSnapshot() {
-              return selection;
-            },
-            setSelectedWorkspace: (folderUri: URI) => {
-              selected.push(folderUri);
-              selection = { ...selection, state: "selected", folderUri };
-            },
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _session: session,
+        _createdSessionId: createdSessionId,
+        _newSessionCreation: creation,
+        _newChatInput: input,
+        _isQuickChatComposer: constObservable(quickChat),
+        uriIdentityService: { extUri },
+        _workspacePicker: {
+          get selectionSnapshot() {
+            return selection;
+          },
+          setSelectedWorkspace: (folderUri: URI) => {
+            selected.push(folderUri);
+            selection = { ...selection, state: "selected", folderUri };
           },
         },
-      );
+      });
       const initiallyEligible = input.canApplyWorkspaceDefault;
       session.set(
         upcastPartial<ITestSessionWithChat>({
@@ -17085,28 +17028,25 @@ suite("NewChatWidget", () => {
       folderUri: URI.file("/before"),
       state: "selected",
     };
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      {
-        _newSessionCreation: creation,
-        _environment: constObservable(undefined),
-        uriIdentityService: { extUri },
-        // Each change of the selection, from any source, moves its revision
-        _workspacePicker: {
-          get selectionSnapshot() {
-            return selection;
-          },
-          get selectionRevision() {
-            return selectionRevision;
-          },
-          setSelectedWorkspace: (folderUri: URI) => {
-            selectionRevision++;
-            selected.push(folderUri.path);
-            selection = { state: "selected", folderUri };
-          },
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+      _newSessionCreation: creation,
+      _environment: constObservable(undefined),
+      uriIdentityService: { extUri },
+      // Each change of the selection, from any source, moves its revision
+      _workspacePicker: {
+        get selectionSnapshot() {
+          return selection;
+        },
+        get selectionRevision() {
+          return selectionRevision;
+        },
+        setSelectedWorkspace: (folderUri: URI) => {
+          selectionRevision++;
+          selected.push(folderUri.path);
+          selection = { state: "selected", folderUri };
         },
       },
-    );
+    });
     const newWorkspace = URI.file("/new-workspace");
     const select = (expectedSelectionId: number) =>
       widget.selectWorkspace(newWorkspace, { expectedSelectionId });
@@ -17168,22 +17108,19 @@ suite("NewChatWidget", () => {
     };
     const forwarded: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1][] =
       [];
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      {
-        _environment: constObservable(undefined),
-        uriIdentityService: { extUri },
-        _workspacePicker: {
-          get selectionSnapshot() {
-            return selection;
-          },
-          setSelectedWorkspace: (
-            _folder: URI,
-            options: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1],
-          ) => forwarded.push(options),
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+      _environment: constObservable(undefined),
+      uriIdentityService: { extUri },
+      _workspacePicker: {
+        get selectionSnapshot() {
+          return selection;
         },
+        setSelectedWorkspace: (
+          _folder: URI,
+          options: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1],
+        ) => forwarded.push(options),
       },
-    );
+    });
 
     const options: ISelectWorkspaceOptions = {
       providerId: "provider",
@@ -17212,20 +17149,17 @@ suite("NewChatWidget", () => {
     const folder = URI.file("/work/client");
     const forwarded: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1][] =
       [];
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      {
-        _environment: constObservable(undefined),
-        uriIdentityService: { extUri },
-        _workspacePicker: {
-          selectionSnapshot: { folderUri: folder, state: "selected" },
-          setSelectedWorkspace: (
-            _folder: URI,
-            options: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1],
-          ) => forwarded.push(options),
-        },
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+      _environment: constObservable(undefined),
+      uriIdentityService: { extUri },
+      _workspacePicker: {
+        selectionSnapshot: { folderUri: folder, state: "selected" },
+        setSelectedWorkspace: (
+          _folder: URI,
+          options: Parameters<WorkspacePicker["setSelectedWorkspace"]>[1],
+        ) => forwarded.push(options),
       },
-    );
+    });
     const workspaceConfig = {
       uri: URI.file("/work/app.code-workspace"),
       name: "App",
@@ -19086,53 +19020,50 @@ suite("NewChatWidget", () => {
         inputText: "Incoming",
         attachments: [toFileVariableEntry(URI.file("/source/context"))],
       };
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        {
-          _store: disposables.add(new DisposableStore()),
-          _feedbackItems: constObservable([]),
-          _environment: constObservable(undefined),
-          _newChatInput: {
-            isInputReady: true,
-            get hasInput() {
-              return !!content.inputText || content.attachments.length > 0;
-            },
-            onDidChangeInput: changed.event,
-            sessionTypePicker: { getUserPickedSessionType: () => undefined },
-            applyDraft: (draft: IChatDraft) => {
-              content = draft;
-              return true;
-            },
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, {
+        _store: disposables.add(new DisposableStore()),
+        _feedbackItems: constObservable([]),
+        _environment: constObservable(undefined),
+        _newChatInput: {
+          isInputReady: true,
+          get hasInput() {
+            return !!content.inputText || content.attachments.length > 0;
           },
-          _createNewSession: async (
-            _folder: URI,
-            _pick: IPreferredSessionType | undefined,
-            handoff: { token: CancellationToken },
-          ): Promise<IOpenNewSessionResult> => {
-            await ready.p;
-            if (handoff.token.isCancellationRequested) {
-              return { session: undefined, trustDeclined: false };
-            }
-            creations++;
-            return {
-              session: upcastPartial<ITestSessionWithChat>({
-                providerId: "source-provider",
-              }),
-              trustDeclined: false,
-            };
-          },
-          _workspacePicker: {
-            selectionSnapshot: {
-              state: "selected",
-              folderUri: originalFolder,
-              origin: WorkspaceSelectionOrigin.User,
-            },
-            setSelectedWorkspace: (folder: URI) => {
-              selectedFolder = folder;
-            },
+          onDidChangeInput: changed.event,
+          sessionTypePicker: { getUserPickedSessionType: () => undefined },
+          applyDraft: (draft: IChatDraft) => {
+            content = draft;
+            return true;
           },
         },
-      );
+        _createNewSession: async (
+          _folder: URI,
+          _pick: IPreferredSessionType | undefined,
+          handoff: { token: CancellationToken },
+        ): Promise<IOpenNewSessionResult> => {
+          await ready.p;
+          if (handoff.token.isCancellationRequested) {
+            return { session: undefined, trustDeclined: false };
+          }
+          creations++;
+          return {
+            session: upcastPartial<ITestSessionWithChat>({
+              providerId: "source-provider",
+            }),
+            trustDeclined: false,
+          };
+        },
+        _workspacePicker: {
+          selectionSnapshot: {
+            state: "selected",
+            folderUri: originalFolder,
+            origin: WorkspaceSelectionOrigin.User,
+          },
+          setSelectedWorkspace: (folder: URI) => {
+            selectedFolder = folder;
+          },
+        },
+      });
       const opening = widget.applyDraft(
         serializeChatDraft(incoming),
         sourceFolder,
@@ -19289,26 +19220,20 @@ suite("NewChatWidget", () => {
           return quickChat;
         },
       };
-      const widget: NewChatWidget = Object.assign(
-        Object.create(NewChatWidget.prototype),
-        harness,
-      );
+      const widget: NewChatWidget = createChatHarness(NewChatWidget, harness);
       const result = await (
         Reflect.get(NewChatWidget.prototype, "_onWorkspaceSelected") as (
           folderUri: URI | undefined,
         ) => Promise<IOpenNewSessionResult | undefined>
       ).call(widget, folder);
-      const defaultBlocker = Reflect.get(
-        NewChatWidget.prototype,
-        "_getWorkspaceDefaultBlocker",
-      ).call(widget);
+      const defaultBlocker = widget["_getWorkspaceDefaultBlocker"]();
       return {
         promptForTrust: openRequests[0]?.promptForTrust,
         trustRequired: result?.trustRequired,
         trustDeclined: result?.trustDeclined,
         noWorkspaceCalls,
         removedRecents: removedRecents.length,
-        createdSessionId: Reflect.get(widget, "_createdSessionId"),
+        createdSessionId: widget["_createdSessionId"],
         defaultBlocker,
       };
     };
@@ -19392,10 +19317,7 @@ suite("NewChatWidget", () => {
       _workspaceOptOutTarget: constObservable(undefined),
       _newChatInput: {
         get canApplyWorkspaceDefault() {
-          return Reflect.get(
-            NewChatWidget.prototype,
-            "_canApplyWorkspaceDefault",
-          ).call(widget);
+          return widget["_canApplyWorkspaceDefault"]();
         },
       },
       _workspacePicker: {
@@ -19436,10 +19358,7 @@ suite("NewChatWidget", () => {
         error: () => assert.fail("unexpected error"),
       },
     };
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      harness,
-    );
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, harness);
 
     const fallbackResult = widget.applyNoWorkspace({
       userSelection: false,
@@ -19448,10 +19367,7 @@ suite("NewChatWidget", () => {
       persist: false,
       automaticFallback: true,
     });
-    const canApplyDefaultAfterFallback = Reflect.get(
-      NewChatWidget.prototype,
-      "_canApplyWorkspaceDefault",
-    ).call(widget);
+    const canApplyDefaultAfterFallback = widget["_canApplyWorkspaceDefault"]();
     const trustedDefaultResult = widget.selectWorkspace(trustedFolder, {
       isDefault: true,
       selectionOrigin: WorkspaceSelectionOrigin.WindowContext,
@@ -19460,7 +19376,7 @@ suite("NewChatWidget", () => {
     assert.deepStrictEqual(
       {
         fallbackResult,
-        createdSessionId: Reflect.get(widget, "_createdSessionId"),
+        createdSessionId: widget["_createdSessionId"],
         canApplyDefaultAfterFallback,
         trustedDefaultResult,
         selectedFolder: pickerFolder?.path,

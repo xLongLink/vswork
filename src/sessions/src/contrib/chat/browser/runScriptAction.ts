@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   addDisposableGenericMouseDownListener,
@@ -117,6 +118,14 @@ const closeQuickWidgetButton: IQuickInputButton = {
   alwaysVisible: true,
 };
 
+function getTaskName(task: ITaskEntry["task"]): string {
+  if (!task) return "";
+  if (typeof task === "string") return task;
+  return Array.isArray(task)
+    ? task.join(",")
+    : Object.prototype.toString.call(task);
+}
+
 function getTaskDisplayLabel(task: ITaskEntry): string {
   if (task.label && task.label.length > 0) {
     return task.label;
@@ -127,10 +136,7 @@ function getTaskDisplayLabel(task: ITaskEntry): string {
   if (task.command && task.command.length > 0) {
     return task.command;
   }
-  if (task.task && task.task.toString().length > 0) {
-    return task.task.toString();
-  }
-  return "";
+  return getTaskName(task.task);
 }
 
 function getTaskCommandPreview(task: ITaskEntry): string {
@@ -140,10 +146,7 @@ function getTaskCommandPreview(task: ITaskEntry): string {
   if (task.script && task.script.length > 0) {
     return localize("npmTaskCommandPreview", "npm run {0}", task.script);
   }
-  if (task.task && task.task.toString().length > 0) {
-    return task.task.toString();
-  }
-  return getTaskDisplayLabel(task);
+  return getTaskName(task.task) || getTaskDisplayLabel(task);
 }
 
 function formatBrowserUrlDescription(
@@ -299,7 +302,6 @@ export class RunScriptContribution
   }
 
   private _registerActionViewItemProvider(): void {
-    const that = this;
     this._register(
       this._actionViewItemService.register(
         AgentsWindowMenus.TitleBarCenterRight,
@@ -316,21 +318,21 @@ export class RunScriptContribution
             RunScriptActionViewItem,
             action,
             options,
-            that._createRunState(windowHost),
-            (state) => that._runPrimary(state),
+            this._createRunState(windowHost),
+            (state) => this._runPrimary(state),
             (session: ISession, chat: IChat) =>
-              that._showConfigureQuickPick(session, chat),
+              this._showConfigureQuickPick(session, chat),
             (
               session: ISession,
               chat: IChat,
               existingTask: INonSessionTaskEntry,
               mode?: TaskConfigurationMode,
             ) =>
-              that._showCustomCommandInput(session, chat, existingTask, mode),
+              this._showCustomCommandInput(session, chat, existingTask, mode),
             (session: ISession, chat: IChat) =>
-              that._generateNewTask(session, chat),
+              this._generateNewTask(session, chat),
             (_session: ISession, chat: IChat) =>
-              that._configureBrowserUrl(chat),
+              this._configureBrowserUrl(chat),
           );
         },
       ),
@@ -338,7 +340,10 @@ export class RunScriptContribution
   }
 
   private _registerActions(): void {
-    const that = this;
+    const { _activeRunState, _telemetryService, _sessionsConfigService } = this;
+    const runPrimary = this._runPrimary.bind(this);
+    const showConfigureQuickPick = this._showConfigureQuickPick.bind(this);
+    const generateNewTask = this._generateNewTask.bind(this);
 
     this._register(
       registerAction2(
@@ -357,7 +362,7 @@ export class RunScriptContribution
           }
 
           async run(): Promise<void> {
-            await that._runPrimary(that._activeRunState.get());
+            await runPrimary(_activeRunState.get());
           }
         },
       ),
@@ -384,17 +389,17 @@ export class RunScriptContribution
           }
 
           async run(): Promise<void> {
-            const state = that._activeRunState.get();
+            const state = _activeRunState.get();
             if (!state) {
               return;
             }
-            logSessionsInteraction(that._telemetryService, "addTask", "menu");
-            const task = await that._showConfigureQuickPick(
+            logSessionsInteraction(_telemetryService, "addTask", "menu");
+            const task = await showConfigureQuickPick(
               state.session,
               state.chat,
             );
             if (task) {
-              await that._sessionsConfigService.runTask(
+              await _sessionsConfigService.runTask(
                 task,
                 state.session,
                 state.chat,
@@ -422,16 +427,16 @@ export class RunScriptContribution
           }
 
           async run(): Promise<void> {
-            const state = that._activeRunState.get();
+            const state = _activeRunState.get();
             if (!state) {
               return;
             }
             logSessionsInteraction(
-              that._telemetryService,
+              _telemetryService,
               "generateNewTask",
               "menu",
             );
-            await that._generateNewTask(state.session, state.chat);
+            await generateNewTask(state.session, state.chat);
           }
         },
       ),
@@ -768,7 +773,7 @@ export class RunScriptContribution
           $(".run-script-action-modal-backdrop"),
         );
         disposables.add(
-          addDisposableGenericMouseDownListener(backdrop, (e) => {
+          addDisposableGenericMouseDownListener(backdrop, (e: Event) => {
             e.preventDefault();
             e.stopPropagation();
             complete(undefined);
@@ -1070,12 +1075,14 @@ class RunScriptActionViewItem extends BaseActionViewItem {
             : localize("pinTaskTooltip", "Pin"),
           class: ThemeIcon.asClassName(isPinned ? Codicon.pinned : Codicon.pin),
           enabled: !!folder?.root,
-          run: async () => {
-            this._actionWidgetService.hide();
-            this._sessionsConfigService.setPinnedTaskLabel(
-              folder?.root,
-              isPinned ? undefined : task.label,
-            );
+          run: () => {
+            return asPromise(() => {
+              this._actionWidgetService.hide();
+              this._sessionsConfigService.setPinnedTaskLabel(
+                folder?.root,
+                isPinned ? undefined : task.label,
+              );
+            });
           },
         },
         {
@@ -1233,12 +1240,14 @@ class RunScriptActionViewItem extends BaseActionViewItem {
             isBrowserPinned ? Codicon.pinned : Codicon.pin,
           ),
           enabled: !!folder?.root,
-          run: async () => {
-            this._actionWidgetService.hide();
-            this._sessionsConfigService.setPinnedBrowser(
-              folder?.root,
-              !isBrowserPinned,
-            );
+          run: () => {
+            return asPromise(() => {
+              this._actionWidgetService.hide();
+              this._sessionsConfigService.setPinnedBrowser(
+                folder?.root,
+                !isBrowserPinned,
+              );
+            });
           },
         },
         {

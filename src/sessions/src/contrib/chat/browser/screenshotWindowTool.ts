@@ -83,11 +83,11 @@ export class ScreenshotWindowTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "screenshotWindow.invocation",
         "Capturing a screenshot of the window",
@@ -96,7 +96,7 @@ export class ScreenshotWindowTool implements IToolImpl {
         "screenshotWindow.past",
         "Captured a screenshot of the window",
       ),
-    };
+    });
   }
 
   async invoke(

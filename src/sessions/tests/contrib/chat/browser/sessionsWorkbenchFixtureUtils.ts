@@ -290,7 +290,7 @@ export function createSessionsWorkbenchFixture(
       instantiationService.createInstance(
         FixtureContextMenuService,
         container,
-        context.focus,
+        context.focus.bind(context),
       ),
     ),
   );

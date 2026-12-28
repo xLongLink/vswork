@@ -375,9 +375,11 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
               operations: constObservable([]),
               originalCheckpointRef: constObservable(undefined),
               modifiedCheckpointRef: constObservable(undefined),
-              async invokeOperation(operationId: string): Promise<void> {
-                throw new Error(
-                  `Historical turn changes do not support operation '${operationId}'`,
+              invokeOperation(operationId: string): Promise<void> {
+                return Promise.reject(
+                  new Error(
+                    `Historical turn changes do not support operation '${operationId}'`,
+                  ),
                 );
               },
             } satisfies ISessionChangeset,

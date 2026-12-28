@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize2 } from "@vswork/core/nls.js";
 import { Action2, MenuId } from "@vswork/platform/actions/common/actions.js";
 import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
@@ -65,67 +66,69 @@ export class BranchChatSessionAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
-  ): Promise<void> {
-    const item = args[0] as ChatTreeItem | undefined;
-    const widgetService = accessor.get(IChatWidgetService);
-    const chatService = accessor.get(IChatService);
+  override run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const item = args[0] as ChatTreeItem | undefined;
+      const widgetService = accessor.get(IChatWidgetService);
+      const chatService = accessor.get(IChatService);
 
-    // Item must be a valid request or response from the checkpoint toolbar context
-    if (!item || (!isRequestVM(item) && !isResponseVM(item))) {
-      return;
-    }
+      // Item must be a valid request or response from the checkpoint toolbar context
+      if (!item || (!isRequestVM(item) && !isResponseVM(item))) {
+        return;
+      }
 
-    const widget = widgetService.getWidgetBySessionResource(
-      item.sessionResource,
-    );
-    if (!widget || !widget.viewModel) {
-      return;
-    }
+      const widget = widgetService.getWidgetBySessionResource(
+        item.sessionResource,
+      );
+      if (!widget || !widget.viewModel) {
+        return;
+      }
 
-    // Get the current chat model
-    const chatModel = widget.viewModel.model as ChatModel;
-    if (!chatModel) {
-      return;
-    }
+      // Get the current chat model
+      const chatModel = widget.viewModel.model as ChatModel;
+      if (!chatModel) {
+        return;
+      }
 
-    const checkpointRequestId = isRequestVM(item) ? item.id : item.requestId;
-    const serializedData = revive(
-      structuredClone(chatModel.toJSON()),
-    ) as ISerializableChatData;
-    serializedData.sessionId = generateUuid();
+      const checkpointRequestId = isRequestVM(item) ? item.id : item.requestId;
+      const serializedData = revive(
+        structuredClone(chatModel.toJSON()),
+      ) as ISerializableChatData;
+      serializedData.sessionId = generateUuid();
 
-    delete serializedData.customTitle;
+      delete serializedData.customTitle;
 
-    const checkpointIndex = serializedData.requests.findIndex(
-      (r) => r.requestId === checkpointRequestId,
-    );
-    if (checkpointIndex === -1) {
-      return;
-    }
+      const checkpointIndex = serializedData.requests.findIndex(
+        (r) => r.requestId === checkpointRequestId,
+      );
+      if (checkpointIndex === -1) {
+        return;
+      }
 
-    serializedData.requests = serializedData.requests.slice(0, checkpointIndex);
+      serializedData.requests = serializedData.requests.slice(
+        0,
+        checkpointIndex,
+      );
 
-    // Clear shouldBeRemovedOnSend for all requests in the branched session
-    // This ensures all requests are visible in the new session
-    for (const request of serializedData.requests) {
-      delete request.shouldBeRemovedOnSend;
-      delete (request as { isHidden?: boolean }).isHidden;
-    }
+      // Clear shouldBeRemovedOnSend for all requests in the branched session
+      // This ensures all requests are visible in the new session
+      for (const request of serializedData.requests) {
+        delete request.shouldBeRemovedOnSend;
+        delete (request as { isHidden?: boolean }).isHidden;
+      }
 
-    // If there's no conversation history to branch, don't proceed
-    if (serializedData.requests.length === 0) {
-      return;
-    }
+      // If there's no conversation history to branch, don't proceed
+      if (serializedData.requests.length === 0) {
+        return;
+      }
 
-    // Load the branched data into a new session model
-    const modelRef = chatService.loadSessionFromData(serializedData);
+      // Load the branched data into a new session model
+      const modelRef = chatService.loadSessionFromData(serializedData);
 
-    // Open the branched session in the chat view pane
-    throw new Error(
-      "Branching chat sessions is not yet supported." + modelRef.object.title,
-    ); // TODO: Implement chat session branching and remove this error
+      // Open the branched session in the chat view pane
+      throw new Error(
+        "Branching chat sessions is not yet supported." + modelRef.object.title,
+      ); // TODO: Implement chat session branching and remove this error
+    });
   }
 }

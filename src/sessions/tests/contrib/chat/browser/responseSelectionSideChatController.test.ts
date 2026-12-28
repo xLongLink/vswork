@@ -798,8 +798,8 @@ suite("ResponseSelectionSideChatController", () => {
       });
       assert.deepStrictEqual(callOrder, [
         "create:turn-1:hello world",
-        `open:${sideChat.resource}`,
-        `send:${sideChat.resource}:Explain this`,
+        `open:${sideChat.resource.toString()}`,
+        `send:${sideChat.resource.toString()}:Explain this`,
       ]);
     });
 
@@ -826,8 +826,8 @@ suite("ResponseSelectionSideChatController", () => {
         {
           callOrder: [
             "create:turn-1:hello world",
-            `open:${sideChat.resource}`,
-            `send:${sideChat.resource}:Explain the earlier answer`,
+            `open:${sideChat.resource.toString()}`,
+            `send:${sideChat.resource.toString()}:Explain the earlier answer`,
           ],
           inputVisible: false,
           busy: false,

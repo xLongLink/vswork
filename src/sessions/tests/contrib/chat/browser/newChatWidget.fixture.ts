@@ -256,6 +256,7 @@ import {
 import { DefaultChatViewFactory } from "@vswork/workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js";
 import { MobileChatViewFactory } from "../../../../src/contrib/mobile/browser/mobileChatViewFactory.js";
 import { getSingletonServiceDescriptors } from "@vswork/platform/instantiation/common/extensions.js";
+import type { SyncDescriptor0 } from "@vswork/platform/instantiation/common/descriptors.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { IFocusedSessionHostService } from "@vswork/workbench/services/sessions/browser/sessionHost.js";
 import {
@@ -917,9 +918,10 @@ export async function renderNewChatWidget(
         );
       }
       if (mobileWorkbench) {
-        const presenter = getSingletonServiceDescriptors().find(
-          ([id]) => id === IChatPhoneInputPresenter,
-        )?.[1];
+        const presenter: SyncDescriptor0<IChatPhoneInputPresenter> | undefined =
+          getSingletonServiceDescriptors().find(
+            ([id]) => id === IChatPhoneInputPresenter,
+          )?.[1];
         assert(
           !!presenter,
           "The mobile fixture must use the registered phone presenter service.",
@@ -1421,32 +1423,34 @@ export async function renderNewChatWidget(
             });
           }
 
-          override async computeMigrationHint(
+          override computeMigrationHint(
             _resource: URI,
             _token?: CancellationToken,
             ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[] = [],
           ): Promise<ICustomizationMigrationHint | undefined> {
-            if (
-              ignoredGroups.some(
-                (group) =>
-                  group.type === CustomizationMigrationType.PromptFiles &&
-                  group.storage === PromptsStorage.local,
-              )
-            ) {
-              return undefined;
-            }
-            return migrationCount > 0
-              ? {
-                  migrationFlowId: "fixture-migration",
-                  message: `${migrationCount} agent customizations need an update to keep working.`,
-                  counts: [
-                    {
-                      type: CustomizationMigrationType.PromptFiles,
-                      count: migrationCount,
-                    },
-                  ],
-                }
-              : undefined;
+            return asPromise(() => {
+              if (
+                ignoredGroups.some(
+                  (group) =>
+                    group.type === CustomizationMigrationType.PromptFiles &&
+                    group.storage === PromptsStorage.local,
+                )
+              ) {
+                return undefined;
+              }
+              return migrationCount > 0
+                ? {
+                    migrationFlowId: "fixture-migration",
+                    message: `${migrationCount} agent customizations need an update to keep working.`,
+                    counts: [
+                      {
+                        type: CustomizationMigrationType.PromptFiles,
+                        count: migrationCount,
+                      },
+                    ],
+                  }
+                : undefined;
+            });
           }
         })(),
       );

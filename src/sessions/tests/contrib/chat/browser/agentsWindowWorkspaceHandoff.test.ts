@@ -170,17 +170,19 @@ suite("Agents Window workspace handoff", () => {
       activeSession,
       initialRestoreComplete,
       navigationRequest,
-      openNewSession: async (
+      openNewSession: (
         options?: IOpenNewSessionOptions,
         token = CancellationToken.None,
       ) => {
-        if (!options?.preserveNavigation) {
-          navigationRequest.set({ token }, undefined);
-        }
-        openingOptions.push(!!options?.cancelRestore);
-        activeSession.set(undefined, undefined);
-        composerSessionResource.set(URI.parse("test:/new-draft"), undefined);
-        return { session: undefined, trustDeclined: false };
+        return asPromise(() => {
+          if (!options?.preserveNavigation) {
+            navigationRequest.set({ token }, undefined);
+          }
+          openingOptions.push(!!options?.cancelRestore);
+          activeSession.set(undefined, undefined);
+          composerSessionResource.set(URI.parse("test:/new-draft"), undefined);
+          return { session: undefined, trustDeclined: false };
+        });
       },
     });
     instantiationService.stub(ISessionsService, sessionsService);

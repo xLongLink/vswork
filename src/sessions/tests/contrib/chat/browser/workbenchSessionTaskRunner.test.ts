@@ -113,7 +113,7 @@ suite("WorkbenchSessionTaskRunner", () => {
     instantiationService.stub(
       ITaskService,
       new (class extends mock<ITaskService>() {
-        override getTask(_workspaceFolder: any, alias: string | any) {
+        override getTask(_workspaceFolder: unknown, alias: unknown) {
           return asPromise(() => {
             const label = typeof alias === "string" ? alias : "";
             return tasksByLabel.get(label);

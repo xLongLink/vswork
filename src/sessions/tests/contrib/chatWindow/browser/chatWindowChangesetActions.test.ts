@@ -387,7 +387,7 @@ suite("Chat window changeset actions", () => {
   test("the Changes of a chat window keep the pull request of the repository they select current while its session is not archived", () => {
     const isArchived = observableValue("test.isArchived", false);
     const session: ITestSessionWithChat = Object.assign(
-      Object.create(createTestActiveSession("chat")),
+      createTestActiveSession("chat"),
       { isArchived },
     );
     const repositoryObs = constObservable(undefined);

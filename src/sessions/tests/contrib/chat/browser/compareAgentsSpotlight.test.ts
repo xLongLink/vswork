@@ -11,7 +11,7 @@ import {
   scheduleAtNextAnimationFrame,
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -73,15 +73,17 @@ suite("CompareAgentsSpotlight", () => {
     const onboarding = upcastPartial<IOnboardingScenarioService>({
       isPresenting: constObservable(!!options.presenting),
       shouldShowNudge: () => options.eligible !== false && !shown,
-      runScenario: async (id, token = CancellationToken.None) => {
-        shown = true;
-        runs.push({
-          id,
-          token,
-          payload: onboardingScenarioRegistry.getScenario(id)!.presentation
-            .payload as ISpotlightPayload,
+      runScenario: (id, token = CancellationToken.None) => {
+        return asPromise(() => {
+          shown = true;
+          runs.push({
+            id,
+            token,
+            payload: onboardingScenarioRegistry.getScenario(id)!.presentation
+              .payload as ISpotlightPayload,
+          });
+          return OnboardingOutcome.Completed;
         });
-        return OnboardingOutcome.Completed;
       },
     });
     const entitlement = upcastPartial<IChatEntitlementService>({

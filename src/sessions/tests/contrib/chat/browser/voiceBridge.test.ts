@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createChatHarness } from "./chatTestHarness.js";
 import assert from "assert";
 import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -57,7 +58,7 @@ import {
 } from "@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js";
 import { SharedChatInputComposer } from "@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js";
 import { INewChatComposerInputOptions } from "@vswork/workbench/contrib/sessions/browser/chat/newChatComposerInput.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
+
 import {
   prepareNewVoiceSession,
   SessionsVoiceActiveSessionContribution,
@@ -432,30 +433,42 @@ suite("SessionsVoiceBridgeContribution - input ownership", () => {
       ),
     );
 
-    const result = JSON.parse(
+    const result: unknown = JSON.parse(
       String(
         CommandsRegistry.getCommand("_chat.voice.getSessionInfo")!.handler(
           new (class extends mock<ServicesAccessor>() {})(),
         ),
       ),
     );
+    assert.ok(
+      result &&
+        typeof result === "object" &&
+        "total_sessions" in result &&
+        "counts" in result &&
+        "truncated" in result &&
+        "sessions" in result &&
+        Array.isArray(result.sessions),
+    );
     assert.deepStrictEqual(
       {
         total_sessions: result.total_sessions,
         counts: result.counts,
-        sessions: result.sessions.map(
-          (session: {
-            id: string;
-            label: string;
-            state: string;
-            is_active: boolean;
-          }) => ({
+        sessions: result.sessions.map((session: unknown) => {
+          assert.ok(
+            session &&
+              typeof session === "object" &&
+              "id" in session &&
+              "label" in session &&
+              "state" in session &&
+              "is_active" in session,
+          );
+          return {
             id: session.id,
             label: session.label,
             state: session.state,
             is_active: session.is_active,
-          }),
-        ),
+          };
+        }),
         truncated: result.truncated,
       },
       {
@@ -792,20 +805,12 @@ suite("SessionsVoiceNewComposerContribution", () => {
       options: Pick<INewChatComposerInputOptions, "voiceTarget">,
     ) => {
       const focused = disposables.add(new Emitter<void>());
-      const input = Object.assign(
-        Object.create(SharedChatInputComposer.prototype),
-        {
-          options,
-          newChatVoiceTargetService: target,
-          onDidFocus: focused.event,
-        },
-      ) as SharedChatInputComposer;
-      disposables.add(
-        Reflect.get(
-          SharedChatInputComposer.prototype,
-          "_registerVoiceTarget",
-        ).call(input) as IDisposable,
-      );
+      const input = createChatHarness(SharedChatInputComposer, {
+        options,
+        newChatVoiceTargetService: target,
+        onDidFocus: focused.event,
+      });
+      disposables.add(input["_registerVoiceTarget"]());
       return { input, focus: () => focused.fire() };
     };
 

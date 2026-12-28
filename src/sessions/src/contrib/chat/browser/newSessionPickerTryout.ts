@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
@@ -84,69 +85,71 @@ export class NewSessionPickerTryoutPresentation
       : undefined;
   }
 
-  async prepare(
+  prepare(
     _payload: NewSessionPickerTryoutPayload,
     context: IOnboardingTryoutRunContext,
   ): Promise<OnboardingTryoutPreparation> {
-    if (
-      this._store.isDisposed ||
-      context.token.isCancellationRequested ||
-      context.store.isDisposed
-    ) {
-      return { kind: "cancelled" };
-    }
-    let hasRun = false;
-    return {
-      kind: "ready",
-      run: async () => {
-        if (
-          hasRun ||
-          this._store.isDisposed ||
-          context.token.isCancellationRequested ||
-          context.store.isDisposed
-        ) {
-          return { kind: "cancelled" };
-        }
-        hasRun = true;
-        const availability = this.tryoutService.getAvailability(context.id);
-        if (availability.kind !== "ready") {
-          return availability.kind === "hidden"
-            ? this.unavailable()
-            : availability;
-        }
-        const result = await this.sessionsService.openNewSession(
-          undefined,
-          context.token,
-        );
-        if (
-          result.trustDeclined ||
-          this._store.isDisposed ||
-          context.token.isCancellationRequested ||
-          context.store.isDisposed
-        ) {
-          return { kind: "cancelled" };
-        }
-        const currentAvailability = this.tryoutService.getAvailability(
-          context.id,
-        );
-        if (currentAvailability.kind !== "ready") {
-          return currentAvailability.kind === "hidden"
-            ? this.unavailable()
-            : currentAvailability;
-        }
-        const composer = this.composerService.activeComposer.get();
-        if (!composer) {
-          return this.unavailable();
-        }
+    return asPromise(() => {
+      if (
+        this._store.isDisposed ||
+        context.token.isCancellationRequested ||
+        context.store.isDisposed
+      ) {
+        return { kind: "cancelled" };
+      }
+      let hasRun = false;
+      return {
+        kind: "ready",
+        run: async () => {
+          if (
+            hasRun ||
+            this._store.isDisposed ||
+            context.token.isCancellationRequested ||
+            context.store.isDisposed
+          ) {
+            return { kind: "cancelled" };
+          }
+          hasRun = true;
+          const availability = this.tryoutService.getAvailability(context.id);
+          if (availability.kind !== "ready") {
+            return availability.kind === "hidden"
+              ? this.unavailable()
+              : availability;
+          }
+          const result = await this.sessionsService.openNewSession(
+            undefined,
+            context.token,
+          );
+          if (
+            result.trustDeclined ||
+            this._store.isDisposed ||
+            context.token.isCancellationRequested ||
+            context.store.isDisposed
+          ) {
+            return { kind: "cancelled" };
+          }
+          const currentAvailability = this.tryoutService.getAvailability(
+            context.id,
+          );
+          if (currentAvailability.kind !== "ready") {
+            return currentAvailability.kind === "hidden"
+              ? this.unavailable()
+              : currentAvailability;
+          }
+          const composer = this.composerService.activeComposer.get();
+          if (!composer) {
+            return this.unavailable();
+          }
 
-        const targetScope = generateUuid();
-        this.composersByScope.set(targetScope, composer);
-        context.store.add(
-          toDisposable(() => this.composersByScope.delete(targetScope)),
-        );
-        return { kind: "prepared", targetScope };
-      },
-    };
+          const targetScope = generateUuid();
+          this.composersByScope.set(targetScope, composer);
+          context.store.add(
+            toDisposable(() => this.composersByScope.delete(targetScope)),
+          );
+          return { kind: "prepared", targetScope };
+        },
+      };
+    });
   }
 
   private unavailable(): IOnboardingTryoutUnavailable {

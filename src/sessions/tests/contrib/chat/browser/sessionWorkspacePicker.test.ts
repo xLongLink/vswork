@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { createChatHarness } from "./chatTestHarness.js";
 import assert from "assert";
 import sinon from "sinon";
 import { getWindow } from "@vswork/core/browser/dom.js";
@@ -1233,7 +1234,7 @@ suite("WorkspacePicker - Workspaces", () => {
       );
     });
 
-    test("shows no hover on workspace or folder rows, and Tab reaches the actions of either", async () => {
+    test("shows no hover on workspace or folder rows, and Tab reaches the actions of either", () => {
       const { picker } = setupMixed({
         web: 300,
         api: 100,
@@ -4312,10 +4313,7 @@ suite("WorkspacePicker - session folders", () => {
         return upcastPartial<ISession>({ sessionId: "quick-chat" });
       },
     };
-    const widget: NewChatWidget = Object.assign(
-      Object.create(NewChatWidget.prototype),
-      harness,
-    );
+    const widget: NewChatWidget = createChatHarness(NewChatWidget, harness);
     await (
       Reflect.get(NewChatWidget.prototype, "_onWorkspaceSelected") as (
         folderUri: URI,
@@ -11534,7 +11532,7 @@ suite("WorkspacePicker - Category Triggers", () => {
         },
         show: (_user, _supportsPreview, _items, delegate) => {
           visible = true;
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
           trigger.blur();
         },
         hide: () => {
@@ -12894,7 +12892,7 @@ suite("WorkspacePicker - Category Triggers", () => {
         delegate: IActionListDelegate<T>,
       ): void {
         this.onHide?.();
-        this.onHide = delegate.onHide;
+        this.onHide = delegate.onHide?.bind(delegate);
         this.shownLabels.push(
           items.flatMap((item) => (item.label ? [item.label] : [])),
         );
@@ -13025,7 +13023,7 @@ suite("WorkspacePicker - Category Triggers", () => {
             );
           }
         }
-        this.onHide = delegate.onHide;
+        this.onHide = delegate.onHide?.bind(delegate);
         this.isVisible = true;
       }
 
@@ -13215,7 +13213,7 @@ suite("WorkspacePicker - Category Triggers", () => {
         items: readonly IActionListItem<T>[],
         delegate: IActionListDelegate<T>,
       ): void {
-        this.onHide = delegate.onHide;
+        this.onHide = delegate.onHide?.bind(delegate);
         this.shownLabels.push(
           items.flatMap((item) => (item.label ? [item.label] : [])),
         );
@@ -19305,6 +19303,13 @@ suite("WorkspacePicker - a composer outside the main window", () => {
 });
 
 suite("WorkspacePicker - Allowed folders", () => {
+  function formatDescription(
+    description: IActionListItem<unknown>["description"],
+  ): string {
+    if (!description) return "";
+    return ` (${typeof description === "string" ? description : description.value})`;
+  }
+
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   /** A picker of an editor window's composer, which offers only the window's folders. */
@@ -19320,14 +19325,14 @@ suite("WorkspacePicker - Allowed folders", () => {
     const provider = createMockProvider("local-1", {
       group: SESSION_WORKSPACE_GROUP_LOCAL,
     });
-    const resolveWorkspace = provider.resolveWorkspace;
+
     providersService.setProviders([
       {
         ...provider,
         resolveWorkspace: (folderUri: URI) =>
           options?.resolves && !options.resolves(folderUri)
             ? undefined
-            : resolveWorkspace(folderUri),
+            : provider.resolveWorkspace(folderUri),
       },
     ]);
     const allowedFolders = observableValue<readonly URI[]>(
@@ -19600,7 +19605,7 @@ suite("WorkspacePicker - Allowed folders", () => {
         .map((item) =>
           item.kind === ActionListItemKind.Separator
             ? "---"
-            : `${item.label}${item.description ? ` (${item.description})` : ""}${item.item?.checked ? " *" : ""}`,
+            : `${item.label}${formatDescription(item.description)}${item.item?.checked ? " *" : ""}`,
         ),
       trigger: trigger.getAttribute("aria-label"),
     });
@@ -19637,7 +19642,7 @@ suite("WorkspacePicker - Allowed folders", () => {
     );
   });
 
-  test(`lays out its choices with details as the Agents window's isolation picker does, and its worktrees aligned with them`, async () => {
+  test(`lays out its choices with details as the Agents window's isolation picker does, and its worktrees aligned with them`, () => {
     const { picker, shown } = createPicker(
       ["/local/vscode.worktrees/b", "/local/vscode"],
       undefined,
@@ -19790,7 +19795,7 @@ suite("WorkspacePicker - Allowed folders", () => {
         .map((item) =>
           item.kind === ActionListItemKind.Separator
             ? `---${item.label ? ` ${item.label}` : ""}`
-            : `${item.label}${item.description ? ` (${item.description})` : ""}${item.item?.checked ? " *" : ""}`,
+            : `${item.label}${formatDescription(item.description)}${item.item?.checked ? " *" : ""}`,
         );
 
     const atWorktree = items();
@@ -19926,7 +19931,7 @@ suite("WorkspacePicker - Allowed folders", () => {
           .getItems()
           .map(
             (item) =>
-              `${item.group?.icon?.id} ${item.labelIcon?.id} ${item.label}${item.description ? ` (${item.description})` : ""}`,
+              `${item.group?.icon?.id} ${item.labelIcon?.id} ${item.label}${formatDescription(item.description)}`,
           ),
         trigger: {
           label: trigger.getAttribute("aria-label"),
