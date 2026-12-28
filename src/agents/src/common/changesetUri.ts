@@ -273,7 +273,7 @@ export function selectDefaultChangeset<T extends Pick<Changeset, "changeKind">>(
 }
 
 /** RFC 3986 scheme prefix, e.g. the `ahp-session:` in `ahp-session:/abc`. */
-const URI_SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.\-]*:/;
+const URI_SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 const AHP_FOLDER_CHANGESET_SCHEME = "ahp-folder-changeset";
 const AHP_FOLDER_CHANGESET_AUTHORITY = "scope";

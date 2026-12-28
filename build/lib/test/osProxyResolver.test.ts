@@ -122,7 +122,7 @@ suite("osProxyResolver", () => {
         "darwin",
         "x64",
         nodeModulesRoot,
-        { fetch: async () => new Response(archive) },
+        { fetch: () => Promise.resolve(new Response(archive)) },
       );
 
       assert(

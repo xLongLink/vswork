@@ -142,7 +142,7 @@ export class AgentHostMcpOAuthMetadataService implements IAgentHostMcpOAuthMetad
     return {
       status: context.res.statusCode ?? 0,
       statusText: "",
-      json: async () => JSON.parse((await body) ?? ""),
+      json: async (): Promise<unknown> => JSON.parse((await body) ?? ""),
       text: async () => (await body) ?? "",
     };
   }

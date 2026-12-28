@@ -41,10 +41,12 @@ export function getAutomationDisableConditionsError(
     );
   }
   const kinds = new Set<string>();
-  for (const condition of value) {
+  const conditions: unknown[] = value;
+  for (const condition of conditions) {
     if (
       !condition ||
       typeof condition !== "object" ||
+      !("kind" in condition) ||
       condition.kind !== AutomationDisableConditionKind.AfterDate
     ) {
       return localize(
@@ -59,10 +61,7 @@ export function getAutomationDisableConditionsError(
       );
     }
     kinds.add(condition.kind);
-    if (
-      condition.kind === AutomationDisableConditionKind.AfterDate &&
-      !isAutomationAfterDate(condition.date)
-    ) {
+    if (!("date" in condition) || !isAutomationAfterDate(condition.date)) {
       return localize(
         "automation.disableConditions.finalDate",
         "The final date must be a valid ISO 8601 timestamp with a time zone.",

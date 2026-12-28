@@ -20,12 +20,9 @@ async function sign(
   let attempts = 0;
   try {
     const result = await retryOnTransientSignError(
-      async () => {
+      () => {
         const failure = failures[attempts++];
-        if (failure) {
-          throw failure;
-        }
-        return "signed";
+        return failure ? Promise.reject(failure) : Promise.resolve("signed");
       },
       maxAttempts,
       0,

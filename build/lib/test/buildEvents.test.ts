@@ -8,27 +8,28 @@ import { test } from "node:test";
 import { BuildLifecycle } from "../buildEvents.ts";
 
 test("overlapping builds retain failures, finish once, and recover next cycle", (t) => {
-  const log = t.mock.method(console, "log");
+  const messages: unknown[] = [];
+  t.mock.method(console, "log", (message: string) => {
+    messages.push(JSON.parse(message));
+  });
   const previous = process.env.VSCODE_BUILD_EVENTS;
   t.after(() => restoreBuildEvents(previous));
   process.env.VSCODE_BUILD_EVENTS = "1";
-  const messages = () =>
-    log.mock.calls.map((call) => JSON.parse(call.arguments[0]));
   const lifecycle = new BuildLifecycle();
   const first = lifecycle.start();
   const second = lifecycle.start();
   first(true);
-  assert.deepEqual(messages(), [
+  assert.deepEqual(messages, [
     { type: "vscode.build", version: 1, event: "start" },
   ]);
   first();
   second();
-  assert.deepEqual(messages(), [
+  assert.deepEqual(messages, [
     { type: "vscode.build", version: 1, event: "start" },
     { type: "vscode.build", version: 1, event: "finish", success: false },
   ]);
   lifecycle.start()();
-  assert.deepEqual(messages(), [
+  assert.deepEqual(messages, [
     { type: "vscode.build", version: 1, event: "start" },
     { type: "vscode.build", version: 1, event: "finish", success: false },
     { type: "vscode.build", version: 1, event: "start" },

@@ -641,7 +641,7 @@ export function mapWorkPresentationMediaPaths(
   }
   const mapMedia = (media: unknown) =>
     Array.isArray(media)
-      ? media.map((item) => {
+      ? media.map((item: unknown) => {
           const path =
             isObject(item) && typeof item.path === "string"
               ? item.path.trim()
@@ -661,7 +661,7 @@ export function mapWorkPresentationMediaPaths(
       ...root,
       media: mapMedia(root.media),
       variants: Array.isArray(variants)
-        ? variants.map((variant) =>
+        ? variants.map((variant: unknown) =>
             isObject(variant)
               ? { ...variant, media: mapMedia(variant.media) }
               : variant,

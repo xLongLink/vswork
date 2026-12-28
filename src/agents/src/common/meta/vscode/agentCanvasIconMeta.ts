@@ -105,11 +105,15 @@ export function readCanvasIcon(
   if (!Array.isArray(icons)) {
     return undefined;
   }
-  for (const icon of icons) {
+  const candidates: unknown[] = icons;
+  for (const icon of candidates) {
     if (
       icon &&
       typeof icon === "object" &&
-      (icon.contentType === undefined || icon.contentType === "image/png") &&
+      (!("contentType" in icon) ||
+        icon.contentType === undefined ||
+        icon.contentType === "image/png") &&
+      "src" in icon &&
       isCanvasIconDataUri(icon.src)
     ) {
       return icon.src;

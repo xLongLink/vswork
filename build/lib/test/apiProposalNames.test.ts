@@ -286,18 +286,21 @@ suite("API proposal registry tasks", () => {
       const before = snapshot(fixture.root);
       await inDirectory(fixture.root, () =>
         buildProduct(pr, {
-          async prepare() {
+          prepare() {
             events.push("prepare");
+            return Promise.resolve();
           },
-          async typecheck() {
+          typecheck() {
             events.push("typecheck");
+            return Promise.resolve();
           },
           async transpile() {
             await Promise.resolve();
             events.push("transpile");
           },
-          async bundle(target) {
+          bundle(target) {
             events.push(target);
+            return Promise.resolve();
           },
         }),
       );
@@ -313,7 +316,7 @@ suite("API proposal registry tasks", () => {
     test(`a stale registry stops core-ci${pr ? "-pr" : ""} before preparing outputs`, async (context) => {
       const fixture = createFixture(context, "stale registry\n");
       const before = snapshot(fixture.root);
-      const unexpected = async () =>
+      const unexpected = () =>
         assert.fail("Build started with a stale registry");
       await inDirectory(fixture.root, () =>
         assert.rejects(

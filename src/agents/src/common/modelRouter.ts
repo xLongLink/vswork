@@ -25,6 +25,7 @@ import {
 } from "./meta/agentModelMeta.js";
 import { readUsageInfoMeta } from "@vswork/platform/agentHost/common/meta/agentUsageMeta.js";
 import { isCopilotHydraFusionModelId } from "./copilotCliConfig.js";
+import { hasAsciiControlCharacters } from "./validation.js";
 import {
   ReasoningEffortConfigKey,
   reasoningEffortLevels,
@@ -580,7 +581,7 @@ function editModelRouterText(
         return false;
       }
       // A comment on the key's line stays on it, after a value on one line or after the header of a block or list.
-      let comment = "";
+      let comment: string;
       if (text.slice(property.key.endOffset, end).includes("\n")) {
         comment =
           /^\s*:(?:\s*[|>][-+0-9]*)?(?<comment>\s+#[^\r\n]*)\r?\n/.exec(
@@ -793,7 +794,7 @@ function yamlText(text: string, blockIndent?: string): string {
     return text;
   }
   // Single quotes keep `"` and `\` as they are, which is easier to read where text quotes a request.
-  return text.includes('"') && !/[\x00-\x1f\x7f]/.test(text)
+  return text.includes('"') && !hasAsciiControlCharacters(text)
     ? `'${text.replace(/'/g, `''`)}'`
     : JSON.stringify(text);
 }

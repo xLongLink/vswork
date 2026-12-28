@@ -30,8 +30,8 @@ import type { ConnectionCloseReason } from "../connectionDiagnostics.js";
 const receivedMessageSizes = new WeakMap<object, number>();
 
 /** Preserve the original JSON size; reserialization can change escaping and whitespace. */
-export function parseProtocolMessage(text: string): ProtocolMessage {
-  const message: ProtocolMessage = JSON.parse(text);
+export function parseProtocolMessage(text: string): unknown {
+  const message: unknown = JSON.parse(text);
   if (message && typeof message === "object") {
     receivedMessageSizes.set(message, text.length * 2);
   }

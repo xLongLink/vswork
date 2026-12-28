@@ -9,6 +9,7 @@ import type {
   IAgentHostPlanReview,
 } from "../../agentHostPlanReview.js";
 import type { ChatInputRequest } from "@vswork/platform/agentHost/common/state/protocol/state.js";
+import { isRecord } from "../../validation.js";
 
 export function readVSCodePlanReview(
   request: ChatInputRequest,
@@ -23,8 +24,8 @@ export function readVSCodePlanReview(
     (review.planUri !== undefined && typeof review.planUri !== "string") ||
     !Array.isArray(review.actions) ||
     !review.actions.every(
-      (action) =>
-        isObject(action) &&
+      (action: unknown) =>
+        isRecord(action) &&
         typeof action.id === "string" &&
         typeof action.label === "string" &&
         (action.description === undefined ||

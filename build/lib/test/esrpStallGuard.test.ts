@@ -46,7 +46,7 @@ suite("ESRP stall guard", () => {
         assert.ok(!JSON.stringify(args).includes("synthetic-esrp-token"));
         const metadata = JSON.parse(
           args[args.indexOf("-federatedTokenData") + 1],
-        );
+        ) as Record<string, unknown>;
         assert.deepEqual(
           {
             source: metadata.systemAccessTokenSource,

@@ -21,7 +21,10 @@ export function readMcpRoutingServers(
   const entries = session?._meta?.[routingServersKey];
   const value = isMetadataRecord(entries) ? entries[chat] : undefined;
   return Array.isArray(value) &&
-    value.every((name) => typeof name === "string" && name.length > 0)
+    value.every(
+      (name: unknown): name is string =>
+        typeof name === "string" && name.length > 0,
+    )
     ? [...value]
     : [];
 }

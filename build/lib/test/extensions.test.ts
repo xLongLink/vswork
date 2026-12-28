@@ -49,6 +49,11 @@ test("a verified VSIX replaces the cached extension only after its manifest is v
   };
   const destination = path.join(root, extension.name);
   const manifest = path.join(destination, "package.json");
+  const readManifest = () =>
+    JSON.parse(fs.readFileSync(manifest, "utf8")) as {
+      version: string;
+      __metadata?: typeof metadata;
+    };
   fs.mkdirSync(destination);
   fs.writeFileSync(manifest, '{"version":"1.0.0"}');
   await assert.rejects(
@@ -59,7 +64,7 @@ test("a verified VSIX replaces the cached extension only after its manifest is v
     ensureBuiltInExtension({ ...extension, version: "3.0.0" }, root),
     /Unexpected version/,
   );
-  assert.equal(JSON.parse(fs.readFileSync(manifest, "utf8")).version, "1.0.0");
+  assert.equal(readManifest().version, "1.0.0");
 
   const linked = new ZipFile();
   linked.addBuffer(Buffer.from("package.json"), "extension/link", {
@@ -75,7 +80,7 @@ test("a verified VSIX replaces the cached extension only after its manifest is v
     ensureBuiltInExtension({ ...extension, vsix: linkedVsix, sha256 }, root),
     /Unexpected symlink/,
   );
-  assert.equal(JSON.parse(fs.readFileSync(manifest, "utf8")).version, "1.0.0");
+  assert.equal(readManifest().version, "1.0.0");
   fs.unlinkSync(linkedVsix);
 
   await ensureBuiltInExtension(extension, root);
@@ -83,10 +88,7 @@ test("a verified VSIX replaces the cached extension only after its manifest is v
     fs.readFileSync(path.join(destination, "dist/main.js"), "utf8"),
     "entry",
   );
-  assert.equal(
-    JSON.parse(fs.readFileSync(manifest, "utf8")).__metadata.id,
-    metadata.id,
-  );
+  assert.equal(readManifest().__metadata?.id, metadata.id);
   assert.ok(!fs.existsSync(path.join(destination, "other.txt")));
   fs.unlinkSync(vsix);
   assert.equal(await ensureBuiltInExtension(extension, root), destination);

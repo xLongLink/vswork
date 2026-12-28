@@ -7,7 +7,7 @@ export function collectStream<T>(stream: NodeJS.ReadableStream): Promise<T[]> {
   return new Promise((resolve, reject) => {
     const items: T[] = [];
     stream.on("error", reject);
-    stream.on("data", (item) => items.push(item));
+    stream.on("data", (item: T) => items.push(item));
     stream.on("end", () => resolve(items));
   });
 }

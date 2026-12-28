@@ -7,7 +7,7 @@ import assert from "assert";
 import * as fs from "fs/promises";
 import * as os from "os";
 import * as path from "path";
-import { createRequire } from "module";
+import { createRequire, type SourceMapPayload } from "module";
 import { pathToFileURL } from "url";
 import { suite, test } from "node:test";
 import { buildExtension } from "../../../src/extensions/build/compile.mts";
@@ -41,7 +41,9 @@ suite("extension transpilation module formats", () => {
     const js = await Bun.file(path.join(dir, "main.js")).text();
     assert.match(js, /\.\.\/value\.js/);
     assert.match(js, /sourceMappingURL=main\.js\.map/);
-    const map = await Bun.file(path.join(dir, "main.js.map")).json();
+    const map = (await Bun.file(
+      path.join(dir, "main.js.map"),
+    ).json()) as SourceMapPayload;
     assert.strictEqual(
       path.resolve(dir, map.sources[0]),
       path.join(root, "src/node/main.ts"),
@@ -102,9 +104,15 @@ suite("extension transpilation module formats", () => {
             ? "export const dependency = true;"
             : "exports.dependency = true;",
         );
-        const loaded = commonJS
-          ? createRequire(path.join(extension, "package.json"))(output)
-          : await import(pathToFileURL(output).href);
+        const loaded = (
+          commonJS
+            ? createRequire(path.join(extension, "package.json"))(output)
+            : await import(pathToFileURL(output).href)
+        ) as {
+          location?: string[];
+          value: number;
+          load(): Promise<{ dependency: boolean }>;
+        };
         if (commonJS) {
           assert.deepStrictEqual(loaded.location, [
             path.dirname(output),

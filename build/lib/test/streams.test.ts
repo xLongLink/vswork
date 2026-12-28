@@ -45,8 +45,8 @@ suite("build streams", () => {
   });
 
   test("waits for async mapping and skips items with no output", async () => {
-    const result = mapStream(Readable.from([1, 2, 3]), async (item: number) =>
-      item % 2 ? item : undefined,
+    const result = mapStream(Readable.from([1, 2, 3]), (item: number) =>
+      Promise.resolve(item % 2 ? item : undefined),
     );
     assert.deepStrictEqual(await collectStream(result), [1, 3]);
   });
