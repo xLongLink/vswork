@@ -10,6 +10,7 @@ import * as utils from './utils.ts';
 import { style } from '../log.ts';
 import ts from 'typescript';
 import { BuildFile } from '../buildFiles.ts';
+import { scanDependencies } from '../scanDependencies.ts';
 import { type RawSourceMap, SourceMapConsumer, SourceMapGenerator } from 'source-map';
 
 export interface IConfiguration {
@@ -694,28 +695,23 @@ class LanguageServiceHost implements ts.LanguageServiceHost {
 			this._log('processFile', `Missing snapshot for: ${filename}`);
 			return;
 		}
-		const info = ts.preProcessFile(snapshot.getText(0, snapshot.getLength()), true);
+		const { references, imports } = scanDependencies(filename, snapshot.getText(0, snapshot.getLength()));
 
 		// (0) clear out old dependencies
 		this._dependencies.resetNode(filename);
 
 		// (1) ///-references
-		info.referencedFiles.forEach(ref => {
-			const resolvedPath = path.resolve(path.dirname(filename), ref.fileName);
+		for (const ref of references) {
+			const resolvedPath = path.resolve(path.dirname(filename), ref);
 			const normalizedPath = normalize(resolvedPath);
 
 			this._dependencies.inertEdge(filename, normalizedPath);
-		});
+		}
 
 		// (2) import-require statements
-		info.importedFiles.forEach(ref => {
-
-			if (!ref.fileName.startsWith('.')) {
-				// node module?
-				return;
-			}
-			if (ref.fileName.endsWith('.css')) {
-				return;
+		for (const ref of imports) {
+			if (!ref.startsWith('.') || ref.endsWith('.css')) {
+				continue;
 			}
 
 			const stopDirname = normalize(this.getCurrentDirectory());
@@ -725,7 +721,7 @@ class LanguageServiceHost implements ts.LanguageServiceHost {
 
 			while (!found && dirname.indexOf(stopDirname) === 0) {
 				dirname = path.dirname(dirname);
-				let resolvedPath = path.resolve(dirname, ref.fileName);
+				let resolvedPath = path.resolve(dirname, ref);
 				if (resolvedPath.endsWith('.js')) {
 					resolvedPath = resolvedPath.slice(0, -3);
 				}
@@ -747,11 +743,11 @@ class LanguageServiceHost implements ts.LanguageServiceHost {
 
 			if (!found) {
 				for (const key in this._fileNameToDeclaredModule) {
-					if (this._fileNameToDeclaredModule[key] && ~this._fileNameToDeclaredModule[key].indexOf(ref.fileName)) {
+					if (this._fileNameToDeclaredModule[key]?.includes(ref)) {
 						this._dependencies.inertEdge(filename, key);
 					}
 				}
 			}
-		});
+		}
 	}
 }

@@ -6,18 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import * as tss from './treeshaking.ts';
-import ts from 'typescript';
-
-const scanner = new Bun.Transpiler({ loader: 'ts', trimUnusedImports: false, deadCodeElimination: false });
-
-function assetImports(fileName: string, source: string): string[] {
-	// Bun omits type-only imports and treats ordinary require calls as dependencies.
-	// Import expressions can also appear in type positions without a `type` keyword.
-	if (fileName.endsWith('.d.ts') || /\b(?:type|require)\b|\bimport\s*[(\/]/.test(source)) {
-		return ts.preProcessFile(source).importedFiles.map(entry => entry.fileName);
-	}
-	return scanner.scanImports(source).map(entry => entry.path);
-}
+import { scanDependencies } from './scanDependencies.ts';
 
 export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: string; tsOutDir: string; additionalFilesToCopyOut?: string[] }): void {
 	const tsConfig = JSON.parse(fs.readFileSync(path.join(options.sourcesRoot, 'tsconfig.monaco.json')).toString());
@@ -78,7 +67,7 @@ export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: str
 	};
 	for (const fileName in result) {
 		if (result.hasOwnProperty(fileName)) {
-			const imports = assetImports(fileName, result[fileName]);
+			const { imports } = scanDependencies(fileName, result[fileName]);
 			for (let i = imports.length - 1; i >= 0; i--) {
 				let importedFilePath = imports[i];
 				if (/(^\.\/)|(^\.\.\/)/.test(importedFilePath)) {
