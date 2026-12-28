@@ -115,7 +115,7 @@ export interface IExtension {
   readonly categories: readonly string[];
   readonly dependencies: string[];
   readonly extensionPack: string[];
-  readonly telemetryData: any;
+  readonly telemetryData: Record<string, unknown>;
   readonly preview: boolean;
   getManifest(token: CancellationToken): Promise<IExtensionManifest | null>;
   hasReadme(): boolean;
@@ -298,7 +298,11 @@ export class ExtensionContainers extends Disposable {
     extensionsWorkbenchService: IExtensionsWorkbenchService,
   ) {
     super();
-    this._register(extensionsWorkbenchService.onChange(this.update, this));
+    this._register(
+      extensionsWorkbenchService.onChange((extension) =>
+        this.update(extension),
+      ),
+    );
   }
 
   set extension(extension: IExtension) {

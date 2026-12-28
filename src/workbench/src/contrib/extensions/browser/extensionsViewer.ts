@@ -421,16 +421,19 @@ interface IUnknownExtensionTemplateData {
 interface IExtensionData {
   extension: IExtension;
   hasChildren: boolean;
-  getChildren: () => Promise<IExtensionData[] | null>;
+  getChildren: () => Promise<IExtensionData[]>;
   parent: IExtensionData | null;
 }
 
-class AsyncDataSource implements IAsyncDataSource<IExtensionData, any> {
+class AsyncDataSource implements IAsyncDataSource<
+  IExtensionData,
+  IExtensionData
+> {
   public hasChildren({ hasChildren }: IExtensionData): boolean {
     return hasChildren;
   }
 
-  public getChildren(extensionData: IExtensionData): Promise<any> {
+  public getChildren(extensionData: IExtensionData) {
     return extensionData.getChildren();
   }
 }
@@ -571,7 +574,7 @@ class OpenExtensionAction extends Action {
     this._extension = extension;
   }
 
-  override run(sideByside: boolean): Promise<any> {
+  override run(sideByside: boolean) {
     if (this._extension) {
       return this.extensionsWorkdbenchService.open(this._extension, {
         sideByside,
@@ -678,7 +681,7 @@ export class ExtensionData implements IExtensionData {
     return isNonEmptyArray(this.childrenExtensionIds);
   }
 
-  async getChildren(): Promise<IExtensionData[] | null> {
+  async getChildren(): Promise<IExtensionData[]> {
     if (this.hasChildren) {
       const result: IExtension[] = await getExtensions(
         this.childrenExtensionIds,
@@ -694,7 +697,7 @@ export class ExtensionData implements IExtensionData {
           ),
       );
     }
-    return null;
+    return [];
   }
 }
 
@@ -814,13 +817,13 @@ registerThemingParticipant(
     const focusBackground = theme.getColor(listFocusBackground);
     if (focusBackground) {
       collector.addRule(
-        `.extensions-grid-view .extension-container:focus { background-color: ${focusBackground}; outline: none; }`,
+        `.extensions-grid-view .extension-container:focus { background-color: ${focusBackground.toString()}; outline: none; }`,
       );
     }
     const focusForeground = theme.getColor(listFocusForeground);
     if (focusForeground) {
       collector.addRule(
-        `.extensions-grid-view .extension-container:focus { color: ${focusForeground}; }`,
+        `.extensions-grid-view .extension-container:focus { color: ${focusForeground.toString()}; }`,
       );
     }
     const foregroundColor = theme.getColor(foreground);
@@ -830,13 +833,13 @@ registerThemingParticipant(
         .transparent(0.9)
         .makeOpaque(editorBackgroundColor);
       collector.addRule(
-        `.extensions-grid-view .extension-container:not(.disabled) .author { color: ${authorForeground}; }`,
+        `.extensions-grid-view .extension-container:not(.disabled) .author { color: ${authorForeground.toString()}; }`,
       );
       const disabledExtensionForeground = foregroundColor
         .transparent(0.5)
         .makeOpaque(editorBackgroundColor);
       collector.addRule(
-        `.extensions-grid-view .extension-container.disabled { color: ${disabledExtensionForeground}; }`,
+        `.extensions-grid-view .extension-container.disabled { color: ${disabledExtensionForeground.toString()}; }`,
       );
     }
   },

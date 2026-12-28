@@ -5,7 +5,10 @@
 
 import { IAction } from "@vswork/core/common/actions.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { mnemonicButtonLabel } from "@vswork/core/common/labels.js";
@@ -789,7 +792,7 @@ CommandsRegistry.registerCommand({
           "workbench.extensions.installExtension.arg.decription",
           "Extension id or VSIX resource uri",
         ),
-        constraint: (value: any) =>
+        constraint: (value: unknown) =>
           typeof value === "string" || value instanceof URI,
       },
       {
@@ -1013,7 +1016,7 @@ async function runAction<T = void>(action: IAction): Promise<T> {
 
 type IExtensionActionOptions = IAction2Options & {
   menuTitles?: { [id: string]: string };
-  run(accessor: ServicesAccessor, ...args: unknown[]): Promise<any>;
+  run(accessor: ServicesAccessor, ...args: unknown[]): void | Promise<unknown>;
 };
 
 class ExtensionsContributions
@@ -1062,7 +1065,7 @@ class ExtensionsContributions
       hasWebServerContext.set(true);
     }
 
-    this.updateExtensionGalleryStatusContexts()?.catch(onUnexpectedError);
+    this.updateExtensionGalleryStatusContexts();
     this._register(
       extensionGalleryManifestService.onDidChangeExtensionGalleryManifestStatus(
         () => this.updateExtensionGalleryStatusContexts(),
@@ -1071,9 +1074,7 @@ class ExtensionsContributions
     extensionGalleryManifestService
       .getExtensionGalleryManifest()
       .then((extensionGalleryManifest) => {
-        this.updateGalleryCapabilitiesContexts(extensionGalleryManifest)?.catch(
-          onUnexpectedError,
-        );
+        this.updateGalleryCapabilitiesContexts(extensionGalleryManifest);
         this._register(
           extensionGalleryManifestService.onDidChangeExtensionGalleryManifest(
             (extensionGalleryManifest) =>
@@ -1087,7 +1088,7 @@ class ExtensionsContributions
     this.registerQuickAccessProvider();
   }
 
-  private async updateExtensionGalleryStatusContexts(): Promise<void> {
+  private updateExtensionGalleryStatusContexts(): void {
     CONTEXT_HAS_GALLERY.bindTo(this.contextKeyService).set(
       this.extensionGalleryManifestService.extensionGalleryManifestStatus ===
         ExtensionGalleryManifestStatus.Available,
@@ -1097,9 +1098,9 @@ class ExtensionsContributions
     );
   }
 
-  private async updateGalleryCapabilitiesContexts(
+  private updateGalleryCapabilitiesContexts(
     extensionGalleryManifest: IExtensionGalleryManifest | null,
-  ): Promise<void> {
+  ): void {
     CONTEXT_GALLERY_SORT_CAPABILITIES.bindTo(this.contextKeyService).set(
       `_${extensionGalleryManifest?.capabilities.extensionQuery.sorting?.map((s) => s.name)?.join("_")}_UpdateDate_`,
     );
@@ -1202,7 +1203,7 @@ class ExtensionsContributions
           ),
         ),
       },
-      run: async (accessor: ServicesAccessor) => {
+      run: (accessor: ServicesAccessor) => {
         accessor
           .get(IViewsService)
           .openViewContainer(VIEWLET_ID, true)
@@ -1625,7 +1626,10 @@ class ExtensionsContributions
         let requireRestart = false;
         for (const r of result) {
           if (r.status === "rejected") {
-            error = new Error(r.reason);
+            error =
+              r.reason instanceof Error
+                ? r.reason
+                : new Error(getErrorMessage(r.reason));
             break;
           }
           requireReload =
@@ -1749,7 +1753,11 @@ class ExtensionsContributions
                       URI.parse(quickPick.value),
                     );
                   } catch (error) {
-                    e(error);
+                    e(
+                      error instanceof Error
+                        ? error
+                        : new Error(getErrorMessage(error)),
+                    );
                     return;
                   }
                 }
@@ -2188,7 +2196,7 @@ class ExtensionsContributions
         group: "navigation",
         order: 1,
       },
-      run: async (accessor: ServicesAccessor) => {
+      run: (accessor: ServicesAccessor) => {
         const viewPaneContainer = accessor
           .get(IViewsService)
           .getActiveViewPaneContainerWithId(VIEWLET_ID);
@@ -2842,7 +2850,7 @@ class ExtensionsContributions
         ),
         order: this.productService.quality === "stable" ? 0 : 1,
       },
-      run: async (accessor: ServicesAccessor, extensionId: string) => {
+      run: (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
           .downloadVSIX(extensionId, "release")
@@ -2862,7 +2870,7 @@ class ExtensionsContributions
         ),
         order: this.productService.quality === "stable" ? 1 : 0,
       },
-      run: async (accessor: ServicesAccessor, extensionId: string) => {
+      run: (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
           .downloadVSIX(extensionId, "prerelease")
@@ -2884,7 +2892,7 @@ class ExtensionsContributions
         ),
         order: 2,
       },
-      run: async (accessor: ServicesAccessor, extensionId: string) => {
+      run: (accessor: ServicesAccessor, extensionId: string) => {
         accessor
           .get(IExtensionsWorkbenchService)
           .downloadVSIX(extensionId, "any")
@@ -3014,7 +3022,7 @@ class ExtensionsContributions
         when: ContextKeyExpr.has("isExtensionRecommended"),
         order: 1,
       },
-      run: async (accessor: ServicesAccessor, id: string) =>
+      run: (accessor: ServicesAccessor, id: string) =>
         accessor
           .get(IExtensionIgnoredRecommendationsService)
           .toggleGlobalIgnoredRecommendation(id, true),
@@ -3032,7 +3040,7 @@ class ExtensionsContributions
         when: ContextKeyExpr.has("isUserIgnoredRecommendation"),
         order: 1,
       },
-      run: async (accessor: ServicesAccessor, id: string) =>
+      run: (accessor: ServicesAccessor, id: string) =>
         accessor
           .get(IExtensionIgnoredRecommendationsService)
           .toggleGlobalIgnoredRecommendation(id, false),
@@ -3098,7 +3106,7 @@ class ExtensionsContributions
           ContextKeyExpr.equals("resourceScheme", Schemas.extension),
         ),
       },
-      async run(accessor: ServicesAccessor): Promise<any> {
+      async run(accessor: ServicesAccessor) {
         const editorService = accessor.get(IEditorService);
         const workspaceExtensionsConfigService = accessor.get(
           IWorkspaceExtensionsConfigService,
@@ -3153,7 +3161,7 @@ class ExtensionsContributions
           ContextKeyExpr.equals("resourceScheme", Schemas.extension),
         ),
       },
-      async run(accessor: ServicesAccessor): Promise<any> {
+      async run(accessor: ServicesAccessor) {
         const editorService = accessor.get(IEditorService);
         const workspaceExtensionsConfigService = accessor.get(
           IWorkspaceExtensionsConfigService,
@@ -3305,7 +3313,7 @@ class ExtensionsContributions
               menu: menusWithOutTitles,
             });
           }
-          run(accessor: ServicesAccessor, ...args: unknown[]): Promise<any> {
+          run(accessor: ServicesAccessor, ...args: unknown[]) {
             return extensionActionOptions.run(accessor, ...args);
           }
         },
@@ -3353,7 +3361,7 @@ class TrustedPublishersInitializer implements IWorkbenchContribution {
       for (const profile of userDataProfilesService.profiles) {
         extensionManagementService
           .getInstalled(ExtensionType.User, profile.extensionsResource)
-          .then(async (extensions) => {
+          .then((extensions) => {
             const trustedPublishers = new Map<string, IPublisherInfo>();
             for (const extension of extensions) {
               if (!extension.publisherDisplayName) {

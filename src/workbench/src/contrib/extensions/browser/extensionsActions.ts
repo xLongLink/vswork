@@ -177,10 +177,7 @@ import {
   IActionViewItemOptions,
   ActionViewItem,
 } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
-import {
-  EXTENSIONS_CONFIG,
-  IExtensionsConfigContent,
-} from "../../../services/extensionRecommendations/common/workspaceExtensionsConfig.js";
+import { EXTENSIONS_CONFIG } from "../../../services/extensionRecommendations/common/workspaceExtensionsConfig.js";
 import {
   handleAsync,
   CancellationError,
@@ -573,7 +570,9 @@ export class PromptExtensionInstallFailureAction extends Action {
             await this.extensionManagementServerService.remoteExtensionManagementServer.extensionManagementService.getTargetPlatform();
         }
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
         return undefined;
       }
     }
@@ -892,7 +891,7 @@ export class InstallAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -1169,7 +1168,7 @@ export class InstallAction extends ExtensionAction {
         this.options,
         extension.latestVersion,
         InstallOperation.Install,
-        error,
+        error instanceof Error ? error : new Error(getErrorMessage(error)),
       );
       try {
         promptFailure.opensExtensionEditor = this.opensExtensionEditor;
@@ -1643,7 +1642,7 @@ export class UninstallAction extends ExtensionAction {
     this.enabled = true;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -1733,7 +1732,7 @@ export class UpdateAction extends ExtensionAction {
       : UpdateAction.DisabledClass;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -1777,14 +1776,15 @@ export class UpdateAction extends ExtensionAction {
       }
       if (result === "review") {
         if (this.extension.hasChangelog()) {
-          return this.extensionsWorkbenchService.open(this.extension, {
+          await this.extensionsWorkbenchService.open(this.extension, {
             tab: ExtensionEditorTab.Changelog,
           });
+        } else if (this.extension.repository) {
+          await this.openerService.open(this.extension.repository);
+        } else {
+          await this.extensionsWorkbenchService.open(this.extension);
         }
-        if (this.extension.repository) {
-          return this.openerService.open(this.extension.repository);
-        }
-        return this.extensionsWorkbenchService.open(this.extension);
+        return;
       }
     }
 
@@ -1827,7 +1827,7 @@ export class UpdateAction extends ExtensionAction {
           installOptions,
           this.extension.latestVersion,
           InstallOperation.Update,
-          err,
+          err instanceof Error ? err : new Error(getErrorMessage(err)),
         )
         .run()
         ?.catch(onUnexpectedError);
@@ -1910,7 +1910,7 @@ export class ToggleAutoUpdateForExtensionAction extends ExtensionAction {
     );
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -1962,7 +1962,7 @@ export class ToggleAutoUpdatesForPublisherAction extends ExtensionAction {
 
   override update() {}
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -2049,7 +2049,7 @@ export class MigrateDeprecatedExtensionAction extends ExtensionAction {
     this.label = this.small ? localize("migrate", "Migrate") : this.tooltip;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension?.deprecationInfo?.extension) {
       return;
     }
@@ -2094,7 +2094,7 @@ export abstract class DropDownExtensionAction extends ExtensionAction {
     return this._actionViewItem;
   }
 
-  public override run(actionGroups: IAction[][]): Promise<any> {
+  public override run(actionGroups: IAction[][]) {
     this._actionViewItem?.showMenu(actionGroups);
     return Promise.resolve();
   }
@@ -2156,7 +2156,7 @@ async function getContextMenuActionsGroups(
       IAuthenticationUsageService,
     );
     const allowedExtensionsService = accessor.get(IAllowedExtensionsService);
-    const cksOverlay: [string, any][] = [];
+    const cksOverlay: [string, string | boolean | undefined][] = [];
 
     if (extension) {
       cksOverlay.push(["extension", extension.identifier.id]);
@@ -2489,7 +2489,7 @@ export class ManageExtensionAction extends DropDownExtensionAction {
     return groups;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     await this.extensionService.whenInstalledExtensionsRegistered();
     return super.run(await this.getActionGroups());
   }
@@ -2562,7 +2562,7 @@ export class ExtensionEditorManageExtensionAction extends DropDownExtensionActio
     }, onUnexpectedError);
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     const actionGroups: IAction[][] = [];
     (
       await getContextMenuActions(
@@ -2738,7 +2738,7 @@ export class TogglePreReleaseExtensionAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -2806,7 +2806,7 @@ export class InstallAnotherVersionAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.enabled) {
       return;
     }
@@ -2862,13 +2862,12 @@ export class InstallAnotherVersionAction extends ExtensionAction {
             options,
             pick.id,
             InstallOperation.Install,
-            error,
+            error instanceof Error ? error : new Error(getErrorMessage(error)),
           )
           .run()
           ?.catch(onUnexpectedError);
       }
     }
-    return null;
   }
 }
 
@@ -2922,7 +2921,7 @@ export class EnableForWorkspaceAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -2982,7 +2981,7 @@ export class EnableGloballyAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -3060,7 +3059,7 @@ export class DisableForWorkspaceAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -3130,7 +3129,7 @@ export class DisableGloballyAction extends ExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (!this.extension) {
       return;
     }
@@ -3529,7 +3528,7 @@ export class ExtensionRuntimeStateAction extends ExtensionAction {
               : "";
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     const runtimeState = this.extension?.runtimeState;
     if (!runtimeState?.action) {
       return;
@@ -3637,7 +3636,7 @@ export class SetColorThemeAction extends ExtensionAction {
       false,
     );
     this._register(
-      Event.any<any>(
+      Event.any<unknown>(
         extensionService.onDidChangeExtensions,
         workbenchThemeService.onDidColorThemeChange,
       )(() => this.update(), this),
@@ -3676,7 +3675,7 @@ export class SetColorThemeAction extends ExtensionAction {
       showCurrentTheme: false,
       ignoreFocusLost: false,
     },
-  ): Promise<any> {
+  ) {
     const colorThemes = await this.workbenchThemeService.getColorThemes();
 
     if (!this.computeEnablement(colorThemes)) {
@@ -3684,7 +3683,7 @@ export class SetColorThemeAction extends ExtensionAction {
     }
     const currentTheme = this.workbenchThemeService.getColorTheme();
 
-    const delayer = new Delayer<any>(100);
+    const delayer = new Delayer<unknown>(100);
     const picks = getQuickPickEntries(
       colorThemes,
       currentTheme,
@@ -3700,7 +3699,7 @@ export class SetColorThemeAction extends ExtensionAction {
       ),
       ignoreFocusLost,
     });
-    return this.workbenchThemeService.setColorTheme(
+    await this.workbenchThemeService.setColorTheme(
       pickedTheme ? pickedTheme.id : currentTheme.id,
       "auto",
     );
@@ -3732,7 +3731,7 @@ export class SetFileIconThemeAction extends ExtensionAction {
       false,
     );
     this._register(
-      Event.any<any>(
+      Event.any<unknown>(
         extensionService.onDidChangeExtensions,
         workbenchThemeService.onDidFileIconThemeChange,
       )(() => this.update(), this),
@@ -3775,14 +3774,14 @@ export class SetFileIconThemeAction extends ExtensionAction {
       showCurrentTheme: false,
       ignoreFocusLost: false,
     },
-  ): Promise<any> {
+  ) {
     const fileIconThemes = await this.workbenchThemeService.getFileIconThemes();
     if (!this.computeEnablement(fileIconThemes)) {
       return;
     }
     const currentTheme = this.workbenchThemeService.getFileIconTheme();
 
-    const delayer = new Delayer<any>(100);
+    const delayer = new Delayer<unknown>(100);
     const picks = getQuickPickEntries(
       fileIconThemes,
       currentTheme,
@@ -3798,7 +3797,7 @@ export class SetFileIconThemeAction extends ExtensionAction {
       ),
       ignoreFocusLost,
     });
-    return this.workbenchThemeService.setFileIconTheme(
+    await this.workbenchThemeService.setFileIconTheme(
       pickedTheme ? pickedTheme.id : currentTheme.id,
       "auto",
     );
@@ -3830,7 +3829,7 @@ export class SetProductIconThemeAction extends ExtensionAction {
       false,
     );
     this._register(
-      Event.any<any>(
+      Event.any<unknown>(
         extensionService.onDidChangeExtensions,
         workbenchThemeService.onDidProductIconThemeChange,
       )(() => this.update(), this),
@@ -3871,7 +3870,7 @@ export class SetProductIconThemeAction extends ExtensionAction {
       showCurrentTheme: false,
       ignoreFocusLost: false,
     },
-  ): Promise<any> {
+  ) {
     const productIconThemes =
       await this.workbenchThemeService.getProductIconThemes();
     if (!this.computeEnablement(productIconThemes)) {
@@ -3880,7 +3879,7 @@ export class SetProductIconThemeAction extends ExtensionAction {
 
     const currentTheme = this.workbenchThemeService.getProductIconTheme();
 
-    const delayer = new Delayer<any>(100);
+    const delayer = new Delayer<unknown>(100);
     const picks = getQuickPickEntries(
       productIconThemes,
       currentTheme,
@@ -3899,7 +3898,7 @@ export class SetProductIconThemeAction extends ExtensionAction {
       ),
       ignoreFocusLost,
     });
-    return this.workbenchThemeService.setProductIconTheme(
+    await this.workbenchThemeService.setProductIconTheme(
       pickedTheme ? pickedTheme.id : currentTheme.id,
       "auto",
     );
@@ -3948,11 +3947,10 @@ export class SetLanguageAction extends ExtensionAction {
     this.class = SetLanguageAction.EnabledClass;
   }
 
-  override async run(): Promise<any> {
-    return (
-      this.extension &&
-      this.extensionsWorkbenchService.setLanguage(this.extension)
-    );
+  override async run() {
+    if (this.extension) {
+      await this.extensionsWorkbenchService.setLanguage(this.extension);
+    }
   }
 }
 
@@ -3999,8 +3997,10 @@ export class ClearLanguageAction extends ExtensionAction {
     this.class = ClearLanguageAction.EnabledClass;
   }
 
-  override async run(): Promise<any> {
-    return this.extension && this.localeService.clearLocalePreference();
+  override async run() {
+    if (this.extension) {
+      await this.localeService.clearLocalePreference();
+    }
   }
 }
 
@@ -4027,7 +4027,7 @@ export class ShowRecommendedExtensionAction extends Action {
     this.extensionId = extensionId;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     await this.extensionWorkbenchService.openSearch(`@id:${this.extensionId}`);
     const [extension] = await this.extensionWorkbenchService.getExtensions(
       [{ id: this.extensionId }],
@@ -4035,9 +4035,8 @@ export class ShowRecommendedExtensionAction extends Action {
       CancellationToken.None,
     );
     if (extension) {
-      return this.extensionWorkbenchService.open(extension);
+      await this.extensionWorkbenchService.open(extension);
     }
-    return null;
   }
 }
 
@@ -4067,7 +4066,7 @@ export class InstallRecommendedExtensionAction extends Action {
     this.extensionId = extensionId;
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     await this.extensionWorkbenchService.openSearch(`@id:${this.extensionId}`);
     const [extension] = await this.extensionWorkbenchService.getExtensions(
       [{ id: this.extensionId }],
@@ -4086,7 +4085,7 @@ export class InstallRecommendedExtensionAction extends Action {
             undefined,
             extension.latestVersion,
             InstallOperation.Install,
-            err,
+            err instanceof Error ? err : new Error(getErrorMessage(err)),
           )
           .run()
           ?.catch(onUnexpectedError);
@@ -4115,7 +4114,7 @@ export class IgnoreExtensionRecommendationAction extends Action {
     this.enabled = true;
   }
 
-  public override run(): Promise<any> {
+  public override run() {
     this.extensionRecommendationsManagementService.toggleGlobalIgnoredRecommendation(
       this.extension.identifier.id,
       true,
@@ -4141,7 +4140,7 @@ export class UndoIgnoreExtensionRecommendationAction extends Action {
     this.enabled = true;
   }
 
-  public override run(): Promise<any> {
+  public override run() {
     this.extensionRecommendationsManagementService.toggleGlobalIgnoredRecommendation(
       this.extension.identifier.id,
       false,
@@ -4167,8 +4166,8 @@ export abstract class AbstractConfigureRecommendedExtensionsAction extends Actio
     super(id, label);
   }
 
-  protected openExtensionsFile(extensionsFileResource: URI): Promise<any> {
-    return this.getOrCreateExtensionsFile(extensionsFileResource).then(
+  protected async openExtensionsFile(extensionsFileResource: URI) {
+    await this.getOrCreateExtensionsFile(extensionsFileResource).then(
       ({ created, content }) =>
         this.getSelectionPosition(content, extensionsFileResource, [
           "recommendations",
@@ -4187,19 +4186,17 @@ export abstract class AbstractConfigureRecommendedExtensionsAction extends Actio
             localize(
               "OpenExtensionsFile.failed",
               "Unable to create 'extensions.json' file inside the '.vscode' folder ({0}).",
-              error,
+              String(error),
             ),
           ),
         ),
     );
   }
 
-  protected openWorkspaceConfigurationFile(
+  protected async openWorkspaceConfigurationFile(
     workspaceConfigurationFile: URI,
-  ): Promise<any> {
-    return this.getOrUpdateWorkspaceConfigurationFile(
-      workspaceConfigurationFile,
-    )
+  ) {
+    await this.getOrUpdateWorkspaceConfigurationFile(workspaceConfigurationFile)
       .then((content) =>
         this.getSelectionPosition(content.value.toString(), content.resource, [
           "extensions",
@@ -4223,11 +4220,17 @@ export abstract class AbstractConfigureRecommendedExtensionsAction extends Actio
     return Promise.resolve(
       this.fileService.readFile(workspaceConfigurationFile),
     ).then((content) => {
-      const workspaceRecommendations = <IExtensionsConfigContent>(
-        json.parse(content.value.toString()).extensions
-      );
+      const configuration: unknown = json.parse(content.value.toString());
+      const workspaceRecommendations =
+        configuration &&
+        typeof configuration === "object" &&
+        "extensions" in configuration
+          ? configuration.extensions
+          : undefined;
       if (
         !workspaceRecommendations ||
+        typeof workspaceRecommendations !== "object" ||
+        !("recommendations" in workspaceRecommendations) ||
         !workspaceRecommendations.recommendations
       ) {
         return this.jsonEditingService
@@ -4394,7 +4397,7 @@ export class ConfigureWorkspaceFolderRecommendedExtensionsAction extends Abstrac
     );
   }
 
-  public override run(): Promise<any> {
+  public override run() {
     const folderCount = this.contextService.getWorkspace().folders.length;
     const pickFolderPromise =
       folderCount === 1
@@ -4408,7 +4411,7 @@ export class ConfigureWorkspaceFolderRecommendedExtensionsAction extends Abstrac
           workspaceFolder.toResource(EXTENSIONS_CONFIG),
         );
       }
-      return null;
+      return;
     });
   }
 }
@@ -4578,7 +4581,7 @@ export class ExtensionStatusLabelAction
     return null;
   }
 
-  override run(): Promise<any> {
+  override run() {
     return Promise.resolve();
   }
 }
@@ -4633,7 +4636,7 @@ export class ToggleSyncExtensionAction extends DropDownExtensionAction {
     }
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     return super.run([
       [
         new Action(
@@ -4854,7 +4857,7 @@ export class ExtensionStatusAction extends ExtensionAction {
                 this.extension.deprecationInfo.extension.displayName,
               )
             : this.extension.deprecationInfo.extension.displayName;
-        const link = `[${displayName}](${createCommandUri("extension.open", this.extension.deprecationInfo.extension.id)})`;
+        const link = `[${displayName}](${createCommandUri("extension.open", this.extension.deprecationInfo.extension.id).toString()})`;
         this.updateStatus(
           {
             icon: warningIcon,
@@ -4870,7 +4873,7 @@ export class ExtensionStatusAction extends ExtensionAction {
           true,
         );
       } else if (this.extension.deprecationInfo.settings) {
-        const link = `[${localize("settings", "settings")}](${createCommandUri("workbench.action.openSettings", this.extension.deprecationInfo.settings.map((setting) => `@id:${setting}`).join(" "))}})`;
+        const link = `[${localize("settings", "settings")}](${createCommandUri("workbench.action.openSettings", this.extension.deprecationInfo.settings.map((setting) => `@id:${setting}`).join(" ")).toString()}})`;
         this.updateStatus(
           {
             icon: warningIcon,
@@ -5296,7 +5299,7 @@ export class ExtensionStatusAction extends ExtensionAction {
         extensionId,
         feature.id,
       )?.current?.status;
-      const manageAccessLink = `[${localize("manage access", "Manage Access")}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features, false, feature.id)})`;
+      const manageAccessLink = `[${localize("manage access", "Manage Access")}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Features, false, feature.id).toString()})`;
       if (status?.severity === Severity.Error) {
         this.updateStatus(
           {
@@ -5456,7 +5459,7 @@ export class ExtensionStatusAction extends ExtensionAction {
               "This extension depends on an extension that is disabled.",
             ),
           ).appendMarkdown(
-            `&nbsp;[${localize("dependencies", "Show Dependencies")}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Dependencies)})`,
+            `&nbsp;[${localize("dependencies", "Show Dependencies")}](${createCommandUri("extension.open", this.extension.identifier.id, ExtensionEditorTab.Dependencies).toString()})`,
           ),
         },
         true,
@@ -5625,9 +5628,9 @@ export class ExtensionStatusAction extends ExtensionAction {
     this._onDidChangeStatus.fire();
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     if (this._status[0]?.icon === trustIcon) {
-      return this.commandService.executeCommand("workbench.trust.manage");
+      await this.commandService.executeCommand("workbench.trust.manage");
     }
   }
 }
@@ -5657,7 +5660,7 @@ export class InstallSpecificVersionOfExtensionAction extends Action {
     return this.extensionsWorkbenchService.local.some((l) => this.isEnabled(l));
   }
 
-  override async run(): Promise<any> {
+  override async run() {
     const extensionPick = await this.quickInputService.pick(
       this.getExtensionEntries(),
       {
@@ -5961,7 +5964,9 @@ export class InstallLocalExtensionsInRemoteAction extends AbstractInstallExtensi
           vsixs.map((vsix) => this.fileService.del(vsix)),
         );
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
   }
@@ -6076,7 +6081,9 @@ export class InstallRemoteExtensionsInLocalAction extends AbstractInstallExtensi
           vsixs.map((vsix) => this.fileService.del(vsix)),
         );
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(
+          error instanceof Error ? error : getErrorMessage(error),
+        );
       }
     }
   }
@@ -6278,39 +6285,39 @@ registerThemingParticipant(
     const errorColor = theme.getColor(editorErrorForeground);
     if (errorColor) {
       collector.addRule(
-        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor}; }`,
+        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor.toString()}; }`,
       );
       collector.addRule(
-        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor}; }`,
+        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor.toString()}; }`,
       );
       collector.addRule(
-        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor}; }`,
+        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(errorIcon)} { color: ${errorColor.toString()}; }`,
       );
     }
 
     const warningColor = theme.getColor(editorWarningForeground);
     if (warningColor) {
       collector.addRule(
-        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor}; }`,
+        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor.toString()}; }`,
       );
       collector.addRule(
-        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor}; }`,
+        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor.toString()}; }`,
       );
       collector.addRule(
-        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor}; }`,
+        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(warningIcon)} { color: ${warningColor.toString()}; }`,
       );
     }
 
     const infoColor = theme.getColor(editorInfoForeground);
     if (infoColor) {
       collector.addRule(
-        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor}; }`,
+        `.extension-editor .header .actions-status-container > .status ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor.toString()}; }`,
       );
       collector.addRule(
-        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor}; }`,
+        `.extension-editor .body .subcontent .runtime-status ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor.toString()}; }`,
       );
       collector.addRule(
-        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor}; }`,
+        `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(infoIcon)} { color: ${infoColor.toString()}; }`,
       );
     }
   },

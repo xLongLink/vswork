@@ -166,7 +166,7 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
       await this.workspaceExtensionsConfigService.getExtensionsConfigs();
 
     const { invalidRecommendations, message } =
-      await this.validateExtensions(extensionsConfigs);
+      this.validateExtensions(extensionsConfigs);
     if (invalidRecommendations.length) {
       this.notificationService.warn(
         `The ${invalidRecommendations.length} extension(s) below, in workspace recommendations have issues:\n${message}`,
@@ -216,13 +216,11 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
     }
   }
 
-  private async validateExtensions(
-    contents: IExtensionsConfigContent[],
-  ): Promise<{
+  private validateExtensions(contents: IExtensionsConfigContent[]): {
     validRecommendations: string[];
     invalidRecommendations: string[];
     message: string;
-  }> {
+  } {
     const validExtensions: string[] = [];
     const invalidExtensions: string[] = [];
     let message = "";

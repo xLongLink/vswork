@@ -402,7 +402,7 @@ registerThemingParticipant(
         .transparent(0.5)
         .makeOpaque(WORKBENCH_BACKGROUND(theme));
       collector.addRule(
-        `.extensions-list .monaco-list .monaco-list-row.disabled:not(.selected) .author .verified-publisher ${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${disabledVerifiedPublisherIconColor}; }`,
+        `.extensions-list .monaco-list .monaco-list-row.disabled:not(.selected) .author .verified-publisher ${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${disabledVerifiedPublisherIconColor.toString()}; }`,
       );
     }
   },

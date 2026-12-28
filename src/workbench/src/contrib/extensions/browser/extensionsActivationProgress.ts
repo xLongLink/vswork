@@ -33,7 +33,7 @@ export class ExtensionActivationProgress implements IWorkbenchContribution {
       title: localize("activation", "Activating Extensions..."),
     };
 
-    let deferred: DeferredPromise<any> | undefined;
+    let deferred: DeferredPromise<void> | undefined;
     let count = 0;
 
     this._listener = extensionService.onWillActivateByEvent((e) => {

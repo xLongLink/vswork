@@ -23,7 +23,7 @@ export class RemoteRecommendations extends ExtensionRecommendations {
     super();
   }
 
-  protected async doActivate(): Promise<void> {
+  protected doActivate(): void {
     const extensionTips = {
       ...this.productService.remoteExtensionTips,
       ...this.productService.virtualWorkspaceExtensionTips,

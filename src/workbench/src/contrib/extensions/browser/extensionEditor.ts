@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   Dimension,
@@ -28,6 +29,7 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import {
   handleAsync,
+  getErrorMessage,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -109,6 +111,7 @@ import {
   EnableDropDownAction,
   ButtonWithDropdownExtensionActionViewItem,
   DropDownExtensionAction,
+  ExtensionAction,
   ExtensionEditorManageExtensionAction,
   ExtensionStatusAction,
   ExtensionStatusLabelAction,
@@ -545,6 +548,18 @@ export class ExtensionEditor extends EditorPane {
     const installAction = this.instantiationService.createInstance(
       InstallDropdownAction,
     );
+    const uninstallActions: ExtensionAction[] = [
+      this.instantiationService.createInstance(
+        MigrateDeprecatedExtensionAction,
+        false,
+      ),
+      this.instantiationService.createInstance(UninstallAction),
+      this.instantiationService.createInstance(
+        InstallAnotherVersionAction,
+        null,
+        true,
+      ),
+    ];
     const actions = [
       this.instantiationService.createInstance(ExtensionRuntimeStateAction),
       this.instantiationService.createInstance(ExtensionStatusLabelAction),
@@ -567,20 +582,7 @@ export class ExtensionEditor extends EditorPane {
         ButtonWithDropDownExtensionAction,
         "extensions.uninstall",
         UninstallAction.UninstallClass,
-        [
-          [
-            this.instantiationService.createInstance(
-              MigrateDeprecatedExtensionAction,
-              false,
-            ),
-            this.instantiationService.createInstance(UninstallAction),
-            this.instantiationService.createInstance(
-              InstallAnotherVersionAction,
-              null,
-              true,
-            ),
-          ],
-        ],
+        [uninstallActions],
       ),
       this.instantiationService.createInstance(
         ToggleAutoUpdateForExtensionAction,
@@ -707,7 +709,7 @@ export class ExtensionEditor extends EditorPane {
       $.map(({ error }) => error).filter((error) => !!error),
     );
 
-    this._register(onError(this.onError, this));
+    this._register(onError((error) => this.onError(error)));
 
     const body = append(root, $(".body"));
     const navbar = this._register(new NavBar(body));
@@ -817,17 +819,15 @@ export class ExtensionEditor extends EditorPane {
     this.showPreReleaseVersionContextKey?.set(showPreReleaseVersion);
   }
 
-  async openTab(tab: ExtensionEditorTab): Promise<void> {
-    if (!this.input || !this.template) {
-      return;
-    }
-    if (this.template.navbar.switch(tab)) {
-      return;
-    }
-    // Fallback to Readme tab if ExtensionPack tab does not exist
-    if (tab === ExtensionEditorTab.ExtensionPack) {
-      this.template.navbar.switch(ExtensionEditorTab.Readme);
-    }
+  openTab(tab: ExtensionEditorTab): Promise<void> {
+    return asPromise(() => {
+      if (!this.input || !this.template || this.template.navbar.switch(tab)) {
+        return;
+      }
+      if (tab === ExtensionEditorTab.ExtensionPack) {
+        this.template.navbar.switch(ExtensionEditorTab.Readme);
+      }
+    });
   }
 
   private async getGalleryVersionToShow(
@@ -1363,7 +1363,7 @@ export class ExtensionEditor extends EditorPane {
     const nonce = generateUuid();
     const colorMap = TokenizationRegistry.getColorMap();
     const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
-    return `<!DOCTYPE html>
+    return String.raw`<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
@@ -1429,7 +1429,7 @@ export class ExtensionEditor extends EditorPane {
     contentContainer: HTMLElement,
     token: CancellationToken,
   ): Promise<IActiveElement | null> {
-    let activeElement: IActiveElement | null = null;
+    let activeElement: IActiveElement | null;
     const manifest = await this.extensionManifest!.get().promise;
     if (
       manifest &&
@@ -1501,7 +1501,7 @@ export class ExtensionEditor extends EditorPane {
         availableHeight - headerHeight - contentMinHeight,
         0,
       );
-      let rowClass = "one-row";
+      let rowClass: string;
       if (availableForPack >= 302 && packCount > 6) {
         rowClass = "more-rows";
       } else if (availableForPack >= 282 && packCount > 4) {
@@ -1800,12 +1800,14 @@ export class ExtensionEditor extends EditorPane {
     return scrollableRoot.getScrollPosition().scrollTop < scrollHeight - height;
   }
 
-  private onError(err: any): void {
+  private onError(err: unknown): void {
     if (isCancellationError(err)) {
       return;
     }
 
-    this.notificationService.error(err);
+    this.notificationService.error(
+      err instanceof Error ? err : getErrorMessage(err),
+    );
   }
 }
 
@@ -2361,32 +2363,32 @@ registerThemingParticipant(
     const link = theme.getColor(textLinkForeground);
     if (link) {
       collector.addRule(
-        `.monaco-workbench .extension-editor .content .details .additional-details-container .resources-container a.resource { color: ${link}; }`,
+        `.monaco-workbench .extension-editor .content .details .additional-details-container .resources-container a.resource { color: ${link.toString()}; }`,
       );
       collector.addRule(
-        `.monaco-workbench .extension-editor .content .feature-contributions a { color: ${link}; }`,
+        `.monaco-workbench .extension-editor .content .feature-contributions a { color: ${link.toString()}; }`,
       );
     }
 
     const activeLink = theme.getColor(textLinkActiveForeground);
     if (activeLink) {
       collector.addRule(`.monaco-workbench .extension-editor .content .details .additional-details-container .resources-container a.resource:hover,
-			.monaco-workbench .extension-editor .content .details .additional-details-container .resources-container a.resource:active { color: ${activeLink}; }`);
+			.monaco-workbench .extension-editor .content .details .additional-details-container .resources-container a.resource:active { color: ${activeLink.toString()}; }`);
       collector.addRule(`.monaco-workbench .extension-editor .content .feature-contributions a:hover,
-			.monaco-workbench .extension-editor .content .feature-contributions a:active { color: ${activeLink}; }`);
+			.monaco-workbench .extension-editor .content .feature-contributions a:active { color: ${activeLink.toString()}; }`);
     }
 
     const buttonHoverBackgroundColor = theme.getColor(buttonHoverBackground);
     if (buttonHoverBackgroundColor) {
       collector.addRule(
-        `.monaco-workbench .extension-editor .content > .details > .additional-details-container .categories-container > .categories > .category.clickable:hover { background-color: ${buttonHoverBackgroundColor}; border-color: ${buttonHoverBackgroundColor}; }`,
+        `.monaco-workbench .extension-editor .content > .details > .additional-details-container .categories-container > .categories > .category.clickable:hover { background-color: ${buttonHoverBackgroundColor.toString()}; border-color: ${buttonHoverBackgroundColor.toString()}; }`,
       );
     }
 
     const buttonForegroundColor = theme.getColor(buttonForeground);
     if (buttonForegroundColor) {
       collector.addRule(
-        `.monaco-workbench .extension-editor .content > .details > .additional-details-container .categories-container > .categories > .category.clickable:hover { color: ${buttonForegroundColor}; }`,
+        `.monaco-workbench .extension-editor .content > .details > .additional-details-container .categories-container > .categories > .category.clickable:hover { color: ${buttonForegroundColor.toString()}; }`,
       );
     }
   },

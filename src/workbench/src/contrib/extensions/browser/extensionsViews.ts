@@ -183,7 +183,7 @@ const enum LocalSortBy {
   UpdateDate = "UpdateDate",
 }
 
-function isLocalSortBy(value: any): value is LocalSortBy {
+function isLocalSortBy(value: unknown): value is LocalSortBy {
   switch (value as LocalSortBy) {
     case LocalSortBy.UpdateDate:
       return true;
@@ -422,7 +422,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
       } catch (e) {
         const model = new PagedModel([]);
         if (!isCancellationError(e)) {
-          this.logService.error(e);
+          this.logService.error(e instanceof Error ? e : getErrorMessage(e));
           this.setModel(model, this.getMessage(e));
         }
         return this.list ? this.list.model : model;
@@ -527,7 +527,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
       extensions: initialExtensions,
       canIncludeInstalledExtensions,
       description,
-    } = await this.filterLocal(
+    } = this.filterLocal(
       local,
       this.extensionService.extensions,
       query,
@@ -555,13 +555,13 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
             this.extensionService.onDidChangeExtensions,
           ),
           () => undefined,
-        )(async () => {
+        )(() => {
           const local = this.options.server
             ? this.extensionsWorkbenchService.installed.filter(
                 (e) => e.server === this.options.server,
               )
             : this.extensionsWorkbenchService.local;
-          const { extensions: newExtensions } = await this.filterLocal(
+          const { extensions: newExtensions } = this.filterLocal(
             local,
             this.extensionService.extensions,
             query,
@@ -593,16 +593,16 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     };
   }
 
-  private async filterLocal(
+  private filterLocal(
     local: IExtension[],
     runningExtensions: readonly IExtensionDescription[],
     query: Query,
     options: IQueryOptions,
-  ): Promise<{
+  ): {
     extensions: IExtension[];
     canIncludeInstalledExtensions: boolean;
     description?: string;
-  }> {
+  } {
     const value = query.value;
     let extensions: IExtension[] = [];
     const includeBuiltin = /@builtin/i.test(value);
@@ -719,7 +719,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     const excludedCategories: string[] = [];
     value = value.replace(
       /\bcategory:("([^"]*)"|([^"]\S*))(\s+|\b|$)/g,
-      (_, quotedCategory, category) => {
+      (_, quotedCategory: string, category: string | undefined) => {
         const entry = (category || quotedCategory || "").toLowerCase();
         if (entry.startsWith("-")) {
           if (excludedCategories.indexOf(entry) === -1) {
@@ -1942,7 +1942,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     this.updateSize();
   }
 
-  private getMessage(error: any): Message {
+  private getMessage(error: unknown): Message {
     if (this.isOfflineError(error)) {
       return {
         text: localize(
@@ -1963,7 +1963,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
     }
   }
 
-  private isOfflineError(error: Error): boolean {
+  private isOfflineError(error: unknown): boolean {
     if (error instanceof ExtensionGalleryError) {
       return error.code === ExtensionGalleryErrorCode.Offline;
     }
@@ -2166,7 +2166,7 @@ export class ServerInstalledExtensionsView extends ExtensionsListView {
       !ExtensionsListView.isLocalExtensionsQuery(query) ||
       ExtensionsListView.isSortInstalledExtensionsQuery(query)
     ) {
-      query = query += " @installed";
+      query += " @installed";
     }
     return super.show(query.trim());
   }

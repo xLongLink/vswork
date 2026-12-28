@@ -5,10 +5,9 @@
 
 import * as sinon from "sinon";
 import assert from "assert";
-import * as uuid from "@vswork/core/common/uuid.js";
+import { aGalleryExtension } from "./extensionFixtures.js";
 import {
   IExtensionGalleryService,
-  IGalleryExtensionAssets,
   IGalleryExtension,
   IExtensionManagementService,
   IExtensionTipsService,
@@ -40,7 +39,6 @@ import { URI } from "@vswork/core/common/uri.js";
 import { testWorkspace } from "@vswork/platform/tests/workspace/common/testWorkspace.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { IPager } from "@vswork/core/common/paging.js";
-import { getGalleryExtensionId } from "@vswork/platform/extensionManagement/common/extensionManagementUtil.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import {
   ConfigurationKey,
@@ -220,51 +218,6 @@ function aPage<T>(...objects: T[]): IPager<T> {
     pageSize: objects.length,
     getPage: () => null!,
   };
-}
-
-const noAssets: IGalleryExtensionAssets = {
-  changelog: null,
-  download: null!,
-  icon: null!,
-  license: null,
-  manifest: null,
-  readme: null,
-  repository: null,
-  signature: null,
-  coreTranslations: [],
-};
-
-function aGalleryExtension(
-  name: string,
-  properties: any = {},
-  galleryExtensionProperties: any = {},
-  assets: IGalleryExtensionAssets = noAssets,
-): IGalleryExtension {
-  const targetPlatform = getTargetPlatform(platform, arch);
-  const galleryExtension = <IGalleryExtension>Object.create({
-    name,
-    publisher: "pub",
-    version: "1.0.0",
-    allTargetPlatforms: [targetPlatform],
-    properties: {},
-    assets: {},
-    ...properties,
-  });
-  galleryExtension.properties = {
-    ...galleryExtension.properties,
-    dependencies: [],
-    targetPlatform,
-    ...galleryExtensionProperties,
-  };
-  galleryExtension.assets = { ...galleryExtension.assets, ...assets };
-  galleryExtension.identifier = {
-    id: getGalleryExtensionId(
-      galleryExtension.publisher,
-      galleryExtension.name,
-    ),
-    uuid: uuid.generateUuid(),
-  };
-  return galleryExtension;
 }
 
 suite("ExtensionRecommendationsService Test", () => {
@@ -490,8 +443,8 @@ suite("ExtensionRecommendationsService Test", () => {
     void testConfigurationService.setUserConfiguration(ConfigurationKey, {
       ignoreRecommendations: false,
     });
-    instantiationService.stub(IModelService, <IModelService>{
-      getModels(): any {
+    instantiationService.stub(IModelService, {
+      getModels() {
         return [];
       },
       onModelAdded: onModelAddedEvent.event,

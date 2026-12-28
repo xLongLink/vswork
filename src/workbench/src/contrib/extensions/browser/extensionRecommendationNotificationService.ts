@@ -104,10 +104,10 @@ const donotShowWorkspaceRecommendationsStorageKey =
   "extensionsAssistant/workspaceRecommendationsIgnore";
 
 type RecommendationsNotificationActions = {
-  onDidInstallRecommendedExtensions(extensions: IExtension[]): void;
-  onDidShowRecommendedExtensions(extensions: IExtension[]): void;
-  onDidCancelRecommendedExtensions(extensions: IExtension[]): void;
-  onDidNeverShowRecommendedExtensionsAgain(extensions: IExtension[]): void;
+  onDidInstallRecommendedExtensions: (extensions: IExtension[]) => void;
+  onDidShowRecommendedExtensions: (extensions: IExtension[]) => void;
+  onDidCancelRecommendedExtensions: (extensions: IExtension[]) => void;
+  onDidNeverShowRecommendedExtensionsAgain: (extensions: IExtension[]) => void;
 };
 
 type ExtensionRecommendations = Omit<
@@ -512,7 +512,7 @@ export class ExtensionRecommendationNotificationService
       ...extensionIds.filter(isString),
     ]);
 
-    let extensionsMessage = "";
+    let extensionsMessage: string;
     if (extensions.length === 1) {
       extensionsMessage = localize(
         "extensionFromPublisher",
@@ -637,7 +637,7 @@ export class ExtensionRecommendationNotificationService
               resourceExtensions.push(extension);
             }
           }
-          await Promises.settled<any>([
+          await Promises.settled<unknown>([
             Promises.settled(
               extensions.map((extension) =>
                 this.extensionsWorkbenchService.open(extension, {
@@ -685,7 +685,7 @@ export class ExtensionRecommendationNotificationService
           ...[
             {
               label: localize("show recommendations", "Show Recommendations"),
-              run: async () => {
+              run: () => {
                 onDidShowRecommendedExtensions(extensions);
                 for (const extension of extensions) {
                   this.extensionsWorkbenchService

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import { IQuickPickSeparator } from "@vswork/platform/quickinput/common/quickInput.js";
 import {
   IPickerQuickAccessItem,
@@ -107,7 +108,9 @@ export class InstallExtensionQuickAccessProvider extends PickerQuickAccessProvid
         return []; // expected error
       }
 
-      this.logService.error(error);
+      this.logService.error(
+        error instanceof Error ? error : getErrorMessage(error),
+      );
 
       return [fallback];
     }
@@ -121,7 +124,9 @@ export class InstallExtensionQuickAccessProvider extends PickerQuickAccessProvid
       await this.extensionsWorkbenchService.openSearch(`@id:${name}`);
       await this.extensionsService.installFromGallery(extension);
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(
+        error instanceof Error ? error : getErrorMessage(error),
+      );
     }
   }
 }

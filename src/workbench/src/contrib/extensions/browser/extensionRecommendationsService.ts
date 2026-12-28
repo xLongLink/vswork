@@ -193,7 +193,8 @@ export class ExtensionRecommendationsService
         reasonId: ExtensionRecommendationReason;
         reasonText: string;
       };
-    } = Object.create(null);
+    } = {};
+    Object.setPrototypeOf(output, null);
 
     const allRecommendations = [
       ...this.configBasedRecommendations.recommendations,

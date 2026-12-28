@@ -7,7 +7,11 @@ import { asPromise } from "@vswork/core/common/async.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
-import { generateUuid } from "@vswork/core/common/uuid.js";
+import {
+  aGalleryExtension,
+  aLocalExtension,
+  installedGalleryExtension,
+} from "./extensionFixtures.js";
 import {
   IExtensionsWorkbenchService,
   ExtensionContainers,
@@ -49,7 +53,6 @@ import {
   IWorkbenchExtensionManagementService,
 } from "../../../../src/services/extensionManagement/common/extensionManagement.js";
 import { IExtensionRecommendationsService } from "../../../../src/services/extensionRecommendations/common/extensionRecommendations.js";
-import { getGalleryExtensionId } from "@vswork/platform/extensionManagement/common/extensionManagementUtil.js";
 import { TestExtensionEnablementService } from "../../../services/extensionManagement/browser/extensionEnablementService.test.js";
 import { ExtensionGalleryService } from "@vswork/platform/extensionManagement/common/extensionGalleryService.js";
 import { IURLService } from "@vswork/platform/url/common/url.js";
@@ -86,7 +89,6 @@ import { TestConfigurationService } from "@vswork/platform/tests/configuration/c
 import { IRemoteAgentService } from "../../../../src/services/remote/common/remoteAgentService.js";
 import { RemoteAgentService } from "../../../../src/services/remote/electron-browser/remoteAgentService.js";
 import {
-  IExtensionContributions,
   ExtensionType,
   IExtensionDescription,
   IExtension,
@@ -238,9 +240,18 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
 
   instantiationService.stub(IWorkbenchExtensionManagementService, {
     onDidInstallExtensions: didInstallEvent.event,
-    onInstallExtension: installEvent.event as any,
-    onUninstallExtension: uninstallEvent.event as any,
-    onDidUninstallExtension: didUninstallEvent.event as any,
+    onInstallExtension: Event.map(installEvent.event, (event) => ({
+      ...event,
+      server: localExtensionManagementServer,
+    })),
+    onUninstallExtension: Event.map(uninstallEvent.event, (event) => ({
+      ...event,
+      server: localExtensionManagementServer,
+    })),
+    onDidUninstallExtension: Event.map(didUninstallEvent.event, (event) => ({
+      ...event,
+      server: localExtensionManagementServer,
+    })),
     onDidUpdateExtensionMetadata: Event.None,
     onDidChangeProfile: Event.None,
     onProfileAwareDidInstallExtensions: Event.None,
@@ -283,8 +294,8 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
 
   const localExtensionManagementServer = {
     extensionManagementService: instantiationService.get(
-      IExtensionManagementService,
-    ) as IProfileAwareExtensionManagementService,
+      IWorkbenchExtensionManagementService,
+    ),
     label: "local",
     id: "vscode-local",
   };
@@ -298,7 +309,7 @@ function setupTest(disposables: Pick<DisposableStore, "add">) {
       if (extension.location.scheme === Schemas.file) {
         return localExtensionManagementServer;
       }
-      throw new Error(`Invalid Extension ${extension.location}`);
+      throw new Error(`Invalid Extension ${extension.location.toString()}`);
     },
   });
 
@@ -558,7 +569,7 @@ suite("ExtensionsActions", () => {
     let hoverContent: HTMLElement | undefined;
     instantiationService.stub(IHoverService, {
       setupManagedHover: (delegate: IHoverDelegate) => {
-        showHover = delegate.showHover;
+        showHover = delegate.showHover.bind(delegate);
         return {
           show: () => {},
           hide: () => {},
@@ -1469,7 +1480,7 @@ suite("ExtensionsActions", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -1877,7 +1888,7 @@ suite("ExtensionsActions", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -2851,7 +2862,7 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -2912,7 +2923,7 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -2954,7 +2965,11 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, { identifier }),
+        local: aLocalExtension(
+          "a",
+          { publisher: gallery.publisher, version: gallery.version },
+          { identifier },
+        ),
         profileLocation: null!,
       },
     ]);
@@ -3178,7 +3193,7 @@ suite("ExtensionRuntimeStateAction", () => {
           identifier: gallery.identifier,
           source: gallery,
           operation: InstallOperation.Install,
-          local: aLocalExtension("a", gallery, gallery),
+          local: installedGalleryExtension(gallery),
           profileLocation: null!,
         },
       ]);
@@ -3231,7 +3246,7 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Update,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -3464,7 +3479,7 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension("a", gallery, gallery),
+        local: installedGalleryExtension(gallery),
         profileLocation: null!,
       },
     ]);
@@ -3520,18 +3535,9 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension(
-          "a",
-          {
-            ...gallery,
-            ...{
-              contributes: <IExtensionContributions>{
-                localizations: [{ languageId: "de", translations: [] }],
-              },
-            },
-          },
-          gallery,
-        ),
+        local: installedGalleryExtension(gallery, {
+          localizations: [{ languageId: "de", translations: [] }],
+        }),
         profileLocation: null!,
       },
     ]);
@@ -3559,7 +3565,7 @@ suite("ExtensionRuntimeStateAction", () => {
     );
     const local = aLocalExtension("a", {
       version: "1.0.1",
-      contributes: <IExtensionContributions>{
+      contributes: {
         localizations: [{ languageId: "de", translations: [] }],
       },
     });
@@ -3588,18 +3594,9 @@ suite("ExtensionRuntimeStateAction", () => {
         identifier: gallery.identifier,
         source: gallery,
         operation: InstallOperation.Install,
-        local: aLocalExtension(
-          "a",
-          {
-            ...gallery,
-            ...{
-              contributes: <IExtensionContributions>{
-                localizations: [{ languageId: "de", translations: [] }],
-              },
-            },
-          },
-          gallery,
-        ),
+        local: installedGalleryExtension(gallery, {
+          localizations: [{ languageId: "de", translations: [] }],
+        }),
         profileLocation: null!,
       },
     ]);
@@ -5568,7 +5565,7 @@ suite("RemoteInstallAction", () => {
     const languagePackExtension = aLocalExtension(
       "a",
       {
-        contributes: <IExtensionContributions>{
+        contributes: {
           localizations: [{ languageId: "de", translations: [] }],
         },
       },
@@ -5645,7 +5642,7 @@ suite("RemoteInstallAction", () => {
     const languagePackExtension = aLocalExtension(
       "a",
       {
-        contributes: <IExtensionContributions>{
+        contributes: {
           localizations: [{ languageId: "de", translations: [] }],
         },
       },
@@ -6497,7 +6494,7 @@ suite("LocalInstallAction", () => {
     // multi server setup
     const localWorkspaceExtension = aLocalExtension(
       "a",
-      { extensionKind: ["workspae"] },
+      { extensionKind: ["workspace"] },
       { location: URI.file(`pub.a`) },
     );
     const remoteWorkspaceExtension = aLocalExtension(
@@ -6553,7 +6550,7 @@ suite("LocalInstallAction", () => {
     const languagePackExtension = aLocalExtension(
       "a",
       {
-        contributes: <IExtensionContributions>{
+        contributes: {
           localizations: [{ languageId: "de", translations: [] }],
         },
       },
@@ -6629,7 +6626,7 @@ suite("LocalInstallAction", () => {
     const languagePackExtension = aLocalExtension(
       "a",
       {
-        contributes: <IExtensionContributions>{
+        contributes: {
           localizations: [{ languageId: "de", translations: [] }],
         },
       },
@@ -6703,7 +6700,7 @@ suite("EnableAIFeaturesInWorkspaceAction", () => {
     configurationService.updateValue = async (
       key: string,
       value: unknown,
-      target?: any,
+      target?: unknown,
     ) => {
       updatedValue = { key, value, target };
       return originalUpdateValue(key, value);
@@ -6845,60 +6842,6 @@ function aWorkbenchExtensionWithInstalledBlock(
     scope: ExtensionBlockingScope.Version,
   });
   return extension;
-}
-
-function aLocalExtension(
-  name: string = "someext",
-  manifest: any = {},
-  properties: any = {},
-): ILocalExtension {
-  manifest = { name, publisher: "pub", version: "1.0.0", ...manifest };
-  properties = {
-    type: ExtensionType.User,
-    location: URI.file(`pub.${name}`),
-    identifier: {
-      id: getGalleryExtensionId(manifest.publisher, manifest.name),
-    },
-    ...properties,
-    isValid: properties.isValid ?? true,
-  };
-  properties.isBuiltin = properties.type === ExtensionType.System;
-  return <ILocalExtension>Object.create({ manifest, ...properties });
-}
-
-function aGalleryExtension(
-  name: string,
-  properties: any = {},
-  galleryExtensionProperties: any = {},
-  assets: any = {},
-): IGalleryExtension {
-  const targetPlatform = getTargetPlatform(platform, arch);
-  const galleryExtension = <IGalleryExtension>Object.create({
-    name,
-    publisher: "pub",
-    version: "1.0.0",
-    allTargetPlatforms: [targetPlatform],
-    properties: {},
-    assets: {},
-    isSigned: true,
-    ...properties,
-  });
-  galleryExtension.properties = {
-    ...galleryExtension.properties,
-    dependencies: [],
-    targetPlatform,
-    ...galleryExtensionProperties,
-  };
-  galleryExtension.assets = { ...galleryExtension.assets, ...assets };
-  galleryExtension.identifier = {
-    id: getGalleryExtensionId(
-      galleryExtension.publisher,
-      galleryExtension.name,
-    ),
-    uuid: generateUuid(),
-  };
-  galleryExtension.hasReleaseVersion = true;
-  return galleryExtension;
 }
 
 function aPage<T>(...objects: T[]): IPager<T> {
