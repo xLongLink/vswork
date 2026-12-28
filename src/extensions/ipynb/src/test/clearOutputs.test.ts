@@ -18,7 +18,9 @@ suite(`ipynb Clear Outputs`, () => {
     activate(context);
   });
   teardown(async () => {
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
     disposables.length = 0;
     sinon.restore();
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
@@ -121,7 +123,7 @@ suite(`ipynb Clear Outputs`, () => {
           verifyMetadataChanges();
           resolve();
         } catch (ex) {
-          reject(ex);
+          reject(ex instanceof Error ? ex : new Error(String(ex)));
         }
       }, 1000);
       disposables.push({ dispose: () => clearTimeout(timeout) });

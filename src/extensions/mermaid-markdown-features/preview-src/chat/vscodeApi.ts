@@ -3,8 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+interface PersistedState {
+  mermaidSource?: string;
+  panZoom?: {
+    readonly scale: number;
+    readonly translateX: number;
+    readonly translateY: number;
+  };
+}
 export interface VsCodeApi {
-  getState(): any;
-  setState(state: any): void;
-  postMessage(message: any): void;
+  getState(): PersistedState | undefined;
+  setState(state: PersistedState): void;
+  postMessage(message: unknown): void;
 }

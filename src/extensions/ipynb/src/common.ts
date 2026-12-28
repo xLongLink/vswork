@@ -13,25 +13,19 @@ export interface CellOutputMetadata {
   /**
    * Cell output metadata.
    */
-  metadata?: any;
+  metadata?: nbformat.OutputMetadata;
 
   /**
    * Transient data from Jupyter.
    */
-  transient?: {
-    /**
-     * This is used for updating the output in other cells.
-     * We don't know of other properties, but this is definitely used.
-     */
-    display_id?: string;
-  } & any;
+  transient?: nbformat.IOutput["transient"];
 
   /**
    * Original cell output type
    */
-  outputType: nbformat.OutputType | string;
+  outputType: string;
 
-  executionCount?: nbformat.IExecuteResult["ExecutionCount"];
+  executionCount?: nbformat.ExecutionCount;
 
   /**
    * Whether the original Mime data is JSON or not.

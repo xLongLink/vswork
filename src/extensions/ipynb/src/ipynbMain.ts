@@ -19,7 +19,7 @@ type NotebookMetadata = {
   };
   language_info?: {
     name: string;
-    codemirror_mode?: string | {};
+    codemirror_mode?: string | object;
     file_extension?: string;
     mimetype?: string;
     pygments_lexer?: string;
@@ -172,12 +172,13 @@ export function activate(
         return false;
       }
 
+      const existing: unknown = document.metadata.metadata;
       const edit = new vscode.WorkspaceEdit();
       edit.set(resource, [
         vscode.NotebookEdit.updateNotebookMetadata({
           ...document.metadata,
           metadata: {
-            ...(document.metadata.metadata ?? {}),
+            ...(existing && typeof existing === "object" ? existing : {}),
             ...metadata,
           } satisfies NotebookMetadata,
         }),

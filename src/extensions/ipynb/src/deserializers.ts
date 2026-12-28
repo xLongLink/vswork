@@ -73,7 +73,9 @@ function isEmptyVendoredMimeType(outputItem: NotebookCellOutputItem) {
         outputItem.data.byteLength === 0 ||
         Buffer.from(outputItem.data).toString().length === 0
       );
-    } catch {}
+    } catch {
+      return false;
+    }
   }
   return false;
 }
@@ -181,13 +183,21 @@ function convertJupyterOutputToBuffer(
       return NotebookCellOutputItem.text(value as string, mime);
     }
   } catch (ex) {
-    return NotebookCellOutputItem.error(ex);
+    return NotebookCellOutputItem.error(
+      ex instanceof Error ? ex : new Error(String(ex)),
+    );
   }
 }
 
-function getNotebookCellMetadata(cell: nbformat.ICell): {
-  [key: string]: any;
-} {
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((line) => typeof line === "string")
+  );
+}
+
+function getNotebookCellMetadata(
+  cell: nbformat.IRawCell | nbformat.IMarkdownCell | nbformat.ICodeCell,
+): CellMetadata {
   // We put this only for VSC to display in diff view.
   // Else we don't use this.
   const cellMetadata: CellMetadata = {};
@@ -200,15 +210,15 @@ function getNotebookCellMetadata(cell: nbformat.ICell): {
   }
 
   if (cell.metadata) {
-    cellMetadata.metadata = JSON.parse(JSON.stringify(cell.metadata));
+    cellMetadata.metadata = structuredClone(cell.metadata);
   }
 
   if (typeof cell.id === "string") {
     cellMetadata.id = cell.id;
   }
 
-  if (cell.attachments) {
-    cellMetadata.attachments = JSON.parse(JSON.stringify(cell.attachments));
+  if (cell.cell_type !== "code" && cell.attachments) {
+    cellMetadata.attachments = structuredClone(cell.attachments);
   }
   return cellMetadata;
 }
@@ -222,14 +232,18 @@ function getOutputMetadata(output: nbformat.IOutput): CellOutputMetadata {
     metadata.transient = output.transient;
   }
 
-  switch (output.output_type as nbformat.OutputType) {
+  switch (output.output_type) {
     case "display_data":
     case "execute_result":
     case "update_display_data": {
-      metadata.executionCount = output.execution_count;
-      metadata.metadata = output.metadata
-        ? JSON.parse(JSON.stringify(output.metadata))
-        : {};
+      const count = output.execution_count;
+      metadata.executionCount =
+        typeof count === "number" || count === null ? count : undefined;
+      const data = output.metadata;
+      metadata.metadata =
+        data && typeof data === "object" && !Array.isArray(data)
+          ? structuredClone(data)
+          : {};
       break;
     }
     default:
@@ -240,8 +254,8 @@ function getOutputMetadata(output: nbformat.IOutput): CellOutputMetadata {
 }
 
 function translateDisplayDataOutput(
-  output:
-    nbformat.IDisplayData | nbformat.IDisplayUpdate | nbformat.IExecuteResult,
+  output: nbformat.IOutput,
+  metadata: CellOutputMetadata,
 ): NotebookCellOutput {
   // Metadata could be as follows:
   // We'll have metadata specific to each mime type as well as generic metadata.
@@ -260,11 +274,10 @@ function translateDisplayDataOutput(
 		}
 	}
 	*/
-  const metadata = getOutputMetadata(output);
   const items: NotebookCellOutputItem[] = [];
-  if (output.data) {
-    for (const key in output.data) {
-      items.push(convertJupyterOutputToBuffer(key, output.data[key]));
+  if (output.data && typeof output.data === "object") {
+    for (const [key, value] of Object.entries(output.data)) {
+      items.push(convertJupyterOutputToBuffer(key, value));
     }
   }
 
@@ -274,83 +287,38 @@ function translateDisplayDataOutput(
   );
 }
 
-function translateErrorOutput(output?: nbformat.IError): NotebookCellOutput {
-  output = output || {
-    output_type: "error",
-    ename: "",
-    evalue: "",
-    traceback: [],
-  };
-  return new NotebookCellOutput(
-    [
-      NotebookCellOutputItem.error({
-        name: output?.ename || "",
-        message: output?.evalue || "",
-        stack: (output?.traceback || []).join("\n"),
-      }),
-    ],
-    { ...getOutputMetadata(output), originalError: output },
-  );
-}
-
-function translateStreamOutput(output: nbformat.IStream): NotebookCellOutput {
-  const value = concatMultilineString(output.text);
-  const item =
-    output.name === "stderr"
-      ? NotebookCellOutputItem.stderr(value)
-      : NotebookCellOutputItem.stdout(value);
-  return new NotebookCellOutput([item], getOutputMetadata(output));
-}
-
-const cellOutputMappers = new Map<
-  nbformat.OutputType,
-  (output: any) => NotebookCellOutput
->();
-cellOutputMappers.set("display_data", translateDisplayDataOutput);
-cellOutputMappers.set("execute_result", translateDisplayDataOutput);
-cellOutputMappers.set("update_display_data", translateDisplayDataOutput);
-cellOutputMappers.set("error", translateErrorOutput);
-cellOutputMappers.set("stream", translateStreamOutput);
-
 export function jupyterCellOutputToCellOutput(
   output: nbformat.IOutput,
 ): NotebookCellOutput {
-  /**
-	 * Stream, `application/x.notebook.stream`
-	 * Error, `application/x.notebook.error-traceback`
-	 * Rich, { mime: value }
-	 *
-	 * outputs: [
-			new vscode.NotebookCellOutput([
-				new vscode.NotebookCellOutputItem('application/x.notebook.stream', 2),
-				new vscode.NotebookCellOutputItem('application/x.notebook.stream', 3),
-			]),
-			new vscode.NotebookCellOutput([
-				new vscode.NotebookCellOutputItem('text/markdown', '## header 2'),
-				new vscode.NotebookCellOutputItem('image/svg+xml', [
-					"<svg baseProfile=\"full\" height=\"200\" version=\"1.1\" width=\"300\" xmlns=\"http://www.w3.org/2000/svg\">\n",
-					"  <rect fill=\"blue\" height=\"100%\" width=\"100%\"/>\n",
-					"  <circle cx=\"150\" cy=\"100\" fill=\"green\" r=\"80\"/>\n",
-					"  <text fill=\"white\" font-size=\"60\" text-anchor=\"middle\" x=\"150\" y=\"125\">SVG</text>\n",
-					"</svg>"
-					]),
-			]),
-		]
-	 *
-	 */
-  const fn = cellOutputMappers.get(output.output_type as nbformat.OutputType);
-  let result: NotebookCellOutput;
-  if (fn) {
-    result = fn(output);
-  } else {
-    result = translateDisplayDataOutput(
-      output as unknown as
-        | nbformat.IDisplayData
-        | nbformat.IDisplayUpdate
-        | nbformat.IExecuteResult,
-    );
+  const metadata = getOutputMetadata(output);
+  switch (output.output_type) {
+    case "error": {
+      const item = NotebookCellOutputItem.error({
+        name: typeof output.ename === "string" ? output.ename : "",
+        message: typeof output.evalue === "string" ? output.evalue : "",
+        stack: isStringArray(output.traceback)
+          ? output.traceback.join("\n")
+          : "",
+      });
+      return new NotebookCellOutput([item], {
+        ...metadata,
+        originalError: output,
+      });
+    }
+    case "stream": {
+      const text = output.text;
+      const value = concatMultilineString(
+        typeof text === "string" || isStringArray(text) ? text : "",
+      );
+      const item =
+        output.name === "stderr"
+          ? NotebookCellOutputItem.stderr(value)
+          : NotebookCellOutputItem.stdout(value);
+      return new NotebookCellOutput([item], metadata);
+    }
+    default:
+      return translateDisplayDataOutput(output, metadata);
   }
-  return result;
 }
 
 function createNotebookCellDataFromRawCell(
@@ -392,11 +360,11 @@ function createNotebookCellDataFromCodeCell(
     ? { executionOrder: cell.execution_count as number }
     : {};
 
-  const vscodeCustomMetadata = cell.metadata?.vscode as
-    { [key: string]: any } | undefined;
+  const vscodeCustomMetadata = cell.metadata?.vscode;
   const cellLanguageId =
     vscodeCustomMetadata &&
-    vscodeCustomMetadata.languageId &&
+    typeof vscodeCustomMetadata === "object" &&
+    !Array.isArray(vscodeCustomMetadata) &&
     typeof vscodeCustomMetadata.languageId === "string"
       ? vscodeCustomMetadata.languageId
       : cellLanguage;

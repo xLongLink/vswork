@@ -34,14 +34,16 @@ export abstract class NotebookSerializerBase
     let contents = "";
     try {
       contents = new TextDecoder().decode(content);
-    } catch {}
+    } catch {
+      // Treat unreadable content as an empty notebook.
+    }
 
     let json =
       contents && /\S/.test(contents)
         ? (JSON.parse(contents) as Partial<nbformat.INotebookContent>)
         : {};
 
-    if (json.__webview_backup) {
+    if (typeof json.__webview_backup === "string" && json.__webview_backup) {
       const backupId = json.__webview_backup;
       const uri = this.context.globalStorageUri;
       const folder = uri.with({
@@ -50,11 +52,14 @@ export abstract class NotebookSerializerBase
           "ms-toolsai.jupyter",
         ),
       });
-      const fileHash = fnv.fast1a32hex(backupId) as string;
+      const fileHash = fnv.fast1a32hex(backupId);
       const fileName = `${fileHash}.ipynb`;
       const file = vscode.Uri.joinPath(folder, fileName);
       const data = await vscode.workspace.fs.readFile(file);
-      json = data ? JSON.parse(data.toString()) : {};
+      const backup: unknown = JSON.parse(new TextDecoder().decode(data));
+      if (!backup || typeof backup !== "object")
+        throw new Error("Invalid notebook backup");
+      json = { ...backup };
 
       if (json.contents && typeof json.contents === "string") {
         contents = json.contents;
@@ -98,15 +103,15 @@ export abstract class NotebookSerializerBase
     return data;
   }
 
-  public async serializeNotebook(
+  public serializeNotebook(
     data: vscode.NotebookData,
     _token: vscode.CancellationToken,
   ): Promise<Uint8Array> {
     if (this.disposed) {
-      return new Uint8Array(0);
+      return Promise.resolve(new Uint8Array(0));
     }
 
     const serialized = serializeNotebookToString(data);
-    return new TextEncoder().encode(serialized);
+    return Promise.resolve(new TextEncoder().encode(serialized));
   }
 }

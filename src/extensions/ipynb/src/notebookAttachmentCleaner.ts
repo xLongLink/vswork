@@ -8,16 +8,12 @@ import {
   ATTACHMENT_CLEANUP_COMMANDID,
   JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR,
 } from "./constants";
-import { deepClone, objectEquals, Delayer } from "./helper";
+import { objectEquals, Delayer } from "./helper";
 
 interface AttachmentCleanRequest {
   notebook: vscode.NotebookDocument;
   document: vscode.TextDocument;
   cell: vscode.NotebookCell;
-}
-
-interface IAttachmentData {
-  [key: string /** mimetype */]: string; /** b64-encoded */
 }
 
 interface IAttachmentDiagnostic {
@@ -34,7 +30,7 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
     string /** uri */,
     Map<
       string /** cell fragment*/,
-      Map<string /** attachment filename */, IAttachmentData>
+      Map<string /** attachment filename */, unknown>
     >
   > = new Map();
 
@@ -231,17 +227,12 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
     const cell = e.cell;
 
     const markdownAttachmentsInUse: {
-      [key: string /** filename */]: IAttachmentData;
+      [key: string /** filename */]: unknown;
     } = {};
     const cellFragment = cell.document.uri.fragment;
     const notebookUri = e.notebook.uri.toString();
     const diagnostics: IAttachmentDiagnostic[] = [];
     const markdownAttachmentsRefedInCell = this.getAttachmentNames(document);
-
-    if (markdownAttachmentsRefedInCell.size === 0) {
-      // no attachments used in this cell, cache all images from cell metadata
-      this.saveAllAttachmentsToCache(cell.metadata, notebookUri, cellFragment);
-    }
 
     if (this.checkMetadataHasAttachmentsField(cell.metadata)) {
       // the cell metadata contains attachments, check if any are used in the markdown source
@@ -254,15 +245,12 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
         if (markdownAttachmentsRefedInCell.has(currFilename)) {
           // attachment reference is present in the markdown source, no need to cache it
           markdownAttachmentsRefedInCell.get(currFilename)!.valid = true;
-          markdownAttachmentsInUse[currFilename] =
-            attachment as IAttachmentData;
+          markdownAttachmentsInUse[currFilename] = attachment;
         } else {
           // attachment reference is not present in the markdown source, cache it
-          this.saveAttachmentToCache(
-            notebookUri,
-            cellFragment,
+          this.attachmentCacheForCell(notebookUri, cellFragment).set(
             currFilename,
-            cell.metadata,
+            attachment,
           );
         }
       }
@@ -300,7 +288,7 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
         cell.metadata.attachments || {},
       )
     ) {
-      const updateMetadata: { [key: string]: any } = deepClone(cell.metadata);
+      const updateMetadata: Record<string, unknown> = { ...cell.metadata };
       if (Object.keys(markdownAttachmentsInUse).length === 0) {
         updateMetadata.attachments = undefined;
       } else {
@@ -377,58 +365,18 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
     this._imageDiagnosticCollection.set(cellUri, vscodeDiagnostics);
   }
 
-  /**
-   * remove attachment from metadata and add it to the cache
-   * @param notebookUri uri of the notebook currently being edited
-   * @param cellFragment fragment of the cell currently being edited
-   * @param currFilename filename of the image being pulled into the cell
-   * @param metadata metadata of the cell currently being edited
-   */
-  private saveAttachmentToCache(
-    notebookUri: string,
-    cellFragment: string,
-    currFilename: string,
-    metadata: { [key: string]: any },
-  ): void {
-    const documentCache = this._attachmentCache.get(notebookUri);
+  private attachmentCacheForCell(notebookUri: string, cellFragment: string) {
+    let documentCache = this._attachmentCache.get(notebookUri);
     if (!documentCache) {
-      // no cache for this notebook yet
-      const cellCache = new Map<string, IAttachmentData>();
-      cellCache.set(
-        currFilename,
-        this.getMetadataAttachment(metadata, currFilename),
-      );
-      const documentCache = new Map();
-      documentCache.set(cellFragment, cellCache);
+      documentCache = new Map();
       this._attachmentCache.set(notebookUri, documentCache);
-    } else if (!documentCache.has(cellFragment)) {
-      // no cache for this cell yet
-      const cellCache = new Map<string, IAttachmentData>();
-      cellCache.set(
-        currFilename,
-        this.getMetadataAttachment(metadata, currFilename),
-      );
-      documentCache.set(cellFragment, cellCache);
-    } else {
-      // cache for this cell already exists
-      // add to cell cache
-      documentCache
-        .get(cellFragment)
-        ?.set(currFilename, this.getMetadataAttachment(metadata, currFilename));
     }
-  }
-
-  /**
-   * get an attachment entry from the given metadata
-   * @param metadata metadata to extract image data from
-   * @param currFilename filename of image being extracted
-   * @returns
-   */
-  private getMetadataAttachment(
-    metadata: { [key: string]: any },
-    currFilename: string,
-  ): { [key: string]: any } {
-    return metadata.attachments[currFilename];
+    let cellCache = documentCache.get(cellFragment);
+    if (!cellCache) {
+      cellCache = new Map();
+      documentCache.set(cellFragment, cellCache);
+    }
+    return cellCache;
   }
 
   /**
@@ -440,32 +388,6 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
     [key: string]: unknown;
   }): metadata is { readonly attachments: Record<string, unknown> } {
     return !!metadata.attachments && typeof metadata.attachments === "object";
-  }
-
-  /**
-   * given metadata from a cell, cache every image (used in cases with no image links in markdown source)
-   * @param metadata metadata for a cell with no images in markdown source
-   * @param notebookUri uri for the notebook being edited
-   * @param cellFragment fragment of cell being edited
-   */
-  private saveAllAttachmentsToCache(
-    metadata: { [key: string]: unknown },
-    notebookUri: string,
-    cellFragment: string,
-  ): void {
-    const documentCache = this._attachmentCache.get(notebookUri) ?? new Map();
-    this._attachmentCache.set(notebookUri, documentCache);
-    const cellCache =
-      documentCache.get(cellFragment) ?? new Map<string, IAttachmentData>();
-    documentCache.set(cellFragment, cellCache);
-
-    if (metadata.attachments && typeof metadata.attachments === "object") {
-      for (const [currFilename, attachment] of Object.entries(
-        metadata.attachments,
-      )) {
-        cellCache.set(currFilename, attachment);
-      }
-    }
   }
 
   /**
@@ -498,7 +420,9 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
   }
 
   dispose() {
-    this._disposables.forEach((d) => d.dispose());
+    this._disposables.forEach((d) => {
+      d.dispose();
+    });
     this._delayer.dispose();
   }
 }

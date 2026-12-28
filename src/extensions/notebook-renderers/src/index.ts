@@ -21,7 +21,7 @@ import {
   OutputWithAppend,
   RenderOptions,
 } from "./rendererTypes";
-import { ttPolicy } from "./htmlHelper";
+import { ttPolicy, setHtml } from "./htmlHelper";
 import { formatStackTrace } from "./stackTraceHelper";
 
 function clearContainer(container: HTMLElement) {
@@ -78,26 +78,25 @@ function renderImage(
   return disposable;
 }
 
-const preservedScriptAttributes: (keyof HTMLScriptElement)[] = [
+const preservedScriptAttributes = [
   "type",
   "src",
   "nonce",
   "noModule",
   "async",
-];
+] as const;
 
 const domEval = (container: Element) => {
   const arr = Array.from(container.getElementsByTagName("script"));
   for (let n = 0; n < arr.length; n++) {
     const node = arr[n];
     const scriptTag = document.createElement("script");
-    const trustedScript =
-      ttPolicy?.createScript(node.innerText) ?? node.innerText;
-    scriptTag.text = trustedScript as string;
+    const script: { text: string | TrustedScript } = scriptTag;
+    script.text = ttPolicy?.createScript(node.innerText) ?? node.innerText;
     for (const key of preservedScriptAttributes) {
-      const val = node[key] || (node.getAttribute && node.getAttribute(key));
+      const val = node[key] || node.getAttribute(key);
       if (val) {
-        scriptTag.setAttribute(key, val as unknown as string);
+        scriptTag.setAttribute(key, String(val));
       }
     }
 
@@ -152,8 +151,7 @@ async function renderHTML(
   clearContainer(container);
   let element: HTMLElement = document.createElement("div");
   const htmlContent = outputInfo.text();
-  const trustedHtml = ttPolicy?.createHTML(htmlContent) ?? htmlContent;
-  element.innerHTML = trustedHtml as string;
+  setHtml(element, htmlContent);
   fixUpSvgElement(outputInfo, element);
 
   for (const hook of hooks) {
@@ -189,17 +187,15 @@ async function renderJavascript(
   script.textContent = scriptText;
 
   const element = document.createElement("div");
-  const trustedHtml =
-    ttPolicy?.createHTML(script.outerHTML) ?? script.outerHTML;
-  element.innerHTML = trustedHtml as string;
+  setHtml(element, script.outerHTML);
   container.appendChild(element);
   domEval(element);
 }
 
 interface Event<T> {
   (
-    listener: (e: T) => any,
-    thisArgs?: any,
+    listener: (e: T) => void,
+    thisArgs?: unknown,
     disposables?: IDisposable[],
   ): IDisposable;
 }

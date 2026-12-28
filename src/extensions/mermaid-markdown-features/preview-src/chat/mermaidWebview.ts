@@ -13,12 +13,6 @@ import { placeSubgraphTitlesIn } from "../shared/subgraphTitles";
 import { VsCodeMermaidThemeTracker } from "../shared/vsCodeTheme";
 import { VsCodeApi } from "./vscodeApi";
 
-interface PanZoomState {
-  readonly scale: number;
-  readonly translateX: number;
-  readonly translateY: number;
-}
-
 interface PanZoomOptions {
   readonly defaultView?: "center" | "fit";
 }
@@ -259,7 +253,7 @@ export class PanZoomHandler {
   private restoreState(): boolean {
     const state = this.vscode.getState();
     if (state?.panZoom) {
-      const panZoom = state.panZoom as PanZoomState;
+      const panZoom = state.panZoom;
       this.updateFitScale();
       this.scale = panZoom.scale ?? 1;
       this.translateX = panZoom.translateX ?? 0;
@@ -427,11 +421,6 @@ interface LocalState {
   readonly mermaidSource: string;
 }
 
-interface PersistedState {
-  readonly mermaidSource: string;
-  readonly panZoom?: PanZoomState;
-}
-
 /**
  * Re-renders the mermaid diagram when theme changes
  */
@@ -473,7 +462,7 @@ export async function initializeMermaidWebview(
   };
 
   // Save the mermaid source in the webview state
-  const currentState: PersistedState = vscode.getState() || {};
+  const currentState = vscode.getState() || {};
   vscode.setState({
     ...currentState,
     mermaidSource: diagramText,
@@ -519,8 +508,13 @@ export async function initializeMermaidWebview(
 
   // Listen for messages from the extension
   window.addEventListener("message", (event) => {
-    const message = event.data;
-    if (message.type === "resetPanZoom") {
+    const message: unknown = event.data;
+    if (
+      message &&
+      typeof message === "object" &&
+      "type" in message &&
+      message.type === "resetPanZoom"
+    ) {
       panZoomHandler.reset();
     }
   });

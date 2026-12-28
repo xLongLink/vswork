@@ -109,6 +109,14 @@ export class NotebookSerializer extends NotebookSerializerBase {
 }
 
 function getOutputDir(context: vscode.ExtensionContext): string {
-  const main = context.extension.packageJSON.main as string;
+  const manifest: unknown = context.extension.packageJSON;
+  if (
+    !manifest ||
+    typeof manifest !== "object" ||
+    !("main" in manifest) ||
+    typeof manifest.main !== "string"
+  )
+    throw new Error("Missing extension entry point");
+  const main = manifest.main;
   return main.indexOf("/dist/") !== -1 ? "dist" : "out";
 }

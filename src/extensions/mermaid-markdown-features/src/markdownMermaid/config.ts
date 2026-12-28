@@ -47,10 +47,10 @@ export function buildMermaidConfigData() {
 }
 
 export function injectMermaidConfig(md: MarkdownIt): MarkdownIt {
-  const render = md.renderer.render;
+  const render = md.renderer.render.bind(md.renderer);
   md.renderer.render = function (...args) {
     return `${renderMermaidConfigSpan()}
-				${render.apply(md.renderer, args)}`;
+				${render(...args)}`;
   };
   return md;
 }

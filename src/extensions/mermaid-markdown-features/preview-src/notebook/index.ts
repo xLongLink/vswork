@@ -37,9 +37,13 @@ export async function activate(ctx: RendererContext<void>) {
 
     const diagramManager = new DiagramManager(loadExtensionConfig());
 
-    const render = md.renderer.render;
-    md.renderer.render = function (tokens, options, env) {
-      const result = render.call(this, tokens, options, env);
+    const render = md.renderer.render.bind(md.renderer);
+    md.renderer.render = function (
+      tokens,
+      options,
+      env: { outputItem: { id: string } },
+    ) {
+      const result = render(tokens, options, env);
       const shadowRoot = document.getElementById(
         env?.outputItem.id,
       )?.shadowRoot;

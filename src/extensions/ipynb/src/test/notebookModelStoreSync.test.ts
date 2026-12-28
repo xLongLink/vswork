@@ -81,7 +81,9 @@ suite(`Notebook Model Store Sync`, () => {
     editsApplied = [];
     pendingPromises = [];
     cellMetadataUpdates = [];
-    disposables.forEach((d) => d.dispose());
+    disposables.forEach((d) => {
+      d.dispose();
+    });
     disposables = [];
     sinon.restore();
   });
@@ -376,7 +378,9 @@ suite(`Notebook Model Store Sync`, () => {
       ],
     });
     assert.deepStrictEqual(
-      cellMetadataUpdates.map((edit) => edit.newCellMetadata?.execution_count),
+      cellMetadataUpdates.map(
+        (edit): unknown => edit.newCellMetadata?.execution_count,
+      ),
       [null],
     );
   });
@@ -574,8 +578,8 @@ suite(`Notebook Model Store Sync`, () => {
   class AsyncEmitter<T extends IWaitUntil> {
     private listeners: ((d: T) => void)[] = [];
     get event(): (
-      listener: (e: T) => any,
-      thisArgs?: any,
+      listener: (e: T) => void,
+      thisArgs?: unknown,
       disposables?: Disposable[],
     ) => Disposable {
       return (listener, thisArgs, _disposables) => {

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ttPolicy } from "./htmlHelper";
+import { ttPolicy, setHtml } from "./htmlHelper";
 
 const CONTROL_CODES = "\\u0000-\\u0020\\u007f-\\u009f";
 const WEB_LINK_REGEX = new RegExp(
@@ -55,14 +55,6 @@ export class LinkDetector {
     return trustHtml && (!!LinkDetector.injectedHtmlCreator || !!ttPolicy);
   }
 
-  private createHtml(value: string) {
-    if (LinkDetector.injectedHtmlCreator) {
-      return LinkDetector.injectedHtmlCreator(value);
-    } else {
-      return ttPolicy?.createHTML(value).toString();
-    }
-  }
-
   /**
    * Matches and handles web urls, absolute and relative file links in the string provided.
    * Returns <span/> element that wraps the processed string, where matched links are replaced by <a/>.
@@ -112,7 +104,11 @@ export class LinkDetector {
             break;
           case "html":
             span = document.createElement("span");
-            span.innerHTML = this.createHtml(part.value)!;
+            if (LinkDetector.injectedHtmlCreator) {
+              span.innerHTML = LinkDetector.injectedHtmlCreator(part.value);
+            } else if (ttPolicy) {
+              setHtml(span, part.value);
+            }
             container.appendChild(span);
             break;
         }

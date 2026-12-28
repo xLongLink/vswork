@@ -42,30 +42,26 @@ export function createJupyterCellFromNotebookCell(
  * Jupyter notbeooks/labs sorts the JSON keys in alphabetical order.
  * https://github.com/microsoft/vscode-python/issues/13155
  */
-export function sortObjectPropertiesRecursively(obj: any): any {
-  if (Array.isArray(obj)) {
-    return obj.map(sortObjectPropertiesRecursively);
+export function sortObjectPropertiesRecursively(
+  obj: object,
+): Record<string, unknown> {
+  function sort(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(sort);
+    return value && typeof value === "object"
+      ? sortObjectPropertiesRecursively(value)
+      : value;
   }
-  if (
-    obj !== undefined &&
-    obj !== null &&
-    typeof obj === "object" &&
-    Object.keys(obj).length > 0
-  ) {
-    return Object.keys(obj)
-      .sort()
-      .reduce<Record<string, unknown>>((sortedObj, prop) => {
-        sortedObj[prop] = sortObjectPropertiesRecursively(obj[prop]);
-        return sortedObj;
-      }, {});
-  }
-  return obj;
+  return Object.fromEntries(
+    Object.entries(obj)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, value]) => [key, sort(value)]),
+  );
 }
 
 export function getCellMetadata(
   options:
     | { cell: NotebookCell | NotebookCellData }
-    | { metadata?: { [key: string]: any } },
+    | { metadata?: { [key: string]: unknown } },
 ): CellMetadata {
   if (hasKey(options, { cell: true })) {
     const cell = options.cell;
@@ -111,9 +107,7 @@ function createCodeCellFromNotebookCell(
   cell: NotebookCellData,
   preferredLanguage: string | undefined,
 ): nbformat.ICodeCell {
-  const cellMetadata: CellMetadata = JSON.parse(
-    JSON.stringify(getCellMetadata({ cell })),
-  );
+  const cellMetadata: CellMetadata = structuredClone(getCellMetadata({ cell }));
   cellMetadata.metadata = cellMetadata.metadata || {}; // This cannot be empty.
   if (cell.languageId !== preferredLanguage) {
     setVSCodeCellLanguageId(cellMetadata, cell.languageId);
@@ -145,7 +139,7 @@ function createRawCellFromNotebookCell(
   cell: NotebookCellData,
 ): nbformat.IRawCell {
   const cellMetadata = getCellMetadata({ cell });
-  const rawCell: any = {
+  const rawCell: nbformat.IRawCell = {
     cell_type: "raw",
     source: splitCellSourceIntoMultilineString(cell.value),
     metadata: cellMetadata?.metadata || {}, // This cannot be empty.
@@ -189,11 +183,12 @@ function splitMultilineString(source: nbformat.MultilineString): string[] {
 }
 
 function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
-  const customMetadata = output.metadata as CellOutputMetadata | undefined;
+  const customMetadata: Partial<CellOutputMetadata> | undefined =
+    output.metadata;
   let result: JupyterOutput;
   // Possible some other extension added some output (do best effort to translate & save in ipynb).
   // In which case metadata might not contain `outputType`.
-  const outputType = customMetadata?.outputType as nbformat.OutputType;
+  const outputType = customMetadata?.outputType;
   switch (outputType) {
     case "error": {
       result = translateCellErrorOutput(output);
@@ -203,16 +198,11 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
       result = convertStreamOutput(output);
       break;
     }
-    case "display_data": {
+    case "display_data":
+    case "update_display_data": {
       result = {
-        output_type: "display_data",
-        data: output.items.reduce((prev: any, curr) => {
-          prev[curr.mime] = convertOutputMimeToJupyterOutput(
-            curr.mime,
-            curr.data,
-          );
-          return prev;
-        }, {}),
+        output_type: outputType,
+        data: mimeBundle(output),
         metadata: customMetadata?.metadata || {}, // This can never be undefined.
       };
       break;
@@ -220,32 +210,12 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
     case "execute_result": {
       result = {
         output_type: "execute_result",
-        data: output.items.reduce((prev: any, curr) => {
-          prev[curr.mime] = convertOutputMimeToJupyterOutput(
-            curr.mime,
-            curr.data,
-          );
-          return prev;
-        }, {}),
+        data: mimeBundle(output),
         metadata: customMetadata?.metadata || {}, // This can never be undefined.
         execution_count:
           typeof customMetadata?.executionCount === "number"
             ? customMetadata?.executionCount
             : null, // This can never be undefined, only a number or `null`.
-      };
-      break;
-    }
-    case "update_display_data": {
-      result = {
-        output_type: "update_display_data",
-        data: output.items.reduce((prev: any, curr) => {
-          prev[curr.mime] = convertOutputMimeToJupyterOutput(
-            curr.mime,
-            curr.data,
-          );
-          return prev;
-        }, {}),
-        metadata: customMetadata?.metadata || {}, // This can never be undefined.
       };
       break;
     }
@@ -266,9 +236,8 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
       // In the case of .NET & other kernels, we need to ensure we save ipynb correctly.
       // Hence if we have stream output, save the output as Jupyter `stream` else `display_data`
       // Unless we already know its an unknown output type.
-      const outputType: nbformat.OutputType =
-        <nbformat.OutputType>customMetadata?.outputType ||
-        (isStream ? "stream" : "display_data");
+      const outputType =
+        customMetadata?.outputType || (isStream ? "stream" : "display_data");
       let unknownOutput:
         nbformat.IUnrecognizedOutput | nbformat.IDisplayData | nbformat.IStream;
       if (outputType === "stream") {
@@ -291,13 +260,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
         unknownOutput.metadata = customMetadata.metadata;
       }
       if (output.items.length > 0) {
-        unknownOutput.data = output.items.reduce((prev: any, curr) => {
-          prev[curr.mime] = convertOutputMimeToJupyterOutput(
-            curr.mime,
-            curr.data,
-          );
-          return prev;
-        }, {});
+        unknownOutput.data = mimeBundle(output);
       }
       result = unknownOutput;
       break;
@@ -324,20 +287,35 @@ function translateCellErrorOutput(output: NotebookCellOutput): nbformat.IError {
       traceback: [],
     };
   }
-  const originalError: undefined | nbformat.IError =
-    output.metadata?.originalError;
-  const value: Error = JSON.parse(textDecoder.decode(firstItem.data));
+  const originalError: unknown = output.metadata?.originalError;
+  const traceback =
+    originalError &&
+    typeof originalError === "object" &&
+    "traceback" in originalError &&
+    Array.isArray(originalError.traceback) &&
+    originalError.traceback.every((line) => typeof line === "string")
+      ? originalError.traceback
+      : undefined;
+  const value: unknown = JSON.parse(textDecoder.decode(firstItem.data));
+  if (!value || typeof value !== "object")
+    throw new Error("Invalid notebook error output");
+  const name =
+    "name" in value && typeof value.name === "string" ? value.name : "";
+  const message =
+    "message" in value && typeof value.message === "string"
+      ? value.message
+      : "";
+  const stack =
+    "stack" in value && typeof value.stack === "string" ? value.stack : "";
   return {
     output_type: "error",
-    ename: value.name,
-    evalue: value.message,
+    ename: name,
+    evalue: message,
     // VS Code needs an `Error` object which requires a `stack` property as a string.
     // Its possible the format could change when converting from `traceback` to `string` and back again to `string`
     // When .NET stores errors in output (with their .NET kernel),
     // stack is empty, hence store the message instead of stack (so that somethign gets displayed in ipynb).
-    traceback:
-      originalError?.traceback ||
-      splitMultilineString(value.stack || value.message || ""),
+    traceback: traceback || splitMultilineString(stack || message),
   };
 }
 
@@ -399,14 +377,40 @@ function convertStreamOutput(output: NotebookCellOutput): JupyterOutput {
   };
 }
 
-function convertOutputMimeToJupyterOutput(mime: string, value: Uint8Array) {
+function mimeBundle(output: NotebookCellOutput): nbformat.OutputMetadata {
+  return Object.fromEntries(
+    output.items.map(({ mime, data }) => [
+      mime,
+      convertOutputMimeToJupyterOutput(mime, data),
+    ]),
+  );
+}
+
+type JsonValue = nbformat.OutputMetadata[string];
+function parseJson(text: string): JsonValue {
+  const value: unknown = JSON.parse(text);
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    Array.isArray(value)
+  )
+    return value;
+  if (typeof value === "object") return { ...value };
+  throw new Error("Invalid JSON output");
+}
+function convertOutputMimeToJupyterOutput(
+  mime: string,
+  value: Uint8Array,
+): JsonValue {
   if (!value) {
     return "";
   }
   try {
     if (mime === CellOutputMimeTypes.error) {
       const stringValue = textDecoder.decode(value);
-      return JSON.parse(stringValue);
+      return parseJson(stringValue);
     } else if (mime.startsWith("text/") || textMimeTypes.includes(mime)) {
       const stringValue = textDecoder.decode(value);
       return splitMultilineString(stringValue);
@@ -425,7 +429,7 @@ function convertOutputMimeToJupyterOutput(mime: string, value: Uint8Array) {
       }
     } else if (mime.toLowerCase().includes("json")) {
       const stringValue = textDecoder.decode(value);
-      return stringValue.length > 0 ? JSON.parse(stringValue) : stringValue;
+      return stringValue.length > 0 ? parseJson(stringValue) : stringValue;
     } else if (mime === "image/svg+xml") {
       return splitMultilineString(textDecoder.decode(value));
     } else {
@@ -440,7 +444,7 @@ export function createMarkdownCellFromNotebookCell(
   cell: NotebookCellData,
 ): nbformat.IMarkdownCell {
   const cellMetadata = getCellMetadata({ cell });
-  const markdownCell: any = {
+  const markdownCell: nbformat.IMarkdownCell = {
     cell_type: "markdown",
     source: splitCellSourceIntoMultilineString(cell.value),
     metadata: cellMetadata?.metadata || {}, // This cannot be empty.

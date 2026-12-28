@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "./helper";
 import * as vscode from "vscode";
 import { JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR } from "./constants";
 import { basename, extname } from "path";
@@ -299,15 +300,15 @@ interface ImageAttachmentData {
 function buildAttachment(
   cell: vscode.NotebookCell,
   attachments: readonly ImageAttachmentData[],
-): { metadata: { [key: string]: any }; filenames: string[] } | undefined {
-  const cellMetadata = { ...cell.metadata };
+): { metadata: { [key: string]: unknown }; filenames: string[] } | undefined {
+  const existing: unknown = cell.metadata.attachments;
+  const cellMetadata = {
+    ...cell.metadata,
+    attachments: isRecord(existing) ? { ...existing } : {},
+  };
   const tempFilenames: string[] = [];
   if (!attachments.length) {
     return undefined;
-  }
-
-  if (!cellMetadata.attachments) {
-    cellMetadata.attachments = {};
   }
 
   for (const attachment of attachments) {
@@ -322,17 +323,11 @@ function buildAttachment(
       cellMetadata.attachments[tempFilename];
       appendValue++
     ) {
-      const objEntries = Object.entries(cellMetadata.attachments[tempFilename]);
-      if (objEntries.length) {
-        // check that mime:b64 are present
-        const [mime, attachmentb64] = objEntries[0];
-        if (mime === attachment.mimeType && attachmentb64 === b64) {
-          // checking if filename can be reused, based on comparison of image data
-          break;
-        } else {
-          tempFilename = filenameWithoutExt.concat(`-${appendValue}`) + fileExt;
-        }
-      }
+      const current = cellMetadata.attachments[tempFilename];
+      const objEntries = isRecord(current) ? Object.entries(current) : [];
+      const [mime, attachmentb64] = objEntries[0] ?? [];
+      if (mime === attachment.mimeType && attachmentb64 === b64) break;
+      tempFilename = filenameWithoutExt.concat(`-${appendValue}`) + fileExt;
     }
 
     tempFilenames.push(tempFilename);
@@ -361,7 +356,7 @@ export function notebookImagePasteSetup(): vscode.Disposable {
       provider,
       {
         providedDropEditKinds: [DropOrPasteEditProvider.kind],
-        dropMimeTypes: [...Object.values(imageExtToMime), MimeType.uriList],
+        dropMimeTypes: [...imageMimeTypes, MimeType.uriList],
       },
     ),
   );

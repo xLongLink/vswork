@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RGBA, Color } from "./color";
+import { RGBA, formatRGB } from "./color";
 import { ansiColorIdentifiers } from "./colorMap";
 import { LinkOptions, linkify } from "./linkify";
 
@@ -517,19 +517,19 @@ function appendStylizedStringToContainer(
     container.style.color =
       typeof customTextColor === "string"
         ? customTextColor
-        : Color.Format.CSS.formatRGB(new Color(customTextColor));
+        : formatRGB(customTextColor);
   }
   if (customBackgroundColor) {
     container.style.backgroundColor =
       typeof customBackgroundColor === "string"
         ? customBackgroundColor
-        : Color.Format.CSS.formatRGB(new Color(customBackgroundColor));
+        : formatRGB(customBackgroundColor);
   }
   if (customUnderlineColor) {
     container.style.textDecorationColor =
       typeof customUnderlineColor === "string"
         ? customUnderlineColor
-        : Color.Format.CSS.formatRGB(new Color(customUnderlineColor));
+        : formatRGB(customUnderlineColor);
   }
   root.appendChild(container);
 }

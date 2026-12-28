@@ -84,7 +84,7 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
     labels: ["mermaid", options.defaultReadOnly ? "readonly" : "interactive"],
     expectedVisualDescriptions: [options.description],
     render(container, context) {
-      const { addDisposable, input } = context;
+      const input = schema.parse(context.input);
       const vars = THEME_VARS[input.theme];
 
       document.body.classList.toggle("vscode-dark", input.theme === "dark");
@@ -178,7 +178,7 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
           reportSize: () => {},
         },
       });
-      addDisposable(mounted);
+      context.addDisposable(mounted);
 
       const onSourceInput = () => {
         currentSource = sourceArea.value;
@@ -187,7 +187,7 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
         }
       };
       sourceArea.addEventListener("input", onSourceInput);
-      addDisposable({
+      context.addDisposable({
         dispose: () => {
           sourceArea.removeEventListener("input", onSourceInput);
         },

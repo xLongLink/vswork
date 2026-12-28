@@ -55,13 +55,16 @@ function getErrorMessage(error: unknown): string {
  * can be hidden.
  */
 export function markVsCodeContextAsError(el: HTMLElement): void {
-  let context: Record<string, unknown>;
+  let context: unknown;
   try {
     context = JSON.parse(el.dataset.vscodeContext || "{}");
   } catch {
     context = {};
   }
-  el.dataset.vscodeContext = JSON.stringify({ ...context, mermaidError: true });
+  el.dataset.vscodeContext = JSON.stringify({
+    ...(typeof context === "object" && context),
+    mermaidError: true,
+  });
 }
 
 function renderMermaidElement(
@@ -203,7 +206,10 @@ export function loadExtensionConfig(): MermaidExtensionConfig {
   }
 
   try {
-    return { ...defaultExtensionConfig, ...JSON.parse(configAttr) };
+    const config: unknown = JSON.parse(configAttr);
+    return config && typeof config === "object"
+      ? { ...defaultExtensionConfig, ...config }
+      : defaultExtensionConfig;
   } catch {
     return defaultExtensionConfig;
   }

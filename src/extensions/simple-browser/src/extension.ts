@@ -53,8 +53,9 @@ export function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.window.registerWebviewPanelSerializer(SimpleBrowserView.viewType, {
-      deserializeWebviewPanel: async (panel, state) => {
+      deserializeWebviewPanel: (panel, state: unknown) => {
         manager.restore(panel, state);
+        return Promise.resolve();
       },
     }),
   );

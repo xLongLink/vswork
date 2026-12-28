@@ -26,7 +26,7 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
     private readonly _webviewManager: MermaidWebviewManager,
   ) {}
 
-  async renderChatOutput(
+  renderChatOutput(
     { value }: vscode.ChatOutputDataItem,
     chatOutputWebview: vscode.ChatOutputWebview,
     _ctx: unknown,
@@ -55,8 +55,13 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 
     // Listen for messages from the webview
     disposables.push(
-      webview.onDidReceiveMessage((message) => {
-        if (message.type === "openInEditor") {
+      webview.onDidReceiveMessage((message: unknown) => {
+        if (
+          message &&
+          typeof message === "object" &&
+          "type" in message &&
+          message.type === "openInEditor"
+        ) {
           void vscode.commands.executeCommand(
             "_mermaid-markdown.openInEditor",
             { mermaidWebviewId: webviewId },
@@ -94,7 +99,7 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 				<meta name="viewport" content="width=device-width, initial-scale=1.0">
 				<title>Mermaid Diagram</title>
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'nonce-${nonce}'; style-src ${webview.cspSource} 'unsafe-inline'; font-src data:;" />
-				<link rel="stylesheet" type="text/css" href="${codiconsUri}">
+				<link rel="stylesheet" type="text/css" href="${codiconsUri.toString()}">
 
 				<style>
 					body {
@@ -142,9 +147,10 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 					${escapeHtmlText(mermaidSource)}
 				</pre>
 
-				<script type="module" nonce="${nonce}" src="${webview.asWebviewUri(mermaidScript)}"></script>
+				<script type="module" nonce="${nonce}" src="${webview.asWebviewUri(mermaidScript).toString()}"></script>
 			</body>
 			</html>`;
+    return Promise.resolve();
   }
 }
 
@@ -185,10 +191,10 @@ export function registerChatSupport(
     vscode.lm.registerTool<{ markup: string; title?: string }>(
       "renderMermaidDiagram",
       {
-        invoke: async (options, _token) => {
+        invoke: (options, _token) => {
           const sourceCode = options.input.markup;
           const title = options.input.title;
-          return writeMermaidToolOutput(sourceCode, title);
+          return Promise.resolve(writeMermaidToolOutput(sourceCode, title));
         },
       },
     ),
@@ -252,9 +258,20 @@ function decodeMermaidData(value: Uint8Array): MermaidData {
 
   // Try to parse as JSON (new format with title), fall back to plain text (legacy format)
   try {
-    const parsed = JSON.parse(text);
-    if (typeof parsed === "object" && typeof parsed.source === "string") {
-      return { title: parsed.title, source: parsed.source };
+    const parsed: unknown = JSON.parse(text);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "source" in parsed &&
+      typeof parsed.source === "string"
+    ) {
+      return {
+        title:
+          "title" in parsed && typeof parsed.title === "string"
+            ? parsed.title
+            : undefined,
+        source: parsed.source,
+      };
     }
   } catch {
     // Not JSON, treat as legacy plain text format

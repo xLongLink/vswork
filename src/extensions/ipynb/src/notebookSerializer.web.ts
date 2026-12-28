@@ -51,7 +51,7 @@ export class NotebookSerializer extends NotebookSerializerBase {
     return super.serializeNotebook(data, token);
   }
 
-  private async startWorker() {
+  private startWorker() {
     if (this.disposed) {
       throw new Error("Serializer disposed");
     }
@@ -95,7 +95,7 @@ export class NotebookSerializer extends NotebookSerializerBase {
   private async serializeViaWorker(
     data: vscode.NotebookData,
   ): Promise<Uint8Array> {
-    const worker = await this.startWorker();
+    const worker = this.startWorker();
     const id = generateUuid();
 
     const deferred = new DeferredPromise<Uint8Array>();
