@@ -9,21 +9,16 @@ import { Readable } from 'stream';
 
 import { $ } from 'bun';
 
-import packageJson from '../../package.json' with { type: 'json' };
 import product from '../../product.json' with { type: 'json' };
-import { packageNativeExtensions, prepareExtensions } from '../../src/extensions/build/package.mts';
-import { runBundle } from '../bundle/run.ts';
-import { bundleDirectory, getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
+import { prepareDistribution, webAssets } from '../bundle/distribution.ts';
+import { getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
 import { nodeModuleGlobs } from '../config/nodeModules.ts';
-import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
 import { readFiles, writeFiles } from '../lib/buildFiles.ts';
-import { readISODate, writeISODate } from '../lib/date.ts';
+import { readISODate } from '../lib/date.ts';
 import { getProductionDependencies, toPackagedLayout } from '../lib/dependencies.ts';
 import { filter, readManifest, rename, replace } from '../lib/fileTransforms.ts';
-import { getVersion } from '../lib/getVersion.ts';
 import { inlineMeta } from '../lib/inlineMeta.ts';
 import { computeNLSMetadataHash } from '../lib/nlsMetadata.ts';
-import { copyCodicons } from '../lib/prepareClient.ts';
 import { getRipgrepExcludeFilter } from '../lib/ripgrep.ts';
 import { merge } from '../lib/streams.ts';
 import * as util from '../lib/util.ts';
@@ -31,12 +26,12 @@ import { patchWin32Dependencies } from '../lib/win32Resources.ts';
 import { ensureNode } from './node.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
-const commit = getVersion(REPO_ROOT);
 const REMOTE_FOLDER = path.join(REPO_ROOT, 'build/runtimes/server');
 const { platform, arch } = process;
 
-function serverFiles(target: 'server' | 'server-web', nodePath: string, destination: string) {
-    const sourceFolderName = bundleDirectory(target, true);
+async function packageServer(target: 'server' | 'server-web', nodePath: string, destination: string) {
+    const { commit, version, bundle: sourceFolderName } = await prepareDistribution(target);
+    await util.rimraf(destination);
 
     const src = readFiles(sourceFolderName + '/**', { base: '.' })
         .pipe(
@@ -74,23 +69,12 @@ function serverFiles(target: 'server' | 'server-web', nodePath: string, destinat
         (name) => `.build/extensions/${name}/**`
     );
 
+    extensionPaths.push('.build/extensions/node_modules/**');
     const extensions = readFiles(extensionPaths, { base: '.build', dot: true });
-    const extensionsCommonDependencies = readFiles('.build/extensions/node_modules/**', { base: '.build', dot: true });
-    const sources = merge(src, extensions, extensionsCommonDependencies).pipe(
-        filter(['**', '!**/*.{js,css}.map'], { dot: true })
-    );
-
-    let version = packageJson.version;
-    const quality = (product as typeof product & { quality?: string }).quality;
-
-    if (quality && quality !== 'stable') {
-        version += '-' + quality;
-    }
-
-    const name = product.nameShort;
+    const sources = merge(src, extensions).pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));
 
     const manifest = readManifest('build/runtimes/server/package.json', {
-        name,
+        name: product.nameShort,
         version,
         dependencies: undefined,
         optionalDependencies: undefined,
@@ -121,90 +105,42 @@ function serverFiles(target: 'server' | 'server-web', nodePath: string, destinat
 
     const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
 
-    const web =
-        target === 'server-web'
-            ? readFiles(
-                  [
-                      'src/resources/server/favicon.ico',
-                      'src/resources/server/code-192.png',
-                      'src/resources/server/code-512.png',
-                      'src/resources/server/manifest.json'
-                  ],
-                  { base: 'src' }
-              )
-            : Readable.from([]);
-
-    let result: NodeJS.ReadWriteStream = merge(
+    const windows = platform === 'win32';
+    const suffix = windows ? '.cmd' : platform === 'darwin' ? '-darwin.sh' : '-linux.sh';
+    const executable = windows ? '.cmd' : '';
+    function launcher(source: string, output: string) {
+        const script = readFiles(`src/resources/server/bin/${source}${suffix}`, { base: '.' })
+            .pipe(replace('@@VERSION@@', version))
+            .pipe(replace('@@COMMIT@@', commit ?? ''))
+            .pipe(replace('@@APPNAME@@', product.applicationName))
+            .pipe(rename(`bin/${output}`));
+        return windows ? script : script.pipe(util.setExecutableBit());
+    }
+    const files = [
         Readable.from([manifest, productFile]),
         license,
         sources,
         deps,
         node,
-        web
-    );
-
-    if (platform === 'win32') {
-        result = merge(
-            result,
-            readFiles('src/resources/server/bin/remote-cli/code.cmd', { base: '.' })
-                .pipe(replace('@@VERSION@@', version))
-                .pipe(replace('@@COMMIT@@', commit || ''))
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`bin/remote-cli/${product.applicationName}.cmd`)),
-            readFiles('src/resources/server/bin/helpers/browser.cmd', { base: '.' })
-                .pipe(replace('@@VERSION@@', version))
-                .pipe(replace('@@COMMIT@@', commit || ''))
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`bin/helpers/browser.cmd`)),
-            readFiles('src/resources/server/bin/code-server.cmd', { base: '.' }).pipe(
-                rename(`bin/${product.serverApplicationName}.cmd`)
-            )
-        );
-    } else {
-        result = merge(
-            result,
+        launcher('remote-cli/code', `remote-cli/${product.applicationName}${executable}`),
+        launcher('helpers/browser', windows ? 'helpers/browser.cmd' : 'helpers/browser.sh'),
+        launcher('code-server', `${product.serverApplicationName}${executable}`)
+    ];
+    if (platform === 'linux') files.push(launcher('helpers/check-requirements', 'helpers/check-requirements.sh'));
+    if (target === 'server-web') {
+        files.push(
             readFiles(
-                `src/resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`,
-                { base: '.' }
+                webAssets.map((name) => `src/resources/server/${name}`),
+                { base: 'src' }
             )
-                .pipe(replace('@@VERSION@@', version))
-                .pipe(replace('@@COMMIT@@', commit || ''))
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`bin/remote-cli/${product.applicationName}`))
-                .pipe(util.setExecutableBit()),
-            readFiles(
-                `src/resources/server/bin/helpers/${platform === 'darwin' ? 'browser-darwin.sh' : 'browser-linux.sh'}`,
-                { base: '.' }
-            )
-                .pipe(replace('@@VERSION@@', version))
-                .pipe(replace('@@COMMIT@@', commit || ''))
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`bin/helpers/browser.sh`))
-                .pipe(util.setExecutableBit()),
-            readFiles(
-                `src/resources/server/bin/${platform === 'darwin' ? 'code-server-darwin.sh' : 'code-server-linux.sh'}`,
-                { base: '.' }
-            )
-                .pipe(rename(`bin/${product.serverApplicationName}`))
-                .pipe(util.setExecutableBit())
         );
     }
-
-    if (platform === 'linux') {
-        result = merge(
-            result,
-            readFiles(`src/resources/server/bin/helpers/check-requirements-linux.sh`, { base: '.' })
-                .pipe(rename(`bin/helpers/check-requirements.sh`))
-                .pipe(util.setExecutableBit())
-        );
-    }
-
-    result = inlineMeta(result, {
+    const result = inlineMeta(merge(...files), {
         targetPaths: getBootstrapEntryPointsForTarget(target).map((entry) => `${entry}.js`),
         packageJson: manifest.contents.toString()
     });
 
-    return result.pipe(writeFiles(destination));
+    await util.streamToPromise(result.pipe(writeFiles(destination)));
 }
 
 if (import.meta.main) {
@@ -215,15 +151,7 @@ if (import.meta.main) {
     process.chdir(REPO_ROOT);
     const target = args.includes('--web') ? 'server-web' : 'server';
     const destination = `dist/${target}`;
-    const nodePath = await ensureNode();
-    copyCodicons();
-    writeApiProposalNames();
-    await prepareExtensions();
-    await writeISODate('out-build');
-    await runBundle(target, true, `https://main.vscode-cdn.net/sourcemaps/${commit}/core`);
-    await packageNativeExtensions();
-    await util.rimraf(destination);
-    await util.streamToPromise(serverFiles(target, nodePath, destination));
+    await packageServer(target, await ensureNode(), destination);
     if (platform === 'win32') await patchWin32Dependencies(destination);
     if (target === 'server-web') {
         await $`bash src/artcraft/build/install.sh ${destination}`;
