@@ -63,11 +63,13 @@ function recover(source: string, errors: Diagnostic[]) {
 		}
 		for (const { span } of labels) {
 			let end = span.offset;
-			while (bytes[end - 1] === 32 || bytes[end - 1] === 9) {
+			while (bytes[end - 1] === 32 || (bytes[end - 1] >= 9 && bytes[end - 1] <= 13)) {
 				end--;
 			}
 			if (end >= 5 && bytes.toString('utf8', end - 5, end) === 'const') {
 				positions.set(end - 5, 'const');
+			} else if (end >= 3 && bytes.toString('utf8', end - 3, end) === 'let') {
+				positions.set(end - 3, 'let');
 			} else if (end >= 4 && bytes.toString('utf8', end - 4, end) === 'type') {
 				const name = /^Identifier `([a-zA-Z_]\w*)`/.exec(message)?.[1];
 				if (!name || source.includes('$' + name.slice(1)) || bytes.toString('utf8', span.offset, span.offset + name.length) !== name) {
@@ -82,7 +84,7 @@ function recover(source: string, errors: Diagnostic[]) {
 		}
 	}
 	for (const [pos, name] of positions) {
-		bytes.write(name === 'const' ? 'var  ' : '$', pos);
+		bytes.write(name === 'const' ? 'var  ' : name === 'let' ? 'var' : '$', pos);
 	}
 	return { source: bytes.toString(), positions: [...positions] };
 }
@@ -166,9 +168,16 @@ function scanFiles<T extends Source>(missing: T[], pluginSource: string, policy:
 	}
 }
 
-export function scanModules(modules: [source: string, tsx: boolean][], policy: string) {
+export function scanModules(modules: [source: string, path: string][], policy: string) {
 	const results = modules.map(() => 'null');
-	const files = modules.map(([source, tsx], index) => ({ file: index + (tsx ? '.tsx' : '.ts'), source, index }));
+	const files = modules.flatMap(([source, path], index) => {
+		const extension = /\.(?:[cm]?[jt]s|[jt]sx)$/.exec(path)?.[0];
+		// Bun lint accepts JSX in plain JavaScript, unlike the native parser.
+		if (!extension || /\.d\.[cm]?ts$/.test(path) || (extension.endsWith('js') && source.includes('<'))) {
+			return [];
+		}
+		return [{ file: index + extension, source, index }];
+	});
 	scanFiles(files, process.env.RIPPLE_MODULES!, policy, (item, json) => (results[item.index] = json), true);
 	return '[' + results.join(',') + ']';
 }

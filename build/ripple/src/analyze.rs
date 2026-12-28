@@ -1762,7 +1762,7 @@ fn write_uint(data: &mut Vec<u8>, mut value: u32) {
 
 pub fn parse_modules(
 	config: &Config,
-	modules: &[(&str, bool)],
+	modules: &[(&str, &str)],
 ) -> anyhow::Result<Vec<Option<ParsedModule>>> {
 	extract(
 		serde_json::json!({ "modules": modules, "policy": config.settings.module_policy }),
@@ -1841,6 +1841,8 @@ mod tests {
 			"const \u{3c0} = 1; const \u{3c0} = 2; export const read = () => \u{3c0};",
 			"export const x: string; export const y = x;",
 			"var x = 1; var x = 2; export const read = () => x;",
+			"let x = 1; let x = 2; export function increment() { return ++x; }",
+			"export const\nmissing: string; export const read = () => missing;",
 			"export const url = new URL('./file.json', import.meta.url); export const dep = require('./dep');",
 			"const data = 'src/path/data.json'; export const load = () => import('./lib.js'); export const config = '../file.json';",
 			"type Truthy<T> = T extends false ? never : T; type Truthy<T> = T extends false ? never : T; export const x = 1;",
@@ -1857,6 +1859,16 @@ mod tests {
 			"export const handlers = { run() { return 42; }, 'label': 'a', [key]: 1 };",
 			"export class X { static count = 0; static { X.count++; } }",
 			"export function* ids() { yield 1; yield* more(); }",
+			"export function run(xs: string[]) { outer: for (const x of xs) { switch (x) { case 'skip': continue; case 'end': break outer; default: log(x); } } }",
+			"const error = 1; export function run() { try { work(); } catch (error: unknown) { log(error); } finally { cleanup(error); } }",
+			"for (const key in values) { try { read(key); } catch { debugger; } }",
+			"export function f(n: number) { function next() { return --n; } do { log(n); } while (next()); }",
+			"export class A { constructor(private readonly service: S, public name = 'name') {} read() { return this.service; } }",
+			"import { Service } from './api'; export class A { constructor(@Service private readonly service: S) {} }",
+			"import { inject, service } from './api'; export class A { constructor(@inject(service.key) private service: S) {} }",
+			"@register('x') export class A { @memo get value() { return 1; } @init field = read(); }",
+			"export class B { declare readonly name: string; [key: string]: unknown; }",
+			"export const x = new C(value as Thing); export const y = consume(<Thing>value);",
 			"export const run = (function () { return init(); })();",
 			"export function pick(x: unknown) { const uri = Array.isArray(x) ? x[0] as (Uri | undefined) : undefined; if (uri?.authority) return uri; }",
 			"export const f = (uri: Uri) => { if (uri?.authority) return uri.authority; };",
@@ -1870,13 +1882,20 @@ mod tests {
 			"export const x = ;",
 		];
 		assert_bun_parity("test.ts", &sources);
+		for path in ["test.js", "test.mjs", "test.cjs", "test.mts", "test.cts"] {
+			assert_bun_parity(
+				path,
+				&["const lib = require('./lib'); module.exports = () => lib.run();"],
+			);
+		}
+		assert_bun_parity("test.jsx", &["export const view = () => <Card />;"]);
+		for path in ["test.js", "test.cjs", "test.mjs"] {
+			assert!(bun_modules(path, &["const el = <div>{name}</div>;"])[0].is_none());
+		}
 	}
 
 	fn bun_modules(path: &str, sources: &[&str]) -> Vec<Option<ParsedModule>> {
-		let inputs: Vec<_> = sources
-			.iter()
-			.map(|source| (*source, path.ends_with(".tsx")))
-			.collect();
+		let inputs: Vec<_> = sources.iter().map(|source| (*source, path)).collect();
 		let parsed = parse_modules(crate::config::for_tests(), &inputs).unwrap();
 		assert_eq!(parsed.len(), sources.len());
 		parsed

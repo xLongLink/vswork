@@ -33,7 +33,8 @@ export function isModulePath(value: string, aliases: string[]) {
 
 export function moduleReferences(source: Context['sourceCode']) {
 	const { scopes, globalScope } = source.scopeManager;
-	const root = scopes.find(scope => scope.type === 'module') ?? globalScope!;
+	// CommonJS wraps the program in a function scope.
+	const root = scopes.find(scope => scope.type === 'module' || (scope.type === 'function' && scope.block.type === 'Program')) ?? globalScope!;
 	const references = new Map<number, Reference[]>();
 	for (const variable of root.variables) {
 		const id = variable.identifiers[0];

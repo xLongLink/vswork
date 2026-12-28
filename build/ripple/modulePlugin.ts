@@ -14,6 +14,7 @@ const kind = {
 	name: 1,
 	reference: 2,
 	binding: 3,
+	label: 4,
 	this: 5,
 	array: 6,
 	object: 8,
@@ -45,12 +46,22 @@ const kind = {
 	empty: 44,
 	expression: 45,
 	if: 46,
+	doWhile: 47,
 	while: 48,
 	for: 49,
+	forIn: 50,
+	forOf: 51,
 	continue: 52,
 	break: 53,
 	return: 54,
+	switch: 56,
+	case: 57,
+	labeled: 58,
 	throw: 59,
+	try: 60,
+	catch: 61,
+	catchParameter: 62,
+	debugger: 63,
 	assignmentPattern: 64,
 	objectPattern: 65,
 	bindingProperty: 66,
@@ -90,7 +101,8 @@ const kind = {
 	jsxText: 117,
 	enum: 119,
 	enumBody: 120,
-	enumMember: 121
+	enumMember: 121,
+	decorator: 185
 };
 
 type Policy = Pick<Syntax, 'aliases' | 'pure'> & { loaders: string[]; globals: string[] };
@@ -142,12 +154,15 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		}
 		stream.push(n);
 	}
-	function emit(node: { start: number }, tag: number) {
+	function position(node: { start: number }) {
 		const pos = offsets[node.start];
 		const delta = pos - last;
 		uint((delta << 1) ^ (delta >> 31));
 		last = pos;
-		uint(tag);
+	}
+	function emit(node: { start: number }, tag: number) {
+		position(node);
+		stream.push(tag);
 	}
 	const opens: number[] = [];
 	const pairs = new Map<number, number>();
@@ -158,15 +173,16 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			pairs.set(opens.pop()!, token.start);
 		}
 		const start = offsets[token.start];
+		position(token);
 		const original = restored?.get(start);
 		if (original) {
-			if (token.value !== (original === 'const' ? 'var' : '$' + original.slice(1))) {
+			if (token.value !== (original === 'const' || original === 'let' ? 'var' : '$' + original.slice(1))) {
 				return;
 			}
 			bytes.write(original, start);
-			emit(token, original.length);
+			uint(original.length);
 		} else {
-			emit(token, offsets[token.end] - start);
+			uint(offsets[token.end] - start);
 		}
 	}
 	last = 0;
@@ -357,11 +373,13 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	}
 	function variables(node: ESTree.VariableDeclaration, names?: string[], members?: Member[]) {
 		let declaration = node.kind;
-		if (restored?.delete(offsets[node.start])) {
-			if (!names || node.kind !== 'var' || node.declarations[0]?.id.type !== 'Identifier') {
+		const original = restored?.get(offsets[node.start]);
+		if (original) {
+			if (!names || node.kind !== 'var' || node.declarations[0]?.id.type !== 'Identifier' || (original !== 'const' && original !== 'let')) {
 				return false;
 			}
-			declaration = 'const';
+			restored!.delete(offsets[node.start]);
+			declaration = original;
 		}
 		if (node.declare || !['const', 'let', 'var'].includes(node.kind) || (!names && node.kind === 'var')) {
 			return false;
@@ -394,6 +412,49 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			case 'BlockStatement':
 				emit(stmt, kind.block);
 				return stmt.body.every(execute);
+			case 'DebuggerStatement':
+				emit(stmt, kind.debugger);
+				return true;
+			case 'FunctionDeclaration':
+				return functionBody(stmt);
+			case 'TSInterfaceDeclaration':
+			case 'TSTypeAliasDeclaration':
+				return annotation(stmt);
+			case 'TryStatement': {
+				emit(stmt, kind.try);
+				if (!execute(stmt.block)) {
+					return false;
+				}
+				const handler = stmt.handler;
+				if (handler) {
+					emit(handler, kind.catch);
+					if (handler.param) {
+						parentheses++;
+						emit(handler.param, kind.catchParameter);
+						if (!pattern(handler.param)) {
+							return false;
+						}
+					}
+					if (!execute(handler.body)) {
+						return false;
+					}
+				}
+				return !stmt.finalizer || execute(stmt.finalizer);
+			}
+			case 'SwitchStatement':
+				emit(stmt, kind.switch);
+				parentheses++;
+				return (
+					expression(stmt.discriminant) &&
+					stmt.cases.every(branch => {
+						emit(branch, kind.case);
+						return (!branch.test || expression(branch.test)) && branch.consequent.every(execute);
+					})
+				);
+			case 'DoWhileStatement':
+				emit(stmt, kind.doWhile);
+				parentheses++;
+				return execute(stmt.body) && expression(stmt.test);
 			case 'IfStatement':
 			case 'WhileStatement': {
 				emit(stmt, stmt.type === 'IfStatement' ? kind.if : kind.while);
@@ -421,6 +482,13 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				return !stmt.argument || expression(stmt.argument);
 			case 'VariableDeclaration':
 				return variables(stmt);
+			case 'ForOfStatement':
+			case 'ForInStatement':
+				emit(stmt, stmt.type === 'ForOfStatement' ? kind.forOf : kind.forIn);
+				parentheses++;
+				return (
+					(stmt.left.type === 'VariableDeclaration' ? variables(stmt.left) : expression(stmt.left)) && expression(stmt.right) && execute(stmt.body)
+				);
 			case 'ForStatement':
 				emit(stmt, kind.for);
 				parentheses++;
@@ -430,13 +498,38 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					(!stmt.update || expression(stmt.update)) &&
 					execute(stmt.body)
 				);
+			case 'LabeledStatement':
+				emit(stmt, kind.labeled);
+				emit(stmt.label, kind.label);
+				return execute(stmt.body);
 			case 'BreakStatement':
 			case 'ContinueStatement':
 				emit(stmt, stmt.type === 'BreakStatement' ? kind.break : kind.continue);
-				return !stmt.label;
+				if (stmt.label) {
+					emit(stmt.label, kind.label);
+				}
+				return true;
 			default:
 				return false;
 		}
+	}
+	function decorators(items: ESTree.Decorator[] | undefined, onClass = false) {
+		if (!items?.length) {
+			return true;
+		}
+		const outer = context;
+		if (!onClass) {
+			context = s.contexts.push([outer, 'Decorator']);
+		}
+		for (const item of items) {
+			emit(item, kind.decorator);
+			s.operations.push([offsets[item.start], offsets[item.end], context, { kind: 'Decorator' }]);
+			if (!expression(item.expression)) {
+				return false;
+			}
+		}
+		context = outer;
+		return true;
 	}
 	function functionBody(fn: ESTree.Function | ESTree.ArrowFunctionExpression): boolean {
 		if (!fn.body || (fn.type !== 'ArrowFunctionExpression' && fn.declare) || !annotation(fn.typeParameters) || !annotation(fn.returnType)) {
@@ -460,11 +553,12 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		const immediate = parent.type === 'CallExpression' && parent.callee === fn;
 		const argument = (parent.type === 'CallExpression' || parent.type === 'NewExpression') && !grouped(fn);
 		context = s.contexts.push([outer, { Function: [immediate, argument] }]);
-		for (const param of fn.params) {
-			if (param.type === 'TSParameterProperty' || param.decorators?.length) {
+		for (const item of fn.params) {
+			const param = item.type === 'TSParameterProperty' ? item.parameter : item;
+			emit(item.decorators?.[0] ?? item, param.type === 'RestElement' ? kind.restParameter : kind.parameter);
+			if (!decorators(item.decorators)) {
 				return false;
 			}
-			emit(param, param.type === 'RestElement' ? kind.restParameter : kind.parameter);
 			// A parameter initializer belongs to the parameter, not an assignment pattern.
 			if (param.type === 'AssignmentPattern' ? param.start !== param.left.start || !pattern(param.left) || !expression(param.right) : !pattern(param)) {
 				return false;
@@ -485,6 +579,17 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			return node.property.name;
 		}
 		return node.computed && node.property.type === 'Literal' && typeof node.property.value === 'string' ? node.property.value : null;
+	}
+	function inner(node: ESTree.Node): ESTree.Node {
+		while (
+			node.type === 'TSAsExpression' ||
+			node.type === 'TSSatisfiesExpression' ||
+			node.type === 'TSNonNullExpression' ||
+			node.type === 'TSTypeAssertion'
+		) {
+			node = node.expression;
+		}
+		return node;
 	}
 	function root(node: ESTree.Node, member: string | null = null, indirect = false): Root {
 		if (node.type === 'Identifier') {
@@ -537,7 +642,10 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		) {
 			return;
 		}
-		if ((p.type === 'IfStatement' || p.type === 'WhileStatement') && p.test === node && source.getFirstToken(p, 1)?.start === before.start) {
+		if (p.type === 'DoWhileStatement' && p.test === node && source.getTokenBefore(before)?.value === 'while') {
+			return;
+		}
+		if ((p.type === 'IfStatement' || p.type === 'WhileStatement' || p.type === 'SwitchStatement') && source.getFirstToken(p, 1)?.start === before.start) {
 			return;
 		}
 		return before;
@@ -723,8 +831,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						callee.type !== 'ArrowFunctionExpression' &&
 						callee.type !== 'FunctionExpression' &&
 						callee.type !== 'CallExpression') ||
-					!annotation(node.typeArguments) ||
-					node.arguments.some(a => a.type === 'TSAsExpression' || a.type === 'TSSatisfiesExpression')
+					!annotation(node.typeArguments)
 				) {
 					return false;
 				}
@@ -760,6 +867,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 								? base
 								: null;
 					const first = node.arguments[0];
+					const value = first && inner(first);
 					if (members && name && args.length === 1 && first.type === 'ObjectExpression' && !grouped(first)) {
 						members.push([start, end, name, { Wrapper: method }]);
 						wrapped = members;
@@ -777,13 +885,19 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 							method,
 							receiver: object && root(object),
 							member: method && receiver ? [receiver, method] : null,
-							literal: first?.type === 'ObjectExpression' || first?.type === 'ArrayExpression'
+							literal: value?.type === 'ObjectExpression' || value?.type === 'ArrayExpression'
 						}
 					]);
 				}
 				parentheses++;
 				return expression(callee) && node.arguments.every(a => expression(a, wrapped));
 			}
+			case 'TSTypeAssertion':
+				if (grouped(node.expression) || !typeSyntax(node.typeAnnotation)) {
+					return false;
+				}
+				s.excluded.push([start, offsets[node.expression.start]]);
+				return expression(node.expression);
 			case 'TSAsExpression':
 			case 'TSSatisfiesExpression':
 			case 'TSNonNullExpression':
@@ -1022,18 +1136,6 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			restored?.delete(pos);
 			locals.add(name);
 			localTypes.push([name, bases, false]);
-		} else if (
-			node.type === 'ExpressionStatement' ||
-			node.type === 'EmptyStatement' ||
-			node.type === 'IfStatement' ||
-			node.type === 'WhileStatement' ||
-			node.type === 'ForStatement' ||
-			node.type === 'BlockStatement'
-		) {
-			if (!execute(node)) {
-				return;
-			}
-			owner = 'Init';
 		} else if (node.type === 'FunctionDeclaration' || node.type === 'ClassDeclaration') {
 			if (!node.id || !symbol(node.id, null)) {
 				return;
@@ -1047,10 +1149,13 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					return;
 				}
 			} else if (node.type === 'ClassDeclaration') {
-				if (node.declare || node.decorators.length || !annotation(node.typeParameters) || !annotation(node.superTypeArguments)) {
+				if (node.declare || !annotation(node.typeParameters) || !annotation(node.superTypeArguments)) {
 					return;
 				}
 				emit(node, kind.class);
+				if (!decorators(node.decorators, true)) {
+					return;
+				}
 				emit(node.id, kind.binding);
 				const parent = node.superClass;
 				if (parent) {
@@ -1081,15 +1186,19 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						}
 						continue;
 					}
-					if (
-						(item.type !== 'MethodDefinition' && item.type !== 'PropertyDefinition') ||
-						item.decorators.length ||
-						item.computed ||
-						item.key.type !== 'Identifier'
-					) {
+					if (item.type === 'TSIndexSignature' || (item.type === 'PropertyDefinition' && item.declare)) {
+						if (!annotation(item)) {
+							return;
+						}
+						continue;
+					}
+					if ((item.type !== 'MethodDefinition' && item.type !== 'PropertyDefinition') || item.computed || item.key.type !== 'Identifier') {
 						return;
 					}
 					emit(item, item.type === 'MethodDefinition' ? kind.method : kind.field);
+					if (!decorators(item.decorators)) {
+						return;
+					}
 					emit(item.key, kind.name);
 					if (item.type === 'MethodDefinition') {
 						if (!functionBody(item.value)) {
@@ -1099,7 +1208,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 							members.push([offsets[item.start], offsets[item.end], item.key.name, item.static ? 'Static' : 'Instance']);
 						}
 					} else if (item.type === 'PropertyDefinition') {
-						if (item.declare || !annotation(item.typeAnnotation)) {
+						if (!annotation(item.typeAnnotation)) {
 							return;
 						}
 						if (item.static) {
@@ -1167,6 +1276,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				return;
 			}
 			owner = { Decl: [['default'], true, []] };
+		} else if (execute(node)) {
+			owner = 'Init';
 		} else {
 			return;
 		}
