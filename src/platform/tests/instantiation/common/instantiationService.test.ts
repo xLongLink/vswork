@@ -132,14 +132,14 @@ class ServiceLoop1 implements IService1 {
   declare readonly _serviceBrand: undefined;
   c = 1;
 
-  constructor(@IService2 s: IService2) {}
+  constructor(@IService2 _s: IService2) {}
 }
 
 class ServiceLoop2 implements IService2 {
   declare readonly _serviceBrand: undefined;
   d = true;
 
-  constructor(@IService1 s: IService1) {}
+  constructor(@IService1 _s: IService1) {}
 }
 
 suite("Instantiation Service", () => {
@@ -313,7 +313,8 @@ suite("Instantiation Service", () => {
       service.invokeFunction((accessor) => {
         accessor.get(IService1);
       });
-    } catch (err) {
+    } catch (err: unknown) {
+      assert.ok(err instanceof Error);
       assert.ok(err.name);
       assert.ok(err.message);
     }
@@ -422,21 +423,21 @@ suite("Instantiation Service", () => {
   });
 
   test("Remote window / integration tests is broken #105562", function () {
-    const Service1 = createDecorator<any>("service1");
+    const Service1 = createDecorator<Service1Impl>("service1");
     class Service1Impl {
       constructor(@IInstantiationService insta: IInstantiationService) {
         const c = insta.invokeFunction((accessor) => accessor.get(Service2)); // THIS is the recursive call
         assert.ok(c);
       }
     }
-    const Service2 = createDecorator<any>("service2");
+    const Service2 = createDecorator<Service2Impl>("service2");
     class Service2Impl {
       constructor() {}
     }
 
     // This service depends on Service1 and Service2 BUT creating Service1 creates Service2 (via recursive invocation)
     // and then Servce2 should not be created a second time
-    const Service21 = createDecorator<any>("service21");
+    const Service21 = createDecorator<Service21Impl>("service21");
     class Service21Impl {
       constructor(
         @Service2 public readonly service2: Service2Impl,
@@ -456,7 +457,7 @@ suite("Instantiation Service", () => {
     assert.ok(obj);
   });
 
-  test("Sync/Async dependency loop", async function () {
+  test("Sync/Async dependency loop", function () {
     const A = createDecorator<A>("A");
     const B = createDecorator<B>("B");
     interface A {
@@ -541,7 +542,7 @@ suite("Instantiation Service", () => {
     const A = createDecorator<A>("A");
     interface A {
       _serviceBrand: undefined;
-      readonly onDidDoIt: Event<any>;
+      readonly onDidDoIt: Event<A>;
       doIt(): void;
     }
 
@@ -580,7 +581,7 @@ suite("Instantiation Service", () => {
     let eventCount = 0;
 
     // subscribing to event doesn't trigger instantiation
-    const listener = (e: any) => {
+    const listener = (e: A) => {
       assert.ok(e instanceof AImpl);
       eventCount++;
     };
@@ -606,7 +607,7 @@ suite("Instantiation Service", () => {
     const A = createDecorator<A>("A");
     interface A {
       _serviceBrand: undefined;
-      readonly onDidDoIt: Event<any>;
+      readonly onDidDoIt: Event<A>;
       doIt(): void;
       noop(): void;
     }
@@ -648,7 +649,7 @@ suite("Instantiation Service", () => {
     let eventCount = 0;
 
     // subscribing to event doesn't trigger instantiation
-    const listener = (e: any) => {
+    const listener = (e: A) => {
       assert.ok(e instanceof AImpl);
       eventCount++;
     };
@@ -675,7 +676,7 @@ suite("Instantiation Service", () => {
     const A = createDecorator<A>("A");
     interface A {
       _serviceBrand: undefined;
-      readonly onDidDoIt: Event<any>;
+      readonly onDidDoIt: Event<A>;
       doIt(): void;
     }
     let created = false;
@@ -713,7 +714,7 @@ suite("Instantiation Service", () => {
     let eventCount = 0;
 
     // subscribing to event doesn't trigger instantiation
-    const listener = (e: any) => {
+    const listener = (e: A) => {
       assert.ok(e instanceof AImpl);
       eventCount++;
     };
@@ -745,7 +746,7 @@ suite("Instantiation Service", () => {
     }
     class AImpl implements A {
       _serviceBrand: undefined;
-      value: 1 = 1;
+      value = 1 as const;
       dispose() {
         disposedA = true;
       }
@@ -758,7 +759,7 @@ suite("Instantiation Service", () => {
     }
     class BImpl implements B {
       _serviceBrand: undefined;
-      value: 1 = 1;
+      value = 1 as const;
       dispose() {
         disposedB = true;
       }
@@ -799,7 +800,7 @@ suite("Instantiation Service", () => {
     }
     class BImpl implements B {
       _serviceBrand: undefined;
-      value: 1 = 1;
+      value = 1 as const;
     }
 
     const insta = new InstantiationService(
@@ -833,7 +834,7 @@ suite("Instantiation Service", () => {
     }
     class BImpl implements B {
       _serviceBrand: undefined;
-      value: 1 = 1;
+      value = 1 as const;
     }
 
     const insta1 = new InstantiationService(
@@ -868,7 +869,7 @@ suite("Instantiation Service", () => {
     }
     class BImpl implements B {
       _serviceBrand: undefined;
-      value: 1 = 1;
+      value = 1 as const;
     }
 
     const insta1 = new InstantiationService(
